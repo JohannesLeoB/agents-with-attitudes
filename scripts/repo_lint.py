@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ALLOWED_TOP = {"README.md", "AGENTS.md", "CLAUDE.md", ".github", "scripts", ".gitignore", "asks", "wip"}
+ALLOWED_TOP = {"README.md", "AGENTS.md", "CLAUDE.md", ".github", "scripts", ".gitignore", "asks"}
 EXEMPT_PARTS = {"reports"}
 APPROVED_RE = re.compile(r"^Approved:\s*(.+)$", re.M)
 APPROVED_OK_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) · sha256:([0-9a-f]{12})$")
@@ -27,12 +27,16 @@ BROAD_WORDS = re.compile(
 
 
 def tracked_files():
-    out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     return [ROOT / p for p in out.splitlines() if p]
 
 
 def markdown_files():
-    return [p for p in tracked_files() if p.suffix == ".md" and not EXEMPT_PARTS & set(p.relative_to(ROOT).parts)]
+    return [p for p in tracked_files() if p.suffix == ".md"]
+
+
+def is_exempt(p):
+    return bool(EXEMPT_PARTS & set(p.relative_to(ROOT).parts))
 
 
 def body_hash(text):
@@ -46,8 +50,13 @@ def check_rule_files(errors):
         if found != [pathlib.Path(name)]:
             errors.append(f"L1 {name}: expected exactly one at the root, found {[str(f) for f in found]}")
     claude = ROOT / "CLAUDE.md"
-    if claude.exists() and "@AGENTS.md" not in claude.read_text(encoding="utf-8"):
-        errors.append("L1 CLAUDE.md: should point to AGENTS.md via @AGENTS.md")
+    if claude.exists():
+        text = claude.read_text(encoding="utf-8")
+        if "@AGENTS.md" not in text:
+            errors.append("L1 CLAUDE.md: should point to AGENTS.md via @AGENTS.md")
+        extra = [l for l in text.splitlines() if l.strip() and not l.startswith(("#", "Updated:", "Approved:", "@AGENTS.md"))]
+        if len(extra) > 1:
+            errors.append("L1 CLAUDE.md: contains more than the pointer; shared notes belong in AGENTS.md")
 
 
 def check_approvals(errors):
@@ -56,6 +65,11 @@ def check_approvals(errors):
         text = p.read_text(encoding="utf-8")
         if not UPDATED_RE.search(text):
             errors.append(f"L2 {rel}: missing 'Updated: YYYY-MM-DD'")
+        if is_exempt(p):
+            continue
+        if len(APPROVED_RE.findall(text)) > 1:
+            errors.append(f"L2 {rel}: more than one 'Approved:' line")
+            continue
         m = APPROVED_RE.search(text)
         if not m:
             errors.append(f"L2 {rel}: missing 'Approved:' line")
@@ -90,6 +104,8 @@ def check_branch_table(errors):
 
 def warn_wording():
     for p in markdown_files():
+        if is_exempt(p):
+            continue
         for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
             for w in BROAD_WORDS.findall(re.sub(r"`[^`]*`", "", line)):
                 print(f"warning W1 {p.relative_to(ROOT)}:{n}: broad word '{w}', check whether the statement needs approval")
@@ -98,6 +114,8 @@ def warn_wording():
 def stale(days):
     limit = datetime.date.today() - datetime.timedelta(days=days)
     for p in markdown_files():
+        if is_exempt(p):
+            continue
         m = APPROVED_RE.search(p.read_text(encoding="utf-8"))
         ok = APPROVED_OK_RE.match(m.group(1).strip()) if m else None
         if ok and datetime.date.fromisoformat(ok.group(1)) < limit:
