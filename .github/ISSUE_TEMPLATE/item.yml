@@ -1,0 +1,32 @@
+name: Item
+description: Task, idea or question
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [task, idea, question, open-point]
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+  - type: textarea
+    id: parts
+    attributes:
+      label: Parts
+      description: Checklist, for example "- [ ] ..."
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference
+      description: Report, session, catalog ID or issue

@@ -14,3 +14,5 @@ Agentic Wisdom Affairs (awa): AI sessions in Claude, ChatGPT, Gemini, Grok and K
 Plans and open tasks are in Issues.
 
 Questions: ask Johannes.
+
+Approved: 2026-11-10 · sha256:09f4429ed243
