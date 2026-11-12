@@ -1,5 +1,7 @@
 # awa – agents with attitudes
 
+spec facts, lebende liste → [#14](https://github.com/JohannesLeoB/agents-with-attitudes/issues/14)
+
 ## alfa_os
 
 shell, global UI Design, alfa_assists
