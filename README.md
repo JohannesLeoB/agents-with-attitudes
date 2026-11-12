@@ -1,3 +1,5 @@
+![agents with attitudes – tiny agents. big opinions.](.github/header_agents@2x.png)
+
 # awa – agents with attitudes
 
 spec facts, lebende liste → [#14](https://github.com/JohannesLeoB/agents-with-attitudes/issues/14)
