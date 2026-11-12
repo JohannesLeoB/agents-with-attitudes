@@ -274,8 +274,8 @@
    "en": "You can close this window now."
   },
   "shell.signin.retry": {
-   "de": "Bitte in ALFA_OS erneut anmelden.",
-   "en": "Please sign in again in ALFA_OS."
+   "de": "Bitte in alfa_os erneut anmelden.",
+   "en": "Please sign in again in alfa_os."
   }
  }
 }

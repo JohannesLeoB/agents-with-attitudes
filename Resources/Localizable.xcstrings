@@ -3771,13 +3771,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bist der ALFA_OS-Projektassistent für ein Design-/Küchenstudio. "
+            "value" : "Du bist der alfa_os-Projektassistent für ein Design-/Küchenstudio. "
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You are the ALFA_OS project assistant for a design/kitchen studio. "
+            "value" : "You are the alfa_os project assistant for a design/kitchen studio. "
           }
         }
       }
@@ -13743,13 +13743,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht gesendet · ALFA_OS war zur geplanten Zeit geschlossen"
+            "value" : "Nicht gesendet · alfa_os war zur geplanten Zeit geschlossen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not sent · ALFA_OS was closed at the scheduled time"
+            "value" : "Not sent · alfa_os was closed at the scheduled time"
           }
         }
       }
@@ -13759,13 +13759,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ist ALFA_OS zur geplanten Zeit geschlossen, bleibt die Mail hier und wartet auf „Jetzt senden“."
+            "value" : "Ist alfa_os zur geplanten Zeit geschlossen, bleibt die Mail hier und wartet auf „Jetzt senden“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If ALFA_OS is closed at the scheduled time, the mail stays here until you choose “Send Now”."
+            "value" : "If alfa_os is closed at the scheduled time, the mail stays here until you choose “Send Now”."
           }
         }
       }
@@ -13775,13 +13775,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geplante Mails gehen nur raus, solange ALFA_OS läuft"
+            "value" : "Geplante Mails gehen nur raus, solange alfa_os läuft"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scheduled mail only goes out while ALFA_OS is running"
+            "value" : "Scheduled mail only goes out while alfa_os is running"
           }
         }
       }
@@ -16526,13 +16526,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beim Löschen in ALFA_OS"
+            "value" : "Beim Löschen in alfa_os"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When deleted in ALFA_OS"
+            "value" : "When deleted in alfa_os"
           }
         }
       }
@@ -17943,13 +17943,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zieht die Freigabe von ALFA_OS bei Google zurück und löscht alle Schlüssel auf diesem Mac. Mails und Einstellungen bleiben."
+            "value" : "Zieht die Freigabe von alfa_os bei Google zurück und löscht alle Schlüssel auf diesem Mac. Mails und Einstellungen bleiben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Withdraws ALFA_OS’s access at Google and deletes all keys on this Mac. Mail and settings stay."
+            "value" : "Withdraws alfa_os’s access at Google and deletes all keys on this Mac. Mail and settings stay."
           }
         }
       }
@@ -21321,13 +21321,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preise fehlen. Trage die Preise je Million Tokens ein, dann schätzt ALFA_OS die Kosten."
+            "value" : "Preise fehlen. Trage die Preise je Million Tokens ein, dann schätzt alfa_os die Kosten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prices are missing. Enter the prices per million tokens and ALFA_OS estimates the cost."
+            "value" : "Prices are missing. Enter the prices per million tokens and alfa_os estimates the cost."
           }
         }
       }
@@ -22361,13 +22361,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitte in ALFA_OS erneut anmelden."
+            "value" : "Bitte in alfa_os erneut anmelden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please sign in again in ALFA_OS."
+            "value" : "Please sign in again in alfa_os."
           }
         }
       }

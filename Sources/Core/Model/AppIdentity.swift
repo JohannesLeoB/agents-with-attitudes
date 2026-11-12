@@ -1,5 +1,5 @@
 public enum AppIdentity {
-    public static let name = "ALFA_OS"
+    public static let name = "alfa_os"
     static let bundleID = "com.johannesleoberger.alfaos"
     public static let keychainPrefix = "\(bundleID)."
 }

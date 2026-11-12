@@ -266,8 +266,8 @@
    "en": "After one month"
   },
   "settings.account.serverCopy.deleted": {
-   "de": "Beim Löschen in ALFA_OS",
-   "en": "When deleted in ALFA_OS"
+   "de": "Beim Löschen in alfa_os",
+   "en": "When deleted in alfa_os"
   },
   "settings.templates.create": {
    "de": "Vorlage anlegen",
@@ -1258,8 +1258,8 @@
    "en": "Retire User Account"
   },
   "settings.identity.retire.sub": {
-   "de": "Zieht die Freigabe von ALFA_OS bei Google zurück und löscht alle Schlüssel auf diesem Mac. Mails und Einstellungen bleiben.",
-   "en": "Withdraws ALFA_OS’s access at Google and deletes all keys on this Mac. Mail and settings stay."
+   "de": "Zieht die Freigabe von alfa_os bei Google zurück und löscht alle Schlüssel auf diesem Mac. Mails und Einstellungen bleiben.",
+   "en": "Withdraws alfa_os’s access at Google and deletes all keys on this Mac. Mail and settings stay."
   },
   "settings.identity.retire.action": {
    "de": "Stilllegen",

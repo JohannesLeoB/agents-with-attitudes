@@ -25,7 +25,7 @@ enum ExportEngine {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
-        return "ALFA_OS-Export-" + formatter.string(from: date) + ".zip"
+        return "alfa_os-Export-" + formatter.string(from: date) + ".zip"
     }
 
     static func component(_ text: String) -> String {
@@ -48,7 +48,7 @@ enum ExportEngine {
         }
         let listing = collected.files.map { ["path": $0.path, "bytes": $0.data.count] as [String: Any] }
         let manifest: [String: Any] = [
-            "app": "ALFA_OS",
+            "app": "alfa_os",
             "formatVersion": formatVersion,
             "generatedAt": ISO8601DateFormatter().string(from: source.generatedAt),
             "files": listing,
