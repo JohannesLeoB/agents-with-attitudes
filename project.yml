@@ -1,0 +1,74 @@
+name: alfa_os
+
+options:
+  developmentLanguage: de
+  deploymentTarget:
+    macOS: "26.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    DEVELOPMENT_TEAM: 28Z2KHMANG
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_HARDENED_RUNTIME: YES
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  ALFA:
+    path: .
+
+targets:
+  alfa_os:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+      - path: Resources/Assets.xcassets
+        buildPhase: resources
+      - path: Resources/Localizable.xcstrings
+        buildPhase: resources
+      - path: Resources/apps.json
+        buildPhase: resources
+      - path: Resources/Fonts/Geist-VariableFont_wght.ttf
+        buildPhase: resources
+    dependencies:
+      - package: ALFA
+        product: Core
+      - package: ALFA
+        product: Design
+      - package: ALFA
+        product: Shell
+      - package: ALFA
+        product: Storage
+      - package: ALFA
+        product: Calculation
+      - package: ALFA
+        product: Hub
+      - package: ALFA
+        product: Assistant
+      - package: ALFA
+        product: Mail
+      - package: ALFA
+        product: Google
+      - package: ALFA
+        product: Microsoft
+      - package: ALFA
+        product: Airtable
+      - package: ALFA
+        product: ClickUp
+      - package: ALFA
+        product: Sevdesk
+      - package: ALFA
+        product: Clockodo
+      - package: ALFA
+        product: Shipping
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.johannesleoberger.alfaos
+        INFOPLIST_FILE: Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 Johannes Leo Berger"
+        CODE_SIGN_ENTITLEMENTS: Resources/ALFA_OS.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
