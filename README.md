@@ -4,21 +4,29 @@
 
 shell, global UI Design, alfa_assists
 
+design → [ALFA OS Interface CHEF 3010 MAIL/EINSTELLUNGEN](https://claude.ai/artifact/HuNih9jEs69R4hgy9gf5jS) · [ALFA OS Interface CHEF 2910 Editoren Branch (ETAPPE II)](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS)
+
 → [#13 awa_design, ui](https://github.com/JohannesLeoB/agents-with-attitudes/issues/13)
 
 ## alfa_mails
 
 full onboard multi account mail client, built in ai alfa_assists
 
+design → [ALFA Mail, in CHEF 3010](https://claude.ai/artifact/HuNih9jEs69R4hgy9gf5jS)
+
 ## alfa_works
 
 all things work, projects, projectmanagement, projectfolders, tasks, assignments, tickets, fully integrated Connectors to e.g. Slack, ClickUp, Asana, Monday.com, file
+
+design → [ALFA Projekte, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS)
 
 ## alfa_draws
 
 kreativbereich, design-tools in ansichtsbereichen mit verschiedenen funktionsbereichen
 
 editoren, configuratoren, moodboard, skizzen, aufmaß in fotos, pläne zeichnen, pdf ausgaben, renderings
+
+design → [ALFA Draws, Atelier, Aufmass, Moodboard, Konfigurator, Planvergleich, in CHEF 3010](https://claude.ai/artifact/HuNih9jEs69R4hgy9gf5jS)
 
 → [#11 awa_draws](https://github.com/JohannesLeoB/agents-with-attitudes/issues/11)
 
@@ -33,6 +41,8 @@ editoren, configuratoren, moodboard, skizzen, aufmaß in fotos, pläne zeichnen,
 ## alfa_plans
 
 ## alfa_assists
+
+design → [ALFA Assistent v2, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS)
 
 ## alfa_anything
 
