@@ -1,0 +1,281 @@
+{
+ "_rule": "Keys used by the shell views in App/Shell; text is resolved by the app.",
+ "keys": {
+  "shell.assistantAttachment.tooLarge": {
+   "de": "{1} ist zu groß",
+   "en": "{1} is too large"
+  },
+  "shell.assistantAttachment.unreadable": {
+   "de": "{1} ist nicht lesbar",
+   "en": "{1} can’t be read"
+  },
+  "shell.assistantAttachment.unsupported": {
+   "de": "{1} wird nicht unterstützt",
+   "en": "{1} isn’t supported"
+  },
+  "shell.assistantCard.breakdownLines": {
+   "de": "{1} Positionen",
+   "en": "{1} items"
+  },
+  "shell.assistantCard.estimateRange": {
+   "de": "{1} – {2} € netto",
+   "en": "{1} – {2} € net"
+  },
+  "shell.assistantCard.kind.appointment": {
+   "de": "Termin",
+   "en": "Appointment"
+  },
+  "shell.assistantCard.kind.calendar": {
+   "de": "Kalender",
+   "en": "Calendar"
+  },
+  "shell.assistantCard.kind.cart": {
+   "de": "Warenkorb",
+   "en": "Cart"
+  },
+  "shell.assistantCard.kind.contact": {
+   "de": "Kontakt",
+   "en": "Contact"
+  },
+  "shell.assistantCard.kind.estimate": {
+   "de": "Schätzung",
+   "en": "Estimate"
+  },
+  "shell.assistantCard.kind.file": {
+   "de": "Datei",
+   "en": "File"
+  },
+  "shell.assistantCard.kind.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "shell.assistantCard.kind.task": {
+   "de": "Aufgabe",
+   "en": "Task"
+  },
+  "shell.assistantCard.off": {
+   "de": "Der Assistent ist ausgeschaltet.",
+   "en": "The assistant is turned off."
+  },
+  "shell.assistantCard.unreadable": {
+   "de": "Nicht lesbar",
+   "en": "Unreadable"
+  },
+  "shell.assistantInput.field": {
+   "de": "Frage stellen …",
+   "en": "Ask a question …"
+  },
+  "shell.assistantMessage.assistant": {
+   "de": "Antwort des Assistenten",
+   "en": "Assistant’s answer"
+  },
+  "shell.assistantMessage.failed": {
+   "de": "Nicht beantwortet",
+   "en": "No answer"
+  },
+  "shell.assistantMessage.thinking": {
+   "de": "Denkt nach …",
+   "en": "Thinking …"
+  },
+  "shell.assistantMessage.user": {
+   "de": "Deine Nachricht",
+   "en": "Your message"
+  },
+  "shell.assistantPanel.failed": {
+   "de": "Claude antwortet gerade nicht. In den Einstellungen neu verbinden.",
+   "en": "Claude isn’t responding right now. Reconnect in Settings."
+  },
+  "shell.assistantPanel.idle": {
+   "de": "Füge Text, Dateien oder Links ein.",
+   "en": "Add text, files or links."
+  },
+  "shell.assistantPanel.noMessage": {
+   "de": "Keine Nachricht offen.",
+   "en": "No message open."
+  },
+  "shell.assistantThread.cleared": {
+   "de": "Verlauf gelöscht",
+   "en": "History cleared"
+  },
+  "shell.attention.newMail.many": {
+   "de": "{1} neue E-Mails",
+   "en": "{1} new messages"
+  },
+  "shell.attention.newMail.one": {
+   "de": "Neue E-Mail",
+   "en": "New message"
+  },
+  "shell.blobFace.assistant": {
+   "de": "Assistent",
+   "en": "Assistant"
+  },
+  "shell.blobFace.tooltip": {
+   "de": "Klick: Bereiche · Doppelklick: Assistent",
+   "en": "Click: areas · Double-click: assistant"
+  },
+  "shell.chipRemove.assistant.tooltip": {
+   "de": "Entfernen",
+   "en": "Remove"
+  },
+  "shell.handle.down.tooltip": {
+   "de": "Ziehen · Doppelklick setzt zurück",
+   "en": "Drag · double-click to reset"
+  },
+  "shell.lock.passwordWrong": {
+   "de": "Passwort falsch",
+   "en": "Incorrect password"
+  },
+  "shell.lock.reason": {
+   "de": "die Sperre aufzuheben",
+   "en": "unlock"
+  },
+  "shell.lock.touch": {
+   "de": "Mit Touch ID entsperren",
+   "en": "Unlock with Touch ID"
+  },
+  "shell.lock.touchFailed": {
+   "de": "Touch ID nicht erkannt",
+   "en": "Touch ID not recognized"
+  },
+  "shell.lock.touchWaiting": {
+   "de": "Warte auf Touch ID",
+   "en": "Waiting for Touch ID"
+  },
+  "shell.lock.unlock": {
+   "de": "Entsperren",
+   "en": "Unlock"
+  },
+  "shell.lock.usePassword": {
+   "de": "Passwort eingeben",
+   "en": "Enter Password"
+  },
+  "shell.lock.useTouch": {
+   "de": "Touch ID",
+   "en": "Touch ID"
+  },
+  "shell.menu.fetchAll": {
+   "de": "Alle Postfächer abfragen",
+   "en": "Check All Mailboxes"
+  },
+  "shell.menu.message": {
+   "de": "E-Mail",
+   "en": "Message"
+  },
+  "shell.menu.settings": {
+   "de": "Einstellungen …",
+   "en": "Settings…"
+  },
+  "shell.safeArea.tooltip": {
+   "de": "Kamera-Aussparung: der Sichtbereich beginnt darunter",
+   "en": "Camera housing: the visible area starts below"
+  },
+  "shell.symbolButton.assistantAttachOff.tooltip": {
+   "de": "Dateien im Chat sind aus",
+   "en": "Files in chat are off"
+  },
+  "shell.symbolButton.assistantClear.tooltip": {
+   "de": "Verlauf löschen",
+   "en": "Clear History"
+  },
+  "shell.menu.redo": {
+   "de": "Wiederholen",
+   "en": "Redo"
+  },
+  "app.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "app.mail.lane.leading": {
+   "de": "Postfach",
+   "en": "Mailbox"
+  },
+  "app.settings": {
+   "de": "Einstellungen",
+   "en": "Settings"
+  },
+  "app.settings.lane.leading": {
+   "de": "Einstellungen",
+   "en": "Settings"
+  },
+  "app.settings.lane.trailing": {
+   "de": "Offen",
+   "en": "Open"
+  },
+  "card.close": {
+   "de": "Schließen",
+   "en": "Close"
+  },
+  "confirm.no": {
+   "de": "Nein",
+   "en": "No"
+  },
+  "error.resources": {
+   "de": "Die Gestaltungswerte fehlen im Bau.",
+   "en": "The design values are missing from the build."
+  },
+  "group.communication": {
+   "de": "Kommunikation",
+   "en": "Communication"
+  },
+  "group.core": {
+   "de": "Kern",
+   "en": "Core"
+  },
+  "lane.handle.leading": {
+   "de": "Breite der linken Bahn",
+   "en": "Width of left lane"
+  },
+  "lane.handle.trailing": {
+   "de": "Breite der rechten Bahn",
+   "en": "Width of right lane"
+  },
+  "lane.handle.value": {
+   "de": "{1} pt",
+   "en": "{1} pt"
+  },
+  "menu.empty": {
+   "de": "Nichts gefunden",
+   "en": "Nothing found"
+  },
+  "menu.search": {
+   "de": "Finden",
+   "en": "Find"
+  },
+  "overview.large": {
+   "de": "Groß",
+   "en": "Large"
+  },
+  "overview.medium": {
+   "de": "Mittel",
+   "en": "Medium"
+  },
+  "overview.small": {
+   "de": "Klein",
+   "en": "Small"
+  },
+  "stack.empty": {
+   "de": "Leere Karte",
+   "en": "Empty card"
+  },
+  "sync.failed": {
+   "de": "Abgleich fehlgeschlagen. Zum Wiederholen drücken.",
+   "en": "Sync failed. Press to retry."
+  },
+  "sync.fresh": {
+   "de": "Neu laden · Gerade abgeglichen",
+   "en": "Reload · Just synced"
+  },
+  "text.common.cancel": {
+   "de": "Abbrechen",
+   "en": "Cancel"
+  },
+  "shell.signin.close": {
+   "de": "Dieses Fenster kann jetzt geschlossen werden.",
+   "en": "You can close this window now."
+  },
+  "shell.signin.retry": {
+   "de": "Bitte in ALFA_OS erneut anmelden.",
+   "en": "Please sign in again in ALFA_OS."
+  }
+ }
+}

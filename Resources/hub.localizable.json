@@ -1,0 +1,1277 @@
+{
+ "_rule": "Keys used by the Hub module; text is resolved by the app.",
+ "keys": {
+  "hint.account.mismatch": {
+   "de": "Angemeldet wurde ein anderes Konto. Zum Erneuern bitte mit diesem Konto anmelden:",
+   "en": "A different account was signed in. To renew, please sign in with this account:"
+  },
+  "hint.probe.timeout": {
+   "de": "Keine Antwort",
+   "en": "No response"
+  },
+  "hint.provider.transient": {
+   "de": "Vorübergehend nicht erreichbar",
+   "en": "Temporarily unavailable"
+  },
+  "hint.signin.timeout": {
+   "de": "Anmeldung dauert zu lange",
+   "en": "Sign-in is taking too long"
+  },
+  "hub.error.cancelled": {
+   "de": "Abgebrochen.",
+   "en": "Cancelled."
+  },
+  "hub.error.duplicate": {
+   "de": "Diese Adresse ist schon als Konto eingerichtet.",
+   "en": "This address is already set up as an account."
+  },
+  "hub.error.keychain": {
+   "de": "Das Passwort konnte nicht im Schlüsselbund gesichert werden.",
+   "en": "The password could not be saved in the keychain."
+  },
+  "offer.gmail": {
+   "de": "Gmail",
+   "en": "Gmail"
+  },
+  "offer.google": {
+   "de": "Google",
+   "en": "Google"
+  },
+  "offer.microsoft": {
+   "de": "Outlook",
+   "en": "Outlook"
+  },
+  "settings.company.row.address.prompt": {
+   "de": "Straße, PLZ Ort",
+   "en": "Street, postcode, city"
+  },
+  "settings.company.row.mail.prompt": {
+   "de": "Adresse",
+   "en": "Address"
+  },
+  "settings.company.row.name.prompt": {
+   "de": "Name der Firma",
+   "en": "Company name"
+  },
+  "settings.company.row.phone.prompt": {
+   "de": "Nummer",
+   "en": "Number"
+  },
+  "settings.company.row.web.prompt": {
+   "de": "Adresse",
+   "en": "Address"
+  },
+  "settings.group.folders": {
+   "de": "Dateiordner",
+   "en": "File folders"
+  },
+  "settings.signOut.question": {
+   "de": "Abmelden?",
+   "en": "Sign out?"
+  },
+  "settings.imprint.row.author.prompt": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "settings.cadence.automatic": {
+   "de": "Automatisch",
+   "en": "Automatic"
+  },
+  "settings.imprint.row.rights.prompt": {
+   "de": "Rechteinhaber",
+   "en": "Rights holder"
+  },
+  "settings.imprint.row.signature.prompt": {
+   "de": "Zeile unter dem Impressum",
+   "en": "Line below the imprint"
+  },
+  "settings.model.haiku": {
+   "de": "Haiku",
+   "en": "Haiku"
+  },
+  "settings.model.opus": {
+   "de": "Opus",
+   "en": "Opus"
+  },
+  "settings.model.sonnet": {
+   "de": "Sonnet",
+   "en": "Sonnet"
+  },
+  "settings.profile.addresses": {
+   "de": "Adressen",
+   "en": "Addresses"
+  },
+  "settings.service.mailaccounts.area.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "settings.service.mailaccounts.use": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "settings.service.airtable.use": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
+  "settings.service.sevdesk.use": {
+   "de": "Belege",
+   "en": "Receipts"
+  },
+  "settings.identity.signOut.sub.none": {
+   "de": "Keine Dienste verbunden",
+   "en": "No services connected"
+  },
+  "settings.identity.signOut.sub.one": {
+   "de": "Trennt 1 Dienst · {1}",
+   "en": "Disconnects 1 service · {1}"
+  },
+  "settings.identity.signOut.sub.other": {
+   "de": "Trennt {1} Dienste · {2}",
+   "en": "Disconnects {1} services · {2}"
+  },
+  "settings.account.provider": {
+   "de": "Anbieter",
+   "en": "Provider"
+  },
+  "settings.security.ssl": {
+   "de": "SSL/TLS",
+   "en": "SSL/TLS"
+  },
+  "settings.security.starttls": {
+   "de": "STARTTLS",
+   "en": "STARTTLS"
+  },
+  "settings.account.remove": {
+   "de": "Konto entfernen",
+   "en": "Remove Account"
+  },
+  "settings.account.remove.ask": {
+   "de": "Konto entfernen?",
+   "en": "Remove account?"
+  },
+  "settings.add.failed.title": {
+   "de": "Prüfung",
+   "en": "Check"
+  },
+  "settings.check.ok.title": {
+   "de": "Verbindung steht.",
+   "en": "Connection is up."
+  },
+  "settings.toast.accountAdded": {
+   "de": "Eingang und Ausgang erreichbar.",
+   "en": "Incoming and outgoing reachable."
+  },
+  "settings.toast.syncFailed": {
+   "de": "Abgleich fehlgeschlagen.",
+   "en": "Sync failed."
+  },
+  "settings.privacy.export": {
+   "de": "Eigene Daten exportieren",
+   "en": "Export your data"
+  },
+  "settings.privacy.export.action": {
+   "de": "Exportieren",
+   "en": "Export"
+  },
+  "settings.toast.exportSaved": {
+   "de": "Export gespeichert.",
+   "en": "Export saved."
+  },
+  "settings.toast.exportFailed": {
+   "de": "Export fehlgeschlagen.",
+   "en": "Export failed."
+  },
+  "settings.setup.unavailable": {
+   "de": "Die Anmeldung ist nicht eingerichtet.",
+   "en": "Sign-in is not set up."
+  },
+  "settings.sync.lastOK": {
+   "de": "Verbindung steht. Letzter Abgleich {1}",
+   "en": "Connection is up. Last sync {1}"
+  },
+  "settings.sync.lastFailed": {
+   "de": "Fehler: {1}. Letzter Abgleich {2}",
+   "en": "Error: {1}. Last sync {2}"
+  },
+  "settings.contacts.saved": {
+   "de": "Eigene Kontakte",
+   "en": "Own contacts"
+  },
+  "settings.contacts.source.airtable": {
+   "de": "Airtable-Kunden",
+   "en": "Airtable customers"
+  },
+  "settings.contacts.source.google": {
+   "de": "Google-Kontakte",
+   "en": "Google contacts"
+  },
+  "settings.contacts.source.mail": {
+   "de": "Adressen aus E-Mails",
+   "en": "Addresses from mail"
+  },
+  "settings.contacts.sources": {
+   "de": "Quellen",
+   "en": "Sources"
+  },
+  "settings.value.choose": {
+   "de": "Wählen",
+   "en": "Choose"
+  },
+  "settings.root.drive": {
+   "de": "Mein Drive",
+   "en": "My Drive"
+  },
+  "settings.root.none": {
+   "de": "Keine Ordner gefunden",
+   "en": "No folders found"
+  },
+  "settings.toast.rootChosen": {
+   "de": "Projektordner · {1}",
+   "en": "Project folder · {1}"
+  },
+  "settings.action.clear": {
+   "de": "Leeren",
+   "en": "Clear"
+  },
+  "settings.toast.cacheCleared": {
+   "de": "Zwischenspeicher · geleert",
+   "en": "Cache · cleared"
+  },
+  "settings.protocol.imap": {
+   "de": "IMAP",
+   "en": "IMAP"
+  },
+  "settings.protocol.pop3": {
+   "de": "POP",
+   "en": "POP"
+  },
+  "settings.account.serverCopy": {
+   "de": "Kopie vom Server löschen",
+   "en": "Remove copy from server"
+  },
+  "settings.account.serverCopy.keep": {
+   "de": "Nie",
+   "en": "Never"
+  },
+  "settings.account.serverCopy.day": {
+   "de": "Nach einem Tag",
+   "en": "After one day"
+  },
+  "settings.account.serverCopy.week": {
+   "de": "Nach einer Woche",
+   "en": "After one week"
+  },
+  "settings.account.serverCopy.month": {
+   "de": "Nach einem Monat",
+   "en": "After one month"
+  },
+  "settings.account.serverCopy.deleted": {
+   "de": "Beim Löschen in ALFA_OS",
+   "en": "When deleted in ALFA_OS"
+  },
+  "settings.templates.create": {
+   "de": "Vorlage anlegen",
+   "en": "Create template"
+  },
+  "settings.templates.add": {
+   "de": "Anlegen",
+   "en": "Create"
+  },
+  "settings.templates.remove.question": {
+   "de": "Vorlage entfernen?",
+   "en": "Remove template?"
+  },
+  "settings.signOut.done": {
+   "de": "Abgemeldet · die App startet neu",
+   "en": "Signed out · the app restarts"
+  },
+  "settings.section.folders": {
+   "de": "Dateiordner",
+   "en": "File folders"
+  },
+  "settings.projectRoot.synced": {
+   "de": "Projektordner abgeglichen · gerade eben",
+   "en": "Project folder synced · just now"
+  },
+  "settings.projectRoot.syncFailed": {
+   "de": "Abgleich fehlgeschlagen · Projektordner nicht erreichbar",
+   "en": "Sync failed · project folder unavailable"
+  },
+  "settings.privacy.images.on": {
+   "de": "Bilder werden geladen. Zählpixel melden dem Absender damit, wann du die Mail geöffnet hast.",
+   "en": "Images are loaded. Tracking pixels tell the sender when you opened the mail."
+  },
+  "settings.privacy.images.off": {
+   "de": "Bilder werden nicht geladen. Der Absender erfährt nicht, wann du die Mail geöffnet hast.",
+   "en": "Images are not loaded. The sender does not learn when you opened the mail."
+  },
+  "settings.date.justNow": {
+   "de": "gerade eben",
+   "en": "just now"
+  },
+  "settings.projectRoot.drive": {
+   "de": "Laufwerk",
+   "en": "Drive"
+  },
+  "settings.projectRoot.path": {
+   "de": "{1} · {2}",
+   "en": "{1} · {2}"
+  },
+  "settings.system.line": {
+   "de": "{1}: {2}",
+   "en": "{1}: {2}"
+  },
+  "settings.area.account": {
+   "de": "{1} · {2}",
+   "en": "{1} · {2}"
+  },
+  "settings.note.working": {
+   "de": "{1} {2} von {3}",
+   "en": "{1} {2} of {3}"
+  },
+  "settings.add.check": {
+   "de": "Prüfung",
+   "en": "Check"
+  },
+  "settings.add.missing": {
+   "de": "Es fehlen: {1}.",
+   "en": "Missing: {1}."
+  },
+  "settings.mailStore.head": {
+   "de": "Lokale Ablage",
+   "en": "Local storage"
+  },
+  "settings.mailStore.period": {
+   "de": "Zeitraum",
+   "en": "Period"
+  },
+  "settings.mailStore.period.d30": {
+   "de": "30 Tage",
+   "en": "30 days"
+  },
+  "settings.mailStore.period.d90": {
+   "de": "90 Tage",
+   "en": "90 days"
+  },
+  "settings.mailStore.period.y1": {
+   "de": "1 Jahr",
+   "en": "1 year"
+  },
+  "settings.mailStore.period.all": {
+   "de": "Alles",
+   "en": "All"
+  },
+  "settings.mailStore.attachments": {
+   "de": "Anhänge lokal",
+   "en": "Attachments stored locally"
+  },
+  "settings.mailStore.limit": {
+   "de": "Obergrenze",
+   "en": "Limit"
+  },
+  "settings.mailStore.limit.gb1": {
+   "de": "1 GB",
+   "en": "1 GB"
+  },
+  "settings.mailStore.limit.gb5": {
+   "de": "5 GB",
+   "en": "5 GB"
+  },
+  "settings.mailStore.limit.gb10": {
+   "de": "10 GB",
+   "en": "10 GB"
+  },
+  "settings.mailStore.limit.gb25": {
+   "de": "25 GB",
+   "en": "25 GB"
+  },
+  "settings.mailStore.limit.none": {
+   "de": "Keine",
+   "en": "None"
+  },
+  "settings.mailStore.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "settings.mailStore.folder.custom": {
+   "de": "Eigener Ordner",
+   "en": "Custom folder"
+  },
+  "settings.toast.mailStoreMove": {
+   "de": "Ablage konnte nicht verschoben werden.",
+   "en": "Could not move the local storage."
+  },
+  "hint.inlet.unknown": {
+   "de": "Unbekannt",
+   "en": "Unknown"
+  },
+  "hint.key.failed": {
+   "de": "Keine Antwort",
+   "en": "No response"
+  },
+  "hint.key.fields.invalid": {
+   "de": "Angaben ungültig",
+   "en": "Invalid details"
+  },
+  "hint.key.rejected": {
+   "de": "Schlüssel abgelehnt",
+   "en": "Key rejected"
+  },
+  "hint.keychain.unreadable": {
+   "de": "Schlüsselbund unlesbar",
+   "en": "Keychain unreadable"
+  },
+  "hint.keychain.unwritable": {
+   "de": "Schlüsselbund Fehler",
+   "en": "Keychain error"
+  },
+  "hint.port.unknown": {
+   "de": "Unbekannt",
+   "en": "Unknown"
+  },
+  "hint.provider.failed": {
+   "de": "Fehler",
+   "en": "Error"
+  },
+  "hint.provider.unknown": {
+   "de": "Unbekannt",
+   "en": "Unknown"
+  },
+  "hint.signin.expired": {
+   "de": "Anmeldung abgelaufen",
+   "en": "Sign-in expired"
+  },
+  "settings.access.browser": {
+   "de": "Anmeldung im Browser",
+   "en": "Browser sign-in"
+  },
+  "settings.access.company": {
+   "de": "{1} · für die Firma",
+   "en": "{1} · for the company"
+  },
+  "settings.access.emailKey": {
+   "de": "E-Mail und Schlüssel",
+   "en": "Email and key"
+  },
+  "settings.access.key": {
+   "de": "Schlüssel",
+   "en": "Keys"
+  },
+  "settings.access.password": {
+   "de": "Benutzer und Passwort",
+   "en": "User and password"
+  },
+  "settings.access.personal": {
+   "de": "{1} · persönlich",
+   "en": "{1} · personal"
+  },
+  "settings.account.show": {
+   "de": "Angezeigt als",
+   "en": "Shown as"
+  },
+  "settings.account.show.own": {
+   "de": "Eigener Name",
+   "en": "Own name"
+  },
+  "settings.accounts.head": {
+   "de": "Postfächer",
+   "en": "Mailboxes"
+  },
+  "settings.accounts.none.title": {
+   "de": "Noch kein Mail-Konto.",
+   "en": "No mail account yet."
+  },
+  "settings.action.connect": {
+   "de": "Verbinden",
+   "en": "Connect"
+  },
+  "settings.action.disconnect": {
+   "de": "Trennen",
+   "en": "Disconnect"
+  },
+  "settings.action.foldColumn": {
+   "de": "Spalte falten",
+   "en": "Collapse Column"
+  },
+  "settings.action.more": {
+   "de": "Mehr",
+   "en": "More"
+  },
+  "settings.action.reconnect": {
+   "de": "Erneut verbinden",
+   "en": "Reconnect"
+  },
+  "settings.action.reenter": {
+   "de": "Neu eintragen",
+   "en": "Enter Again"
+  },
+  "settings.appearance.dark": {
+   "de": "Dunkel",
+   "en": "Dark"
+  },
+  "settings.appearance.foreign": {
+   "de": "Fremde Inhalte",
+   "en": "Remote content"
+  },
+  "settings.appearance.foreign.value": {
+   "de": "Immer hell",
+   "en": "Always light"
+  },
+  "settings.appearance.label": {
+   "de": "Erscheinung",
+   "en": "Appearance"
+  },
+  "settings.appearance.light": {
+   "de": "Hell",
+   "en": "Light"
+  },
+  "settings.appearance.system": {
+   "de": "Automatisch",
+   "en": "Automatic"
+  },
+  "settings.cadence.hour1": {
+   "de": "Jede Stunde",
+   "en": "Every hour"
+  },
+  "settings.cadence.manual": {
+   "de": "Manuell",
+   "en": "Manual"
+  },
+  "settings.cadence.minute1": {
+   "de": "Jede Minute",
+   "en": "Every minute"
+  },
+  "settings.cadence.minutes15": {
+   "de": "Alle 15 Minuten",
+   "en": "Every 15 minutes"
+  },
+  "settings.cadence.minutes30": {
+   "de": "Alle 30 Minuten",
+   "en": "Every 30 minutes"
+  },
+  "settings.cadence.minutes5": {
+   "de": "Alle 5 Minuten",
+   "en": "Every 5 minutes"
+  },
+  "settings.cadence.off": {
+   "de": "Aus",
+   "en": "Off"
+  },
+  "settings.cadence.seconds30": {
+   "de": "Alle 30 Sekunden",
+   "en": "Every 30 seconds"
+  },
+  "settings.company.row.address": {
+   "de": "Anschrift",
+   "en": "Address"
+  },
+  "settings.company.row.mail": {
+   "de": "Mail",
+   "en": "Email"
+  },
+  "settings.company.row.name": {
+   "de": "Firma",
+   "en": "Company"
+  },
+  "settings.company.row.phone": {
+   "de": "Telefon",
+   "en": "Phone"
+  },
+  "settings.company.row.web": {
+   "de": "Web",
+   "en": "Web"
+  },
+  "settings.confirm.hold": {
+   "de": "Halten zum {1}",
+   "en": "Hold to {1}"
+  },
+  "settings.contacts.add": {
+   "de": "Hinzufügen",
+   "en": "Add"
+  },
+  "settings.contacts.address": {
+   "de": "Adresse",
+   "en": "Address"
+  },
+  "settings.contacts.done": {
+   "de": "Fertig",
+   "en": "Done"
+  },
+  "settings.contacts.edit": {
+   "de": "Bearbeiten",
+   "en": "Edit"
+  },
+  "settings.contacts.keep": {
+   "de": "Sichern",
+   "en": "Save"
+  },
+  "settings.contacts.name": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "settings.contacts.new": {
+   "de": "Neuer Kontakt",
+   "en": "New Contact"
+  },
+  "settings.contacts.noAddress": {
+   "de": "Adresse fehlt",
+   "en": "Address missing"
+  },
+  "settings.contacts.remove": {
+   "de": "Entfernen",
+   "en": "Remove"
+  },
+  "settings.contacts.suggested": {
+   "de": "Vorgeschlagen · aus Absendern",
+   "en": "Suggested · from senders"
+  },
+  "settings.contacts.unnamed": {
+   "de": "Ohne Namen",
+   "en": "No name"
+  },
+  "settings.disconnect.ask": {
+   "de": "{1} trennen?",
+   "en": "Disconnect {1}?"
+  },
+  "settings.disconnect.text": {
+   "de": "Die App nutzt {1} danach nicht mehr.",
+   "en": "The app will no longer use {1}."
+  },
+  "settings.failed.body": {
+   "de": "Der Assistent bleibt aus, bis die Verbindung wieder steht.",
+   "en": "The assistant stays off until the connection is back."
+  },
+  "settings.failed.title": {
+   "de": "Fehler · {1}",
+   "en": "Error · {1}"
+  },
+  "settings.failed.unknown": {
+   "de": "Keine Antwort",
+   "en": "No response"
+  },
+  "settings.folders.data": {
+   "de": "Projektdaten",
+   "en": "Project data"
+  },
+  "settings.folders.projects": {
+   "de": "Projektordner",
+   "en": "Project folder"
+  },
+  "settings.folders.templates": {
+   "de": "Vorlagen",
+   "en": "Templates"
+  },
+  "settings.group.company": {
+   "de": "Firma",
+   "en": "Company"
+  },
+  "settings.group.connections": {
+   "de": "Verbindungen",
+   "en": "Connections"
+  },
+  "settings.group.me": {
+   "de": "Ich",
+   "en": "Me"
+  },
+  "settings.group.protection": {
+   "de": "Schutz und System",
+   "en": "Protection and System"
+  },
+  "settings.hold.remove": {
+   "de": "Halten zum Entfernen",
+   "en": "Hold to remove"
+  },
+  "settings.identity.account": {
+   "de": "Konto",
+   "en": "Account"
+  },
+  "settings.identity.birthdays": {
+   "de": "Geburtstag im Team zeigen",
+   "en": "Show team birthdays"
+  },
+  "settings.identity.code": {
+   "de": "Kürzel",
+   "en": "Initials"
+  },
+  "settings.identity.name": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "settings.identity.phone": {
+   "de": "Telefon",
+   "en": "Phone"
+  },
+  "settings.identity.role": {
+   "de": "Rolle",
+   "en": "Role"
+  },
+  "settings.identity.signOut": {
+   "de": "Auf diesem Mac abmelden",
+   "en": "Sign out on this Mac"
+  },
+  "settings.identity.signOut.action": {
+   "de": "Abmelden",
+   "en": "Sign Out"
+  },
+  "settings.imprint.row.author": {
+   "de": "Urheber",
+   "en": "Author"
+  },
+  "settings.imprint.row.rights": {
+   "de": "Rechte",
+   "en": "Rights"
+  },
+  "settings.imprint.row.signature": {
+   "de": "Signatur",
+   "en": "Signature"
+  },
+  "settings.label.branch": {
+   "de": "Zweig",
+   "en": "Branch"
+  },
+  "settings.label.database": {
+   "de": "Datenbank",
+   "en": "Database"
+  },
+  "settings.label.diagnosis": {
+   "de": "Diagnose",
+   "en": "Diagnostics"
+  },
+  "settings.label.version": {
+   "de": "Version",
+   "en": "Version"
+  },
+  "settings.link.connected": {
+   "de": "Verbunden",
+   "en": "Connected"
+  },
+  "settings.link.connecting": {
+   "de": "Verbindet …",
+   "en": "Connecting …"
+  },
+  "settings.link.failed": {
+   "de": "Fehler",
+   "en": "Error"
+  },
+  "settings.link.notConnected": {
+   "de": "Nicht verbunden",
+   "en": "Not connected"
+  },
+  "settings.link.unreadable": {
+   "de": "Schlüsselbund nicht lesbar",
+   "en": "Keychain unreadable"
+  },
+  "settings.link.working": {
+   "de": "Gleicht ab …",
+   "en": "Syncing …"
+  },
+  "settings.lock.after": {
+   "de": "Sperren nach",
+   "en": "Lock after"
+  },
+  "settings.lock.delay.immediately": {
+   "de": "Sofort",
+   "en": "Immediately"
+  },
+  "settings.lock.delay.minute1": {
+   "de": "1 Minute",
+   "en": "1 minute"
+  },
+  "settings.lock.delay.minutes15": {
+   "de": "15 Minuten Pause",
+   "en": "15 minutes idle"
+  },
+  "settings.lock.delay.minutes5": {
+   "de": "5 Minuten Pause",
+   "en": "5 minutes idle"
+  },
+  "settings.lock.label": {
+   "de": "App-Sperre",
+   "en": "App lock"
+  },
+  "settings.note.checked": {
+   "de": "Beim Anbieter geprüft · {1}",
+   "en": "Checked with provider · {1}"
+  },
+  "settings.note.failed": {
+   "de": "Letzter Fehler {1} · letzter Erfolg {2}",
+   "en": "Last error {1} · last success {2}"
+  },
+  "settings.note.failedOnly": {
+   "de": "Letzter Fehler {1}",
+   "en": "Last error {1}"
+  },
+  "settings.note.signingIn": {
+   "de": "Anmeldung läuft",
+   "en": "Signing in"
+  },
+  "settings.privacy.assistantOff": {
+   "de": "Assistent ganz aus",
+   "en": "Turn off assistant completely"
+  },
+  "settings.privacy.categories": {
+   "de": "Freigaben für den Assistenten",
+   "en": "Assistant permissions"
+  },
+  "settings.privacy.category.calendar": {
+   "de": "Kalender",
+   "en": "Calendar"
+  },
+  "settings.privacy.category.catalogCalculation": {
+   "de": "Kataloge und Kalkulation",
+   "en": "Catalogs and calculation"
+  },
+  "settings.privacy.category.chat": {
+   "de": "Gesprächsverlauf",
+   "en": "Chat history"
+  },
+  "settings.privacy.category.clickUp": {
+   "de": "Aufgaben (ClickUp)",
+   "en": "Tasks (ClickUp)"
+  },
+  "settings.privacy.category.contacts": {
+   "de": "Kontakte",
+   "en": "Contacts"
+  },
+  "settings.privacy.category.drive": {
+   "de": "Dateien (Drive)",
+   "en": "Files (Drive)"
+  },
+  "settings.privacy.category.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "settings.privacy.category.notes": {
+   "de": "Notizen",
+   "en": "Notes"
+  },
+  "settings.privacy.category.studioKnowledge": {
+   "de": "Studiowissen",
+   "en": "Studio knowledge"
+  },
+  "settings.privacy.category.tasks": {
+   "de": "Aufgaben",
+   "en": "Tasks"
+  },
+  "settings.privacy.category.time": {
+   "de": "Zeiterfassung (Clockodo)",
+   "en": "Time tracking (Clockodo)"
+  },
+  "settings.privacy.chatFiles": {
+   "de": "Dateien im Chat",
+   "en": "Files in chat"
+  },
+  "settings.privacy.images": {
+   "de": "Bilder in Mails laden",
+   "en": "Load images in messages"
+  },
+  "settings.row.access": {
+   "de": "Anmeldung",
+   "en": "Sign-in"
+  },
+  "settings.row.state": {
+   "de": "Zustand",
+   "en": "Status"
+  },
+  "settings.section.appearance": {
+   "de": "Darstellung",
+   "en": "Appearance"
+  },
+  "settings.section.appearance.detail": {
+   "de": "Erscheinung, Startansicht, App-Sperre",
+   "en": "Appearance, start view, app lock"
+  },
+  "settings.section.companyData": {
+   "de": "Firmendaten",
+   "en": "Company Data"
+  },
+  "settings.section.companyData.detail": {
+   "de": "Firma, Anschrift, Kontakt",
+   "en": "Company, address, contact"
+  },
+  "settings.section.contacts": {
+   "de": "Kontakte",
+   "en": "Contacts"
+  },
+  "settings.section.identity": {
+   "de": "Identität",
+   "en": "Identity"
+  },
+  "settings.section.identity.detail": {
+   "de": "Name, Rolle, Kürzel im Team",
+   "en": "Name, role, initials in the team"
+  },
+  "settings.section.imprint": {
+   "de": "Impressum",
+   "en": "Imprint"
+  },
+  "settings.section.imprint.detail": {
+   "de": "Urheber, Rechte, Signatur",
+   "en": "Author, rights, signature"
+  },
+  "settings.section.keyInventory": {
+   "de": "Schlüssel-Inventar",
+   "en": "Key Inventory"
+  },
+  "settings.section.privacy": {
+   "de": "Datenschutz",
+   "en": "Privacy"
+  },
+  "settings.section.system": {
+   "de": "System",
+   "en": "System"
+  },
+  "settings.section.system.detail": {
+   "de": "Version, Build, Datenbank",
+   "en": "Version, build, database"
+  },
+  "settings.section.templates": {
+   "de": "Vorlagen",
+   "en": "Templates"
+  },
+  "settings.section.templates.detail": {
+   "de": "Noch keine Vorlage",
+   "en": "No template yet"
+  },
+  "settings.service.airtable.area.projects": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
+  "settings.service.airtable.extra.cache": {
+   "de": "Zwischenspeicher",
+   "en": "Cache"
+  },
+  "settings.service.airtable.field.base": {
+   "de": "Base",
+   "en": "Base"
+  },
+  "settings.service.airtable.field.token": {
+   "de": "Zugriffsschlüssel",
+   "en": "Access key"
+  },
+  "settings.service.airtable.name": {
+   "de": "Airtable",
+   "en": "Airtable"
+  },
+  "settings.service.claude.field.key": {
+   "de": "Schlüssel",
+   "en": "Keys"
+  },
+  "settings.service.claude.field.model": {
+   "de": "Modell",
+   "en": "Model"
+  },
+  "settings.service.claude.name": {
+   "de": "Claude",
+   "en": "Claude"
+  },
+  "settings.service.claude.use": {
+   "de": "Assistent",
+   "en": "Assistant"
+  },
+  "settings.service.clickup.area.phases": {
+   "de": "Phasen",
+   "en": "Phases"
+  },
+  "settings.service.clickup.area.taskFields": {
+   "de": "Aufgabenfelder",
+   "en": "Task fields"
+  },
+  "settings.service.clickup.field.token": {
+   "de": "Zugriffsschlüssel",
+   "en": "Access key"
+  },
+  "settings.service.clickup.name": {
+   "de": "ClickUp",
+   "en": "ClickUp"
+  },
+  "settings.service.clickup.use": {
+   "de": "Aufgaben",
+   "en": "Tasks"
+  },
+  "settings.service.clockodo.field.email": {
+   "de": "E-Mail",
+   "en": "Email"
+  },
+  "settings.service.clockodo.field.key": {
+   "de": "Schlüssel",
+   "en": "Keys"
+  },
+  "settings.service.clockodo.field.user": {
+   "de": "Clockodo-Nutzer",
+   "en": "Clockodo user"
+  },
+  "settings.service.clockodo.name": {
+   "de": "Clockodo",
+   "en": "Clockodo"
+  },
+  "settings.service.clockodo.use": {
+   "de": "Zeiten",
+   "en": "Time entries"
+  },
+  "settings.service.dhlship.field.billing": {
+   "de": "Abrechnungsnummer",
+   "en": "Billing number"
+  },
+  "settings.service.dhlship.field.key": {
+   "de": "Schlüssel",
+   "en": "Keys"
+  },
+  "settings.service.dhlship.field.password": {
+   "de": "Passwort",
+   "en": "Password"
+  },
+  "settings.service.dhlship.field.secret": {
+   "de": "Geheimnis",
+   "en": "Secret"
+  },
+  "settings.service.dhlship.field.sender": {
+   "de": "Absender",
+   "en": "Sender"
+  },
+  "settings.service.dhlship.field.user": {
+   "de": "Benutzer",
+   "en": "User"
+  },
+  "settings.service.dhlship.name": {
+   "de": "DHL Versand",
+   "en": "DHL Shipping"
+  },
+  "settings.service.dhlship.use": {
+   "de": "Etiketten erstellen",
+   "en": "Create labels"
+  },
+  "settings.service.google.area.contacts": {
+   "de": "Kontakte",
+   "en": "Contacts"
+  },
+  "settings.service.google.area.files": {
+   "de": "Dateien",
+   "en": "Files"
+  },
+  "settings.service.google.area.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "settings.service.google.extra.driveFolders": {
+   "de": "Drive-Ordner der Projekte",
+   "en": "Project Drive folders"
+  },
+  "settings.service.google.name": {
+   "de": "Google",
+   "en": "Google"
+  },
+  "settings.service.google.use": {
+   "de": "Mail, Dateien, Kalender, Kontakte",
+   "en": "Mail, files, calendar, contacts"
+  },
+  "settings.service.group.company": {
+   "de": "Firma",
+   "en": "Company"
+  },
+  "settings.service.group.personal": {
+   "de": "Persönlich",
+   "en": "Personal"
+  },
+  "settings.service.happa.field.key": {
+   "de": "Schlüssel",
+   "en": "Keys"
+  },
+  "settings.service.happa.name": {
+   "de": "Happa Happa",
+   "en": "Happa Happa"
+  },
+  "settings.service.happa.use": {
+   "de": "Speiseplan",
+   "en": "Meal plan"
+  },
+  "settings.service.mailaccounts.name": {
+   "de": "Mail-Konten",
+   "en": "Mail Accounts"
+  },
+  "settings.service.sevdesk.field.token": {
+   "de": "Zugriffsschlüssel",
+   "en": "Access key"
+  },
+  "settings.service.sevdesk.name": {
+   "de": "sevDesk",
+   "en": "sevDesk"
+  },
+  "settings.start.label": {
+   "de": "Beim Öffnen",
+   "en": "On launch"
+  },
+  "settings.start.lastOpen": {
+   "de": "Zuletzt offen",
+   "en": "Last Opened"
+  },
+  "settings.start.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "settings.start.settings": {
+   "de": "Einstellungen",
+   "en": "Settings"
+  },
+  "settings.sync.head": {
+   "de": "Abgleich",
+   "en": "Sync"
+  },
+  "settings.sync.last": {
+   "de": "Letzter Abgleich {1}",
+   "en": "Last sync {1}"
+  },
+  "settings.sync.never": {
+   "de": "Noch nicht abgeglichen",
+   "en": "Not synced yet"
+  },
+  "settings.sync.now": {
+   "de": "Jetzt abgleichen",
+   "en": "Sync now"
+  },
+  "settings.system.branch.format": {
+   "de": "{1} · {2}",
+   "en": "{1} · {2}"
+  },
+  "settings.system.copy": {
+   "de": "Kopieren",
+   "en": "Copy"
+  },
+  "settings.system.version.format": {
+   "de": "{1} ({2})",
+   "en": "{1} ({2})"
+  },
+  "settings.templates.none": {
+   "de": "Noch keine Vorlage.",
+   "en": "No template yet."
+  },
+  "settings.tiles.integrations": {
+   "de": "Integrationen",
+   "en": "Integrations"
+  },
+  "settings.tiles.keys": {
+   "de": "Schlüssel",
+   "en": "Keys"
+  },
+  "settings.toast.copied": {
+   "de": "In die Zwischenablage kopiert",
+   "en": "Copied to clipboard"
+  },
+  "settings.unreadable.body": {
+   "de": "Der Schlüssel ist gespeichert, die App kommt nicht an ihn heran. Einmal neu eintragen.",
+   "en": "The key is stored, but the app can’t access it. Enter it once more."
+  },
+  "settings.unreadable.title": {
+   "de": "Der Schlüsselbund kann nicht gelesen werden.",
+   "en": "The keychain can’t be read."
+  },
+  "settings.value.default": {
+   "de": "Standard",
+   "en": "Default"
+  },
+  "settings.value.empty": {
+   "de": "Nicht eingetragen",
+   "en": "Not entered"
+  },
+  "settings.value.masked": {
+   "de": "••••••••••••",
+   "en": "••••••••••••"
+  },
+  "text.settings.action.addAccount": {
+   "de": "Konto hinzufügen",
+   "en": "Add Account"
+  },
+  "text.settings.action.check": {
+   "de": "Prüfen",
+   "en": "Check"
+  },
+  "settings.account.email": {
+   "de": "E-Mail-Adresse",
+   "en": "Email Address"
+  },
+  "settings.account.continue": {
+   "de": "Fortfahren",
+   "en": "Continue"
+  },
+  "settings.account.providerOther": {
+   "de": "Anderer Anbieter",
+   "en": "Other Provider"
+  },
+  "settings.account.searching": {
+   "de": "Server werden gesucht",
+   "en": "Looking up servers"
+  },
+  "settings.account.found": {
+   "de": "Server gefunden",
+   "en": "Servers found"
+  },
+  "settings.account.foundText": {
+   "de": "Eingang und Ausgang für {1}.",
+   "en": "Incoming and outgoing for {1}."
+  },
+  "settings.account.notFound": {
+   "de": "Keine Server gefunden",
+   "en": "No servers found"
+  },
+  "settings.account.notFoundText": {
+   "de": "Bitte Server eintragen.",
+   "en": "Please enter the servers."
+  },
+  "settings.account.kind": {
+   "de": "Kontotyp",
+   "en": "Account Type"
+  },
+  "settings.account.needAddress": {
+   "de": "Bitte eine E-Mail-Adresse eintragen.",
+   "en": "Please enter an email address."
+  },
+  "settings.account.fullName": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "settings.account.signIn": {
+   "de": "Anmelden",
+   "en": "Sign In"
+  },
+  "settings.account.back": {
+   "de": "Zurück",
+   "en": "Back"
+  },
+  "settings.mail.compose": {
+   "de": "Verfassen",
+   "en": "Composing"
+  },
+  "settings.mail.undoSend": {
+   "de": "Senden widerrufen",
+   "en": "Undo Send"
+  },
+  "settings.mail.undoOff": {
+   "de": "Aus",
+   "en": "Off"
+  },
+  "settings.mail.undoSeconds": {
+   "de": "{1} s",
+   "en": "{1} s"
+  },
+  "settings.identity.retire": {
+   "de": "Nutzerkonto stilllegen",
+   "en": "Retire User Account"
+  },
+  "settings.identity.retire.sub": {
+   "de": "Zieht die Freigabe von ALFA_OS bei Google zurück und löscht alle Schlüssel auf diesem Mac. Mails und Einstellungen bleiben.",
+   "en": "Withdraws ALFA_OS’s access at Google and deletes all keys on this Mac. Mail and settings stay."
+  },
+  "settings.identity.retire.action": {
+   "de": "Stilllegen",
+   "en": "Retire"
+  },
+  "settings.retire.question": {
+   "de": "Stilllegen?",
+   "en": "Retire?"
+  },
+  "settings.retire.done": {
+   "de": "Stillgelegt · die App startet neu",
+   "en": "Retired · the app restarts"
+  }
+ }
+}

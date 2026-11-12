@@ -1,0 +1,85 @@
+{
+ "_rule": "Keys used by the Google module; text is resolved by the app.",
+ "keys": {
+  "google.drive.type.document": {
+   "de": "Google Doc",
+   "en": "Google Doc"
+  },
+  "google.drive.type.file": {
+   "de": "Datei",
+   "en": "File"
+  },
+  "google.drive.type.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "google.drive.type.image": {
+   "de": "Bild",
+   "en": "Image"
+  },
+  "google.drive.type.pdf": {
+   "de": "PDF-Dokument",
+   "en": "PDF document"
+  },
+  "google.drive.type.presentation": {
+   "de": "Google Slides",
+   "en": "Google Slides"
+  },
+  "google.drive.type.sheet": {
+   "de": "Google Sheets",
+   "en": "Google Sheets"
+  },
+  "google.oauth.accepted": {
+   "de": "Google-Anmeldung übernommen",
+   "en": "Google sign-in accepted"
+  },
+  "google.oauth.unreadable": {
+   "de": "Google-Anmeldung nicht lesbar",
+   "en": "Google sign-in not readable"
+  },
+  "google.offer.type.depositInvoice": {
+   "de": "Abschlagsrechnungen",
+   "en": "Deposit invoices"
+  },
+  "google.offer.type.finalInvoice": {
+   "de": "Schlussrechnungen",
+   "en": "Final invoices"
+  },
+  "google.offer.type.incomingOffer": {
+   "de": "Eingehende Angebote",
+   "en": "Incoming offers"
+  },
+  "google.offer.type.offer": {
+   "de": "Angebote",
+   "en": "Offers"
+  },
+  "google.offer.type.orderConfirmation": {
+   "de": "Aufträge",
+   "en": "Orders"
+  },
+  "google.offer.type.other": {
+   "de": "Sonstige Dokumente",
+   "en": "Other documents"
+  },
+  "google.offer.type.purchaseOrder": {
+   "de": "Bestellungen",
+   "en": "Purchase orders"
+  },
+  "hint.google.grant": {
+   "de": "Anmeldung fehlgeschlagen",
+   "en": "Sign-in failed"
+  },
+  "hint.google.labels": {
+   "de": "Ordner unlesbar",
+   "en": "Folders unreadable"
+  },
+  "hint.google.token": {
+   "de": "Token Fehler",
+   "en": "Token error"
+  },
+  "hint.google.userinfo": {
+   "de": "Konto unlesbar",
+   "en": "Account unreadable"
+  }
+ }
+}
