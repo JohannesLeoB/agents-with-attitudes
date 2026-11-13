@@ -1,4 +1,5 @@
 import AppKit
+import Chrome
 import Design
 import QuickLookUI
 import Shell

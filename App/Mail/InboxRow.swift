@@ -1,4 +1,5 @@
 import AppKit
+import Chrome
 import Core
 import Design
 import Mail

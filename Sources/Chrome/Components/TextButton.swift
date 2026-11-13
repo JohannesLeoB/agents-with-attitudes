@@ -3,7 +3,7 @@ import Design
 import Shell
 import SwiftUI
 
-enum TextButtonKind {
+public enum TextButtonKind {
     case accent
     case neutral
     case signal
@@ -13,23 +13,37 @@ enum TextButtonKind {
     case inverse
 }
 
-enum TextButtonSize {
+public enum TextButtonSize {
     case regular
     case compact
 }
 
-struct TextButton<Glyph: View>: View {
+public struct TextButton<Glyph: View>: View {
     @Environment(\.appearance) private var appearance
     let label: Text
-    var kind = TextButtonKind.neutral
-    var size = TextButtonSize.regular
-    var disabled = false
-    var pressed = true
-    var truncates = false
-    var plate: KeyPath<Colors, ColorValue>?
+    let kind: TextButtonKind
+    let size: TextButtonSize
+    let disabled: Bool
+    let pressed: Bool
+    let truncates: Bool
+    let plate: KeyPath<Colors, ColorValue>?
     let action: () -> Void
-    @ViewBuilder let glyph: Glyph
+    let glyph: Glyph
     @State private var hovering = false
+
+    public init(label: Text, kind: TextButtonKind = .neutral, size: TextButtonSize = .regular, disabled: Bool = false,
+                pressed: Bool = true, truncates: Bool = false, plate: KeyPath<Colors, ColorValue>? = nil,
+                action: @escaping () -> Void, @ViewBuilder glyph: () -> Glyph) {
+        self.label = label
+        self.kind = kind
+        self.size = size
+        self.disabled = disabled
+        self.pressed = pressed
+        self.truncates = truncates
+        self.plate = plate
+        self.action = action
+        self.glyph = glyph()
+    }
 
     private var fill: Color {
         if let plate { return appearance.color(plate) }
@@ -73,7 +87,7 @@ struct TextButton<Glyph: View>: View {
         CGFloat(size == .regular ? Tokens.Spacing.step28 : Tokens.Size.chipHeight)
     }
 
-    var body: some View {
+    public var body: some View {
         Button(action: action) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 glyph
@@ -98,39 +112,63 @@ struct TextButton<Glyph: View>: View {
 }
 
 extension TextButton where Glyph == EmptyView {
-    init(label: Text, kind: TextButtonKind = .neutral, size: TextButtonSize = .regular, disabled: Bool = false, pressed: Bool = true,
-         truncates: Bool = false, plate: KeyPath<Colors, ColorValue>? = nil, action: @escaping () -> Void) {
+    public init(label: Text, kind: TextButtonKind = .neutral, size: TextButtonSize = .regular, disabled: Bool = false, pressed: Bool = true,
+                truncates: Bool = false, plate: KeyPath<Colors, ColorValue>? = nil, action: @escaping () -> Void) {
         self.init(label: label, kind: kind, size: size, disabled: disabled, pressed: pressed, truncates: truncates, plate: plate,
                   action: action) { EmptyView() }
     }
 }
 
-enum SymbolHover {
+public enum SymbolHover {
     case ring
     case fill
     case tint
     case none
 }
 
-struct SymbolButton: View {
+public struct SymbolButton: View {
     @Environment(\.appearance) private var appearance
     let help: String
     let glyph: Icon
-    var selected = false
-    var disabled = false
-    var dimmed: Bool?
-    var side = Tokens.Size.symbolSize
-    var glyphSize = SheetValues.iconSize
-    var tone: KeyPath<Colors, ColorValue>? = \.inkTertiary
-    var hoverTone: KeyPath<Colors, ColorValue>? = \.ink
-    var ringed = true
-    var plate: KeyPath<Colors, ColorValue>?
-    var ringTone: KeyPath<Colors, ColorValue> = \.lineStrong
-    var hover = SymbolHover.ring
-    var hoverFill: KeyPath<Colors, ColorValue> = \.hover
-    var pressed = true
+    let selected: Bool
+    let disabled: Bool
+    let dimmed: Bool?
+    let side: Double
+    let glyphSize: Double
+    let tone: KeyPath<Colors, ColorValue>?
+    let hoverTone: KeyPath<Colors, ColorValue>?
+    let ringed: Bool
+    let plate: KeyPath<Colors, ColorValue>?
+    let ringTone: KeyPath<Colors, ColorValue>
+    let hover: SymbolHover
+    let hoverFill: KeyPath<Colors, ColorValue>
+    let pressed: Bool
     let action: () -> Void
     @State private var hovering = false
+
+    public init(help: String, glyph: Icon, selected: Bool = false, disabled: Bool = false, dimmed: Bool? = nil,
+                side: Double = Tokens.Size.symbolSize, glyphSize: Double = SheetValues.iconSize,
+                tone: KeyPath<Colors, ColorValue>? = \.inkTertiary, hoverTone: KeyPath<Colors, ColorValue>? = \.ink,
+                ringed: Bool = true, plate: KeyPath<Colors, ColorValue>? = nil, ringTone: KeyPath<Colors, ColorValue> = \.lineStrong,
+                hover: SymbolHover = .ring, hoverFill: KeyPath<Colors, ColorValue> = \.hover, pressed: Bool = true,
+                action: @escaping () -> Void) {
+        self.help = help
+        self.glyph = glyph
+        self.selected = selected
+        self.disabled = disabled
+        self.dimmed = dimmed
+        self.side = side
+        self.glyphSize = glyphSize
+        self.tone = tone
+        self.hoverTone = hoverTone
+        self.ringed = ringed
+        self.plate = plate
+        self.ringTone = ringTone
+        self.hover = hover
+        self.hoverFill = hoverFill
+        self.pressed = pressed
+        self.action = action
+    }
 
     private var live: Bool { hovering && !disabled }
 
@@ -152,7 +190,7 @@ struct SymbolButton: View {
         return ringed ? appearance.color(ringTone) : nil
     }
 
-    var body: some View {
+    public var body: some View {
         Button(action: action) {
             Glyph(glyph, size: glyphSize)
                 .frame(width: CGFloat(side), height: CGFloat(side))
@@ -172,18 +210,18 @@ struct SymbolButton: View {
     }
 }
 
-struct Glyph: View {
+public struct Glyph: View {
     let glyph: Icon
-    var size = SheetValues.iconSize
-    var stroke = SheetValues.iconStroke
+    let size: Double
+    let stroke: Double
 
-    init(_ glyph: Icon, size: Double = SheetValues.iconSize, stroke: Double = SheetValues.iconStroke) {
+    public init(_ glyph: Icon, size: Double = SheetValues.iconSize, stroke: Double = SheetValues.iconStroke) {
         self.glyph = glyph
         self.size = size
         self.stroke = stroke
     }
 
-    var body: some View {
+    public var body: some View {
         GlyphOutline(glyph: glyph)
             .stroke(style: StrokeStyle(lineWidth: CGFloat(stroke * size / SheetValues.iconBox), lineCap: .round, lineJoin: .round))
             .frame(width: CGFloat(size), height: CGFloat(size))
@@ -191,19 +229,23 @@ struct Glyph: View {
 }
 
 extension Glyph {
-    static func small(_ glyph: Icon) -> Glyph {
+    public static func small(_ glyph: Icon) -> Glyph {
         Glyph(glyph, size: SheetValues.smallIcon, stroke: SheetValues.smallIconStroke)
     }
 
-    static func tiny(_ glyph: Icon) -> Glyph {
+    public static func tiny(_ glyph: Icon) -> Glyph {
         Glyph(glyph, size: SheetValues.tinyIcon, stroke: SheetValues.tinyIconStroke)
     }
 }
 
-struct GlyphOutline: Shape {
+public struct GlyphOutline: Shape {
     let glyph: Icon
 
-    func path(in rect: CGRect) -> Path {
+    public init(glyph: Icon) {
+        self.glyph = glyph
+    }
+
+    public func path(in rect: CGRect) -> Path {
         let scale = rect.width / CGFloat(SheetValues.iconBox)
         func point(_ x: Double, _ y: Double) -> CGPoint {
             CGPoint(x: rect.minX + CGFloat(x) * scale, y: rect.minY + CGFloat(y) * scale)
@@ -222,10 +264,14 @@ struct GlyphOutline: Shape {
     }
 }
 
-struct PressScaleButtonStyle: ButtonStyle {
+public struct PressScaleButtonStyle: ButtonStyle {
     let scale: Double
 
-    func makeBody(configuration: Configuration) -> some View {
+    public init(scale: Double) {
+        self.scale = scale
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? CGFloat(scale) : 1)
     }

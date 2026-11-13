@@ -1,4 +1,5 @@
 import AppKit
+import Chrome
 import Core
 import Design
 import Shell
@@ -81,6 +82,7 @@ struct Frame: View {
         .ignoresSafeArea(edges: [.horizontal, .bottom])
         .environment(\.appearance, appearance)
         .environment(\.session, session)
+        .environment(\.desk, session.desk)
     }
 
     nonisolated static let space = "shell"

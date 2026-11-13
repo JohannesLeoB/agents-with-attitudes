@@ -64,6 +64,8 @@ targets:
         product: Clockodo
       - package: ALFA
         product: Shipping
+      - package: ALFA
+        product: Chrome
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johannesleoberger.alfaos

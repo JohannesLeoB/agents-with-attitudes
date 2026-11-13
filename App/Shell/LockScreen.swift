@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import Chrome
 import Design
 import Shell
 import SwiftUI
@@ -89,17 +90,6 @@ private struct LockButton: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(PressScaleButtonStyle(scale: Tokens.Scale.pressButton))
-    }
-}
-
-private struct AppLockedKey: EnvironmentKey {
-    static let defaultValue = false
-}
-
-extension EnvironmentValues {
-    var appLocked: Bool {
-        get { self[AppLockedKey.self] }
-        set { self[AppLockedKey.self] = newValue }
     }
 }
 

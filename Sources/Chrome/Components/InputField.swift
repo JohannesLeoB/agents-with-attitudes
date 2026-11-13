@@ -1,16 +1,26 @@
 import Design
 import SwiftUI
 
-struct InputField<Trailing: View>: View {
+public struct InputField<Trailing: View>: View {
     @Environment(\.appearance) private var appearance
     @Binding var text: String
     let placeholder: Text?
     let labelKey: String
-    var secret = false
-    var focus: FocusState<Bool>.Binding?
-    @ViewBuilder let trailing: Trailing
+    let secret: Bool
+    let focus: FocusState<Bool>.Binding?
+    let trailing: Trailing
 
-    var body: some View {
+    public init(text: Binding<String>, placeholder: Text?, labelKey: String, secret: Bool = false,
+                focus: FocusState<Bool>.Binding? = nil, @ViewBuilder trailing: () -> Trailing) {
+        self._text = text
+        self.placeholder = placeholder
+        self.labelKey = labelKey
+        self.secret = secret
+        self.focus = focus
+        self.trailing = trailing()
+    }
+
+    public var body: some View {
         FieldLayout {
             field
             trailing
@@ -69,17 +79,22 @@ private struct FieldLayout: Layout {
 }
 
 extension InputField where Trailing == EmptyView {
-    init(text: Binding<String>, placeholder: Text?, labelKey: String, secret: Bool = false, focus: FocusState<Bool>.Binding? = nil) {
+    public init(text: Binding<String>, placeholder: Text?, labelKey: String, secret: Bool = false, focus: FocusState<Bool>.Binding? = nil) {
         self.init(text: text, placeholder: placeholder, labelKey: labelKey, secret: secret, focus: focus) { EmptyView() }
     }
 }
 
-struct ToggleSwitch: View {
+public struct ToggleSwitch: View {
     @Environment(\.appearance) private var appearance
     @Binding var isOn: Bool
     let labelKey: String
 
-    var body: some View {
+    public init(isOn: Binding<Bool>, labelKey: String) {
+        self._isOn = isOn
+        self.labelKey = labelKey
+    }
+
+    public var body: some View {
         let height = Tokens.Spacing.step20
         let knob = Tokens.Spacing.step16
         Button(action: { isOn.toggle() }) {
@@ -104,17 +119,27 @@ struct ToggleSwitch: View {
     }
 }
 
-struct SegmentOption<ID: Hashable>: Identifiable {
-    let id: ID
-    let label: Text
+public struct SegmentOption<ID: Hashable>: Identifiable {
+    public let id: ID
+    public let label: Text
+
+    public init(id: ID, label: Text) {
+        self.id = id
+        self.label = label
+    }
 }
 
-struct SegmentedControl<ID: Hashable>: View {
+public struct SegmentedControl<ID: Hashable>: View {
     @Environment(\.appearance) private var appearance
     let options: [SegmentOption<ID>]
     @Binding var selection: ID
 
-    var body: some View {
+    public init(options: [SegmentOption<ID>], selection: Binding<ID>) {
+        self.options = options
+        self._selection = selection
+    }
+
+    public var body: some View {
         HStack(spacing: 0) {
             ForEach(options) { option in
                 let on = option.id == selection

@@ -1,6 +1,7 @@
 import Airtable
 import Assistant
 import Calculation
+import Chrome
 import ClickUp
 import Clockodo
 import Core

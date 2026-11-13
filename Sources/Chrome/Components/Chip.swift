@@ -2,15 +2,24 @@ import Design
 import Shell
 import SwiftUI
 
-struct Chip<RemoveGlyph: View>: View {
+public struct Chip<RemoveGlyph: View>: View {
     @Environment(\.appearance) private var appearance
     let name: String
-    var detail: String?
+    let detail: String?
     let removeKey: String
     let onRemove: () -> Void
-    @ViewBuilder let removeGlyph: RemoveGlyph
+    let removeGlyph: RemoveGlyph
 
-    var body: some View {
+    public init(name: String, detail: String? = nil, removeKey: String, onRemove: @escaping () -> Void,
+                @ViewBuilder removeGlyph: () -> RemoveGlyph) {
+        self.name = name
+        self.detail = detail
+        self.removeKey = removeKey
+        self.onRemove = onRemove
+        self.removeGlyph = removeGlyph()
+    }
+
+    public var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
             Text(verbatim: name)
                 .lineLimit(1)
@@ -27,18 +36,30 @@ struct Chip<RemoveGlyph: View>: View {
     }
 }
 
-struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
+public struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
     @Environment(\.appearance) private var appearance
     let name: String
-    var size: String?
-    var detail: String?
-    var inverted = false
-    var removeKey: String?
-    var onRemove: (() -> Void)?
-    @ViewBuilder let glyph: Glyph
-    @ViewBuilder let removeGlyph: RemoveGlyph
+    let size: String?
+    let detail: String?
+    let inverted: Bool
+    let removeKey: String?
+    let onRemove: (() -> Void)?
+    let glyph: Glyph
+    let removeGlyph: RemoveGlyph
 
-    var body: some View {
+    public init(name: String, size: String? = nil, detail: String? = nil, inverted: Bool = false, removeKey: String? = nil,
+                onRemove: (() -> Void)? = nil, @ViewBuilder glyph: () -> Glyph, @ViewBuilder removeGlyph: () -> RemoveGlyph) {
+        self.name = name
+        self.size = size
+        self.detail = detail
+        self.inverted = inverted
+        self.removeKey = removeKey
+        self.onRemove = onRemove
+        self.glyph = glyph()
+        self.removeGlyph = removeGlyph()
+    }
+
+    public var body: some View {
         let ink = InkSet.of(inverted)
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             glyph
@@ -63,7 +84,7 @@ struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
 }
 
 extension AttachmentChip where RemoveGlyph == EmptyView {
-    init(name: String, size: String? = nil, detail: String? = nil, inverted: Bool = false, @ViewBuilder glyph: () -> Glyph) {
+    public init(name: String, size: String? = nil, detail: String? = nil, inverted: Bool = false, @ViewBuilder glyph: () -> Glyph) {
         self.init(name: name, size: size, detail: detail, inverted: inverted, removeKey: nil, onRemove: nil, glyph: glyph) { EmptyView() }
     }
 }
@@ -88,17 +109,21 @@ private struct ChipRemove<Glyph: View>: View {
     }
 }
 
-struct ChipWrapLayout: Layout {
+public struct ChipWrapLayout: Layout {
     let gap: CGFloat
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    public init(gap: CGFloat) {
+        self.gap = gap
+    }
+
+    public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let limit = proposal.width.flatMap { $0.isFinite ? $0 : nil }
         let rows = arrange(subviews, width: limit ?? .infinity)
         let height = rows.last.map { $0.y + $0.height } ?? 0
         return CGSize(width: limit ?? rows.map(\.width).max() ?? 0, height: height)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         for row in arrange(subviews, width: bounds.width) {
             var x = bounds.minX
             for item in row.items {
@@ -144,15 +169,22 @@ private struct WrapRow {
     var items: [WrapItem] = []
 }
 
-struct Disclosure<Content: View>: View {
+public struct Disclosure<Content: View>: View {
     @Environment(\.appearance) private var appearance
     let open: Bool
     let help: String
-    @ViewBuilder let content: Content
+    let content: Content
     let action: () -> Void
     @State private var hovering = false
 
-    var body: some View {
+    public init(open: Bool, help: String, @ViewBuilder content: () -> Content, action: @escaping () -> Void) {
+        self.open = open
+        self.help = help
+        self.content = content()
+        self.action = action
+    }
+
+    public var body: some View {
         Button(action: action) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 content

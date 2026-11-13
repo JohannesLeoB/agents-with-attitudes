@@ -3,7 +3,7 @@ import CoreText
 import Design
 import SwiftUI
 
-enum Typeface {
+public enum Typeface {
     private final class Anchor {}
 
     private static let ready: Bool = {
@@ -11,7 +11,7 @@ enum Typeface {
         return CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
     }()
 
-    static func font(size: Double, weight: Int) -> NSFont {
+    public static func font(size: Double, weight: Int) -> NSFont {
         _ = ready
         let size = CGFloat(size)
         if let family = Tokens.Family.text.first {
@@ -22,20 +22,20 @@ enum Typeface {
         return NSFont.systemFont(ofSize: size, weight: systemWeight(weight))
     }
 
-    static func font(size: Double, weight: Font.Weight) -> NSFont {
+    public static func font(size: Double, weight: Font.Weight) -> NSFont {
         font(size: size, weight: value(weight))
     }
 
-    static func draft(size: Double) -> NSFont {
+    public static func draft(size: Double) -> NSFont {
         NSFont.systemFont(ofSize: CGFloat(size))
     }
 
-    static func spacing(size: Double, line: Double, face: NSFont? = nil) -> CGFloat {
+    public static func spacing(size: Double, line: Double, face: NSFont? = nil) -> CGFloat {
         let face = face ?? font(size: size, weight: Tokens.Weight.regular)
         return max(0, CGFloat(line) - (face.ascender - face.descender + face.leading))
     }
 
-    static func width(_ text: String, size: Double, weight: Int) -> Double {
+    public static func width(_ text: String, size: Double, weight: Int) -> Double {
         Double((text as NSString).size(withAttributes: [.font: font(size: size, weight: weight)]).width)
     }
 
@@ -59,17 +59,17 @@ enum Typeface {
 }
 
 extension Font {
-    static func face(_ size: Double, weight: Int = Tokens.Weight.regular) -> Font {
+    public static func face(_ size: Double, weight: Int = Tokens.Weight.regular) -> Font {
         Font(Typeface.font(size: size, weight: weight))
     }
 
-    static func face(_ style: TypeStyle) -> Font {
+    public static func face(_ style: TypeStyle) -> Font {
         face(style.size, weight: style.weight)
     }
 }
 
 extension View {
-    func lineHeight(_ height: Double, size: Double) -> some View {
+    public func lineHeight(_ height: Double, size: Double) -> some View {
         let gap = Typeface.spacing(size: size, line: height)
         return lineSpacing(gap).padding(.vertical, gap / 2)
     }
@@ -89,11 +89,11 @@ private struct DesignText: ViewModifier {
 }
 
 extension View {
-    func designText(_ tone: KeyPath<Colors, ColorValue> = \.ink, size: Double = Tokens.TextSize.body, weight: Font.Weight = .regular) -> some View {
+    public func designText(_ tone: KeyPath<Colors, ColorValue> = \.ink, size: Double = Tokens.TextSize.body, weight: Font.Weight = .regular) -> some View {
         modifier(DesignText(tone: tone, size: size, weight: weight))
     }
 
-    func typeStyle(_ style: TypeStyle) -> some View {
+    public func typeStyle(_ style: TypeStyle) -> some View {
         let face = Typeface.font(size: style.size, weight: style.weight)
         let natural = face.ascender - face.descender + face.leading
         return font(.face(style))

@@ -1,10 +1,14 @@
 import Design
 import SwiftUI
 
-struct Pill: InsettableShape {
-    var inset = CGFloat.zero
+public struct Pill: InsettableShape {
+    public var inset: CGFloat
 
-    func path(in rect: CGRect) -> Path {
+    public init(inset: CGFloat = .zero) {
+        self.inset = inset
+    }
+
+    public func path(in rect: CGRect) -> Path {
         let box = rect.insetBy(dx: inset, dy: inset)
         guard box.width > box.height else { return Path(ellipseIn: box) }
         let radius = box.height / 2
@@ -18,7 +22,7 @@ struct Pill: InsettableShape {
         return path
     }
 
-    func inset(by amount: CGFloat) -> Pill {
+    public func inset(by amount: CGFloat) -> Pill {
         Pill(inset: inset + amount)
     }
 }
@@ -41,13 +45,13 @@ private struct ShadowLayers<S: InsettableShape>: ViewModifier {
 }
 
 extension View {
-    func shadowLayers<S: InsettableShape>(_ shape: S, _ layers: KeyPath<Shadows, [ShadowLayer]> = \.floating) -> some View {
+    public func shadowLayers<S: InsettableShape>(_ shape: S, _ layers: KeyPath<Shadows, [ShadowLayer]> = \.floating) -> some View {
         modifier(ShadowLayers(layers: layers, shape: shape))
     }
 }
 
 extension View {
-    func ring<S: InsettableShape>(_ shape: S, _ color: Color?) -> some View {
+    public func ring<S: InsettableShape>(_ shape: S, _ color: Color?) -> some View {
         overlay(shape.strokeBorder(color ?? .clear, lineWidth: CGFloat(Tokens.Size.hairline)))
     }
 }

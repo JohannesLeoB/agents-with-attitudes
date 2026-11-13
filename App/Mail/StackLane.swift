@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import Chrome
 import Core
 import Design
 import Mail

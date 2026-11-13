@@ -3,9 +3,9 @@ import Design
 import Shell
 import SwiftUI
 
-struct EventSample {
-    let event: NSEvent
-    let local: CGPoint?
+public struct EventSample {
+    public let event: NSEvent
+    public let local: CGPoint?
 }
 
 private struct EventMonitor: ViewModifier {
@@ -65,13 +65,13 @@ private final class MonitorView: NSView {
 }
 
 extension View {
-    func eventMonitor(_ mask: NSEvent.EventTypeMask, active: Bool = true, _ onEvent: @escaping (EventSample) -> Bool) -> some View {
+    public func eventMonitor(_ mask: NSEvent.EventTypeMask, active: Bool = true, _ onEvent: @escaping (EventSample) -> Bool) -> some View {
         modifier(EventMonitor(mask: mask, active: active, onEvent: onEvent))
     }
 }
 
 extension View {
-    func clickAway(active: Bool, inside: CGRect, perform away: @escaping () -> Void) -> some View {
+    public func clickAway(active: Bool, inside: CGRect, perform away: @escaping () -> Void) -> some View {
         eventMonitor(.leftMouseDown, active: active) { sample in
             if let local = sample.local, !inside.contains(local) { away() }
             return false

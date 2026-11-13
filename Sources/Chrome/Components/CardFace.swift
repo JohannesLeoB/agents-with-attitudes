@@ -2,15 +2,25 @@ import Design
 import Shell
 import SwiftUI
 
-struct CardFace<Head: View, Content: View>: View {
+public struct CardFace<Head: View, Content: View>: View {
     @Environment(\.appearance) private var appearance
     let depth: Int
-    var lacquered = false
-    var last = false
+    let lacquered: Bool
+    let last: Bool
     let bring: () -> Void
-    @ViewBuilder let head: (Color) -> Head
-    @ViewBuilder let content: () -> Content
+    let head: (Color) -> Head
+    let content: () -> Content
     @State private var hovering = false
+
+    public init(depth: Int, lacquered: Bool = false, last: Bool = false, bring: @escaping () -> Void,
+                @ViewBuilder head: @escaping (Color) -> Head, @ViewBuilder content: @escaping () -> Content) {
+        self.depth = depth
+        self.lacquered = lacquered
+        self.last = last
+        self.bring = bring
+        self.head = head
+        self.content = content
+    }
 
     private var front: Bool { depth == 0 }
 
@@ -27,7 +37,7 @@ struct CardFace<Head: View, Content: View>: View {
         return UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top)
     }
 
-    var body: some View {
+    public var body: some View {
         VStack(spacing: 0) {
             head(ink)
             if front { content() }
@@ -98,15 +108,25 @@ private struct CardCast: View {
     }
 }
 
-struct CardHeader<Mark: View, Title: View, Meta: View, Trailing: View>: View {
+public struct CardHeader<Mark: View, Title: View, Meta: View, Trailing: View>: View {
     let front: Bool
     let ink: Color
-    @ViewBuilder let mark: Mark
-    @ViewBuilder let title: Title
-    @ViewBuilder let meta: Meta
-    @ViewBuilder let trailing: Trailing
+    let mark: Mark
+    let title: Title
+    let meta: Meta
+    let trailing: Trailing
 
-    var body: some View {
+    public init(front: Bool, ink: Color, @ViewBuilder mark: () -> Mark, @ViewBuilder title: () -> Title,
+                @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
+        self.front = front
+        self.ink = ink
+        self.mark = mark()
+        self.title = title()
+        self.meta = meta()
+        self.trailing = trailing()
+    }
+
+    public var body: some View {
         let side = CGFloat(Tokens.Size.symbolSize)
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             mark
@@ -127,19 +147,31 @@ struct CardHeader<Mark: View, Title: View, Meta: View, Trailing: View>: View {
     }
 }
 
-struct CardHeadButton: View {
+public struct CardHeadButton: View {
     @Environment(\.appearance) private var appearance
     let help: String
     let glyph: Icon
     let ink: Color
-    var dim = true
-    var fills = true
-    var pressed = true
-    var disabled = false
+    let dim: Bool
+    let fills: Bool
+    let pressed: Bool
+    let disabled: Bool
     let action: () -> Void
     @State private var hovering = false
 
-    var body: some View {
+    public init(help: String, glyph: Icon, ink: Color, dim: Bool = true, fills: Bool = true, pressed: Bool = true,
+                disabled: Bool = false, action: @escaping () -> Void) {
+        self.help = help
+        self.glyph = glyph
+        self.ink = ink
+        self.dim = dim
+        self.fills = fills
+        self.pressed = pressed
+        self.disabled = disabled
+        self.action = action
+    }
+
+    public var body: some View {
         let side = CGFloat(Tokens.Size.symbolSize)
         Button(action: action) {
             Glyph(glyph)
@@ -157,14 +189,22 @@ struct CardHeadButton: View {
     }
 }
 
-struct CardStack<Item: Hashable, Card: View, Over: View>: View {
+public struct CardStack<Item: Hashable, Card: View, Over: View>: View {
     @Environment(\.appearance) private var appearance
     let order: [Item]
     let overviewOpen: Bool
-    @ViewBuilder let card: (Item, Int) -> Card
-    @ViewBuilder let overview: () -> Over
+    let card: (Item, Int) -> Card
+    let overview: () -> Over
 
-    var body: some View {
+    public init(order: [Item], overviewOpen: Bool, @ViewBuilder card: @escaping (Item, Int) -> Card,
+                @ViewBuilder overview: @escaping () -> Over) {
+        self.order = order
+        self.overviewOpen = overviewOpen
+        self.card = card
+        self.overview = overview
+    }
+
+    public var body: some View {
         GeometryReader { proxy in
             let tops = CardStackEngine.tops(count: order.count)
             let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.card))
@@ -240,13 +280,13 @@ private func gloss(of step: StackStep?) -> KeyPath<Colors, ColorValue> {
 }
 
 extension View {
-    func lacquer(_ shape: UnevenRoundedRectangle, step: StackStep?, seam: KeyPath<Colors, ColorValue>, drop: Bool,
-                 shown: Bool = true, up: Bool = false) -> some View {
+    public func lacquer(_ shape: UnevenRoundedRectangle, step: StackStep?, seam: KeyPath<Colors, ColorValue>, drop: Bool,
+                        shown: Bool = true, up: Bool = false) -> some View {
         lacquer(shape, gloss: gloss(of: step), seam: seam, drop: drop, shown: shown, up: up)
     }
 
-    func lacquer(_ shape: UnevenRoundedRectangle, gloss: KeyPath<Colors, ColorValue>, seam: KeyPath<Colors, ColorValue>,
-                 drop: Bool, shown: Bool = true, up: Bool = false) -> some View {
+    public func lacquer(_ shape: UnevenRoundedRectangle, gloss: KeyPath<Colors, ColorValue>, seam: KeyPath<Colors, ColorValue>,
+                        drop: Bool, shown: Bool = true, up: Bool = false) -> some View {
         modifier(Lacquer(shape: shape, gloss: gloss, seam: seam, drop: drop, shown: shown, up: up))
     }
 }

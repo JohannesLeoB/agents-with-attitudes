@@ -3,17 +3,27 @@ import Mail
 import Shell
 import SwiftUI
 
-struct LaneRow: View {
+public struct LaneRow: View {
     @Environment(\.appearance) private var appearance
     let glyph: Icon
     let label: Text
     let selected: Bool
-    var count: String?
-    var countTone: KeyPath<Colors, ColorValue> = \.inkTertiary
+    let count: String?
+    let countTone: KeyPath<Colors, ColorValue>
     let action: () -> Void
     @State private var hovering = false
 
-    var body: some View {
+    public init(glyph: Icon, label: Text, selected: Bool, count: String? = nil,
+                countTone: KeyPath<Colors, ColorValue> = \.inkTertiary, action: @escaping () -> Void) {
+        self.glyph = glyph
+        self.label = label
+        self.selected = selected
+        self.count = count
+        self.countTone = countTone
+        self.action = action
+    }
+
+    public var body: some View {
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
         Button(action: action) {
             HStack(spacing: CGFloat(Tokens.Spacing.step20)) {
@@ -40,13 +50,19 @@ struct LaneRow: View {
     }
 }
 
-struct LaneHead<Content: View>: View {
+public struct LaneHead<Content: View>: View {
     @Environment(\.appearance) private var appearance
-    var scrolled = false
-    var lane = LaneKind.leading
-    @ViewBuilder let content: Content
+    let scrolled: Bool
+    let lane: LaneKind
+    let content: Content
 
-    var body: some View {
+    public init(scrolled: Bool = false, lane: LaneKind = .leading, @ViewBuilder content: () -> Content) {
+        self.scrolled = scrolled
+        self.lane = lane
+        self.content = content()
+    }
+
+    public var body: some View {
         HStack(spacing: CGFloat(lane.headGap)) { content }
             .padding(.leading, CGFloat(lane.headLeading))
             .padding(.trailing, CGFloat(lane.headTrailing))
@@ -60,10 +76,14 @@ struct LaneHead<Content: View>: View {
     }
 }
 
-struct HeaderTitle: View {
+public struct HeaderTitle: View {
     let text: Text
 
-    var body: some View {
+    public init(text: Text) {
+        self.text = text
+    }
+
+    public var body: some View {
         text
             .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
             .lineLimit(1)
@@ -73,23 +93,35 @@ struct HeaderTitle: View {
     }
 }
 
-struct Hairline: View {
+public struct Hairline: View {
     @Environment(\.appearance) private var appearance
-    var tone: KeyPath<Colors, ColorValue> = \.line
+    let tone: KeyPath<Colors, ColorValue>
 
-    var body: some View {
+    public init(tone: KeyPath<Colors, ColorValue> = \.line) {
+        self.tone = tone
+    }
+
+    public var body: some View {
         Rectangle().fill(appearance.color(tone)).frame(height: CGFloat(Tokens.Size.hairline))
     }
 }
 
-struct MessageRow<Mark: View, Content: View>: View {
+public struct MessageRow<Mark: View, Content: View>: View {
     let fill: Color
     let ring: Color?
     let separated: Bool
-    @ViewBuilder let mark: Mark
-    @ViewBuilder let content: Content
+    let mark: Mark
+    let content: Content
 
-    var body: some View {
+    public init(fill: Color, ring: Color?, separated: Bool, @ViewBuilder mark: () -> Mark, @ViewBuilder content: () -> Content) {
+        self.fill = fill
+        self.ring = ring
+        self.separated = separated
+        self.mark = mark()
+        self.content = content()
+    }
+
+    public var body: some View {
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
         HStack(alignment: .top, spacing: CGFloat(Tokens.Spacing.step20)) {
             mark
@@ -113,24 +145,33 @@ struct MessageRow<Mark: View, Content: View>: View {
     }
 }
 
-enum MarkSize {
+public enum MarkSize {
     case regular
     case small
 }
 
-enum MarkFill {
+public enum MarkFill {
     case rest
     case filled
     case signal
 }
 
-struct Mark<Content: View>: View {
+public struct Mark<Content: View>: View {
     @Environment(\.appearance) private var appearance
-    var size = MarkSize.regular
-    var fill = MarkFill.rest
-    var inverted = false
-    var tone: KeyPath<Colors, ColorValue>?
-    @ViewBuilder let content: Content
+    let size: MarkSize
+    let fill: MarkFill
+    let inverted: Bool
+    let tone: KeyPath<Colors, ColorValue>?
+    let content: Content
+
+    public init(size: MarkSize = .regular, fill: MarkFill = .rest, inverted: Bool = false,
+                tone: KeyPath<Colors, ColorValue>? = nil, @ViewBuilder content: () -> Content) {
+        self.size = size
+        self.fill = fill
+        self.inverted = inverted
+        self.tone = tone
+        self.content = content()
+    }
 
     private var ink: InkSet { .of(inverted) }
 
@@ -150,7 +191,7 @@ struct Mark<Content: View>: View {
         }
     }
 
-    var body: some View {
+    public var body: some View {
         let side = CGFloat(size == .regular ? Tokens.Size.symbolSize : Tokens.Size.chipHeight)
         content
             .typeStyle(Tokens.TextStyle.mark)
@@ -162,13 +203,19 @@ struct Mark<Content: View>: View {
     }
 }
 
-struct Counter: View {
+public struct Counter: View {
     @Environment(\.appearance) private var appearance
     let value: String
-    var tone: KeyPath<Colors, ColorValue> = \.inkTertiary
-    var ringTone: KeyPath<Colors, ColorValue>?
+    let tone: KeyPath<Colors, ColorValue>
+    let ringTone: KeyPath<Colors, ColorValue>?
 
-    var body: some View {
+    public init(value: String, tone: KeyPath<Colors, ColorValue> = \.inkTertiary, ringTone: KeyPath<Colors, ColorValue>? = nil) {
+        self.value = value
+        self.tone = tone
+        self.ringTone = ringTone
+    }
+
+    public var body: some View {
         let ringed = ringTone != nil
         let side = CGFloat(ringed ? Tokens.Size.chipHeight : Tokens.Spacing.step20)
         Text(verbatim: value)
@@ -184,20 +231,34 @@ struct Counter: View {
     }
 }
 
-struct StripMarkItem: Identifiable {
-    let id: String
+public struct StripMarkItem: Identifiable {
+    public let id: String
     let face: StripFace
     let help: Text
     let selected: Bool
     let dot: Bool
-    var accent = false
+    let accent: Bool
     let action: () -> Void
+
+    public init(id: String, face: StripFace, help: Text, selected: Bool, dot: Bool, accent: Bool = false, action: @escaping () -> Void) {
+        self.id = id
+        self.face = face
+        self.help = help
+        self.selected = selected
+        self.dot = dot
+        self.accent = accent
+        self.action = action
+    }
 }
 
-struct StripMarks: View {
+public struct StripMarks: View {
     let items: [StripMarkItem]
 
-    var body: some View {
+    public init(items: [StripMarkItem]) {
+        self.items = items
+    }
+
+    public var body: some View {
         VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             ForEach(items.filter { !$0.accent }) { item in
                 StripMarkView(item: item)
@@ -212,11 +273,15 @@ struct StripMarks: View {
     }
 }
 
-struct StripMarkView: View {
+public struct StripMarkView: View {
     @Environment(\.appearance) private var appearance
     let item: StripMarkItem
 
-    var body: some View {
+    public init(item: StripMarkItem) {
+        self.item = item
+    }
+
+    public var body: some View {
         let side = CGFloat(Tokens.Size.symbolSize)
         let line = CGFloat(Tokens.Size.hairline)
         Button(action: item.action) {
@@ -247,7 +312,7 @@ struct StripMarkView: View {
 }
 
 extension View {
-    func loadsAhead(spacer: Double = 0, perform: @escaping () -> Void) -> some View {
+    public func loadsAhead(spacer: Double = 0, perform: @escaping () -> Void) -> some View {
         onScrollGeometryChange(for: Bool.self) { geometry in
             ListWindowEngine.remaining(content: Double(geometry.contentSize.height), offset: Double(geometry.contentOffset.y),
                                        container: Double(geometry.containerSize.height), spacer: spacer) < SheetValues.listLoadAhead

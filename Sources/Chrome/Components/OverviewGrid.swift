@@ -2,21 +2,29 @@ import Design
 import Shell
 import SwiftUI
 
-enum OverviewMark {
+public enum OverviewMark {
     case text(String)
     case icon(Icon)
 }
 
-struct OverviewCommand: Identifiable {
-    let id: String
+public struct OverviewCommand: Identifiable {
+    public let id: String
     let help: String
     let icon: Icon
     let tone: KeyPath<Colors, ColorValue>
     let run: () -> Void
+
+    public init(id: String, help: String, icon: Icon, tone: KeyPath<Colors, ColorValue>, run: @escaping () -> Void) {
+        self.id = id
+        self.help = help
+        self.icon = icon
+        self.tone = tone
+        self.run = run
+    }
 }
 
-struct OverviewEntry: Identifiable {
-    let id: String
+public struct OverviewEntry: Identifiable {
+    public let id: String
     let mark: OverviewMark
     let title: Text
     let date: Text
@@ -24,20 +32,45 @@ struct OverviewEntry: Identifiable {
     let subject: String
     let preview: String
     let current: Bool
-    var close: (() -> Void)?
-    var commands: [OverviewCommand] = []
+    let close: (() -> Void)?
+    let commands: [OverviewCommand]
     let choose: () -> Void
+
+    public init(id: String, mark: OverviewMark, title: Text, date: Text, unread: Bool, subject: String, preview: String, current: Bool,
+                close: (() -> Void)? = nil, commands: [OverviewCommand] = [], choose: @escaping () -> Void) {
+        self.id = id
+        self.mark = mark
+        self.title = title
+        self.date = date
+        self.unread = unread
+        self.subject = subject
+        self.preview = preview
+        self.current = current
+        self.close = close
+        self.commands = commands
+        self.choose = choose
+    }
 }
 
-struct OverviewGrid: View {
+public struct OverviewGrid: View {
     let entries: [OverviewEntry]
     let size: OverviewSize
     let hot: String?
-    var still = false
+    let still: Bool
     let aim: (String?) -> Void
-    var more: (() -> Void)?
+    let more: (() -> Void)?
 
-    var body: some View {
+    public init(entries: [OverviewEntry], size: OverviewSize, hot: String?, still: Bool = false, aim: @escaping (String?) -> Void,
+                more: (() -> Void)? = nil) {
+        self.entries = entries
+        self.size = size
+        self.hot = hot
+        self.still = still
+        self.aim = aim
+        self.more = more
+    }
+
+    public var body: some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(size.tileMinWidth)), spacing: CGFloat(Tokens.Spacing.step8), alignment: .top)],
                       spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -52,16 +85,27 @@ struct OverviewGrid: View {
     }
 }
 
-struct OverviewTile: View {
+public struct OverviewTile: View {
     @Environment(\.appearance) private var appearance
     let entry: OverviewEntry
     let index: Int
     let size: OverviewSize
     let hot: Bool
     let dimmed: Bool
-    var still = false
+    let still: Bool
     let aim: (String?) -> Void
     @State private var entered = false
+
+    public init(entry: OverviewEntry, index: Int, size: OverviewSize, hot: Bool, dimmed: Bool, still: Bool = false,
+                aim: @escaping (String?) -> Void) {
+        self.entry = entry
+        self.index = index
+        self.size = size
+        self.hot = hot
+        self.dimmed = dimmed
+        self.still = still
+        self.aim = aim
+    }
 
     private var shown: Bool { entered || still }
     private var enterDelay: Double { Double(min(index, SheetValues.overviewStaggerCap)) * SheetValues.overviewTileStagger }
@@ -69,7 +113,7 @@ struct OverviewTile: View {
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)) }
 
-    var body: some View {
+    public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             head
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {

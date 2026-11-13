@@ -2,20 +2,30 @@ import Design
 import Shell
 import SwiftUI
 
-enum NoticeKind {
+public enum NoticeKind {
     case failure
     case success
     case warning
 }
 
-struct Notice<Glyph: View, Actions: View>: View {
+public struct Notice<Glyph: View, Actions: View>: View {
     @Environment(\.appearance) private var appearance
     let kind: NoticeKind
     let title: Text
     let text: Text?
-    var onSheet = false
-    @ViewBuilder let glyph: Glyph
-    @ViewBuilder let actions: Actions
+    let onSheet: Bool
+    let glyph: Glyph
+    let actions: Actions
+
+    public init(kind: NoticeKind, title: Text, text: Text?, onSheet: Bool = false, @ViewBuilder glyph: () -> Glyph,
+                @ViewBuilder actions: () -> Actions) {
+        self.kind = kind
+        self.title = title
+        self.text = text
+        self.onSheet = onSheet
+        self.glyph = glyph()
+        self.actions = actions()
+    }
 
     private var symbolTone: KeyPath<Colors, ColorValue> {
         if onSheet { return \.sheetInkSecondary }
@@ -26,7 +36,7 @@ struct Notice<Glyph: View, Actions: View>: View {
         }
     }
 
-    var body: some View {
+    public var body: some View {
         let symbol = CGFloat(Tokens.Size.symbolSize)
         HStack(alignment: .top, spacing: CGFloat(Tokens.Spacing.step20)) {
             glyph
@@ -59,14 +69,24 @@ struct Notice<Glyph: View, Actions: View>: View {
     }
 }
 
-struct ToastView: View {
+public struct ToastView: View {
     @Environment(\.appearance) private var appearance
     let message: Text
-    var undoLabel: Text?
-    var onUndo: (() -> Void)?
-    var failed = false
-    var lasts: Double?
+    let undoLabel: Text?
+    let onUndo: (() -> Void)?
+    let failed: Bool
+    let lasts: Double?
     let onDismiss: () -> Void
+
+    public init(message: Text, undoLabel: Text? = nil, onUndo: (() -> Void)? = nil, failed: Bool = false, lasts: Double? = nil,
+                onDismiss: @escaping () -> Void) {
+        self.message = message
+        self.undoLabel = undoLabel
+        self.onUndo = onUndo
+        self.failed = failed
+        self.lasts = lasts
+        self.onDismiss = onDismiss
+    }
 
     private var stay: Double {
         if failed { return Tokens.Duration.toastFail }
@@ -74,7 +94,7 @@ struct ToastView: View {
         return onUndo == nil ? Tokens.Duration.toast : Tokens.Duration.toastUndo
     }
 
-    var body: some View {
+    public var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
             if failed {
                 Glyph(.alert)
@@ -109,8 +129,8 @@ struct ToastView: View {
     }
 }
 
-struct ContentPlaceholder<Glyph: View, Action: View>: View {
-    enum Kind {
+public struct ContentPlaceholder<Glyph: View, Action: View>: View {
+    public enum Kind {
         case loading
         case permissionRequired
         case failed
@@ -120,12 +140,20 @@ struct ContentPlaceholder<Glyph: View, Action: View>: View {
 
     @Environment(\.appearance) private var appearance
     let kind: Kind
-    var title: Text?
+    let title: Text?
     let text: Text
-    @ViewBuilder let glyph: Glyph
-    @ViewBuilder let action: Action
+    let glyph: Glyph
+    let action: Action
 
-    var body: some View {
+    public init(kind: Kind, title: Text? = nil, text: Text, @ViewBuilder glyph: () -> Glyph, @ViewBuilder action: () -> Action) {
+        self.kind = kind
+        self.title = title
+        self.text = text
+        self.glyph = glyph()
+        self.action = action()
+    }
+
+    public var body: some View {
         let symbol = CGFloat(Tokens.Size.symbolSize)
         VStack(spacing: CGFloat(Tokens.Spacing.step12)) {
             ZStack {
@@ -155,7 +183,7 @@ struct ContentPlaceholder<Glyph: View, Action: View>: View {
 }
 
 extension ContentPlaceholder where Glyph == EmptyView, Action == EmptyView {
-    init(loading text: Text) {
+    public init(loading text: Text) {
         self.init(kind: .loading, text: text, glyph: { EmptyView() }, action: { EmptyView() })
     }
 }

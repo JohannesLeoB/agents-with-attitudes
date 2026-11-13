@@ -4,21 +4,21 @@ import Design
 import Shell
 import SwiftUI
 
-enum MenuAnchor {
+public enum MenuAnchor {
     case rect(NSRect)
     case point(NSPoint)
 }
 
 @MainActor
-final class MenuPanel {
-    static let shared = MenuPanel()
+public final class MenuPanel {
+    public static let shared = MenuPanel()
 
     private var panel: NSPanel?
     private var closing: () -> Void = {}
     private var generation = 0
 
     @discardableResult
-    func show(entries: [MenuEntry], anchor: MenuAnchor, window: NSWindow?, desk: DeskState? = nil, onClose: @escaping () -> Void = {}) -> Int {
+    public func show(entries: [MenuEntry], anchor: MenuAnchor, window: NSWindow?, desk: DeskState? = nil, onClose: @escaping () -> Void = {}) -> Int {
         generation += 1
         let ticket = generation
         close()
@@ -76,9 +76,9 @@ final class MenuPanel {
         return ticket
     }
 
-    func isCurrent(_ ticket: Int) -> Bool { ticket == generation && panel != nil }
+    public func isCurrent(_ ticket: Int) -> Bool { ticket == generation && panel != nil }
 
-    func close() {
+    public func close() {
         if let panel {
             panel.contentView = nil
             panel.parent?.removeChildWindow(panel)
@@ -91,12 +91,12 @@ final class MenuPanel {
     }
 }
 
-enum MenuEntry: Identifiable {
+public enum MenuEntry: Identifiable {
     case row(MenuItem)
     case head(id: String, label: Text)
     case separator(id: String)
 
-    var id: String {
+    public var id: String {
         switch self {
         case .row(let row): row.id
         case .head(let id, _): id
@@ -105,22 +105,37 @@ enum MenuEntry: Identifiable {
     }
 }
 
-struct MenuItem: Identifiable {
-    let id: String
+public struct MenuItem: Identifiable {
+    public let id: String
     let label: Text
-    var meta: Text?
-    var check: Text?
-    var danger = false
+    let meta: Text?
+    let check: Text?
+    let danger: Bool
     let action: () -> Void
+
+    public init(id: String, label: Text, meta: Text? = nil, check: Text? = nil, danger: Bool = false, action: @escaping () -> Void) {
+        self.id = id
+        self.label = label
+        self.meta = meta
+        self.check = check
+        self.danger = danger
+        self.action = action
+    }
 }
 
-struct AnchoredMenu: View {
+public struct AnchoredMenu: View {
     @Environment(\.appearance) private var appearance
-    var width: Double?
+    let width: Double?
     let entries: [MenuEntry]
-    var dismiss: () -> Void = {}
+    let dismiss: () -> Void
 
-    var body: some View {
+    public init(width: Double? = nil, entries: [MenuEntry], dismiss: @escaping () -> Void = {}) {
+        self.width = width
+        self.entries = entries
+        self.dismiss = dismiss
+    }
+
+    public var body: some View {
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.contextMenu))
         VStack(spacing: 0) {
             ForEach(entries) { entry in
@@ -166,12 +181,16 @@ struct AnchoredMenu: View {
     }
 }
 
-struct MenuRow: View {
+public struct MenuRow: View {
     @Environment(\.appearance) private var appearance
     let row: MenuItem
     @State private var hovering = false
 
-    var body: some View {
+    public init(row: MenuItem) {
+        self.row = row
+    }
+
+    public var body: some View {
         Button(action: row.action) {
             HStack(spacing: CGFloat(Tokens.Size.menuRowGap)) {
                 (row.check ?? Text(verbatim: ""))
@@ -205,36 +224,42 @@ struct MenuRow: View {
 }
 
 @MainActor
-final class AnchorBox {
+public final class AnchorBox {
     weak var view: NSView?
     weak var desk: DeskState?
 
-    func screenRect() -> NSRect? {
+    public init() {}
+
+    public func screenRect() -> NSRect? {
         guard let view, let window = view.window else { return nil }
         return window.convertToScreen(view.convert(view.bounds, to: nil))
     }
 
     @discardableResult
-    func showMenu(_ entries: [MenuEntry]) -> Int? {
+    public func showMenu(_ entries: [MenuEntry]) -> Int? {
         guard let rect = screenRect() else { return nil }
         return MenuPanel.shared.show(entries: entries, anchor: .rect(rect), window: view?.window ?? NSApp.keyWindow, desk: desk)
     }
 }
 
-struct AnchorMarker: NSViewRepresentable {
+public struct AnchorMarker: NSViewRepresentable {
     let box: AnchorBox
-    @Environment(\.session) private var session
+    @Environment(\.desk) private var desk
 
-    func makeNSView(context: Context) -> NSView {
+    public init(box: AnchorBox) {
+        self.box = box
+    }
+
+    public func makeNSView(context: Context) -> NSView {
         let view = MarkerView()
         box.view = view
-        box.desk = session?.desk
+        box.desk = desk
         return view
     }
 
-    func updateNSView(_ view: NSView, context: Context) {
+    public func updateNSView(_ view: NSView, context: Context) {
         box.view = view
-        box.desk = session?.desk
+        box.desk = desk
     }
 }
 
@@ -242,19 +267,32 @@ private final class MarkerView: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
-struct CommandHead<Action: Equatable & Sendable, Slot: View>: View {
+public struct CommandHead<Action: Equatable & Sendable, Slot: View>: View {
     @Environment(\.appearance) private var appearance
     let plan: CommandPlan<Action>
     let moreHelp: String
     let glyph: (Action) -> Icon?
     let help: (Action) -> String
-    var shortcut: (Action) -> KeyboardShortcut? = { _ in nil }
+    let shortcut: (Action) -> KeyboardShortcut?
     let perform: (Action) -> Void
     let more: ([Action]) -> [MenuEntry]
-    @ViewBuilder let pill: () -> Slot
+    let pill: () -> Slot
     @State private var moreAnchor = AnchorBox()
 
-    var body: some View {
+    public init(plan: CommandPlan<Action>, moreHelp: String, glyph: @escaping (Action) -> Icon?, help: @escaping (Action) -> String,
+                shortcut: @escaping (Action) -> KeyboardShortcut? = { _ in nil }, perform: @escaping (Action) -> Void,
+                more: @escaping ([Action]) -> [MenuEntry], @ViewBuilder pill: @escaping () -> Slot) {
+        self.plan = plan
+        self.moreHelp = moreHelp
+        self.glyph = glyph
+        self.help = help
+        self.shortcut = shortcut
+        self.perform = perform
+        self.more = more
+        self.pill = pill
+    }
+
+    public var body: some View {
         HStack(spacing: CGFloat(LaneKind.trailing.headGap)) {
             group(plan.main)
             Spacer(minLength: 0)

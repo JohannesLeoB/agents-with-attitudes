@@ -25,6 +25,7 @@ let package = Package(
         .library(name: "Sevdesk", targets: ["Sevdesk"]),
         .library(name: "Clockodo", targets: ["Clockodo"]),
         .library(name: "Shipping", targets: ["Shipping"]),
+        .library(name: "Chrome", targets: ["Chrome"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift", exact: "6.29.3"),
@@ -103,6 +104,12 @@ let package = Package(
             name: "Shipping",
             dependencies: ["Core", "Hub", "Assistant"],
             path: "Sources/Integrations/Shipping",
+            swiftSettings: strict
+        ),
+        .target(
+            name: "Chrome",
+            dependencies: ["Core", "Design", "Shell", "Mail"],
+            path: "Sources/Chrome",
             swiftSettings: strict
         ),
     ]

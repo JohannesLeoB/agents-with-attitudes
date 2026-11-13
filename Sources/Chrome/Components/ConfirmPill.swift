@@ -2,40 +2,59 @@ import Design
 import Shell
 import SwiftUI
 
-enum ConfirmPhase {
+public enum ConfirmPhase {
     case rest
     case ask
     case running
     case done
 }
 
-struct ConfirmPill<Glyph: View>: View {
+public struct ConfirmPill<Glyph: View>: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.appLocked) private var locked
     @Environment(\.pillRoom) private var room
     @GestureState private var touching = false
-    var label: Text?
+    let label: Text?
     let question: Text
     let yes: Text
     let no: Text
-    var running: Text?
-    var done: Text?
-    var undo: Text?
+    let running: Text?
+    let done: Text?
+    let undo: Text?
     let holdHint: Text
-    var startsAsking = false
-    var showsProgress = true
+    let startsAsking: Bool
+    let showsProgress: Bool
     let onYes: () -> Void
-    var onNo: () -> Void = {}
-    var onUndo: () -> Void = {}
-    @ViewBuilder let glyph: Glyph
+    let onNo: () -> Void
+    let onUndo: () -> Void
+    let glyph: Glyph
 
     @State private var phase: ConfirmPhase?
     @State private var hold: HoldEngine?
     @State private var job: Task<Void, Never>?
 
+    public init(label: Text? = nil, question: Text, yes: Text, no: Text, running: Text? = nil, done: Text? = nil, undo: Text? = nil,
+                holdHint: Text, startsAsking: Bool = false, showsProgress: Bool = true, onYes: @escaping () -> Void,
+                onNo: @escaping () -> Void = {}, onUndo: @escaping () -> Void = {}, @ViewBuilder glyph: () -> Glyph) {
+        self.label = label
+        self.question = question
+        self.yes = yes
+        self.no = no
+        self.running = running
+        self.done = done
+        self.undo = undo
+        self.holdHint = holdHint
+        self.startsAsking = startsAsking
+        self.showsProgress = showsProgress
+        self.onYes = onYes
+        self.onNo = onNo
+        self.onUndo = onUndo
+        self.glyph = glyph()
+    }
+
     private var current: ConfirmPhase { phase ?? (startsAsking ? .ask : .rest) }
 
-    var body: some View {
+    public var body: some View {
         if startsAsking {
             pill
         } else {
@@ -225,7 +244,7 @@ struct ConfirmPill<Glyph: View>: View {
 }
 
 extension ConfirmPill where Glyph == EmptyView {
-    init(label: Text?, question: Text, yes: Text, no: Text, running: Text? = nil, done: Text? = nil, undo: Text? = nil, holdHint: Text, startsAsking: Bool = false, showsProgress: Bool = true, onYes: @escaping () -> Void, onNo: @escaping () -> Void = {}, onUndo: @escaping () -> Void = {}) {
+    public init(label: Text?, question: Text, yes: Text, no: Text, running: Text? = nil, done: Text? = nil, undo: Text? = nil, holdHint: Text, startsAsking: Bool = false, showsProgress: Bool = true, onYes: @escaping () -> Void, onNo: @escaping () -> Void = {}, onUndo: @escaping () -> Void = {}) {
         self.init(label: label, question: question, yes: yes, no: no, running: running, done: done, undo: undo, holdHint: holdHint, startsAsking: startsAsking, showsProgress: showsProgress, onYes: onYes, onNo: onNo, onUndo: onUndo) { EmptyView() }
     }
 }
@@ -267,7 +286,7 @@ extension AnyTransition {
     }
 }
 
-enum ConnectionState {
+public enum ConnectionState {
     case connected
     case connecting
     case working
@@ -276,11 +295,17 @@ enum ConnectionState {
     case unreadable
 }
 
-struct ConnectionStatus: View {
+public struct ConnectionStatus: View {
     @Environment(\.appearance) private var appearance
     let state: ConnectionState
     let label: Text
-    var inverted = false
+    let inverted: Bool
+
+    public init(state: ConnectionState, label: Text, inverted: Bool = false) {
+        self.state = state
+        self.label = label
+        self.inverted = inverted
+    }
 
     private var ink: InkSet { .of(inverted) }
 
@@ -310,7 +335,7 @@ struct ConnectionStatus: View {
 
     private var spins: Bool { state == .connecting || state == .working }
 
-    var body: some View {
+    public var body: some View {
         let dot = CGFloat(Tokens.Spacing.statusDot)
         let line = CGFloat(Tokens.Size.hairline)
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -339,18 +364,30 @@ struct ConnectionStatus: View {
     }
 }
 
-struct Spinner: View {
+public struct Spinner: View {
     @Environment(\.appearance) private var appearance
-    var side = Tokens.Size.symbolSize
-    var arc = SheetValues.spinnerArc
-    var stroke = Tokens.Size.hairline
-    var duration = Tokens.Duration.thinking
-    var tone: KeyPath<Colors, ColorValue>? = \.ink
-    var track: KeyPath<Colors, ColorValue>?
-    var round = false
+    let side: Double
+    let arc: Double
+    let stroke: Double
+    let duration: Double
+    let tone: KeyPath<Colors, ColorValue>?
+    let track: KeyPath<Colors, ColorValue>?
+    let round: Bool
     @State private var turn = 0.0
 
-    var body: some View {
+    public init(side: Double = Tokens.Size.symbolSize, arc: Double = SheetValues.spinnerArc, stroke: Double = Tokens.Size.hairline,
+                duration: Double = Tokens.Duration.thinking, tone: KeyPath<Colors, ColorValue>? = \.ink,
+                track: KeyPath<Colors, ColorValue>? = nil, round: Bool = false) {
+        self.side = side
+        self.arc = arc
+        self.stroke = stroke
+        self.duration = duration
+        self.tone = tone
+        self.track = track
+        self.round = round
+    }
+
+    public var body: some View {
         let line = CGFloat(stroke)
         let style = tone.map { AnyShapeStyle(appearance.color($0)) } ?? AnyShapeStyle(.foreground)
         ZStack {
