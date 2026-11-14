@@ -38,7 +38,25 @@ Im Gespräch gilt die linke Spalte. Auf Bauaufträgen und im Code gilt nur die r
 | umdrehen, Blobassistent | `Blob` (Assistenten-Zustand), Ansicht `AssistantPanel` |
 | mitnehmen, andocken | `BlobPlacement` |
 | Avatar mit den zwei Punkten | `AssistantFace` |
+| schätzen, Schätzmodus | Fähigkeit aus einem `Pack`: Rolle und `Tool` für den `Assistant` |
+| smarte Liste | `Group` nach Regel |
 | Schild, Bauauftrag | Issue in fünf Zeilen: Titel, Ziel, Wo, Fertig wenn, Nicht |
+
+## Zusammenspiel
+
+Zwei Rollen. alfa_angel plant mit dem Bauherrn und baut nicht. alfa_coder baut und plant nicht. Sie reden nicht miteinander, sie legen sich Dinge an feste Stellen.
+
+| Richtung | Was | Wo | Form |
+|---|---|---|---|
+| alfa_angel → alfa_coder | freigegebener Bauauftrag | Issue, Label `bauauftrag` | Ziel, Wo, Fertig wenn, Nicht |
+| alfa_coder → alfa_angel | Ergebnis | Pull Request | Was sich ändert, Geprüft, Nicht geprüft, Nicht |
+| alfa_coder → alfa_angel | Auffälliges außerhalb des Auftrags | ein Kommentar am Bereichs-Issue | „Befund“, nur Feststellungen |
+| Bauherr | Freigabe | Merge im Browser | |
+
+- alfa_coder liest drei Dinge: den Bauauftrag, dieses README, das Issue seines Bereichs.
+- alfa_coder baut nicht, was ihm auffällt. Er meldet es als Befund.
+- alfa_angel arbeitet Befunde in das Bereichs-Issue ein. Der Stand steht nur dort.
+- Gestaltung: Angleichen und Wiederverwenden in Worten, mit Bildschirmfoto der Stelle. Neues als einzelnes Bauteil mit seinen Zuständen, zuerst in `Sources/Chrome` und `Resources/tokens.json` angemeldet, dann benutzt.
 
 ## alfa_os
 
@@ -86,6 +104,12 @@ preview, wip → [ALFA Draws, Atelier, Aufmass, Moodboard, Konfigurator, Planver
 
 ## alfa_plans
 
+## alfa_estimates
+
+schätzen als Fähigkeit aus einem Pack: Kosten aus früheren Angeboten und Rechnungen, mit Lernstand
+
+→ [#22 alfa_estimates](https://github.com/JohannesLeoB/agents-with-attitudes/issues/22)
+
 ## alfa_assists
 
 preview, wip → [ALFA Assistent v2, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS)
@@ -95,6 +119,8 @@ preview, wip → [ALFA Assistent v2, in CHEF 2910](https://claude.ai/artifact/MV
 ## alfa_anything
 
 Zweig `alfa_anything`: Ablage von Johannes zum Herantragen von eigenem Material. Was dort liegt, ist Material, kein Auftrag.
+
+Zweig `fundus`: ältere Stände als Fundstelle (`alfa-os-stash`, `DIYStash`, `stash-design`, `stash-db`). Material, kein Auftrag.
 
 skills: awa_asks – asks agents for concepts, reports, plans, evaluation, and strategies
 
