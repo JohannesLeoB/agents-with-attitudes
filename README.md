@@ -28,6 +28,7 @@ Das zweite Wort entscheidet, was ein Name ist. Nur `can` und `knows` sind dafür
 - Höchstens drei Wörter.
 - Eine Tätigkeit, die kein Bereich ist, ist immer ein `alfa_can_…`, auch Finden.
 - Ein Name gilt, wenn er in diesem README steht.
+- Diese Namen sind Etiketten für Bereiche, Issues und Labels. Im Code heißen Module schlicht englisch ohne Vorsilbe; die Zeile „Code“ je Bereich führt vom Etikett zum Ordner.
 
 ## Wörterbuch
 
@@ -75,6 +76,8 @@ Zwei Rollen. alfa_angel plant mit dem Bauherrn und baut nicht. alfa_coder baut u
 
 ## alfa_os
 
+Code: `App/Shell`, `App/Settings`, `Sources/Shell`, `Sources/Hub`, `Sources/Chrome`, `Sources/Design`, `Sources/Core`, `Sources/Storage`, `Sources/Integrations`.
+
 shell, global UI Design, alfa_assists
 
 preview, wip → [ALFA OS Interface CHEF 3010 MAIL/EINSTELLUNGEN](https://claude.ai/artifact/HuNih9jEs69R4hgy9gf5jS) · [ALFA OS Interface CHEF 2910 Editoren Branch (ETAPPE II)](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS)
@@ -84,6 +87,8 @@ preview, wip → [ALFA OS Interface CHEF 3010 MAIL/EINSTELLUNGEN](https://claude
 → [#16 alfa_os](https://github.com/JohannesLeoB/agents-with-attitudes/issues/16)
 
 ## alfa_mails
+
+Code: `App/Mail`, `Sources/Mail`.
 
 full onboard multi account mail client, built in ai alfa_assists
 
@@ -109,6 +114,8 @@ preview, wip → [ALFA Draws, Atelier, Aufmass, Moodboard, Konfigurator, Planver
 
 ## alfa_stash
 
+Code: `App/Stash`, `Sources/Stash`.
+
 → [#18 alfa_stash](https://github.com/JohannesLeoB/agents-with-attitudes/issues/18)
 
 ## alfa_data
@@ -120,6 +127,8 @@ preview, wip → [ALFA Draws, Atelier, Aufmass, Moodboard, Konfigurator, Planver
 ## alfa_plans
 
 ## alfa_assists
+
+Code: `Sources/Assistant`. `alfa_can_estimate`: `Sources/Calculation`.
 
 preview, wip → [ALFA Assistent v2, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS)
 
