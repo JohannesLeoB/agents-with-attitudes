@@ -6,10 +6,39 @@
 
 - Eine App für viele Firmen. Das Studio ist der erste Anwender, nicht der einzige.
 - Drei Schichten: Maschine (Code, für alle gleich) · Einstellungen (je Firma) · Pack (Branchenwissen, austauschbar).
-- Stash = Datenbestand mit frei wählbarer Quelle und Spaltenzuordnung. Kontakte, Kataloge, Inventar, Dateien sind je ein Stash.
-- Entnahme = ein Eintrag wird aus einem Stash in ein Projekt gezogen: Warenkorb, Bemusterung, Angebot.
-- Quellen, Weichen, Bezeichnungen und Ordnerschema stehen im Hub, nicht im Code.
+- Stash (im Code: `Dataset`) = angeschlossene Tabelle. Tabellen rein, Tabellenarbeiten, Tabellen raus.
+- Im Hub hat jeder Stecker einen Schaltkasten, in beide Richtungen: herein umformen, zuordnen, absichern, verteilen; hinaus in das Schema des Ziels übersetzen. Vorbelegungen machen den Anfang.
+- Eine Bedeutung braucht nur der Bereich, der mit einer Spalte rechnet oder handelt.
+- Gruppe = benannte Menge von Zeilen, von Hand oder nach Regel. Box, Kategorie, Korb, Projekt sind Gruppen.
+- Vorlage = Struktur, die die App nach außen anlegt (Ordnerbaum, Aufgabenliste, Dokument). Sie ist Einstellung und lässt sich in der App bauen oder aus einem bestehenden Beispiel einlesen.
+- Der Wert entsteht darüber: Assistent und Arbeitsbereiche verbinden mehrere Tabellen zu Angebot, Projekt, Auskunft.
 - Probe: Ergäbe dieses Stück Code für eine Firma mit Teppichen und Seifen Sinn? Wenn nein: Pack oder Einstellungen.
+
+## Wörterbuch
+
+Im Gespräch gilt die linke Spalte. Auf Bauaufträgen und im Code gilt nur die rechte.
+
+| Johannes sagt | Auf der Baustelle |
+|---|---|
+| Stash | `Dataset` |
+| Artikel, Eintrag, Zeile | `Record` |
+| Spalte (in einer Tabelle), Angabe | `Field` |
+| Spalte (im Fenster), Bahn | `Lane` (`leading`, `center`, `trailing`) |
+| Ansichtsbereich, Vollansicht | `Area` (sein Menüpunkt: `AppEntry`) |
+| Stecker, Steckdose | `Adapter` |
+| Schaltkasten, Wandler, Sicherung, Verteiler | `Mapping` |
+| Vorbelegung, Setup-Pack | `Preset` |
+| Box, Container, Korb, Kategorie, Zusammenstellung | `Group` |
+| rausschicken, feuern, Entnahme | `Export` |
+| Schema, Ordnerbaum, Vorlage | `Template` |
+| Einstellungen, plumbing | `Hub` |
+| Branchenwissen, Spezialwissen | `Pack` |
+| Claus, Assistent | `Assistant` |
+| Blob, Blobmenü | `Blob` (Menü-Zustand) |
+| umdrehen, Blobassistent | `Blob` (Assistenten-Zustand), Ansicht `AssistantPanel` |
+| mitnehmen, andocken | `BlobPlacement` |
+| Avatar mit den zwei Punkten | `AssistantFace` |
+| Schild, Bauauftrag | Issue in fünf Zeilen: Titel, Ziel, Wo, Fertig wenn, Nicht |
 
 ## alfa_os
 
