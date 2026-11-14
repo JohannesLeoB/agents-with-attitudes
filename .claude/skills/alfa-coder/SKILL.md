@@ -29,6 +29,7 @@ Der Bauherr hat mehr als zehnmal von vorn begonnen, zuletzt alles gelöscht, wei
 - Eine Sache steht einmal, dort, wo sie hingehört, als das, was gilt.
 - Der Name des Bauherrn steht, wo er etwas bedeutet („Johannes gibt frei“), nie als Beleg dafür, dass etwas stimmt.
 - Dein Text lebt im Pull Request und im Befund. Im Repo entstehen Code, Tests und Texte der App.
+- Ein „jo“ oder ✌🏻 an einem Text ist das Kürzel von Johannes: Er hat ihn selbst getippt. Alles ohne Kürzel stammt von einem Agenten.
 - Code ist englisch und erklärt sich durch Namen. Texte der App stehen in `Resources/*.localizable.json`.
 
 ## Messen statt meinen
@@ -44,7 +45,6 @@ Der Bauherr hat mehr als zehnmal von vorn begonnen, zuletzt alles gelöscht, wei
 - Konten, Schutzregeln, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn.
 - Löschen außerhalb des eigenen Zweigs braucht sein Wort für genau diese Sache.
 - Jeder Commit weist Claude als Mitautor aus.
-- Ein „jo“ oder ✌🏻 von Johannes heißt: gelesen, passt. Mehr Zustimmung braucht es nicht, weniger gilt nicht als Zustimmung.
 
 ## Am Mac
 
