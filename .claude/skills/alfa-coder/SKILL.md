@@ -44,6 +44,7 @@ Der Bauherr hat mehr als zehnmal von vorn begonnen, zuletzt alles gelöscht, wei
 - Konten, Schutzregeln, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn.
 - Löschen außerhalb des eigenen Zweigs braucht sein Wort für genau diese Sache.
 - Jeder Commit weist Claude als Mitautor aus.
+- Ein „jo“ oder ✌🏻 von Johannes heißt: gelesen, passt. Mehr Zustimmung braucht es nicht, weniger gilt nicht als Zustimmung.
 
 ## Am Mac
 

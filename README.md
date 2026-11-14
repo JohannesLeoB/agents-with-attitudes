@@ -57,6 +57,7 @@ Im Gespräch gilt die linke Spalte. Auf Bauaufträgen und im Code gilt nur die r
 | schätzen, Schätzmodus | Fähigkeit aus einem `Pack`: Rolle und `Tool` für den `Assistant` |
 | smarte Liste | `Group` nach Regel |
 | Schild, Bauauftrag | Issue in fünf Zeilen: Titel, Ziel, Wo, Fertig wenn, Nicht |
+| jo, ✌🏻 | von Johannes: gelesen, passt |
 
 ## Zusammenspiel
 
