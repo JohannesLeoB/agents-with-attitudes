@@ -119,5 +119,80 @@ let package = Package(
             path: "Sources/Stash",
             swiftSettings: strict
         ),
+        .testTarget(name: "CoreTests", dependencies: ["Core"], path: "Tests/CoreTests", swiftSettings: strict),
+        .testTarget(name: "DesignTests", dependencies: ["Design"], path: "Tests/DesignTests", swiftSettings: strict),
+        .testTarget(name: "ShellTests", dependencies: ["Shell", "Core"], path: "Tests/ShellTests", swiftSettings: strict),
+        .testTarget(
+            name: "StorageTests",
+            dependencies: ["Storage", "Core", .product(name: "GRDB", package: "GRDB.swift")],
+            path: "Tests/StorageTests",
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "HubTests",
+            dependencies: ["Hub", "Core", "Design", "Storage", .product(name: "GRDB", package: "GRDB.swift")],
+            path: "Tests/HubTests",
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "MailTests",
+            dependencies: ["Mail", "Core", "Design", "Shell", "Storage", "Hub", .product(name: "GRDB", package: "GRDB.swift")],
+            path: "Tests/MailTests",
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "CalculationTests",
+            dependencies: ["Calculation", "Core", "Storage", .product(name: "GRDB", package: "GRDB.swift")],
+            path: "Tests/CalculationTests",
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "AssistantTests",
+            dependencies: ["Assistant", "Core", "Hub", "Calculation", "Storage", .product(name: "GRDB", package: "GRDB.swift")],
+            path: "Tests/AssistantTests",
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "GoogleTests",
+            dependencies: ["Google", "Core", "Hub", "Mail", "Assistant", "Storage"],
+            path: "Tests/GoogleTests",
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "MicrosoftTests",
+            dependencies: ["Microsoft", "Core", "Hub", "Mail", "Assistant"],
+            path: "Tests/MicrosoftTests",
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "AirtableTests",
+            dependencies: ["Airtable", "Core", "Hub", "Assistant", "Calculation", .product(name: "GRDB", package: "GRDB.swift")],
+            path: "Tests/AirtableTests",
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "ClickUpTests",
+            dependencies: ["ClickUp", "Hub", "Assistant", .product(name: "GRDB", package: "GRDB.swift")],
+            path: "Tests/ClickUpTests",
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "SevdeskTests",
+            dependencies: ["Sevdesk", "Hub", "Assistant", "Storage"],
+            path: "Tests/SevdeskTests",
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "ClockodoTests",
+            dependencies: ["Clockodo", "Core", "Hub", "Assistant", "Storage", .product(name: "GRDB", package: "GRDB.swift")],
+            path: "Tests/ClockodoTests",
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "ShippingTests",
+            dependencies: ["Shipping", "Core", "Hub", "Assistant"],
+            path: "Tests/ShippingTests",
+            swiftSettings: strict
+        ),
     ]
 )
