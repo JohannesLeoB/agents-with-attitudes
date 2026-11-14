@@ -118,9 +118,7 @@ preview, wip → [ALFA Assistent v2, in CHEF 2910](https://claude.ai/artifact/MV
 
 ## alfa_anything
 
-Zweig `alfa_anything`: Ablage von Johannes zum Herantragen von eigenem Material. Was dort liegt, ist Material, kein Auftrag.
-
-Zweig `fundus`: ältere Stände als Fundstelle (`alfa-os-stash`, `DIYStash`, `stash-design`, `stash-db`). Material, kein Auftrag.
+Zweig `alfa_anything`: Ablage von Johannes zum Herantragen von eigenem Material. Was dort liegt, ist Material, kein Auftrag. Im Ordner `fundus` liegen ältere Stände als Fundstelle: `alfa-os-stash`, `DIYStash`, `stash-design`, `stash-db`.
 
 skills: awa_asks – asks agents for concepts, reports, plans, evaluation, and strategies
 
