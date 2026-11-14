@@ -104,17 +104,13 @@ preview, wip → [ALFA Draws, Atelier, Aufmass, Moodboard, Konfigurator, Planver
 
 ## alfa_plans
 
-## alfa_estimates
-
-schätzen als Fähigkeit aus einem Pack: Kosten aus früheren Angeboten und Rechnungen, mit Lernstand
-
-→ [#22 alfa_estimates](https://github.com/JohannesLeoB/agents-with-attitudes/issues/22)
-
 ## alfa_assists
 
 preview, wip → [ALFA Assistent v2, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS)
 
 → [#19 alfa_assists](https://github.com/JohannesLeoB/agents-with-attitudes/issues/19)
+
+→ [#22 Schätzen als Pack](https://github.com/JohannesLeoB/agents-with-attitudes/issues/22)
 
 ## alfa_anything
 
