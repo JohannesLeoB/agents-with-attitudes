@@ -1,0 +1,30 @@
+name: Bauauftrag
+description: Ein Bauschritt in fünf Zeilen, im Baustellen-Vokabular aus dem README.
+body:
+  - type: input
+    id: ziel
+    attributes:
+      label: Ziel
+    validations:
+      required: true
+  - type: input
+    id: wo
+    attributes:
+      label: Wo
+      description: Ordner, die berührt werden dürfen.
+    validations:
+      required: true
+  - type: textarea
+    id: fertig
+    attributes:
+      label: Fertig, wenn
+      description: Prüfbar ohne den bauenden Agenten zu fragen.
+    validations:
+      required: true
+  - type: textarea
+    id: nicht
+    attributes:
+      label: Nicht
+      description: Was dieser Auftrag nicht anfasst.
+    validations:
+      required: true
