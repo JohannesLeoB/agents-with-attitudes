@@ -333,7 +333,7 @@ def repository_files():
 
 TOP_LEVEL = {"App", "Sources", "Tests", "Resources", "utils", "README.md", "ARCHITECTURE.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md",
              "Package.swift", "Package.resolved", "project.yml", ".githooks", ".github", ".gitignore", ".git",
-             "ALFA_OS.xcodeproj", "DESIGN", "dist", ".build", ".swiftpm", ".claude", ".DS_Store"}
+             "alfa_os.xcodeproj", "DESIGN", "dist", ".build", ".swiftpm", ".claude", ".DS_Store"}
 
 
 def check_top_level():

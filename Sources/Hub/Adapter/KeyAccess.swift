@@ -117,7 +117,7 @@ public final class ClaudeCredential {
         guard let inlet = setup.inlets.first(where: { $0.provider == Self.provider && $0.state.isConnected }),
               let key = read(inlet.id, "key"), !key.isEmpty else { return nil }
         let model = read(inlet.id, "model") ?? ""
-        return ClaudeKey(apiKey: key, model: model.isEmpty ? ClaudeKey.defaultModel : model)
+        return ClaudeKey(apiKey: key, model: model.isEmpty ? ClaudeKey.defaultModel : model, isModelChosen: !model.isEmpty)
     }
 
     private func read(_ inlet: Inlet.ID, _ name: String) -> String? {

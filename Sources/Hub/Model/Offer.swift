@@ -136,10 +136,16 @@ public struct ClaudeKey: Equatable, Sendable {
 
     public var apiKey: String
     public var model: String
+    public var isModelChosen: Bool
 
-    public init(apiKey: String, model: String = ClaudeKey.defaultModel) {
+    public init(apiKey: String, model: String = ClaudeKey.defaultModel, isModelChosen: Bool = false) {
         self.apiKey = apiKey
         self.model = model
+        self.isModelChosen = isModelChosen
+    }
+
+    public func model(routed: String?) -> String {
+        isModelChosen ? model : routed ?? model
     }
 }
 

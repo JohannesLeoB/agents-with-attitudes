@@ -33,8 +33,6 @@ targets:
         buildPhase: resources
       - path: Resources/Fonts/Geist-VariableFont_wght.ttf
         buildPhase: resources
-      - path: Resources/Seed
-        type: folder
     dependencies:
       - package: ALFA
         product: Core
