@@ -1,4 +1,5 @@
 import Foundation
+import Hub
 
 public struct ChatRequest: Sendable {
     var messages: [Message]
@@ -7,15 +8,22 @@ public struct ChatRequest: Sendable {
     var maxTokens: Int
     var model: String?
     var sharesFiles: Bool
+    var keepsModel: Bool
 
     init(messages: [Message], system: String, tools: [ToolDefinition] = [], maxTokens: Int, model: String? = nil,
-         sharesFiles: Bool = false) {
+         sharesFiles: Bool = false, keepsModel: Bool = false) {
         self.messages = messages
         self.system = system
         self.tools = tools
         self.maxTokens = maxTokens
         self.model = model
         self.sharesFiles = sharesFiles
+        self.keepsModel = keepsModel
+    }
+
+    func model(for key: ClaudeKey) -> String {
+        if keepsModel, let model { return model }
+        return key.model(routed: model)
     }
 }
 

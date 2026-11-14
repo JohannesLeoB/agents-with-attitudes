@@ -29,7 +29,7 @@ public struct ClaudeClient: ConversationPort {
         guard let status = response as? HTTPURLResponse else { throw ClaudeFailure.invalidResponse }
         guard (200...299).contains(status.statusCode) else { throw Self.failure(status: status.statusCode, response: status) }
         let reply = try Self.parse(data)
-        if let used = reply.usage { usage?.book(used, model: request.model ?? key.model, at: Date()) }
+        if let used = reply.usage { usage?.book(used, model: request.model(for: key), at: Date()) }
         return reply
     }
 
@@ -49,7 +49,7 @@ public struct ClaudeClient: ConversationPort {
                         if let delta = try Self.delta(from: line) { continuation.yield(delta) }
                         counted = Self.streamUsage(from: line, merging: counted)
                     }
-                    if let counted { usage?.book(counted, model: request.model ?? key.model, at: Date()) }
+                    if let counted { usage?.book(counted, model: request.model(for: key), at: Date()) }
                     continuation.finish()
                 } catch {
                     continuation.finish(throwing: error)
@@ -66,7 +66,7 @@ public struct ClaudeClient: ConversationPort {
             tools.append(last)
         }
         let payload = WirePayload(
-            model: request.model ?? key.model, maxTokens: request.maxTokens,
+            model: request.model(for: key), maxTokens: request.maxTokens,
             system: Self.systemBlocks(from: request.system),
             messages: Self.sanitize(wire(request.messages, sharesFiles: request.sharesFiles)),
             tools: tools.isEmpty ? nil : tools,

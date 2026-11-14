@@ -1470,7 +1470,7 @@ final class HubTests: XCTestCase {
         let inlet = try await rig.connections.setup.add(offer, input: .fields(["key": "sk-test", "model": ""]))
         XCTAssertEqual(credential.current(), ClaudeKey(apiKey: "sk-test", model: ClaudeKey.defaultModel))
         try rig.keychain.put("other-model", at: KeySlot(inlet: inlet.id, name: "model"))
-        XCTAssertEqual(credential.current(), ClaudeKey(apiKey: "sk-test", model: "other-model"))
+        XCTAssertEqual(credential.current(), ClaudeKey(apiKey: "sk-test", model: "other-model", isModelChosen: true))
         rig.keychain.setUnreadable(true)
         XCTAssertNil(credential.current())
         rig.keychain.setUnreadable(false)

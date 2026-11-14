@@ -164,7 +164,7 @@ public final class ConversationEngine {
         let turn = Message.text(say("assistant.memory.turn", existing, transcript), role: .user)
         let reply = try await provider.respond(ChatRequest(
             messages: [turn], system: say("assistant.memory.system"), tools: [], maxTokens: Self.distillTokens,
-            model: ModelRouter.haiku))
+            model: ModelRouter.haiku, keepsModel: true))
         return reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 

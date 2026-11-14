@@ -376,6 +376,25 @@ final class AssistantTests: XCTestCase {
         }
     }
 
+    func testChosenModelWinsOverTheRoutedOneExceptWhereTheRequestKeepsIts() throws {
+        let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []))
+        func sent(_ request: ChatRequest, _ key: ClaudeKey) throws -> String? {
+            let body = try XCTUnwrap(try client.build(request, key: key, stream: false).httpBody)
+            return (try JSONSerialization.jsonObject(with: body) as? [String: Any])?["model"] as? String
+        }
+        let routed = ChatRequest(messages: [.text("x", role: .user)], system: "s", maxTokens: 5, model: "routed")
+        let plain = ChatRequest(messages: [.text("x", role: .user)], system: "s", maxTokens: 5)
+        let kept = ChatRequest(messages: [.text("x", role: .user)], system: "s", maxTokens: 5, model: "small", keepsModel: true)
+        let standard = ClaudeKey(apiKey: "k")
+        let chosen = ClaudeKey(apiKey: "k", model: "chosen", isModelChosen: true)
+        XCTAssertEqual(try sent(routed, standard), "routed")
+        XCTAssertEqual(try sent(plain, standard), ClaudeKey.defaultModel)
+        XCTAssertEqual(try sent(routed, chosen), "chosen")
+        XCTAssertEqual(try sent(plain, chosen), "chosen")
+        XCTAssertEqual(try sent(kept, chosen), "small")
+        XCTAssertEqual(try sent(kept, standard), "small")
+    }
+
     func testRequestMarksOnlyLastToolForCaching() throws {
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []))
         let tools: [any ToolPort] = [ProposeMailDraftTool(), SuggestEventLinkTool()]
