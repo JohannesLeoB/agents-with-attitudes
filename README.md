@@ -94,6 +94,8 @@ preview, wip → [ALFA Assistent v2, in CHEF 2910](https://claude.ai/artifact/MV
 
 ## alfa_anything
 
+Zweig `alfa_anything`: Ablage von Johannes zum Herantragen von eigenem Material. Was dort liegt, ist Material, kein Auftrag.
+
 skills: awa_asks – asks agents for concepts, reports, plans, evaluation, and strategies
 
 → [#12 awa_asks](https://github.com/JohannesLeoB/agents-with-attitudes/issues/12)
