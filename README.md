@@ -102,6 +102,8 @@ all things work, projects, projectmanagement, projectfolders, tasks, assignments
 
 preview, wip → [ALFA Projekte, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS)
 
+→ [#25 alfa_works](https://github.com/JohannesLeoB/agents-with-attitudes/issues/25)
+
 ## alfa_draws
 
 kreativbereich, design-tools in ansichtsbereichen mit verschiedenen funktionsbereichen
