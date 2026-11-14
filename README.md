@@ -16,15 +16,18 @@
 
 ## Namen
 
-Eine Vorsilbe gibt es nur, wenn sie eine eigene Frage beantwortet.
+Das zweite Wort entscheidet, was ein Name ist. Nur `can` und `knows` sind dafür reserviert.
 
-| Vorsilbe | Frage | Beispiel |
+| Name | Was es ist | Beispiel |
 |---|---|---|
-| `alfa_…` | Wo bin ich? Ein Bereich der App. | `alfa_mails`, `alfa_stash` |
-| `alfa_can_…` | Was kann die App? Eine Fähigkeit, die mehr als ein Bereich braucht oder deren Wissen aus einem Pack kommt. | `alfa_can_estimate` |
-| `alfa_knows_…` | Was weiß die App? Das Wissen eines Packs. Vorgesehen, noch nicht vergeben. | |
+| `alfa_can_…` | Fähigkeit, die mehr als ein Bereich braucht oder deren Wissen aus einem Pack kommt | `alfa_can_estimate` |
+| `alfa_knows_…` | Wissen eines Packs. Vorgesehen, noch nicht vergeben. | |
+| `alfa_…` mit jedem anderen zweiten Wort | Bereich der App | `alfa_mails`, `alfa_draws` |
 
-Eine Tätigkeit ist immer ein `alfa_can_…`, auch Finden.
+- Ein drittes Wort engt ein und wechselt nie die Sorte: `alfa_draws_cad` ist der Teil CAD im Bereich `alfa_draws`.
+- Höchstens drei Wörter.
+- Eine Tätigkeit, die kein Bereich ist, ist immer ein `alfa_can_…`, auch Finden.
+- Ein Name gilt, wenn er in diesem README steht.
 
 ## Wörterbuch
 
