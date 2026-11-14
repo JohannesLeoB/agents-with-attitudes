@@ -14,6 +14,18 @@
 - Der Wert entsteht darüber: Assistent und Arbeitsbereiche verbinden mehrere Tabellen zu Angebot, Projekt, Auskunft.
 - Probe: Ergäbe dieses Stück Code für eine Firma mit Teppichen und Seifen Sinn? Wenn nein: Pack oder Einstellungen.
 
+## Namen
+
+Eine Vorsilbe gibt es nur, wenn sie eine eigene Frage beantwortet.
+
+| Vorsilbe | Frage | Beispiel |
+|---|---|---|
+| `alfa_…` | Wo bin ich? Ein Bereich der App. | `alfa_mails`, `alfa_stash` |
+| `alfa_can_…` | Was kann die App? Eine Fähigkeit, die mehr als ein Bereich braucht oder deren Wissen aus einem Pack kommt. | `alfa_can_estimate` |
+| `alfa_knows_…` | Was weiß die App? Das Wissen eines Packs. Vorgesehen, noch nicht vergeben. | |
+
+Eine Tätigkeit ist immer ein `alfa_can_…`, auch Finden.
+
 ## Wörterbuch
 
 Im Gespräch gilt die linke Spalte. Auf Bauaufträgen und im Code gilt nur die rechte.
@@ -110,7 +122,7 @@ preview, wip → [ALFA Assistent v2, in CHEF 2910](https://claude.ai/artifact/MV
 
 → [#19 alfa_assists](https://github.com/JohannesLeoB/agents-with-attitudes/issues/19)
 
-→ [#22 Schätzen als Pack](https://github.com/JohannesLeoB/agents-with-attitudes/issues/22)
+→ [#22 alfa_can_estimate](https://github.com/JohannesLeoB/agents-with-attitudes/issues/22)
 
 ## alfa_anything
 
