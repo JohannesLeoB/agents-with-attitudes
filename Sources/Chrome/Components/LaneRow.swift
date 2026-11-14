@@ -5,21 +5,28 @@ import SwiftUI
 
 public struct LaneRow: View {
     @Environment(\.appearance) private var appearance
-    let glyph: Icon
+    let path: IconPath?
     let label: Text
     let selected: Bool
     let count: String?
     let countTone: KeyPath<Colors, ColorValue>
+    let level: Int
     let action: () -> Void
     @State private var hovering = false
 
     public init(glyph: Icon, label: Text, selected: Bool, count: String? = nil,
                 countTone: KeyPath<Colors, ColorValue> = \.inkTertiary, action: @escaping () -> Void) {
-        self.glyph = glyph
+        self.init(path: glyph.path, label: label, selected: selected, count: count, countTone: countTone, action: action)
+    }
+
+    public init(path: IconPath?, label: Text, selected: Bool, count: String? = nil,
+                countTone: KeyPath<Colors, ColorValue> = \.inkTertiary, level: Int = 0, action: @escaping () -> Void) {
+        self.path = path
         self.label = label
         self.selected = selected
         self.count = count
         self.countTone = countTone
+        self.level = level
         self.action = action
     }
 
@@ -27,7 +34,10 @@ public struct LaneRow: View {
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
         Button(action: action) {
             HStack(spacing: CGFloat(Tokens.Spacing.step20)) {
-                Mark(inverted: selected, tone: selected ? \.onInverse : \.inkTertiary) { Glyph(glyph) }
+                if level > 0 { Color.clear.frame(width: CGFloat(Tokens.Size.symbolSize) * CGFloat(level) * 0.6) }
+                if let path {
+                    Mark(inverted: selected, tone: selected ? \.onInverse : \.inkTertiary) { Glyph(path: path) }
+                }
                 label
                     .designText(selected ? \.onInverse : \.ink, size: Tokens.TextSize.body, weight: selected ? .medium : .regular)
                     .lineLimit(1)

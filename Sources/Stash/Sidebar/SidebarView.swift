@@ -1,0 +1,218 @@
+import Chrome
+import SwiftUI
+import SwiftData
+
+struct SidebarView: View {
+    let items: [Item]
+    let baskets: [Basket]
+    let basketLines: [BasketLine]
+    let checkoutCount: Int
+    let projects: [Project]
+    let projectLines: [ProjectLine]
+    let folded: Bool
+
+    @Environment(AppState.self) private var app
+    @Environment(\.modelContext) private var context
+    @State private var openGroup: String? = "Kategorien"
+
+    private var containers: [String] {
+        Set(items.map(\.container)).filter { !$0.isEmpty }
+            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    private func subcategories(of main: String) -> [String] {
+        Set(items.filter { $0.mainCategory == main }.map(\.subcategory)).filter { !$0.isEmpty }
+            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    private func isInside(_ main: String) -> Bool {
+        switch app.workspace {
+        case .items(.category(let name)), .items(.subcategory(let name, _)): name == main
+        default: false
+        }
+    }
+
+    private func count(_ filter: SidebarFilter) -> Int { items.filter(filter.matches).count }
+
+    private func isSelected(_ workspace: Workspace) -> Bool { app.workspace == workspace }
+
+    var body: some View {
+        if folded { foldedStrip } else { fullList }
+    }
+
+    private var foldedStrip: some View {
+        ScrollView {
+            VStack(spacing: 4) {
+                stripButton("square.grid.2x2", "Alle Artikel", .items(.all))
+                ForEach(MainCategory.allCases) { category in
+                    stripButton(category.symbol, category.rawValue, .items(.category(category.rawValue)))
+                }
+                Tok.C.line.frame(height: Tok.Size.hairline).padding(.vertical, Tok.Space.step4)
+                stripButton("tray.full", "Belege", .receipts)
+            }
+            .padding(.vertical, Tok.Space.step8)
+        }
+    }
+
+    private func stripButton(_ symbol: String, _ help: String, _ target: Workspace) -> some View {
+        Button { app.workspace = target } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .regular))
+                .foregroundStyle(isSelected(target) ? Tok.C.ink : Tok.C.ink3)
+                .frame(width: Tok.Space.step40, height: Tok.Size.rowHeight)
+                .rowBackground(selected: isSelected(target))
+        }
+        .buttonStyle(.plain)
+        .help(help)
+    }
+
+    private var fullList: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 2) {
+                row(.items(.all), symbol: "square.grid.2x2", title: "Alle Artikel", count: items.count)
+
+                group("Kategorien") {
+                    ForEach(MainCategory.allCases) { category in
+                        let filter = SidebarFilter.category(category.rawValue)
+                        row(.items(filter), symbol: category.symbol, title: category.rawValue, count: count(filter), drop: .category(category.rawValue))
+                        if isInside(category.rawValue) {
+                            ForEach(subcategories(of: category.rawValue), id: \.self) { sub in
+                                let child = SidebarFilter.subcategory(category.rawValue, sub)
+                                row(.items(child), symbol: "", title: sub, count: count(child), level: 1, drop: .subcategory(category.rawValue, sub))
+                            }
+                        }
+                    }
+                }
+
+                group("Filter") {
+                    smart(.belowMinimum)
+                    smart(.withVoltage)
+                    smart(.uncertainQuantity)
+                    smart(.lowConfidence)
+                    smart(.defect)
+                    ForEach(ItemStatus.allCases) { smart(.status($0)) }
+                }
+
+                if !containers.isEmpty {
+                    group("Container") {
+                        ForEach(containers, id: \.self) { name in
+                            row(.items(.container(name)), symbol: "shippingbox", title: name, count: count(.container(name)), drop: .container(name))
+                        }
+                    }
+                }
+
+                group("Körbe", accessory: AlfaIconButton(symbol: "plus", help: "Neuen Korb anlegen") { addBasket() }) {
+                    ForEach(baskets) { basket in
+                        row(.basket(basket.uid), symbol: "basket", title: basket.name.isEmpty ? "Ohne Namen" : basket.name,
+                            count: basketLines.filter { $0.basketUID == basket.uid }.count, drop: .basket(basket.uid))
+                            .contextMenu {
+                                Button("Korb löschen", role: .destructive) { delete(basket) }
+                            }
+                    }
+                }
+
+                group("Projekte", accessory: AlfaIconButton(symbol: "plus", help: "Neues Projekt anlegen") { addProject() }) {
+                    ForEach(projects) { project in
+                        row(.project(project.uid), symbol: "hammer", title: project.title,
+                            count: ProjectEngine.lines(of: project, in: projectLines).count, drop: .project(project.uid))
+                    }
+                }
+
+                row(.reorder, symbol: "cart", title: "Nachbestellung", count: reorderCount)
+                row(.receipts, symbol: "tray.full", title: "Ausgaben", count: checkoutCount)
+            }
+            .padding(Tok.Space.step8)
+        }
+    }
+
+    private var reorderCount: Int {
+        ReorderEngine.lines(items: items, projectShortages: ProjectEngine.shortages(items: items, projects: projects, lines: projectLines)).count
+    }
+
+    private func addProject() {
+        app.trace("project.add")
+        let project = Project(name: "Projekt \(projects.count + 1)")
+        context.insert(project)
+        context.saveLogged()
+        openGroup = "Projekte"
+        app.workspace = .project(project.uid)
+    }
+
+    private func isOpen(_ title: String) -> Bool { openGroup == title }
+
+    private func group<Content: View>(_ title: String, accessory: some View = EmptyView(),
+                                      @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 0) {
+                Button { withAnimation(.alfaHover) { openGroup = isOpen(title) ? nil : title } } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 9, weight: .medium))
+                            .rotationEffect(.degrees(isOpen(title) ? 90 : 0))
+                            .frame(width: 10)
+                        Text(title.uppercased()).font(.alfaSmallMedium).tracking(0.6)
+                        Spacer(minLength: 0)
+                    }
+                    .foregroundStyle(Tok.C.ink3)
+                    .padding(.leading, Tok.Space.step12)
+                    .frame(height: Tok.Size.rowHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .itemDropTarget(accepts: false, springLoaded: { withAnimation(.alfaHover) { openGroup = title } }) { _ in false }
+                accessory
+            }
+            .padding(.top, 6)
+            if isOpen(title) { content() }
+        }
+    }
+
+    private func smart(_ filter: SidebarFilter) -> some View {
+        row(.items(filter), symbol: filter.symbol, title: filter.title, count: count(filter))
+    }
+
+    private var dropper: StashDropper {
+        StashDropper(items: items, baskets: baskets, basketLines: basketLines, projects: projects, projectLines: projectLines,
+                     context: context, app: app)
+    }
+
+    private func row(_ target: Workspace, symbol: String, title: String, count: Int, level: Int = 0, drop: DropTarget? = nil) -> some View {
+        SidebarRow(symbol: symbol, title: title, count: count, selected: isSelected(target), level: level) {
+            app.workspace = target
+            if case .items = target { app.search = "" }
+        }
+        .itemDropTarget(accepts: drop != nil) { positions in
+            guard let drop else { return false }
+            return dropper.drop(positions, on: drop)
+        }
+    }
+
+    private func addBasket() {
+        let basket = Basket(name: "Korb \(baskets.count + 1)")
+        context.insert(basket)
+        context.saveLogged()
+        openGroup = "Körbe"
+        app.workspace = .basket(basket.uid)
+    }
+
+    private func delete(_ basket: Basket) {
+        for line in basketLines where line.basketUID == basket.uid { context.delete(line) }
+        context.delete(basket)
+        context.saveLogged()
+        if app.workspace == .basket(basket.uid) { app.workspace = .items(.all) }
+    }
+}
+
+private struct SidebarRow: View {
+    let symbol: String
+    let title: String
+    let count: Int
+    let selected: Bool
+    var level = 0
+    let action: () -> Void
+
+    var body: some View {
+        LaneRow(path: StashGlyph.path(symbol), label: Text(verbatim: title), selected: selected,
+                count: String(count), level: level, action: action)
+    }
+}

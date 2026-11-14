@@ -6,6 +6,7 @@ import Hub
 import Mail
 import Observation
 import Shell
+import Stash
 import SwiftUI
 
 @MainActor
@@ -44,6 +45,7 @@ final class AppSession {
         shelved = connectedInlets
         panes["mail"] = InboxPane(session: self)
         panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk)
+        if let host = assembly.stash { panes["stash"] = StashPane(host: host) }
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         lock.launch()
     }

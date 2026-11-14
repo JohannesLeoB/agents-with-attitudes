@@ -30,6 +30,7 @@ struct AlfaApp: App {
                 StartScreen(problem: problem)
             }
         }
+        .handlesExternalEvents(matching: [])
         .windowResizability(.contentMinSize)
         .commands { MailCommands(session: session) }
     }

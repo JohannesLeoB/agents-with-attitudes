@@ -181,6 +181,10 @@
    "de": "Wiederholen",
    "en": "Redo"
   },
+  "shell.menu.snapshot": {
+   "de": "Abzug sichern …",
+   "en": "Save Snapshot…"
+  },
   "app.mail": {
    "de": "Mail",
    "en": "Mail"
@@ -276,6 +280,26 @@
   "shell.signin.retry": {
    "de": "Bitte in alfa_os erneut anmelden.",
    "en": "Please sign in again in alfa_os."
+  },
+  "group.workshop": {
+   "de": "Werkstatt",
+   "en": "Workshop"
+  },
+  "app.stash": {
+   "de": "DIY Stash",
+   "en": "DIY Stash"
+  },
+  "app.stash.lane.leading": {
+   "de": "Bestand",
+   "en": "Stock"
+  },
+  "app.stash.lane.center": {
+   "de": "Artikel",
+   "en": "Items"
+  },
+  "app.stash.lane.trailing": {
+   "de": "Detail",
+   "en": "Detail"
   }
  }
 }

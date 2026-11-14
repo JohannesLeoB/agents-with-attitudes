@@ -130,6 +130,7 @@ public struct SymbolButton: View {
     @Environment(\.appearance) private var appearance
     let help: String
     let glyph: Icon
+    let customPath: IconPath?
     let selected: Bool
     let disabled: Bool
     let dimmed: Bool?
@@ -146,14 +147,15 @@ public struct SymbolButton: View {
     let action: () -> Void
     @State private var hovering = false
 
-    public init(help: String, glyph: Icon, selected: Bool = false, disabled: Bool = false, dimmed: Bool? = nil,
-                side: Double = Tokens.Size.symbolSize, glyphSize: Double = SheetValues.iconSize,
+    public init(help: String, glyph: Icon, customPath: IconPath? = nil, selected: Bool = false, disabled: Bool = false,
+                dimmed: Bool? = nil, side: Double = Tokens.Size.symbolSize, glyphSize: Double = SheetValues.iconSize,
                 tone: KeyPath<Colors, ColorValue>? = \.inkTertiary, hoverTone: KeyPath<Colors, ColorValue>? = \.ink,
                 ringed: Bool = true, plate: KeyPath<Colors, ColorValue>? = nil, ringTone: KeyPath<Colors, ColorValue> = \.lineStrong,
                 hover: SymbolHover = .ring, hoverFill: KeyPath<Colors, ColorValue> = \.hover, pressed: Bool = true,
                 action: @escaping () -> Void) {
         self.help = help
         self.glyph = glyph
+        self.customPath = customPath
         self.selected = selected
         self.disabled = disabled
         self.dimmed = dimmed
@@ -192,7 +194,9 @@ public struct SymbolButton: View {
 
     public var body: some View {
         Button(action: action) {
-            Glyph(glyph, size: glyphSize)
+            Group {
+                if let customPath { Glyph(path: customPath, size: glyphSize) } else { Glyph(glyph, size: glyphSize) }
+            }
                 .frame(width: CGFloat(side), height: CGFloat(side))
                 .foregroundStyle(foreground)
                 .background(Circle().fill(fill))
@@ -211,18 +215,22 @@ public struct SymbolButton: View {
 }
 
 public struct Glyph: View {
-    let glyph: Icon
+    let path: IconPath
     let size: Double
     let stroke: Double
 
     public init(_ glyph: Icon, size: Double = SheetValues.iconSize, stroke: Double = SheetValues.iconStroke) {
-        self.glyph = glyph
+        self.init(path: glyph.path, size: size, stroke: stroke)
+    }
+
+    public init(path: IconPath, size: Double = SheetValues.iconSize, stroke: Double = SheetValues.iconStroke) {
+        self.path = path
         self.size = size
         self.stroke = stroke
     }
 
     public var body: some View {
-        GlyphOutline(glyph: glyph)
+        GlyphOutline(icon: path)
             .stroke(style: StrokeStyle(lineWidth: CGFloat(stroke * size / SheetValues.iconBox), lineCap: .round, lineJoin: .round))
             .frame(width: CGFloat(size), height: CGFloat(size))
     }
@@ -239,10 +247,10 @@ extension Glyph {
 }
 
 public struct GlyphOutline: Shape {
-    let glyph: Icon
+    let icon: IconPath
 
-    public init(glyph: Icon) {
-        self.glyph = glyph
+    public init(icon: IconPath) {
+        self.icon = icon
     }
 
     public func path(in rect: CGRect) -> Path {
@@ -250,17 +258,17 @@ public struct GlyphOutline: Shape {
         func point(_ x: Double, _ y: Double) -> CGPoint {
             CGPoint(x: rect.minX + CGFloat(x) * scale, y: rect.minY + CGFloat(y) * scale)
         }
-        var path = Path()
-        for segment in glyph.path.segments {
+        var outline = Path()
+        for segment in icon.segments {
             switch segment {
-            case .move(let x, let y): path.move(to: point(x, y))
-            case .line(let x, let y): path.addLine(to: point(x, y))
+            case .move(let x, let y): outline.move(to: point(x, y))
+            case .line(let x, let y): outline.addLine(to: point(x, y))
             case .cubic(let c1x, let c1y, let c2x, let c2y, let x, let y):
-                path.addCurve(to: point(x, y), control1: point(c1x, c1y), control2: point(c2x, c2y))
-            case .close: path.closeSubpath()
+                outline.addCurve(to: point(x, y), control1: point(c1x, c1y), control2: point(c2x, c2y))
+            case .close: outline.closeSubpath()
             }
         }
-        return path
+        return outline
     }
 }
 

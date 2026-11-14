@@ -23,6 +23,7 @@ struct MailCommands: Commands {
         }
         CommandGroup(replacing: .printItem) {
             item(titleKey: "mail.action.print", shortcut: KeyboardShortcut("p", modifiers: .command), enabled: allows(.print)) { target?.perform(.print) }
+            item(titleKey: "shell.menu.snapshot", shortcut: KeyboardShortcut("p", modifiers: [.command, .option, .shift]), enabled: session != nil) { WindowSnapshot.save() }
         }
         CommandGroup(after: .textEditing) {
             item(titleKey: "mail.search.open", shortcut: KeyboardShortcut("f", modifiers: [.command, .option]), enabled: target != nil) { search() }

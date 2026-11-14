@@ -159,7 +159,7 @@ public struct IconPath: Equatable, Sendable {
         self.segments = segments
     }
 
-    init(data: String) {
+    public init(data: String) {
         segments = IconEngine.segments(data: data)
     }
 }

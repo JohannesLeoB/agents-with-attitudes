@@ -14,6 +14,20 @@
       ]
     },
     {
+      "id": "workshop",
+      "titleKey": "group.workshop",
+      "apps": [
+        {
+          "id": "stash",
+          "titleKey": "app.stash",
+          "lanes": {
+            "leadingKey": "app.stash.lane.leading",
+            "trailingKey": "app.stash.lane.trailing"
+          }
+        }
+      ]
+    },
+    {
       "id": "core",
       "titleKey": "group.core",
       "apps": [

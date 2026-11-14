@@ -13,6 +13,7 @@ import Mail
 import Microsoft
 import Sevdesk
 import Shipping
+import Stash
 import Storage
 
 @MainActor
@@ -41,6 +42,7 @@ final class Assembly {
     let conversationEngine: ConversationEngine
     let conversation: ChatState
     let shelf: ToolShelf
+    let stash: StashHost?
 
     init(openBrowser: @escaping @Sendable (URL) async -> Bool) throws {
         let directory = DatabaseStore.directory()
@@ -100,6 +102,7 @@ final class Assembly {
         let attachments = AttachmentStore(root: directory.appendingPathComponent(Self.attachmentsFolder, isDirectory: true))
         let usageStore = ClaudeUsageStore(database: database)
         let claude = ClaudeClient(keys: ClaudeKeyStore(credential: credential), http: http, attachments: attachments, usage: usageStore)
+        self.stash = try? StashHost()
         let chatStore = ChatStore(database: database, userID: person.id)
         let shelf = ToolShelf(
             access: connections.access, setup: connections.setup, keychain: keychain, http: http, text: text,
