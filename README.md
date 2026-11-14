@@ -2,7 +2,14 @@
 
 # awa – agents with attitudes
 
-spec facts, lebende liste → [#14](https://github.com/JohannesLeoB/agents-with-attitudes/issues/14)
+## Bauweise
+
+- Eine App für viele Firmen. Das Studio ist der erste Anwender, nicht der einzige.
+- Drei Schichten: Maschine (Code, für alle gleich) · Einstellungen (je Firma) · Pack (Branchenwissen, austauschbar).
+- Stash = Datenbestand mit frei wählbarer Quelle und Spaltenzuordnung. Kontakte, Kataloge, Inventar, Dateien sind je ein Stash.
+- Entnahme = ein Eintrag wird aus einem Stash in ein Projekt gezogen: Warenkorb, Bemusterung, Angebot.
+- Quellen, Weichen, Bezeichnungen und Ordnerschema stehen im Hub, nicht im Code.
+- Probe: Ergäbe dieses Stück Code für eine Firma mit Teppichen und Seifen Sinn? Wenn nein: Pack oder Einstellungen.
 
 ## alfa_os
 
@@ -12,11 +19,15 @@ preview, wip → [ALFA OS Interface CHEF 3010 MAIL/EINSTELLUNGEN](https://claude
 
 → [#13 awa_design, ui](https://github.com/JohannesLeoB/agents-with-attitudes/issues/13)
 
+→ [#16 alfa_os](https://github.com/JohannesLeoB/agents-with-attitudes/issues/16)
+
 ## alfa_mails
 
 full onboard multi account mail client, built in ai alfa_assists
 
 preview, wip → [ALFA Mail, in CHEF 3010](https://claude.ai/artifact/HuNih9jEs69R4hgy9gf5jS)
+
+→ [#17 alfa_mails](https://github.com/JohannesLeoB/agents-with-attitudes/issues/17)
 
 ## alfa_works
 
@@ -36,6 +47,8 @@ preview, wip → [ALFA Draws, Atelier, Aufmass, Moodboard, Konfigurator, Planver
 
 ## alfa_stash
 
+→ [#18 alfa_stash](https://github.com/JohannesLeoB/agents-with-attitudes/issues/18)
+
 ## alfa_data
 
 ## alfa_sells
@@ -47,6 +60,8 @@ preview, wip → [ALFA Draws, Atelier, Aufmass, Moodboard, Konfigurator, Planver
 ## alfa_assists
 
 preview, wip → [ALFA Assistent v2, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS)
+
+→ [#19 alfa_assists](https://github.com/JohannesLeoB/agents-with-attitudes/issues/19)
 
 ## alfa_anything
 
