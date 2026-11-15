@@ -48,6 +48,7 @@ Der Bauherr hat mehr als zehnmal von vorn begonnen, zuletzt alles gelöscht, wei
 
 ## Am Mac
 
+- Gearbeitet wird in einem Ordner: dem geklonten Repo, auf diesem Mac `~/Developer/awa`. Gebaute Apps liegen dort in `dist`, Zwischenergebnisse in `.build`. Außerhalb entsteht nichts.
 - Tests und App laufen nur hier, nicht in einer Cloud-Sitzung.
 - App bauen: `bash utils/build_app.sh`. Die Nummer ist die höchste in `dist` plus eins.
 - Die laufende App benutzt dieselben Daten wie ein neuer Bau. Starten ist Sache des Bauherrn.
