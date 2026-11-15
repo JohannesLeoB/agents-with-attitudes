@@ -1,0 +1,533 @@
+/* Schablonenkasten — Formen. Code-Stand 0dd4214.
+   Jede Regel nennt ihre Quelle im Code. Werte nur aus werte.css (tokens.json).
+   --sv-* sind Werte aus Sources/Chrome/Design/SheetValues.swift oder feste Zahlen im Code.
+   Sie stehen nicht in tokens.json: Vorschlag für neue Token-Zeilen (Bogen „Vorschläge“). */
+
+.alfa {
+  --sv-iconSize: 14px;           /* SheetValues.iconSize */
+  --sv-iconStroke: 1.3;          /* SheetValues.iconStroke, in 16er-Box */
+  --sv-smallIcon: 12px;          /* SheetValues.smallIcon */
+  --sv-smallIconStroke: 1.5;
+  --sv-tinyIcon: 10px;
+  --sv-tinyIconStroke: 1.8;
+  --sv-closeOpacity: 0.7;        /* SheetValues.closeOpacity */
+  --sv-cssEase: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --sv-indentShare: 0.6;         /* LaneRow.swift:37, feste Zahl */
+  --sv-overviewTileTextLine: 1.5;
+  --sv-stashSectionTracking: 0.6px; /* Sources/Stash/Sidebar/SidebarView.swift:153, feste Zahl */
+
+  font-family: var(--typography-family-text);
+  font-size: var(--typography-size-body);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+:where(.alfa) *, :where(.alfa) *::before, :where(.alfa) *::after { box-sizing: border-box; }
+:where(.alfa) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+:where(.alfa) :is(p, h1, h2, h3) { margin: 0; }
+
+/* ——— Kurznummer: sichtbare Marke je Bauteil, Ziel für Kommentare ——— */
+.k-nr {
+  position: absolute; top: -6px; left: -6px; z-index: 50;
+  font: 600 9px/14px ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0.02em;
+  padding: 0 4px; border-radius: 3px;
+  background: #2f5fd0; color: #ffffff;
+  pointer-events: none; white-space: nowrap;
+}
+.k-nr.neu { background: #b4580a; }
+.k-box { position: relative; }
+.k-aus .k-nr { display: none; }
+
+/* ——— K01 Symbol (Glyph, TextButton.swift:217) ——— */
+.glyph { display: block; flex: none; width: var(--sv-iconSize); height: var(--sv-iconSize); }
+.glyph path { fill: none; stroke: currentColor; stroke-width: var(--sv-iconStroke); stroke-linecap: round; stroke-linejoin: round; }
+.glyph.small { width: var(--sv-smallIcon); height: var(--sv-smallIcon); }
+.glyph.small path { stroke-width: var(--sv-smallIconStroke); }
+.glyph.tiny { width: var(--sv-tinyIcon); height: var(--sv-tinyIcon); }
+.glyph.tiny path { stroke-width: var(--sv-tinyIconStroke); }
+
+/* ——— K02 Marke (Mark, LaneRow.swift:169) ——— */
+.mark {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--size-symbolSize); height: var(--size-symbolSize); border-radius: 50%;
+  font-size: var(--typography-size-small); font-weight: var(--typography-weight-medium);
+  letter-spacing: calc(var(--typography-tracking-mark) * 1em); line-height: 1; white-space: nowrap;
+  color: var(--color-inkSecondary);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+}
+.mark.small { width: var(--size-chipHeight); height: var(--size-chipHeight); background: var(--color-lane); }
+.mark.filled { background: var(--color-ink); color: var(--color-lane); box-shadow: none; }
+.mark.signal { background: var(--color-signal); color: var(--color-onSignal); box-shadow: none; }
+.mark.inv { color: var(--color-onInverse); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverseLine); }
+.mark.inv.filled { background: var(--color-onInverse); color: var(--color-ink); box-shadow: none; }
+.mark.bild { overflow: hidden; padding: 0; }
+.mark.bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ——— K03 Zähler (Counter, LaneRow.swift:216) ——— */
+.counter {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--spacing-step20); height: var(--spacing-step20); padding: 0 var(--spacing-step4);
+  font-size: var(--typography-size-small); font-weight: var(--typography-weight-regular);
+  line-height: calc(var(--typography-lineHeight-counter) * var(--typography-size-small));
+  font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--color-inkTertiary);
+}
+.counter.ringed { min-width: var(--size-chipHeight); height: var(--size-chipHeight); padding: 0 var(--spacing-step8); border-radius: var(--radius-capsule); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); }
+
+/* ——— K04 Zeile in der Bahn (LaneRow, LaneRow.swift:6) ——— */
+.lanerow {
+  display: flex; align-items: center; gap: var(--spacing-step20); width: 100%;
+  height: var(--size-rowHeight); padding: 0 var(--spacing-step8); border-radius: var(--radius-row);
+  color: var(--color-ink); font-size: var(--typography-size-body); font-weight: var(--typography-weight-regular);
+}
+.lanerow .indent { flex: none; width: calc(var(--size-symbolSize) * var(--sv-indentShare) * var(--lvl, 1)); }
+.lanerow .mark { color: var(--color-inkTertiary); }
+.lanerow .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lanerow:hover:not(.sel), .lanerow.hover { box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); }
+.lanerow.sel { background: var(--color-inverse); color: var(--color-onInverse); font-weight: var(--typography-weight-medium); }
+.lanerow.sel .mark { color: var(--color-onInverse); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverseLine); }
+
+/* ——— K05 Kopf der Bahn (LaneHead + HeaderTitle, LaneRow.swift:63/89) ——— */
+.lanehead {
+  display: flex; align-items: center; gap: var(--size-headGapList); width: 100%;
+  height: var(--size-headerHeight); padding: 0 var(--size-headPadRight) 0 var(--size-headPadLeftList);
+  background: var(--color-lane); box-shadow: inset 0 calc(-1 * var(--size-hairline)) 0 transparent;
+  transition: box-shadow var(--motion-duration-scrollLineOut) var(--motion-easing-standard);
+}
+.lanehead.stack { gap: var(--size-headGapStack); padding-left: var(--size-headPadLeftStack); }
+.lanehead.scrolled { box-shadow: inset 0 calc(-1 * var(--size-hairline)) 0 var(--color-line); transition-duration: var(--motion-duration-scrollLineIn); }
+.headtitle { flex: 1; min-width: 0; font-size: var(--typography-size-body); font-weight: var(--typography-weight-medium); color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lanehead .spacer { flex: 1; }
+
+/* ——— K06 Haarlinie (Hairline, LaneRow.swift:106) ——— */
+.hairline { height: var(--size-hairline); width: 100%; background: var(--color-line); flex: none; }
+.hairline.v { width: var(--size-hairline); height: var(--spacing-step20); margin: 0 var(--spacing-step4); }
+
+/* ——— K07 Textknopf (TextButton, TextButton.swift:21) ——— */
+.tbtn {
+  display: inline-flex; align-items: center; gap: var(--spacing-step8); flex: none;
+  height: var(--spacing-step28); padding: 0 var(--spacing-step12); border-radius: var(--radius-capsule);
+  font-size: var(--typography-size-small); font-weight: var(--typography-weight-medium);
+  letter-spacing: calc(var(--typography-tracking-control) * 1em); line-height: var(--typography-lineHeight-small);
+  white-space: nowrap; color: var(--color-ink); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  transition: background-color var(--motion-duration-hover) var(--motion-easing-standard);
+}
+.tbtn.glyphed { padding-left: var(--spacing-step8); }
+.tbtn.compact { height: var(--size-chipHeight); }
+.tbtn:hover, .tbtn.hover { background: var(--color-hover); }
+.tbtn:active:not(.off) { transform: scale(var(--scale-pressButton)); }
+.tbtn.accent { background: var(--color-inverse); color: var(--color-onInverse); box-shadow: none; }
+.tbtn.signal { color: var(--color-signal); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-signal); }
+.tbtn.plain { color: var(--color-inkSecondary); box-shadow: none; }
+.tbtn.quiet { color: var(--color-inkSecondary); }
+.tbtn.sheet { background: var(--color-sheet); color: var(--color-sheetInk); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-sheetLineStrong); }
+.tbtn.inverse { background: var(--color-inverseField); color: var(--color-onInverse); box-shadow: none; font-size: var(--typography-size-body); font-weight: var(--typography-weight-regular); letter-spacing: 0; line-height: var(--typography-lineHeight-body); }
+.tbtn.inverse:hover, .tbtn.inverse.hover { background: var(--color-inverseHot); }
+.tbtn.inverse:active { transform: none; }
+.tbtn.off { opacity: var(--opacity-disabled); pointer-events: none; }
+
+/* ——— K08 Symbolknopf (SymbolButton, TextButton.swift:129) ——— */
+.sbtn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--size-symbolSize); height: var(--size-symbolSize); border-radius: 50%;
+  color: var(--color-inkTertiary); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  transition: background-color var(--motion-duration-hover) var(--motion-easing-standard), color var(--motion-duration-hover) var(--motion-easing-standard);
+}
+.sbtn.bare { box-shadow: none; }
+.sbtn.ring:hover, .sbtn.ring.hover { color: var(--color-ink); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-inkTertiary); }
+.sbtn.fill:hover, .sbtn.fill.hover { color: var(--color-ink); background: var(--color-hover); }
+.sbtn.tint:hover, .sbtn.tint.hover { color: var(--color-ink); }
+.sbtn:active:not(.off) { transform: scale(var(--scale-pressButton)); }
+.sbtn.sel { background: var(--color-inverse); color: var(--color-onInverse); box-shadow: none; }
+.sbtn.off { opacity: var(--opacity-disabled); pointer-events: none; }
+.sbtn.plate { background: var(--color-lane); }
+.sbtn.second { color: var(--color-inkSecondary); }
+
+/* ——— K09 Schalter (ToggleSwitch, InputField.swift:87) ——— */
+.toggle { position: relative; flex: none; width: var(--spacing-step32); height: var(--spacing-step20); border-radius: var(--radius-capsule); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); transition: background-color var(--motion-duration-toggle) var(--motion-easing-standard); }
+.toggle::after { content: ""; position: absolute; top: var(--spacing-step2); left: var(--size-toggleKnobOffsetOff); width: var(--spacing-step16); height: var(--spacing-step16); border-radius: 50%; background: var(--color-inkTertiary); transition: left var(--motion-duration-toggle) var(--motion-easing-standard), background-color var(--motion-duration-toggle) var(--motion-easing-standard); }
+.toggle.on { background: var(--color-ink); box-shadow: none; }
+.toggle.on::after { left: var(--size-toggleKnobOffsetOn); background: var(--color-lane); }
+
+/* ——— K10 Segmente (SegmentedControl, InputField.swift:132) ——— */
+.segments { display: inline-flex; flex: none; padding: var(--spacing-step2); border-radius: var(--radius-capsule); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); }
+.segments > button { height: var(--spacing-step24); padding: 0 var(--spacing-step8); border-radius: var(--radius-capsule); white-space: nowrap; font-size: var(--typography-size-small); font-weight: var(--typography-weight-medium); letter-spacing: calc(var(--typography-tracking-control) * 1em); line-height: var(--typography-lineHeight-small); color: var(--color-inkSecondary); }
+.segments > button.sel { background: var(--color-inverse); color: var(--color-onInverse); }
+
+/* ——— K11 Eingabefeld (InputField, InputField.swift:4) ——— */
+.field { display: flex; align-items: center; gap: var(--spacing-step8); width: 100%; height: var(--spacing-step28); box-shadow: inset 0 calc(-1 * var(--size-hairline)) 0 var(--color-ink); }
+.field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0; font: inherit; font-size: var(--typography-size-body); color: var(--color-ink); }
+.field input::placeholder { color: var(--color-inkTertiary); }
+.field .trailing { flex: none; max-width: 50%; display: flex; align-items: center; }
+
+/* ——— K12 Chip (Chip + AttachmentChip, Chip.swift:5/39) ——— */
+.chip { display: inline-flex; align-items: center; gap: var(--spacing-step4); flex: none; height: var(--size-chipHeight); padding: 0 var(--spacing-step4) 0 var(--spacing-step8); border-radius: var(--radius-capsule); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); font-size: var(--typography-size-body); color: var(--color-ink); white-space: nowrap; }
+.chip .x { display: inline-flex; align-items: center; justify-content: center; width: var(--spacing-step16); height: var(--spacing-step16); border-radius: 50%; color: var(--color-inkTertiary); }
+.chip.att { gap: var(--spacing-step8); padding-right: var(--spacing-step8); font-size: var(--typography-size-small); color: var(--color-inkSecondary); }
+.chip.att.removable { padding-right: var(--spacing-step4); }
+.chip.att .size { color: var(--color-inkTertiary); }
+.chip.att.inv { color: var(--color-onInverseSecondary); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverseLine); }
+.chip.att.inv .size { color: var(--color-onInverseTertiary); }
+.chipwrap { display: flex; flex-wrap: wrap; gap: var(--chip-gap, var(--spacing-step4)); }
+
+/* ——— K13 Aufklapper (Disclosure, Chip.swift:172) ——— */
+.disclosure { display: inline-flex; align-items: center; gap: var(--spacing-step8); height: var(--spacing-step28); padding: 0 var(--spacing-step8); margin-left: calc(-1 * var(--spacing-step8)); border-radius: var(--radius-capsule); }
+.disclosure:hover, .disclosure.hover { background: var(--color-hover); }
+.disclosure .glyph { color: var(--color-inkTertiary); transition: transform var(--motion-duration-chevron) var(--motion-easing-standard); }
+.disclosure.open .glyph { transform: rotate(180deg); }
+.disclosure:active { transform: scale(var(--scale-pressRow)); }
+
+/* ——— K14 Hinweis (Notice, Notice.swift:11) ——— */
+.notice { display: flex; align-items: flex-start; gap: var(--spacing-step20); padding: var(--spacing-step8); border-radius: var(--radius-notice); background: var(--color-well); }
+.notice .sym { flex: none; display: flex; align-items: center; justify-content: center; width: var(--size-symbolSize); height: var(--size-symbolSize); border-radius: 50%; color: var(--tone); box-shadow: inset 0 0 0 var(--size-hairline) var(--tone); }
+.notice .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-step2); padding-top: var(--spacing-step4); }
+.notice .title { font-weight: var(--typography-weight-medium); line-height: var(--typography-lineHeight-notice); color: var(--color-ink); }
+.notice .text { line-height: var(--typography-lineHeight-notice); color: var(--color-inkTertiary); }
+.notice .actions { display: flex; gap: var(--spacing-step8); padding-top: var(--spacing-step8); }
+.notice.failure { --tone: var(--color-signal); }
+.notice.success { --tone: var(--color-ink); }
+.notice.warning { --tone: var(--color-inkSecondary); }
+.notice.sheet { background: var(--color-sheetWell); --tone: var(--color-sheetInkSecondary); }
+.notice.sheet .sym { box-shadow: inset 0 0 0 var(--size-hairline) var(--color-sheetLineStrong); }
+.notice.sheet .title { color: var(--color-sheetInk); }
+.notice.sheet .text { color: var(--color-sheetInkTertiary); }
+
+/* ——— K15 Toast (ToastView, Notice.swift:72) ——— */
+.toast { display: inline-flex; align-items: center; gap: var(--spacing-step12); height: var(--spacing-step28); padding: 0 var(--spacing-step12); border-radius: var(--radius-capsule); background: var(--color-inverse); color: var(--color-onInverse); font-size: var(--typography-size-small); white-space: nowrap; box-shadow: var(--shadow-floating); }
+.toast .glyph { margin-left: calc(-1 * var(--spacing-step4)); }
+.toast .undo { height: var(--spacing-step20); padding: 0 var(--spacing-step8); margin-right: calc(-1 * var(--spacing-step8)); border-radius: var(--radius-capsule); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverse); font-weight: var(--typography-weight-medium); letter-spacing: calc(var(--typography-tracking-control) * 1em); line-height: var(--typography-lineHeight-small); }
+
+/* ——— K16 Platzhalter (ContentPlaceholder, Notice.swift:132) ——— */
+.placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-step12); padding: var(--spacing-step24); text-align: center; }
+.placeholder .sym { display: flex; align-items: center; justify-content: center; width: var(--size-symbolSize); height: var(--size-symbolSize); border-radius: 50%; color: var(--color-inkTertiary); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); }
+.placeholder .title { max-width: var(--size-cardStateTextMaxWidth); font-weight: var(--typography-weight-medium); line-height: var(--typography-lineHeight-body); color: var(--color-ink); }
+.placeholder .text { max-width: var(--size-cardStateTextMaxWidth); line-height: var(--typography-lineHeight-body); color: var(--color-inkTertiary); }
+
+/* ——— K17 Verbindungsstatus (ConnectionStatus, ConfirmPill.swift:298) ——— */
+.status { display: inline-flex; align-items: center; gap: var(--spacing-step8); font-size: var(--typography-size-small); color: var(--color-inkSecondary); white-space: nowrap; }
+.status .dot { flex: none; width: var(--spacing-statusDot); height: var(--spacing-statusDot); border-radius: 50%; box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); }
+.status .label { padding-right: var(--size-trailingTextInset); }
+.status.connected .dot { background: var(--color-ink); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-ink); }
+.status.notConnected { color: var(--color-inkTertiary); }
+.status.failed, .status.unreadable { color: var(--color-signal); }
+.status.failed .dot { background: var(--color-signal); box-shadow: none; }
+.status.unreadable .dot { box-shadow: inset 0 0 0 var(--size-hairline) var(--color-signal); }
+
+/* ——— K18 Bestätigungspille (ConfirmPill, ConfirmPill.swift:12) ——— */
+.confirm { display: inline-flex; align-items: center; height: var(--spacing-step28); padding: var(--spacing-step4); border-radius: var(--radius-capsule); font-size: var(--typography-size-body); line-height: var(--typography-lineHeight-control); color: var(--color-ink); white-space: nowrap; }
+.confirm.ask { gap: var(--spacing-step8); padding-left: calc(var(--spacing-step4) + var(--spacing-step8)); background: var(--color-well); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line); }
+.confirm .inner { display: inline-flex; align-items: center; gap: var(--spacing-step4); height: var(--spacing-step20); padding: 0 var(--spacing-step8); border-radius: var(--radius-capsule); font-size: var(--typography-size-small); font-weight: var(--typography-weight-medium); line-height: var(--typography-lineHeight-small); color: var(--color-inkSecondary); }
+.confirm .inner:hover { background: var(--color-hover); color: var(--color-ink); }
+.confirm .yes { display: inline-flex; align-items: center; height: var(--spacing-step20); padding: 0 var(--spacing-step8); border-radius: var(--radius-capsule); font-size: var(--typography-size-small); font-weight: var(--typography-weight-medium); line-height: var(--typography-lineHeight-small); color: var(--color-signal); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-signal); }
+.confirm .run { display: inline-flex; align-items: center; gap: var(--spacing-step8); padding: 0 var(--spacing-step8); font-size: var(--typography-size-small); font-weight: var(--typography-weight-medium); color: var(--color-inkSecondary); }
+.spinner { width: var(--spacing-step12); height: var(--spacing-step12); border-radius: 50%; border: var(--size-spinnerStroke) solid var(--color-lineStrong); border-top-color: var(--color-ink); animation: k-spin var(--motion-duration-spinner) linear infinite; }
+@keyframes k-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* ——— K19 Menü (AnchoredMenu + MenuRow, MenuPanel.swift:126/184) ——— */
+.menu { display: flex; flex-direction: column; padding: var(--spacing-step4); min-width: var(--size-menuMinWidth); max-width: var(--size-menuMaxWidth); border-radius: var(--radius-contextMenu); background: var(--color-menu); box-shadow: var(--shadow-floating); }
+.menu .head { display: flex; align-items: flex-end; min-height: var(--size-chipHeight); padding: 0 var(--size-menuSeparatorInset) var(--spacing-step4); font-size: var(--typography-size-small); color: var(--color-inkTertiary); }
+.menu .sep { height: var(--size-hairline); background: var(--color-line); margin: var(--spacing-step4) var(--size-menuSeparatorInset); }
+.menurow { display: flex; align-items: center; gap: var(--size-menuRowGap); height: var(--size-menuRowHeight); padding: 0 var(--size-menuRowPadding); border-radius: var(--radius-row); color: var(--color-ink); white-space: nowrap; }
+.menurow:hover, .menurow.hover { background: var(--color-hover); }
+.menurow .check { flex: none; width: var(--spacing-step12); font-size: var(--typography-size-small); }
+.menurow .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.menurow .meta { flex: none; font-size: var(--typography-size-small); color: var(--color-inkTertiary); }
+.menurow.danger { color: var(--color-signal); }
+
+/* ——— K20 Karte (CardFace + CardHeader + CardHeadButton, CardFace.swift:5/111/150) ——— */
+.card { position: relative; display: flex; flex-direction: column; border-radius: var(--radius-card) var(--radius-card) var(--radius-cardBottom) var(--radius-cardBottom); background: var(--color-lane); color: var(--color-ink);
+  box-shadow: 0 0 0 var(--size-hairline) var(--color-line), 0 calc(-1 * var(--size-stackFlatFrontOffset)) var(--size-stackFlatFrontBlur) var(--size-stackFlatFrontSpread) var(--color-stackFlatFront); }
+.card::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--size-hairline); background: var(--color-glaze); border-radius: inherit; pointer-events: none; }
+.card.back { box-shadow: 0 0 0 var(--size-hairline) var(--color-stackRing), 0 calc(-1 * var(--size-stackFlatDropOffset)) var(--size-stackFlatDropBlur) var(--size-stackFlatDropSpread) var(--color-stackFlatDrop); transition: transform var(--motion-duration-stackLift) var(--motion-easing-standard), background-color var(--motion-duration-stackBackground) var(--motion-easing-standard); cursor: pointer; }
+.card.back:hover, .card.back.hover { transform: translateY(calc(-1 * var(--spacing-step4))); }
+.card.d1 { background: var(--stack-0-surface); color: var(--stack-0-ink); }
+.card.d2 { background: var(--stack-1-surface); color: var(--stack-1-ink); }
+.card.d3 { background: var(--stack-2-surface); color: var(--stack-2-ink); }
+.card.d4 { background: var(--stack-3-surface); color: var(--stack-3-ink); }
+.card.d5 { background: var(--stack-4-surface); color: var(--stack-4-ink); }
+/* Lack (lacquer, CardFace.swift:247): Glanzlinie oben, Naht, Wurf */
+.card.lack { box-shadow: 0 calc(-1 * var(--size-hairline)) 0 0 var(--color-stackSeamFront), 0 calc(-1 * var(--size-stackDropOffset)) var(--size-stackDropBlur) var(--size-stackDropSpread) var(--color-stackDrop); }
+.card.lack::before { background: var(--color-stackGlossFront); }
+.card.lack.back { box-shadow: 0 calc(-1 * var(--size-hairline)) 0 0 var(--color-stackSeamBack), 0 calc(-1 * var(--size-stackDropOffset)) var(--size-stackDropBlur) var(--size-stackDropSpread) var(--color-stackDrop); }
+.card.lack.back::before { background: var(--color-stackGlossDark); }
+.card.lack.back.d1::before, .card.lack.back.d2::before, .card.lack.back.d3::before { background: var(--color-stackGlossLight); }
+.card.lack.last { box-shadow: 0 calc(-1 * var(--size-hairline)) 0 0 var(--color-stackSeamBack); }
+.cardhead { display: flex; align-items: center; gap: var(--spacing-step8); height: var(--spacing-step44); padding: 0 var(--spacing-step8); flex: none; }
+.card:not(.back) > .cardhead { box-shadow: inset 0 calc(-1 * var(--size-hairline)) 0 var(--color-line); }
+.cardhead .mark { margin-right: var(--spacing-step12); color: currentColor; box-shadow: inset 0 0 0 var(--size-hairline) color-mix(in srgb, currentColor calc(var(--opacity-ringOnMark) * 100%), transparent); }
+.cardhead .ctitle { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: var(--typography-weight-medium); }
+.cardhead .meta { flex: none; font-size: var(--typography-size-small); opacity: var(--opacity-cardMeta); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hbtn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--size-symbolSize); height: var(--size-symbolSize); border-radius: 50%; color: currentColor; opacity: var(--sv-closeOpacity); }
+.hbtn:hover, .hbtn.hover { opacity: 1; background: var(--color-hover); }
+.hbtn:active { transform: scale(var(--scale-pressButton)); }
+.hbtn.off { opacity: var(--opacity-disabled); pointer-events: none; }
+.cardbody { flex: 1; min-height: 0; overflow: hidden; }
+
+/* ——— K21 Kartenstapel (CardStack, CardFace.swift:192; Tops: Shell/Logic/TileGrid.swift:61) ——— */
+.cardstack { position: relative; height: 100%; }
+.cardstack > .card { position: absolute; left: var(--size-cardInset); right: var(--size-cardInset); bottom: 0; }
+.cardstack.empty { border-radius: var(--radius-card); background: var(--color-lane); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line); }
+
+/* ——— K22 Übersichtskachel (OverviewTile, OverviewGrid.swift:88) ——— */
+.ovgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size-overviewTileMinWidthMedium), 1fr)); gap: var(--spacing-step8); padding: var(--spacing-step8); align-items: start; }
+.ovgrid.small { grid-template-columns: repeat(auto-fill, minmax(var(--size-overviewTileMinWidthSmall), 1fr)); }
+.ovgrid.large { grid-template-columns: repeat(auto-fill, minmax(var(--size-overviewTileMinWidthLarge), 1fr)); }
+.ovtile { position: relative; display: flex; flex-direction: column; height: var(--size-overviewTileHeightMedium); border-radius: var(--radius-row); background: var(--color-well); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line); overflow: hidden;
+  transition: transform var(--motion-duration-tileHover) var(--motion-easing-standard), opacity var(--motion-duration-tileHover) var(--motion-easing-standard), box-shadow var(--motion-duration-tileHover) var(--motion-easing-standard); }
+.ovgrid.small .ovtile { height: var(--size-overviewTileHeightSmall); }
+.ovgrid.large .ovtile { height: var(--size-overviewTileHeightLarge); }
+.ovtile.current { box-shadow: inset 0 0 0 var(--size-hairline) var(--color-inkTertiary); }
+.ovtile:hover, .ovtile.hot { transform: translateY(calc(-1 * var(--size-overviewHoverLift))) scale(var(--scale-overviewHot)); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line), var(--shadow-overviewHover, 0 14px 28px -18px rgba(0, 0, 0, 0.4)); }
+.ovtile.dim { opacity: var(--opacity-overviewOther); transform: scale(var(--scale-overviewOther)); }
+.ovtile .ovhead { display: flex; align-items: center; gap: var(--spacing-step8); height: var(--size-headerHeight); padding: 0 var(--spacing-step8); flex: none; }
+.ovtile .ovhead .mark { position: relative; margin-right: var(--spacing-step4); color: var(--color-ink); box-shadow: inset 0 0 0 var(--size-hairline) color-mix(in srgb, var(--color-ink) calc(var(--opacity-ringOnMark) * 100%), transparent); }
+.ovtile .ovhead .mark.unread::after { content: ""; position: absolute; top: calc(-1 * var(--spacing-step2)); right: calc(-1 * var(--spacing-step2)); width: var(--spacing-step8); height: var(--spacing-step8); border-radius: 50%; background: var(--color-ink); box-shadow: 0 0 0 var(--size-markSeparatorRing) var(--color-well); }
+.ovtile .ovtitle { flex: 1; min-width: 0; font-weight: var(--typography-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ovtile .ovdate { flex: none; font-size: var(--typography-size-small); color: var(--color-inkTertiary); font-variant-numeric: tabular-nums; }
+.ovtile .ovbody { display: flex; flex-direction: column; gap: var(--spacing-step4); padding: var(--spacing-step4) var(--size-edge) var(--spacing-step44); min-height: 0; }
+.ovtile .ovsubject { font-weight: var(--typography-weight-medium); line-height: var(--typography-lineHeight-body); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ovtile .ovpreview { color: var(--color-inkSecondary); line-height: var(--sv-overviewTileTextLine); display: -webkit-box; -webkit-line-clamp: var(--count-overviewLinesMedium); -webkit-box-orient: vertical; overflow: hidden; }
+.ovtile .ovcmds { position: absolute; right: 0; bottom: 0; display: flex; gap: var(--spacing-step4); padding: var(--spacing-step8); opacity: 0; transform: translateY(var(--size-overviewActionsOffset)); transition: opacity var(--motion-duration-chevron) var(--sv-cssEase), transform var(--motion-duration-tileHover) var(--motion-easing-standard); }
+.ovtile:hover .ovcmds, .ovtile.hot .ovcmds { opacity: 1; transform: none; }
+
+/* ——— K23 Nachrichtenzeile (MessageRow, LaneRow.swift:119) ——— */
+.msgrow { position: relative; display: flex; align-items: flex-start; gap: var(--spacing-step20); padding: var(--spacing-step12) var(--spacing-step8); border-radius: var(--radius-row); background: var(--row-fill, transparent); box-shadow: var(--row-ring, none); }
+.msgrow .content { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: var(--spacing-step4); }
+.msgrow.separated::after { content: ""; position: absolute; left: var(--spacing-step56); right: var(--spacing-step8); bottom: 0; height: var(--size-hairline); background: var(--color-line); }
+
+/* ——— K24 Markenleiste (StripMarks, LaneRow.swift:264/286) ——— */
+.strip { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-step8); padding: var(--spacing-step8) 0; height: 100%; }
+.strip .spacer { flex: 1; }
+.stripmark { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--size-symbolSize); height: var(--size-symbolSize); border-radius: 50%; font-size: var(--typography-size-small); font-weight: var(--typography-weight-medium); color: var(--color-inkSecondary); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); }
+.stripmark.on { background: var(--color-ink); color: var(--color-lane); box-shadow: none; }
+.stripmark.dot::after { content: ""; position: absolute; top: calc(-1 * var(--size-hairline)); right: calc(-1 * var(--size-hairline)); width: var(--spacing-statusDot); height: var(--spacing-statusDot); border-radius: 50%; background: var(--color-ink); box-shadow: 0 0 0 var(--size-markSeparatorRing) var(--color-lane); }
+
+/* ——— K25 Befehlskopf (CommandHead, MenuPanel.swift:270) ——— */
+.cmdhead { display: flex; align-items: center; gap: var(--size-headGapStack); height: var(--size-headerHeight); padding: 0 var(--size-headPadRight) 0 var(--size-headPadLeftStack); background: var(--color-lane); }
+.cmdhead .grp { display: flex; align-items: center; gap: var(--size-headGapStack); }
+.cmdhead .spacer { flex: 1; }
+
+/* ═══════════ Schale (App/Shell) ═══════════ */
+
+/* K26 Fenster (Frame.swift, AreaRules.swift:100-131): Rand size.edge, Lücke size.gutter, Bahnen ab edge+blobHeight+gutter */
+.fenster { position: relative; overflow: hidden; background: var(--color-ground); width: var(--size-previewWindowWidth); height: var(--size-previewWindowHeight); }
+.fenster .bahnen { position: absolute; left: var(--size-edge); right: var(--size-edge); bottom: var(--size-edge); top: calc(var(--size-edge) + var(--size-blobHeight) + var(--size-gutter)); display: flex; }
+.fenster .blob-platz { position: absolute; top: var(--size-edge); left: var(--size-edge); width: var(--size-blobWidth); height: var(--size-blobHeight); border-radius: var(--radius-blob); outline: 1px dashed var(--color-inkTertiary); outline-offset: -1px; display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--color-inkTertiary); }
+.sync { position: absolute; top: var(--size-edge); right: var(--size-edge); display: flex; align-items: center; justify-content: flex-end; width: var(--spacing-step56); height: var(--spacing-step40); padding: 0 var(--spacing-blobInset); border-radius: var(--radius-capsule); background: var(--color-inverse); color: var(--color-onInverse); box-shadow: var(--shadow-floating); }
+.sync .ring { display: flex; align-items: center; justify-content: center; width: var(--size-symbolSize); height: var(--size-symbolSize); border-radius: 50%; box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverse); font-size: var(--typography-size-blobFace); font-weight: var(--typography-weight-medium); letter-spacing: calc(var(--typography-tracking-mark) * 1em); line-height: 1; }
+
+/* K27 Bahn (DeskLane, Frame.swift:145-197) */
+.bahn { position: relative; display: flex; flex-direction: column; min-width: 0; height: 100%; background: var(--color-lane); border-radius: var(--radius-lane); box-shadow: var(--shadow-lane); overflow: hidden; }
+.bahn.rest { flex: none; width: var(--size-laneRestWidth); }
+.bahn.mitte { flex: 1; min-width: var(--size-middleMinimumWidth); }
+.bahn.mail-links { flex: none; width: var(--size-mailLaneMaximumLeft); }
+.bahn.offen { background: transparent; box-shadow: none; overflow: visible; }
+.bahn .inhalt { flex: 1; min-height: 0; overflow: hidden; }
+
+/* K28 Griff (LaneHandle, Frame.swift:232-331) */
+.griff { flex: none; width: var(--size-gutter); display: flex; align-items: center; justify-content: center; cursor: col-resize; }
+.griff::after { content: ""; width: var(--size-hairline); height: var(--size-handleLength); border-radius: var(--radius-stroke); background: var(--color-inkTertiary); transition: all var(--motion-duration-short) var(--sv-cssEase); }
+.griff:hover::after, .griff.hover::after { width: var(--size-handleThicknessActive); height: var(--size-handleLengthActive); background: var(--color-ink); }
+
+/* ═══════════ Einstellungen (App/Settings) ═══════════ */
+
+/* K30 Einstellzeile (SettingsRow, SettingsRow.swift:7-90) */
+.einstellzeile { position: relative; display: flex; align-items: center; gap: var(--spacing-step12); min-height: var(--spacing-step44); padding: var(--spacing-step8) var(--spacing-step16); }
+.einstellzeile .links { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.einstellzeile .label { line-height: var(--typography-lineHeight-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-ink); }
+.einstellzeile .sub { font-size: var(--typography-size-small); line-height: var(--typography-lineHeight-small); color: var(--color-inkTertiary); font-variant-numeric: tabular-nums; }
+.einstellzeile .rechts { flex: none; max-width: calc(var(--ratio-fieldValueMax) * 100%); display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-step12); }
+.einstellzeile.linie::after { content: ""; position: absolute; left: var(--spacing-step16); right: var(--spacing-step16); bottom: 0; height: var(--size-hairline); background: var(--color-line); }
+.wert { padding-right: var(--size-trailingTextInset); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-inkSecondary); }
+.wert.leer { color: var(--color-inkTertiary); }
+.wert.kompakt { font-size: var(--sv-compactValueSize, 12px); } /* SheetValues.compactValueSize 12 */
+
+/* K31 Abschnittstitel (BlockHead, SettingsRow.swift:164-176) */
+.abschnittstitel { display: flex; align-items: flex-end; min-height: var(--spacing-step36); padding: 0 var(--spacing-step16) var(--spacing-step8); font-size: var(--typography-size-small); color: var(--color-inkTertiary); }
+.abschnittsnotiz { padding: var(--spacing-step8) var(--spacing-step16); font-size: var(--typography-size-small); line-height: var(--typography-lineHeight-small); color: var(--color-inkTertiary); }
+.kachelgruppe { display: flex; align-items: flex-end; height: var(--spacing-step24); padding: 0 var(--spacing-step8); font-size: var(--typography-size-small); color: var(--color-inkTertiary); }
+
+/* K32 Kachel (SettingsTile, SettingsTile.swift:8-87) */
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size-settingsTileMinWidth), 1fr)); gap: var(--spacing-step8); }
+.kachel { display: flex; flex-direction: column; height: var(--size-settingsTileHeight); padding: var(--spacing-step12); border-radius: var(--radius-row); background: var(--color-well); color: var(--color-ink); transition: transform var(--motion-duration-hover) var(--motion-easing-standard), box-shadow var(--motion-duration-hover) var(--motion-easing-standard); }
+.kachel:hover, .kachel.hover { transform: translateY(calc(-1 * var(--size-tileHoverLift))); box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.4); /* shadow.light.overviewHover, auch dunkel */ }
+.kachel:active { transform: scale(var(--scale-pressTile)); }
+.kachel .abzeichen { flex: none; display: flex; align-items: center; justify-content: center; width: var(--spacing-step44); height: var(--spacing-step44); border-radius: var(--radius-row); overflow: hidden; font-size: var(--typography-size-title); font-weight: var(--typography-weight-medium); letter-spacing: calc(var(--typography-tracking-mark) * 1em); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); }
+.kachel .abzeichen.logo { box-shadow: none; background: var(--logo-grund, var(--color-sheet)); }
+.kachel .fuss { margin-top: auto; display: flex; flex-direction: column; gap: var(--spacing-step2); min-width: 0; }
+.kachel .name { font-weight: var(--typography-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kachel .sub { font-size: var(--typography-size-small); color: var(--color-inkTertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kachel .sub.schlecht { color: var(--color-signal); }
+.kachel.sel { background: var(--color-inverse); color: var(--color-onInverse); }
+.kachel.sel .abzeichen { box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverse); }
+.kachel.sel .sub { color: var(--color-onInverse); }
+
+/* K33 Kopf im Detail (IntegrationHero, SettingsTile.swift:170-213) */
+.detailkopf { display: flex; align-items: center; gap: var(--spacing-step16); padding: var(--spacing-step4) var(--spacing-step16) var(--spacing-step12); }
+.detailkopf .abzeichen { flex: none; display: flex; align-items: center; justify-content: center; width: var(--spacing-step56); height: var(--spacing-step56); border-radius: var(--radius-contextMenu); overflow: hidden; background: var(--color-well); font-size: var(--typography-size-title); font-weight: var(--typography-weight-medium); letter-spacing: calc(var(--typography-tracking-title) * 1em); color: var(--color-ink); }
+.detailkopf .abzeichen.logo { background: var(--logo-grund, var(--color-sheet)); }
+.detailkopf .abzeichen img { width: 100%; height: 100%; object-fit: cover; }
+.detailkopf .text { display: flex; flex-direction: column; gap: var(--spacing-step2); min-width: 0; }
+.detailkopf .name { font-size: var(--typography-size-title); font-weight: var(--typography-weight-medium); line-height: var(--typography-lineHeight-heading); color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.detailkopf .use { font-size: var(--typography-size-small); line-height: var(--typography-lineHeight-small); color: var(--color-inkTertiary); }
+.detailkopf .aktionen { margin-left: auto; display: flex; gap: var(--spacing-step4); } /* Stash-Entwurf: Aktionen im Kopf, neu */
+
+/* K34 Auswahlknopf (ChoiceButton, SettingsRow.swift:109-138) */
+.auswahl { display: inline-flex; align-items: center; gap: var(--spacing-step8); height: var(--spacing-step28); padding: 0 var(--spacing-step8) 0 var(--spacing-step12); border-radius: var(--radius-capsule); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); white-space: nowrap; color: var(--color-ink); }
+.auswahl .glyph { width: var(--spacing-step12); height: var(--spacing-step12); }
+.auswahl .glyph path { stroke-width: var(--sv-smallIconStroke); }
+
+/* Kartenmaske im Detail (SettingsPane.swift:388-435) */
+.detailstapel { display: flex; flex-direction: column; height: 100%; }
+.detailstapel .karte-inhalt { flex: 1; min-height: 0; overflow: hidden; padding: var(--spacing-step4) 0 var(--spacing-step8); background: var(--color-lane); }
+.detailstapel .leer { flex: 1; border-radius: var(--radius-card); background: var(--color-lane); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line); }
+
+/* ═══════════ Mail (App/Mail) ═══════════ */
+
+/* K40 Stapel unten links (AccountDeck, AccountDeck.swift; Deck: row step44, inset radius.card − symbolSize/2) */
+.deck { position: relative; flex: none; display: flex; flex-direction: column-reverse; }
+.deckzeile { display: flex; align-items: center; gap: var(--spacing-step8); height: var(--spacing-step44); padding: 0 calc(var(--spacing-step28) + var(--spacing-step20)) 0 calc(var(--radius-card) - var(--size-symbolSize) / 2); }
+.deckzeile .mark { margin-right: var(--spacing-step12); color: currentColor; box-shadow: inset 0 0 0 var(--size-hairline) color-mix(in srgb, currentColor calc(var(--opacity-ringOnMark) * 100%), transparent); }
+.deckzeile .name { flex: 1; min-width: 0; font-weight: var(--typography-weight-medium); line-height: var(--typography-lineHeight-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deckkarte { position: relative; border-radius: 0 0 var(--radius-card) var(--radius-card); transition: transform var(--sv-deckLift, 0.32s) var(--motion-easing-envelopeSpring), background-color var(--motion-duration-stackBackground) var(--motion-easing-stack);
+  box-shadow: 0 var(--size-hairline) 0 0 var(--color-stackSeamBack), 0 var(--size-stackDropOffset) var(--size-stackDropBlur) var(--size-stackDropSpread) var(--color-stackDrop); }
+.deckkarte::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--size-hairline); background: var(--color-stackGlossDark); border-radius: inherit; }
+.deckkarte.hell::after { background: var(--color-stackGlossLight); }
+.deckkarte.letzte { box-shadow: 0 var(--size-hairline) 0 0 var(--color-stackSeamBack); }
+.deckkarte:hover:not(.letzte), .deckkarte.hover { transform: translateY(var(--spacing-step4)); }
+.deckkarte .alarm { position: absolute; top: calc(-1 * var(--size-hairline)); right: calc(-1 * var(--size-hairline)); width: var(--spacing-step8); height: var(--spacing-step8); border-radius: 50%; background: var(--color-signal); }
+.deckkopf { position: relative; display: flex; align-items: center; gap: var(--spacing-step8); height: var(--spacing-step44); background: var(--color-lane); }
+.deckkopf.offen { border-radius: 0 0 var(--radius-card) var(--radius-card); box-shadow: 0 var(--size-hairline) 0 0 var(--color-stackSeamFront), 0 var(--size-stackDropOffset) var(--size-stackDropBlur) var(--size-stackDropSpread) var(--color-stackDrop); }
+.deckkopf.offen::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--size-hairline); background: var(--color-stackGlossFront); border-radius: inherit; }
+.deckkopf .neu { display: flex; align-items: center; gap: var(--spacing-step8); height: 100%; padding-left: calc(var(--radius-card) - var(--size-symbolSize) / 2); }
+.deckkopf .neu .mark { margin-right: var(--spacing-step12); color: var(--color-ink); box-shadow: inset 0 0 0 var(--size-hairline) color-mix(in srgb, var(--color-ink) calc(var(--opacity-ringOnMark) * 100%), transparent); }
+.deckkopf .neu:hover .mark { background: var(--color-hover); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-inkTertiary); }
+.deckkopf .neu .name { font-weight: var(--typography-weight-medium); }
+.deckkopf .konto { flex: 1; min-width: 0; font-size: var(--typography-size-small); line-height: var(--typography-lineHeight-small); opacity: var(--opacity-cardMeta); padding-right: calc(var(--spacing-step28) + var(--spacing-step20)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deckkopf .umschlag { position: absolute; top: var(--spacing-step8); right: var(--spacing-step8); display: flex; align-items: center; justify-content: center; width: var(--size-symbolSize); height: var(--size-symbolSize); border-radius: var(--radius-capsule); color: var(--color-inkTertiary); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); }
+.deckkopf .umschlag:hover { color: var(--color-ink); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-inkTertiary); }
+.umschlag svg rect { fill: var(--color-lane); stroke: currentColor; stroke-width: var(--size-envelopeStroke); stroke-linejoin: round; }
+.umschlag svg path { fill: none; stroke: currentColor; stroke-width: var(--size-envelopeStroke); stroke-linecap: round; stroke-linejoin: round; }
+
+/* K41 Anhang-Zeile (AttachmentRow, ThreadItemRow.swift:388-449) */
+.anhangzeile { display: flex; align-items: center; gap: var(--spacing-step12); height: var(--spacing-step40); padding: 0 var(--spacing-step8); border-radius: var(--radius-capsule); color: var(--color-sheetInk); }
+.anhangzeile:hover, .anhangzeile.hover { background: var(--color-sheetWell); }
+.anhangzeile .sym { flex: none; display: flex; align-items: center; justify-content: center; width: var(--size-symbolSize); height: var(--size-symbolSize); border-radius: var(--radius-notice); color: var(--color-sheetInkTertiary); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-sheetLineStrong); }
+.anhangzeile .name { min-width: 0; font-weight: var(--typography-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.anhangzeile .groesse { flex: none; font-size: var(--typography-size-small); color: var(--color-sheetInkTertiary); }
+.anhangzeile .spacer { flex: 1; }
+.anhangzeile .glyph { color: var(--color-sheetInkTertiary); }
+
+/* K42 Posteingangszeile (InboxRow, InboxRow.swift) — Hülle K23 */
+.eingang { --t1: var(--color-ink); --t2: var(--color-inkSecondary); --t3: var(--color-inkTertiary); --tl: var(--color-lineStrong); color: var(--t1); }
+.eingang.sel { --row-fill: var(--color-inverse); --t1: var(--color-onInverse); --t2: var(--color-onInverseSecondary); --t3: var(--color-onInverseTertiary); --tl: var(--color-onInverseLine); }
+.eingang:hover:not(.sel), .eingang.hover { --row-ring: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); }
+.eingang .kopf { display: flex; align-items: center; gap: var(--spacing-step8); height: var(--sv-rowTextLine, 20px); }
+.eingang .absender { flex: 1; min-width: 0; font-weight: var(--typography-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--t1); }
+.eingang.neu .absender { font-weight: var(--typography-weight-semibold); }
+.eingang .datum { flex: none; font-size: var(--typography-size-small); color: var(--t3); font-variant-numeric: tabular-nums; }
+.eingang .betreff { height: var(--sv-rowTextLine, 20px); line-height: var(--sv-rowTextLine, 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--t2); }
+.eingang.neu .betreff { color: var(--t1); font-weight: var(--typography-weight-medium); }
+.eingang .vorschau { font-weight: var(--typography-weight-light); line-height: var(--sv-rowTextLine, 20px); color: var(--t2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.eingang .chips { display: flex; gap: var(--spacing-step8); padding-top: var(--spacing-step8); }
+.eingang .mark { color: var(--t2); box-shadow: inset 0 0 0 var(--size-hairline) var(--tl); }
+.eingang.neu .mark { background: var(--t1); color: var(--color-lane); box-shadow: none; }
+.eingang.sel.neu .mark { color: var(--color-ink); }
+
+/* K43 Lesebogen (SheetDetail + ThreadItemRow, StackLane.swift:239-313, ThreadItemRow.swift:12-170) */
+.lesebogen { margin: 0 var(--spacing-step8) var(--spacing-step8); padding: var(--spacing-step16) var(--spacing-step8) var(--spacing-step24); border-radius: var(--radius-row); background: var(--color-sheet); color: var(--color-sheetInk); display: flex; flex-direction: column; }
+.lesebogen .betreff { font-size: var(--typography-size-title); font-weight: var(--typography-weight-medium); letter-spacing: calc(var(--typography-tracking-title) * 1em); line-height: var(--typography-lineHeight-title); }
+.lesebogen .eintrag { display: flex; flex-direction: column; gap: var(--spacing-step8); padding-top: var(--spacing-step16); }
+.lesebogen .eintrag .kopf { display: flex; align-items: baseline; gap: var(--spacing-step8); }
+.lesebogen .eintrag .wer { flex: 1; font-weight: var(--typography-weight-medium); line-height: var(--typography-lineHeight-mailBody); }
+.lesebogen .eintrag .datum { font-size: var(--typography-size-small); color: var(--color-sheetInkTertiary); font-variant-numeric: tabular-nums; }
+.lesebogen .eintrag .text { line-height: var(--typography-lineHeight-mailBody); }
+.lesebogen .anhaenge { display: flex; flex-direction: column; margin: 0 calc(-1 * var(--spacing-step8)); padding-top: var(--spacing-step4); }
+
+/* K44 Empfängerzeile (RecipientDetail, RecipientEditor.swift:273-333) */
+.empfaenger { display: flex; align-items: center; gap: var(--spacing-step8); height: var(--spacing-step36); padding: 0 var(--spacing-step8) 0 var(--size-edge); margin: var(--spacing-step4) 0; }
+.empfaenger .lab { flex: none; width: var(--spacing-step40); font-size: var(--typography-size-small); color: var(--color-inkTertiary); }
+.empfaenger .wer { font-weight: var(--typography-weight-medium); white-space: nowrap; }
+.empfaenger .mehr { font-size: var(--typography-size-small); color: var(--color-inkTertiary); white-space: nowrap; }
+
+/* ═══════════ Ergänzungen ═══════════ */
+.alfa {
+  --sv-compactValueSize: 12px;   /* SheetValues.compactValueSize */
+  --sv-rowTextLine: 20px;        /* SheetValues.rowTextLine */
+  --sv-deckLift: 0.32s;          /* SheetValues.deckLift */
+}
+.sbtn.signal { color: var(--color-signal); }
+.sbtn.signal:hover, .sbtn.signal.hover { color: var(--color-signal); }
+.spinner.gross { width: var(--size-symbolSize); height: var(--size-symbolSize); border-width: var(--size-hairline); }
+.status .spinner { width: 12px; height: 12px; border-width: 1.3px; } /* SheetValues.statusArcBox 12, iconStroke 1.3 */
+.wertfeld { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; text-align: right; font: inherit; color: var(--color-ink); padding: 0 var(--size-trailingTextInset) 0 0; height: var(--spacing-step28); }
+.wertfeld::placeholder { color: var(--color-inkTertiary); }
+
+/* ——— Bögen im Kasten (nur Canvas, nicht App) ——— */
+.k-bogen { background: var(--color-ground); padding: 28px 32px 36px; min-height: 100%; }
+.k-bogenkopf { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 22px; border-bottom: 1px solid var(--color-line); }
+.k-bogennr { font: 600 13px/1 ui-monospace, "SF Mono", Menlo, monospace; color: #ffffff; background: #2f5fd0; padding: 4px 6px; border-radius: 4px; }
+.k-bogennr.neu { background: #b4580a; }
+.k-bogenname { font-size: 18px; font-weight: 500; letter-spacing: -0.02em; color: var(--color-ink); }
+.k-bogenquelle { font: 11px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--color-inkTertiary); }
+.k-art { margin-left: auto; font-size: 11px; color: var(--color-inkSecondary); white-space: nowrap; }
+.k-zellen { display: flex; flex-wrap: wrap; gap: 28px 24px; align-items: flex-start; }
+.k-zelle { display: flex; flex-direction: column; gap: 10px; }
+.k-cap { font: 10.5px/1.35 ui-monospace, "SF Mono", Menlo, monospace; color: var(--color-inkTertiary); max-width: 100%; }
+.k-cap b { color: #b4580a; font-weight: 600; }
+.k-eins { display: contents; }
+.k-dunkel { background: var(--color-inverse); padding: 10px; border-radius: 8px; }
+.k-drin { position: relative; }
+.k-drin > .k-eins > .k-zelle, .k-drin .k-zelle-eins { display: block; }
+.kachel { width: 100%; text-align: left; }
+.lanerow { text-align: left; }
+
+/* Nachtrag nach Abzug Build 1012 */
+.bahnueberschrift { display: flex; align-items: flex-end; min-height: var(--spacing-step32); padding: 0 var(--spacing-step8) var(--spacing-step8); font-size: var(--typography-size-small); color: var(--color-inkTertiary); } /* InboxLane.swift: Labels */
+.zitatknopf { display: inline-flex; align-items: center; height: var(--size-chipHeight); padding: 0 var(--spacing-step8); border-radius: var(--radius-capsule); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); font-size: var(--typography-size-small); font-weight: var(--typography-weight-medium); letter-spacing: calc(var(--typography-tracking-control) * 1em); line-height: var(--typography-lineHeight-small); color: var(--color-sheetInkSecondary); } /* QuoteToggle, ThreadItemRow.swift:172 */
+.detailkopf { flex-wrap: wrap; }
+.detailkopf .aktionen.unten { flex-basis: 100%; justify-content: flex-end; margin-left: 0; }
+.detailkopf .text { flex: 1 1 0; }
+
+/* K29 Blob (App/Shell/Blob.swift) */
+.blob { position: relative; display: flex; align-items: center; width: var(--size-blobWidth); height: var(--size-blobHeight); padding: 0 var(--spacing-blobInset); border-radius: var(--radius-blob); background: var(--color-inverse); color: var(--color-onInverse); box-shadow: var(--shadow-floating); transition: width var(--motion-duration-blobWidth) var(--motion-easing-standard); }
+.blob.wach { width: var(--size-blobAwakeWidth); }
+.blob.dock { border-radius: 0 var(--radius-blob) var(--radius-blob) 0; justify-content: center; }
+.blob .augen { flex: none; display: flex; align-items: center; justify-content: center; width: var(--size-symbolSize); height: var(--size-symbolSize); border-radius: 50%; box-shadow: inset 0 0 0 var(--size-hairline) currentColor; }
+.blob.dock .augen { box-shadow: none; }
+.blob .lid { display: flex; gap: var(--size-blobEyeGap); transition: transform var(--motion-duration-blobEyes) var(--motion-easing-standard); }
+.blob .lid.ruhe { transform: translateY(var(--size-blobLidOffset)) scaleY(var(--sv-lidRestScale, 0.45)); } /* SheetValues.lidRestScale */
+.blob .auge { width: var(--size-blobEyeWidth); height: var(--size-blobEyeHeight); border-radius: var(--radius-stroke); background: currentColor; }
+.blob .label { margin-left: var(--size-menuRowGap); font-weight: var(--typography-weight-medium); white-space: nowrap; }
+.blob .punkt { position: absolute; top: var(--spacing-step8); right: var(--spacing-step8); width: var(--spacing-step4); height: var(--spacing-step4); border-radius: 50%; background: currentColor; }
+.fenster > .k-box.blob-ort, .fenster > .blob-ort { position: absolute; top: var(--size-edge); left: var(--size-edge); }
+
+/* K45 Feldzeile (FieldRow, DraftEditor.swift:166) */
+.feldzeile { position: relative; display: flex; align-items: center; gap: var(--spacing-step8); height: var(--spacing-step44); padding: 0 var(--spacing-step8) 0 var(--size-edge); }
+.feldzeile::after { content: ""; position: absolute; left: var(--size-edge); right: var(--size-edge); bottom: 0; height: var(--size-hairline); background: var(--color-line); }
+.feldzeile .flabel { flex: none; font-size: var(--typography-size-small); color: var(--color-inkTertiary); }
+.feldzeile .von { display: inline-flex; align-items: center; gap: var(--spacing-step8); height: var(--spacing-step28); padding: 0 var(--spacing-step8); margin-left: calc(-1 * var(--spacing-step8)); border-radius: var(--radius-capsule); min-width: 0; }
+.feldzeile .von:hover { background: var(--color-hover); }
+.feldzeile .von .name { font-weight: var(--typography-weight-medium); white-space: nowrap; }
+.feldzeile .von .adresse { font-size: var(--typography-size-small); color: var(--color-inkTertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.feldzeile .von .glyph { color: var(--color-inkTertiary); }
+.feldzeile .chips { display: flex; gap: var(--spacing-step4); }
+.feldzeile .feld { flex: 1; min-width: var(--size-recipientInputMinWidth); border: 0; outline: 0; background: transparent; font: inherit; color: var(--color-ink); padding-left: var(--spacing-step4); }
+.feldzeile .feld.betreff { font-weight: var(--typography-weight-medium); }
+.feldzeile .feld::placeholder { color: var(--color-inkTertiary); font-weight: var(--typography-weight-regular); }
+
+/* K46 Vorschlagszeile (SuggestionRow, RecipientEditor.swift:241) */
+.vorschlag { display: flex; align-items: center; gap: var(--spacing-step12); height: var(--size-suggestionRowHeight); padding: 0 var(--spacing-step8); border-radius: var(--radius-field); }
+.vorschlag:hover { background: var(--color-hover); }
+.vorschlag .mark { color: var(--color-inkSecondary); }
+.vorschlag .wer { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.vorschlag .n { line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vorschlag .a, .vorschlag .tag { font-size: var(--typography-size-small); line-height: 16px; color: var(--color-inkTertiary); white-space: nowrap; }
+
+/* K47 Schreibblatt (BodyEditor) */
+.schreibblatt { display: flex; flex-direction: column; min-height: var(--size-composeSheetMinHeight); margin: var(--spacing-step8); padding: var(--spacing-step16) var(--spacing-step8) var(--spacing-step8); border-radius: var(--radius-row); background: var(--color-sheet); color: var(--color-sheetInk); }
+.schreibblatt .text { min-height: var(--size-composeTextMinHeight); line-height: var(--typography-lineHeight-mailBody); }
+.schreibblatt .sigstrich { width: var(--spacing-step24); height: var(--size-hairline); background: var(--color-sheetLineStrong); margin-bottom: var(--spacing-step8); }
+.schreibblatt .signatur { color: var(--color-sheetInkTertiary); line-height: var(--typography-lineHeight-mailBody); white-space: pre-line; }
+.cardhead .mark .glyph { width: var(--sv-iconSize); }

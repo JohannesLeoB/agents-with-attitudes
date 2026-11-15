@@ -18,6 +18,14 @@
 - SwiftUI-Schatten: Unschärfe der Token-Datei ist die CSS-Unschärfe; Kontur-Schichten (Unschärfe 0, Ausdehnung ≠ 0) sind `0 0 0 <spread>`.
 - Das Maßblatt aus „Abzug sichern …“ enthält bisher nur das Fenster. Nachmessen geht erst, wenn benannte Elemente darin stehen.
 
+## Werkzeuge
+
+- `tools/tokens2css.py <tokens.json> <commit> > kasten/werte.css`: Werte übertragen.
+- `tools/bau.py` mit `teile2.py` und `etagen.py`: schreibt alle `.dc.html` und `canvas.json` nach `$CANVAS_ROOT` (Vorgabe `./canvas/project`). `tools/kasten/bauteile.css` dorthin unter `kasten/` legen. Bodies und Varianten stehen von Hand im Skript; das Skript wiederholt nur das Gerüst.
+- Hochgeladene Dateien (Schrift, Logos) stehen im Canvas als `/_blob/<id>`; die IDs stehen in `bau.py`.
+- `tools/vorschau/`: `server.py <projekt>` liefert die Dateien mit Bildtypen aus, `vorschau.html?f=<datei>&p=<props>` rendert eine Datei, `shot.js` fotografiert mit Playwright. Für den lokalen Blick die hochgeladenen Dateien unter `_blob/<id>` ins Projekt legen.
+- Ältere Canvases im Format „omelette“ laufen lokal mit ihrer eigenen `support.js`: Dateien lesen, mit `python3 -m http.server` ausliefern, mit Playwright öffnen. Zustände über die Vorgaben in `data-props` setzen.
+
 ## Prüfen
 
 - Der Canvas selbst ist nur im Browser des Bauherrn zu sehen. Für den eigenen Blick: die Dateien lokal mit einem kleinen Nachbau der Laufzeit rendern (Löcher, `sc-if`, `sc-for`, `dc-import`) und mit Playwright fotografieren. Hochgeladene Dateien unter `_blob/` lokal ablegen.

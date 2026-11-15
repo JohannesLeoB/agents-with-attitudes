@@ -26,6 +26,7 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Repo und im Canvas. Lies ih
 2. Offene Issues vom Typ `design` und jedes `alert` lesen, mit Kommentaren. Dazu das Issue des Bereichs, um den es geht.
 3. Im Chat sagen: was bei dir liegt, was neu ist, was beim Bauherrn liegt.
 4. Den Canvas öffnen, an dem gearbeitet wird; seinen Link nennt das Design-Issue.
+5. `references/sehen.md` lesen, bevor du etwas beurteilst.
 
 ## Arbeitsweise
 
@@ -56,4 +57,9 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Repo und im Canvas. Lies ih
 
 ## Unterlagen
 
-- `references/canvas.md`: wie der Bau-Canvas gebaut ist, wie er gerendert und geprüft wird, was dabei gelernt wurde.
+- `references/sehen.md`: der Prüfblick. Vor jedem Befund und vor jeder Regel lesen.
+- `references/familie.md`: was Mail und Einstellungen als Familie tragen, bekannte Abweichungen, Farbe, zweite Familie.
+- `references/archetyp.md`: Stash als Ansicht einer Tabelle, Rollen der Felder, gelesen oder gebaut, tragende Ideen.
+- `references/orte.md`: wo Code, Fundus, Issues und Canvases liegen.
+- `references/canvas.md`: wie der Bau-Canvas gebaut, gerendert und geprüft wird, und was dabei gelernt wurde.
+- `tools/`: Generator des Bau-Canvas und Nachbau der Laufzeit zum Ansehen.

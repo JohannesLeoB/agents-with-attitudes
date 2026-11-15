@@ -1,0 +1,28 @@
+# Orte
+
+Wo was liegt. Zeiger, kein Stand.
+
+## Im Repo
+
+- `Resources/tokens.json`: alle Werte. Swift-Zugriff in `Sources/Design/Model` (erzeugt von `utils/generate_tokens.py`).
+- `Sources/Chrome`: gemeinsame Bauteile. `Sources/Chrome/Design/SheetValues.swift`: Werte im Code ohne Token.
+- `App/Settings`, `App/Mail`, `App/Shell`: die gefilzten Bereiche. `App/Shell/Frame.swift`: Fenster, Bahnen, Griffe. `App/Shell/Blob.swift`: Blob.
+- `Sources/Stash`: Stash heute, mit eigener Token-Abschrift `Tok`.
+- `Sources/Shell/Model/AppDirectory.swift`: die Symbole (`Icon`) als Pfade in der 16er-Box. `Sources/Stash/Design/StashGlyph.swift`: weitere.
+- `App/Shell/WindowSnapshot.swift`: „Abzug sichern …“, Bild und Maßblatt.
+- Zweig `alfa_anything`, Ordner `fundus`: ältere Stände. `stash-design` (Bildschirmbögen, Prototyp mit Feld-Schema, `components/bauteile.json`), `stash-db` (Schema mit freien Merkmalen), `DIYStash`, `alfa-os-stash`.
+
+## Issues
+
+- Bereiche: #16 alfa_os, #17 Mail, #18 Stash, #19 Assistent, #11 Draws, #25 Projekte.
+- Gestaltung: #13, #37 (Bau-Canvas).
+- Namen und Wörterbuch: #40. Bildschirme und Maße: #33. Zusammenarbeit: #41, #43, #49.
+
+## Canvases
+
+- Der Bau-Canvas steht im Design-Issue (#37). Seiten: Schablonenkasten, Einstellungen, Mail, Stash.
+- Ältere Entwurfsstände als Material: „ALFA OS Interface CHEF 3010“ (Mail, Einstellungen), „ALFA OS Interface CHEF 2910“ (Editoren, Stash v3, Anbindung), „ALFA Shell A3 Bögen“ (Prinzip, Register, Konstruktion). Links im README unter alfa_os.
+
+## Werkzeuge
+
+- `tools/` in diesem Skill: der Generator des Bau-Canvas und der Nachbau der Laufzeit zum Ansehen. Siehe `references/canvas.md`.

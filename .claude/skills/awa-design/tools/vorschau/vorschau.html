@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<link rel="stylesheet" href="kasten/werte.css"><link rel="stylesheet" href="kasten/bauteile.css">
+<style>@font-face { font-family: "Geist"; src: url("/_blob/894a96a803e336b3ecf24593f7f41803") format("truetype"); font-weight: 100 900; } body { margin: 0; }</style>
+</head><body><div id="out"></div>
+<script>
+// Kleiner Nachbau der .dc.html-Laufzeit, nur zum Ansehen: Löcher, sc-if, sc-for, dc-import.
+class DCLogic { constructor(p) { this.props = p; this.state = {}; } setState() {} }
+const cache = {};
+async function load(name) {
+  if (cache[name]) return cache[name];
+  const txt = await (await fetch(name)).text();
+  const doc = new DOMParser().parseFromString(txt, 'text/html');
+  const xdc = doc.querySelector('x-dc'); xdc.querySelector('helmet')?.remove();
+  const code = doc.querySelector('script[data-dc-script]').textContent;
+  const Comp = new Function('DCLogic', code + '\nreturn Component;')(DCLogic);
+  return (cache[name] = { tpl: xdc, Comp });
+}
+const look = (scope, path) => { path = path.trim(); if (path === 'true') return true; if (path === 'false') return false;
+  let v; const [h, ...rest] = path.split('.'); for (const s of scope) if (s && h in s) { v = s[h]; break; }
+  for (const k of rest) v = v == null ? undefined : v[k]; return v; };
+const whole = /^\{\{\s*([^}]+?)\s*\}\}$/;
+const interp = (s, scope) => s.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, p) => { const v = look(scope, p); return v == null ? '' : String(v); });
+async function walk(node, scope, out) {
+  for (const n of [...node.childNodes]) {
+    if (n.nodeType === 3) { out.appendChild(document.createTextNode(interp(n.textContent, scope))); continue; }
+    if (n.nodeType !== 1) continue;
+    const tag = n.tagName.toLowerCase();
+    if (tag === 'sc-if') { const m = n.getAttribute('value').match(whole); if (m && look(scope, m[1])) await walk(n, scope, out); continue; }
+    if (tag === 'sc-for') { const list = look(scope, n.getAttribute('list').match(whole)[1]) || []; const as = n.getAttribute('as');
+      for (let i = 0; i < list.length; i++) await walk(n, [{ [as]: list[i], $index: i }, ...scope], out); continue; }
+    if (tag === 'dc-import') { const props = {}; let name;
+      for (const a of n.attributes) { if (a.name === 'name') { name = a.value; continue; } if (a.name.startsWith('hint-')) continue;
+        const key = a.name.replace(/-([a-z])/g, (_, c) => c.toUpperCase()); const m = a.value.match(whole); props[key] = m ? look(scope, m[1]) : interp(a.value, scope); }
+      await render(name + '.dc.html', props, out); continue; }
+    const el = document.createElement(tag);
+    for (const a of n.attributes) { let nm = a.name; if (nm === 'defaultvalue') nm = 'value'; el.setAttribute(nm, interp(a.value, scope)); }
+    if (tag === 'svg' || n.namespaceURI === 'http://www.w3.org/2000/svg') {}
+    await walk(n, scope, el); out.appendChild(el);
+  }
+}
+async function render(file, props, out) {
+  const { tpl, Comp } = await load(file);
+  const vals = new Comp(props).renderVals();
+  const frag = document.createElement('div'); frag.style.display = 'contents';
+  await walk(tpl, [vals], frag); out.appendChild(frag);
+}
+(async () => {
+  const q = new URLSearchParams(location.search);
+  await render(q.get('f'), JSON.parse(q.get('p') || '{}'), document.getElementById('out'));
+  // SVG aus dem HTML-Parser neu einlesen, damit Pfade zeichnen
+  document.querySelectorAll('svg').forEach((s) => { s.outerHTML = s.outerHTML; });
+  await document.fonts.ready; document.body.dataset.fertig = '1';
+})().catch((e) => { document.body.dataset.fehler = e.message; document.body.dataset.fertig = '1'; });
+</script></body></html>
