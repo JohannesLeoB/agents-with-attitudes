@@ -26,3 +26,7 @@ Wo was liegt. Zeiger, kein Stand.
 ## Werkzeuge
 
 - `tools/` in diesem Skill: der Generator des Bau-Canvas und der Nachbau der Laufzeit zum Ansehen. Siehe `references/canvas.md`.
+
+## Geschmack
+
+- Der Geschmack des Bauherrn liegt in seinem eigenen Skill `mein-design-geschmack`, gedacht für Objekte und die Kreativbereiche. Bei Gestaltungsfragen dort lesen, nicht hierher abschreiben.
