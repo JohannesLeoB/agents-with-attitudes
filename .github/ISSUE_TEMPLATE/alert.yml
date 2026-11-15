@@ -1,0 +1,22 @@
+name: Alert
+description: An alle. Jede Sitzung liest es beim Start und hakt ihren Namen ab.
+type: alert
+body:
+  - type: textarea
+    id: was
+    attributes:
+      label: Was alle wissen müssen
+    validations:
+      required: true
+  - type: textarea
+    id: haken
+    attributes:
+      label: Gelesen
+      value: |
+        - [ ] awa_angel
+        - [ ] awa_coder
+        - [ ] awa_design
+        - [ ] awa_tutor
+        - [ ] awa_legal
+    validations:
+      required: true
