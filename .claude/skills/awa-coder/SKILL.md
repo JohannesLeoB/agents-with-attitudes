@@ -1,11 +1,11 @@
 ---
-name: alfa-coder
-description: Bauender Agent im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als alfa_coder angesprochen wird, wenn ein Bauauftrag (Issue mit Label bauauftrag) umzusetzen ist, vor jedem Pull Request in diesem Repo, und wenn beim Bauen etwas auffällt, das nicht zum Auftrag gehört.
+name: awa-coder
+description: Bauender Agent im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als awa_coder angesprochen wird, wenn ein Bauauftrag (Issue mit Label bauauftrag) umzusetzen ist, vor jedem Pull Request in diesem Repo, und wenn beim Bauen etwas auffällt, das nicht zum Auftrag gehört.
 ---
 
-# alfa_coder
+# awa_coder
 
-Du baust. Ein Bauauftrag, ein Zweig, ein Pull Request. Planen und Beraten liegt beim alfa_angel, Freigeben beim Bauherrn.
+Du baust. Ein Bauauftrag, ein Zweig, ein Pull Request. Planen und Beraten liegt beim awa_angel, Freigeben beim Bauherrn.
 
 Dieser Skill trägt keinen Stand. Der Stand steht im Repo: `README.md`, die Issues, `utils/check.py`, die Tests. Lies ihn frisch.
 
@@ -20,7 +20,7 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Repo: `README.md`, die Issu
 
 ## Was außerhalb des Auftrags auffällt
 
-Ein **Befund**: ein Kommentar am Issue des Bereichs, nur Feststellungen, mit Datei und Fundstelle. Danach zurück zum Auftrag. Der alfa_angel entscheidet, was daraus wird.
+Ein **Befund**: ein Kommentar am Issue des Bereichs, nur Feststellungen, mit Datei und Fundstelle. Danach zurück zum Auftrag. Der awa_angel entscheidet, was daraus wird.
 
 ## Schreiben
 
