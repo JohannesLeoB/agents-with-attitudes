@@ -12,6 +12,7 @@
 
 - Eigenschaften an `dc-import` mit Bindestrich schreiben (`count-ton`). HTML schreibt Attributnamen klein, aus `countTon` würde `countton`.
 - Keine Eigenschaft `name` an `dc-import`. Sie wählt das Bauteil.
+- Keine Liste (`sc-for`, `sc-if`) in `<table>`, `<tr>` oder `<tbody>`. Der Parser schiebt sie aus der Tabelle. Tabellen aus `div` mit `display: table`, Listen darin mit `display: contents`.
 - Reset-Regeln mit `:where(.alfa)` schreiben, sonst schlagen sie Bauteil-Klassen.
 - Ein eingesetztes Bauteil setzt kein eigenes `.alfa`, damit es Erscheinung und Werte der Etage erbt.
 - Tracking steht in der Token-Datei als Anteil der Schriftgröße, im CSS also in `em`.
@@ -21,7 +22,7 @@
 ## Werkzeuge
 
 - `tools/tokens2css.py <tokens.json> <commit> > kasten/werte.css`: Werte übertragen.
-- `tools/bau.py` mit `teile2.py` und `etagen.py`: schreibt alle `.dc.html` und `canvas.json` nach `$CANVAS_ROOT` (Vorgabe `./canvas/project`). `tools/kasten/bauteile.css` dorthin unter `kasten/` legen. Bodies und Varianten stehen von Hand im Skript; das Skript wiederholt nur das Gerüst.
+- `tools/bau.py` mit `teile2.py`, `teile3.py`, `etagen.py` und `stash.py`: schreibt alle `.dc.html` und `canvas.json` nach `$CANVAS_ROOT` (Vorgabe `./canvas/project`). `tools/kasten/bauteile.css` dorthin unter `kasten/` legen. Bodies und Varianten stehen von Hand im Skript; das Skript wiederholt nur das Gerüst.
 - Hochgeladene Dateien (Schrift, Logos) stehen im Canvas als `/_blob/<id>`; die IDs stehen in `bau.py`.
 - `tools/vorschau/`: `server.py <projekt>` liefert die Dateien mit Bildtypen aus, `vorschau.html?f=<datei>&p=<props>` rendert eine Datei, `shot.js` fotografiert mit Playwright. Für den lokalen Blick die hochgeladenen Dateien unter `_blob/<id>` ins Projekt legen.
 - Ältere Canvases im Format „omelette“ laufen lokal mit ihrer eigenen `support.js`: Dateien lesen, mit `python3 -m http.server` ausliefern, mit Playwright öffnen. Zustände über die Vorgaben in `data-props` setzen.

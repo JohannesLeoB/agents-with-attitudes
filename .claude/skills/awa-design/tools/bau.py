@@ -165,13 +165,14 @@ comp(4, "Bahnzeile", "Zeile in der Bahn", "LaneRow · LaneRow.swift:6", f"Abzug 
 
 knopf_loop = ('<sc-for list="{{v.knoepfe}}" as="b">' + imp("K08-Symbolknopf", nr="{{nein}}", icon="{{b.icon}}", art="{{b.art}}", help="{{b.help}}") + '</sc-for>')
 comp(5, "Bahnkopf", "Kopf der Bahn", "LaneHead + HeaderTitle · LaneRow.swift:63/89", f"Abzug · {STAND}", 960, 260,
-     '<div class="{{v.kl}}"><sc-if value="{{v.h.title}}"><span class="headtitle">{{v.title}}</span></sc-if><sc-if value="{{v.h.leer}}"><span class="spacer"></span></sc-if>' + knopf_loop + '</div>',
+     '<div class="{{v.kl}}"><sc-if value="{{v.h.title}}"><span class="{{v.tkl}}">{{v.title}}</span></sc-if><sc-if value="{{v.h.sub}}"><span class="headsub">{{v.sub}}</span></sc-if><sc-if value="{{v.h.leer}}"><span class="spacer"></span></sc-if>' + knopf_loop + '</div>',
      json.dumps([
          {"cap": "Liste · Titel und Knöpfe", "kl": "lanehead", "title": "Eingang", "knoepfe": [{"icon": "filter", "art": "ring"}, {"icon": "search", "art": "ring"}, {"icon": "expand", "art": "ring"}, {"icon": "minus", "art": "ring"}], "zs": "width: 420px; box-shadow: 0 0 0 1px var(--color-line)"},
          {"cap": "Titel verborgen · Falten", "kl": "lanehead", "leer": True, "knoepfe": [{"icon": "minus", "art": "ring"}], "zs": "width: 280px; box-shadow: 0 0 0 1px var(--color-line)"},
+         {"cap": "NEU · mit Unterzeile", "kl": "lanehead", "title": "Alle", "tkl": "headtitle knapp", "sub": "75 von 75", "leer": True, "knoepfe": [{"icon": "search", "art": "ring"}, {"icon": "grid", "art": "ring"}], "zs": "width: 420px; box-shadow: 0 0 0 1px var(--color-line)"},
          {"cap": "gescrollt · Linie", "kl": "lanehead scrolled", "title": "Integrationen", "knoepfe": [{"icon": "expand", "art": "ring"}], "zs": "width: 280px; box-shadow: 0 0 0 1px var(--color-line)"},
      ]),
-     "return { kl: 'lanehead' + (p.stapel ? ' stack' : '') + (p.gescrollt ? ' scrolled' : ''), title: p.titel, leer: !p.titel, knoepfe: p.knoepfe || [] };",
+     "return { kl: 'lanehead' + (p.stapel ? ' stack' : '') + (p.gescrollt ? ' scrolled' : ''), title: p.titel, tkl: p.sub ? 'headtitle knapp' : 'headtitle', sub: p.sub, leer: !p.titel || !!p.sub, knoepfe: p.knoepfe || [] };",
      notiz="Knöpfe sind K08. Abstand 8, links 16, rechts 8, Höhe 44.")
 
 comp(6, "Haarlinie", "Haarlinie", "Hairline · LaneRow.swift:106 · Trenner CommandHead MenuPanel.swift:270", f"Abzug · {STAND}", 520, 180,
@@ -436,7 +437,7 @@ comp(33, "Detailkopf", "Kopf im Detail", "IntegrationHero · App/Settings/Settin
      "{ cap: 'ohne Logo', abKl: 'abzeichen', buchstabe: 'S', name: 'Schlüssel-Inventar', use: '' },"
      "{ cap: 'NEU · Artikel: Bild (Platzhalter), Aktionen als runde Knöpfe (K08) in eigener Zeile wie im Bau 1012', abKl: 'abzeichen', bildIcon: 's.cpu', name: '[Bezeichnung]', use: '#[Pos] · [Kategorie] › [Unterkategorie]', aktionen: [{ icon: 'compose', art: 'ring' }, { icon: 's.basket', art: 'ring' }, { icon: 'trash', art: 'ring signal' }] }"
      "]; })()",
-     "const side = { full: '56px', wide: '48px', mark: '32px' }; const l = L[p.dienst]; if (l) return { abKl: 'abzeichen logo', abSt: '--logo-grund: ' + l.grund, logo: l.url, logoSt: 'width: ' + side[l.art] + '; height: ' + side[l.art] + '; object-fit: contain', name: l.name, use: l.use, aktionen: p.aktionen || [] }; return { abKl: 'abzeichen', bildIcon: p.bild, buchstabe: p.bild ? '' : (p.titel || '').slice(0, 1), name: p.titel, use: p.use, aktionen: p.aktionen || [] };",
+     "const side = { full: '56px', wide: '48px', mark: '32px' }; const l = L[p.dienst]; if (l) return { abKl: 'abzeichen logo', abSt: '--logo-grund: ' + l.grund, logo: l.url, logoSt: 'width: ' + side[l.art] + '; height: ' + side[l.art] + '; object-fit: contain', name: l.name, use: l.use, aktionen: p.aktionen || [] }; return { abKl: 'abzeichen', bildIcon: p.bild, buchstabe: p.marke || (p.bild ? '' : (p.titel || '').slice(0, 1)), name: p.titel, use: p.use, aktionen: p.aktionen || [] };",
      notiz="Der Befehlskopf darüber ist K25. Neu für Stash: ein Bild im Abzeichen und Aktionen als K08 rechts im Kopf. Beides gibt es in Einstellungen nicht.", bb="420px")
 
 comp(34, "Auswahlknopf", "Auswahlknopf", "ChoiceButton · App/Settings/SettingsRow.swift:109-138", f"Abzug · {STAND}", 520, 180,
@@ -513,7 +514,7 @@ comp(44, "Empfaenger", "Empfängerzeile", "RecipientDetail · App/Mail/Recipient
 # ═════════════ Übersicht ═════════════
 TEILE = [
     ("K01", "Symbol", "Glyph", "Abzug"), ("K02", "Marke", "Mark", "Abzug · Bild neu"), ("K03", "Zähler", "Counter", "Abzug"),
-    ("K04", "Zeile in der Bahn", "LaneRow", "Abzug"), ("K05", "Kopf der Bahn", "LaneHead", "Abzug"), ("K06", "Haarlinie", "Hairline", "Abzug"),
+    ("K04", "Zeile in der Bahn", "LaneRow", "Abzug"), ("K05", "Kopf der Bahn", "LaneHead", "Abzug · Unterzeile neu"), ("K06", "Haarlinie", "Hairline", "Abzug"),
     ("K07", "Textknopf", "TextButton", "Abzug"), ("K08", "Symbolknopf", "SymbolButton", "Abzug"), ("K09", "Schalter", "ToggleSwitch", "Abzug"),
     ("K10", "Segmente", "SegmentedControl", "Abzug"), ("K11", "Eingabefeld", "InputField", "Abzug"), ("K12", "Chip", "Chip, AttachmentChip", "Abzug"),
     ("K13", "Aufklapper", "Disclosure", "Abzug"), ("K14", "Hinweis", "Notice", "Abzug"), ("K15", "Toast", "ToastView", "Abzug"),
@@ -526,6 +527,8 @@ TEILE = [
     ("K40", "Stapel unten links", "AccountDeck", "Abzug · Symbol neu"), ("K41", "Anhang-Zeile", "AttachmentRow", "Abzug"), ("K42", "Posteingangszeile", "InboxRow", "Abzug"),
     ("K43", "Lesebogen", "SheetDetail", "Abzug"), ("K44", "Empfängerzeile", "RecipientDetail", "Abzug"),
     ("K45", "Feldzeile", "FieldRow", "Abzug"), ("K46", "Vorschlagszeile", "SuggestionRow", "Abzug"), ("K47", "Schreibblatt", "BodyEditor", "Abzug"),
+    ("K50", "Tabelle", "RecordTable", "neu"), ("K51", "Bildkachel", "RecordTile", "neu"), ("K52", "Kennzahl", "Metric", "neu"),
+    ("K53", "Herkunft einer Zahl", "Provenance", "neu"), ("K54", "Prüfzeile", "ReviewRow", "neu"), ("K55", "Bildplatz", "ImagePlaceholder", "neu · Form aus Mail"),
 ]
 VORSCHLAEGE = [
     ("sheet.iconSize 14 · iconStroke 1.3 · iconBox 16", "SheetValues.swift", "Symbolgröße und Strich"),
@@ -560,7 +563,7 @@ main = HEAD.format(title="Schablonenkasten", font=FONT) + f"""<div class="alfa k
 </div></div>
 <div><div class="abschnittstitel" style="padding-left: 0">Etagen</div>
 <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--color-ink)">
-<span>Einstellungen · Abzug · {STAND}</span><span>Mail · Abzug · {STAND}</span><span>Stash · Entwurf, zwei Fassungen für die rechte Bahn</span></div></div>
+<span>Einstellungen · Abzug · {STAND}</span><span>Mail · Abzug · {STAND}</span><span>Stash · Entwurf · Archetyp in drei Fällen: Lager, Katalog, Kontakte</span></div></div>
 <div><div class="abschnittstitel" style="padding-left: 0">Vorschläge für tokens.json</div>
 <p class="k-cap" style="margin: 0 0 8px">Werte, die der Code nutzt, die aber nicht in der Token-Datei stehen. Im Kasten heißen sie --sv-*.</p>
 <table style="width: 100%; border-collapse: collapse"><tbody>{vrows}</tbody></table></div>
@@ -583,7 +586,9 @@ write("Main.dc.html", main)
 BOARDS["Main.dc.html"] = ("kasten", 1100, 1500, "Schablonenkasten")
 
 exec(open(os.path.join(os.path.dirname(__file__), "teile2.py")).read())
+exec(open(os.path.join(os.path.dirname(__file__), "teile3.py")).read())
 exec(open(os.path.join(os.path.dirname(__file__), "etagen.py")).read())
+exec(open(os.path.join(os.path.dirname(__file__), "stash.py")).read())
 
 # ═════════════ canvas.json ═════════════
 order = ["Main.dc.html"] + sorted(k for k in BOARDS if k.startswith("K")) + [k for k in BOARDS if k.startswith("E-")]

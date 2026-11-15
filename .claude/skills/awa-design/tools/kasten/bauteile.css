@@ -531,3 +531,69 @@
 .schreibblatt .sigstrich { width: var(--spacing-step24); height: var(--size-hairline); background: var(--color-sheetLineStrong); margin-bottom: var(--spacing-step8); }
 .schreibblatt .signatur { color: var(--color-sheetInkTertiary); line-height: var(--typography-lineHeight-mailBody); white-space: pre-line; }
 .cardhead .mark .glyph { width: var(--sv-iconSize); }
+
+/* ═══════════ Archetyp: Ansicht einer Tabelle (Vorschläge) ═══════════ */
+
+/* K55 Bildplatz (aus Mail: .alfa-blocked, Sources/Mail/Logic/HTMLEngine.swift:191) */
+.bildplatz { display: grid; place-items: center; width: 100%; aspect-ratio: var(--ratio-imageTile); border-radius: var(--radius-notice);
+  background: repeating-linear-gradient(135deg, var(--color-well) 0 var(--size-imageTileStripe), var(--color-lane) var(--size-imageTileStripe) calc(var(--size-imageTileStripe) * 2));
+  font-size: var(--typography-size-small); color: var(--color-mark); }
+.bildplatz.klein { width: var(--size-chipHeight); aspect-ratio: 1; border-radius: var(--radius-field); font-size: 0; }
+.bildplatz.marke { width: var(--size-symbolSize); aspect-ratio: 1; border-radius: 50%; font-size: 0; box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); }
+
+/* K05 neu: Unterzeile im Kopf („x von y“) */
+.lanehead .headsub { flex: none; font-size: var(--typography-size-small); color: var(--color-inkTertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lanehead .headtitle.knapp { flex: 0 1 auto; }
+
+/* K50 Tabelle (neu) — Zeile 36 wie LaneRow, Kopf small, Haarlinie */
+/* Tabelle als div: Listen (sc-for) dürfen nicht in <table> stehen, der Parser schiebt sie heraus. */
+.tabelle { display: table; width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.tabelle sc-for, .tabelle sc-if { display: contents; }
+.tabelle .tr { display: table-row; }
+.tabelle .th { display: table-cell; vertical-align: middle; height: var(--spacing-step28); padding: 0 var(--spacing-step8); text-align: left; font-size: var(--typography-size-small); font-weight: var(--typography-weight-regular); color: var(--color-inkTertiary); white-space: nowrap; }
+.tabelle .td { display: table-cell; vertical-align: middle; height: var(--size-rowHeight); padding: 0 var(--spacing-step8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; box-shadow: inset 0 calc(-1 * var(--size-hairline)) 0 var(--color-line); }
+.tabelle .rechts { text-align: right; }
+.tabelle .dim { color: var(--color-inkTertiary); }
+.tabelle .eng { width: 1%; max-width: none; }
+.tabelle .tr.sel .td { background: var(--color-inverse); color: var(--color-onInverse); box-shadow: none; }
+.tabelle .tr.sel .anfang { border-radius: var(--radius-row) 0 0 var(--radius-row); }
+.tabelle .tr.sel .ende { border-radius: 0 var(--radius-row) var(--radius-row) 0; }
+.tabelle .tr.sel .dim { color: var(--color-onInverseTertiary); }
+.tabelle .tr:not(.sel):not(.kopf):hover .td { background: var(--color-hover); }
+.tabelle .haupt { width: 40%; }
+.tabelle .bildzelle { width: var(--size-chipHeight); max-width: none; line-height: 0; }
+.tabelle .bildzelle .bildplatz.klein { width: var(--size-chipHeight); }
+
+/* K51 Bildkachel (neu) — Grund well wie Kachel, Auswahl als Ring (size.selectionRingWidth) */
+.bildkacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size-overviewTileMinWidthSmall), 1fr)); gap: var(--spacing-step8); }
+.bildkachel { display: flex; flex-direction: column; gap: var(--spacing-step8); padding: var(--spacing-step8) var(--spacing-step8) var(--spacing-step12); border-radius: var(--radius-row); background: var(--color-well); color: var(--color-ink); transition: transform var(--motion-duration-hover) var(--motion-easing-standard), box-shadow var(--motion-duration-hover) var(--motion-easing-standard); }
+.bildkachel:hover, .bildkachel.hover { transform: translateY(calc(-1 * var(--size-tileHoverLift))); box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.4); }
+.bildkachel.sel { box-shadow: inset 0 0 0 var(--size-selectionRingWidth) var(--color-ink); }
+.bildkachel .titel { padding: 0 var(--spacing-step4); font-weight: var(--typography-weight-medium); line-height: var(--typography-lineHeight-body); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2em * var(--typography-lineHeight-body)); }
+.bildkachel .meta { display: flex; gap: var(--spacing-step8); padding: 0 var(--spacing-step4); font-size: var(--typography-size-small); color: var(--color-inkTertiary); font-variant-numeric: tabular-nums; }
+.bildkachel .meta .spacer { flex: 1; }
+
+/* K52 Kennzahl (neu) — Fläche well wie Kachel, Zahl title */
+.kennzahlen { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size-settingsTileMinWidth), 1fr)); gap: var(--spacing-step8); }
+.kennzahl { display: flex; flex-direction: column; gap: var(--spacing-step4); padding: var(--spacing-step12); border-radius: var(--radius-row); background: var(--color-well); }
+.kennzahl .zahl { font-size: var(--typography-size-title); font-weight: var(--typography-weight-medium); letter-spacing: calc(var(--typography-tracking-title) * 1em); line-height: var(--typography-lineHeight-title); font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.kennzahl .was { font-size: var(--typography-size-small); color: var(--color-inkTertiary); }
+.kennzahl.achtung .was { color: var(--color-signal); }
+
+/* K53 Herkunft (neu) — ≈ geschätzt, Beispiel */
+.herkunft { color: var(--color-inkTertiary); margin-right: 2px; }
+.beispiel { display: inline-flex; align-items: center; height: var(--spacing-step16); padding: 0 var(--spacing-step4); border-radius: var(--radius-field); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong); font-size: var(--typography-size-blobFace); color: var(--color-inkTertiary); vertical-align: middle; }
+
+/* K54 Prüfzeile (neu) — Import, Scan, Vorschlag: erst prüfen, dann übernehmen */
+.pruefzeile { display: flex; align-items: center; gap: var(--spacing-step12); padding: var(--spacing-step8); border-radius: var(--radius-row); }
+.pruefzeile .art { flex: none; width: 72px; font-size: var(--typography-size-small); font-weight: var(--typography-weight-medium); color: var(--color-inkSecondary); }
+.pruefzeile .was { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pruefzeile .was .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pruefzeile .was .d { font-size: var(--typography-size-small); color: var(--color-inkTertiary); }
+.pruefzeile.konflikt { box-shadow: inset 0 0 0 var(--size-hairline) var(--color-signal); }
+.pruefzeile.konflikt .art { color: var(--color-signal); }
+
+/* Rollen-Legende auf Entwurfsbögen (nur Canvas) */
+.rollen td { padding: 6px 0; border-bottom: 1px solid var(--color-line); font-size: 12px; vertical-align: top; color: var(--color-inkSecondary); }
+.rollen td:first-child { width: 96px; font: 600 11px/1.5 ui-monospace, Menlo, monospace; color: var(--color-ink); }
+.rollen td.weg { color: var(--color-inkTertiary); text-decoration: line-through; }

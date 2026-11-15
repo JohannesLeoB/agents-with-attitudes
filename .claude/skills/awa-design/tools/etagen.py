@@ -209,16 +209,7 @@ LEG_B = [
 ]
 frage = ('<div style="margin-top: 18px; padding: 12px 14px; border-radius: 8px; background: var(--color-well); font-size: 12px; line-height: 1.5; color: var(--color-inkSecondary)">'
          '<b style="color: var(--color-ink); font-weight: 500">Offen, entscheidet der Bauherr:</b> rechte Bahn als Stapel offener Karten wie in Mail (Fassung A) oder als Formular (Fassung B).</div>')
-for name, mitte_inhalt, rechts, leg, lage, grid, gridart, titel in (
-        ("E-Stash-Liste.dc.html", artikel_liste, rechts_a, LEG_A, (0, 0), "grid", "ring", "Fassung A · Liste, rechts Kartenstapel"),
-        ("E-Stash-Kacheln.dc.html", artikel_kacheln, rechts_b, LEG_B, (0, WH + BAND + 160), "grid", "sel", "Fassung B · Kacheln, rechts Formular")):
-    body = (band("ENTWURF", f"Stash · {titel} · nur aus Teilen des Kastens · Ist-Zustand in #18 · Zahlen sind Beispiele")
-            + '<div style="display: flex; flex: 1; min-height: 0">'
-            + '<div style="flex: none">' + fenster(bahn("rest", kopf(), links_s, werkzeuge), bahn("mitte", mitte_kopf, mitte_inhalt), bahn("rest", "", rechts)) + '</div>'
-            + legende(titel, leg).replace("</ul></div>", "</ul>" + frage + "</div>") + '</div>')
-    etage(name, "Stash · Entwurf · " + titel.split(" · ")[0], "stash", body, WW + LEG, WH + BAND, lage,
-          DATEN_S.replace("__GRID__", grid).replace("__GRIDART__", gridart))
-
+# Alte Stash-Fassungen A/B sind durch den Archetyp in stash.py ersetzt.
 
 # ─────────── Mail · Schreiben · Abzug ───────────
 karte_schreiben = ('<div class="card lack k-box" style="position: absolute; left: 0; right: 0; top: 96px; bottom: 0; display: flex; flex-direction: column">' + nr("K21", "top: -8px; left: auto; right: 12px") +
