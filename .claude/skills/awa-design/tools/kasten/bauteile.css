@@ -597,3 +597,43 @@
 .rollen td { padding: 6px 0; border-bottom: 1px solid var(--color-line); font-size: 12px; vertical-align: top; color: var(--color-inkSecondary); }
 .rollen td:first-child { width: 96px; font: 600 11px/1.5 ui-monospace, Menlo, monospace; color: var(--color-ink); }
 .rollen td.weg { color: var(--color-inkTertiary); text-decoration: line-through; }
+
+/* ───────── Atlas · Vergleich der Stände (Seite atlas). Nur Darstellung, keine Bauteile der App. ───────── */
+.atlas { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--spacing-step16); padding: var(--spacing-step24) var(--spacing-step32); overflow: hidden; color: var(--color-ink); }
+.atlas-kopf { display: flex; align-items: baseline; gap: var(--spacing-step16); }
+.atlas-titel { font-size: var(--typography-size-title); font-weight: var(--typography-weight-medium); letter-spacing: var(--typography-tracking-title); }
+.atlas-satz { font-size: var(--typography-size-small); color: var(--color-inkSecondary); }
+.atlas-legende { display: flex; flex-wrap: wrap; gap: var(--spacing-step8) var(--spacing-step20); font-size: var(--typography-size-small); color: var(--color-inkTertiary); }
+.atlas-legende b, .atlas .wer { font: 500 10.5px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--color-inkTertiary); }
+.atlas-legende b { color: var(--color-ink); }
+.atlas-wolke { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: var(--spacing-step8) var(--spacing-step12); overflow: hidden; }
+.atlas-farbe { display: inline-flex; align-items: center; gap: var(--spacing-step8); padding: var(--spacing-step4) var(--spacing-step12) var(--spacing-step4) var(--spacing-step4); border-radius: var(--radius-capsule); box-shadow: 0 0 0 var(--size-hairline) var(--color-line); }
+.atlas-farbe i { display: block; border-radius: var(--radius-capsule); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line); }
+.atlas-farbe .hx { font: 500 12px/1 ui-monospace, "SF Mono", Menlo, monospace; }
+.atlas-farbe.w2 i { width: 16px; height: 16px; } .atlas-farbe.w3 i { width: 24px; height: 24px; } .atlas-farbe.w4 i { width: 32px; height: 32px; } .atlas-farbe.w5 i { width: 40px; height: 40px; } .atlas-farbe.w6 i { width: 48px; height: 48px; }
+.atlas-farbe.w5 .hx, .atlas-farbe.w6 .hx { font-size: var(--typography-size-body); }
+.atlas-wort { line-height: 1.1; color: var(--color-inkSecondary); }
+.atlas-wort.w2 { font-size: 13px; color: var(--color-inkTertiary); } .atlas-wort.w3 { font-size: 18px; } .atlas-wort.w4 { font-size: 26px; color: var(--color-ink); } .atlas-wort.w5, .atlas-wort.w6 { font-size: 36px; color: var(--color-ink); font-weight: var(--typography-weight-medium); }
+.atlas-viele { width: 620px; flex: none; display: flex; flex-direction: column; overflow: hidden; }
+.atlas-viele .zeile { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--spacing-step12); padding: var(--spacing-step8) 0; border-bottom: var(--size-hairline) solid var(--color-line); font-size: var(--typography-size-small); }
+.atlas-viele .rolle, .atlas-matrix .rolle { font-weight: var(--typography-weight-medium); }
+.atlas-viele .namen { display: flex; flex-wrap: wrap; gap: var(--spacing-step4) var(--spacing-step12); }
+.atlas code { font: 11px/1.3 ui-monospace, "SF Mono", Menlo, monospace; color: var(--color-ink); }
+.atlas-matrix { display: flex; flex-direction: column; font-size: var(--typography-size-small); }
+.atlas-matrix .mz { display: grid; grid-template-columns: 120px 220px 80px repeat(6, minmax(0, 1fr)); gap: var(--spacing-step8); align-items: center; min-height: var(--size-rowHeight); border-bottom: var(--size-hairline) solid var(--color-line); }
+.atlas-matrix .mz.kopf { min-height: var(--spacing-step28); color: var(--color-inkTertiary); font: 500 10.5px/1 ui-monospace, "SF Mono", Menlo, monospace; }
+.atlas-matrix .mehr { font: 500 11px/1.3 ui-monospace, "SF Mono", Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atlas-matrix .ant { color: var(--color-inkTertiary); font-variant-numeric: tabular-nums; }
+.atlas-matrix .zelle { display: flex; align-items: center; gap: var(--spacing-step4); min-width: 0; padding: 2px var(--spacing-step4); border-radius: var(--radius-field); font: 11px/1.3 ui-monospace, "SF Mono", Menlo, monospace; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--color-inkSecondary); }
+.atlas-matrix .zelle i { flex: none; width: 14px; height: 14px; border-radius: var(--radius-capsule); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line); }
+.atlas-matrix .zelle.ab { box-shadow: inset 0 0 0 1.5px var(--color-signal); color: var(--color-ink); }
+.atlas-quer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-step16); min-height: 0; overflow: hidden; }
+.atlas-quer .q { display: flex; flex-direction: column; gap: var(--spacing-step4); padding: var(--spacing-step16); border-radius: var(--radius-card); background: var(--color-well); min-width: 0; overflow: hidden; }
+.atlas-quer .qt { font-weight: var(--typography-weight-medium); }
+.atlas-quer .qs { font-size: var(--typography-size-small); color: var(--color-inkTertiary); margin-bottom: var(--spacing-step4); }
+.atlas-quer .qz { display: flex; justify-content: space-between; gap: var(--spacing-step8); padding: 3px 0; border-bottom: var(--size-hairline) solid var(--color-line); }
+.atlas-quer .qz code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.atlas-wolke.einzeln { gap: var(--spacing-step4) var(--spacing-step8); }
+.atlas-punkt { display: inline-flex; align-items: center; gap: var(--spacing-step4); }
+.atlas-punkt i { display: block; width: 14px; height: 14px; border-radius: var(--radius-capsule); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line); }
+.atlas-quer .qz code { white-space: normal; }

@@ -23,6 +23,7 @@
 
 - `tools/tokens2css.py <tokens.json> <commit> > kasten/werte.css`: Werte übertragen.
 - `tools/bau.py` mit `teile2.py`, `teile3.py`, `etagen.py` und `stash.py`: schreibt alle `.dc.html` und `canvas.json` nach `$CANVAS_ROOT` (Vorgabe `./canvas/project`). `tools/kasten/bauteile.css` dorthin unter `kasten/` legen. Bodies und Varianten stehen von Hand im Skript; das Skript wiederholt nur das Gerüst.
+- `tools/atlas_auszug.py <staende.json> <atlas.json>`: liest Werte und Token-Namen aus mehreren Ständen (JSON, CSS, `.dc.html`), legt Farben nach ΔE zusammen, zählt nach Ständen und baut die Matrix der Kernrollen. `tools/atlas.py` macht daraus die Seite „Atlas“, wenn `ATLAS_JSON` gesetzt ist. Nur technische Dateien einlesen, keine Berichte.
 - Hochgeladene Dateien (Schrift, Logos) stehen im Canvas als `/_blob/<id>`; die IDs stehen in `bau.py`.
 - `tools/vorschau/`: `server.py <projekt>` liefert die Dateien mit Bildtypen aus, `vorschau.html?f=<datei>&p=<props>` rendert eine Datei, `shot.js` fotografiert mit Playwright. Für den lokalen Blick die hochgeladenen Dateien unter `_blob/<id>` ins Projekt legen.
 - Ältere Canvases im Format „omelette“ laufen lokal mit ihrer eigenen `support.js`: Dateien lesen, mit `python3 -m http.server` ausliefern, mit Playwright öffnen. Zustände über die Vorgaben in `data-props` setzen.

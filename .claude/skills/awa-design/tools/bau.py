@@ -589,9 +589,10 @@ exec(open(os.path.join(os.path.dirname(__file__), "teile2.py")).read())
 exec(open(os.path.join(os.path.dirname(__file__), "teile3.py")).read())
 exec(open(os.path.join(os.path.dirname(__file__), "etagen.py")).read())
 exec(open(os.path.join(os.path.dirname(__file__), "stash.py")).read())
+exec(open(os.path.join(os.path.dirname(__file__), "atlas.py")).read())
 
 # ═════════════ canvas.json ═════════════
-order = ["Main.dc.html"] + sorted(k for k in BOARDS if k.startswith("K")) + [k for k in BOARDS if k.startswith("E-")]
+order = ["Main.dc.html"] + sorted(k for k in BOARDS if k.startswith("K")) + [k for k in BOARDS if k.startswith("E-")] + sorted(k for k in BOARDS if k.startswith("A") and BOARDS[k][0] == "atlas")
 boards = {}
 x, y, rowh = 1180, 0, 0
 for f in order:
@@ -609,7 +610,7 @@ for f, pos in ETAGEN_LAGE.items():
 canvas = {"v": 3, "createdOnFiles": {"v": 1, "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
           "title": "ALFA OS Bau-Canvas",
           "launch": {"view": "canvas", "page": "kasten"},
-          "pages": [{"id": "kasten", "name": "Schablonenkasten"}, {"id": "einstellungen", "name": "Einstellungen"}, {"id": "mail", "name": "Mail"}, {"id": "stash", "name": "Stash"}],
+          "pages": [{"id": "kasten", "name": "Schablonenkasten"}, {"id": "einstellungen", "name": "Einstellungen"}, {"id": "mail", "name": "Mail"}, {"id": "stash", "name": "Stash"}] + ([{"id": "atlas", "name": "Atlas"}] if any(b[0] == "atlas" for b in BOARDS.values()) else []),
           "boards": boards, "order": order, "notes": {}, "designSystems": []}
 write("canvas.json", json.dumps(canvas, ensure_ascii=False, indent=1))
 print(len(order), "boards")
