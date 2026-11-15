@@ -22,6 +22,7 @@ Wo was liegt. Zeiger, kein Stand.
 
 - Der Bau-Canvas steht im Design-Issue (#37). Seiten: Schablonenkasten, Einstellungen, Mail, Stash.
 - Ältere Entwurfsstände als Material: „ALFA OS Interface CHEF 3010“ (Mail, Einstellungen), „ALFA OS Interface CHEF 2910“ (Editoren, Stash v3, Anbindung), „ALFA Shell A3 Bögen“ (Prinzip, Register, Konstruktion). Links im README unter alfa_os.
+- Nachschlagen, wo Stash andockt: in „CHEF 2910“ die Seite „ALFA Stash Anbindung“ mit den Ansichten Werkstatt, Hub, Konten, Projekt und Routen. Die Routen-Ansicht zeigt Von, Weg und Nach mit Fundstellen im Code; Dateien stimmen, Zeilennummern im Code nachprüfen. Artikelnamen dort sind echt und bleiben draußen.
 
 ## Geschmack
 

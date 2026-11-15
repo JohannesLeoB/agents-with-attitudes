@@ -40,6 +40,9 @@ Was nur eine Rolle braucht, erscheint nur, wenn ein Feld sie trägt.
 - Herkunft je Zahl: „≈“ für geschätzt, Hinweis auf Quelle (Hand, Laser, erkannt, Import). Gilt für die ganze App.
 - „Beispiel“ an Beispieldaten.
 - Ein eigener Symbolkatalog der App (16er-Box, eigener Strich), benannt nach SF-Symbol-Namen. Am Stecker ordnet der Schaltkasten Gruppenwerten Symbole zu; die App schlägt vor, der Nutzer wählt.
+- Anbindung an einem Ort in den Einstellungen, nicht im Bereich: Quelle wählbar, Import-Regeln als Schalter (neue als Entwurf, gleiche Kennung aktualisiert), Assistent nur mit Vorschlag und festen Grenzen.
+- Korb und Beleg verbinden Stash mit Projekten in beide Richtungen. Im Projekt steht der Bedarf, im Stash der Bestand.
+- Gruppenfarben als neutrale Plätze (Gruppe 1 bis 8), vergeben nach der Reihenfolge der Werte in den Daten, nie nach einer Kategorie benannt, nur für Punkt, Markengrund und Kachelstreifen. Offener Vorschlag, gehört zum späteren Farbtausch.
 - Schema-getriebene Felder (Fundus `stash-design`, `FIELDS`): aus einer Feldbeschreibung entstehen Tabelle, Formular, CSV-Kopf und Zuordnung.
 
 ## Prüffälle
