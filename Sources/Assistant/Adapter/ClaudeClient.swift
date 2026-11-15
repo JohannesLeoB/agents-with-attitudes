@@ -65,9 +65,10 @@ public struct ClaudeClient: ConversationPort {
             last.cacheControl = CacheControl()
             tools.append(last)
         }
+        let system = Self.systemBlocks(from: request.system)
         let payload = WirePayload(
             model: request.model(for: key), maxTokens: request.maxTokens,
-            system: Self.systemBlocks(from: request.system),
+            system: system.isEmpty ? nil : system,
             messages: Self.sanitize(wire(request.messages, sharesFiles: request.sharesFiles)),
             tools: tools.isEmpty ? nil : tools,
             stream: stream ? true : nil)
@@ -181,9 +182,14 @@ public struct ClaudeClient: ConversationPort {
     static func systemBlocks(from system: String) -> [SystemBlock] {
         let parts = system.components(separatedBy: Grounding.volatileMarker)
         guard parts.count == 2, parts[1].isEmpty == false else {
-            return [SystemBlock(text: system, cacheControl: CacheControl())]
+            return blank(system) ? [] : [SystemBlock(text: system, cacheControl: CacheControl())]
         }
+        guard blank(parts[0]) == false else { return [SystemBlock(text: parts[1], cacheControl: nil)] }
         return [SystemBlock(text: parts[0], cacheControl: CacheControl()), SystemBlock(text: parts[1], cacheControl: nil)]
+    }
+
+    private static func blank(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     static func usage(_ object: [String: Any]) -> TokenUsage? {
@@ -257,8 +263,6 @@ public struct ClaudeClient: ConversationPort {
 public struct ClaudeCheck: ConnectionCheckPort {
     static let probeText = "."
     static let probeTokens = 1
-    static let overloadedStatus = 529
-    static let rateLimitedStatus = 429
 
     private let http: any HttpPort
 
@@ -270,24 +274,28 @@ public struct ClaudeCheck: ConnectionCheckPort {
 
     public func check(_ values: KeyValues) async throws -> String? {
         let model = values["model"].isEmpty ? ClaudeKey.defaultModel : values["model"]
-        let client = ClaudeClient(keys: HeldKey(key: ClaudeKey(apiKey: values["key"], model: model)), http: http)
+        let key = ClaudeKey(apiKey: values["key"], model: model)
+        let client = ClaudeClient(keys: HeldKey(key: key), http: http)
         let request = ChatRequest(messages: [Message.text(Self.probeText, role: .user)], system: "", maxTokens: Self.probeTokens, model: model)
+        let (data, response) = try await http.data(for: client.build(request, key: key, stream: false))
+        guard let answer = response as? HTTPURLResponse else { throw ShapeFailure() }
+        guard (200...299).contains(answer.statusCode) else {
+            throw StatusFailure(status: answer.statusCode, reason: Self.reason(in: data))
+        }
         do {
-            _ = try await client.respond(request)
-        } catch let failure as ClaudeFailure {
-            throw Self.translate(failure)
+            _ = try ClaudeClient.parse(data)
+        } catch {
+            throw ShapeFailure()
         }
         return nil
     }
 
-    static func translate(_ failure: ClaudeFailure) -> any Error {
-        switch failure {
-        case .httpError(let code): StatusFailure(status: code)
-        case .rateLimited: StatusFailure(status: rateLimitedStatus)
-        case .overloaded: StatusFailure(status: overloadedStatus)
-        case .invalidResponse, .decodingFailed, .streamInterrupted: ShapeFailure()
-        case .notConnected: failure
-        }
+    static func reason(in data: Data) -> String? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let error = object["error"] as? [String: Any],
+              let message = (error["message"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              message.isEmpty == false else { return nil }
+        return message
     }
 
     private struct HeldKey: KeyPort {
@@ -298,6 +306,7 @@ public struct ClaudeCheck: ConnectionCheckPort {
 
     private struct StatusFailure: StatusErrorPort {
         let status: Int
+        var reason: String?
     }
 
     private struct ShapeFailure: ShapeErrorPort {}

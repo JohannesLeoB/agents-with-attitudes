@@ -77,7 +77,8 @@ struct KeyCheck: ProbePort {
                 let kind = status.kind
                 guard kind != .transient else { throw status }
                 let text = kind == .signIn ? HintEngine.keyRejectedText : HintEngine.keyFailedText
-                let classification = Classification(kind: kind, original: Original(provider: id, status: status.code))
+                let reason = (error as? any StatusErrorPort)?.reason
+                let classification = Classification(kind: kind, original: Original(provider: id, status: status.code, text: reason))
                 return ProbeResult(account: inlet.account, rejection: Hint(
                     text: text, classification: classification, fixIn: .inlet(inlet.id)))
             }

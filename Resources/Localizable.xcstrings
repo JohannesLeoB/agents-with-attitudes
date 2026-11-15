@@ -11064,13 +11064,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Antwort"
+            "value" : "Vom Anbieter nicht angenommen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No response"
+            "value" : "Not accepted by the provider"
           }
         }
       }

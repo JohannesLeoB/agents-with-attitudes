@@ -47,6 +47,22 @@ private struct FakeHttp: HttpPort {
     }
 }
 
+private struct AnsweringHttp: HttpPort {
+    let sent: Box<[URLRequest]>
+    let status: Int
+    let body: String
+
+    func data(for request: URLRequest) async throws -> (Data, URLResponse) {
+        sent.value.append(request)
+        return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+    }
+
+    func lines(for request: URLRequest) async throws -> (AsyncThrowingStream<String, any Error>, URLResponse) {
+        sent.value.append(request)
+        return (AsyncThrowingStream { $0.finish() }, HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+    }
+}
+
 private final class ScriptedProvider: ConversationPort, @unchecked Sendable {
     private let state: Box<(replies: [Reply], requests: [ChatRequest])>
 
@@ -986,6 +1002,37 @@ final class AssistantTests: XCTestCase {
         XCTAssertNotNil(whole[0].cacheControl)
         let trailing = ClaudeClient.systemBlocks(from: "a" + Grounding.volatileMarker)
         XCTAssertEqual(trailing.count, 1)
+    }
+
+    func testAnEmptySystemPromptSendsNoSystemBlockAtAll() throws {
+        XCTAssertTrue(ClaudeClient.systemBlocks(from: "").isEmpty)
+        XCTAssertTrue(ClaudeClient.systemBlocks(from: " \n").isEmpty)
+        XCTAssertEqual(ClaudeClient.systemBlocks(from: Grounding.volatileMarker + "b").map(\.text), ["b"])
+        let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []))
+        let request = ChatRequest(messages: [Message.text(".", role: .user)], system: "", maxTokens: 1, model: "m")
+        let body = try XCTUnwrap(client.build(request, key: ClaudeKey(apiKey: "k", model: "m"), stream: false).httpBody)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        XCTAssertNil(object["system"])
+    }
+
+    func testTheKeyCheckPassesTheProvidersReasonAlong() async throws {
+        let refusal = #"{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low."}}"#
+        let sent = Box<[URLRequest]>([])
+        let check = ClaudeCheck(http: AnsweringHttp(sent: sent, status: 400, body: refusal))
+        do {
+            _ = try await check.check(KeyValues(values: ["key": "k", "model": "m"]))
+            XCTFail("a refused check must throw")
+        } catch let failure as any StatusErrorPort {
+            XCTAssertEqual(failure.status, 400)
+            XCTAssertEqual(failure.reason, "Your credit balance is too low.")
+        }
+        let body = try XCTUnwrap(sent.value.first?.httpBody)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        XCTAssertNil(object["system"])
+        XCTAssertNil(ClaudeCheck.reason(in: Data("<html>".utf8)))
+        let accepted = ClaudeCheck(http: AnsweringHttp(sent: Box([]), status: 200, body: #"{"content":[],"stop_reason":"max_tokens"}"#))
+        let account = try await accepted.check(KeyValues(values: ["key": "k", "model": "m"]))
+        XCTAssertNil(account)
     }
 
     func testCustomerRowCountsProjectsInSingularAndPlural() {
