@@ -11,7 +11,7 @@
 ## Gelernt
 
 - Eigenschaften an `dc-import` mit Bindestrich schreiben (`count-ton`). HTML schreibt Attributnamen klein, aus `countTon` würde `countton`.
-- Keine Eigenschaft `name` an `dc-import`. Sie wählt das Bauteil.
+- Keine Eigenschaft `name` an `dc-import` und keine Eigenschaft `from` an `x-import`. Beide wählen das Bauteil.
 - Keine Liste (`sc-for`, `sc-if`) in `<table>`, `<tr>` oder `<tbody>`. Der Parser schiebt sie aus der Tabelle. Tabellen aus `div` mit `display: table`, Listen darin mit `display: contents`.
 - Reset-Regeln mit `:where(.alfa)` schreiben, sonst schlagen sie Bauteil-Klassen.
 - Ein eingesetztes Bauteil setzt kein eigenes `.alfa`, damit es Erscheinung und Werte der Etage erbt.
