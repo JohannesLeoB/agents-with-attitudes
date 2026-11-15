@@ -70,6 +70,19 @@ Zwei Rollen. alfa_angel plant mit dem Bauherrn und baut nicht. alfa_coder baut u
 | alfa_coder → alfa_angel | Auffälliges außerhalb des Auftrags | ein Kommentar am Bereichs-Issue | „Befund“, nur Feststellungen |
 | Bauherr | Freigabe | Merge im Browser | |
 
+Wer mitspielt, und unter welchem Label seine Post liegt:
+
+| Sitzung | Label | Aufgabe |
+|---|---|---|
+| alfa_angel | `@angel` | plant mit dem Bauherrn, schreibt Bauaufträge, prüft Pull Requests |
+| alfa_coder | `@coder` | baut nach Bauauftrag |
+| alfa_design | `@design` | zeichnet und merkt an, schlägt neue Bauteile vor; baut nicht |
+| alfa_tutor | `@tutor` | erklärt dem Bauherrn; schreibt nichts ins Repo |
+
+- Das Namens-Label zeigt, bei wem ein Issue liegt. Ist er fertig, kommt es ab oder wandert zum Nächsten.
+- Eine kleine Rückfrage in einem Issue ist ein Kästchen mit Namen, etwa `- [ ] @coder …`. Wer angesprochen ist, hakt ab.
+- Jede Sitzung liest zu Beginn die offenen Issues mit ihrem Label.
+
 - alfa_coder liest drei Dinge: den Bauauftrag, dieses README, das Issue seines Bereichs.
 - alfa_coder baut nicht, was ihm auffällt. Er meldet es als Befund.
 - alfa_angel arbeitet Befunde in das Bereichs-Issue ein. Der Stand steht nur dort.
