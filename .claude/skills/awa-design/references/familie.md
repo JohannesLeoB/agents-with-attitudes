@@ -35,3 +35,7 @@ Die Kurznummern im Bau-Canvas (`K..`) zeigen auf diese Teile.
 ## Zweite Familie
 
 Die Kreativbereiche (Draws, Aufmaß, Skizze, Moodboard, Konfigurator, Planvergleich, ELT) teilen sich eine Arbeitsfläche mit Werkzeugpalette, Ebenen, Unterlage, Lineal und Raster, Zoom, Fassungen, Ausgabe über Vorlagen und Herkunft je Zahl. Ihre Teile werden von Anfang an gemeinsam gezeichnet. Die Schale bleibt dieselbe.
+
+## Im Bau-Canvas
+
+- Seite „Familie“: sechs Bereiche als Gerüst mit ihren Teilen und Abweichungen, das Fenster aus den Nennern und die Ahnentafel der Teile über alle Stände. Seite „Atlas“: Werte und Namen der Stände nebeneinander. Erzeugt von `tools/familie.py` und `tools/atlas.py`.
