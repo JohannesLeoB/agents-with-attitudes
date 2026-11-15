@@ -72,16 +72,16 @@ Zwei Rollen. alfa_angel plant mit dem Bauherrn und baut nicht. alfa_coder baut u
 
 Wer mitspielt, und unter welchem Label seine Post liegt:
 
-| Sitzung | Label | Aufgabe |
-|---|---|---|
-| alfa_angel | `@angel` | plant mit dem Bauherrn, schreibt Bauaufträge, prüft Pull Requests |
-| alfa_coder | `@coder` | baut nach Bauauftrag |
-| alfa_design | `@design` | zeichnet und merkt an, schlägt neue Bauteile vor; baut nicht |
-| alfa_tutor | `@tutor` | erklärt dem Bauherrn; schreibt nichts ins Repo |
+| Sitzung | Label |
+|---|---|
+| alfa_angel | `@angel` |
+| alfa_coder | `@coder` |
+| alfa_design | `@design` |
+| alfa_tutor | `@tutor` |
 
+- alfa_design zeichnet, merkt an und schlägt neue Bauteile vor. alfa_tutor erklärt dem Bauherrn und schreibt nichts ins Repo.
 - Das Namens-Label zeigt, bei wem ein Issue liegt. Ist er fertig, kommt es ab oder wandert zum Nächsten.
 - Eine kleine Rückfrage in einem Issue ist ein Kästchen mit Namen, etwa `- [ ] @coder …`. Wer angesprochen ist, hakt ab.
-- Jede Sitzung liest zu Beginn die offenen Issues mit ihrem Label.
 
 - alfa_coder liest drei Dinge: den Bauauftrag, dieses README, das Issue seines Bereichs.
 - alfa_coder baut nicht, was ihm auffällt. Er meldet es als Befund.
