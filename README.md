@@ -16,19 +16,20 @@
 
 ## Namen
 
-Das zweite Wort entscheidet, was ein Name ist. Nur `can` und `knows` sind dafür reserviert.
+Die Vorsilbe sagt, wovon die Rede ist: `alfa_` ist die App, `awa_` sind die Akteure. Bei `alfa_` entscheidet das zweite Wort, was ein Name ist; nur `can` und `knows` sind dafür reserviert.
 
 | Name | Was es ist | Beispiel |
 |---|---|---|
 | `alfa_can_…` | Fähigkeit, die mehr als ein Bereich braucht oder deren Wissen aus einem Pack kommt | `alfa_can_estimate` |
 | `alfa_knows_…` | Wissen eines Packs. Vorgesehen, noch nicht vergeben. | |
 | `alfa_…` mit jedem anderen zweiten Wort | Bereich der App | `alfa_mails`, `alfa_draws` |
+| `awa_…` | Akteur: eine Claude-Sitzung mit fester Rolle | `awa_coder`, `awa_angel` |
 
 - Ein drittes Wort engt ein und wechselt nie die Sorte: `alfa_draws_cad` ist der Teil CAD im Bereich `alfa_draws`.
 - Höchstens drei Wörter.
 - Eine Tätigkeit, die kein Bereich ist, ist immer ein `alfa_can_…`, auch Finden.
 - Ein Name gilt, wenn er in diesem README steht.
-- Diese Namen sind Etiketten für Bereiche, Issues und Labels. Im Code heißen Module schlicht englisch ohne Vorsilbe; die Zeile „Code“ je Bereich führt vom Etikett zum Ordner.
+- Diese Namen sind Etiketten für Bereiche, Akteure, Issues und Labels. Im Code kommen sie nicht vor. Dort heißen Module und Typen englisch, ohne Vorsilbe, nach dem, was sie tun; die Zeile „Code“ je Bereich führt vom Etikett zum Ordner.
 
 ## Wörterbuch
 
@@ -59,33 +60,28 @@ Im Gespräch gilt die linke Spalte. Auf Bauaufträgen und im Code gilt nur die r
 | Schild, Bauauftrag | Issue in fünf Zeilen: Titel, Ziel, Wo, Fertig wenn, Nicht |
 | jo, ✌🏻 | Kürzel von Johannes: selbst getippt |
 
+Noch nicht im Code: `Dataset`, `Mapping`, `Pack`. Die Wörter sind vereinbart; der Code führt sie ein, wenn die Stelle gebaut wird. Bis dahin nennt ein Bauauftrag dazu den Namen, den der Code heute trägt.
+
 ## Zusammenspiel
 
-Zwei Rollen. alfa_angel plant mit dem Bauherrn und baut nicht. alfa_coder baut und plant nicht. Sie reden nicht miteinander, sie legen sich Dinge an feste Stellen.
+Am Bau zwei Rollen. awa_angel plant mit dem Bauherrn und baut nicht. awa_coder baut und plant nicht. Sie reden nicht miteinander, sie legen sich Dinge an feste Stellen.
 
 | Richtung | Was | Wo | Form |
 |---|---|---|---|
-| alfa_angel → alfa_coder | freigegebener Bauauftrag | Issue, Label `bauauftrag` | Ziel, Wo, Fertig wenn, Nicht |
-| alfa_coder → alfa_angel | Ergebnis | Pull Request | Was sich ändert, Geprüft, Nicht geprüft, Nicht |
-| alfa_coder → alfa_angel | Auffälliges außerhalb des Auftrags | ein Kommentar am Bereichs-Issue | „Befund“, nur Feststellungen |
+| awa_angel → awa_coder | freigegebener Bauauftrag | Issue, Label `bauauftrag` | Ziel, Wo, Fertig wenn, Nicht |
+| awa_coder → awa_angel | Ergebnis | Pull Request | Was sich ändert, Geprüft, Nicht geprüft, Nicht |
+| awa_coder → awa_angel | Auffälliges außerhalb des Auftrags | ein Kommentar am Bereichs-Issue | „Befund“, nur Feststellungen |
 | Bauherr | Freigabe | Merge im Browser | |
 
-Wer mitspielt, und unter welchem Label seine Post liegt:
+Vier Akteure: `awa_angel`, `awa_coder`, `awa_design`, `awa_tutor`. Der Name ist zugleich Sitzungsname und Label.
 
-| Sitzung | Label |
-|---|---|
-| alfa_angel | `@angel` |
-| alfa_coder | `@coder` |
-| alfa_design | `@design` |
-| alfa_tutor | `@tutor` |
+- `awa_design` zeichnet, merkt an und schlägt neue Bauteile vor. `awa_tutor` erklärt dem Bauherrn und schreibt nichts ins Repo.
+- Das Label mit dem Namen zeigt, bei wem ein Issue liegt. Ist er fertig, kommt es ab oder wandert zum Nächsten.
+- Eine kleine Rückfrage in einem Issue ist ein Kästchen mit Namen, etwa `- [ ] awa_coder …`. Wer angesprochen ist, hakt ab.
 
-- alfa_design zeichnet, merkt an und schlägt neue Bauteile vor. alfa_tutor erklärt dem Bauherrn und schreibt nichts ins Repo.
-- Das Namens-Label zeigt, bei wem ein Issue liegt. Ist er fertig, kommt es ab oder wandert zum Nächsten.
-- Eine kleine Rückfrage in einem Issue ist ein Kästchen mit Namen, etwa `- [ ] @coder …`. Wer angesprochen ist, hakt ab.
-
-- alfa_coder liest drei Dinge: den Bauauftrag, dieses README, das Issue seines Bereichs.
-- alfa_coder baut nicht, was ihm auffällt. Er meldet es als Befund.
-- alfa_angel arbeitet Befunde in das Bereichs-Issue ein. Der Stand steht nur dort.
+- awa_coder liest drei Dinge: den Bauauftrag, dieses README, das Issue seines Bereichs.
+- awa_coder baut nicht, was ihm auffällt. Er meldet es als Befund.
+- awa_angel arbeitet Befunde in das Bereichs-Issue ein. Der Stand steht nur dort.
 - Gestaltung: Angleichen und Wiederverwenden in Worten, mit Bildschirmfoto der Stelle. Neues als einzelnes Bauteil mit seinen Zuständen, zuerst in `Sources/Chrome` und `Resources/tokens.json` angemeldet, dann benutzt.
 
 ## alfa_os
@@ -126,7 +122,7 @@ editoren, configuratoren, moodboard, skizzen, aufmaß in fotos, pläne zeichnen,
 
 preview, wip → [ALFA Draws, Atelier, Aufmass, Moodboard, Konfigurator, Planvergleich, in CHEF 3010](https://claude.ai/artifact/HuNih9jEs69R4hgy9gf5jS)
 
-→ [#11 awa_draws](https://github.com/JohannesLeoB/agents-with-attitudes/issues/11)
+→ [#11 alfa_draws](https://github.com/JohannesLeoB/agents-with-attitudes/issues/11)
 
 ## alfa_stash
 
