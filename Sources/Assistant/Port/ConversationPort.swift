@@ -4,7 +4,12 @@ import Storage
 
 public protocol ConversationPort: Sendable {
     func respond(_ request: ChatRequest) async throws -> Reply
-    func stream(_ request: ChatRequest) -> AsyncThrowingStream<String, any Error>
+    func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error>
+}
+
+public enum StreamPart: Sendable, Equatable {
+    case text(String)
+    case stop(String)
 }
 
 @MainActor
