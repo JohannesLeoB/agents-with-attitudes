@@ -70,6 +70,7 @@ struct Frame: View {
         .onChange(of: session.settings.lockDelay) { session.followLockSettings() }
         .onChange(of: shut) { _, now in if now { desk.close() } }
         .onExitCommand { desk.close() }
+        .focusedSceneValue(\.openArea, desk.currentID)
         .onChange(of: desk.currentID, initial: true) { measureLabel(appearance) }
         .onChange(of: locale) { measureLabel(appearance) }
         .onChange(of: session.stackReport, initial: true) { _, report in desk.stack(empty: report, still: appearance.still) }
@@ -363,6 +364,7 @@ protocol Pane {
     func hidesTitle(_ lane: LaneKind) -> Bool
     func marks(_ lane: LaneKind, height: Double) -> AnyView?
     func content(_ lane: LaneKind) -> AnyView
+    func undo() -> Bool
 }
 
 extension Pane {
@@ -385,6 +387,8 @@ extension Pane {
     func hidesTitle(_ lane: LaneKind) -> Bool { false }
 
     func marks(_ lane: LaneKind, height: Double) -> AnyView? { nil }
+
+    func undo() -> Bool { false }
 }
 
 struct SyncButton: View {
