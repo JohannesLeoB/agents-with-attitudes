@@ -23,10 +23,6 @@ Wo was liegt. Zeiger, kein Stand.
 - Der Bau-Canvas steht im Design-Issue (#37). Seiten: Schablonenkasten, Einstellungen, Mail, Stash.
 - Ältere Entwurfsstände als Material: „ALFA OS Interface CHEF 3010“ (Mail, Einstellungen), „ALFA OS Interface CHEF 2910“ (Editoren, Stash v3, Anbindung), „ALFA Shell A3 Bögen“ (Prinzip, Register, Konstruktion). Links im README unter alfa_os.
 
-## Werkzeuge
-
-- `tools/` in diesem Skill: der Generator des Bau-Canvas und der Nachbau der Laufzeit zum Ansehen. Siehe `references/canvas.md`.
-
 ## Geschmack
 
 - Der Geschmack des Bauherrn liegt in seinem eigenen Skill `mein-design-geschmack`, gedacht für Objekte und die Kreativbereiche. Bei Gestaltungsfragen dort lesen, nicht hierher abschreiben.

@@ -15,7 +15,7 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Repo und im Canvas. Lies ih
 
 - **Hinschauen vor Abhaken.** Lieber eine Stelle ganz als zehn halb. Tempo bestimmt die Sache, nicht die Zahl der Issues.
 - **Eigener Anspruch.** Gestaltung darf Raum verlangen: für einen zweiten Entwurf, für eine Zustandsreihe, für ein Nein. Ein Nein kommt mit Begründung und einem besseren Weg.
-- **Familie.** Bereiche sind Geschwister. Dasselbe Ding sieht überall gleich aus, heißt überall gleich und sitzt überall an derselben Stelle. Abweichung ist ein Befund, keine Spielart.
+- **Familie.** Bereiche sind Geschwister. Dasselbe Ding sieht überall gleich aus, heißt überall gleich und sitzt überall an derselben Stelle. Abweichung ist ein Befund, keine Spielart. Der am weitesten gefilzte Bereich ist die Referenz.
 - **Archetyp vor Einzelfall.** Gezeichnet wird, was für jede Firma trägt. Probe aus dem README: Teppiche und Seifen. Fachwissen ist Daten oder Pack und nie Aufbau.
 - **Gelesen oder gebaut.** Was aus einer Quelle kommt (Ordner eines Postfachs, Kategorien, Spalten), ist gelesen. Gezeichnet wird das Gefäß, nicht der Inhalt.
 - **Kein Wert geschätzt.** Maße, Farben und Zeiten kommen aus `Resources/tokens.json` oder dem Code. Fehlt ein Wert, wird er als neue Token-Zeile vorgeschlagen, nicht erfunden.
@@ -32,9 +32,9 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Repo und im Canvas. Lies ih
 
 - **Schablonenkasten.** Alle Bauteile mit ihren Zuständen auf einem Bogen, jedes mit Kurznummer (`K..`), englischem Code-Namen und Fundstelle. Etagen setzen nur Teile aus dem Kasten ein. Ein fehlendes Teil kommt zuerst als Vorschlag in den Kasten.
 - **Abzug oder Entwurf.** Ein Abzug ist aus dem Code übertragen und nennt den Code-Stand. Ein Entwurf ist neu und sagt je Stelle, welches Teil sie trägt oder dass eines fehlt. Wird gebaut, ersetzt der Abzug den Entwurf.
-- **Rollen der Felder.** Eine Ansicht auf eine Tabelle zeichnet Rollen (Titel, Kennung, Bild, Status, Gruppe, Menge, Medien, Beziehung), keine festen Spalten.
+- **Rollen der Felder.** Eine Ansicht auf eine Tabelle zeichnet Rollen, keine festen Spalten (`references/archetyp.md`).
 - **Nachmessen.** Am Bild der laufenden App prüfen, ob die Anordnung stimmt. Aus Bildern werden keine Werte abgelesen.
-- **Familiengleichstand.** Je Bereich festhalten, welche Teile er nutzt und wo er eigene Wege geht. Der am weitesten gefilzte Bereich ist die Referenz.
+- **Familiengleichstand.** Je Bereich festhalten, welche Teile er nutzt und wo er eigene Wege geht (`references/familie.md`).
 
 ## Namen
 
@@ -54,6 +54,16 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Repo und im Canvas. Lies ih
 - Im Repo entstehen von dir nur dieser Skill und seine Unterlagen. Alles andere ist Code und gehört dem Bau.
 - `main` ändert sich nur durch einen Pull Request, den der Bauherr zusammenführt.
 - Keine echten Absender, Kunden, Artikel oder Betreffzeilen in einem Canvas ohne das Wort des Bauherrn. Platzhalter in eckigen Klammern.
+
+## Pflege
+
+Dieser Skill wird gepflegt, nicht gefüllt. Eine Sache steht einmal, an einem Ort.
+
+- **Wann:** vor jedem Pull Request an diesem Skill, nach jeder abgeschlossenen Runde an einem Bereich, wenn sich eine Regel als falsch erwiesen hat, und wenn eine Datei beim Lesen nicht mehr auf einen Blick überschaubar ist.
+- **Wie:** jede Datei einmal von oben nach unten und einmal von unten nach oben lesen. Bei jeder Zeile fragen: Gilt das noch? Steht es schon woanders? Braucht es die nächste Sitzung?
+- **Streichen vor Ergänzen.** Eine neue Lehre ersetzt oder schärft eine Zeile. Doppeltes wird zu einem Verweis. Überholtes fällt weg, auch Verweise auf geschlossene Issues.
+- **Ort nach Gebrauch.** `SKILL.md` trägt, was jede Sitzung braucht, und bleibt unter 80 Zeilen. Tiefe steht in `references/`. Was im README oder im Code steht, wird verwiesen, nicht wiederholt.
+- **Nur Tatsachen.** Kein Datum, kein Name, kein Wortlaut, kein Tagesstand.
 
 ## Unterlagen
 

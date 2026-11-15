@@ -28,5 +28,5 @@
 
 ## Prüfen
 
-- Der Canvas selbst ist nur im Browser des Bauherrn zu sehen. Für den eigenen Blick: die Dateien lokal mit einem kleinen Nachbau der Laufzeit rendern (Löcher, `sc-if`, `sc-for`, `dc-import`) und mit Playwright fotografieren. Hochgeladene Dateien unter `_blob/` lokal ablegen.
+- Der Canvas selbst ist nur im Browser des Bauherrn zu sehen. Für den eigenen Blick die Vorschau unter Werkzeuge.
 - Ein Blick je Runde, dann korrigieren, dann hochladen. Den Unterschied zwischen Nachbau und echter Laufzeit beim Bericht nennen.
