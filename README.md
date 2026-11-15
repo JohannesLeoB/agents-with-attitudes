@@ -33,38 +33,46 @@ Die Vorsilbe sagt, wovon die Rede ist: `alfa_` ist die App, `awa_` sind die Akte
 
 ## Wörterbuch
 
-Im Gespräch gilt die linke Spalte. Auf Bauaufträgen und im Code gilt nur die rechte.
+Drei Spalten, ein Ding je Zeile. Im Gespräch gilt die linke. An der Oberfläche steht die mittlere. Auf Bauaufträgen und im Code gilt nur die rechte: Typen, Ordner und Tests tragen dieses Wort und kein zweites.
 
-| Johannes sagt | Auf der Baustelle |
-|---|---|
-| Stash | `Dataset` |
-| Artikel, Eintrag, Zeile | `Record` |
-| Spalte (in einer Tabelle), Angabe | `Field` |
-| Spalte (im Fenster), Bahn | `Lane` (`leading`, `center`, `trailing`) |
-| Ansichtsbereich, Vollansicht | `Area` (sein Menüpunkt: `AppEntry`) |
-| Stecker, Steckdose | `Adapter` |
-| Schaltkasten, Wandler, Sicherung, Verteiler | `Mapping` |
-| Vorbelegung, Setup-Pack | `Preset` |
-| Box, Container, Korb, Kategorie, Zusammenstellung | `Group` |
-| rausschicken, feuern, Entnahme | `Export` |
-| Schema, Ordnerbaum, Vorlage | `Template` |
-| Einstellungen, plumbing | `Hub` |
-| Branchenwissen, Spezialwissen | `Pack` |
-| Claus, Assistent | `Assistant` |
-| Blob, Blobmenü | `Blob` (Menü-Zustand) |
-| umdrehen, Blobassistent | `Blob` (Assistenten-Zustand), Ansicht `AssistantPanel` |
-| mitnehmen, andocken | `BlobPlacement` |
-| Avatar mit den zwei Punkten | `AssistantFace` |
-| schätzen, Schätzmodus | Fähigkeit aus einem `Pack`: Rolle und `Tool` für den `Assistant` |
-| smarte Liste | `Group` nach Regel |
-| Schild, Bauauftrag | Issue in fünf Zeilen: Titel, Ziel, Wo, Fertig wenn, Nicht |
-| jo, ✌🏻 | Kürzel von Johannes: selbst getippt |
+| Johannes sagt | In der App steht | Im Code |
+|---|---|---|
+| Stash | „DIY Stash“ | `Dataset` (heute `Stash…`) |
+| Artikel, Eintrag, Zeile | „Artikel“ | `Record` (im Stash heute `Item`) |
+| Spalte (in einer Tabelle), Angabe | Name der Spalte | `Field` |
+| Spalte (im Fenster), Bahn | Titel der Bahn, etwa „Bestand“, „Detail“ | `Lane` (`leading`, `center`, `trailing`) |
+| Ansichtsbereich, Vollansicht | Name des Bereichs, etwa „Mail“ | `Area` (sein Menüpunkt: `AppEntry`) |
+| Steckdose | Eintrag unter „Verbindungen“, noch nicht eingerichtet | `Offer` |
+| Stecker, der steckt; Verbindung | Eintrag unter „Verbindungen“, mit Konto | `Inlet` |
+| was ein Anschluss liefert | Mail, Kalender, Kontakte … | `Capability` |
+| Technik eines Anbieters | – | Ordner `Adapter` |
+| Schaltkasten, Wandler, Sicherung, Verteiler | – | `Mapping` (noch nicht gebaut) |
+| Vorbelegung, Setup-Pack | – | `Preset` |
+| Box, Container, Korb, Kategorie, Zusammenstellung | „Korb“, „Kategorie“, „Container“, „Projekte“ | `Group` (heute `Basket`, `MainCategory`, `Project`) |
+| rausschicken, feuern, Entnahme | „Exportieren“ | `Export` |
+| Schema, Ordnerbaum, Vorlage | „Vorlage“ | `Template` |
+| Einstellungen, plumbing | „Einstellungen“ | `Hub` |
+| Fensterrahmen, Knöpfe, Bedienteile | – | `Chrome` |
+| Branchenwissen, Spezialwissen | – | `Pack` (noch nicht gebaut) |
+| Claus, Assistent | „Assistent“ | `Assistant` |
+| Blob, Blobmenü | – | `Blob` (Menü-Zustand) |
+| umdrehen, Blobassistent | – | `Blob` (Assistenten-Zustand), Ansicht `AssistantPanel` |
+| mitnehmen, andocken | – | `BlobPlacement` |
+| Avatar mit den zwei Punkten | – | `AssistantFace` |
+| schätzen, Schätzmodus | – | Fähigkeit aus einem `Pack`: Rolle und `Tool` für den `Assistant` |
+| smarte Liste | – | `Group` nach Regel |
+| Schild, Bauauftrag | – | Issue in fünf Zeilen: Titel, Ziel, Wo, Fertig wenn, Nicht |
+| jo, ✌🏻 | – | Kürzel von Johannes: selbst getippt |
 
-Noch nicht im Code: `Dataset`, `Mapping`, `Pack`. Die Wörter sind vereinbart; der Code führt sie ein, wenn die Stelle gebaut wird. Bis dahin nennt ein Bauauftrag dazu den Namen, den der Code heute trägt.
+- „heute“ nennt den Namen, den der Code noch trägt. Bis zum Umbau nennt ein Bauauftrag beide.
+- Wo Oberfläche und Code verschieden heißen, steht am definierenden Typ eine Kommentarzeile mit dem Wort der Oberfläche, etwa `/// In der App: „Stash“.` Nur dort.
+- `Offer` heißt in `Sources/Integrations/Google` auch das Angebot an einen Kunden. Das ist ein zweites Ding unter demselben Wort und noch nicht bereinigt.
 
 ## Zusammenspiel
 
 Am Bau zwei Rollen. awa_angel plant mit dem Bauherrn und baut nicht. awa_coder baut und plant nicht. Sie reden nicht miteinander, sie legen sich Dinge an feste Stellen.
+
+Keine Rolle arbeitet allein: Der Bauherr führt alle Sitzungen. Passt ein Wunsch technisch gerade nicht (falsche Reihenfolge, Doppelarbeit, zwei Änderungen stoßen zusammen), sagt die Rolle es ihm zuerst und nennt die Reihenfolge, die trägt.
 
 | Richtung | Was | Wo | Form |
 |---|---|---|---|
