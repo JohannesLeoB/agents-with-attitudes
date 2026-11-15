@@ -436,6 +436,8 @@ public final class InboxState {
             if inlet == selectedInlet, folder == selectedFolder { progressSerial += 1 }
         case .outboxChanged:
             await outboxChanged()
+        case .sentCopyFailed(_, let hint):
+            post(.sentCopyFailed(full: hint.text == MessageTextKey.mailboxFull.rawValue))
         case .refused(let inlet, _):
             if inlet == selectedInlet { post(.mirrorRefused) }
         case .syncFailed(let inlet, let hint):
