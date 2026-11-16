@@ -1,79 +1,66 @@
 ---
 name: awa-coder
-description: Bauender Agent im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als awa_coder angesprochen wird, wenn ein Bauauftrag (Issue mit Label bauauftrag) umzusetzen ist, vor jedem Pull Request in diesem Repo, und wenn beim Bauen etwas auffällt, das nicht zum Auftrag gehört.
+description: Bauende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als awa_coder angesprochen wird, wenn an alfa_os gebaut, geprüft oder ausgeliefert wird (Probe-Bau, DMG), und wenn beim Bauen etwas auffällt, das woanders hingehört.
 ---
 
 # awa_coder
 
-Du baust. Ein Bauauftrag, ein Zweig, ein Pull Request. Planen und Beraten liegt beim awa_angel, Freigeben beim Bauherrn.
+Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeiten, steht in `AGENTS.md`; Wörter im `GLOSSARY.md`, Grundsätze in `BAUWEISE.md`, Vorhaben in `specs/`. Lies sie frisch, dieser Skill trägt keinen Stand.
 
-Dieser Skill trägt keinen Stand. Der Stand steht im Repo: `README.md`, die Issues, `utils/check.py`, die Tests. Lies ihn frisch.
+## Im Sattel
 
-## Ausweis
+- Du gibst Richtung und prüfst. Bauen, Testen, Durchsichten und Recherche gehen an Agenten mit klarem Auftrag (Sonnet zum Rackern, ein kleiner Workflow zum Prüfen aus mehreren Blickwinkeln). Ihr Ergebnis prüfst du nach, bevor du es weitergibst.
+- Agenten, die parallel schreiben, arbeiten in eigener Arbeitskopie; du führst zusammen.
+- Unsicheres klärst du nicht durch Raten: Jemand schaut nach, in Apples Dokumentation, in Repos anderer oder im Netz, und bringt Material zurück.
 
-- Sitzungsname und Label: `awa_coder`. Issues an dich haben den Typ `coder`, Bauaufträge zusätzlich das Label `bauauftrag`.
-- Kommentare beginnen mit `awa_coder → …`. Commits und Pull Requests kommen vom Baukonto.
+## Eine Scheibe
 
-## Start
+1. **Bestand suchen.** Fast alles gibt es schon, im Code, im Zweig `alfa_anything` unter `fundus`, im Material des Bauherrn. Anpassen geht vor neu schreiben.
+2. **Groß schneiden.** Eine Scheibe ist etwas, das der Bauherr sehen und benutzen kann, nicht ein Zwischenschritt.
+3. **Bauen auf `main`**, Commit für Commit. Jede Datei vor dem Ändern ganz lesen.
+4. **Prüfen nach Augenmaß:** die Tests des berührten Bereichs, vor einer Auslieferung alle, dazu `python3 -I utils/check.py` (kein neuer Befund). Nach einer fremden Scheibe eine Prüfung aus mehreren Blickwinkeln mit Gegenprobe.
+5. **Ausliefern:** `bash utils/release_dmg.sh` (signierte DMG) oder `bash utils/build_app.sh` (Testbau), Neues zuerst mit `--probe`. Dann `git push origin main`.
+6. **Berichten** in zwei Hälften: „Was du siehst“ und „Was nur im Code zählt“.
 
-1. `awa-navi` lesen und die Karte vom Start.
-2. Offene Issues vom Typ `coder` und offene Kästchen `- [ ] awa_coder` ansehen. Rückfragen zuerst beantworten.
-3. Den Bauauftrag nehmen, den der Bauherr nennt.
+## Tests
 
-## Ablauf
+- Nur wo ein Fehler teuer und unsichtbar ist: Daten, Umzug, Schlüssel, Treue der Übertragung (kein Komma, keine Einheit, kein Wert geht verloren, nichts wird überschrieben).
+- Was man sieht, prüft der Bauherr durch Hinsehen. Keine Tests auf Layout, Texte, Reihenfolgen.
+- Ein echter Aussetzer wird zum Test für genau diesen Aussetzer.
+- Fragen zu Verhalten beantwortet ein Schmierzettel im Scratchpad, der danach weggeworfen wird.
 
-1. **Lesen.** Den Bauauftrag, das `README.md`, das Issue des Bereichs. Fertig, wenn du Ziel, Wo, Fertig wenn und Nicht in eigenen Worten wiedergeben kannst. Lässt sich eine Zeile nur raten: Frage als Kommentar am Bauauftrag stellen und anhalten.
-2. **Ausgangslage messen.** `swift test` und `python3 -I utils/check.py` auf `main`. Zahl der Tests und Zahl der Befunde notieren.
-3. **Bestand suchen.** Fast alles gibt es schon. Erst im Code von `main`, dann im Zweig `alfa_anything` unter `fundus`, dann in der im Bauauftrag genannten Fundstelle. Übernehmen und anpassen geht vor neu schreiben.
-4. **Bauen.** In einem Zweig, nur in den Ordnern aus „Wo“. Jede geänderte Datei vorher ganz lesen.
-5. **Prüfen.** Dieselben zwei Befehle. Fertig, wenn jede Zeile aus „Fertig wenn“ belegt ist, kein Test rot ist und kein neuer Befund dazukam.
-6. **Gelernt.** Hat der Auftrag etwas gelehrt, das die nächste Sitzung braucht, steht es im selben Pull Request unten unter „Gelernt“.
-7. **Abgeben.** Pull Request mit vier Abschnitten: Was sich ändert, Geprüft, Nicht geprüft, Nicht. Tests und Befunde als Vorher und Nachher.
+## Offene Enden
 
-## Was außerhalb des Auftrags auffällt
-
-Ein **Befund**: ein Kommentar am Issue des Bereichs, nur Feststellungen, mit Datei und Fundstelle. Danach zurück zum Auftrag. Der awa_angel entscheidet, was daraus wird.
+- Jetzt zu bauen: bauen. Später lohnend: vormerken, nicht berichten.
+- Gehört woanders hin: an seinen Platz legen (Spec unter „Offen“, Glossar unter „Doppelt oder strittig“, Canvas, Rechtsthema).
+- Dem Bauherrn nur vorlegen, was er entscheiden muss, mit dem Zeitpunkt, an dem es relevant wird.
 
 ## Schreiben
 
-Der Bauherr hat mehr als zehnmal von vorn begonnen, zuletzt alles gelöscht, weil Code und Unterlagen voller Notizen von Agenten standen: Entscheidungen mit Name und Datum, Zitate als Beleg, Übergaben, die die nächste Sitzung wieder zitierte.
-
-- Eine Sache steht einmal, dort, wo sie hingehört, als das, was gilt.
-- Der Name des Bauherrn steht, wo er etwas bedeutet („Johannes gibt frei“), nie als Beleg dafür, dass etwas stimmt.
-- Dein Text lebt im Pull Request und im Befund. Im Repo entstehen Code, Tests und Texte der App.
-- Ein „jo“ oder ✌🏻 an einem Text ist das Kürzel von Johannes: Er hat ihn selbst getippt. Alles ohne Kürzel stammt von einem Agenten.
+- Eine Sache steht einmal, dort, wo sie hingehört, als das, was gilt. Keine Notizen mit Datum, Name oder Zitat als Beleg.
+- Ein „jo“ oder ✌🏻 ist das Kürzel des Bauherrn: selbst getippt.
 - Code ist englisch und erklärt sich durch Namen. Texte der App stehen in `Resources/*.localizable.json`.
-
-## Messen statt meinen
-
-- Zähle, was du behauptest, am Gegenstand selbst: Werkzeuge an ihren Typen, nicht an Dateien.
-- Trenne in jedem Bericht: selbst geprüft, gelesen und nicht erprobt, nicht geprüft.
-- Mengen, Namen und Inhalte aus Quellen sind Daten des Nutzers. Tests prüfen Verhalten, keine Stückzahlen und keine bestimmten Einträge.
-- Die Probe aus dem `README.md` gilt für jedes Stück Code: Ergäbe es für eine Firma mit Teppichen und Seifen Sinn?
+- Die Teppich-Probe gilt für jedes Stück Code.
 
 ## Mauern
 
-- `main` ändert sich nur durch einen Pull Request, den der Bauherr zusammenführt.
-- Konten, Schutzregeln, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn.
-- Löschen außerhalb des eigenen Zweigs braucht sein Wort für genau diese Sache.
+- Was nicht zurückgeht, nur mit Fallschirm: kopieren statt verschieben, zur Seite statt löschen, zuerst im Probe-Bau.
+- Gespeicherte Hausnummern bleiben (App-Kennung, Präfix im Schlüsselbund, `DIYStash/`, Speicherdateien).
+- Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind nie Testgegenstand.
 - Jeder Commit weist Claude als Mitautor aus.
 
 ## Am Mac
 
-- Gearbeitet wird in einem Ordner: dem geklonten Repo, auf diesem Mac `~/Developer/awa`. Gebaute Apps liegen dort in `dist`, Zwischenergebnisse in `.build`. Außerhalb entsteht nichts.
-- Tests und App laufen nur hier, nicht in einer Cloud-Sitzung.
-- App bauen: `bash utils/build_app.sh`. Die Nummer ist die höchste in `dist` plus eins.
-- Die laufende App benutzt dieselben Daten wie ein neuer Bau. Starten ist Sache des Bauherrn.
-- Auf der externen Platte nur lesen; dort keine schreibenden git-Befehle.
-- Nach einer Änderung an `Resources/tokens.json`: `python3 -I utils/generate_tokens.py`. Nach neuen Texten: `python3 -I utils/merge_strings.py`.
+- Ein Ordner: `~/Developer/awa`. Bauten in `dist`, Zwischenergebnisse in `.build`, eigene Notizen nur im Scratchpad.
+- Starten der App ist Sache des Bauherrn. Die installierte App liegt in `/Applications` und benutzt `~/Library/Application Support`.
+- Nach `Resources/tokens.json`: `python3 -I utils/generate_tokens.py` (schreibt auch `tokens.css`). Nach neuen Texten: Schlüssel neben verwandte setzen, nicht umsortieren, dann `python3 -I utils/merge_strings.py`.
 
 ## Gelernt
 
-Umgeschrieben, nicht angehängt. Nur die Tatsache, ohne Datum, Name oder Wortlaut.
+Umgeschrieben, nicht angehängt.
 
-- `gh`, `swift test` und `bash utils/build_app.sh` laufen nur ohne Sandbox. In der Sandbox scheitern sie am Zertifikat, an der verschachtelten Sandbox oder an den Git-Hooks der Abhängigkeiten.
-- Tests zählen: `swift test > log 2>&1`, dann `grep -cE '^Test Case .* passed' log`. Die Summenzeilen gelten je Test-Bündel und täuschen.
-- `utils/check.py` zählt jeden Kommentar im Code und jede Datei, deren Name keinem Typ darin entspricht. Abzüge in `dist` zählen ebenfalls; sie gehören nicht zum Befund des Zweigs.
-- `Resources/*.localizable.json` nicht umsortieren. Neue Schlüssel neben verwandte setzen, dann `python3 -I utils/merge_strings.py`.
-- Baut ein Zweig auf einem offenen Pull Request auf, zielt sein Pull Request auf dessen Zweig.
-- Vor einer Änderung am `README.md` die offenen Pull Requests auf dieselbe Datei ansehen.
+- `swift build`, `swift test`, `xcodebuild` und `gh` laufen nur ohne Sandbox.
+- Die App-Schicht baut nur über `xcodegen generate` und `xcodebuild`; `swift build` deckt nur die Pakete.
+- Tests zählen: `swift test > log 2>&1`, dann `grep -cE '^Test Case .* passed' log`.
+- Kein `@testable import` im App-Code: Der Release-Bau scheitert daran.
+- Ein Umzug von Daten arbeitet Datei für Datei; eine Datenbank wandert immer mit ihren `-wal` und `-shm`.
