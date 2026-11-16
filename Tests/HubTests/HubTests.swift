@@ -35,6 +35,11 @@ private struct StatusFailure: StatusErrorPort {
     let status: Int
 }
 
+private struct ReasonedFailure: StatusErrorPort {
+    let status: Int
+    let reason: String?
+}
+
 private struct ShapeFailure: ShapeErrorPort {}
 
 private actor Gate {
@@ -1387,6 +1392,10 @@ final class HubTests: XCTestCase {
         let absent = try await provider { _ in throw StatusFailure(status: 404) }.probe.probe(inlet, grant)
         XCTAssertEqual(absent.rejection?.text, "hint.key.failed")
         XCTAssertEqual(absent.rejection?.kind, .rejected)
+        XCTAssertEqual(absent.rejection?.detail, "HTTP 404")
+        let told = try await provider { _ in throw ReasonedFailure(status: 400, reason: "credit balance too low") }.probe.probe(inlet, grant)
+        XCTAssertEqual(told.rejection?.text, "hint.key.failed")
+        XCTAssertEqual(told.rejection?.detail, "credit balance too low")
         let shape = try await provider { _ in throw ShapeFailure() }.probe.probe(inlet, grant)
         XCTAssertEqual(shape.rejection?.text, "hint.key.failed")
         let field = try await provider { _ in throw KeyFieldFailure(field: "user") }.probe.probe(inlet, grant)

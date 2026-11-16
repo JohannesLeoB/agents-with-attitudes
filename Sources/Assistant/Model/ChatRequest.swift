@@ -146,7 +146,7 @@ struct SystemBlock: Encodable, Equatable {
 struct WirePayload: Encodable {
     var model: String
     var maxTokens: Int
-    var system: [SystemBlock]
+    var system: [SystemBlock]?
     var messages: [WireMessage]
     var tools: [ToolDefinition]?
     var stream: Bool?

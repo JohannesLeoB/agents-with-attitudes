@@ -422,8 +422,8 @@
    "en": "Unknown"
   },
   "hint.key.failed": {
-   "de": "Keine Antwort",
-   "en": "No response"
+   "de": "Vom Anbieter nicht angenommen",
+   "en": "Not accepted by the provider"
   },
   "hint.key.fields.invalid": {
    "de": "Angaben ungültig",
