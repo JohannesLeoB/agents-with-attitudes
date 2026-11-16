@@ -264,6 +264,7 @@ enum MIME {
     }
 
     static func string(from data: Data, charset: String?) -> String {
+        if data.contains(where: { $0 >= 0x80 }), let text = String(data: data, encoding: .utf8) { return text }
         if let name = charset?.trimmingCharacters(in: CharacterSet(charactersIn: "\" ")), !name.isEmpty {
             let base = name.split(separator: "*", maxSplits: 1).first.map(String.init) ?? name
             let converted = CFStringConvertIANACharSetNameToEncoding(base as CFString)
