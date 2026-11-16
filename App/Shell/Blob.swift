@@ -393,52 +393,64 @@ struct BlobSearch: View {
     @Bindable var desk: DeskState
     @Environment(\.appearance) private var appearance
     @FocusState private var focused: Bool
-    @State private var tape = 0.0
-    @State private var fade = 0.0
+    @State private var open = false
+    @State private var roll = 0.0
 
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Size.menuRowGap)) {
             ZStack(alignment: .leading) {
-                if desk.query.isEmpty {
-                    appearance.text("menu.search")
-                        .opacity(SheetValues.placeholderOpacity)
-                        .allowsHitTesting(false)
-                }
-                TextField("", text: $desk.query)
-                    .textFieldStyle(.plain)
-                    .focused($focused)
-                    .onKeyPress(.downArrow) { step(down: true) }
-                    .onKeyPress(.upArrow) { step(down: false) }
-                    .onKeyPress(.escape) {
-                        desk.close()
-                        return .handled
+                if open {
+                    if desk.query.isEmpty {
+                        appearance.text("menu.search")
+                            .opacity(SheetValues.placeholderOpacity)
+                            .allowsHitTesting(false)
                     }
-                    .onSubmit { desk.chooseHot(entries) }
-                    .accessibilityLabel(appearance.text("menu.search"))
+                    TextField("", text: $desk.query)
+                        .textFieldStyle(.plain)
+                        .focused($focused)
+                        .onKeyPress(.downArrow) { step(down: true) }
+                        .onKeyPress(.upArrow) { step(down: false) }
+                        .onKeyPress(.escape) {
+                            desk.close()
+                            return .handled
+                        }
+                        .onSubmit { desk.chooseHot(entries) }
+                        .accessibilityLabel(appearance.text("menu.search"))
+                }
             }
             .font(.face(Tokens.TextSize.body))
-            .searchFade(progress: fade)
-            Glyph(.search)
-                .opacity(SheetValues.iconOpacity)
+            .searchFade(progress: roll)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button(action: unroll) {
+                Color.clear.frame(width: CGFloat(SheetValues.iconSize), height: CGFloat(SheetValues.iconSize))
+            }
+            .buttonStyle(.plain)
+            .contentShape(Rectangle())
+            .disabled(open)
+            .accessibilityLabel(appearance.text("menu.search"))
         }
         .frame(maxWidth: .infinity)
         .frame(height: CGFloat(Tokens.Size.symbolSize))
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(.foreground)
-                .frame(height: CGFloat(Tokens.Size.hairline))
-                .scaleEffect(x: CGFloat(tape), y: 1, anchor: .trailing)
+        .overlay {
+            SearchTape(progress: roll, lens: SheetValues.iconSize)
+                .stroke(style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline), lineCap: .round))
+                .opacity(open ? 1 : SheetValues.iconOpacity)
+                .allowsHitTesting(false)
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
         .padding(.trailing, CGFloat(Tokens.Spacing.step16))
-        .task {
-            if appearance.still {
-                tape = 1
-                fade = 1
-            } else {
-                withAnimation(appearance.ease(Tokens.Duration.searchUnderline)) { tape = 1 }
-                withAnimation(.linear(duration: Tokens.Duration.searchUnderline)) { fade = 1 }
-            }
+        .onChange(of: desk.query) { _, now in if !now.isEmpty { unroll() } }
+    }
+
+    private func unroll() {
+        guard !open else { return }
+        open = true
+        if appearance.still {
+            roll = 1
+        } else {
+            withAnimation(.spring(duration: Tokens.Duration.searchUnroll, bounce: 0)) { roll = 1 }
+        }
+        Task {
             try? await Task.sleep(for: .seconds(Tokens.Duration.menuFocusDelay))
             focused = true
         }
