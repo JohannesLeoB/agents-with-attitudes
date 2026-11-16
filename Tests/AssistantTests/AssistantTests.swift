@@ -22,6 +22,31 @@ private final class Box<T>: @unchecked Sendable {
     }
 }
 
+private struct StubStash: StashStockPort {
+    var items = [StockLine(position: 1, name: "Schraube M3", quantity: 40, unit: "Stk", minimum: 50, container: "Box 1", category: "Befestigung"),
+                 StockLine(position: 2, name: "Stecker XT60", quantity: 6, unit: "Satz", minimum: 0, container: "Box 2", category: "Elektro")]
+
+    func search(_ query: String, limit: Int) async -> [StockLine] {
+        Array(items.filter { $0.name.localizedCaseInsensitiveContains(query) }.prefix(limit))
+    }
+
+    func belowMinimum(limit: Int) async -> [StockLine] { Array(items.filter { $0.quantity < $0.minimum }.prefix(limit)) }
+
+    func detail(position: Int) async -> StockDetail? {
+        items.first { $0.position == position }.map {
+            StockDetail(position: $0.position, name: $0.name, quantity: $0.quantity, unit: $0.unit, minimum: $0.minimum,
+                        container: $0.container, category: $0.category, subcategory: "", manufacturer: "", modelType: "",
+                        voltageV: nil, currentA: nil, electricalNote: "", dimensions: "", pitchMM: nil, tags: "", extras: [:])
+        }
+    }
+
+    func links(of position: Int, kind: String?, limit: Int) async -> [StockLink] { [] }
+    func reorder(limit: Int) async -> [StockReorder] { [] }
+    func reorderFile() async -> String { "" }
+    func projects() async -> [StockProject] { [] }
+    func plan(project: String) async -> StockPlan { .notFound }
+}
+
 private struct FakeKeys: KeyPort {
     func claudeKey() async -> ClaudeKey? { ClaudeKey(apiKey: "k", model: "m") }
 }
@@ -230,6 +255,11 @@ final class AssistantTests: XCTestCase {
             JournalTool(journal: journal), CalculationTool(estimation: FakeEstimation()),
             ListProjectsTool(projects: projects), ListSamplesTool(samples: stub), ListTimeEntriesTool(time: stub),
             ListDocumentsTool(receipts: stub), TrackShipmentTool(shipments: stub),
+            SearchStockTool(stock: StubStash()), LowStockTool(stock: StubStash()), StockItemTool(stock: StubStash()),
+            StockLinksTool(stock: StubStash()), StockCompareTool(stock: StubStash()), StockProjectsTool(stock: StubStash()),
+            StockReorderTool(stock: StubStash(), files: StockFileStore(root: scratch())),
+            StockPlanTool(stock: StubStash(), files: StockFileStore(root: scratch())),
+            ProposeProjectTool(stock: StubStash(), files: StockFileStore(root: scratch())),
             ProposeFileTool(artifacts: artifacts, projects: projects, pdf: stub),
         ]
     }
@@ -253,6 +283,11 @@ final class AssistantTests: XCTestCase {
             "schaetze_projekt": (.write, .catalogCalculation), "list_projects": (.read, .studioKnowledge),
             "list_bemusterung": (.read, .studioKnowledge), "list_zeiten": (.read, .time), "list_belege": (.read, .drive),
             "verfolge_sendung": (.read, .catalogCalculation), "erzeuge_datei": (.write, .drive),
+            "search_stock": (.read, .catalogCalculation), "low_stock": (.read, .catalogCalculation),
+            "stock_item": (.read, .catalogCalculation), "stock_links": (.read, .catalogCalculation),
+            "stock_compare": (.read, .catalogCalculation), "stock_projects": (.read, .catalogCalculation),
+            "stock_reorder": (.read, .catalogCalculation), "stock_plan": (.read, .catalogCalculation),
+            "propose_project": (.propose, .catalogCalculation),
         ]
         XCTAssertEqual(Set(tools.map(\.name)), Set(expected.keys))
         for tool in tools {
@@ -986,6 +1021,21 @@ final class AssistantTests: XCTestCase {
         XCTAssertNotNil(whole[0].cacheControl)
         let trailing = ClaudeClient.systemBlocks(from: "a" + Grounding.volatileMarker)
         XCTAssertEqual(trailing.count, 1)
+    }
+
+    func testTheAssistantReadsTheStash() async throws {
+        let scope = ToolScope()
+        let found = await SearchStockTool(stock: StubStash()).run(ToolInput(["query": "schraube"]), scope: scope).render(KeyText())
+        XCTAssertTrue(found.contains("#1 Schraube M3: 40 Stk (min. 50), Box 1"), found)
+        XCTAssertFalse(found.contains("XT60"), found)
+        let low = await LowStockTool(stock: StubStash()).run(ToolInput(), scope: scope).render(KeyText())
+        XCTAssertTrue(low.contains("Schraube M3") && !low.contains("XT60"), low)
+        let item = await StockItemTool(stock: StubStash()).run(ToolInput(["position": "2"]), scope: scope).render(KeyText())
+        XCTAssertTrue(item.contains("#2 Stecker XT60: 6 Satz"), item)
+        let many = StubStash(items: (1...300).map { StockLine(position: $0, name: "Teil \($0)", quantity: 1, unit: "Stk", minimum: 0,
+                                                                  container: "", category: "") })
+        let all = await SearchStockTool(stock: many).run(ToolInput(["query": "teil"]), scope: scope).render(KeyText())
+        XCTAssertTrue(all.contains("#300 Teil 300"), "the search lists every match, not a first slice")
     }
 
     func testCustomerRowCountsProjectsInSingularAndPlural() {

@@ -1,0 +1,80 @@
+@testable import Chrome
+import Assistant
+import Stash
+
+final class StashStockAdapter: StashStockPort, @unchecked Sendable {
+    let host: StashHost
+
+    init(host: StashHost) {
+        self.host = host
+    }
+
+    func search(_ query: String, limit: Int) async -> [StockLine] {
+        await MainActor.run { host.snapshots(matching: query, limit: limit).map(Self.line) }
+    }
+
+    func belowMinimum(limit: Int) async -> [StockLine] {
+        await MainActor.run { host.snapshotsBelowMinimum(limit: limit).map(Self.line) }
+    }
+
+    func detail(position: Int) async -> StockDetail? {
+        await MainActor.run { host.itemDetail(position: position).map(Self.detail) }
+    }
+
+    func links(of position: Int, kind: String?, limit: Int) async -> [StockLink] {
+        await MainActor.run { host.links(of: position, kind: kind, limit: limit).map(Self.link) }
+    }
+
+    private static func line(_ snapshot: StashSnapshot) -> StockLine {
+        StockLine(position: snapshot.position, name: snapshot.name, quantity: snapshot.quantity, unit: snapshot.unit,
+                  minimum: snapshot.minimum, container: snapshot.container, category: snapshot.category)
+    }
+
+    private static func detail(_ item: StashItemDetail) -> StockDetail {
+        StockDetail(position: item.position, name: item.name, quantity: item.quantity, unit: item.unit, minimum: item.minimum,
+                    container: item.container, category: item.category, subcategory: item.subcategory,
+                    manufacturer: item.manufacturer, modelType: item.modelType, voltageV: item.voltageV, currentA: item.currentA,
+                    electricalNote: item.electricalNote, dimensions: item.dimensions, pitchMM: item.pitchMM, tags: item.tags,
+                    extras: item.extras)
+    }
+
+    private static func link(_ line: StashLinkLine) -> StockLink {
+        StockLink(kind: line.kind, label: line.label, position: line.position, name: line.name, note: line.note, outgoing: line.outgoing)
+    }
+}
+
+
+extension StashStockAdapter {
+    func reorder(limit: Int) async -> [StockReorder] {
+        await MainActor.run {
+            host.reorder(limit: limit).map {
+                StockReorder(position: $0.position, name: $0.name, unit: $0.unit, quantity: $0.quantity, minimum: $0.minimum, target: $0.target,
+                             suggested: $0.suggested, projectShortage: $0.projectShortage, reason: $0.reason, link: $0.link)
+            }
+        }
+    }
+
+    func reorderFile() async -> String {
+        await MainActor.run { host.reorderFile() }
+    }
+
+    func projects() async -> [StockProject] {
+        await MainActor.run {
+            host.projectSummaries().map { StockProject(name: $0.name, number: $0.number, status: $0.status, lines: $0.lines, shortages: $0.shortages) }
+        }
+    }
+
+    func plan(project: String) async -> StockPlan {
+        await MainActor.run {
+            switch host.plan(project: project) {
+            case .notFound: return .notFound
+            case .ambiguous(let titles): return .ambiguous(titles)
+            case .found(let title, let status, let entries, let file):
+                return .found(title: title, status: status, entries: entries.map {
+                    StockPlanEntry(position: $0.position, name: $0.name, unit: $0.unit, assembly: $0.assembly, state: $0.state,
+                                   needed: $0.needed, free: $0.free, shortage: $0.shortage)
+                }, file: file)
+            }
+        }
+    }
+}

@@ -598,6 +598,22 @@
         }
       }
     },
+    "assistant.activity.stock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stock"
+          }
+        }
+      }
+    },
     "assistant.activity.suggest_calendar_event" : {
       "localizations" : {
         "de" : {
@@ -4438,6 +4454,118 @@
         }
       }
     },
+    "assistant.stock.file.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei konnte nicht gespeichert werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be saved."
+          }
+        }
+      }
+    },
+    "assistant.stock.file.saved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Datei gespeichert: {1} (Ordner Listen im Datenordner des Stash)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved as file: {1} (Listen folder in the Stash data folder)."
+          }
+        }
+      }
+    },
+    "assistant.stock.file.savedProposal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Datei gespeichert: {1}. Im Stash unter Vorschläge einlesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved as file: {1}. Read it in the Stash under Proposals."
+          }
+        }
+      }
+    },
+    "assistant.stock.item.electrical" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spannung {1}, Nennstrom {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltage {1}, rated current {2}"
+          }
+        }
+      }
+    },
+    "assistant.stock.item.noPosition" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Positionsnummer angegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No position number given."
+          }
+        }
+      }
+    },
+    "assistant.stock.item.notFound" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Position {1} gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No position {1} found."
+          }
+        }
+      }
+    },
+    "assistant.stock.links.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Verknüpfungen zu Position {1}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No links for position {1}."
+          }
+        }
+      }
+    },
     "assistant.stock.loading" : {
       "localizations" : {
         "de" : {
@@ -4470,6 +4598,38 @@
         }
       }
     },
+    "assistant.stock.noQuery" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Suchbegriff angegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No search term given."
+          }
+        }
+      }
+    },
+    "assistant.stock.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Artikel zu „{1}“ gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No item found for “{1}”."
+          }
+        }
+      }
+    },
     "assistant.stock.notConnected" : {
       "localizations" : {
         "de" : {
@@ -4486,6 +4646,310 @@
         }
       }
     },
+    "assistant.stock.nothingLow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Artikel liegt unter dem Mindestbestand."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No item is below its minimum stock."
+          }
+        }
+      }
+    },
+    "assistant.stock.pair.current" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nennstrom: Pos {1} {2}, Pos {3} {4}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rated current: pos {1} {2}, pos {3} {4}."
+          }
+        }
+      }
+    },
+    "assistant.stock.pair.links" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingetragene Verknüpfungen von Pos {1} zu Pos {2}:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded links from pos {1} to pos {2}:"
+          }
+        }
+      }
+    },
+    "assistant.stock.pair.links.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine eingetragene Verknüpfung zwischen Pos {1} und Pos {2}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No recorded link between pos {1} and pos {2}."
+          }
+        }
+      }
+    },
+    "assistant.stock.pair.noPair" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es werden zwei Positionsnummern gebraucht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two position numbers are needed."
+          }
+        }
+      }
+    },
+    "assistant.stock.pair.voltage.differs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spannung: Pos {1} {2}, Pos {3} {4}, verschieden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltage: pos {1} {2}, pos {3} {4}, different."
+          }
+        }
+      }
+    },
+    "assistant.stock.pair.voltage.same" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spannung: Pos {1} {2}, Pos {3} {4}, gleich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltage: pos {1} {2}, pos {3} {4}, equal."
+          }
+        }
+      }
+    },
+    "assistant.stock.pair.voltage.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spannung: Pos {1} {2}, Pos {3} {4}; ein Wert fehlt, kein Vergleich möglich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltage: pos {1} {2}, pos {3} {4}; a value is missing, no comparison possible."
+          }
+        }
+      }
+    },
+    "assistant.stock.plan.ambiguous" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere Projekte passen zu „{1}“: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Several projects match “{1}”: {2}"
+          }
+        }
+      }
+    },
+    "assistant.stock.plan.head" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt {1} ({2}): {3} Zeilen, {4} mit Mangel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project {1} ({2}): {3} lines, {4} short."
+          }
+        }
+      }
+    },
+    "assistant.stock.plan.noProject" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Projektname angegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No project name given."
+          }
+        }
+      }
+    },
+    "assistant.stock.plan.notFound" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Projekt zu „{1}“ gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No project found for “{1}”."
+          }
+        }
+      }
+    },
+    "assistant.stock.projects.line" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2}, {3} Zeilen, {4} mit Mangel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2}, {3} lines, {4} short"
+          }
+        }
+      }
+    },
+    "assistant.stock.projects.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Projekte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no projects."
+          }
+        }
+      }
+    },
+    "assistant.stock.propose.head" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektvorschlag {1} mit {2} Teilen. Die Datei kann gespeichert und im Stash über Importieren eingelesen werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project proposal {1} with {2} parts. The file can be saved and read in the Stash via Import."
+          }
+        }
+      }
+    },
+    "assistant.stock.propose.noName" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Projektname angegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No project name given."
+          }
+        }
+      }
+    },
+    "assistant.stock.propose.noParts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine gültigen Teile angegeben. Format: Positionsnummer x Menge, zum Beispiel 12x2, 15x1."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No valid parts given. Format: position x quantity, for example 12x2, 15x1."
+          }
+        }
+      }
+    },
+    "assistant.stock.propose.noneKnown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keines der Teile existiert im Bestand: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of the parts exist in stock: {1}"
+          }
+        }
+      }
+    },
+    "assistant.stock.propose.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht übernommen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not included: {1}"
+          }
+        }
+      }
+    },
     "assistant.stock.quantity" : {
       "localizations" : {
         "de" : {
@@ -4498,6 +4962,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : " | in stock {1}"
+          }
+        }
+      }
+    },
+    "assistant.stock.reorder.head" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachbestellung für {1} Artikel:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reorder list for {1} items:"
+          }
+        }
+      }
+    },
+    "assistant.stock.reorder.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts zu bestellen: Kein Artikel liegt unter dem Mindestbestand und kein Projekt hat Mangel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to reorder: no item is below its minimum and no project is short."
           }
         }
       }
@@ -6582,6 +7078,38 @@
         }
       }
     },
+    "assistant.tool.low_stock.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listet Artikel im Werkstatt-Bestand, die unter ihrem Mindestbestand liegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lists workshop stock items that are below their minimum quantity."
+          }
+        }
+      }
+    },
+    "assistant.tool.low_stock.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- low_stock: Artikel unter Mindestbestand auflisten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- low_stock: list items below minimum stock."
+          }
+        }
+      }
+    },
     "assistant.tool.propose_clickup_change.description" : {
       "localizations" : {
         "de" : {
@@ -6706,6 +7234,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- propose_clickup_change: suggests CREATING a task in ClickUp, setting its STATUS (also tick off) or setting the DUE DATE. You do NOT write yourself — a confirmation card is created, only the user's click executes. Never claim it has already happened. Take status names from list_clickup_tasks."
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_project.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt ein Projekt aus Teilen des Werkstatt-Bestands vor. Prüft jede Positionsnummer gegen den Bestand und nennt vorhandene und fehlende Mengen. Legt eine Projektdatei zum Speichern vor, die im Stash eingelesen werden kann. Legt nichts im Stash an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposes a project from workshop stock parts. Checks every position number against stock and reports available and missing quantities. Offers a project file to save that can be read in the Stash. Creates nothing in the Stash."
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_project.param.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Projekts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name of the project"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_project.param.number" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektnummer, leer lassen wenn es keine gibt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project number, leave empty if there is none"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_project.param.parts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile als Positionsnummer x Menge, kommagetrennt, zum Beispiel 12x2, 15x1"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parts as position x quantity, comma separated, for example 12x2, 15x1"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_project.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_project: Projekt aus Bestandsteilen vorschlagen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_project: propose a project from stock parts."
           }
         }
       }
@@ -7362,6 +7970,342 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- search_katalog: search the item and appliance catalog (Gaggenau, Miele, Blum, Häfele…). Returns manufacturer, description, item number and sales price. Useful for price questions about specific appliances."
+          }
+        }
+      }
+    },
+    "assistant.tool.search_stock.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sucht Artikel im Werkstatt-Bestand (DIY Stash) nach Name, Hersteller, Tags oder Nummer und nennt Menge, Mindestbestand und Container."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searches the workshop stock (DIY Stash) by name, manufacturer, tags or number and returns quantity, minimum and container."
+          }
+        }
+      }
+    },
+    "assistant.tool.search_stock.param.query" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suchbegriff, mehrere Wörter möglich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search term, several words allowed"
+          }
+        }
+      }
+    },
+    "assistant.tool.search_stock.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- search_stock: Artikel im Werkstatt-Bestand suchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- search_stock: search items in the workshop stock."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_compare.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellt Spannung und Nennstrom zweier Positionen des Werkstatt-Bestands nebeneinander und nennt eingetragene Verknüpfungen. Es wird nur verglichen, was gespeichert ist; fehlende Werte werden als fehlend ausgewiesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puts voltage and rated current of two workshop stock positions side by side and lists recorded links. Only stored values are compared; missing values are reported as missing."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_compare.param.position_a" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Positionsnummer des ersten Artikels, zum Beispiel der Quelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position number of the first item, for example the source"
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_compare.param.position_b" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Positionsnummer des zweiten Artikels, zum Beispiel der Last"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position number of the second item, for example the load"
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_compare.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_compare: Spannung und Nennstrom zweier Positionen vergleichen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_compare: compare voltage and rated current of two positions."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_item.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt zu einer Positionsnummer des Werkstatt-Bestands die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Tags und Zusatzfelder. Fehlende Werte werden als – ausgegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the stored details for a workshop stock position: quantity, container, category, voltage, rated current, dimensions, manufacturer, tags and extra fields. Missing values are shown as –."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_item.param.position" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Positionsnummer des Artikels"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position number of the item"
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_item.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_item: gespeicherte Angaben zu einer Position des Werkstatt-Bestands."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_item: stored details of a workshop stock position."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_links.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listet die eingetragenen Verknüpfungen einer Position im Werkstatt-Bestand, optional gefiltert nach Art: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lists the recorded links of a workshop stock position, optionally filtered by kind: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_links.param.kind" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Art der Verknüpfung als Filter, leer für alle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link kind as filter, empty for all"
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_links.param.position" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Positionsnummer des Artikels"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position number of the item"
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_links.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_links: Verknüpfungen einer Position im Werkstatt-Bestand."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_links: links of a workshop stock position."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_plan.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt ein Projekt mit Bedarf je Teil, Zustand (Bedarf, reserviert, verbraucht), Baugruppe und fehlenden Mengen. Legt die Liste als Datei zum Speichern vor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows a project with need per part, state (need, reserved, consumed), assembly and missing quantities. Offers the list as a file to save."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_plan.param.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name oder Nummer des Projekts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name or number of the project"
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_plan.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_plan: Bedarf und Mangel eines Projekts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_plan: need and shortage of a project."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_projects.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listet die Projekte des Werkstatt-Bestands mit Status, Zeilenzahl und Zahl der Zeilen mit Mangel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lists the workshop stock projects with status, line count and number of short lines."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_projects.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_projects: Projekte im Werkstatt-Bestand."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_projects: projects in the workshop stock."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_reorder.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listet, was nachzubestellen ist: Artikel unter dem Mindestbestand und Mangel aus Projekten, mit Bestellmenge, Grund und Link. Legt die Liste als Datei zum Speichern vor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lists what to reorder: items below minimum and project shortages, with order quantity, reason and link. Offers the list as a file to save."
+          }
+        }
+      }
+    },
+    "assistant.tool.stock_reorder.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_reorder: Nachbestellliste des Werkstatt-Bestands."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- stock_reorder: reorder list of the workshop stock."
           }
         }
       }
