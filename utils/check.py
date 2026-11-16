@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCUMENTS = ("README.md", "ARCHITECTURE.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md", "GLOSSAR.md", "BAUWEISE.md")
+DOCUMENTS = ("README.md", "ARCHITECTURE.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md", "GLOSSARY.md", "BAUWEISE.md")
 SPEC_FOLDER = "specs"
 MODULES = {"Core", "Design", "Shell", "Storage", "Hub", "Assistant", "Mail", "Calculation", "Chrome", "Stash", "Catalog", "Project", "Today", "Survey"}
 INTEGRATIONS = {"Airtable", "ClickUp", "Sevdesk", "Clockodo", "Shipping", "Google", "Microsoft"}
@@ -333,7 +333,7 @@ def repository_files():
 
 
 TOP_LEVEL = {"App", "Sources", "Tests", "Resources", "utils", "README.md", "ARCHITECTURE.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md",
-             "GLOSSAR.md", "BAUWEISE.md", SPEC_FOLDER,
+             "GLOSSARY.md", "BAUWEISE.md", SPEC_FOLDER,
              "Package.swift", "Package.resolved", "project.yml", ".githooks", ".github", ".gitignore", ".git",
              "alfa_os.xcodeproj", "DESIGN", "dist", ".build", ".swiftpm", ".claude", ".DS_Store"}
 

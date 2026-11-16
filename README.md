@@ -9,7 +9,7 @@ alfa_os ist eine Mac-App für Firmen, die mit Mails, Tabellen, Projekten und Ent
 | Frage | Datei |
 |---|---|
 | Was ist alfa_os, woher kommt es? | [awa_kern.md](awa_kern.md) |
-| Wie heißt ein Ding im Gespräch, in der App, im Code? | [GLOSSAR.md](GLOSSAR.md) |
+| Wie heißt ein Ding im Gespräch, in der App, im Code? | [GLOSSARY.md](GLOSSARY.md) |
 | Wie wird gebaut, wie heißen Namen? | [BAUWEISE.md](BAUWEISE.md) |
 | Wer macht was, was lesen Agenten? | [AGENTS.md](AGENTS.md) (`CLAUDE.md` zeigt darauf) |
 | Was soll ein Vorhaben können? | [specs/](specs/) |
@@ -38,7 +38,7 @@ python3 -I utils/merge_strings.py           nach neuen Texten in Resources/*.loc
 | alfa_assists | Assistent in der App; `alfa_can_estimate` | [ALFA Assistent v2, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS) | [#19](https://github.com/JohannesLeoB/agents-with-attitudes/issues/19) · [#22](https://github.com/JohannesLeoB/agents-with-attitudes/issues/22) |
 | alfa_data, alfa_sells, alfa_team, alfa_plans | noch offen | – | – |
 
-Wo ein Bereich im Code liegt, steht im [Glossar](GLOSSAR.md#app-und-bereiche).
+Wo ein Bereich im Code liegt, steht im [Glossar](GLOSSARY.md#app-und-bereiche).
 
 ## alfa_anything
 

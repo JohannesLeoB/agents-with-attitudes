@@ -1,0 +1,24 @@
+name: Nachhilfe
+description: Für awa_tutor. Erklären, nicht bauen.
+type: tutor
+labels: ["nachhilfe"]
+body:
+  - type: input
+    id: ziel
+    attributes:
+      label: Ziel
+      description: Was der Bauherr danach versteht oder selbst kann.
+    validations:
+      required: true
+  - type: textarea
+    id: erklaeren
+    attributes:
+      label: Was erklärt werden soll
+    validations:
+      required: true
+  - type: textarea
+    id: fertig
+    attributes:
+      label: Fertig, wenn
+    validations:
+      required: false

@@ -1,6 +1,6 @@
 # alfa_alcatraz
 
-Wörter: [GLOSSAR.md](../GLOSSAR.md). Stand im Glossar: Schlüsselbund läuft, Karte und Lizenz Idee.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: Schlüsselbund läuft, Karte und Lizenz Idee.
 
 ## Ziel
 

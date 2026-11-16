@@ -1,6 +1,6 @@
 # Bauweise
 
-Wie hier gebaut wird. Wörter: [GLOSSAR.md](GLOSSAR.md). Prüfregeln für Code: `utils/check.py`.
+Wie hier gebaut wird. Wörter: [GLOSSARY.md](GLOSSARY.md). Prüfregeln für Code: `utils/check.py`.
 
 ## Grundsätze
 
@@ -13,6 +13,9 @@ Wie hier gebaut wird. Wörter: [GLOSSAR.md](GLOSSAR.md). Prüfregeln für Code: 
 - Vorlage = Struktur, die die App nach außen anlegt (Ordnerbaum, Aufgabenliste, Dokument). Sie ist Einstellung und lässt sich in der App bauen oder aus einem bestehenden Beispiel einlesen.
 - Der Wert entsteht darüber: Assistent und Arbeitsbereiche verbinden mehrere Tabellen zu Angebot, Projekt, Auskunft.
 - Probe: Ergäbe dieses Stück Code für eine Firma mit Teppichen und Seifen Sinn? Wenn nein: Pack oder Einstellungen.
+- Bildschirme: Die App läuft im Fenster und im Vollbild, auf Displays mit und ohne Kerbe, in jeder Skalierung, auf einem oder mehreren Bildschirmen. Abgenommen wird auf einem MacBook Pro 14 Zoll mit Kerbe unter macOS 27, bei 1512 × 982 und bei 1800 × 1169, und an zwei externen 27-Zoll-Displays.
+- Maße des Systems (Menüleiste, Titelleiste, Kerbe, sichere Bereiche) liest die App zur Laufzeit vom System. Sie stehen nicht als feste Zahl in Tokens oder Code.
+- Vor Arbeiten an Fenstern, Eingabefeldern und Funktionen des Systems wird Apples Dokumentation zur Zielversion gelesen.
 
 ## Namen
 
@@ -28,7 +31,7 @@ Die Vorsilbe sagt, wovon die Rede ist: `alfa_` ist die App, `awa_` sind die Akte
 - Ein drittes Wort engt ein und wechselt nie die Sorte: `alfa_draws_cad` ist der Teil CAD im Bereich `alfa_draws`.
 - Höchstens drei Wörter.
 - Eine Tätigkeit, die kein Bereich ist, ist immer ein `alfa_can_…`, auch Finden.
-- Ein Name gilt, wenn er im [Glossar](GLOSSAR.md) steht.
+- Ein Name gilt, wenn er im [Glossar](GLOSSARY.md) steht.
 - Diese Namen sind Etiketten für Bereiche, Akteure, Issues und Labels. Im Code kommen sie nicht vor. Dort heißen Module und Typen englisch, ohne Vorsilbe, nach dem, was sie tun; die Zeile „Code“ je Bereich führt vom Etikett zum Ordner.
 
 Wer an welcher Stelle baut und was er liest: [AGENTS.md](AGENTS.md).

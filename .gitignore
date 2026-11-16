@@ -5,4 +5,5 @@ __pycache__/
 .build/
 .claude/*
 !.claude/skills/
+!.claude/settings.json
 .swiftpm/
