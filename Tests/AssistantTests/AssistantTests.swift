@@ -51,6 +51,44 @@ private struct StubStash: StashStockPort {
     }
 }
 
+private let modelListBody = #"{"data":[{"id":"m","display_name":"Modell M","max_tokens":5,"lifecycle":"active"}],"has_more":false}"#
+
+private func modelList(_ request: URLRequest) -> (Data, URLResponse)? {
+    guard request.url?.path == "/v1/models" else { return nil }
+    return (Data(modelListBody.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+}
+
+private struct FixedModels: ModelPort {
+    var list = [ClaudeModel(id: "m", name: "M", maxTokens: 5)]
+
+    func models(apiKey: String, fresh: Bool) async throws -> [ClaudeModel] { list }
+}
+
+private final class SequencedHttp: HttpPort, @unchecked Sendable {
+    let calls = Box(0)
+    private let answers: [(Int, [String: String])]
+
+    init(answers: [(Int, [String: String])]) { self.answers = answers }
+
+    private func next(_ request: URLRequest) -> HTTPURLResponse {
+        let (status, headers) = answers[min(calls.value, answers.count - 1)]
+        calls.value += 1
+        return HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: headers)!
+    }
+
+    func data(for request: URLRequest) async throws -> (Data, URLResponse) {
+        (Data(#"{"content":[{"type":"text","text":"hi"}]}"#.utf8), next(request))
+    }
+
+    func lines(for request: URLRequest) async throws -> (AsyncThrowingStream<String, any Error>, URLResponse) {
+        (AsyncThrowingStream { $0.finish() }, next(request))
+    }
+}
+
+extension AssistantTests {
+    static let target = ModelTarget(id: "m", maxTokens: 5)
+}
+
 private struct FakeKeys: KeyPort {
     func claudeKey() async -> ClaudeKey? { ClaudeKey(apiKey: "k", model: "m") }
 }
@@ -60,6 +98,7 @@ private struct FakeHttp: HttpPort {
     let streamLines: [String]
 
     func data(for request: URLRequest) async throws -> (Data, URLResponse) {
+        if let listed = modelList(request) { return listed }
         sent.value.append(request)
         let body = Data(#"{"content":[{"type":"text","text":"hi"}],"stop_reason":"end_turn"}"#.utf8)
         return (body, HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
@@ -105,7 +144,7 @@ private final class ScriptedProvider: ConversationPort, @unchecked Sendable {
         return reply
     }
 
-    func stream(_ request: ChatRequest) -> AsyncThrowingStream<String, any Error> {
+    func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
         AsyncThrowingStream { $0.finish() }
     }
 
@@ -122,14 +161,14 @@ private final class FlakyProvider: ConversationPort, @unchecked Sendable {
         Reply(text: "ok", toolUses: [], stopReason: nil)
     }
 
-    func stream(_ request: ChatRequest) -> AsyncThrowingStream<String, any Error> {
+    func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
         let fail = failures.value > 0
         if fail { failures.value -= 1 }
         return AsyncThrowingStream { continuation in
             if fail {
                 continuation.finish(throwing: ClaudeFailure.overloaded)
             } else {
-                continuation.yield("Antwort")
+                continuation.yield(.text("Antwort"))
                 continuation.finish()
             }
         }
@@ -142,7 +181,7 @@ private struct HangingProvider: ConversationPort {
         return Reply(text: "", toolUses: [], stopReason: nil)
     }
 
-    func stream(_ request: ChatRequest) -> AsyncThrowingStream<String, any Error> {
+    func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 try? await Task.sleep(for: .seconds(30))
@@ -377,23 +416,21 @@ final class AssistantTests: XCTestCase {
         XCTAssertFalse(json.contains("m" + "yk"))
     }
 
-    func testRouterKeepsKeywordRulesAndModelIds() {
-        XCTAssertEqual(ModelRouter.haiku, "claude-haiku-4-5-20251001")
-        XCTAssertEqual(ModelRouter.sonnet, "claude-sonnet-4-6")
-        XCTAssertEqual(ModelRouter.opus, "claude-opus-4-8")
-        XCTAssertEqual(ClaudeModelChoice.allCases.map(\.id), [nil, ModelRouter.sonnet, ModelRouter.haiku, ModelRouter.opus])
-        XCTAssertEqual(ClaudeModelChoice.stored(nil), .standard)
-        XCTAssertEqual(ClaudeModelChoice.stored("unknown"), .standard)
-        XCTAssertEqual(ClaudeModelChoice.stored(ModelRouter.opus), .opus)
-        XCTAssertEqual(ClaudeModelChoice.allCases.map(\.key),
-                       ["settings.value.default", "settings.model.sonnet", "settings.model.haiku", "settings.model.opus"])
-        XCTAssertEqual(ModelRouter.model(latestUserText: "Was kostet das? 5 \u{20AC}", toolsEnabled: true), ModelRouter.opus)
-        XCTAssertEqual(ModelRouter.model(latestUserText: "mein BUDGET", toolsEnabled: false), ModelRouter.opus)
-        XCTAssertEqual(ModelRouter.model(latestUserText: "ein euro", toolsEnabled: false), ModelRouter.opus)
-        XCTAssertEqual(ModelRouter.model(latestUserText: "hallo", toolsEnabled: true), ModelRouter.sonnet)
-        XCTAssertEqual(ModelRouter.model(latestUserText: "hallo", toolsEnabled: false), ModelRouter.haiku)
-        XCTAssertEqual(ModelRouter.model(latestUserText: "erkl\u{E4}re mir das", toolsEnabled: false), ModelRouter.sonnet)
-        XCTAssertEqual(ModelRouter.model(latestUserText: Array(repeating: "wort", count: 41).joined(separator: " "), toolsEnabled: false), ModelRouter.sonnet)
+    func testTheModelComesFromTheServerListWithoutAFixedName() throws {
+        let body = #"{"data":[{"id":"new","display_name":"Neu","max_tokens":64000,"lifecycle":"active"},"#
+            + #"{"id":"old","display_name":"Alt","max_tokens":8000,"lifecycle":"deprecated"},{"id":"bare"}],"has_more":false}"#
+        let list = try ModelRule.parse(Data(body.utf8))
+        XCTAssertEqual(list.map(\.id), ["new", "old", "bare"])
+        XCTAssertEqual(list.map(\.name), ["Neu", "Alt", "bare"])
+        XCTAssertEqual(list.map(\.active), [true, false, true])
+        XCTAssertEqual(ModelRule.standard(in: list)?.id, "new")
+        XCTAssertEqual(ModelRule.standard(in: [list[1]])?.id, "old")
+        XCTAssertEqual(ModelRule.target(chosen: nil, in: list), ModelTarget(id: "new", maxTokens: 64000))
+        XCTAssertEqual(ModelRule.target(chosen: "old", in: list), ModelTarget(id: "old", maxTokens: 8000))
+        XCTAssertEqual(ModelRule.target(chosen: "gone", in: list), ModelTarget(id: "new", maxTokens: 64000))
+        XCTAssertEqual(ModelRule.target(chosen: "bare", in: list), ModelTarget(id: "bare", maxTokens: 8000))
+        XCTAssertNil(ModelRule.target(chosen: nil, in: []))
+        XCTAssertThrowsError(try ModelRule.parse(Data("{}".utf8)))
     }
 
     func testNumericToolInputIsReplayedNotEmptied() async throws {
@@ -405,7 +442,7 @@ final class AssistantTests: XCTestCase {
             Message(role: .assistant, blocks: [.toolUse(id: "1", name: "schaetze_projekt", inputJSON: input)]),
             Message(role: .user, blocks: [.toolResult(toolUseID: "1", summary: "ok", isError: false)]),
         ]
-        _ = try await client.respond(ChatRequest(messages: messages, system: "s", maxTokens: 10))
+        _ = try await client.respond(ChatRequest(messages: messages, system: "s"))
         let body = String(decoding: try XCTUnwrap(sent.value.first?.httpBody), as: UTF8.self)
         XCTAssertTrue(body.contains(#""korpusanzahl":12"#), body)
         XCTAssertTrue(body.contains(#""entfernung_km":2.5"#), body)
@@ -420,43 +457,94 @@ final class AssistantTests: XCTestCase {
         ]
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: good))
         var text = ""
-        for try await part in client.stream(ChatRequest(messages: [.text("x", role: .user)], system: "s", maxTokens: 5)) { text += part }
+        for try await part in client.stream(ChatRequest(messages: [.text("x", role: .user)], system: "s")) {
+            if case .text(let delta) = part { text += delta }
+        }
         XCTAssertEqual(text, "abcd")
         XCTAssertEqual(sent.value.count, 1)
         let bad = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: [#"data: {"type":"error"}"#]))
         do {
-            for try await _ in bad.stream(ChatRequest(messages: [.text("x", role: .user)], system: "s", maxTokens: 5)) {}
+            for try await _ in bad.stream(ChatRequest(messages: [.text("x", role: .user)], system: "s")) {}
             XCTFail("expected failure")
         } catch {
             XCTAssertEqual(error as? ClaudeFailure, .streamInterrupted)
         }
     }
 
-    func testChosenModelWinsOverTheRoutedOneExceptWhereTheRequestKeepsIts() throws {
-        let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []))
-        func sent(_ request: ChatRequest, _ key: ClaudeKey) throws -> String? {
-            let body = try XCTUnwrap(try client.build(request, key: key, stream: false).httpBody)
-            return (try JSONSerialization.jsonObject(with: body) as? [String: Any])?["model"] as? String
+    func testRequestsUseTheChosenModelAndItsLimitFromTheList() async throws {
+        let sent = Box<[URLRequest]>([])
+        let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: []))
+        _ = try await client.respond(ChatRequest(messages: [.text("x", role: .user)], system: "s"))
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(sent.value.first?.httpBody)) as? [String: Any])
+        XCTAssertEqual(object["model"] as? String, "m")
+        XCTAssertEqual(object["max_tokens"] as? Int, 5)
+        let none = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []), models: FixedModels(list: []))
+        do {
+            _ = try await none.respond(ChatRequest(messages: [.text("x", role: .user)], system: "s"))
+            XCTFail("no model must fail")
+        } catch {
+            XCTAssertEqual(error as? ClaudeFailure, .noModel)
         }
-        let routed = ChatRequest(messages: [.text("x", role: .user)], system: "s", maxTokens: 5, model: "routed")
-        let plain = ChatRequest(messages: [.text("x", role: .user)], system: "s", maxTokens: 5)
-        let kept = ChatRequest(messages: [.text("x", role: .user)], system: "s", maxTokens: 5, model: "small", keepsModel: true)
-        let standard = ClaudeKey(apiKey: "k")
-        let chosen = ClaudeKey(apiKey: "k", model: "chosen", isModelChosen: true)
-        XCTAssertEqual(try sent(routed, standard), "routed")
-        XCTAssertEqual(try sent(plain, standard), ClaudeKey.defaultModel)
-        XCTAssertEqual(try sent(routed, chosen), "chosen")
-        XCTAssertEqual(try sent(plain, chosen), "chosen")
-        XCTAssertEqual(try sent(kept, chosen), "small")
-        XCTAssertEqual(try sent(kept, standard), "small")
+    }
+
+    func testOverloadIsTriedOnceMoreAfterTheServersWait() async throws {
+        let waited = Box<[Int]>([])
+        let busy = SequencedHttp(answers: [(529, ["retry-after": "2"]), (200, [:])])
+        let client = ClaudeClient(keys: FakeKeys(), http: busy, models: FixedModels(), wait: { waited.value.append($0) })
+        let reply = try await client.respond(ChatRequest(messages: [.text("x", role: .user)], system: "s"))
+        XCTAssertEqual(reply.text, "hi")
+        XCTAssertEqual(waited.value, [2])
+        let twice = SequencedHttp(answers: [(429, ["retry-after": "1"]), (429, ["retry-after": "1"])])
+        let limited = ClaudeClient(keys: FakeKeys(), http: twice, models: FixedModels(), wait: { _ in })
+        do {
+            _ = try await limited.respond(ChatRequest(messages: [.text("x", role: .user)], system: "s"))
+            XCTFail("a second limit must fail")
+        } catch {
+            XCTAssertEqual(error as? ClaudeFailure, .rateLimited(retryAfter: 1))
+        }
+        XCTAssertEqual(twice.calls.value, 2)
+        let silent = SequencedHttp(answers: [(529, [:]), (200, [:])])
+        let unnamed = ClaudeClient(keys: FakeKeys(), http: silent, models: FixedModels(), wait: { _ in })
+        do {
+            _ = try await unnamed.respond(ChatRequest(messages: [.text("x", role: .user)], system: "s"))
+            XCTFail("without a named wait there is no second try")
+        } catch {
+            XCTAssertEqual(error as? ClaudeFailure, .overloaded)
+        }
+        XCTAssertEqual(silent.calls.value, 1)
+    }
+
+    @MainActor
+    func testCutOffAndRefusedAnswersAreToldAsSuch() {
+        let engine = ConversationEngine(chat: ChatStore(database: try! SQLiteStore.inMemory(), userID: "u"),
+                                        provider: ScriptedProvider([]), registry: ToolRegistry(tools: []), text: KeyText())
+        XCTAssertEqual(engine.finish("Teil", stop: "max_tokens"), "Teil\n\nassistant.engine.cutOff")
+        XCTAssertEqual(engine.finish("", stop: "refusal"), "assistant.engine.refused")
+        XCTAssertEqual(engine.finish("Ganz", stop: "end_turn"), "Ganz")
+        XCTAssertEqual(engine.finish(" ", stop: nil), "assistant.engine.noAnswer")
+        XCTAssertEqual(ClaudeClient.stopReason(from: #"data: {"type":"message_delta","delta":{"stop_reason":"refusal"}}"#), "refusal")
+        XCTAssertNil(ClaudeClient.stopReason(from: #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"a"}}"#))
+    }
+
+    @MainActor
+    func testAStreamedRefusalReachesTheChat() async throws {
+        let database = try SQLiteStore.inMemory()
+        let chat = ChatStore(database: database, userID: "u")
+        let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: [
+            #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Dazu"}}"#,
+            #"data: {"type":"message_delta","delta":{"stop_reason":"refusal"}}"#,
+        ]))
+        let engine = ConversationEngine(chat: chat, provider: client, registry: ToolRegistry(tools: []), text: KeyText())
+        await engine.send("Frage", scope: .home, toolsEnabled: false)
+        XCTAssertEqual(chat.messages(for: .home).last?.text, "Dazu\n\nassistant.engine.refused")
     }
 
     func testRequestMarksOnlyLastToolForCaching() throws {
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []))
         let tools: [any ToolPort] = [ProposeMailDraftTool(), SuggestEventLinkTool()]
         let definitions = tools.map { ToolDefinition(tool: $0, text: KeyText()) }
-        let request = try client.build(ChatRequest(messages: [.text("x", role: .user)], system: "s", tools: definitions, maxTokens: 5),
-                                       key: ClaudeKey(apiKey: "k"), stream: false)
+        let request = try client.build(ChatRequest(messages: [.text("x", role: .user)], system: "s", tools: definitions),
+                                       key: ClaudeKey(apiKey: "k"), target: Self.target, stream: false)
         let body = String(decoding: try XCTUnwrap(request.httpBody), as: UTF8.self)
         XCTAssertEqual(body.components(separatedBy: "cache_control").count - 1, 2)
         XCTAssertEqual(request.timeoutInterval, 30)
@@ -628,13 +716,12 @@ final class AssistantTests: XCTestCase {
             return (chat, log, engine)
         }
         await engine.send("Bitte Aufgabe", scope: .home, context: ConversationContext(focusedProjectID: "2408-01"))
-        let outcome: (Message?, [String], String?) = await MainActor.run {
-            (chat.messages(for: .home).last, log.entries.map(\.integrationID), engine.lastRoutedModel)
+        let outcome: (Message?, [String]) = await MainActor.run {
+            (chat.messages(for: .home).last, log.entries.map(\.integrationID))
         }
         XCTAssertEqual(outcome.0?.text, "Erledigt")
         XCTAssertEqual(outcome.0?.status, .complete)
         XCTAssertEqual(outcome.1, ["ASSISTANT_TASKS"])
-        XCTAssertEqual(outcome.2, ModelRouter.sonnet)
         XCTAssertEqual(alarm.scheduled.value.count, 1)
         XCTAssertEqual(alarm.scheduled.value.first?.alarmActive, true)
         XCTAssertEqual(alarm.scheduled.value.first?.projectID, "2408-01")
@@ -829,8 +916,8 @@ final class AssistantTests: XCTestCase {
 
         let ref = try await CopyAttachments(store: store).save(try file("plan.txt", "GEHEIM", in: scratch()))
         let question = Message(role: .user, blocks: [.text("Nochmal"), .document(ref)])
-        let retried = try client.build(ChatRequest(messages: [question], system: "s", maxTokens: 5, sharesFiles: false),
-                                       key: ClaudeKey(apiKey: "k"), stream: true)
+        let retried = try client.build(ChatRequest(messages: [question], system: "s", sharesFiles: false),
+                                       key: ClaudeKey(apiKey: "k"), target: Self.target, stream: true)
         XCTAssertFalse(body(retried).contains("GEHEIM"))
         XCTAssertTrue(body(retried).contains("[attachment: plan.txt]"))
         XCTAssertEqual(retried.timeoutInterval, ClaudeClient.plainTimeout)
@@ -842,8 +929,8 @@ final class AssistantTests: XCTestCase {
         let ref = try await CopyAttachments(store: store).save(try file("plan.txt", "GEHEIM", in: scratch()))
         let question = Message(role: .user, blocks: [.text("Lies"), .document(ref)])
         func request(_ messages: [Message]) throws -> URLRequest {
-            try client.build(ChatRequest(messages: messages, system: "s", maxTokens: 5, sharesFiles: true),
-                             key: ClaudeKey(apiKey: "k"), stream: false)
+            try client.build(ChatRequest(messages: messages, system: "s", sharesFiles: true),
+                             key: ClaudeKey(apiKey: "k"), target: Self.target, stream: false)
         }
         let current = try request([question])
         XCTAssertTrue(body(current).contains("GEHEIM"))
@@ -1049,30 +1136,37 @@ final class AssistantTests: XCTestCase {
         XCTAssertTrue(ClaudeClient.systemBlocks(from: " \n").isEmpty)
         XCTAssertEqual(ClaudeClient.systemBlocks(from: Grounding.volatileMarker + "b").map(\.text), ["b"])
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []))
-        let request = ChatRequest(messages: [Message.text(".", role: .user)], system: "", maxTokens: 1, model: "m")
-        let body = try XCTUnwrap(client.build(request, key: ClaudeKey(apiKey: "k", model: "m"), stream: false).httpBody)
+        let request = ChatRequest(messages: [Message.text(".", role: .user)], system: "")
+        let body = try XCTUnwrap(client.build(request, key: ClaudeKey(apiKey: "k", model: "m"), target: Self.target, stream: false).httpBody)
         let object = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
         XCTAssertNil(object["system"])
     }
 
-    func testTheKeyCheckPassesTheProvidersReasonAlong() async throws {
-        let refusal = #"{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low."}}"#
+    func testTheKeyIsCheckedByReadingTheModelListAndTheReasonComesAlong() async throws {
+        let refusal = #"{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}"#
         let sent = Box<[URLRequest]>([])
-        let check = ClaudeCheck(http: AnsweringHttp(sent: sent, status: 400, body: refusal))
+        let check = ClaudeCheck(models: ServerModels(http: AnsweringHttp(sent: sent, status: 401, body: refusal)))
         do {
-            _ = try await check.check(KeyValues(values: ["key": "k", "model": "m"]))
-            XCTFail("a refused check must throw")
+            _ = try await check.check(KeyValues(values: ["key": "k"]))
+            XCTFail("a refused key must throw")
         } catch let failure as any StatusErrorPort {
-            XCTAssertEqual(failure.status, 400)
-            XCTAssertEqual(failure.reason, "Your credit balance is too low.")
+            XCTAssertEqual(failure.status, 401)
+            XCTAssertEqual(failure.reason, "invalid x-api-key")
         }
-        let body = try XCTUnwrap(sent.value.first?.httpBody)
-        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
-        XCTAssertNil(object["system"])
-        XCTAssertNil(ClaudeCheck.reason(in: Data("<html>".utf8)))
-        let accepted = ClaudeCheck(http: AnsweringHttp(sent: Box([]), status: 200, body: #"{"content":[],"stop_reason":"max_tokens"}"#))
-        let account = try await accepted.check(KeyValues(values: ["key": "k", "model": "m"]))
+        XCTAssertEqual(sent.value.first?.url?.path, "/v1/models")
+        XCTAssertEqual(sent.value.first?.value(forHTTPHeaderField: "x-api-key"), "k")
+        XCTAssertNil(sent.value.first?.httpBody)
+        XCTAssertNil(ModelRule.reason(in: Data("<html>".utf8)))
+        let accepted = ClaudeCheck(models: ServerModels(http: AnsweringHttp(sent: Box([]), status: 200, body: modelListBody)))
+        let account = try await accepted.check(KeyValues(values: ["key": "k"]))
         XCTAssertNil(account)
+        let empty = ClaudeCheck(models: ServerModels(http: AnsweringHttp(sent: Box([]), status: 200, body: #"{"data":[]}"#)))
+        do {
+            _ = try await empty.check(KeyValues(values: ["key": "k"]))
+            XCTFail("an empty list must not pass")
+        } catch {
+            XCTAssertTrue(error is any ShapeErrorPort)
+        }
     }
 
     func testTheAssistantReadsTheStash() async throws {
@@ -1221,7 +1315,7 @@ private struct UsageHttp: HttpPort {
         HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
     }
 
-    func data(for request: URLRequest) async throws -> (Data, URLResponse) { (Data(body.utf8), ok(request)) }
+    func data(for request: URLRequest) async throws -> (Data, URLResponse) { modelList(request) ?? (Data(body.utf8), ok(request)) }
 
     func lines(for request: URLRequest) async throws -> (AsyncThrowingStream<String, any Error>, URLResponse) {
         let lines = streamLines
@@ -1234,7 +1328,7 @@ private struct UsageHttp: HttpPort {
 }
 
 extension AssistantTests {
-    private func usageRequest() -> ChatRequest { ChatRequest(messages: [.text("x", role: .user)], system: "s", maxTokens: 5, model: "claude-x") }
+    private func usageRequest() -> ChatRequest { ChatRequest(messages: [.text("x", role: .user)], system: "s") }
 
     func testAnswerUsageIsBookedWithModelAndMonthTotalsAddUp() async throws {
         let store = ClaudeUsageStore(database: try SQLiteStore.inMemory())

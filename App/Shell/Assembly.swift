@@ -58,10 +58,12 @@ final class Assembly {
         let keychain = KeychainStore()
         let catalog = IntegrationCatalogStore.standard
         let http = URLSession.shared
+        let models = ServerModels(http: http)
         let person = Self.localPerson
         let configuration = Configuration(
             person: person, company: CompanySetup(),
-            providers: Self.providers(directory: directory, catalog: catalog, http: http, roots: DriveRootStore(settings: settingStore),
+            providers: Self.providers(directory: directory, catalog: catalog, http: http, models: models,
+                                      roots: DriveRootStore(settings: settingStore),
                                       database: database,
                                       openBrowser: openBrowser),
             keychain: keychain, cadence: TimerCadence(), cost: CostStore(database: database), catalog: Self.ports(),
@@ -101,7 +103,8 @@ final class Assembly {
         let credential = ClaudeCredential(setup: connections.setup, keychain: keychain)
         let attachments = AttachmentStore(root: directory.appendingPathComponent(Self.attachmentsFolder, isDirectory: true))
         let usageStore = ClaudeUsageStore(database: database)
-        let claude = ClaudeClient(keys: ClaudeKeyStore(credential: credential), http: http, attachments: attachments, usage: usageStore)
+        let claudeKeys = ClaudeKeyStore(credential: credential)
+        let claude = ClaudeClient(keys: claudeKeys, http: http, attachments: attachments, usage: usageStore, models: models)
         let stash = try? StashHost()
         self.stash = stash
         let chatStore = ChatStore(database: database, userID: person.id)
@@ -133,7 +136,8 @@ final class Assembly {
             memory: MemoryStore(database: database, userID: person.id), log: IntegrationLogStore(database: database))
         self.conversationEngine = conversationEngine
         conversation = ChatState(chat: chatStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
-                                 usage: UsageState(store: usageStore), stock: stash.map(StashStockAdapter.init))
+                                 usage: UsageState(store: usageStore), stock: stash.map(StashStockAdapter.init),
+                                 models: ModelChoiceState(port: models, keys: claudeKeys))
         refreshContacts()
     }
 
@@ -148,12 +152,13 @@ final class Assembly {
         Task { await directory.refresh() }
     }
 
-    private static func providers(directory: URL, catalog: IntegrationCatalogStore, http: URLSession, roots: DriveRootStore,
+    private static func providers(directory: URL, catalog: IntegrationCatalogStore, http: URLSession, models: ServerModels,
+                                  roots: DriveRootStore,
                                   database: SQLiteStore,
                                   openBrowser: @escaping @Sendable (URL) async -> Bool) -> [any ProviderPort] {
         let checks: [any ConnectionCheckPort] = [
             Airtable.ConnectionCheck(http: http), ClickUp.ConnectionCheck(http: http), Sevdesk.ConnectionCheck(http: http),
-            Clockodo.ConnectionCheck(http: http), Shipping.ConnectionCheck(http: http), ClaudeCheck(http: http),
+            Clockodo.ConnectionCheck(http: http), Shipping.ConnectionCheck(http: http), ClaudeCheck(models: models),
         ]
         var providers: [any ProviderPort] = []
         if let google = google(directory: directory, http: http, roots: roots, openBrowser: openBrowser) { providers.append(google) }

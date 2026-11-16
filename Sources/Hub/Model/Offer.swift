@@ -132,20 +132,12 @@ public struct KeySlot: Hashable, Sendable {
 }
 
 public struct ClaudeKey: Equatable, Sendable {
-    public static let defaultModel = "claude-sonnet-4-6"
-
     public var apiKey: String
-    public var model: String
-    public var isModelChosen: Bool
+    public var model: String?
 
-    public init(apiKey: String, model: String = ClaudeKey.defaultModel, isModelChosen: Bool = false) {
+    public init(apiKey: String, model: String? = nil) {
         self.apiKey = apiKey
         self.model = model
-        self.isModelChosen = isModelChosen
-    }
-
-    public func model(routed: String?) -> String {
-        isModelChosen ? model : routed ?? model
     }
 }
 

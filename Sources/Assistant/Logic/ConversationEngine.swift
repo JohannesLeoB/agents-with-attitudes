@@ -6,8 +6,8 @@ import os
 @MainActor
 public final class ConversationEngine {
     static let maxToolRounds = 40
-    static let answerTokens = 4096
-    static let distillTokens = 600
+    static let cutOffStop = "max_tokens"
+    static let refusalStop = "refusal"
     static let usageLog = Logger(subsystem: Log.subsystem, category: "assistant.usage")
 
     private let chat: any ChatPort
@@ -22,7 +22,6 @@ public final class ConversationEngine {
     private var activeTask: Task<Void, Never>?
 
     private(set) var isResponding = false
-    private(set) var lastRoutedModel: String?
 
     public init(chat: any ChatPort, provider: any ConversationPort, registry: ToolRegistry, text: any TextPort,
                 memory: (any MemoryPort)? = nil, log: (any ToolAuditPort)? = nil,
@@ -81,8 +80,6 @@ public final class ConversationEngine {
         let prepared = shareChat ? await prepareMemory(windowed, scope: scope) : (convo: windowed, summary: nil as String?)
 
         let allowedTools = toolsEnabled ? ToolAccessEngine.allowed(registry.tools, privacy: privacy) : []
-        let model = ModelRouter.model(latestUserText: trimmed, toolsEnabled: toolsEnabled)
-        lastRoutedModel = model
         let system = Grounding.systemPrompt(
             Grounding.Input(
                 profile: context.profile, focusedProjectID: context.focusedProjectID,
@@ -94,7 +91,7 @@ public final class ConversationEngine {
         let definitions = allowedTools.map { ToolDefinition(tool: $0, text: text) }
         let turn = Turn(
             convo: prepared.convo, system: system, definitions: definitions, allowed: Set(allowedTools.map(\.name)),
-            model: model, scope: context.scope, actor: context.actorUserID, placeholderID: placeholder.id,
+            scope: context.scope, actor: context.actorUserID, placeholderID: placeholder.id,
             conversation: scope, disabled: privacy.settings.disabled, sharesFiles: privacy.chatFiles)
 
         let task = Task { [weak self] in
@@ -120,7 +117,6 @@ public final class ConversationEngine {
         let system: String
         let definitions: [ToolDefinition]
         let allowed: Set<String>
-        let model: String
         let scope: ToolScope
         let actor: String
         let placeholderID: UUID
@@ -162,9 +158,7 @@ public final class ConversationEngine {
         let transcript = MemoryEngine.transcript(batch, text: text)
         let existing = previous.flatMap { $0.isEmpty ? nil : $0 } ?? say("assistant.memory.none")
         let turn = Message.text(say("assistant.memory.turn", existing, transcript), role: .user)
-        let reply = try await provider.respond(ChatRequest(
-            messages: [turn], system: say("assistant.memory.system"), tools: [], maxTokens: Self.distillTokens,
-            model: ModelRouter.haiku, keepsModel: true))
+        let reply = try await provider.respond(ChatRequest(messages: [turn], system: say("assistant.memory.system")))
         return reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -186,13 +180,11 @@ public final class ConversationEngine {
             rounds += 1
             if Date() >= deadline { return Outcome(answer: say("assistant.engine.deadline"), activities: activities) }
             let reply = try await provider.respond(ChatRequest(
-                messages: convo, system: turn.system, tools: turn.definitions, maxTokens: Self.answerTokens, model: turn.model,
-                sharesFiles: turn.sharesFiles))
-            report(reply.usage, model: turn.model, toolCount: turn.definitions.count)
+                messages: convo, system: turn.system, tools: turn.definitions, sharesFiles: turn.sharesFiles))
+            report(reply.usage, model: reply.model ?? "", toolCount: turn.definitions.count)
 
             if reply.toolUses.isEmpty {
-                let trimmed = reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                return Outcome(answer: trimmed.isEmpty ? say("assistant.engine.noAnswer") : reply.text, activities: activities)
+                return Outcome(answer: finish(reply.text, stop: reply.stopReason), activities: activities)
             }
             if rounds >= Self.maxToolRounds {
                 let trimmed = reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -284,16 +276,31 @@ public final class ConversationEngine {
 
     private func streamingAnswer(_ turn: Turn) async throws -> String {
         let stream = provider.stream(ChatRequest(
-            messages: turn.convo, system: turn.system, tools: [], maxTokens: Self.answerTokens, model: turn.model,
-            sharesFiles: turn.sharesFiles))
+            messages: turn.convo, system: turn.system, tools: [], sharesFiles: turn.sharesFiles))
         var accumulated = ""
-        for try await delta in stream {
-            accumulated += delta
-            chat.updateStreamingText(id: turn.placeholderID, text: accumulated, in: turn.conversation)
+        var stop: String?
+        for try await part in stream {
+            switch part {
+            case .text(let delta):
+                accumulated += delta
+                chat.updateStreamingText(id: turn.placeholderID, text: accumulated, in: turn.conversation)
+            case .stop(let reason):
+                stop = reason
+            }
         }
         try Task.checkCancellation()
-        let trimmed = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? say("assistant.engine.noAnswer") : accumulated
+        return finish(accumulated, stop: stop)
+    }
+
+    func finish(_ answer: String, stop: String?) -> String {
+        let empty = answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let note: String? = switch stop {
+        case Self.cutOffStop: say("assistant.engine.cutOff")
+        case Self.refusalStop: say("assistant.engine.refused")
+        default: nil
+        }
+        guard let note else { return empty ? say("assistant.engine.noAnswer") : answer }
+        return empty ? note : answer + "\n\n" + note
     }
 
     private func audit(_ name: String, actor: String, result: ToolResult, rendered: String) {
@@ -345,6 +352,8 @@ public final class ConversationEngine {
         case ClaudeFailure.rateLimited: say("assistant.failure.rateLimited")
         case ClaudeFailure.overloaded: say("assistant.failure.overloaded")
         case ClaudeFailure.httpError(let code): say("assistant.failure.http", String(code))
+        case let failure as ModelListFailure: say("assistant.failure.http", String(failure.status))
+        case ClaudeFailure.noModel: say("assistant.failure.noModel")
         case ClaudeFailure.streamInterrupted: say("assistant.failure.interrupted")
         default: say("assistant.failure.generic")
         }
@@ -406,41 +415,6 @@ enum MemoryEngine {
             let role = text.text(message.role == .user ? "assistant.memory.roleUser" : "assistant.memory.roleAssistant", [])
             return "\(role): \(message.text)"
         }.joined(separator: "\n")
-    }
-}
-
-enum ModelRouter {
-    static let haiku = "claude-haiku-4-5-20251001"
-    static let sonnet = "claude-sonnet-4-6"
-    static let opus = "claude-opus-4-8"
-
-    static let estimationKeywords = [
-        "sch\u{E4}tz", "schaetz", "kalkul", "budget", "marge", "kostenvoranschlag",
-        "was kostet", "wieviel kostet", "kosten f\u{FC}r", "preis pro", "\u{20AC}", "euro",
-    ]
-
-    static let complexKeywords = [
-        "warum", "erkl\u{E4}re", "erkl\u{E4}r", "vergleich", "analys",
-        "strategie", "begr\u{FC}nd", "schritt f\u{FC}r schritt", "plane ",
-    ]
-
-    static let complexWordLimit = 40
-
-    static func model(latestUserText: String, toolsEnabled: Bool) -> String {
-        let text = latestUserText.lowercased()
-        if mentionsEstimation(text) { return opus }
-        if toolsEnabled { return sonnet }
-        if isComplex(text) { return sonnet }
-        return haiku
-    }
-
-    static func mentionsEstimation(_ text: String) -> Bool {
-        estimationKeywords.contains { text.contains($0) }
-    }
-
-    static func isComplex(_ text: String) -> Bool {
-        if text.split(whereSeparator: { $0 == " " || $0 == "\n" }).count > complexWordLimit { return true }
-        return complexKeywords.contains { text.contains($0) }
     }
 }
 

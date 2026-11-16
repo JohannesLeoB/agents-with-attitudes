@@ -85,17 +85,13 @@
    "de": "Zeile unter dem Impressum",
    "en": "Line below the imprint"
   },
-  "settings.model.haiku": {
-   "de": "Haiku",
-   "en": "Haiku"
+  "settings.model.standard": {
+   "de": "Standard · {1}",
+   "en": "Default · {1}"
   },
-  "settings.model.opus": {
-   "de": "Opus",
-   "en": "Opus"
-  },
-  "settings.model.sonnet": {
-   "de": "Sonnet",
-   "en": "Sonnet"
+  "settings.model.unlisted": {
+   "de": "Liste der Modelle nicht geladen",
+   "en": "Model list not loaded"
   },
   "settings.profile.addresses": {
    "de": "Adressen",

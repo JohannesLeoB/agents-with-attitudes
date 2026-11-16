@@ -26,15 +26,17 @@ public final class ChatState {
     @ObservationIgnored private var cleared: [Message] = []
     public let usage: UsageState?
     @ObservationIgnored private let stock: (any StockActPort)?
+    public let models: ModelChoiceState?
     @ObservationIgnored private let chat: any ChatPort
     @ObservationIgnored private let engine: ConversationEngine
     @ObservationIgnored private let attachments: any AttachmentPort
     @ObservationIgnored private let privacy: any PrivacyPort
 
     public init(chat: any ChatPort, engine: ConversationEngine, attachments: any AttachmentPort, privacy: any PrivacyPort,
-                usage: UsageState? = nil, stock: (any StockActPort)? = nil) {
+                usage: UsageState? = nil, stock: (any StockActPort)? = nil, models: ModelChoiceState? = nil) {
         self.usage = usage
         self.stock = stock
+        self.models = models
         self.chat = chat
         self.engine = engine
         self.attachments = attachments
