@@ -74,11 +74,11 @@ struct MessageLane: View {
         let on = inbox.filter != .all
         let labelled = on && width >= Tokens.Size.breakpointFilterLabel
         return HStack(spacing: CGFloat(Tokens.Size.headGapList)) {
-            filterButton(on: on, labelled: labelled)
             SymbolButton(help: appearance.string(inbox.searching ? "mail.search.close" : "mail.search.open"), glyph: .search,
                          selected: inbox.searching, hover: .none, pressed: false) {
                 Task { await inbox.setSearching(!inbox.searching) }
             }
+            filterButton(on: on, labelled: labelled)
         }
     }
 

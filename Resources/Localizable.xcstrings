@@ -4422,6 +4422,86 @@
         }
       }
     },
+    "assistant.stock.change.badAction" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannte Aktion „{1}“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown action \"{1}\"."
+          }
+        }
+      }
+    },
+    "assistant.stock.change.noAmount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Aktion fehlt die Menge."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action needs an amount."
+          }
+        }
+      }
+    },
+    "assistant.stock.change.noFields" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Aktion fehlen Felder (anlegen braucht mindestens name=…)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action needs fields (anlegen needs at least name=…)."
+          }
+        }
+      }
+    },
+    "assistant.stock.change.noTarget" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Aktion fehlt das Ziel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action needs a target."
+          }
+        }
+      }
+    },
+    "assistant.stock.change.waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschlag liegt zur Bestätigung bereit: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposal awaits confirmation: {1}"
+          }
+        }
+      }
+    },
     "assistant.stock.empty" : {
       "localizations" : {
         "de" : {
@@ -5778,6 +5858,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Which task? Give the short reference or a title excerpt."
+          }
+        }
+      }
+    },
+    "assistant.tool.change_stock.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt: buchen, bestand_setzen, korb, projekt, anlegen, aendern, status, loeschen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposes a change in the Stash that the user confirms with Yes: book, set stock, basket, project, create, update, status, delete."
+          }
+        }
+      }
+    },
+    "assistant.tool.change_stock.param.aktion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "buchen | bestand_setzen | korb | projekt | anlegen | aendern | status | loeschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "buchen | bestand_setzen | korb | projekt | anlegen | aendern | status | loeschen"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_stock.param.felder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "anlegen, aendern: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, tags, ean, produktlink, nachbestelllink, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "anlegen, aendern: field=value; field=value. Fields: name, container, kategorie, unterkategorie, einheit, hersteller, typ, tags, ean, produktlink, nachbestelllink, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_stock.param.menge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "buchen: Änderung mit Vorzeichen, z. B. -2; bestand_setzen: neuer Bestand; korb, projekt, anlegen: Anzahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "buchen: signed change, e.g. -2; bestand_setzen: new stock; korb, projekt, anlegen: count"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_stock.param.position" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Positionsnummer des Artikels (nicht bei anlegen)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position number of the item (not for anlegen)"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_stock.param.ziel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "korb: Name des Korbs; projekt: Name oder Nummer des Projekts; status: entwurf, aktiv, gesperrt oder archiviert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "korb: basket name; projekt: project name or number; status: entwurf, aktiv, gesperrt or archiviert"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_stock.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- change_stock: Für jede Änderung im Stash, die der Nutzer will, eine Karte vorschlagen. Er bestätigt mit Ja, ändert oder bricht ab. Mehrere Änderungen = mehrere Aufrufe. Nichts ist ausgeführt, bevor er Ja klickt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- change_stock: For every change in the Stash the user wants, propose a card. The user confirms with Yes, changes or cancels. Several changes = several calls. Nothing is carried out before the user clicks Yes."
           }
         }
       }
@@ -22836,6 +23028,70 @@
         }
       }
     },
+    "shell.assistantCard.cancel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "shell.assistantCard.cancelled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgebrochen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
+          }
+        }
+      }
+    },
+    "shell.assistantCard.confirm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        }
+      }
+    },
+    "shell.assistantCard.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigt · {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done · {1}"
+          }
+        }
+      }
+    },
     "shell.assistantCard.estimateRange" : {
       "localizations" : {
         "de" : {
@@ -22848,6 +23104,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} – {2} € net"
+          }
+        }
+      }
+    },
+    "shell.assistantCard.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht ausgeführt · {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not carried out · {1}"
           }
         }
       }
@@ -22964,6 +23236,22 @@
         }
       }
     },
+    "shell.assistantCard.kind.stock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stock"
+          }
+        }
+      }
+    },
     "shell.assistantCard.kind.task" : {
       "localizations" : {
         "de" : {
@@ -22992,6 +23280,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The assistant is turned off."
+          }
+        }
+      }
+    },
+    "shell.assistantCard.revise" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
           }
         }
       }

@@ -133,7 +133,7 @@ final class Assembly {
             memory: MemoryStore(database: database, userID: person.id), log: IntegrationLogStore(database: database))
         self.conversationEngine = conversationEngine
         conversation = ChatState(chat: chatStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
-                                 usage: UsageState(store: usageStore))
+                                 usage: UsageState(store: usageStore), stock: stash.map(StashStockAdapter.init))
         refreshContacts()
     }
 
@@ -261,7 +261,8 @@ struct ToolShelf {
         ] + (stock.map { stock in
             [SearchStockTool(stock: stock), LowStockTool(stock: stock), StockItemTool(stock: stock), StockLinksTool(stock: stock),
              StockCompareTool(stock: stock), StockReorderTool(stock: stock, files: stockFiles), StockProjectsTool(stock: stock),
-             StockPlanTool(stock: stock, files: stockFiles), ProposeProjectTool(stock: stock, files: stockFiles), ShowStockTool(stock: stock)]
+             StockPlanTool(stock: stock, files: stockFiles), ProposeProjectTool(stock: stock, files: stockFiles),
+             ShowStockTool(stock: stock), ChangeStockTool(stock: stock)]
         } ?? [])
     }
 

@@ -1,0 +1,46 @@
+import Foundation
+
+public struct StockChange: Codable, Sendable, Equatable, Identifiable {
+    public enum Kind: String, Codable, Sendable, CaseIterable {
+        case book = "buchen"
+        case setStock = "bestand_setzen"
+        case basket = "korb"
+        case project = "projekt"
+        case create = "anlegen"
+        case update = "aendern"
+        case status
+        case delete = "loeschen"
+    }
+
+    public enum State: String, Codable, Sendable {
+        case pending, done, cancelled, failed
+    }
+
+    public var id: UUID
+    public var kind: Kind
+    public var position: Int?
+    public var amount: Int?
+    public var target: String
+    public var fields: [String: String]
+    public var title: String
+    public var state: State
+    public var outcome: String?
+
+    public init(id: UUID = UUID(), kind: Kind, position: Int?, amount: Int?, target: String, fields: [String: String],
+                title: String, state: State = .pending, outcome: String? = nil) {
+        self.id = id
+        self.kind = kind
+        self.position = position
+        self.amount = amount
+        self.target = target
+        self.fields = fields
+        self.title = title
+        self.state = state
+        self.outcome = outcome
+    }
+}
+
+public enum StockChangeOutcome: Sendable, Equatable {
+    case done(String)
+    case failed(String)
+}

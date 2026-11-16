@@ -68,6 +68,7 @@ public enum ContentBlock: Codable, Sendable, Equatable {
     case appointmentDraft(AppointmentDraft)
     case cartDraft(CartDraft)
     case fileDraft(FileDraft)
+    case stockChange(StockChange)
     case image(AttachmentRef)
     case document(AttachmentRef)
     case unreadable
@@ -118,6 +119,7 @@ public enum TurnBlock: Equatable, Sendable {
     case estimate(minNet: Double, maxNet: Double)
     case breakdown(lines: Int)
     case file(String)
+    case stockChange(StockChange)
     case unreadable
 
     var isFile: Bool {

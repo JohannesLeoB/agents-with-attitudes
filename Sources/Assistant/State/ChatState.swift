@@ -25,14 +25,16 @@ public final class ChatState {
     public private(set) var availableCategories: Set<PrivacyCategory> = []
     @ObservationIgnored private var cleared: [Message] = []
     public let usage: UsageState?
+    @ObservationIgnored private let stock: (any StockActPort)?
     @ObservationIgnored private let chat: any ChatPort
     @ObservationIgnored private let engine: ConversationEngine
     @ObservationIgnored private let attachments: any AttachmentPort
     @ObservationIgnored private let privacy: any PrivacyPort
 
     public init(chat: any ChatPort, engine: ConversationEngine, attachments: any AttachmentPort, privacy: any PrivacyPort,
-                usage: UsageState? = nil) {
+                usage: UsageState? = nil, stock: (any StockActPort)? = nil) {
         self.usage = usage
+        self.stock = stock
         self.chat = chat
         self.engine = engine
         self.attachments = attachments
@@ -99,6 +101,48 @@ public final class ChatState {
             return false
         }
         return await run(question.text, files: ThreadEngine.attachments(question), choices: choices, profile: profile)
+    }
+
+    public func confirm(_ change: StockChange) async {
+        guard change.state == .pending, let stock else { return }
+        var settled = change
+        switch await stock.perform(change) {
+        case .done(let text):
+            settled.state = .done
+            settled.outcome = text
+        case .failed(let text):
+            settled.state = .failed
+            settled.outcome = text
+        }
+        replace(settled)
+    }
+
+    public func cancel(_ change: StockChange) {
+        guard change.state == .pending else { return }
+        var settled = change
+        settled.state = .cancelled
+        replace(settled)
+    }
+
+    public func revise(_ change: StockChange) {
+        cancel(change)
+        draft = "\(change.title) \u{2013} bitte so ändern: "
+    }
+
+    private func replace(_ change: StockChange) {
+        for message in chat.messages(for: scope) {
+            guard message.blocks.contains(where: { if case .stockChange(let held) = $0 { held.id == change.id } else { false } }) else { continue }
+            let blocks = message.blocks.map { block -> ContentBlock in
+                if case .stockChange(let held) = block, held.id == change.id { return .stockChange(change) }
+                return block
+            }
+            do {
+                try chat.updateAssistantTurn(id: message.id, blocks: blocks, status: message.status, in: scope)
+            } catch {
+                Log.failure("ChatUnsaved", detail: String(describing: error))
+            }
+            return
+        }
     }
 
     public func stop() {

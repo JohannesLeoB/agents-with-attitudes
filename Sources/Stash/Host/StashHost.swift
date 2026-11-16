@@ -351,6 +351,106 @@ extension StashHost {
     }
 }
 
+public enum StashChange: Sendable, Equatable {
+    case book(position: Int, delta: Int)
+    case setStock(position: Int, to: Int)
+    case basket(position: Int, quantity: Int, name: String)
+    case project(position: Int, quantity: Int, name: String)
+    case create(fields: [String: String], quantity: Int?)
+    case update(position: Int, fields: [String: String])
+    case status(position: Int, to: String)
+    case delete(position: Int)
+}
+
+extension StashHost {
+    public func perform(_ change: StashChange) -> Result<String, StashChangeFailure> {
+        do {
+            let text = try apply(change)
+            app.notify("Assistent: \(text)")
+            return .success(text)
+        } catch {
+            return .failure(StashChangeFailure(text: error.localizedDescription))
+        }
+    }
+
+    private func item(_ position: Int) throws -> Item {
+        let found = (try? context.fetch(FetchDescriptor<Item>(predicate: #Predicate { $0.position == position }))) ?? []
+        guard let item = found.first else { throw StashError.invalid("Pos \(position) gibt es nicht.") }
+        return item
+    }
+
+    private func apply(_ change: StashChange) throws -> String {
+        switch change {
+        case .book(let position, let delta):
+            let item = try item(position)
+            try StockEngine.adjust(item, by: delta, text: "Assistent", context: context)
+            return "Pos \(position) \(delta > 0 ? "+" : "")\(delta) \(item.unit), jetzt \(item.quantity)"
+        case .setStock(let position, let target):
+            let item = try item(position)
+            try StockEngine.set(item, to: target, text: "Assistent", context: context)
+            return "Pos \(position) auf \(item.quantity) \(item.unit) gesetzt"
+        case .basket(let position, let quantity, let name):
+            let item = try item(position)
+            let title = name.isEmpty ? "Assistent" : name
+            let baskets = (try? context.fetch(FetchDescriptor<Basket>())) ?? []
+            let basket = baskets.first { $0.name.localizedCaseInsensitiveCompare(title) == .orderedSame } ?? {
+                let fresh = Basket(name: title)
+                context.insert(fresh)
+                return fresh
+            }()
+            BasketActions.add(item, to: basket, qty: max(1, quantity), context: context)
+            return "Pos \(position) \(max(1, quantity))\u{00D7} in Korb \(basket.name)"
+        case .project(let position, let quantity, let name):
+            _ = try item(position)
+            let projects = (try? context.fetch(FetchDescriptor<Project>())) ?? []
+            let wanted = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            let project = projects.first { $0.name.localizedCaseInsensitiveCompare(wanted) == .orderedSame || $0.number == wanted } ?? {
+                let fresh = Project(name: wanted)
+                context.insert(fresh)
+                return fresh
+            }()
+            let lines = (try? context.fetch(FetchDescriptor<ProjectLine>())) ?? []
+            try ProjectEngine.addItem(to: project, position: position, qty: max(1, quantity), lines: lines, context: context)
+            try context.save()
+            return "Pos \(position) \(max(1, quantity))\u{00D7} ins Projekt \(project.name)"
+        case .create(let fields, let quantity):
+            let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
+            let item = Item(position: (items.map(\.position).max() ?? 0) + 1)
+            item.status = .active
+            item.container = items.last?.container ?? ""
+            try StashFieldEngine.write(fields, to: item)
+            item.quantity = max(0, quantity ?? 0)
+            context.insert(item)
+            try context.save()
+            app.select(item.position)
+            return "Pos \(item.position) \(item.name) angelegt"
+        case .update(let position, let fields):
+            let item = try item(position)
+            try StashFieldEngine.write(fields, to: item)
+            try context.save()
+            return "Pos \(position) geändert: " + fields.keys.sorted().joined(separator: ", ")
+        case .status(let position, let raw):
+            let item = try item(position)
+            guard let status = ItemStatus.allCases.first(where: {
+                $0.rawValue == raw.lowercased() || $0.title.lowercased() == raw.lowercased()
+            }) else { throw StashError.invalid("Status \(raw) gibt es nicht.") }
+            item.status = status
+            try context.save()
+            return "Pos \(position): \(status.title)"
+        case .delete(let position):
+            let item = try item(position)
+            let name = item.name
+            if !item.status.allowsDelete { item.status = .archived }
+            ItemActions.delete(item, context: context, app: app)
+            return "Pos \(position) \(name) gelöscht"
+        }
+    }
+}
+
+public struct StashChangeFailure: Error, Sendable, Equatable {
+    public let text: String
+}
+
 extension StashHost {
     public func show(positions: [Int]) -> Int {
         let known = Set(((try? context.fetch(FetchDescriptor<Item>())) ?? []).map(\.position))

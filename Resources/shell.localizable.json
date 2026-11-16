@@ -61,6 +61,34 @@
    "de": "Nicht lesbar",
    "en": "Unreadable"
   },
+  "shell.assistantCard.kind.stock": {
+   "de": "Bestand",
+   "en": "Stock"
+  },
+  "shell.assistantCard.confirm": {
+   "de": "Ja",
+   "en": "Yes"
+  },
+  "shell.assistantCard.revise": {
+   "de": "Ändern",
+   "en": "Change"
+  },
+  "shell.assistantCard.cancel": {
+   "de": "Abbrechen",
+   "en": "Cancel"
+  },
+  "shell.assistantCard.done": {
+   "de": "Erledigt · {1}",
+   "en": "Done · {1}"
+  },
+  "shell.assistantCard.cancelled": {
+   "de": "Abgebrochen",
+   "en": "Cancelled"
+  },
+  "shell.assistantCard.failed": {
+   "de": "Nicht ausgeführt · {1}",
+   "en": "Not carried out · {1}"
+  },
   "shell.assistantInput.field": {
    "de": "Frage stellen …",
    "en": "Ask a question …"

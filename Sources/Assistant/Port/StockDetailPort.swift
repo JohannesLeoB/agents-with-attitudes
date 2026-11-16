@@ -69,4 +69,8 @@ public protocol StockViewPort: Sendable {
     func show(positions: [Int]) async -> Int
 }
 
-public protocol StashStockPort: StockSearchPort, StockDetailPort, StockPlanPort, StockViewPort {}
+public protocol StockActPort: Sendable {
+    func perform(_ change: StockChange) async -> StockChangeOutcome
+}
+
+public protocol StashStockPort: StockSearchPort, StockDetailPort, StockPlanPort, StockViewPort, StockActPort {}

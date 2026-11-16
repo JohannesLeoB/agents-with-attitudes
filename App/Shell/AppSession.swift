@@ -219,6 +219,14 @@ extension AppSession {
         Task { answered(await conversation.send(choices: choices, profile: profile)) }
     }
 
+    func decideStock(_ change: StockChange, _ decision: StockDecision) {
+        switch decision {
+        case .confirm: Task { await conversation.confirm(change) }
+        case .revise: conversation.revise(change)
+        case .cancel: conversation.cancel(change)
+        }
+    }
+
     func retryAssistant() {
         let conversation = conversation
         let choices = settings.privacy
