@@ -391,6 +391,7 @@ struct AttachmentRow: View {
     let card: OpenMessage
     let row: AttachmentEntry
     @State private var hovering = false
+    @State private var opening = false
     @State private var anchor = AnchorBox()
 
     var body: some View {
@@ -420,6 +421,23 @@ struct AttachmentRow: View {
         .background(AnchorMarker(box: anchor))
         .onHover { hovering = $0 }
         .onTapGesture { menu() }
+        .eventMonitor(.keyDown, active: hovering) { sample in togglePreview(sample) }
+    }
+
+    private func togglePreview(_ sample: EventSample) -> Bool {
+        let event = sample.event
+        guard event.charactersIgnoringModifiers == AttachmentPreview.toggleKey,
+              event.modifierFlags.intersection([.command, .control, .option]).isEmpty,
+              !(event.window?.firstResponder is NSText) else { return false }
+        if event.isARepeat || opening || AttachmentPreview.shared.close() { return true }
+        opening = true
+        run { data in
+            opening = false
+            return AttachmentPreview.show(data, name: row.name)
+        } failed: {
+            opening = false
+        }
+        return true
     }
 
     private func menu() {
@@ -437,20 +455,21 @@ struct AttachmentRow: View {
         anchor.showMenu(entries)
     }
 
-    private func run(_ work: @escaping @MainActor (Data) -> Bool) {
+    private func run(_ work: @escaping @MainActor (Data) -> Bool, failed: @escaping @MainActor () -> Void = {}) {
         let inbox = session.inbox
         let id = card.id
         let attachment = row.id
         Task {
-            guard let data = await inbox.attachmentData(id, attachmentID: attachment) else { return }
+            guard let data = await inbox.attachmentData(id, attachmentID: attachment) else { return failed() }
             if !work(data) { inbox.announce(.attachmentFailed) }
         }
     }
 }
 
 @MainActor
-final class AttachmentPreview: NSObject, @preconcurrency QLPreviewPanelDataSource {
+final class AttachmentPreview: NSObject, @preconcurrency QLPreviewPanelDataSource, @preconcurrency QLPreviewPanelDelegate {
     static let shared = AttachmentPreview()
+    static let toggleKey = " "
     static let root = FileManager.default.temporaryDirectory.appendingPathComponent("AttachmentPreview", isDirectory: true)
     private var file: URL?
 
@@ -468,6 +487,7 @@ final class AttachmentPreview: NSObject, @preconcurrency QLPreviewPanelDataSourc
         shared.file = url
         guard let panel = QLPreviewPanel.shared() else { return false }
         panel.dataSource = shared
+        panel.delegate = shared
         panel.reloadData()
         panel.makeKeyAndOrderFront(nil)
         return true
@@ -479,6 +499,17 @@ final class AttachmentPreview: NSObject, @preconcurrency QLPreviewPanelDataSourc
 
     func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> (any QLPreviewItem)! {
         file.map { $0 as NSURL }
+    }
+
+    func previewPanel(_ panel: QLPreviewPanel!, handle event: NSEvent!) -> Bool {
+        guard event.type == .keyDown, event.charactersIgnoringModifiers == Self.toggleKey else { return false }
+        return close()
+    }
+
+    func close() -> Bool {
+        guard QLPreviewPanel.sharedPreviewPanelExists(), let panel = QLPreviewPanel.shared(), panel.isVisible else { return false }
+        panel.orderOut(nil)
+        return true
     }
 
     func discard() {
