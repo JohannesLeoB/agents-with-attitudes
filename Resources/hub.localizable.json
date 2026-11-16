@@ -937,6 +937,42 @@
    "de": "Version, Build, Datenbank",
    "en": "Version, build, database"
   },
+  "settings.section.datasets": {
+   "de": "Datensätze",
+   "en": "Datasets"
+  },
+  "settings.section.datasets.detail": {
+   "de": "Bestände im Stash, je mit eigenem Speicher",
+   "en": "Stash datasets, each with its own store"
+  },
+  "settings.datasets.add": {
+   "de": "Neuer Datensatz",
+   "en": "New dataset"
+  },
+  "settings.datasets.current": {
+   "de": "Geöffnet",
+   "en": "Open"
+  },
+  "settings.datasets.name": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "settings.datasets.none": {
+   "de": "Der Stash ist nicht verfügbar.",
+   "en": "The stash is not available."
+  },
+  "settings.datasets.open": {
+   "de": "Öffnen",
+   "en": "Open"
+  },
+  "settings.datasets.remove": {
+   "de": "Entfernen",
+   "en": "Remove"
+  },
+  "settings.datasets.remove.question": {
+   "de": "Entfernen? Speicher und Bilder wandern in den Ordner „Entfernt“.",
+   "en": "Remove? Store and images move to the “Entfernt” folder."
+  },
   "settings.section.templates": {
    "de": "Vorlagen",
    "en": "Templates"

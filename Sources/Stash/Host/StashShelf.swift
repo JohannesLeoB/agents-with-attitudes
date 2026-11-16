@@ -69,6 +69,15 @@ public final class StashShelf {
         store.save(datasets)
     }
 
+    public func remove(_ id: String) {
+        guard id != StashDataset.first.id, let dataset = datasets.first(where: { $0.id == id }) else { return }
+        if currentID == id { choose(StashDataset.first.id) }
+        hosts[id] = nil
+        datasets.removeAll { $0.id == id }
+        store.save(datasets)
+        DatasetStore.shelve(dataset)
+    }
+
     private func host(for id: String) throws -> StashHost {
         if let host = hosts[id] { return host }
         guard let dataset = datasets.first(where: { $0.id == id }) else { throw CocoaError(.fileNoSuchFile) }

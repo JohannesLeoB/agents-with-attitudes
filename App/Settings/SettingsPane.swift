@@ -5,6 +5,7 @@ import Google
 import Hub
 import Mail
 import Shell
+import Stash
 import SwiftUI
 
 @MainActor
@@ -48,7 +49,7 @@ extension SettingsPane {
             state: assembly.settings, catalog: assembly.catalog, setup: assembly.connections.setup, rules: assembly.connections.rules,
             keychain: assembly.keychain, flow: flow, privacy: AssistantPrivacy(store: assembly.privacyStore), inbox: inbox, desk: desk,
             conversation: assembly.conversation, tiles: TileFocus(), access: assembly.connections.access,
-            roots: DriveRootStore(settings: assembly.settingStore), clearCache: { assembly.reshelve() }))
+            roots: DriveRootStore(settings: assembly.settingStore), stash: assembly.stash, clearCache: { assembly.reshelve() }))
     }
 }
 
@@ -192,6 +193,7 @@ struct SettingsContext {
     let tiles: TileFocus
     let access: any AccessPort
     let roots: DriveRootStore
+    let stash: StashShelf?
     let clearCache: () -> Void
 
     var readings: [IntegrationReading] { IntegrationReadEngine.readAll(catalog, setup: setup, rules: rules) }

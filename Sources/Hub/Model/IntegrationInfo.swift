@@ -170,6 +170,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     case companyData
     case folders
     case templates
+    case datasets
     case keyInventory
     case contacts
     case privacy
@@ -182,7 +183,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .identity, .appearance: .me
         case .companyData: .company
-        case .folders, .templates: .folders
+        case .folders, .templates, .datasets: .folders
         case .keyInventory, .contacts: .connections
         case .privacy, .system, .imprint: .protection
         }

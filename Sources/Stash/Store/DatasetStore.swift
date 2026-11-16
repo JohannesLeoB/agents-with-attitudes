@@ -26,6 +26,18 @@ struct DatasetStore {
         return StashDataset(id: String(id), name: name, mark: StashDataset.mark(of: name), store: "Datensatz-\(id).store")
     }
 
+    static func shelve(_ dataset: StashDataset, in root: URL = AppPaths.supportDir) {
+        let shelf = root.appendingPathComponent("Entfernt", isDirectory: true)
+            .appendingPathComponent(dataset.id + "-" + String(Int(Date().timeIntervalSince1970)), isDirectory: true)
+        try? FileManager.default.createDirectory(at: shelf, withIntermediateDirectories: true)
+        let names = [dataset.store, dataset.store + "-shm", dataset.store + "-wal", dataset.images]
+        for name in names {
+            let source = root.appendingPathComponent(name)
+            guard FileManager.default.fileExists(atPath: source.path) else { continue }
+            try? FileManager.default.moveItem(at: source, to: shelf.appendingPathComponent(name))
+        }
+    }
+
     static func freeName(_ base: String, existing: [StashDataset]) -> String {
         let names = Set(existing.map(\.name))
         var number = existing.count + 1

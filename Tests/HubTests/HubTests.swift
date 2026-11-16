@@ -1783,7 +1783,7 @@ final class HubTests: XCTestCase {
         state.select(.folders, showing: nil)
         XCTAssertEqual(state.group, .folders)
         XCTAssertNil(state.front)
-        XCTAssertEqual(SettingsGroup.folders.sections, [.folders, .templates])
+        XCTAssertEqual(SettingsGroup.folders.sections, [.folders, .templates, .datasets])
         state.notify("settings.toast.copied", name: "n")
         XCTAssertEqual([state.toast, state.toastName], ["settings.toast.copied", "n"])
         let serial = state.toastSerial
