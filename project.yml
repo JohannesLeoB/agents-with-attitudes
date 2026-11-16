@@ -72,6 +72,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johannesleoberger.alfaos
         ALFA_DISPLAY_NAME: alfa_os
+        ALFA_URL_SCHEME: alfaos
         INFOPLIST_FILE: Resources/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 Johannes Leo Berger"

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct OverviewView: View {
+    @Environment(AppState.self) private var app
     let items: [Item]
     let relationCount: Int
     var basketCount: Int = 0
@@ -17,7 +18,7 @@ struct OverviewView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("DIY Stash").font(.alfa(28, weight: Tok.Weight.light)).foregroundStyle(Tok.C.ink)
+                Text(app.datasetName).font(.alfa(28, weight: Tok.Weight.light)).foregroundStyle(Tok.C.ink)
 
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 10) {
                     statCard("Positionen", "\(items.count)", "number")

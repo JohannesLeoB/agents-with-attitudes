@@ -15,6 +15,7 @@ public final class StashHost {
 
     public init(dataset: StashDataset) throws {
         self.dataset = dataset
+        app.datasetName = dataset.name
         let storeURL = AppPaths.supportDir.appendingPathComponent(dataset.store)
         StashSettings.migrate()
         DiagnosticsRelay.shared.attach(DiagnosticsStore(url: AppPaths.diagnosticsURL))
@@ -37,6 +38,8 @@ public final class StashHost {
     public func trailing() -> AnyView { AnyView(StashTrailing().environment(app).modelContainer(container)) }
 
     public var title: String { dataset.name }
+
+    func rename(_ name: String) { app.datasetName = name }
 
     func failSave(_ error: Error) { app.fail(error, title: "Speichern fehlgeschlagen") }
 

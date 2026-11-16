@@ -25,6 +25,7 @@ public final class StashShelf {
         hosts[StashDataset.first.id] = try StashHost(dataset: loaded[0])
         if currentID != StashDataset.first.id, (try? host(for: currentID)) == nil { currentID = StashDataset.first.id }
         ImageStore.use(dataset)
+        AttachmentStore.use(dataset)
         DiagnosticsRelay.shared.onSaveFailure { [weak self] error in
             Task { @MainActor in self?.current.failSave(error) }
         }
@@ -43,6 +44,7 @@ public final class StashShelf {
         currentID = id
         defaults.set(id, forKey: Self.currentKey)
         ImageStore.use(dataset)
+        AttachmentStore.use(dataset)
     }
 
     public func clearPicked() {
@@ -67,6 +69,7 @@ public final class StashShelf {
         datasets[index].name = trimmed
         datasets[index].mark = StashDataset.mark(of: trimmed)
         store.save(datasets)
+        hosts[id]?.rename(trimmed)
     }
 
     public func remove(_ id: String) {

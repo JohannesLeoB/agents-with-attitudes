@@ -30,7 +30,7 @@ struct DatasetStore {
         let shelf = root.appendingPathComponent("Entfernt", isDirectory: true)
             .appendingPathComponent(dataset.id + "-" + String(Int(Date().timeIntervalSince1970)), isDirectory: true)
         try? FileManager.default.createDirectory(at: shelf, withIntermediateDirectories: true)
-        let names = [dataset.store, dataset.store + "-shm", dataset.store + "-wal", dataset.images]
+        let names = [dataset.store, dataset.store + "-shm", dataset.store + "-wal", dataset.images, dataset.attachments]
         for name in names {
             let source = root.appendingPathComponent(name)
             guard FileManager.default.fileExists(atPath: source.path) else { continue }

@@ -56,6 +56,7 @@ struct AlertMessage: Identifiable {
 @MainActor
 @Observable
 final class AppState {
+    var datasetName = StashDataset.first.name
     var workspace: Workspace = .items(.all)
     var selectedPosition: Int?
     var search = ""
