@@ -1,0 +1,41 @@
+# Kassette
+
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: Idee. Zuordnungs-Assistent gebaut („Neuer Datensatz aus Quelle“).
+
+## Ziel
+
+Daten, Bilder und Dokumente wandern als ein Paket zwischen Menschen, KIs und alfa_os, ohne dass jemand Spalten neu zuordnen muss.
+
+## Was gilt
+
+- Eine Kassette ist ein ZIP aus Daten (CSV oder JSON), Bildern, Dokumenten und einem Beipackzettel.
+- Der Beipackzettel heißt `kassette.json`. Er enthält das Quellprofil (welche Spalte welche Rolle hat), die Packs und die Version.
+- Ein fremdes ZIP ist eine Kassette ohne Beipackzettel.
+- Kassetten bringen nur Daten, nie Code. Regeln stehen als kleine Ausdrücke wie `menge < mindest`; die App wertet sie aus.
+
+## Einlesen
+
+- Ohne Beipackzettel führt der Zuordnungs-Assistent: Quelle lesen, Spalten den Rollen zuordnen, Vorschau, Einlesen in einen neuen Datensatz.
+- Jede Zuordnung trägt einen Sicherheitspunkt: sicher, wahrscheinlich oder geraten.
+- Der Assistent schreibt am Ende den Beipackzettel; das Quellprofil wird gespeichert.
+- Mit Beipackzettel liest die App ohne Fragen ein.
+
+## Ausgeben
+
+- Der Export packt Daten, Bilder und Beipackzettel wieder als Kassette.
+
+## Schnittstelle
+
+- Die Schnittstelle ist das Dateiformat. Fremde KIs (Gemini, Haus-KIs von Anbietern) erzeugen Kassetten nach einer Anleitung, die alfa_os ausgibt (siehe [pack.md](pack.md)).
+
+## Fertig wenn
+
+- Ein ZIP ohne Beipackzettel wird über den Zuordnungs-Assistenten eingelesen und hinterlässt einen Beipackzettel.
+- Dieselbe Kassette liest beim zweiten Mal ohne Fragen ein.
+- Eine Kassette aus Export und erneutem Einlesen ergibt dieselben Zeilen (siehe [herkunft.md](herkunft.md)).
+- Ein Ausdruck in einer Kassette wird nur als Ausdruck ausgewertet; ausführbarer Inhalt wird nicht gestartet.
+
+## Nicht
+
+- Kein Code in Kassetten.
+- Kein stilles Raten: Geratene Zuordnungen sind sichtbar.
