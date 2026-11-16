@@ -102,7 +102,11 @@ private struct StackRow: View {
         .contentShape(Rectangle())
         .rowBackground(selected: selected, hovering: hovering)
         .onHover { hovering = $0 }
-        .onTapGesture { app.select(item.position) }
+        .onTapGesture {
+            app.select(item.position)
+            app.reveal(false)
+        }
+        .simultaneousGesture(TapGesture(count: 2).onEnded { app.reveal(true) })
         .accessibilityAddTraits(.isButton)
         .itemDraggable(item)
     }

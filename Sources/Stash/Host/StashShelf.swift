@@ -5,7 +5,10 @@ import Observation
 public final class StashShelf {
     public private(set) var datasets: [StashDataset]
     public private(set) var currentID: String
-    @ObservationIgnored private var hosts: [String: StashHost] = [:]
+    @ObservationIgnored private var hosts: [String: StashHost] = [:] {
+        didSet { for host in hosts.values { host.app.reveal = { [weak self] in self?.reveal($0) } } }
+    }
+    @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
     @ObservationIgnored private let store: DatasetStore
     @ObservationIgnored private let defaults: UserDefaults
 

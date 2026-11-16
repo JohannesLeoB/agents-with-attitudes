@@ -10,7 +10,11 @@ struct ItemTilesView: View {
                       spacing: Tok.Space.step12) {
                 ForEach(items) { item in
                     ItemTile(item: item, selected: app.selectedPosition == item.position)
-                        .onTapGesture { app.select(item.position) }
+                        .onTapGesture {
+                            app.select(item.position)
+                            app.reveal(false)
+                        }
+                        .simultaneousGesture(TapGesture(count: 2).onEnded { app.reveal(true) })
                         .accessibilityAddTraits(.isButton)
                         .itemDraggable(item)
                 }

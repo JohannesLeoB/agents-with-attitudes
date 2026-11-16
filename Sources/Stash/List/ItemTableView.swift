@@ -13,7 +13,10 @@ struct ItemTableView: View {
     private var selection: Binding<PersistentIdentifier?> {
         Binding(
             get: { items.first { $0.position == app.selectedPosition }?.persistentModelID },
-            set: { id in app.select(items.first { $0.persistentModelID == id }?.position) }
+            set: { id in
+                app.select(items.first { $0.persistentModelID == id }?.position)
+                app.reveal(false)
+            }
         )
     }
 
@@ -71,6 +74,7 @@ struct ItemTableView: View {
             .customizationID("ean")
             .defaultVisibility(.hidden)
         }
+        .contextMenu(forSelectionType: PersistentIdentifier.self, menu: { _ in EmptyView() }, primaryAction: { _ in app.reveal(true) })
         .scrollContentBackground(.hidden)
         .font(.alfaBody)
     }

@@ -45,7 +45,10 @@ final class AppSession {
         shelved = connectedInlets
         panes["mail"] = InboxPane(session: self)
         panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk)
-        if let shelf = assembly.stash { panes["stash"] = StashPane(shelf: shelf) }
+        if let shelf = assembly.stash {
+            panes["stash"] = StashPane(shelf: shelf)
+            shelf.reveal = { [desk] strong in strong ? desk.unfold(.trailing) : desk.reveal(.trailing) }
+        }
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         lock.launch()
     }

@@ -57,6 +57,7 @@ struct AlertMessage: Identifiable {
 @Observable
 final class AppState {
     var datasetName = StashDataset.first.name
+    @ObservationIgnored var reveal: (Bool) -> Void = { _ in }
     var workspace: Workspace = .items(.all)
     var selectedPosition: Int?
     var search = ""
