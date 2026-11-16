@@ -38,6 +38,8 @@ public final class StashHost {
 
     public func trailing() -> AnyView { AnyView(StashTrailing().environment(app).modelContainer(container)) }
 
+    public func floating() -> AnyView { AnyView(FloatingTileView().environment(app).modelContainer(container)) }
+
     public var title: String { dataset.name }
 
     func rename(_ name: String) { app.datasetName = name }

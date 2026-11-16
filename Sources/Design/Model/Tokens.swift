@@ -132,6 +132,12 @@ public enum Tokens {
         public static let mailLaneMinimumLeft = 224.0
         public static let profileFactMinWidth = 140.0
         public static let hintMaxWidth = 240.0
+        public static let dragStart = 4.0
+        public static let dropEnter = 6.0
+        public static let dropExit = 26.0
+        public static let reorderReachEnter = 140.0
+        public static let reorderReachExit = 170.0
+        public static let reorderStickiness = 28.0
     }
     public enum Spacing {
         public static let step2 = 2.0
@@ -234,6 +240,7 @@ public enum Tokens {
         public static let switchGhostFade = 0.32
         public static let switchContentFade = 0.52
         public static let glassDelay = 0.04
+        public static let springLoad = 0.7
     }
     public enum Easing {
         public static let standard = CubicBezier(x1: 0.2, y1: 0.8, x2: 0.2, y2: 1.0)
@@ -295,6 +302,7 @@ public enum Tokens {
         public static let disabled = 0.4
         public static let hoverDim = 0.88
         public static let overviewOther = 0.55
+        public static let dragGhost = 0.3
     }
     public enum Confirm {
         public static let eraseEdge = 0.2
@@ -322,6 +330,7 @@ public enum Tokens {
         public static let switchGlass = 30
         public static let hint = 40
         public static let lockScreen = 40
+        public static let drag = 8
     }
     public enum Tracking {
         public static let control = 0.01
@@ -335,10 +344,16 @@ public enum Tokens {
         public static let pressStrong = 0.92
         public static let overviewHot = 1.012
         public static let overviewOther = 0.988
+        public static let dragLift = 1.02
+        public static let dragOverTarget = 0.42
+        public static let dropTarget = 1.02
     }
     public enum Ratio {
         public static let imageTile = 1.3333
         public static let fieldValueMax = 0.6
+        public static let dragTether = 0.3
+        public static let tempoCalm = 1.35
+        public static let tempoBrisk = 0.75
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)
@@ -357,6 +372,13 @@ public enum Tokens {
         public static let fold = Timing(duration: Duration.fold, delay: 0.0, easing: Easing.fold)
         public static let deckClose = Timing(duration: Duration.deckClose, delay: 0.0, easing: Easing.deckClose)
         public static let deckOpen = Timing(duration: Duration.deckOpen, delay: 0.0, easing: Easing.deckOpen)
+    }
+    public enum Spring {
+        public static let follow = SpringMotion(response: 0.06, dampingFraction: 1.0)
+        public static let near = SpringMotion(response: 0.34, dampingFraction: 1.0)
+        public static let drop = SpringMotion(response: 0.4, dampingFraction: 1.0)
+        public static let target = SpringMotion(response: 0.26, dampingFraction: 1.0)
+        public static let lift = SpringMotion(response: 0.26, dampingFraction: 1.0)
     }
     public enum Component {
         public static let laneRadius = Radius.lane
@@ -406,6 +428,16 @@ public struct Timing: Sendable, Equatable {
     public let duration: Double
     public let delay: Double
     public let easing: CubicBezier
+}
+
+public struct SpringMotion: Sendable, Equatable {
+    public let response: Double
+    public let dampingFraction: Double
+
+    public init(response: Double, dampingFraction: Double) {
+        self.response = response
+        self.dampingFraction = dampingFraction
+    }
 }
 
 public struct StackStep: Sendable, Equatable {

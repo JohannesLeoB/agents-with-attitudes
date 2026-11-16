@@ -155,6 +155,10 @@ def transition(source, value):
         reference(source, value["timingFunction"], lambda v: "CubicBezier(x1: %s, y1: %s, x2: %s, y2: %s)" % tuple(num(c) for c in v)))
 
 
+def spring(value):
+    return "SpringMotion(response: %s, dampingFraction: %s)" % (num(seconds(value["response"])), num(value["dampingFraction"]))
+
+
 def surface_file(source):
     out = ["public enum Surface {"]
     for key, leaf in flatten(source["surface"]):
@@ -195,12 +199,18 @@ def tokens_file(source):
     out += numeric_block("Ratio", source["ratio"])
     out += scalar_block("TextStyle", source["typography"]["textStyle"], lambda l: text_style(source, l["$value"]))
     out += scalar_block("Transition", source["motion"]["transition"], lambda l: transition(source, l["$value"]))
+    out += scalar_block("Spring", source["motion"]["spring"], lambda l: spring(l["$value"]))
     out += component_block(source["component"])
     out.append("}")
     out += ["", "public struct TypeStyle: Sendable, Equatable {", "%spublic let size: Double" % INDENT, "%spublic let weight: Int" % INDENT,
             "%spublic let tracking: Double" % INDENT, "%spublic let lineHeight: Double" % INDENT, "}"]
     out += ["", "public struct Timing: Sendable, Equatable {", "%spublic let duration: Double" % INDENT,
             "%spublic let delay: Double" % INDENT, "%spublic let easing: CubicBezier" % INDENT, "}"]
+    out += ["", "public struct SpringMotion: Sendable, Equatable {", "%spublic let response: Double" % INDENT,
+            "%spublic let dampingFraction: Double" % INDENT, "",
+            "%spublic init(response: Double, dampingFraction: Double) {" % INDENT,
+            "%s%sself.response = response" % (INDENT, INDENT), "%s%sself.dampingFraction = dampingFraction" % (INDENT, INDENT),
+            "%s}" % INDENT, "}"]
     out += ["", "public struct StackStep: Sendable, Equatable {", "%spublic let surface: ColorValue" % INDENT,
             "%spublic let ink: ColorValue" % INDENT, "}", "", "public extension Tokens {"]
     for mode in ("light", "dark"):
@@ -372,6 +382,10 @@ def css_value(kind, value, themed):
 def css_leaves(node, path, themed):
     if is_leaf(node):
         kind = node.get("$type", "")
+        if kind == "spring":
+            yield css_name(path + ["response"]), css_value("duration", node["$value"]["response"], themed)
+            yield css_name(path + ["dampingFraction"]), repr(node["$value"]["dampingFraction"])
+            return
         if kind == "typography":
             for key, sub in node["$value"].items():
                 sub_kind = {"fontFamily": "fontFamily", "fontSize": "dimension", "fontWeight": "fontWeight",

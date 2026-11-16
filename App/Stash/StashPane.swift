@@ -28,4 +28,8 @@ struct StashPane: Pane {
         case .trailing: return AnyView(host.trailing().id(id))
         }
     }
+
+    func floating() -> AnyView? {
+        AnyView(shelf.current.floating().id(shelf.dataset.id))
+    }
 }

@@ -1,10 +1,97 @@
 import CoreGraphics
+import Design
 import Foundation
 
 struct DragHit<State> {
     let state: State
     let index: Int
     let distance: CGFloat
+}
+
+enum DragChoice<Target: Hashable>: Hashable {
+    case far
+    case slot(Int)
+    case target(Target)
+
+    var slot: Int? {
+        if case .slot(let index) = self { return index }
+        return nil
+    }
+
+    var target: Target? {
+        if case .target(let target) = self { return target }
+        return nil
+    }
+}
+
+struct DragReach: Equatable {
+    var targetEnter: CGFloat
+    var targetExit: CGFloat
+    var slotEnter: CGFloat
+    var slotExit: CGFloat
+    var stickiness: CGFloat
+
+    static let standard = DragReach(targetEnter: CGFloat(Tokens.Size.dropEnter), targetExit: CGFloat(Tokens.Size.dropExit),
+                                    slotEnter: CGFloat(Tokens.Size.reorderReachEnter), slotExit: CGFloat(Tokens.Size.reorderReachExit),
+                                    stickiness: CGFloat(Tokens.Size.reorderStickiness))
+}
+
+enum DragTempo: CaseIterable {
+    case calm, natural, brisk
+
+    var factor: Double {
+        switch self {
+        case .calm: Tokens.Ratio.tempoCalm
+        case .natural: 1
+        case .brisk: Tokens.Ratio.tempoBrisk
+        }
+    }
+}
+
+extension DragModel {
+    static func choose<Target: Hashable>(pointer: CGPoint, center: CGPoint, slots: [(slot: Int, anchor: CGPoint)],
+                                         targets: [(target: Target, frame: CGRect)], previous: DragChoice<Target>,
+                                         reach: DragReach = .standard) -> DragChoice<Target> {
+        if let target = target(under: pointer, among: targets, previous: previous.target, reach: reach) { return .target(target) }
+        guard let slot = slot(near: center, among: slots, previous: previous.slot, reach: reach) else { return .far }
+        return .slot(slot)
+    }
+
+    static func target<Target: Hashable>(under pointer: CGPoint, among targets: [(target: Target, frame: CGRect)],
+                                         previous: Target?, reach: DragReach) -> Target? {
+        if let previous, let held = targets.first(where: { $0.target == previous }),
+           held.frame.insetBy(dx: -reach.targetExit, dy: -reach.targetExit).contains(pointer),
+           !targets.contains(where: { $0.target != previous && $0.frame.contains(pointer) }) {
+            return previous
+        }
+        return closestRect(targets.map { (state: $0.target, frame: $0.frame) }, to: pointer, snapRadius: reach.targetEnter)?.state
+    }
+
+    static func slot(near center: CGPoint, among slots: [(slot: Int, anchor: CGPoint)], previous: Int?, reach: DragReach) -> Int? {
+        guard var best = closest(slots.map { (state: $0.slot, anchor: $0.anchor) }, to: center) else { return nil }
+        if let previous, let held = slots.first(where: { $0.slot == previous }) {
+            let distance = hypot(held.anchor.x - center.x, held.anchor.y - center.y)
+            if distance - reach.stickiness < best.distance { best = DragHit(state: previous, index: best.index, distance: distance) }
+        }
+        return best.distance < (previous == nil ? reach.slotEnter : reach.slotExit) ? best.state : nil
+    }
+
+    static func moving<ID: Equatable>(_ id: ID, in list: [ID], to slot: Int) -> [ID] {
+        var rest = list.filter { $0 != id }
+        guard rest.count < list.count else { return list }
+        rest.insert(id, at: min(max(slot, 0), rest.count))
+        return rest
+    }
+
+    static func placing<ID: Hashable>(_ visible: [ID], into full: [ID]) -> [ID] {
+        let shown = Set(visible)
+        var next = visible.filter(Set(full).contains).makeIterator()
+        return full.map { shown.contains($0) ? next.next() ?? $0 : $0 }
+    }
+
+    static func paced(_ spring: SpringMotion, _ tempo: DragTempo) -> SpringMotion {
+        SpringMotion(response: spring.response * tempo.factor, dampingFraction: spring.dampingFraction)
+    }
 }
 
 enum DragModel {

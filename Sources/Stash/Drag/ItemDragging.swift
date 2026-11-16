@@ -1,3 +1,5 @@
+import Chrome
+import Design
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
@@ -53,13 +55,23 @@ struct ItemDropTarget: ViewModifier {
                 loadTask?.cancel()
                 guard inside, let springLoaded else { return }
                 loadTask = Task {
-                    try? await Task.sleep(for: .milliseconds(700))
+                    try? await Task.sleep(for: .seconds(Tokens.Duration.springLoad))
                     guard !Task.isCancelled else { return }
                     await MainActor.run { springLoaded() }
                 }
             }
+            .modifier(DropGlow(on: targeted && accepts))
+    }
+}
+
+struct DropGlow: ViewModifier {
+    let on: Bool
+    @Environment(\.appearance) private var appearance
+
+    func body(content: Content) -> some View {
+        content
             .overlay {
-                if targeted && accepts {
+                if on {
                     RoundedRectangle(cornerRadius: Tok.Radius.row, style: .continuous)
                         .strokeBorder(Tok.C.ink, lineWidth: Tok.Size.selectionRingWidth)
                         .background(Tok.C.hover, in: RoundedRectangle(cornerRadius: Tok.Radius.row, style: .continuous))
@@ -67,8 +79,30 @@ struct ItemDropTarget: ViewModifier {
                         .transition(.opacity)
                 }
             }
-            .scaleEffect(targeted && accepts ? 1.02 : 1)
-            .animation(.spring(response: 0.28, dampingFraction: 0.68), value: targeted)
+            .scaleEffect(on ? CGFloat(Tokens.Scale.dropTarget) : 1)
+            .animation(appearance.still ? nil : .spring(Tokens.Spring.target), value: on)
+    }
+}
+
+struct DragSpot: ViewModifier {
+    let target: DragTarget?
+    @Environment(AppState.self) private var app
+
+    func body(content: Content) -> some View {
+        if let target {
+            content
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { app.stage.targets[target] = $0 }
+                .onDisappear { app.stage.targets[target] = nil }
+                .modifier(DropGlow(on: target.drop != nil && app.stage.choice == .target(target)))
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    func dragSpot(_ target: DragTarget?) -> some View {
+        modifier(DragSpot(target: target))
     }
 }
 

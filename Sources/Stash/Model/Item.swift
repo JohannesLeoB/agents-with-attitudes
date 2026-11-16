@@ -41,6 +41,7 @@ final class Item {
     @Attribute(originalName: "weitereBilder") var extraImages: String = ""
     var targetQuantity: Int = 0
     var extraFieldsJSON: String = ""
+    var customRank: Int = 0
 
     init(position: Int) {
         self.position = position

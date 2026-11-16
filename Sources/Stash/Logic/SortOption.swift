@@ -1,7 +1,7 @@
 import Foundation
 
 enum SortOption: String, CaseIterable, Identifiable {
-    case position, name, container, quantity
+    case position, name, container, quantity, custom
     var id: String { rawValue }
 
     var title: String {
@@ -10,6 +10,7 @@ enum SortOption: String, CaseIterable, Identifiable {
         case .name: "Name"
         case .container: "Container"
         case .quantity: "Menge"
+        case .custom: "Eigene Reihenfolge"
         }
     }
 
@@ -21,6 +22,11 @@ enum SortOption: String, CaseIterable, Identifiable {
             let order = a.container.localizedStandardCompare(b.container)
             return order == .orderedSame ? a.position < b.position : order == .orderedAscending
         case .quantity: return a.quantity == b.quantity ? a.position < b.position : a.quantity > b.quantity
+        case .custom:
+            let left = Self.rank(a), right = Self.rank(b)
+            return left == right ? a.position < b.position : left < right
         }
     }
+
+    private static func rank(_ item: Item) -> Int { item.customRank > 0 ? item.customRank : Int.max }
 }

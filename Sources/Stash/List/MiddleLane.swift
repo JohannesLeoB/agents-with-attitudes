@@ -89,7 +89,7 @@ struct MiddleLane: View {
                 } else {
                     switch app.viewMode {
                     case .table: ItemTableView(items: visible)
-                    case .tiles: ItemTilesView(items: visible)
+                    case .tiles: ItemTilesView(items: visible, allItems: allItems)
                     case .stacks: ItemStacksView(items: visible)
                     }
                 }

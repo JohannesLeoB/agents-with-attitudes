@@ -1,4 +1,5 @@
 @testable import Stash
+import CoreGraphics
 import SwiftData
 import XCTest
 
@@ -276,5 +277,141 @@ final class StashTests: XCTestCase {
         XCTAssertFalse(DatasetShape.hasElectrical(items))
         items[0].voltageV = 12
         XCTAssertTrue(DatasetShape.hasElectrical(items))
+    }
+
+    func testTheClosestSlotHoldsUntilTheNeighbourIsClearlyCloserAndRowsWinOverSlots() {
+        let reach = DragReach(targetEnter: 6, targetExit: 26, slotEnter: 140, slotExit: 170, stickiness: 28)
+        let slots = [(slot: 0, anchor: CGPoint(x: 0, y: 0)), (slot: 1, anchor: CGPoint(x: 100, y: 0))]
+        let rows = [(target: "a", frame: CGRect(x: 0, y: 300, width: 100, height: 36)),
+                    (target: "b", frame: CGRect(x: 0, y: 338, width: 100, height: 36))]
+        func pick(_ center: CGPoint, pointer: CGPoint = CGPoint(x: 500, y: 0), _ previous: DragChoice<String>) -> DragChoice<String> {
+            DragModel.choose(pointer: pointer, center: center, slots: slots, targets: rows, previous: previous, reach: reach)
+        }
+        XCTAssertEqual(pick(CGPoint(x: 60, y: 0), .far), .slot(1))
+        XCTAssertEqual(pick(CGPoint(x: 60, y: 0), .slot(0)), .slot(0))
+        XCTAssertEqual(pick(CGPoint(x: 75, y: 0), .slot(0)), .slot(1))
+        XCTAssertEqual(pick(CGPoint(x: 0, y: 150), .far), .far)
+        XCTAssertEqual(pick(CGPoint(x: 0, y: 150), .slot(0)), .slot(0))
+        XCTAssertEqual(pick(CGPoint(x: 0, y: 180), .slot(0)), .far)
+        XCTAssertEqual(pick(.zero, pointer: CGPoint(x: 50, y: 310), .slot(0)), .target("a"))
+        XCTAssertEqual(pick(.zero, pointer: CGPoint(x: 50, y: 337), .target("a")), .target("a"))
+        XCTAssertEqual(pick(.zero, pointer: CGPoint(x: 50, y: 340), .target("a")), .target("b"))
+        XCTAssertEqual(pick(CGPoint(x: 900, y: 900), pointer: CGPoint(x: 50, y: 390), .target("b")), .target("b"))
+        XCTAssertEqual(pick(CGPoint(x: 900, y: 900), pointer: CGPoint(x: 50, y: 390), .far), .far)
+    }
+
+    @MainActor
+    func testArrangingAFilteredViewKeepsTheOthersInPlaceSurvivesReopeningAndUndoes() throws {
+        let url = try scratchFolder().appendingPathComponent("order.store")
+        let schema = Schema([Item.self])
+        func open() throws -> ModelContainer {
+            try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)])
+        }
+        func fetched(_ context: ModelContext) throws -> [Item] {
+            try context.fetch(FetchDescriptor<Item>()).sorted { SortOption.custom.areInIncreasingOrder($0, $1) }
+        }
+        do {
+            let container = try open()
+            let context = container.mainContext
+            for position in 1...6 {
+                let item = Item(position: position)
+                item.mainCategory = position.isMultiple(of: 2) ? "B" : "A"
+                context.insert(item)
+            }
+            try context.save()
+            let items = try context.fetch(FetchDescriptor<Item>())
+            let shown = SearchEngine.visibleItems(items, filter: .category("A"), query: "", sort: .position).map(\.position)
+            XCTAssertEqual(shown, [1, 3, 5])
+            XCTAssertNotNil(CustomOrderEngine.arrange(DragModel.moving(5, in: shown, to: 0), all: items, seenAs: .position, context: context))
+        }
+        let container = try open()
+        let context = container.mainContext
+        let items = try fetched(context)
+        XCTAssertEqual(items.map(\.position), [5, 2, 1, 4, 3, 6])
+        XCTAssertEqual(items.map(\.customRank), [1, 2, 3, 4, 5, 6])
+        XCTAssertEqual(SearchEngine.visibleItems(items, filter: .category("A"), query: "", sort: .custom).map(\.position), [5, 1, 3])
+        let fresh = Item(position: 7)
+        context.insert(fresh)
+        XCTAssertEqual(try fetched(context).last?.position, 7)
+        context.delete(fresh)
+        let again = CustomOrderEngine.arrange([2, 5, 4], all: items, seenAs: .custom, context: context)
+        XCTAssertEqual(try fetched(context).map(\.position), [2, 5, 1, 4, 3, 6])
+        again?()
+        XCTAssertEqual(try fetched(context).map(\.position), [5, 2, 1, 4, 3, 6])
+    }
+
+    @MainActor
+    func testAStoreWrittenBeforeTheCustomOrderOpensWithEveryItemAndNoRank() throws {
+        let url = try scratchFolder().appendingPathComponent("earlier.store")
+        do {
+            let schema = Schema([EarlierShape.Item.self])
+            let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)])
+            for position in [4, 9] {
+                let item = EarlierShape.Item(position: position)
+                item.name = "Alt \(position)"
+                item.quantity = position * 10
+                item.targetQuantity = position
+                container.mainContext.insert(item)
+            }
+            try container.mainContext.save()
+        }
+        let schema = Schema([Item.self, Relation.self, StockEntry.self, Attachment.self, BomLine.self,
+                             Basket.self, BasketLine.self, Checkout.self, CheckoutLine.self,
+                             Project.self, ProjectLine.self])
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)])
+        let items = try container.mainContext.fetch(FetchDescriptor<Item>()).sorted { $0.position < $1.position }
+        XCTAssertEqual(items.map(\.position), [4, 9])
+        XCTAssertEqual(items.map(\.name), ["Alt 4", "Alt 9"])
+        XCTAssertEqual(items.map(\.quantity), [40, 90])
+        XCTAssertEqual(items.map(\.targetQuantity), [4, 9])
+        XCTAssertEqual(items.map(\.customRank), [0, 0])
+        items[1].customRank = 1
+        try container.mainContext.save()
+        XCTAssertEqual(try container.mainContext.fetch(FetchDescriptor<Item>()).sorted { SortOption.custom.areInIncreasingOrder($0, $1) }.map(\.position), [9, 4])
+    }
+}
+
+private enum EarlierShape {
+    @Model
+    final class Item {
+        @Attribute(.unique, originalName: "pos") var position: Int
+        var container: String = ""
+        @Attribute(originalName: "hauptkategorie") var mainCategory: String = ""
+        @Attribute(originalName: "unterkategorie") var subcategory: String = ""
+        @Attribute(originalName: "bezeichnung") var name: String = ""
+        @Attribute(originalName: "menge") var quantity: Int = 0
+        @Attribute(originalName: "mengeGesichert") var quantityConfirmed: String = ""
+        @Attribute(originalName: "bauformMasse") var dimensionsNote: String = ""
+        @Attribute(originalName: "elektrischeParameter") var electricalParameters: String = ""
+        @Attribute(originalName: "hersteller") var manufacturer: String = ""
+        @Attribute(originalName: "typModell") var modelType: String = ""
+        @Attribute(originalName: "herstellerArtikelnr") var manufacturerNumber: String = ""
+        var ean: String = ""
+        @Attribute(originalName: "einheit") var unit: String = ""
+        @Attribute(originalName: "breiteMM") var widthMM: Double?
+        @Attribute(originalName: "hoeheMM") var heightMM: Double?
+        @Attribute(originalName: "tiefeMM") var depthMM: Double?
+        @Attribute(originalName: "laengeMM") var lengthMM: Double?
+        @Attribute(originalName: "spannungV") var voltageV: Double?
+        @Attribute(originalName: "stromA") var currentA: Double?
+        @Attribute(originalName: "rastermassMM") var pitchMM: Double?
+        var tags: String = ""
+        @Attribute(originalName: "produktlink") var productLink: String = ""
+        @Attribute(originalName: "datenblattLink") var datasheetLink: String = ""
+        @Attribute(originalName: "zustand") var condition: String = ""
+        @Attribute(originalName: "konfidenz") var confidence: String = ""
+        @Attribute(originalName: "quelleFoto") var photoSource: String = ""
+        var sfSymbol: String = ""
+        @Attribute(originalName: "referenzlink") var referenceLink: String = ""
+        @Attribute(originalName: "bilddatei") var imageFile: String = ""
+        @Attribute(originalName: "minMenge") var minQuantity: Int = 0
+        var statusRaw: String = "aktiv"
+        @Attribute(originalName: "weitereBilder") var extraImages: String = ""
+        var targetQuantity: Int = 0
+        var extraFieldsJSON: String = ""
+
+        init(position: Int) {
+            self.position = position
+        }
     }
 }

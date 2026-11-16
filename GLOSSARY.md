@@ -73,8 +73,10 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | mitnehmen, andocken | – | – | `BlobPlacement` | läuft |
 | Avatar mit den zwei Punkten | – | – | `AssistantFace` | läuft |
 | schätzen, Schätzmodus | Fähigkeit aus einem Pack | – | Rolle und `Tool` für den `Assistant` | läuft |
-| Geist | halbdurchsichtige Kachel beim Ziehen | – | `ghost…` in Tokens | im Bau |
-| Ziehen, Ablegen | Kachel auf Ziel ziehen | „… gelegt · Rückgängig“ | `DragModel`, `DropEngine` | läuft |
+| Geist | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | – | `ghost…`, `dragGhost` in Tokens | läuft |
+| Ziehen, Ablegen | Kachel auf Ziel ziehen; in den Kacheln schwebt sie im Fenster, Nachbarn rücken nach, Zeilen links nehmen sie an | „… gelegt · Rückgängig“ | `DragModel`, `DragStage`, `DropEngine` | läuft |
+| Eigene Reihenfolge | Reihenfolge von Hand, durch Ziehen der Kacheln | „Eigene Reihenfolge“ | `SortOption.custom`, `customRank`, `CustomOrderEngine` | läuft |
+| Feder | Bewegung ohne Nachschwingen: Antwortzeit und Dämpfung 1, Tempo ruhig, natürlich, flink | – | `motion.spring` in Tokens, `SpringMotion`, `DragTempo` | läuft |
 | Mengen-Schieber | Menge ziehen; ziehen heißt gezählt | – | `ScrubAndRange`, `StockRange` | im Bau |
 | geschätzt ≈ | Menge ohne Zählung | „≈“ | – | im Bau |
 | Abzug | Bildschirmfoto mit Maßen | „Abzug sichern …“ | `WindowSnapshot` | läuft |

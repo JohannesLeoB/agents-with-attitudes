@@ -82,6 +82,7 @@ final class AppState {
     var toast: String?
     var toastUndo: (() -> Void)?
     var alert: AlertMessage?
+    let stage = DragStage()
 
     private var toastTask: Task<Void, Never>?
 

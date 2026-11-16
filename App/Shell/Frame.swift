@@ -36,6 +36,12 @@ struct Frame: View {
                         .zIndex(Double(Tokens.Layer.syncButton))
                     toasts(appearance)
                         .zIndex(Double(Tokens.Layer.toast))
+                    if let floating = session.panes[desk.currentID]?.floating() {
+                        floating
+                            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                            .allowsHitTesting(false)
+                            .zIndex(Double(Tokens.Layer.drag))
+                    }
                     Blob(session: session, pointer: pointer, frame: $blobFrame)
                         .zIndex(Double(Tokens.Layer.blob))
                 }
@@ -365,6 +371,7 @@ protocol Pane {
     func hidesTitle(_ lane: LaneKind) -> Bool
     func marks(_ lane: LaneKind, height: Double) -> AnyView?
     func content(_ lane: LaneKind) -> AnyView
+    func floating() -> AnyView?
     func undo() -> Bool
 }
 
@@ -388,6 +395,8 @@ extension Pane {
     func hidesTitle(_ lane: LaneKind) -> Bool { false }
 
     func marks(_ lane: LaneKind, height: Double) -> AnyView? { nil }
+
+    func floating() -> AnyView? { nil }
 
     func undo() -> Bool { false }
 }

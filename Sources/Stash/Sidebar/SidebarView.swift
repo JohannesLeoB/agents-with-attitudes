@@ -1,4 +1,5 @@
 import Chrome
+import Design
 import SwiftUI
 import SwiftData
 
@@ -14,6 +15,7 @@ struct SidebarView: View {
     @Environment(AppState.self) private var app
     @Environment(\.modelContext) private var context
     @State private var openGroup: String? = "Kategorien"
+    @State private var springLoad: Task<Void, Never>?
 
     private var containers: [String] {
         Set(items.map(\.container)).filter { !$0.isEmpty }
@@ -49,6 +51,17 @@ struct SidebarView: View {
             if folded { foldedStrip } else { fullList }
         }
         .onChange(of: groups) { leaveVanishedGroup() }
+        .onChange(of: app.stage.choice) { _, choice in openWhileDragging(choice) }
+    }
+
+    private func openWhileDragging(_ choice: DragChoice<DragTarget>) {
+        springLoad?.cancel()
+        guard case .target(.group(let title)) = choice, !isOpen(title) else { return }
+        springLoad = Task {
+            try? await Task.sleep(for: .seconds(Tokens.Duration.springLoad))
+            guard !Task.isCancelled, app.stage.choice == choice else { return }
+            withAnimation(.alfaHover) { openGroup = title }
+        }
     }
 
     private func leaveVanishedGroup() {
@@ -143,6 +156,7 @@ struct SidebarView: View {
             }
             .padding(Tok.Space.step8)
         }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { app.stage.leadingBounds = $0 }
     }
 
     private var reorderCount: Int {
@@ -180,6 +194,7 @@ struct SidebarView: View {
                 }
                 .buttonStyle(.plain)
                 .itemDropTarget(accepts: false, springLoaded: { withAnimation(.alfaHover) { openGroup = title } }) { _ in false }
+                .dragSpot(.group(title))
                 accessory
             }
             .padding(.top, 6)
@@ -213,6 +228,7 @@ struct SidebarView: View {
             guard let drop else { return false }
             return dropper.drop(positions, on: drop)
         }
+        .dragSpot(drop.map { .drop($0) })
     }
 
     private func addBasket() {
