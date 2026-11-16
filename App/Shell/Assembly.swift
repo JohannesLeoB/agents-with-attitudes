@@ -102,14 +102,17 @@ final class Assembly {
         let attachments = AttachmentStore(root: directory.appendingPathComponent(Self.attachmentsFolder, isDirectory: true))
         let usageStore = ClaudeUsageStore(database: database)
         let claude = ClaudeClient(keys: ClaudeKeyStore(credential: credential), http: http, attachments: attachments, usage: usageStore)
-        self.stash = try? StashHost()
+        let stash = try? StashHost()
+        self.stash = stash
         let chatStore = ChatStore(database: database, userID: person.id)
         let shelf = ToolShelf(
             access: connections.access, setup: connections.setup, keychain: keychain, http: http, text: text,
             notes: NoteStore(database: database, userID: person.id), todos: TodoStore(database: database, userID: person.id),
             journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text), receipts: receipts,
             learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
-            personID: person.id, anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
+            personID: person.id, stock: stash.map(StashStockAdapter.init),
+            stockFiles: StockFileStore(root: stash?.supportDirectory ?? directory),
+            anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
         self.directory = directory
         self.database = database
@@ -234,6 +237,8 @@ struct ToolShelf {
     let audit: AuditStore
     let workshop: WorkshopFactors
     let personID: String
+    let stock: (any StashStockPort)?
+    let stockFiles: any StockFilePort
     let anchorsFailed: @MainActor () -> Void
 
     func registry() -> ToolRegistry {
@@ -253,7 +258,11 @@ struct ToolShelf {
             DeleteTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
             JournalTool(journal: journal),
             CalculationTool(estimation: estimation(inlet("airtable"))),
-        ]
+        ] + (stock.map { stock in
+            [SearchStockTool(stock: stock), LowStockTool(stock: stock), StockItemTool(stock: stock), StockLinksTool(stock: stock),
+             StockCompareTool(stock: stock), StockReorderTool(stock: stock, files: stockFiles), StockProjectsTool(stock: stock),
+             StockPlanTool(stock: stock, files: stockFiles), ProposeProjectTool(stock: stock, files: stockFiles)]
+        } ?? [])
     }
 
     private func google() -> [any ToolPort] {

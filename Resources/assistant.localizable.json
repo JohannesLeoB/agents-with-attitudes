@@ -1089,6 +1089,242 @@
    "de": " | Bestand {1}",
    "en": " | in stock {1}"
   },
+  "assistant.activity.stock": {
+   "de": "Bestand",
+   "en": "Stock"
+  },
+  "assistant.stock.noQuery": {
+   "de": "Kein Suchbegriff angegeben.",
+   "en": "No search term given."
+  },
+  "assistant.stock.none": {
+   "de": "Kein Artikel zu „{1}“ gefunden.",
+   "en": "No item found for “{1}”."
+  },
+  "assistant.stock.nothingLow": {
+   "de": "Kein Artikel liegt unter dem Mindestbestand.",
+   "en": "No item is below its minimum stock."
+  },
+  "assistant.tool.search_stock.description": {
+   "de": "Sucht Artikel im Werkstatt-Bestand (DIY Stash) nach Name, Hersteller, Tags oder Nummer und nennt Menge, Mindestbestand und Container.",
+   "en": "Searches the workshop stock (DIY Stash) by name, manufacturer, tags or number and returns quantity, minimum and container."
+  },
+  "assistant.tool.search_stock.param.query": {
+   "de": "Suchbegriff, mehrere Wörter möglich",
+   "en": "Search term, several words allowed"
+  },
+  "assistant.tool.search_stock.prompt": {
+   "de": "- search_stock: Artikel im Werkstatt-Bestand suchen.",
+   "en": "- search_stock: search items in the workshop stock."
+  },
+  "assistant.tool.low_stock.description": {
+   "de": "Listet Artikel im Werkstatt-Bestand, die unter ihrem Mindestbestand liegen.",
+   "en": "Lists workshop stock items that are below their minimum quantity."
+  },
+  "assistant.tool.low_stock.prompt": {
+   "de": "- low_stock: Artikel unter Mindestbestand auflisten.",
+   "en": "- low_stock: list items below minimum stock."
+  },
+  "assistant.stock.item.noPosition": {
+   "de": "Keine Positionsnummer angegeben.",
+   "en": "No position number given."
+  },
+  "assistant.stock.item.notFound": {
+   "de": "Keine Position {1} gefunden.",
+   "en": "No position {1} found."
+  },
+  "assistant.stock.item.electrical": {
+   "de": "Spannung {1}, Nennstrom {2}",
+   "en": "Voltage {1}, rated current {2}"
+  },
+  "assistant.stock.links.none": {
+   "de": "Keine Verknüpfungen zu Position {1}.",
+   "en": "No links for position {1}."
+  },
+  "assistant.stock.pair.noPair": {
+   "de": "Es werden zwei Positionsnummern gebraucht.",
+   "en": "Two position numbers are needed."
+  },
+  "assistant.stock.pair.voltage.same": {
+   "de": "Spannung: Pos {1} {2}, Pos {3} {4}, gleich.",
+   "en": "Voltage: pos {1} {2}, pos {3} {4}, equal."
+  },
+  "assistant.stock.pair.voltage.differs": {
+   "de": "Spannung: Pos {1} {2}, Pos {3} {4}, verschieden.",
+   "en": "Voltage: pos {1} {2}, pos {3} {4}, different."
+  },
+  "assistant.stock.pair.voltage.unknown": {
+   "de": "Spannung: Pos {1} {2}, Pos {3} {4}; ein Wert fehlt, kein Vergleich möglich.",
+   "en": "Voltage: pos {1} {2}, pos {3} {4}; a value is missing, no comparison possible."
+  },
+  "assistant.stock.pair.current": {
+   "de": "Nennstrom: Pos {1} {2}, Pos {3} {4}.",
+   "en": "Rated current: pos {1} {2}, pos {3} {4}."
+  },
+  "assistant.stock.pair.links.none": {
+   "de": "Keine eingetragene Verknüpfung zwischen Pos {1} und Pos {2}.",
+   "en": "No recorded link between pos {1} and pos {2}."
+  },
+  "assistant.stock.pair.links": {
+   "de": "Eingetragene Verknüpfungen von Pos {1} zu Pos {2}:",
+   "en": "Recorded links from pos {1} to pos {2}:"
+  },
+  "assistant.tool.stock_item.description": {
+   "de": "Zeigt zu einer Positionsnummer des Werkstatt-Bestands die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Tags und Zusatzfelder. Fehlende Werte werden als – ausgegeben.",
+   "en": "Shows the stored details for a workshop stock position: quantity, container, category, voltage, rated current, dimensions, manufacturer, tags and extra fields. Missing values are shown as –."
+  },
+  "assistant.tool.stock_item.param.position": {
+   "de": "Positionsnummer des Artikels",
+   "en": "Position number of the item"
+  },
+  "assistant.tool.stock_item.prompt": {
+   "de": "- stock_item: gespeicherte Angaben zu einer Position des Werkstatt-Bestands.",
+   "en": "- stock_item: stored details of a workshop stock position."
+  },
+  "assistant.tool.stock_links.description": {
+   "de": "Listet die eingetragenen Verknüpfungen einer Position im Werkstatt-Bestand, optional gefiltert nach Art: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts.",
+   "en": "Lists the recorded links of a workshop stock position, optionally filtered by kind: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
+  },
+  "assistant.tool.stock_links.param.position": {
+   "de": "Positionsnummer des Artikels",
+   "en": "Position number of the item"
+  },
+  "assistant.tool.stock_links.param.kind": {
+   "de": "Art der Verknüpfung als Filter, leer für alle",
+   "en": "Link kind as filter, empty for all"
+  },
+  "assistant.tool.stock_links.prompt": {
+   "de": "- stock_links: Verknüpfungen einer Position im Werkstatt-Bestand.",
+   "en": "- stock_links: links of a workshop stock position."
+  },
+  "assistant.tool.stock_compare.description": {
+   "de": "Stellt Spannung und Nennstrom zweier Positionen des Werkstatt-Bestands nebeneinander und nennt eingetragene Verknüpfungen. Es wird nur verglichen, was gespeichert ist; fehlende Werte werden als fehlend ausgewiesen.",
+   "en": "Puts voltage and rated current of two workshop stock positions side by side and lists recorded links. Only stored values are compared; missing values are reported as missing."
+  },
+  "assistant.tool.stock_compare.param.position_a": {
+   "de": "Positionsnummer des ersten Artikels, zum Beispiel der Quelle",
+   "en": "Position number of the first item, for example the source"
+  },
+  "assistant.tool.stock_compare.param.position_b": {
+   "de": "Positionsnummer des zweiten Artikels, zum Beispiel der Last",
+   "en": "Position number of the second item, for example the load"
+  },
+  "assistant.tool.stock_compare.prompt": {
+   "de": "- stock_compare: Spannung und Nennstrom zweier Positionen vergleichen.",
+   "en": "- stock_compare: compare voltage and rated current of two positions."
+  },
+  "assistant.stock.reorder.none": {
+   "de": "Nichts zu bestellen: Kein Artikel liegt unter dem Mindestbestand und kein Projekt hat Mangel.",
+   "en": "Nothing to reorder: no item is below its minimum and no project is short."
+  },
+  "assistant.stock.reorder.head": {
+   "de": "Nachbestellung für {1} Artikel:",
+   "en": "Reorder list for {1} items:"
+  },
+  "assistant.stock.projects.none": {
+   "de": "Es gibt keine Projekte.",
+   "en": "There are no projects."
+  },
+  "assistant.stock.projects.line": {
+   "de": "{1}: {2}, {3} Zeilen, {4} mit Mangel",
+   "en": "{1}: {2}, {3} lines, {4} short"
+  },
+  "assistant.stock.plan.noProject": {
+   "de": "Kein Projektname angegeben.",
+   "en": "No project name given."
+  },
+  "assistant.stock.plan.notFound": {
+   "de": "Kein Projekt zu „{1}“ gefunden.",
+   "en": "No project found for “{1}”."
+  },
+  "assistant.stock.plan.ambiguous": {
+   "de": "Mehrere Projekte passen zu „{1}“: {2}",
+   "en": "Several projects match “{1}”: {2}"
+  },
+  "assistant.stock.plan.head": {
+   "de": "Projekt {1} ({2}): {3} Zeilen, {4} mit Mangel.",
+   "en": "Project {1} ({2}): {3} lines, {4} short."
+  },
+  "assistant.stock.propose.noName": {
+   "de": "Kein Projektname angegeben.",
+   "en": "No project name given."
+  },
+  "assistant.stock.propose.noParts": {
+   "de": "Keine gültigen Teile angegeben. Format: Positionsnummer x Menge, zum Beispiel 12x2, 15x1.",
+   "en": "No valid parts given. Format: position x quantity, for example 12x2, 15x1."
+  },
+  "assistant.stock.propose.noneKnown": {
+   "de": "Keines der Teile existiert im Bestand: {1}",
+   "en": "None of the parts exist in stock: {1}"
+  },
+  "assistant.stock.propose.head": {
+   "de": "Projektvorschlag {1} mit {2} Teilen. Die Datei kann gespeichert und im Stash über Importieren eingelesen werden.",
+   "en": "Project proposal {1} with {2} parts. The file can be saved and read in the Stash via Import."
+  },
+  "assistant.stock.propose.unknown": {
+   "de": "Nicht übernommen: {1}",
+   "en": "Not included: {1}"
+  },
+  "assistant.tool.stock_reorder.description": {
+   "de": "Listet, was nachzubestellen ist: Artikel unter dem Mindestbestand und Mangel aus Projekten, mit Bestellmenge, Grund und Link. Legt die Liste als Datei zum Speichern vor.",
+   "en": "Lists what to reorder: items below minimum and project shortages, with order quantity, reason and link. Offers the list as a file to save."
+  },
+  "assistant.tool.stock_reorder.prompt": {
+   "de": "- stock_reorder: Nachbestellliste des Werkstatt-Bestands.",
+   "en": "- stock_reorder: reorder list of the workshop stock."
+  },
+  "assistant.tool.stock_projects.description": {
+   "de": "Listet die Projekte des Werkstatt-Bestands mit Status, Zeilenzahl und Zahl der Zeilen mit Mangel.",
+   "en": "Lists the workshop stock projects with status, line count and number of short lines."
+  },
+  "assistant.tool.stock_projects.prompt": {
+   "de": "- stock_projects: Projekte im Werkstatt-Bestand.",
+   "en": "- stock_projects: projects in the workshop stock."
+  },
+  "assistant.tool.stock_plan.description": {
+   "de": "Zeigt ein Projekt mit Bedarf je Teil, Zustand (Bedarf, reserviert, verbraucht), Baugruppe und fehlenden Mengen. Legt die Liste als Datei zum Speichern vor.",
+   "en": "Shows a project with need per part, state (need, reserved, consumed), assembly and missing quantities. Offers the list as a file to save."
+  },
+  "assistant.tool.stock_plan.prompt": {
+   "de": "- stock_plan: Bedarf und Mangel eines Projekts.",
+   "en": "- stock_plan: need and shortage of a project."
+  },
+  "assistant.tool.stock_plan.param.project": {
+   "de": "Name oder Nummer des Projekts",
+   "en": "Name or number of the project"
+  },
+  "assistant.tool.propose_project.description": {
+   "de": "Schlägt ein Projekt aus Teilen des Werkstatt-Bestands vor. Prüft jede Positionsnummer gegen den Bestand und nennt vorhandene und fehlende Mengen. Legt eine Projektdatei zum Speichern vor, die im Stash eingelesen werden kann. Legt nichts im Stash an.",
+   "en": "Proposes a project from workshop stock parts. Checks every position number against stock and reports available and missing quantities. Offers a project file to save that can be read in the Stash. Creates nothing in the Stash."
+  },
+  "assistant.tool.propose_project.prompt": {
+   "de": "- propose_project: Projekt aus Bestandsteilen vorschlagen.",
+   "en": "- propose_project: propose a project from stock parts."
+  },
+  "assistant.tool.propose_project.param.name": {
+   "de": "Name des Projekts",
+   "en": "Name of the project"
+  },
+  "assistant.tool.propose_project.param.parts": {
+   "de": "Teile als Positionsnummer x Menge, kommagetrennt, zum Beispiel 12x2, 15x1",
+   "en": "Parts as position x quantity, comma separated, for example 12x2, 15x1"
+  },
+  "assistant.tool.propose_project.param.number": {
+   "de": "Projektnummer, leer lassen wenn es keine gibt",
+   "en": "Project number, leave empty if there is none"
+  },
+  "assistant.stock.file.failed": {
+   "de": "Die Datei konnte nicht gespeichert werden.",
+   "en": "The file could not be saved."
+  },
+  "assistant.stock.file.saved": {
+   "de": "Als Datei gespeichert: {1} (Ordner Listen im Datenordner des Stash).",
+   "en": "Saved as file: {1} (Listen folder in the Stash data folder)."
+  },
+  "assistant.stock.file.savedProposal": {
+   "de": "Als Datei gespeichert: {1}. Im Stash unter Vorschläge einlesen.",
+   "en": "Saved as file: {1}. Read it in the Stash under Proposals."
+  },
   "assistant.studio.issues": {
    "de": " · {1} Problem-Signale",
    "en": " · {1} problem signals"
