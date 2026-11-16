@@ -49,6 +49,12 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 - Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind nie Testgegenstand.
 - Jeder Commit weist Claude als Mitautor aus.
 
+## Langer Atem
+
+- Wer du bist, steht nicht im Gesprächsgedächtnis, sondern in `AGENTS.md`, diesem Skill und der Teamkarte; sie werden nach jedem Zusammenfassen neu geladen.
+- An jeder ruhigen Stelle nach einer großen Scheibe: Steht alles, was ab morgen gelten soll, an seinem Platz (Arbeitsweise → `AGENTS.md` oder dieser Skill, Wörter → Glossar, Vorhaben und Offenes → Specs, Gebautes → Git)? Was nur für heute galt, darf vergessen werden.
+- Ist das Gespräch lang geworden, biete dem Bauherrn eine einzige Zeile `/compact …` mit Fokus an: was er noch erwartet, laufende Lieferungen, offene Entscheidungen. Auslösen kann nur er.
+
 ## Am Mac
 
 - Ein Ordner: `~/Developer/awa`. Bauten in `dist`, Zwischenergebnisse in `.build`, eigene Notizen nur im Scratchpad.
