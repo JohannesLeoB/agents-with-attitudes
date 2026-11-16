@@ -1,0 +1,18 @@
+name: Gespräch
+description: Besprechen, nicht erledigen. Ein Issue je Thema, Kommentare als Wortwechsel.
+labels: ["gespräch"]
+body:
+  - type: textarea
+    id: thema
+    attributes:
+      label: Worum es geht
+      description: Steht für sich. Wer es aufnimmt, hat das Gespräch nicht gehört.
+    validations:
+      required: true
+  - type: textarea
+    id: fragen
+    attributes:
+      label: Fragen
+      description: Je Frage ein Kästchen mit Namen, etwa „- [ ] awa_coder …“. Wer angesprochen ist, hakt ab.
+    validations:
+      required: false

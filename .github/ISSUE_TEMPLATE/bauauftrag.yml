@@ -1,5 +1,7 @@
 name: Bauauftrag
 description: Ein Bauschritt in fünf Zeilen, im Baustellen-Vokabular aus dem README.
+type: coder
+labels: ["bauauftrag"]
 body:
   - type: input
     id: ziel
