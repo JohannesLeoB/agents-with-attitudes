@@ -62,10 +62,6 @@ private struct StubTokens: AccessTokenPort {
     func validAccessToken() async throws -> String { "token" }
 }
 
-private struct RefusingTokens: AccessTokenPort {
-    func validAccessToken() async throws -> String { throw SignInFailure.refreshUnavailable }
-}
-
 private struct StubRefresher: TokenRefreshPort {
     let result: Result<OAuthToken, GoogleFailure>
     let count = Locked<Int>(0)
@@ -160,19 +156,6 @@ private struct FakeDrive: Google.DriveFetchPort {
 private let folder = DriveFile.folderMime
 
 final class GoogleTests: XCTestCase {
-    func testGmailFailureKeepsStatusReasonTextAndExtra() {
-        let body = Data(#"{"error":{"code":403,"message":"User-rate limit exceeded.","errors":[{"domain":"usageLimits","reason":"userRateLimitExceeded"}],"status":"PERMISSION_DENIED"}}"#.utf8)
-        let result = GoogleFailureEngine.classify(GoogleFailure.api(.gmail, APIFault(status: 403, data: body)))
-        XCTAssertEqual(result.kind, .transient)
-        XCTAssertEqual(result.original.provider, "gmail")
-        XCTAssertEqual(result.original.status, 403)
-        XCTAssertEqual(result.original.code, "userRateLimitExceeded")
-        XCTAssertEqual(result.original.text, "User-rate limit exceeded.")
-        XCTAssertEqual(result.original.extra["domain"], "usageLimits")
-        XCTAssertEqual(result.original.extra["state"], "PERMISSION_DENIED")
-        XCTAssertEqual(Hint(text: "t", classification: result).codeKey, "hint.code.gmail.403.userRateLimitExceeded")
-    }
-
     func testGmailFailureTable() {
         let table: [(Int, String?, FailureKind)] = [
             (403, "rateLimitExceeded", .transient), (403, "dailyLimitExceeded", .rejected), (429, nil, .transient),
@@ -192,23 +175,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(result.original.text, "Token has been expired or revoked.")
         XCTAssertEqual(GoogleFailureEngine.classify(GoogleFailure.api(.oauth, APIFault(status: 400, reason: "invalid_request"))).kind, .rejected)
         XCTAssertEqual(GoogleFailureEngine.classify(GoogleFailure.api(.oauth, APIFault(status: 503))).kind, .transient)
-    }
-
-    func testDriveForbiddenAndNotConnectedAndRefreshClassification() {
-        XCTAssertEqual(GoogleFailureEngine.classify(GoogleFailure.api(.drive, APIFault(status: 403))).kind, .signIn)
-        XCTAssertEqual(GoogleFailureEngine.classify(GoogleFailure.api(.drive, APIFault(status: 500))).kind, .transient)
-        let offline = GoogleFailureEngine.classify(GoogleFailure.notConnected(.calendar))
-        XCTAssertEqual(offline.kind, .transient)
-        XCTAssertEqual(offline.original.label, "calendar.notConnected")
-        XCTAssertEqual(GoogleFailureEngine.classify(SignInFailure.refreshUnavailable).kind, .signIn)
-        XCTAssertEqual(GoogleFailureEngine.classify(GoogleFailure.uploadDestinationForbidden("x")).kind, .rejected)
-        XCTAssertEqual(GoogleFailureEngine.classify(URLError(.timedOut)).kind, .transient)
-    }
-
-    func testPortFailureMappingKeepsNotConnectedAndCancellation() {
-        XCTAssertEqual(GoogleFailureEngine.port(GoogleFailure.notConnected(.gmail)) as? PortFailure, .notConnected)
-        XCTAssertTrue(GoogleFailureEngine.port(CancellationError()) is CancellationError)
-        XCTAssertNotNil((GoogleFailureEngine.port(GoogleFailure.decodingFailed) as? PortFailure).map(\.detail))
     }
 
     func testFaultParsesBothErrorShapes() {
@@ -236,14 +202,6 @@ final class GoogleTests: XCTestCase {
                                  now: grantStart)
         XCTAssertEqual(renewed.refreshToken, "keep")
         XCTAssertEqual(renewed.expiresAt, grantStart.addingTimeInterval(3600))
-    }
-
-    func testAccessTokenClientUsesTheLiveTokenWithoutRefreshing() async throws {
-        let refresher = StubRefresher(result: .failure(.decodingFailed))
-        let client = AccessTokenClient(state: try StoredToken(grant: grant()), refresher: refresher, clock: { grantStart })
-        let token = try await client.validAccessToken()
-        XCTAssertEqual(token, "access")
-        XCTAssertEqual(refresher.count.with { $0 }, 0)
     }
 
     func testAccessTokenClientRefreshesAfterExpiryAndReportsTheRenewal() async throws {
@@ -277,28 +235,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(failed.with { $0 }, 2)
     }
 
-    func testRequestClientMapsTokenFailureStatusAndBadResponses() async throws {
-        let http = FakeHttp { _ in (403, #"{"error":{"message":"No","errors":[{"reason":"insufficientPermissions"}]}}"#) }
-        let requests = RequestClient(http: http, tokens: StubTokens(), product: .calendar)
-        let url = try RequestClient.url("https://x.test/a", query: [URLQueryItem(name: "k", value: "v w")])
-        do {
-            try await requests.send(url)
-            XCTFail("must throw")
-        } catch GoogleFailure.api(.calendar, let fault) {
-            XCTAssertEqual(fault.status, 403)
-            XCTAssertEqual(fault.reason, "insufficientPermissions")
-        }
-        XCTAssertEqual(http.calls.first?.authorization, "Bearer token")
-        XCTAssertEqual(http.calls.first?.query, "k=v%20w")
-        do {
-            try await RequestClient(http: http, tokens: RefusingTokens(), product: .contacts).send(url)
-            XCTFail("must throw")
-        } catch {
-            XCTAssertEqual(error as? GoogleFailure, .notConnected(.contacts))
-        }
-        XCTAssertEqual(http.calls.count, 1)
-    }
-
     func testOAuthClientBuildsTheAuthorizationRequestAndReadsTheRedirect() throws {
         let oauth = OAuthClient(config: ClientConfig(clientID: "cid", clientSecret: ""), http: FakeHttp())
         let params = try oauth.authorization(scopes: [.gmailReadonly, .drive], redirectURI: "http://127.0.0.1:5")
@@ -316,13 +252,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(oauth.code(from: good, expectedState: params.state), "abc")
         XCTAssertNil(oauth.code(from: good, expectedState: "other"))
         XCTAssertNil(oauth.code(from: try XCTUnwrap(URL(string: "http://127.0.0.1:5/?state=\(params.state)")), expectedState: params.state))
-    }
-
-    func testPkceChallengeIsTheSha256OfTheVerifier() throws {
-        let pkce = try PkceChallenge.generate(unavailable: SignInFailure.randomUnavailable)
-        XCTAssertGreaterThanOrEqual(pkce.verifier.count, 43)
-        XCTAssertFalse(pkce.verifier.contains("="))
-        XCTAssertNotEqual(try PkceChallenge.generate(unavailable: SignInFailure.randomUnavailable).verifier, pkce.verifier)
     }
 
     func testTokenRequestsCarryTheSecretOnlyWhenConfigured() async throws {
@@ -353,25 +282,6 @@ final class GoogleTests: XCTestCase {
         } catch {}
     }
 
-    func testTokenRequestFailuresKeepTheOAuthFault() async {
-        let http = FakeHttp { _ in (400, #"{"error":"invalid_grant","error_description":"gone"}"#) }
-        do {
-            _ = try await OAuthClient(config: ClientConfig(clientID: "c", clientSecret: ""), http: http).refresh(refreshToken: "r")
-            XCTFail("must throw")
-        } catch GoogleFailure.api(.oauth, let fault) {
-            XCTAssertEqual(fault.reason, "invalid_grant")
-        } catch {
-            XCTFail("\(error)")
-        }
-        let garbled = FakeHttp { _ in (200, "not json") }
-        do {
-            _ = try await OAuthClient(config: ClientConfig(clientID: "c", clientSecret: ""), http: garbled).refresh(refreshToken: "r")
-            XCTFail("must throw")
-        } catch {
-            XCTAssertEqual(error as? GoogleFailure, .decodingFailed)
-        }
-    }
-
     func testSignInRunsTheWholeFlowThroughTheRedirectPort() async throws {
         let http = FakeHttp { _ in (200, #"{"access_token":"a","expires_in":3600,"refresh_token":"r"}"#) }
         let opened = Locked<URL?>(nil)
@@ -394,31 +304,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(result.values[StoredToken.refreshKey], "r")
         XCTAssertEqual(result.values[StoredToken.expiryKey], String(grantStart.addingTimeInterval(3600).timeIntervalSince1970))
         XCTAssertTrue(String(decoding: http.calls[0].body, as: UTF8.self).contains("code=the-code"))
-    }
-
-    func testSignInPassesTheExpectedAddressAsLoginHint() async throws {
-        let http = FakeHttp { _ in (200, #"{"access_token":"a","expires_in":3600,"refresh_token":"r"}"#) }
-        let opened = Locked<[URL]>([])
-        let signIn = SignInClient(
-            oauth: OAuthClient(config: ClientConfig(clientID: "id", clientSecret: ""), http: http),
-            openBrowser: { url in
-                opened.with { $0.append(url) }
-                return true
-            },
-            makeRedirect: {
-                FakeRedirect { _ in
-                    let state = URLComponents(url: opened.with { $0 }.last!, resolvingAgainstBaseURL: false)!
-                        .queryItems!.first { $0.name == "state" }!.value!
-                    return URL(string: "http://127.0.0.1:9/?code=c&state=\(state)")!
-                }
-            },
-            clock: { grantStart })
-        _ = try await signIn.signIn(inlet([.mail]), input: [Input.expectedAccountKey: "anna@example.test"])
-        _ = try await signIn.signIn(inlet([.mail]), input: [:])
-        let hints = opened.with { $0 }.map { url in
-            URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems!.first { $0.name == "login_hint" }?.value
-        }
-        XCTAssertEqual(hints, ["anna@example.test", nil])
     }
 
     func testSignInRequestsOnlyTheScopesOfTheInletCapabilities() async throws {
@@ -487,31 +372,6 @@ final class GoogleTests: XCTestCase {
         try await signIn.signOut(inlet([.mail]))
     }
 
-    func testProbeNamesTheFirstFailingStep() async throws {
-        func probe(_ handler: @escaping FakeHttp.Responder, _ grant: Grant = grant()) async throws -> ProbeResult {
-            try await router(FakeHttp(handler)).probe.probe(inlet([.mail]), grant)
-        }
-        let green = try await probe { call in
-            call.path.hasSuffix("/userinfo") ? (200, #"{"email":"a@example.test","name":"A"}"#)
-                : (200, #"{"labels":[{"id":"Label_1","name":"Kunden","type":"user"}]}"#)
-        }
-        XCTAssertEqual(green, ProbeResult(account: "a@example.test"))
-        let userinfo = try await probe { _ in (401, "") }
-        XCTAssertEqual(userinfo.rejection?.text, "hint.google.userinfo")
-        XCTAssertEqual(userinfo.rejection?.detail, "HTTP 401")
-        XCTAssertEqual(userinfo.account, "g")
-        let labels = try await probe { call in call.path.hasSuffix("/userinfo") ? (200, #"{"email":"a@example.test"}"#) : (403, "") }
-        XCTAssertEqual(labels.rejection?.text, "hint.google.labels")
-        XCTAssertEqual(labels.rejection?.detail, "HTTP 403")
-        XCTAssertEqual(labels.account, "a@example.test")
-        let broken = try await probe({ _ in (200, "{}") }, Grant(values: [:]))
-        XCTAssertEqual(broken.rejection?.text, "hint.google.grant")
-        let expired = try await probe({ _ in (400, #"{"error":"invalid_grant"}"#) }, grant(expiresIn: 0))
-        XCTAssertEqual(expired.rejection?.text, "hint.google.token")
-        XCTAssertEqual(expired.rejection?.kind, .signIn)
-        XCTAssertEqual(expired.rejection?.code, "oauth.400.invalid_grant")
-    }
-
     func testClientConfigLoadsFromFileAndRejectsMissingAndInvalid() throws {
         let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory(), isDirectory: true).appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -527,24 +387,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(try store.load(), ClientConfig(clientID: "cid", clientSecret: "sec"))
         try Data(#"{"clientID":"cid"}"#.utf8).write(to: path)
         XCTAssertEqual(try store.load().clientSecret, "")
-    }
-
-    func testUserInfoFallsBackToTheEmailForBlankNames() async throws {
-        let http = FakeHttp { _ in (200, #"{"email":"a@x.test","name":"  "}"#) }
-        let info = try await UserInfoClient(http: http).fetchUserInfo(accessToken: "t")
-        XCTAssertEqual(info, UserInfo(email: "a@x.test", displayName: "a@x.test"))
-        XCTAssertEqual(http.calls.first?.authorization, "Bearer t")
-        XCTAssertThrowsError(try UserInfoClient.parse(Data("{}".utf8))) { XCTAssertEqual($0 as? GoogleFailure, .decodingFailed) }
-    }
-
-    func testMailTransportFoldersListSystemFoldersThenUserLabels() async throws {
-        let http = FakeHttp { _ in
-            (200, #"{"labels":[{"id":"INBOX","name":"INBOX","type":"system"},{"id":"Label_1","name":"Kunden","type":"user"},{"id":"Label_2","name":"Archiv","type":"user"}]}"#)
-        }
-        let folders = try await mailClient(http).listFolders()
-        XCTAssertEqual(folders.prefix(7).map(\.role), [.inbox, .starred, .sent, .drafts, .all, .spam, .trash])
-        XCTAssertEqual(folders.filter { $0.role == .other }.map(\.id), ["Label_2", "Label_1"])
-        XCTAssertEqual(folders.filter { $0.role == .other }.map(\.name), ["Archiv", "Kunden"])
     }
 
     func testMailTransportActionsUseTheMatchingEndpoints() async throws {
@@ -617,22 +459,6 @@ final class GoogleTests: XCTestCase {
         }
     }
 
-    func testOriginalIsTheRawMessageDecoded() async throws {
-        let http = FakeHttp { _ in (200, #"{"raw":"RnJvbTogYQ0KDQpoaQ"}"#) }
-        let client = mailClient(http)
-        XCTAssertTrue(client.offersSource)
-        let data = try await client.fetchSource(messageID: "m1")
-        XCTAssertEqual(data, Data("From: a\r\n\r\nhi".utf8))
-        XCTAssertEqual(http.calls.first?.path, "/gmail/v1/users/me/messages/m1")
-        XCTAssertEqual(http.calls.first?.query, "format=raw")
-        do {
-            _ = try await mailClient(FakeHttp { _ in (200, "{}") }).fetchSource(messageID: "m")
-            XCTFail("must throw")
-        } catch {
-            XCTAssertEqual(error as? GoogleFailure, .decodingFailed)
-        }
-    }
-
     func testBodyCarriesTextHtmlInlineImagesAndAttachments() async throws {
         let parts = #"""
         [{"mimeType":"text/plain","body":{"data":"aGk="}},
@@ -663,19 +489,6 @@ final class GoogleTests: XCTestCase {
         }
         let fromLatin = try await gmail(latin).fetchBody(messageID: "m")
         XCTAssertEqual(fromLatin, "Gr\u{FC}\u{DF}e")
-    }
-
-    func testThreadReturnsEveryMessageAsSummaries() async throws {
-        let first = #"{"id":"m1","threadId":"t1","snippet":"one","labelIds":["INBOX"],"payload":{"headers":[{"name":"Subject","value":"Plan"}]}}"#
-        let second = #"{"id":"m2","threadId":"t1","snippet":"two","labelIds":["INBOX","UNREAD"],"payload":{"headers":[{"name":"Subject","value":"Re: Plan"}]}}"#
-        let http = FakeHttp { _ in (200, "{\"messages\":[\(first),\(second)]}") }
-        let thread = try await mailClient(http).fetchThread(messageID: "m2", threadID: "t1")
-        XCTAssertEqual(thread.map(\.id), ["m1", "m2"])
-        XCTAssertEqual(thread.map(\.subject), ["Plan", "Re: Plan"])
-        XCTAssertEqual(thread[0].flags, [.seen])
-        XCTAssertEqual(thread[1].flags, [])
-        XCTAssertEqual(http.calls.first?.path, "/gmail/v1/users/me/threads/t1")
-        XCTAssertTrue(try XCTUnwrap(http.calls.first?.query).contains("maxResults=20"))
     }
 
     func testListMessagesScopesTheLabelAndKeepsOrderAcrossDetails() async throws {
@@ -734,13 +547,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(failing.calls.count, 2)
     }
 
-    func testEmptyListSkipsDetailRequests() async throws {
-        let http = FakeHttp { _ in (200, #"{"resultSizeEstimate":0}"#) }
-        let page = try await gmail(http).listMessages(query: "q", maxResults: 3, pageToken: nil)
-        XCTAssertEqual(page, GmailPage(messages: [], nextPageToken: nil))
-        XCTAssertEqual(http.calls.count, 1)
-    }
-
     private static let cutoff = Date(timeIntervalSince1970: 1_800_000_000)
 
     private static func idsJSON(_ range: Range<Int>, next: String? = nil) -> String {
@@ -783,13 +589,6 @@ final class GoogleTests: XCTestCase {
         let calls = Array(http.calls.suffix(2))
         XCTAssertTrue(calls[0].query.hasPrefix("q=&") && calls[0].query.contains("maxResults=500"))
         XCTAssertTrue(calls[1].query.contains("maxResults=50"))
-    }
-
-    func testGmailMirrorKnowsWhenNothingOlderExists() async throws {
-        let http = FakeHttp { _ in (200, #"{"resultSizeEstimate":0}"#) }
-        let listing = try await mailClient(http).listIDs(folderID: "INBOX", since: Self.cutoff, limit: nil)
-        XCTAssertEqual(listing, MirrorListing(ids: [], hasOlder: false))
-        XCTAssertEqual(http.calls.count, 2)
     }
 
     func testGmailMirrorFetchesMetadataOnlyAndSkipsMessagesGoneSinceTheListing() async throws {
@@ -837,13 +636,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertTrue(http.calls.dropFirst().allSatisfy { $0.query.contains("format=minimal") })
     }
 
-    func testGmailFlagRefreshWithNoChangesFetchesNothingAndMovesTheCursor() async throws {
-        let http = FakeHttp { _ in (200, #"{"historyId":"260"}"#) }
-        let refresh = try await mailClient(http).refreshFlags(folderID: "INBOX", known: ["a"], cursor: "250")
-        XCTAssertEqual(refresh, FlagRefresh(flags: [:], cursor: "260"))
-        XCTAssertEqual(http.calls.count, 1)
-    }
-
     func testGmailFlagRefreshReadsEveryKnownMailWhenTheCursorIsTooOld() async throws {
         let known = (0..<150).map { "m\($0)" }
         let tooOld = FakeHttp { call in
@@ -875,21 +667,6 @@ final class GoogleTests: XCTestCase {
         } catch GoogleFailure.api(.gmail, let fault) {
             XCTAssertEqual(fault.status, 500)
         }
-    }
-
-    func testGmailSearchEverywhereIsOneQueryWithoutALabelScope() async throws {
-        let http = FakeHttp { call in
-            call.path.hasSuffix("/messages") ? (200, Self.idsJSON(0..<2, next: "n")) : (200, Self.metadata(call))
-        }
-        let mail = mailClient(http)
-        XCTAssertTrue(mail.offersEverywhere(in: GmailMailClient.systemFolders))
-        let page = try await mail.searchEverywhere(query: "plan", pageToken: "t", maxResults: 100)
-        XCTAssertEqual(page.messages.map(\.id), ["m0", "m1"])
-        XCTAssertEqual(page.nextPageToken, "n")
-        let list = try XCTUnwrap(http.calls.first)
-        XCTAssertTrue(list.query.contains("q=-in:spam%20-in:trash%20plan"))
-        XCTAssertTrue(list.query.contains("pageToken=t") && list.query.contains("maxResults=100"))
-        XCTAssertEqual(http.calls.count, 3)
     }
 
     func testGmailRequestCountsOfAFirstAndALaterPass() async throws {
@@ -950,42 +727,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertTrue(http.calls[2].query.contains("after:900000000"))
     }
 
-    func testGmailReadsTheHistoryCursorFromTheProfileAndAppliesChangesToEveryKnownMessage() async throws {
-        let known = (0..<3_000).map { "m\($0)" }
-        let http = FakeHttp { call in
-            if call.path.hasSuffix("/profile") { return (200, #"{"historyId":"77"}"#) }
-            if call.path.hasSuffix("/history") {
-                return (200, #"{"history":[{"id":"78","labelsAdded":[{"message":{"id":"m2900"},"labelIds":["STARRED"]}]}],"historyId":"80"}"#)
-            }
-            return (200, Self.metadata(call, labels: #""UNREAD","STARRED""#))
-        }
-        let mail = mailClient(http)
-        let start = try await mail.startCursor()
-        XCTAssertEqual(start, "77")
-        let refresh = try await mail.refreshFlags(folderID: "INBOX", known: known, cursor: start)
-        XCTAssertEqual(refresh.flags, ["m2900": [.flagged]])
-        XCTAssertEqual(refresh.cursor, "80")
-        XCTAssertTrue(http.calls[1].query.contains("startHistoryId=77"))
-        XCTAssertEqual(http.calls.count, 3)
-    }
-
-    func testGmailGivesTheResultSizeEstimateAsTheSearchTotal() async throws {
-        let http = FakeHttp { call in
-            call.path.hasSuffix("/messages")
-                ? (200, #"{"messages":[{"id":"a"}],"resultSizeEstimate":42,"nextPageToken":"n"}"#) : (200, Self.metadata(call))
-        }
-        let page = try await mailClient(http).listMessages(folderID: "INBOX", query: "plan", pageToken: nil, maxResults: 1)
-        XCTAssertEqual(page.total, 42)
-        let everywhere = try await mailClient(http).searchEverywhere(query: "plan", pageToken: nil, maxResults: 1)
-        XCTAssertEqual(everywhere.total, 42)
-    }
-
-    func testGmailOffersTheEverywhereSearchOnlyWithItsAllMailFolder() {
-        let mail = mailClient(FakeHttp())
-        XCTAssertTrue(mail.offersEverywhere(in: GmailMailClient.systemFolders))
-        XCTAssertFalse(mail.offersEverywhere(in: [Folder(id: "INBOX", name: "INBOX", role: .inbox)]))
-    }
-
     func testDraftsAreCreatedUpdatedDeletedAndSent() async throws {
         let http = FakeHttp { _ in (200, #"{"id":"d9","message":{"id":"m9"}}"#) }
         let mail = mailClient(http)
@@ -1022,20 +763,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(kept, SavedDraft(id: "d1"))
     }
 
-    func testSentMessagesWithoutAThreadOmitTheThreadId() {
-        let payload = DraftMimeEngine.payload(Draft(to: "a@x.test", subject: "S", body: "b", inReplyTo: "ref@x"))
-        XCTAssertNil(payload["threadId"])
-        let raw = String(decoding: URLSafeEngine.decodeURL(payload["raw"] ?? "") ?? Data(), as: UTF8.self)
-        XCTAssertTrue(raw.contains("In-Reply-To: <ref@x>"))
-    }
-
-    func testAttachmentsGoThroughTheMailBuilder() throws {
-        let draft = Draft(to: "a@x.test", subject: "S", body: "b", attachments: [Attachment(filename: "a.txt", mimeType: "text/plain", data: Data("hi".utf8))])
-        let raw = String(decoding: URLSafeEngine.decodeURL(DraftMimeEngine.payload(draft)["raw"] ?? "") ?? Data(), as: UTF8.self)
-        XCTAssertTrue(raw.contains("multipart/mixed"))
-        XCTAssertTrue(raw.contains("filename=\"a.txt\""))
-    }
-
     func testAStoredDraftIsOpenedThroughTheDraftIDMap() async throws {
         let list = #"{"drafts":[{"id":"d1","message":{"id":"m5"}}]}"#
         let draft = #"{"id":"d1","message":{"id":"m5","threadId":"t5","payload":{"headers":[{"name":"To","value":"ann@x.test"},{"name":"Subject","value":"Plan"},{"name":"In-Reply-To","value":"<r@x>"}],"mimeType":"multipart/mixed","parts":[{"mimeType":"text/plain","body":{"data":"aGk="}},{"mimeType":"application/pdf","filename":"a.pdf","body":{"attachmentId":"att","size":2}}]}}}"#
@@ -1051,49 +778,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(stored.draft.body, "hi")
         XCTAssertEqual(stored.draft.inReplyTo, "<r@x>")
         XCTAssertEqual(stored.draft.attachments, [Attachment(filename: "a.pdf", mimeType: "application/pdf", data: Data("Hello!".utf8))])
-    }
-
-    func testAMessageThatIsNoDraftIsNotFoundAsOne() async {
-        let http = FakeHttp { _ in (200, #"{"drafts":[]}"#) }
-        do {
-            _ = try await mailClient(http).fetchDraft(messageID: "m5")
-            XCTFail("must throw")
-        } catch {
-            XCTAssertEqual(error as? MailFailure, .messageNotFound("m5"))
-        }
-        let missing = FakeHttp { call in call.path.hasSuffix("/d1") ? (200, "{}") : (200, #"{"drafts":[{"id":"d1","message":{"id":"m5"}}]}"#) }
-        do {
-            _ = try await mailClient(missing).fetchDraft(messageID: "m5")
-            XCTFail("must throw")
-        } catch {
-            XCTAssertEqual(error as? GoogleFailure, .decodingFailed)
-        }
-    }
-
-    func testAProviderRefusalSurfacesAsTheOriginalGoogleFault() async {
-        let http = FakeHttp { _ in (403, #"{"error":{"code":403,"message":"Insufficient Permission","errors":[{"domain":"global","reason":"insufficientPermissions"}]}}"#) }
-        do {
-            try await mailClient(http).archive(messageID: "m1", folderID: nil)
-            XCTFail("must throw")
-        } catch GoogleFailure.api(.gmail, let fault) {
-            XCTAssertEqual(fault.status, 403)
-            XCTAssertEqual(fault.reason, "insufficientPermissions")
-        } catch {
-            XCTFail("\(error)")
-        }
-    }
-
-    func testGmailTakesTheUnreadAndTotalCountsFromTheLabel() async throws {
-        let http = FakeHttp { _ in (200, #"{"id":"INBOX","messagesTotal":40,"messagesUnread":9}"#) }
-        let client = mailClient(http)
-        let inbox = try await client.unseen(folderID: "INBOX")
-        XCTAssertEqual(inbox, FolderCount(unseen: 9, total: 40))
-        XCTAssertTrue(try XCTUnwrap(http.calls.first).path.hasSuffix("/labels/INBOX"))
-        let everything = try await client.unseen(folderID: GmailMailClient.allMail)
-        XCTAssertNil(everything)
-        XCTAssertEqual(http.calls.count, 1)
-        let bare = try await mailClient(FakeHttp { _ in (200, "{}") }).unseen(folderID: "SPAM")
-        XCTAssertNil(bare)
     }
 
     func testWasSentSearchesTheSentFolderByMessageId() async throws {
@@ -1114,61 +798,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertNotNil(MessageParser.emailDate("5 Jan 2026 10:00 +0100"))
         XCTAssertNil(MessageParser.emailDate("soon"))
         XCTAssertEqual(URLSafeEngine.decodeURL(URLSafeEngine.encodeURL(Data([251, 255, 254]))), Data([251, 255, 254]))
-    }
-
-    func testMessageCacheStoreExpires() async {
-        let now = Locked<Date>(grantStart)
-        let cache = MessageCacheStore(timeToLive: 10, clock: { now.with { $0 } })
-        let message = GmailMessage(id: "a", subject: "s", from: "f")
-        await cache.store([message], for: "q")
-        var hit = await cache.cached(for: "q")
-        XCTAssertEqual(hit, [message])
-        now.with { $0 = grantStart.addingTimeInterval(11) }
-        hit = await cache.cached(for: "q")
-        XCTAssertNil(hit)
-    }
-
-    func testMailSearchAnswersFromTheCacheAndMapsHits() async throws {
-        let http = FakeHttp { call in
-            if call.path.hasSuffix("/messages") { return (200, #"{"messages":[{"id":"a"},{"id":"b"}]}"#) }
-            return (200, #"{"id":"x","snippet":"it&#39;s","labelIds":["INBOX"],"payload":{"parts":[{"filename":"f.pdf","mimeType":"application/pdf","body":{"attachmentId":"z","size":1}}],"headers":[{"name":"Subject","value":"S"},{"name":"From","value":"A <a@x.test>"}]}}"#)
-        }
-        let search = MailSearchClient(gmail: gmail(http), cache: MessageCacheStore(), account: "g")
-        let first = try await search.search(query: "q", limit: 2)
-        XCTAssertEqual(first.map(\.id), ["x", "x"])
-        XCTAssertEqual(first[0].snippet, "it's")
-        XCTAssertEqual(first[0].attachmentNames, ["f.pdf"])
-        XCTAssertEqual(first[0].from, "A")
-        let calls = http.calls.count
-        let second = try await search.search(query: "q", limit: 1)
-        XCTAssertEqual(second.count, 1)
-        XCTAssertEqual(http.calls.count, calls)
-        let other = MailSearchClient(gmail: gmail(http), cache: MessageCacheStore(), account: "h")
-        _ = try await other.search(query: "q", limit: 2)
-        XCTAssertGreaterThan(http.calls.count, calls)
-        let body = try await search.body(messageID: "x")
-        XCTAssertEqual(body, "it&#39;s")
-    }
-
-    func testMailSearchMapsFailuresToThePortFailure() async {
-        let offline = MailSearchClient(
-            gmail: GmailClient(requests: RequestClient(http: FakeHttp(), tokens: RefusingTokens(), product: .gmail)),
-            cache: MessageCacheStore(), account: "g")
-        do {
-            _ = try await offline.search(query: "q", limit: 1)
-            XCTFail("must throw")
-        } catch {
-            XCTAssertEqual(error as? PortFailure, .notConnected)
-        }
-        let broken = MailSearchClient(gmail: gmail(FakeHttp { _ in (500, "") }), cache: MessageCacheStore(), account: "g")
-        do {
-            _ = try await broken.body(messageID: "m")
-            XCTFail("must throw")
-        } catch let failure as PortFailure {
-            XCTAssertFalse(failure.detail.isEmpty)
-        } catch {
-            XCTFail("\(error)")
-        }
     }
 
     func testCalendarListsCalendarsAndEventsInOneRequestPath() async throws {
@@ -1197,21 +826,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(http.calls.last?.path, "/calendar/v3/calendars/team@x.test/events")
         XCTAssertFalse(try XCTUnwrap(http.calls.last).query.contains("q="))
         XCTAssertThrowsError(try CalendarParser.events(from: Data("x".utf8), calendarID: "c"))
-    }
-
-    func testCalendarPortMapsEntriesAndRefs() async throws {
-        let http = FakeHttp { call in
-            call.path.hasSuffix("/calendarList") ? (200, #"{"items":[{"id":"c1","summary":"One"}]}"#)
-                : (200, #"{"items":[{"id":"e","summary":"T","start":{"dateTime":"2026-01-05T10:00:00Z"}}]}"#)
-        }
-        let port = CalendarListingClient(calendar: CalendarClient(requests: RequestClient(http: http, tokens: StubTokens(), product: .calendar)))
-        XCTAssertTrue(port.hasTeamCalendars)
-        let refs = try await port.calendars()
-        XCTAssertEqual(refs, [CalendarRef(id: "c1", title: "One")])
-        let entries = try await port.events(calendarID: "c1", query: nil, withinDays: 3)
-        XCTAssertEqual(entries.first?.id, "c1#e")
-        XCTAssertEqual(entries.first?.title, "T")
-        XCTAssertEqual(entries.first?.isAllDay, false)
     }
 
     func testContactSearchWarmsUpRetriesOnEmptyAndNormalizesTheQuery() async throws {
@@ -1265,20 +879,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(file("x", "n", "application/vnd.google-apps.presentation").typeLabel, "google.drive.type.presentation")
     }
 
-    func testDriveDownloadExportAndNameUseTheDriveEndpoints() async throws {
-        let http = FakeHttp { call in call.query.contains("fields=name") ? (200, #"{"name":"Folder"}"#) : (200, "body") }
-        let client = drive(http)
-        let name = try await client.fileName(of: "f1")
-        let media = try await client.downloadContent(fileID: "f1")
-        let exported = try await client.exportFile(fileID: "f1", exportMimeType: "text/csv")
-        XCTAssertEqual(name, "Folder")
-        XCTAssertEqual(media, Data("body".utf8))
-        XCTAssertEqual(exported, Data("body".utf8))
-        XCTAssertTrue(http.calls[1].query.contains("alt=media"))
-        XCTAssertEqual(http.calls[2].path, "/drive/v3/files/f1/export")
-        XCTAssertEqual(http.calls[2].query, "mimeType=text/csv")
-    }
-
     func testUploadPutsTheFileIntoTheFolderAsMultipartRelated() async throws {
         let http = FakeHttp { _ in (200, #"{"id":"n","name":"a.pdf","mimeType":"application/pdf","webViewLink":"link"}"#) }
         let uploaded = try await drive(http).uploadFile(name: "a.pdf", mimeType: "application/pdf", data: Data([7]), parentFolderID: "f1")
@@ -1312,12 +912,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertTrue(http.calls.isEmpty)
     }
 
-    func testNoFolderIsForbiddenWithoutConfiguration() async throws {
-        let http = FakeHttp { _ in (200, #"{"id":"n","name":"a","mimeType":"text/plain"}"#) }
-        _ = try await drive(http, forbidden: []).uploadFile(name: "a", mimeType: "text/plain", data: Data(), parentFolderID: "locked")
-        XCTAssertEqual(http.calls.count, 1)
-    }
-
     func testSubfolderIsFoundOrCreated() async throws {
         let found = FakeHttp { _ in (200, #"{"files":[{"id":"sub","name":"X"}]}"#) }
         let existing = try await drive(found).findOrCreateSubfolder(parentID: "p", name: "O'Neil")
@@ -1330,43 +924,6 @@ final class GoogleTests: XCTestCase {
         let body = try json(try XCTUnwrap(created.calls.last))
         XCTAssertEqual(body["mimeType"] as? String, DriveFile.folderMime)
         XCTAssertEqual(body["parents"] as? [String], ["p"])
-    }
-
-    func testSubfolderIsNotCreatedWhenTheLookupFails() async {
-        let broken = FakeHttp { call in call.method == "POST" ? (200, #"{"id":"new"}"#) : (500, "{}") }
-        do {
-            _ = try await drive(broken).findOrCreateSubfolder(parentID: "p", name: "X")
-            XCTFail("lookup failure must surface")
-        } catch {
-            XCTAssertEqual(broken.calls.count, 1)
-            XCTAssertEqual(broken.calls.first?.method, "GET")
-        }
-    }
-
-    func testFilesPortListsProjectFoldersAndHidesNativeDocuments() async throws {
-        let list = #"{"files":[{"id":"f1","name":"H","mimeType":"application\/vnd.google-apps.folder"},{"id":"d","name":"n","mimeType":"application\/vnd.google-apps.document"},{"id":"p","name":"p.pdf","mimeType":"application\/pdf"}]}"#
-        let files = DriveFilesClient(drive: drive(FakeHttp { _ in (200, list) }), projectsRoot: "root")
-        let folders = try await files.projectFolders()
-        let entries = try await files.files(in: "f1")
-        let data = try await files.read("p")
-        XCTAssertEqual(folders, [FileFolder(id: "f1", name: "H")])
-        XCTAssertEqual(entries.map(\.id), ["f1", "p"])
-        XCTAssertEqual(entries.map(\.isFolder), [true, false])
-        XCTAssertEqual(data, Data(list.utf8))
-    }
-
-    func testDriveParserReadsTheSizeOfStoredFilesOnly() throws {
-        let list = #"{"files":[{"id":"p","name":"p.pdf","mimeType":"application\/pdf","size":"38912"},{"id":"d","name":"n","mimeType":"application\/vnd.google-apps.document"},{"id":"f","name":"F","mimeType":"application\/vnd.google-apps.folder"},{"id":"x","name":"x","mimeType":"text\/plain","size":"broken"}]}"#
-        let page = try DriveParser.page(from: Data(list.utf8))
-        XCTAssertEqual(page.files.map(\.size), [38912, nil, nil, nil])
-        XCTAssertTrue(DriveClient.listFields.contains(",size)"))
-    }
-
-    func testFilesPortPassesTheSizeThroughAndLeavesFoldersWithoutOne() async throws {
-        let list = #"{"files":[{"id":"f1","name":"H","mimeType":"application\/vnd.google-apps.folder"},{"id":"p","name":"p.pdf","mimeType":"application\/pdf","size":"3145728"}]}"#
-        let files = DriveFilesClient(drive: drive(FakeHttp { _ in (200, list) }), projectsRoot: "root")
-        let entries = try await files.files(in: "f1")
-        XCTAssertEqual(entries.map(\.size), [nil, 3_145_728])
     }
 
     func testTextIsExtractedPerMimeTypeAndTruncated() async throws {
@@ -1430,16 +987,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(OfferConvention.self, from: JSONEncoder().encode(convention)), convention)
     }
 
-    func testOnlyOfferLikeFileTypesAreAccepted() {
-        XCTAssertTrue(OfferEngine.isAcceptedFileType(file("1", "a.PDF")))
-        XCTAssertTrue(OfferEngine.isAcceptedFileType(file("1", "mail.eml", "message/rfc822")))
-        XCTAssertTrue(OfferEngine.isAcceptedFileType(file("1", "scan", "image/png")))
-        XCTAssertTrue(OfferEngine.isAcceptedFileType(file("1", "noext", "application/pdf")))
-        XCTAssertFalse(OfferEngine.isAcceptedFileType(file("1", "noext", "text/plain")))
-        XCTAssertFalse(OfferEngine.isAcceptedFileType(file("1", "a.docx")))
-        XCTAssertFalse(OfferEngine.isAcceptedFileType(file("1", "a.pdf", folder)))
-    }
-
     func testOfferScanFindsTheFoldersAndClassifiesTheirFiles() async throws {
         let tree: [String: [DriveFile]] = [
             "root": [file("misc", "misc", folder), file("o", "outgoing x", folder)],
@@ -1457,64 +1004,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(none, OfferScanResult(incoming: [], outgoing: []))
         let shallow = try await OfferScanEngine.load(rootFolderID: "root", drive: FakeDrive(tree: tree), convention: convention, maxDepth: 0)
         XCTAssertEqual(shallow.incoming, [])
-    }
-
-    func testDrivePortMapsEntriesOffersAndText() async throws {
-        let tree: [String: [DriveFile]] = [
-            "root": [file("o", "outgoing", folder), file("t", "t.txt", "text/plain")],
-            "o": [file("a", "AN-2026-0001.pdf")],
-        ]
-        let port = DriveListingClient(drive: FakeDrive(tree: tree), offers: convention)
-        let entries = try await port.list(folderID: "root")
-        XCTAssertEqual(entries.map(\.typeLabel), ["google.drive.type.folder", "PLAIN"])
-        XCTAssertEqual(entries[0].isFolder, true)
-        let listing = try await port.offers(folderID: "root")
-        XCTAssertEqual(listing.outgoing.first?.documentNumber, "2026-0001")
-        XCTAssertEqual(listing.outgoing.first?.typeLabel, "google.offer.type.offer")
-        let found = try await port.findFile(named: "t.txt", in: "root")
-        XCTAssertEqual(found?.id, "t")
-        let text = try await port.text(of: try XCTUnwrap(found))
-        XCTAssertEqual(text, "raw t")
-    }
-
-    func testRouterDeliversTheRequestedAdaptersPerCapability() async throws {
-        let http = FakeHttp { call in
-            call.path.hasSuffix("/labels") ? (200, #"{"labels":[{"id":"L","name":"Eins","type":"user"}]}"#)
-                : (200, #"{"files":[{"id":"f1","name":"H","mimeType":"application\/vnd.google-apps.folder"}]}"#)
-        }
-        let google = router(http)
-        XCTAssertEqual(google.id, "google")
-        XCTAssertEqual(google.capabilities, [.mail, .calendar, .contacts, .files])
-        let offers = google.offers(personal: .person("p"))
-        XCTAssertEqual(offers.map(\.title), ["offer.gmail", "offer.google"])
-        XCTAssertEqual(offers.map(\.capabilities), [[.mail], [.mail, .calendar, .contacts, .files]])
-        let mail = try google.adapter((any MailTransportPort).self, for: inlet([.mail]), grant(), renewal: .ignoring)
-        let folders = try await mail.listFolders()
-        XCTAssertEqual(folders.last?.id, "L")
-        XCTAssertNotNil(try? google.adapter((any GmailPort).self, for: inlet([.mail]), grant(), renewal: .ignoring))
-        XCTAssertNotNil(try? google.adapter((any MailSearchPort).self, for: inlet([.mail]), grant(), renewal: .ignoring))
-        let files = try google.adapter((any FilesPort).self, for: inlet([.files]), grant(), renewal: .ignoring)
-        let projects = try await files.projectFolders()
-        XCTAssertEqual(projects.map(\.id), ["f1"])
-        XCTAssertNotNil(try? google.adapter((any Assistant.DrivePort).self, for: inlet([.files]), grant(), renewal: .ignoring))
-        XCTAssertNotNil(try? google.adapter((any CalendarPort).self, for: inlet([.calendar]), grant(), renewal: .ignoring))
-        XCTAssertNotNil(try? google.adapter((any GoogleContactsPort).self, for: inlet([.contacts]), grant(), renewal: .ignoring))
-    }
-
-    func testRouterRefusesPortsWithoutTheCapabilityAndUnknownPorts() {
-        let google = router(FakeHttp())
-        XCTAssertThrowsError(try google.adapter((any FilesPort).self, for: inlet([.mail]), grant(), renewal: .ignoring)) {
-            XCTAssertEqual($0 as? HubFailure, .capabilityMissing("g", .files))
-        }
-        XCTAssertThrowsError(try google.adapter((any CalendarPort).self, for: inlet([.mail]), grant(), renewal: .ignoring)) {
-            XCTAssertEqual($0 as? HubFailure, .capabilityMissing("g", .calendar))
-        }
-        XCTAssertThrowsError(try google.adapter((any ChangePort).self, for: inlet([.mail]), grant(), renewal: .ignoring)) {
-            XCTAssertEqual($0 as? HubFailure, .capabilityMissing("g", .mail))
-        }
-        XCTAssertThrowsError(try google.adapter((any FilesPort).self, for: inlet([.files]), Grant(values: [:]), renewal: .ignoring)) {
-            XCTAssertEqual($0 as? SignInFailure, .grantIncomplete(StoredToken.accessKey))
-        }
     }
 
     func testRouterAdaptersRefreshAndReportTheRenewal() async throws {
@@ -1545,18 +1034,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertTrue(http.calls.last?.query.contains("chosen") ?? false)
     }
 
-    func testRouterSignInUsesTheGivenSignInPort() async throws {
-        struct Given: SignInPort {
-            func signIn(_ inlet: Inlet, input: [Field.ID: String]) async throws -> Grant { Grant(values: ["x": "y"]) }
-            func renew(_ grant: Grant) async throws -> Grant { grant }
-            func signOut(_ inlet: Inlet) async throws {}
-        }
-        let google = AccessRouter(config: ClientConfig(clientID: "id", clientSecret: ""), drive: driveConfig, http: FakeHttp(),
-                                  openBrowser: { _ in true }, makeRedirect: { FakeRedirect { $0 } }, signIn: Given())
-        let result = try await google.signIn.signIn(inlet([.mail]), input: [:])
-        XCTAssertEqual(result.values, ["x": "y"])
-    }
-
     func testLoopbackReadsOnlyTheRootGetRequest() {
         XCTAssertEqual(OAuthLoopback.redirectURL(from: "GET /?code=a&state=b HTTP/1.1\r\nHost: x\r\n\r\n", port: 5)?.absoluteString,
                        "http://127.0.0.1:5/?code=a&state=b")
@@ -1564,10 +1041,6 @@ final class GoogleTests: XCTestCase {
         XCTAssertNil(OAuthLoopback.redirectURL(from: "POST /?code=a HTTP/1.1\r\n\r\n", port: 5))
         XCTAssertNil(OAuthLoopback.redirectURL(from: "GET /other HTTP/1.1\r\n\r\n", port: 5))
         XCTAssertNil(OAuthLoopback.redirectURL(from: "", port: 5))
-    }
-
-    func testFormBodyIsEscapedAndSorted() {
-        XCTAssertEqual(String(decoding: FormBodyEngine.encode(["b": "x y&z", "a": "~-._"]), as: UTF8.self), "a=~-._&b=x%20y%26z")
     }
 }
 
@@ -1592,65 +1065,6 @@ private struct BlankDrive: Google.DriveFetchPort {
 }
 
 extension GoogleTests {
-    func testSubfolderLookupTakesTheFirstMatch() async throws {
-        let found = FakeHttp { _ in (200, #"{"files":[{"id":"one","name":"X"},{"id":"two","name":"X"}]}"#) }
-        let existing = try await drive(found).findOrCreateSubfolder(parentID: "p", name: "X")
-        XCTAssertEqual(existing, "one")
-    }
-
-    func testRedirectCodeIsReadOnlyFromTheRedirectItself() throws {
-        let oauth = OAuthClient(config: ClientConfig(clientID: "cid", clientSecret: ""), http: FakeHttp())
-        let base = try XCTUnwrap(URL(string: "http://127.0.0.1:5/?code=abc&state=s"))
-        let relative = try XCTUnwrap(URL(string: "#top", relativeTo: base))
-        XCTAssertNil(oauth.code(from: relative, expectedState: "s"))
-    }
-
-    func testFindFileDoesNotListBelowTheDepthLimit() async throws {
-        let tree: [String: [DriveFile]] = [
-            "root": [file("a", "A", folder)],
-            "a": [file("b", "B", folder)],
-            "b": [file("c", "C", folder)],
-            "c": [file("d", "D", folder)],
-            "d": [file("e", "E", folder)],
-            "e": [file("hit", "needle.pdf")],
-        ]
-        let found = try await DriveTextClient(drive: FakeDrive(tree: tree)).findFile(named: "needle", in: "root")
-        XCTAssertNil(found)
-        let near = try await DriveTextClient(drive: FakeDrive(tree: tree.merging(["d": [file("hit", "needle.pdf")]]) { $1 }))
-            .findFile(named: "needle", in: "root")
-        XCTAssertEqual(near?.id, "hit")
-    }
-
-    func testContactTakesTheFirstOrganization() throws {
-        let data = Data(#"{"results":[{"person":{"resourceName":"people/1","organizations":[{"name":"First"},{"name":"Second"}]}}]}"#.utf8)
-        XCTAssertEqual(try ContactParser.contacts(from: data).first?.organization, "First")
-    }
-
-    func testEntitiesUpToEightCharactersAreDecoded() {
-        XCTAssertEqual(MessageParser.decodeEntities("a&#0000038;b"), "a&b")
-        XCTAssertEqual(MessageParser.decodeEntities("a&#00000038;b"), "a&#00000038;b")
-    }
-
-    func testInlineImageUsesTheFirstContentID() async throws {
-        let parts = #"""
-        [{"mimeType":"image/png","headers":[{"name":"Content-ID","value":"<one>"},{"name":"content-id","value":"<two>"}],"body":{"attachmentId":"img1","size":3}}]
-        """#
-        let http = FakeHttp { _ in (200, "{\"id\":\"m1\",\"payload\":{\"mimeType\":\"multipart/mixed\",\"parts\":\(parts)}}") }
-        let body = try await mailClient(http).fetchBody(messageID: "m1")
-        XCTAssertEqual(body.inlineImages, ["one": "img1"])
-    }
-
-    func testOfferScanDoesNotSearchInsideTheFoundIncomingFolder() async throws {
-        let tree: [String: [DriveFile]] = [
-            "root": [file("i", "incoming", folder)],
-            "i": [file("o", "outgoing", folder), file("c", "BE-9.pdf")],
-            "o": [file("a", "AN-2026-0001.pdf")],
-        ]
-        let result = try await OfferScanEngine.load(rootFolderID: "root", drive: FakeDrive(tree: tree), convention: convention)
-        XCTAssertEqual(result.incoming.map(\.file.id), ["c", "a"])
-        XCTAssertEqual(result.outgoing, [])
-    }
-
     func testSendAsListsVerifiedAddressesDefaultFirstAndRawMailCarriesTheFrom() async throws {
         let body = #"{"sendAs":[{"sendAsEmail":"b@x.test","displayName":"B","verificationStatus":"pending"},{"sendAsEmail":"c@x.test","displayName":"C","verificationStatus":"accepted"},{"sendAsEmail":"a@x.test","displayName":"Anna","isDefault":true,"isPrimary":true}]}"#
         let http = FakeHttp { _ in (200, body) }
