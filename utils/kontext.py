@@ -12,7 +12,7 @@ PREPARE = """Kryo-Vorbereitung: Das Kontextfenster ist zu {percent} % voll. Bevo
 2. Was verworfen, erledigt oder abgegeben ist, als vergessen behandeln.
 3. Dem Bauherrn am Ende der Antwort eine einzige Zeile /compact mit Fokus anbieten: nur Lieferungen, die noch unterwegs sind, und was er erwartet, das noch keinen Platz hat."""
 
-FOCUS = """Fokus der Zusammenfassung: Alles Dauerhafte steht im Repo (AGENTS.md, Skill awa-coder, GLOSSARY.md, specs/, Git-Verlauf) und wird nach dem Zusammenfassen neu gelesen. Behalte nur, was nirgends sonst steht: Lieferungen von Agenten oder Werkzeugen, die noch unterwegs sind, und was der Bauherr in diesem Gespräch erwartet oder gefragt hat und noch keinen Platz hat. Lass weg: Werkzeugausgaben, Diffs, Zwischenstände, Erledigtes, Verworfenes und den Stand des Repos."""
+FOCUS = """Ergänzung zur Zusammenfassung: Was dauerhaft gilt, steht im Repo (AGENTS.md, Skill awa-coder, GLOSSARY.md, specs/, Git-Verlauf) und wird danach neu gelesen; dafür genügt ein Verweis. Unbedingt erhalten: Lieferungen von Agenten oder Werkzeugen, die noch unterwegs sind, und was der Bauherr erwartet oder gefragt hat und noch nicht erledigt ist, samt dem, was zuletzt gebaut und von ihm noch nicht gesehen wurde."""
 
 
 def read_state():
