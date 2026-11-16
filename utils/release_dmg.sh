@@ -18,6 +18,7 @@ IDENTITY="$(security find-identity -v -p codesigning | awk -v team="($TEAM)" '/D
 
 mkdir -p "$WORK" "$OUT"
 : >"$LOG"
+trap '[ "${DONE:-}" = 1 ] || rm -f "$DMG"' EXIT
 cd "$ROOT"
 
 echo "Bau $NUMBER, Release, signiert mit Developer ID ($TEAM)"
@@ -36,6 +37,7 @@ ln -s /Applications "$STAGE/Programme"
 rm -f "$DMG"
 hdiutil create -volname "$NAME $NUMBER" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >>"$LOG" 2>&1
 codesign --sign "$IDENTITY" --timestamp "$DMG"
+DONE=1
 
 if xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1; then
   echo "Notarisierung bei Apple läuft …"

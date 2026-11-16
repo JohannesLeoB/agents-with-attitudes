@@ -129,11 +129,35 @@ final class ContainerMoveTests: XCTestCase {
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
         let report = ContainerMoveStore.run(bundleID: "x.probe", home: home, defaults: defaults)
         XCTAssertEqual(report.copied, ["DIYStash"])
-        XCTAssertEqual(report.kept, ["alfa_os"])
+        XCTAssertEqual(report.kept, ["alfa_os/data.sqlite"])
         XCTAssertEqual(try String(contentsOf: new.appendingPathComponent("DIYStash/DIYStash.store"), encoding: .utf8), "bestand")
         XCTAssertEqual(try String(contentsOf: new.appendingPathComponent("alfa_os/data.sqlite"), encoding: .utf8), "neu")
         XCTAssertTrue(FileManager.default.fileExists(atPath: old.appendingPathComponent("DIYStash/DIYStash.store").path))
         XCTAssertFalse(ContainerMoveStore.run(bundleID: "x.probe", home: home, defaults: defaults).ran)
+    }
+
+    func testAFreshFileFromAfterTheFirstMoveIsReplacedAndParkedButOlderFilesStay() throws {
+        let home = home()
+        let old = home.appendingPathComponent("Library/Containers/x.probe/Data/Library/Application Support/alfa_os")
+        let own = home.appendingPathComponent("Library/Application Support/alfa_os")
+        try write("echt", old.appendingPathComponent("alfa.sqlite"))
+        try write("alt-echt", old.appendingPathComponent("Preferences"))
+        try write("fremd", own.appendingPathComponent("Preferences"))
+        let early = Date(timeIntervalSinceNow: -3600)
+        try FileManager.default.setAttributes([.creationDate: early], ofItemAtPath: own.appendingPathComponent("Preferences").path)
+        try write("marke", own.appendingPathComponent(".aus-dem-container"))
+        try FileManager.default.setAttributes([.creationDate: Date(timeIntervalSinceNow: -60)], ofItemAtPath: own.appendingPathComponent(".aus-dem-container").path)
+        try write("leer", own.appendingPathComponent("alfa.sqlite"))
+        try write("leer-wal", own.appendingPathComponent("alfa.sqlite-wal"))
+        let report = ContainerMoveStore.run(bundleID: "x.probe", home: home, defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        XCTAssertEqual(report.replaced, ["alfa_os/alfa.sqlite", "alfa_os/alfa.sqlite-wal"])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: own.appendingPathComponent("alfa.sqlite-wal").path))
+        XCTAssertEqual(report.kept, ["alfa_os/Preferences"])
+        XCTAssertEqual(try String(contentsOf: own.appendingPathComponent("alfa.sqlite"), encoding: .utf8), "echt")
+        XCTAssertEqual(try String(contentsOf: own.appendingPathComponent("Preferences"), encoding: .utf8), "fremd")
+        let parked = try FileManager.default.contentsOfDirectory(atPath: own.path).filter { $0.hasPrefix("Entfernt-") }
+        XCTAssertEqual(parked.count, 1)
+        XCTAssertEqual(try String(contentsOf: own.appendingPathComponent(parked[0]).appendingPathComponent("alfa_os/alfa.sqlite"), encoding: .utf8), "leer")
     }
 
     func testSettingsFromTheContainerFillOnlyWhatIsMissing() throws {
