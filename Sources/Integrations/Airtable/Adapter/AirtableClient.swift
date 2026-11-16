@@ -10,11 +10,14 @@ public struct AirtableClient: RecordFetchPort, RecordCreatePort, RecordUpdatePor
     private let credentials: any CredentialsPort
     private let http: any HttpPort
     private let allowlist: WriteAllowlist
+    private let pace: RequestPace
 
-    public init(credentials: any CredentialsPort, http: any HttpPort, allowlist: WriteAllowlist = .standard(values: CompanyValuesStore.valueOrEmpty)) {
+    public init(credentials: any CredentialsPort, http: any HttpPort,
+                allowlist: WriteAllowlist = .standard(values: CompanyValuesStore.valueOrEmpty), pace: RequestPace = .shared) {
         self.credentials = credentials
         self.http = http
         self.allowlist = allowlist
+        self.pace = pace
     }
 
     public func fetchRecords(baseID: String, table: String, filterByFormula: String?) async throws -> [Record] {
@@ -79,7 +82,14 @@ public struct AirtableClient: RecordFetchPort, RecordCreatePort, RecordUpdatePor
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
-        let (data, response) = try await http.data(for: request)
+        let sent = request
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await pace.run(base: baseID, token: held.token) { try await http.data(for: sent) }
+        } catch TableFailure.rateLimited {
+            throw AirtableFailure.http(429)
+        }
         guard let status = response as? HTTPURLResponse else { throw AirtableFailure.invalidResponse }
         guard (200...299).contains(status.statusCode) else { throw Self.failure(status: status.statusCode, body: data) }
         return data
@@ -141,19 +151,38 @@ public struct ConnectionCheck: ConnectionCheckPort {
 
     public func check(_ values: KeyValues) async throws -> String? {
         let base = values["base"]
-        guard base.hasPrefix(Self.basePrefix), Self.baseLengths.contains(base.count), table.isEmpty == false else {
+        guard base.hasPrefix(Self.basePrefix), Self.baseLengths.contains(base.count) else {
             throw KeyFieldFailure(field: "base")
         }
-        let client = AirtableClient(
-            credentials: HeldCredentials(credentials: Credentials(token: values["token"], baseID: base)),
-            http: http,
-            allowlist: WriteAllowlist(writable: [:]))
+        let held = HeldCredentials(credentials: Credentials(token: values["token"], baseID: base))
+        if table.isEmpty {
+            do {
+                _ = try await TableClient(credentials: held, http: http).whoami()
+            } catch let failure as TableFailure {
+                throw Self.translate(failure)
+            }
+            return base
+        }
+        let client = AirtableClient(credentials: held, http: http, allowlist: WriteAllowlist(writable: [:]))
         do {
             _ = try await client.fetchRecords(baseID: base, table: table, filterByFormula: "FALSE()")
         } catch let failure as AirtableFailure {
             throw Self.translate(failure)
         }
         return base
+    }
+
+    static func translate(_ failure: TableFailure) -> any Error {
+        switch failure {
+        case .denied: StatusFailure(status: 401)
+        case .scopeMissing: StatusFailure(status: 403)
+        case .notFound: StatusFailure(status: 404)
+        case .rateLimited: StatusFailure(status: 429)
+        case .http(let code): StatusFailure(status: code)
+        case .unreadable: ShapeFailure()
+        case .offline: URLError(.notConnectedToInternet)
+        case .notConnected: failure
+        }
     }
 
     static func translate(_ failure: AirtableFailure) -> any Error {
