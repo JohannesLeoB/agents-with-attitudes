@@ -44,7 +44,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Ansichtsbereich, Vollansicht | ein Bereich im Fenster | Bereichsname, etwa „Mail“ | `Area`, Menüpunkt `AppEntry` | läuft |
 | Hülle | Fensterrahmen mit Blob und Bahnen | – | `Shell` | läuft |
 | Fensterrahmen, Knöpfe, Bedienteile | Bauteile der Oberfläche | – | `Chrome` | läuft |
-| Baukasten, Tokens | Maße, Farben, Schrift, Bewegung für alle | – | `Resources/tokens.json` → `Tokens`; CSS-Fassung im Bau | läuft |
+| Baukasten, Tokens | Maße, Farben, Schrift, Bewegung für alle | – | `Resources/tokens.json` → `Tokens`, `Resources/tokens.css` | läuft |
 | Gangart | verspielt bis nüchtern, als Satz von Schaltern | „Bedienung“ | – | Idee |
 | Insel | Web-Ansicht in der App | – | `WebView` | Prototyp |
 | Einstellungen, plumbing | alles rein und raus | „Einstellungen“ | `Hub` | läuft |
