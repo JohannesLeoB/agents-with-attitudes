@@ -59,6 +59,8 @@ final class AppState {
     var workspace: Workspace = .items(.all)
     var selectedPosition: Int?
     var search = ""
+    var picked: [Int] = []
+    var pickedShown = false
     var sortOption: SortOption = StashSettings.choice(.sortOption, as: SortOption.self, fallback: .position) {
         didSet { persistLayout() }
     }
@@ -84,6 +86,14 @@ final class AppState {
         defaults.set(viewMode.rawValue, forKey: StashSettings.Key.viewMode.name)
         defaults.set(sortOption.rawValue, forKey: StashSettings.Key.sortOption.name)
         defaults.set(groupBy.rawValue, forKey: StashSettings.Key.groupBy.name)
+    }
+
+    func show(picked positions: [Int]) {
+        picked = positions
+        pickedShown = !positions.isEmpty
+        search = ""
+        workspace = .items(.all)
+        select(positions.first)
     }
 
     func select(_ position: Int?) {

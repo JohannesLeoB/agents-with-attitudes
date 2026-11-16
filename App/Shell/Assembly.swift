@@ -261,7 +261,7 @@ struct ToolShelf {
         ] + (stock.map { stock in
             [SearchStockTool(stock: stock), LowStockTool(stock: stock), StockItemTool(stock: stock), StockLinksTool(stock: stock),
              StockCompareTool(stock: stock), StockReorderTool(stock: stock, files: stockFiles), StockProjectsTool(stock: stock),
-             StockPlanTool(stock: stock, files: stockFiles), ProposeProjectTool(stock: stock, files: stockFiles)]
+             StockPlanTool(stock: stock, files: stockFiles), ProposeProjectTool(stock: stock, files: stockFiles), ShowStockTool(stock: stock)]
         } ?? [])
     }
 

@@ -4998,6 +4998,54 @@
         }
       }
     },
+    "assistant.stock.show.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Artikel im Stash als Auswahl gezeigt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showed {1} items as a selection in the Stash."
+          }
+        }
+      }
+    },
+    "assistant.stock.show.noPositions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Positionsnummern genannt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No position numbers given."
+          }
+        }
+      }
+    },
+    "assistant.stock.show.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine dieser Positionen gibt es im Stash."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of these positions exist in the Stash."
+          }
+        }
+      }
+    },
     "assistant.studio.issues" : {
       "localizations" : {
         "de" : {
@@ -8018,6 +8066,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- search_stock: search items in the workshop stock."
+          }
+        }
+      }
+    },
+    "assistant.tool.show_in_stash.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt ausgewählte Artikel direkt in der Liste des Stash, als abschaltbare Auswahl des Assistenten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows chosen items right in the Stash list, as a selection the user can switch off."
+          }
+        }
+      }
+    },
+    "assistant.tool.show_in_stash.param.positions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Positionsnummern, durch Komma getrennt, z. B. 3, 4, 36"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position numbers, comma separated, e.g. 3, 4, 36"
+          }
+        }
+      }
+    },
+    "assistant.tool.show_in_stash.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- show_in_stash: Wenn der Nutzer Artikel sehen will oder eine Auswahl im Stash gezeigt haben möchte, die Positionen hier übergeben. Sie erscheinen dann gefiltert in der Liste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- show_in_stash: When the user wants to see items or have a selection shown in the Stash, pass the positions here. They then appear filtered in the list."
           }
         }
       }

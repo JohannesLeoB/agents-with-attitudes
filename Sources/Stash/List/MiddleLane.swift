@@ -9,7 +9,9 @@ struct MiddleLane: View {
     @Environment(\.modelContext) private var context
 
     private var visible: [Item] {
-        SearchEngine.visibleItems(allItems, filter: filter, query: app.search, sort: app.sortOption)
+        let shown = SearchEngine.visibleItems(allItems, filter: filter, query: app.search, sort: app.sortOption)
+        guard app.pickedShown, !app.picked.isEmpty else { return shown }
+        return shown.filter { app.picked.contains($0.position) }
     }
 
     var body: some View {
@@ -74,6 +76,12 @@ struct MiddleLane: View {
             }
             .padding(.horizontal, Tok.Space.step12)
             .padding(.vertical, Tok.Space.step8)
+
+            if !app.picked.isEmpty {
+                PickedBar(count: app.picked.count, shown: $app.pickedShown) { app.picked = [] }
+                    .padding(.horizontal, Tok.Space.step12)
+                    .padding(.bottom, Tok.Space.step8)
+            }
 
             Group {
                 if visible.isEmpty {
