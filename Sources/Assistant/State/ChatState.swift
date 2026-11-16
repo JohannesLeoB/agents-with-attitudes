@@ -26,6 +26,7 @@ public final class ChatState {
     @ObservationIgnored private var cleared: [Message] = []
     public let usage: UsageState?
     @ObservationIgnored private let stock: (any StockActPort)?
+    @ObservationIgnored private let packs: (any PackPort)?
     public let models: ModelChoiceState?
     @ObservationIgnored private let chat: any ChatPort
     @ObservationIgnored private let engine: ConversationEngine
@@ -33,9 +34,11 @@ public final class ChatState {
     @ObservationIgnored private let privacy: any PrivacyPort
 
     public init(chat: any ChatPort, engine: ConversationEngine, attachments: any AttachmentPort, privacy: any PrivacyPort,
-                usage: UsageState? = nil, stock: (any StockActPort)? = nil, models: ModelChoiceState? = nil) {
+                usage: UsageState? = nil, stock: (any StockActPort)? = nil, models: ModelChoiceState? = nil,
+                packs: (any PackPort)? = nil) {
         self.usage = usage
         self.stock = stock
+        self.packs = packs
         self.models = models
         self.chat = chat
         self.engine = engine
@@ -215,7 +218,9 @@ public final class ChatState {
         busy = true
         let reading = privacy.current()
         if reading.readable == false { show(.privacyUnreadable) }
-        await engine.send(text, scope: scope, context: ConversationContext(profile: profile),
+        var knowledge: ActiveKnowledge?
+        if choices.assistantOff == false, reading.settings.shares(.catalogCalculation) { knowledge = await packs?.knowledge() }
+        await engine.send(text, scope: scope, context: ConversationContext(profile: profile, knowledge: knowledge),
                           privacy: PrivacySnapshot(choices: choices, settings: reading.settings), attachments: files)
         busy = false
         guard let last = chat.messages(for: scope).last else { return false }
