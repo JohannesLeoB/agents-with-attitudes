@@ -138,6 +138,8 @@ public enum Tokens {
         public static let reorderReachEnter = 140.0
         public static let reorderReachExit = 170.0
         public static let reorderStickiness = 28.0
+        public static let edgeScrollBand = 56.0
+        public static let edgeScrollSpeed = 1400.0
     }
     public enum Spacing {
         public static let step2 = 2.0
@@ -241,6 +243,7 @@ public enum Tokens {
         public static let switchContentFade = 0.52
         public static let glassDelay = 0.04
         public static let springLoad = 0.7
+        public static let edgeScrollTick = 0.016
     }
     public enum Easing {
         public static let standard = CubicBezier(x1: 0.2, y1: 0.8, x2: 0.2, y2: 1.0)

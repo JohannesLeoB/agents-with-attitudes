@@ -341,6 +341,55 @@ final class StashTests: XCTestCase {
     }
 
     @MainActor
+    func testEachReorderReplacesTheUndoAndItsUndoTouchesOnlyWhatItMovedAndSkipsDeletedItems() throws {
+        let schema = Schema([Item.self])
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        let context = container.mainContext
+        for position in 1...4 { context.insert(Item(position: position)) }
+        try context.save()
+        let items = try context.fetch(FetchDescriptor<Item>()).sorted { $0.position < $1.position }
+        let first = try XCTUnwrap(CustomOrderEngine.arrange([4, 1, 2, 3], all: items, seenAs: .position, context: context))
+        XCTAssertEqual(items.map(\.customRank), [2, 3, 4, 1])
+        let second = try XCTUnwrap(CustomOrderEngine.arrange([1, 4, 2, 3], all: items, seenAs: .custom, context: context))
+        XCTAssertEqual(items.map(\.customRank), [1, 3, 4, 2])
+        items[2].customRank = 9
+        context.delete(items[3])
+        try context.save()
+        let app = AppState()
+        var undone: [String] = []
+        app.notify("first") { undone.append("first"); first() }
+        app.notify("second") { undone.append("second"); second() }
+        app.undoLast()
+        XCTAssertEqual(undone, ["second"])
+        XCTAssertNil(app.toastUndo)
+        XCTAssertEqual(items[0...2].map(\.customRank), [2, 3, 9])
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Item>()).count, 3)
+    }
+
+    func testLandingSlotsComeFromTheGridGeometryForEveryIndexAndFollowAReflow() {
+        var grid = TileGrid(width: 500, minimum: 160, spacing: 12, itemHeight: 200, count: 1000)
+        let none = [(target: String, frame: CGRect)]()
+        XCTAssertEqual(grid.columns, 2)
+        XCTAssertEqual(grid.frame(of: 3), CGRect(x: 256, y: 212, width: 244, height: 200))
+        XCTAssertNil(grid.frame(of: 1000))
+        let deep = CGPoint(x: 378, y: 400 * 212 + 100)
+        let near = grid.slots(near: deep, within: 170)
+        XCTAssertFalse(near.contains { $0.slot == 0 })
+        XCTAssertEqual(DragModel.choose(pointer: .zero, center: deep, slots: near, targets: none, previous: .far), .slot(801))
+        grid.width = 700
+        XCTAssertEqual(grid.columns, 4)
+        let moved = CGPoint(x: 261, y: 200 * 212 + 100)
+        XCTAssertEqual(DragModel.choose(pointer: .zero, center: moved, slots: grid.slots(near: moved, within: 170), targets: none, previous: .far), .slot(801))
+        XCTAssertTrue(grid.slots(near: deep, within: 170).isEmpty)
+        let viewport = CGRect(x: 0, y: 0, width: 400, height: 600)
+        XCTAssertEqual(DragModel.edgeScrollSpeed(at: CGPoint(x: 200, y: 300), in: viewport, band: 56, top: 1400), 0)
+        XCTAssertEqual(DragModel.edgeScrollSpeed(at: CGPoint(x: 200, y: 28), in: viewport, band: 56, top: 1400), -350)
+        XCTAssertEqual(DragModel.edgeScrollSpeed(at: CGPoint(x: 200, y: -10), in: viewport, band: 56, top: 1400), -1400)
+        XCTAssertEqual(DragModel.edgeScrollSpeed(at: CGPoint(x: 200, y: 600), in: viewport, band: 56, top: 1400), 1400)
+        XCTAssertEqual(DragModel.edgeScrollSpeed(at: CGPoint(x: 500, y: 0), in: viewport, band: 56, top: 1400), 0)
+    }
+
+    @MainActor
     func testAStoreWrittenBeforeTheCustomOrderOpensWithEveryItemAndNoRank() throws {
         let url = try scratchFolder().appendingPathComponent("earlier.store")
         do {

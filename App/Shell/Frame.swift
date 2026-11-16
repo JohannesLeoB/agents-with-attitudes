@@ -191,6 +191,7 @@ struct DeskLane: View {
                 content
             }
             .frame(width: inner, height: size.height, alignment: .topLeading)
+            .environment(\.laneVisibleWidth, strip ? 0 : size.width)
             .opacity(strip ? 0 : 1)
             .allowsHitTesting(!strip)
             .accessibilityHidden(strip)

@@ -27,12 +27,16 @@ final class DragStage {
 
     @ObservationIgnored var still = false
     @ObservationIgnored var tempo: DragTempo = .natural
-    @ObservationIgnored var slots: [Int: CGRect] = [:]
-    @ObservationIgnored var gridOrigin: CGPoint = .zero
+    @ObservationIgnored var grid = TileGrid() { didSet { refollowSoon() } }
+    @ObservationIgnored var gridOrigin: CGPoint = .zero { didSet { refollowSoon() } }
     @ObservationIgnored var gridBounds: CGRect = .null
-    @ObservationIgnored var targets: [DragTarget: CGRect] = [:]
-    @ObservationIgnored var leadingBounds: CGRect = .null
+    @ObservationIgnored var scrollSpan = ScrollSpan()
+    @ObservationIgnored var targets: [DragTarget: CGRect] = [:] { didSet { refollowSoon() } }
+    @ObservationIgnored var leadingFrame: CGRect = .null { didSet { refollowSoon() } }
+    @ObservationIgnored var leadingVisibleWidth = CGFloat.infinity { didSet { refollowSoon() } }
     @ObservationIgnored private(set) var heldUntilRelease = false
+    @ObservationIgnored private(set) var pointer: CGPoint = .zero
+    @ObservationIgnored private var refollowPending = false
     @ObservationIgnored private var grab: CGSize = .zero
     @ObservationIgnored private var home = 0
     @ObservationIgnored private var serial = 0
@@ -51,9 +55,10 @@ final class DragStage {
     }
 
     func lift(_ item: Item, at index: Int, pointer: CGPoint) -> Bool {
-        guard phase == .idle, !heldUntilRelease, let frame = slots[index] else { return false }
-        let origin = CGPoint(x: frame.minX + gridOrigin.x, y: frame.minY + gridOrigin.y)
+        guard phase == .idle, !heldUntilRelease, let frame = landing(index) else { return false }
+        let origin = frame.origin
         self.item = item
+        self.pointer = pointer
         size = frame.size
         grab = CGSize(width: pointer.x - origin.x, height: pointer.y - origin.y)
         home = index
@@ -67,11 +72,13 @@ final class DragStage {
         return true
     }
 
-    func follow(_ pointer: CGPoint, count: Int) {
+    func follow(_ pointer: CGPoint) {
         guard phase == .floating, !heldUntilRelease else { return }
+        self.pointer = pointer
         let origin = CGPoint(x: pointer.x - grab.width, y: pointer.y - grab.height)
         let center = CGPoint(x: origin.x + size.width / 2 - gridOrigin.x, y: origin.y + size.height / 2 - gridOrigin.y)
-        let anchors = slots.filter { $0.key < count }.map { (slot: $0.key, anchor: CGPoint(x: $0.value.midX, y: $0.value.midY)) }
+        let reach = DragReach.standard
+        let anchors = grid.slots(near: center, within: max(reach.slotEnter, reach.slotExit))
         let next = DragModel.choose(pointer: pointer, center: center, slots: anchors, targets: reachableTargets(from: pointer), previous: choice)
         if next != choice { withAnimation(animation(Tokens.Spring.near)) { choice = next } }
         var aim = origin
@@ -87,7 +94,13 @@ final class DragStage {
     }
 
     func landing(_ slot: Int) -> CGRect? {
-        slots[slot].map { $0.offsetBy(dx: gridOrigin.x, dy: gridOrigin.y) }
+        grid.frame(of: slot).map { $0.offsetBy(dx: gridOrigin.x, dy: gridOrigin.y) }
+    }
+
+    var edgeScrollSpeed: CGFloat {
+        guard phase == .floating, !heldUntilRelease else { return 0 }
+        return DragModel.edgeScrollSpeed(at: pointer, in: gridBounds, band: CGFloat(Tokens.Size.edgeScrollBand),
+                                         top: CGFloat(Tokens.Size.edgeScrollSpeed))
     }
 
     func settle(at slot: Int) {
@@ -163,11 +176,28 @@ final class DragStage {
         }
     }
 
+    private var leadingShown: CGRect {
+        guard !leadingFrame.isNull else { return .infinite }
+        return CGRect(x: leadingFrame.minX, y: leadingFrame.minY,
+                      width: min(leadingFrame.width, max(0, leadingVisibleWidth)), height: leadingFrame.height)
+    }
+
     private func reachableTargets(from pointer: CGPoint) -> [(target: DragTarget, frame: CGRect)] {
         guard !gridBounds.contains(pointer) else { return [] }
+        let shown = leadingShown
         return targets.compactMap { target, frame in
-            let visible = leadingBounds.isNull ? frame : frame.intersection(leadingBounds)
+            let visible = frame.intersection(shown)
             return visible.isEmpty ? nil : (target: target, frame: visible)
+        }
+    }
+
+    private func refollowSoon() {
+        guard phase == .floating, !heldUntilRelease, !refollowPending else { return }
+        refollowPending = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.refollowPending = false
+            self.follow(self.pointer)
         }
     }
 }

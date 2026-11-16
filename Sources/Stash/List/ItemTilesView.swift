@@ -13,8 +13,11 @@ struct ItemTilesView: View {
     @Query private var basketLines: [BasketLine]
     @Query(sort: \Project.created) private var projects: [Project]
     @Query private var projectLines: [ProjectLine]
+    @State private var scroll = ScrollPosition()
+    @State private var edgeScroll: Task<Void, Never>?
 
-    nonisolated private static let space = "tiles"
+    private static let columnMinimum = Tok.Size.overviewTileMinWidthSmall - 40
+    private static let gap = Tok.Space.step12
 
     private var displayed: [Item] {
         guard let lifted = app.stage.lifted, let slot = app.stage.choice.slot else { return items }
@@ -25,12 +28,11 @@ struct ItemTilesView: View {
     var body: some View {
         let shown = displayed
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: Tok.Size.overviewTileMinWidthSmall - 40), spacing: Tok.Space.step12)],
-                      spacing: Tok.Space.step12) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: Self.columnMinimum), spacing: Self.gap)], spacing: Self.gap) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
                     ItemTile(item: item, selected: app.selectedPosition == item.position)
                         .opacity(app.stage.opacity(of: item.position))
-                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { app.stage.slots[index] = $0 }
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { app.stage.grid.itemHeight = $0 }
                         .onTapGesture {
                             app.select(item.position)
                             app.reveal(false)
@@ -41,9 +43,19 @@ struct ItemTilesView: View {
                         .accessibilityAddTraits(.isButton)
                 }
             }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                app.stage.gridOrigin = frame.origin
+                app.stage.grid.width = frame.width
+            }
             .padding(Tok.Space.step12)
-            .coordinateSpace(.named(Self.space))
-            .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { app.stage.gridOrigin = $0 }
+        }
+        .scrollPosition($scroll)
+        .onScrollGeometryChange(for: ScrollSpan.self) { geometry in
+            let lower = -geometry.contentInsets.top
+            let upper = geometry.contentSize.height + geometry.contentInsets.bottom - geometry.containerSize.height
+            return ScrollSpan(offset: geometry.contentOffset.y, lower: lower, upper: upper)
+        } action: { _, span in
+            app.stage.scrollSpan = span
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { app.stage.gridBounds = $0 }
         .eventMonitor(.keyDown, active: app.stage.phase == .floating) { sample in
@@ -51,11 +63,41 @@ struct ItemTilesView: View {
             app.stage.cancel()
             return true
         }
-        .onChange(of: items.count) { _, count in app.stage.slots = app.stage.slots.filter { $0.key < count } }
+        .onChange(of: items.count, initial: true) { _, count in
+            app.stage.grid.minimum = Self.columnMinimum
+            app.stage.grid.spacing = Self.gap
+            app.stage.grid.count = count
+        }
         .onDisappear {
+            stopEdgeScroll()
             app.stage.end()
             app.stage.gridBounds = .null
         }
+    }
+
+    private func startEdgeScroll() {
+        guard edgeScroll == nil, app.stage.edgeScrollSpeed != 0 else { return }
+        edgeScroll = Task { @MainActor in
+            let clock = ContinuousClock()
+            var last = clock.now
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(Tokens.Duration.edgeScrollTick))
+                let now = clock.now
+                let elapsed = (now - last) / .seconds(1)
+                last = now
+                let stage = app.stage
+                let speed = stage.edgeScrollSpeed
+                guard !Task.isCancelled, speed != 0 else { break }
+                let next = stage.scrollSpan.moved(by: speed * CGFloat(elapsed))
+                if next != stage.scrollSpan.offset { scroll.scrollTo(y: next) }
+            }
+            if !Task.isCancelled { edgeScroll = nil }
+        }
+    }
+
+    private func stopEdgeScroll() {
+        edgeScroll?.cancel()
+        edgeScroll = nil
     }
 
     private func drag(_ item: Item, at index: Int) -> some Gesture {
@@ -68,10 +110,12 @@ struct ItemTilesView: View {
                     app.trace("item.lift")
                 }
                 guard stage.lifted == item.position else { return }
-                stage.follow(value.location, count: items.count)
+                stage.follow(value.location)
+                startEdgeScroll()
             }
             .onEnded { _ in
                 let stage = app.stage
+                stopEdgeScroll()
                 defer { stage.release() }
                 guard stage.lifted == item.position, stage.phase == .floating else { return }
                 land(item, choice: stage.choice)
@@ -99,11 +143,10 @@ struct ItemTilesView: View {
         app.trace("item.arrange")
         let basis = app.sortOption
         guard let undo = CustomOrderEngine.arrange(after, all: allItems, seenAs: basis, context: context) else { return }
-        guard basis != .custom else { return }
-        app.sortOption = .custom
+        if basis != .custom { app.sortOption = .custom }
         app.notify(SortOption.custom.title) { [app] in
             undo()
-            app.sortOption = basis
+            if app.sortOption == .custom { app.sortOption = basis }
         }
     }
 
@@ -148,7 +191,7 @@ struct ItemTile: View {
             ItemThumbnail(item: item, size: 96)
                 .frame(maxWidth: .infinity)
             Text(item.name.isEmpty ? "Ohne Namen" : item.name)
-                .font(.alfaBodyMedium).foregroundStyle(Tok.C.ink).lineLimit(2)
+                .font(.alfaBodyMedium).foregroundStyle(Tok.C.ink).lineLimit(2, reservesSpace: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack {
                 Text(StashText.join(["#\(item.position)", item.container])).lineLimit(1).truncationMode(.tail)

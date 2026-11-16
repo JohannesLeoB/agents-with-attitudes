@@ -14,6 +14,7 @@ struct SidebarView: View {
 
     @Environment(AppState.self) private var app
     @Environment(\.modelContext) private var context
+    @Environment(\.laneVisibleWidth) private var visibleWidth
     @State private var openGroup: String? = "Kategorien"
     @State private var springLoad: Task<Void, Never>?
 
@@ -50,6 +51,8 @@ struct SidebarView: View {
         Group {
             if folded { foldedStrip } else { fullList }
         }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { app.stage.leadingFrame = $0 }
+        .onChange(of: visibleWidth, initial: true) { _, width in app.stage.leadingVisibleWidth = width }
         .onChange(of: groups) { leaveVanishedGroup() }
         .onChange(of: app.stage.choice) { _, choice in openWhileDragging(choice) }
     }
@@ -156,7 +159,6 @@ struct SidebarView: View {
             }
             .padding(Tok.Space.step8)
         }
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { app.stage.leadingBounds = $0 }
     }
 
     private var reorderCount: Int {

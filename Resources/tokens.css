@@ -139,6 +139,8 @@
     --size-reorderReachEnter: 140px;
     --size-reorderReachExit: 170px;
     --size-reorderStickiness: 28px;
+    --size-edgeScrollBand: 56px;
+    --size-edgeScrollSpeed: 1400px;
     --radius-lane: 20px;
     --radius-blob: 20px;
     --radius-contextMenu: 16px;
@@ -301,6 +303,7 @@
     --motion-duration-switchContentFade: 520ms;
     --motion-duration-glassDelay: 40ms;
     --motion-duration-springLoad: 700ms;
+    --motion-duration-edgeScrollTick: 16ms;
     --motion-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1.0);
     --motion-easing-blobFlight: cubic-bezier(0.2, 1.15, 0.3, 1.0);
     --motion-easing-stack: cubic-bezier(0.22, 1.08, 0.36, 1.0);
