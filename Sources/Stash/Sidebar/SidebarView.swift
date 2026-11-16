@@ -45,7 +45,19 @@ struct SidebarView: View {
     private func isSelected(_ workspace: Workspace) -> Bool { app.workspace == workspace }
 
     var body: some View {
-        if folded { foldedStrip } else { fullList }
+        Group {
+            if folded { foldedStrip } else { fullList }
+        }
+        .onChange(of: groups) { leaveVanishedGroup() }
+    }
+
+    private func leaveVanishedGroup() {
+        let name: String
+        switch app.workspace {
+        case .items(.category(let main)), .items(.subcategory(let main, _)): name = main
+        default: return
+        }
+        if !groups.contains(name) { app.workspace = .items(.all) }
     }
 
     private var foldedStrip: some View {
