@@ -15,6 +15,24 @@ private func loadDirectory() throws -> AppDirectory {
     try AppDirectory(data: Data(directoryJSON.utf8))
 }
 
+private let kindJSON = """
+{"groups":[
+{"id":"communication","titleKey":"group.communication","apps":[{"id":"mail","titleKey":"app.mail","lanes":{"leadingKey":"lane.folders"}}]},
+{"id":"workshop","titleKey":"group.workshop","apps":[{"id":"stash","kind":"stash","titleKey":"app.stash","lanes":{"leadingKey":"lead","trailingKey":"trail"}},{"id":"tool","titleKey":"app.tool","lanes":{}}]},
+{"id":"core","titleKey":"group.core","apps":[{"id":"settings","titleKey":"app.settings","lanes":{}}]}
+]}
+"""
+
+private func temporaryFolder() throws -> URL {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ShellTests-" + UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    return folder
+}
+
+private func area(_ id: String, _ kind: String = "stash", _ title: String) -> AreaRecord {
+    AreaRecord(id: id, kind: kind, title: title, mark: AreaRecord.mark(of: title), created: Date(timeIntervalSince1970: 1_800_000_000))
+}
+
 @MainActor
 private final class FakeUnlock: UnlockPort {
     var touchID = true
@@ -67,6 +85,143 @@ final class ShellTests: XCTestCase {
         let directory = try loadDirectory()
         let stale = try JSONDecoder().decode(Snapshot.self, from: Data(#"{"currentID":"gone","lanes":{},"blob":{"edge":"top","offset":3}}"#.utf8))
         XCTAssertEqual(DeskState(directory: directory, measure: measure, window: screen, snapshot: stale).currentID, "mail")
+    }
+
+    func testDirectoryWithoutKindStillDecodesAndLabelsFallBackToTheKey() throws {
+        let directory = try loadDirectory()
+        XCTAssertEqual(directory.apps.map(\.id), ["mail", "settings"])
+        XCTAssertNil(directory.app("mail")?.kind)
+        XCTAssertNil(directory.app("mail")?.title)
+        XCTAssertEqual(directory.app("mail")?.label { "<" + $0 + ">" }, "<app.mail>")
+        XCTAssertEqual(directory.adding([area("stash-1a2b3c4d", "stash", "Teppichlager")]), directory)
+    }
+
+    func testBundledDirectoryMarksTheStashAsKindStash() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Resources/apps.json")
+        let directory = try AppDirectory(data: Data(contentsOf: url))
+        XCTAssertEqual(directory.entries(kind: "stash").map(\.id), ["stash"])
+        XCTAssertEqual(directory.app("stash")?.titleKey, "app.stash")
+    }
+
+    func testAddingPlacesUserAreasBehindTheirTemplateWithVerbatimLabels() throws {
+        let bundled = try AppDirectory(data: Data(kindJSON.utf8))
+        let records = [area("stash-1a2b3c4d", "stash", "Teppichlager"), area("board-00000000", "board", "Moodboard"),
+                       area("stash-5e6f7a8b", "stash", "Seifen")]
+        let directory = bundled.adding(records)
+        XCTAssertEqual(directory.groups.map(\.id), ["communication", "workshop", "core"])
+        XCTAssertEqual(directory.groups[1].apps.map(\.id), ["stash", "stash-1a2b3c4d", "stash-5e6f7a8b", "tool"])
+        XCTAssertNil(directory.app("board-00000000"))
+        let added = try XCTUnwrap(directory.app("stash-1a2b3c4d"))
+        XCTAssertEqual(added.kind, "stash")
+        XCTAssertEqual(added.titleKey, "app.stash")
+        XCTAssertEqual(added.lanes, AppLanes(leadingKey: "lead", trailingKey: "trail"))
+        XCTAssertEqual(added.label { _ in "DIY Stash" }, "Teppichlager")
+        XCTAssertEqual(directory.entries(kind: "stash").map(\.id), ["stash", "stash-1a2b3c4d", "stash-5e6f7a8b"])
+        let hits = directory.menu(matching: "teppich", title: { $0 }).compactMap(\.entry).map(\.id)
+        XCTAssertEqual(hits, ["stash-1a2b3c4d"])
+        XCTAssertEqual(bundled.adding(records + [area("stash-1a2b3c4d", "stash", "Teppiche")]).app("stash-1a2b3c4d")?.title, "Teppiche")
+    }
+
+    func testTitleRecordForABundledAreaOnlyRenamesIt() throws {
+        let bundled = try AppDirectory(data: Data(kindJSON.utf8))
+        let directory = bundled.adding([area("stash", "stash", "Lager")])
+        XCTAssertEqual(directory.apps.map(\.id), bundled.apps.map(\.id))
+        let stash = try XCTUnwrap(directory.app("stash"))
+        XCTAssertEqual(stash.label { _ in "DIY Stash" }, "Lager")
+        XCTAssertEqual(stash.titleKey, "app.stash")
+        XCTAssertEqual(stash.kind, "stash")
+        XCTAssertEqual(stash.lanes, bundled.app("stash")?.lanes)
+    }
+
+    @MainActor
+    func testAdoptKeepsTheCurrentAreaAndFallsBackWhenItIsGone() throws {
+        let bundled = try AppDirectory(data: Data(kindJSON.utf8))
+        let grown = bundled.adding([area("stash-1a2b3c4d", "stash", "Teppichlager")])
+        let mail = DeskState(directory: bundled, measure: measure, window: screen)
+        var saved: [Snapshot] = []
+        mail.onChange = { saved.append($0) }
+        mail.adopt(grown)
+        XCTAssertEqual(mail.currentID, "mail")
+        mail.adopt(bundled)
+        XCTAssertEqual(mail.currentID, "mail")
+        XCTAssertEqual(saved.count, 2)
+        let desk = DeskState(directory: grown, measure: measure, window: screen)
+        desk.select("stash-1a2b3c4d")
+        XCTAssertEqual(desk.current?.title, "Teppichlager")
+        desk.adopt(grown.adding([area("stash-1a2b3c4d", "stash", "Teppiche")]))
+        XCTAssertEqual(desk.currentID, "stash-1a2b3c4d")
+        XCTAssertEqual(desk.current?.title, "Teppiche")
+        desk.adopt(bundled)
+        XCTAssertEqual(desk.currentID, "mail")
+        let started = DeskState(directory: grown, measure: measure, window: screen, startID: "settings")
+        started.select("stash-1a2b3c4d")
+        started.adopt(bundled)
+        XCTAssertEqual(started.currentID, "settings")
+    }
+
+    func testAreaRecordMakesStableUniqueIDs() {
+        let record = AreaRecord.make(kind: "stash", title: "Teppich Lager", existing: [])
+        XCTAssertTrue(record.id.hasPrefix("stash-"))
+        XCTAssertEqual(record.id.count, "stash-".count + 8)
+        XCTAssertTrue(record.id.dropFirst("stash-".count).allSatisfy(\.isHexDigit))
+        XCTAssertEqual(record.mark, "TL")
+        XCTAssertEqual(AreaRecord.mark(of: ""), "?")
+        let other = AreaRecord.make(kind: "stash", title: "Seifen", existing: [record])
+        XCTAssertNotEqual(other.id, record.id)
+    }
+
+    func testAreaStoreRoundTripsAndStartsEmptyWithoutAFile() throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AreaStore(folder: folder.appendingPathComponent("alfa_os", isDirectory: true))
+        XCTAssertEqual(store.load(), [])
+        XCTAssertEqual(store.retired(), [])
+        XCTAssertEqual(store.areasFolder.lastPathComponent, "areas")
+        let records = [area("stash-1a2b3c4d", "stash", "Teppichlager"), AreaRecord.make(kind: "stash", title: "Seifen", existing: [])]
+        XCTAssertTrue(store.save(records))
+        XCTAssertEqual(AreaStore(folder: store.folder).load(), records)
+        XCTAssertTrue(store.save(retired: ["stash-00000000"]))
+        XCTAssertEqual(store.load(), records)
+        XCTAssertEqual(store.retired(), ["stash-00000000"])
+        XCTAssertTrue(store.save(Array(records.prefix(1))))
+        XCTAssertEqual(store.load(), Array(records.prefix(1)))
+        XCTAssertEqual(store.retired(), ["stash-00000000"])
+        let text = try String(contentsOf: store.url, encoding: .utf8)
+        XCTAssertTrue(text.contains("\"created\" : \"2027-01-15T08:00:00Z\""))
+        let names = try FileManager.default.contentsOfDirectory(atPath: store.folder.path)
+        XCTAssertEqual(names, ["areas.json"])
+    }
+
+    func testAreaStoreBacksUpABrokenFileBeforeWriting() throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AreaStore(folder: folder)
+        let broken = Data(#"{"areas":[{"id":"stash-1a2b3c4d","kind":"stash""#.utf8)
+        try broken.write(to: store.url)
+        XCTAssertEqual(store.load(), [])
+        XCTAssertEqual(try Data(contentsOf: store.url), broken)
+        let record = area("stash-5e6f7a8b", "stash", "Seifen")
+        XCTAssertTrue(store.save([record]))
+        XCTAssertEqual(store.load(), [record])
+        let backups = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("areas.json.kaputt-") }
+        XCTAssertEqual(backups.count, 1)
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(try XCTUnwrap(backups.first))), broken)
+    }
+
+    func testAreaStoreKeepsGoodRecordsAndBacksUpWhenOneRecordIsBroken() throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AreaStore(folder: folder)
+        let mixed = Data(#"{"areas":[{"id":"stash-1a2b3c4d","kind":"stash","title":"Lager","mark":"L","created":"2027-01-15T08:00:00Z"},{"id":"stash-5e6f7a8b"}]}"#.utf8)
+        try mixed.write(to: store.url)
+        XCTAssertEqual(store.load().map(\.id), ["stash-1a2b3c4d"])
+        XCTAssertTrue(store.save(store.load()))
+        let backups = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("areas.json.kaputt-") }
+        XCTAssertEqual(backups.count, 1)
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(try XCTUnwrap(backups.first))), mixed)
+        XCTAssertTrue(store.save(store.load()))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("areas.json.kaputt-") }.count, 1)
     }
 
     @MainActor

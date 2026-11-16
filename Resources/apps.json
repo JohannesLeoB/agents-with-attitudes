@@ -19,6 +19,7 @@
       "apps": [
         {
           "id": "stash",
+          "kind": "stash",
           "titleKey": "app.stash",
           "lanes": {
             "leadingKey": "app.stash.lane.leading",

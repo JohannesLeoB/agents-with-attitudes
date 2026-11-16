@@ -35,9 +35,10 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Wort | was es ist | in der App | im Code | Stand |
 |---|---|---|---|---|
 | Stash, Tabelle | angeschlossene Tabelle | „DIY Stash“ | `Dataset` (heute `Stash…`) | im Bau |
-| Bauart | fertige Zusammenstellung aus Bausteinen, etwa „Stash“; Bereiche sind Instanzen davon | – | Feld `kind` in `Resources/apps.json` | Idee |
+| Bauart | fertige Zusammenstellung aus Bausteinen, etwa „Stash“; Bereiche sind Instanzen davon. Bereiche, die der Nutzer anlegt, stehen hinter der Vorlage ihrer Bauart | Titel des Bereichs im Blobmenü | Feld `kind` in `Resources/apps.json`; Bereiche des Nutzers `AreaRecord`, `AreaStore` (areas.json in Application Support/alfa_os) | im Bau |
 | Datensatz | ganze Sammlung in einem Bereich, mit eigenem Speicher | Name im Stapel | `StashDataset`, `StashShelf` (soll `Dataset`) | im Bau |
 | Stapel | Wechsel unten links, wie die Konten in Mail | – | `CardDeck` in `Sources/Chrome` | im Bau |
+| Prüfen, roter Punkt | ein Datensatz hat Einträge zu prüfen oder einen ungesehenen Fehler beim Speichern; der Punkt steht am Kürzel im Stapel und geht weg, wenn nichts mehr zu prüfen ist oder der Datensatz geöffnet wurde | roter Punkt, „… zu prüfen“ | `DatasetSignal` | im Bau |
 | Artikel, Eintrag, Zeile | eine Zeile einer Tabelle | „Artikel“ | `Entry` (heute `Item`) | im Bau |
 | Spalte, Angabe | Feld einer Tabelle | Spaltenname | `Column` | im Bau |
 | Gruppe, Box, Korb, Kategorie, Container, Projekt, Zusammenstellung | benannte Menge von Zeilen | „Korb“, „Kategorie“, „Container“, „Projekte“ | `Album` (heute `Basket`, `MainCategory`, `Project`) | im Bau |
