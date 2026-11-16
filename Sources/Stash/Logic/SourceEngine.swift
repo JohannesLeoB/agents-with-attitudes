@@ -10,7 +10,9 @@ enum SourceEngine {
         var inventory = SourceInventory(name: name)
         for file in try collect(urls, scratch: scratch, skipped: &inventory.skipped) {
             let kind = file.pathExtension.lowercased()
-            if tableKinds.contains(kind) {
+            if file.lastPathComponent.lowercased() == "kassette.json" {
+                inventory.kassette = PackStore.profile(data: try? Data(contentsOf: file), fallback: "Beipackzettel")
+            } else if tableKinds.contains(kind) {
                 if let table = table(file) { inventory.tables.append(table) } else { inventory.unreadable.append(file.lastPathComponent) }
             } else if imageKinds.contains(kind) {
                 inventory.images.append(file)
@@ -20,7 +22,21 @@ enum SourceEngine {
                 inventory.skipped += 1
             }
         }
+        inventory.tables = withoutTwins(inventory.tables, duplicates: &inventory.duplicates)
         return inventory
+    }
+
+    static func withoutTwins(_ tables: [SourceTable], duplicates: inout [String: String]) -> [SourceTable] {
+        func rank(_ table: SourceTable) -> Int { table.name.lowercased().hasSuffix(".json") ? 1 : 0 }
+        var kept: [SourceTable] = []
+        for table in tables.sorted(by: { rank($0) < rank($1) }) {
+            if let twin = kept.first(where: { Set($0.columns) == Set(table.columns) && $0.rows.count == table.rows.count }) {
+                duplicates[table.name] = twin.name
+            } else {
+                kept.append(table)
+            }
+        }
+        return tables.filter { table in kept.contains { $0.name == table.name } }
     }
 
     static func collect(_ urls: [URL], scratch: URL, skipped: inout Int) throws -> [URL] {
@@ -156,7 +172,10 @@ enum SourceEngine {
         .model: ["typ modell", "modell", "model"],
         .makerNumber: ["hersteller artikelnr", "herstellernummer", "mpn", "part number"],
         .barcode: ["ean", "barcode", "gtin", "upc", "ean barcode"],
-        .link: ["produktlink", "link", "url", "shop", "referenzlink", "website"],
+        .photoSource: ["quelle foto", "fotoquelle", "photo source", "bildquelle"],
+        .symbol: ["sf symbol", "symbol", "sfsymbol"],
+        .referenceLink: ["referenzlink", "referenz link", "reference", "reference link"],
+        .link: ["produktlink", "link", "url", "shop", "website"],
         .datasheet: ["datenblatt", "datenblatt link", "datasheet", "pdf"],
         .image: ["bild", "bilddatei", "foto", "image", "photo", "picture", "datei"],
         .minimum: ["mindestbestand", "minimum", "min", "minmenge", "reorder"],

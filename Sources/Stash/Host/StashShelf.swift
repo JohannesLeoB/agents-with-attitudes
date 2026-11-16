@@ -79,8 +79,15 @@ public final class StashShelf {
         try SourceEngine.read(urls, scratch: scratch)
     }
 
-    public static func suggest(_ table: SourceTable, in inventory: SourceInventory) -> SourceMapping {
-        SourceMapping(source: inventory.name, table: table.name, columns: SourceEngine.suggest(table, images: inventory.images))
+    public static func suggest(_ table: SourceTable, in inventory: SourceInventory, packs: [PackProfile]? = nil) -> SourceMapping {
+        let suggested = SourceEngine.suggest(table, images: inventory.images)
+        let profiles = (inventory.kassette.map { [$0] } ?? []) + (packs ?? PackStore.load())
+        for profile in profiles {
+            if let columns = PackStore.apply(profile, to: suggested, table: table) {
+                return SourceMapping(source: inventory.name, table: table.name, columns: columns, pack: profile.name)
+            }
+        }
+        return SourceMapping(source: inventory.name, table: table.name, columns: suggested)
     }
 
     public func create(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, name: String) -> SourceResult? {

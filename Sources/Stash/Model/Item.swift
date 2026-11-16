@@ -70,6 +70,19 @@ final class Item {
 }
 
 extension Item {
+    func clearDefaults() {
+        mainCategory = ""
+        quantity = 0
+        quantityConfirmed = ""
+        manufacturer = ""
+        unit = ""
+        condition = ""
+        confidence = ""
+        sfSymbol = ""
+    }
+}
+
+extension Item {
     var category: MainCategory? { MainCategory(rawValue: mainCategory) }
 
     var isQuantityConfirmed: Bool { quantityConfirmed.hasPrefix("Ja") }

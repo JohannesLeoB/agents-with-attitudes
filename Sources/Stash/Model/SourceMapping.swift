@@ -2,6 +2,7 @@ import Foundation
 
 public enum SourceRole: String, CaseIterable, Codable, Sendable, Identifiable {
     case title, number, quantity, unit, group, subgroup, place, maker, model, makerNumber, barcode
+    case photoSource, symbol, referenceLink
     case link, datasheet, image, minimum, tags, condition, confidence, counted
     case voltage, current, pitch, width, height, depth, length, electrical, dimensions
     case extra, skip
@@ -21,6 +22,9 @@ public enum SourceRole: String, CaseIterable, Codable, Sendable, Identifiable {
         case .model: "Typ, Modell"
         case .makerNumber: "Herstellernummer"
         case .barcode: "Barcode"
+        case .photoSource: "Quelle Foto"
+        case .symbol: "SF-Symbol"
+        case .referenceLink: "Referenzlink"
         case .link: "Link"
         case .datasheet: "Datenblatt"
         case .image: "Bild"
@@ -65,6 +69,7 @@ public struct SourceMapping: Equatable, Codable, Sendable {
     public var source: String
     public var table: String
     public var columns: [SourceColumn]
+    public var pack: String?
 
     public func column(for role: SourceRole) -> String? { columns.first { $0.role == role }?.name }
 }

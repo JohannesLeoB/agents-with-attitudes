@@ -67,6 +67,82 @@ final class StashTests: XCTestCase {
         return SourceEngine.table(file)
     }
 
+    @MainActor
+    private func memoryContainer() throws -> ModelContainer {
+        let schema = Schema([Item.self, Relation.self, StockEntry.self, Attachment.self, BomLine.self,
+                             Basket.self, BasketLine.self, Checkout.self, CheckoutLine.self,
+                             Project.self, ProjectLine.self])
+        return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+    }
+
+    @MainActor
+    func testImportNeverFillsInDefaultsAndKeepsPhotoSourceSymbolAndReferenceLink() throws {
+        let container = try memoryContainer()
+        let context = container.mainContext
+        let table = try XCTUnwrap(table("Pos;Artikelbezeichnung;Hersteller;Quelle_Foto;SF_Symbol;Referenzlink;Bilddatei\n1;Schraube;;box_01.jpg;wave.3.backward;https://example.org/a;fehlt.png\n"))
+        let mapping = StashShelf.suggest(table, in: SourceInventory(name: "Test"), packs: [])
+        let roles = Dictionary(uniqueKeysWithValues: mapping.columns.map { ($0.name, $0.role) })
+        XCTAssertEqual(roles["Quelle_Foto"], .photoSource)
+        XCTAssertEqual(roles["SF_Symbol"], .symbol)
+        XCTAssertEqual(roles["Referenzlink"], .referenceLink)
+        XCTAssertEqual(roles["Bilddatei"], .image)
+        _ = try XCTUnwrap(SourceImportStore.write(SourceInventory(name: "Test", tables: [table]), table: table, mapping: mapping, into: context))
+        let item = try XCTUnwrap(try context.fetch(FetchDescriptor<Item>()).first)
+        XCTAssertEqual(item.manufacturer, "")
+        XCTAssertEqual(item.condition, "")
+        XCTAssertEqual(item.unit, "")
+        XCTAssertEqual(item.photoSource, "box_01.jpg")
+        XCTAssertEqual(item.sfSymbol, "wave.3.backward")
+        XCTAssertEqual(item.referenceLink, "https://example.org/a")
+        XCTAssertEqual(item.extraFields["Bilddatei"], "fehlt.png")
+    }
+
+    @MainActor
+    func testImageFallbackIgnoresZeroPaddingAndKeepsTheSourceFileName() throws {
+        let container = try memoryContainer()
+        let context = container.mainContext
+        let folder = try scratchFolder()
+        let images = folder.appendingPathComponent("bilder", isDirectory: true)
+        try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
+        let first = images.appendingPathComponent("pos_01_widerstand.png")
+        let second = images.appendingPathComponent("pos_002.png")
+        for file in [first, second] { try Data([1]).write(to: file) }
+        let previous = ImageStore.folder
+        ImageStore.folder = folder
+        defer { ImageStore.folder = previous }
+        let table = try XCTUnwrap(table("Pos;Name\n1;A\n2;B\n"))
+        let inventory = SourceInventory(name: "Test", tables: [table], images: [first, second])
+        let mapping = StashShelf.suggest(table, in: inventory, packs: [])
+        _ = try XCTUnwrap(SourceImportStore.write(inventory, table: table, mapping: mapping, into: context))
+        let items = try context.fetch(FetchDescriptor<Item>()).sorted { $0.position < $1.position }
+        XCTAssertEqual(items.map(\.imageFile), ["pos_01_widerstand.png", "pos_002.png"])
+    }
+
+    @MainActor
+    func testAPackProfileCoveringTheColumnsIsAppliedAsSure() throws {
+        let root = try scratchFolder()
+        let pack = root.appendingPathComponent("mein-pack", isDirectory: true)
+        try FileManager.default.createDirectory(at: pack, withIntermediateDirectories: true)
+        try Data(#"{"name":"mein-pack","version":1,"quellprofil":{"spalten":{"Spalte A":"title","Spalte B":"quantity","Spalte C":"place","Spalte D":"extra"}}}"#.utf8)
+            .write(to: pack.appendingPathComponent("pack.json"))
+        let packs = PackStore.load(root: root)
+        XCTAssertEqual(packs.map(\.name), ["mein-pack"])
+        let table = try XCTUnwrap(table("Spalte A;Spalte B;Spalte C;Spalte D\nx;1;y;z\n"))
+        let mapping = StashShelf.suggest(table, in: SourceInventory(name: "Test"), packs: packs)
+        XCTAssertEqual(mapping.pack, "mein-pack")
+        XCTAssertEqual(mapping.columns.map(\.role), [.title, .quantity, .place, .extra])
+        XCTAssertTrue(mapping.columns.dropLast().allSatisfy { $0.certainty == .sure })
+    }
+
+    func testSameTableAsCSVAndJSONCountsOnceAndPrefersTheCSV() throws {
+        let folder = try scratchFolder()
+        try Data("Pos;Name\n1;A\n".utf8).write(to: folder.appendingPathComponent("daten.csv"))
+        try Data(#"[{"Pos":"1","Name":"A"}]"#.utf8).write(to: folder.appendingPathComponent("daten.json"))
+        let inventory = try SourceEngine.read([folder], scratch: try scratchFolder())
+        XCTAssertEqual(inventory.tables.map(\.name), ["daten.csv"])
+        XCTAssertEqual(inventory.duplicates, ["daten.json": "daten.csv"])
+    }
+
     func testUnknownHeadersGetRolesSuggestedAndPlainNumbersStayExtra() throws {
         let table = try XCTUnwrap(table("Bezeichnung;Anzahl;Lager;Foto;Rest\nWiderstand 10k;5;Regal 1;a.jpg;1\nKondensator;7;Regal 2;b.jpg;2\n"))
         let images = [URL(fileURLWithPath: "/x/a.jpg"), URL(fileURLWithPath: "/x/b.jpg")]

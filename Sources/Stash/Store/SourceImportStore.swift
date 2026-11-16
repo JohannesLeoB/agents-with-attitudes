@@ -14,6 +14,7 @@ enum SourceImportStore {
         let ordered = table.columns.filter { roles[$0] != .counted } + table.columns.filter { roles[$0] == .counted }
         var assigned: [Int: Int] = [:]
         var extras = Set<String>()
+        var imageNames = Set<String>()
         for row in table.rows {
             var position: Int?
             var wanted: Int?
@@ -27,6 +28,7 @@ enum SourceImportStore {
             if let wanted, assigned[wanted] == nil { assigned[wanted] = number }
             let item = Item(position: number)
             item.status = .active
+            item.clearDefaults()
             var fields: [String: String] = [:]
             for column in ordered {
                 guard let value = row[column], !value.isEmpty else { continue }
@@ -39,9 +41,13 @@ enum SourceImportStore {
             if !fields.isEmpty { item.extraFields = fields }
             if item.name.isEmpty { item.name = "Eintrag \(number)" }
             if let picture = picture(for: item, row: row, mapping: mapping, images: images, numbered: numbered),
-               let stored = try? ImageStore.importImage(from: picture, preferredName: ImageStore.photoName(position: number, pathExtension: picture.pathExtension)) {
+               let stored = try? ImageStore.importImage(from: picture, preferredName: freeImageName(picture.lastPathComponent, taken: &imageNames)) {
                 item.imageFile = stored
                 result.images += 1
+            } else if let column = mapping.column(for: .image), let value = row[column], !value.isEmpty {
+                fields[column] = value
+                extras.insert(column)
+                item.extraFields = fields
             }
             context.insert(item)
             result.entries += 1
@@ -70,24 +76,40 @@ enum SourceImportStore {
         }
     }
 
-    static func numberedImages(_ images: [String: URL]) -> [String: URL] {
-        var found: [String: URL] = [:]
+    static func freeImageName(_ original: String, taken: inout Set<String>) -> String {
+        let blocked = CharacterSet(charactersIn: "/\\:").union(.controlCharacters)
+        var base = original.components(separatedBy: blocked).joined(separator: "_").trimmingCharacters(in: .whitespaces)
+        while base.hasPrefix(".") { base.removeFirst() }
+        if base.isEmpty { base = "bild" }
+        let stem = (base as NSString).deletingPathExtension
+        let ext = (base as NSString).pathExtension
+        var candidate = base
+        var number = 2
+        while taken.contains(candidate.lowercased()) || FileManager.default.fileExists(atPath: ImageStore.folder.appendingPathComponent(candidate).path) {
+            candidate = ext.isEmpty ? "\(stem)-\(number)" : "\(stem)-\(number).\(ext)"
+            number += 1
+        }
+        taken.insert(candidate.lowercased())
+        return candidate
+    }
+
+    static func numberedImages(_ images: [String: URL]) -> [Int: URL] {
+        var found: [Int: URL] = [:]
         for name in images.keys.sorted() where name.hasPrefix("pos_") {
             let digits = name.dropFirst(4).prefix { $0.isASCII && $0.isNumber }
             guard !digits.isEmpty else { continue }
             let rest = name.dropFirst(4 + digits.count)
             guard rest.hasPrefix("_") || rest.hasPrefix(".") else { continue }
-            let key = "pos_" + digits
-            if found[key] == nil { found[key] = images[name] }
+            if let key = Int(digits), found[key] == nil { found[key] = images[name] }
         }
         return found
     }
 
-    static func picture(for item: Item, row: [String: String], mapping: SourceMapping, images: [String: URL], numbered: [String: URL]) -> URL? {
+    static func picture(for item: Item, row: [String: String], mapping: SourceMapping, images: [String: URL], numbered: [Int: URL]) -> URL? {
         if let column = mapping.column(for: .image), let value = row[column], !value.isEmpty {
             return images[(value as NSString).lastPathComponent.lowercased()]
         }
-        return numbered[String(format: "pos_%03d", item.position)]
+        return numbered[item.position]
     }
 
     @discardableResult
@@ -114,6 +136,9 @@ enum SourceImportStore {
         case .link: item.productLink = value
         case .datasheet: item.datasheetLink = value
         case .image: break
+        case .photoSource: item.photoSource = value
+        case .symbol: item.sfSymbol = value
+        case .referenceLink: item.referenceLink = value
         case .minimum:
             let count = number.flatMap(NumberText.count)
             item.minQuantity = count ?? 0

@@ -47,6 +47,9 @@ public struct SourceSetupView: View {
                 Text(problem).foregroundStyle(Tok.C.ink2)
             } else if let inventory {
                 settings(inventory)
+                if let pack = mapping?.pack {
+                    Text(pack == "Beipackzettel" ? "Zuordnung aus dem Beipackzettel der Quelle" : "Zuordnung aus Pack „\(pack)“").foregroundStyle(Tok.C.ink2)
+                }
                 if mapping != nil { columns }
                 preview
             } else {
@@ -82,6 +85,9 @@ public struct SourceSetupView: View {
         if !inventory.documents.isEmpty { parts.append("\(inventory.documents.count) PDFs") }
         if inventory.skipped > 0 { parts.append("\(inventory.skipped) übersprungen") }
         if !inventory.unreadable.isEmpty { parts.append("unlesbar: " + inventory.unreadable.joined(separator: ", ")) }
+        for twin in inventory.duplicates.keys.sorted() {
+            parts.append("\(twin) ist dieselbe Tabelle")
+        }
         return parts.joined(separator: " · ")
     }
 

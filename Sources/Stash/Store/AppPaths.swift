@@ -17,6 +17,8 @@ enum AppPaths {
         return dir
     }()
 
+    static var packsDir: URL { supportDir.deletingLastPathComponent().appendingPathComponent("alfa_os", isDirectory: true).appendingPathComponent("packs", isDirectory: true) }
+
     static var proposalsDir: URL { supportDir.appendingPathComponent("Vorschlaege", isDirectory: true) }
 
     static var diagnosticsURL: URL { supportDir.appendingPathComponent("Diagnostics", isDirectory: true).appendingPathComponent("journal.jsonl") }
