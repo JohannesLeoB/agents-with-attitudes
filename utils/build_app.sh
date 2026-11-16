@@ -22,5 +22,4 @@ xcodebuild -project "$NAME.xcodeproj" -scheme "$NAME" -configuration Debug \
 
 rm -rf "$TARGET"
 ditto "$WORK/Build/Products/Debug/$NAME.app" "$TARGET"
-find "$OUT" -maxdepth 1 -name "$NAME*.app" ! -name "$NAME $NUMBER.app" ! -name "$NAME $LAST.app" -exec rm -rf {} +
 echo "$TARGET ($VERSION, build $NUMBER)"
