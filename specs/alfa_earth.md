@@ -1,0 +1,33 @@
+# alfa_earth
+
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: Idee. Angelegt beim ersten Start und Dialoge für Quellen auf den Eingang sind gebaut.
+
+## Ziel
+
+Der Nutzer hat einen Ordner für seine Dateien, den er im Finder sieht und anfasst.
+
+## Was gilt
+
+- alfa_earth ist ein Ordner des Nutzers. Standard ist `~/alfa_earth`, der Ort ist wählbar.
+- Darin liegen: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen.
+- Er ist im Finder sichtbar und liegt in keiner Cloud, außer der Nutzer legt ihn selbst dorthin.
+- Die App legt ihn beim ersten Start an, ohne Sandbox.
+- Dialoge für Quellen öffnen den Eingang.
+
+## Abgrenzung
+
+- Application Support ist das Arbeitsgedächtnis der App: Datenbanken, Datensätze, Quellprofile, Packs, Erinnerungen. Es ist nicht zum Anfassen.
+- alfa_alcatraz ist der Schlüsselbund ([alfa_alcatraz.md](alfa_alcatraz.md)). Geheimnisse liegen nie in alfa_earth.
+- Gespeicherte Hausnummern bleiben, wie sie sind: `DIYStash/`, `DIYStash.store`, das Präfix im Schlüsselbund, die App-Kennung. Sie werden nicht umbenannt.
+
+## Fertig wenn
+
+- Der erste Start legt `~/alfa_earth` mit den sechs Unterordnern an.
+- Ein Quell-Dialog öffnet im Eingang.
+- Ein gewählter anderer Ort gilt beim nächsten Start weiter.
+- Ein Probe-Bau legt seinen eigenen Ordner an und berührt den echten nicht.
+
+## Nicht
+
+- Keine Cloud von uns.
+- Keine Datenbanken, Packs oder Geheimnisse in alfa_earth.

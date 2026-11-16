@@ -25,7 +25,8 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_plans | unklar | – | – | Idee |
 | alfa_anything | Ablage für Material, kein Auftrag | – | Zweig `alfa_anything` | läuft |
 | alfa_pluto | iOS-Auskopplung | – | Pakete ohne AppKit; `Package.swift` nennt iOS | Idee |
-| alfa_earth | Ordner des Nutzers für seine Dateien: Eingang, Kassetten, Projekte, Vorlagen, Ausgang. Im Finder sichtbar, ohne Cloud | „Dateiordner“ | Lesezeichen über `FolderAccess` | Idee |
+| alfa_earth | Ordner des Nutzers für seine Dateien: Eingang, Kassetten, Projekte, Vorlagen, Ausgang. Im Finder sichtbar, ohne Cloud | „Dateiordner“ | Lesezeichen über `FolderAccess` | Idee · [Spec](specs/alfa_earth.md) |
+| alfa_can_inventory | Fähigkeit Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen. Kommt aus einem Pack | – | – | Idee · [Spec](specs/pack.md) |
 | alfa_alcatraz | der Bereich der App im Schlüsselbund von macOS für Schlüssel, Zugänge und Firmenschlüssel, dazu die Karte, die ihn zeigt. Kein eigener Tresor | „Schlüssel-Inventar“ (soll „alfa_alcatraz“) | `KeychainPort`, `KeychainStore` | läuft (Schlüsselbund), Idee (Karte) · [Spec](specs/alfa_alcatraz.md) |
 
 ## Dinge in der App
@@ -45,7 +46,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Hülle | Fensterrahmen mit Blob und Bahnen | – | `Shell` | läuft |
 | Fensterrahmen, Knöpfe, Bedienteile | Bauteile der Oberfläche | – | `Chrome` | läuft |
 | Baukasten, Tokens | Maße, Farben, Schrift, Bewegung für alle | – | `Resources/tokens.json` → `Tokens`, `Resources/tokens.css` | läuft |
-| Gangart | verspielt bis nüchtern, als Satz von Schaltern | „Bedienung“ | – | Idee |
+| Gangart | verspielt bis nüchtern, als Satz von Schaltern | „Bedienung“ | – | Idee · [Spec](specs/gangart.md) |
 | Insel | Web-Ansicht in der App | – | `WebView` | Prototyp |
 | Einstellungen, plumbing | alles rein und raus | „Einstellungen“ | `Hub` | läuft |
 | Steckdose | Anschluss, noch nicht eingerichtet | „Verbindungen“ | `Offer` | läuft |
@@ -54,8 +55,12 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Technik eines Anbieters | – | – | Ordner `Adapter` | läuft |
 | Schaltkasten, Wandler, Sicherung, Verteiler | Zuordnung Quelle → Rolle | – | `Mapping` | Idee |
 | Beipackzettel, Quellprofil | gespeicherte Zuordnung einer Quelle, als Daten | – | `Mapping` | Idee |
-| Kassette | ZIP aus Daten, Bildern und Beipackzettel | – | – | Idee |
-| Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen | – | `Pack` | Idee |
+| Kassette | ZIP aus Daten, Bildern und Beipackzettel | – | – | Idee · [Spec](specs/kassette.md) |
+| Zuordnungs-Assistent | führt eine Quelle ohne Beipackzettel Schritt für Schritt in einen neuen Datensatz und schreibt den Beipackzettel | „Neuer Datensatz aus Quelle“ | – | im Bau · [Spec](specs/kassette.md) |
+| Sicherheitspunkt | Zeichen an einer Zuordnung oder einem Wert: sicher, wahrscheinlich, geraten | Punkt | – | im Bau · [Spec](specs/herkunft.md) |
+| Herkunft | woher ein Wert kommt, wie sicher er ist und mit welchem Spielraum | – | – | Idee · [Spec](specs/herkunft.md) |
+| Stecker-Fragebogen | feste Fragen an die Haus-KI eines Anbieters vor jedem neuen Stecker oder Pack | – | – | Idee · [Spec](specs/stecker_fragebogen.md) |
+| Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen | – | `Pack` | Idee · [Spec](specs/pack.md) |
 | Vorbelegung, Setup-Pack | Startwerte einer Firma | – | `Preset` | im Bau |
 | Vorlage, Schema, Ordnerbaum | Struktur nach außen | „Vorlage“ | `Template` | im Bau |
 | rausschicken, feuern, Entnahme | Ausgabe | „Exportieren“ | `Export` | läuft |
