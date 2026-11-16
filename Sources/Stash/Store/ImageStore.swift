@@ -4,17 +4,26 @@ import AppKit
 @MainActor
 enum ImageStore {
     private static let cache = NSCache<NSString, NSImage>()
+    static var folder: URL = AppPaths.imagesDir
+
+    static func use(_ dataset: StashDataset) {
+        let url = AppPaths.supportDir.appendingPathComponent(dataset.images, isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        folder = url
+    }
+
+    private static func key(_ filename: String) -> NSString { (folder.path + "/" + filename) as NSString }
 
     static func image(named filename: String) -> NSImage? {
         guard !filename.isEmpty else { return nil }
-        if let cached = cache.object(forKey: filename as NSString) { return cached }
-        let url = AppPaths.imagesDir.appendingPathComponent(filename)
+        if let cached = cache.object(forKey: key(filename)) { return cached }
+        let url = folder.appendingPathComponent(filename)
         guard let image = NSImage(contentsOf: url) else { return nil }
-        cache.setObject(image, forKey: filename as NSString)
+        cache.setObject(image, forKey: key(filename))
         return image
     }
 
-    static func invalidate(_ filename: String) { cache.removeObject(forKey: filename as NSString) }
+    static func invalidate(_ filename: String) { cache.removeObject(forKey: key(filename)) }
 
     @discardableResult
     static func photoName(position: Int, pathExtension: String) -> String {
@@ -25,7 +34,7 @@ enum ImageStore {
 
     static func importImage(from url: URL, preferredName: String? = nil) throws -> String {
         let name = preferredName ?? url.lastPathComponent
-        let target = AppPaths.imagesDir.appendingPathComponent(name)
+        let target = folder.appendingPathComponent(name)
         if url.standardizedFileURL != target.standardizedFileURL {
             if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
             try FileManager.default.copyItem(at: url, to: target)

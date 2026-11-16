@@ -24,6 +24,10 @@ public final class StashShelf {
         currentID = loaded.contains { $0.id == remembered } ? remembered ?? StashDataset.first.id : StashDataset.first.id
         hosts[StashDataset.first.id] = try StashHost(dataset: loaded[0])
         if currentID != StashDataset.first.id, (try? host(for: currentID)) == nil { currentID = StashDataset.first.id }
+        ImageStore.use(dataset)
+        DiagnosticsRelay.shared.onSaveFailure { [weak self] error in
+            Task { @MainActor in self?.current.failSave(error) }
+        }
     }
 
     public var dataset: StashDataset { datasets.first { $0.id == currentID } ?? datasets[0] }
@@ -38,12 +42,19 @@ public final class StashShelf {
         guard datasets.contains(where: { $0.id == id }), (try? host(for: id)) != nil else { return }
         currentID = id
         defaults.set(id, forKey: Self.currentKey)
+        ImageStore.use(dataset)
+    }
+
+    public func clearPicked() {
+        for host in hosts.values { host.clearPicked() }
     }
 
     @discardableResult
-    public func create(name: String? = nil) -> StashDataset {
+    public func create(name: String? = nil) -> StashDataset? {
         let shown = name ?? DatasetStore.freeName("Datensatz", existing: datasets)
         let dataset = DatasetStore.next(name: shown, existing: datasets)
+        guard let host = try? StashHost(dataset: dataset) else { return nil }
+        hosts[dataset.id] = host
         datasets.append(dataset)
         store.save(datasets)
         choose(dataset.id)

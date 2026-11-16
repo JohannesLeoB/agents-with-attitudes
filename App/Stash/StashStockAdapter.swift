@@ -9,7 +9,12 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
         self.shelf = shelf
     }
 
-    @MainActor private var host: StashHost { shelf.current }
+    @MainActor private var readFrom: String?
+
+    @MainActor private var host: StashHost {
+        readFrom = shelf.dataset.id
+        return shelf.current
+    }
 
     func search(_ query: String, limit: Int) async -> [StockLine] {
         await MainActor.run { host.snapshots(matching: query, limit: limit).map(Self.line) }
@@ -18,9 +23,14 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
     func perform(_ change: StockChange) async -> StockChangeOutcome {
         guard let request = Self.request(change) else { return .failed("Pos fehlt") }
         return await MainActor.run {
+            let name = shelf.dataset.name
+            if let readFrom, readFrom != shelf.dataset.id {
+                self.readFrom = shelf.dataset.id
+                return .failed("Der Datensatz wurde gewechselt, jetzt: \(name). Bitte dort erst nachsehen.")
+            }
             switch host.perform(request) {
-            case .success(let text): .done(text)
-            case .failure(let failure): .failed(failure.text)
+            case .success(let text): return .done("\(name): \(text)")
+            case .failure(let failure): return .failed("\(name): \(failure.text)")
             }
         }
     }

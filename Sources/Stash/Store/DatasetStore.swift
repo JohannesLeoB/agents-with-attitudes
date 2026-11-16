@@ -7,8 +7,10 @@ struct DatasetStore {
 
     func load() -> [StashDataset] {
         let saved = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([StashDataset].self, from: $0) } ?? []
-        let rest = saved.filter { $0.id != StashDataset.first.id }
-        let first = saved.first { $0.id == StashDataset.first.id } ?? StashDataset.first
+        let rest = saved.filter { $0.id != StashDataset.first.id && $0.store != StashDataset.first.store }
+        let named = saved.first { $0.id == StashDataset.first.id }
+        let first = StashDataset(id: StashDataset.first.id, name: named?.name ?? StashDataset.first.name,
+                                 mark: named?.mark ?? StashDataset.first.mark, store: StashDataset.first.store)
         return [first] + rest
     }
 

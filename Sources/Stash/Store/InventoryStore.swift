@@ -263,7 +263,7 @@ enum InventoryStore {
         if includeImages {
             for item in sortedItems {
                 for name in ([item.imageFile] + item.extraImageList) where !name.isEmpty {
-                    let source = AppPaths.imagesDir.appendingPathComponent(name)
+                    let source = ImageStore.folder.appendingPathComponent(name)
                     guard FileManager.default.fileExists(atPath: source.path) else { continue }
                     let target = folder.appendingPathComponent(name)
                     try? FileManager.default.removeItem(at: target)

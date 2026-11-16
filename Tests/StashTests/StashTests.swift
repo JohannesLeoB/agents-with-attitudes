@@ -30,6 +30,21 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(store.load().first?.store, StashDataset.first.store)
     }
 
+    func testNoOtherDatasetMayUseTheFirstStore() {
+        let store = temporaryStore()
+        let intruder = StashDataset(id: "x", name: "Fremd", mark: "F", store: StashDataset.first.store)
+        let moved = StashDataset(id: StashDataset.first.id, name: "Haupt", mark: "H", store: "anders.store")
+        store.save([moved, intruder])
+        XCTAssertEqual(store.load().map(\.store), [StashDataset.first.store])
+        XCTAssertEqual(store.load().first?.name, "Haupt")
+    }
+
+    func testEachDatasetHasItsOwnImageFolder() {
+        let other = DatasetStore.next(name: "Muster", existing: [.first])
+        XCTAssertEqual(StashDataset.first.images, "Images")
+        XCTAssertNotEqual(other.images, StashDataset.first.images)
+    }
+
     func testANewDatasetGetsItsOwnStore() {
         let made = DatasetStore.next(name: "Lieferanten", existing: [.first])
         XCTAssertNotEqual(made.store, StashDataset.first.store)

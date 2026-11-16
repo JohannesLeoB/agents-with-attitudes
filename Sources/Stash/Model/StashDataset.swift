@@ -13,6 +13,8 @@ public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
         self.store = store
     }
 
+    public var images: String { id == Self.first.id ? "Images" : "Images-\(id)" }
+
     public static let first = StashDataset(id: "main", name: "DIY Stash", mark: "DS", store: "DIYStash.store")
 
     static func mark(of name: String) -> String {

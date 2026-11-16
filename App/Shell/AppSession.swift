@@ -85,7 +85,7 @@ final class AppSession {
     }
 
     func assistantClosed() {
-        (panes["stash"] as? StashPane)?.shelf.current.clearPicked()
+        (panes["stash"] as? StashPane)?.shelf.clearPicked()
     }
 
     func toastArrived(_ source: ToastSource) {

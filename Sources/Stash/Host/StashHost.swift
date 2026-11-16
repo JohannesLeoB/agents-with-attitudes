@@ -18,10 +18,6 @@ public final class StashHost {
         let storeURL = AppPaths.supportDir.appendingPathComponent(dataset.store)
         StashSettings.migrate()
         DiagnosticsRelay.shared.attach(DiagnosticsStore(url: AppPaths.diagnosticsURL))
-        let state = app
-        DiagnosticsRelay.shared.onSaveFailure { error in
-            Task { @MainActor in state.fail(error, title: "Speichern fehlgeschlagen") }
-        }
         let schema = Schema([Item.self, Relation.self, StockEntry.self, Attachment.self, BomLine.self,
                               Basket.self, BasketLine.self, Checkout.self, CheckoutLine.self,
                          Project.self, ProjectLine.self])
@@ -41,6 +37,8 @@ public final class StashHost {
     public func trailing() -> AnyView { AnyView(StashTrailing().environment(app).modelContainer(container)) }
 
     public var title: String { dataset.name }
+
+    func failSave(_ error: Error) { app.fail(error, title: "Speichern fehlgeschlagen") }
 
     public func addItem() {
         let items = (try? context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)]))) ?? []
