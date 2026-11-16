@@ -94,7 +94,7 @@ final class StashTests: XCTestCase {
         try context.save()
         let table = try XCTUnwrap(table("Name;Menge;Bemerkung\nNeu A;2;rot\nNeu B;4;blau\n"))
         let mapping = StashShelf.suggest(table, in: SourceInventory(name: "Test"))
-        let result = SourceImportStore.write(SourceInventory(name: "Test", tables: [table]), table: table, mapping: mapping, into: context)
+        let result = try XCTUnwrap(SourceImportStore.write(SourceInventory(name: "Test", tables: [table]), table: table, mapping: mapping, into: context))
         XCTAssertEqual(result.entries, 2)
         let items = try context.fetch(FetchDescriptor<Item>()).sorted { $0.position < $1.position }
         XCTAssertEqual(items.map(\.position), [3, 10, 11, 12])
@@ -103,6 +103,51 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(items[2].name, "Neu A")
         XCTAssertEqual(items[2].quantity, 2)
         XCTAssertEqual(items[2].extraFields["Bemerkung"], "rot")
+    }
+
+    @MainActor
+    func testNumbersKeepUnitsEstimatesAndNeverTrap() {
+        XCTAssertEqual(NumberText.leading("12 V")?.value, 12)
+        XCTAssertEqual(NumberText.leading("5,08 mm")?.value, 5.08)
+        XCTAssertEqual(NumberText.leading("1.234,5")?.value, 1234.5)
+        XCTAssertEqual(NumberText.leading("ca. 16")?.estimate, true)
+        XCTAssertEqual(NumberText.leading("~3")?.value, 3)
+        XCTAssertNil(NumberText.leading("inf"))
+        XCTAssertNil(NumberText.leading("nan"))
+        XCTAssertNil(NumberText.count(1e30))
+        let item = Item(position: 1)
+        XCTAssertTrue(SourceImportStore.apply(.quantity, "viele", to: item))
+        XCTAssertEqual(item.quantity, 1)
+        XCTAssertFalse(SourceImportStore.apply(.quantity, "ca. 16", to: item))
+        XCTAssertEqual(item.quantity, 16)
+        XCTAssertFalse(item.isQuantityConfirmed)
+        XCTAssertFalse(SourceImportStore.apply(.minimum, "-2", to: item))
+        XCTAssertEqual(item.minQuantity, 0)
+        XCTAssertFalse(SourceImportStore.apply(.voltage, "12 V", to: item))
+        XCTAssertEqual(item.voltageV, 12)
+        XCTAssertTrue(SourceImportStore.apply(.voltage, "inf", to: item))
+        XCTAssertNil(item.voltageV)
+    }
+
+    @MainActor
+    func testRelationsFollowTheAssignedPositionsAndNeedANumberColumn() throws {
+        let rows = [["Pos_A": "12", "Beziehung": "braucht", "Pos_B": "40"], ["Pos_A": "12", "Beziehung": "braucht", "Pos_B": "99"]]
+        let moved = SourceImportStore.translated(rows, [12: 1, 40: 2])
+        XCTAssertEqual(moved.count, 1)
+        XCTAssertEqual(moved.first?["Pos_A"], "1")
+        XCTAssertEqual(moved.first?["Pos_B"], "2")
+    }
+
+    func testUTF16TextIsDecodedAndTabQuotingWorks() throws {
+        var data = Data([0xFF, 0xFE])
+        data.append("Name\tMenge\n\"Zwei\nZeilen\"\t3\n".data(using: .utf16LittleEndian)!)
+        let folder = try scratchFolder()
+        let file = folder.appendingPathComponent("u.txt")
+        try data.write(to: file)
+        let table = try XCTUnwrap(SourceEngine.table(file))
+        XCTAssertEqual(table.columns, ["Name", "Menge"])
+        XCTAssertEqual(table.rows.first?["Name"], "Zwei\nZeilen")
+        XCTAssertEqual(table.rows.first?["Menge"], "3")
     }
 
     private func storedZip(_ files: [(String, String)]) -> Data {

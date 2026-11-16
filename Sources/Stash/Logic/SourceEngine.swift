@@ -78,6 +78,9 @@ enum SourceEngine {
     }
 
     static func text(_ data: Data) -> String? {
+        let bytes = [UInt8](data.prefix(2))
+        if bytes == [0xFF, 0xFE] { return String(data: data.dropFirst(2), encoding: .utf16LittleEndian) }
+        if bytes == [0xFE, 0xFF] { return String(data: data.dropFirst(2), encoding: .utf16BigEndian) }
         if let text = String(data: data, encoding: .utf8) { return text }
         return String(data: data, encoding: .windowsCP1252) ?? String(data: data, encoding: .isoLatin1)
     }
@@ -100,7 +103,7 @@ enum SourceEngine {
         let first = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
         let tabs = first.filter { $0 == "\t" }.count
         if tabs > 0, tabs >= first.filter({ $0 == ";" || $0 == "," }).count {
-            return text.split(whereSeparator: \.isNewline).map { $0.components(separatedBy: "\t") }
+            return CSV.parse(text, delimiter: "\t")
         }
         return CSV.parse(text)
     }

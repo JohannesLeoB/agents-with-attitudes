@@ -6,10 +6,10 @@ public enum CSV {
         return firstLine.filter { $0 == ";" }.count >= firstLine.filter { $0 == "," }.count ? ";" : ","
     }
 
-    public static func parse(_ rawText: String) -> [[String]] {
+    public static func parse(_ rawText: String, delimiter forced: Character? = nil) -> [[String]] {
         var text = rawText
         if text.hasPrefix("\u{FEFF}") { text.removeFirst() }
-        let delimiter = detectDelimiter(text)
+        let delimiter = forced ?? detectDelimiter(text)
 
         var rows: [[String]] = []
         var row: [String] = []

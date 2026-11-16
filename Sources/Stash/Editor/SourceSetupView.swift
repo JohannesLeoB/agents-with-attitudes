@@ -66,7 +66,7 @@ public struct SourceSetupView: View {
         .foregroundStyle(Tok.C.ink)
         .padding(Tok.Space.step20)
         .frame(minWidth: 820, minHeight: 640)
-        .task { load() }
+        .task { await load() }
     }
 
     private var head: some View {
@@ -183,10 +183,13 @@ public struct SourceSetupView: View {
         )
     }
 
-    private func load() {
+    private func load() async {
+        let urls = urls, scratch = scratch
         do {
-            try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
-            let read = try StashShelf.readSource(urls, scratch: scratch)
+            let read = try await Task.detached {
+                try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
+                return try StashShelf.readSource(urls, scratch: scratch)
+            }.value
             inventory = read
             name = read.name
             tableName = read.main?.name ?? ""

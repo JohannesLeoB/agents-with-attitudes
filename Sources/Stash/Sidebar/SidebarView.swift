@@ -21,7 +21,11 @@ struct SidebarView: View {
     }
 
     private var groups: [String] {
-        DatasetShape.groups(of: items) + (DatasetShape.hasUngrouped(items) ? [""] : [])
+        let found = DatasetShape.groups(of: items)
+        let base = app.datasetID == StashDataset.first.id
+            ? MainCategory.allCases.map(\.rawValue) + found.filter { MainCategory(rawValue: $0) == nil }
+            : found
+        return base + (DatasetShape.hasUngrouped(items) ? [""] : [])
     }
 
     private func groupTitle(_ name: String) -> String { name.isEmpty ? DatasetShape.ungrouped : name }

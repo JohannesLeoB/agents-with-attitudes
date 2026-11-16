@@ -6,12 +6,22 @@ struct ItemEditorView: View {
     @Bindable var item: Item
     var groups: [String] = []
 
+    @Environment(AppState.self) private var app
+    @State private var groupDraft = ""
+    @FocusState private var groupFocused: Bool
+
     private static let conditions = ["neu", "gebraucht", "defekt", "unbekannt"]
     private static let confidences = ["hoch", "mittel", "niedrig"]
     private static let units = ["Stk", "Satz", "Pack", "m"]
 
     private func options(_ base: [String], current: String) -> [String] {
         base.contains(current) || current.isEmpty ? base : base + [current]
+    }
+
+    private func commitGroup() {
+        let trimmed = groupDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed != item.mainCategory { item.mainCategory = trimmed }
+        if trimmed != groupDraft { groupDraft = trimmed }
     }
 
     var body: some View {
@@ -23,15 +33,29 @@ struct ItemEditorView: View {
                         if new.count > StashText.maxNameLength { item.name = StashText.clip(new, to: StashText.maxNameLength) }
                     }
                 TextField("Container", text: $item.container)
-                HStack {
-                    TextField("Hauptkategorie", text: $item.mainCategory, prompt: Text("Gruppe wählen oder neu eintippen"))
-                    Menu {
-                        ForEach(options(groups, current: item.mainCategory), id: \.self) { name in
-                            Button(name) { item.mainCategory = name }
+                if app.datasetID == StashDataset.first.id {
+                    Picker("Hauptkategorie", selection: $item.mainCategory) {
+                        ForEach(options(MainCategory.allCases.map(\.rawValue), current: item.mainCategory), id: \.self) {
+                            Text($0).tag($0)
                         }
-                    } label: { Image(systemName: "chevron.up.chevron.down") }
-                        .menuStyle(.borderlessButton).fixedSize()
-                        .disabled(groups.isEmpty)
+                    }
+                } else {
+                    HStack {
+                        TextField("Hauptkategorie", text: $groupDraft, prompt: Text("Gruppe wählen oder neu eintippen"))
+                            .focused($groupFocused)
+                            .onSubmit { commitGroup() }
+                            .onChange(of: groupFocused) { _, focused in if !focused { commitGroup() } }
+                            .onDisappear { commitGroup() }
+                        Menu {
+                            ForEach(options(groups, current: item.mainCategory), id: \.self) { name in
+                                Button(name) { groupDraft = name; commitGroup() }
+                            }
+                        } label: { Image(systemName: "chevron.up.chevron.down") }
+                            .menuStyle(.borderlessButton).fixedSize()
+                            .disabled(groups.isEmpty)
+                    }
+                    .onAppear { groupDraft = item.mainCategory }
+                    .onChange(of: item.mainCategory) { _, new in if !groupFocused { groupDraft = new } }
                 }
                 TextField("Unterkategorie", text: $item.subcategory)
                 Picker("Zustand", selection: $item.condition) {

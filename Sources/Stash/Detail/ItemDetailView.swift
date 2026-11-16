@@ -24,7 +24,7 @@ struct ItemDetailView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Tok.Space.step16) {
                         switch app.detailTab {
-                        case .master: MasterTab(item: item, allItems: allItems)
+                        case .master: MasterTab(item: item, allItems: allItems, isMain: app.datasetID == StashDataset.first.id)
                         case .stock: StockTab(item: item, allItems: allItems)
                         case .media: MediaTab(item: item)
                         case .parts: PartsTab(item: item, allItems: allItems, relations: relations)
@@ -135,16 +135,27 @@ struct ItemDetailView: View {
 private struct MasterTab: View {
     @Bindable var item: Item
     let allItems: [Item]
+    let isMain: Bool
+
+    private var showsElectrical: Bool {
+        isMain ? (item.voltageV != nil || item.currentA != nil || !item.electricalParameters.isEmpty)
+            : (item.hasElectrical || DatasetShape.hasElectrical(allItems))
+    }
+
+    private var showsDimensions: Bool {
+        isMain ? (!item.dimensionsNote.isEmpty || !dimensionText.isEmpty || item.pitchMM != nil)
+            : (item.hasDimensions || item.pitchMM != nil || DatasetShape.hasDimensions(allItems))
+    }
 
     var body: some View {
-        if item.hasElectrical || DatasetShape.hasElectrical(allItems) {
+        if showsElectrical {
             SectionCard(title: "Elektrik", symbol: "bolt") {
                 InfoRow(label: "Spannung", value: item.voltageV.map { "\(NumberText.format($0)) V" } ?? "")
                 InfoRow(label: "Nennstrom", value: item.currentA.map { "\(NumberText.format($0)) A" } ?? "")
                 InfoRow(label: "Parameter", value: item.electricalParameters)
             }
         }
-        if item.hasDimensions || item.pitchMM != nil || DatasetShape.hasDimensions(allItems) {
+        if showsDimensions {
             SectionCard(title: "Maße & Bauform", symbol: "ruler") {
                 InfoRow(label: "Bauform", value: item.dimensionsNote)
                 InfoRow(label: "Abmessungen", value: dimensionText)

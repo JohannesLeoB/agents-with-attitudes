@@ -144,7 +144,7 @@ extension Item {
         set("Unterkategorie", &subcategory)
         set("Artikelbezeichnung", &name)
         name = StashText.clip(name, to: StashText.maxNameLength)
-        if has("Menge") { quantity = Int(NumberText.parse(text("Menge")) ?? 1) }
+        if has("Menge") { quantity = NumberText.parse(text("Menge")).flatMap(NumberText.count) ?? 1 }
         set("Menge_gesichert", &quantityConfirmed)
         set("Bauform_Masse", &dimensionsNote)
         set("Elektrische_Parameter", &electricalParameters)

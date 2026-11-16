@@ -35,12 +35,15 @@ final class DiagnosticsRelay: @unchecked Sendable {
 }
 
 extension ModelContext {
-    func saveLogged(_ id: String = "save") {
+    @discardableResult
+    func saveLogged(_ id: String = "save") -> Bool {
         do {
             try save()
+            return true
         } catch {
             DiagnosticsRelay.shared.record(.error, id, code: DiagnosticsRelay.code(for: error))
             DiagnosticsRelay.shared.reportSaveFailure(error)
+            return false
         }
     }
 }

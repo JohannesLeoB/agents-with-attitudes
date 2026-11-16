@@ -75,7 +75,7 @@ public final class StashShelf {
         hosts[id]?.rename(trimmed)
     }
 
-    public static func readSource(_ urls: [URL], scratch: URL) throws -> SourceInventory {
+    nonisolated public static func readSource(_ urls: [URL], scratch: URL) throws -> SourceInventory {
         try SourceEngine.read(urls, scratch: scratch)
     }
 
@@ -85,7 +85,10 @@ public final class StashShelf {
 
     public func create(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, name: String) -> SourceResult? {
         guard let dataset = create(name: name), let host = hosts[dataset.id] else { return nil }
-        let result = SourceImportStore.write(inventory, table: table, mapping: mapping, into: host.context)
+        guard let result = SourceImportStore.write(inventory, table: table, mapping: mapping, into: host.context) else {
+            remove(dataset.id)
+            return nil
+        }
         SourceImportStore.saveProfile(mapping, dataset: dataset)
         host.reportSource(result)
         return result
