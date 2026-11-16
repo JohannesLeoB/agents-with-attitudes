@@ -22,8 +22,9 @@ public enum BlobMode: String, Sendable, Codable {
 @MainActor
 @Observable
 public final class DeskState {
-    let directory: AppDirectory
+    public private(set) var directory: AppDirectory
     public let measure: Measure
+    @ObservationIgnored private let startID: String?
     public private(set) var face: AssistantFace
     public private(set) var currentID: String
     public private(set) var window: BlobSize
@@ -55,6 +56,7 @@ public final class DeskState {
     public init(directory: AppDirectory, measure: Measure, window: BlobSize, snapshot: Snapshot? = nil, startID: String? = nil) {
         self.directory = directory
         self.measure = measure
+        self.startID = startID
         self.window = window
         let valid = snapshot.flatMap { directory.app($0.currentID) != nil ? $0 : nil }
         currentID = startID.flatMap { directory.app($0)?.id } ?? valid?.currentID ?? directory.first?.id ?? ""
@@ -118,6 +120,15 @@ public final class DeskState {
     public func resize(_ size: BlobSize) {
         guard size != window else { return }
         window = size
+    }
+
+    public func adopt(_ next: AppDirectory) {
+        directory = next
+        if next.app(currentID) == nil {
+            currentID = startID.flatMap { next.app($0)?.id } ?? next.first?.id ?? ""
+            close()
+        }
+        changed()
     }
 
     public func select(_ id: String) {

@@ -13,6 +13,10 @@ public struct AppDirectory: Sendable, Decodable, Equatable {
         self = try JSONDecoder().decode(AppDirectory.self, from: data)
     }
 
+    init(groups: [AppGroup]) {
+        self.groups = groups
+    }
+
     var apps: [AppEntry] { groups.flatMap(\.apps) }
 
     var first: AppEntry? { apps.first }
@@ -21,11 +25,36 @@ public struct AppDirectory: Sendable, Decodable, Equatable {
         apps.first { $0.id == id }
     }
 
+    public func entries(kind: String) -> [AppEntry] {
+        apps.filter { $0.kind == kind }
+    }
+
+    public func adding(_ records: [AreaRecord]) -> AppDirectory {
+        records.reduce(self) { $0.adding($1) }
+    }
+
+    private func adding(_ record: AreaRecord) -> AppDirectory {
+        if app(record.id) != nil {
+            return AppDirectory(groups: groups.map { group in
+                AppGroup(id: group.id, titleKey: group.titleKey, apps: group.apps.map { $0.id == record.id ? $0.titled(record.title) : $0 })
+            })
+        }
+        guard let template = entries(kind: record.kind).first else { return self }
+        let entry = AppEntry(id: record.id, titleKey: template.titleKey, lanes: template.lanes, kind: record.kind, title: record.title)
+        return AppDirectory(groups: groups.map { group in
+            guard group.apps.contains(where: { $0.id == template.id }),
+                  let last = group.apps.lastIndex(where: { $0.kind == record.kind }) else { return group }
+            var apps = group.apps
+            apps.insert(entry, at: last + 1)
+            return AppGroup(id: group.id, titleKey: group.titleKey, apps: apps)
+        })
+    }
+
     func rows(matching query: String, title: (String) -> String) -> [(group: AppGroup, apps: [AppEntry])] {
         let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
         return groups.compactMap { group in
             let members = group.apps.filter { entry in
-                needle.isEmpty || title(entry.titleKey).lowercased().contains(needle) || title(group.titleKey).lowercased().contains(needle)
+                needle.isEmpty || entry.label(title).lowercased().contains(needle) || title(group.titleKey).lowercased().contains(needle)
             }
             return members.isEmpty ? nil : (group, members)
         }
@@ -64,12 +93,35 @@ public enum AppMenuLine: Sendable, Equatable, Identifiable {
 public struct AppLanes: Sendable, Decodable, Equatable {
     public let leadingKey: String?
     public let trailingKey: String?
+
+    public init(leadingKey: String? = nil, trailingKey: String? = nil) {
+        self.leadingKey = leadingKey
+        self.trailingKey = trailingKey
+    }
 }
 
 public struct AppEntry: Sendable, Decodable, Equatable {
     public let id: String
     public let titleKey: String
     public let lanes: AppLanes
+    public let kind: String?
+    public let title: String?
+
+    public init(id: String, titleKey: String, lanes: AppLanes, kind: String? = nil, title: String? = nil) {
+        self.id = id
+        self.titleKey = titleKey
+        self.lanes = lanes
+        self.kind = kind
+        self.title = title
+    }
+
+    public func label(_ localize: (String) -> String) -> String {
+        title ?? localize(titleKey)
+    }
+
+    func titled(_ next: String) -> AppEntry {
+        AppEntry(id: id, titleKey: titleKey, lanes: lanes, kind: kind, title: next)
+    }
 }
 
 public enum Icon: String, CaseIterable, Sendable {
