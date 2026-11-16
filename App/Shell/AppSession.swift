@@ -84,6 +84,10 @@ final class AppSession {
         actionLane = desk.measure.lane(at: x, desk.widths)
     }
 
+    func assistantClosed() {
+        (panes["stash"] as? StashPane)?.host.clearPicked()
+    }
+
     func toastArrived(_ source: ToastSource) {
         toastLane = actionLane
         if source != .assistant, conversation.note != nil { conversation.dismiss() }

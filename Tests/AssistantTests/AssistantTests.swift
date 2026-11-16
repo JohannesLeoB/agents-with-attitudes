@@ -1042,6 +1042,8 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(shown, "assistant.stock.show.done|2")
         let none = await ShowStockTool(stock: StubStash()).run(ToolInput(["positions": "99"]), scope: scope).render(KeyText())
         XCTAssertEqual(none, "assistant.stock.show.none")
+        let cleared = await ShowStockTool(stock: StubStash()).run(ToolInput(["positions": ""]), scope: scope).render(KeyText())
+        XCTAssertEqual(cleared, "assistant.stock.show.cleared")
     }
 
     func testCustomerRowCountsProjectsInSingularAndPlural() {

@@ -179,6 +179,7 @@ struct SidebarView: View {
     private func row(_ target: Workspace, symbol: String, title: String, count: Int, level: Int = 0, drop: DropTarget? = nil) -> some View {
         SidebarRow(symbol: symbol, title: title, count: count, selected: isSelected(target), level: level) {
             app.workspace = target
+            app.picked = []
             if case .items = target { app.search = "" }
         }
         .itemDropTarget(accepts: drop != nil) { positions in

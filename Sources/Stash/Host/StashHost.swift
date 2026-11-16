@@ -358,6 +358,10 @@ extension StashHost {
         app.show(picked: found)
         return found.count
     }
+
+    public func clearPicked() {
+        app.picked = []
+    }
 }
 
 extension StashHost {
