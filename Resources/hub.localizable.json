@@ -949,6 +949,10 @@
    "de": "Neuer Datensatz",
    "en": "New dataset"
   },
+  "settings.datasets.fromSource": {
+   "de": "Neuer Datensatz aus Quelle …",
+   "en": "New dataset from source …"
+  },
   "settings.datasets.current": {
    "de": "Geöffnet",
    "en": "Open"

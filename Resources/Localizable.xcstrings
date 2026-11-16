@@ -19023,6 +19023,22 @@
         }
       }
     },
+    "settings.datasets.fromSource" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Datensatz aus Quelle …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New dataset from source …"
+          }
+        }
+      }
+    },
     "settings.datasets.name" : {
       "localizations" : {
         "de" : {
@@ -24400,6 +24416,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empty card"
+          }
+        }
+      }
+    },
+    "stash.deck.fromSource" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Datensatz aus Quelle …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New dataset from source …"
           }
         }
       }

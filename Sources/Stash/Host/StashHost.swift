@@ -41,6 +41,14 @@ public final class StashHost {
 
     func rename(_ name: String) { app.datasetName = name }
 
+    func reportSource(_ result: SourceResult) {
+        var parts = ["\(result.entries) Einträge"]
+        if result.images > 0 { parts.append("\(result.images) Bilder") }
+        if result.relations > 0 { parts.append("\(result.relations) Beziehungen") }
+        if !result.extras.isEmpty { parts.append("\(result.extras.count) weitere Felder") }
+        app.notify("Eingelesen: " + parts.joined(separator: ", "))
+    }
+
     func failSave(_ error: Error) { app.fail(error, title: "Speichern fehlgeschlagen") }
 
     public func addItem() {

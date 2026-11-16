@@ -1,4 +1,5 @@
 @testable import Stash
+import SwiftData
 import XCTest
 
 final class StashTests: XCTestCase {
@@ -51,5 +52,94 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(aside.count, 1)
         let moved = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Entfernt").appendingPathComponent(aside[0]).path)
         XCTAssertEqual(Set(moved), [other.store, other.images])
+    }
+
+    private func scratchFolder() throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
+    private func table(_ text: String) -> SourceTable? {
+        guard let folder = try? scratchFolder() else { return nil }
+        let file = folder.appendingPathComponent("quelle.csv")
+        try? Data(text.utf8).write(to: file)
+        return SourceEngine.table(file)
+    }
+
+    func testUnknownHeadersGetRolesSuggestedAndPlainNumbersStayExtra() throws {
+        let table = try XCTUnwrap(table("Bezeichnung;Anzahl;Lager;Foto;Rest\nWiderstand 10k;5;Regal 1;a.jpg;1\nKondensator;7;Regal 2;b.jpg;2\n"))
+        let images = [URL(fileURLWithPath: "/x/a.jpg"), URL(fileURLWithPath: "/x/b.jpg")]
+        let roles = Dictionary(uniqueKeysWithValues: SourceEngine.suggest(table, images: images).map { ($0.name, $0.role) })
+        XCTAssertEqual(roles["Bezeichnung"], .title)
+        XCTAssertEqual(roles["Anzahl"], .quantity)
+        XCTAssertEqual(roles["Lager"], .place)
+        XCTAssertEqual(roles["Foto"], .image)
+        XCTAssertEqual(roles["Rest"], .extra)
+    }
+
+    @MainActor
+    func testImportKeepsExistingItemsAndNumbersNewRowsAfterTheMaximum() throws {
+        let schema = Schema([Item.self, Relation.self, StockEntry.self, Attachment.self, BomLine.self,
+                             Basket.self, BasketLine.self, Checkout.self, CheckoutLine.self,
+                             Project.self, ProjectLine.self])
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        let context = container.mainContext
+        for position in [3, 10] {
+            let item = Item(position: position)
+            item.name = "Alt \(position)"
+            item.quantity = position
+            context.insert(item)
+        }
+        try context.save()
+        let table = try XCTUnwrap(table("Name;Menge;Bemerkung\nNeu A;2;rot\nNeu B;4;blau\n"))
+        let mapping = StashShelf.suggest(table, in: SourceInventory(name: "Test"))
+        let result = SourceImportStore.write(SourceInventory(name: "Test", tables: [table]), table: table, mapping: mapping, into: context)
+        XCTAssertEqual(result.entries, 2)
+        let items = try context.fetch(FetchDescriptor<Item>()).sorted { $0.position < $1.position }
+        XCTAssertEqual(items.map(\.position), [3, 10, 11, 12])
+        XCTAssertEqual(items.prefix(2).map(\.name), ["Alt 3", "Alt 10"])
+        XCTAssertEqual(items.prefix(2).map(\.quantity), [3, 10])
+        XCTAssertEqual(items[2].name, "Neu A")
+        XCTAssertEqual(items[2].quantity, 2)
+        XCTAssertEqual(items[2].extraFields["Bemerkung"], "rot")
+    }
+
+    private func storedZip(_ files: [(String, String)]) -> Data {
+        func le<T: FixedWidthInteger>(_ value: T) -> [UInt8] { withUnsafeBytes(of: value.littleEndian) { Array($0) } }
+        var body = Data()
+        var central = Data()
+        for (name, text) in files {
+            let content = Data(text.utf8)
+            let nameBytes = Array(name.utf8)
+            let crc = CRC32.checksum(content)
+            let offset = UInt32(body.count)
+            body += le(UInt32(0x04034b50)) + le(UInt16(20)) + le(UInt16(0)) + le(UInt16(0)) + le(UInt16(0)) + le(UInt16(0))
+            body += le(crc) + le(UInt32(content.count)) + le(UInt32(content.count)) + le(UInt16(nameBytes.count)) + le(UInt16(0))
+            body += nameBytes
+            body += content
+            central += le(UInt32(0x02014b50)) + le(UInt16(20)) + le(UInt16(20)) + le(UInt16(0)) + le(UInt16(0)) + le(UInt16(0)) + le(UInt16(0))
+            central += le(crc) + le(UInt32(content.count)) + le(UInt32(content.count)) + le(UInt16(nameBytes.count))
+            central += le(UInt16(0)) + le(UInt16(0)) + le(UInt16(0)) + le(UInt16(0)) + le(UInt32(0)) + le(offset)
+            central += nameBytes
+        }
+        var end = Data()
+        end += le(UInt32(0x06054b50)) + le(UInt16(0)) + le(UInt16(0)) + le(UInt16(files.count)) + le(UInt16(files.count))
+        end += le(UInt32(central.count)) + le(UInt32(body.count)) + le(UInt16(0))
+        return body + central + end
+    }
+
+    func testZipEntriesOutsideTheScratchFolderAreSkipped() throws {
+        let root = try scratchFolder()
+        let scratch = root.appendingPathComponent("scratch", isDirectory: true)
+        try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
+        let archive = root.appendingPathComponent("quelle.zip")
+        try storedZip([("../evil.csv", "Name\nX\n"), ("/abs.csv", "Name\nY\n"), ("gut.csv", "Name\nZ\n")]).write(to: archive)
+        let inventory = try SourceEngine.read([archive], scratch: scratch)
+        XCTAssertEqual(inventory.tables.count, 1)
+        XCTAssertEqual(inventory.tables.first?.rows.first?["Name"], "Z")
+        XCTAssertEqual(inventory.skipped, 2)
+        XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: root.path)), ["scratch", "quelle.zip"])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: "/abs.csv"))
     }
 }

@@ -75,6 +75,22 @@ public final class StashShelf {
         hosts[id]?.rename(trimmed)
     }
 
+    public static func readSource(_ urls: [URL], scratch: URL) throws -> SourceInventory {
+        try SourceEngine.read(urls, scratch: scratch)
+    }
+
+    public static func suggest(_ table: SourceTable, in inventory: SourceInventory) -> SourceMapping {
+        SourceMapping(source: inventory.name, table: table.name, columns: SourceEngine.suggest(table, images: inventory.images))
+    }
+
+    public func create(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, name: String) -> SourceResult? {
+        guard let dataset = create(name: name), let host = hosts[dataset.id] else { return nil }
+        let result = SourceImportStore.write(inventory, table: table, mapping: mapping, into: host.context)
+        SourceImportStore.saveProfile(mapping, dataset: dataset)
+        host.reportSource(result)
+        return result
+    }
+
     public func remove(_ id: String) {
         guard id != StashDataset.first.id, let dataset = datasets.first(where: { $0.id == id }) else { return }
         if currentID == id { choose(StashDataset.first.id) }

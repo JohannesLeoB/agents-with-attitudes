@@ -6,6 +6,7 @@ import SwiftUI
 struct DatasetsCard: View {
     @Environment(\.appearance) private var appearance
     let shelf: StashShelf?
+    @State private var sourceURLs: [URL]?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -16,7 +17,11 @@ struct DatasetsCard: View {
                 }
                 HStack {
                     Spacer(minLength: 0)
+                    TextButton(label: appearance.text("settings.datasets.fromSource"), kind: .neutral) { sourceURLs = SourceSetupView.pick() }
                     TextButton(label: appearance.text("settings.datasets.add"), kind: .neutral) { shelf.create() }
+                }
+                .sheet(isPresented: Binding(get: { sourceURLs != nil }, set: { if !$0 { sourceURLs = nil } })) {
+                    SourceSetupView(shelf: shelf, urls: sourceURLs ?? []) { sourceURLs = nil }
                 }
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
                 .padding(.vertical, CGFloat(Tokens.Spacing.step12))

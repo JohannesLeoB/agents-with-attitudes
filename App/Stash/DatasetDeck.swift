@@ -8,6 +8,7 @@ import SwiftUI
 struct DatasetDeck: View {
     let shelf: StashShelf
     @Environment(\.appearance) private var appearance
+    @State private var sourceURLs: [URL]?
 
     var body: some View {
         CardDeck(entries: shelf.others.map(entry), help: help, menu: { _ in menu }, pick: { shelf.choose($0.id) }) { named in
@@ -15,10 +16,14 @@ struct DatasetDeck: View {
         } glyph: { open in
             StackGlyph(open: open, flap: false)
         }
+        .sheet(isPresented: Binding(get: { sourceURLs != nil }, set: { if !$0 { sourceURLs = nil } })) {
+            SourceSetupView(shelf: shelf, urls: sourceURLs ?? []) { sourceURLs = nil }
+        }
     }
 
     private var menu: [MenuEntry] {
-        [.row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) { shelf.create() })]
+        [.row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) { shelf.create() }),
+         .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.deck.fromSource")) { sourceURLs = SourceSetupView.pick() })]
     }
 
     private func entry(_ dataset: StashDataset) -> DeckEntry {

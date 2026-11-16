@@ -329,6 +329,10 @@
    "de": "Detail",
    "en": "Detail"
   },
+  "stash.deck.fromSource": {
+   "de": "Neuer Datensatz aus Quelle …",
+   "en": "New dataset from source …"
+  },
   "stash.deck.hide": {
    "de": "Datensätze ausblenden",
    "en": "Hide datasets"
