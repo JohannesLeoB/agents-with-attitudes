@@ -303,7 +303,7 @@ struct AddEditor: View {
             if stepped { steps } else { plain }
         }
         .onAppear {
-            focused = stepped ? ProviderPresets.addressField : fields.first { !$0.secret && choices(of: $0) == nil }?.id
+            focused = stepped ? ProviderPresets.addressField : fields.first { choices(of: $0) == nil }?.id
         }
         .onChange(of: flow.values) { missing = [] }
         .onChange(of: focused) { left, _ in
@@ -431,12 +431,13 @@ struct AddEditor: View {
             let binding = Binding(get: { flow.values[field.id] ?? "" }, set: { flow.values[field.id] = $0 })
             Group {
                 if field.secret {
-                    SecureField(text: binding, prompt: nil) { appearance.text(field.title) }
+                    SecureField(text: binding, prompt: appearance.text(promptKey(field))) { appearance.text(field.title) }
                 } else {
-                    TextField(text: binding, prompt: nil) { appearance.text(field.title) }
+                    TextField(text: binding, prompt: appearance.text(promptKey(field))) { appearance.text(field.title) }
                 }
             }
             .textFieldStyle(.plain)
+            .textContentType(contentType(field))
             .multilineTextAlignment(.trailing)
             .font(.face(Tokens.TextSize.body))
             .foregroundStyle(appearance.color(\.ink))
@@ -452,9 +453,20 @@ struct AddEditor: View {
                 }
             }
             .padding(.trailing, CGFloat(Tokens.Size.trailingTextInset))
-            .frame(maxWidth: .infinity)
+            .modifier(EntryWidth())
             .frame(height: CGFloat(Tokens.Spacing.step28))
         }
+    }
+
+    private func promptKey(_ field: Field) -> String {
+        if field.secret { return "settings.field.prompt.secret" }
+        if field.id == ProviderPresets.addressField { return "settings.field.prompt.address" }
+        return field.optional ? "settings.field.prompt.optional" : "settings.field.prompt.text"
+    }
+
+    private func contentType(_ field: Field) -> NSTextContentType? {
+        if field.secret { return .password }
+        return field.id == ProviderPresets.addressField ? .username : nil
     }
 
     private func choices(of field: Field) -> [String]? {
@@ -477,6 +489,14 @@ struct AddEditor: View {
             await flow.add(offer, input: input)
             if flow.form == nil { added?() }
         }
+    }
+}
+
+private struct EntryWidth: ViewModifier {
+    @Environment(\.pillRoom) private var room
+
+    func body(content: Content) -> some View {
+        content.frame(idealWidth: room.map { $0 * CGFloat(Tokens.Ratio.fieldValueMax) }, maxWidth: .infinity)
     }
 }
 
