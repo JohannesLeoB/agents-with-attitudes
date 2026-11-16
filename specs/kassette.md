@@ -28,6 +28,14 @@ Daten, Bilder und Dokumente wandern als ein Paket zwischen Menschen, KIs und alf
 
 - Die Schnittstelle ist das Dateiformat. Fremde KIs (Gemini, Haus-KIs von Anbietern) erzeugen Kassetten nach einer Anleitung, die alfa_os ausgibt (siehe [pack.md](pack.md)).
 
+## Auftrag und Lieferung
+
+- Gibt der Assistent eine Anleitung für eine fremde KI aus, trägt sie eine Auftragskennung: Pack, Version, Format des Beipackzettels, Ziel-Datensatz.
+- Die gelieferte Kassette nennt diese Kennung im Beipackzettel.
+- Beim Einlesen vergleicht die App Lieferung und Auftrag und zeigt „passt“ oder „passt nicht, weil …“ (fehlende Spalte, Regel nicht eingehalten, Bilder fehlen). Das ist eine Rückmeldung, kein Fehler.
+- Wiederholt sich ein „passt nicht“, wird die `wissen.md` des Packs an dieser Stelle deutlicher.
+- Herkunft eines Werts nennt damit auch den Auftrag, auf den er geliefert wurde.
+
 ## Fertig wenn
 
 - Ein ZIP ohne Beipackzettel wird über den Zuordnungs-Assistenten eingelesen und hinterlässt einen Beipackzettel.
