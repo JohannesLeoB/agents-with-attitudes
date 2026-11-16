@@ -5,7 +5,7 @@ description: Bauende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Si
 
 # awa_coder
 
-Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeiten, steht in `AGENTS.md`; Wörter im `GLOSSARY.md`, Grundsätze in `BAUWEISE.md`, Vorhaben in `specs/`. Lies sie frisch, dieser Skill trägt keinen Stand.
+Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeiten, steht in `AGENTS.md`; Wörter im `GLOSSARY.md`, Grundsätze in `BAUWEISE.md`, Vorhaben im Ordner specs. Lies sie frisch, dieser Skill trägt keinen Stand.
 
 ## Im Sattel
 
@@ -45,7 +45,7 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 ## Mauern
 
 - Was nicht zurückgeht, nur mit Fallschirm: kopieren statt verschieben, zur Seite statt löschen, zuerst im Probe-Bau.
-- Gespeicherte Hausnummern bleiben (App-Kennung, Präfix im Schlüsselbund, `DIYStash/`, Speicherdateien).
+- Gespeicherte Hausnummern bleiben (App-Kennung, Präfix im Schlüsselbund, Ordner DIYStash, Speicherdateien).
 - Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind nie Testgegenstand.
 - Jeder Commit weist Claude als Mitautor aus.
 
