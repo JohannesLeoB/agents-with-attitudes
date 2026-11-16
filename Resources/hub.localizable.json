@@ -337,6 +337,22 @@
    "de": "Es fehlen: {1}.",
    "en": "Missing: {1}."
   },
+  "settings.field.prompt.secret": {
+   "de": "Einfügen oder tippen",
+   "en": "Paste or type"
+  },
+  "settings.field.prompt.address": {
+   "de": "name@beispiel.de",
+   "en": "name@example.com"
+  },
+  "settings.field.prompt.optional": {
+   "de": "Optional",
+   "en": "Optional"
+  },
+  "settings.field.prompt.text": {
+   "de": "Eintragen",
+   "en": "Enter"
+  },
   "settings.mailStore.head": {
    "de": "Lokale Ablage",
    "en": "Local storage"
