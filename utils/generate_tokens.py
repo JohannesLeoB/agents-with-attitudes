@@ -297,6 +297,140 @@ def build(source):
     }
 
 
+CSS_NAME = "tokens.css"
+CSS_OUTPUT = os.path.join(ROOT, "Resources")
+CSS_THEMED = ("color", "shadow", "stack", "surface")
+CSS_SKIP = ("constants",)
+
+
+def css_name(path):
+    return "--" + "-".join(path)
+
+
+def css_ref(text, themed):
+    parts = text.strip("{}").split(".")
+    if parts[0] in themed and len(parts) > 1 and MODES.get(parts[1]):
+        parts = [parts[0]] + parts[2:]
+    return "var(%s)" % css_name(parts)
+
+
+def css_dimension(value):
+    if isinstance(value, dict):
+        amount = float(value["value"])
+        unit = value.get("unit", "px")
+    else:
+        amount, unit = float(value), "px"
+    text = repr(int(amount)) if amount == int(amount) else repr(amount)
+    return text + ("" if unit == "" else unit)
+
+
+def css_color(value):
+    alpha = float(value.get("alpha", 1))
+    if alpha >= 1 and value.get("hex"):
+        return value["hex"]
+    if "components" not in value:
+        hexa = value["hex"].lstrip("#")
+        c = [int(hexa[i:i + 2], 16) for i in (0, 2, 4)]
+        return "rgba(%d, %d, %d, %s)" % (c[0], c[1], c[2], repr(round(alpha, 4)))
+    c = [round(float(x) * 255) for x in value["components"]]
+    return "rgba(%d, %d, %d, %s)" % (c[0], c[1], c[2], repr(round(alpha, 4)))
+
+
+def css_value(kind, value, themed):
+    if isinstance(value, str) and value.startswith("{"):
+        return css_ref(value, themed)
+    if kind == "color":
+        return css_color(value)
+    if kind == "dimension":
+        return css_dimension(value)
+    if kind == "duration":
+        return "%sms" % repr(int(seconds(value) * 1000)) if seconds(value) * 1000 == int(seconds(value) * 1000) else "%sms" % repr(seconds(value) * 1000)
+    if kind == "cubicBezier":
+        return "cubic-bezier(%s)" % ", ".join(repr(float(x)) for x in value)
+    if kind == "fontFamily":
+        names = value if isinstance(value, list) else [value]
+        return ", ".join(n if n in ("system-ui", "sans-serif", "serif", "monospace") else '"%s"' % n for n in names)
+    if kind == "shadow":
+        layers = value if isinstance(value, list) else [value]
+        out = []
+        for layer in layers:
+            color = css_value("color", layer["color"], themed) if not isinstance(layer["color"], str) else css_ref(layer["color"], themed)
+            parts = [css_dimension(layer[k]) for k in ("offsetX", "offsetY", "blur", "spread")]
+            out.append(("inset " if layer.get("inset") else "") + " ".join(parts) + " " + color)
+        return ", ".join(out)
+    if kind == "transition":
+        return " ".join(css_value(k, value[n], themed) for k, n in (("duration", "duration"), ("cubicBezier", "timingFunction"), ("duration", "delay")))
+    if kind == "typography":
+        return None
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if isinstance(value, dict) and "value" in value:
+        return css_dimension(value)
+    return None
+
+
+def css_leaves(node, path, themed):
+    if is_leaf(node):
+        kind = node.get("$type", "")
+        if kind == "typography":
+            for key, sub in node["$value"].items():
+                sub_kind = {"fontFamily": "fontFamily", "fontSize": "dimension", "fontWeight": "fontWeight",
+                            "letterSpacing": "dimension", "lineHeight": "number"}.get(key, "number")
+                text = css_value(sub_kind, sub, themed)
+                if text is not None:
+                    yield css_name(path + [key]), text
+            return
+        text = css_value(kind, node["$value"], themed)
+        if text is not None:
+            yield css_name(path), text
+        return
+    if isinstance(node, list):
+        for index, child in enumerate(node):
+            key = str(child.get("depth", index)) if isinstance(child, dict) else str(index)
+            yield from css_leaves(child, path + [key], themed)
+        return
+    if not isinstance(node, dict):
+        return
+    for key, child in children(node):
+        yield from css_leaves(child, path + [key], themed)
+
+
+def css_file(source):
+    themed = CSS_THEMED
+    base, light, dark, gray = [], [], [], []
+    for group, node in children(source):
+        if group in CSS_SKIP:
+            continue
+        if group in themed:
+            for key, child in children(node):
+                mode = MODES.get(key)
+                if mode == "light":
+                    light += list(css_leaves(child, [group], themed))
+                elif mode == "dark":
+                    dark += list(css_leaves(child, [group], themed))
+                elif key == "lightGrayOverrides":
+                    gray += list(css_leaves(child, [group], themed))
+                elif key == "mood":
+                    for name, leaf in children(child):
+                        value = leaf["$value"]
+                        light.append((css_name([group, key, name]), value["light"]))
+                        dark.append((css_name([group, key, name]), value["dark"]))
+                else:
+                    base += list(css_leaves(child, [group, key], themed))
+        else:
+            base += list(css_leaves(node, [group], themed))
+
+    def block(selector, pairs):
+        return [selector + " {"] + ["%s%s: %s;" % (INDENT, k, v) for k, v in pairs] + ["}", ""]
+
+    out = ["/* Erzeugt aus Resources/tokens.json durch utils/generate_tokens.py. Nicht von Hand ändern. */", ""]
+    out += block(":root", base + light)
+    out += block(":root[data-theme=\"light-gray\"]", gray)
+    out += block("@media (prefers-color-scheme: dark) { :root:not([data-theme=\"light\"]):not([data-theme=\"light-gray\"])", dark)[:-1] + ["}", ""]
+    out += block(":root[data-theme=\"dark\"]", dark)
+    return ("\n".join(out).rstrip() + "\n").encode("utf-8")
+
+
 def read_or_none(path):
     try:
         with open(path, "rb") as handle:
@@ -310,11 +444,14 @@ def main(argv):
         with open(SOURCE, "rb") as handle:
             source = json.loads(handle.read().decode("utf-8"))
         outputs = build(source)
+        css = css_file(source)
     except (OSError, ValueError, KeyError) as error:
         print("generate_tokens: %s" % error, file=sys.stderr)
         return 2
     if "--check" in argv:
         stale = [name for name, data in sorted(outputs.items()) if read_or_none(os.path.join(OUTPUT, name)) != data]
+        if read_or_none(os.path.join(CSS_OUTPUT, CSS_NAME)) != css:
+            stale.append(CSS_NAME)
         for name in stale:
             print("stale or missing: %s" % name, file=sys.stderr)
         return 1 if stale else 0
@@ -323,6 +460,9 @@ def main(argv):
         with open(os.path.join(OUTPUT, name), "wb") as handle:
             handle.write(data)
         print("wrote %s" % os.path.join("Sources", "Design", "Model", name))
+    with open(os.path.join(CSS_OUTPUT, CSS_NAME), "wb") as handle:
+        handle.write(css)
+    print("wrote %s" % os.path.join("Resources", CSS_NAME))
     return 0
 
 
