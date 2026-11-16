@@ -41,7 +41,11 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - Kein Code in einem Pack.
 - Kein eigener Bau von Sehen, Texterkennung oder Modellen.
 
+## Anleitung für fremde KIs
+
+- Die Anleitung liegt mit dem Pack in Application Support (`alfa/packs/<pack>/`) und ist dieselbe `wissen.md` plus das Format des Beipackzettels.
+- Der Nutzer holt sie sich beim Assistenten in der App: Er fragt danach, der Assistent gibt ihm den Text als fertigen Prompt zum Kopieren. Damit gibt der Nutzer sie selbst frei, indem er sie weitergibt.
+
 ## Offen
 
-- Wo liegt die Anleitung, die an fremde KIs geht, und wer gibt sie frei?
 - Wie werden Versionen eines Packs in einem Datensatz fortgeschrieben?
