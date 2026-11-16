@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/utils/team.py\""
+            "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/team.py\" ] || exit 0; python3 -I \"$d/utils/team.py\""
           }
         ]
       }
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/utils/team.py\" --stop"
+            "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/team.py\" ] || exit 0; python3 -I \"$d/utils/team.py\" --stop"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${CLAUDE_PROJECT_DIR:-.}/utils/kontext.py\" --prompt"
+            "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/kontext.py\" ] || exit 0; python3 -I \"$d/utils/kontext.py\" --prompt"
           }
         ]
       }
@@ -35,7 +35,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${CLAUDE_PROJECT_DIR:-.}/utils/kontext.py\" --compact"
+            "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/kontext.py\" ] || exit 0; python3 -I \"$d/utils/kontext.py\" --compact"
           }
         ]
       }
@@ -43,6 +43,6 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "python3 -I \"${CLAUDE_PROJECT_DIR:-.}/utils/kontext.py\" --status"
+    "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/kontext.py\" ] || exit 0; python3 -I \"$d/utils/kontext.py\" --status"
   }
 }
