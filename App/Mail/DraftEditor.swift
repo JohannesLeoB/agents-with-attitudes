@@ -288,7 +288,7 @@ struct ComposeHead: View {
         let ink = appearance.color(\.ink)
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             Button(action: action) {
-                DeckRow(trailing: 0) {
+                DeckLine(trailing: 0) {
                     Glyph(.compose)
                         .frame(width: side, height: side)
                         .background(Circle().fill(hovering ? appearance.color(\.hover) : Color.clear))

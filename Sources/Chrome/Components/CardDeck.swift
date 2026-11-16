@@ -1,0 +1,106 @@
+import Design
+import Shell
+import SwiftUI
+
+public struct CardDeck<Head: View, Glyph: View>: View {
+    @Environment(\.appearance) private var appearance
+    let entries: [DeckEntry]
+    let busy: Bool
+    let help: (Bool, [DeckEntry]) -> String
+    let menu: ((DeckEntry) -> [MenuEntry])?
+    let pick: (DeckEntry) -> Void
+    let head: (Bool) -> Head
+    let glyph: (Bool) -> Glyph
+    @State private var shut = false
+    @State private var ghost: (entry: DeckEntry, level: Int)?
+    @State private var lifted = false
+    @State private var arrived = true
+    @State private var flight: Task<Void, Never>?
+
+    public init(entries: [DeckEntry], busy: Bool = false, help: @escaping (Bool, [DeckEntry]) -> String,
+                menu: ((DeckEntry) -> [MenuEntry])? = nil, pick: @escaping (DeckEntry) -> Void,
+                @ViewBuilder head: @escaping (Bool) -> Head, @ViewBuilder glyph: @escaping (Bool) -> Glyph) {
+        self.entries = entries
+        self.busy = busy
+        self.help = help
+        self.menu = menu
+        self.pick = pick
+        self.head = head
+        self.glyph = glyph
+    }
+
+    private var open: Bool { !entries.isEmpty && !shut }
+
+    private var waiting: [DeckEntry] { entries.filter(\.alert) }
+
+    public var body: some View {
+        let count = entries.count
+        ZStack(alignment: .top) {
+            ForEach(Array(entries.enumerated()), id: \.element.id) { level, entry in
+                DeckLeaf(entry: entry, level: level, last: level == count - 1, named: arrived,
+                         menu: menu.map { build in { build(entry) } }) {
+                    choose(entry, level: level)
+                }
+                .frame(height: Deck.height(open ? level + 1 : 0))
+                .animation(cardMotion(level, count: count), value: open)
+                .zIndex(Double(count - level))
+            }
+            head(arrived)
+                .background(appearance.color(\.lane))
+                .lacquer(Deck.bottomRounded(open ? Tokens.Radius.card : 0), gloss: \.stackGlossFront, seam: \.stackSeamFront, drop: true, shown: open)
+                .overlay(alignment: .topTrailing) {
+                    if !entries.isEmpty {
+                        DeckToggle(open: open, alert: !open && !waiting.isEmpty, help: help(open, waiting)) {
+                            glyph(open)
+                        } action: {
+                            shut.toggle()
+                        }
+                        .padding(CGFloat(Tokens.Spacing.step8))
+                    }
+                }
+                .zIndex(Double(count + 1))
+            if let ghost {
+                DeckGhost(entry: ghost.entry, level: ghost.level, lifted: lifted)
+                    .zIndex(Double(count + 2))
+            }
+        }
+        .frame(height: Deck.height(open ? count : 0), alignment: .top)
+        .frame(maxWidth: .infinity)
+        .animation(appearance.ease(open ? Tokens.Transition.deckOpen : Tokens.Transition.deckClose), value: open)
+        .onDisappear(perform: land)
+    }
+
+    private func choose(_ entry: DeckEntry, level: Int) {
+        guard !busy, ghost == nil else { return }
+        pick(entry)
+        guard !appearance.still else { return }
+        flight?.cancel()
+        lifted = false
+        arrived = false
+        ghost = (entry, level)
+        flight = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(SheetValues.ghostStart))
+            guard !Task.isCancelled else { return }
+            lifted = true
+            withAnimation(appearance.ease(Tokens.Duration.switchContentFade, Tokens.Easing.glassOut, delay: Tokens.Duration.switchFade)) { arrived = true }
+            try? await Task.sleep(for: .seconds(SheetValues.ghostLife))
+            guard !Task.isCancelled else { return }
+            ghost = nil
+            lifted = false
+        }
+    }
+
+    private func land() {
+        flight?.cancel()
+        flight = nil
+        ghost = nil
+        lifted = false
+        arrived = true
+    }
+
+    private func cardMotion(_ level: Int, count: Int) -> Animation? {
+        let timing = open ? Tokens.Transition.deckOpen : Tokens.Transition.deckClose
+        let stagger = open ? Double(level) * Tokens.Duration.deckOpenStagger : Double(count - 1 - level) * Tokens.Duration.deckCloseStagger
+        return appearance.ease(timing.duration, timing.easing, delay: timing.delay + stagger)
+    }
+}
