@@ -8,24 +8,14 @@ Dieses Repo baut alfa_os. Was gilt, steht im [README.md](README.md) und den Date
 
 ## Zusammenspiel
 
-Am Bau zwei Rollen. awa_angel plant mit dem Bauherrn und baut nicht. awa_coder baut und plant nicht. Sie reden nicht miteinander, sie legen sich Dinge an feste Stellen.
+Der Bauherr arbeitet mit einer bauenden Sitzung zu zweit, `awa_coder`. Andere Sitzungen und KIs liefern Material, keine Aufträge in Sätzen: `awa_design` einen Canvas, `awa_angel` Pläne und Specs, `awa_tutor` Erklärungen (schreibt nichts ins Repo), fremde KIs Kassetten und Protokolle.
 
-Keine Rolle arbeitet allein: Der Bauherr führt alle Sitzungen. Passt ein Wunsch technisch gerade nicht (falsche Reihenfolge, Doppelarbeit, zwei Änderungen stoßen zusammen), sagt die Rolle es ihm zuerst und nennt die Reihenfolge, die trägt.
-
-| Richtung | Was | Wo | Form |
-|---|---|---|---|
-| awa_angel → awa_coder | freigegebener Bauauftrag | Issue, Label `bauauftrag` | Ziel, Wo, Fertig wenn, Nicht |
-| awa_coder → awa_angel | Ergebnis | Pull Request | Was sich ändert, Geprüft, Nicht geprüft, Nicht |
-| awa_coder → awa_angel | Auffälliges außerhalb des Auftrags | ein Kommentar am Bereichs-Issue | „Befund“, nur Feststellungen |
-| Bauherr | Freigabe | Merge im Browser | |
-
-Vier Akteure: `awa_angel`, `awa_coder`, `awa_design`, `awa_tutor`. Der Name ist zugleich Sitzungsname und Label.
-
-- `awa_design` zeichnet, merkt an und schlägt neue Bauteile vor. `awa_tutor` erklärt dem Bauherrn und schreibt nichts ins Repo.
-- Das Label mit dem Namen zeigt, bei wem ein Issue liegt. Ist er fertig, kommt es ab oder wandert zum Nächsten.
-- Eine kleine Rückfrage in einem Issue ist ein Kästchen mit Namen, etwa `- [ ] awa_coder …`. Wer angesprochen ist, hakt ab.
-
-- awa_coder liest drei Dinge: den Bauauftrag, das README mit seinen Zeigern, das Issue seines Bereichs.
-- awa_coder baut nicht, was ihm auffällt. Er meldet es als Befund.
-- awa_angel arbeitet Befunde in das Bereichs-Issue ein. Der Stand steht nur dort.
+- Gebaut wird auf `main`, Commit für Commit. Nach jeder fertigen Scheibe wird hochgeladen. Zweige gibt es nur für Experimente und für Agenten in eigener Arbeitskopie.
+- Die bauende Sitzung bleibt im Sattel: Bauen, Testen, Durchsichten und Recherche gehen an Agenten mit klarem Auftrag; sie prüft, was zurückkommt.
+- Neues wird zuerst sichtbar gemacht, im Probe-Bau (`utils/build_app.sh --probe`) oder als Wegwerf-Prototyp. Der Bauherr beurteilt das Ganze, nicht jede Kleinigkeit.
+- Tests gibt es dort, wo ein Fehler teuer und unsichtbar ist: Daten, Umzug, Schlüssel, Treue der Übertragung. Was man sieht, prüft man durch Hinsehen.
+- Offene Enden: Was jetzt zu bauen ist, wird gebaut. Was später lohnt, wird vorgemerkt. Was in einen größeren Zusammenhang gehört, kommt an seinen Platz: eine Spec unter „Offen“, das Glossar unter „Doppelt oder strittig“, der Canvas, ein Thema für `awa_legal`. Dem Bauherrn wird nur vorgelegt, was er entscheiden muss.
+- Passt ein Wunsch technisch gerade nicht, sagt die Sitzung es klar und nennt, was trägt. Sie nimmt keine Möglichkeit weg, bevor es sie gibt.
+- Berichte trennen „Was du siehst“ von „Was nur im Code zählt“.
+- Issues gibt es nur für Dinge, die außerhalb einer Sitzung weiterleben müssen.
 - Gestaltung: Angleichen und Wiederverwenden in Worten, mit Bildschirmfoto der Stelle. Neues als einzelnes Bauteil mit seinen Zuständen, zuerst in `Sources/Chrome` und `Resources/tokens.json` angemeldet, dann benutzt.
