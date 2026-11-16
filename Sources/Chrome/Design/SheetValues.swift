@@ -25,6 +25,12 @@ public enum SheetValues {
     public static let placeholderOpacity = 0.45
     public static let mutedOpacity = 0.6
     public static let tapeFadeAt = 0.4
+    public static let lensCenter = 7.0
+    public static let lensRadius = 5.5
+    public static let lensHandleStart = 11.0
+    public static let lensHandleEnd = 14.5
+    public static let lensHandleShare = 0.25
+    public static let lensUnrollStart = 90.0
     public static let syncArcStart = -90.0
     public static let syncSweep = 720.0
     public static let syncErrorArc = 0.25

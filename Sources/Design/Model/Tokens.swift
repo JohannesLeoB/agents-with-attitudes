@@ -176,6 +176,7 @@ public enum Tokens {
         public static let stackLift = 0.42
         public static let stack = 0.52
         public static let searchUnderline = 0.48
+        public static let searchUnroll = 0.9
         public static let fold = 0.72
         public static let thinking = 1.0
         public static let pulse = 1.8
