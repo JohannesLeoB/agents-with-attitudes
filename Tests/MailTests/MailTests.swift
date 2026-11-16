@@ -1486,6 +1486,20 @@ final class MailTests: XCTestCase {
         XCTAssertEqual(MIME.truncatedString(from: Data([0x61, 0xE9]), charset: "iso-8859-1"), "a\u{E9}")
     }
 
+    func testTextThatIsValidUTF8IsReadAsUTF8WhateverItsLabelSays() throws {
+        let greeting = "Viele Gr\u{FC}\u{DF}e"
+        XCTAssertEqual(FlowedEngine.text(Data(greeting.utf8), contentType: "text/plain; charset=\"iso-8859-1\""), greeting)
+        XCTAssertEqual(FlowedEngine.text(Data(greeting.utf8), contentType: "text/html; charset=windows-1252"), greeting)
+        let japanese = "\u{65E5}\u{672C}\u{8A9E}\u{306E}\u{30E1}\u{30FC}\u{30EB}"
+        XCTAssertEqual(MIME.string(from: Data(japanese.utf8), charset: "Shift_JIS"), japanese)
+        XCTAssertEqual(MIME.string(from: try XCTUnwrap(japanese.data(using: .shiftJIS)), charset: "Shift_JIS"), japanese)
+        XCTAssertEqual(MIME.string(from: try XCTUnwrap(japanese.data(using: .iso2022JP)), charset: "ISO-2022-JP"), japanese)
+        XCTAssertEqual(MIME.string(from: Data([0x47, 0x72, 0xFC, 0xDF, 0x65]), charset: "iso-8859-1"), "Gr\u{FC}\u{DF}e")
+        XCTAssertEqual(MIME.string(from: Data("Gr=FC=DFe".utf8), charset: "iso-8859-1"), "Gr=FC=DFe")
+        XCTAssertEqual(MIME.decodeEncodedWords("=?ISO-2022-JP?B?" + (japanese.data(using: .iso2022JP)?.base64EncodedString() ?? "") + "?="),
+                       japanese)
+    }
+
     func testLinkEngineMarksWebAndMailAddressesOnly() {
         let text = LinkEngine.attributed("see https://example.com/a and mail me@x.de or call 030 123456")
         let links = text.runs.compactMap { $0.link?.absoluteString }
