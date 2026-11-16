@@ -65,4 +65,8 @@ public protocol StockDetailPort: Sendable {
     func links(of position: Int, kind: String?, limit: Int) async -> [StockLink]
 }
 
-public protocol StashStockPort: StockSearchPort, StockDetailPort, StockPlanPort {}
+public protocol StockViewPort: Sendable {
+    func show(positions: [Int]) async -> Int
+}
+
+public protocol StashStockPort: StockSearchPort, StockDetailPort, StockPlanPort, StockViewPort {}

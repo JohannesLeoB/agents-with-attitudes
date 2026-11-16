@@ -1313,6 +1313,30 @@
    "de": "Projektnummer, leer lassen wenn es keine gibt",
    "en": "Project number, leave empty if there is none"
   },
+  "assistant.tool.show_in_stash.description": {
+   "de": "Zeigt ausgewählte Artikel direkt in der Liste des Stash, als abschaltbare Auswahl des Assistenten.",
+   "en": "Shows chosen items right in the Stash list, as a selection the user can switch off."
+  },
+  "assistant.tool.show_in_stash.param.positions": {
+   "de": "Positionsnummern, durch Komma getrennt, z. B. 3, 4, 36",
+   "en": "Position numbers, comma separated, e.g. 3, 4, 36"
+  },
+  "assistant.tool.show_in_stash.prompt": {
+   "de": "- show_in_stash: Wenn der Nutzer Artikel sehen will oder eine Auswahl im Stash gezeigt haben möchte, die Positionen hier übergeben. Sie erscheinen dann gefiltert in der Liste.",
+   "en": "- show_in_stash: When the user wants to see items or have a selection shown in the Stash, pass the positions here. They then appear filtered in the list."
+  },
+  "assistant.stock.show.done": {
+   "de": "{1} Artikel im Stash als Auswahl gezeigt.",
+   "en": "Showed {1} items as a selection in the Stash."
+  },
+  "assistant.stock.show.none": {
+   "de": "Keine dieser Positionen gibt es im Stash.",
+   "en": "None of these positions exist in the Stash."
+  },
+  "assistant.stock.show.noPositions": {
+   "de": "Keine Positionsnummern genannt.",
+   "en": "No position numbers given."
+  },
   "assistant.stock.file.failed": {
    "de": "Die Datei konnte nicht gespeichert werden.",
    "en": "The file could not be saved."

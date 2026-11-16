@@ -45,6 +45,7 @@ private struct StubStash: StashStockPort {
     func reorderFile() async -> String { "" }
     func projects() async -> [StockProject] { [] }
     func plan(project: String) async -> StockPlan { .notFound }
+    func show(positions: [Int]) async -> Int { positions.filter { position in items.contains { $0.position == position } }.count }
 }
 
 private struct FakeKeys: KeyPort {
@@ -259,7 +260,7 @@ final class AssistantTests: XCTestCase {
             StockLinksTool(stock: StubStash()), StockCompareTool(stock: StubStash()), StockProjectsTool(stock: StubStash()),
             StockReorderTool(stock: StubStash(), files: StockFileStore(root: scratch())),
             StockPlanTool(stock: StubStash(), files: StockFileStore(root: scratch())),
-            ProposeProjectTool(stock: StubStash(), files: StockFileStore(root: scratch())),
+            ProposeProjectTool(stock: StubStash(), files: StockFileStore(root: scratch())), ShowStockTool(stock: StubStash()),
             ProposeFileTool(artifacts: artifacts, projects: projects, pdf: stub),
         ]
     }
@@ -287,7 +288,7 @@ final class AssistantTests: XCTestCase {
             "stock_item": (.read, .catalogCalculation), "stock_links": (.read, .catalogCalculation),
             "stock_compare": (.read, .catalogCalculation), "stock_projects": (.read, .catalogCalculation),
             "stock_reorder": (.read, .catalogCalculation), "stock_plan": (.read, .catalogCalculation),
-            "propose_project": (.propose, .catalogCalculation),
+            "propose_project": (.propose, .catalogCalculation), "show_in_stash": (.read, .catalogCalculation),
         ]
         XCTAssertEqual(Set(tools.map(\.name)), Set(expected.keys))
         for tool in tools {
@@ -1036,6 +1037,11 @@ final class AssistantTests: XCTestCase {
                                                                   container: "", category: "") })
         let all = await SearchStockTool(stock: many).run(ToolInput(["query": "teil"]), scope: scope).render(KeyText())
         XCTAssertTrue(all.contains("#300 Teil 300"), "the search lists every match, not a first slice")
+        XCTAssertEqual(ShowStockTool.positions(in: "#3, IN-004 und 36, 3"), [3, 4, 36])
+        let shown = await ShowStockTool(stock: StubStash()).run(ToolInput(["positions": "1, 2, 99"]), scope: scope).render(KeyText())
+        XCTAssertEqual(shown, "assistant.stock.show.done|2")
+        let none = await ShowStockTool(stock: StubStash()).run(ToolInput(["positions": "99"]), scope: scope).render(KeyText())
+        XCTAssertEqual(none, "assistant.stock.show.none")
     }
 
     func testCustomerRowCountsProjectsInSingularAndPlural() {

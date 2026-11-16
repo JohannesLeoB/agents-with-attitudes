@@ -13,6 +13,10 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
         await MainActor.run { host.snapshots(matching: query, limit: limit).map(Self.line) }
     }
 
+    func show(positions: [Int]) async -> Int {
+        await MainActor.run { host.show(positions: positions) }
+    }
+
     func belowMinimum(limit: Int) async -> [StockLine] {
         await MainActor.run { host.snapshotsBelowMinimum(limit: limit).map(Self.line) }
     }

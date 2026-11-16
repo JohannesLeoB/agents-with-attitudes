@@ -352,6 +352,15 @@ extension StashHost {
 }
 
 extension StashHost {
+    public func show(positions: [Int]) -> Int {
+        let known = Set(((try? context.fetch(FetchDescriptor<Item>())) ?? []).map(\.position))
+        let found = positions.filter(known.contains)
+        app.show(picked: found)
+        return found.count
+    }
+}
+
+extension StashHost {
     public func itemDetail(position: Int) -> StashItemDetail? {
         let items = (try? context.fetch(FetchDescriptor<Item>(predicate: #Predicate { $0.position == position }))) ?? []
         return StashQuery.detail(position: position, items: items)
