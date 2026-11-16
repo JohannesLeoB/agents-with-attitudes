@@ -1,0 +1,49 @@
+#!/bin/bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+NAME="$(sed -n 's/^name: *//p' "$ROOT/project.yml" | head -n 1)"
+TEAM="$(sed -n 's/^ *DEVELOPMENT_TEAM: *//p' "$ROOT/project.yml" | head -n 1)"
+PROFILE="${ALFA_NOTARY_PROFILE:-alfa-notary}"
+OUT="$ROOT/dist"
+WORK="$ROOT/.build/release"
+LOG="$WORK/release.log"
+LAST="$( (ls -1 "$OUT" 2>/dev/null || true) | sed -En "s/^$NAME (Probe )?([0-9]+)\.(app|dmg)$/\2/p" | sort -n | tail -n 1)"
+LAST="${LAST:-1000}"
+NUMBER=$((LAST + 1))
+DMG="$OUT/$NAME $NUMBER.dmg"
+STAGE="$WORK/stage"
+IDENTITY="$(security find-identity -v -p codesigning | awk -v team="($TEAM)" '/Developer ID Application/ && index($0, team) { print $2; exit }')"
+[ -n "$IDENTITY" ] || { echo "Kein Zertifikat „Developer ID Application“ für $TEAM im Schlüsselbund" >&2; exit 1; }
+
+mkdir -p "$WORK" "$OUT"
+: >"$LOG"
+cd "$ROOT"
+
+echo "Bau $NUMBER, Release, signiert mit Developer ID ($TEAM)"
+xcodegen generate >>"$LOG" 2>&1 || { tail -n 30 "$LOG" >&2; exit 1; }
+xcodebuild -project "$NAME.xcodeproj" -scheme "$NAME" -configuration Release -derivedDataPath "$WORK/derived" \
+  CURRENT_PROJECT_VERSION="$NUMBER" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$IDENTITY" \
+  DEVELOPMENT_TEAM="$TEAM" OTHER_CODE_SIGN_FLAGS="--timestamp" build -quiet >>"$LOG" 2>&1 || { tail -n 30 "$LOG" >&2; exit 1; }
+
+APP="$WORK/derived/Build/Products/Release/$NAME.app"
+codesign --verify --deep --strict "$APP"
+
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+ditto "$APP" "$STAGE/$NAME.app"
+ln -s /Applications "$STAGE/Programme"
+rm -f "$DMG"
+hdiutil create -volname "$NAME $NUMBER" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >>"$LOG" 2>&1
+codesign --sign "$IDENTITY" --timestamp "$DMG"
+
+if xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1; then
+  echo "Notarisierung bei Apple läuft …"
+  xcrun notarytool submit "$DMG" --keychain-profile "$PROFILE" --wait | tee -a "$LOG"
+  xcrun stapler staple "$DMG" >>"$LOG" 2>&1
+  spctl --assess --type open --context context:primary-signature -v "$DMG"
+  echo "$DMG (notarisiert)"
+else
+  echo "$DMG (signiert, nicht notarisiert: Profil „$PROFILE“ fehlt im Schlüsselbund)"
+  echo "Einmalig einrichten: xcrun notarytool store-credentials \"$PROFILE\" --apple-id <deine Apple-ID> --team-id $TEAM"
+fi
