@@ -16,6 +16,7 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - Felder eines Packs erscheinen nur in Datensätzen mit diesem Pack.
 - Drei Klassen werden nie vermischt. Daten: Aussagen über Teile, sie gehören in den Datensatz und die Kassette. Pack: Regeln, die für jedes Werkzeug gelten. Vehikel: wie sich ein bestimmtes Werkzeug verhalten hat (etwa dass eine Umgebung zwischen Antworten geleert wird); das steht im Pack unter `vehikel/<werkzeug>/` und ist austauschbar.
 - Aus einem Vehikel gehen nur Anforderungen an die Umgebung ins Pack über (etwa: Ausschnitte nach jedem Durchgang dauerhaft speichern, mit Herkunfts-Foto und Schnittrahmen), nie die Eigenheiten des Werkzeugs.
+- Ein Vehikel ist zugleich der Handschlag mit einem Werkzeug: was es kann, in welchen Schritten, mit welchen Grenzen. Die Anleitung an ein Werkzeug setzt sich aus dem Pack (was gilt) und dem Vehikel dieses Werkzeugs (wie es dort geht) zusammen. Für ein neues Werkzeug kommt ein neues Vehikel dazu, das Pack bleibt.
 - Was ein Export verloren hat, ist ein Vehikel-Befund, kein Datenfehler; im Datensatz ist es eine offene Lücke.
 
 ## Werkzeuge
