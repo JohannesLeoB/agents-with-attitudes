@@ -142,4 +142,18 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: root.path)), ["scratch", "quelle.zip"])
         XCTAssertFalse(FileManager.default.fileExists(atPath: "/abs.csv"))
     }
+
+    func testGroupsFollowTheItemsOfTheDataset() {
+        func item(_ position: Int, _ group: String) -> Item {
+            let item = Item(position: position)
+            item.mainCategory = group
+            return item
+        }
+        let items = [item(1, "Seifen"), item(2, "Teppiche"), item(3, "Seifen"), item(4, ""), item(5, "Teppiche 10")]
+        XCTAssertEqual(DatasetShape.groups(of: items), ["Seifen", "Teppiche", "Teppiche 10"])
+        XCTAssertTrue(DatasetShape.hasUngrouped(items))
+        XCTAssertFalse(DatasetShape.hasElectrical(items))
+        items[0].voltageV = 12
+        XCTAssertTrue(DatasetShape.hasElectrical(items))
+    }
 }

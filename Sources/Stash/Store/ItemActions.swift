@@ -16,7 +16,12 @@ enum ItemActions {
             item.subcategory = sub
         default: break
         }
-        if item.container.isEmpty { item.container = items.last?.container ?? "Container 1" }
+        if app.datasetID == StashDataset.first.id {
+            if item.container.isEmpty { item.container = items.last?.container ?? "Container 1" }
+        } else {
+            if case .category = filter {} else if case .subcategory = filter {} else { item.mainCategory = "" }
+            if item.container.isEmpty { item.container = items.last?.container ?? "" }
+        }
         context.insert(item)
         context.saveLogged()
         app.search = ""

@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 struct ItemEditorView: View {
     @Bindable var item: Item
+    var groups: [String] = []
 
     private static let conditions = ["neu", "gebraucht", "defekt", "unbekannt"]
     private static let confidences = ["hoch", "mittel", "niedrig"]
@@ -22,10 +23,15 @@ struct ItemEditorView: View {
                         if new.count > StashText.maxNameLength { item.name = StashText.clip(new, to: StashText.maxNameLength) }
                     }
                 TextField("Container", text: $item.container)
-                Picker("Hauptkategorie", selection: $item.mainCategory) {
-                    ForEach(options(MainCategory.allCases.map(\.rawValue), current: item.mainCategory), id: \.self) {
-                        Text($0).tag($0)
-                    }
+                HStack {
+                    TextField("Hauptkategorie", text: $item.mainCategory, prompt: Text("Gruppe wählen oder neu eintippen"))
+                    Menu {
+                        ForEach(options(groups, current: item.mainCategory), id: \.self) { name in
+                            Button(name) { item.mainCategory = name }
+                        }
+                    } label: { Image(systemName: "chevron.up.chevron.down") }
+                        .menuStyle(.borderlessButton).fixedSize()
+                        .disabled(groups.isEmpty)
                 }
                 TextField("Unterkategorie", text: $item.subcategory)
                 Picker("Zustand", selection: $item.condition) {

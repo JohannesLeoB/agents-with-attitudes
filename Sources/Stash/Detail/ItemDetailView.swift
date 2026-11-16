@@ -16,7 +16,7 @@ struct ItemDetailView: View {
         VStack(spacing: 0) {
             header
             if app.isEditing {
-                ItemEditorView(item: item)
+                ItemEditorView(item: item, groups: DatasetShape.groups(of: allItems))
             } else {
                 AlfaSegmented(options: DetailTab.allCases, selection: $app.detailTab, title: { $0.title })
                     .padding(.horizontal, Tok.Space.step12)
@@ -24,7 +24,7 @@ struct ItemDetailView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Tok.Space.step16) {
                         switch app.detailTab {
-                        case .master: MasterTab(item: item)
+                        case .master: MasterTab(item: item, allItems: allItems)
                         case .stock: StockTab(item: item, allItems: allItems)
                         case .media: MediaTab(item: item)
                         case .parts: PartsTab(item: item, allItems: allItems, relations: relations)
@@ -134,16 +134,17 @@ struct ItemDetailView: View {
 
 private struct MasterTab: View {
     @Bindable var item: Item
+    let allItems: [Item]
 
     var body: some View {
-        if item.voltageV != nil || item.currentA != nil || !item.electricalParameters.isEmpty {
+        if item.hasElectrical || DatasetShape.hasElectrical(allItems) {
             SectionCard(title: "Elektrik", symbol: "bolt") {
                 InfoRow(label: "Spannung", value: item.voltageV.map { "\(NumberText.format($0)) V" } ?? "")
                 InfoRow(label: "Nennstrom", value: item.currentA.map { "\(NumberText.format($0)) A" } ?? "")
                 InfoRow(label: "Parameter", value: item.electricalParameters)
             }
         }
-        if hasDimensions {
+        if item.hasDimensions || item.pitchMM != nil || DatasetShape.hasDimensions(allItems) {
             SectionCard(title: "Maße & Bauform", symbol: "ruler") {
                 InfoRow(label: "Bauform", value: item.dimensionsNote)
                 InfoRow(label: "Abmessungen", value: dimensionText)
@@ -171,10 +172,6 @@ private struct MasterTab: View {
                 FlowLayout { ForEach(item.tagList, id: \.self) { Badge(text: $0) } }
             }
         }
-    }
-
-    private var hasDimensions: Bool {
-        !item.dimensionsNote.isEmpty || !dimensionText.isEmpty || item.pitchMM != nil
     }
 
     private var dimensionText: String {

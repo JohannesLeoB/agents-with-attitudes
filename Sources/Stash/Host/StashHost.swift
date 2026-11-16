@@ -16,6 +16,7 @@ public final class StashHost {
     public init(dataset: StashDataset) throws {
         self.dataset = dataset
         app.datasetName = dataset.name
+        app.datasetID = dataset.id
         let storeURL = AppPaths.supportDir.appendingPathComponent(dataset.store)
         StashSettings.migrate()
         DiagnosticsRelay.shared.attach(DiagnosticsStore(url: AppPaths.diagnosticsURL))

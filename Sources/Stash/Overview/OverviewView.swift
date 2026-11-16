@@ -9,9 +9,9 @@ struct OverviewView: View {
 
     private var containerCount: Int { Set(items.map(\.container).filter { !$0.isEmpty }).count }
 
-    private var categoryCounts: [(category: MainCategory, count: Int)] {
-        MainCategory.allCases.map { category in
-            (category: category, count: items.filter { $0.mainCategory == category.rawValue }.count)
+    private var categoryCounts: [(name: String, count: Int)] {
+        (DatasetShape.groups(of: items) + (DatasetShape.hasUngrouped(items) ? [""] : [])).map { name in
+            (name: name.isEmpty ? DatasetShape.ungrouped : name, count: items.filter { $0.mainCategory == name }.count)
         }
     }
 
@@ -24,7 +24,9 @@ struct OverviewView: View {
                     statCard("Positionen", "\(items.count)", "number")
                     statCard("Container", "\(containerCount)", "shippingbox")
                     statCard("Beziehungen", "\(relationCount)", "point.3.connected.trianglepath.dotted")
-                    statCard("Mit Spannung", "\(items.filter { $0.voltageV != nil }.count)", "bolt")
+                    if DatasetShape.hasElectrical(items) {
+                        statCard("Mit Spannung", "\(items.filter { $0.voltageV != nil }.count)", "bolt")
+                    }
                     statCard("Unter Minimum", "\(items.filter(\.isBelowMinimum).count)", "arrow.down.to.line")
                     statCard("Körbe", "\(basketCount)", "basket")
                     statCard("Ausgaben", "\(checkoutCount)", "tray.full")
@@ -32,9 +34,9 @@ struct OverviewView: View {
 
                 SectionCard(title: "Verteilung nach Hauptkategorie", symbol: "chart.bar") {
                     let maximum = max(1, categoryCounts.map(\.count).max() ?? 1)
-                    ForEach(categoryCounts, id: \.category) { entry in
+                    ForEach(categoryCounts, id: \.name) { entry in
                         HStack {
-                            Label(entry.category.rawValue, systemImage: entry.category.symbol)
+                            Label(entry.name, systemImage: MainCategory.symbol(for: entry.name == DatasetShape.ungrouped ? "" : entry.name))
                                 .font(.alfaBody).foregroundStyle(Tok.C.ink)
                                 .frame(width: 170, alignment: .leading)
                             GeometryReader { proxy in

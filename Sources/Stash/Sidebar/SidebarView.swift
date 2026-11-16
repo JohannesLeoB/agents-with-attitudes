@@ -20,6 +20,12 @@ struct SidebarView: View {
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
+    private var groups: [String] {
+        DatasetShape.groups(of: items) + (DatasetShape.hasUngrouped(items) ? [""] : [])
+    }
+
+    private func groupTitle(_ name: String) -> String { name.isEmpty ? DatasetShape.ungrouped : name }
+
     private func subcategories(of main: String) -> [String] {
         Set(items.filter { $0.mainCategory == main }.map(\.subcategory)).filter { !$0.isEmpty }
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
@@ -42,8 +48,8 @@ struct SidebarView: View {
         ScrollView {
             VStack(spacing: 4) {
                 stripButton("square.grid.2x2", "Alle Artikel", .items(.all))
-                ForEach(MainCategory.allCases) { category in
-                    stripButton(category.symbol, category.rawValue, .items(.category(category.rawValue)))
+                ForEach(groups, id: \.self) { name in
+                    stripButton(MainCategory.symbol(for: name), groupTitle(name), .items(.category(name)))
                 }
                 Tok.C.line.frame(height: Tok.Size.hairline).padding(.vertical, Tok.Space.step4)
                 stripButton("tray.full", "Belege", .receipts)
@@ -70,13 +76,13 @@ struct SidebarView: View {
                 row(.items(.all), symbol: "square.grid.2x2", title: "Alle Artikel", count: items.count)
 
                 group("Kategorien") {
-                    ForEach(MainCategory.allCases) { category in
-                        let filter = SidebarFilter.category(category.rawValue)
-                        row(.items(filter), symbol: category.symbol, title: category.rawValue, count: count(filter), drop: .category(category.rawValue))
-                        if app.openCategories.contains(category.rawValue) || insideSub(category.rawValue) {
-                            ForEach(subcategories(of: category.rawValue), id: \.self) { sub in
-                                let child = SidebarFilter.subcategory(category.rawValue, sub)
-                                row(.items(child), symbol: "", title: sub, count: count(child), level: 1, drop: .subcategory(category.rawValue, sub))
+                    ForEach(groups, id: \.self) { name in
+                        let filter = SidebarFilter.category(name)
+                        row(.items(filter), symbol: MainCategory.symbol(for: name), title: groupTitle(name), count: count(filter), drop: .category(name))
+                        if app.openCategories.contains(name) || insideSub(name) {
+                            ForEach(subcategories(of: name), id: \.self) { sub in
+                                let child = SidebarFilter.subcategory(name, sub)
+                                row(.items(child), symbol: "", title: sub, count: count(child), level: 1, drop: .subcategory(name, sub))
                             }
                         }
                     }
