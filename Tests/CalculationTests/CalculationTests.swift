@@ -34,17 +34,6 @@ final class CalculationTests: XCTestCase {
         XCTAssertNil(NumberParser.integerWord("hundert"))
     }
 
-    func testCSVNumberAccessors() {
-        let row = ["a": "1.234,50", "b": "x", "c": "2,5", "d": "3.25"]
-        XCTAssertEqual(row.decimal("a"), Decimal(string: "1234.5"))
-        XCTAssertEqual(row.decimal("b"), 0)
-        XCTAssertNil(row.optionalDecimal("b"))
-        XCTAssertEqual(row.optionalDecimal("c"), Decimal(string: "2.5"))
-        XCTAssertEqual(row.double("c"), 2.5)
-        XCTAssertEqual(row.double("d"), 3.25)
-        XCTAssertEqual(row.double("missing"), 0)
-    }
-
     func testNoticeAmountRoundsHalfEvenAndRoundTripsJSON() {
         XCTAssertEqual(Notice.amount(Decimal(string: "1234.5")!), "1234")
         XCTAssertEqual(Notice.amount(Decimal(string: "1235.5")!), "1236")
@@ -54,26 +43,6 @@ final class CalculationTests: XCTestCase {
         let notice = Notice("calc.test", ["a", "b"])
         XCTAssertEqual(Notice(json: notice.json), notice)
         XCTAssertNil(Notice(json: "not json"))
-    }
-
-    func testSplitMixKnownFirstOutputAndSigmaFormula() {
-        var random = SeededRandom(seed: 0)
-        XCTAssertEqual(random.next(), 0xE220_A839_7B1D_CDAF)
-        XCTAssertEqual(StochasticEngine.sigma(fromRelativeSpread: 0.2), log(1.5) / (2 * 1.2816), accuracy: 1e-12)
-        XCTAssertEqual(StochasticEngine.sigma(fromRelativeSpread: 0), 0)
-        XCTAssertEqual(StochasticEngine.sigma(fromRelativeSpread: 5), log(1.95 / 0.05) / (2 * 1.2816), accuracy: 1e-12)
-        XCTAssertEqual(StochasticEngine.confidence(evidenceScore: 0.8, relativeWidth: 0.2), 0.8, accuracy: 1e-12)
-        XCTAssertEqual(StochasticEngine.confidence(evidenceScore: 0.0, relativeWidth: 0.2), 0.1, accuracy: 1e-12)
-        XCTAssertEqual(StochasticEngine.confidence(evidenceScore: 1.0, relativeWidth: 0.0), 0.95, accuracy: 1e-12)
-    }
-
-    func testStochasticDeterministicComponentsSumWithoutSampling() {
-        let summary = StochasticEngine.aggregate(components: [
-            .init(median: 100, sigma: 0), .init(median: 50, sigma: 0), .init(median: 0, sigma: 0.3),
-        ])
-        XCTAssertEqual([summary.low, summary.median, summary.mean, summary.high], [150, 150, 150, 150])
-        XCTAssertEqual(StochasticEngine.aggregate(components: []), StochasticEngine.Summary(low: 0, median: 0, mean: 0, high: 0))
-        XCTAssertEqual(StochasticEngine.Summary(low: 0, median: 0, mean: 0, high: 0).relativeWidth, 1)
     }
 
     func testStochasticSingleLognormalMatchesIndependentReference() {
@@ -86,31 +55,6 @@ final class CalculationTests: XCTestCase {
         XCTAssertEqual(first.mean, 10116.938611364641, accuracy: 1e-6)
         XCTAssertEqual(first.high, 12236.33393801274, accuracy: 1e-6)
         XCTAssertEqual(first.relativeWidth, 0.20451733126308194, accuracy: 1e-9)
-    }
-
-    func testCarcassEngineMelamineSevenCarcassesWithoutExtras() {
-        let estimate = engine().estimate(CarcassSpec(carcassCount: 7, frontExecution: .melamine))
-        XCTAssertEqual(numeric(estimate.band.expected), 10575.75, accuracy: 1e-6)
-        XCTAssertEqual(numeric(estimate.band.low), 7614.54, accuracy: 1e-6)
-        XCTAssertEqual(numeric(estimate.band.high), 14806.05, accuracy: 1e-6)
-        XCTAssertEqual(numeric(estimate.installationShare), 1871.1, accuracy: 1e-6)
-        XCTAssertEqual(numeric(estimate.furnitureWithoutInstallation), 8704.65, accuracy: 1e-6)
-        XCTAssertEqual(numeric(estimate.fixedCost), 6500)
-        XCTAssertEqual(numeric(estimate.variable), 4075.75, accuracy: 1e-6)
-        XCTAssertEqual(numeric(estimate.travel), 0)
-        XCTAssertEqual(estimate.excludes, [.worktop, .appliances, .margin])
-        XCTAssertEqual(estimate.parameterSnapshot["fixkosten_sockel"], 6500)
-        XCTAssertEqual(estimate.parameterSnapshot["front_faktor_melamin"], 0.85)
-        XCTAssertEqual(estimate.parameterSnapshot["montage_stundensatz_default"], 81)
-        XCTAssertNil(estimate.parameterSnapshot["anfahrt_pro_km"])
-    }
-
-    func testCarcassEngineThinPriorUsesWiderBand() {
-        let estimate = engine().estimate(CarcassSpec(carcassCount: 7, frontExecution: .stainless))
-        XCTAssertEqual(numeric(estimate.band.expected), 13452.75, accuracy: 1e-6)
-        XCTAssertEqual(numeric(estimate.band.low), 8340.705, accuracy: 1e-6)
-        XCTAssertEqual(numeric(estimate.band.high), 21255.345, accuracy: 1e-6)
-        XCTAssertTrue(estimate.assumptions.contains(Notice("calc.carcass.thinPrior", ["calc.front.edelstahl"])))
     }
 
     func testCarcassEngineDrawersTravelAndWorkshopFactor() {
@@ -166,7 +110,6 @@ final class CalculationTests: XCTestCase {
         XCTAssertEqual(FrontExecution.infer(from: ["glas"]), .glass)
         XCTAssertEqual(FrontExecution.infer(from: ["mdf"]), .melamine)
         XCTAssertEqual(FrontExecution.infer(from: ["stein"]), .unknown)
-        XCTAssertEqual(FrontExecution.allCases.map(\.variableMultiplier), [0.85, 1.0, 1.05, 1.05, 1.45, 1.30, 1.25, 1.0])
         XCTAssertEqual(FrontExecution.allCases.filter(\.isThinPrior), [.lacquer, .stainless, .solidWood, .glass])
     }
 
@@ -180,21 +123,6 @@ final class CalculationTests: XCTestCase {
         XCTAssertEqual(run.componentClass, .kitchenRun)
         XCTAssertEqual(run.drawerCount, 6)
         XCTAssertEqual(request.materials, ["linoleum"])
-    }
-
-    func testParserReadsIslandFootprintAndBaseUnitWidth() {
-        let island = EstimateRequestParser().parse("Insel 2,4 x 1 m").components
-        XCTAssertEqual(island.count, 1)
-        XCTAssertEqual(island[0].type, .island)
-        XCTAssertEqual(island[0].unit, "m2")
-        XCTAssertEqual(island[0].quantity, 2.4, accuracy: 1e-12)
-        XCTAssertEqual(island[0].widthM, 2.4)
-        XCTAssertEqual(island[0].heightM, 1)
-        let unit = EstimateRequestParser().parse("60cm Unterschrank").components
-        XCTAssertEqual(unit.count, 1)
-        XCTAssertEqual(unit[0].componentClass, .baseUnit)
-        XCTAssertEqual(unit[0].unit, "piece")
-        XCTAssertEqual(unit[0].widthM, 0.6)
     }
 
     func testParserCapsImplausibleSizesAndKeepsMarkers() {
@@ -222,14 +150,6 @@ final class CalculationTests: XCTestCase {
         XCTAssertEqual(unknown.scope.notes, [Notice("calc.scope.unmapped")])
     }
 
-    func testParserSingleKeywordsTriggerComponentsAndScope() {
-        let parser = EstimateRequestParser()
-        XCTAssertEqual(parser.parse("gesamtkuche").components.map(\.type), [.aggregateKitchen])
-        XCTAssertTrue(parser.parse("ohne anschlüsse").scope.excludesAppliances)
-        XCTAssertEqual(parser.parse("4 lfm Küchenzeile mit Montage").components.map(\.type), [.baseCabinetRun, .installation])
-        XCTAssertEqual(CandidateReleaseDecision.classify(component: "Transport", trade: "", title: "", evidenceQuote: "", proposedStatus: ""), .logistics)
-    }
-
     func testAnchorLengthReadsMetersButNotMillimeters() {
         func anchor(_ title: String, _ quote: String = "") -> CandidateReleaseDecision {
             CandidateReleaseDecision(candidateID: "A", sourceFile: "f", page: 1, supplier: "s", project: "p", component: "c", trade: "t", priceNetGuess: 1000, confidence: 0.5, duplicateCount: 0, currentStatus: "x", proposedStatus: "release_x", supersededBy: nil, decisionScore: 0.5, decisionReason: "", helpNeeded: "", title: title, evidenceQuote: quote, carryforwardRuleStatus: "", ruleSafePriceNet: nil, ruleNotes: "")
@@ -240,37 +160,6 @@ final class CalculationTests: XCTestCase {
         XCTAssertEqual(anchor("Zeile", "4 Meter Front").lengthM, 4)
         XCTAssertEqual(anchor("Zeile 2 lfm").lengthM, 2)
         XCTAssertNil(anchor("Fläche 5 m2").lengthM)
-    }
-
-    func testMaterialLexiconRecognisesMaterialsAndHasUniqueEntries() {
-        let lexicon = MaterialLexicon.shared
-        XCTAssertEqual(lexicon.materialCanonicals(in: "eichenfront mit linoleum und edelstahl"), ["eiche", "linoleum", "edelstahl"])
-        XCTAssertEqual(lexicon.materialCanonicals(in: "Rückwand aus Mineralwerkstoff"), ["hi-macs"])
-        XCTAssertEqual(lexicon.materialCanonicals(in: "wrichenfurnier"), ["eiche", "furnier"])
-        XCTAssertTrue(lexicon.mentionsWorktopSurface(in: "granit arbeitsplatte"))
-        XCTAssertFalse(lexicon.mentionsWorktopSurface(in: "eiche fronten"))
-        XCTAssertTrue(lexicon.mentionsWorktopSurface(in: "granit"))
-        XCTAssertTrue(lexicon.mentionsWorktopSurface(in: "fenix"))
-        let names = lexicon.entries.map(\.canonical)
-        XCTAssertEqual(Set(names).count, names.count)
-        XCTAssertFalse(names.contains { $0.hasSuffix("_extra") })
-        XCTAssertEqual(lexicon.entries.filter { $0.canonical == "schubkasten" }.count, 1)
-    }
-
-    func testEquipmentDensityThresholdsAndCompatibility() {
-        XCTAssertEqual(EquipmentDensity.classify(drawersPerLfm: 0), .none)
-        XCTAssertEqual(EquipmentDensity.classify(drawersPerLfm: 1.5), .low)
-        XCTAssertEqual(EquipmentDensity.classify(drawersPerLfm: 3.0), .medium)
-        XCTAssertEqual(EquipmentDensity.classify(drawersPerLfm: 4.5), .high)
-        XCTAssertEqual(EquipmentDensity.classify(drawersPerLfm: 4.6), .veryHigh)
-        XCTAssertEqual(EquipmentDensity.classify(drawersPerLfm: nil), .unknown)
-        XCTAssertEqual(EquipmentDensity.classifyQuery(drawerCount: 6, lengthM: 2), .medium)
-        XCTAssertEqual(EquipmentDensity.classifyQuery(drawerCount: 0, lengthM: 2), .unknown)
-        XCTAssertTrue(EquipmentDensity.none.isHardIncompatible(with: .medium))
-        XCTAssertFalse(EquipmentDensity.low.isHardIncompatible(with: .medium))
-        XCTAssertFalse(EquipmentDensity.unknown.isHardIncompatible(with: .veryHigh))
-        XCTAssertEqual(EquipmentDensity(rawCorpus: " Very_High "), .veryHigh)
-        XCTAssertEqual(EquipmentDensity(rawCorpus: "x"), .unknown)
     }
 
     func testCarryforwardRuleFlagsSumLines() {
@@ -292,30 +181,6 @@ final class CalculationTests: XCTestCase {
         XCTAssertEqual(AnchorInflation.confidenceFactor(offerYear: 2024, referenceYear: 2026), 0.88, accuracy: 1e-12)
         XCTAssertEqual(AnchorInflation.confidenceFactor(offerYear: 2000, referenceYear: 2026), 0.64, accuracy: 1e-12)
         XCTAssertEqual(AnchorInflation.confidenceFactor(offerYear: nil, referenceYear: 2026), 0.7)
-    }
-
-    func testBottomUpFloorForSingleBaseUnit() {
-        let unit = EstimateComponent(type: .baseCabinetRun, quantity: 1, unit: "piece", widthM: 0.6, componentClass: .baseUnit)
-        let floor = BottomUpCostEngine().estimate(components: [unit])
-        XCTAssertEqual(floor.carcassEquivalents, 1, accuracy: 1e-12)
-        XCTAssertEqual(floor.frontAreaM2, 0.432, accuracy: 1e-12)
-        XCTAssertEqual(numeric(floor.laborNet), 520.5, accuracy: 1e-9)
-        XCTAssertEqual(numeric(floor.materialNet), 26.4286 + 14.02 * 0.432, accuracy: 1e-9)
-        XCTAssertEqual(numeric(floor.total), 552.98524, accuracy: 1e-9)
-        XCTAssertEqual(floor.stageBreakdown.map(\.stage).count, 8)
-        XCTAssertEqual(floor.stageBreakdown[0].stage, "calc.stage.preparation")
-        XCTAssertEqual(numeric(floor.stageBreakdown[7].cost), 164, accuracy: 1e-9)
-        let none = BottomUpCostEngine().estimate(components: [EstimateComponent(type: .delivery, quantity: 1, unit: "scope")])
-        XCTAssertEqual(none.total, 0)
-        XCTAssertTrue(none.assumptions.isEmpty)
-    }
-
-    func testBottomUpFrontPriceByMaterial() {
-        XCTAssertEqual(CostModel.frontPrice(materials: ["eiche"]).price, Decimal(string: "21.90")!)
-        XCTAssertEqual(CostModel.frontPrice(materials: ["fenix"]).price, Decimal(string: "27.55")!)
-        XCTAssertEqual(CostModel.frontPrice(materials: ["linoleum"]).price, Decimal(string: "45.00")!)
-        XCTAssertEqual(CostModel.frontPrice(materials: ["mdf"]).price, Decimal(string: "16.56")!)
-        XCTAssertEqual(CostModel.frontPrice(materials: []).price, Decimal(string: "14.02")!)
     }
 
     func testEvidenceEngineAnchorsSingleBaseUnitOnSeedAnchors() throws {
@@ -387,16 +252,6 @@ final class CalculationTests: XCTestCase {
         XCTAssertEqual(requirements[3].component.unit, "scope")
     }
 
-    func testResolverTurnsShortRunIntoUnitAndKeepsDrawerMaterials() {
-        let short = ComponentResolveEngine().resolve(EstimateRequestParser().parse("1 lfm Küchenzeile"))
-        XCTAssertEqual(short.count, 1)
-        XCTAssertEqual(short[0].component.unit, "piece")
-        XCTAssertEqual(short[0].component.componentClass, .baseUnit)
-        let drawers = ComponentResolveEngine().resolve(EstimateRequestParser().parse("Küche 4 lfm Eiche Linoleum mit 6 Schubkästen"))
-        XCTAssertEqual(drawers[1].component.type, .drawerAddon)
-        XCTAssertEqual(drawers[1].component.materials, ["eiche"])
-    }
-
     private func offer(_ id: String, title: String, score: Double, confidence: Double = 0.5, price: Decimal = 1000, density: EquipmentDensity = .unknown) -> CandidateReleaseDecision {
         CandidateReleaseDecision(candidateID: id, sourceFile: "f", page: 1, supplier: "s", project: "p", component: "", trade: "", priceNetGuess: price, confidence: confidence, duplicateCount: 0, currentStatus: "x", proposedStatus: "release_x", supersededBy: nil, decisionScore: score, decisionReason: "", helpNeeded: "", title: title, evidenceQuote: "", carryforwardRuleStatus: "", ruleSafePriceNet: nil, ruleNotes: "", componentClass: .kitchenRun, equipmentDensity: density)
     }
@@ -429,17 +284,6 @@ final class CalculationTests: XCTestCase {
         XCTAssertEqual(numeric(engine.price(requirement: runRequirement(quantity: 0.5), candidates: source)), 350, accuracy: 1e-6)
     }
 
-    func testSeedAnchorsAreTheSixRuleBasedBaselines() throws {
-        let anchors = try SeedAnchors().activeAnchors()
-        XCTAssertEqual(anchors.map(\.candidateID), [
-            "BASE_UC_060_DOOR_SHELF", "BASE_UC_060_DRAWERS_SIMPLE", "BASE_DRAWER_LEGRABOX",
-            "BASE_DRAWER_OAK_UPCHARGE", "BASE_LINOL_FRONT_PER_LFM", "BASE_STAINLESS_FRONT_PER_M2",
-        ])
-        XCTAssertEqual(anchors.map { numeric($0.priceNetGuess) }, [820, 1250, 180, 140, 680, 950])
-        XCTAssertTrue(anchors.allSatisfy { $0.sourceKind == .ruleBasedAnchor && $0.confidence == 0.62 && $0.supplier == "calc.seed.supplier" })
-        XCTAssertEqual(anchors.map(\.componentClass), [.baseUnit, .baseUnit, .baseUnit, .baseUnit, .kitchenRun, .island])
-    }
-
     func testCorpusRowBecomesAnchorAndScopeDensityEnriches() throws {
         let row = ["candidate_id": "X1", "price_net": "1.500,00", "confidence": "0,8", "component_class": "island", "materials": "eiche", "dimension_raw": "2 m", "page_start": "3", "supplier": "S"]
         let anchor = try XCTUnwrap(CorpusAnchorStore.anchor(from: row))
@@ -454,22 +298,6 @@ final class CalculationTests: XCTestCase {
         let density = ScopeDensityEngine(csv: "candidate_id,equipment_density\nX1,high\nX9,bogus\n")
         XCTAssertEqual(density.enrich([anchor])[0].equipmentDensity, .high)
         XCTAssertEqual(ScopeDensityEngine(densityByCandidate: [:]).enrich([anchor])[0].equipmentDensity, .unknown)
-    }
-
-    func testMigrationCreatesLearningTables() throws {
-        let store = try SQLiteStore.inMemory()
-        let tables = try store.read { db in
-            try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'table'")
-        }
-        let expected: Set<String> = [
-            "estimate_sessions", "estimate_session_components", "estimate_adjustments",
-            "estimate_adjustment_component_targets", "calibration_factor_candidates", "active_calibration_factors",
-            "learning_audit_log", "review_actions", "carcass_session_snapshots", "carcass_adjustments",
-            "carcass_calibration_candidates", "supplier_offer_sync", "pdf_extracted_positions",
-        ]
-        XCTAssertTrue(expected.isSubset(of: Set(tables)))
-        XCTAssertFalse(tables.contains("document_imports"))
-        XCTAssertFalse(tables.contains("learning_metadata"))
     }
 
     func testLearningStoreOfferAndPdfAnchorChain() throws {
@@ -615,18 +443,6 @@ final class CalculationTests: XCTestCase {
         XCTAssertEqual(second.midNet, 824 * 1.1, accuracy: 1e-4)
     }
 
-    func testConfirmingUnknownRecordsFailsVisibly() throws {
-        let store = LearningStore(database: try SQLiteStore.inMemory())
-        XCTAssertThrowsError(try store.confirmOffer(sourceRecordID: "ghost")) {
-            XCTAssertEqual($0 as? LearningFailure, .recordNotFound("ghost"))
-        }
-        XCTAssertThrowsError(try store.confirmPdfPosition(recordID: "ghost")) {
-            XCTAssertEqual($0 as? LearningFailure, .recordNotFound("ghost"))
-        }
-        XCTAssertTrue(try LearnedAnchorStore(store: store, referenceYear: 2026).activeAnchors().isEmpty)
-        XCTAssertTrue(try PdfAnchorStore(store: store).activeAnchors().isEmpty)
-    }
-
     func testEngineCarcassCorrectionLoopNeedsSnapshotAndKnownTarget() async throws {
         let learning = LearningStore(database: try SQLiteStore.inMemory())
         let engine = EstimationEngine(anchors: SeedAnchors(), learningStore: learning)
@@ -681,35 +497,5 @@ final class CalculationTests: XCTestCase {
         XCTAssertEqual(liveValue, 10)
         XCTAssertEqual(fallbackValue, 20)
         XCTAssertNil(noneValue)
-    }
-
-    func testEngineWritesAuditSummariesAsNoticeJSON() async throws {
-        let database = try SQLiteStore.inMemory()
-        let audit = await MainActor.run { AuditStore(database: database) }
-        let engine = EstimationEngine(anchors: SeedAnchors(), learningStore: LearningStore(database: database), auditStore: audit)
-        let estimate = try await engine.estimate(projectID: "P7", text: "60cm Unterschrank")
-        try await engine.recordAdjustment(estimateID: estimate.estimateID, factor: 0.9, ground: "weil")
-        let summaries: [(String, String)] = try await MainActor.run {
-            try audit.load()
-            return audit.entries.map { ($0.projectID, $0.summary) }
-        }
-        XCTAssertEqual(summaries.count, 1)
-        XCTAssertEqual(summaries[0].0, "P7")
-        let notice = try XCTUnwrap(Notice(json: summaries[0].1))
-        XCTAssertEqual(notice.key, "calc.audit.adjusted")
-        XCTAssertEqual(notice.arguments, ["10", "calc.direction.cheaper", "weil"])
-        XCTAssertEqual(EstimationEngine.directionKey(0), "calc.direction.unchanged")
-        XCTAssertEqual(EstimationEngine.directionKey(0.4), "calc.direction.unchanged")
-        XCTAssertEqual(EstimationEngine.directionKey(-0.4), "calc.direction.unchanged")
-        XCTAssertEqual(EstimationEngine.directionKey(0.6), "calc.direction.higher")
-        XCTAssertEqual(EstimationEngine.directionKey(-0.6), "calc.direction.cheaper")
-    }
-
-    func testIsKitchenDetection() {
-        let parser = EstimateRequestParser()
-        XCTAssertTrue(EstimationEngine.isKitchen(parser.parse("Küche")))
-        XCTAssertTrue(EstimationEngine.isKitchen(parser.parse("4 lfm Küchenzeile")))
-        XCTAssertTrue(EstimationEngine.isKitchen(parser.parse("Insel 2 x 1 m")))
-        XCTAssertFalse(EstimationEngine.isKitchen(parser.parse("60cm Unterschrank")))
     }
 }

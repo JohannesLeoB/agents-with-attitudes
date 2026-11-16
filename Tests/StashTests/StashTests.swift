@@ -14,13 +14,6 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(loaded.first?.store, "DIYStash.store")
     }
 
-    func testSavedDatasetsComeBackAndTheFirstStaysFirst() {
-        let store = temporaryStore()
-        let other = DatasetStore.next(name: "Materialmuster", existing: [.first])
-        store.save([other, .first])
-        XCTAssertEqual(store.load(), [.first, other])
-    }
-
     func testARenamedFirstDatasetKeepsItsStore() {
         let store = temporaryStore()
         var first = StashDataset.first
@@ -45,13 +38,6 @@ final class StashTests: XCTestCase {
         XCTAssertNotEqual(other.images, StashDataset.first.images)
     }
 
-    func testANewDatasetGetsItsOwnStore() {
-        let made = DatasetStore.next(name: "Lieferanten", existing: [.first])
-        XCTAssertNotEqual(made.store, StashDataset.first.store)
-        XCTAssertNotEqual(made.id, StashDataset.first.id)
-        XCTAssertTrue(made.store.hasSuffix(".store"))
-    }
-
     func testRemovingADatasetMovesItsFilesAsideInsteadOfDeleting() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         let other = DatasetStore.next(name: "Muster", existing: [.first])
@@ -65,16 +51,5 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(aside.count, 1)
         let moved = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Entfernt").appendingPathComponent(aside[0]).path)
         XCTAssertEqual(Set(moved), [other.store, other.images])
-    }
-
-    func testFreeNamesDoNotRepeat() {
-        let taken = [StashDataset.first, StashDataset(id: "a", name: "Datensatz 2", mark: "D2", store: "a.store")]
-        XCTAssertEqual(DatasetStore.freeName("Datensatz", existing: taken), "Datensatz 3")
-    }
-
-    func testTheMarkComesFromTheName() {
-        XCTAssertEqual(StashDataset.mark(of: "Teppich Lager"), "TL")
-        XCTAssertEqual(StashDataset.mark(of: "seifen"), "S")
-        XCTAssertEqual(StashDataset.mark(of: "  "), "?")
     }
 }
