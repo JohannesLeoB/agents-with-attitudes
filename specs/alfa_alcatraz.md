@@ -1,0 +1,39 @@
+# alfa_alcatraz
+
+Wörter: [GLOSSAR.md](../GLOSSAR.md). Stand im Glossar: Schlüsselbund läuft, Karte und Lizenz Idee.
+
+## Ziel
+
+Alle Geheimnisse der App liegen an einem Ort, den macOS schützt, und der Nutzer sieht an einer Stelle, was dort liegt.
+
+## Was gilt
+
+- Geheimnisse sind API-Schlüssel, Zugänge zu Konten (Tokens), Firmenschlüssel. Sie liegen nur im Schlüsselbund von macOS, nie in einer Datei, nie in alfa_earth, nie in Application Support.
+- alfa_alcatraz ist kein eigener Tresor. Es ist der Bereich der App im Schlüsselbund (`KeychainStore`, Präfix aus `AppIdentity.keychainPrefix`) und die Karte, die ihn zeigt.
+- Ein Probe-Bau hat eine eigene Kennung und damit eigene Einträge; er sieht die Geheimnisse der echten App nicht.
+- Die Karte steht in den Einstellungen unter „Verbindungen“, wo heute das Schlüssel-Inventar steht, und heißt „alfa_alcatraz“. Sie zeigt je Eintrag: wofür (Verbindung, Firma, Lizenz), seit wann, zuletzt geprüft. Aktionen: prüfen, erneuern, entfernen. Werte zeigt sie nie.
+- Auf Wunsch fragt die App vor dem Lesen eines Eintrags nach Touch ID.
+
+## Lizenz
+
+- Eine Lizenz ist kein Geheimnis, sondern ein signierter Ausweis: wer, welche Firma, welche Bereiche, wie lange.
+- Signiert wird beim Verkauf mit einem privaten Schlüssel, der nie in der App liegt. Die App trägt nur den öffentlichen Schlüssel und prüft die Unterschrift (CryptoKit).
+- Die Lizenzdatei darf offen in alfa_earth liegen. Ohne gültige Unterschrift gilt sie nicht.
+
+## Firmenschlüssel
+
+- Arbeitet eine Firma auf einem Mac: Schlüsselbund.
+- Teilen sich mehrere Menschen Zugänge: ein Team-Tresor (etwa 1Password für Firmen oder ein eigener Server). Die App liest dort per Verweis (`op://…`) und kopiert nicht.
+
+## Fertig wenn
+
+- Die Karte „alfa_alcatraz“ listet jeden Eintrag der App im Schlüsselbund mit Zweck und Zustand, ohne Werte.
+- Prüfen, Erneuern und Entfernen wirken auf genau einen Eintrag.
+- Ein Probe-Bau zeigt eine leere Karte.
+- Eine Lizenz mit gültiger Unterschrift wird erkannt, eine veränderte abgelehnt.
+
+## Nicht
+
+- Kein eigener verschlüsselter Speicher neben dem Schlüsselbund.
+- Kein privater Signierschlüssel im Repo oder in der App.
+- Keine Anzeige von Geheimnissen im Klartext.
