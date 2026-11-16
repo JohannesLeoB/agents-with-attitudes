@@ -1,0 +1,130 @@
+# Glossar alfa_os
+
+Ein Ort für alle Wörter. Neu wird nur, was es hier noch nicht gibt; sonst wird ergänzt. Ein Name gilt, wenn er hier steht.
+Spalten: **Wort · was es ist · in der App · im Code · Stand** (Idee · im Bau · läuft).
+Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das Wort, an der Oberfläche „in der App“, auf Bauaufträgen und im Code nur „im Code“.
+
+- „heute“ nennt den Namen, den der Code noch trägt. Bis zum Umbau nennt ein Bauauftrag beide.
+- Wo Oberfläche und Code verschieden heißen, steht am definierenden Typ eine Kommentarzeile mit dem Wort der Oberfläche, etwa `/// In der App: „Stash“.` Nur dort.
+- Wie Namen gebildet werden (`alfa_…`, `awa_…`): [BAUWEISE.md](BAUWEISE.md#namen).
+
+## App und Bereiche
+
+| Wort | was es ist | in der App | im Code | Stand |
+|---|---|---|---|---|
+| alfa_os | die ganze App; zugleich Bereich Hülle, Hub, Einstellungen | „alfa_os“ | `AppIdentity`; Bereich: `Shell`, `Hub`, `Chrome` | läuft |
+| alfa_mails | Mail mit mehreren Konten | „Mail“ | `Sources/Mail`, `App/Mail` | läuft |
+| alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY-Lager | „DIY Stash“ | `Sources/Stash`, `App/Stash` (soll `Dataset`) | im Bau |
+| alfa_assists | Assistent in der App | „Assistent“ | `Sources/Assistant` | läuft |
+| alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Calculation` | läuft |
+| alfa_draws | Kreativbereiche: Aufmaß, Skizze, Moodboard, Konfigurator, Draws, Planvergleich | – | – | Idee |
+| alfa_works | Projekte, Aufgaben, Projektordner | „Projekte“ | – | Idee |
+| alfa_data | Lieferantenkataloge und Artikeldaten | – | – | Idee |
+| alfa_sells | Shop, Showroom, eigene Produkte | – | – | Idee |
+| alfa_team | Team | – | – | Idee |
+| alfa_plans | unklar | – | – | Idee |
+| alfa_anything | Ablage für Material, kein Auftrag | – | Zweig `alfa_anything` | läuft |
+| alfa_pluto | iOS-Auskopplung | – | Pakete ohne AppKit; `Package.swift` nennt iOS | Idee |
+| alfa_earth | Ordner des Nutzers für seine Dateien: Eingang, Kassetten, Projekte, Vorlagen, Ausgang. Im Finder sichtbar, ohne Cloud | „Dateiordner“ | Lesezeichen über `FolderAccess` | Idee |
+| alfa_alcatraz | der Bereich der App im Schlüsselbund von macOS für Schlüssel, Zugänge und Firmenschlüssel, dazu die Karte, die ihn zeigt. Kein eigener Tresor | „Schlüssel-Inventar“ (soll „alfa_alcatraz“) | `KeychainPort`, `KeychainStore` | läuft (Schlüsselbund), Idee (Karte) · [Spec](specs/alfa_alcatraz.md) |
+
+## Dinge in der App
+
+| Wort | was es ist | in der App | im Code | Stand |
+|---|---|---|---|---|
+| Stash, Tabelle | angeschlossene Tabelle | „DIY Stash“ | `Dataset` (heute `Stash…`) | im Bau |
+| Bauart | fertige Zusammenstellung aus Bausteinen, etwa „Stash“; Bereiche sind Instanzen davon | – | Feld `kind` in `Resources/apps.json` | Idee |
+| Datensatz | ganze Sammlung in einem Bereich, mit eigenem Speicher | Name im Stapel | `StashDataset`, `StashShelf` (soll `Dataset`) | im Bau |
+| Stapel | Wechsel unten links, wie die Konten in Mail | – | `CardDeck` in `Sources/Chrome` | im Bau |
+| Artikel, Eintrag, Zeile | eine Zeile einer Tabelle | „Artikel“ | `Record` (heute `Item`) | im Bau |
+| Spalte, Angabe | Feld einer Tabelle | Spaltenname | `Field` | im Bau |
+| Gruppe, Box, Korb, Kategorie, Container, Projekt, Zusammenstellung | benannte Menge von Zeilen | „Korb“, „Kategorie“, „Container“, „Projekte“ | `Group` (heute `Basket`, `MainCategory`, `Project`) | im Bau |
+| smarte Liste | Gruppe nach Regel | – | `Group` nach Regel | Idee |
+| Bahn, Spalte im Fenster | Spalte im Fenster | Bahntitel, etwa „Bestand“, „Detail“ | `Lane` (`leading`, `center`, `trailing`) | läuft |
+| Ansichtsbereich, Vollansicht | ein Bereich im Fenster | Bereichsname, etwa „Mail“ | `Area`, Menüpunkt `AppEntry` | läuft |
+| Hülle | Fensterrahmen mit Blob und Bahnen | – | `Shell` | läuft |
+| Fensterrahmen, Knöpfe, Bedienteile | Bauteile der Oberfläche | – | `Chrome` | läuft |
+| Baukasten, Tokens | Maße, Farben, Schrift, Bewegung für alle | – | `Resources/tokens.json` → `Tokens`; CSS-Fassung im Bau | läuft |
+| Gangart | verspielt bis nüchtern, als Satz von Schaltern | „Bedienung“ | – | Idee |
+| Insel | Web-Ansicht in der App | – | `WebView` | Prototyp |
+| Einstellungen, plumbing | alles rein und raus | „Einstellungen“ | `Hub` | läuft |
+| Steckdose | Anschluss, noch nicht eingerichtet | „Verbindungen“ | `Offer` | läuft |
+| Stecker, der steckt; Verbindung | eingerichteter Anschluss mit Konto | „Verbindungen“ | `Inlet` | läuft |
+| was ein Anschluss liefert | Mail, Kalender, Kontakte … | – | `Capability` | läuft |
+| Technik eines Anbieters | – | – | Ordner `Adapter` | läuft |
+| Schaltkasten, Wandler, Sicherung, Verteiler | Zuordnung Quelle → Rolle | – | `Mapping` | Idee |
+| Beipackzettel, Quellprofil | gespeicherte Zuordnung einer Quelle, als Daten | – | `Mapping` | Idee |
+| Kassette | ZIP aus Daten, Bildern und Beipackzettel | – | – | Idee |
+| Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen | – | `Pack` | Idee |
+| Vorbelegung, Setup-Pack | Startwerte einer Firma | – | `Preset` | im Bau |
+| Vorlage, Schema, Ordnerbaum | Struktur nach außen | „Vorlage“ | `Template` | im Bau |
+| rausschicken, feuern, Entnahme | Ausgabe | „Exportieren“ | `Export` | läuft |
+| Lizenz | signierter Ausweis: wer, welche Firma, welche Bereiche, wie lange. Offen lesbar, die App prüft die Unterschrift | – | – | Idee · [Spec](specs/alfa_alcatraz.md) |
+| Assistent, Claus | – | „Assistent“ | `Assistant` | läuft |
+| Blob, Blobmenü | Knopf mit zwei Augen oben links | – | `Blob` (Menü-Zustand) | läuft |
+| umdrehen, Blobassistent | – | – | `Blob` (Assistenten-Zustand), Ansicht `AssistantPanel` | läuft |
+| mitnehmen, andocken | – | – | `BlobPlacement` | läuft |
+| Avatar mit den zwei Punkten | – | – | `AssistantFace` | läuft |
+| schätzen, Schätzmodus | Fähigkeit aus einem Pack | – | Rolle und `Tool` für den `Assistant` | läuft |
+| Geist | halbdurchsichtige Kachel beim Ziehen | – | `ghost…` in Tokens | im Bau |
+| Ziehen, Ablegen | Kachel auf Ziel ziehen | „… gelegt · Rückgängig“ | `DragModel`, `DropEngine` | läuft |
+| Mengen-Schieber | Menge ziehen; ziehen heißt gezählt | – | `ScrubAndRange`, `StockRange` | im Bau |
+| geschätzt ≈ | Menge ohne Zählung | „≈“ | – | im Bau |
+| Abzug | Bildschirmfoto mit Maßen | „Abzug sichern …“ | `WindowSnapshot` | läuft |
+| Erfindungs-Schranke | Adressen und Nummern nur aus Quellen | – | `Assistant` | läuft |
+| Probe-Bau | App mit eigener Kennung und leerem Start | „alfa_os Probe“ | `utils/build_app.sh --probe` | im Bau |
+
+## Kreativbereiche
+
+| Wort | was es ist | in der App | im Code | Stand |
+|---|---|---|---|---|
+| Aufmaß | Foto wird zum Aufmaß | – | `survey` | Idee |
+| Skizze, Atelier | Zeichnen auf dem Foto | – | `sketch` | Idee |
+| Moodboard | Seiten aus Bild, Material, Text | – | `board` | Idee |
+| Konfigurator | Möbel aus Zonen und Fächern | – | `configurator` | Idee |
+| Draws, Blätter | Ansichten auf Blätter setzen | – | `sheets`, DrawingDude | Idee |
+| Planvergleich | zwei Stände übereinander | – | `compare` | Idee |
+| ELT | Elektroplanung als Fach | – | `disciplines/electrical` | Idee |
+
+## Akteure und Ablauf
+
+| Wort | was es ist | im Repo | Stand |
+|---|---|---|---|
+| Bauherr | Johannes | Typ `johannes` | läuft |
+| jo, ✌🏻 | Kürzel von Johannes: selbst getippt | – | läuft |
+| awa_angel | plant mit dem Bauherrn, baut nicht | Typ `angel`, Skill `awa-angel` | läuft |
+| awa_coder | baut, plant nicht | Typ `coder`, Skill `awa-coder` | läuft |
+| awa_design | zeichnet Bögen | Typ `design`, Skill `awa-design` | läuft |
+| awa_tutor | erklärt, schreibt nicht ins Repo | Typ `tutor` | läuft |
+| awa_legal | arbeitet Rechtsthemen auf | Typ `legal` | Idee |
+| Haustür | das Issue eines Bereichs | Bereichs-Issue | läuft |
+| Bogen | Zielbild eines Bereichs | Design-Artefakt | läuft |
+| Kasten | gemeinsame Bauteile im Bogen | Design-Artefakt | läuft |
+| Token-Nachzug | Werte ohne Token, Vorschlag für `tokens.json` | Design-Artefakt | im Bau |
+| Leiter | Gliederung Model, Logic, Port/Adapter, State, Components, Actions | – | läuft |
+| Scheibe | ein Bauauftrag, bis in die Tiefe | Issue oder lokaler Zweig | läuft |
+| Bauauftrag, Schild | Ziel, Wo, Fertig wenn, Nicht | Issue, Label `bauauftrag` | läuft |
+| Spec | ein Vorhaben, beschrieben als das, was gelten soll | `specs/` | im Bau |
+| Richtfest | Abnahme eines Meilensteins | Meilenstein schließen | läuft |
+| Teppich-Probe | Ergäbe der Code für eine Teppich- und Seifenfirma Sinn? | – | läuft |
+| Baukonto | Konto der Agenten | `bergerjohannesleo-dot` | läuft |
+
+## Doppelt oder strittig
+
+| Wörter | Problem | Vorschlag |
+|---|---|---|
+| Stash · DIY Stash · Dataset · `Stash…` · `StashDataset` | ein Ding, fünf Namen | App „DIY Stash“, Code `Dataset` |
+| Artikel · `Item` · `Record` | `Item` auch in Mail und Aufgaben | Code `Record` nur im Stash |
+| Korb · Kategorie · Projekt | drei Typen für eine Sache | Code `Group` |
+| `Offer` | Steckdose im Hub und Angebot an Kunden in `Sources/Integrations/Google` | Kundenangebot umbenennen |
+| Katalog | Lieferantenkatalog (alfa_data) und Gruppe mit Cover (Entwurf Galerie) | „Katalog“ nur für Lieferantenkataloge; das Cover gehört zur Gruppe |
+| Kassette · Kapsel | ein Ding, zwei Namen | „Kassette“ |
+| Pack · Branchenwissen | Pack ist mehr als Wissen | „Pack“ = Felder, Regeln und Wissen |
+| Werkstatt | DIY-Lager und Studio-Werkstatt (Vollbild-Konzepte) | Studio: „Atelier“ oder Bereichsname |
+| Abgleichen | Sync-Knopf und Planvergleich | Sync: „Abgleichen“, Plan: „Vergleichen“ |
+| Planvergleich · Planabgleich · Planscanner · `scanner` | vier Namen | „Planvergleich“, Code `compare` |
+| alfa_can_estimate · Schätzen · `Calculation` | drei Namen | bleibt, Brücke steht oben |
+| `Tok` · `Tokens` | zwei Baukästen | nur `Tokens` |
+| alfa_os | App, Bereich, Projektname | App: alfa_os; Bereich: „Hülle“ |
+| mykilOS · ALPHA · ALFA_OS · alfabet | frühere Namen derselben App | nur noch alfa_os |
+| angel · awa_angel · awa-angel | Typ, Label, Skill | Typ für „bei wem“, Label entfällt |

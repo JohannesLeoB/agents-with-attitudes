@@ -7,7 +7,8 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCUMENTS = ("README.md", "ARCHITECTURE.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md")
+DOCUMENTS = ("README.md", "ARCHITECTURE.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md", "GLOSSAR.md", "BAUWEISE.md")
+SPEC_FOLDER = "specs"
 MODULES = {"Core", "Design", "Shell", "Storage", "Hub", "Assistant", "Mail", "Calculation", "Chrome", "Stash", "Catalog", "Project", "Today", "Survey"}
 INTEGRATIONS = {"Airtable", "ClickUp", "Sevdesk", "Clockodo", "Shipping", "Google", "Microsoft"}
 FOLDERS = {"Model", "Logic", "Port", "Adapter", "State", "Store", "Tool"}
@@ -332,6 +333,7 @@ def repository_files():
 
 
 TOP_LEVEL = {"App", "Sources", "Tests", "Resources", "utils", "README.md", "ARCHITECTURE.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md",
+             "GLOSSAR.md", "BAUWEISE.md", SPEC_FOLDER,
              "Package.swift", "Package.resolved", "project.yml", ".githooks", ".github", ".gitignore", ".git",
              "alfa_os.xcodeproj", "DESIGN", "dist", ".build", ".swiftpm", ".claude", ".DS_Store"}
 
@@ -378,7 +380,7 @@ def check_distribution():
 def check_documents():
     names = repository_files()
     found = sorted(path for paths in names.values() for path in paths if path.endswith(".md"))
-    extra = [path for path in found if path not in DOCUMENTS]
+    extra = [path for path in found if path not in DOCUMENTS and os.path.dirname(path) != SPEC_FOLDER]
     if extra:
         report("Markdown", None, "only %s may exist, found %s" % (", ".join(sorted(DOCUMENTS)), ", ".join(extra)))
     for document in DOCUMENTS:
