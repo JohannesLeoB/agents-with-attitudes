@@ -1318,12 +1318,12 @@
    "en": "Shows chosen items right in the Stash list, as a selection the user can switch off."
   },
   "assistant.tool.show_in_stash.param.positions": {
-   "de": "Positionsnummern, durch Komma getrennt, z. B. 3, 4, 36",
-   "en": "Position numbers, comma separated, e.g. 3, 4, 36"
+   "de": "Positionsnummern, durch Komma getrennt, z. B. 3, 4, 36; leer hebt die Auswahl auf",
+   "en": "Position numbers, comma separated, e.g. 3, 4, 36; empty clears the selection"
   },
   "assistant.tool.show_in_stash.prompt": {
-   "de": "- show_in_stash: Wenn der Nutzer Artikel sehen will oder eine Auswahl im Stash gezeigt haben möchte, die Positionen hier übergeben. Sie erscheinen dann gefiltert in der Liste.",
-   "en": "- show_in_stash: When the user wants to see items or have a selection shown in the Stash, pass the positions here. They then appear filtered in the list."
+   "de": "- show_in_stash: Wenn der Nutzer Artikel sehen will oder eine Auswahl im Stash gezeigt haben möchte, die Positionen hier übergeben. Sie erscheinen dann gefiltert in der Liste. Will er die Auswahl wieder loswerden, positions leer übergeben.",
+   "en": "- show_in_stash: When the user wants to see items or have a selection shown in the Stash, pass the positions here. They then appear filtered in the list. To clear the selection, pass empty positions."
   },
   "assistant.stock.show.done": {
    "de": "{1} Artikel im Stash als Auswahl gezeigt.",
@@ -1333,9 +1333,9 @@
    "de": "Keine dieser Positionen gibt es im Stash.",
    "en": "None of these positions exist in the Stash."
   },
-  "assistant.stock.show.noPositions": {
-   "de": "Keine Positionsnummern genannt.",
-   "en": "No position numbers given."
+  "assistant.stock.show.cleared": {
+   "de": "Auswahl im Stash aufgehoben, die Liste zeigt wieder alles.",
+   "en": "Selection in the Stash cleared, the list shows everything again."
   },
   "assistant.stock.file.failed": {
    "de": "Die Datei konnte nicht gespeichert werden.",

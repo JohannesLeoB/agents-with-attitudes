@@ -12,11 +12,14 @@ public struct ShowStockTool: ToolPort {
     public var privacy: PrivacyCategory { .catalogCalculation }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
-    public var parameters: [ToolParameter] { [ToolParameter("positions", required: true)] }
+    public var parameters: [ToolParameter] { [ToolParameter("positions")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         let positions = Self.positions(in: input.text("positions"))
-        guard !positions.isEmpty else { return .failure("assistant.stock.show.noPositions") }
+        guard !positions.isEmpty else {
+            _ = await stock.show(positions: [])
+            return ToolResult(.make("assistant.stock.show.cleared"))
+        }
         let shown = await stock.show(positions: positions)
         guard shown > 0 else { return ToolResult(.make("assistant.stock.show.none")) }
         return ToolResult(.make("assistant.stock.show.done", String(shown)))

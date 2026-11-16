@@ -4998,6 +4998,22 @@
         }
       }
     },
+    "assistant.stock.show.cleared" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswahl im Stash aufgehoben, die Liste zeigt wieder alles."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selection in the Stash cleared, the list shows everything again."
+          }
+        }
+      }
+    },
     "assistant.stock.show.done" : {
       "localizations" : {
         "de" : {
@@ -5010,22 +5026,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Showed {1} items as a selection in the Stash."
-          }
-        }
-      }
-    },
-    "assistant.stock.show.noPositions" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Positionsnummern genannt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No position numbers given."
           }
         }
       }
@@ -8091,13 +8091,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Positionsnummern, durch Komma getrennt, z. B. 3, 4, 36"
+            "value" : "Positionsnummern, durch Komma getrennt, z. B. 3, 4, 36; leer hebt die Auswahl auf"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Position numbers, comma separated, e.g. 3, 4, 36"
+            "value" : "Position numbers, comma separated, e.g. 3, 4, 36; empty clears the selection"
           }
         }
       }
@@ -8107,13 +8107,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- show_in_stash: Wenn der Nutzer Artikel sehen will oder eine Auswahl im Stash gezeigt haben möchte, die Positionen hier übergeben. Sie erscheinen dann gefiltert in der Liste."
+            "value" : "- show_in_stash: Wenn der Nutzer Artikel sehen will oder eine Auswahl im Stash gezeigt haben möchte, die Positionen hier übergeben. Sie erscheinen dann gefiltert in der Liste. Will er die Auswahl wieder loswerden, positions leer übergeben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- show_in_stash: When the user wants to see items or have a selection shown in the Stash, pass the positions here. They then appear filtered in the list."
+            "value" : "- show_in_stash: When the user wants to see items or have a selection shown in the Stash, pass the positions here. They then appear filtered in the list. To clear the selection, pass empty positions."
           }
         }
       }

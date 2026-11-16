@@ -78,6 +78,7 @@ struct Frame: View {
             for (id, count) in new where old[id] != count { desk.reveal(.trailing, in: id) }
         }
         .onChange(of: session.conversation.noteSerial) { session.toastArrived(.assistant) }
+        .onChange(of: desk.assistantOpen) { _, open in if !open { session.assistantClosed() } }
         .onChange(of: session.inbox.toast?.serial) { _, serial in if serial != nil { session.toastArrived(.mail) } }
         .onChange(of: session.settings.toastSerial) { session.toastArrived(.settings) }
         .ignoresSafeArea(edges: [.horizontal, .bottom])
