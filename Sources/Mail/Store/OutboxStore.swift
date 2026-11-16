@@ -250,7 +250,7 @@ public final class OutboxStore: OutboxPort {
         let inlet = queued.inlet
         switch await DeliveryEngine.deliver(&item, verify: false, byUser: false, access: access,
                                             folder: { MailboxStore.folderID(self.database, inlet, role: $0) },
-                                            stored: recorder(inlet), leftover: leftover(inlet)) {
+                                            stored: recorder(inlet), leftover: leftover(inlet), unfiled: unfiled(inlet)) {
         case .sent:
             dropSent(inlet, item.mirrorID)
             return .sent
@@ -284,7 +284,7 @@ public final class OutboxStore: OutboxPort {
             guard let now = items.firstIndex(where: { $0.id == id }) else { return }
             items[now].proceed()
             events.emit(.outboxChanged)
-        }, stored: recorder(inlet), leftover: leftover(inlet))
+        }, stored: recorder(inlet), leftover: leftover(inlet), unfiled: unfiled(inlet))
         guard let current = items.firstIndex(where: { $0.id == id }) else { return }
         items[current].draftID = item.draftID
         items[current].mirrorID = item.mirrorID
@@ -309,6 +309,10 @@ public final class OutboxStore: OutboxPort {
 
     private func leftover(_ inlet: Inlet.ID) -> (String) -> Void {
         { [weak self] id in self?.remember(PendingDraftDelete(inlet: inlet, id: id)) }
+    }
+
+    private func unfiled(_ inlet: Inlet.ID) -> (Hint) -> Void {
+        { [weak self] hint in self?.events.emit(.sentCopyFailed(inlet, hint)) }
     }
 
     private func recorder(_ inlet: Inlet.ID) -> (SavedDraft, Draft, String?) -> Void {

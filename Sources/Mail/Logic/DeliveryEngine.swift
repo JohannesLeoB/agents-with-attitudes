@@ -5,6 +5,8 @@ import Hub
 enum DeliveryEngine {
     nonisolated private static let sizeReplies: Set<Int> = [552, 413]
     nonisolated private static let sizeCodes: Set<String> = ["5.3.4", "5.2.3"]
+    nonisolated private static let quotaCode = "OVERQUOTA"
+    nonisolated private static let quotaWord = "quota"
 
     enum Failure {
         case transient(Hint)
@@ -37,6 +39,9 @@ enum DeliveryEngine {
         case .signIn:
             return .rejected(Hint(text: Hint.signInExpiredText, classification: classification, fixIn: .inlet(inlet)))
         case .rejected:
+            if mailboxFull(classification.original) {
+                return .rejected(Hint(text: MessageTextKey.mailboxFull.rawValue, classification: classification))
+            }
             if tooLarge(classification.original) {
                 return .rejected(Hint(text: MessageTextKey.tooLarge.rawValue, classification: classification))
             }
@@ -49,6 +54,11 @@ enum DeliveryEngine {
         original.status.map(sizeReplies.contains) == true || original.code.map(sizeCodes.contains) == true
     }
 
+    nonisolated static func mailboxFull(_ original: Original) -> Bool {
+        if original.code == quotaCode { return true }
+        return original.provider == "imap" && original.text?.localizedCaseInsensitiveContains(quotaWord) == true
+    }
+
     static func hubFailure(_ error: Error, inlet: Inlet.ID, access: any AccessPort) -> HubFailure {
         if let failure = error as? HubFailure { return failure }
         return .provider(classify(error, inlet: inlet, access: access).hint)
@@ -56,7 +66,7 @@ enum DeliveryEngine {
 
     static func deliver(_ item: inout OutboxItem, verify: Bool, byUser: Bool, access: any AccessPort, folder: (FolderRole) -> String?,
                         checked: () -> Void = {}, stored: (SavedDraft, Draft, String?) -> Void = { _, _, _ in },
-                        leftover: (String) -> Void = { _ in }) async -> Delivery {
+                        leftover: (String) -> Void = { _ in }, unfiled: (Hint) -> Void = { _ in }) async -> Delivery {
         let transport: any MailTransportPort
         do {
             transport = try access.port((any MailTransportPort).self, for: item.inlet)
@@ -86,7 +96,11 @@ enum DeliveryEngine {
                 try await transport.send(outgoing)
             }
             if let copier = transport as? any SentCopyPort, copier.filesSentCopy {
-                try? await copier.fileSent(outgoing, into: folder(.sent))
+                do {
+                    try await copier.fileSent(outgoing, into: folder(.sent))
+                } catch {
+                    unfiled(classify(error, inlet: item.inlet, access: access).hint)
+                }
             }
             return .sent
         } catch {

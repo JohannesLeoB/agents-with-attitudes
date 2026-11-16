@@ -237,6 +237,7 @@ extension InboxState {
 
 extension InboxState {
     func post(_ kind: ToastKind, undo: (@MainActor () async -> Void)? = nil, lasts: Duration? = nil) {
+        if kind == .outboxSent, case .sentCopyFailed = toast?.kind { return }
         toastSerial += 1
         toast = Toast(serial: toastSerial, kind: kind, undoable: undo != nil, lasts: lasts)
         undoAction = undo

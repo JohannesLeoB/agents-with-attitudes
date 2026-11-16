@@ -175,6 +175,14 @@ public struct OpenDraft: Identifiable, Equatable, Sendable {
         saveFailure.map(Self.asksSignIn) ?? false
     }
 
+    public var saveFailureReason: SaveFailureReason? {
+        guard let hint = saveFailure else { return nil }
+        if Self.asksSignIn(hint) { return .signIn }
+        if hint.text == MessageTextKey.mailboxFull.rawValue { return .mailboxFull }
+        if hint.kind == .rejected { return .rejected(reply: hint.original?.text) }
+        return .unreachable
+    }
+
     private static func asksSignIn(_ hint: Hint) -> Bool {
         hint.kind == .signIn || hint.text == Hint.signInExpiredText
     }
@@ -475,6 +483,22 @@ public struct OutboxItem: Identifiable, Equatable, Sendable {
     mutating func miss() {
         guard case .planned(let date) = state else { return }
         state = .missed(date)
+    }
+}
+
+public enum SaveFailureReason: Equatable, Sendable {
+    case signIn
+    case mailboxFull
+    case rejected(reply: String?)
+    case unreachable
+
+    public var key: String {
+        switch self {
+        case .signIn: "mail.draft.saveFailed.auth"
+        case .mailboxFull: "mail.draft.saveFailed.full"
+        case .rejected(let reply): reply?.isEmpty == false ? "mail.draft.saveFailed.rejected" : "mail.draft.saveFailed.refused"
+        case .unreachable: "mail.draft.saveFailed.server"
+        }
     }
 }
 

@@ -12972,6 +12972,54 @@
         }
       }
     },
+    "mail.draft.saveFailed.full" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Postfach ist voll. Der Server nimmt nichts mehr an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mailbox is full. The server accepts nothing more."
+          }
+        }
+      }
+    },
+    "mail.draft.saveFailed.refused" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat das Sichern abgelehnt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server refused to save it."
+          }
+        }
+      }
+    },
+    "mail.draft.saveFailed.rejected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat abgelehnt: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server refused: {1}"
+          }
+        }
+      }
+    },
     "mail.draft.saveFailed.retry" : {
       "localizations" : {
         "de" : {
@@ -13341,6 +13389,38 @@
         }
       }
     },
+    "mail.failure.sentCopy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesendet · Kopie nicht in „Gesendet“ abgelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent · Copy not filed in Sent"
+          }
+        }
+      }
+    },
+    "mail.failure.sentCopy.full" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesendet · Postfach voll, Kopie nicht abgelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent · Mailbox full, copy not filed"
+          }
+        }
+      }
+    },
     "mail.failure.thread" : {
       "localizations" : {
         "de" : {
@@ -13633,6 +13713,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Error"
+          }
+        }
+      }
+    },
+    "mail.hint.mailboxFull" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postfach voll"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mailbox full"
           }
         }
       }

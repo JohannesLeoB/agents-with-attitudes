@@ -92,9 +92,8 @@ struct DraftEditor: View {
                     .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
                     .padding(.top, CGFloat(Tokens.Spacing.step8))
             }
-            if card.saveFailure != nil, !card.needsGrant, !card.failedToSend {
-                Notice(kind: .failure, title: appearance.text("mail.draft.saveFailed.title"),
-                       text: appearance.text(card.saveNeedsSignIn ? "mail.draft.saveFailed.auth" : "mail.draft.saveFailed.server"),
+            if let reason = card.saveFailureReason, !card.needsGrant, !card.failedToSend {
+                Notice(kind: .failure, title: appearance.text("mail.draft.saveFailed.title"), text: saveFailureText(reason),
                        glyph: { Glyph(.alert) },
                        actions: {
                     if card.saveNeedsSignIn {
@@ -160,6 +159,11 @@ struct DraftEditor: View {
             .padding(.bottom, CGFloat(Tokens.Spacing.step8))
         }
         .scrollIndicators(.hidden)
+    }
+
+    private func saveFailureText(_ reason: SaveFailureReason) -> Text {
+        if case .rejected(let reply?) = reason, !reply.isEmpty { return Text(verbatim: appearance.format(reason.key, reply)) }
+        return appearance.text(reason.key)
     }
 }
 

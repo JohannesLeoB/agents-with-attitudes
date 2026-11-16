@@ -173,6 +173,7 @@ public enum MailboxEvent: Equatable, Sendable {
     case refused(Inlet.ID, folder: String)
     case syncFailed(Inlet.ID, Hint)
     case syncFinished(Inlet.ID)
+    case sentCopyFailed(Inlet.ID, Hint)
 }
 
 enum MessageTextKey: String, Sendable {
@@ -184,6 +185,7 @@ enum MessageTextKey: String, Sendable {
     case noInlet = "hint.mail.noInlet"
     case capabilityMissing = "hint.mail.capabilityMissing"
     case tooLarge = "mail.notice.tooLarge.title"
+    case mailboxFull = "mail.hint.mailboxFull"
 }
 
 enum ConnectionFailure: Error, Equatable, Sendable {
