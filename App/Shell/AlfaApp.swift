@@ -1,5 +1,6 @@
 import AppKit
 import Chrome
+import Core
 import Design
 import QuickLookUI
 import Shell
@@ -11,6 +12,8 @@ struct AlfaApp: App {
     @NSApplicationDelegateAdaptor(QuitDelegate.self) private var quit
 
     init() {
+        ContainerMoveStore.run()
+        if !ContainerMoveStore.sandboxed { EarthFolderStore.prepare(EarthFolderStore.folder()) }
         _start = State(initialValue: Result { try AppSession.live() }.mapError { StartProblem($0) })
     }
 

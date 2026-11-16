@@ -1,0 +1,28 @@
+import Foundation
+
+public enum EarthFolderStore {
+    public static let rooms = ["Eingang", "Kassetten", "Projekte", "Vorlagen", "Ausgang", "Wissen"]
+    static let key = "alfa.earth.path"
+
+    public static func folder(defaults: UserDefaults = .standard, home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
+        if let path = defaults.string(forKey: key), !path.isEmpty { return URL(fileURLWithPath: path, isDirectory: true) }
+        return home.appendingPathComponent("alfa_earth", isDirectory: true)
+    }
+
+    public static func choose(_ url: URL, defaults: UserDefaults = .standard) {
+        defaults.set(url.path, forKey: key)
+        prepare(url)
+    }
+
+    @discardableResult
+    public static func prepare(_ url: URL) -> URL {
+        for room in rooms {
+            try? FileManager.default.createDirectory(at: url.appendingPathComponent(room, isDirectory: true), withIntermediateDirectories: true)
+        }
+        return url
+    }
+
+    public static func room(_ name: String, defaults: UserDefaults = .standard) -> URL {
+        folder(defaults: defaults).appendingPathComponent(name, isDirectory: true)
+    }
+}

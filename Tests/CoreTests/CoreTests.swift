@@ -108,3 +108,57 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(PlaceholderEngine.fill("Ünï {1}ß", ["é"]), "Ünï éß")
     }
 }
+
+final class ContainerMoveTests: XCTestCase {
+    private func home() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    }
+
+    private func write(_ text: String, _ url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: url)
+    }
+
+    func testTheMoveCopiesTheContainerKeepsItAndOverwritesNothing() throws {
+        let home = home()
+        let old = home.appendingPathComponent("Library/Containers/x.probe/Data/Library/Application Support")
+        let new = home.appendingPathComponent("Library/Application Support")
+        try write("bestand", old.appendingPathComponent("DIYStash/DIYStash.store"))
+        try write("alt", old.appendingPathComponent("alfa_os/data.sqlite"))
+        try write("neu", new.appendingPathComponent("alfa_os/data.sqlite"))
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        let report = ContainerMoveStore.run(bundleID: "x.probe", home: home, defaults: defaults)
+        XCTAssertEqual(report.copied, ["DIYStash"])
+        XCTAssertEqual(report.kept, ["alfa_os"])
+        XCTAssertEqual(try String(contentsOf: new.appendingPathComponent("DIYStash/DIYStash.store"), encoding: .utf8), "bestand")
+        XCTAssertEqual(try String(contentsOf: new.appendingPathComponent("alfa_os/data.sqlite"), encoding: .utf8), "neu")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: old.appendingPathComponent("DIYStash/DIYStash.store").path))
+        XCTAssertFalse(ContainerMoveStore.run(bundleID: "x.probe", home: home, defaults: defaults).ran)
+    }
+
+    func testSettingsFromTheContainerFillOnlyWhatIsMissing() throws {
+        let home = home()
+        let plist = home.appendingPathComponent("Library/Containers/x.probe/Data/Library/Preferences/x.probe.plist")
+        try FileManager.default.createDirectory(at: plist.deletingLastPathComponent(), withIntermediateDirectories: true)
+        NSDictionary(dictionary: ["a": "alt", "b": 2]).write(to: plist, atomically: true)
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        defaults.set("neu", forKey: "a")
+        let report = ContainerMoveStore.run(bundleID: "x.probe", home: home, defaults: defaults)
+        XCTAssertEqual(report.settings, 1)
+        XCTAssertEqual(defaults.string(forKey: "a"), "neu")
+        XCTAssertEqual(defaults.integer(forKey: "b"), 2)
+    }
+
+    func testEarthHasItsRoomsAndCanMove() {
+        let home = home()
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        let earth = EarthFolderStore.prepare(EarthFolderStore.folder(defaults: defaults, home: home))
+        XCTAssertEqual(earth.lastPathComponent, "alfa_earth")
+        for room in EarthFolderStore.rooms {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: earth.appendingPathComponent(room).path))
+        }
+        let other = home.appendingPathComponent("Woanders")
+        EarthFolderStore.choose(other, defaults: defaults)
+        XCTAssertEqual(EarthFolderStore.folder(defaults: defaults).path, other.path)
+    }
+}
