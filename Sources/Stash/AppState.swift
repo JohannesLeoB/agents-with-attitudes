@@ -60,6 +60,7 @@ final class AppState {
     var selectedPosition: Int?
     var search = ""
     var picked: [Int] = []
+    var openCategories: Set<String> = []
     var pickedShown = false
     var sortOption: SortOption = StashSettings.choice(.sortOption, as: SortOption.self, fallback: .position) {
         didSet { persistLayout() }

@@ -25,11 +25,9 @@ struct SidebarView: View {
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
-    private func isInside(_ main: String) -> Bool {
-        switch app.workspace {
-        case .items(.category(let name)), .items(.subcategory(let name, _)): name == main
-        default: false
-        }
+    private func insideSub(_ main: String) -> Bool {
+        if case .items(.subcategory(let name, _)) = app.workspace { return name == main }
+        return false
     }
 
     private func count(_ filter: SidebarFilter) -> Int { items.filter(filter.matches).count }
@@ -75,7 +73,7 @@ struct SidebarView: View {
                     ForEach(MainCategory.allCases) { category in
                         let filter = SidebarFilter.category(category.rawValue)
                         row(.items(filter), symbol: category.symbol, title: category.rawValue, count: count(filter), drop: .category(category.rawValue))
-                        if isInside(category.rawValue) {
+                        if app.openCategories.contains(category.rawValue) || insideSub(category.rawValue) {
                             ForEach(subcategories(of: category.rawValue), id: \.self) { sub in
                                 let child = SidebarFilter.subcategory(category.rawValue, sub)
                                 row(.items(child), symbol: "", title: sub, count: count(child), level: 1, drop: .subcategory(category.rawValue, sub))
@@ -178,6 +176,13 @@ struct SidebarView: View {
 
     private func row(_ target: Workspace, symbol: String, title: String, count: Int, level: Int = 0, drop: DropTarget? = nil) -> some View {
         SidebarRow(symbol: symbol, title: title, count: count, selected: isSelected(target), level: level) {
+            if case .items(.category(let name)) = target {
+                if isSelected(target), app.openCategories.contains(name) {
+                    app.openCategories.remove(name)
+                } else {
+                    app.openCategories.insert(name)
+                }
+            }
             app.workspace = target
             app.picked = []
             if case .items = target { app.search = "" }
