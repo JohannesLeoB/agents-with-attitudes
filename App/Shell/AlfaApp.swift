@@ -32,7 +32,10 @@ struct AlfaApp: App {
         }
         .handlesExternalEvents(matching: [])
         .windowResizability(.contentMinSize)
-        .commands { MailCommands(session: session) }
+        .commands {
+            ShellCommands(session: session)
+            MailCommands(session: session)
+        }
     }
 }
 

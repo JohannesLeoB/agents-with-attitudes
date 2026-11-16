@@ -43,6 +43,12 @@ struct InboxPane: Pane {
 
     var toast: AnyView? { AnyView(MailToast(inbox: inbox)) }
 
+    func undo() -> Bool {
+        guard inbox.toast?.undoable == true, inbox.toast?.kind.failed == false else { return false }
+        Task { await inbox.undoToast() }
+        return true
+    }
+
     func ownsHead(_ lane: LaneKind) -> Bool { true }
 
     func title(_ lane: LaneKind) -> PaneTitle? {
