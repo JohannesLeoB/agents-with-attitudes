@@ -26,12 +26,19 @@ private final class Script: @unchecked Sendable {
 
 private struct FakeHttp: HttpPort {
     let script: Script
+    let headers: [String: String]
+    let failure: (any Error)?
 
-    init(_ replies: [(Int, String)] = []) { script = Script(replies) }
+    init(_ replies: [(Int, String)] = [], headers: [String: String] = [:], failure: (any Error)? = nil) {
+        script = Script(replies)
+        self.headers = headers
+        self.failure = failure
+    }
 
     func data(for request: URLRequest) async throws -> (Data, URLResponse) {
         let (status, body) = script.next(request)
-        return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+        if let failure { throw failure }
+        return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: headers)!)
     }
 
     func lines(for request: URLRequest) async throws -> (AsyncThrowingStream<String, any Error>, URLResponse) {
@@ -158,5 +165,267 @@ final class AirtableTests: XCTestCase {
             _ = try await broken.load()
             XCTFail("expected failure")
         } catch { XCTAssertEqual(error as? AirtableFailure, .http(500)) }
+    }
+}
+
+private final class Beat: @unchecked Sendable {
+    private let lock = NSLock()
+    private var instant = Date(timeIntervalSince1970: 1_000_000)
+    private var slept: [TimeInterval] = []
+
+    var now: Date { lock.withLock { instant } }
+
+    var sleeps: [TimeInterval] { lock.withLock { slept } }
+
+    func sleep(_ seconds: TimeInterval) {
+        lock.withLock {
+            slept.append(seconds)
+            instant = instant.addingTimeInterval(seconds)
+        }
+    }
+
+    lazy var pace: RequestPace = RequestPace(sleep: { self.sleep($0) }, now: { self.now })
+}
+
+private final class Counter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var seen: [Int] = []
+
+    func add(_ value: Int) { lock.withLock { seen.append(value) } }
+
+    var values: [Int] { lock.withLock { seen } }
+}
+
+private func client(_ http: FakeHttp, _ beat: Beat = Beat()) -> TableClient {
+    TableClient(credentials: FakeCredentials(), http: http, pace: beat.pace)
+}
+
+private let emptyPage = #"{"records":[]}"#
+
+final class TableReaderTests: XCTestCase {
+    func testRowsPageWithFieldIDsViewAndSinceFormula() async throws {
+        let http = FakeHttp([
+            (200, #"{"records":[{"id":"r1","createdTime":"2026-01-02T03:04:05.000Z","fields":{"fldA":"x"}}],"offset":"o1"}"#),
+            (200, #"{"records":[{"id":"r2","fields":{"fldA":"y"}}]}"#),
+        ])
+        let counts = Counter()
+        let rows = try await client(http).rows(
+            space: "appBase", table: "tblT", view: "viwV", fieldIDs: ["fldA", "fldB"],
+            since: Date(timeIntervalSince1970: 0), progress: { counts.add($0) })
+        XCTAssertEqual(rows.map(\.id), ["r1", "r2"])
+        XCTAssertEqual(rows[0].cells["fldA"], .text("x"))
+        XCTAssertNotNil(rows[0].created)
+        XCTAssertNil(rows[1].created)
+        XCTAssertEqual(counts.values, [1, 2])
+        let sent = http.script.requests
+        XCTAssertEqual(sent.count, 2)
+        let first = sent[0].url!.absoluteString
+        XCTAssertTrue(first.hasPrefix("https://api.airtable.com/v0/appBase/tblT?"))
+        XCTAssertTrue(first.contains("returnFieldsByFieldId=true"))
+        XCTAssertTrue(first.contains("fields%5B%5D=fldA"))
+        XCTAssertTrue(first.contains("fields%5B%5D=fldB"))
+        XCTAssertTrue(first.contains("view=viwV"))
+        XCTAssertTrue(first.contains("IS_AFTER(LAST_MODIFIED_TIME(),'1970-01-01T00:00:00.000Z')"))
+        XCTAssertTrue(sent[1].url!.absoluteString.contains("offset=o1"))
+    }
+
+    func testLongFieldListGoesThroughListRecords() async throws {
+        let http = FakeHttp([(200, emptyPage)])
+        let ids = (0..<200).map { "fld\($0)AAAAAAAAAAA" }
+        _ = try await client(http).rows(space: "appBase", table: "tblT", fieldIDs: ids)
+        let request = http.script.requests[0]
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertTrue(request.url!.absoluteString.hasSuffix("/appBase/tblT/listRecords"))
+        let body = try JSONSerialization.jsonObject(with: request.httpBody!) as? [String: Any]
+        XCTAssertEqual((body?["fields"] as? [String])?.count, 200)
+        XCTAssertEqual(body?["returnFieldsByFieldId"] as? Bool, true)
+    }
+
+    func testRateLimitBacksOffThenGivesUp() async {
+        let beat = Beat()
+        let http = FakeHttp([(429, "{}"), (429, "{}"), (429, "{}"), (200, emptyPage)])
+        do {
+            _ = try await client(http, beat).rows(space: "appBase", table: "tblT")
+            XCTFail("expected failure")
+        } catch { XCTAssertEqual(error as? TableFailure, .rateLimited(seconds: 30)) }
+        XCTAssertEqual(http.script.requests.count, 3)
+        XCTAssertGreaterThanOrEqual(beat.sleeps.reduce(0, +), 60)
+    }
+
+    func testRateLimitRecoversAndHonoursRetryAfter() async throws {
+        let beat = Beat()
+        let http = FakeHttp([(429, "{}"), (200, #"{"records":[{"id":"r1","fields":{}}]}"#)], headers: ["Retry-After": "7"])
+        let rows = try await client(http, beat).rows(space: "appBase", table: "tblT")
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(http.script.requests.count, 2)
+        XCTAssertGreaterThanOrEqual(beat.sleeps.reduce(0, +), 7)
+        XCTAssertLessThan(beat.sleeps.reduce(0, +), 30)
+    }
+
+    func testRequestsOnOneBaseKeepTheirDistance() async throws {
+        let beat = Beat()
+        let http = FakeHttp([(200, emptyPage), (200, emptyPage), (200, emptyPage)])
+        let reader = client(http, beat)
+        for _ in 0..<3 { _ = try await reader.rows(space: "appBase", table: "tblT") }
+        XCTAssertEqual(beat.sleeps.count, 2)
+        XCTAssertTrue(beat.sleeps.allSatisfy { $0 >= 0.2 })
+    }
+
+    func testCatalogFetchSharesThePace() async throws {
+        let beat = Beat()
+        let http = FakeHttp([(200, emptyPage), (200, emptyPage)])
+        let catalog = AirtableClient(credentials: FakeCredentials(), http: http, allowlist: WriteAllowlist(writable: [:]), pace: beat.pace)
+        _ = try await catalog.fetchRecords(baseID: "appBase", table: "T")
+        _ = try await TableClient(credentials: FakeCredentials(), http: http, pace: beat.pace).rows(space: "appBase", table: "tblT")
+        XCTAssertEqual(beat.sleeps.count, 1)
+        XCTAssertGreaterThanOrEqual(beat.sleeps[0], 0.2)
+    }
+
+    func testCatalogFetchReportsRateLimit() async {
+        let http = FakeHttp([(429, "{}"), (429, "{}"), (429, "{}")])
+        let catalog = AirtableClient(credentials: FakeCredentials(), http: http, allowlist: WriteAllowlist(writable: [:]), pace: Beat().pace)
+        do {
+            _ = try await catalog.fetchRecords(baseID: "appBase", table: "T")
+            XCTFail("expected failure")
+        } catch { XCTAssertEqual(error as? AirtableFailure, .http(429)) }
+    }
+
+    func testAttachmentCellsSurviveWithNamesAndUnknownObjectsStayRaw() throws {
+        let json = #"""
+        {"fldF":[{"id":"attA","url":"https://v5.airtableusercontent.com/a.png","filename":"a b.png","type":"image/png","size":12},
+                 {"id":"attB","url":"https://v5.airtableusercontent.com/b.pdf","filename":"b.pdf","type":"application/pdf","size":3}],
+         "fldO":{"state":"generated","value":"hi"},
+         "fldP":{"id":"usr1","email":"a@b.de","name":"Anna"},
+         "fldM":["x",{"k":1}],
+         "fldN":null}
+        """#
+        let cells = try JSONDecoder().decode([String: Cell].self, from: Data(json.utf8))
+        guard case .files(let refs) = cells["fldF"] else { return XCTFail("expected files") }
+        XCTAssertEqual(refs.count, 2)
+        XCTAssertEqual(refs[0].type, "image/png")
+        XCTAssertEqual(CellEngine.text(cells["fldF"]!, field: nil), "at_attA_a b.png|at_attB_b.pdf")
+        XCTAssertEqual(cells["fldO"], .unreadable(#"{"state":"generated","value":"hi"}"#))
+        XCTAssertEqual(CellEngine.text(cells["fldO"]!, field: nil), #"{"state":"generated","value":"hi"}"#)
+        XCTAssertEqual(CellEngine.text(cells["fldP"]!, field: nil), "Anna")
+        XCTAssertEqual(CellEngine.text(cells["fldM"]!, field: nil), #"x, {"k":1}"#)
+        XCTAssertEqual(cells["fldN"], .empty)
+    }
+
+    func testDecimalsKeepTheirDigitsAndPrecisionOnlyPads() throws {
+        let json = #"{"a":0.1,"b":0.2,"c":0.30000000000000004,"d":1.5,"e":3,"f":1.234}"#
+        let cells = try JSONDecoder().decode([String: Cell].self, from: Data(json.utf8))
+        XCTAssertEqual(CellEngine.text(cells["a"]!, field: nil), "0.1")
+        XCTAssertEqual(CellEngine.text(cells["b"]!, field: nil), "0.2")
+        XCTAssertEqual(CellEngine.text(cells["c"]!, field: nil), "0.30000000000000004")
+        let money = FieldSchema(id: "f", name: "Preis", type: "currency", precision: 2)
+        XCTAssertEqual(CellEngine.text(cells["d"]!, field: money), "1.50")
+        XCTAssertEqual(CellEngine.text(cells["e"]!, field: money), "3.00")
+        XCTAssertEqual(CellEngine.text(cells["f"]!, field: money), "1.234")
+        let plain = FieldSchema(id: "f", name: "Stk", type: "singleLineText", precision: 2)
+        XCTAssertEqual(CellEngine.text(cells["d"]!, field: plain), "1.5")
+    }
+
+    func testLinkedIDsBecomeNames() throws {
+        let cells = try JSONDecoder().decode([String: Cell].self, from: Data(#"{"l":["rec1","rec2","rec3"]}"#.utf8))
+        let link = FieldSchema(id: "l", name: "Hersteller", type: "multipleRecordLinks", linkedTable: "tblH")
+        let text = CellEngine.text(cells["l"]!, field: link, names: ["rec1": "Hettich", "rec2": "Blum"])
+        XCTAssertEqual(text, "Hettich, Blum, rec3")
+    }
+
+    func testNamesReadThePrimaryField() async throws {
+        let http = FakeHttp([(200, #"{"records":[{"id":"rec1","fields":{"fldP":"Hettich"}},{"id":"rec2","fields":{}}]}"#)])
+        let names = try await client(http).names(space: "appBase", table: "tblH", primaryField: "fldP")
+        XCTAssertEqual(names, ["rec1": "Hettich"])
+        XCTAssertTrue(http.script.requests[0].url!.absoluteString.contains("fields%5B%5D=fldP"))
+    }
+
+    func testMetaSchemaAndSpacesDecode() async throws {
+        let tables = #"""
+        {"tables":[{"id":"tbl1","name":"T","primaryFieldId":"fld1",
+          "fields":[{"id":"fld1","name":"Name","type":"singleLineText"},
+                    {"id":"fld2","name":"Preis","type":"currency","options":{"precision":2,"symbol":"E"}},
+                    {"id":"fld3","name":"Link","type":"multipleRecordLinks","options":{"linkedTableId":"tbl9"}}],
+          "views":[{"id":"viw1","name":"Grid","type":"grid"}]}]}
+        """#
+        let http = FakeHttp([
+            (200, #"{"bases":[{"id":"app1","name":"Eins","permissionLevel":"read"}],"offset":"n"}"#),
+            (200, #"{"bases":[{"id":"app2","name":"Zwei","permissionLevel":"create"}]}"#),
+            (200, tables),
+            (200, #"{"id":"usr1","scopes":["data.records:read","schema.bases:read"]}"#),
+        ])
+        let reader = client(http)
+        let spaces = try await reader.spaces()
+        XCTAssertEqual(spaces.map(\.id), ["app1", "app2"])
+        XCTAssertEqual(spaces[1].permission, "create")
+        let schema = try await reader.schema(space: "app1")
+        XCTAssertEqual(schema[0].primaryField, "fld1")
+        XCTAssertEqual(schema[0].fields[1].precision, 2)
+        XCTAssertEqual(schema[0].fields[2].linkedTable, "tbl9")
+        XCTAssertEqual(schema[0].views.map(\.name), ["Grid"])
+        let who = try await reader.whoami()
+        XCTAssertEqual(who.scopes, ["data.records:read", "schema.bases:read"])
+        let urls = http.script.requests.map { $0.url!.absoluteString }
+        XCTAssertEqual(urls[0], "https://api.airtable.com/v0/meta/bases")
+        XCTAssertEqual(urls[1], "https://api.airtable.com/v0/meta/bases?offset=n")
+        XCTAssertEqual(urls[2], "https://api.airtable.com/v0/meta/bases/app1/tables")
+        XCTAssertEqual(urls[3], "https://api.airtable.com/v0/meta/whoami")
+    }
+
+    private func failure(_ http: FakeHttp, meta: Bool) async -> TableFailure? {
+        do {
+            if meta { _ = try await client(http).schema(space: "appBase") } else { _ = try await client(http).rows(space: "appBase", table: "tblT") }
+            return nil
+        } catch { return error as? TableFailure }
+    }
+
+    func testFailuresAreTranslated() async {
+        let permission = #"{"error":{"type":"INVALID_PERMISSIONS_OR_MODEL_NOT_FOUND"}}"#
+        let offline = await failure(FakeHttp(failure: URLError(.notConnectedToInternet)), meta: false)
+        XCTAssertEqual(offline, .offline)
+        let lost = await failure(FakeHttp(failure: URLError(.networkConnectionLost)), meta: false)
+        XCTAssertEqual(lost, .offline)
+        let timeout = await failure(FakeHttp(failure: URLError(.timedOut)), meta: false)
+        XCTAssertEqual(timeout, .offline)
+        let scope = await failure(FakeHttp([(403, permission)]), meta: true)
+        XCTAssertEqual(scope, .scopeMissing("schema.bases:read"))
+        let denied = await failure(FakeHttp([(403, permission)]), meta: false)
+        XCTAssertEqual(denied, .denied)
+        let unauthorized = await failure(FakeHttp([(401, "{}")]), meta: false)
+        XCTAssertEqual(unauthorized, .denied)
+        let missing = await failure(FakeHttp([(404, "{}")]), meta: false)
+        XCTAssertEqual(missing, .notFound)
+        let server = await failure(FakeHttp([(500, "{}")]), meta: false)
+        XCTAssertEqual(server, .http(500))
+        let garbage = await failure(FakeHttp([(200, "nope")]), meta: false)
+        XCTAssertEqual(garbage, .unreadable("RowPage"))
+    }
+
+    func testNotConnectedWithoutCredentialsNeverTouchesTheNetwork() async {
+        let http = FakeHttp()
+        let reader = TableClient(credentials: FakeCredentials(value: nil), http: http, pace: Beat().pace)
+        do {
+            _ = try await reader.spaces()
+            XCTFail("expected failure")
+        } catch { XCTAssertEqual(error as? TableFailure, .notConnected) }
+        XCTAssertTrue(http.script.requests.isEmpty)
+    }
+
+    func testDownloadWritesTheFileWithoutTheToken() async throws {
+        let http = FakeHttp([(200, "BYTES")])
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("airtable-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let ref = AttachmentRef(id: "attA", url: URL(string: "https://v5.airtableusercontent.com/a.png")!, filename: "a.png")
+        let target = folder.appendingPathComponent("Anhang").appendingPathComponent(CellEngine.localName(ref))
+        try await client(http).download(ref, to: target)
+        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), "BYTES")
+        XCTAssertNil(http.script.requests[0].value(forHTTPHeaderField: "Authorization"))
+    }
+
+    func testConnectionCheckWithoutCompanyTableAsksWhoami() async throws {
+        let http = FakeHttp([(200, #"{"id":"usr1","scopes":[]}"#)])
+        let check = ConnectionCheck(http: http, table: "")
+        let base = try await check.check(KeyValues(values: ["base": "appAAAAAAAAAAAAAA", "token": "pat"]))
+        XCTAssertEqual(base, "appAAAAAAAAAAAAAA")
+        XCTAssertEqual(http.script.requests[0].url?.absoluteString, "https://api.airtable.com/v0/meta/whoami")
     }
 }
