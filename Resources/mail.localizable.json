@@ -429,6 +429,10 @@
    "de": "Abgelehnt",
    "en": "Rejected"
   },
+  "mail.hint.mailboxFull": {
+   "de": "Postfach voll",
+   "en": "Mailbox full"
+  },
   "mail.lane.fold": {
    "de": "Postfach falten",
    "en": "Fold mailbox"
@@ -929,6 +933,18 @@
    "de": "Die Anmeldung ist abgelaufen.",
    "en": "Your sign-in has expired."
   },
+  "mail.draft.saveFailed.full": {
+   "de": "Das Postfach ist voll. Der Server nimmt nichts mehr an.",
+   "en": "The mailbox is full. The server accepts nothing more."
+  },
+  "mail.draft.saveFailed.rejected": {
+   "de": "Der Server hat abgelehnt: {1}",
+   "en": "The server refused: {1}"
+  },
+  "mail.draft.saveFailed.refused": {
+   "de": "Der Server hat das Sichern abgelehnt.",
+   "en": "The server refused to save it."
+  },
   "mail.draft.saveFailed.retry": {
    "de": "Erneut sichern",
    "en": "Save Again"
@@ -972,6 +988,14 @@
   "mail.failure.attachment": {
    "de": "Anhang nicht geladen",
    "en": "Couldn’t load attachment"
+  },
+  "mail.failure.sentCopy": {
+   "de": "Gesendet · Kopie nicht in „Gesendet“ abgelegt",
+   "en": "Sent · Copy not filed in Sent"
+  },
+  "mail.failure.sentCopy.full": {
+   "de": "Gesendet · Postfach voll, Kopie nicht abgelegt",
+   "en": "Sent · Mailbox full, copy not filed"
   },
   "mail.failure.thread": {
    "de": "Verlauf nicht geladen",

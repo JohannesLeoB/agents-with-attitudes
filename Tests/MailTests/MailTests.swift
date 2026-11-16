@@ -85,6 +85,7 @@ private final class TransportDouble: MailTransportPort, PurgePort, MirrorPort, E
     let mirrorsDrafts = Locked(false)
     let draftIDs = Locked<[String: String]>([:])
     let sendDraftFailure = Locked<(any Error)?>(nil)
+    let fileSentFailure = Locked<(any Error)?>(nil)
     let senderList = Locked<[Participant]>([])
     let prefix: String
 
@@ -210,6 +211,7 @@ private final class TransportDouble: MailTransportPort, PurgePort, MirrorPort, E
 
     func fileSent(_ draft: Draft, into folderID: String?) async throws {
         try note("fileSent")
+        if let error = fileSentFailure.with({ $0 }) { throw error }
         filed.with { $0.append(folderID) }
     }
     var ranges: [MailboxRange] { mirrorRanges.with { $0 } }
@@ -1847,6 +1849,67 @@ final class MailTests: XCTestCase {
         let outcome = await rig.outbox.send("a", Draft(to: "x@y.de", subject: "s", body: "b"))
         XCTAssertEqual(outcome, .sent)
         XCTAssertEqual(rig.transport.filed.with { $0 }, ["Sent"])
+    }
+
+    func testARefusedUploadIsReadAsAFullMailboxOnlyWhenTheServerSaysSo() async throws {
+        let stream = scriptedServer { tag, line in
+            line.contains("APPEND") ? ["\(tag) NO [OVERQUOTA] Quota exceeded"] : nil
+        }
+        do {
+            _ = try await imapClient(stream).saveDraft(Draft(to: "x@y.de", subject: "s", body: "b"), replacing: nil, into: "Drafts")
+            XCTFail("the server refused the upload")
+        } catch {
+            let reply = MailFailureEngine.classify(error)
+            XCTAssertEqual(reply.kind, .rejected)
+            XCTAssertTrue(DeliveryEngine.mailboxFull(reply.original))
+        }
+        XCTAssertTrue(DeliveryEngine.mailboxFull(MailFailureEngine.classify(MailFailure.serverRejected("NO Quota exceeded")).original))
+        XCTAssertFalse(DeliveryEngine.mailboxFull(MailFailureEngine.classify(MailFailure.serverRejected("NO [CANNOT] not here")).original))
+        XCTAssertFalse(DeliveryEngine.mailboxFull(MailFailureEngine.classify(MailFailure.timeout).original))
+    }
+
+    @MainActor
+    func testAFailedDraftSaveSaysWhyAndAFullMailboxIsCalledFull() async throws {
+        let (rig, state) = try await draftRig(count: 1, separateIDs: false)
+        let fresh = try XCTUnwrap(state.compose())
+        state.edit(fresh) { $0.subject = "Neu" }
+        rig.transport.failure.with { $0 = MailFailure.serverRejected("NO [OVERQUOTA] Quota exceeded") }
+        await state.save(fresh)
+        XCTAssertEqual(state.draft(fresh)?.saveFailureReason, .mailboxFull)
+        rig.transport.failure.with { $0 = MailFailure.serverRejected("NO [CANNOT] not here") }
+        await state.save(fresh)
+        XCTAssertEqual(state.draft(fresh)?.saveFailureReason, .rejected(reply: "NO [CANNOT] not here"))
+        rig.transport.failure.with { $0 = MailFailure.timeout }
+        await state.save(fresh)
+        XCTAssertEqual(state.draft(fresh)?.saveFailureReason, .unreachable)
+        rig.transport.failure.with { $0 = nil }
+        await state.save(fresh)
+        XCTAssertNil(state.draft(fresh)?.saveFailureReason)
+    }
+
+    @MainActor
+    func testAMailWhoseSentCopyIsRefusedStillCountsAsSentAndTheUserIsTold() async throws {
+        let rig = try Rig()
+        rig.transport.folderList.with { $0 = [Folder(id: "INBOX", name: "INBOX", role: .inbox), Folder(id: "Sent", name: "Sent", role: .sent)] }
+        try await rig.mailbox.refreshFolders("a")
+        let state = InboxState(mailbox: rig.mailbox, outbox: rig.outbox, contacts: ContactState(),
+                               autosavePause: .seconds(60), autosaveInterval: .seconds(60))
+        await state.start()
+        rig.transport.fileSentFailure.with { $0 = MailFailure.serverRejected("NO [OVERQUOTA] Quota exceeded") }
+        let full = try XCTUnwrap(state.compose())
+        state.edit(full) { $0.to = "x@y.de"; $0.subject = "s" }
+        await state.send(full)
+        try await wait { state.toast?.kind == .sentCopyFailed(full: true) }
+        XCTAssertEqual(state.toast?.kind, .sentCopyFailed(full: true))
+        XCTAssertTrue(rig.outbox.outbox.isEmpty)
+        XCTAssertTrue(rig.transport.filed.with { $0.isEmpty })
+        rig.transport.fileSentFailure.with { $0 = MailFailure.timeout }
+        let other = try XCTUnwrap(state.compose())
+        state.edit(other) { $0.to = "x@y.de"; $0.subject = "s" }
+        await state.send(other)
+        try await wait { state.toast?.kind == .sentCopyFailed(full: false) }
+        XCTAssertEqual(state.toast?.kind, .sentCopyFailed(full: false))
+        XCTAssertTrue(rig.outbox.outbox.isEmpty)
     }
 
     @MainActor
