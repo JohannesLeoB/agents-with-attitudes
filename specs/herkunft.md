@@ -13,6 +13,8 @@ Daten bleiben ehrlich, egal ob sie von Mensch, KI oder Hersteller kommen.
 - Die App trägt Herkunft mit: woher (Herstellerkatalog, Fotoerfassung, eigene Zählung, Typenschild), wie sicher (gezählt oder geschätzt, Konfidenz), mit welchem Spielraum (± wenn bekannt).
 - Die App zeigt Unsicherheit: Sicherheitspunkt, „ca.“, Karten mit Ja, Ändern, Abbrechen.
 - Alles bleibt umkehrbar: neuer Datensatz statt Überschreiben, zur Seite statt löschen, Rückgängig.
+- Was ein Nutzer mitbringt (Links, Werte, Belege, Altdaten), wird nicht als unerlaubt oder erfunden markiert. Es ist eine Angabe mit Herkunft und Zeitpunkt; ob ein Link heute noch geht, ist eine Auskunft, kein Urteil. Prüfregeln eines Packs urteilen nie über die Herkunft einer Angabe.
+- Erfinden darf nur die erfassende Seite nichts: Was sie nicht weiß, lässt sie leer.
 
 ## Wenn die Welt widerspricht
 
