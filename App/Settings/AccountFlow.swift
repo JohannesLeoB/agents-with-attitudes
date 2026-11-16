@@ -380,8 +380,8 @@ struct AddEditor: View {
         }
         if let failure = flow.failure {
             BlockNotice(kind: .failure, title: appearance.text("settings.add.failed.title"),
-                        text: Text(verbatim: failure.line(appearance)))
-                .help(failure.detail ?? "")
+                        text: Text(verbatim: [failure.line(appearance), failure.detail].compactMap { $0 }.joined(separator: "\n")))
+                .textSelection(.enabled)
         }
     }
 

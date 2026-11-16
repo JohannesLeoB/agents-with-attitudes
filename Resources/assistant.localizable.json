@@ -493,6 +493,14 @@
    "de": "Ich konnte gerade keine Antwort bilden.",
    "en": "I could not form an answer just now."
   },
+  "assistant.engine.cutOff": {
+   "de": "Die Antwort ist an der Längengrenze des Modells abgeschnitten.",
+   "en": "The answer was cut off at the model’s length limit."
+  },
+  "assistant.engine.refused": {
+   "de": "Das Modell hat diese Anfrage abgelehnt.",
+   "en": "The model declined this request."
+  },
   "assistant.engine.noNewData": {
    "de": "Ich konnte dazu keine neuen Daten finden — magst du die Frage anders stellen oder mir mehr Kontext geben?",
    "en": "I could not find any new data on this — would you like to ask differently or give me more context?"
@@ -560,6 +568,10 @@
   "assistant.failure.http": {
    "de": "Die Anfrage ist fehlgeschlagen (Fehler {1}).",
    "en": "The request failed (error {1})."
+  },
+  "assistant.failure.noModel": {
+   "de": "Für diesen Schlüssel nennt der Server kein Modell.",
+   "en": "The server lists no model for this key."
   },
   "assistant.failure.interrupted": {
    "de": "Die Verbindung wurde unterbrochen — bitte erneut versuchen.",

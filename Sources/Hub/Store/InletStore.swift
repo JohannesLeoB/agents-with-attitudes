@@ -124,7 +124,7 @@ public struct IntegrationCatalogStore: IntegrationCatalogPort {
         IntegrationInfo(
             id: "claude", access: .key, companyOwned: false,
             fields: [IntegrationField(id: "key", secret: true),
-                     IntegrationField(id: "model", secret: false, optional: true, fallbackKey: "settings.value.default")],
+                     IntegrationField(id: "model", secret: false, optional: true, fallbackKey: "settings.value.default", picked: true)],
             areas: [], extras: [], listsAccounts: false, providers: ["claude"],
             logo: IntegrationLogo(resource: "claude", kind: .full)),
         IntegrationInfo(

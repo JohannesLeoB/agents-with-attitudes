@@ -57,6 +57,11 @@ public protocol ShapeErrorPort: Error {}
 
 public protocol StatusErrorPort: Error {
     var status: Int { get }
+    var reason: String? { get }
+}
+
+public extension StatusErrorPort {
+    var reason: String? { nil }
 }
 
 public protocol FilesPort: Sendable {

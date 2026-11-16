@@ -77,7 +77,8 @@ struct KeyCheck: ProbePort {
                 let kind = status.kind
                 guard kind != .transient else { throw status }
                 let text = kind == .signIn ? HintEngine.keyRejectedText : HintEngine.keyFailedText
-                let classification = Classification(kind: kind, original: Original(provider: id, status: status.code))
+                let reason = (error as? any StatusErrorPort)?.reason
+                let classification = Classification(kind: kind, original: Original(provider: id, status: status.code, text: reason))
                 return ProbeResult(account: inlet.account, rejection: Hint(
                     text: text, classification: classification, fixIn: .inlet(inlet.id)))
             }
@@ -97,7 +98,7 @@ struct KeyConnection: Sendable {
     let check: any ConnectionCheckPort
 
     var fields: [Field] {
-        info.fields.map { Field(id: $0.id, title: info.fieldKey($0), secret: $0.secret, optional: $0.optional) }
+        info.fields.filter { !$0.picked }.map { Field(id: $0.id, title: info.fieldKey($0), secret: $0.secret, optional: $0.optional) }
     }
 }
 
@@ -117,7 +118,7 @@ public final class ClaudeCredential {
         guard let inlet = setup.inlets.first(where: { $0.provider == Self.provider && $0.state.isConnected }),
               let key = read(inlet.id, "key"), !key.isEmpty else { return nil }
         let model = read(inlet.id, "model") ?? ""
-        return ClaudeKey(apiKey: key, model: model.isEmpty ? ClaudeKey.defaultModel : model, isModelChosen: !model.isEmpty)
+        return ClaudeKey(apiKey: key, model: model.isEmpty ? nil : model)
     }
 
     private func read(_ inlet: Inlet.ID, _ name: String) -> String? {

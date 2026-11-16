@@ -5,25 +5,13 @@ public struct ChatRequest: Sendable {
     var messages: [Message]
     var system: String
     var tools: [ToolDefinition]
-    var maxTokens: Int
-    var model: String?
     var sharesFiles: Bool
-    var keepsModel: Bool
 
-    init(messages: [Message], system: String, tools: [ToolDefinition] = [], maxTokens: Int, model: String? = nil,
-         sharesFiles: Bool = false, keepsModel: Bool = false) {
+    init(messages: [Message], system: String, tools: [ToolDefinition] = [], sharesFiles: Bool = false) {
         self.messages = messages
         self.system = system
         self.tools = tools
-        self.maxTokens = maxTokens
-        self.model = model
         self.sharesFiles = sharesFiles
-        self.keepsModel = keepsModel
-    }
-
-    func model(for key: ClaudeKey) -> String {
-        if keepsModel, let model { return model }
-        return key.model(routed: model)
     }
 }
 
@@ -32,12 +20,14 @@ public struct Reply: Sendable, Equatable {
     let toolUses: [ToolUse]
     let stopReason: String?
     public let usage: TokenUsage?
+    let model: String?
 
-    init(text: String, toolUses: [ToolUse], stopReason: String?, usage: TokenUsage? = nil) {
+    init(text: String, toolUses: [ToolUse], stopReason: String?, usage: TokenUsage? = nil, model: String? = nil) {
         self.text = text
         self.toolUses = toolUses
         self.stopReason = stopReason
         self.usage = usage
+        self.model = model
     }
 }
 
@@ -146,7 +136,7 @@ struct SystemBlock: Encodable, Equatable {
 struct WirePayload: Encodable {
     var model: String
     var maxTokens: Int
-    var system: [SystemBlock]
+    var system: [SystemBlock]?
     var messages: [WireMessage]
     var tools: [ToolDefinition]?
     var stream: Bool?
@@ -205,30 +195,6 @@ enum JSONValue: Codable, Sendable, Equatable {
         case .null, .array, .object:
             return nil
         }
-    }
-}
-
-public enum ClaudeModelChoice: String, CaseIterable, Sendable {
-    case standard
-    case sonnet
-    case haiku
-    case opus
-
-    public var id: String? {
-        switch self {
-        case .standard: nil
-        case .sonnet: ModelRouter.sonnet
-        case .haiku: ModelRouter.haiku
-        case .opus: ModelRouter.opus
-        }
-    }
-
-    public var key: String {
-        self == .standard ? "settings.value.default" : "settings.model." + rawValue
-    }
-
-    public static func stored(_ id: String?) -> ClaudeModelChoice {
-        allCases.first { $0.id != nil && $0.id == id } ?? .standard
     }
 }
 

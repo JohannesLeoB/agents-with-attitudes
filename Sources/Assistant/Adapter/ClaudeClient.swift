@@ -12,44 +12,55 @@ public struct ClaudeClient: ConversationPort {
     private let attachments: AttachmentStore?
     private let baseURL: URL
     private let usage: (any UsagePort)?
+    private let models: any ModelPort
+    private let wait: @Sendable (Int) async throws -> Void
 
     public init(keys: any KeyPort, http: any HttpPort, attachments: AttachmentStore? = nil,
-                baseURL: URL = ClaudeClient.endpoint, usage: (any UsagePort)? = nil) {
+                baseURL: URL = ClaudeClient.endpoint, usage: (any UsagePort)? = nil, models: (any ModelPort)? = nil,
+                wait: @escaping @Sendable (Int) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
         self.usage = usage
         self.keys = keys
         self.http = http
         self.attachments = attachments
         self.baseURL = baseURL
+        self.models = models ?? ServerModels(http: http)
+        self.wait = wait
     }
 
     public func respond(_ request: ChatRequest) async throws -> Reply {
-        guard let key = await keys.claudeKey() else { throw ClaudeFailure.notConnected }
-        let urlRequest = try build(request, key: key, stream: false)
-        let (data, response) = try await http.data(for: urlRequest)
-        guard let status = response as? HTTPURLResponse else { throw ClaudeFailure.invalidResponse }
-        guard (200...299).contains(status.statusCode) else { throw Self.failure(status: status.statusCode, response: status) }
-        let reply = try Self.parse(data)
-        if let used = reply.usage { usage?.book(used, model: request.model(for: key), at: Date()) }
-        return reply
+        let (key, target) = try await prepare()
+        let urlRequest = try build(request, key: key, target: target, stream: false)
+        var retried = false
+        while true {
+            let (data, response) = try await http.data(for: urlRequest)
+            guard let status = response as? HTTPURLResponse else { throw ClaudeFailure.invalidResponse }
+            if (200...299).contains(status.statusCode) {
+                let reply = try Self.parse(data)
+                if let used = reply.usage { usage?.book(used, model: target.id, at: Date()) }
+                return reply
+            }
+            guard retried == false, let delay = Self.retryDelay(status) else {
+                throw Self.failure(status: status.statusCode, response: status)
+            }
+            retried = true
+            try await wait(delay)
+        }
     }
 
-    public func stream(_ request: ChatRequest) -> AsyncThrowingStream<String, any Error> {
+    public func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
-                    guard let key = await keys.claudeKey() else { throw ClaudeFailure.notConnected }
-                    let urlRequest = try build(request, key: key, stream: true)
-                    let (lines, response) = try await http.lines(for: urlRequest)
-                    guard let status = response as? HTTPURLResponse else { throw ClaudeFailure.invalidResponse }
-                    guard (200...299).contains(status.statusCode) else {
-                        throw Self.failure(status: status.statusCode, response: status)
-                    }
+                    let (key, target) = try await prepare()
+                    let urlRequest = try build(request, key: key, target: target, stream: true)
+                    let lines = try await openStream(urlRequest)
                     var counted: TokenUsage?
                     for try await line in lines {
-                        if let delta = try Self.delta(from: line) { continuation.yield(delta) }
+                        if let delta = try Self.delta(from: line) { continuation.yield(.text(delta)) }
+                        if let reason = Self.stopReason(from: line) { continuation.yield(.stop(reason)) }
                         counted = Self.streamUsage(from: line, merging: counted)
                     }
-                    if let counted { usage?.book(counted, model: request.model(for: key), at: Date()) }
+                    if let counted { usage?.book(counted, model: target.id, at: Date()) }
                     continuation.finish()
                 } catch {
                     continuation.finish(throwing: error)
@@ -59,15 +70,42 @@ public struct ClaudeClient: ConversationPort {
         }
     }
 
-    func build(_ request: ChatRequest, key: ClaudeKey, stream: Bool) throws -> URLRequest {
+    private func prepare() async throws -> (ClaudeKey, ModelTarget) {
+        guard let key = await keys.claudeKey() else { throw ClaudeFailure.notConnected }
+        let list = try await models.models(apiKey: key.apiKey, fresh: false)
+        guard let target = ModelRule.target(chosen: key.model, in: list) else { throw ClaudeFailure.noModel }
+        return (key, target)
+    }
+
+    private func openStream(_ urlRequest: URLRequest) async throws -> AsyncThrowingStream<String, any Error> {
+        var retried = false
+        while true {
+            let (lines, response) = try await http.lines(for: urlRequest)
+            guard let status = response as? HTTPURLResponse else { throw ClaudeFailure.invalidResponse }
+            if (200...299).contains(status.statusCode) { return lines }
+            guard retried == false, let delay = Self.retryDelay(status) else {
+                throw Self.failure(status: status.statusCode, response: status)
+            }
+            retried = true
+            try await wait(delay)
+        }
+    }
+
+    static func retryDelay(_ response: HTTPURLResponse) -> Int? {
+        guard response.statusCode == 429 || response.statusCode == 529 else { return nil }
+        return response.value(forHTTPHeaderField: "retry-after").flatMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+    }
+
+    func build(_ request: ChatRequest, key: ClaudeKey, target: ModelTarget, stream: Bool) throws -> URLRequest {
         var tools = request.tools
         if var last = tools.popLast() {
             last.cacheControl = CacheControl()
             tools.append(last)
         }
+        let system = Self.systemBlocks(from: request.system)
         let payload = WirePayload(
-            model: request.model(for: key), maxTokens: request.maxTokens,
-            system: Self.systemBlocks(from: request.system),
+            model: target.id, maxTokens: target.maxTokens,
+            system: system.isEmpty ? nil : system,
             messages: Self.sanitize(wire(request.messages, sharesFiles: request.sharesFiles)),
             tools: tools.isEmpty ? nil : tools,
             stream: stream ? true : nil)
@@ -181,9 +219,14 @@ public struct ClaudeClient: ConversationPort {
     static func systemBlocks(from system: String) -> [SystemBlock] {
         let parts = system.components(separatedBy: Grounding.volatileMarker)
         guard parts.count == 2, parts[1].isEmpty == false else {
-            return [SystemBlock(text: system, cacheControl: CacheControl())]
+            return blank(system) ? [] : [SystemBlock(text: system, cacheControl: CacheControl())]
         }
+        guard blank(parts[0]) == false else { return [SystemBlock(text: parts[1], cacheControl: nil)] }
         return [SystemBlock(text: parts[0], cacheControl: CacheControl()), SystemBlock(text: parts[1], cacheControl: nil)]
+    }
+
+    private static func blank(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     static func usage(_ object: [String: Any]) -> TokenUsage? {
@@ -230,7 +273,14 @@ public struct ClaudeClient: ConversationPort {
             }
         }
         return Reply(text: texts.joined(separator: "\n\n"), toolUses: toolUses,
-                     stopReason: object["stop_reason"] as? String, usage: usage(object))
+                     stopReason: object["stop_reason"] as? String, usage: usage(object), model: object["model"] as? String)
+    }
+
+    static func stopReason(from line: String) -> String? {
+        guard line.hasPrefix("data: "), let data = String(line.dropFirst(6)).data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              object["type"] as? String == "message_delta" else { return nil }
+        return (object["delta"] as? [String: Any])?["stop_reason"] as? String
     }
 
     static func delta(from line: String) throws -> String? {
@@ -255,49 +305,23 @@ public struct ClaudeClient: ConversationPort {
 }
 
 public struct ClaudeCheck: ConnectionCheckPort {
-    static let probeText = "."
-    static let probeTokens = 1
-    static let overloadedStatus = 529
-    static let rateLimitedStatus = 429
+    private let models: any ModelPort
 
-    private let http: any HttpPort
-
-    public init(http: any HttpPort) {
-        self.http = http
+    public init(models: any ModelPort) {
+        self.models = models
     }
 
     public var integration: String { "claude" }
 
     public func check(_ values: KeyValues) async throws -> String? {
-        let model = values["model"].isEmpty ? ClaudeKey.defaultModel : values["model"]
-        let client = ClaudeClient(keys: HeldKey(key: ClaudeKey(apiKey: values["key"], model: model)), http: http)
-        let request = ChatRequest(messages: [Message.text(Self.probeText, role: .user)], system: "", maxTokens: Self.probeTokens, model: model)
+        let list: [ClaudeModel]
         do {
-            _ = try await client.respond(request)
-        } catch let failure as ClaudeFailure {
-            throw Self.translate(failure)
+            list = try await models.models(apiKey: values["key"], fresh: true)
+        } catch ClaudeFailure.decodingFailed, ClaudeFailure.invalidResponse {
+            throw ShapeFailure()
         }
+        guard list.isEmpty == false else { throw ShapeFailure() }
         return nil
-    }
-
-    static func translate(_ failure: ClaudeFailure) -> any Error {
-        switch failure {
-        case .httpError(let code): StatusFailure(status: code)
-        case .rateLimited: StatusFailure(status: rateLimitedStatus)
-        case .overloaded: StatusFailure(status: overloadedStatus)
-        case .invalidResponse, .decodingFailed, .streamInterrupted: ShapeFailure()
-        case .notConnected: failure
-        }
-    }
-
-    private struct HeldKey: KeyPort {
-        let key: ClaudeKey
-
-        func claudeKey() async -> ClaudeKey? { key }
-    }
-
-    private struct StatusFailure: StatusErrorPort {
-        let status: Int
     }
 
     private struct ShapeFailure: ShapeErrorPort {}
