@@ -3,11 +3,13 @@ import Assistant
 import Stash
 
 final class StashStockAdapter: StashStockPort, @unchecked Sendable {
-    let host: StashHost
+    let shelf: StashShelf
 
-    init(host: StashHost) {
-        self.host = host
+    init(shelf: StashShelf) {
+        self.shelf = shelf
     }
+
+    @MainActor private var host: StashHost { shelf.current }
 
     func search(_ query: String, limit: Int) async -> [StockLine] {
         await MainActor.run { host.snapshots(matching: query, limit: limit).map(Self.line) }

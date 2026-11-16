@@ -328,6 +328,26 @@
   "app.stash.lane.trailing": {
    "de": "Detail",
    "en": "Detail"
+  },
+  "stash.deck.hide": {
+   "de": "Datensätze ausblenden",
+   "en": "Hide datasets"
+  },
+  "stash.deck.menu": {
+   "de": "Datensatz",
+   "en": "Dataset"
+  },
+  "stash.deck.newDataset": {
+   "de": "Neuer Datensatz",
+   "en": "New dataset"
+  },
+  "stash.deck.newItem": {
+   "de": "Neuer Artikel",
+   "en": "New item"
+  },
+  "stash.deck.show": {
+   "de": "Datensätze zeigen",
+   "en": "Show datasets"
   }
  }
 }

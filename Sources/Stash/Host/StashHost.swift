@@ -6,9 +6,16 @@ import UniformTypeIdentifiers
 @MainActor
 public final class StashHost {
     public let container: ModelContainer
+    public let dataset: StashDataset
     let app = AppState()
 
-    public init() throws {
+    public convenience init() throws {
+        try self.init(dataset: .first)
+    }
+
+    public init(dataset: StashDataset) throws {
+        self.dataset = dataset
+        let storeURL = AppPaths.supportDir.appendingPathComponent(dataset.store)
         StashSettings.migrate()
         DiagnosticsRelay.shared.attach(DiagnosticsStore(url: AppPaths.diagnosticsURL))
         let state = app
@@ -18,11 +25,11 @@ public final class StashHost {
         let schema = Schema([Item.self, Relation.self, StockEntry.self, Attachment.self, BomLine.self,
                               Basket.self, BasketLine.self, Checkout.self, CheckoutLine.self,
                          Project.self, ProjectLine.self])
-        let configuration = ModelConfiguration(schema: schema, url: AppPaths.storeURL, cloudKitDatabase: .none)
-        let rescued = EntityRescueStore.read(storeURL: AppPaths.storeURL)
+        let configuration = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
+        let rescued = EntityRescueStore.read(storeURL: storeURL)
         container = try ModelContainer(for: schema, configurations: [configuration])
         EntityRescueStore.restore(rescued, into: container.mainContext)
-        InventoryStore.seedIfNeeded(container.mainContext)
+        if dataset.id == StashDataset.first.id { InventoryStore.seedIfNeeded(container.mainContext) }
     }
 
     public var context: ModelContext { container.mainContext }
@@ -33,7 +40,14 @@ public final class StashHost {
 
     public func trailing() -> AnyView { AnyView(StashTrailing().environment(app).modelContainer(container)) }
 
-    public var title: String { "DIY Stash" }
+    public var title: String { dataset.name }
+
+    public func addItem() {
+        let items = (try? context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)]))) ?? []
+        var filter = SidebarFilter.all
+        if case .items(let current) = app.workspace { filter = current }
+        ItemActions.add(items: items, filter: filter, context: context, app: app)
+    }
 
     public var supportDirectory: URL { AppPaths.supportDir }
 

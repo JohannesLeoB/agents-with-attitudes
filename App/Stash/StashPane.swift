@@ -5,21 +5,27 @@ import SwiftUI
 
 @MainActor
 struct StashPane: Pane {
-    let host: StashHost
+    let shelf: StashShelf
 
     func title(_ lane: LaneKind) -> PaneTitle? {
         switch lane {
-        case .leading: .key("app.stash.lane.leading")
+        case .leading: .verbatim(shelf.dataset.name)
         case .center: .key("app.stash.lane.center")
         case .trailing: .key("app.stash.lane.trailing")
         }
     }
 
     func content(_ lane: LaneKind) -> AnyView {
+        let host = shelf.current
+        let id = shelf.dataset.id
         switch lane {
-        case .leading: host.leading()
-        case .center: host.center()
-        case .trailing: host.trailing()
+        case .leading:
+            return AnyView(VStack(spacing: 0) {
+                host.leading().id(id)
+                DatasetDeck(shelf: shelf)
+            })
+        case .center: return AnyView(host.center().id(id))
+        case .trailing: return AnyView(host.trailing().id(id))
         }
     }
 }

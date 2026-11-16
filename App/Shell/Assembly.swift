@@ -42,7 +42,7 @@ final class Assembly {
     let conversationEngine: ConversationEngine
     let conversation: ChatState
     let shelf: ToolShelf
-    let stash: StashHost?
+    let stash: StashShelf?
 
     init(openBrowser: @escaping @Sendable (URL) async -> Bool) throws {
         let directory = DatabaseStore.directory()
@@ -105,7 +105,7 @@ final class Assembly {
         let usageStore = ClaudeUsageStore(database: database)
         let claudeKeys = ClaudeKeyStore(credential: credential)
         let claude = ClaudeClient(keys: claudeKeys, http: http, attachments: attachments, usage: usageStore, models: models)
-        let stash = try? StashHost()
+        let stash = try? StashShelf()
         self.stash = stash
         let chatStore = ChatStore(database: database, userID: person.id)
         let shelf = ToolShelf(
@@ -113,8 +113,8 @@ final class Assembly {
             notes: NoteStore(database: database, userID: person.id), todos: TodoStore(database: database, userID: person.id),
             journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text), receipts: receipts,
             learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
-            personID: person.id, stock: stash.map(StashStockAdapter.init),
-            stockFiles: StockFileStore(root: stash?.supportDirectory ?? directory),
+            personID: person.id, stock: stash.map { StashStockAdapter(shelf: $0) },
+            stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
             anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
         self.directory = directory
@@ -136,7 +136,7 @@ final class Assembly {
             memory: MemoryStore(database: database, userID: person.id), log: IntegrationLogStore(database: database))
         self.conversationEngine = conversationEngine
         conversation = ChatState(chat: chatStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
-                                 usage: UsageState(store: usageStore), stock: stash.map(StashStockAdapter.init),
+                                 usage: UsageState(store: usageStore), stock: stash.map { StashStockAdapter(shelf: $0) },
                                  models: ModelChoiceState(port: models, keys: claudeKeys))
         refreshContacts()
     }

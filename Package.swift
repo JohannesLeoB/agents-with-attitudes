@@ -120,6 +120,7 @@ let package = Package(
             swiftSettings: strict
         ),
         .testTarget(name: "CoreTests", dependencies: ["Core"], path: "Tests/CoreTests", swiftSettings: strict),
+        .testTarget(name: "StashTests", dependencies: ["Stash"], path: "Tests/StashTests", swiftSettings: strict),
         .testTarget(name: "DesignTests", dependencies: ["Design"], path: "Tests/DesignTests", swiftSettings: strict),
         .testTarget(name: "ShellTests", dependencies: ["Shell", "Core"], path: "Tests/ShellTests", swiftSettings: strict),
         .testTarget(

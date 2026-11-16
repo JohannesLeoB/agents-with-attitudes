@@ -45,7 +45,7 @@ final class AppSession {
         shelved = connectedInlets
         panes["mail"] = InboxPane(session: self)
         panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk)
-        if let host = assembly.stash { panes["stash"] = StashPane(host: host) }
+        if let shelf = assembly.stash { panes["stash"] = StashPane(shelf: shelf) }
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         lock.launch()
     }
@@ -85,7 +85,7 @@ final class AppSession {
     }
 
     func assistantClosed() {
-        (panes["stash"] as? StashPane)?.host.clearPicked()
+        (panes["stash"] as? StashPane)?.shelf.current.clearPicked()
     }
 
     func toastArrived(_ source: ToastSource) {
