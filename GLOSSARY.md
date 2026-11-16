@@ -28,6 +28,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_earth | Ordner des Nutzers für seine Dateien: Eingang, Kassetten, Projekte, Vorlagen, Ausgang. Im Finder sichtbar, ohne Cloud | „Dateiordner“ | Lesezeichen über `FolderAccess` | Idee · [Spec](specs/alfa_earth.md) |
 | alfa_can_inventory | Fähigkeit Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen. Kommt aus einem Pack | – | – | Idee · [Spec](specs/pack.md) |
 | alfa_alcatraz | der Bereich der App im Schlüsselbund von macOS für Schlüssel, Zugänge und Firmenschlüssel, dazu die Karte, die ihn zeigt. Kein eigener Tresor | „Schlüssel-Inventar“ (soll „alfa_alcatraz“) | `KeychainPort`, `KeychainStore` | läuft (Schlüsselbund), Idee (Karte) · [Spec](specs/alfa_alcatraz.md) |
+| alfa_os als Stecker | die App bietet ihre Datensätze, Kassetten und Packs als MCP-Server an, damit Claude-Werkzeuge mit ihnen arbeiten | – | – | Idee |
 
 ## Dinge in der App
 
@@ -37,10 +38,10 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Bauart | fertige Zusammenstellung aus Bausteinen, etwa „Stash“; Bereiche sind Instanzen davon | – | Feld `kind` in `Resources/apps.json` | Idee |
 | Datensatz | ganze Sammlung in einem Bereich, mit eigenem Speicher | Name im Stapel | `StashDataset`, `StashShelf` (soll `Dataset`) | im Bau |
 | Stapel | Wechsel unten links, wie die Konten in Mail | – | `CardDeck` in `Sources/Chrome` | im Bau |
-| Artikel, Eintrag, Zeile | eine Zeile einer Tabelle | „Artikel“ | `Record` (heute `Item`) | im Bau |
-| Spalte, Angabe | Feld einer Tabelle | Spaltenname | `Field` | im Bau |
-| Gruppe, Box, Korb, Kategorie, Container, Projekt, Zusammenstellung | benannte Menge von Zeilen | „Korb“, „Kategorie“, „Container“, „Projekte“ | `Group` (heute `Basket`, `MainCategory`, `Project`) | im Bau |
-| smarte Liste | Gruppe nach Regel | – | `Group` nach Regel | Idee |
+| Artikel, Eintrag, Zeile | eine Zeile einer Tabelle | „Artikel“ | `Entry` (heute `Item`) | im Bau |
+| Spalte, Angabe | Feld einer Tabelle | Spaltenname | `Column` | im Bau |
+| Gruppe, Box, Korb, Kategorie, Container, Projekt, Zusammenstellung | benannte Menge von Zeilen | „Korb“, „Kategorie“, „Container“, „Projekte“ | `Album` (heute `Basket`, `MainCategory`, `Project`) | im Bau |
+| smarte Liste | Gruppe nach Regel | – | `Album` nach Regel | Idee |
 | Bahn, Spalte im Fenster | Spalte im Fenster | Bahntitel, etwa „Bestand“, „Detail“ | `Lane` (`leading`, `center`, `trailing`) | läuft |
 | Ansichtsbereich, Vollansicht | ein Bereich im Fenster | Bereichsname, etwa „Mail“ | `Area`, Menüpunkt `AppEntry` | läuft |
 | Hülle | Fensterrahmen mit Blob und Bahnen | – | `Shell` | läuft |
@@ -119,8 +120,10 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Wörter | Problem | Vorschlag |
 |---|---|---|
 | Stash · DIY Stash · Dataset · `Stash…` · `StashDataset` | ein Ding, fünf Namen | App „DIY Stash“, Code `Dataset` |
-| Artikel · `Item` · `Record` | `Item` auch in Mail und Aufgaben | Code `Record` nur im Stash |
-| Korb · Kategorie · Projekt | drei Typen für eine Sache | Code `Group` |
+| Artikel · `Item` · `Record` · `Entry` | `Item` auch in Mail und Aufgaben; `Record` gibt es schon in GRDB und Airtable | Code `Entry` |
+| Korb · Kategorie · Projekt | drei Typen für eine Sache; `Group` ist schon ein Baustein von SwiftUI | Code `Album`, wie bei Fotos von Hand oder als intelligentes Album nach Regel |
+| Spalte · `Field` · `Column` | `Field` gibt es schon im Hub | Code `Column` |
+| Gespeicherte Namen (`DIYStash/`, `DIYStash.store`, Präfix im Schlüsselbund, App-Kennung) | weichen vom Glossar ab | bleiben, sind Hausnummern; Code nennt sie an genau einer Stelle |
 | `Offer` | Steckdose im Hub und Angebot an Kunden in `Sources/Integrations/Google` | Kundenangebot umbenennen |
 | Katalog | Lieferantenkatalog (alfa_data) und Gruppe mit Cover (Entwurf Galerie) | „Katalog“ nur für Lieferantenkataloge; das Cover gehört zur Gruppe |
 | Kassette · Kapsel | ein Ding, zwei Namen | „Kassette“ |
