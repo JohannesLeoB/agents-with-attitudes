@@ -3,12 +3,11 @@ import AppKit
 
 @MainActor
 enum AttachmentStore {
-    static var dir: URL = folder("Attachments")
+    static var dir: URL = prepared(AppPaths.supportDir.appendingPathComponent("Attachments", isDirectory: true))
 
-    static func use(_ dataset: StashDataset) { dir = folder(dataset.attachments) }
+    static func use(_ dataset: StashDataset, root: URL) { dir = prepared(StashSpace.folders(for: dataset, in: root).attachments) }
 
-    private static func folder(_ name: String) -> URL {
-        let dir = AppPaths.supportDir.appendingPathComponent(name, isDirectory: true)
+    private static func prepared(_ dir: URL) -> URL {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }

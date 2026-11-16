@@ -46,13 +46,174 @@ final class StashTests: XCTestCase {
         try FileManager.default.createDirectory(at: root.appendingPathComponent(other.images), withIntermediateDirectories: true)
         try Data("a".utf8).write(to: root.appendingPathComponent(other.store))
         try Data("b".utf8).write(to: root.appendingPathComponent(StashDataset.first.store))
+        let profile = StashSpace.folders(for: other, in: root).profile
+        try FileManager.default.createDirectory(at: profile.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: profile)
+        let sync = StashSpace.sync(for: other, in: root)
+        try FileManager.default.createDirectory(at: sync, withIntermediateDirectories: true)
+        try Data("c".utf8).write(to: sync.appendingPathComponent("stand.json"))
         DatasetStore.shelve(other, in: root)
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(other.store).path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: profile.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: sync.path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent(StashDataset.first.store).path))
         let aside = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Entfernt").path)
         XCTAssertEqual(aside.count, 1)
-        let moved = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Entfernt").appendingPathComponent(aside[0]).path)
-        XCTAssertEqual(Set(moved), [other.store, other.images])
+        let shelf = root.appendingPathComponent("Entfernt").appendingPathComponent(aside[0])
+        let moved = try FileManager.default.contentsOfDirectory(atPath: shelf.path)
+        XCTAssertEqual(Set(moved), [other.store, other.images, "Profile", "Abgleich"])
+        XCTAssertEqual(try Data(contentsOf: shelf.appendingPathComponent("Profile/\(other.id).json")), Data("{}".utf8))
+        XCTAssertEqual(try Data(contentsOf: shelf.appendingPathComponent("Abgleich/\(other.id)/stand.json")), Data("c".utf8))
+    }
+
+    func testTheDIYSpaceKeepsEveryStoredPathAndKey() {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("DIYStash", isDirectory: true).standardizedFileURL.path
+        let space = StashSpace.diy
+        let folders = space.folders(for: space.first)
+        XCTAssertEqual(space.root.standardizedFileURL.path, base)
+        XCTAssertEqual(space.first, StashDataset.first)
+        XCTAssertEqual(space.currentKey, "stash.dataset.current")
+        XCTAssertEqual(DatasetStore.live(space).url.standardizedFileURL.path, base + "/datasets.json")
+        XCTAssertEqual(DatasetStore.live(space).first, StashDataset.first)
+        XCTAssertEqual(space.store(for: space.first).standardizedFileURL.path, base + "/DIYStash.store")
+        XCTAssertEqual(folders.images.standardizedFileURL.path, base + "/Images")
+        XCTAssertEqual(folders.attachments.standardizedFileURL.path, base + "/Attachments")
+        XCTAssertEqual(folders.profile.standardizedFileURL.path, base + "/Profile/main.json")
+        XCTAssertEqual(space.diagnostics.standardizedFileURL.path, base + "/Diagnostics/journal.jsonl")
+        XCTAssertTrue(space.isDIY)
+    }
+
+    func testABrokenEntryKeepsTheOthersAndTheFileIsBackedUpBeforeTheNextWrite() throws {
+        let store = temporaryStore()
+        let text = #"[{"id":"main","name":"Werkstatt","mark":"WS","store":"anders.store"},{"id":"a1","name":"Muster","mark":"M","store":"Datensatz-a1.store"},{"id":"b2","name":"Kaputt"},7]"#
+        try Data(text.utf8).write(to: store.url)
+        let loaded = store.load()
+        XCTAssertEqual(loaded.map(\.id), ["main", "a1"])
+        XCTAssertEqual(loaded.first?.name, "Werkstatt")
+        XCTAssertEqual(loaded.first?.mark, "WS")
+        XCTAssertEqual(loaded.first?.store, StashDataset.first.store)
+        store.save(loaded)
+        let folder = store.url.deletingLastPathComponent()
+        let aside = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("datasets.json.kaputt-") }
+        XCTAssertEqual(aside.count, 1)
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(aside[0])), Data(text.utf8))
+        XCTAssertEqual(store.load(), loaded)
+        store.save(loaded)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("datasets.json.kaputt-") }.count, 1)
+    }
+
+    func testAnUnreadableFileIsBackedUpAndNeverSilentlyReplaced() throws {
+        let store = temporaryStore()
+        try Data("{ kaputt".utf8).write(to: store.url)
+        XCTAssertEqual(store.load(), [StashDataset.first])
+        store.save([StashDataset.first])
+        let folder = store.url.deletingLastPathComponent()
+        let aside = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("datasets.json.kaputt-") }
+        XCTAssertEqual(aside.count, 1)
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(aside[0])), Data("{ kaputt".utf8))
+    }
+
+    func testReviewCountsOnlyUnsecuredQuantitiesAndLowConfidence() {
+        let imported = Item(position: 1)
+        imported.clearDefaults()
+        let estimated = Item(position: 2)
+        estimated.quantityConfirmed = "Nein (geschätzt)"
+        let unsure = Item(position: 3)
+        unsure.confidence = "niedrig"
+        let both = Item(position: 4)
+        both.quantityConfirmed = "Nein"
+        both.confidence = "niedrig"
+        let sure = Item(position: 5)
+        XCTAssertEqual(imported.quantityConfirmed, "")
+        XCTAssertEqual(SignalEngine.review([imported]), 0)
+        XCTAssertEqual(SignalEngine.review([imported, estimated, unsure, both, sure]), 3)
+    }
+
+    func testSignalsSurviveAWriteAndARead() throws {
+        let folder = try scratchFolder()
+        let store = SignalStore(url: folder.appendingPathComponent("signals.json"))
+        XCTAssertEqual(store.load(), [:])
+        let signals = ["main": DatasetSignal(review: 3), "a1": DatasetSignal(failure: "Speichern fehlgeschlagen")]
+        store.save(signals)
+        XCTAssertEqual(store.load(), signals)
+        XCTAssertTrue(signals.values.allSatisfy(\.alert))
+        XCTAssertFalse(DatasetSignal().alert)
+        let text = try String(contentsOf: store.url, encoding: .utf8)
+        XCTAssertFalse(text.contains("alert"))
+        try Data(#"{"main":{"review":2},"x":"kaputt"}"#.utf8).write(to: store.url)
+        XCTAssertEqual(store.load(), ["main": DatasetSignal(review: 2)])
+    }
+
+    @MainActor
+    func testAnAreaKeepsEverythingUnderItsRootAndCarriesItsSignals() throws {
+        let folder = try scratchFolder()
+        let suite = "alfa.test." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let space = StashSpace.area(id: "stash-0a1b2c3d", title: "Teppichlager", mark: "TL", in: folder)
+        XCTAssertEqual(space.root, folder.appendingPathComponent("stash-0a1b2c3d", isDirectory: true))
+        XCTAssertEqual(space.first.id, "first")
+        XCTAssertEqual(space.first.store, "Stash.store")
+        XCTAssertEqual(space.currentKey, "stash.dataset.current.stash-0a1b2c3d")
+        XCTAssertFalse(space.isDIY)
+        let shelf = try StashShelf(space: space, defaults: defaults)
+        XCTAssertEqual(shelf.datasets, [space.first])
+        XCTAssertEqual(shelf.first.root, space.root)
+        let made = try XCTUnwrap(shelf.create(name: "Muster"))
+        XCTAssertEqual(defaults.string(forKey: space.currentKey), made.id)
+        let root = space.root.standardizedFileURL.path
+        for path in ["datasets.json", "Stash.store", made.store] {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: space.root.appendingPathComponent(path).path), path)
+        }
+        let folders = shelf.folders(for: made)
+        for url in [folders.images, folders.attachments, folders.profile, shelf.current.supportDirectory, space.diagnostics] {
+            XCTAssertTrue(url.standardizedFileURL.path.hasPrefix(root), url.path)
+        }
+        shelf.current.app.review = 2
+        XCTAssertTrue(shelf.alerting(made.id))
+        XCTAssertEqual(shelf.hint(made.id), "2 zu prüfen")
+        XCTAssertEqual(shelf.alerts, 1)
+        shelf.choose(space.first.id)
+        shelf.current.app.failure = "Speichern fehlgeschlagen"
+        XCTAssertEqual(shelf.alerts, 2)
+        XCTAssertEqual(SignalStore(url: space.signalsFile).load()[space.first.id]?.failure, "Speichern fehlgeschlagen")
+        shelf.choose(made.id)
+        shelf.choose(space.first.id)
+        XCTAssertFalse(shelf.alerting(space.first.id))
+        XCTAssertEqual(SignalStore(url: space.signalsFile).load(), [made.id: DatasetSignal(review: 2)])
+        XCTAssertEqual(DatasetStore.live(space).load().map(\.id), [space.first.id, made.id])
+        shelf.remove(made.id)
+        XCTAssertEqual(shelf.datasets, [space.first])
+        XCTAssertFalse(shelf.alerting(made.id))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: space.root.appendingPathComponent(made.store).path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: space.root.appendingPathComponent("Entfernt").path))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["stash-0a1b2c3d"])
+        XCTAssertTrue(StashShelf.shelve(space))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: space.root.path))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent("Entfernt").path).count, 1)
+    }
+
+    @MainActor
+    func testFillingAnEmptyAreaReadsIntoItsFirstDatasetAndLaterSourcesBecomeNewDatasets() throws {
+        let folder = try scratchFolder()
+        let suite = "alfa.test." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let space = StashSpace.area(id: "stash-9f8e7d6c", title: "Seifen", mark: "S", in: folder)
+        let shelf = try StashShelf(space: space, defaults: defaults)
+        let table = try XCTUnwrap(table("Pos;Name\n1;Lavendel\n2;Rose\n"))
+        let inventory = SourceInventory(name: "Seifenkiste", tables: [table])
+        let mapping = StashShelf.suggest(table, in: inventory, packs: [])
+        let filled = try XCTUnwrap(shelf.fill(from: inventory, table: table, mapping: mapping))
+        XCTAssertEqual(filled.entries, 2)
+        XCTAssertEqual(shelf.datasets.map(\.id), [space.first.id])
+        XCTAssertEqual(try shelf.first.context.fetchCount(FetchDescriptor<Item>()), 2)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: shelf.folders(for: space.first).profile.path))
+        _ = try XCTUnwrap(shelf.fill(from: inventory, table: table, mapping: mapping))
+        XCTAssertEqual(shelf.datasets.count, 2)
+        XCTAssertEqual(shelf.datasets.last?.name, "Seifenkiste")
+        XCTAssertEqual(try shelf.first.context.fetchCount(FetchDescriptor<Item>()), 2)
     }
 
     private func scratchFolder() throws -> URL {
@@ -108,13 +269,10 @@ final class StashTests: XCTestCase {
         let first = images.appendingPathComponent("pos_01_widerstand.png")
         let second = images.appendingPathComponent("pos_002.png")
         for file in [first, second] { try Data([1]).write(to: file) }
-        let previous = ImageStore.folder
-        ImageStore.folder = folder
-        defer { ImageStore.folder = previous }
         let table = try XCTUnwrap(table("Pos;Name\n1;A\n2;B\n"))
         let inventory = SourceInventory(name: "Test", tables: [table], images: [first, second])
         let mapping = StashShelf.suggest(table, in: inventory, packs: [])
-        _ = try XCTUnwrap(SourceImportStore.write(inventory, table: table, mapping: mapping, into: context))
+        _ = try XCTUnwrap(SourceImportStore.write(inventory, table: table, mapping: mapping, into: context, images: folder))
         let items = try context.fetch(FetchDescriptor<Item>()).sorted { $0.position < $1.position }
         XCTAssertEqual(items.map(\.imageFile), ["pos_01_widerstand.png", "pos_002.png"])
     }

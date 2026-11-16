@@ -6,24 +6,24 @@ enum ImageStore {
     private static let cache = NSCache<NSString, NSImage>()
     static var folder: URL = AppPaths.imagesDir
 
-    static func use(_ dataset: StashDataset) {
-        let url = AppPaths.supportDir.appendingPathComponent(dataset.images, isDirectory: true)
+    static func use(_ dataset: StashDataset, root: URL) {
+        let url = StashSpace.folders(for: dataset, in: root).images
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         folder = url
     }
 
-    private static func key(_ filename: String) -> NSString { (folder.path + "/" + filename) as NSString }
+    private static func key(_ filename: String, in base: URL) -> NSString { (base.path + "/" + filename) as NSString }
 
     static func image(named filename: String) -> NSImage? {
         guard !filename.isEmpty else { return nil }
-        if let cached = cache.object(forKey: key(filename)) { return cached }
+        if let cached = cache.object(forKey: key(filename, in: folder)) { return cached }
         let url = folder.appendingPathComponent(filename)
         guard let image = NSImage(contentsOf: url) else { return nil }
-        cache.setObject(image, forKey: key(filename))
+        cache.setObject(image, forKey: key(filename, in: folder))
         return image
     }
 
-    static func invalidate(_ filename: String) { cache.removeObject(forKey: key(filename)) }
+    static func invalidate(_ filename: String) { cache.removeObject(forKey: key(filename, in: folder)) }
 
     @discardableResult
     static func photoName(position: Int, pathExtension: String) -> String {
@@ -32,14 +32,16 @@ enum ImageStore {
         return String(format: "pos_%03d_foto.%@", position, safe)
     }
 
-    static func importImage(from url: URL, preferredName: String? = nil) throws -> String {
+    static func importImage(from url: URL, preferredName: String? = nil, into chosen: URL? = nil) throws -> String {
         let name = preferredName ?? url.lastPathComponent
-        let target = folder.appendingPathComponent(name)
+        let base = chosen ?? folder
+        if chosen != nil { try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true) }
+        let target = base.appendingPathComponent(name)
         if url.standardizedFileURL != target.standardizedFileURL {
             if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
             try FileManager.default.copyItem(at: url, to: target)
         }
-        invalidate(name)
+        cache.removeObject(forKey: key(name, in: base))
         return name
     }
 

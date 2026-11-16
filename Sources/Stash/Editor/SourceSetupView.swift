@@ -3,8 +3,16 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 public struct SourceSetupView: View {
-    let shelf: StashShelf
-    let urls: [URL]
+    public typealias Commit = @MainActor (SourceInventory, SourceTable, SourceMapping, String) -> SourceResult?
+
+    private enum Origin {
+        case files([URL])
+        case reader(@Sendable () async throws -> SourceInventory)
+    }
+
+    let title: String
+    private let origin: Origin
+    let commit: Commit
     let close: () -> Void
     @State private var scratch = FileManager.default.temporaryDirectory.appendingPathComponent("alfa-quelle-" + UUID().uuidString, isDirectory: true)
     @State private var inventory: SourceInventory?
@@ -13,26 +21,42 @@ public struct SourceSetupView: View {
     @State private var name = ""
     @State private var problem: String?
 
+    public init(title: String, load: @escaping @Sendable () async throws -> SourceInventory,
+                commit: @escaping Commit, close: @escaping () -> Void) {
+        self.init(title: title, origin: .reader(load), commit: commit, close: close)
+    }
+
+    public init(title: String, urls: [URL], commit: @escaping Commit, close: @escaping () -> Void) {
+        self.init(title: title, origin: .files(urls), commit: commit, close: close)
+    }
+
     public init(shelf: StashShelf, urls: [URL], close: @escaping () -> Void) {
-        self.shelf = shelf
-        self.urls = urls
+        self.init(title: "Neuer Datensatz aus Quelle", urls: urls,
+                  commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3) }, close: close)
+    }
+
+    private init(title: String, origin: Origin, commit: @escaping Commit, close: @escaping () -> Void) {
+        self.title = title
+        self.origin = origin
+        self.commit = commit
         self.close = close
     }
 
     @MainActor
-    public static func pick() -> [URL]? {
+    public static func pick(folder: String = "Eingang", title: String = "Neuer Datensatz aus Quelle") -> [URL]? {
         let panel = NSOpenPanel()
-        panel.title = "Neuer Datensatz aus Quelle"
+        panel.title = title
         panel.message = "ZIP, Ordner, CSV oder JSON wählen"
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [.zip, .commaSeparatedText, .tabSeparatedText, .json, .plainText, .folder]
-        if let inbox = Self.inbox { panel.directoryURL = inbox }
+        if let start = Self.earth(folder) { panel.directoryURL = start }
         return panel.runModal() == .OK ? panel.urls : nil
     }
 
-    private static var inbox: URL? {
-        let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("alfa_earth/Eingang", isDirectory: true)
+    private static func earth(_ folder: String) -> URL? {
+        let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("alfa_earth", isDirectory: true)
+            .appendingPathComponent(folder, isDirectory: true)
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
@@ -74,13 +98,16 @@ public struct SourceSetupView: View {
 
     private var head: some View {
         VStack(alignment: .leading, spacing: Tok.Space.step4) {
-            Text("Neuer Datensatz aus Quelle").font(.alfa(18, weight: Tok.Weight.medium))
+            Text(title).font(.alfa(18, weight: Tok.Weight.medium))
             Text(summary).foregroundStyle(Tok.C.ink3)
         }
     }
 
     private var summary: String {
-        guard let inventory else { return urls.map(\.lastPathComponent).joined(separator: ", ") }
+        guard let inventory else {
+            guard case .files(let urls) = origin else { return "" }
+            return urls.map(\.lastPathComponent).joined(separator: ", ")
+        }
         var parts = ["\(inventory.tables.count) Tabellen", "\(inventory.images.count) Bilder"]
         if !inventory.documents.isEmpty { parts.append("\(inventory.documents.count) PDFs") }
         if inventory.skipped > 0 { parts.append("\(inventory.skipped) übersprungen") }
@@ -190,12 +217,18 @@ public struct SourceSetupView: View {
     }
 
     private func load() async {
-        let urls = urls, scratch = scratch
-        do {
-            let read = try await Task.detached {
+        let reader: @Sendable () async throws -> SourceInventory
+        switch origin {
+        case .reader(let given): reader = given
+        case .files(let urls):
+            let scratch = scratch
+            reader = {
                 try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
                 return try StashShelf.readSource(urls, scratch: scratch)
-            }.value
+            }
+        }
+        do {
+            let read = try await Task.detached { try await reader() }.value
             inventory = read
             name = read.name
             tableName = read.main?.name ?? ""
@@ -214,7 +247,7 @@ public struct SourceSetupView: View {
     private func importNow() {
         guard let inventory, let table, let mapping else { return }
         let shown = name.trimmingCharacters(in: .whitespaces).isEmpty ? inventory.name : name
-        if shelf.create(from: inventory, table: table, mapping: mapping, name: shown) == nil {
+        if commit(inventory, table, mapping, shown) == nil {
             problem = "Der neue Datensatz ließ sich nicht anlegen."
             return
         }

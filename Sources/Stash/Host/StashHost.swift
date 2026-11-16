@@ -7,19 +7,27 @@ import UniformTypeIdentifiers
 public final class StashHost {
     public let container: ModelContainer
     public let dataset: StashDataset
+    public let root: URL
     let app = AppState()
 
     public convenience init() throws {
         try self.init(dataset: .first)
     }
 
-    public init(dataset: StashDataset) throws {
+    public convenience init(dataset: StashDataset) throws {
+        try self.init(dataset: dataset, root: AppPaths.supportDir)
+    }
+
+    public init(dataset: StashDataset, root: URL) throws {
         self.dataset = dataset
+        self.root = root
         app.datasetName = dataset.name
         app.datasetID = dataset.id
-        let storeURL = AppPaths.supportDir.appendingPathComponent(dataset.store)
+        app.folder = root
+        app.proposals = root.standardizedFileURL == StashSpace.diy.root.standardizedFileURL
+        let storeURL = root.appendingPathComponent(dataset.store)
         StashSettings.migrate()
-        DiagnosticsRelay.shared.attach(DiagnosticsStore(url: AppPaths.diagnosticsURL))
+        DiagnosticsRelay.shared.attach(DiagnosticsStore(url: StashSpace.diagnostics(in: root)))
         let schema = Schema([Item.self, Relation.self, StockEntry.self, Attachment.self, BomLine.self,
                               Basket.self, BasketLine.self, Checkout.self, CheckoutLine.self,
                          Project.self, ProjectLine.self])
@@ -52,7 +60,11 @@ public final class StashHost {
         app.notify("Eingelesen: " + parts.joined(separator: ", "))
     }
 
-    func failSave(_ error: Error) { app.fail(error, title: "Speichern fehlgeschlagen") }
+    func failSave(_ error: Error) {
+        let title = "Speichern fehlgeschlagen"
+        app.failure = title
+        app.fail(error, title: title)
+    }
 
     public func addItem() {
         let items = (try? context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)]))) ?? []
@@ -61,7 +73,7 @@ public final class StashHost {
         ItemActions.add(items: items, filter: filter, context: context, app: app)
     }
 
-    public var supportDirectory: URL { AppPaths.supportDir }
+    public var supportDirectory: URL { root }
 
     public var proposalsDirectory: URL { AppPaths.proposalsDir }
 
@@ -126,18 +138,19 @@ struct StashLeading: View {
                     .opacity(syncing ? 0.4 : 1)
                 }
                 AlfaIconButton(symbol: "square.and.arrow.down", help: "Importieren …") { runImport() }
-                if hasProposals {
+                if app.proposals && hasProposals {
                     AlfaIconButton(symbol: "tray.and.arrow.down", help: "Berater-Vorschläge …") { runImport(directory: AppPaths.proposalsDir) }
                 }
                 AlfaIconButton(symbol: "square.and.arrow.up", help: "Exportieren …") { runExport() }
                 AlfaIconButton(symbol: "folder", help: "Datenordner im Finder") {
-                    NSWorkspace.shared.activateFileViewerSelecting([AppPaths.supportDir])
+                    NSWorkspace.shared.activateFileViewerSelecting([app.folder ?? AppPaths.supportDir])
                 }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, Tok.Space.step8)
             .padding(.vertical, Tok.Space.step4)
         }
+        .onChange(of: SignalEngine.review(items), initial: true) { _, count in app.review = count }
         .sheet(isPresented: $scanning) {
             ScanSheet(items: items) { scanning = false }
                 .environment(app)

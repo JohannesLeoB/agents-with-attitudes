@@ -58,7 +58,16 @@ struct AlertMessage: Identifiable {
 final class AppState {
     var datasetName = StashDataset.first.name
     var datasetID = StashDataset.first.id
+    var folder: URL?
+    var proposals = false
     @ObservationIgnored var reveal: (Bool) -> Void = { _ in }
+    @ObservationIgnored var signal: (DatasetSignal) -> Void = { _ in }
+    var review = 0 {
+        didSet { if review != oldValue { signal(datasetSignal) } }
+    }
+    var failure: String? {
+        didSet { if failure != oldValue { signal(datasetSignal) } }
+    }
     var workspace: Workspace = .items(.all)
     var selectedPosition: Int?
     var search = ""
@@ -85,6 +94,8 @@ final class AppState {
     let stage = DragStage()
 
     private var toastTask: Task<Void, Never>?
+
+    var datasetSignal: DatasetSignal { DatasetSignal(review: review, failure: failure) }
 
     func persistLayout() {
         let defaults = UserDefaults.standard

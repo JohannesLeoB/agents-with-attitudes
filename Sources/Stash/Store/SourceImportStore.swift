@@ -3,7 +3,7 @@ import SwiftData
 
 @MainActor
 enum SourceImportStore {
-    static func write(_ inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, into context: ModelContext) -> SourceResult? {
+    static func write(_ inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, into context: ModelContext, images folder: URL? = nil) -> SourceResult? {
         var result = SourceResult()
         let existing = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         var used = Set(existing.map(\.position))
@@ -41,7 +41,7 @@ enum SourceImportStore {
             if !fields.isEmpty { item.extraFields = fields }
             if item.name.isEmpty { item.name = "Eintrag \(number)" }
             if let picture = picture(for: item, row: row, mapping: mapping, images: images, numbered: numbered),
-               let stored = try? ImageStore.importImage(from: picture, preferredName: freeImageName(picture.lastPathComponent, taken: &imageNames)) {
+               let stored = try? ImageStore.importImage(from: picture, preferredName: freeImageName(picture.lastPathComponent, taken: &imageNames), into: folder) {
                 item.imageFile = stored
                 result.images += 1
             } else if let column = mapping.column(for: .image), let value = row[column], !value.isEmpty {
@@ -163,12 +163,12 @@ enum SourceImportStore {
         }
     }
 
-    static func saveProfile(_ mapping: SourceMapping, dataset: StashDataset, root: URL = AppPaths.supportDir) {
-        let folder = root.appendingPathComponent("Profile", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    static func saveProfile(_ mapping: SourceMapping, dataset: StashDataset, root: URL) {
+        let file = StashSpace.folders(for: dataset, in: root).profile
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         guard let data = try? encoder.encode(mapping) else { return }
-        try? data.write(to: folder.appendingPathComponent(dataset.id + ".json"), options: .atomic)
+        try? data.write(to: file, options: .atomic)
     }
 }
