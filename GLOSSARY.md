@@ -62,6 +62,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Herkunft | woher ein Wert kommt, wie sicher er ist und mit welchem Spielraum | – | – | Idee · [Spec](specs/herkunft.md) |
 | Stecker-Fragebogen | feste Fragen an die Haus-KI eines Anbieters vor jedem neuen Stecker oder Pack | – | – | Idee · [Spec](specs/stecker_fragebogen.md) |
 | Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen | – | `Pack` | Idee · [Spec](specs/pack.md) |
+| Vehikel | wie sich ein bestimmtes Werkzeug beim Erfassen verhalten hat; austauschbarer Teil eines Packs, getrennt von Daten und allgemeinen Regeln | – | Ordner `vehikel/<werkzeug>/` im Pack | Idee · [Spec](specs/pack.md) |
 | Vorbelegung, Setup-Pack | Startwerte einer Firma | – | `Preset` | im Bau |
 | Vorlage, Schema, Ordnerbaum | Struktur nach außen | „Vorlage“ | `Template` | im Bau |
 | rausschicken, feuern, Entnahme | Ausgabe | „Exportieren“ | `Export` | läuft |

@@ -14,6 +14,9 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - Installiert liegt ein Pack in Application Support (`alfa/packs/`). Es reist in Kassetten mit ([kassette.md](kassette.md)).
 - Wissen ist nur aktiv, wenn das Pack im Datensatz aktiv ist.
 - Felder eines Packs erscheinen nur in Datensätzen mit diesem Pack.
+- Drei Klassen werden nie vermischt. Daten: Aussagen über Teile, sie gehören in den Datensatz und die Kassette. Pack: Regeln, die für jedes Werkzeug gelten. Vehikel: wie sich ein bestimmtes Werkzeug verhalten hat (etwa dass eine Umgebung zwischen Antworten geleert wird); das steht im Pack unter `vehikel/<werkzeug>/` und ist austauschbar.
+- Aus einem Vehikel gehen nur Anforderungen an die Umgebung ins Pack über (etwa: Ausschnitte nach jedem Durchgang dauerhaft speichern, mit Herkunfts-Foto und Schnittrahmen), nie die Eigenheiten des Werkzeugs.
+- Was ein Export verloren hat, ist ein Vehikel-Befund, kein Datenfehler; im Datensatz ist es eine offene Lücke.
 
 ## Werkzeuge
 
