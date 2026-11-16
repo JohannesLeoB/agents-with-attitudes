@@ -138,7 +138,7 @@ public struct ClaudeClient: ConversationPort {
             case .image(let ref), .document(let ref):
                 blocks.insert(attachmentBlock(ref, withData: withAttachmentData), at: 0)
             case .toolActivity, .calendarLink, .contactDraft, .mailDraft, .driveFiles, .estimate, .estimateBreakdown,
-                 .airtableContactDraft, .taskChangeDraft, .appointmentDraft, .cartDraft, .fileDraft, .unreadable:
+                 .airtableContactDraft, .taskChangeDraft, .appointmentDraft, .cartDraft, .fileDraft, .stockChange, .unreadable:
                 break
             }
         }

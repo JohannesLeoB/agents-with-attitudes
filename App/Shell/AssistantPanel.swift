@@ -24,7 +24,7 @@ struct AssistantPanel: View {
                 .frame(height: CGFloat(Tokens.Size.hairline))
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
             if !turns.isEmpty {
-                AssistantThread(turns: turns, room: room, retry: session.retryAssistant)
+                AssistantThread(turns: turns, room: room, retry: session.retryAssistant, decide: session.decideStock)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { thread = $0 }
                     .onDisappear { thread = 0 }
             }
@@ -227,6 +227,7 @@ struct AssistantMessage: View {
     @Environment(\.appearance) private var appearance
     let turn: ChatTurn
     let retry: () -> Void
+    let decide: (StockChange, StockDecision) -> Void
 
     private var user: Bool { turn.kind == .user }
 
@@ -295,6 +296,8 @@ struct AssistantMessage: View {
                           title: appearance.format("shell.assistantCard.breakdownLines", String(lines)), line: nil)
         case .file(let name):
             AssistantAttachment(name: name)
+        case .stockChange(let change):
+            StockChangeCard(change: change, decide: decide)
         case .unreadable:
             appearance.text("shell.assistantCard.unreadable")
                 .foregroundStyle(appearance.color(\.onInverseTertiary))
@@ -328,13 +331,14 @@ struct AssistantThread: View {
     let turns: [ChatTurn]
     let room: CGFloat
     let retry: () -> Void
+    let decide: (StockChange, StockDecision) -> Void
     @State private var height = CGFloat.zero
 
     var body: some View {
         ScrollView(.vertical) {
             VStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                 ForEach(turns) { turn in
-                    AssistantMessage(turn: turn, retry: retry)
+                    AssistantMessage(turn: turn, retry: retry, decide: decide)
                 }
             }
             .padding(.vertical, CGFloat(Tokens.Spacing.step4))
@@ -423,5 +427,37 @@ struct ThinkingOrb: View {
         let rx = 2.0.squareRoot() * max(SheetValues.orbGlossX, 1 - SheetValues.orbGlossX)
         let ry = 2.0.squareRoot() * max(SheetValues.orbGlossY, 1 - SheetValues.orbGlossY)
         return side * CGFloat(SheetValues.orbGlossStop * (rx + ry) / 2)
+    }
+}
+
+enum StockDecision {
+    case confirm, revise, cancel
+}
+
+struct StockChangeCard: View {
+    @Environment(\.appearance) private var appearance
+    let change: StockChange
+    let decide: (StockChange, StockDecision) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
+            AssistantCard(kindKey: "shell.assistantCard.kind.stock", title: change.title, line: outcome)
+            if change.state == .pending {
+                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                    TextButton(label: appearance.text("shell.assistantCard.confirm"), kind: .inverse) { decide(change, .confirm) }
+                    TextButton(label: appearance.text("shell.assistantCard.revise"), kind: .quiet) { decide(change, .revise) }
+                    TextButton(label: appearance.text("shell.assistantCard.cancel"), kind: .quiet) { decide(change, .cancel) }
+                }
+            }
+        }
+    }
+
+    private var outcome: String? {
+        switch change.state {
+        case .pending: nil
+        case .done: appearance.format("shell.assistantCard.done", change.outcome ?? "")
+        case .cancelled: appearance.string("shell.assistantCard.cancelled")
+        case .failed: appearance.format("shell.assistantCard.failed", change.outcome ?? "")
+        }
     }
 }

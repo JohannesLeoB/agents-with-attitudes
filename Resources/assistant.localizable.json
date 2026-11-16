@@ -1337,6 +1337,54 @@
    "de": "Auswahl im Stash aufgehoben, die Liste zeigt wieder alles.",
    "en": "Selection in the Stash cleared, the list shows everything again."
   },
+  "assistant.tool.change_stock.description": {
+   "de": "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt: buchen, bestand_setzen, korb, projekt, anlegen, aendern, status, loeschen.",
+   "en": "Proposes a change in the Stash that the user confirms with Yes: book, set stock, basket, project, create, update, status, delete."
+  },
+  "assistant.tool.change_stock.param.aktion": {
+   "de": "buchen | bestand_setzen | korb | projekt | anlegen | aendern | status | loeschen",
+   "en": "buchen | bestand_setzen | korb | projekt | anlegen | aendern | status | loeschen"
+  },
+  "assistant.tool.change_stock.param.position": {
+   "de": "Positionsnummer des Artikels (nicht bei anlegen)",
+   "en": "Position number of the item (not for anlegen)"
+  },
+  "assistant.tool.change_stock.param.menge": {
+   "de": "buchen: Änderung mit Vorzeichen, z. B. -2; bestand_setzen: neuer Bestand; korb, projekt, anlegen: Anzahl",
+   "en": "buchen: signed change, e.g. -2; bestand_setzen: new stock; korb, projekt, anlegen: count"
+  },
+  "assistant.tool.change_stock.param.ziel": {
+   "de": "korb: Name des Korbs; projekt: Name oder Nummer des Projekts; status: entwurf, aktiv, gesperrt oder archiviert",
+   "en": "korb: basket name; projekt: project name or number; status: entwurf, aktiv, gesperrt or archiviert"
+  },
+  "assistant.tool.change_stock.param.felder": {
+   "de": "anlegen, aendern: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, tags, ean, produktlink, nachbestelllink, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge",
+   "en": "anlegen, aendern: field=value; field=value. Fields: name, container, kategorie, unterkategorie, einheit, hersteller, typ, tags, ean, produktlink, nachbestelllink, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
+  },
+  "assistant.tool.change_stock.prompt": {
+   "de": "- change_stock: Für jede Änderung im Stash, die der Nutzer will, eine Karte vorschlagen. Er bestätigt mit Ja, ändert oder bricht ab. Mehrere Änderungen = mehrere Aufrufe. Nichts ist ausgeführt, bevor er Ja klickt.",
+   "en": "- change_stock: For every change in the Stash the user wants, propose a card. The user confirms with Yes, changes or cancels. Several changes = several calls. Nothing is carried out before the user clicks Yes."
+  },
+  "assistant.stock.change.waiting": {
+   "de": "Vorschlag liegt zur Bestätigung bereit: {1}",
+   "en": "Proposal awaits confirmation: {1}"
+  },
+  "assistant.stock.change.badAction": {
+   "de": "Unbekannte Aktion „{1}“.",
+   "en": "Unknown action \"{1}\"."
+  },
+  "assistant.stock.change.noAmount": {
+   "de": "Für diese Aktion fehlt die Menge.",
+   "en": "This action needs an amount."
+  },
+  "assistant.stock.change.noTarget": {
+   "de": "Für diese Aktion fehlt das Ziel.",
+   "en": "This action needs a target."
+  },
+  "assistant.stock.change.noFields": {
+   "de": "Für diese Aktion fehlen Felder (anlegen braucht mindestens name=…).",
+   "en": "This action needs fields (anlegen needs at least name=…)."
+  },
   "assistant.stock.file.failed": {
    "de": "Die Datei konnte nicht gespeichert werden.",
    "en": "The file could not be saved."

@@ -5,7 +5,7 @@ import os
 
 @MainActor
 public final class ConversationEngine {
-    static let maxToolRounds = 10
+    static let maxToolRounds = 40
     static let answerTokens = 4096
     static let distillTokens = 600
     static let usageLog = Logger(subsystem: Log.subsystem, category: "assistant.usage")
@@ -26,7 +26,7 @@ public final class ConversationEngine {
 
     public init(chat: any ChatPort, provider: any ConversationPort, registry: ToolRegistry, text: any TextPort,
                 memory: (any MemoryPort)? = nil, log: (any ToolAuditPort)? = nil,
-                toolTimeout: Duration = .seconds(15), turnDeadline: TimeInterval = 75) {
+                toolTimeout: Duration = .seconds(15), turnDeadline: TimeInterval = 240) {
         self.chat = chat
         self.provider = provider
         self.registry = registry
@@ -483,6 +483,7 @@ enum ThreadEngine {
         case .appointmentDraft(let draft): [.draft(DraftSummary(kind: .appointment, title: draft.title, line: draft.location))]
         case .cartDraft(let draft): [.draft(DraftSummary(kind: .cart, title: draft.label, line: draft.articleNumber))]
         case .fileDraft(let draft): [.draft(DraftSummary(kind: .file, title: draft.fileName, line: draft.projectNumber))]
+        case .stockChange(let change): [.stockChange(change)]
         case .image(let ref), .document(let ref): [.file(ref.fileName)]
         case .unreadable: [.unreadable]
         }

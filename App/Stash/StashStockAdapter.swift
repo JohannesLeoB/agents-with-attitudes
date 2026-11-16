@@ -13,6 +13,34 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
         await MainActor.run { host.snapshots(matching: query, limit: limit).map(Self.line) }
     }
 
+    func perform(_ change: StockChange) async -> StockChangeOutcome {
+        guard let request = Self.request(change) else { return .failed("Pos fehlt") }
+        return await MainActor.run {
+            switch host.perform(request) {
+            case .success(let text): .done(text)
+            case .failure(let failure): .failed(failure.text)
+            }
+        }
+    }
+
+    private static func request(_ change: StockChange) -> StashChange? {
+        let amount = change.amount ?? 1
+        if change.kind == .create {
+            return .create(fields: change.fields, quantity: change.amount ?? change.fields["menge"].flatMap { Int($0) })
+        }
+        guard let position = change.position else { return nil }
+        return switch change.kind {
+        case .book: .book(position: position, delta: amount)
+        case .setStock: .setStock(position: position, to: amount)
+        case .basket: .basket(position: position, quantity: amount, name: change.target)
+        case .project: .project(position: position, quantity: amount, name: change.target)
+        case .update: .update(position: position, fields: change.fields)
+        case .status: .status(position: position, to: change.target)
+        case .delete: .delete(position: position)
+        case .create: nil
+        }
+    }
+
     func show(positions: [Int]) async -> Int {
         await MainActor.run { host.show(positions: positions) }
     }

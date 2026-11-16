@@ -46,6 +46,9 @@ private struct StubStash: StashStockPort {
     func projects() async -> [StockProject] { [] }
     func plan(project: String) async -> StockPlan { .notFound }
     func show(positions: [Int]) async -> Int { positions.filter { position in items.contains { $0.position == position } }.count }
+    func perform(_ change: StockChange) async -> StockChangeOutcome {
+        change.position == 99 ? .failed("Pos 99 gibt es nicht.") : .done("ok \(change.kind.rawValue)")
+    }
 }
 
 private struct FakeKeys: KeyPort {
@@ -276,7 +279,7 @@ final class AssistantTests: XCTestCase {
             StockLinksTool(stock: StubStash()), StockCompareTool(stock: StubStash()), StockProjectsTool(stock: StubStash()),
             StockReorderTool(stock: StubStash(), files: StockFileStore(root: scratch())),
             StockPlanTool(stock: StubStash(), files: StockFileStore(root: scratch())),
-            ProposeProjectTool(stock: StubStash(), files: StockFileStore(root: scratch())), ShowStockTool(stock: StubStash()),
+            ProposeProjectTool(stock: StubStash(), files: StockFileStore(root: scratch())), ShowStockTool(stock: StubStash()), ChangeStockTool(stock: StubStash()),
             ProposeFileTool(artifacts: artifacts, projects: projects, pdf: stub),
         ]
     }
@@ -305,6 +308,7 @@ final class AssistantTests: XCTestCase {
             "stock_compare": (.read, .catalogCalculation), "stock_projects": (.read, .catalogCalculation),
             "stock_reorder": (.read, .catalogCalculation), "stock_plan": (.read, .catalogCalculation),
             "propose_project": (.propose, .catalogCalculation), "show_in_stash": (.read, .catalogCalculation),
+            "change_stock": (.propose, .catalogCalculation),
         ]
         XCTAssertEqual(Set(tools.map(\.name)), Set(expected.keys))
         for tool in tools {
@@ -1091,6 +1095,47 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(none, "assistant.stock.show.none")
         let cleared = await ShowStockTool(stock: StubStash()).run(ToolInput(["positions": ""]), scope: scope).render(KeyText())
         XCTAssertEqual(cleared, "assistant.stock.show.cleared")
+    }
+
+    func testTheAssistantProposesStashChangesAsCardsToConfirm() async throws {
+        let tool = ChangeStockTool(stock: StubStash())
+        let scope = ToolScope()
+        let basket = await tool.run(ToolInput(["aktion": "korb", "position": "2", "menge": "3", "ziel": "LED"]), scope: scope)
+        guard case .stockChange(let change)? = basket.cards.first else { return XCTFail("a basket change is a card") }
+        XCTAssertEqual(change.state, .pending)
+        XCTAssertEqual(change.kind, .basket)
+        XCTAssertTrue(change.title.contains("#2 Stecker XT60") && change.title.contains("LED"), change.title)
+        let unknown = await tool.run(ToolInput(["aktion": "fliegen", "position": "1"]), scope: scope)
+        let countless = await tool.run(ToolInput(["aktion": "buchen", "position": "1"]), scope: scope)
+        let nameless = await tool.run(ToolInput(["aktion": "anlegen", "felder": "container=Box 3"]), scope: scope)
+        XCTAssertTrue(unknown.isError && countless.isError && nameless.isError)
+        let created = await tool.run(ToolInput(["aktion": "anlegen", "felder": "name=LED-Leiste; einheit=Stk"]), scope: scope)
+        guard case .stockChange(let fresh)? = created.cards.first else { return XCTFail("create is a card") }
+        XCTAssertEqual(fresh.fields, ["name": "LED-Leiste", "einheit": "Stk"])
+    }
+
+    @MainActor
+    func testConfirmingACardCarriesItOutAndCancellingLeavesItUndone() async throws {
+        let database = try SQLiteStore.inMemory()
+        let store = AttachmentStore(root: scratch())
+        let chat = ChatStore(database: database, userID: "u")
+        let engine = ConversationEngine(chat: chat, provider: ScriptedProvider([]), registry: ToolRegistry(tools: []), text: KeyText())
+        let state = ChatState(chat: chat, engine: engine, attachments: CopyAttachments(store: store),
+                              privacy: PrivacyStore(database: database), stock: StubStash())
+        let book = StockChange(kind: .book, position: 1, amount: -1, target: "", fields: [:], title: "#1: Bestand -1")
+        let gone = StockChange(kind: .delete, position: 99, amount: nil, target: "", fields: [:], title: "#99: loeschen")
+        let keep = StockChange(kind: .delete, position: 2, amount: nil, target: "", fields: [:], title: "#2: loeschen")
+        try chat.append(Message(role: .assistant, blocks: [.stockChange(book), .stockChange(gone), .stockChange(keep)]), to: .home)
+        await state.confirm(book)
+        await state.confirm(gone)
+        state.revise(keep)
+        let held = chat.messages(for: .home).last?.blocks.compactMap { block -> StockChange? in
+            if case .stockChange(let change) = block { return change } else { return nil }
+        } ?? []
+        XCTAssertEqual(held.map(\.state), [.done, .failed, .cancelled])
+        XCTAssertEqual(held.first?.outcome, "ok buchen")
+        XCTAssertEqual(held[1].outcome, "Pos 99 gibt es nicht.")
+        XCTAssertTrue(state.draft.hasPrefix("#2: loeschen"), state.draft)
     }
 
     func testCustomerRowCountsProjectsInSingularAndPlural() {
