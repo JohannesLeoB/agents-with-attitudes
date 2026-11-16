@@ -74,12 +74,14 @@ public struct IntegrationField: Equatable, Sendable {
     public let secret: Bool
     let optional: Bool
     public let fallbackKey: String?
+    public let picked: Bool
 
-    init(id: String, secret: Bool, optional: Bool = false, fallbackKey: String? = nil) {
+    init(id: String, secret: Bool, optional: Bool = false, fallbackKey: String? = nil, picked: Bool = false) {
         self.id = id
         self.secret = secret
         self.optional = optional
         self.fallbackKey = fallbackKey
+        self.picked = picked
     }
 }
 

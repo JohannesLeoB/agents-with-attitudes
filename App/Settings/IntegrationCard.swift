@@ -92,23 +92,33 @@ struct IntegrationCard: View {
     }
 
     private func modelRow(_ field: IntegrationField, inlet: Inlet, reading: IntegrationReading) -> some View {
-        let current = ClaudeModelChoice.stored(held.text[field.id])
-        return SettingsRow(label: appearance.text(info.fieldKey(field))) {
-            ChoiceButton(label: appearance.text(current.key)) {
-                ClaudeModelChoice.allCases.map { choice in
-                    .row(MenuItem(id: choice.rawValue, label: appearance.text(choice.key),
-                                  check: choice == current ? appearance.text(SettingsKeys.menuCheck) : nil) {
-                        let slot = KeySlot(inlet: inlet.id, name: field.id)
-                        do {
-                            if let id = choice.id { try context.keychain.put(id, at: slot) } else { try context.keychain.delete(slot) }
-                        } catch {
-                            context.state.notify(SettingsKeys.failedUnknown, failed: true)
-                        }
-                        held = IntegrationReadEngine.values(of: reading, keychain: context.keychain)
-                    })
-                }
+        let choice = context.conversation.models
+        let list = choice?.models ?? []
+        let current = list.first { $0.id == held.text[field.id] }
+        let standard = choice?.standard.map { appearance.format("settings.model.standard", $0.name) }
+            ?? appearance.string("settings.value.default")
+        let check = appearance.text(SettingsKeys.menuCheck)
+        func pick(_ id: String?) {
+            let slot = KeySlot(inlet: inlet.id, name: field.id)
+            do {
+                if let id { try context.keychain.put(id, at: slot) } else { try context.keychain.delete(slot) }
+            } catch {
+                context.state.notify(SettingsKeys.failedUnknown, failed: true)
+            }
+            held = IntegrationReadEngine.values(of: reading, keychain: context.keychain)
+        }
+        return SettingsRow(label: appearance.text(info.fieldKey(field)),
+                           sub: choice?.failed == true ? appearance.text("settings.model.unlisted") : nil) {
+            ChoiceButton(label: Text(verbatim: current?.name ?? standard)) {
+                [.row(MenuItem(id: "", label: Text(verbatim: standard), check: current == nil ? check : nil) { pick(nil) })]
+                    + list.map { model in
+                        .row(MenuItem(id: model.id, label: Text(verbatim: model.name), check: model == current ? check : nil) {
+                            pick(model.id)
+                        })
+                    }
             }
         }
+        .task(id: inlet.id) { await choice?.load() }
     }
 
     private func value(of field: IntegrationField, _ reading: IntegrationReading) -> (text: Text, tone: KeyPath<Colors, ColorValue>) {

@@ -24,4 +24,5 @@ enum ClaudeFailure: Error, Sendable, Equatable {
     case rateLimited(retryAfter: Int?)
     case overloaded
     case streamInterrupted
+    case noModel
 }

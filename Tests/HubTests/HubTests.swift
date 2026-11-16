@@ -1470,16 +1470,18 @@ final class HubTests: XCTestCase {
     }
 
     @MainActor
-    func testClaudeCredentialReadsTheKeyAndFallsBackToTheDefaultModel() async throws {
+    func testClaudeCredentialReadsTheKeyAndLeavesTheModelOpenUntilOneIsPicked() async throws {
         let providers = KeyAccess.all(checks: [StubCheck(integration: "claude", body: { _ in nil })], catalog: IntegrationCatalogStore.standard)
         let rig = try Rig.make(offers: [], providers: providers)
         let credential = ClaudeCredential(setup: rig.connections.setup, keychain: rig.keychain)
         XCTAssertNil(credential.current())
         let offer = try XCTUnwrap(rig.connections.setup.offers.first)
         let inlet = try await rig.connections.setup.add(offer, input: .fields(["key": "sk-test", "model": ""]))
-        XCTAssertEqual(credential.current(), ClaudeKey(apiKey: "sk-test", model: ClaudeKey.defaultModel))
+        XCTAssertEqual(credential.current(), ClaudeKey(apiKey: "sk-test"))
+        guard case .key(let fields) = offer.way else { return XCTFail("claude offers a key form") }
+        XCTAssertEqual(fields.map(\.id), ["key"])
         try rig.keychain.put("other-model", at: KeySlot(inlet: inlet.id, name: "model"))
-        XCTAssertEqual(credential.current(), ClaudeKey(apiKey: "sk-test", model: "other-model", isModelChosen: true))
+        XCTAssertEqual(credential.current(), ClaudeKey(apiKey: "sk-test", model: "other-model"))
         rig.keychain.setUnreadable(true)
         XCTAssertNil(credential.current())
         rig.keychain.setUnreadable(false)
