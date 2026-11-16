@@ -86,7 +86,8 @@ public final class ConversationEngine {
                 conversationSummary: prepared.summary, signals: context.signals, projects: context.projects, now: now,
                 tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
                 hasDriveFocus: context.focusedDriveFolderID?.isEmpty == false,
-                hasTaskListFocus: context.focusedTaskListID?.isEmpty == false),
+                hasTaskListFocus: context.focusedTaskListID?.isEmpty == false,
+                knowledge: privacy.shares(.catalogCalculation) ? context.knowledge : nil),
             text: text)
         let definitions = allowedTools.map { ToolDefinition(tool: $0, text: text) }
         let turn = Turn(
@@ -432,7 +433,8 @@ enum ThreadEngine {
         if message.role == .user {
             blocks = blocks.filter(\.isFile) + blocks.filter { $0.isFile == false }
         }
-        return ChatTurn(id: message.id, kind: kind(message, failed: failure != nil), blocks: blocks)
+        return ChatTurn(id: message.id, kind: kind(message, failed: failure != nil), blocks: blocks,
+                        handouts: message.blocks.compactMap { if case .handout(let handout) = $0 { handout } else { nil } })
     }
 
     static func kind(_ message: Message, failed: Bool) -> ChatTurn.Kind {
@@ -458,6 +460,7 @@ enum ThreadEngine {
         case .cartDraft(let draft): [.draft(DraftSummary(kind: .cart, title: draft.label, line: draft.articleNumber))]
         case .fileDraft(let draft): [.draft(DraftSummary(kind: .file, title: draft.fileName, line: draft.projectNumber))]
         case .stockChange(let change): [.stockChange(change)]
+        case .handout(let handout): [.activity(label: handout.title + " \u{00B7} " + handout.order, failed: false)]
         case .image(let ref), .document(let ref): [.file(ref.fileName)]
         case .unreadable: [.unreadable]
         }

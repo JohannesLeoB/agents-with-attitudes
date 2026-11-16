@@ -992,3 +992,195 @@ extension AssistantTests {
         XCTAssertEqual(UsageEngine.price(" 2.5 "), 2.5)
     }
 }
+
+private final class PackStub: PackPort, @unchecked Sendable {
+    let reads = Box(0)
+    let asked = Box<[(String?, String?)]>([])
+    let knowledgeValue: ActiveKnowledge?
+    let outcome: HandoutOutcome
+
+    init(knowledge: ActiveKnowledge? = nil, outcome: HandoutOutcome = .noPack(installed: [])) {
+        self.knowledgeValue = knowledge
+        self.outcome = outcome
+    }
+
+    func knowledge() async -> ActiveKnowledge? {
+        reads.value += 1
+        return knowledgeValue
+    }
+
+    func handout(pack: String?, vehicle: String?) async -> HandoutOutcome {
+        asked.value.append((pack, vehicle))
+        return outcome
+    }
+}
+
+private final class RecordingProvider: ConversationPort, @unchecked Sendable {
+    private let state: Box<(replies: [Reply], requests: [ChatRequest])>
+
+    init(_ replies: [Reply] = []) { state = Box((replies, [])) }
+
+    func respond(_ request: ChatRequest) async throws -> Reply {
+        var current = state.value
+        current.requests.append(request)
+        let reply = current.replies.isEmpty ? Reply(text: "fertig", toolUses: [], stopReason: nil) : current.replies.removeFirst()
+        state.value = current
+        return reply
+    }
+
+    func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
+        state.value.requests.append(request)
+        return AsyncThrowingStream { continuation in
+            continuation.yield(.text("ok"))
+            continuation.finish()
+        }
+    }
+
+    var requests: [ChatRequest] { state.value.requests }
+}
+
+extension AssistantTests {
+    static let packSecret = "WISSEN-AUS-DEM-PACK: Ausschnitte nach jedem Durchgang speichern."
+    static let packInstruction = "## Auftragskennung (von alfa_os)\nauftrag: A-20261117-K7QX\nGANZE-ANLEITUNG"
+
+    static let packKnowledge = ActiveKnowledge(dataset: "Lager", packs: [
+        PackKnowledge(pack: "einlesen-aus-fotos", title: "Einlesen aus Fotos", version: "2", text: packSecret),
+    ])
+
+    static let handout = Handout(pack: "einlesen-aus-fotos", version: "2", vehicle: nil, order: "A-20261117-K7QX",
+                                 target: "Lager", title: "Einlesen aus Fotos", text: packInstruction)
+
+    func testPackKnowledgeStandsInTheCachedPartOnlyWhenGiven() {
+        let without = Grounding.systemPrompt(Grounding.Input(), text: KeyText())
+        XCTAssertFalse(without.contains("assistant.prompt.pack.header"))
+
+        let with = Grounding.systemPrompt(Grounding.Input(knowledge: Self.packKnowledge), text: KeyText())
+        let stable = with.components(separatedBy: Grounding.volatileMarker)[0]
+        XCTAssertTrue(stable.contains("assistant.prompt.pack.header|Lager|Einlesen aus Fotos|2"))
+        XCTAssertTrue(stable.contains(Self.packSecret))
+        XCTAssertTrue(stable.contains("assistant.prompt.pack.end|Einlesen aus Fotos"))
+        XCTAssertFalse(stable.contains("assistant.prompt.pack.cut"))
+
+        let empty = ActiveKnowledge(dataset: "Lager", packs: [PackKnowledge(pack: "p", title: "Leer", version: "1", text: "  \n")])
+        XCTAssertFalse(Grounding.systemPrompt(Grounding.Input(knowledge: empty), text: KeyText()).contains("assistant.prompt.pack.header"))
+    }
+
+    func testOverlongPackKnowledgeIsCutWithAMarker() {
+        let long = String(repeating: "a", count: Grounding.knowledgeLimit) + "UEBERHANG"
+        let knowledge = ActiveKnowledge(dataset: "Lager", packs: [PackKnowledge(pack: "p", title: "Lang", version: "1", text: long)])
+        let prompt = Grounding.systemPrompt(Grounding.Input(knowledge: knowledge), text: KeyText())
+        XCTAssertFalse(prompt.contains("UEBERHANG"))
+        XCTAssertTrue(prompt.contains(String(repeating: "a", count: Grounding.knowledgeLimit)))
+        XCTAssertTrue(prompt.contains("assistant.prompt.pack.cut|Lang"))
+    }
+
+    @MainActor
+    func testTheEngineDropsPackKnowledgeWhenTheCategoryIsOff() async throws {
+        let database = try SQLiteStore.inMemory()
+        let provider = RecordingProvider()
+        let engine = ConversationEngine(chat: ChatStore(database: database, userID: "u"), provider: provider,
+                                        registry: ToolRegistry(tools: []), text: KeyText())
+        let context = ConversationContext(knowledge: Self.packKnowledge)
+        await engine.send("hallo", scope: .home, context: context)
+        await engine.send("nochmal", scope: .home, context: context,
+                          privacy: PrivacySnapshot(settings: PrivacySettings(disabled: [.catalogCalculation])))
+        XCTAssertEqual(provider.requests.count, 2)
+        XCTAssertTrue(provider.requests[0].system.contains(Self.packSecret))
+        XCTAssertFalse(provider.requests[1].system.contains(Self.packSecret))
+    }
+
+    @MainActor
+    func testTheChatReadsPackKnowledgeOnlyWhenTheCategoryIsShared() async throws {
+        let database = try SQLiteStore.inMemory()
+        let provider = RecordingProvider()
+        let chat = ChatStore(database: database, userID: "u")
+        let engine = ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: []), text: KeyText())
+        let packs = PackStub(knowledge: Self.packKnowledge)
+        let privacy = PrivacyStore(database: database)
+        let state = ChatState(chat: chat, engine: engine, attachments: CopyAttachments(store: AttachmentStore(root: scratch())),
+                              privacy: privacy, packs: packs)
+
+        state.draft = "Wie lese ich ein?"
+        _ = await state.send(choices: PrivacyChoices())
+        XCTAssertEqual(packs.reads.value, 1)
+        XCTAssertTrue(provider.requests.last?.system.contains(Self.packSecret) ?? false)
+
+        try privacy.save(PrivacySettings(disabled: [.catalogCalculation]))
+        state.draft = "Und jetzt?"
+        _ = await state.send(choices: PrivacyChoices())
+        XCTAssertEqual(packs.reads.value, 1)
+        XCTAssertEqual(provider.requests.count, 2)
+        XCTAssertFalse(provider.requests.last?.system.contains(Self.packSecret) ?? true)
+    }
+
+    func testThePackToolHandsTheTextToACardAndTellsTheModelOnlyASummary() async {
+        let packs = PackStub(outcome: .ready(Self.handout, vehicles: ["gemini", "claude"]))
+        let tool = PackHandoutTool(packs: packs)
+        XCTAssertEqual(tool.name, "pack_instruction")
+        XCTAssertEqual(tool.access, .read)
+        XCTAssertEqual(tool.privacy, .catalogCalculation)
+
+        let result = await tool.run(ToolInput(["pack": "einlesen-aus-fotos"]), scope: ToolScope())
+        XCTAssertFalse(result.isError)
+        XCTAssertEqual(result.cards, [.handout(Self.handout)])
+        let summary = result.render(KeyText())
+        XCTAssertFalse(summary.contains("GANZE-ANLEITUNG"))
+        XCTAssertTrue(summary.contains("A-20261117-K7QX"))
+        XCTAssertTrue(summary.contains("assistant.pack.handout.vehicles|gemini, claude"))
+        XCTAssertEqual(packs.asked.value.first?.0, "einlesen-aus-fotos")
+        XCTAssertNil(packs.asked.value.first?.1)
+
+        let named = await tool.run(ToolInput(["werkzeug": "gemini"]), scope: ToolScope())
+        XCTAssertFalse(named.render(KeyText()).contains("assistant.pack.handout.vehicles"))
+        XCTAssertEqual(packs.asked.value.last?.1, "gemini")
+
+        let missing = await PackHandoutTool(packs: PackStub(outcome: .unknownVehicle("chatgpt", vehicles: ["gemini"])))
+            .run(ToolInput(["werkzeug": "chatgpt"]), scope: ToolScope())
+        XCTAssertTrue(missing.cards.isEmpty)
+        XCTAssertEqual(missing.render(KeyText()), "assistant.pack.handout.unknownVehicle|chatgpt|gemini")
+
+        let none = await PackHandoutTool(packs: PackStub()).run(ToolInput(), scope: ToolScope())
+        XCTAssertEqual(none.render(KeyText()), "assistant.pack.handout.noneInstalled")
+        XCTAssertTrue(none.cards.isEmpty)
+    }
+
+    @MainActor
+    func testTheHandoutIsKeptInTheChatButNeverSentBackToTheModel() async throws {
+        let database = try SQLiteStore.inMemory()
+        let call = ToolUse(id: "t1", name: "pack_instruction", inputJSON: Data(#"{"werkzeug":"gemini"}"#.utf8))
+        let provider = RecordingProvider([
+            Reply(text: "", toolUses: [call], stopReason: "tool_use"),
+            Reply(text: "Die Anleitung liegt als Karte bereit.", toolUses: [], stopReason: "end_turn"),
+        ])
+        let chat = ChatStore(database: database, userID: "u")
+        let tool = PackHandoutTool(packs: PackStub(outcome: .ready(Self.handout, vehicles: ["gemini"])))
+        let engine = ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: [tool]), text: KeyText())
+        await engine.send("Gib mir die Anleitung für Gemini", scope: .home)
+
+        let followUp = try XCTUnwrap(provider.requests.last)
+        let toolResults = followUp.messages.flatMap(\.blocks).compactMap { block -> String? in
+            if case .toolResult(_, let summary, _) = block { summary } else { nil }
+        }
+        XCTAssertEqual(toolResults.count, 1)
+        XCTAssertFalse(toolResults[0].contains("GANZE-ANLEITUNG"))
+
+        let stored = try XCTUnwrap(chat.messages(for: .home).last)
+        XCTAssertTrue(stored.blocks.contains(.handout(Self.handout)))
+        XCTAssertEqual(ThreadEngine.turn(stored).handouts, [Self.handout])
+
+        let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []))
+        let wired = client.wire(stored, withAttachmentData: false)
+        let body = String(decoding: try JSONEncoder().encode(wired), as: UTF8.self)
+        XCTAssertFalse(body.contains("GANZE-ANLEITUNG"))
+
+        let reloaded = ChatStore(database: database, userID: "u")
+        try reloaded.loadIfNeeded(.home)
+        XCTAssertTrue(reloaded.messages(for: .home).last?.blocks.contains(.handout(Self.handout)) ?? false)
+    }
+
+    func testAHandoutCardSurvivesStorage() throws {
+        let blocks: [ContentBlock] = [.text("a"), .handout(Self.handout)]
+        let data = try JSONEncoder().encode(blocks)
+        XCTAssertEqual(try JSONDecoder().decode([ContentBlock].self, from: data), blocks)
+    }
+}

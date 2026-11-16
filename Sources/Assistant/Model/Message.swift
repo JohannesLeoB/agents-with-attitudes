@@ -69,6 +69,7 @@ public enum ContentBlock: Codable, Sendable, Equatable {
     case cartDraft(CartDraft)
     case fileDraft(FileDraft)
     case stockChange(StockChange)
+    case handout(Handout)
     case image(AttachmentRef)
     case document(AttachmentRef)
     case unreadable
@@ -110,6 +111,7 @@ public struct ChatTurn: Identifiable, Equatable, Sendable {
     public let id: UUID
     public let kind: Kind
     public let blocks: [TurnBlock]
+    public let handouts: [Handout]
 }
 
 public enum TurnBlock: Equatable, Sendable {
@@ -170,17 +172,19 @@ struct ConversationContext: Sendable {
     var signals: [Signal]
     var projects: [ProjectEntry]
     var profile: UserProfile?
+    var knowledge: ActiveKnowledge?
     var actorUserID: String
 
     init(focusedProjectID: String? = nil, focusedDriveFolderID: String? = nil, focusedTaskListID: String? = nil,
                 signals: [Signal] = [], projects: [ProjectEntry] = [], profile: UserProfile? = nil,
-                actorUserID: String = "assistant") {
+                knowledge: ActiveKnowledge? = nil, actorUserID: String = "assistant") {
         self.focusedProjectID = focusedProjectID
         self.focusedDriveFolderID = focusedDriveFolderID
         self.focusedTaskListID = focusedTaskListID
         self.signals = signals
         self.projects = projects
         self.profile = profile
+        self.knowledge = knowledge
         self.actorUserID = actorUserID
     }
 

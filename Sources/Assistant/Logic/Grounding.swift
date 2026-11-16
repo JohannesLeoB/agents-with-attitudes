@@ -16,11 +16,12 @@ enum Grounding {
         var chatFilesEnabled: Bool
         var hasDriveFocus: Bool
         var hasTaskListFocus: Bool
+        var knowledge: ActiveKnowledge?
 
         init(profile: UserProfile? = nil, focusedProjectID: String? = nil, conversationSummary: String? = nil,
              signals: [Signal] = [], projects: [ProjectEntry] = [], now: Date = Date(),
              tools: [any ToolPort] = [], toolsEnabled: Bool = false, chatFilesEnabled: Bool = false,
-             hasDriveFocus: Bool = false, hasTaskListFocus: Bool = false) {
+             hasDriveFocus: Bool = false, hasTaskListFocus: Bool = false, knowledge: ActiveKnowledge? = nil) {
             self.profile = profile
             self.focusedProjectID = focusedProjectID
             self.conversationSummary = conversationSummary
@@ -32,10 +33,12 @@ enum Grounding {
             self.chatFilesEnabled = chatFilesEnabled
             self.hasDriveFocus = hasDriveFocus
             self.hasTaskListFocus = hasTaskListFocus
+            self.knowledge = knowledge
         }
     }
 
     static let projectListLimit = 40
+    static let knowledgeLimit = 20_000
 
     static func systemPrompt(_ input: Input, text: any TextPort) -> String {
         func say(_ key: String, _ arguments: String...) -> String { text.text(key, arguments) }
@@ -81,6 +84,7 @@ enum Grounding {
                 .joined(separator: "\n"))
         }
 
+        fixed += knowledgeBlock(input.knowledge, text: text)
         fixed.append("")
         if input.toolsEnabled {
             fixed.append(toolsBlock(input, text: text))
@@ -90,6 +94,21 @@ enum Grounding {
         let stable = fixed.joined(separator: "\n")
         let volatile = changing.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         return volatile.isEmpty ? stable : stable + Grounding.volatileMarker + volatile
+    }
+
+    static func knowledgeBlock(_ knowledge: ActiveKnowledge?, text: any TextPort) -> [String] {
+        guard let knowledge else { return [] }
+        var lines: [String] = []
+        for pack in knowledge.packs {
+            let body = pack.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard body.isEmpty == false else { continue }
+            lines.append("")
+            lines.append(text.text("assistant.prompt.pack.header", [knowledge.dataset, pack.title, pack.version]))
+            lines.append(String(body.prefix(knowledgeLimit)))
+            if body.count > knowledgeLimit { lines.append(text.text("assistant.prompt.pack.cut", [pack.title])) }
+            lines.append(text.text("assistant.prompt.pack.end", [pack.title]))
+        }
+        return lines
     }
 
     static func toolsBlock(_ input: Input, text: any TextPort) -> String {
