@@ -7,10 +7,15 @@ VERSION="$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' "
 OUT="$ROOT/dist"
 WORK="$ROOT/.build/xcode"
 LOG="$WORK/build.log"
-LAST="$( (ls -1 "$OUT" 2>/dev/null || true) | sed -n "s/^$NAME \([0-9][0-9]*\)\.app$/\1/p" | sort -n | tail -n 1)"
+LAST="$( (ls -1 "$OUT" 2>/dev/null || true) | sed -n "s/^$NAME \(Probe \)\{0,1\}\([0-9][0-9]*\)\.app$/\2/p" | sort -n | tail -n 1)"
 LAST="${LAST:-1000}"
 NUMBER=$((LAST + 1))
+IDENTITY=()
 TARGET="$OUT/$NAME $NUMBER.app"
+if [ "${1:-}" = "--probe" ]; then
+  IDENTITY=(PRODUCT_BUNDLE_IDENTIFIER=com.johannesleoberger.alfaos.probe "ALFA_DISPLAY_NAME=$NAME Probe")
+  TARGET="$OUT/$NAME Probe $NUMBER.app"
+fi
 
 mkdir -p "$WORK" "$OUT"
 : >"$LOG"
@@ -18,7 +23,7 @@ mkdir -p "$WORK" "$OUT"
 cd "$ROOT"
 xcodegen generate >>"$LOG" 2>&1 || { tail -n 30 "$LOG" >&2; exit 1; }
 xcodebuild -project "$NAME.xcodeproj" -scheme "$NAME" -configuration Debug \
-  -derivedDataPath "$WORK" CURRENT_PROJECT_VERSION="$NUMBER" build -quiet >>"$LOG" 2>&1 || { tail -n 30 "$LOG" >&2; exit 1; }
+  -derivedDataPath "$WORK" CURRENT_PROJECT_VERSION="$NUMBER" ${IDENTITY[@]+"${IDENTITY[@]}"} build -quiet >>"$LOG" 2>&1 || { tail -n 30 "$LOG" >&2; exit 1; }
 
 rm -rf "$TARGET"
 ditto "$WORK/Build/Products/Debug/$NAME.app" "$TARGET"

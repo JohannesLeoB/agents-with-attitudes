@@ -84,6 +84,13 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(Log.subsystem, AppIdentity.bundleID)
     }
 
+    func testAProbeBuildKeepsItsOwnIdentityAndOthersFallBack() {
+        XCTAssertEqual(AppIdentity.identity("com.johannesleoberger.alfaos.probe"), "com.johannesleoberger.alfaos.probe")
+        XCTAssertEqual(AppIdentity.identity("com.johannesleoberger.alfaos"), "com.johannesleoberger.alfaos")
+        XCTAssertEqual(AppIdentity.identity("com.apple.dt.xctest.tool"), "com.johannesleoberger.alfaos")
+        XCTAssertEqual(AppIdentity.identity(nil), "com.johannesleoberger.alfaos")
+    }
+
     func testCompanyValuesDefaultToEmpty() {
         XCTAssertEqual(CompanyValuesStore.valueOrEmpty("test.key.that.is.not.configured"), "")
     }
