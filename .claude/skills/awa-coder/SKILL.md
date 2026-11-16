@@ -53,7 +53,7 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 
 - Wer du bist, steht nicht im Gesprächsgedächtnis, sondern in `AGENTS.md`, diesem Skill und der Teamkarte; sie werden nach jedem Zusammenfassen neu geladen.
 - An jeder ruhigen Stelle nach einer großen Scheibe: Steht alles, was ab morgen gelten soll, an seinem Platz (Arbeitsweise → `AGENTS.md` oder dieser Skill, Wörter → Glossar, Vorhaben und Offenes → Specs, Gebautes → Git)? Was nur für heute galt, darf vergessen werden.
-- Ist das Gespräch lang geworden, biete dem Bauherrn eine einzige Zeile `/compact …` mit Fokus an: was er noch erwartet, laufende Lieferungen, offene Entscheidungen. Auslösen kann nur er.
+- Ab 70 % Füllstand weckt dich der Hinweis „Kryo-Vorbereitung“ (`utils/kontext.py`, über Statuszeile und Hook): Orte auf Stand bringen, Ballast als vergessen behandeln, dem Bauherrn eine Zeile `/compact …` anbieten. Auslösen kann nur er; beim Zusammenfassen gibt der Hook den Fokus vor, auch beim automatischen.
 
 ## Am Mac
 
