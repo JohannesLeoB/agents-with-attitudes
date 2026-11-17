@@ -116,11 +116,23 @@ public final class DrawsState {
             self.currentID = self.editions.last?.id
             guard !cloud.isEmpty else { return }
             self.fetching = Task { [weak self] in
-                for file in cloud { await port.download(file.path, in: project) }
-                guard let self, !Task.isCancelled, self.projectID == project.id else { return }
-                self.load()
+                for file in cloud {
+                    await port.download(file.path, in: project)
+                    let data = try? await port.read(file.path, in: project)
+                    guard let self, !Task.isCancelled, self.projectID == project.id else { return }
+                    self.arrive(EditionEngine.letter(file.path), data: data)
+                }
             }
         }
+    }
+
+    private func arrive(_ letter: String, data: Data?) {
+        guard let data else { return }
+        clouded.removeAll { $0 == letter }
+        guard let edition = try? JSONDecoder().decode(Edition.self, from: data),
+              !editions.contains(where: { $0.letter == edition.letter }) else { return }
+        editions = EditionEngine.sorted(editions + [edition])
+        if current == nil { currentID = editions.last?.id }
     }
 
     public func select(_ id: String) {

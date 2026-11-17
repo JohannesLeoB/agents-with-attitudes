@@ -166,7 +166,7 @@ public struct SyncSheet: View {
     }
 
     private var failure: String? {
-        guard case .failed = status else { return nil }
+        guard case .failed = status, let plan, !plan.isEmpty else { return nil }
         return status?.hint(appearance)
     }
 

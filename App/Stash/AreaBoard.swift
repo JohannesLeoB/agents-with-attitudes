@@ -69,7 +69,8 @@ final class AreaBoard {
     func create(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, name: String) -> (id: String, result: SourceResult)? {
         let opened = open(name)
         guard let result = opened.shelf.fill(from: inventory, table: table, mapping: mapping) else {
-            discard(opened.record.id, root: opened.shelf.space.root)
+            discard(opened.record.id)
+            try? FileManager.default.removeItem(at: opened.shelf.space.root)
             return nil
         }
         keep(opened.record)
@@ -99,7 +100,8 @@ final class AreaBoard {
         guard let record = records.first(where: { $0.id == id }) else { return }
         records.removeAll { $0.id == id }
         store.save(records)
-        discard(id, root: Self.space(record, in: store).root)
+        discard(id)
+        try? FileManager.default.trashItem(at: Self.space(record, in: store).root, resultingItemURL: nil)
     }
 
     private func open(_ title: String) -> (record: AreaRecord, shelf: StashShelf) {
@@ -116,13 +118,12 @@ final class AreaBoard {
         changed()
     }
 
-    private func discard(_ id: String, root: URL) {
+    private func discard(_ id: String) {
         if let shelf = shelves.removeValue(forKey: id) {
             shelf.stopClocks()
             if StashShelf.active === shelf { shelves[Self.diy]?.activate() }
         }
         changed()
-        try? FileManager.default.trashItem(at: root, resultingItemURL: nil)
     }
 
     private static func space(_ record: AreaRecord, in store: AreaStore) -> StashSpace {

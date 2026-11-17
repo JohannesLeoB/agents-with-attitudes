@@ -102,10 +102,6 @@ struct FolderLane: View {
 
     private var current: Inlet? { inbox.selectedAccount }
 
-    private var openLanes: Int {
-        desk.widths.all.filter { $0 > desk.measure.laneFolded }.count
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
@@ -127,9 +123,7 @@ struct FolderLane: View {
                 HeaderTitle(text: appearance.text("mail.lane.title"))
                 Spacer(minLength: 0)
             }
-            if openLanes > 1 {
-                SymbolButton(help: appearance.string("mail.lane.fold"), glyph: .minus) { desk.toggleFold(.leading) }
-            }
+            LaneTools(desk: desk, lane: .leading, name: appearance.string("mail.lane.title"))
         }
     }
 

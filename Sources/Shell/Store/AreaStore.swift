@@ -13,11 +13,11 @@ public struct AreaStore: Sendable {
 
     public func load() -> [AreaRecord] {
         guard let data = try? Data(contentsOf: url) else { return [] }
-        return (try? Self.decoder.decode(Book.self, from: data))?.areas ?? []
+        return (try? Self.decoder.decode(Book.self, from: data))?.areas.compactMap(\.record) ?? []
     }
 
     public func save(_ records: [AreaRecord]) {
-        guard let data = try? Self.encoder.encode(Book(areas: records)) else { return }
+        guard let data = try? Self.encoder.encode(Book(areas: records.map(Slot.init))) else { return }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? data.write(to: url, options: .atomic)
     }
@@ -36,6 +36,22 @@ public struct AreaStore: Sendable {
     }
 
     private struct Book: Codable {
-        let areas: [AreaRecord]
+        let areas: [Slot]
+    }
+
+    private struct Slot: Codable {
+        let record: AreaRecord?
+
+        init(_ record: AreaRecord) {
+            self.record = record
+        }
+
+        init(from decoder: Decoder) throws {
+            record = try? AreaRecord(from: decoder)
+        }
+
+        func encode(to encoder: Encoder) throws {
+            try record?.encode(to: encoder)
+        }
     }
 }

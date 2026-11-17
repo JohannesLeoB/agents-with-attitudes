@@ -17,8 +17,7 @@ public struct RootName: Equatable, Sendable {
 public enum RootNameParser {
     enum Piece: Equatable {
         case literal(String)
-        case part(RootNamePart)
-        case serial(width: Int)
+        case part(RootNamePart, width: Int)
     }
 
     static let fence = CharacterSet(charactersIn: "<>").union(.whitespacesAndNewlines)
@@ -32,14 +31,10 @@ public enum RootNameParser {
             if let part = RootNamePart.allCases.first(where: { rest.hasPrefix($0.rawValue) }) {
                 if !literal.isEmpty { pieces.append(.literal(literal)) }
                 literal = ""
-                if part == .serial, let mark = part.rawValue.first {
-                    let width = rest.prefix { $0 == mark }.count
-                    pieces.append(.serial(width: width))
-                    rest = rest.dropFirst(width)
-                } else {
-                    pieces.append(.part(part))
-                    rest = rest.dropFirst(part.rawValue.count)
-                }
+                let mark = part.rawValue.first
+                let width = part == .serial ? rest.prefix { $0 == mark }.count : part.rawValue.count
+                pieces.append(.part(part, width: width))
+                rest = rest.dropFirst(width)
             } else {
                 literal.append(rest.removeFirst())
             }
@@ -49,8 +44,10 @@ public enum RootNameParser {
     }
 
     public static func numbered(_ pattern: String) -> Bool {
-        let parts = pieces(pattern)
-        return parts.contains(.part(.year)) && parts.contains { if case .serial = $0 { true } else { false } }
+        let parts = pieces(pattern).compactMap { piece -> RootNamePart? in
+            if case .part(let part, _) = piece { part } else { nil }
+        }
+        return parts.contains(.year) && parts.contains(.serial)
     }
 
     static let leadingNumber = "^(\\d{4})[\\s_.-]+(\\d+)"
@@ -68,16 +65,13 @@ public enum RootNameParser {
 
     public static func parse(_ name: String, pattern: String) -> RootName? {
         let parts = pieces(pattern)
-        guard parts.contains(where: { if case .literal = $0 { false } else { true } }) else { return nil }
+        guard parts.contains(where: { if case .part = $0 { true } else { false } }) else { return nil }
         var expression = "^"
         var order: [RootNamePart] = []
         for piece in parts {
             switch piece {
             case .literal(let text): expression += NSRegularExpression.escapedPattern(for: text)
-            case .serial:
-                order.append(.serial)
-                expression += "(\\d+)"
-            case .part(let part):
+            case .part(let part, _):
                 order.append(part)
                 switch part {
                 case .year: expression += "(\\d{4})"
@@ -102,11 +96,10 @@ public enum RootNameParser {
         pieces(pattern).map { piece in
             switch piece {
             case .literal(let text): text
-            case .part(.year): String(year)
-            case .part(.serial): number(serial, width: RootNamePart.serial.rawValue.count)
-            case .serial(let width): number(serial, width: width)
-            case .part(.customer): clean(customer)
-            case .part(.code): clean(code)
+            case .part(.year, _): String(year)
+            case .part(.serial, let width): number(serial, width: width)
+            case .part(.customer, _): clean(customer)
+            case .part(.code, _): clean(code)
             }
         }
         .joined()

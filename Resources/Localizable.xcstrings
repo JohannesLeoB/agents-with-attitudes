@@ -17061,23 +17061,6 @@
         }
       }
     },
-    "mail.lane.fold" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Postfach falten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fold mailbox"
-          }
-        }
-      }
-    },
     "mail.lane.labels" : {
       "comment" : "alpha",
       "localizations" : {
