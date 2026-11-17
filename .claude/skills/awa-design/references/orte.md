@@ -16,8 +16,8 @@ Wo was liegt. Zeiger, kein Stand.
 ## Issues
 
 - Je Bereich ein Issue, die Nummern stehen im README unter „Bereiche“.
-- Gestaltung: #37 (Bau-Canvas), #73 (Auftrag an den Kran: neu gestalten aus Nachplanung und Bauteilbogen).
-- Namen und Wörterbuch: #40. Bildschirme und Maße: #33.
+- Gestaltung: #73 (Auftrag an den Kran: neu gestalten aus Nachplanung und Bauteilbogen).
+- Namen und Wörterbuch: #40. Bildschirme und Maße: BAUWEISE.md.
 
 ## Material
 
