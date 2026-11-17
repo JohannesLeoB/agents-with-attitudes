@@ -76,6 +76,13 @@ public enum CommandBarEngine {
         }
         return CommandPlan(main: main, end: tailEnd, overflow: hidden.sorted { $0.priority < $1.priority }.filter { !$0.off })
     }
+
+    public static func foot<Action>(start: [CommandSlot<Action>], end: [CommandSlot<Action>], width: Double) -> CommandPlan<Action> {
+        let kept = end.filter { $0.kind != .more }
+        let room = kept.reduce(0) { $0 + $1.cost } + Double(kept.count) * Tokens.Size.headGap
+        let base = plan(main: start, tail: [], fan: [], fold: [], staticMore: kept.count < end.count, width: width - room)
+        return CommandPlan(main: base.main, end: base.end + kept, overflow: base.overflow)
+    }
 }
 
 public struct EraseStop: Equatable, Sendable {

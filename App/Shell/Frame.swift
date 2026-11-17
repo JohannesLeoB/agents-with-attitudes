@@ -221,7 +221,18 @@ struct DeskLane: View {
 
     @ViewBuilder
     private var marks: some View {
-        if let marks = pane?.marks(lane, height: Double(size.height)) { marks }
+        if let marks = pane?.marks(lane, height: Double(size.height)) {
+            marks
+        } else {
+            LaneRail(marks: [titleMark])
+        }
+    }
+
+    private var titleMark: RailMark {
+        let text = title.string(appearance)
+        let initials = Initials.from(text)
+        return RailMark(id: "lane.title", face: initials.isEmpty ? .icon(.expand) : .text(initials), help: Text(verbatim: text),
+                        selected: true) { desk.openStrip(lane) }
     }
 
     @ViewBuilder
@@ -432,9 +443,7 @@ struct SyncButton: View {
             .background(Capsule().fill(appearance.color(\.inverse)))
             .overlay(alignment: .topLeading) {
                 if failed {
-                    Circle()
-                        .fill(appearance.color(\.signal))
-                        .frame(width: CGFloat(Tokens.Spacing.statusDot), height: CGFloat(Tokens.Spacing.statusDot))
+                    AlertDot()
                         .padding(.top, CGFloat(Tokens.Spacing.blobInset))
                         .padding(.leading, CGFloat(Tokens.Spacing.step12))
                 }

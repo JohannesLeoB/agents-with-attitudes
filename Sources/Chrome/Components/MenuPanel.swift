@@ -273,8 +273,8 @@ public struct CommandHead<Action: Equatable & Sendable, Slot: View>: View {
     public init(plan: CommandPlan<Action>, moreHelp: String, glyph: @escaping (Action) -> Icon?, help: @escaping (Action) -> String,
                 shortcut: @escaping (Action) -> KeyboardShortcut? = { _ in nil }, perform: @escaping (Action) -> Void,
                 more: @escaping ([Action]) -> [MenuEntry], @ViewBuilder pill: @escaping () -> Slot) {
-        strip = CommandStrip(plan: plan, moreHelp: moreHelp, glyph: glyph, help: help, label: { _ in nil }, shortcut: shortcut, perform: perform,
-                             more: more, pill: pill, foot: false)
+        strip = CommandStrip(plan: plan, moreHelp: moreHelp, glyph: glyph, help: help, label: { _ in nil }, shortcut: shortcut,
+                             perform: { action, _ in perform(action) }, more: { actions, _ in more(actions) }, pill: pill, foot: false)
     }
 
     public var body: some View { strip }
@@ -285,12 +285,23 @@ public struct CommandFoot<Action: Equatable & Sendable, Slot: View>: View {
 
     public init(plan: CommandPlan<Action>, moreHelp: String, glyph: @escaping (Action) -> Icon?, help: @escaping (Action) -> String,
                 label: @escaping (Action) -> Text? = { _ in nil }, shortcut: @escaping (Action) -> KeyboardShortcut? = { _ in nil },
-                perform: @escaping (Action) -> Void, more: @escaping ([Action]) -> [MenuEntry], @ViewBuilder pill: @escaping () -> Slot) {
+                perform: @escaping (Action, AnchorBox) -> Void, more: @escaping ([Action], AnchorBox) -> [MenuEntry],
+                @ViewBuilder pill: @escaping () -> Slot) {
         strip = CommandStrip(plan: plan, moreHelp: moreHelp, glyph: glyph, help: help, label: label, shortcut: shortcut, perform: perform,
                              more: more, pill: pill, foot: true)
     }
 
     public var body: some View { strip }
+}
+
+extension CommandFoot where Slot == EmptyView {
+    public init(plan: CommandPlan<Action>, moreHelp: String, glyph: @escaping (Action) -> Icon?, help: @escaping (Action) -> String,
+                label: @escaping (Action) -> Text? = { _ in nil }, shortcut: @escaping (Action) -> KeyboardShortcut? = { _ in nil },
+                perform: @escaping (Action, AnchorBox) -> Void, more: @escaping ([Action], AnchorBox) -> [MenuEntry]) {
+        self.init(plan: plan, moreHelp: moreHelp, glyph: glyph, help: help, label: label, shortcut: shortcut, perform: perform, more: more) {
+            EmptyView()
+        }
+    }
 }
 
 struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
@@ -301,11 +312,10 @@ struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
     let help: (Action) -> String
     let label: (Action) -> Text?
     let shortcut: (Action) -> KeyboardShortcut?
-    let perform: (Action) -> Void
-    let more: ([Action]) -> [MenuEntry]
+    let perform: (Action, AnchorBox) -> Void
+    let more: ([Action], AnchorBox) -> [MenuEntry]
     let pill: () -> Slot
     let foot: Bool
-    @State private var moreAnchor = AnchorBox()
 
     var body: some View {
         HStack(spacing: Raster.gap) {
@@ -337,25 +347,35 @@ struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
         case .pill:
             pill()
         case .more:
-            SymbolButton(help: moreHelp, glyph: .more, tone: \.inkSecondary, hover: .fill) { openMore() }
-                .background(AnchorMarker(box: moreAnchor))
+            Anchored { anchor in
+                SymbolButton(help: moreHelp, glyph: .more, tone: \.inkSecondary, hover: .fill) {
+                    anchor.showMenu(more(plan.overflow.compactMap(\.action), anchor))
+                }
+            }
         case .button:
             if let action = slot.action, let icon = glyph(action) {
-                if let text = label(action), slot.cost > ShellValues.commandIconCost {
-                    TextButton(label: text, kind: .accent, disabled: slot.off) { perform(action) } glyph: { Glyph(icon) }
+                Anchored { anchor in
+                    if let text = label(action), slot.cost > ShellValues.commandIconCost {
+                        TextButton(label: text, kind: .accent, disabled: slot.off) { perform(action, anchor) } glyph: { Glyph(icon) }
+                            .keyboardShortcut(shortcut(action))
+                    } else {
+                        SymbolButton(help: help(action), glyph: icon, selected: slot.accent, disabled: slot.off,
+                                     tone: slot.signal ? \.signal : \.inkSecondary, hoverTone: slot.signal ? \.signal : \.ink, hover: .fill) {
+                            perform(action, anchor)
+                        }
                         .keyboardShortcut(shortcut(action))
-                } else {
-                    SymbolButton(help: help(action), glyph: icon, selected: slot.accent, disabled: slot.off,
-                                 tone: slot.signal ? \.signal : \.inkSecondary, hoverTone: slot.signal ? \.signal : \.ink, hover: .fill) {
-                        perform(action)
                     }
-                    .keyboardShortcut(shortcut(action))
                 }
             }
         }
     }
+}
 
-    private func openMore() {
-        moreAnchor.showMenu(more(plan.overflow.compactMap(\.action)))
+private struct Anchored<Content: View>: View {
+    @State private var anchor = AnchorBox()
+    @ViewBuilder let content: (AnchorBox) -> Content
+
+    var body: some View {
+        content(anchor).background(AnchorMarker(box: anchor))
     }
 }

@@ -211,7 +211,8 @@ struct MessageLane: View {
                     .frame(height: CGFloat(spacer))
                     .accessibilityHidden(true)
             }
-            .padding(CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.listInset)
+            .padding(.vertical, Raster.contentTop)
         }
         .scrollIndicators(.automatic)
         .scrollEdge($scrolled)

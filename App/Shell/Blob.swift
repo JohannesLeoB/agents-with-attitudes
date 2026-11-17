@@ -1,5 +1,6 @@
 import AppKit
 import Chrome
+import Core
 import Design
 import Shell
 import SwiftUI
@@ -354,10 +355,7 @@ struct BlobMenu: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if count > 0 {
-                Text(verbatim: String(count))
-                    .font(.face(Tokens.TextSize.small))
-                    .monospacedDigit()
-                    .opacity(SheetValues.mutedOpacity)
+                Counter(value: Format.number(count), tone: \.onInverseSecondary)
             }
         }
         .font(.face(Tokens.TextSize.body, weight: current ? Tokens.Weight.semibold : Tokens.Weight.regular))
