@@ -163,9 +163,11 @@ extension MessageCard {
         @ViewBuilder
         private var metaView: some View {
             if case .message(let id) = ref, let card = inbox.card(id), let party {
-                if front {
+                if front && party.name.isEmpty {
+                    Spacer(minLength: 0)
+                } else if front {
                     ViewThatFits(in: .horizontal) {
-                        Text(verbatim: party.name.isEmpty ? "" : party.address)
+                        Text(verbatim: party.address)
                             .lineLimit(1)
                             .truncationMode(.middle)
                             .frame(minWidth: CGFloat(Tokens.Size.cardMetaMinWidth), idealWidth: CGFloat(Tokens.Size.cardMetaMinWidth),

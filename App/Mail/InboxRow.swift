@@ -135,7 +135,7 @@ struct InboxRow: View {
                 appearance.text(state.key).designText(state.needsAttention && !selected ? \.signal : tone.tertiary,
                                                       size: Tokens.TextSize.body, weight: .light)
             } else if let preview = item.preview {
-                Text(verbatim: preview).designText(tone.secondary, size: Tokens.TextSize.body, weight: .light)
+                Text(verbatim: "\u{200E}" + preview).designText(tone.secondary, size: Tokens.TextSize.body, weight: .light)
             } else {
                 appearance.text("mail.row.noText").designText(tone.tertiary, size: Tokens.TextSize.body, weight: .light)
             }
