@@ -1166,7 +1166,7 @@ extension AssistantTests {
 
         let stored = try XCTUnwrap(chat.messages(for: .home).last)
         XCTAssertTrue(stored.blocks.contains(.handout(Self.handout)))
-        XCTAssertEqual(ThreadEngine.turn(stored).handouts, [Self.handout])
+        XCTAssertTrue(ThreadEngine.turn(stored).blocks.contains(.handout(Self.handout)))
 
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []))
         let wired = client.wire(stored, withAttachmentData: false)
@@ -1182,5 +1182,26 @@ extension AssistantTests {
         let blocks: [ContentBlock] = [.text("a"), .handout(Self.handout)]
         let data = try JSONEncoder().encode(blocks)
         XCTAssertEqual(try JSONDecoder().decode([ContentBlock].self, from: data), blocks)
+    }
+
+    func testSavingAHandoutNeverOverwritesWhatIsAlreadyInTheOutbox() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = HandoutStore(folder: folder.appendingPathComponent(HandoutStore.room, isDirectory: true))
+        let name = "einlesen-aus-fotos-A-20261117-K7QX.md"
+
+        XCTAssertEqual(store.save(Self.handout), .saved(name))
+        let first = folder.appendingPathComponent(HandoutStore.room).appendingPathComponent(name)
+        XCTAssertEqual(try String(contentsOf: first, encoding: .utf8), Self.handout.text)
+
+        XCTAssertEqual(store.save(Self.handout), .kept(name))
+
+        let edited = "Vom Nutzer angepasst"
+        try Data(edited.utf8).write(to: first)
+        XCTAssertEqual(store.save(Self.handout), .saved("einlesen-aus-fotos-A-20261117-K7QX-2.md"))
+        XCTAssertEqual(try String(contentsOf: first, encoding: .utf8), edited)
+
+        let odd = Handout(pack: "../a/b", version: "1", vehicle: nil, order: "A-1", target: "t", title: "x", text: "y")
+        XCTAssertEqual(store.save(odd), .saved("a-b-A-1.md"))
     }
 }

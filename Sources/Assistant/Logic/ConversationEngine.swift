@@ -433,8 +433,7 @@ enum ThreadEngine {
         if message.role == .user {
             blocks = blocks.filter(\.isFile) + blocks.filter { $0.isFile == false }
         }
-        return ChatTurn(id: message.id, kind: kind(message, failed: failure != nil), blocks: blocks,
-                        handouts: message.blocks.compactMap { if case .handout(let handout) = $0 { handout } else { nil } })
+        return ChatTurn(id: message.id, kind: kind(message, failed: failure != nil), blocks: blocks)
     }
 
     static func kind(_ message: Message, failed: Bool) -> ChatTurn.Kind {
@@ -460,7 +459,7 @@ enum ThreadEngine {
         case .cartDraft(let draft): [.draft(DraftSummary(kind: .cart, title: draft.label, line: draft.articleNumber))]
         case .fileDraft(let draft): [.draft(DraftSummary(kind: .file, title: draft.fileName, line: draft.projectNumber))]
         case .stockChange(let change): [.stockChange(change)]
-        case .handout(let handout): [.activity(label: handout.title + " \u{00B7} " + handout.order, failed: false)]
+        case .handout(let handout): [.handout(handout)]
         case .image(let ref), .document(let ref): [.file(ref.fileName)]
         case .unreadable: [.unreadable]
         }

@@ -111,7 +111,6 @@ public struct ChatTurn: Identifiable, Equatable, Sendable {
     public let id: UUID
     public let kind: Kind
     public let blocks: [TurnBlock]
-    public let handouts: [Handout]
 }
 
 public enum TurnBlock: Equatable, Sendable {
@@ -122,6 +121,7 @@ public enum TurnBlock: Equatable, Sendable {
     case breakdown(lines: Int)
     case file(String)
     case stockChange(StockChange)
+    case handout(Handout)
     case unreadable
 
     var isFile: Bool {

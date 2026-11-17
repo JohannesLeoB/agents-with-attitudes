@@ -26,3 +26,9 @@ public enum HandoutOutcome: Sendable, Equatable {
     case unknownPack(String, installed: [String])
     case unknownVehicle(String, vehicles: [String])
 }
+
+public enum HandoutSave: Sendable, Equatable {
+    case saved(String)
+    case kept(String)
+    case failed
+}
