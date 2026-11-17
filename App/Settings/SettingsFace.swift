@@ -27,7 +27,6 @@ struct SettingsFace: Identifiable {
             title = reading.map { appearance.string($0.info.nameKey) } ?? service
             meta = reading.map { appearance.string($0.state.key) } ?? ""
             line = failure ?? reading.map { appearance.string($0.info.useKey) } ?? ""
-            bad = (reading?.state.isBad ?? false) || failure != nil
             logo = reading?.info.logo
         case .mailAccount(let id):
             let inlet = context.mailAccounts(readings).first { $0.id == id }
@@ -37,20 +36,17 @@ struct SettingsFace: Identifiable {
             title = inlet.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? id
             meta = state.map { appearance.string($0.key) } ?? ""
             line = failure ?? inlet.map { appearance.string($0.title) } ?? ""
-            bad = (state?.isBad ?? false) || failure != nil
             logo = nil
         case .section(let section):
             title = appearance.string(section.key)
             meta = Self.value(of: section, context: context, appearance: appearance)
             line = Self.line(of: section, context: context, appearance: appearance)
-            bad = (section == .projectFolder && context.folders.unreachable) || (section == .folderRoles && !context.folders.dangling.isEmpty)
             logo = nil
         case .area(let area):
             let shelf = context.areas.shelves[area]
             title = context.areas.title(area) ?? appearance.string(AreaCard.fallbackKey)
             meta = shelf.map { AreaCard.summary($0, packs: context.packs, appearance: appearance) } ?? ""
             line = shelf == nil ? appearance.string("stash.area.broken") : ""
-            bad = shelf == nil
             logo = nil
             mark = context.areas.mark(area)
         case .dataset(let area, let dataset):
@@ -58,8 +54,7 @@ struct SettingsFace: Identifiable {
             let item = shelf?.datasets.first { $0.id == dataset }
             title = item?.name ?? dataset
             meta = shelf?.currentID == dataset ? appearance.string("settings.datasets.current") : ""
-            line = item?.link?.title ?? ""
-            bad = false
+            line = shelf?.hint(dataset) ?? item?.link?.title ?? ""
             logo = nil
             mark = item?.mark
         case .pack(let id):
@@ -67,14 +62,12 @@ struct SettingsFace: Identifiable {
             title = pack?.title ?? id
             meta = pack.map { PackCard.summary($0, appearance: appearance) } ?? ""
             line = pack.map { PackCard.switchedOn($0, context: context, appearance: appearance) } ?? ""
-            bad = !(pack?.unreadable.isEmpty ?? true)
             logo = nil
         case .form(let id):
             let section = context.form.form.sections.first { $0.id == id }
             title = section.map { ProjectFormCard.title($0, appearance: appearance) } ?? id
             meta = section.map { ProjectFormCard.on($0.fields.filter(\.on).count, of: $0.fields.count, appearance: appearance) } ?? ""
             line = section.map { ProjectFormCard.names($0.fields, appearance: appearance) } ?? ""
-            bad = false
             logo = nil
         case .mailbox(let id):
             let inlet = context.mailbox(id, readings)
@@ -82,15 +75,14 @@ struct SettingsFace: Identifiable {
             title = inlet.map { MailboxCard.name($0, state: context.state, appearance: appearance) } ?? id
             meta = state.map { appearance.string($0.key) } ?? ""
             line = inlet.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? ""
-            bad = state?.isBad ?? false
             logo = nil
         case nil:
             title = id
             meta = ""
             line = ""
-            bad = false
             logo = nil
         }
+        bad = context.alerts(id, readings)
         self.mark = mark ?? String(title.prefix(1))
     }
 

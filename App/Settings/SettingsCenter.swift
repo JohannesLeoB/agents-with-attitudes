@@ -60,7 +60,7 @@ struct SettingsCenter: View {
         GeometryReader { proxy in
             VStack(spacing: 0) {
                 head(shown: RowsLayout.offered(width: Double(proxy.size.width)) || layout == .tiles, layout: layout,
-                     bad: IntegrationReadEngine.badCount(readings))
+                     bad: context.count(of: state.group, readings))
                 list(groups(readings), order: context.entryIDs(readings), layout: layout)
                     .readsScrollEdge($scrolled)
             }
@@ -79,7 +79,7 @@ struct SettingsCenter: View {
         }
         return LaneHead(scrolled: scrolled, lane: .center, view: shown ? view : nil,
                         fold: LaneFold(desk: context.desk, lane: .center, name: name)) {
-            HeaderTitle(text: Text(verbatim: name), count: state.group == .connections && bad > 0 ? Format.number(bad) : nil)
+            HeaderTitle(text: Text(verbatim: name), count: bad > 0 ? Format.number(bad) : nil)
         } actions: {
             if state.group == .areas {
                 SymbolButton(help: appearance.string("stash.area.fromKassette"), glyph: .save) {

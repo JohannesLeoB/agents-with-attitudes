@@ -14,7 +14,7 @@ import SwiftUI
 struct SettingsPane: Pane {
     let context: SettingsContext
 
-    var badge: Int { IntegrationReadEngine.failedCount(context.readings) }
+    var badge: Int { context.total(context.readings) }
 
     func ownsHead(_ lane: LaneKind) -> Bool { lane != .leading }
 
@@ -73,12 +73,12 @@ struct GroupList: View {
     let context: SettingsContext
 
     var body: some View {
-        let bad = IntegrationReadEngine.badCount(context.readings)
+        let readings = context.readings
         ScrollView {
             VStack(spacing: 0) {
                 ForEach(SettingsGroup.listed, id: \.self) { group in
                     let selected = context.state.group.listedAs == group
-                    let count = group == .connections ? bad : 0
+                    let count = context.count(of: group, readings)
                     LaneRow(glyph: Icon(rawValue: group.symbol) ?? .system, label: appearance.text(group.key), selected: selected,
                             count: count > 0 ? String(count) : nil, countTone: selected ? \.onInverseSecondary : \.signal) {
                         context.choose(group)
@@ -113,7 +113,8 @@ struct SettingsMarkList: View {
         case .leading:
             return SettingsGroup.listed.map { group in
                 RailMark(id: "group." + group.id, face: .icon(Icon(rawValue: group.symbol) ?? .system),
-                              help: appearance.text(group.key), selected: state.group.listedAs == group, dot: false) { context.choose(group) }
+                              help: appearance.text(group.key), selected: state.group.listedAs == group,
+                              dot: context.count(of: group, readings) > 0) { context.choose(group) }
             }
         case .center:
             let entries = context.entryIDs(readings)
@@ -229,6 +230,40 @@ struct SettingsContext {
         default:
             return [SettingsBlock(id: group.id, ids: sections)]
         }
+    }
+
+    func count(of group: SettingsGroup, _ readings: [IntegrationReading]) -> Int {
+        let own = entryIDs(of: group, readings).filter { alerts($0, readings) }.count
+        switch group {
+        case .mail: return 0
+        case .areas: return own + areas.ids.reduce(0) { $0 + count(of: .stashArea($1), readings) }
+        default: return own
+        }
+    }
+
+    func total(_ readings: [IntegrationReading]) -> Int {
+        SettingsGroup.listed.reduce(0) { $0 + count(of: $1, readings) }
+    }
+
+    func alerts(_ id: String, _ readings: [IntegrationReading]) -> Bool {
+        switch SettingsEntry(id: id) {
+        case .service(let service):
+            return readings.first { $0.info.id == service }?.state.isBad == true || failed(service)
+        case .mailAccount(let inlet):
+            return mailAccounts(readings).first { $0.id == inlet }.map { LinkState($0.state).isBad } == true || failed(id)
+        case .mailbox(let inlet):
+            return mailbox(inlet, readings).map { LinkState($0.state).isBad } ?? false
+        case .section(.projectFolder): return folders.unreachable
+        case .section(.folderRoles): return !folders.dangling.isEmpty
+        case .area(let area): return areas.shelves[area] == nil
+        case .dataset(let area, let dataset): return areas.shelves[area]?.alerting(dataset) ?? false
+        case .pack(let pack): return !(packs.first { $0.id == pack }?.unreadable.isEmpty ?? true)
+        default: return false
+        }
+    }
+
+    private func failed(_ acted: String) -> Bool {
+        flow.actedOn == acted && !flow.busy && flow.failure != nil
     }
 
     func mailboxes(_ readings: [IntegrationReading]) -> [Inlet] {
