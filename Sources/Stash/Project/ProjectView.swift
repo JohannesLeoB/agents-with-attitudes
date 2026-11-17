@@ -1,3 +1,7 @@
+import Shell
+import Core
+import Chrome
+import Design
 import AppKit
 import SwiftData
 import SwiftUI
@@ -8,12 +12,22 @@ struct ProjectView: View {
     let allLines: [ProjectLine]
     let bom: [BomLine]
 
+    private enum Field {
+        case name
+        case number
+    }
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.desk) private var desk
     @Environment(AppState.self) private var app
     @Environment(\.modelContext) private var context
     @State private var showAdd = false
     @State private var showAssembly = false
     @State private var confirmConsume = false
     @State private var confirmDelete = false
+    @State private var editing: Field?
+    @State private var scrolled = false
+    @FocusState private var fieldFocus: Bool
 
     private var availability: [LineAvailability] { ProjectEngine.availability(of: project, items: items, lines: allLines) }
     private var mine: [ProjectLine] { ProjectEngine.lines(of: project, in: allLines) }
@@ -23,41 +37,46 @@ struct ProjectView: View {
     private var hasConsumed: Bool { mine.contains { $0.state == .consumed } }
 
     var body: some View {
+        let shown = mine
         VStack(spacing: 0) {
-            LaneHeader(title: project.title, subtitle: subtitle) {
-                Menu {
-                    Button("Teil hinzufügen …") { showAdd = true }
-                    Button("Baugruppe hinzufügen …") { showAssembly = true }
-                    Divider()
-                    Button("Liste kopieren") { copy() }
-                    Button("Projekt löschen …", role: .destructive) { confirmDelete = true }
-                } label: {
-                    Image(systemName: "ellipsis").font(.system(size: 13)).foregroundStyle(Tok.C.ink2)
-                        .frame(width: Tok.Space.step28, height: Tok.Space.step28)
+            LaneHead(scrolled: scrolled, lane: .center, fold: StashFold.lane(desk, .center, project.title)) {
+                if let editing {
+                    InputField(text: editing == .name ? $project.name : $project.number,
+                               placeholder: appearance.text(editing == .name ? "stash.project.name" : "stash.project.numberLabel"),
+                               labelKey: editing == .name ? "stash.project.name" : "stash.project.numberLabel", focus: $fieldFocus)
+                        .onSubmit { self.editing = nil }
+                        .onKeyPress(.escape) {
+                            self.editing = nil
+                            return .handled
+                        }
+                        .onAppear { fieldFocus = true }
+                } else {
+                    HeaderTitle(text: Text(verbatim: project.title), count: Format.number(shown.count),
+                                help: Text(verbatim: StashText.join([project.title, project.status.title, subtitle])),
+                                menuTitle: appearance.text("stash.project.menu"), menu: { menu })
                 }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .fixedSize()
-            }
-            details
-            if mine.isEmpty {
-                VStack(spacing: Tok.Space.step8) {
-                    Image(systemName: "hammer").font(.system(size: 24, weight: .light)).foregroundStyle(Tok.C.mark)
-                    Text("Das Projekt hat noch keine Teile").font(.alfaBodyMedium).foregroundStyle(Tok.C.ink)
-                    HStack(spacing: Tok.Space.step8) {
-                        Button("Teil hinzufügen") { showAdd = true }.buttonStyle(.alfa(.secondary))
-                        Button("Baugruppe hinzufügen") { showAssembly = true }.buttonStyle(.alfa(.secondary))
+            } actions: {
+                SymbolButton(help: appearance.string("stash.project.addPart"), glyph: .plus) { showAdd = true }
+                if hasNeed || hasReserved {
+                    TextButton(label: appearance.text("stash.project.consume"), kind: .accent, size: .compact, disabled: shortageCount > 0) {
+                        confirmConsume = true
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            if shown.isEmpty {
+                ContentPlaceholder(kind: .empty, text: appearance.text("stash.project.empty"),
+                                   glyph: { Glyph(path: StashGlyph.path("hammer") ?? Icon.board.path) }, action: {
+                    TextButton(label: appearance.text("stash.project.addAssembly"), kind: .neutral, size: .compact) { showAssembly = true }
+                })
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 2) {
-                        ForEach(mine) { line in row(line) }
+                    LazyVStack(spacing: 0) {
+                        ForEach(shown) { line in row(line) }
                     }
-                    .padding(.horizontal, Tok.Space.step8)
+                    .padding(.horizontal, Raster.listInset)
+                    .padding(.vertical, Raster.contentTop)
                 }
-                actions
+                .scrollEdge($scrolled)
             }
         }
         .itemDropTarget { positions in
@@ -67,6 +86,7 @@ struct ProjectView: View {
         .onChange(of: project.name) { _, _ in context.saveLogged() }
         .onChange(of: project.number) { _, _ in context.saveLogged() }
         .onChange(of: project.note) { _, _ in context.saveLogged() }
+        .onChange(of: fieldFocus) { _, now in if !now { editing = nil } }
         .sheet(isPresented: $showAdd) { AddProjectPartSheet(project: project, items: items, allLines: allLines) }
         .sheet(isPresented: $showAssembly) { AddProjectAssemblySheet(project: project, items: items, allLines: allLines, bom: bom) }
         .confirmationDialog("Projekt verbrauchen?", isPresented: $confirmConsume) {
@@ -83,54 +103,68 @@ struct ProjectView: View {
 
     private var subtitle: String {
         let open = availability.filter { $0.state != .consumed }.count
-        return "\(mine.count) Zeilen" + (shortageCount > 0 ? " · \(shortageCount) mit Mangel" : (open > 0 ? "" : " · verbraucht"))
+        return shortageCount > 0 ? "\(shortageCount) mit Mangel" : (open > 0 ? "" : "verbraucht")
     }
 
-    private var details: some View {
-        VStack(spacing: Tok.Space.step8) {
-            HStack(spacing: Tok.Space.step8) {
-                TextField("Projektname", text: $project.name).alfaField().help(project.name)
-                TextField("Nummer", text: $project.number).alfaField().frame(width: 110).help(project.number)
-            }
-            HStack(spacing: Tok.Space.step8) {
-                Picker("Status", selection: Binding(get: { project.status }, set: { project.status = $0; context.saveLogged() })) {
-                    ForEach(ProjectStatus.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-            }
+    private var menu: [MenuEntry] {
+        var entries: [MenuEntry] = [
+            .row(MenuItem(id: "project.addPart", label: appearance.text("stash.project.addPart")) { showAdd = true }),
+            .row(MenuItem(id: "project.addAssembly", label: appearance.text("stash.project.addAssembly")) { showAssembly = true }),
+            .separator(id: "project.stock"),
+        ]
+        if hasNeed {
+            entries.append(.row(MenuItem(id: "project.reserve", label: appearance.text("stash.project.reserve")) {
+                run("project.reserve") { try ProjectEngine.reserve(project, items: items, lines: allLines); try context.save() }
+            }))
         }
-        .padding(Tok.Space.step12)
+        if hasReserved {
+            entries.append(.row(MenuItem(id: "project.release", label: appearance.text("stash.project.release")) {
+                ProjectEngine.release(project, lines: allLines)
+                context.saveLogged()
+            }))
+        }
+        if hasConsumed {
+            entries.append(.row(MenuItem(id: "project.revert", label: appearance.text("stash.project.revert")) {
+                run("project.revert") { try ProjectEngine.revert(project, items: items, lines: allLines, context: context) }
+            }))
+        }
+        entries.append(.head(id: "project.status", label: appearance.text("stash.project.status")))
+        entries += ProjectStatus.allCases.map { status in
+            .row(MenuItem(id: "project.status." + status.rawValue, label: Text(verbatim: status.title),
+                          check: project.status == status ? appearance.text("stash.menu.check") : nil) {
+                project.status = status
+                context.saveLogged()
+            })
+        }
+        entries += [
+            .separator(id: "project.edit"),
+            .row(MenuItem(id: "project.rename", label: appearance.text("stash.project.rename")) { editing = .name }),
+            .row(MenuItem(id: "project.number", label: appearance.text("stash.project.number")) { editing = .number }),
+            .row(MenuItem(id: "project.copy", label: appearance.text("stash.project.copy")) { copy() }),
+            .row(MenuItem(id: "project.delete", label: appearance.text("stash.project.delete"), danger: true) { confirmDelete = true }),
+        ]
+        return entries
     }
 
     private func row(_ line: ProjectLine) -> some View {
         let item = items.first { $0.position == line.position }
         let entry = availability.first { $0.position == line.position && $0.assemblyPosition == line.assemblyPosition && $0.state == line.state }
         let short = entry?.shortage ?? 0
-        return HStack(spacing: Tok.Space.step8) {
-            if let item { ItemThumbnail(item: item, size: 28) }
-            VStack(alignment: .leading, spacing: 0) {
-                Text("#\(line.position) \(item?.name ?? "(nicht vorhanden)")").font(.alfaBody).foregroundStyle(Tok.C.ink).lineLimit(1)
-                    .help(item?.name ?? "")
-                Text(detailText(line, item: item, short: short)).font(.alfaSmall).foregroundStyle(short > 0 ? Tok.C.signal : Tok.C.ink3).lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if line.state == .consumed {
-                Text(StashText.join([StashText.grouped(line.qty), item?.unit ?? ""], separator: " ")).font(.alfaBody).monospacedDigit()
-                    .foregroundStyle(Tok.C.ink3).lineLimit(1).fixedSize()
-            } else {
+        let selected = app.selectedPosition == line.position
+        return LaneRow(path: StashGlyph.path(MainCategory.symbol(for: item?.mainCategory ?? "")),
+                       label: Text(verbatim: "#\(line.position) \(item?.name ?? "")"), selected: selected,
+                       count: line.state == .consumed ? StashText.join([StashText.grouped(line.qty), item?.unit ?? ""], separator: " ")
+                           : short > 0 ? "\u{2212}" + StashText.grouped(short) : nil,
+                       countTone: selected ? \.onInverseSecondary : short > 0 ? \.signal : \.inkTertiary,
+                       action: { app.select(line.position) }) {
+            if line.state != .consumed {
                 QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = max(1, $0); context.saveLogged() }))
-                AlfaIconButton(symbol: "minus.circle", help: "Aus dem Projekt nehmen", tint: Tok.C.signal) {
+                SymbolButton(help: appearance.string("stash.project.remove"), glyph: .minus, side: Tokens.Size.chipHeight, tone: \.signal) {
                     run("project.remove") { try ProjectEngine.removeLine(line, context: context); try context.save() }
                 }
             }
         }
-        .padding(.horizontal, Tok.Space.step8)
-        .frame(minHeight: Tok.Space.step40)
-        .contentShape(Rectangle())
-        .rowBackground(selected: app.selectedPosition == line.position)
-        .onTapGesture { app.select(line.position) }
-        .accessibilityAddTraits(.isButton)
+        .help(Text(verbatim: detailText(line, item: item, short: short)))
     }
 
     private func detailText(_ line: ProjectLine, item: Item?, short: Int) -> String {
@@ -139,27 +173,6 @@ struct ProjectView: View {
         if short > 0 { parts.append("es fehlen \(StashText.grouped(short)) \(item?.unit ?? "")") }
         else if let item, line.state == .need { parts.append("frei \(ProjectEngine.free(item, in: allLines))") }
         return parts.joined(separator: " · ")
-    }
-
-    private var actions: some View {
-        HStack(spacing: Tok.Space.step8) {
-            if hasNeed {
-                Button("Reservieren") { run("project.reserve") { try ProjectEngine.reserve(project, items: items, lines: allLines); try context.save() } }
-                    .buttonStyle(.alfa(.secondary))
-            }
-            if hasReserved {
-                Button("Freigeben") { ProjectEngine.release(project, lines: allLines); context.saveLogged() }.buttonStyle(.alfa(.quiet))
-            }
-            Spacer(minLength: 0)
-            if hasConsumed {
-                Button("Zurückbuchen") { run("project.revert") { try ProjectEngine.revert(project, items: items, lines: allLines, context: context) } }
-                    .buttonStyle(.alfa(.secondary))
-            }
-            if hasNeed || hasReserved {
-                Button("Verbrauchen …") { confirmConsume = true }.buttonStyle(.alfa(.primary)).disabled(shortageCount > 0)
-            }
-        }
-        .padding(Tok.Space.step12)
     }
 
     private func run(_ id: String, _ block: () throws -> Void) {
@@ -187,6 +200,7 @@ struct ProjectView: View {
 }
 
 struct AddProjectPartSheet: View {
+    @Environment(\.appearance) private var appearance
     let project: Project
     let items: [Item]
     let allLines: [ProjectLine]
@@ -197,28 +211,29 @@ struct AddProjectPartSheet: View {
     @State private var qty = 1
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step12) {
-            Text("Teil für „\(project.name)“").font(.alfaTitle).foregroundStyle(Tok.C.ink)
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step12) {
+            Text("Teil für „\(project.name)“").font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink))
             ItemPickList(items: items, excluded: [], selected: $selected)
-            Stepper("Menge: \(qty)", value: $qty, in: 1...100_000).font(.alfaBody)
+            Stepper("Menge: \(qty)", value: $qty, in: 1...100_000).font(.face(Tokens.TextSize.body))
             HStack {
                 Spacer()
-                Button("Fertig") { dismiss() }.buttonStyle(.alfa(.quiet)).keyboardShortcut(.cancelAction)
-                Button("Hinzufügen") {
+                TextButton(label: Text(verbatim: "Fertig"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
+                TextButton(label: Text(verbatim: "Hinzufügen"), kind: .accent) {
                     guard let selected else { return }
                     app.trace("project.addpart")
                     do { try ProjectEngine.addItem(to: project, position: selected, qty: qty, lines: allLines, context: context); context.saveLogged() }
                     catch { app.fail(error) }
                 }
-                .buttonStyle(.alfa(.primary)).keyboardShortcut(.defaultAction).disabled(selected == nil)
+                .keyboardShortcut(.defaultAction).disabled(selected == nil)
             }
         }
-        .padding(Tok.Space.step20)
+        .padding(Tokens.Spacing.step20)
         .frame(width: 460, height: 520)
     }
 }
 
 struct AddProjectAssemblySheet: View {
+    @Environment(\.appearance) private var appearance
     let project: Project
     let items: [Item]
     let allLines: [ProjectLine]
@@ -235,28 +250,28 @@ struct AddProjectAssemblySheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step12) {
-            Text("Baugruppe für „\(project.name)“").font(.alfaTitle).foregroundStyle(Tok.C.ink)
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step12) {
+            Text("Baugruppe für „\(project.name)“").font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink))
             if assemblies.isEmpty {
-                Text("Noch keine Baugruppe").font(.alfaBody).foregroundStyle(Tok.C.ink3)
+                Text("Noch keine Baugruppe").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary))
                     .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
             } else {
                 ItemPickList(items: assemblies, excluded: [], selected: $selected)
-                Stepper("Anzahl: \(count)", value: $count, in: 1...10_000).font(.alfaBody)
+                Stepper("Anzahl: \(count)", value: $count, in: 1...10_000).font(.face(Tokens.TextSize.body))
             }
             HStack {
                 Spacer()
-                Button("Fertig") { dismiss() }.buttonStyle(.alfa(.quiet)).keyboardShortcut(.cancelAction)
-                Button("Teile übernehmen") {
+                TextButton(label: Text(verbatim: "Fertig"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
+                TextButton(label: Text(verbatim: "Teile übernehmen"), kind: .accent) {
                     guard let selected, let parent = items.first(where: { $0.position == selected }) else { return }
                     app.trace("project.addassembly")
                     do { try ProjectEngine.addAssembly(to: project, parent: parent, count: count, bom: bom, items: items, lines: allLines, context: context); context.saveLogged() }
                     catch { app.fail(error) }
                 }
-                .buttonStyle(.alfa(.primary)).keyboardShortcut(.defaultAction).disabled(selected == nil)
+                .keyboardShortcut(.defaultAction).disabled(selected == nil)
             }
         }
-        .padding(Tok.Space.step20)
+        .padding(Tokens.Spacing.step20)
         .frame(width: 460, height: 520)
     }
 }

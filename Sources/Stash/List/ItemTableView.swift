@@ -1,7 +1,10 @@
+import Chrome
+import Design
 import SwiftUI
 import SwiftData
 
 struct ItemTableView: View {
+    @Environment(\.appearance) private var appearance
     let items: [Item]
 
     @Environment(AppState.self) private var app
@@ -14,7 +17,7 @@ struct ItemTableView: View {
     private var extraColumns: some TableColumnContent<Item, Never> {
         TableColumnForEach(extraKeys, id: \.self) { key in
             TableColumn(key) { (item: Item) in
-                Text(item.extraFields[key] ?? "").font(.alfaSmall).foregroundStyle(Tok.C.ink2).lineLimit(1)
+                Text(item.extraFields[key] ?? "").font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkSecondary)).lineLimit(1)
             }
             .customizationID("extra_\(key)")
         }
@@ -26,13 +29,13 @@ struct ItemTableView: View {
             .width(34)
             .customizationID("bild")
         TableColumn("Pos", value: \.position) { item in
-            Text("\(item.position)").font(.alfaSmall).monospacedDigit().foregroundStyle(Tok.C.ink3)
+            Text("\(item.position)").font(.face(Tokens.TextSize.small)).monospacedDigit().foregroundStyle(appearance.color(\.inkTertiary))
         }
         .width(min: 30, ideal: 36, max: 56)
         .customizationID("pos")
         TableColumn("Bezeichnung", value: \.name) { item in
             Text(item.name.isEmpty ? "Ohne Namen" : item.name)
-                .font(.alfaBody).foregroundStyle(Tok.C.ink).lineLimit(1)
+                .font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink)).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
                 .itemDraggable(item)
@@ -41,18 +44,18 @@ struct ItemTableView: View {
         .customizationID("name")
         TableColumn("Menge", value: \.quantity) { item in
             Text((item.isQuantityConfirmed ? "" : "ca. ") + item.quantityText)
-                .font(.alfaSmall).monospacedDigit()
-                .foregroundStyle(item.isBelowMinimum ? Tok.C.signal : Tok.C.ink2)
+                .font(.face(Tokens.TextSize.small)).monospacedDigit()
+                .foregroundStyle(item.isBelowMinimum ? appearance.color(\.signal) : appearance.color(\.inkSecondary))
                 .lineLimit(1)
         }
         .width(min: 58, ideal: 78)
         .customizationID("menge")
         TableColumn("Container", value: \.container) { item in
-            Text(item.container).font(.alfaSmall).foregroundStyle(Tok.C.ink2).lineLimit(1)
+            Text(item.container).font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkSecondary)).lineLimit(1)
         }
         .customizationID("container")
         TableColumn("Kategorie", value: \.mainCategory) { item in
-            Text(item.mainCategory).font(.alfaSmall).foregroundStyle(Tok.C.ink2).lineLimit(1)
+            Text(item.mainCategory).font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkSecondary)).lineLimit(1)
         }
         .customizationID("kategorie")
     }
@@ -64,17 +67,17 @@ struct ItemTableView: View {
             .customizationID("spannung")
             .defaultVisibility(DatasetShape.hasElectrical(items) ? .automatic : .hidden)
         TableColumn("Status", value: \.statusRaw) { item in
-            Text(item.status.title).font(.alfaSmall).foregroundStyle(item.status == .active ? Tok.C.ink3 : Tok.C.ink)
+            Text(item.status.title).font(.face(Tokens.TextSize.small)).foregroundStyle(item.status == .active ? appearance.color(\.inkTertiary) : appearance.color(\.ink))
         }
         .width(min: 60, ideal: 80)
         .customizationID("status")
         TableColumn("Hersteller", value: \.manufacturer) { item in
-            Text(item.manufacturer).font(.alfaSmall).foregroundStyle(Tok.C.ink2).lineLimit(1)
+            Text(item.manufacturer).font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkSecondary)).lineLimit(1)
         }
         .customizationID("hersteller")
         .defaultVisibility(.hidden)
         TableColumn("EAN", value: \.ean) { item in
-            Text(item.ean).font(.alfaSmall).monospacedDigit().foregroundStyle(Tok.C.ink2).lineLimit(1)
+            Text(item.ean).font(.face(Tokens.TextSize.small)).monospacedDigit().foregroundStyle(appearance.color(\.inkSecondary)).lineLimit(1)
         }
         .customizationID("ean")
         .defaultVisibility(.hidden)
@@ -100,6 +103,6 @@ struct ItemTableView: View {
         }
         .contextMenu(forSelectionType: PersistentIdentifier.self, menu: { _ in EmptyView() }, primaryAction: { _ in app.reveal(true) })
         .scrollContentBackground(.hidden)
-        .font(.alfaBody)
+        .font(.face(Tokens.TextSize.body))
     }
 }

@@ -1,7 +1,11 @@
+import Shell
+import Chrome
+import Design
 import SwiftUI
 import SwiftData
 
 struct PartsTab: View {
+    @Environment(\.appearance) private var appearance
     @Bindable var item: Item
     let allItems: [Item]
     let relations: [Relation]
@@ -46,37 +50,35 @@ struct PartsTab: View {
         return SectionCard(title: "Stückliste", symbol: "list.bullet.rectangle") {
             if lines.isEmpty {
                 Text("Keine Stückliste")
-                    .font(.alfaBody).foregroundStyle(Tok.C.ink3)
+                    .font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary))
             }
             ForEach(lines) { line in
                 let child = find(line.childPosition)
-                HStack(spacing: Tok.Space.step8) {
+                HStack(spacing: Tokens.Spacing.step8) {
                     Button { app.select(line.childPosition) } label: {
-                        Text("#\(line.childPosition) \(child?.name ?? "(nicht vorhanden)")").font(.alfaBody).lineLimit(1)
+                        Text("#\(line.childPosition) \(child?.name ?? "(nicht vorhanden)")").font(.face(Tokens.TextSize.body)).lineLimit(1)
                     }
                     .buttonStyle(.link)
                     Spacer(minLength: 4)
                     if let child {
-                        Text("hat \(child.quantity)").font(.alfaSmall).foregroundStyle(child.quantity >= line.qty ? Tok.C.ink3 : Tok.C.signal)
+                        Text("hat \(child.quantity)").font(.face(Tokens.TextSize.small)).foregroundStyle(child.quantity >= line.qty ? appearance.color(\.inkTertiary) : appearance.color(\.signal))
                     }
                     Stepper("\(line.qty)×", value: Binding(get: { line.qty }, set: { line.qty = max(1, $0); context.saveLogged() }), in: 1...10_000)
-                        .font(.alfaSmall).fixedSize()
-                    AlfaIconButton(symbol: "minus.circle", help: "Teil entfernen", tint: Tok.C.signal) {
+                        .font(.face(Tokens.TextSize.small)).fixedSize()
+                    SymbolButton(help: appearance.string("stash.part.remove"), glyph: .minus, tone: \.signal) {
                         context.delete(line)
                         context.saveLogged()
                     }
                 }
             }
-            Button { showAddLine = true } label: { Label("Teil hinzufügen", systemImage: "plus") }
-                .buttonStyle(.alfa(.secondary))
+            TextButton(label: Text(verbatim: "Teil hinzufügen"), kind: .neutral) { showAddLine = true }
             if !lines.isEmpty {
                 Divider()
-                HStack(spacing: Tok.Space.step8) {
-                    Text("Baubar: \(buildable)").font(.alfaBodyMedium).foregroundStyle(Tok.C.ink)
+                HStack(spacing: Tokens.Spacing.step8) {
+                    Text("Baubar: \(buildable)").font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink))
                     Spacer(minLength: 0)
-                    Stepper("\(buildCount)×", value: $buildCount, in: 1...10_000).font(.alfaSmall).fixedSize()
-                    Button("Fertigen") { fabricate() }
-                        .buttonStyle(.alfa(.primary))
+                    Stepper("\(buildCount)×", value: $buildCount, in: 1...10_000).font(.face(Tokens.TextSize.small)).fixedSize()
+                    TextButton(label: Text(verbatim: "Fertigen"), kind: .accent) { fabricate() }
                         .disabled(buildable < buildCount || item.status.blocksStock)
                 }
             }
@@ -99,11 +101,11 @@ struct PartsTab: View {
                 HStack {
                     Button { app.select(line.parentPosition) } label: {
                         Text("#\(line.parentPosition) \(find(line.parentPosition)?.name ?? "(nicht vorhanden)")")
-                            .font(.alfaBody).lineLimit(1)
+                            .font(.face(Tokens.TextSize.body)).lineLimit(1)
                     }
                     .buttonStyle(.link)
                     Spacer(minLength: 0)
-                    Text("\(line.qty)× je Baugruppe").font(.alfaSmall).foregroundStyle(Tok.C.ink3)
+                    Text("\(line.qty)× je Baugruppe").font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary))
                 }
             }
         }
@@ -134,28 +136,27 @@ struct PartsTab: View {
 
     private var relationsSection: some View {
         SectionCard(title: "Beziehungen", symbol: "point.3.connected.trianglepath.dotted") {
-            if entries.isEmpty { Text("Keine Beziehungen.").font(.alfaBody).foregroundStyle(Tok.C.ink3) }
+            if entries.isEmpty { Text("Keine Beziehungen.").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary)) }
             ForEach(entries) { entry in
-                HStack(spacing: Tok.Space.step8) {
-                    Image(systemName: entry.symbol).font(.system(size: 11)).foregroundStyle(Tok.C.ink3).frame(width: Tok.Space.step16)
-                    Text(entry.label).font(.alfaSmall).foregroundStyle(Tok.C.ink3).frame(width: 110, alignment: .leading)
+                HStack(spacing: Tokens.Spacing.step8) {
+                    Image(systemName: entry.symbol).font(.system(size: 11)).foregroundStyle(appearance.color(\.inkTertiary)).frame(width: Tokens.Spacing.step16)
+                    Text(entry.label).font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary)).frame(width: 110, alignment: .leading)
                     if let other = entry.other {
                         Button { app.select(other.position) } label: {
-                            Text("#\(other.position) \(other.name)").font(.alfaBody).lineLimit(1)
+                            Text("#\(other.position) \(other.name)").font(.face(Tokens.TextSize.body)).lineLimit(1)
                         }
                         .buttonStyle(.link)
                     } else {
-                        Text("#\(entry.otherPosition) (nicht vorhanden)").font(.alfaBody).foregroundStyle(Tok.C.ink3)
+                        Text("#\(entry.otherPosition) (nicht vorhanden)").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary))
                     }
                     Spacer(minLength: 0)
-                    AlfaIconButton(symbol: "minus.circle", help: "Beziehung entfernen", tint: Tok.C.signal) {
+                    SymbolButton(help: appearance.string("stash.relation.remove"), glyph: .minus, tone: \.signal) {
                         context.delete(entry.relation)
                         context.saveLogged()
                     }
                 }
             }
-            Button { showAddRelation = true } label: { Label("Beziehung hinzufügen", systemImage: "plus") }
-                .buttonStyle(.alfa(.secondary))
+            TextButton(label: Text(verbatim: "Beziehung hinzufügen"), kind: .neutral) { showAddRelation = true }
         }
         .sheet(isPresented: $showAddRelation) {
             AddRelationSheet(item: item, allItems: allItems)

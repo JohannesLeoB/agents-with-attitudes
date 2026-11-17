@@ -1,7 +1,14 @@
+import Chrome
+import Core
+import Design
+import Shell
 import SwiftUI
 
 struct OverviewView: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.desk) private var desk
     @Environment(AppState.self) private var app
+    @State private var scrolled = false
     let items: [Item]
     let relationCount: Int
     var basketCount: Int = 0
@@ -16,52 +23,60 @@ struct OverviewView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text(app.datasetName).font(.alfa(28, weight: Tok.Weight.light)).foregroundStyle(Tok.C.ink)
-
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 10) {
-                    statCard("Positionen", "\(items.count)", "number")
-                    statCard("Container", "\(containerCount)", "shippingbox")
-                    statCard("Beziehungen", "\(relationCount)", "point.3.connected.trianglepath.dotted")
-                    if DatasetShape.hasElectrical(items) {
-                        statCard("Mit Spannung", "\(items.filter { $0.voltageV != nil }.count)", "bolt")
+        let title = appearance.string("stash.lane.overview")
+        VStack(spacing: 0) {
+            LaneHead(scrolled: scrolled, lane: .trailing, fold: StashFold.lane(desk, .trailing, title)) {
+                HeaderTitle(text: Text(verbatim: title), help: Text(verbatim: app.datasetName))
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: Raster.listInset) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.settingsTileMinWidth)), spacing: Raster.listInset)],
+                              spacing: Raster.listInset) {
+                        stat("Positionen", items.count, "doc")
+                        stat("Container", containerCount, "shippingbox")
+                        stat("Beziehungen", relationCount, "link")
+                        if DatasetShape.hasElectrical(items) {
+                            stat("Mit Spannung", items.filter { $0.voltageV != nil }.count, "bolt")
+                        }
+                        stat("Unter Minimum", items.filter(\.isBelowMinimum).count, "arrow.down.to.line")
+                        stat("Körbe", basketCount, "basket")
+                        stat("Ausgaben", checkoutCount, "tray.full")
                     }
-                    statCard("Unter Minimum", "\(items.filter(\.isBelowMinimum).count)", "arrow.down.to.line")
-                    statCard("Körbe", "\(basketCount)", "basket")
-                    statCard("Ausgaben", "\(checkoutCount)", "tray.full")
-                }
-
-                SectionCard(title: "Verteilung nach Hauptkategorie", symbol: "chart.bar") {
-                    let maximum = max(1, categoryCounts.map(\.count).max() ?? 1)
-                    ForEach(categoryCounts, id: \.name) { entry in
-                        HStack {
-                            Label(entry.name, systemImage: MainCategory.symbol(for: entry.name == DatasetShape.ungrouped ? "" : entry.name))
-                                .font(.alfaBody).foregroundStyle(Tok.C.ink)
-                                .frame(width: 170, alignment: .leading)
-                            GeometryReader { proxy in
-                                RoundedRectangle(cornerRadius: Tok.Radius.field)
-                                    .fill(Tok.C.ink.opacity(0.75))
-                                    .frame(width: max(2, proxy.size.width * CGFloat(entry.count) / CGFloat(maximum)))
+                    SectionCard(title: "Verteilung nach Hauptkategorie") {
+                        let maximum = max(1, categoryCounts.map(\.count).max() ?? 1)
+                        ForEach(categoryCounts, id: \.name) { entry in
+                            HStack(spacing: Raster.gap) {
+                                Text(verbatim: entry.name).designText(\.ink, size: Tokens.TextSize.body).lineLimit(1)
+                                    .frame(width: CGFloat(Tokens.Size.fieldLabelMinWidth), alignment: .leading)
+                                GeometryReader { proxy in
+                                    RoundedRectangle(cornerRadius: Tokens.Radius.field)
+                                        .fill(appearance.color(\.inkSecondary))
+                                        .frame(width: max(Tokens.Size.hairline, proxy.size.width * CGFloat(entry.count) / CGFloat(maximum)))
+                                }
+                                .frame(height: CGFloat(Tokens.Spacing.step12))
+                                Counter(value: Format.number(entry.count))
                             }
-                            .frame(height: 14)
-                            Text("\(entry.count)").font(.alfaSmall).foregroundStyle(Tok.C.ink3).monospacedDigit().frame(width: Tok.Space.step36, alignment: .trailing)
                         }
                     }
                 }
+                .padding(.horizontal, Raster.listInset)
+                .padding(.vertical, Raster.contentTop)
             }
-            .padding(Tok.Space.step24)
+            .scrollEdge($scrolled)
         }
     }
 
-    private func statCard(_ title: String, _ value: String, _ symbol: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Image(systemName: symbol).font(.system(size: 12)).foregroundStyle(Tok.C.mark)
-            Text(value).font(.alfa(24, weight: Tok.Weight.light)).monospacedDigit().foregroundStyle(Tok.C.ink)
-            Text(title).font(.alfaSmall).foregroundStyle(Tok.C.ink3)
+    private func stat(_ title: String, _ value: Int, _ symbol: String) -> some View {
+        HStack(spacing: Raster.markGap) {
+            Mark(tone: \.inkTertiary) { Glyph(path: StashGlyph.path(symbol) ?? Icon.doc.path) }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: Format.number(value)).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).monospacedDigit()
+                Text(verbatim: title).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
+            }
+            Spacer(minLength: 0)
         }
-        .padding(Tok.Space.step12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Tok.C.well, in: RoundedRectangle(cornerRadius: Tok.Radius.row + 4, style: .continuous))
+        .padding(.horizontal, Raster.rowInset)
+        .frame(height: Raster.head)
+        .background(appearance.color(\.well), in: RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous))
     }
 }

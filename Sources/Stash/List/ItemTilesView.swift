@@ -16,8 +16,8 @@ struct ItemTilesView: View {
     @State private var scroll = ScrollPosition()
     @State private var edgeScroll: Task<Void, Never>?
 
-    private static let columnMinimum = Tok.Size.overviewTileMinWidthSmall - 40
-    private static let gap = Tok.Space.step12
+    private static let columnMinimum = Tokens.Size.overviewTileMinWidthSmall
+    private static let gap = Double(Raster.listInset)
 
     private var displayed: [Item] {
         guard let lifted = app.stage.lifted, let slot = app.stage.choice.slot else { return items }
@@ -47,8 +47,10 @@ struct ItemTilesView: View {
                 app.stage.gridOrigin = frame.origin
                 app.stage.grid.width = frame.width
             }
-            .padding(Tok.Space.step12)
+            .padding(.horizontal, Raster.listInset)
+            .padding(.vertical, Raster.contentTop)
         }
+        .scrollEdge()
         .scrollPosition($scroll)
         .onScrollGeometryChange(for: ScrollSpan.self) { geometry in
             let lower = -geometry.contentInsets.top
@@ -157,6 +159,7 @@ struct ItemTilesView: View {
 }
 
 struct FloatingTileView: View {
+    @Environment(\.appearance) private var appearance
     @Environment(AppState.self) private var app
     @State private var origin: CGPoint = .zero
 
@@ -167,8 +170,8 @@ struct FloatingTileView: View {
             if let item = stage.item {
                 ItemTile(item: item, selected: false)
                     .frame(width: stage.size.width, height: stage.size.height)
-                    .shadow(color: stage.phase == .floating ? Tok.C.ghostShadow : .clear,
-                            radius: Tok.Size.ghostShadowBlur / 2, y: Tok.Size.ghostShadowOffset)
+                    .shadow(color: stage.phase == .floating ? appearance.color(\.ghostShadow) : .clear,
+                            radius: Tokens.Size.ghostShadowBlur / 2, y: Tokens.Size.ghostShadowOffset)
                     .scaleEffect(stage.scale)
                     .opacity(stage.fading ? 0 : 1)
                     .offset(x: stage.place.x - origin.x, y: stage.place.y - origin.y)
@@ -182,34 +185,35 @@ struct FloatingTileView: View {
 }
 
 struct ItemTile: View {
+    @Environment(\.appearance) private var appearance
     let item: Item
     let selected: Bool
     @State private var hovering = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step8) {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step8) {
             ItemThumbnail(item: item, size: 96)
                 .frame(maxWidth: .infinity)
             Text(item.name.isEmpty ? "Ohne Namen" : item.name)
-                .font(.alfaBodyMedium).foregroundStyle(Tok.C.ink).lineLimit(2, reservesSpace: true)
+                .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink)).lineLimit(2, reservesSpace: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack {
                 Text(StashText.join(["#\(item.position)", item.container])).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 2)
                 Text((item.isQuantityConfirmed ? "" : "ca. ") + item.quantityText).monospacedDigit()
-                    .foregroundStyle(item.isBelowMinimum ? Tok.C.signal : Tok.C.ink3)
+                    .foregroundStyle(item.isBelowMinimum ? appearance.color(\.signal) : appearance.color(\.inkTertiary))
                     .lineLimit(1).fixedSize()
             }
-            .font(.alfaSmall).foregroundStyle(Tok.C.ink3)
+            .font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary))
         }
-        .padding(Tok.Space.step12)
-        .frame(minHeight: Tok.Size.overviewTileHeightSmall + 24)
-        .background(Tok.C.well, in: RoundedRectangle(cornerRadius: Tok.Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Tok.Radius.card, style: .continuous)
-            .strokeBorder(selected ? Tok.C.ink : Color.clear, lineWidth: Tok.Size.selectionRingWidth))
-        .offset(y: hovering ? -Tok.Size.tileHoverLift : 0)
+        .padding(Raster.rowInset)
+        .frame(minHeight: Tokens.Size.overviewTileHeightSmall)
+        .background(appearance.color(\.well), in: RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
+            .strokeBorder(selected ? appearance.color(\.ink) : Color.clear, lineWidth: Tokens.Size.selectionRingWidth))
+        .offset(y: hovering ? -Tokens.Size.tileHoverLift : 0)
         .onHover { hovering = $0 }
-        .animation(.alfaHover, value: hovering)
+        .animation(appearance.ease(Tokens.Duration.hover), value: hovering)
         .contentShape(Rectangle())
     }
 }

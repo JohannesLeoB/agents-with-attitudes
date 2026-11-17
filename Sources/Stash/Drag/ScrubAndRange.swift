@@ -1,7 +1,10 @@
+import Chrome
+import Design
 import AppKit
 import SwiftUI
 
 struct QuantityScrubber: View {
+    @Environment(\.appearance) private var appearance
     let item: Item
     let disabled: Bool
     let commit: (Int) -> Void
@@ -13,17 +16,17 @@ struct QuantityScrubber: View {
     private var shown: Int { item.quantity + preview }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Tok.Space.step8) {
+        HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step8) {
             Text(StashText.grouped(shown))
-                .font(.alfa(34, weight: Tok.Weight.light)).monospacedDigit()
-                .foregroundStyle(preview == 0 ? Tok.C.ink : (preview > 0 ? Tok.C.ink : Tok.C.signal))
+                .font(.face(34, weight: Tokens.Weight.light)).monospacedDigit()
+                .foregroundStyle(preview == 0 ? appearance.color(\.ink) : (preview > 0 ? appearance.color(\.ink) : appearance.color(\.signal)))
                 .scaleEffect(dragging ? 1.06 : settle, anchor: .leading)
                 .contentTransition(.numericText(value: Double(shown)))
-            Text(item.unit).font(.alfaBody).foregroundStyle(Tok.C.ink3)
+            Text(item.unit).font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary))
             if preview != 0 {
-                Text(preview > 0 ? "+\(preview)" : "\(preview)").font(.alfaSmallMedium).monospacedDigit()
-                    .foregroundStyle(Tok.C.onInv).padding(.horizontal, 6).frame(height: 18)
-                    .background(preview > 0 ? Tok.C.inv : Tok.C.signal, in: Capsule())
+                Text(preview > 0 ? "+\(preview)" : "\(preview)").font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium)).monospacedDigit()
+                    .foregroundStyle(appearance.color(\.onInverse)).padding(.horizontal, 6).frame(height: 18)
+                    .background(preview > 0 ? appearance.color(\.inverse) : appearance.color(\.signal), in: Capsule())
                     .transition(.scale.combined(with: .opacity))
             }
         }
@@ -67,6 +70,7 @@ struct QuantityScrubber: View {
 }
 
 struct StockRangeSlider: View {
+    @Environment(\.appearance) private var appearance
     let quantity: Int
     let unit: String
     @Binding var minimum: Int
@@ -81,7 +85,7 @@ struct StockRangeSlider: View {
     private let handle: CGFloat = 18
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step8) {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step8) {
             GeometryReader { proxy in
                 let width = max(proxy.size.width - handle, 1)
                 let track = RangeTrack(width: width, maximum: scale, step: scale > 200 ? 5 : 1)
@@ -89,17 +93,17 @@ struct StockRangeSlider: View {
                 let targetX = track.position(of: range.target) + handle / 2
                 let quantityX = track.position(of: quantity) + handle / 2
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Tok.C.lineStrong).frame(height: 6)
+                    Capsule().fill(appearance.color(\.lineStrong)).frame(height: 6)
                     if range.minimum > 0 {
-                        Capsule().fill(Tok.C.signal.opacity(0.35)).frame(width: minX, height: 6)
+                        Capsule().fill(appearance.color(\.signal).opacity(0.35)).frame(width: minX, height: 6)
                     }
                     if range.target > range.minimum {
-                        Capsule().fill(Tok.C.ink.opacity(0.18)).frame(width: max(targetX - minX, 0), height: 6).offset(x: minX)
+                        Capsule().fill(appearance.color(\.ink).opacity(0.18)).frame(width: max(targetX - minX, 0), height: 6).offset(x: minX)
                     }
-                    Rectangle().fill(quantity < range.minimum ? Tok.C.signal : Tok.C.ink2).frame(width: 2, height: 16).offset(x: quantityX - 1)
+                    Rectangle().fill(quantity < range.minimum ? appearance.color(\.signal) : appearance.color(\.inkSecondary)).frame(width: 2, height: 16).offset(x: quantityX - 1)
                         .help("Bestand \(quantity) \(unit)")
-                    knob(.minimum, x: minX, track: track, tint: Tok.C.signal)
-                    if range.target > 0 || active == .target { knob(.target, x: targetX, track: track, tint: Tok.C.ink) }
+                    knob(.minimum, x: minX, track: track, tint: appearance.color(\.signal))
+                    if range.target > 0 || active == .target { knob(.target, x: targetX, track: track, tint: appearance.color(\.ink)) }
                     else { ghostTarget(track: track) }
                 }
                 .frame(height: 26)
@@ -111,15 +115,15 @@ struct StockRangeSlider: View {
                 Spacer(minLength: 8)
                 Text(range.target == 0 ? "Kein Sollbestand" : "Auffüllen auf \(range.target) \(unit)")
             }
-            .font(.alfaSmall).foregroundStyle(Tok.C.ink3).monospacedDigit()
+            .font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary)).monospacedDigit()
         }
     }
 
     private func knob(_ which: StockRange.Handle, x: CGFloat, track: RangeTrack, tint: Color) -> some View {
         Circle()
-            .fill(Tok.C.sheet)
+            .fill(appearance.color(\.sheet))
             .overlay(Circle().strokeBorder(tint, lineWidth: 2))
-            .shadow(color: Tok.C.ghostShadow, radius: active == which ? 6 : 2, y: active == which ? 3 : 1)
+            .shadow(color: appearance.color(\.ghostShadow), radius: active == which ? 6 : 2, y: active == which ? 3 : 1)
             .frame(width: handle, height: handle)
             .scaleEffect(active == which ? 1.18 : 1)
             .position(x: x, y: 13)
@@ -150,7 +154,7 @@ struct StockRangeSlider: View {
     }
 
     private func ghostTarget(track: RangeTrack) -> some View {
-        Circle().strokeBorder(Tok.C.ink3.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+        Circle().strokeBorder(appearance.color(\.inkTertiary).opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
             .frame(width: handle, height: handle)
             .position(x: track.width + handle / 2, y: 13)
             .gesture(

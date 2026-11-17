@@ -1,5 +1,7 @@
 import AppKit
 import Chrome
+import Design
+import Shell
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
@@ -49,6 +51,14 @@ public final class StashHost {
 
     public func floating() -> AnyView { AnyView(FloatingTileView().environment(app).modelContainer(container)) }
 
+    public func toast() -> AnyView { AnyView(StashToast().environment(app)) }
+
+    public func marks(_ lane: LaneKind, height: Double) -> AnyView {
+        AnyView(StashRail(lane: lane, height: height).environment(app).modelContainer(container))
+    }
+
+    public func undo() -> Bool { app.undoLast() }
+
     public var title: String { dataset.name }
 
     func rename(_ name: String) { app.datasetName = name }
@@ -87,6 +97,7 @@ public final class StashHost {
 
 struct StashLeading: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.desk) private var desk
     @Environment(\.modelContext) private var context
     @Environment(AppState.self) private var app
     @Query(sort: \Item.position) private var items: [Item]
@@ -99,6 +110,7 @@ struct StashLeading: View {
     @State private var pending: PendingImport?
     @State private var scanning = false
     @State private var syncing = false
+    @State private var scrolled = false
 
     private struct PendingImport: Identifiable {
         let id = UUID()
@@ -106,38 +118,15 @@ struct StashLeading: View {
         let summary: InventoryStore.ImportSummary
     }
 
-    private var currentFilter: SidebarFilter {
-        if case .items(let filter) = app.workspace { return filter }
-        return .all
-    }
-
     var body: some View {
         VStack(spacing: 0) {
-            SidebarView(items: items, baskets: baskets, basketLines: basketLines, checkoutCount: checkouts.count, projects: projects,
-                        projectLines: projectLines, folded: false)
-            Tok.C.line.frame(height: Tok.Size.hairline)
-            HStack(spacing: 2) {
-                AlfaIconButton(symbol: "plus", help: "Neuer Artikel") {
-                    ItemActions.add(items: items, filter: currentFilter, context: context, app: app)
-                }
-                AlfaIconButton(symbol: "barcode.viewfinder", help: "Scannen …") { scanning = true }
-                if let link = app.link, app.shelf != nil {
-                    AlfaIconButton(symbol: "arrow.triangle.2.circlepath", help: syncHelp(link)) { syncing = true }
-                        .opacity(pulling ? 0.4 : 1)
-                }
-                AlfaIconButton(symbol: "square.and.arrow.down", help: "Importieren …") { runImport() }
-                if app.proposals && hasProposals {
-                    AlfaIconButton(symbol: "tray.and.arrow.down", help: "Berater-Vorschläge …") { runImport(directory: AppPaths.proposalsDir) }
-                }
-                AlfaIconButton(symbol: "square.and.arrow.up", help: "Exportieren …") { runExport() }
-                AlfaIconButton(symbol: "folder", help: "Datenordner im Finder") {
-                    NSWorkspace.shared.activateFileViewerSelecting([app.folder ?? AppPaths.supportDir])
-                }
-                Spacer(minLength: 0)
+            LaneHead(scrolled: scrolled, lane: .leading, fold: StashFold.lane(desk, .leading, app.datasetName, grows: false)) {
+                HeaderTitle(text: Text(verbatim: app.datasetName), menuTitle: appearance.text("stash.deck.menu"), menu: { menu })
             }
-            .padding(.horizontal, Tok.Space.step8)
-            .padding(.vertical, Tok.Space.step4)
+            SidebarView(items: items, baskets: baskets, basketLines: basketLines, checkoutCount: checkouts.count, projects: projects,
+                        projectLines: projectLines)
         }
+        .readsScrollEdge($scrolled)
         .onChange(of: items.count, initial: true) { app.review = SignalEngine.review(in: context) }
         .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in app.review = SignalEngine.review(in: context) }
         .sheet(isPresented: $scanning) {
@@ -157,11 +146,30 @@ struct StashLeading: View {
         }
     }
 
+    private var menu: [MenuEntry] {
+        var rows: [MenuEntry] = [.row(MenuItem(id: "dataset.scan", label: appearance.text("stash.dataset.scan")) { scanning = true })]
+        if let link = app.link, app.shelf != nil {
+            rows.append(.row(MenuItem(id: "dataset.sync", label: Text(verbatim: syncLabel(link))) { syncing = true }))
+        }
+        rows.append(.separator(id: "dataset.files"))
+        rows.append(.row(MenuItem(id: "dataset.import", label: appearance.text("stash.dataset.import")) { runImport() }))
+        if app.proposals && hasProposals {
+            rows.append(.row(MenuItem(id: "dataset.proposals", label: appearance.text("stash.dataset.proposals")) {
+                runImport(directory: AppPaths.proposalsDir)
+            }))
+        }
+        rows.append(.row(MenuItem(id: "dataset.export", label: appearance.text("stash.dataset.export")) { runExport() }))
+        rows.append(.row(MenuItem(id: "dataset.folder", label: appearance.text("stash.dataset.folder")) {
+            NSWorkspace.shared.activateFileViewerSelecting([app.folder ?? AppPaths.supportDir])
+        }))
+        return rows
+    }
+
     private var pulling: Bool { app.shelf?.status[app.datasetID]?.isPulling ?? false }
 
-    private func syncHelp(_ link: DatasetLink) -> String {
+    private func syncLabel(_ link: DatasetLink) -> String {
         if let hint = app.shelf?.status[app.datasetID]?.hint(appearance), pulling { return hint }
-        return "Abgleich mit \(link.tableName.isEmpty ? link.kindTitle : link.tableName) \u{2026}"
+        return appearance.format("stash.dataset.sync", link.tableName.isEmpty ? link.kindTitle : link.tableName)
     }
 
     private var hasProposals: Bool {
@@ -215,26 +223,10 @@ struct StashLeading: View {
     }
 }
 
-struct StashActionRow: View {
-    let symbol: String
-    let title: String
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: Tok.Space.step8) {
-                Image(systemName: symbol).font(.system(size: 12)).foregroundStyle(Tok.C.ink3).frame(width: 18)
-                Text(title).font(.alfaBody).foregroundStyle(Tok.C.ink).lineLimit(1)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, Tok.Space.step12)
-            .frame(height: 28)
-            .contentShape(Rectangle())
-            .invertedRow(selected: false, hovering: hovering)
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
+enum StashFold {
+    @MainActor
+    static func lane(_ desk: DeskState?, _ lane: LaneKind, _ name: String, grows: Bool = true) -> LaneFold? {
+        desk.map { LaneFold(desk: $0, lane: lane, name: name, grows: grows) }
     }
 }
 
@@ -273,28 +265,36 @@ struct StashCenter: View {
                 CheckoutsView(checkouts: checkouts, lines: checkoutLines)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .modifier(StashMessages())
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .modifier(StashAlerts())
     }
 }
 
-struct StashMessages: ViewModifier {
+struct StashAlerts: ViewModifier {
     @Environment(AppState.self) private var app
 
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: .bottom) {
-                if let text = app.toast {
-                    ToastView(text: text, undo: app.toastUndo.map { _ in { app.undoLast() } }).padding(.bottom, Tok.Space.step16)
-                }
-            }
-            .animation(.alfaHover, value: app.toast)
             .alert(app.alert?.title ?? "", isPresented: Binding(get: { app.alert != nil }, set: { if !$0 { app.alert = nil } }),
                    presenting: app.alert) { _ in
                 Button("OK") {}
             } message: { shown in
                 Text(shown.text)
             }
+    }
+}
+
+struct StashToast: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(AppState.self) private var app
+
+    var body: some View {
+        if let text = app.toast {
+            let serial = app.toastSerial
+            ToastView(message: Text(verbatim: text), undoLabel: app.toastUndo == nil ? nil : appearance.text("stash.toast.undo"),
+                      onUndo: app.toastUndo == nil ? nil : { _ = app.undoLast() }, onDismiss: { app.dismissToast(serial) })
+                .id(serial)
+        }
     }
 }
 
@@ -325,7 +325,7 @@ struct StashTrailing: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private var overview: some View {

@@ -5,27 +5,28 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ItemGhost: View {
+    @Environment(\.appearance) private var appearance
     let item: Item
     var extra = 0
 
     var body: some View {
-        HStack(spacing: Tok.Space.step8) {
+        HStack(spacing: Tokens.Spacing.step8) {
             ItemThumbnail(item: item, size: 36)
             VStack(alignment: .leading, spacing: 0) {
-                Text(item.name.isEmpty ? "Ohne Namen" : item.name).font(.alfaBodyMedium).foregroundStyle(Tok.C.ink).lineLimit(2)
-                Text("#\(item.position) · \(item.quantityText)").font(.alfaSmall).foregroundStyle(Tok.C.ink3).lineLimit(1)
+                Text(item.name.isEmpty ? "Ohne Namen" : item.name).font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink)).lineLimit(2)
+                Text("#\(item.position) · \(item.quantityText)").font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(1)
             }
             if extra > 0 {
-                Text("+\(extra)").font(.alfaSmallMedium).foregroundStyle(Tok.C.onInv)
-                    .padding(.horizontal, 6).frame(height: 18).background(Tok.C.inv, in: Capsule())
+                Text("+\(extra)").font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.onInverse))
+                    .padding(.horizontal, 6).frame(height: 18).background(appearance.color(\.inverse), in: Capsule())
             }
         }
-        .padding(Tok.Space.step8)
+        .padding(Tokens.Spacing.step8)
         .frame(width: 240, alignment: .leading)
-        .background(Tok.C.sheet, in: RoundedRectangle(cornerRadius: Tok.Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Tok.Radius.card, style: .continuous).strokeBorder(Tok.C.ghostRing, lineWidth: Tok.Size.hairline))
-        .shadow(color: Tok.C.ghostShadow, radius: Tok.Size.ghostShadowBlur / 2, y: Tok.Size.ghostShadowOffset)
-        .padding(Tok.Space.step12)
+        .background(appearance.color(\.sheet), in: RoundedRectangle(cornerRadius: Tokens.Radius.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.card, style: .continuous).strokeBorder(appearance.color(\.ghostRing), lineWidth: Tokens.Size.hairline))
+        .shadow(color: appearance.color(\.ghostShadow), radius: Tokens.Size.ghostShadowBlur / 2, y: Tokens.Size.ghostShadowOffset)
+        .padding(Tokens.Spacing.step12)
     }
 }
 
@@ -72,9 +73,9 @@ struct DropGlow: ViewModifier {
         content
             .overlay {
                 if on {
-                    RoundedRectangle(cornerRadius: Tok.Radius.row, style: .continuous)
-                        .strokeBorder(Tok.C.ink, lineWidth: Tok.Size.selectionRingWidth)
-                        .background(Tok.C.hover, in: RoundedRectangle(cornerRadius: Tok.Radius.row, style: .continuous))
+                    RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
+                        .strokeBorder(appearance.color(\.ink), lineWidth: Tokens.Size.selectionRingWidth)
+                        .background(appearance.color(\.hover), in: RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous))
                         .allowsHitTesting(false)
                         .transition(.opacity)
                 }

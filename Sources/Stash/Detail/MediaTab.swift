@@ -1,3 +1,6 @@
+import Shell
+import Chrome
+import Design
 import SwiftUI
 import SwiftData
 import AppKit
@@ -9,6 +12,7 @@ private struct PreviewImage: Identifiable {
 }
 
 struct MediaTab: View {
+    @Environment(\.appearance) private var appearance
     @Bindable var item: Item
     @Query private var attachments: [Attachment]
 
@@ -25,7 +29,7 @@ struct MediaTab: View {
 
     var body: some View {
         SectionCard(title: "Bilder", symbol: "photo") {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: Tok.Space.step8)], spacing: Tok.Space.step8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: Tokens.Spacing.step8)], spacing: Tokens.Spacing.step8) {
                 if !item.imageFile.isEmpty {
                     tile(item.imageFile, isMain: true)
                 } else {
@@ -33,9 +37,9 @@ struct MediaTab: View {
                 }
                 ForEach(item.extraImageList, id: \.self) { name in tile(name, isMain: false) }
             }
-            HStack(spacing: Tok.Space.step8) {
-                Button("Hauptbild wählen …") { chooseMain() }.buttonStyle(.alfa(.secondary))
-                Button("Bild hinzufügen …") { addExtra() }.buttonStyle(.alfa(.secondary))
+            HStack(spacing: Tokens.Spacing.step8) {
+                TextButton(label: Text(verbatim: "Hauptbild wählen …"), kind: .neutral) { chooseMain() }
+                TextButton(label: Text(verbatim: "Bild hinzufügen …"), kind: .neutral) { addExtra() }
                 Spacer(minLength: 0)
             }
         }
@@ -44,18 +48,20 @@ struct MediaTab: View {
 
         SectionCard(title: "Anhänge", symbol: "paperclip") {
             if attachments.isEmpty {
-                Text("Keine Anhänge").font(.alfaBody).foregroundStyle(Tok.C.ink3)
+                Text("Keine Anhänge").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary))
             }
             ForEach(attachments) { attachment in
-                HStack(spacing: Tok.Space.step8) {
-                    Image(systemName: "doc.text").foregroundStyle(Tok.C.ink3)
-                    Text(attachment.title).font(.alfaBody).foregroundStyle(Tok.C.ink).lineLimit(1)
+                HStack(spacing: Tokens.Spacing.step8) {
+                    Image(systemName: "doc.text").foregroundStyle(appearance.color(\.inkTertiary))
+                    Text(attachment.title).font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink)).lineLimit(1)
                     Spacer(minLength: 0)
-                    AlfaIconButton(symbol: "arrow.up.forward.square", help: "Öffnen") { AttachmentStore.open(attachment.filename) }
-                    AlfaIconButton(symbol: "minus.circle", help: "Anhang entfernen", tint: Tok.C.signal) { remove(attachment) }
+                    SymbolButton(help: appearance.string("stash.attachment.open"), glyph: .export, customPath: StashGlyph.path("arrow.up.forward.square")) {
+                        AttachmentStore.open(attachment.filename)
+                    }
+                    SymbolButton(help: appearance.string("stash.attachment.remove"), glyph: .minus, tone: \.signal) { remove(attachment) }
                 }
             }
-            Button("PDF anhängen …") { attach() }.buttonStyle(.alfa(.secondary))
+            TextButton(label: Text(verbatim: "PDF anhängen …"), kind: .neutral) { attach() }
         }
         .sheet(item: $preview) { shown in
             ImagePreviewSheet(name: shown.name)
@@ -76,8 +82,8 @@ struct MediaTab: View {
         if !valid.isEmpty {
             SectionCard(title: "Links", symbol: "link") {
                 ForEach(valid, id: \.0) { entry in
-                    Link(destination: entry.2) { Label(entry.0, systemImage: entry.1).font(.alfaBody) }
-                        .foregroundStyle(Tok.C.ink)
+                    Link(destination: entry.2) { Label(entry.0, systemImage: entry.1).font(.face(Tokens.TextSize.body)) }
+                        .foregroundStyle(appearance.color(\.ink))
                 }
             }
         }
@@ -85,19 +91,19 @@ struct MediaTab: View {
 
     private func tile(_ name: String, isMain: Bool) -> some View {
         ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: Tok.Radius.row, style: .continuous).fill(Tok.C.lane)
+            RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous).fill(appearance.color(\.lane))
             if let image = ImageStore.image(named: name) {
                 Image(nsImage: image).resizable().scaledToFit().padding(6)
             } else {
-                Image(systemName: "photo").foregroundStyle(Tok.C.mark).frame(maxWidth: .infinity, maxHeight: .infinity)
+                Image(systemName: "photo").foregroundStyle(appearance.color(\.mark)).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             if isMain {
-                Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(Tok.C.ink3).padding(5)
+                Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(appearance.color(\.inkTertiary)).padding(5)
             }
         }
         .frame(width: 84, height: 84)
-        .overlay(RoundedRectangle(cornerRadius: Tok.Radius.row, style: .continuous)
-            .strokeBorder(Tok.C.line, lineWidth: Tok.Size.hairline))
+        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
+            .strokeBorder(appearance.color(\.line), lineWidth: Tokens.Size.hairline))
         .contentShape(Rectangle())
         .onTapGesture { preview = PreviewImage(name: name) }
         .accessibilityAddTraits(.isButton)
@@ -174,24 +180,25 @@ struct MediaTab: View {
 }
 
 private struct ImagePreviewSheet: View {
+    @Environment(\.appearance) private var appearance
     let name: String
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(spacing: Tok.Space.step12) {
+        VStack(spacing: Tokens.Spacing.step12) {
             if let image = ImageStore.image(named: name) {
                 Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                Text("Bild nicht gefunden.").font(.alfaBody).foregroundStyle(Tok.C.ink3)
+                Text("Bild nicht gefunden.").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary))
             }
             HStack {
-                Text(name).font(.alfaSmall).foregroundStyle(Tok.C.ink3).lineLimit(1)
+                Text(name).font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(1)
                 Spacer()
-                Button("Schließen") { dismiss() }.buttonStyle(.alfa(.primary)).keyboardShortcut(.cancelAction)
+                TextButton(label: Text(verbatim: "Schließen"), kind: .accent) { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }
-        .padding(Tok.Space.step20)
+        .padding(Tokens.Spacing.step20)
         .frame(minWidth: 560, minHeight: 560)
-        .background(Tok.C.lane)
+        .background(appearance.color(\.lane))
     }
 }

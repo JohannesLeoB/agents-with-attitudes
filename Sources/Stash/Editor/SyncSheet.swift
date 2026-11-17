@@ -1,3 +1,4 @@
+import Design
 import Chrome
 import SwiftUI
 
@@ -25,49 +26,49 @@ public struct SyncSheet: View {
     private var sourceName: String { link?.kindTitle ?? "Quelle" }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step16) {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step16) {
             head
             content
             Spacer(minLength: 0)
             footer
         }
-        .font(.alfaBody)
-        .foregroundStyle(Tok.C.ink)
-        .padding(Tok.Space.step20)
+        .font(.face(Tokens.TextSize.body))
+        .foregroundStyle(appearance.color(\.ink))
+        .padding(Tokens.Spacing.step20)
         .frame(minWidth: 720, minHeight: 560)
         .onAppear { start() }
         .onDisappear { shelf.dismiss(id) }
     }
 
     private var head: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step4) {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
             Text("Abgleich mit \(link?.tableName.isEmpty == false ? link?.tableName ?? "" : sourceName)")
-                .font(.alfa(18, weight: Tok.Weight.medium))
+                .font(.face(18, weight: Tokens.Weight.medium))
             Text(StashText.join([link?.title ?? "", "Die Quelle führt, nichts wird zurückgeschrieben."]))
-                .foregroundStyle(Tok.C.ink3)
+                .foregroundStyle(appearance.color(\.inkTertiary))
         }
     }
 
     @ViewBuilder
     private var content: some View {
         if let status, status.isPulling {
-            HStack(spacing: Tok.Space.step12) {
+            HStack(spacing: Tokens.Spacing.step12) {
                 ProgressView().controlSize(.small)
-                Text(status.hint(appearance) ?? "").foregroundStyle(Tok.C.ink2)
+                Text(status.hint(appearance) ?? "").foregroundStyle(appearance.color(\.inkSecondary))
             }
         } else if let plan, !plan.isEmpty {
             ScrollView { sections(plan) }
         } else if let hint = status?.hint(appearance) {
-            Text(hint).foregroundStyle(Tok.C.ink2)
+            Text(hint).foregroundStyle(appearance.color(\.inkSecondary))
         } else {
-            Text("Alles auf Stand. Die Quelle bringt nichts Neues.").foregroundStyle(Tok.C.ink2)
+            Text("Alles auf Stand. Die Quelle bringt nichts Neues.").foregroundStyle(appearance.color(\.inkSecondary))
         }
     }
 
     private func sections(_ plan: SyncPlan) -> some View {
         let plain = plan.changes.filter { !$0.conflict }
         let conflicts = plan.conflicts
-        return VStack(alignment: .leading, spacing: Tok.Space.step16) {
+        return VStack(alignment: .leading, spacing: Tokens.Spacing.step16) {
             if !plan.added.isEmpty {
                 block("Neu", count: plan.added.count) {
                     ForEach(plan.added) { row in line(row.title, detail: row.key) }
@@ -83,7 +84,7 @@ public struct SyncSheet: View {
             if !conflicts.isEmpty {
                 block("Lokal geändert \u{2013} Quelle überschreibt", count: conflicts.count) {
                     ForEach(conflicts) { change in
-                        HStack(alignment: .firstTextBaseline, spacing: Tok.Space.step12) {
+                        HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step12) {
                             line("Pos \(change.position) \(change.name)",
                                  detail: "\(change.column): lokal \(shown(change.local)) \u{00B7} \(sourceName) \(shown(change.incoming))")
                             Toggle("lokal behalten", isOn: kept(change.id)).toggleStyle(.checkbox).fixedSize()
@@ -122,16 +123,16 @@ public struct SyncSheet: View {
     }
 
     private func block<Content: View>(_ title: String, count: Int, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step8) {
-            Text("\(title) \u{00B7} \(StashText.grouped(count))").font(.alfaSmallMedium).foregroundStyle(Tok.C.ink3)
-            VStack(alignment: .leading, spacing: Tok.Space.step4) { content() }
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step8) {
+            Text("\(title) \u{00B7} \(StashText.grouped(count))").font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.inkTertiary))
+            VStack(alignment: .leading, spacing: Tokens.Spacing.step4) { content() }
         }
     }
 
     private func line(_ title: String, detail: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Tok.Space.step12) {
+        HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step12) {
             Text(title).lineLimit(1).frame(minWidth: 180, alignment: .leading)
-            Text(detail).foregroundStyle(Tok.C.ink3).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+            Text(detail).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -144,11 +145,11 @@ public struct SyncSheet: View {
     }
 
     private var footer: some View {
-        HStack(spacing: Tok.Space.step12) {
+        HStack(spacing: Tokens.Spacing.step12) {
             if let failure {
-                Text(failure).foregroundStyle(Tok.C.signal).lineLimit(2)
+                Text(failure).foregroundStyle(appearance.color(\.signal)).lineLimit(2)
             } else {
-                Text(standText).foregroundStyle(Tok.C.ink3).lineLimit(1)
+                Text(standText).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(1)
             }
             Spacer()
             if shelf.canUndo(id) {

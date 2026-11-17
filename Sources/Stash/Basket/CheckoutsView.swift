@@ -1,3 +1,7 @@
+import Shell
+import Core
+import Chrome
+import Design
 import SwiftUI
 import SwiftData
 import AppKit
@@ -6,48 +10,42 @@ import UniformTypeIdentifiers
 struct CheckoutsView: View {
     let checkouts: [Checkout]
     let lines: [CheckoutLine]
+    @Environment(\.appearance) private var appearance
+    @Environment(\.desk) private var desk
     @Environment(AppState.self) private var app
+    @State private var scrolled = false
 
     var body: some View {
+        let title = appearance.string("stash.receipts.title")
         VStack(spacing: 0) {
-            LaneHeader(title: "Ausgaben", subtitle: "\(checkouts.count) Belege") { EmptyView() }
+            LaneHead(scrolled: scrolled, lane: .center, fold: StashFold.lane(desk, .center, title)) {
+                HeaderTitle(text: Text(verbatim: title), count: checkouts.isEmpty ? nil : Format.number(checkouts.count))
+            }
             if checkouts.isEmpty {
-                VStack(spacing: Tok.Space.step8) {
-                    Image(systemName: "tray").font(.system(size: 24, weight: .light)).foregroundStyle(Tok.C.mark)
-                    Text("Noch keine Ausgabe").font(.alfaBodyMedium).foregroundStyle(Tok.C.ink)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ContentPlaceholder(kind: .empty, text: appearance.text("stash.receipts.empty"), glyph: { Glyph(.inbox) }, action: { EmptyView() })
             } else {
                 ScrollView {
-                    VStack(spacing: 2) {
+                    VStack(spacing: 0) {
                         ForEach(checkouts.sorted { $0.receiptNumber > $1.receiptNumber }) { checkout in
                             row(checkout)
                         }
                     }
-                    .padding(Tok.Space.step8)
+                    .padding(.horizontal, Raster.listInset)
+                    .padding(.vertical, Raster.contentTop)
                 }
+                .scrollEdge($scrolled)
             }
         }
     }
 
     private func row(_ checkout: Checkout) -> some View {
         let count = lines.filter { $0.checkoutUID == checkout.uid }.count
-        return HStack(spacing: Tok.Space.step8) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Beleg \(String(format: "%04d", checkout.receiptNumber)) · \(checkout.recipient)")
-                    .font(.alfaBody).foregroundStyle(Tok.C.ink).lineLimit(1)
-                Text("\(checkout.date.formatted(date: .abbreviated, time: .shortened)) · \(count) Positionen")
-                    .font(.alfaSmall).foregroundStyle(Tok.C.ink3)
-            }
-            Spacer(minLength: 4)
-            if checkout.reverted { Badge(text: "zurückgebucht") }
-        }
-        .padding(.horizontal, Tok.Space.step12)
-        .frame(minHeight: Tok.Space.step44)
-        .contentShape(Rectangle())
-        .rowBackground(selected: app.selectedCheckoutUID == checkout.uid)
-        .onTapGesture { app.selectedCheckoutUID = checkout.uid }
-        .accessibilityAddTraits(.isButton)
+        let selected = app.selectedCheckoutUID == checkout.uid
+        let number = appearance.format("stash.receipt.title", String(format: "%04d", checkout.receiptNumber))
+        return LaneRow(path: checkout.reverted ? StashGlyph.path("arrow.triangle.2.circlepath") : Icon.inbox.path,
+                       label: Text(verbatim: StashText.join([number, checkout.recipient])), selected: selected, count: Format.number(count),
+                       countTone: selected ? \.onInverseSecondary : \.inkTertiary, action: { app.selectedCheckoutUID = checkout.uid })
+            .help(Text(verbatim: checkout.date.formatted(date: .abbreviated, time: .shortened)))
     }
 }
 
@@ -56,28 +54,34 @@ struct ReceiptDetailView: View {
     let lines: [CheckoutLine]
     let items: [Item]
 
+    @Environment(\.appearance) private var appearance
+    @Environment(\.desk) private var desk
     @Environment(AppState.self) private var app
     @Environment(\.modelContext) private var context
     @State private var confirmRevert = false
+    @State private var scrolled = false
 
     private var myLines: [CheckoutLine] { lines.filter { $0.checkoutUID == checkout.uid } }
 
     var body: some View {
+        let title = appearance.format("stash.receipt.title", String(format: "%04d", checkout.receiptNumber))
         VStack(spacing: 0) {
-            LaneHeader(title: "Beleg \(String(format: "%04d", checkout.receiptNumber))", subtitle: checkout.recipient) {
-                Button("Beleg speichern …") { save() }.buttonStyle(.alfa(.secondary))
-                Button("Zurückbuchen") { confirmRevert = true }
-                    .buttonStyle(.alfa(.secondary))
-                    .disabled(checkout.reverted)
+            LaneHead(scrolled: scrolled, lane: .trailing, fold: StashFold.lane(desk, .trailing, title)) {
+                HeaderTitle(text: Text(verbatim: title), help: Text(verbatim: StashText.join([title, checkout.recipient])))
+            } actions: {
+                SymbolButton(help: appearance.string("stash.receipt.save"), glyph: .save) { save() }
+                SymbolButton(help: appearance.string("stash.receipt.revert"), glyph: .reply, disabled: checkout.reverted) { confirmRevert = true }
             }
             ScrollView {
                 Text(CheckoutEngine.receipt(checkout, lines: myLines, items: items))
-                    .font(.system(size: Tok.Typo.sizeBody, design: .monospaced))
-                    .foregroundStyle(Tok.C.ink)
+                    .font(.system(size: Tokens.TextSize.body, design: .monospaced))
+                    .foregroundStyle(appearance.color(\.ink))
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(Tok.Space.step16)
+                    .padding(.horizontal, Raster.markEdge)
+                    .padding(.vertical, Raster.contentTop)
             }
+            .scrollEdge($scrolled)
         }
         .confirmationDialog("Beleg zurückbuchen?", isPresented: $confirmRevert) {
             Button("Zurückbuchen") { revert() }

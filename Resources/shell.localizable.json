@@ -696,6 +696,314 @@
   "stash.deck.showWaiting": {
    "de": "Datensätze zeigen · zu prüfen in {1}",
    "en": "Show datasets · to check in {1}"
+  },
+  "stash.lane.overview": {
+   "de": "Übersicht",
+   "en": "Overview"
+  },
+  "stash.search.label": {
+   "de": "Artikel suchen",
+   "en": "Search items"
+  },
+  "stash.search.placeholder": {
+   "de": "Name, Tag, Hersteller, EAN …",
+   "en": "Name, tag, maker, EAN …"
+  },
+  "stash.search.open": {
+   "de": "Suchen",
+   "en": "Search"
+  },
+  "stash.search.close": {
+   "de": "Suche schließen",
+   "en": "Close search"
+  },
+  "stash.sort": {
+   "de": "Sortierung",
+   "en": "Sort"
+  },
+  "stash.sort.named": {
+   "de": "Sortierung: {1}",
+   "en": "Sort: {1}"
+  },
+  "stash.group": {
+   "de": "Gruppieren nach",
+   "en": "Group by"
+  },
+  "stash.view.named": {
+   "de": "Ansicht: {1}",
+   "en": "View: {1}"
+  },
+  "stash.menu.check": {
+   "de": "✓",
+   "en": "✓"
+  },
+  "stash.picked.only": {
+   "de": "Nur die Auswahl des Assistenten zeigen",
+   "en": "Show only the assistant’s pick"
+  },
+  "stash.picked.all": {
+   "de": "Alle Artikel zeigen",
+   "en": "Show all items"
+  },
+  "stash.picked.clear": {
+   "de": "Auswahl verwerfen",
+   "en": "Discard pick"
+  },
+  "stash.empty.title": {
+   "de": "Keine Treffer",
+   "en": "No matches"
+  },
+  "stash.empty.text": {
+   "de": "Passe Suche oder Filter an.",
+   "en": "Adjust search or filter."
+  },
+  "stash.dataset.scan": {
+   "de": "Scannen …",
+   "en": "Scan …"
+  },
+  "stash.dataset.sync": {
+   "de": "Abgleich mit {1} …",
+   "en": "Sync with {1} …"
+  },
+  "stash.dataset.import": {
+   "de": "Importieren …",
+   "en": "Import …"
+  },
+  "stash.dataset.proposals": {
+   "de": "Berater-Vorschläge …",
+   "en": "Advisor proposals …"
+  },
+  "stash.dataset.export": {
+   "de": "Exportieren …",
+   "en": "Export …"
+  },
+  "stash.dataset.folder": {
+   "de": "Datenordner im Finder",
+   "en": "Data folder in Finder"
+  },
+  "stash.toast.undo": {
+   "de": "Rückgängig",
+   "en": "Undo"
+  },
+  "stash.basket.new": {
+   "de": "Neuen Korb anlegen",
+   "en": "New basket"
+  },
+  "stash.project.new": {
+   "de": "Neues Projekt anlegen",
+   "en": "New project"
+  },
+  "stash.item.unnamed": {
+   "de": "Ohne Namen",
+   "en": "Untitled"
+  },
+  "stash.item.status": {
+   "de": "Status",
+   "en": "Status"
+  },
+  "stash.item.basket": {
+   "de": "In Korb legen",
+   "en": "Add to basket"
+  },
+  "stash.item.noBasket": {
+   "de": "Noch kein Korb",
+   "en": "No basket yet"
+  },
+  "stash.item.edit": {
+   "de": "Bearbeiten (⌘E)",
+   "en": "Edit (⌘E)"
+  },
+  "stash.item.done": {
+   "de": "Fertig (⌘E)",
+   "en": "Done (⌘E)"
+  },
+  "stash.item.delete": {
+   "de": "Löschen",
+   "en": "Delete"
+  },
+  "stash.item.deleteLocked": {
+   "de": "Löschen nur aus Entwurf oder Archiv",
+   "en": "Delete only from draft or archive"
+  },
+  "stash.basket.name": {
+   "de": "Korbname",
+   "en": "Basket name"
+  },
+  "stash.basket.menu": {
+   "de": "Korb",
+   "en": "Basket"
+  },
+  "stash.basket.add": {
+   "de": "Artikel hinzufügen",
+   "en": "Add item"
+  },
+  "stash.basket.checkout": {
+   "de": "Ausgeben …",
+   "en": "Check out …"
+  },
+  "stash.basket.rename": {
+   "de": "Umbenennen",
+   "en": "Rename"
+  },
+  "stash.basket.delete": {
+   "de": "Korb löschen",
+   "en": "Delete basket"
+  },
+  "stash.basket.empty": {
+   "de": "Der Korb ist leer",
+   "en": "The basket is empty"
+  },
+  "stash.basket.remove": {
+   "de": "Aus dem Korb nehmen",
+   "en": "Remove from basket"
+  },
+  "stash.project.name": {
+   "de": "Projektname",
+   "en": "Project name"
+  },
+  "stash.project.numberLabel": {
+   "de": "Nummer",
+   "en": "Number"
+  },
+  "stash.project.menu": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "stash.project.addPart": {
+   "de": "Teil hinzufügen …",
+   "en": "Add part …"
+  },
+  "stash.project.addAssembly": {
+   "de": "Baugruppe hinzufügen …",
+   "en": "Add assembly …"
+  },
+  "stash.project.consume": {
+   "de": "Verbrauchen …",
+   "en": "Consume …"
+  },
+  "stash.project.empty": {
+   "de": "Das Projekt hat noch keine Teile",
+   "en": "The project has no parts yet"
+  },
+  "stash.project.reserve": {
+   "de": "Reservieren",
+   "en": "Reserve"
+  },
+  "stash.project.release": {
+   "de": "Freigeben",
+   "en": "Release"
+  },
+  "stash.project.revert": {
+   "de": "Zurückbuchen",
+   "en": "Book back"
+  },
+  "stash.project.status": {
+   "de": "Status",
+   "en": "Status"
+  },
+  "stash.project.rename": {
+   "de": "Umbenennen",
+   "en": "Rename"
+  },
+  "stash.project.number": {
+   "de": "Nummer ändern",
+   "en": "Change number"
+  },
+  "stash.project.copy": {
+   "de": "Liste kopieren",
+   "en": "Copy list"
+  },
+  "stash.project.delete": {
+   "de": "Projekt löschen …",
+   "en": "Delete project …"
+  },
+  "stash.project.remove": {
+   "de": "Aus dem Projekt nehmen",
+   "en": "Remove from project"
+  },
+  "stash.reorder.title": {
+   "de": "Nachbestellung",
+   "en": "Reorder"
+  },
+  "stash.reorder.copy": {
+   "de": "Liste kopieren",
+   "en": "Copy list"
+  },
+  "stash.reorder.save": {
+   "de": "Liste speichern …",
+   "en": "Save list …"
+  },
+  "stash.reorder.empty": {
+   "de": "Nichts zu bestellen",
+   "en": "Nothing to order"
+  },
+  "stash.reorder.link": {
+   "de": "Link öffnen",
+   "en": "Open link"
+  },
+  "stash.receipts.title": {
+   "de": "Ausgaben",
+   "en": "Checkouts"
+  },
+  "stash.receipts.empty": {
+   "de": "Noch keine Ausgabe",
+   "en": "No checkout yet"
+  },
+  "stash.receipt.title": {
+   "de": "Beleg {1}",
+   "en": "Receipt {1}"
+  },
+  "stash.receipt.save": {
+   "de": "Beleg speichern …",
+   "en": "Save receipt …"
+  },
+  "stash.receipt.revert": {
+   "de": "Zurückbuchen …",
+   "en": "Book back …"
+  },
+  "stash.part.remove": {
+   "de": "Teil entfernen",
+   "en": "Remove part"
+  },
+  "stash.relation.remove": {
+   "de": "Beziehung entfernen",
+   "en": "Remove relation"
+  },
+  "stash.attachment.open": {
+   "de": "Öffnen",
+   "en": "Open"
+  },
+  "stash.attachment.remove": {
+   "de": "Anhang entfernen",
+   "en": "Remove attachment"
+  },
+  "stash.sheet.close": {
+   "de": "Schließen",
+   "en": "Close"
+  },
+  "stash.field.code": {
+   "de": "Code eingeben",
+   "en": "Enter code"
+  },
+  "stash.field.recipient": {
+   "de": "Empfänger (Projekt, Kunde, Person)",
+   "en": "Recipient (project, customer, person)"
+  },
+  "stash.field.note": {
+   "de": "Notiz (optional)",
+   "en": "Note (optional)"
+  },
+  "stash.field.remark": {
+   "de": "Anmerkung (optional)",
+   "en": "Remark (optional)"
+  },
+  "stash.field.reason": {
+   "de": "Begründung (optional)",
+   "en": "Reason (optional)"
+  },
+  "stash.field.target": {
+   "de": "Bestand setzen auf …",
+   "en": "Set stock to …"
   }
  }
 }

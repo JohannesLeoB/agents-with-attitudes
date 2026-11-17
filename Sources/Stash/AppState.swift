@@ -1,4 +1,5 @@
 import Core
+import Shell
 import SwiftUI
 import Observation
 
@@ -24,11 +25,11 @@ enum ViewMode: String, CaseIterable, Identifiable {
         }
     }
 
-    var symbol: String {
+    var glyph: Icon {
         switch self {
-        case .table: "tablecells"
-        case .tiles: "square.grid.2x2"
-        case .stacks: "square.stack"
+        case .table: .list
+        case .tiles: .grid
+        case .stacks: .fan
         }
     }
 }
@@ -93,11 +94,10 @@ final class AppState {
     var checks: [PackCheck] = []
     @ObservationIgnored weak var shelf: StashShelf?
     var toast: String?
+    var toastSerial = 0
     var toastUndo: (() -> Void)?
     var alert: AlertMessage?
     let stage = DragStage()
-
-    private var toastTask: Task<Void, Never>?
 
     var datasetSignal: DatasetSignal { DatasetSignal(review: review, failure: failure) }
 
@@ -124,22 +124,21 @@ final class AppState {
     func notify(_ text: String, undo: (() -> Void)? = nil) {
         toast = text
         toastUndo = undo
-        toastTask?.cancel()
-        let seconds = undo == nil ? Tok.Motion.toast : Tok.Motion.toastUndo
-        toastTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(seconds))
-            guard !Task.isCancelled else { return }
-            self?.toast = nil
-            self?.toastUndo = nil
-        }
+        toastSerial += 1
     }
 
-    func undoLast() {
-        let action = toastUndo
+    func dismissToast(_ serial: Int) {
+        guard serial == toastSerial else { return }
+        toast = nil
+        toastUndo = nil
+    }
+
+    func undoLast() -> Bool {
+        guard let action = toastUndo else { return false }
         toastUndo = nil
         toast = nil
-        toastTask?.cancel()
-        action?()
+        action()
+        return true
     }
 
     func trace(_ id: String, code: String? = nil) {

@@ -1,3 +1,5 @@
+import Chrome
+import Design
 import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
@@ -133,7 +135,7 @@ struct ItemEditorView: View {
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
-        .font(.alfaBody)
+        .font(.face(Tokens.TextSize.body))
     }
 
     private func chooseImage() {
