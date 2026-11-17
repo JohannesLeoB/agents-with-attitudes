@@ -42,5 +42,7 @@ Material fehlt → Bauherrn fragen, wo es liegt. Was Agenten geschrieben oder zu
 - `BlockNote` liegt in `App/Settings`, nicht in Chrome → vor Nutzung in Draws erst nach `Sources/Chrome` holen (awa_coder).
 - DrawingDudeApp „Packs fehlen“ → Pfad eingebrannt; Verknüpfung `~/Developer/agents_allstars/10_apps/ROOKIES/draws_drawingdude/alfaos/Draws` → INTENSO, Platte dran.
 - Pack anlegen → nicht ins Repo (`utils/check.py`: nur erlaubte md, Ordner in README-Karte), sondern installiert in `~/Library/Application Support/alfa_os/packs/<name>/`. Dort liegt „kueche“ (Korpusbibliothek: Felder, Prüfregeln, `wissen.md` ohne Zahlen). Regel-Namen wie im Parser: `gruppe`, `breite`, `hoehe`, `tiefe`.
+- Assistent-Werkzeug anlegen → eine Datei je Tool in `Sources/Assistant/Tool/`, Name endet auf `Tool`; Texte `assistant.tool.<name>.*` in `assistant.localizable.json`; eintragen in `ToolShelf.local()`. Draws hat `draws_read`, `draws_change` über `DrawsPort`.
+- `swift test` baut nicht: `StashTests` (`FakePort` ohne `titleKey`) ist auf `main` schon so; geprüft wird durch den App-Bau.
 - Vorlagen um PDF/SVG erweitern → Mail nimmt die erste Vorlage als Mail-Vorlage; erst Arten.
 - Scheibe fertig → `main` hereinholen, awa_coder sagt Bescheid und führt zusammen.
