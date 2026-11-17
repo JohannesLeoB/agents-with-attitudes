@@ -366,8 +366,8 @@ public enum StashChange: Sendable, Equatable {
     case setStock(position: Int, to: Int)
     case basket(position: Int, quantity: Int, name: String)
     case project(position: Int, quantity: Int, name: String)
-    case create(fields: [String: String], quantity: Int?)
-    case update(position: Int, fields: [String: String])
+    case create(fields: [String: String], quantity: Int?, source: String?)
+    case update(position: Int, fields: [String: String], source: String?)
     case status(position: Int, to: String)
     case delete(position: Int)
 }
@@ -423,20 +423,22 @@ extension StashHost {
             try ProjectEngine.addItem(to: project, position: position, qty: max(1, quantity), lines: lines, context: context)
             try context.save()
             return "Pos \(position) \(max(1, quantity))\u{00D7} ins Projekt \(project.name)"
-        case .create(let fields, let quantity):
+        case .create(let fields, let quantity, let source):
             let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
             let item = Item(position: (items.map(\.position).max() ?? 0) + 1)
             item.status = .active
             item.container = items.last?.container ?? ""
             try StashFieldEngine.write(fields, to: item)
+            if let source { OriginEngine.take(fields.keys, from: source, into: item) }
             item.quantity = max(0, quantity ?? 0)
             context.insert(item)
             try context.save()
             app.select(item.position)
             return "Pos \(item.position) \(item.name) angelegt"
-        case .update(let position, let fields):
+        case .update(let position, let fields, let source):
             let item = try item(position)
             try StashFieldEngine.write(fields, to: item)
+            if let source { OriginEngine.take(fields.keys, from: source, into: item) }
             try context.save()
             return "Pos \(position) geändert: " + fields.keys.sorted().joined(separator: ", ")
         case .status(let position, let raw):

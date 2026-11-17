@@ -7,18 +7,21 @@ public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
     public let store: String
     public var link: DatasetLink?
     public var packs: [String]
+    public var folder: DatasetFolder?
 
-    public init(id: String, name: String, mark: String, store: String, link: DatasetLink? = nil, packs: [String] = []) {
+    public init(id: String, name: String, mark: String, store: String, link: DatasetLink? = nil, packs: [String] = [],
+                folder: DatasetFolder? = nil) {
         self.id = id
         self.name = name
         self.mark = mark
         self.store = store
         self.link = link
         self.packs = packs
+        self.folder = folder
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, mark, store, link, packs
+        case id, name, mark, store, link, packs, folder
     }
 
     public init(from decoder: Decoder) throws {
@@ -29,6 +32,7 @@ public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
         store = try fields.decode(String.self, forKey: .store)
         link = try fields.decodeIfPresent(DatasetLink.self, forKey: .link)
         packs = (try? fields.decodeIfPresent([String].self, forKey: .packs)) ?? []
+        folder = try? fields.decodeIfPresent(DatasetFolder.self, forKey: .folder)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -39,7 +43,10 @@ public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
         try fields.encode(store, forKey: .store)
         try fields.encodeIfPresent(link, forKey: .link)
         if !packs.isEmpty { try fields.encode(packs, forKey: .packs) }
+        try fields.encodeIfPresent(folder, forKey: .folder)
     }
+
+    public var isFolder: Bool { folder != nil }
 
     public var images: String { id == Self.first.id ? "Images" : "Images-\(id)" }
 

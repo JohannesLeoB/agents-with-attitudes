@@ -125,6 +125,7 @@ enum Grounding {
             }
             for key in tool.promptKeys(available: available) { lines.append(text.text(key, [])) }
         }
+        lines.append(text.text("assistant.prompt.tools.web", []))
         var block = lines.joined(separator: "\n")
         block += "\n" + text.text("assistant.prompt.tools.noMatch", [])
         block += text.text("assistant.prompt.tools.draftRule", [])

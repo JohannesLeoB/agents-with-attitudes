@@ -62,6 +62,7 @@ public enum Tokens {
         public static let toggleKnobOffsetOn = 14.0
         public static let toggleKnobOffsetOff = 2.0
         public static let selectionRingWidth = 2.0
+        public static let dropLineWidth = 2.0
         public static let overviewHoverLift = 3.0
         public static let menuReelPerspective = 600.0
         public static let orbGlowBlur = 2.4
@@ -84,6 +85,10 @@ public enum Tokens {
         public static let breakpointNarrowCard = 480.0
         public static let breakpointSendLabel = 300.0
         public static let mailRowEstimate = 76.0
+        public static let mediaRowEstimate = 56.0
+        public static let mediaTileEstimate = 228.0
+        public static let mediaTileThumbnail = 320.0
+        public static let mediaPreviewHeight = 360.0
         public static let stripReserveTop = 24.0
         public static let stripReserveBottom = 96.0
         public static let stackFanStep = 52.0
@@ -325,6 +330,7 @@ public enum Tokens {
         public static let projectFilesMax = 8
         public static let chatDocumentByteLimit = 20000000
         public static let chatTextCharacterLimit = 120000
+        public static let coordinateDigits = 5
     }
     public enum Opacity {
         public static let ringOnColor = 0.3

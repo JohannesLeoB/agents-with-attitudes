@@ -14,7 +14,36 @@ extension PartsSheet {
 
     var cardParts: [Part] {
         [overviewTile, overviewGrid, cardHeader, cardHeadButton, cardFace, cardStack, cardDeck, deckHead, deckLeaf, deckToggle, deckGhost,
-         cardHero, glassSheet, anchoredMenu, commandHead, commandFoot]
+         cardHero, glassSheet, anchoredMenu, commandHead, commandFoot, pictureTile, pictureMark]
+    }
+
+    private var pictureTile: Part {
+        let width = OverviewSize.small.tileMinWidth
+        let picture = NSApp.applicationIconImage
+        return Part(name: "PictureTile", group: "cards", variants: [
+            variant("picture", ["image": "app icon", "meta": sample.fileSize], width: width) {
+                PictureTile(image: picture, glyph: .render, title: text(sample.file), meta: text(sample.fileSize))
+            },
+            variant("glyph", ["image": "none"], width: width) {
+                PictureTile(image: nil, glyph: .docText, title: text(sample.file), meta: text(sample.fileSize))
+            },
+            variant("selected", ["selected": "true"], width: width) {
+                PictureTile(image: picture, glyph: .render, title: text(sample.file), meta: text(sample.fileSize), selected: true)
+            },
+            variant("faint", ["faint": "true", "badge": sample.badge], width: width) {
+                PictureTile(image: nil, glyph: .render, title: text(sample.file), meta: text(sample.fileSize), badge: text(sample.badge), faint: true)
+            }
+        ])
+    }
+
+    private var pictureMark: Part {
+        let picture = NSApp.applicationIconImage
+        return Part(name: "PictureMark", group: "marks", variants: [
+            variant("picture", ["image": "app icon"]) { PictureMark(image: picture, glyph: .render) },
+            variant("glyph", ["image": "none"]) { PictureMark(image: nil, glyph: .docText) },
+            variant("faint", ["faint": "true"]) { PictureMark(image: picture, glyph: .render, faint: true) },
+            variant("inverted", ["inverted": "true"], ground: \.inverse) { PictureMark(image: nil, glyph: .docText, inverted: true) }
+        ])
     }
 
     private func overview(_ index: Int, highlighted: Bool = false, current: Bool = false, badge: Bool = false, close: Bool = false,

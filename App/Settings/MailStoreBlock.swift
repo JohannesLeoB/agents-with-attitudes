@@ -9,18 +9,13 @@ import SwiftUI
 struct MailStoreBlock: View {
     @Environment(\.appearance) private var appearance
     let context: SettingsContext
-    let inlets: [Inlet]
     @State private var folderName: String?
 
     private var state: SettingsState { context.state }
 
     var body: some View {
-        let mirrored = inlets.filter { !context.inbox.ranges($0.id).isEmpty }
-        if !mirrored.isEmpty {
+        if context.mailboxes(context.readings).contains(where: { !context.inbox.ranges($0.id).isEmpty }) {
             BlockHead(key: "settings.mailStore.head")
-            ForEach(mirrored) { inlet in
-                MailboxRangeRow(state: state, inbox: context.inbox, inlet: inlet, named: mirrored.count > 1)
-            }
             attachments
             limit
             folder
@@ -103,30 +98,6 @@ struct MailStoreBlock: View {
     }
 }
 
-struct MailboxDisplayRow: View {
-    @Environment(\.appearance) private var appearance
-    let state: SettingsState
-    let inlet: Inlet
-
-    var body: some View {
-        let current = state.display(inlet.id)
-        FieldRow(label: appearance.text("settings.account.show")) {
-            ChoiceButton(label: label(current)) {
-                MailboxDisplay.allCases.map { option in
-                    .row(MenuItem(id: option.rawValue, label: label(option),
-                                  check: option == current ? appearance.text(SettingsKeys.menuCheck) : nil) {
-                        state.setDisplay(option, for: inlet.id)
-                    })
-                }
-            }
-        }
-    }
-
-    private func label(_ option: MailboxDisplay) -> Text {
-        option.choice(title: state.mailboxName(inlet.id), account: inlet.account).map { Text(verbatim: $0) } ?? appearance.text("settings.account.show.own")
-    }
-}
-
 struct MailboxImagesRow: View {
     @Environment(\.appearance) private var appearance
     let state: SettingsState
@@ -159,13 +130,12 @@ struct MailboxRangeRow: View {
     let state: SettingsState
     let inbox: InboxState
     let inlet: Inlet
-    var named = false
 
     var body: some View {
         let offered = inbox.ranges(inlet.id)
         if offered.count > 1 {
             let current = state.range(inlet.id).resolved(in: offered)
-            FieldRow(label: label) {
+            FieldRow(label: appearance.text("settings.mailStore.period")) {
                 ChoiceButton(label: appearance.text(current.key)) {
                     offered.map { option in
                         .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
@@ -176,13 +146,6 @@ struct MailboxRangeRow: View {
                 }
             }
         }
-    }
-
-    private var label: Text {
-        let name = appearance.string("settings.mailStore.period")
-        guard named else { return Text(verbatim: name) }
-        let account = inlet.account.isEmpty ? appearance.string(inlet.title) : inlet.account
-        return Text(verbatim: appearance.format("settings.area.account", name, account))
     }
 
     private func choose(_ option: MailboxRange) {
@@ -218,49 +181,28 @@ struct SignatureBlock: View {
     @Environment(\.appearance) private var appearance
     let state: SettingsState
     let inlet: Inlet
-    @State private var written = false
 
     private var who: String { inlet.account.isEmpty ? appearance.string(inlet.title) : inlet.account }
 
-    private var signature: MailboxSignature? {
-        guard let stored = state.signature(inlet.id), written || stored.block != nil else { return nil }
-        return stored
-    }
-
     var body: some View {
         BlockHead(text: Text(verbatim: appearance.format("settings.signature.head", who)))
-        if let signature {
+        if let signature = state.signature(inlet.id) {
             editor(signature)
             FieldRow(label: appearance.text("settings.signature.new"), sub: appearance.text("settings.signature.new.sub")) {
                 ToggleSwitch(isOn: Binding(get: { signature.onCompose }, set: { state.setSignatureOnCompose($0, for: inlet.id) }),
                              labelKey: "settings.signature.new")
             }
-            FieldRow(label: appearance.text("settings.signature.above")) {
+            FieldRow(label: appearance.text("settings.signature.above"), line: false) {
                 ToggleSwitch(isOn: Binding(get: { signature.aboveQuote }, set: { state.setSignatureAboveQuote($0, for: inlet.id) }),
                              labelKey: "settings.signature.above")
             }
-            FieldRow(label: Text(verbatim: ""), line: false) {
-                TextButton(label: appearance.text("settings.signature.remove"), kind: .plain) {
-                    written = false
-                    state.removeSignature(for: inlet.id)
-                }
-            }
         } else {
             BlockNote(text: appearance.text("settings.signature.empty"))
-            FieldRow(label: Text(verbatim: ""), line: false) {
-                TextButton(label: appearance.text("settings.signature.create"), kind: .accent) {
-                    written = true
-                    state.setSignature("", for: inlet.id)
-                }
-            }
         }
     }
 
     private func editor(_ signature: MailboxSignature) -> some View {
-        TextEditor(text: Binding(get: { signature.text }, set: { value in
-            written = true
-            state.setSignature(value, for: inlet.id)
-        }))
+        TextEditor(text: Binding(get: { signature.text }, set: { state.setSignature($0, for: inlet.id) }))
             .scrollContentBackground(.hidden)
             .font(.face(Tokens.TextSize.body))
             .foregroundStyle(appearance.color(\.ink))

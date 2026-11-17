@@ -27,7 +27,7 @@ struct ProjectsPane: Pane {
     func title(_ lane: LaneKind) -> PaneTitle? {
         switch lane {
         case .leading: .key("app.projects")
-        case .center: .key(projects.category.key)
+        case .center: projects.facet.map(PaneTitle.verbatim) ?? .key(projects.category.key)
         case .trailing: projects.selected.map { .verbatim($0.title) } ?? .key("app.projects.lane.trailing")
         }
     }
@@ -40,7 +40,7 @@ struct ProjectsPane: Pane {
         switch lane {
         case .leading: AnyView(ProjectFilterLane(projects: projects, folders: folders, form: form, desk: desk, reveal: reveal,
                                                  openSettings: openSettings))
-        case .center: AnyView(ProjectGridLane(projects: projects, folders: folders, form: form, desk: desk, reveal: reveal,
+        case .center: AnyView(ProjectGridLane(projects: projects, folders: folders, desk: desk, reveal: reveal,
                                               openSettings: openSettings))
         case .trailing: AnyView(ProjectDetailLane(projects: projects, form: form, desk: desk))
         }
@@ -73,7 +73,7 @@ struct ProjectRail: View {
             } + [start].compactMap { $0 }
         case .center:
             let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
-            return projects.visible.prefix(room).map { project in
+            return projects.groups.flatMap(\.projects).prefix(room).map { project in
                 RailMark(id: project.id, face: .text(Initials.from(project.title)), help: Text(verbatim: project.title),
                          selected: project.id == projects.selectedID) {
                     projects.select(project.id)

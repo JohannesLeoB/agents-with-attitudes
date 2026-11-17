@@ -73,6 +73,8 @@ public enum ContentBlock: Codable, Sendable, Equatable {
     case image(AttachmentRef)
     case document(AttachmentRef)
     case unreadable
+    case verbatim(Data)
+    case sources([WebSource])
 }
 
 public struct Message: Codable, Sendable, Equatable, Identifiable {
@@ -123,6 +125,7 @@ public enum TurnBlock: Equatable, Sendable {
     case stockChange(StockChange)
     case handout(Handout)
     case unreadable
+    case sources([WebSource])
 
     var isFile: Bool {
         if case .file = self { true } else { false }

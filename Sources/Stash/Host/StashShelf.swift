@@ -18,6 +18,7 @@ public final class StashShelf {
     @ObservationIgnored let clock = CadenceClock<String>()
     @ObservationIgnored var fullPulled: Set<String> = []
     @ObservationIgnored var hosts: [String: StashHost] = [:]
+    @ObservationIgnored var media: [String: MediaFolderState] = [:]
     @ObservationIgnored var packCache: [Pack]?
     @ObservationIgnored var packsRoot: URL?
     @ObservationIgnored var gait: Gait = .playful
@@ -52,7 +53,7 @@ public final class StashShelf {
         let remembered = defaults.string(forKey: space.currentKey)
         currentID = loaded.contains { $0.id == remembered } ? remembered ?? space.first.id : space.first.id
         register(try StashHost(dataset: loaded[0], root: space.root))
-        if currentID != space.first.id, (try? host(for: currentID)) == nil { currentID = space.first.id }
+        if currentID != space.first.id, !opens(currentID) { currentID = space.first.id }
     }
 
     public var dataset: StashDataset { datasets.first { $0.id == currentID } ?? datasets[0] }
@@ -74,7 +75,7 @@ public final class StashShelf {
     }
 
     public func choose(_ id: String) {
-        guard datasets.contains(where: { $0.id == id }), (try? host(for: id)) != nil else { return }
+        guard opens(id) else { return }
         currentID = id
         defaults.set(id, forKey: space.currentKey)
         hosts[id]?.app.failure = nil
@@ -151,6 +152,7 @@ public final class StashShelf {
         guard id != space.first.id, let dataset = datasets.first(where: { $0.id == id }) else { return }
         if currentID == id { choose(space.first.id) }
         clock.stop(id)
+        media.removeValue(forKey: id)?.close()
         status[id] = nil
         prepared[id] = nil
         hosts[id] = nil
@@ -197,6 +199,7 @@ public final class StashShelf {
     }
 
     private func aim() {
+        guard !dataset.isFolder else { return }
         ImageStore.use(dataset, root: space.root)
         AttachmentStore.use(dataset, root: space.root)
     }
@@ -208,9 +211,14 @@ public final class StashShelf {
         }
     }
 
+    func opens(_ id: String) -> Bool {
+        guard let dataset = datasets.first(where: { $0.id == id }) else { return false }
+        return dataset.isFolder || (try? host(for: id)) != nil
+    }
+
     func host(for id: String) throws -> StashHost {
         if let host = hosts[id] { return host }
-        guard let dataset = datasets.first(where: { $0.id == id }) else { throw CocoaError(.fileNoSuchFile) }
+        guard let dataset = datasets.first(where: { $0.id == id }), !dataset.isFolder else { throw CocoaError(.fileNoSuchFile) }
         let host = try StashHost(dataset: dataset, root: space.root)
         register(host)
         return host

@@ -1048,6 +1048,14 @@
   "partsSheet.raster.textEdge": {
    "de": "Textkante {1}",
    "en": "Text edge {1}"
+  },
+  "shell.assistantCard.stockSource": {
+   "de": "Herkunft: übernommen von {1}",
+   "en": "Origin: taken from {1}"
+  },
+  "shell.assistantSources.title": {
+   "de": "Quellen",
+   "en": "Sources"
   }
  }
 }

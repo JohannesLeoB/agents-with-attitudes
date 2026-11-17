@@ -47,3 +47,7 @@ Daten, Bilder und Dokumente wandern als ein Paket zwischen Menschen, KIs und alf
 
 - Kein Code in Kassetten.
 - Kein stilles Raten: Geratene Zuordnungen sind sichtbar.
+
+## Offen
+
+- Zuordnungs-Assistent: das Menü der Rollen in Gruppen statt einer langen Liste.

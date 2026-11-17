@@ -206,7 +206,7 @@ public struct Connections {
     public let setup: any SetupPort
     public let rules: any RulesPort
 
-    init(access: any AccessPort, setup: any SetupPort, rules: any RulesPort) {
+    public init(access: any AccessPort, setup: any SetupPort, rules: any RulesPort) {
         self.access = access
         self.setup = setup
         self.rules = rules

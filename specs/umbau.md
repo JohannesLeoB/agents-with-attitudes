@@ -27,3 +27,5 @@ Die Funktionsliste der laufenden App und ihr Quellcode liegen im Eingang von [al
 - Powercore: was es im Code ist; dann eine Zeile im Glossar.
 - Auswahl des Bauherrn aus der Funktionsliste.
 - Was das für Datensätze heißt, die heute einen eigenen Stand im Stash haben (Abgleich mit Airtable).
+- Telefon und Geburtstag im Profil und das Impressum der Firma werden gesammelt, haben aber noch keinen Abnehmer (Team, Plansatz, Angebot).
+- Draws reiht sich in den Einstellungen später unter „Bereiche“ ein, wenn sein Zweig zurück ist.

@@ -58,6 +58,8 @@ struct PartsSheet {
     }
 
     static let flag = "--bauteilbogen"
+    static let worldFlag = "--bauteilbogen-welt"
+    static let worldFolder = "worst"
     static let scale = 2.0
 
     let folder: URL
@@ -69,17 +71,30 @@ struct PartsSheet {
 
     static func runIfAsked() {
         let arguments = CommandLine.arguments
-        guard let index = arguments.firstIndex(of: flag) else { return }
+        let worldOnly = arguments.firstIndex(of: worldFlag)
+        guard let index = worldOnly ?? arguments.firstIndex(of: flag) else { return }
         let path = arguments.indices.contains(index + 1) ? arguments[index + 1] : FileManager.default.currentDirectoryPath
         NSApplication.shared.setActivationPolicy(.prohibited)
-        do {
-            let sheet = try PartsSheet(folder: URL(fileURLWithPath: path, isDirectory: true), sample: PartsSample.load(), desk: deskSample())
-            try sheet.write()
-            exit(0)
-        } catch {
-            FileHandle.standardError.write(Data((String(describing: error) + "\n").utf8))
-            exit(1)
+        let folder = URL(fileURLWithPath: path, isDirectory: true)
+        let run = Run()
+        Task { @MainActor in
+            do {
+                let sheet = try PartsSheet(folder: folder, sample: PartsSample.load(), desk: deskSample())
+                if worldOnly == nil { try sheet.write() }
+                try await sheet.writeWorld(into: worldOnly == nil ? folder.appendingPathComponent(worldFolder, isDirectory: true) : folder)
+                run.code = 0
+            } catch {
+                FileHandle.standardError.write(Data((String(describing: error) + "\n").utf8))
+                run.code = 1
+            }
         }
+        while run.code == nil { _ = RunLoop.main.run(mode: .default, before: Date.now.addingTimeInterval(1)) }
+        exit(run.code ?? 1)
+    }
+
+    @MainActor
+    final class Run {
+        var code: Int32?
     }
 
     private static func deskSample() throws -> DeskState {
@@ -140,6 +155,20 @@ struct PartsSheet {
 
     private func render(_ view: AnyView, width: Double?, height: Double?, ground: KeyPath<Colors, ColorValue>, dark: Bool,
                         padded: Bool = true, to url: URL) throws -> CGSize {
+        let stage = stage(view, width: width, height: height, ground: ground, dark: dark, padded: padded)
+        defer { stage.window.contentView = nil }
+        try capture(stage, to: url)
+        return stage.size
+    }
+
+    struct Stage {
+        let window: NSWindow
+        let host: NSView
+        let size: CGSize
+    }
+
+    func stage(_ view: AnyView, width: Double?, height: Double?, ground: KeyPath<Colors, ColorValue>, dark: Bool,
+               padded: Bool = true) -> Stage {
         let appearance = Appearance(dark: dark, still: true)
         let edge = CGFloat(padded ? pad : 0)
         let root = view
@@ -150,8 +179,9 @@ struct PartsSheet {
             .environment(\.appearance, appearance)
             .environment(\.colorScheme, dark ? .dark : .light)
             .environment(\.desk, desk)
+        NSApplication.shared.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let host = NSHostingView(rootView: AnyView(root))
-        host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        host.appearance = NSApplication.shared.appearance
         let size = host.fittingSize
         host.frame = CGRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -160,8 +190,14 @@ struct PartsSheet {
         window.appearance = host.appearance
         window.contentView = host
         host.layoutSubtreeIfNeeded()
+        return Stage(window: window, host: host, size: size)
+    }
+
+    func capture(_ stage: Stage, to url: URL) throws {
+        let host = stage.host
+        let size = stage.size
+        host.layoutSubtreeIfNeeded()
         if let layer = host.layer { round(layer) }
-        defer { window.contentView = nil }
         guard let picture = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int((size.width * Self.scale).rounded()),
                                              pixelsHigh: Int((size.height * Self.scale).rounded()), bitsPerSample: Int(UInt8.bitWidth),
                                              samplesPerPixel: RGBA.allCases.count, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
@@ -170,7 +206,6 @@ struct PartsSheet {
         host.cacheDisplay(in: host.bounds, to: picture)
         guard let data = picture.representation(using: .png, properties: [:]) else { throw CocoaError(.fileWriteUnknown) }
         try data.write(to: url)
-        return size
     }
 
     private func round(_ layer: CALayer) {

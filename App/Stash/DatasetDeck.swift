@@ -20,9 +20,16 @@ struct DatasetDeck: View {
 
     var body: some View {
         CardDeck(entries: shelf.others.map(entry), help: help, menu: { _ in menu }, pick: { shelf.choose($0.id) }) { named in
-            DeckHead(glyph: .compose, label: appearance.text("stash.deck.newItem"), meta: shelf.dataset.name, named: named,
-                     shortcut: KeyboardShortcut("n"), menu: menu,
-                     menuTitle: appearance.string("stash.deck.menu")) { shelf.current.addItem() }
+            if let media = shelf.currentMedia {
+                DeckHead(glyph: .folder, label: appearance.text("stash.media.deck.finder"), meta: shelf.dataset.name, named: named, menu: menu,
+                         menuTitle: appearance.string("stash.deck.menu")) {
+                    NSWorkspace.shared.open(media.root?.url ?? URL(fileURLWithPath: media.folder.path))
+                }
+            } else {
+                DeckHead(glyph: .compose, label: appearance.text("stash.deck.newItem"), meta: shelf.dataset.name, named: named,
+                         shortcut: KeyboardShortcut("n"), menu: menu,
+                         menuTitle: appearance.string("stash.deck.menu")) { shelf.current.addItem() }
+            }
         } glyph: { open in
             StackGlyph(open: open, flap: false)
         }
@@ -53,6 +60,9 @@ struct DatasetDeck: View {
             .row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) { shelf.create() }),
             .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.deck.fromSource")) { sourceURLs = SourceSetupView.pick() }),
             .row(MenuItem(id: "dataset.fromAirtable", label: appearance.text("stash.deck.fromAirtable")) { airtable = true }),
+            .row(MenuItem(id: "dataset.fromFolder", label: appearance.text("stash.deck.fromFolder")) {
+                if let url = MediaFolderPicker.pick(appearance) { shelf.connect(folder: url) }
+            }),
             .separator(id: "area.separator"),
             .row(MenuItem(id: "area.new", label: appearance.text("stash.area.new")) { createArea() }),
             .row(MenuItem(id: "area.fromKassette", label: appearance.text("stash.area.fromKassette")) {

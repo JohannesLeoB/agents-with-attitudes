@@ -37,6 +37,8 @@ targets:
         buildPhase: resources
       - path: Resources/parts_sheet.json
         buildPhase: resources
+      - path: Resources/parts_sheet_worst.json
+        buildPhase: resources
       - path: Resources/release_notes.json
         buildPhase: resources
       - path: Resources/Fonts/Geist-VariableFont_wght.ttf

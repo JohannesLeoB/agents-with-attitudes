@@ -8,6 +8,7 @@ import Hub
 import Mail
 import Observation
 import Project
+import Stash
 import Storage
 import SwiftUI
 import UniformTypeIdentifiers
@@ -18,24 +19,52 @@ struct SettingsDetail: View {
     var disconnecting = false
 
     var body: some View {
-        if let info = context.catalog.info(id) {
-            IntegrationCard(context: context, info: info, disconnecting: disconnecting)
-        } else if let section = SettingsSection(rawValue: id) {
-            switch section {
-            case .identity: IdentityCard(context: context)
-            case .appearance: AppearanceCard(state: context.state)
-            case .companyData: CompanyCard(state: context.state)
-            case .companyProjects: ProjectFormCard(form: context.form)
-            case .folders: FoldersCard(context: context)
-            case .templates: TemplatesCard(state: context.state)
-            case .datasets: DatasetsCard(areas: context.areas, state: context.state)
-            case .keyInventory: KeyCard(context: context)
-            case .projectFolder: FolderConnectorCard(folders: context.folders, state: context.state)
-            case .contacts: ContactCard(context: context)
-            case .privacy: PrivacyCard(state: context.state, privacy: context.privacy, conversation: context.conversation)
-            case .system: SystemCard(state: context.state)
-            case .imprint: ImprintCard(state: context.state)
+        switch SettingsEntry(id: id) {
+        case .service(let service):
+            if let info = context.catalog.info(service) {
+                IntegrationCard(context: context, info: info, disconnecting: disconnecting)
             }
+        case .section(let section): card(section)
+        case .area(let area): AreaCard(context: context, id: area)
+        case .dataset(let area, let dataset):
+            if let shelf = context.areas.shelves[area], let item = shelf.datasets.first(where: { $0.id == dataset }) {
+                DatasetCard(shelf: shelf, dataset: item, packs: context.packs)
+                    .onAppear { shelf.refreshPacks() }
+            }
+        case .pack(let pack): PackCard(context: context, id: pack)
+        case .mailbox(let inlet):
+            if let inlet = context.mailbox(inlet, context.readings) { MailboxCard(context: context, inlet: inlet) }
+        case .mailAccount(let inlet):
+            if let reading = context.readings.first(where: { $0.info.listsAccounts }), let inlet = reading.inlets.first(where: { $0.id == inlet }) {
+                MailAccountCard(context: context, inlet: inlet, reading: reading)
+            }
+        case .form(let section): ProjectFormCard(form: context.form, part: .section(section))
+        case nil: EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func card(_ section: SettingsSection) -> some View {
+        switch section {
+        case .profile: ProfileCard(state: context.state)
+        case .appearance: AppearanceCard(state: context.state)
+        case .lock: LockCard(state: context.state)
+        case .account: AccountCard(context: context)
+        case .companyData:
+            CompanyCard(state: context.state)
+                .onAppear { for shelf in context.areas.shelves.values { shelf.refreshPacks() } }
+        case .contacts: ContactCard(context: context)
+        case .newMailAccount: MailAccountSetupCard(context: context)
+        case .allMailboxes: AllMailboxesCard(context: context)
+        case .templates: TemplatesCard(state: context.state)
+        case .projectFolder: ProjectFolderCard(context: context)
+        case .folderScheme: FolderSchemeCard(folders: context.folders, state: context.state)
+        case .folderRoles: FolderRolesCard(folders: context.folders, state: context.state)
+        case .formStarts: ProjectFormCard(form: context.form, part: .starts)
+        case .formPhases: ProjectFormCard(form: context.form, part: .phases)
+        case .formKinds: ProjectFormCard(form: context.form, part: .kinds)
+        case .assistant: AssistantSettingsCard(state: context.state, privacy: context.privacy, conversation: context.conversation)
+        case .about: AboutCard()
         }
     }
 }
@@ -48,7 +77,8 @@ struct TemplatesCard: View {
         VStack(spacing: 0) {
             if state.templates.isEmpty { BlockNote(text: appearance.text("settings.templates.none")) }
             ForEach(state.templates) { template in
-                FieldRow(label: Text(verbatim: template.name), line: template != state.templates.last) {
+                FieldRow(label: Text(verbatim: template.name), sub: template == state.currentTemplate ? appearance.text("settings.templates.used") : nil,
+                         line: template != state.templates.last) {
                     ConfirmPill(
                         label: appearance.text("settings.contacts.remove"),
                         question: appearance.text("settings.templates.remove.question"),
@@ -87,49 +117,7 @@ struct CompanyCard: View {
                         labelKey: entry.key, prompt: appearance.text(entry.promptKey))
                 }
             }
-        }
-    }
-}
-
-struct FoldersCard: View {
-    @Environment(\.appearance) private var appearance
-    let context: SettingsContext
-
-    var body: some View {
-        let source = context.readings.first { $0.info.id == "airtable" && $0.state == .connected }
-        VStack(spacing: 0) {
-            FieldRow(label: appearance.text("projects.folder.root"), sub: context.folders.root.map { Text(verbatim: $0.path) }) {
-                ProjectRootValue(folders: context.folders)
-            }
-            row("settings.folders.projects", context.roots.current().map { Text(verbatim: driveRootName($0, appearance)) })
-            row("settings.folders.data", source.map { appearance.text($0.info.nameKey) })
-            FieldRow(label: appearance.text("settings.folders.templates"), line: false) {
-                if let template = context.state.currentTemplate {
-                    SettingsValue(text: Text(verbatim: template.name))
-                } else {
-                    SettingsValue(text: appearance.text("settings.templates.none"), tone: \.inkTertiary)
-                }
-            }
-        }
-    }
-
-    private func row(_ key: String, _ value: Text?) -> some View {
-        FieldRow(label: appearance.text(key)) {
-            if let value {
-                SettingsValue(text: value)
-            } else {
-                SettingsValue(text: appearance.text(SettingsKeys.valueEmpty), tone: \.inkTertiary)
-            }
-        }
-    }
-}
-
-struct ImprintCard: View {
-    @Environment(\.appearance) private var appearance
-    let state: SettingsState
-
-    var body: some View {
-        VStack(spacing: 0) {
+            BlockHead(key: "settings.imprint.head")
             ForEach(ImprintEntry.allCases, id: \.self) { entry in
                 FieldRow(label: appearance.text(entry.key), line: entry != ImprintEntry.allCases.last) {
                     ValueField(
@@ -141,62 +129,11 @@ struct ImprintCard: View {
     }
 }
 
-struct KeyCard: View {
-    @Environment(\.appearance) private var appearance
-    let context: SettingsContext
-
-    var body: some View {
-        let readings = context.readings.filter { !$0.info.listsAccounts }
-        VStack(spacing: 0) {
-            ForEach(readings) { reading in
-                row(reading)
-            }
-        }
-    }
-
-    private func row(_ reading: IntegrationReading) -> some View {
-        let flow = context.flow
-        let failure = flow.actedOn == reading.info.id ? flow.failure : nil
-        return FieldRow(label: appearance.text(reading.info.nameKey),
-                           sub: failure.map { Text(verbatim: appearance.format("settings.failed.title", $0.line(appearance))) }) {
-            ConnectionStatus(state: reading.state.connection, label: appearance.text(reading.state.key))
-            if reading.state == .notConnected {
-                TextButton(label: appearance.text("settings.action.connect"), kind: .accent, disabled: flow.busy) {
-                    context.state.open(reading.info.id)
-                    flow.perform(reading.step, for: reading.info.id)
-                }
-            } else if !reading.inlets.isEmpty {
-                ConfirmPill(
-                    label: appearance.text("settings.contacts.remove"),
-                    question: Text(verbatim: question(reading)),
-                    yes: appearance.text("settings.contacts.remove"),
-                    no: appearance.text("confirm.no"),
-                    holdHint: appearance.text("settings.hold.remove"),
-                    showsProgress: false,
-                    onYes: {
-                        flow.claim(reading.info.id)
-                        Task { await flow.remove(reading.inlets.map(\.id)) }
-                    }
-                )
-                .rowPill()
-            }
-        }
-        .help(failure?.detail ?? "")
-    }
-
-    private func question(_ reading: IntegrationReading) -> String {
-        [appearance.format("settings.disconnect.ask", appearance.string(reading.info.nameKey)),
-         AccountBlock.waiting(reading.inlets.map(\.id), context: context, appearance: appearance)]
-            .compactMap { $0 }.joined(separator: " ")
-    }
-}
-
-struct PrivacyCard: View {
+struct AssistantSettingsCard: View {
     @Environment(\.appearance) private var appearance
     let state: SettingsState
     let privacy: AssistantPrivacy
     let conversation: ChatState
-    @State private var exporter = ExportState(port: ExportStore())
 
     private var categories: [PrivacyCategory] {
         PrivacyCategory.allCases.filter { conversation.availableCategories.contains($0) || !privacy.shares($0) }
@@ -204,25 +141,13 @@ struct PrivacyCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            FieldRow(label: appearance.text("settings.privacy.images"),
-                        sub: appearance.text(state.privacy.loadImages ? "settings.privacy.images.on" : "settings.privacy.images.off")) {
-                ToggleSwitch(isOn: Binding(get: { state.privacy.loadImages }, set: { value in state.updatePrivacy { $0.loadImages = value } }),
-                             labelKey: "settings.privacy.images")
-            }
             FieldRow(label: appearance.text("settings.privacy.assistantOff")) {
                 ToggleSwitch(isOn: Binding(get: { state.privacy.assistantOff }, set: { value in turnAssistant(off: value) }),
                              labelKey: "settings.privacy.assistantOff")
             }
-            FieldRow(label: appearance.text("settings.privacy.chatFiles")) {
+            FieldRow(label: appearance.text("settings.privacy.chatFiles"), line: false) {
                 ToggleSwitch(isOn: Binding(get: { state.privacy.chatFiles }, set: { value in state.updatePrivacy { $0.chatFiles = value } }),
                              labelKey: "settings.privacy.chatFiles")
-            }
-            if exporter.canRun {
-                FieldRow(label: appearance.text("settings.privacy.export")) {
-                    TextButton(label: appearance.text("settings.privacy.export.action"), kind: .neutral, disabled: exporter.running) {
-                        chooseExport()
-                    }
-                }
             }
             BlockHead(key: "settings.privacy.categories")
             ForEach(Array(categories.enumerated()), id: \.element) { index, category in
@@ -242,23 +167,6 @@ struct PrivacyCard: View {
             try privacy.set(category, shares: shares)
         } catch {
             state.notify(SettingsKeys.failedUnknown, failed: true)
-        }
-    }
-
-    private func chooseExport() {
-        let panel = NSSavePanel()
-        panel.appearance = ForeignContent.panel
-        panel.allowedContentTypes = [.zip]
-        panel.nameFieldStringValue = exporter.fileName
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        Task { await runExport(to: url) }
-    }
-
-    private func runExport(to url: URL) async {
-        if await exporter.run(to: url) {
-            state.notify("settings.toast.exportSaved")
-        } else {
-            state.notify("settings.toast.exportFailed", failed: true) { chooseExport() }
         }
     }
 
@@ -299,16 +207,8 @@ struct AppearanceCard: View {
                 }
             }
             ChoiceRow(
-                labelKey: "settings.start.label", line: session?.lock.available ?? true, current: state.destination, choices: StartDestination.allCases,
+                labelKey: "settings.start.label", line: false, current: state.destination, choices: StartDestination.allCases,
                 key: { $0.key }, pick: { state.setDestination($0) })
-            if session?.lock.available ?? true {
-                FieldRow(label: appearance.text("settings.lock.label")) {
-                    ToggleSwitch(isOn: Binding(get: { state.lockOn }, set: { state.setLockOn($0) }), labelKey: "settings.lock.label")
-                }
-                ChoiceRow(
-                    labelKey: "settings.lock.after", line: false, current: state.lockDelay, choices: LockDelay.allCases,
-                    key: { $0.key }, pick: { state.setLockDelay($0) })
-            }
         }
     }
 
@@ -440,167 +340,57 @@ struct ContactCard: View {
     }
 }
 
-struct IdentityCard: View {
+struct AboutCard: View {
     @Environment(\.appearance) private var appearance
-    let context: SettingsContext
-    @State private var refused: Hint?
-
-    private var profile: UserProfile { context.state.profile }
+    @Environment(\.session) private var session
 
     var body: some View {
         VStack(spacing: 0) {
-            FieldRow(label: appearance.text("settings.identity.name")) {
-                ValueField(text: bind(\.name), labelKey: "settings.identity.name", prompt: appearance.text(SettingsKeys.valueEmpty),
-                           onEnd: { context.state.finishProfile() })
+            FieldRow(label: appearance.text(SettingsLabel.version.key)) { SettingsValue(text: Text(verbatim: Self.version(appearance)), compact: true) }
+            if let branch = Self.branch(appearance) {
+                FieldRow(label: appearance.text(SettingsLabel.branch.key)) { SettingsValue(text: Text(verbatim: branch), compact: true) }
             }
-            FieldRow(label: appearance.text("settings.identity.role")) {
-                ValueField(text: bind(\.role), labelKey: "settings.identity.role", prompt: appearance.text(SettingsKeys.valueEmpty),
-                           onEnd: { context.state.finishProfile() })
+            FieldRow(label: appearance.text(SettingsLabel.database.key), line: session != nil) {
+                SettingsValue(text: Text(verbatim: Self.database(appearance)))
             }
-            FieldRow(label: appearance.text("settings.identity.code")) {
-                ValueField(
-                    text: bind(\.code), labelKey: "settings.identity.code",
-                    prompt: Initials.from(profile.name).isEmpty ? appearance.text(SettingsKeys.valueEmpty) : Text(verbatim: Initials.from(profile.name)))
-            }
-            FieldRow(label: appearance.text("settings.identity.phone")) {
-                ValueField(text: bind(\.phone), labelKey: "settings.identity.phone", prompt: appearance.text(SettingsKeys.valueEmpty))
-            }
-            FieldRow(label: appearance.text("settings.identity.birthdays")) {
-                ToggleSwitch(
-                    isOn: Binding(get: { profile.birthdays }, set: { value in context.state.updateProfile { $0.birthdays = value } }),
-                    labelKey: "settings.identity.birthdays")
-            }
-            BlockHead(key: "settings.identity.account")
-            FieldRow(label: appearance.text("settings.identity.signOut"), sub: Text(verbatim: signOutSub)) {
-                ConfirmPill(
-                    label: appearance.text("settings.identity.signOut.action"),
-                    question: appearance.text("settings.signOut.question"),
-                    yes: appearance.text("settings.identity.signOut.action"),
-                    no: appearance.text("confirm.no"),
-                    holdHint: Text(verbatim: appearance.format("settings.confirm.hold", appearance.string("settings.identity.signOut.action"))),
-                    showsProgress: false,
-                    onYes: { signOut(retiring: false) }
-                )
-                .rowPill()
-            }
-            FieldRow(label: appearance.text("settings.identity.retire"), sub: appearance.text("settings.identity.retire.sub"), line: false) {
-                ConfirmPill(
-                    label: appearance.text("settings.identity.retire.action"),
-                    question: appearance.text("settings.retire.question"),
-                    yes: appearance.text("settings.identity.retire.action"),
-                    no: appearance.text("confirm.no"),
-                    holdHint: Text(verbatim: appearance.format("settings.confirm.hold", appearance.string("settings.identity.retire.action"))),
-                    showsProgress: false,
-                    onYes: { signOut(retiring: true) }
-                )
-                .rowPill()
-            }
-            if let refused {
-                BlockNotice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title", refused.line(appearance))))
-                    .help(refused.detail ?? "")
+            if let session {
+                FieldRow(label: appearance.text("settings.system.releaseNotes"), line: false) {
+                    TextButton(label: appearance.text("settings.system.releaseNotes.show")) { session.releaseNotes.show() }
+                }
             }
         }
     }
 
-    private var signOutSub: String {
-        let names = context.readings
-            .filter { [.connected, .working, .failed, .connecting].contains($0.state) }
-            .map { appearance.string($0.info.nameKey) }
-        switch names.count {
-        case 0: return appearance.string("settings.identity.signOut.sub.none")
-        case 1: return appearance.format("settings.identity.signOut.sub.one", names[0])
-        default: return appearance.format("settings.identity.signOut.sub.other", String(names.count), names.joined(separator: ", "))
-        }
-    }
-
-    private func bind(_ path: WritableKeyPath<UserProfile, String>) -> Binding<String> {
-        Binding(get: { profile[keyPath: path] }, set: { value in context.state.updateProfile { $0[keyPath: path] = value } })
-    }
-
-    private func signOut(retiring: Bool) {
-        Task {
-            refused = nil
-            guard await context.flow.signOut(retiring: retiring) else {
-                refused = context.flow.failure
-                return
-            }
-            context.state.notify(retiring ? "settings.retire.done" : "settings.signOut.done")
-            try? await Task.sleep(for: .seconds(Tokens.Duration.toast))
-            if let error = await AppRelaunch.run() {
-                refused = Hint(text: SettingsKeys.failedUnknown, detail: error.localizedDescription)
-            }
-        }
-    }
-}
-
-enum AppRelaunch {
-    @MainActor
-    static func run() async -> (any Error)? {
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.createsNewApplicationInstance = true
-        do {
-            _ = try await NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
-        } catch {
-            return error
-        }
-        NSApp.terminate(nil)
-        return nil
-    }
-}
-
-struct SystemCard: View {
-    @Environment(\.appearance) private var appearance
-    @Environment(\.session) private var session
-    let state: SettingsState
-
-    private var version: String {
+    private static func version(_ appearance: Appearance) -> String {
         let info = Bundle.main
         let short = info.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         let build = info.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         return appearance.format("settings.system.version.format", short, build)
     }
 
-    private var branch: String? {
+    private static func branch(_ appearance: Appearance) -> String? {
         let info = Bundle.main
         guard let name = info.object(forInfoDictionaryKey: "ALFABranch") as? String, !name.isEmpty,
               let commit = info.object(forInfoDictionaryKey: "ALFACommit") as? String, !commit.isEmpty else { return nil }
         return appearance.format("settings.system.branch.format", name, commit)
     }
 
-    private var database: String {
+    private static func database(_ appearance: Appearance) -> String {
         guard let size = DatabaseStore.size() else { return appearance.string(SettingsKeys.valueEmpty) }
         return Format.bytes(size)
     }
 
-    var body: some View {
-        VStack(spacing: 0) {
-            FieldRow(label: appearance.text(SettingsLabel.version.key)) { SettingsValue(text: Text(verbatim: version), compact: true) }
-            if let session {
-                FieldRow(label: appearance.text("settings.system.releaseNotes")) {
-                    TextButton(label: appearance.text("settings.system.releaseNotes.show")) { session.releaseNotes.show() }
-                }
-            }
-            if let branch {
-                FieldRow(label: appearance.text(SettingsLabel.branch.key)) { SettingsValue(text: Text(verbatim: branch), compact: true) }
-            }
-            FieldRow(label: appearance.text(SettingsLabel.database.key)) { SettingsValue(text: Text(verbatim: database)) }
-            FieldRow(label: appearance.text(SettingsLabel.diagnosis.key), line: false) {
-                TextButton(label: appearance.text("settings.system.copy")) { copy() }
-            }
+    @MainActor
+    static func copyDiagnosis(state: SettingsState, appearance: Appearance) {
+        func line(_ label: SettingsLabel, _ value: String) -> String {
+            appearance.format("settings.system.line", appearance.string(label.key), value)
         }
-    }
-
-    private func copy() {
-        var lines = [line(.version, version)]
-        if let branch { lines.append(line(.branch, branch)) }
-        lines.append(line(.database, database))
+        var lines = [line(.version, version(appearance))]
+        if let branch = branch(appearance) { lines.append(line(.branch, branch)) }
+        lines.append(line(.database, database(appearance)))
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(lines.joined(separator: "\n"), forType: .string)
         state.notify("settings.toast.copied")
-    }
-
-    private func line(_ label: SettingsLabel, _ value: String) -> String {
-        appearance.format("settings.system.line", appearance.string(label.key), value)
     }
 }
 

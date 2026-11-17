@@ -11,7 +11,7 @@ extension PartsSheet {
     }
 
     var laneParts: [Part] {
-        [laneHead, headerTitle, headToolButton, laneRail, laneRow, richRow, rowActions, counter, hairline, sectionHead, rowsOrTiles, treeLine]
+        [laneHead, headerTitle, headToolButton, laneRail, laneRow, richRow, rowActions, counter, hairline, sectionHead, rowsOrTiles, addTile, dropSpot, treeLine]
     }
 
     private func search(active: Bool) -> HeadSearch {
@@ -232,6 +232,53 @@ extension PartsSheet {
                 } tile: { item in
                     OverviewTile(entry: entry(item), index: item.id, size: size, hot: false, dimmed: false, still: true, aim: { _ in })
                 }
+            }
+        ])
+    }
+
+    private var addTile: Part {
+        let size = OverviewSize.small
+        let tile = size.tileMinWidth + Raster.listInset * 2
+        return Part(name: "AddTile", group: "rows", variants: [
+            variant("rowRest", ["layout": "rows", "state": "rest"], width: lane) {
+                AddTile(label: text(sample.addLabel), layout: .rows, action: {})
+            },
+            variant("rowHover", ["layout": "rows", "state": "hover"], width: lane) {
+                AddTile(label: text(sample.addLabel), layout: .rows, hot: true, action: {})
+            },
+            variant("rowDisabled", ["layout": "rows", "state": "disabled"], width: lane) {
+                AddTile(label: text(sample.addLabel), layout: .rows, disabled: true, action: {})
+            },
+            variant("tileRest", ["layout": "tiles", "size": "small", "state": "rest"], width: tile) {
+                AddTile(label: text(sample.addLabel), layout: .tiles, size: size, action: {})
+            },
+            variant("tileHover", ["layout": "tiles", "size": "small", "state": "hover"], width: tile) {
+                AddTile(label: text(sample.addLabel), layout: .tiles, size: size, hot: true, action: {})
+            },
+            variant("tileDisabled", ["layout": "tiles", "size": "small", "state": "disabled"], width: tile) {
+                AddTile(label: text(sample.addLabel), layout: .tiles, size: size, disabled: true, action: {})
+            }
+        ])
+    }
+
+    private var dropSpot: Part {
+        let size = OverviewSize.small
+        let tile = size.tileMinWidth + Raster.listInset * 2
+        return Part(name: "DropSpot", group: "rows", variants: [
+            variant("rest", ["place": "none"], width: lane) {
+                LaneRow(glyph: .flag, label: text(sample.row(1)), selected: false, action: {}).dropMark(nil)
+            },
+            variant("onto", ["place": "onto"], width: lane) {
+                LaneRow(glyph: .flag, label: text(sample.row(1)), selected: false, action: {}).dropMark(.onto)
+            },
+            variant("before", ["place": "before", "axis": "vertical"], width: lane) {
+                LaneRow(glyph: .folder, label: text(sample.project(0)), selected: false, action: {}).dropMark(.before)
+            },
+            variant("after", ["place": "after", "axis": "vertical"], width: lane) {
+                LaneRow(glyph: .folder, label: text(sample.project(0)), selected: false, action: {}).dropMark(.after)
+            },
+            variant("tileBefore", ["place": "before", "axis": "horizontal"], width: tile) {
+                AddTile(label: text(sample.addLabel), layout: .tiles, size: size, action: {}).dropMark(.before, axis: .horizontal)
             }
         ])
     }

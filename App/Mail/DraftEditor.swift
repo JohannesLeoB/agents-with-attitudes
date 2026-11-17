@@ -217,7 +217,7 @@ struct FromButton: View {
                                          check: applied ? appearance.text("mail.menu.check") : nil) { inbox.useSignature(card.id, true) }))
         }
         entries.append(.row(MenuItem(id: "signature.edit", label: appearance.text("mail.compose.signature.edit")) {
-            session.openMailCard(of: sender)
+            session.openMailboxCard(of: sender)
         }))
         return entries
     }

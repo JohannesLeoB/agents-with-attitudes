@@ -14,10 +14,31 @@ struct ToolDefinition: Encodable, Equatable, Sendable {
         let required: [String]
     }
 
+    struct Citations: Encodable, Equatable, Sendable {
+        let enabled: Bool
+    }
+
+    static let webSearchName = "web_search"
+    static let webFetchName = "web_fetch"
+    static let web = [
+        ToolDefinition(server: "web_search_20260209", name: webSearchName),
+        ToolDefinition(server: "web_fetch_20260209", name: webFetchName, citations: Citations(enabled: true)),
+    ]
+
+    let type: String?
     let name: String
-    let description: String
-    let inputSchema: InputSchema
+    let description: String?
+    let inputSchema: InputSchema?
+    let citations: Citations?
     var cacheControl: CacheControl?
+
+    init(server type: String, name: String, citations: Citations? = nil) {
+        self.type = type
+        self.name = name
+        self.description = nil
+        self.inputSchema = nil
+        self.citations = citations
+    }
 
     init(tool: any ToolPort, text: any TextPort) {
         var properties: [String: Property] = [:]
@@ -28,13 +49,15 @@ struct ToolDefinition: Encodable, Equatable, Sendable {
                 description: text.text(tool.parameterKey(parameter.name), []))
             if parameter.required { required.append(parameter.name) }
         }
+        self.type = nil
         self.name = tool.name
         self.description = text.text(tool.descriptionKey, [])
         self.inputSchema = InputSchema(properties: properties, required: required)
+        self.citations = nil
     }
 
     enum CodingKeys: String, CodingKey {
-        case name, description, inputSchema = "input_schema", cacheControl = "cache_control"
+        case type, name, description, inputSchema = "input_schema", citations, cacheControl = "cache_control"
     }
 }
 

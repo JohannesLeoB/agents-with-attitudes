@@ -65,7 +65,7 @@ public final class SettingsState {
         self.settings = settings
         templateStore = templates
         self.templates = templates.templates
-        front = group.opening
+        front = SettingsEntry.service("google").id
         let stored = try settings.all()
         func text(_ key: String) -> String? { SettingEngine.decoded(stored[key], as: String.self) }
         func flag(_ key: String) -> Bool? { SettingEngine.decoded(stored[key], as: Bool.self) }
@@ -329,6 +329,10 @@ public final class SettingsState {
         group = next
         front = card
         if card != nil { opened += 1 }
+    }
+
+    public func show(_ entry: SettingsEntry) {
+        select(entry.group, showing: entry.id)
     }
 
     public func open(_ id: String) {

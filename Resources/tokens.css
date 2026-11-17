@@ -63,6 +63,7 @@
     --size-toggleKnobOffsetOn: 14px;
     --size-toggleKnobOffsetOff: 2px;
     --size-selectionRingWidth: 2px;
+    --size-dropLineWidth: 2px;
     --size-overviewHoverLift: 3px;
     --size-menuReelPerspective: 600px;
     --size-orbGlowBlur: 2.4px;
@@ -85,6 +86,10 @@
     --size-breakpointNarrowCard: 480px;
     --size-breakpointSendLabel: 300px;
     --size-mailRowEstimate: 76px;
+    --size-mediaRowEstimate: 56px;
+    --size-mediaTileEstimate: 228px;
+    --size-mediaTileThumbnail: 320px;
+    --size-mediaPreviewHeight: 360px;
     --size-stripReserveTop: 24px;
     --size-stripReserveBottom: 96px;
     --size-stackFanStep: 52px;
@@ -418,6 +423,7 @@
     --count-projectFilesMax: 8;
     --count-chatDocumentByteLimit: 20000000;
     --count-chatTextCharacterLimit: 120000;
+    --count-coordinateDigits: 5;
     --opacity-ringOnColor: 0.3;
     --opacity-ringOnMark: 0.22;
     --opacity-cardMeta: 0.72;

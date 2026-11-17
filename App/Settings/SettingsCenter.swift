@@ -4,6 +4,7 @@ import Design
 import Hub
 import Observation
 import Shell
+import Stash
 import SwiftUI
 
 @MainActor @Observable
@@ -11,11 +12,36 @@ final class CenterChoice {
     private var chosen: [SettingsGroup: RowsLayout] = [:]
 
     func layout(_ group: SettingsGroup) -> RowsLayout {
-        chosen[group] ?? (group == .connections ? .tiles : .rows)
+        chosen[group] ?? Self.standard(group)
     }
 
     func toggle(_ group: SettingsGroup) {
         chosen[group] = layout(group).toggled
+    }
+
+    private static func standard(_ group: SettingsGroup) -> RowsLayout {
+        switch group {
+        case .connections, .areas, .stashArea: .tiles
+        default: .rows
+        }
+    }
+}
+
+struct SettingsAdd {
+    let label: Text
+    let disabled: Bool
+    let run: () -> Void
+}
+
+enum SettingsCenterItem: Identifiable {
+    case face(SettingsFace, separated: Bool)
+    case add(SettingsAdd)
+
+    var id: String {
+        switch self {
+        case .face(let face, _): face.id
+        case .add: "add"
+        }
     }
 }
 
@@ -24,87 +50,109 @@ struct SettingsCenter: View {
     let context: SettingsContext
     @State private var scrolled = false
     @State private var hot: String?
+    @State private var cassetteURLs: [URL]?
 
     private var state: SettingsState { context.state }
 
-    private struct EntryGroup: Identifiable {
-        let id: String
-        let label: Text?
-        let faces: [SettingsFace]
-    }
-
     var body: some View {
         let readings = context.readings
-        let groups = groups(readings)
         let layout = context.center.layout(state.group)
         GeometryReader { proxy in
             VStack(spacing: 0) {
                 head(shown: RowsLayout.offered(width: Double(proxy.size.width)) || layout == .tiles, layout: layout,
-                     bad: IntegrationReadEngine.badCount(readings))
-                switch layout {
-                case .rows: rows(groups)
-                case .tiles: tiles(groups)
-                }
+                     bad: context.count(of: state.group, readings))
+                list(groups(readings), order: context.entryIDs(readings), layout: layout)
+                    .readsScrollEdge($scrolled)
             }
+        }
+        .sheet(isPresented: Binding(get: { cassetteURLs != nil }, set: { if !$0 { cassetteURLs = nil } })) {
+            SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: cassetteURLs ?? [],
+                            commit: { context.areas.create(from: $0, table: $1, mapping: $2, name: $3)?.result }) { cassetteURLs = nil }
         }
     }
 
+    private var name: String { context.groupTitle.string(appearance) }
+
     private func head(shown: Bool, layout: RowsLayout, bad: Int) -> some View {
-        let name = appearance.string(state.group.key)
         let view = HeadTool.layout(layout, help: appearance.string(layout == .tiles ? "settings.view.rows" : "settings.view.tiles")) {
             context.center.toggle(state.group)
         }
         return LaneHead(scrolled: scrolled, lane: .center, view: shown ? view : nil,
                         fold: LaneFold(desk: context.desk, lane: .center, name: name)) {
-            HeaderTitle(text: Text(verbatim: name), count: state.group == .connections && bad > 0 ? Format.number(bad) : nil)
-        }
-    }
-
-    private func groups(_ readings: [IntegrationReading]) -> [EntryGroup] {
-        func faces(_ ids: [String]) -> [SettingsFace] {
-            ids.map { SettingsFace(id: $0, context: context, readings: readings, appearance: appearance) }
-        }
-        guard state.group == .connections else {
-            return [EntryGroup(id: state.group.rawValue, label: nil, faces: faces(state.group.sections.map(\.rawValue)))]
-        }
-        let keys = SettingsSection.keyInventory.rawValue
-        return [EntryGroup(id: "integrations", label: nil, faces: faces(context.entryIDs(readings).filter { $0 != keys })),
-                EntryGroup(id: "keys", label: appearance.text("settings.tiles.keys"), faces: faces([keys]))]
-    }
-
-    private func rows(_ groups: [EntryGroup]) -> some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                ForEach(groups) { group in
-                    if let label = group.label { SectionHead(text: label) }
-                    ForEach(Array(group.faces.enumerated()), id: \.element.id) { index, face in
-                        let selected = state.front == face.id
-                        let next = group.faces.indices.contains(index + 1) ? group.faces[index + 1] : nil
-                        SettingsEntryRow(face: face, selected: selected,
-                                         separated: next.map { !selected && state.front != $0.id } ?? false) {
-                            state.open(face.id)
-                        }
-                    }
+            HeaderTitle(text: Text(verbatim: name), count: bad > 0 ? Format.number(bad) : nil)
+        } actions: {
+            if state.group == .areas {
+                SymbolButton(help: appearance.string("stash.area.fromKassette"), glyph: .save) {
+                    cassetteURLs = SourceSetupView.pick(folder: EarthFolderStore.cassettes, title: appearance.string("stash.area.fromKassette.title"))
                 }
             }
-            .padding(.horizontal, Raster.listInset)
-            .padding(.vertical, Raster.contentTop)
         }
-        .scrollIndicators(.never)
-        .scrollEdge($scrolled)
     }
 
-    private func tiles(_ groups: [EntryGroup]) -> some View {
-        let shown = groups.map { group in
-            OverviewGroup(id: group.id, label: group.label, entries: group.faces.map { face in
-                OverviewEntry(id: face.id, mark: .text(face.mark), headline: Text(verbatim: face.title), meta: face.meta.isEmpty ? nil : Text(verbatim: face.meta),
-                              highlighted: face.bad, body: face.line, preview: "", current: state.front == face.id) {
-                    state.open(face.id)
-                }
-            })
+    private func groups(_ readings: [IntegrationReading]) -> [RowsGroup<SettingsCenterItem>] {
+        context.blocks(of: state.group, readings).compactMap { block in
+            let add = add(block.id, readings)
+            guard !block.ids.isEmpty || add != nil else { return nil }
+            return RowsGroup(id: block.id, label: block.labelKey.map { appearance.text($0) }, detail: block.detailKey.map { appearance.text($0) },
+                             items: items(block.ids, readings, add: add))
         }
-        return OverviewGrid(groups: shown, size: .small, hot: hot, still: true, aim: { hot = $0 })
-            .scrollEdge($scrolled)
+    }
+
+    private func items(_ ids: [String], _ readings: [IntegrationReading], add: SettingsAdd?) -> [SettingsCenterItem] {
+        let faces = ids.map { SettingsFace(id: $0, context: context, readings: readings, appearance: appearance) }
+        let following = faces.dropFirst().map { Optional($0.id) } + [add == nil ? nil : "add"]
+        let rows = zip(faces, following).map { face, next in
+            SettingsCenterItem.face(face, separated: next.map { state.front != face.id && state.front != $0 } ?? false)
+        }
+        return rows + (add.map { [SettingsCenterItem.add($0)] } ?? [])
+    }
+
+    private func add(_ block: String, _ readings: [IntegrationReading]) -> SettingsAdd? {
+        switch state.group {
+        case .connections, .mail:
+            guard block == "mailAccounts" || block == "mailboxes", let reading = readings.first(where: { $0.info.listsAccounts }) else { return nil }
+            return SettingsAdd(label: appearance.text("settings.accounts.add"), disabled: context.flow.busy || reading.offers.isEmpty) {
+                context.addMailAccount()
+            }
+        case .areas:
+            return SettingsAdd(label: appearance.text("stash.area.new"), disabled: false) {
+                let id = context.areas.create(title: context.areas.freeTitle(appearance.string("stash.area.newTitle")))
+                state.open(SettingsEntry.area(id).id)
+            }
+        case .stashArea(let area):
+            guard let shelf = context.areas.shelves[area] else { return nil }
+            return SettingsAdd(label: appearance.text("settings.datasets.add"), disabled: false) {
+                if let dataset = shelf.create() { state.open(SettingsEntry.dataset(area: area, dataset: dataset.id).id) }
+            }
+        default:
+            return nil
+        }
+    }
+
+    private func list(_ groups: [RowsGroup<SettingsCenterItem>], order: [String], layout: RowsLayout) -> some View {
+        RowsOrTiles(groups: groups, layout: layout, size: .small) { item in
+            switch item {
+            case .face(let face, let separated):
+                SettingsEntryRow(face: face, selected: state.front == face.id, separated: separated) { state.open(face.id) }
+            case .add(let add):
+                AddTile(label: add.label, layout: .rows, disabled: add.disabled, action: add.run)
+            }
+        } tile: { item in
+            switch item {
+            case .face(let face, _):
+                OverviewTile(entry: entry(face), index: order.firstIndex(of: face.id) ?? 0, size: .small, hot: hot == face.id,
+                             dimmed: hot != nil && hot != face.id, still: true, aim: { hot = $0 })
+            case .add(let add):
+                AddTile(label: add.label, layout: .tiles, size: .small, disabled: add.disabled, action: add.run)
+            }
+        }
+    }
+
+    private func entry(_ face: SettingsFace) -> OverviewEntry {
+        OverviewEntry(id: face.id, mark: .text(face.mark), headline: Text(verbatim: face.title), meta: face.meta.isEmpty ? nil : Text(verbatim: face.meta),
+                      highlighted: face.bad, body: face.line, preview: "", current: state.front == face.id) {
+            state.open(face.id)
+        }
     }
 }
 

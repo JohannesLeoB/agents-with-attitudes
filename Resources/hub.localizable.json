@@ -61,10 +61,6 @@
    "de": "Adresse",
    "en": "Address"
   },
-  "settings.group.folders": {
-   "de": "Dateiordner",
-   "en": "File folders"
-  },
   "settings.group.areas": {
    "de": "Bereiche",
    "en": "Areas"
@@ -117,14 +113,6 @@
    "de": "Keine Dienste verbunden",
    "en": "No services connected"
   },
-  "settings.identity.signOut.sub.one": {
-   "de": "Trennt 1 Dienst · {1}",
-   "en": "Disconnects 1 service · {1}"
-  },
-  "settings.identity.signOut.sub.other": {
-   "de": "Trennt {1} Dienste · {2}",
-   "en": "Disconnects {1} services · {2}"
-  },
   "settings.account.provider": {
    "de": "Anbieter",
    "en": "Provider"
@@ -136,14 +124,6 @@
   "settings.security.starttls": {
    "de": "STARTTLS",
    "en": "STARTTLS"
-  },
-  "settings.account.remove": {
-   "de": "Konto entfernen",
-   "en": "Remove Account"
-  },
-  "settings.account.remove.ask": {
-   "de": "Konto entfernen?",
-   "en": "Remove account?"
   },
   "settings.add.failed.title": {
    "de": "Prüfung",
@@ -160,14 +140,6 @@
   "settings.toast.syncFailed": {
    "de": "Abgleich fehlgeschlagen.",
    "en": "Sync failed."
-  },
-  "settings.privacy.export": {
-   "de": "Eigene Daten exportieren",
-   "en": "Export your data"
-  },
-  "settings.privacy.export.action": {
-   "de": "Exportieren",
-   "en": "Export"
   },
   "settings.toast.exportSaved": {
    "de": "Export gespeichert.",
@@ -266,8 +238,8 @@
    "en": "When deleted in alfa_os"
   },
   "settings.templates.create": {
-   "de": "Vorlage anlegen",
-   "en": "Create template"
+   "de": "Vorlage einlesen …",
+   "en": "Import Template …"
   },
   "settings.templates.remove.question": {
    "de": "Vorlage entfernen?",
@@ -276,18 +248,6 @@
   "settings.signOut.done": {
    "de": "Abgemeldet · die App startet neu",
    "en": "Signed out · the app restarts"
-  },
-  "settings.section.folders": {
-   "de": "Projekte und Vorlagen",
-   "en": "Projects and templates"
-  },
-  "settings.projectRoot.synced": {
-   "de": "Projektordner abgeglichen · gerade eben",
-   "en": "Project folder synced · just now"
-  },
-  "settings.projectRoot.syncFailed": {
-   "de": "Abgleich fehlgeschlagen · Projektordner nicht erreichbar",
-   "en": "Sync failed · project folder unavailable"
   },
   "settings.privacy.images.on": {
    "de": "Bilder werden geladen. Zählpixel melden dem Absender damit, wann du die Mail geöffnet hast.",
@@ -481,14 +441,6 @@
    "de": "Eigener Name",
    "en": "Own name"
   },
-  "settings.accounts.head": {
-   "de": "Postfächer",
-   "en": "Mailboxes"
-  },
-  "settings.accounts.none.title": {
-   "de": "Noch kein Mail-Konto.",
-   "en": "No mail account yet."
-  },
   "settings.action.connect": {
    "de": "Verbinden",
    "en": "Connect"
@@ -661,21 +613,9 @@
    "de": "Keine Antwort",
    "en": "No response"
   },
-  "settings.folders.data": {
-   "de": "Projektdaten",
-   "en": "Project data"
-  },
-  "settings.folders.projects": {
-   "de": "Projekte in Google Drive",
-   "en": "Projects in Google Drive"
-  },
   "settings.folders.projects.configured": {
    "de": "Aus {1}",
    "en": "From {1}"
-  },
-  "settings.folders.templates": {
-   "de": "Vorlagen",
-   "en": "Templates"
   },
   "settings.group.company": {
    "de": "Firma",
@@ -685,21 +625,25 @@
    "de": "Verbindungen",
    "en": "Connections"
   },
+  "settings.group.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "settings.group.projects": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
   "settings.group.me": {
    "de": "Ich",
    "en": "Me"
   },
-  "settings.group.protection": {
-   "de": "Schutz und System",
-   "en": "Protection and System"
+  "settings.group.system": {
+   "de": "System",
+   "en": "System"
   },
   "settings.hold.remove": {
    "de": "Halten zum Entfernen",
    "en": "Hold to remove"
-  },
-  "settings.identity.account": {
-   "de": "Konto",
-   "en": "Account"
   },
   "settings.identity.birthdays": {
    "de": "Geburtstag im Team zeigen",
@@ -720,10 +664,6 @@
   "settings.identity.role": {
    "de": "Rolle",
    "en": "Role"
-  },
-  "settings.identity.signOut": {
-   "de": "Auf diesem Mac abmelden",
-   "en": "Sign out on this Mac"
   },
   "settings.identity.signOut.action": {
    "de": "Abmelden",
@@ -748,10 +688,6 @@
   "settings.label.database": {
    "de": "Datenbank",
    "en": "Database"
-  },
-  "settings.label.diagnosis": {
-   "de": "Diagnose",
-   "en": "Diagnostics"
   },
   "settings.label.version": {
    "de": "Version",
@@ -894,72 +830,108 @@
    "en": "Appearance"
   },
   "settings.section.appearance.detail": {
-   "de": "Erscheinung, Gangart, Startansicht, App-Sperre",
-   "en": "Appearance, gait, start view, app lock"
+   "de": "Erscheinung, Gangart, Beim Öffnen",
+   "en": "Appearance, gait, on open"
   },
   "settings.section.companyData": {
    "de": "Firmendaten",
    "en": "Company Data"
   },
   "settings.section.companyData.detail": {
-   "de": "Firma, Anschrift, Kontakt",
-   "en": "Company, address, contact"
-  },
-  "settings.section.companyProjects": {
-   "de": "Projekte",
-   "en": "Projects"
-  },
-  "settings.section.companyProjects.detail": {
-   "de": "Ordnung und Formular für alle",
-   "en": "Order and form for everyone"
+   "de": "Firma, Anschrift, Kontakt, Impressum",
+   "en": "Company, address, contact, imprint"
   },
   "settings.section.contacts": {
    "de": "Kontakte",
    "en": "Contacts"
   },
-  "settings.section.identity": {
-   "de": "Identität",
-   "en": "Identity"
-  },
-  "settings.section.identity.detail": {
-   "de": "Name, Rolle, Kürzel im Team",
-   "en": "Name, role, initials in the team"
-  },
-  "settings.section.imprint": {
-   "de": "Impressum",
-   "en": "Imprint"
-  },
-  "settings.section.imprint.detail": {
-   "de": "Urheber, Rechte, Signatur",
-   "en": "Author, rights, signature"
-  },
-  "settings.section.keyInventory": {
-   "de": "Schlüssel-Inventar",
-   "en": "Key Inventory"
-  },
   "settings.section.projectFolder": {
    "de": "Projektordner",
    "en": "Project folder"
   },
-  "settings.section.privacy": {
-   "de": "Datenschutz",
-   "en": "Privacy"
+  "settings.section.folderScheme": {
+   "de": "Ordnerschema",
+   "en": "Folder scheme"
   },
-  "settings.section.system": {
-   "de": "System",
-   "en": "System"
+  "settings.section.folderScheme.detail": {
+   "de": "Wurzelname, Angaben, Leads und Ordnerbaum",
+   "en": "Root name, facts, leads and folder tree"
   },
-  "settings.section.system.detail": {
-   "de": "Version, Build, Datenbank",
-   "en": "Version, build, database"
+  "settings.section.folderRoles": {
+   "de": "Anschlüsse",
+   "en": "Folder roles"
   },
-  "settings.section.datasets": {
-   "de": "Stash",
-   "en": "Stash"
+  "settings.section.folderRoles.detail": {
+   "de": "Wohin die App Dateien ablegt",
+   "en": "Where the app files documents"
   },
-  "settings.section.datasets.detail": {
-   "de": "Datensätze, Packs, Bedienung",
-   "en": "Datasets, packs, handling"
+  "settings.section.formStarts": {
+   "de": "Anlegen",
+   "en": "Create"
+  },
+  "settings.section.formPhases": {
+   "de": "Phasen",
+   "en": "Phases"
+  },
+  "settings.section.formKinds": {
+   "de": "Arten",
+   "en": "Kinds"
+  },
+  "settings.projects.folders": {
+   "de": "Ordner",
+   "en": "Folders"
+  },
+  "settings.projects.form.detail": {
+   "de": "gilt für alle in der Firma",
+   "en": "applies to everyone in the company"
+  },
+  "settings.projectFolder.mac": {
+   "de": "Ordner auf diesem Mac",
+   "en": "Folder on this Mac"
+  },
+  "settings.projectFolder.drive": {
+   "de": "In Google Drive",
+   "en": "In Google Drive"
+  },
+  "settings.projectFolder.drive.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "settings.projectFolder.drive.none": {
+   "de": "Google ist nicht verbunden",
+   "en": "Google isn’t connected"
+  },
+  "settings.projectFolder.choose": {
+   "de": "Ordner wählen …",
+   "en": "Choose folder …"
+  },
+  "settings.projectFolder.forget": {
+   "de": "Ordner lösen",
+   "en": "Release folder"
+  },
+  "settings.scheme.preview": {
+   "de": "Vorschau · {1}",
+   "en": "Preview · {1}"
+  },
+  "settings.scheme.preview.show": {
+   "de": "Vorschau zeigen",
+   "en": "Show preview"
+  },
+  "settings.scheme.preview.hide": {
+   "de": "Vorschau verbergen",
+   "en": "Hide preview"
+  },
+  "settings.form.on": {
+   "de": "{1} von {2} an",
+   "en": "{1} of {2} on"
+  },
+  "settings.form.reset": {
+   "de": "Projektformular zurücksetzen",
+   "en": "Reset project form"
+  },
+  "settings.form.reset.question": {
+   "de": "Projektformular auf die Vorgabe zurücksetzen? Das gilt für alle in der Firma.",
+   "en": "Reset the project form to the preset? This applies to everyone in the company."
   },
   "settings.datasets.add": {
    "de": "Neuer Datensatz",
@@ -989,6 +961,10 @@
    "de": "Abgleich",
    "en": "Sync"
   },
+  "settings.datasets.cadence": {
+   "de": "Takt",
+   "en": "Interval"
+  },
   "settings.datasets.link.last": {
    "de": "zuletzt {1}",
    "en": "last {1}"
@@ -997,21 +973,13 @@
    "de": "noch nicht abgeglichen",
    "en": "not synced yet"
   },
-  "settings.datasets.link.open": {
-   "de": "Abgleich ansehen …",
-   "en": "Review sync …"
-  },
   "settings.datasets.name": {
    "de": "Name",
    "en": "Name"
   },
-  "settings.datasets.open": {
-   "de": "Öffnen",
-   "en": "Open"
-  },
-  "settings.datasets.remove": {
-   "de": "Entfernen",
-   "en": "Remove"
+  "settings.area.dataset.view": {
+   "de": "Ansehen …",
+   "en": "View …"
   },
   "settings.datasets.remove.question": {
    "de": "Entfernen? Speicher und Bilder wandern in den Papierkorb.",
@@ -1020,6 +988,10 @@
   "settings.datasets.removeRow": {
    "de": "Datensatz entfernen",
    "en": "Remove dataset"
+  },
+  "settings.dataset.open": {
+   "de": "Im Stash öffnen",
+   "en": "Open in Stash"
   },
   "settings.datasets.head": {
    "de": "Datensätze",
@@ -1044,10 +1016,6 @@
   "settings.datasets.profile.view": {
    "de": "Ansehen …",
    "en": "View …"
-  },
-  "settings.datasets.pack": {
-   "de": "Pack: {1}",
-   "en": "Pack: {1}"
   },
   "settings.datasets.pack.toggle": {
    "de": "Pack einschalten",
@@ -1098,24 +1066,8 @@
    "en": "Packs"
   },
   "settings.packs.line": {
-   "de": "Version {1} · Felder: {2} · Regeln: {3}",
-   "en": "Version {1} · Fields: {2} · Rules: {3}"
-  },
-  "settings.packs.vehicles": {
-   "de": "Vehikel: {1}",
-   "en": "Vehicles: {1}"
-  },
-  "settings.packs.unreadable": {
-   "de": "nicht lesbar: {1}",
-   "en": "unreadable: {1}"
-  },
-  "settings.packs.none": {
-   "de": "Kein Pack installiert. Ein Pack ist ein Ordner mit pack.json im Ordner „packs“ der App.",
-   "en": "No pack installed. A pack is a folder with pack.json in the app’s “packs” folder."
-  },
-  "settings.packs.note": {
-   "de": "Packs gelten für alle Bereiche und werden je Datensatz eingeschaltet. Die App liest Packs nur, sie ändert sie nie.",
-   "en": "Packs apply to all areas and are switched on per dataset. The app only reads packs and never changes them."
+   "de": "Version {1} · {2} Felder · {3} Regeln",
+   "en": "Version {1} · {2} fields · {3} rules"
   },
   "settings.profile.title": {
    "de": "Quellprofil · {1}",
@@ -1142,8 +1094,8 @@
    "en": "guessed, please check"
   },
   "settings.section.templates": {
-   "de": "Vorlagen",
-   "en": "Templates"
+   "de": "Druckvorlagen",
+   "en": "Print Templates"
   },
   "settings.section.templates.detail": {
    "de": "Noch keine Vorlage",
@@ -1269,10 +1221,6 @@
    "de": "Mail",
    "en": "Mail"
   },
-  "settings.service.google.extra.driveFolders": {
-   "de": "Drive-Ordner der Projekte",
-   "en": "Project Drive folders"
-  },
   "settings.service.google.name": {
    "de": "Google",
    "en": "Google"
@@ -1282,8 +1230,8 @@
    "en": "Mail, files, calendar, contacts"
   },
   "settings.service.group.company": {
-   "de": "Firma",
-   "en": "Company"
+   "de": "Für die Firma",
+   "en": "For the company"
   },
   "settings.service.group.personal": {
    "de": "Persönlich",
@@ -1349,10 +1297,6 @@
    "de": "{1} · {2}",
    "en": "{1} · {2}"
   },
-  "settings.system.copy": {
-   "de": "Kopieren",
-   "en": "Copy"
-  },
   "settings.system.releaseNotes": {
    "de": "Neu in diesem Bau",
    "en": "New in this build"
@@ -1368,10 +1312,6 @@
   "settings.templates.none": {
    "de": "Noch keine Vorlage.",
    "en": "No template yet."
-  },
-  "settings.tiles.keys": {
-   "de": "Schlüssel",
-   "en": "Keys"
   },
   "settings.view.rows": {
    "de": "Als Liste",
@@ -1408,6 +1348,10 @@
   "text.settings.action.addAccount": {
    "de": "Konto hinzufügen",
    "en": "Add Account"
+  },
+  "settings.accounts.add": {
+   "de": "Mail-Konto hinzufügen",
+   "en": "Add mail account"
   },
   "text.settings.action.check": {
    "de": "Prüfen",
@@ -1481,14 +1425,6 @@
    "de": "{1} s",
    "en": "{1} s"
   },
-  "settings.identity.retire": {
-   "de": "Nutzerkonto stilllegen",
-   "en": "Retire User Account"
-  },
-  "settings.identity.retire.sub": {
-   "de": "Zieht die Freigabe von alfa_os bei Google zurück und löscht alle Schlüssel auf diesem Mac. Mails und Einstellungen bleiben.",
-   "en": "Withdraws alfa_os’s access at Google and deletes all keys on this Mac. Mail and settings stay."
-  },
   "settings.identity.retire.action": {
    "de": "Stilllegen",
    "en": "Retire"
@@ -1500,6 +1436,146 @@
   "settings.retire.done": {
    "de": "Stillgelegt · die App startet neu",
    "en": "Retired · the app restarts"
+  },
+  "settings.section.profile": {
+   "de": "Profil",
+   "en": "Profile"
+  },
+  "settings.section.profile.detail": {
+   "de": "Name, Rolle, Kürzel, Telefon",
+   "en": "Name, role, initials, phone"
+  },
+  "settings.section.lock": {
+   "de": "Sperre",
+   "en": "Lock"
+  },
+  "settings.section.lock.detail": {
+   "de": "App-Sperre und wann sie greift",
+   "en": "App lock and when it starts"
+  },
+  "settings.section.account": {
+   "de": "Konto",
+   "en": "Account"
+  },
+  "settings.section.account.detail": {
+   "de": "Daten exportieren, abmelden",
+   "en": "Export data, sign out"
+  },
+  "settings.section.allMailboxes": {
+   "de": "Alle Postfächer",
+   "en": "All Mailboxes"
+  },
+  "settings.section.allMailboxes.detail": {
+   "de": "Bilder, Senden widerrufen, lokale Ablage",
+   "en": "Images, undo send, local storage"
+  },
+  "settings.section.assistant": {
+   "de": "Assistent",
+   "en": "Assistant"
+  },
+  "settings.section.assistant.detail": {
+   "de": "Was der Assistent sehen darf",
+   "en": "What the assistant may see"
+  },
+  "settings.section.about": {
+   "de": "Über alfa_os",
+   "en": "About alfa_os"
+  },
+  "settings.section.about.detail": {
+   "de": "Version, Zweig, Datenbank",
+   "en": "Version, branch, database"
+  },
+  "settings.packs.detail": {
+   "de": "für alle Bereiche",
+   "en": "for all areas"
+  },
+  "settings.mailboxes.head": {
+   "de": "Postfächer",
+   "en": "Mailboxes"
+  },
+  "settings.lock.off": {
+   "de": "Aus",
+   "en": "Off"
+  },
+  "settings.account.connected": {
+   "de": "Verbunden auf diesem Mac",
+   "en": "Connected on this Mac"
+  },
+  "settings.account.connected.one": {
+   "de": "1 Dienst",
+   "en": "1 service"
+  },
+  "settings.account.connected.other": {
+   "de": "{1} Dienste",
+   "en": "{1} services"
+  },
+  "settings.account.export": {
+   "de": "Daten exportieren …",
+   "en": "Export Data …"
+  },
+  "settings.system.copyDiagnosis": {
+   "de": "Diagnose kopieren",
+   "en": "Copy Diagnosis"
+  },
+  "settings.mailbox.connection": {
+   "de": "Zur Verbindung",
+   "en": "Go to Connection"
+  },
+  "settings.mail.read": {
+   "de": "Lesen",
+   "en": "Reading"
+  },
+  "settings.templates.used": {
+   "de": "benutzt",
+   "en": "in use"
+  },
+  "settings.imprint.head": {
+   "de": "Impressum",
+   "en": "Imprint"
+  },
+  "settings.pack.version": {
+   "de": "Version",
+   "en": "Version"
+  },
+  "settings.pack.fields": {
+   "de": "Felder",
+   "en": "Fields"
+  },
+  "settings.pack.rules": {
+   "de": "Regeln",
+   "en": "Rules"
+  },
+  "settings.pack.vehicles": {
+   "de": "Vehikel",
+   "en": "Vehicles"
+  },
+  "settings.pack.unreadable": {
+   "de": "Nicht lesbar",
+   "en": "Unreadable"
+  },
+  "settings.pack.on": {
+   "de": "Eingeschaltet in",
+   "en": "Switched on in"
+  },
+  "settings.pack.on.none": {
+   "de": "In keinem Datensatz",
+   "en": "In no dataset"
+  },
+  "settings.pack.place": {
+   "de": "{1} › {2}",
+   "en": "{1} › {2}"
+  },
+  "settings.section.newMailAccount": {
+   "de": "Neues Mail-Konto",
+   "en": "New mail account"
+  },
+  "settings.mailAccounts.head": {
+   "de": "Mail-Konten",
+   "en": "Mail accounts"
+  },
+  "settings.action.clearCache": {
+   "de": "Zwischenspeicher leeren",
+   "en": "Clear cache"
   }
  }
 }

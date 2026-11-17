@@ -1,0 +1,7948 @@
+{
+ "_regel": "Schlimmster Fall, Leer, Eins und Viele für die echten Ansichten von Mail und Einstellungen im versteckten Bogen (--bauteilbogen, App/Shell/PartsSheet+Worst.swift). Demo steht unter 'world' in parts_sheet.json. Die Daten gehen durch dieselbe Grenze wie im Betrieb: Mail über MailboxPort und OutboxPort in InboxState, Einstellungen über SetupPort, RulesPort, KeychainPort, SettingsState, AreaStore und FolderConnectorState. Erfundene Namen, keine echten Personen oder Firmen.",
+ "settle": 0.25,
+ "height": 760,
+ "scrollSteps": 40,
+ "wide": {
+  "leading": 280,
+  "center": 560,
+  "trailing": 760,
+  "Einstellungen.trailing": 720,
+  "Einstellungen.leading": 320
+ },
+ "states": [
+  {
+   "name": "Schlimmster Fall",
+   "file": "SchlimmsterFall",
+   "now": "2026-11-17T10:12:00+01:00",
+   "mail": {
+    "selected": "acc-1",
+    "labels": true,
+    "accounts": [
+     {
+      "id": "acc-1",
+      "provider": "imap",
+      "title": "",
+      "account": "aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de",
+      "state": "connected",
+      "unread": 12847
+     },
+     {
+      "id": "acc-2",
+      "provider": "google",
+      "title": "Küchenmodernisierungsplanungsbüro Wiśniewska-Kowalczyk",
+      "account": "buero@kuechenplanung-wk.example.de",
+      "state": "connected",
+      "unread": 1
+     },
+     {
+      "id": "acc-3",
+      "provider": "imap",
+      "title": "Jo",
+      "account": "jo@example.org",
+      "state": "failed",
+      "unread": 0,
+      "hint": {
+       "text": "hint.signin.expired",
+       "kind": "signIn"
+      }
+     },
+     {
+      "id": "acc-4",
+      "provider": "imap",
+      "title": "Nguyễn Thị Minh Khai",
+      "account": "minhkhai.nguyen@example.vn",
+      "state": "connected",
+      "unread": 3
+     }
+    ],
+    "folders": [
+     {
+      "id": "INBOX",
+      "name": "INBOX",
+      "role": "inbox"
+     },
+     {
+      "id": "Drafts",
+      "name": "Drafts",
+      "role": "drafts"
+     },
+     {
+      "id": "Sent",
+      "name": "Sent",
+      "role": "sent"
+     },
+     {
+      "id": "Archive",
+      "name": "Archive",
+      "role": "archive"
+     },
+     {
+      "id": "Junk",
+      "name": "Junk",
+      "role": "spam"
+     },
+     {
+      "id": "Trash",
+      "name": "Trash",
+      "role": "trash"
+     },
+     {
+      "id": "Projekte/2024/Rechnungen",
+      "name": "Rechnungen",
+      "role": "other"
+     },
+     {
+      "id": "Projekte/2025/Rechnungen",
+      "name": "Rechnungen",
+      "role": "other"
+     },
+     {
+      "id": "Kunden/Küchenmodernisierungsplanungsbesprechungen",
+      "name": "Küchenmodernisierungsplanungsbesprechungen",
+      "role": "other"
+     },
+     {
+      "id": "📌 Später lesen",
+      "name": "📌 Später lesen",
+      "role": "other"
+     },
+     {
+      "id": "فواتير",
+      "name": "فواتير",
+      "role": "other"
+     }
+    ],
+    "outbox": [
+     {
+      "inlet": "acc-1",
+      "state": "unverified",
+      "subject": "AW: AW: WG: AW: Re: Aufmaß Fensterzeile Küche Altbau – Rückfrage zu den Maßen (2.550 mm statt 2.505 mm)",
+      "to": "\"Müller, Hans-Jürgen (Schreinerei Müller GmbH & Co. KG)\" <h.mueller@schreinerei-mueller-und-soehne.example.de>"
+     },
+     {
+      "inlet": "acc-1",
+      "state": "failed",
+      "subject": "Ok",
+      "to": "jo@example.org",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "inlet": "acc-1",
+      "state": "missed",
+      "at": "2026-11-16T08:00:00+01:00",
+      "subject": "Erinnerung Abnahme",
+      "to": "\"Müller, Hans-Jürgen (Schreinerei Müller GmbH & Co. KG)\" <h.mueller@schreinerei-mueller-und-soehne.example.de>"
+     }
+    ],
+    "unsaved": 0,
+    "drafts": 1,
+    "messages": [
+     {
+      "id": "m1",
+      "subject": "Küchenmodernisierungsplanungsbesprechung – Termin bestätigt",
+      "from": "Aleksandra Wiśniewska-Kowalczyk",
+      "fromRaw": "\"Aleksandra Wiśniewska-Kowalczyk\" <aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de>",
+      "snippet": "Wenn diese E-Mail nicht korrekt angezeigt wird: https://click.mailing.kuechenstudio-nord.example.com/?qs=8f3a9c2e71d04b6fa1e5c7d9b2034f68e1a7c5d3b9f2e04a6c8d1b7e3f5a9c2d0e4b6a8c1d3f5e7a9b2c4d6e8f0a1b3",
+      "receivedAt": "2026-11-17T09:41:00+01:00",
+      "flags": [],
+      "toRaw": "Jo <jo@example.org>",
+      "threadID": "t-kueche",
+      "attachments": [
+       {
+        "id": "m1-a0",
+        "filename": "Angebot_Küchenmodernisierung_Familie_Wiśniewska-Kowalczyk_v3_FINAL_unterschrieben.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 26004275
+       },
+       {
+        "id": "m1-a1",
+        "filename": "Grundriss_EG_Maßstab_1-50_Stand_2026-11-14_überarbeitet.dwg",
+        "mimeType": "application/acad",
+        "sizeBytes": 3481
+       },
+       {
+        "id": "m1-a2",
+        "filename": "IMG_4711.HEIC",
+        "mimeType": "image/heic",
+        "sizeBytes": 0
+       },
+       {
+        "id": "m1-a3",
+        "filename": "Aufmaß_Fensterzeile.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 812345
+       },
+       {
+        "id": "m1-a4",
+        "filename": "Foto 1.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 2400000
+       },
+       {
+        "id": "m1-a5",
+        "filename": "Foto 2.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 2300000
+       },
+       {
+        "id": "m1-a6",
+        "filename": "Foto 3.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 2200000
+       }
+      ],
+      "attachmentCount": 7
+     },
+     {
+      "id": "m2",
+      "subject": "🏠🔨 Ihr Angebot ist da! Jetzt 15 % Rabatt sichern 🎉",
+      "from": "bartholomew.fitzgerald@northwind-industries-holdings.example.com",
+      "fromRaw": "bartholomew.fitzgerald@northwind-industries-holdings.example.com",
+      "snippet": "Sehr geehrte Frau Wiśniewska-Kowalczyk, anbei die Unterlagen.",
+      "receivedAt": "2026-11-16T23:59:00+01:00",
+      "flags": [
+       "seen",
+       "flagged"
+      ],
+      "toRaw": "undisclosed-recipients:;",
+      "threadID": "t-kueche"
+     },
+     {
+      "id": "m3",
+      "subject": "Ok",
+      "from": "Jo",
+      "fromRaw": "Jo <jo@example.org>",
+      "snippet": "",
+      "receivedAt": "2026-11-12T07:03:00+01:00",
+      "flags": [
+       "seen",
+       "answered"
+      ],
+      "toRaw": "aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de",
+      "threadID": "t-kueche"
+     },
+     {
+      "id": "m4",
+      "subject": "AW: AW: WG: AW: Re: Aufmaß Fensterzeile Küche Altbau – Rückfrage zu den Maßen (2.550 mm statt 2.505 mm)",
+      "from": "Müller, Hans-Jürgen (Schreinerei Müller GmbH & Co. KG)",
+      "fromRaw": "\"Müller, Hans-Jürgen (Schreinerei Müller GmbH & Co. KG)\" <h.mueller@schreinerei-mueller-und-soehne.example.de>",
+      "snippet": "Am 11.11.2026 um 16:20 schrieb Aleksandra Wiśniewska-Kowalczyk: > Können Sie das bitte prüfen? Hallo Frau Wiśniewska-Kowalczyk, die Arbeitsplatte passt nur mit 2.505 mm.",
+      "receivedAt": "2026-11-11T16:42:00+01:00",
+      "flags": [
+       "seen"
+      ],
+      "toRaw": "\"Dr. Aleksandra Wiśniewska-Kowalczyk\" <aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de>, Jo <jo@example.org>, \"Nguyễn Thị Minh Khai\" <minhkhai.nguyen@example.vn>, bartholomew.fitzgerald@northwind-industries-holdings.example.com",
+      "ccRaw": "\"Weiß, Jürgen\" <j.weiss@example.de>, \"عبد الله الهاشمي\" <abdullah.alhashimi@example.ae>",
+      "threadID": "t-aufmass",
+      "attachments": [
+       {
+        "id": "m4-a0",
+        "filename": "Aufmaß.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 1
+       }
+      ],
+      "body": {
+       "html": "<p>Hallo Frau Wiśniewska-Kowalczyk,</p><p>die Arbeitsplatte passt nur mit 2.505 mm. Die Küchenmodernisierungsplanungsbesprechung verschieben wir auf Donnerstag.</p><img src=\"https://tracking.schreinerei-mueller-und-soehne.example.de/p.gif\" width=\"1\" height=\"1\"><blockquote>Können Sie das bitte prüfen?</blockquote><p>-- <br>Hans-Jürgen Müller<br>Schreinerei Müller GmbH &amp; Co. KG</p>",
+       "unsubscribe": {
+        "web": "https://schreinerei-mueller-und-soehne.example.de/abmelden",
+        "oneClick": true
+       }
+      }
+     },
+     {
+      "id": "m4-alt",
+      "subject": "Aufmaß Fensterzeile Küche Altbau",
+      "from": "Aleksandra Wiśniewska-Kowalczyk",
+      "fromRaw": "\"Aleksandra Wiśniewska-Kowalczyk\" <aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de>",
+      "snippet": "Können Sie das bitte prüfen?",
+      "receivedAt": "2026-11-11T16:20:00+01:00",
+      "flags": [
+       "seen"
+      ],
+      "toRaw": "\"Müller, Hans-Jürgen (Schreinerei Müller GmbH & Co. KG)\" <h.mueller@schreinerei-mueller-und-soehne.example.de>",
+      "threadID": "t-aufmass",
+      "hidden": true
+     },
+     {
+      "id": "m5",
+      "subject": "عرض سعر المطبخ – النسخة الثانية",
+      "from": "عبد الله الهاشمي",
+      "fromRaw": "\"عبد الله الهاشمي\" <abdullah.alhashimi@example.ae>",
+      "snippet": "مرحباً، مرفق عرض السعر المعدل مع القياسات الجديدة.",
+      "receivedAt": "1998-03-03T11:15:00+01:00",
+      "flags": [
+       "seen"
+      ],
+      "toRaw": "buero@kuechenplanung-wk.example.de"
+     },
+     {
+      "id": "m6",
+      "subject": "Báo giá tủ bếp – phiên bản thứ hai",
+      "from": "Nguyễn Thị Minh Khai",
+      "fromRaw": "\"Nguyễn Thị Minh Khai\" <minhkhai.nguyen@example.vn>",
+      "snippet": "Chào anh, em gửi lại báo giá đã điều chỉnh theo kích thước mới.",
+      "receivedAt": "2026-11-20T08:00:00+07:00",
+      "flags": [],
+      "toRaw": "jo@example.org",
+      "threadID": "t-bep"
+     },
+     {
+      "id": "m6-b",
+      "subject": "Re: Báo giá tủ bếp – phiên bản thứ hai",
+      "from": "Jo",
+      "fromRaw": "Jo <jo@example.org>",
+      "snippet": "Cảm ơn chị!",
+      "receivedAt": "2026-11-10T08:00:00+01:00",
+      "flags": [
+       "seen"
+      ],
+      "toRaw": "minhkhai.nguyen@example.vn",
+      "threadID": "t-bep"
+     },
+     {
+      "id": "m7",
+      "subject": "",
+      "from": "",
+      "fromRaw": "rechnung+2026-11-17_noreply@buchhaltung.kuechenmodernisierung-wisniewska.example.de",
+      "snippet": "-- \nGesendet von meinem iPhone",
+      "receivedAt": null,
+      "flags": [
+       "seen"
+      ],
+      "toRaw": ""
+     },
+     {
+      "id": "m8",
+      "subject": "Maßänderung Arbeitsplatte – Gebühr für Überstunden",
+      "from": "Prof. Dr.-Ing. Jürgen Weiß",
+      "fromRaw": "\"Prof. Dr.-Ing. Jürgen Weiß\" <j.weiss@example.de>",
+      "snippet": "Grüß Gott, die Änderung kostet 1.284,00 € zzgl. MwSt.",
+      "receivedAt": "2025-12-31T23:58:00+01:00",
+      "flags": [
+       "flagged"
+      ],
+      "toRaw": "aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de"
+     }
+    ],
+    "cards": [
+     {
+      "message": "m7",
+      "pin": false
+     },
+     {
+      "message": "m5",
+      "pin": true
+     },
+     {
+      "message": "m4",
+      "pin": false
+     }
+    ],
+    "compose": [
+     {
+      "from": {
+       "name": "Aleksandra Wiśniewska-Kowalczyk",
+       "address": "aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de"
+      },
+      "to": "\"Müller, Hans-Jürgen (Schreinerei Müller GmbH & Co. KG)\" <h.mueller@schreinerei-mueller-und-soehne.example.de>, \"Dr. Aleksandra Wiśniewska-Kowalczyk\" <aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de>",
+      "cc": "a.nowak@example.pl, b.kowalski@example.pl, c.zielinska@example.pl, d.lewandowski@example.pl, e.wojcik@example.pl, f.kaminska@example.pl, g.szymanski@example.pl, h.wozniak@example.pl, i.dabrowska@example.pl, j.kozlowski@example.pl, k.jankowska@example.pl, l.mazur@example.pl, m.krawczyk@example.pl, n.piotrowski@example.pl",
+      "subject": "AW: AW: WG: AW: Re: Aufmaß Fensterzeile Küche Altbau – Rückfrage zu den Maßen (2.550 mm statt 2.505 mm)",
+      "body": "Hallo Herr Müller,\n\npasst so.\n\nAm 11.11.2026 um 16:42 schrieb Müller, Hans-Jürgen (Schreinerei Müller GmbH & Co. KG):\n> die Arbeitsplatte passt nur mit 2.505 mm.\n\n-- \nAleksandra Wiśniewska-Kowalczyk",
+      "attachments": [
+       {
+        "filename": "Angebot_Küchenmodernisierung_Familie_Wiśniewska-Kowalczyk_v3_FINAL_unterschrieben.pdf",
+        "sizeBytes": 26004275
+       },
+       {
+        "filename": "a.pdf",
+        "sizeBytes": 812
+       }
+      ],
+      "failure": {
+       "text": "hint.provider.failed",
+       "kind": "rejected",
+       "original": {
+        "provider": "imap",
+        "extra": {},
+        "status": 552,
+        "text": "552 5.3.4 Message size exceeds fixed maximum message size of 26214400 bytes (Größenbeschränkung des Servers überschritten)"
+       }
+      }
+     }
+    ]
+   },
+   "settings": {
+    "profile": {
+     "name": "Aleksandra Wiśniewska-Kowalczyk",
+     "role": "Leitung Küchenmodernisierungsplanung & Werkstattkoordination",
+     "code": "",
+     "phone": "+49 (0) 8031 / 2 34 56-789",
+     "birthdays": true
+    },
+    "company": {
+     "name": "Schreinerei Müller-Lüdenscheidt GmbH & Co. KG",
+     "address": "Großherzog-Friedrich-Straße 112a, 66111 Saarbrücken",
+     "phone": "+49 681 9 47 32-0",
+     "web": "https://www.kuechenmodernisierung-mueller-luedenscheidt.de",
+     "mail": "buchhaltung.rechnungseingang@schreinerei-mueller-luedenscheidt.de"
+    },
+    "connections": [
+     {
+      "id": "g-1",
+      "provider": "google",
+      "title": "Google",
+      "account": "aleksandra.wisniewska-kowalczyk@kuechen-oberbayern.de",
+      "state": "connected",
+      "capabilities": [
+       "mail",
+       "contacts",
+       "files"
+      ],
+      "probed": "2031-01-01T00:00:00Z",
+      "lastSync": "2009-02-03T14:32:00Z",
+      "cadence": "automatic"
+     },
+     {
+      "id": "acc-5",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "aleksandra.wisniewska-kowalczyk@kuechen-oberbayern.com",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.login.rejected",
+       "kind": "signIn"
+      }
+     },
+     {
+      "id": "acc-6",
+      "provider": "imap",
+      "title": "POP3 Werkstatt",
+      "account": "",
+      "state": "keychainUnreadable"
+     },
+     {
+      "id": "cl-1",
+      "provider": "claude",
+      "title": "Claude",
+      "account": "",
+      "state": "failed",
+      "hint": {
+       "text": "hint.provider.transient",
+       "kind": "transient",
+       "original": {
+        "provider": "claude",
+        "extra": {},
+        "status": 503
+       }
+      },
+      "report": [
+       {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "inlet": "cl-1",
+        "event": "sync",
+        "capability": "assistant",
+        "at": "2026-11-17T09:58:00Z",
+        "ok": false
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "inlet": "cl-1",
+        "event": "sync",
+        "capability": "assistant",
+        "at": "2009-02-03T14:32:00Z",
+        "ok": true
+       }
+      ],
+      "keys": {
+       "model": "claude-sonnet-4-5"
+      },
+      "held": [
+       "key"
+      ]
+     },
+     {
+      "id": "ck-1",
+      "provider": "clockodo",
+      "title": "Clockodo",
+      "account": "",
+      "state": "keychainUnreadable",
+      "keys": {
+       "user": "aleksandra.wisniewska-kowalczyk@kuechen-oberbayern.de",
+       "email": "aleksandra.wisniewska-kowalczyk@kuechen-oberbayern.de"
+      },
+      "held": [
+       "user",
+       "email",
+       "key"
+      ]
+     },
+     {
+      "id": "dh-1",
+      "provider": "dhl",
+      "title": "DHL",
+      "account": "",
+      "state": "working",
+      "progress": [
+       1284,
+       12847
+      ],
+      "keys": {
+       "billing": "33333333330101",
+       "user": "Schreinerei Müller-Lüdenscheidt GmbH & Co. KG"
+      },
+      "held": [
+       "billing",
+       "user",
+       "key",
+       "secret",
+       "password"
+      ]
+     },
+     {
+      "id": "at-1",
+      "provider": "airtable",
+      "title": "Airtable",
+      "account": "",
+      "state": "connecting"
+     },
+     {
+      "id": "cu-1",
+      "provider": "clickup",
+      "title": "ClickUp",
+      "account": "",
+      "state": "failed",
+      "hint": {
+       "text": "hint.signin.expired",
+       "kind": "signIn"
+      }
+     }
+    ],
+    "areas": [
+     {
+      "title": "items",
+      "mark": "I",
+      "datasets": [
+       {
+        "name": "items",
+        "mark": "I",
+        "packs": []
+       }
+      ]
+     },
+     {
+      "title": "Küchenmodernisierungsplanungsbesprechung",
+      "mark": "K",
+      "datasets": [
+       {
+        "name": "Kundenstamm Oberbayern 2019–2026",
+        "mark": "KO",
+        "packs": [
+         "kueche-basis"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden (alle Filialen, inkl. Altkunden vor 2015)",
+         "cadence": "minutes5",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Ö",
+        "mark": "Ö",
+        "packs": [
+         "kueche-basis",
+         "l"
+        ]
+       },
+       {
+        "name": "(Alt) Aufträge – Đồ gỗ nội thất 🪵",
+        "mark": "(A",
+        "packs": [],
+        "link": {
+         "spaceName": "Werkstatt",
+         "tableName": "Aufträge",
+         "cadence": "manual",
+         "autoApply": true
+        }
+       }
+      ]
+     },
+     {
+      "title": "Altbestand Lager Süd (2009) – nicht mehr verwenden",
+      "mark": "A",
+      "datasets": [
+       {
+        "name": "Altbestand",
+        "mark": "A",
+        "packs": []
+       }
+      ]
+     }
+    ],
+    "folder": {
+     "rootPattern": "JJJJ_NNN_Kunde_STR-Nr_Bauvorhaben_Gewerk",
+     "factsFile": "",
+     "leadFolder": "_Leads (Anfragen ohne Auftragsnummer)",
+     "folders": [
+      {
+       "name": "00_Eingang",
+       "children": []
+      },
+      {
+       "name": "02_Planung",
+       "children": [
+        {
+         "name": "Ausführungspläne",
+         "children": [
+          {
+           "name": "Küche",
+           "children": [
+            {
+             "name": "Präsentation PDF (Kunde)",
+             "children": [
+              {
+               "name": "Fotos Mängel – Abnahme 17.11.2026",
+               "children": [
+                {
+                 "name": "Original (unbearbeitet)",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "A",
+       "children": []
+      }
+     ],
+     "roles": {
+      "inbox": "00_Eingang",
+      "presentation": "02_Planung/Ausführungspläne/Küche/Präsentation PDF (Kunde)",
+      "defectPhotos": "03_Ausführung/Fotos Mängel",
+      "cad": "02_Planung/Ausführungspläne/Küche/Präsentation PDF (Kunde)/Fotos Mängel – Abnahme 17.11.2026/Original (unbearbeitet)"
+     },
+     "root": [
+      "Library",
+      "CloudStorage",
+      "GoogleDrive-aleksandra.wisniewska-kowalczyk@kuechen-oberbayern.de",
+      "Geteilte Ablagen",
+      "Projekte 2019–2026"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Leer",
+   "file": "Leer",
+   "now": "2026-11-17T10:12:00+01:00",
+   "mail": {
+    "selected": "acc-1",
+    "labels": false,
+    "accounts": [
+     {
+      "id": "acc-1",
+      "provider": "imap",
+      "title": "",
+      "account": "jo@example.org",
+      "state": "connected",
+      "unread": 0
+     }
+    ],
+    "folders": [
+     {
+      "id": "INBOX",
+      "name": "INBOX",
+      "role": "inbox"
+     },
+     {
+      "id": "Drafts",
+      "name": "Drafts",
+      "role": "drafts"
+     },
+     {
+      "id": "Sent",
+      "name": "Sent",
+      "role": "sent"
+     },
+     {
+      "id": "Archive",
+      "name": "Archive",
+      "role": "archive"
+     },
+     {
+      "id": "Junk",
+      "name": "Junk",
+      "role": "spam"
+     },
+     {
+      "id": "Trash",
+      "name": "Trash",
+      "role": "trash"
+     }
+    ],
+    "outbox": [],
+    "unsaved": 0,
+    "drafts": 0,
+    "messages": [],
+    "cards": [],
+    "compose": []
+   },
+   "settings": {
+    "profile": {
+     "name": "",
+     "role": "",
+     "code": "",
+     "phone": "",
+     "birthdays": false
+    },
+    "company": {
+     "name": "",
+     "address": "",
+     "phone": "",
+     "web": "",
+     "mail": ""
+    },
+    "connections": [],
+    "areas": [],
+    "folder": {
+     "rootPattern": "",
+     "factsFile": "projekt.json",
+     "leadFolder": "_LEADS",
+     "folders": [],
+     "roles": {}
+    }
+   }
+  },
+  {
+   "name": "Eins",
+   "file": "Eins",
+   "now": "2026-11-17T10:12:00+01:00",
+   "mail": {
+    "selected": "acc-1",
+    "labels": true,
+    "accounts": [
+     {
+      "id": "acc-1",
+      "provider": "imap",
+      "title": "Jo",
+      "account": "jo@example.org",
+      "state": "connected",
+      "unread": 1
+     }
+    ],
+    "folders": [
+     {
+      "id": "INBOX",
+      "name": "INBOX",
+      "role": "inbox"
+     },
+     {
+      "id": "Drafts",
+      "name": "Drafts",
+      "role": "drafts"
+     },
+     {
+      "id": "Sent",
+      "name": "Sent",
+      "role": "sent"
+     },
+     {
+      "id": "Archive",
+      "name": "Archive",
+      "role": "archive"
+     },
+     {
+      "id": "Junk",
+      "name": "Junk",
+      "role": "spam"
+     },
+     {
+      "id": "Trash",
+      "name": "Trash",
+      "role": "trash"
+     },
+     {
+      "id": "Ö",
+      "name": "Ö",
+      "role": "other"
+     }
+    ],
+    "outbox": [
+     {
+      "inlet": "acc-1",
+      "state": "waiting",
+      "subject": "Aufmaß",
+      "to": "oe@example.org"
+     }
+    ],
+    "unsaved": 0,
+    "drafts": 1,
+    "messages": [
+     {
+      "id": "e1",
+      "subject": "Aufmaß",
+      "from": "Ö",
+      "fromRaw": "\"Ö\" <oe@example.org>",
+      "snippet": "Passt.",
+      "receivedAt": "2026-11-17T09:00:00+01:00",
+      "flags": [],
+      "toRaw": "Jo <jo@example.org>",
+      "threadID": "t-e",
+      "attachments": [
+       {
+        "id": "e1-a0",
+        "filename": "a.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 1
+       },
+       {
+        "id": "e1-a1",
+        "filename": "b.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 1
+       },
+       {
+        "id": "e1-a2",
+        "filename": "c.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 1
+       }
+      ],
+      "body": {
+       "text": "Passt.\n\nAm 16.11.2026 schrieb Jo:\n> Passt das?"
+      }
+     },
+     {
+      "id": "e0",
+      "subject": "Aufmaß",
+      "from": "Jo",
+      "fromRaw": "Jo <jo@example.org>",
+      "snippet": "Passt das?",
+      "receivedAt": "2026-11-14T09:00:00+01:00",
+      "flags": [
+       "seen"
+      ],
+      "toRaw": "\"Ö\" <oe@example.org>",
+      "threadID": "t-e"
+     },
+     {
+      "id": "e2",
+      "subject": "Morgen",
+      "from": "Ö",
+      "fromRaw": "\"Ö\" <oe@example.org>",
+      "snippet": "Bis morgen.",
+      "receivedAt": "2026-11-18T09:00:00+01:00",
+      "flags": [
+       "seen"
+      ],
+      "toRaw": "jo@example.org"
+     }
+    ],
+    "cards": [
+     {
+      "message": "e1",
+      "pin": false,
+      "recipients": true
+     }
+    ],
+    "compose": [
+     {
+      "to": "\"Ö\" <oe@example.org>, Jo <jo@example.org>",
+      "subject": "Ö",
+      "body": "Ö",
+      "attachments": [
+       {
+        "filename": "a.pdf",
+        "sizeBytes": 1
+       }
+      ]
+     }
+    ]
+   },
+   "settings": {
+    "profile": {
+     "name": "Jo",
+     "role": "",
+     "code": "",
+     "phone": "",
+     "birthdays": false
+    },
+    "company": {
+     "name": "X",
+     "address": "",
+     "phone": "",
+     "web": "",
+     "mail": ""
+    },
+    "connections": [
+     {
+      "id": "g-1",
+      "provider": "google",
+      "title": "Google",
+      "account": "jo@example.org",
+      "state": "connected",
+      "capabilities": [
+       "mail",
+       "contacts",
+       "files"
+      ],
+      "probed": "2026-11-17T09:00:00+01:00"
+     },
+     {
+      "id": "cu-1",
+      "provider": "clickup",
+      "title": "ClickUp",
+      "account": "",
+      "state": "failed",
+      "hint": {
+       "text": "hint.signin.expired",
+       "kind": "signIn"
+      }
+     }
+    ],
+    "areas": [
+     {
+      "title": "Ö",
+      "mark": "Ö",
+      "datasets": [
+       {
+        "name": "Ö",
+        "mark": "Ö",
+        "packs": [
+         "l"
+        ]
+       }
+      ]
+     }
+    ],
+    "folder": {
+     "rootPattern": "A",
+     "factsFile": "projekt.json",
+     "leadFolder": "_LEADS",
+     "folders": [
+      {
+       "name": "A",
+       "children": []
+      }
+     ],
+     "roles": {
+      "inbox": "A",
+      "cad": "B"
+     },
+     "root": [
+      "A"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Viele",
+   "file": "Viele",
+   "now": "2026-11-17T10:12:00+01:00",
+   "mail": {
+    "selected": "acc-1",
+    "labels": true,
+    "accounts": [
+     {
+      "id": "acc-1",
+      "provider": "imap",
+      "title": "",
+      "account": "aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de",
+      "state": "connected",
+      "unread": 12847
+     },
+     {
+      "id": "acc-2",
+      "provider": "google",
+      "title": "Aleksandra Wiśniewska-Kowalczyk",
+      "account": "postfach0@kuechen-0.example.de",
+      "state": "connected",
+      "unread": 0
+     },
+     {
+      "id": "acc-3",
+      "provider": "imap",
+      "title": "Nguyễn Thị Minh Khai",
+      "account": "postfach1@kuechen-1.example.de",
+      "state": "connected",
+      "unread": 1
+     },
+     {
+      "id": "acc-4",
+      "provider": "imap",
+      "title": "عبد الله الهاشمي",
+      "account": "postfach2@kuechen-2.example.de",
+      "state": "connected",
+      "unread": 2
+     },
+     {
+      "id": "acc-5",
+      "provider": "google",
+      "title": "Bartholomew Fitzgerald",
+      "account": "postfach3@kuechen-3.example.de",
+      "state": "connected",
+      "unread": 3
+     },
+     {
+      "id": "acc-6",
+      "provider": "imap",
+      "title": "Jo",
+      "account": "postfach4@kuechen-4.example.de",
+      "state": "connected",
+      "unread": 4
+     },
+     {
+      "id": "acc-7",
+      "provider": "imap",
+      "title": "Łukasz Wiśniewski",
+      "account": "postfach5@kuechen-5.example.de",
+      "state": "connected",
+      "unread": 5
+     },
+     {
+      "id": "acc-8",
+      "provider": "google",
+      "title": "Hans-Jürgen Müller",
+      "account": "postfach6@kuechen-6.example.de",
+      "state": "connected",
+      "unread": 6
+     },
+     {
+      "id": "acc-9",
+      "provider": "imap",
+      "title": "Zoë Weiß",
+      "account": "postfach7@kuechen-7.example.de",
+      "state": "connected",
+      "unread": 7
+     },
+     {
+      "id": "acc-10",
+      "provider": "imap",
+      "title": "Đặng Văn Lâm",
+      "account": "postfach8@kuechen-8.example.de",
+      "state": "connected",
+      "unread": 8
+     }
+    ],
+    "folders": [
+     {
+      "id": "INBOX",
+      "name": "INBOX",
+      "role": "inbox"
+     },
+     {
+      "id": "Drafts",
+      "name": "Drafts",
+      "role": "drafts"
+     },
+     {
+      "id": "Sent",
+      "name": "Sent",
+      "role": "sent"
+     },
+     {
+      "id": "Archive",
+      "name": "Archive",
+      "role": "archive"
+     },
+     {
+      "id": "Junk",
+      "name": "Junk",
+      "role": "spam"
+     },
+     {
+      "id": "Trash",
+      "name": "Trash",
+      "role": "trash"
+     }
+    ],
+    "outbox": [
+     {
+      "inlet": "acc-1",
+      "state": "failed",
+      "subject": "Nachtrag 0",
+      "to": "jo@example.org"
+     },
+     {
+      "inlet": "acc-1",
+      "state": "failed",
+      "subject": "Nachtrag 1",
+      "to": "jo@example.org"
+     },
+     {
+      "inlet": "acc-1",
+      "state": "failed",
+      "subject": "Nachtrag 2",
+      "to": "jo@example.org"
+     },
+     {
+      "inlet": "acc-1",
+      "state": "failed",
+      "subject": "Nachtrag 3",
+      "to": "jo@example.org"
+     },
+     {
+      "inlet": "acc-1",
+      "state": "planned",
+      "at": "2026-11-18T08:00:00+01:00",
+      "subject": "Erinnerung",
+      "to": "jo@example.org"
+     }
+    ],
+    "unsaved": 0,
+    "drafts": 4,
+    "messages": [
+     {
+      "id": "m1",
+      "subject": "Küchenmodernisierungsplanungsbesprechung – Termin bestätigt",
+      "from": "Aleksandra Wiśniewska-Kowalczyk",
+      "fromRaw": "\"Aleksandra Wiśniewska-Kowalczyk\" <aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de>",
+      "snippet": "Wenn diese E-Mail nicht korrekt angezeigt wird: https://click.mailing.kuechenstudio-nord.example.com/?qs=8f3a9c2e71d04b6fa1e5c7d9b2034f68e1a7c5d3b9f2e04a6c8d1b7e3f5a9c2d0e4b6a8c1d3f5e7a9b2c4d6e8f0a1b3",
+      "receivedAt": "2026-11-17T09:41:00+01:00",
+      "flags": [],
+      "toRaw": "Jo <jo@example.org>",
+      "threadID": "t-kueche",
+      "attachments": [
+       {
+        "id": "m1-a0",
+        "filename": "Angebot_Küchenmodernisierung_Familie_Wiśniewska-Kowalczyk_v3_FINAL_unterschrieben.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 26004275
+       },
+       {
+        "id": "m1-a1",
+        "filename": "Grundriss_EG_Maßstab_1-50_Stand_2026-11-14_überarbeitet.dwg",
+        "mimeType": "application/acad",
+        "sizeBytes": 3481
+       },
+       {
+        "id": "m1-a2",
+        "filename": "IMG_4711.HEIC",
+        "mimeType": "image/heic",
+        "sizeBytes": 0
+       },
+       {
+        "id": "m1-a3",
+        "filename": "Aufmaß_Fensterzeile.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 812345
+       },
+       {
+        "id": "m1-a4",
+        "filename": "Foto 1.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 2400000
+       },
+       {
+        "id": "m1-a5",
+        "filename": "Foto 2.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 2300000
+       },
+       {
+        "id": "m1-a6",
+        "filename": "Foto 3.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 2200000
+       }
+      ],
+      "attachmentCount": 7
+     },
+     {
+      "id": "m2",
+      "subject": "🏠🔨 Ihr Angebot ist da! Jetzt 15 % Rabatt sichern 🎉",
+      "from": "bartholomew.fitzgerald@northwind-industries-holdings.example.com",
+      "fromRaw": "bartholomew.fitzgerald@northwind-industries-holdings.example.com",
+      "snippet": "Sehr geehrte Frau Wiśniewska-Kowalczyk, anbei die Unterlagen.",
+      "receivedAt": "2026-11-16T23:59:00+01:00",
+      "flags": [
+       "seen",
+       "flagged"
+      ],
+      "toRaw": "undisclosed-recipients:;",
+      "threadID": "t-kueche"
+     },
+     {
+      "id": "m3",
+      "subject": "Ok",
+      "from": "Jo",
+      "fromRaw": "Jo <jo@example.org>",
+      "snippet": "",
+      "receivedAt": "2026-11-12T07:03:00+01:00",
+      "flags": [
+       "seen",
+       "answered"
+      ],
+      "toRaw": "aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de",
+      "threadID": "t-kueche"
+     },
+     {
+      "id": "m4",
+      "subject": "AW: AW: WG: AW: Re: Aufmaß Fensterzeile Küche Altbau – Rückfrage zu den Maßen (2.550 mm statt 2.505 mm)",
+      "from": "Müller, Hans-Jürgen (Schreinerei Müller GmbH & Co. KG)",
+      "fromRaw": "\"Müller, Hans-Jürgen (Schreinerei Müller GmbH & Co. KG)\" <h.mueller@schreinerei-mueller-und-soehne.example.de>",
+      "snippet": "Am 11.11.2026 um 16:20 schrieb Aleksandra Wiśniewska-Kowalczyk: > Können Sie das bitte prüfen? Hallo Frau Wiśniewska-Kowalczyk, die Arbeitsplatte passt nur mit 2.505 mm.",
+      "receivedAt": "2026-11-11T16:42:00+01:00",
+      "flags": [
+       "seen"
+      ],
+      "toRaw": "\"Dr. Aleksandra Wiśniewska-Kowalczyk\" <aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de>, Jo <jo@example.org>, \"Nguyễn Thị Minh Khai\" <minhkhai.nguyen@example.vn>, bartholomew.fitzgerald@northwind-industries-holdings.example.com",
+      "ccRaw": "\"Weiß, Jürgen\" <j.weiss@example.de>, \"عبد الله الهاشمي\" <abdullah.alhashimi@example.ae>",
+      "threadID": "t-aufmass",
+      "attachments": [
+       {
+        "id": "m4-a0",
+        "filename": "Aufmaß.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 1
+       }
+      ],
+      "body": {
+       "html": "<p>Hallo Frau Wiśniewska-Kowalczyk,</p><p>die Arbeitsplatte passt nur mit 2.505 mm. Die Küchenmodernisierungsplanungsbesprechung verschieben wir auf Donnerstag.</p><img src=\"https://tracking.schreinerei-mueller-und-soehne.example.de/p.gif\" width=\"1\" height=\"1\"><blockquote>Können Sie das bitte prüfen?</blockquote><p>-- <br>Hans-Jürgen Müller<br>Schreinerei Müller GmbH &amp; Co. KG</p>",
+       "unsubscribe": {
+        "web": "https://schreinerei-mueller-und-soehne.example.de/abmelden",
+        "oneClick": true
+       }
+      }
+     },
+     {
+      "id": "m4-alt",
+      "subject": "Aufmaß Fensterzeile Küche Altbau",
+      "from": "Aleksandra Wiśniewska-Kowalczyk",
+      "fromRaw": "\"Aleksandra Wiśniewska-Kowalczyk\" <aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de>",
+      "snippet": "Können Sie das bitte prüfen?",
+      "receivedAt": "2026-11-11T16:20:00+01:00",
+      "flags": [
+       "seen"
+      ],
+      "toRaw": "\"Müller, Hans-Jürgen (Schreinerei Müller GmbH & Co. KG)\" <h.mueller@schreinerei-mueller-und-soehne.example.de>",
+      "threadID": "t-aufmass",
+      "hidden": true
+     },
+     {
+      "id": "m5",
+      "subject": "عرض سعر المطبخ – النسخة الثانية",
+      "from": "عبد الله الهاشمي",
+      "fromRaw": "\"عبد الله الهاشمي\" <abdullah.alhashimi@example.ae>",
+      "snippet": "مرحباً، مرفق عرض السعر المعدل مع القياسات الجديدة.",
+      "receivedAt": "1998-03-03T11:15:00+01:00",
+      "flags": [
+       "seen"
+      ],
+      "toRaw": "buero@kuechenplanung-wk.example.de"
+     },
+     {
+      "id": "m6",
+      "subject": "Báo giá tủ bếp – phiên bản thứ hai",
+      "from": "Nguyễn Thị Minh Khai",
+      "fromRaw": "\"Nguyễn Thị Minh Khai\" <minhkhai.nguyen@example.vn>",
+      "snippet": "Chào anh, em gửi lại báo giá đã điều chỉnh theo kích thước mới.",
+      "receivedAt": "2026-11-20T08:00:00+07:00",
+      "flags": [],
+      "toRaw": "jo@example.org",
+      "threadID": "t-bep"
+     },
+     {
+      "id": "m6-b",
+      "subject": "Re: Báo giá tủ bếp – phiên bản thứ hai",
+      "from": "Jo",
+      "fromRaw": "Jo <jo@example.org>",
+      "snippet": "Cảm ơn chị!",
+      "receivedAt": "2026-11-10T08:00:00+01:00",
+      "flags": [
+       "seen"
+      ],
+      "toRaw": "minhkhai.nguyen@example.vn",
+      "threadID": "t-bep"
+     },
+     {
+      "id": "m7",
+      "subject": "",
+      "from": "",
+      "fromRaw": "rechnung+2026-11-17_noreply@buchhaltung.kuechenmodernisierung-wisniewska.example.de",
+      "snippet": "-- \nGesendet von meinem iPhone",
+      "receivedAt": null,
+      "flags": [
+       "seen"
+      ],
+      "toRaw": ""
+     },
+     {
+      "id": "m8",
+      "subject": "Maßänderung Arbeitsplatte – Gebühr für Überstunden",
+      "from": "Prof. Dr.-Ing. Jürgen Weiß",
+      "fromRaw": "\"Prof. Dr.-Ing. Jürgen Weiß\" <j.weiss@example.de>",
+      "snippet": "Grüß Gott, die Änderung kostet 1.284,00 € zzgl. MwSt.",
+      "receivedAt": "2025-12-31T23:58:00+01:00",
+      "flags": [
+       "flagged"
+      ],
+      "toRaw": "aleksandra.wisniewska-kowalczyk@kuechenmodernisierung-wisniewska.example.de"
+     }
+    ],
+    "cards": [
+     {
+      "message": "m8",
+      "pin": true
+     },
+     {
+      "message": "m6",
+      "pin": true
+     },
+     {
+      "message": "m5",
+      "pin": true
+     },
+     {
+      "message": "m3",
+      "pin": true
+     },
+     {
+      "message": "m2",
+      "pin": true
+     },
+     {
+      "message": "m1",
+      "pin": true
+     },
+     {
+      "message": "m4",
+      "pin": false
+     }
+    ],
+    "compose": [
+     {
+      "to": "\"Müller, Hans-Jürgen (Schreinerei Müller GmbH & Co. KG)\" <h.mueller@schreinerei-mueller-und-soehne.example.de>, Jo <jo@example.org>",
+      "cc": "a.nowak@example.pl, b.kowalski@example.pl, c.zielinska@example.pl, d.lewandowski@example.pl, e.wojcik@example.pl, f.kaminska@example.pl, g.szymanski@example.pl, h.wozniak@example.pl, i.dabrowska@example.pl, j.kozlowski@example.pl, k.jankowska@example.pl, l.mazur@example.pl, m.krawczyk@example.pl, n.piotrowski@example.pl",
+      "subject": "AW: AW: WG: AW: Re: Aufmaß Fensterzeile Küche Altbau – Rückfrage zu den Maßen (2.550 mm statt 2.505 mm)",
+      "body": "Hallo zusammen,\n\nsiehe unten.",
+      "attachments": [
+       {
+        "filename": "Angebot_Küchenmodernisierung_Familie_Wiśniewska-Kowalczyk_v3_FINAL_unterschrieben.pdf",
+        "sizeBytes": 26004275
+       }
+      ]
+     },
+     {
+      "to": "jo@example.org",
+      "subject": "Entwurf 2",
+      "body": "…",
+      "attachments": []
+     },
+     {
+      "to": "jo@example.org",
+      "subject": "Entwurf 3",
+      "body": "…",
+      "attachments": []
+     },
+     {
+      "to": "jo@example.org",
+      "subject": "Entwurf 4",
+      "body": "…",
+      "attachments": []
+     }
+    ],
+    "labelFill": {
+     "count": 150,
+     "patterns": [
+      "Projekte/20{n}/Rechnungen",
+      "Kunden/Kunde {n} – Küchenmodernisierung",
+      "Lieferanten/{n}/Lieferscheine",
+      "Werkstatt/Aufträge {n}",
+      "Archiv/{n}/Rechnungen"
+     ]
+    },
+    "fill": {
+     "count": 1000,
+     "from": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8"
+     ],
+     "seconds": 1800
+    }
+   },
+   "settings": {
+    "profile": {
+     "name": "Aleksandra Wiśniewska-Kowalczyk",
+     "role": "Leitung Küchenmodernisierungsplanung & Werkstattkoordination",
+     "code": "AWK",
+     "phone": "+49 (0) 8031 / 2 34 56-789",
+     "birthdays": true
+    },
+    "company": {
+     "name": "Schreinerei Müller-Lüdenscheidt GmbH & Co. KG",
+     "address": "Großherzog-Friedrich-Straße 112a, 66111 Saarbrücken",
+     "phone": "+49 681 9 47 32-0",
+     "web": "https://www.kuechenmodernisierung-mueller-luedenscheidt.de",
+     "mail": "buchhaltung.rechnungseingang@schreinerei-mueller-luedenscheidt.de"
+    },
+    "connections": [
+     {
+      "id": "g-1",
+      "provider": "google",
+      "title": "Google",
+      "account": "aleksandra@kuechen-oberbayern.de",
+      "state": "failed",
+      "capabilities": [
+       "mail",
+       "contacts",
+       "files"
+      ],
+      "hint": {
+       "text": "hint.signin.expired",
+       "kind": "signIn"
+      }
+     },
+     {
+      "id": "cl-1",
+      "provider": "claude",
+      "title": "Claude",
+      "account": "",
+      "state": "failed",
+      "hint": {
+       "text": "hint.provider.transient",
+       "kind": "transient",
+       "original": {
+        "provider": "claude",
+        "extra": {},
+        "status": 503
+       }
+      },
+      "held": [
+       "key"
+      ]
+     },
+     {
+      "id": "ck-1",
+      "provider": "clockodo",
+      "title": "Clockodo",
+      "account": "",
+      "state": "failed",
+      "hint": {
+       "text": "hint.key.rejected",
+       "kind": "rejected",
+       "original": {
+        "provider": "clockodo",
+        "extra": {},
+        "status": 401
+       }
+      }
+     },
+     {
+      "id": "dh-1",
+      "provider": "dhl",
+      "title": "DHL",
+      "account": "",
+      "state": "failed",
+      "hint": {
+       "text": "hint.provider.transient",
+       "kind": "transient",
+       "original": {
+        "provider": "dhl",
+        "extra": {},
+        "status": 503
+       }
+      }
+     },
+     {
+      "id": "at-1",
+      "provider": "airtable",
+      "title": "Airtable",
+      "account": "",
+      "state": "failed",
+      "hint": {
+       "text": "hint.key.rejected",
+       "kind": "rejected",
+       "original": {
+        "provider": "airtable",
+        "extra": {},
+        "status": 401
+       }
+      }
+     },
+     {
+      "id": "sd-1",
+      "provider": "sevdesk",
+      "title": "sevdesk",
+      "account": "",
+      "state": "failed",
+      "hint": {
+       "text": "hint.provider.transient",
+       "kind": "transient",
+       "original": {
+        "provider": "sevdesk",
+        "extra": {},
+        "status": 500
+       }
+      }
+     },
+     {
+      "id": "cu-1",
+      "provider": "clickup",
+      "title": "ClickUp",
+      "account": "",
+      "state": "failed",
+      "hint": {
+       "text": "hint.signin.expired",
+       "kind": "signIn"
+      }
+     },
+     {
+      "id": "mx-0",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach0@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "id": "mx-1",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach1@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "id": "mx-2",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach2@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "id": "mx-3",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach3@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "id": "mx-4",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach4@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "id": "mx-5",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach5@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "id": "mx-6",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach6@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "id": "mx-7",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach7@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "id": "mx-8",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach8@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "id": "mx-9",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach9@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "id": "mx-10",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach10@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     },
+     {
+      "id": "mx-11",
+      "provider": "imap",
+      "title": "IMAP",
+      "account": "postfach11@kuechen-oberbayern.de",
+      "state": "failed",
+      "hint": {
+       "text": "hint.imap.connection.timeout"
+      }
+     }
+    ],
+    "areas": [
+     {
+      "title": "Bereich 0 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 0.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 0.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 0.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 0.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 0.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 0.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 0.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 0.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 0.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 0.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 0.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 0.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 0.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 0.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 0.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     },
+     {
+      "title": "Bereich 1 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 1.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 1.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 1.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 1.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 1.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 1.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 1.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 1.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 1.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 1.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 1.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 1.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 1.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 1.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 1.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     },
+     {
+      "title": "Bereich 2 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 2.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 2.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 2.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 2.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 2.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 2.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 2.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 2.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 2.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 2.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 2.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 2.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 2.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 2.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 2.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     },
+     {
+      "title": "Bereich 3 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 3.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 3.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 3.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 3.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 3.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 3.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 3.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 3.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 3.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 3.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 3.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 3.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 3.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 3.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 3.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     },
+     {
+      "title": "Bereich 4 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 4.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 4.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 4.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 4.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 4.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 4.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 4.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 4.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 4.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 4.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 4.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 4.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 4.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 4.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 4.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     },
+     {
+      "title": "Bereich 5 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 5.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 5.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 5.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 5.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 5.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 5.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 5.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 5.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 5.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 5.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 5.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 5.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 5.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 5.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 5.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     },
+     {
+      "title": "Bereich 6 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 6.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 6.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 6.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 6.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 6.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 6.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 6.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 6.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 6.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 6.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 6.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 6.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 6.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 6.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 6.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     },
+     {
+      "title": "Bereich 7 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 7.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 7.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 7.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 7.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 7.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 7.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 7.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 7.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 7.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 7.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 7.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 7.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 7.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 7.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 7.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     },
+     {
+      "title": "Bereich 8 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 8.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 8.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 8.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 8.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 8.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 8.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 8.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 8.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 8.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 8.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 8.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 8.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 8.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 8.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 8.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     },
+     {
+      "title": "Bereich 9 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 9.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 9.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 9.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 9.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 9.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 9.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 9.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 9.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 9.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 9.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 9.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 9.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 9.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 9.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 9.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     },
+     {
+      "title": "Bereich 10 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 10.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 10.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 10.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 10.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 10.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 10.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 10.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 10.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 10.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 10.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 10.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 10.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 10.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 10.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 10.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     },
+     {
+      "title": "Bereich 11 – Küchenmodernisierungsplanungsbesprechung",
+      "mark": "B",
+      "datasets": [
+       {
+        "name": "Datensatz 11.0 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 0",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 11.1 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.2 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.3 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 3",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 11.4 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.5 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.6 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 6",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 11.7 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.8 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.9 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 9",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 11.10 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.11 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.12 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 12",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 11.13 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.14 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.15 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 15",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 11.16 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.17 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.18 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 18",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 11.19 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.20 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.21 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 21",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 11.22 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.23 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.24 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 24",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 11.25 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.26 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.27 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 27",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 11.28 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.29 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.30 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 30",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 11.31 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.32 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.33 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 33",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       },
+       {
+        "name": "Datensatz 11.34 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.35 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.36 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 36",
+         "cadence": "minutes15",
+         "autoApply": true
+        }
+       },
+       {
+        "name": "Datensatz 11.37 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.38 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ]
+       },
+       {
+        "name": "Datensatz 11.39 Kundenstamm Oberbayern",
+        "mark": "D",
+        "packs": [
+         "kueche-basis",
+         "l",
+         "bad"
+        ],
+        "link": {
+         "spaceName": "Kalkulation & Aufmaß",
+         "tableName": "Kunden 39",
+         "cadence": "minutes15",
+         "autoApply": false
+        }
+       }
+      ]
+     }
+    ],
+    "folder": {
+     "rootPattern": "JJJJ_NNN_Kunde_STR-Nr_Bauvorhaben_Gewerk",
+     "factsFile": "projekt.json",
+     "leadFolder": "_LEADS",
+     "folders": [
+      {
+       "name": "00_Ordner",
+       "children": [
+        {
+         "name": "Ebene 2 – 0",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 1",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 2",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 3",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 4",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 5",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "01_Ordner",
+       "children": [
+        {
+         "name": "Ebene 2 – 0",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 1",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 2",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 3",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 4",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 5",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "02_Ordner",
+       "children": [
+        {
+         "name": "Ebene 2 – 0",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 1",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 2",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 3",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 4",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 5",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "03_Ordner",
+       "children": [
+        {
+         "name": "Ebene 2 – 0",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 1",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 2",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 3",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 4",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 5",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "04_Ordner",
+       "children": [
+        {
+         "name": "Ebene 2 – 0",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 1",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 2",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 3",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 4",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 5",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "05_Ordner",
+       "children": [
+        {
+         "name": "Ebene 2 – 0",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 1",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 2",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 3",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 4",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "Ebene 2 – 5",
+         "children": [
+          {
+           "name": "Ebene 3",
+           "children": [
+            {
+             "name": "Ebene 4",
+             "children": [
+              {
+               "name": "Ebene 5",
+               "children": [
+                {
+                 "name": "Ebene 6",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "roles": {
+      "inbox": "00_Ordner",
+      "infos": "01_Ordner",
+      "offersOut": "fehlt/1",
+      "offersIn": "fehlt/2",
+      "questionnaire": "fehlt/3",
+      "presentation": "fehlt/4",
+      "cad": "fehlt/5",
+      "trades": "02_Ordner",
+      "defectPhotos": "03_Ordner"
+     },
+     "root": [
+      "Projekte 2019–2026"
+     ]
+    }
+   }
+  }
+ ]
+}

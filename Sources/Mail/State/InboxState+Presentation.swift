@@ -106,11 +106,6 @@ extension InboxState {
         return nil
     }
 
-    public func fixCard(in catalog: any IntegrationCatalogPort) -> String? {
-        guard let account = selectedAccount, case .failed(let hint) = account.state, hint.fixIn == .inlet(account.id) else { return nil }
-        return catalog.info(forProvider: account.provider)?.id
-    }
-
     public var emptyKind: EmptyKind? {
         switch listState {
         case .loading: .loading(progress: loadProgress)

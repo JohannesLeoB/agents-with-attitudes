@@ -10,7 +10,6 @@ struct ProjectGridLane: View {
     @Environment(\.appearance) private var appearance
     let projects: ProjectsState
     let folders: FolderConnectorState
-    let form: ProjectFormState
     let desk: DeskState
     let reveal: () -> Void
     let openSettings: () -> Void
@@ -32,7 +31,7 @@ struct ProjectGridLane: View {
     }
 
     private func head(width: Double) -> some View {
-        let name = appearance.string(projects.category.key)
+        let name = projects.facet ?? appearance.string(projects.category.key)
         let count = projects.visible.count
         return LaneHead(scrolled: scrolled, lane: .center, search: folders.connected ? search : nil,
                         filter: folders.connected ? arrangeTool : nil,
@@ -55,7 +54,7 @@ struct ProjectGridLane: View {
     }
 
     private var arrangeTool: HeadTool {
-        HeadTool(help: appearance.string("projects.order"), glyph: .filter, selected: projects.order != nil, anchor: arrange,
+        HeadTool(help: appearance.string("projects.order"), glyph: .filter, selected: projects.order != ProjectOrder(), anchor: arrange,
                  action: arrangeMenu)
     }
 
@@ -108,16 +107,25 @@ struct ProjectGridLane: View {
         return RowsOrTiles(groups: groups.map(rowsGroup), layout: projects.tiles ? .tiles : .rows) { project in
             ProjectRow(projects: projects, project: project, separated: !lasts.contains(project.id), choose: { open(project) },
                        pin: { open(project, pin: true) })
+                .draggable(ProjectDragPayload(id: project.id))
+                .dropSpot(ProjectDragPayload.self, axis: .vertical) { payload, place in drop(payload, on: project, place) }
         } tile: { project in
             OverviewTile(entry: entry(project), index: order.firstIndex(of: project.id) ?? 0, size: .medium, hot: hot == project.id,
                          dimmed: hot != nil && hot != project.id, aim: { hot = $0 })
                 .task(id: project.modified) { await projects.loadLatest(project.id) }
+                .draggable(ProjectDragPayload(id: project.id))
+                .dropSpot(ProjectDragPayload.self, axis: .horizontal) { payload, place in drop(payload, on: project, place) }
         }
     }
 
-    private var order: ProjectOrder { projects.order ?? form.form.order }
+    private func drop(_ payload: ProjectDragPayload, on project: Project, _ place: DropPlace) {
+        guard payload.valid else { return }
+        Task { await projects.drop(payload.id, on: project.id, after: place == .after) }
+    }
 
-    private var groups: [ProjectGroup] { projects.groups(form.form.order) }
+    private var order: ProjectOrder { projects.order }
+
+    private var groups: [ProjectGroup] { projects.groups }
 
     private func rowsGroup(_ group: ProjectGroup) -> RowsGroup<Project> {
         let label: Text? = group.label.map { label in
@@ -155,19 +163,14 @@ struct ProjectGridLane: View {
         var entries: [MenuEntry] = [.head(id: "sort", label: appearance.text("projects.order.sort"))]
         entries += ProjectSort.allCases.map { sort in
             .row(MenuItem(id: "sort." + sort.rawValue, label: appearance.text(sort.key), check: current.sort == sort ? check : nil) {
-                projects.order = ProjectOrder(sort: sort, group: current.group)
+                projects.sort(by: sort)
             })
         }
         entries += [.separator(id: "between"), .head(id: "group", label: appearance.text("projects.order.group"))]
         entries += ProjectGrouping.allCases.map { group in
             .row(MenuItem(id: "group." + group.rawValue, label: appearance.text(group.key), check: current.group == group ? check : nil) {
-                projects.order = ProjectOrder(sort: current.sort, group: group)
+                projects.order.group = group
             })
-        }
-        if projects.order != nil {
-            entries += [.separator(id: "company"), .row(MenuItem(id: "company", label: appearance.text("projects.order.company")) {
-                projects.order = nil
-            })]
         }
         arrange.showMenu(entries)
     }

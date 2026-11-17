@@ -1,5 +1,78 @@
 [
  {
+  "build": 1048,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Einstellungen neu geordnet",
+    "text": "Links nur noch die Arten: Ich, Firma, Verbindungen, Mail, Projekte, Bereiche, System. In der Mitte je Ding eine Zeile oder Kachel, rechts genau ein Ding. „Dateiordner“ ist aufgelöst.",
+    "where": "Einstellungen"
+   },
+   {
+    "title": "Plus-Kachel",
+    "text": "Wo man etwas anlegen kann, steht als letzte Kachel ein „+“: neuer Bereich, neuer Datensatz, neues Mail-Konto.",
+    "where": "Einstellungen"
+   },
+   {
+    "title": "Bereiche als Kacheln",
+    "text": "Jeder Stash-Bereich ist eine eigene Kachel, die Karte zeigt genau einen Bereich. „Ansehen …“ führt zu seinen Datensätzen. Aktionen sitzen im Kartenkopf, nicht mehr im Fuß.",
+    "where": "Einstellungen › Bereiche"
+   },
+   {
+    "title": "Projekte unter Projekte",
+    "text": "Projektordner und Drive-Wurzel stehen zusammen in einer Karte, dazu Ordnerschema, Anschlüsse und das Projektformular in Teilen.",
+    "where": "Einstellungen › Projekte"
+   },
+   {
+    "title": "Projekte von Hand ordnen",
+    "text": "„Von Hand“ im Ordnen-Menü: Projekte an ihre Stelle ziehen, oder auf Favoriten, Archiviert, eine Phase oder Art ziehen. Wie du ordnest, ist deine eigene Ansicht, keine Vorgabe der Firma.",
+    "where": "Projekte"
+   },
+   {
+    "title": "Rote Zahlen, wo etwas klemmt",
+    "text": "Gruppen mit Fehlern zeigen links eine rote Zahl, das Blob-Menü die Summe.",
+    "where": "Einstellungen, Blob"
+   }
+  ]
+ },
+ {
+  "build": 1047,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Assistent sucht im Web",
+    "text": "Der Assistent kann im Web suchen und Seiten lesen, zum Beispiel beim Hersteller oder in Shops. Unter der Antwort stehen die Quellen als Links. Sperrt eine Seite das Lesen, steht das in der Verlaufszeile.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Werte mit Herkunft",
+    "text": "Was der Assistent aus dem Web vorschlägt, zeigt auf der Karte „Herkunft: übernommen von …“. Nach „Ja“ trägt das Feld im Artikel den Punkt mit Link und Datum.",
+    "where": "Assistent, Stash"
+   }
+  ]
+ },
+ {
+  "build": 1046,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Ordner als Datensatz",
+    "text": "Unter Bereiche und im Stapel im Stash: „Ordner anschließen …“. Jeder Ordner – lokal, Google Drive auf dem Mac, iCloud – wird ein Datensatz mit einer Zeile je Datei, live, ohne Kopie. Links der Ordnerbaum, in der Mitte Zeilen oder Kacheln mit echten Vorschaubildern.",
+    "where": "Stash"
+   },
+   {
+    "title": "Bilder, PDFs, Videos",
+    "text": "Je Datei: Art, Größe, Datum, Bildmaße, Aufnahmedatum und Ort, Seiten, Länge – was fehlt, bleibt leer. Leertaste für Quick Look, herausziehen in Mail oder Finder, „Im Finder zeigen“.",
+    "where": "Stash, Detail"
+   },
+   {
+    "title": "Eigene Angaben im Ordner",
+    "text": "Schlagworte, Kunde, Projekt, Bewertung und Notiz liegen in medien.json im Ordner selbst, nicht in der App. Dateien in der Cloud erscheinen blass und laden erst beim Öffnen.",
+    "where": "Stash, Detail"
+   }
+  ]
+ },
+ {
   "build": 1045,
   "date": "2026-11-17",
   "items": [

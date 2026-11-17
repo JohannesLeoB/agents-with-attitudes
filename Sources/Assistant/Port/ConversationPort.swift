@@ -9,6 +9,8 @@ public protocol ConversationPort: Sendable {
 
 public enum StreamPart: Sendable, Equatable {
     case text(String)
+    case block(ContentBlock)
+    case container(String)
     case stop(String)
 }
 

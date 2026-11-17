@@ -73,6 +73,8 @@ enum SourceSyncStore {
             SourceImportStore.attach(row: row, to: position, documents: documents, folder: attachments, context: context)
             var origin = OriginEngine.stamp(stamp, key: key, row: row, mapping: plan.mapping, previous: previous, kept: kept)
             origin.gone = previous?.gone
+            let taken = OriginEngine.taken(in: item.originJSON)
+            origin.taken = taken.isEmpty ? nil : taken
             item.originJSON = OriginEngine.encode(origin)
         }
         for item in gone {
