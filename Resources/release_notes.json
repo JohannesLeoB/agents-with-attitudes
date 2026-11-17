@@ -1,5 +1,21 @@
 [
  {
+  "build": 1047,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Assistent sucht im Web",
+    "text": "Der Assistent kann im Web suchen und Seiten lesen, zum Beispiel beim Hersteller oder in Shops. Unter der Antwort stehen die Quellen als Links. Sperrt eine Seite das Lesen, steht das in der Verlaufszeile.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Werte mit Herkunft",
+    "text": "Was der Assistent aus dem Web vorschlägt, zeigt auf der Karte „Herkunft: übernommen von …“. Nach „Ja“ trägt das Feld im Artikel den Punkt mit Link und Datum.",
+    "where": "Assistent, Stash"
+   }
+  ]
+ },
+ {
   "build": 1046,
   "date": "2026-11-17",
   "items": [
