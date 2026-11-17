@@ -23,6 +23,28 @@ public enum OrbMood: Sendable, Equatable, CaseIterable {
     }
 
     var blinks: Bool { self == .open || self == .curious }
+
+    var glow: Double {
+        switch self {
+        case .open, .closed: Tokens.Opacity.orbGlowOpen
+        case .curious: Tokens.Opacity.orbGlowCurious
+        case .sleep: Tokens.Opacity.orbSleep
+        case .listen: Tokens.Opacity.orbGlowListen
+        case .joy: Tokens.Opacity.orbGlowJoy
+        case .low: Tokens.Opacity.orbGlowLow
+        }
+    }
+
+    var pace: Double {
+        switch self {
+        case .open, .closed: 1
+        case .curious: Tokens.Ratio.orbPaceCurious
+        case .sleep: Tokens.Ratio.orbPaceSleep
+        case .listen: Tokens.Ratio.orbPaceListen
+        case .joy: Tokens.Ratio.orbPaceJoy
+        case .low: Tokens.Ratio.orbPaceLow
+        }
+    }
 }
 
 public struct OrbFace: View {
@@ -30,18 +52,30 @@ public struct OrbFace: View {
     let size: Double
     let mood: OrbMood?
     let look: CGSize
-    @State private var start = Date()
+    let busy: Bool
+    @State private var travelled = 0.0
+    @State private var since = Date()
     @State private var blinking = false
 
-    public init(size: Double = Tokens.Size.symbolSize, mood: OrbMood? = .open, look: CGSize = .zero) {
+    public init(size: Double = Tokens.Size.symbolSize, mood: OrbMood? = .open, look: CGSize = .zero, busy: Bool = false) {
         self.size = size
         self.mood = mood
         self.look = look
+        self.busy = busy
     }
+
+    private var glow: Double { busy ? Tokens.Opacity.orbGlowBusy : mood?.glow ?? Tokens.Opacity.orbGlowOpen }
+
+    private var pace: Double { busy ? Tokens.Ratio.orbPaceBusy : mood?.pace ?? 1 }
 
     public var body: some View {
         TimelineView(.animation(paused: appearance.still)) { context in
-            orb(elapsed: appearance.still ? 0 : context.date.timeIntervalSince(start))
+            orb(elapsed: appearance.still ? 0 : travelled + context.date.timeIntervalSince(since) * pace)
+        }
+        .onChange(of: pace) { old, _ in
+            let now = Date()
+            travelled += now.timeIntervalSince(since) * old
+            since = now
         }
         .overlay {
             if let mood {
@@ -87,7 +121,7 @@ public struct OrbFace: View {
                     .blendMode(.screen)
                     .offset(x: CGFloat(cos(angle) * reach), y: CGFloat(sin(angle) * reach))
             }
-            .opacity(mood == .sleep ? Tokens.Opacity.orbSleep : 1)
+            .opacity(glow)
             RadialGradient(
                 colors: [appearance.color(\.orbGloss), appearance.color(\.orbGloss).opacity(0)],
                 center: UnitPoint(x: SheetValues.orbGlossX, y: SheetValues.orbGlossY),
@@ -99,7 +133,7 @@ public struct OrbFace: View {
         .frame(width: side, height: side)
         .clipShape(Circle())
         .overlay(Circle().strokeBorder(appearance.color(\.orbRim), lineWidth: CGFloat(Tokens.Size.hairline)))
-        .animation(appearance.ease(Tokens.Duration.blobEyes), value: mood == .sleep)
+        .animation(appearance.ease(Tokens.Duration.blobEyes), value: glow)
     }
 
     private func glossRadius(_ side: CGFloat) -> CGFloat {

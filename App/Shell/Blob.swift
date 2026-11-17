@@ -24,12 +24,25 @@ struct Blob: View {
     @State private var flashing: Task<Void, Never>?
     @State private var jolt = CGSize.zero
     @State private var breath = 1.0
+    @State private var sleeping = false
 
     private var desk: DeskState { session.desk }
 
     private var mood: BlobMood {
+        let awake = awakeMood
+        return awake == .rest && sleeping ? .sleep : awake
+    }
+
+    private var awakeMood: BlobMood {
         if let flash { return flash }
-        if session.conversation.busy { return .working }
+        let chat = session.conversation
+        if chat.busy {
+            switch chat.phase {
+            case .answering: return .answering
+            case .filing: return .filing
+            default: return .working
+            }
+        }
         if session.assistantUnseen && desk.mode == nil && !desk.docked { return .notice }
         if desk.assistantOpen { return .listening }
         if desk.awake || desk.mode != nil || pressing { return .awake }
@@ -43,10 +56,10 @@ struct Blob: View {
 
     private var look: CGSize {
         switch mood {
-        case .working: CGSize(width: 0, height: Tokens.Size.blobEyeTravelY)
+        case .working, .filing: CGSize(width: 0, height: Tokens.Size.blobEyeTravelY)
         case .notice: CGSize(width: Tokens.Size.blobEyeTravelX, height: -Tokens.Size.blobEyeTravelY)
         case .failed: CGSize(width: 0, height: Tokens.Size.blobEyeSink)
-        case .rest, .awake, .listening, .done: eyes
+        case .rest, .sleep, .awake, .listening, .answering, .done: eyes
         }
     }
 
@@ -95,7 +108,8 @@ struct Blob: View {
         .onChange(of: telling, initial: true) { _, next in desk.telling = next }
         .onChange(of: session.conversation.busy) { was, now in if was && !now { settle() } }
         .task { await blinkLoop() }
-        .task(id: mood == .rest) { await breathe(mood == .rest) }
+        .task(id: mood == .rest || mood == .sleep) { await breathe(mood == .rest || mood == .sleep) }
+        .task(id: awakeMood == .rest) { await doze(awakeMood == .rest) }
     }
 
     private func settle() {
@@ -128,6 +142,14 @@ struct Blob: View {
             try? await Task.sleep(for: .seconds(step))
         }
         withAnimation(.easeOut(duration: step)) { jolt = .zero }
+    }
+
+    private func doze(_ resting: Bool) async {
+        sleeping = false
+        guard resting else { return }
+        try? await Task.sleep(for: .seconds(Tokens.Duration.orbSleep))
+        guard !Task.isCancelled else { return }
+        sleeping = true
     }
 
     private func breathe(_ on: Bool) async {
@@ -178,7 +200,7 @@ struct Blob: View {
         let dot = (!open && !docked && session.assistantUnseen) || failed
         return HStack(spacing: 0) {
             if orbFace {
-                OrbFace(mood: pressing ? .open : mood.orb, look: mood.orbLook)
+                OrbFace(mood: pressing ? .open : mood.orb, look: mood.orbLook, busy: mood.busy)
             } else {
                 BlobEyes(ring: !docked, mood: pressing ? .open : mood.eyes, follow: look, lid: lid)
             }
@@ -297,48 +319,6 @@ struct Blob: View {
 struct BlobAnchor: Equatable {
     let up: Bool
     let right: Bool
-}
-
-enum BlobMood: Equatable {
-    case rest
-    case awake
-    case listening
-    case working
-    case done
-    case failed
-    case notice
-
-    var orb: OrbMood {
-        switch self {
-        case .rest: .sleep
-        case .awake, .listening: .curious
-        case .working, .notice: .open
-        case .done: .joy
-        case .failed: .low
-        }
-    }
-
-    var orbLook: CGSize {
-        self == .working ? SheetValues.orbLookWork : .zero
-    }
-
-    var eyes: EyeMood {
-        switch self {
-        case .rest: .shut
-        case .awake, .working, .notice: .open
-        case .listening: .wide
-        case .done: .joy
-        case .failed: .low
-        }
-    }
-}
-
-enum EyeMood: Equatable {
-    case open
-    case shut
-    case wide
-    case joy
-    case low
 }
 
 struct NoticeDot: View {

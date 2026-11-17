@@ -78,6 +78,7 @@ final class AppSession {
         search.quick = { [weak self] in self?.quickFind($0) ?? [] }
         search.slow = { [weak self] text in await self?.slowFind(text) ?? [] }
         assembly.projects.cartLine = { [weak self] item in self?.cartLine(item) }
+        assembly.conversation.located = { [weak self] file in self?.locate(file) }
     }
 
     static func live() throws -> AppSession {

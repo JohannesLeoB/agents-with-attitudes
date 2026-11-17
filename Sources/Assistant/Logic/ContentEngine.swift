@@ -65,6 +65,8 @@ struct WebTrail {
         self.timed = timed
     }
 
+    var running: WebStep.Kind? { calls.values.first?.kind }
+
     mutating func read(_ blocks: [ContentBlock]) -> [WebStep] {
         var steps: [WebStep] = []
         for object in blocks.compactMap(ContentEngine.object) {

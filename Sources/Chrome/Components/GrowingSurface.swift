@@ -22,6 +22,6 @@ public struct GrowingSurface: Shape {
         func blend(_ from: CGFloat, _ to: CGFloat) -> CGFloat { from + (to - from) * share }
         let frame = CGRect(x: blend(start.minX, rect.minX), y: blend(start.minY, rect.minY),
                            width: blend(start.width, rect.width), height: blend(start.height, rect.height))
-        return Path(roundedRect: frame, cornerRadius: CGFloat(radius), style: .continuous)
+        return Path(roundedRect: frame, cornerRadius: CGFloat(radius) * (1 - share), style: .continuous)
     }
 }

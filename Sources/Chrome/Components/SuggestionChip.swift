@@ -30,7 +30,7 @@ public struct SuggestionChip: View {
             .foregroundStyle(appearance.color(hovering ? ink.primary : ink.secondary))
             .padding(.leading, CGFloat(Tokens.Spacing.step8))
             .padding(.trailing, CGFloat(Tokens.Spacing.step12))
-            .frame(height: CGFloat(Tokens.Spacing.step28))
+            .frame(height: CGFloat(Tokens.Size.suggestionHeight))
             .ring(Pill(), appearance.color(hovering ? ink.tertiary : ink.line))
             .contentShape(Capsule())
         }

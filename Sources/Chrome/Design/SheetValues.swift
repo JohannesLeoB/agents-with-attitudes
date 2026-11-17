@@ -96,4 +96,5 @@ public enum SheetValues {
     public static let orbLookWork = CGSize(width: 0.4, height: 1.5)
     public static let orbLookThink = CGSize(width: -1.4, height: -1.5)
     public static let orbLookFiles = CGSize(width: 0.8, height: 1.5)
+    public static let orbLookNotice = CGSize(width: 1.6, height: -1.4)
 }

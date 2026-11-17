@@ -335,6 +335,12 @@ public final class ConversationEngine {
                     blocks.append(block)
                     if ContentEngine.isText(block) == false { paragraph = accumulated.isEmpty == false }
                     let steps = trail.read([block])
+                    if steps.isEmpty, let kind = trail.running {
+                        let label = say(kind == .search ? "assistant.running.webSearch" : "assistant.running.webFetch")
+                        chat.updateStreamingActivities(id: turn.placeholderID, activities: activities + [.toolRunning(label: label)],
+                                                       in: turn.conversation)
+                        continue
+                    }
                     guard steps.isEmpty == false else { continue }
                     activities += steps.map(webActivity)
                     chat.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)

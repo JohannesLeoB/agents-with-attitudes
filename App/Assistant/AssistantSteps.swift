@@ -19,9 +19,9 @@ struct AssistantSteps: View {
         let topics = StepEngine.topics(steps)
         if !topics.isEmpty {
             let shown = topics.prefix(Tokens.Count.stepTopics).joined(separator: ", ")
-            parts.append(topics.count > Tokens.Count.stepTopics ? shown + " \u{2026}" : shown)
+            parts.append(topics.count > Tokens.Count.stepTopics ? appearance.format("shell.join.more", shown) : shown)
         }
-        return parts.joined(separator: " \u{00B7} ")
+        return parts.dropFirst().reduce(parts[0]) { appearance.format("shell.join.pair", $0, $1) }
     }
 
     private var rows: [StepTimeline.Step] {

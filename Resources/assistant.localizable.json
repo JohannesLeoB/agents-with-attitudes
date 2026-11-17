@@ -3060,6 +3060,14 @@
   "assistant.prompt.mentions": {
    "de": "Der Nutzer hat in diesem Gespräch auf diese Dinge gezeigt; sie sind gemeint, wenn er „das“, „hier“ oder „dazu“ sagt. Lies sie mit den passenden Werkzeugen nach, statt zu raten:",
    "en": "In this conversation the user has pointed at these things; they are meant when the user says \"this\", \"here\" or \"about it\". Look them up with the matching tools instead of guessing:"
+  },
+  "assistant.running.webSearch": {
+   "de": "Sucht im Web …",
+   "en": "Searching the web …"
+  },
+  "assistant.running.webFetch": {
+   "de": "Liest Seite …",
+   "en": "Reading page …"
   }
  }
 }

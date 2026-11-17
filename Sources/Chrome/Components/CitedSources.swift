@@ -64,7 +64,7 @@ public struct CitedSources: View {
                 }
             }
             if open {
-                VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(sources) { source in
                         line(source)
                     }
@@ -77,21 +77,20 @@ public struct CitedSources: View {
         .animation(appearance.ease(Tokens.Duration.hover), value: lit)
     }
 
-    private func mark(_ number: Int, side: Double, filled: Bool) -> some View {
+    private func mark(_ number: Int) -> some View {
         Text(verbatim: String(number))
             .font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium))
             .monospacedDigit()
             .foregroundStyle(appearance.color(ink.secondary))
-            .frame(width: CGFloat(side), height: CGFloat(side))
-            .background(Circle().fill(filled ? appearance.color(field) : Color.clear))
-            .ring(Circle(), filled ? nil : appearance.color(ink.line))
+            .frame(width: CGFloat(Tokens.Size.citeMark), height: CGFloat(Tokens.Size.citeMark))
+            .background(Circle().fill(appearance.color(field)))
     }
 
     private func chip(_ source: Source) -> some View {
         let shining = lit == source.number
         return Button { pick(source.number) } label: {
             HStack(spacing: CGFloat(Tokens.Spacing.step6)) {
-                mark(source.number, side: Tokens.Spacing.step16, filled: true)
+                mark(source.number)
                 Text(verbatim: source.short)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -111,32 +110,10 @@ public struct CitedSources: View {
     }
 
     private func line(_ source: Source) -> some View {
-        let shining = lit == source.number
-        return Button { pick(source.number) } label: {
-            HStack(alignment: .top, spacing: CGFloat(Tokens.Spacing.step10)) {
-                mark(source.number, side: Tokens.Size.sourceMark, filled: false)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: source.title)
-                        .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
-                        .foregroundStyle(appearance.color(ink.primary))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                    Text(verbatim: source.detail)
-                        .font(.face(Tokens.TextSize.small))
-                        .foregroundStyle(appearance.color(ink.tertiary))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, CGFloat(Tokens.Spacing.step6))
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(shining ? appearance.color(hot) : Color.clear))
-            .contentShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)))
+        LinkLine(number: source.number, title: source.title, meta: source.short, inverted: ink.primary == InkSet.inverse.primary,
+                 lit: lit == source.number ? hot : nil, hover: { inside in lit = inside ? source.number : (lit == source.number ? nil : lit) }) {
+            pick(source.number)
         }
-        .buttonStyle(PressScaleButtonStyle(scale: Tokens.Scale.pressRow))
-        .padding(.leading, -CGFloat(Tokens.Spacing.step8))
         .help(Text(verbatim: source.detail))
-        .onHover { lit = $0 ? source.number : (lit == source.number ? nil : lit) }
     }
 }

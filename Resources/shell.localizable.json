@@ -2432,6 +2432,18 @@
   "shell.answerFile.detail": {
    "de": "{1} · {2}",
    "en": "{1} · {2}"
+  },
+  "shell.join.pair": {
+   "de": "{1} · {2}",
+   "en": "{1} · {2}"
+  },
+  "shell.join.more": {
+   "de": "{1} …",
+   "en": "{1} …"
+  },
+  "shell.answerFile.pickProject": {
+   "de": "In welches Projekt?",
+   "en": "Into which project?"
   }
  }
 }

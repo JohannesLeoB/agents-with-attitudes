@@ -15,6 +15,7 @@ struct Frame: View {
     @State private var blobFrame = CGRect.zero
     @State private var growthStart: CGRect?
     @State private var growth = 1.0
+    @State private var grown = 0
 
     private var desk: DeskState { session.desk }
 
@@ -35,6 +36,8 @@ struct Frame: View {
                         .mask {
                             if let growthStart {
                                 GrowingSurface(progress: growth, start: growthStart)
+                            } else if session.assistantGrowth != grown && !appearance.still && !blobFrame.isEmpty {
+                                GrowingSurface(progress: 0, start: blobFrame)
                             } else {
                                 Rectangle()
                             }
@@ -151,6 +154,7 @@ struct Frame: View {
     }
 
     private func grow(_ appearance: Appearance) {
+        grown = session.assistantGrowth
         guard let motion = appearance.ease(Tokens.Transition.stack), !blobFrame.isEmpty else { return }
         growthStart = blobFrame
         growth = 0

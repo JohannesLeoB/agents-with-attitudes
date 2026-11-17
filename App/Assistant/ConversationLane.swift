@@ -13,6 +13,7 @@ struct ConversationLane: View {
     @State private var flashing: Task<Void, Never>?
     @State private var sleeping = false
     @State private var peeking = false
+    @State private var peekTask: Task<Void, Never>?
     @State private var critiquing = false
 
     private var chat: ChatState { session.conversation }
@@ -26,13 +27,10 @@ struct ConversationLane: View {
 
     private var phase: ChatPhase { chat.phase }
 
-    private var files: Int {
-        guard let found = EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? []).first(where: { $0.kind == .files }) else { return 0 }
-        return found.files.count + found.answers.count + found.handouts.count
-    }
+    private var files: Int { session.conversationFiles.count }
 
-    private var rating: Feedback? {
-        chat.turns.last { $0.kind == .assistant }?.feedback
+    private var rating: AnswerRating? {
+        chat.turns.last { $0.kind == .assistant }.map { AnswerRating(turn: $0.id, feedback: $0.feedback) }
     }
 
     private var stateLine: String {
@@ -51,7 +49,8 @@ struct ConversationLane: View {
         if critiquing { return .listen }
         switch phase {
         case .ready: return sleeping ? .sleep : .open
-        case .listening, .thinking: return .curious
+        case .listening: return .curious
+        case .thinking: return .open
         case .answering: return .listen
         case .filing: return .joy
         case .failed: return .low
@@ -81,15 +80,18 @@ struct ConversationLane: View {
         .assistantDrop(session)
         .onAppear { chat.load() }
         .onPreferenceChange(AssistantCritique.self) { [critiquing = $critiquing] value in critiquing.wrappedValue = value }
-        .onChange(of: rating) { _, next in react(to: next) }
+        .onChange(of: rating) { old, next in
+            guard let old, let next, old.turn == next.turn, old.feedback != next.feedback, let feedback = next.feedback else { return }
+            show(feedback == .helpful ? .joy : .low)
+        }
+        .onChange(of: chat.busy) { was, now in if was && !now && phase != .failed { show(.joy) } }
         .onChange(of: chat.preview) { _, next in if next != nil { peek() } }
         .task(id: phase) { await doze() }
     }
 
-    private func react(to feedback: Feedback?) {
-        guard let feedback else { return }
+    private func show(_ mood: OrbMood) {
         flashing?.cancel()
-        flash = feedback == .helpful ? .joy : .low
+        flash = mood
         flashing = Task {
             try? await Task.sleep(for: .seconds(Tokens.Duration.blobMoodHold))
             guard !Task.isCancelled else { return }
@@ -98,9 +100,11 @@ struct ConversationLane: View {
     }
 
     private func peek() {
+        peekTask?.cancel()
         peeking = true
-        Task {
+        peekTask = Task {
             try? await Task.sleep(for: .seconds(Tokens.Duration.orbPeek))
+            guard !Task.isCancelled else { return }
             peeking = false
         }
     }
@@ -116,7 +120,7 @@ struct ConversationLane: View {
     private var head: some View {
         LaneHead(scrolled: scrolled, lane: .center, fold: LaneFold(desk: desk, lane: .center, name: title)) {
             HStack(spacing: Raster.gap) {
-                OrbFace(mood: orbMood, look: orbLook)
+                OrbFace(mood: orbMood, look: orbLook, busy: flash == nil && orbMood == .open && chat.busy)
                 HeaderTitle(text: Text(verbatim: title), detail: Text(verbatim: stateLine),
                             detailTone: phase == .failed ? \.signal : \.inkTertiary, help: Text(verbatim: chat.current?.title ?? title))
                     .accessibilityAddTraits(.updatesFrequently)
@@ -190,4 +194,9 @@ struct ConversationLane: View {
         .padding(.top, CGFloat(Tokens.Spacing.step8))
         .frame(maxWidth: .infinity)
     }
+}
+
+private struct AnswerRating: Equatable {
+    let turn: ChatTurn.ID
+    let feedback: Feedback?
 }

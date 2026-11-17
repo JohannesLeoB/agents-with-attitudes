@@ -28,6 +28,7 @@ public final class ChatState {
     public private(set) var mentions: [Mention] = []
     private var hits: (query: String, mentions: [Mention])?
     public var preview: AnswerFile?
+    @ObservationIgnored public var located: ((AnswerFile) -> Void)?
     public var areas: [String] = []
     public private(set) var pending: [Pending] = []
     public private(set) var busy = false
@@ -424,6 +425,7 @@ public final class ChatState {
                      brief: AreaBrief?) async -> Bool {
         load()
         let scope = scope
+        let unopened = preview == nil
         busy = true
         running = scope
         let reading = privacy.current()
@@ -439,7 +441,9 @@ public final class ChatState {
         running = nil
         guard let last = chat.messages(for: scope).last else { return false }
         let complete = last.role == .assistant && last.status == .complete
-        if complete, self.scope == scope, let turn = turns.last, let located = CitationEngine.located(turn.blocks) { preview = located }
+        if complete, unopened, preview == nil, self.scope == scope, let turn = turns.last, let found = CitationEngine.located(turn.blocks) {
+            if let located { located(found) } else { preview = found }
+        }
         return complete
     }
 

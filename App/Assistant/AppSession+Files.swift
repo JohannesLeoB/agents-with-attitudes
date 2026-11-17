@@ -24,6 +24,11 @@ extension AppSession {
         preview(files[next])
     }
 
+    func locate(_ file: AnswerFile) {
+        conversation.preview = file
+        if desk.currentID == Assembly.assistantArea { desk.unfold(.trailing) }
+    }
+
     func openConversationFiles() {
         if conversation.preview == nil, let latest = conversationFiles.last {
             preview(latest)
@@ -51,9 +56,9 @@ extension AppSession {
         }
     }
 
-    func fileAnswer(_ file: AnswerFile) async -> FileHandover {
+    func fileAnswer(_ file: AnswerFile, into chosen: String? = nil) async -> FileHandover {
         let texts = Appearance(dark: false, still: true)
-        guard let project = answerProject else { return .failed(texts.string("shell.answerFile.noProject")) }
+        guard let project = chosen ?? answerProject else { return .failed(texts.string("shell.answerFile.noProject")) }
         guard let source = answerURL(file) else { return .failed(texts.string("shell.answerFile.missing")) }
         do {
             _ = try await assembly.projects.place(source, as: .inbox, into: project)

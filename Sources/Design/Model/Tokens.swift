@@ -221,13 +221,16 @@ public enum Tokens {
         public static let exportStockWidth = 72.0
         public static let stepDot = 7.0
         public static let stepDotHalo = 3.0
-        public static let sourceMark = 18.0
         public static let wordInBlur = 3.0
         public static let wordInLift = 2.0
         public static let fileThumbWidth = 84.0
         public static let filePaperHeight = 56.0
         public static let filePaperCompactHeight = 40.0
         public static let fileTagHeight = 16.0
+        public static let stepRow = 28.0
+        public static let stepDetail = 20.0
+        public static let suggestionHeight = 28.0
+        public static let citeMark = 16.0
     }
     public enum Spacing {
         public static let step2 = 2.0
@@ -415,6 +418,7 @@ public enum Tokens {
         public static let chatDocumentByteLimit = 20000000
         public static let chatTextCharacterLimit = 120000
         public static let coordinateDigits = 5
+        public static let answerFileProjects = 8
     }
     public enum Opacity {
         public static let ringOnColor = 0.3
@@ -434,7 +438,13 @@ public enum Tokens {
         public static let rangeFloor = 0.35
         public static let rangeBand = 0.18
         public static let ghostKnob = 0.5
-        public static let orbSleep = 0.55
+        public static let orbSleep = 0.14
+        public static let orbGlowOpen = 0.55
+        public static let orbGlowCurious = 0.75
+        public static let orbGlowListen = 0.95
+        public static let orbGlowJoy = 0.72
+        public static let orbGlowLow = 0.12
+        public static let orbGlowBusy = 1.0
     }
     public enum Confirm {
         public static let eraseEdge = 0.2
@@ -510,6 +520,12 @@ public enum Tokens {
         public static let textShimmerBand = 0.3
         public static let spreadLane = 0.5
         public static let caretOn = 0.5
+        public static let orbPaceCurious = 1.4
+        public static let orbPaceListen = 2.3
+        public static let orbPaceJoy = 1.25
+        public static let orbPaceLow = 0.375
+        public static let orbPaceSleep = 0.25
+        public static let orbPaceBusy = 3.3
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)

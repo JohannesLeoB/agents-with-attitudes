@@ -6742,6 +6742,38 @@
         }
       }
     },
+    "assistant.running.webFetch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest Seite …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading page …"
+          }
+        }
+      }
+    },
+    "assistant.running.webSearch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sucht im Web …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching the web …"
+          }
+        }
+      }
+    },
     "assistant.running.write" : {
       "localizations" : {
         "de" : {
@@ -40913,6 +40945,22 @@
         }
       }
     },
+    "shell.answerFile.pickProject" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In welches Projekt?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Into which project?"
+          }
+        }
+      }
+    },
     "shell.answerFile.position" : {
       "localizations" : {
         "de" : {
@@ -42717,6 +42765,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drag · double-click to reset"
+          }
+        }
+      }
+    },
+    "shell.join.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} …"
+          }
+        }
+      }
+    },
+    "shell.join.pair" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2}"
           }
         }
       }

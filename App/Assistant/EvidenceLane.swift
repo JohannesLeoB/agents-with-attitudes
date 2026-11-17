@@ -14,7 +14,10 @@ struct EvidenceLane: View {
     private var chat: ChatState { session.conversation }
 
     var body: some View {
-        let gathered = EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? [])
+        let stripped = !session.conversationFiles.isEmpty
+        let gathered = EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? []).compactMap { evidence in
+            Self.beside(stripped, evidence)
+        }
         let order = Self.order(gathered.map(\.kind), front: front)
         VStack(spacing: 0) {
             if let file = chat.preview {
@@ -32,13 +35,20 @@ struct EvidenceLane: View {
                     EmptyView()
                 }
             }
-            if !session.conversationFiles.isEmpty {
+            if stripped {
                 ConversationFileStrip(session: session)
             }
         }
         .environment(\.assistantSurface, .lane)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onChange(of: chat.currentID) { front = nil }
+    }
+
+    static func beside(_ stripped: Bool, _ evidence: Evidence) -> Evidence? {
+        guard stripped, evidence.kind == .files else { return evidence }
+        var rest = evidence
+        rest.answers = []
+        return rest.count == 0 ? nil : rest
     }
 
     static func order(_ kinds: [Evidence.Kind], front: Evidence.Kind?) -> [Evidence.Kind] {

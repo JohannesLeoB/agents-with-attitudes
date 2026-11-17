@@ -55,11 +55,11 @@ public struct StepTimeline: View {
             if let current {
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     Spinner(side: SheetValues.smallIcon, stroke: Tokens.Size.spinnerStroke, duration: Tokens.Duration.spinner, tone: ink.primary)
-                    TextShimmer(text: Text(verbatim: current.detail.map { current.name + " \u{00B7} " + $0 } ?? current.name), ink: ink)
+                    TextShimmer(text: Text(verbatim: current.detail.map { appearance.format("shell.join.pair", current.name, $0) } ?? current.name), ink: ink)
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
-                .frame(height: CGFloat(Tokens.Spacing.step28))
+                .frame(height: CGFloat(Tokens.Size.stepRow))
             } else {
                 Disclosure(open: open, help: open ? hideHelp : showHelp) {
                     HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -93,14 +93,14 @@ public struct StepTimeline: View {
                         .frame(width: column)
                     row(step)
                 }
-                .frame(minHeight: CGFloat(Tokens.Spacing.step28))
+                .frame(minHeight: CGFloat(Tokens.Size.stepRow))
             }
         }
         .background(alignment: .leading) {
             Rectangle()
                 .fill(appearance.color(ink.line))
                 .frame(width: CGFloat(Tokens.Size.hairline))
-                .padding(.vertical, CGFloat(Tokens.Spacing.step28) / 2)
+                .padding(.vertical, CGFloat(Tokens.Size.stepRow) / 2)
                 .padding(.leading, (column - CGFloat(Tokens.Size.hairline)) / 2)
         }
     }
@@ -145,7 +145,7 @@ public struct StepTimeline: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .padding(.horizontal, CGFloat(Tokens.Spacing.step6))
-                    .frame(height: CGFloat(Tokens.Spacing.step20))
+                    .frame(height: CGFloat(Tokens.Size.stepDetail))
                     .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.field)).fill(appearance.color(field)))
                     .help(Text(verbatim: detail))
             }
