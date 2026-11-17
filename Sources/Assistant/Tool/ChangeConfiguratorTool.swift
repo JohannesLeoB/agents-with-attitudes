@@ -14,8 +14,11 @@ public struct ChangeConfiguratorTool: ToolPort {
     public var parameters: [ToolParameter] {
         [ToolParameter("action", required: true), ToolParameter("segments"), ToolParameter("position", kind: .integer),
          ToolParameter("width", kind: .integer), ToolParameter("code"), ToolParameter("target", kind: .integer),
-         ToolParameter("zone", kind: .integer)]
+         ToolParameter("zone", kind: .integer), ToolParameter("type"), ToolParameter("division"), ToolParameter("side"),
+         ToolParameter("height", kind: .integer), ToolParameter("depth", kind: .integer)]
     }
+
+    static let sides = ["left", "right"]
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         guard let before = await draws.view() else { return .failure("assistant.draws.none") }
@@ -33,7 +36,7 @@ public struct ChangeConfiguratorTool: ToolPort {
             }
             let at = input.integer("position").map { $0 - 1 } ?? before.segments.count
             edit = .insert(width: width, code: code, at: at)
-        case "width":
+        case "set_width":
             guard let width = input.integer("width") else { return .failure("assistant.draws.missing", "width") }
             edit = .width(index: position, width: width)
         case "move_segment":
@@ -48,6 +51,28 @@ public struct ChangeConfiguratorTool: ToolPort {
             edit = .zone(zone - 1)
         case "add_zone":
             edit = .addZone
+        case "set_type":
+            guard let type = input.optionalText("type")?.lowercased() else { return .failure("assistant.draws.missing", "type") }
+            guard let known = before.types.keys.first(where: { $0.lowercased() == type }) else {
+                return .failure("assistant.draws.unknownValue", type, before.types.keys.sorted().joined(separator: ", "))
+            }
+            edit = .type(index: position, type: known)
+        case "set_division":
+            guard let division = input.optionalText("division")?.lowercased() else { return .failure("assistant.draws.missing", "division") }
+            guard before.divisions.contains(division) else {
+                return .failure("assistant.draws.unknownValue", division, before.divisions.joined(separator: ", "))
+            }
+            edit = .division(index: position, division: division)
+        case "set_hinge":
+            guard let side = input.optionalText("side")?.lowercased() else { return .failure("assistant.draws.missing", "side") }
+            guard Self.sides.contains(side) else { return .failure("assistant.draws.unknownValue", side, Self.sides.joined(separator: ", ")) }
+            edit = .hinge(index: position, side: side)
+        case "set_height":
+            edit = .height(index: position, height: input.integer("height"))
+        case "set_depth":
+            edit = .depth(index: position, depth: input.integer("depth"))
+        case "reset_cabinet":
+            edit = .reset(position)
         default:
             return .failure("assistant.draws.unknownAction", action)
         }
