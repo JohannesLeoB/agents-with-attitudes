@@ -47,7 +47,7 @@ struct MiddleLane: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .bottom) { if !app.picked.isEmpty { bar } }
+            .safeAreaInset(edge: .bottom, spacing: 0) { if !app.picked.isEmpty { bar } }
             .itemKeys(shown)
         }
         .readsScrollEdge($scrolled)
