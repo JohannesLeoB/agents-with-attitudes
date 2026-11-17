@@ -45,8 +45,10 @@ struct AssistantPanel: View {
             }
             if !off {
                 AssistantScope(open: session.openAssistantArea, fresh: session.startConversation)
-                AssistantMentions(session: session)
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
+                if !conversation.mentions.isEmpty || conversation.mentioning != nil {
+                    AssistantMentions(session: session)
+                        .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
+                }
             }
             if !conversation.pending.isEmpty {
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {

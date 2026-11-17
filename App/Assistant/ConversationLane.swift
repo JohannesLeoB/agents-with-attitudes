@@ -85,7 +85,9 @@ struct ConversationLane: View {
                     }
                 }
             }
-            AssistantMentions(session: session)
+            if !chat.mentions.isEmpty || chat.mentioning != nil {
+                AssistantMentions(session: session)
+            }
             if !chat.pending.isEmpty {
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {
                     ForEach(chat.pending) { pending in
