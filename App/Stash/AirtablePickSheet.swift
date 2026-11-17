@@ -102,7 +102,7 @@ struct AirtablePickSheet: View {
     private var form: some View {
         page {
             if ports.count > 1, let port {
-                SettingsRow(label: appearance.text("stash.airtable.inlet")) {
+                FieldRow(label: appearance.text("stash.airtable.inlet")) {
                     ChoiceButton(label: appearance.text(port.titleKey)) {
                         ports.map { option in
                             .row(MenuItem(id: option.inlet, label: appearance.text(option.titleKey), check: check(option.inlet == inletID)) {
@@ -113,7 +113,7 @@ struct AirtablePickSheet: View {
                 }
             }
             if !spaces.isEmpty {
-                SettingsRow(label: appearance.text("stash.airtable.space")) {
+                FieldRow(label: appearance.text("stash.airtable.space")) {
                     ChoiceButton(label: spaceLabel) {
                         spaces.map { option in
                             .row(MenuItem(id: option.id, label: Text(verbatim: option.name), meta: Text(verbatim: option.id),
@@ -125,13 +125,13 @@ struct AirtablePickSheet: View {
                     }
                 }
             }
-            SettingsRow(label: appearance.text("stash.airtable.space.id"), sub: appearance.text("stash.airtable.space.id.sub")) {
+            FieldRow(label: appearance.text("stash.airtable.space.id"), sub: appearance.text("stash.airtable.space.id.sub")) {
                 ValueField(text: $spaceID, labelKey: "stash.airtable.space.id", prompt: Text(verbatim: "app\u{2026}")) {
                     Task { await loadSheets() }
                 }
             }
             if !sheets.isEmpty {
-                SettingsRow(label: appearance.text("stash.airtable.table")) {
+                FieldRow(label: appearance.text("stash.airtable.table")) {
                     ChoiceButton(label: sheet.map { Text(verbatim: $0.name) } ?? appearance.text("stash.airtable.table.pick")) {
                         sheets.map { option in
                             .row(MenuItem(id: option.id, label: Text(verbatim: option.name),
@@ -145,7 +145,7 @@ struct AirtablePickSheet: View {
                 }
             }
             if let sheet, !sheet.views.isEmpty {
-                SettingsRow(label: appearance.text("stash.airtable.view")) {
+                FieldRow(label: appearance.text("stash.airtable.view")) {
                     ChoiceButton(label: sheet.views.first { $0.id == viewID }.map { Text(verbatim: $0.name) } ?? appearance.text("stash.airtable.view.all")) {
                         [.row(MenuItem(id: "view.all", label: appearance.text("stash.airtable.view.all"), check: check(viewID == nil)) { viewID = nil })]
                             + sheet.views.map { option in
@@ -156,7 +156,7 @@ struct AirtablePickSheet: View {
                     }
                 }
             }
-            SettingsRow(label: appearance.text("stash.airtable.cadence"), line: false) {
+            FieldRow(label: appearance.text("stash.airtable.cadence"), line: false) {
                 ChoiceButton(label: appearance.text(cadence.key)) {
                     DatasetLink.choices.map { option in
                         .row(MenuItem(id: option.rawValue, label: appearance.text(option.key), check: check(option == cadence)) {

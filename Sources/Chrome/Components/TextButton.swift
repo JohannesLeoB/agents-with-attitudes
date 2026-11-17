@@ -128,6 +128,7 @@ public enum SymbolHover {
 
 public struct SymbolButton: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.headTool) private var headTool
     let help: String
     let glyph: Icon
     let customPath: IconPath?
@@ -174,21 +175,23 @@ public struct SymbolButton: View {
 
     private var live: Bool { hovering && !disabled }
 
+    private var reaction: SymbolHover { headTool ? .none : hover }
+
     private var foreground: AnyShapeStyle {
         if selected { return AnyShapeStyle(appearance.color(\.onInverse)) }
-        let key = live && hover != .none ? hoverTone ?? tone : tone
+        let key = live && reaction != .none ? hoverTone ?? tone : tone
         return key.map { AnyShapeStyle(appearance.color($0)) } ?? AnyShapeStyle(.foreground)
     }
 
     private var fill: Color {
         if selected { return appearance.color(\.inverse) }
-        if live && hover == .fill { return appearance.color(hoverFill) }
+        if live && reaction == .fill { return appearance.color(hoverFill) }
         return plate.map { appearance.color($0) } ?? Color.clear
     }
 
     private var ring: Color? {
         if selected { return nil }
-        if live && hover == .ring { return appearance.color(\.inkTertiary) }
+        if live && reaction == .ring { return appearance.color(\.inkTertiary) }
         return ringed ? appearance.color(ringTone) : nil
     }
 
@@ -204,7 +207,7 @@ public struct SymbolButton: View {
                 .contentShape(Circle())
                 .opacity(dimmed ?? disabled ? Tokens.Opacity.disabled : 1)
         }
-        .buttonStyle(PressScaleButtonStyle(scale: disabled || !pressed ? 1 : Tokens.Scale.pressButton))
+        .buttonStyle(PressScaleButtonStyle(scale: disabled || !pressed || headTool ? 1 : Tokens.Scale.pressButton))
         .disabled(disabled)
         .help(Text(verbatim: help))
         .accessibilityLabel(Text(verbatim: help))
@@ -282,5 +285,42 @@ public struct PressScaleButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? CGFloat(scale) : 1)
+    }
+}
+
+public struct ChoiceButton: View {
+    @Environment(\.appearance) private var appearance
+    let label: Text
+    let entries: () -> [MenuEntry]
+    let anchor: AnchorBox?
+    @State private var own = AnchorBox()
+
+    public init(label: Text, entries: @escaping () -> [MenuEntry], anchor: AnchorBox? = nil) {
+        self.label = label
+        self.entries = entries
+        self.anchor = anchor
+    }
+
+    public var body: some View {
+        Button(action: open) {
+            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                label.lineLimit(1).truncationMode(.tail)
+                Glyph(.chevron, size: Tokens.Spacing.step12, stroke: SheetValues.smallIconStroke)
+            }
+            .font(.face(Tokens.TextSize.body))
+            .foregroundStyle(appearance.color(\.ink))
+            .padding(.leading, CGFloat(Tokens.Spacing.step12))
+            .padding(.trailing, CGFloat(Tokens.Spacing.step8))
+            .frame(height: CGFloat(Tokens.Spacing.step28))
+            .ring(Pill(), appearance.color(\.lineStrong))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(label)
+        .background(AnchorMarker(box: anchor ?? own))
+    }
+
+    private func open() {
+        (anchor ?? own).showMenu(entries())
     }
 }

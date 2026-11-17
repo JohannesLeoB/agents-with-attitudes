@@ -132,6 +132,6 @@ struct CanvasLane: View {
             StageChip(label: appearance.text(draws.stage.key))
         }
         .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-        .frame(height: CGFloat(Tokens.Size.footerHeight))
+        .frame(height: CGFloat(Tokens.Size.headerHeight))
     }
 }

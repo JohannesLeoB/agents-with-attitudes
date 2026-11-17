@@ -32,13 +32,13 @@ struct IntegrationCard: View {
         VStack(spacing: 0) {
             IntegrationHero(info: info)
             progress
-            SettingsRow(label: appearance.text("settings.row.state"), sub: note(reading.note)) {
+            FieldRow(label: appearance.text("settings.row.state"), sub: note(reading.note)) {
                 ConnectionStatus(state: reading.state.connection, label: appearance.text(reading.state.key))
             }
             notices(reading)
             if disconnecting { disconnectNotice(reading) }
             if reading.state == .notConnected, !info.listsAccounts, !adding {
-                SettingsRow(label: Text(verbatim: "")) {
+                FieldRow(label: Text(verbatim: "")) {
                     TextButton(label: appearance.text("settings.action.connect"), kind: .accent, disabled: flow.busy) { perform(reading.step) }
                 }
             }
@@ -51,7 +51,7 @@ struct IntegrationCard: View {
             if reading.state != .notConnected {
                 MailStoreBlock(context: context, inlets: reading.inlets.filter(AccountBlock.hasMailbox))
             }
-            SettingsRow(label: appearance.text("settings.row.access")) {
+            FieldRow(label: appearance.text("settings.row.access")) {
                 SettingsValue(text: Text(verbatim: access))
             }
             if let offer = flow.form, !info.listsAccounts, info.providers.contains(offer.provider) {
@@ -62,7 +62,7 @@ struct IntegrationCard: View {
                         modelRow(field, inlet: inlet, reading: reading)
                     } else {
                         let value = value(of: field, reading)
-                        SettingsRow(label: appearance.text(info.fieldKey(field))) {
+                        FieldRow(label: appearance.text(info.fieldKey(field))) {
                             SettingsValue(text: value.text, tone: value.tone, compact: field.secret)
                         }
                     }
@@ -107,7 +107,7 @@ struct IntegrationCard: View {
             }
             held = IntegrationReadEngine.values(of: reading, keychain: context.keychain)
         }
-        return SettingsRow(label: appearance.text(info.fieldKey(field)),
+        return FieldRow(label: appearance.text(info.fieldKey(field)),
                            sub: choice?.failed == true ? appearance.text("settings.model.unlisted") : nil) {
             ChoiceButton(label: Text(verbatim: current?.name ?? standard)) {
                 [.row(MenuItem(id: "", label: Text(verbatim: standard), check: current == nil ? check : nil) { pick(nil) })]
@@ -229,7 +229,7 @@ struct IntegrationCard: View {
         if !reading.areas.isEmpty {
             BlockHead(key: "settings.sync.head")
             ForEach(reading.areas) { area in
-                SettingsRow(label: areaLabel(area, shared: reading.inlets.count > 1), sub: sync(area, reading)) {
+                FieldRow(label: areaLabel(area, shared: reading.inlets.count > 1), sub: sync(area, reading)) {
                     ChoiceButton(label: appearance.text(area.choice.key)) {
                         var entries: [MenuEntry] = CadenceChoice.offered(for: area.capability).map { choice in
                             .row(MenuItem(id: choice.rawValue, label: appearance.text(choice.key),
@@ -287,7 +287,7 @@ struct IntegrationCard: View {
                 ProjectRootRows(context: context, info: info, extra: extra, inlet: inlet)
             }
         case .clear:
-            SettingsRow(label: appearance.text(info.extraKey(extra))) {
+            FieldRow(label: appearance.text(info.extraKey(extra))) {
                 TextButton(label: appearance.text(extra.actionKey)) {
                     context.clearCache()
                     context.state.notify("settings.toast.cacheCleared")
@@ -321,29 +321,6 @@ enum SettingsDates {
     }
 }
 
-struct BlockNotice<Actions: View>: View {
-    let kind: NoticeKind
-    let title: Text
-    var text: Text?
-    @ViewBuilder let actions: Actions
-
-    var body: some View {
-        Notice(kind: kind, title: title, text: text) {
-            Glyph(kind == .success ? .check : .alert)
-        } actions: {
-            actions
-        }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .padding(.vertical, CGFloat(Tokens.Spacing.step4))
-    }
-}
-
-extension BlockNotice where Actions == EmptyView {
-    init(kind: NoticeKind, title: Text, text: Text? = nil) {
-        self.init(kind: kind, title: title, text: text) { EmptyView() }
-    }
-}
-
 extension Hint {
     func line(_ appearance: Appearance) -> String {
         appearance.string(text)
@@ -356,28 +333,28 @@ struct UsageBlock: View {
 
     var body: some View {
         BlockHead(key: "settings.usage.head")
-        SettingsRow(label: tokensLabel) {
+        FieldRow(label: tokensLabel) {
             if usage.totals.calls > 0 {
                 SettingsValue(text: Text(verbatim: appearance.format(
                     "settings.usage.tokens.value", scaled(usage.totals.input), scaled(usage.totals.output))))
             }
         }
-        SettingsRow(label: appearance.text("settings.usage.price.input")) {
+        FieldRow(label: appearance.text("settings.usage.price.input")) {
             ValueField(text: Binding(get: { usage.inputPrice }, set: { usage.setPrice($0, for: .input) }),
                        labelKey: "settings.usage.price.input", prompt: appearance.text(SettingsKeys.valueEmpty))
         }
-        SettingsRow(label: appearance.text("settings.usage.price.output")) {
+        FieldRow(label: appearance.text("settings.usage.price.output")) {
             ValueField(text: Binding(get: { usage.outputPrice }, set: { usage.setPrice($0, for: .output) }),
                        labelKey: "settings.usage.price.output", prompt: appearance.text(SettingsKeys.valueEmpty))
         }
         if let estimate = usage.estimate {
-            SettingsRow(label: appearance.text("settings.usage.estimate")) {
+            FieldRow(label: appearance.text("settings.usage.estimate")) {
                 SettingsValue(text: Text(verbatim: appearance.format("settings.usage.estimate.value", UsageEngine.money(estimate))))
             }
         } else {
             BlockNote(text: appearance.text("settings.usage.prices.missing"))
         }
-        SettingsRow(label: appearance.text("settings.usage.counter"), line: false) {
+        FieldRow(label: appearance.text("settings.usage.counter"), line: false) {
             ConfirmPill(
                 label: appearance.text("settings.usage.reset"),
                 question: appearance.text("settings.usage.reset.ask"),
@@ -421,12 +398,12 @@ struct ProjectRootRows: View {
 
     var body: some View {
         Group {
-            SettingsRow(label: appearance.text("settings.folders.projects")) {
+            FieldRow(label: appearance.text("settings.folders.projects")) {
                 ChoiceButton(label: root.map { Text(verbatim: driveRootName($0, appearance)) } ?? appearance.text("settings.value.choose"),
                              entries: { driveEntries }, anchor: anchor)
             }
             if root != nil {
-                SettingsRow(label: appearance.text(info.extraKey(extra))) {
+                FieldRow(label: appearance.text(info.extraKey(extra))) {
                     TextButton(label: appearance.text(extra.actionKey)) { sync() }
                 }
             }

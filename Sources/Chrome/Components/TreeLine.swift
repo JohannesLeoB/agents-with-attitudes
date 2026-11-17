@@ -29,7 +29,7 @@ public struct TreeLine<Trailing: View>: View {
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Color.clear.frame(width: CGFloat(Tokens.Size.treeIndent * Double(level)), height: 0)
+            Color.clear.frame(width: Raster.indent(level), height: 0)
             Group {
                 if let open {
                     Glyph(.chevron, size: Tokens.Spacing.step12, stroke: SheetValues.smallIconStroke)
@@ -59,7 +59,7 @@ public struct TreeLine<Trailing: View>: View {
                 .allowsHitTesting(hovering)
         }
         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .frame(height: CGFloat(Tokens.Spacing.step28))
+        .frame(height: Raster.row)
         .background(shape.fill(hovering ? appearance.color(\.hover) : Color.clear))
         .contentShape(shape)
         .onTapGesture { action() }

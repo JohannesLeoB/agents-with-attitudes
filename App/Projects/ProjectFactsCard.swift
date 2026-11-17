@@ -25,10 +25,10 @@ struct ProjectFactsCard: View {
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
                 .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             }
-            SettingsRow(label: appearance.text("projects.phase")) {
+            FieldRow(label: appearance.text("projects.phase")) {
                 pill(facts.phase, among: form.form.phases) { value in Task { await projects.change(project.id) { $0.phase = value } } }
             }
-            SettingsRow(label: appearance.text("projects.kind"), line: false) {
+            FieldRow(label: appearance.text("projects.kind"), line: false) {
                 pill(facts.kind, among: form.form.kinds) { value in Task { await projects.change(project.id) { $0.kind = value } } }
             }
             ForEach(form.form.sections) { section in

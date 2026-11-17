@@ -22,7 +22,7 @@ struct FolderContributionCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             BlockHead(key: "projects.connector.folder")
-            SettingsRow(label: Text(verbatim: contribution.root.name)) {
+            FieldRow(label: Text(verbatim: contribution.root.name)) {
                 TextButton(label: appearance.text("projects.file.finder"), kind: .neutral) { reveal(contribution.root.url) }
             }
             if let recent = projects.recent[connector], !recent.isEmpty {
@@ -51,7 +51,7 @@ struct FolderContributionCard: View {
             if !contribution.missing.isEmpty {
                 BlockHead(key: "projects.missing")
                 ForEach(Array(contribution.missing.enumerated()), id: \.element) { index, path in
-                    SettingsRow(label: Text(verbatim: path), line: index < contribution.missing.count - 1) {
+                    FieldRow(label: Text(verbatim: path), line: index < contribution.missing.count - 1) {
                         TextButton(label: appearance.text("projects.missing.create"), kind: .neutral) {
                             Task { await projects.add(folder: path, connector: connector) }
                         }
@@ -109,7 +109,7 @@ struct FolderContributionCard: View {
     private func tradeField(level: Int) -> some View {
         let name = trade.trimmingCharacters(in: .whitespacesAndNewlines)
         return HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Color.clear.frame(width: CGFloat(Tokens.Size.treeIndent * Double(level) + Tokens.Spacing.step12), height: 0)
+            Color.clear.frame(width: CGFloat(Tokens.Size.indentStep * Double(level) + Tokens.Spacing.step12), height: 0)
             InputField(text: $trade, placeholder: appearance.text("projects.trade.prompt"), labelKey: "projects.trade.prompt")
             TextButton(label: appearance.text("projects.trade.create"), kind: .accent, size: .compact, disabled: name.isEmpty) {
                 addTrade(name)
@@ -125,7 +125,7 @@ struct FolderContributionCard: View {
 
     private func roleRow(_ role: ProjectRole, line: Bool) -> some View {
         let path = contribution.roles[role]
-        return SettingsRow(label: appearance.text(role.key),
+        return FieldRow(label: appearance.text(role.key),
                            sub: path.map { Text(verbatim: $0) } ?? appearance.text("projects.role.none"), line: line) {
             EmptyView()
         }

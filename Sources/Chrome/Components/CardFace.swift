@@ -108,39 +108,40 @@ private struct CardCast: View {
     }
 }
 
-public struct CardHeader<Mark: View, Title: View, Meta: View, Trailing: View>: View {
+public struct CardHeader<Face: View, Title: View, Meta: View, Trailing: View>: View {
     let front: Bool
     let ink: Color
-    let mark: Mark
+    let inset: CGFloat
+    let dot: AlertDot?
+    let face: Face
     let title: Title
     let meta: Meta
     let trailing: Trailing
 
-    public init(front: Bool, ink: Color, @ViewBuilder mark: () -> Mark, @ViewBuilder title: () -> Title,
-                @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
+    public init(front: Bool, ink: Color, inset: CGFloat = Raster.markEdge, dot: AlertDot? = nil, @ViewBuilder mark: () -> Face,
+                @ViewBuilder title: () -> Title, @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
         self.front = front
         self.ink = ink
-        self.mark = mark()
+        self.inset = inset
+        self.dot = dot
+        face = mark()
         self.title = title()
         self.meta = meta()
         self.trailing = trailing()
     }
 
     public var body: some View {
-        let side = CGFloat(Tokens.Size.symbolSize)
-        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            mark
-                .typeStyle(Tokens.TextStyle.mark)
-                .lineLimit(1)
-                .frame(width: side, height: side)
-                .overlay(Circle().strokeBorder(ink.opacity(Tokens.Opacity.ringOnMark), lineWidth: CGFloat(Tokens.Size.hairline)))
-                .padding(.trailing, CGFloat(Tokens.Spacing.step12))
+        HStack(spacing: Raster.gap) {
+            Mark(ink: ink) { face }
+                .overlay(alignment: .topTrailing) { if let dot { dot } }
+                .padding(.trailing, Raster.markGap - Raster.gap)
             title.layoutPriority(1)
             meta
             trailing
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .frame(height: CGFloat(Tokens.Spacing.step44))
+        .padding(.leading, inset)
+        .padding(.trailing, CGFloat(Tokens.Size.headPadRight))
+        .frame(height: Raster.head)
         .overlay(alignment: .bottom) {
             if front { Hairline() }
         }
