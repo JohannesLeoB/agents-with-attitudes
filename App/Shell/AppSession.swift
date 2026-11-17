@@ -382,10 +382,12 @@ extension AppSession {
         let texts = Appearance(dark: false, still: true)
         let reason = texts.string(AssistantFeedback.key(feedback))
         let excerpt = String(ProseEngine.plain(turn.text).prefix(Tokens.Count.feedbackExcerpt))
+        let now = Date()
         let fact = texts.format("shell.assistantFeedback.memoryFact", reason, conversation.current?.title ?? "",
-                                Format.day(Date(), locale: texts.locale, time: false), excerpt)
+                                Format.day(now, locale: texts.locale, time: false), excerpt)
+        let name = texts.format("shell.assistantFeedback.memoryName", reason, Format.day(now, locale: texts.locale, time: true))
         do {
-            _ = try assembly.shelf.memory.remember(texts.format("shell.assistantFeedback.memoryName", reason), fact: fact)
+            _ = try assembly.shelf.memory.remember(name, fact: fact)
         } catch {
             Log.failure("FeedbackUnsaved", detail: String(describing: error))
         }

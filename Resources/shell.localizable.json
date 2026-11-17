@@ -252,8 +252,8 @@
    "en": "Rephrase"
   },
   "shell.assistantFeedback.memoryName": {
-   "de": "Rückmeldung {1}",
-   "en": "Feedback {1}"
+   "de": "Rückmeldung {1}, {2}",
+   "en": "Feedback {1}, {2}"
   },
   "shell.assistantFeedback.memoryFact": {
    "de": "Der Nutzer hat eine Antwort so bewertet: {1}. Gespräch „{2}“, {3}. Anfang der Antwort: {4}",

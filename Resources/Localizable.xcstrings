@@ -39910,13 +39910,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rückmeldung {1}"
+            "value" : "Rückmeldung {1}, {2}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feedback {1}"
+            "value" : "Feedback {1}, {2}"
           }
         }
       }
