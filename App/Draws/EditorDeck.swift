@@ -13,11 +13,11 @@ struct EditorDeck: View {
         let editor = draws.editor
         let main = EditorAction.main(of: editor)
         CardDeck(entries: EditorKind.allCases.filter { $0 != editor }.map(entry), help: help, pick: pick) { named in
-            DeckHead(glyph: DrawsIcon.editor(editor), label: appearance.text(main?.key ?? editor.key),
+            DeckHead(glyph: main?.glyph ?? DrawsIcon.editor(editor), label: appearance.text(main?.key ?? editor.key),
                      meta: main == nil ? nil : appearance.string(editor.key), named: named) {
                 main?.run(draws)
             }
-            .disabled(main?.ready(draws) != true)
+            .disabled(main.map { !$0.ready(draws) } ?? false)
         } glyph: { open in
             StackGlyph(open: open, flap: false)
         }

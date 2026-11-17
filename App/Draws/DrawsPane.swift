@@ -75,18 +75,17 @@ struct DrawsRail: View {
         case .center:
             return draws.variants.map { variant in
                 RailMark(id: variant.id, face: .text(variant.letter), help: Text(verbatim: DrawsText.variant(variant.letter, appearance)),
-                         selected: variant.id == draws.currentID) { draws.select(variant.id) }
-            }
-        case .trailing:
-            guard draws.editor == .configurator else { return [] }
-            return draws.segments.indices.map { index in
-                RailMark(id: "segment." + String(index), face: .text(String(index + 1)),
-                         help: Text(verbatim: appearance.format("draws.inspector.segment", String(index + 1))),
-                         selected: index == draws.selectedSegment) {
-                    draws.selectSegment(index)
-                    desk.unfold(.trailing)
+                         selected: variant.id == draws.currentID) {
+                    draws.select(variant.id)
+                    desk.unfold(.center)
                 }
             }
+        case .trailing:
+            guard let variant = draws.current else { return [] }
+            let name = DrawsText.variant(variant.letter, appearance)
+            return [RailMark(id: "card." + variant.id, face: .text(variant.letter), help: Text(verbatim: name), selected: false) {
+                desk.unfold(.trailing)
+            }]
         }
     }
 
