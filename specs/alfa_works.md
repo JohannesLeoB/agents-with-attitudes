@@ -53,4 +53,4 @@ Leads und Projekte können aus einer Mail entstehen; wie, steht in [alfa_mails.m
 - Werkzeuge an der Akte („Werkzeug öffnen“, etwa Aufmaß oder Moodboard) kommen, sobald es die Werkzeuge gibt.
 - Anlegen eines Kontakts aus Projekte wartet auf einen Kontakt-Stecker, der schreiben kann.
 - Phase und Art aus anderen Quellen (Tracker, ClickUp, Stash) braucht Stecker, die Angaben liefern; welcher führt, wenn zwei liefern.
-- Mail und Assistent arbeiten heute mit der Drive-Wurzel; wie sie dem lokalen Ordner folgen, der führt.
+- Mail und Assistent haben heute eine eigene Einstellung „Drive-Wurzel“; sie holen ihren Ordner künftig über denselben Ordner-Stecker wie Projekte, eine eigene Wurzel gibt es dann nicht mehr.
