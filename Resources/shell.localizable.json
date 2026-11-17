@@ -158,8 +158,8 @@
    "en": "Not saved, the Ausgang folder can’t be reached"
   },
   "shell.assistantInput.field": {
-   "de": "Frage stellen …",
-   "en": "Ask a question …"
+   "de": "Frage stellen … @ holt Projekt, Kunde, Datei",
+   "en": "Ask a question … @ brings in project, customer, file"
   },
   "shell.assistantInput.stop": {
    "de": "Anhalten",
@@ -390,8 +390,8 @@
    "en": "New conversation"
   },
   "assistant.area.start": {
-   "de": "Für: {1}. Frag, was du sonst nachschlagen und herüberkopieren würdest.",
-   "en": "For: {1}. Ask what you would otherwise look up and copy over."
+   "de": "Frag, was du sonst nachschlagen und herüberkopieren würdest. Mit @ holst du ein Projekt, einen Kunden, einen Artikel, eine Mail oder eine Datei dazu, oder zieh es herein.",
+   "en": "Ask what you would otherwise look up and copy over. Type @ to bring in a project, customer, item, mail or file, or drag it in."
   },
   "assistant.area.search": {
    "de": "Gespräche durchsuchen",
@@ -429,13 +429,9 @@
    "de": "Gestern",
    "en": "Yesterday"
   },
-  "assistant.area.group.area": {
-   "de": "Früher · {1}",
-   "en": "Earlier · {1}"
-  },
-  "assistant.area.group.elsewhere": {
-   "de": "Anderswo",
-   "en": "Elsewhere"
+  "assistant.area.group.earlier": {
+   "de": "Früher",
+   "en": "Earlier"
   },
   "assistant.area.pin": {
    "de": "Anheften",
@@ -448,30 +444,6 @@
   "assistant.area.delete": {
    "de": "Löschen",
    "en": "Delete"
-  },
-  "assistant.area.deck.show": {
-   "de": "Für wen zeigen",
-   "en": "Show for whom"
-  },
-  "assistant.area.deck.hide": {
-   "de": "Für wen ausblenden",
-   "en": "Hide for whom"
-  },
-  "assistant.area.audience.general": {
-   "de": "Allgemein",
-   "en": "General"
-  },
-  "assistant.area.audience.general.help": {
-   "de": "Allgemein, für nichts Bestimmtes",
-   "en": "General, for nothing in particular"
-  },
-  "assistant.area.audience.project": {
-   "de": "Für das Projekt {1}",
-   "en": "For the project {1}"
-  },
-  "assistant.area.audience.dataset": {
-   "de": "Für den Datensatz {1}",
-   "en": "For the dataset {1}"
   },
   "assistant.area.claude": {
    "de": "Claude",

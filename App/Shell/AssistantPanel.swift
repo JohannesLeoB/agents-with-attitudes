@@ -45,6 +45,8 @@ struct AssistantPanel: View {
             }
             if !off {
                 AssistantScope(open: session.openAssistantArea, fresh: session.startConversation)
+                AssistantMentions(session: session)
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
             }
             if !conversation.pending.isEmpty {
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {
@@ -62,7 +64,7 @@ struct AssistantPanel: View {
         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
         .padding(.bottom, CGFloat(Tokens.Spacing.step8))
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { whole = $0 }
-        .assistantDrop(conversation, open: session.assistantFiles && !off)
+        .assistantDrop(session)
         .onAppear { session.seeAssistant() }
     }
 
@@ -231,7 +233,13 @@ struct AssistantInput: View {
                     .textFieldStyle(.plain)
                     .focused($focused)
                     .disabled(off)
-                    .onSubmit { send() }
+                    .onSubmit {
+                        if conversation.mentioning != nil, let first = conversation.suggestions.first {
+                            conversation.mention(first)
+                        } else {
+                            send()
+                        }
+                    }
                     .onKeyPress(.escape) {
                         close()
                         return .handled

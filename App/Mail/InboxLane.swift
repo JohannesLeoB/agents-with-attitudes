@@ -46,6 +46,12 @@ struct InboxPane: Pane {
 
     var brief: AreaBrief? { AreaBrief(role: "assistant.role.mail", kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .workbench]) }
 
+    var mention: Mention? {
+        guard case .message(let id) = inbox.frontRef, let card = inbox.card(id) else { return nil }
+        let sender = inbox.party(card.summary)
+        return Mention(kind: .mail, key: id, name: card.summary.subject, detail: sender.name.isEmpty ? sender.address : sender.name)
+    }
+
     func undo() -> Bool {
         guard inbox.toast?.undoable == true, inbox.toast?.kind.failed == false else { return false }
         Task { await inbox.undoToast() }

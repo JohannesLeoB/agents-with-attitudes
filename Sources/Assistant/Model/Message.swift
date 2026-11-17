@@ -189,11 +189,12 @@ struct ConversationContext: Sendable {
     var profile: UserProfile?
     var knowledge: ActiveKnowledge?
     var brief: AreaBrief?
+    var mentions: [Mention]
     var actorUserID: String
 
     init(focusedProjectID: String? = nil, focusedDriveFolderID: String? = nil, focusedTaskListID: String? = nil,
                 signals: [Signal] = [], projects: [ProjectEntry] = [], profile: UserProfile? = nil,
-                knowledge: ActiveKnowledge? = nil, brief: AreaBrief? = nil, actorUserID: String = "assistant") {
+                knowledge: ActiveKnowledge? = nil, brief: AreaBrief? = nil, mentions: [Mention] = [], actorUserID: String = "assistant") {
         self.focusedProjectID = focusedProjectID
         self.focusedDriveFolderID = focusedDriveFolderID
         self.focusedTaskListID = focusedTaskListID
@@ -202,6 +203,7 @@ struct ConversationContext: Sendable {
         self.profile = profile
         self.knowledge = knowledge
         self.brief = brief
+        self.mentions = mentions
         self.actorUserID = actorUserID
     }
 

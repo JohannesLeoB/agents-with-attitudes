@@ -394,6 +394,7 @@ protocol Pane {
     var limits: AreaLimits { get }
     var toast: AnyView? { get }
     var brief: AreaBrief? { get }
+    var mention: Mention? { get }
     func ownsHead(_ lane: LaneKind) -> Bool
     func title(_ lane: LaneKind) -> PaneTitle?
     func name(_ lane: LaneKind) -> PaneTitle?
@@ -416,6 +417,8 @@ extension Pane {
     var toast: AnyView? { nil }
 
     var brief: AreaBrief? { nil }
+
+    var mention: Mention? { nil }
 
     func ownsHead(_ lane: LaneKind) -> Bool { false }
 

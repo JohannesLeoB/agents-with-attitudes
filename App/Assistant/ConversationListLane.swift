@@ -23,7 +23,15 @@ struct ConversationListLane: View {
             }
             .readsScrollEdge($scrolled)
             .frame(maxHeight: .infinity, alignment: .top)
-            AudienceDeck(session: session)
+            CardDeck(entries: [], help: { _, _ in "" }, pick: { _ in }) { named in
+                DeckHead(glyph: .compose, label: appearance.text("assistant.area.new"), meta: nil, named: named,
+                         shortcut: KeyboardShortcut("n", modifiers: .command)) {
+                    chat.startNew()
+                    desk.unfold(.center)
+                }
+            } glyph: { open in
+                StackGlyph(open: open, flap: false)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear { chat.load() }
@@ -76,13 +84,9 @@ struct ConversationListLane: View {
         case .pinned: appearance.text("assistant.area.group.pinned")
         case .today: appearance.text("assistant.area.group.today")
         case .yesterday: appearance.text("assistant.area.group.yesterday")
-        case .area(let area): Text(verbatim: appearance.format("assistant.area.group.area", areaName(area)))
+        case .earlier: appearance.text("assistant.area.group.earlier")
         }
         return RowsGroup(id: group.id, label: label, items: group.conversations)
-    }
-
-    private func areaName(_ area: String) -> String {
-        desk.directory.apps.first { $0.id == area }?.label(appearance.string) ?? appearance.string("assistant.area.group.elsewhere")
     }
 
     private func open(_ conversation: Conversation) {
@@ -105,7 +109,7 @@ struct ConversationRow: View {
         let tone = InkSet.of(selected)
         let preview = conversation.preview
         RichRow(selected: selected, separated: separated && !selected) {
-            Mark(AudienceDeck.mark(conversation.audience), inverted: selected)
+            Mark(conversation.mentions.first.map { MarkFace.text(Initials.from($0.name)) } ?? .icon(.people), inverted: selected)
         } title: {
             Text(verbatim: conversation.title)
                 .designText(tone.primary, size: Tokens.TextSize.body, weight: .medium)
@@ -122,10 +126,23 @@ struct ConversationRow: View {
                 .lineLimit(1)
                 .fixedSize()
         } lines: {
-            Text(verbatim: preview.isEmpty ? AudienceDeck.name(conversation.audience, appearance: appearance) : preview)
+            Text(verbatim: preview)
                 .designText(tone.secondary, size: Tokens.TextSize.body, weight: .light)
                 .lineLimit(1)
                 .frame(height: Raster.line, alignment: .leading)
+            if !conversation.mentions.isEmpty {
+                HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+                    ForEach(conversation.mentions.prefix(Tokens.Count.mentionChipsInRow)) { mention in
+                        MentionChip(glyph: MentionGlyph.of(mention.kind), name: mention.name, detail: mention.detail, inverted: selected)
+                    }
+                    if conversation.mentions.count > Tokens.Count.mentionChipsInRow {
+                        Text(verbatim: "+" + Format.number(conversation.mentions.count - Tokens.Count.mentionChipsInRow))
+                            .designText(tone.tertiary, size: Tokens.TextSize.small)
+                            .fixedSize()
+                    }
+                }
+                .frame(height: Raster.line, alignment: .leading)
+            }
         } actions: {
             RowActions {
                 RowAction(help: appearance.string(conversation.pinned ? "assistant.area.unpin" : "assistant.area.pin"), glyph: .pin) {

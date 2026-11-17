@@ -20,12 +20,13 @@ enum Grounding {
         var memory: String?
         var toolSearch: Bool
         var waiting: [WaitingTools]
+        var mentions: [Mention]
 
         init(profile: UserProfile? = nil, brief: AreaBrief? = nil, focusedProjectID: String? = nil, conversationSummary: String? = nil,
              signals: [Signal] = [], projects: [ProjectEntry] = [], now: Date = Date(),
              tools: [any ToolPort] = [], toolsEnabled: Bool = false, chatFilesEnabled: Bool = false,
              knowledge: ActiveKnowledge? = nil, skills: [Skill] = [], memory: String? = nil, toolSearch: Bool = false,
-             waiting: [WaitingTools] = []) {
+             waiting: [WaitingTools] = [], mentions: [Mention] = []) {
             self.profile = profile
             self.brief = brief
             self.focusedProjectID = focusedProjectID
@@ -41,6 +42,7 @@ enum Grounding {
             self.memory = memory
             self.toolSearch = toolSearch
             self.waiting = waiting
+            self.mentions = mentions
         }
     }
 
@@ -79,6 +81,14 @@ enum Grounding {
             if let phase = project.phase { line += say("assistant.prompt.focusPhase", phase) }
             line += "."
             changing.append(line)
+        }
+        if input.mentions.isEmpty == false {
+            changing.append("")
+            changing.append(say("assistant.prompt.mentions"))
+            changing += input.mentions.map { mention in
+                let detail = mention.detail.isEmpty ? "" : " (\(mention.detail))"
+                return "- \(say(mention.kind.key)): \(mention.name)\(detail)"
+            }
         }
         changing.append("")
         changing.append(say("assistant.prompt.signalsHeader"))

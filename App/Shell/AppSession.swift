@@ -263,6 +263,7 @@ extension AppSession {
     func seeAssistant() {
         assistantUnseen = false
         conversation.load()
+        conversation.offer(panes[desk.currentID]?.mention)
     }
 
     func askAssistant() {
@@ -286,20 +287,19 @@ extension AppSession {
     }
 
     var assistantBrief: AreaBrief? {
-        if desk.currentID == Assembly.assistantArea || conversation.audience.kind != .general {
-            return Self.brief(for: conversation.audience)
+        let touched = conversation.touched
+        if desk.currentID == Assembly.assistantArea || touched.contains(where: { $0.kind == .project || $0.kind == .dataset }) {
+            return Self.brief(for: touched)
         }
         return panes[desk.currentID]?.brief
     }
 
-    static func brief(for audience: ConversationAudience) -> AreaBrief? {
-        switch audience.kind {
-        case .general: nil
-        case .project:
-            AreaBrief(role: "assistant.role.project", name: audience.name,
-                      kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate, .workbench])
-        case .dataset: AreaBrief(role: "assistant.role.stash", name: audience.name, kits: [.notes, .stock, .workbench])
-        }
+    static func brief(for mentions: [Mention]) -> AreaBrief? {
+        guard let first = mentions.first(where: { $0.kind == .project || $0.kind == .dataset }) else { return nil }
+        return first.kind == .project
+            ? AreaBrief(role: "assistant.role.project", name: first.name,
+                        kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate, .workbench])
+            : AreaBrief(role: "assistant.role.stash", name: first.name, kits: [.notes, .stock, .workbench])
     }
 
     func openAssistantArea() {
@@ -308,16 +308,6 @@ extension AppSession {
 
     func startConversation() {
         conversation.startNew()
-    }
-
-    var audiences: [ConversationAudience] {
-        let projects = assembly.projects.projects.filter { !$0.facts.archived }.map { project in
-            ConversationAudience(kind: .project, key: project.number.isEmpty ? project.id : project.number, name: project.title)
-        }
-        let datasets = areas.shelves.keys.sorted().compactMap { areas.shelves[$0] }.flatMap(\.datasets).map { dataset in
-            ConversationAudience(kind: .dataset, key: dataset.id, name: dataset.name)
-        }
-        return [.general] + projects + datasets
     }
 
     func decideStock(_ change: StockChange, _ decision: ProposalDecision) {

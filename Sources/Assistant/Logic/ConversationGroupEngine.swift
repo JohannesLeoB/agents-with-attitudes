@@ -1,24 +1,17 @@
 import Foundation
 
 public struct ConversationGroup: Identifiable, Equatable, Sendable {
-    public enum Kind: Equatable, Sendable {
+    public enum Kind: String, Equatable, Sendable {
         case pinned
         case today
         case yesterday
-        case area(String)
+        case earlier
     }
 
     public let kind: Kind
     public let conversations: [Conversation]
 
-    public var id: String {
-        switch kind {
-        case .pinned: "pinned"
-        case .today: "today"
-        case .yesterday: "yesterday"
-        case .area(let area): "area." + area
-        }
-    }
+    public var id: String { kind.rawValue }
 }
 
 public enum ConversationGroupEngine {
@@ -28,15 +21,8 @@ public enum ConversationGroupEngine {
         let today = rest.filter { calendar.isDate($0.updated, inSameDayAs: now) }
         let yesterday = rest.filter { calendar.isDateInYesterday($0.updated) && !calendar.isDate($0.updated, inSameDayAs: now) }
         let earlier = rest.filter { conversation in !today.contains(conversation) && !yesterday.contains(conversation) }
-        var areas: [String] = []
-        for conversation in earlier where !areas.contains(conversation.area) { areas.append(conversation.area) }
-        var result: [ConversationGroup] = []
-        if !pinned.isEmpty { result.append(ConversationGroup(kind: .pinned, conversations: pinned)) }
-        if !today.isEmpty { result.append(ConversationGroup(kind: .today, conversations: today)) }
-        if !yesterday.isEmpty { result.append(ConversationGroup(kind: .yesterday, conversations: yesterday)) }
-        for area in areas {
-            result.append(ConversationGroup(kind: .area(area), conversations: earlier.filter { $0.area == area }))
-        }
-        return result
+        return [(ConversationGroup.Kind.pinned, pinned), (.today, today), (.yesterday, yesterday), (.earlier, earlier)]
+            .filter { !$0.1.isEmpty }
+            .map { ConversationGroup(kind: $0.0, conversations: $0.1) }
     }
 }

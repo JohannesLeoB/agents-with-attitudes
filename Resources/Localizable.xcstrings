@@ -1542,70 +1542,6 @@
         }
       }
     },
-    "assistant.area.audience.dataset" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für den Datensatz {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For the dataset {1}"
-          }
-        }
-      }
-    },
-    "assistant.area.audience.general" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allgemein"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "General"
-          }
-        }
-      }
-    },
-    "assistant.area.audience.general.help" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allgemein, für nichts Bestimmtes"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "General, for nothing in particular"
-          }
-        }
-      }
-    },
-    "assistant.area.audience.project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für das Projekt {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For the project {1}"
-          }
-        }
-      }
-    },
     "assistant.area.claude" : {
       "localizations" : {
         "de" : {
@@ -1618,38 +1554,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude"
-          }
-        }
-      }
-    },
-    "assistant.area.deck.hide" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für wen ausblenden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide for whom"
-          }
-        }
-      }
-    },
-    "assistant.area.deck.show" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für wen zeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show for whom"
           }
         }
       }
@@ -1686,34 +1590,18 @@
         }
       }
     },
-    "assistant.area.group.area" : {
+    "assistant.area.group.earlier" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Früher · {1}"
+            "value" : "Früher"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Earlier · {1}"
-          }
-        }
-      }
-    },
-    "assistant.area.group.elsewhere" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anderswo"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elsewhere"
+            "value" : "Earlier"
           }
         }
       }
@@ -1899,13 +1787,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für: {1}. Frag, was du sonst nachschlagen und herüberkopieren würdest."
+            "value" : "Frag, was du sonst nachschlagen und herüberkopieren würdest. Mit @ holst du ein Projekt, einen Kunden, einen Artikel, eine Mail oder eine Datei dazu, oder zieh es herein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For: {1}. Ask what you would otherwise look up and copy over."
+            "value" : "Ask what you would otherwise look up and copy over. Type @ to bring in a project, customer, item, mail or file, or drag it in."
           }
         }
       }
@@ -4630,6 +4518,150 @@
         }
       }
     },
+    "assistant.mention.contact" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact"
+          }
+        }
+      }
+    },
+    "assistant.mention.customer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customer"
+          }
+        }
+      }
+    },
+    "assistant.mention.dataset" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datensatz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dataset"
+          }
+        }
+      }
+    },
+    "assistant.mention.file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        }
+      }
+    },
+    "assistant.mention.item" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artikel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item"
+          }
+        }
+      }
+    },
+    "assistant.mention.mail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
+          }
+        }
+      }
+    },
+    "assistant.mention.note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "assistant.mention.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
+          }
+        }
+      }
+    },
+    "assistant.mention.remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Gespräch nehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from the conversation"
+          }
+        }
+      }
+    },
     "assistant.notes.created" : {
       "localizations" : {
         "de" : {
@@ -5602,6 +5634,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "(still empty)"
+          }
+        }
+      }
+    },
+    "assistant.prompt.mentions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Nutzer hat in diesem Gespräch auf diese Dinge gezeigt; sie sind gemeint, wenn er „das“, „hier“ oder „dazu“ sagt. Lies sie mit den passenden Werkzeugen nach, statt zu raten:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In this conversation the user has pointed at these things; they are meant when the user says \"this\", \"here\" or \"about it\". Look them up with the matching tools instead of guessing:"
           }
         }
       }
@@ -39566,13 +39614,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frage stellen …"
+            "value" : "Frage stellen … @ holt Projekt, Kunde, Datei"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask a question …"
+            "value" : "Ask a question … @ brings in project, customer, file"
           }
         }
       }

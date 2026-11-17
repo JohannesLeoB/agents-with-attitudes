@@ -1,3 +1,4 @@
+import Assistant
 import Chrome
 import Core
 import Design
@@ -25,13 +26,35 @@ extension AppSession {
             + foundStash(text) + foundSettings(tokens, texts)
     }
 
+    func dropped(_ data: Data) -> [Mention] {
+        let decoder = JSONDecoder()
+        if let payload = try? decoder.decode(ProjectDragPayload.self, from: data), payload.valid, let project = assembly.projects.project(payload.id) {
+            return [Mention(kind: .project, key: project.number.isEmpty ? project.id : project.number, name: project.title, detail: project.number)]
+        }
+        guard let payload = try? decoder.decode(ItemDragPayload.self, from: data), payload.isValid, let shelf = DatasetShelf.active,
+              let area = areas.shelves.first(where: { $0.value === shelf })?.key else { return [] }
+        return payload.positions.compactMap { position in
+            shelf.current.itemDetail(position: position).map { item in
+                Mention(kind: .item, key: area + "/" + shelf.dataset.id + "/" + String(position), name: item.name,
+                        detail: "#\(position) \u{00B7} " + shelf.dataset.name)
+            }
+        }
+    }
+
+    func mentionHits(_ text: String) async -> [Mention] {
+        guard !text.isEmpty else { return [] }
+        let quick = quickFind(text).compactMap(\.mention)
+        let slow = await slowFind(text).compactMap(\.mention)
+        return Mention.merged(quick, slow)
+    }
+
     func slowFind(_ text: String) async -> [FindHit] {
         let texts = Appearance(dark: false, still: true)
         let mails = await inbox.find(text, limit: Tokens.Count.findPerKind).map { found in
             let sender = inbox.party(found.summary)
             let name = sender.name.isEmpty ? sender.address : sender.name
             return FindHit(id: "mail." + found.id, kind: .mail, face: .letters(Initials.from(name)), title: found.summary.subject, meta: ProjectText.date(found.summary.receivedAt, appearance: texts),
-                           line: name) { [weak self] in
+                           line: name, mention: Mention(kind: .mail, key: found.id, name: found.summary.subject, detail: name)) { [weak self] in
                 guard let self else { return }
                 self.desk.select("mail")
                 Task { await self.inbox.show(found) }
@@ -57,7 +80,9 @@ extension AppSession {
         return projects.projects.filter { GlobalSearch.fits([$0.id, $0.number, $0.customer, $0.title, $0.name, $0.code], tokens) }
             .prefix(limit).map { project in
                 FindHit(id: "project." + project.id, kind: .project, face: .letters(Initials.from(project.title)), title: project.title,
-                        meta: project.number, line: ProjectText.subject(project)) { [weak self] in
+                        meta: project.number, line: ProjectText.subject(project),
+                        mention: Mention(kind: .project, key: project.number.isEmpty ? project.id : project.number, name: project.title,
+                                         detail: project.number)) { [weak self] in
                     self?.desk.select("projects")
                     projects.select(project.id)
                 }
@@ -74,7 +99,8 @@ extension AppSession {
         }
         return order.filter { GlobalSearch.fits([$0], tokens) }.prefix(limit).map { customer in
             FindHit(id: "customer." + customer, kind: .customer, face: .glyph(.building), title: customer,
-                    meta: texts.format("shell.find.projects", Format.number(counts[customer] ?? 0)), line: "") { [weak self] in
+                    meta: texts.format("shell.find.projects", Format.number(counts[customer] ?? 0)), line: "",
+                    mention: Mention(kind: .customer, key: customer, name: customer)) { [weak self] in
                 self?.desk.select("projects")
                 projects.query = customer
                 projects.searching = true
@@ -94,7 +120,8 @@ extension AppSession {
         return (own + directory).filter { GlobalSearch.fits([$0.name, $0.address], tokens) }.prefix(limit).map { person in
             let shown = person.name.isEmpty ? person.address : person.name
             return FindHit(id: "contact." + (person.id ?? person.address.lowercased()), kind: .contact, face: .letters(Initials.from(shown)), title: shown,
-                           meta: "", line: person.name.isEmpty ? "" : person.address) { [weak self] in
+                           meta: "", line: person.name.isEmpty ? "" : person.address,
+                           mention: Mention(kind: .contact, key: person.address.lowercased(), name: shown, detail: person.address)) { [weak self] in
                 guard let self else { return }
                 if let id = person.id { self.inbox.contacts.editing = id }
                 self.openSettingsCard(.section(.contacts))
@@ -116,7 +143,9 @@ extension AppSession {
     private func stashHit(_ found: StashFind, kind: FindKind, area: String, shelf: DatasetShelf) -> FindHit {
         let face: FindFace = found.file.map { .media($0) } ?? .glyph(.tag)
         return FindHit(id: kind.rawValue + "." + area + "/" + found.id, kind: kind, face: face, title: found.title, meta: found.meta,
-                       line: found.line) { [weak self] in
+                       line: found.line,
+                       mention: Mention(kind: kind == .media ? .file : .item, key: area + "/" + found.id, name: found.title,
+                                        detail: [found.meta, found.datasetName].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "))) { [weak self] in
             self?.desk.select(area)
             shelf.show(found)
         }
@@ -150,7 +179,8 @@ extension AppSession {
             let project = note.projectID.flatMap { projects.project($0) }
             return FindHit(id: "note." + note.id, kind: .note, face: .glyph(.docText), title: lines.first ?? note.body,
                            meta: ProjectText.date(note.updatedAt, appearance: texts),
-                           line: project?.title ?? lines.dropFirst().joined(separator: " ")) { [weak self] in
+                           line: project?.title ?? lines.dropFirst().joined(separator: " "),
+                           mention: Mention(kind: .note, key: note.id, name: lines.first ?? note.body, detail: project?.title ?? "")) { [weak self] in
                 guard let self else { return }
                 if let project {
                     self.desk.select("projects")

@@ -2848,6 +2848,46 @@
   "assistant.draws.library.empty": {
    "de": "Die Korpusbibliothek ist leer.",
    "en": "The cabinet library is empty."
+  },
+  "assistant.mention.project": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "assistant.mention.customer": {
+   "de": "Kunde",
+   "en": "Customer"
+  },
+  "assistant.mention.contact": {
+   "de": "Kontakt",
+   "en": "Contact"
+  },
+  "assistant.mention.item": {
+   "de": "Artikel",
+   "en": "Item"
+  },
+  "assistant.mention.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "assistant.mention.file": {
+   "de": "Datei",
+   "en": "File"
+  },
+  "assistant.mention.dataset": {
+   "de": "Datensatz",
+   "en": "Dataset"
+  },
+  "assistant.mention.note": {
+   "de": "Notiz",
+   "en": "Note"
+  },
+  "assistant.mention.remove": {
+   "de": "Aus dem Gespräch nehmen",
+   "en": "Remove from the conversation"
+  },
+  "assistant.prompt.mentions": {
+   "de": "Der Nutzer hat in diesem Gespräch auf diese Dinge gezeigt; sie sind gemeint, wenn er „das“, „hier“ oder „dazu“ sagt. Lies sie mit den passenden Werkzeugen nach, statt zu raten:",
+   "en": "In this conversation the user has pointed at these things; they are meant when the user says \"this\", \"here\" or \"about it\". Look them up with the matching tools instead of guessing:"
   }
  }
 }

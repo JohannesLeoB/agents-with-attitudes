@@ -150,7 +150,7 @@ public final class ConversationEngine {
                 tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
                 knowledge: privacy.shares(.catalogCalculation) ? context.knowledge : nil,
                 skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil, toolSearch: current,
-                waiting: registry.waiting),
+                waiting: registry.waiting, mentions: context.mentions),
             text: text)
         let definitions = allowedTools.map { ToolDefinition(tool: $0, text: text) }
         return Turn(
