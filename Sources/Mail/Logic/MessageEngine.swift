@@ -1,6 +1,5 @@
 import Core
 import CoreGraphics
-import CoreText
 import CryptoKit
 import Design
 import Foundation
@@ -251,9 +250,7 @@ public enum MessagePDF {
     }
 
     public static func render(text: String, page: CGSize, margin: CGFloat) -> Data? {
-        let font = CTFontCreateUIFontForLanguage(.system, Tokens.TextSize.body, nil)
-        let key = NSAttributedString.Key(rawValue: kCTFontAttributeName as String)
-        return render(NSAttributedString(string: text, attributes: font.map { [key: $0] }), page: page, margin: margin)
+        PagedPDF.render(text: text, size: Tokens.TextSize.body, page: page, margin: margin)
     }
 
     public static func html(template: String, message: OpenMessage) -> String {
@@ -286,24 +283,7 @@ public enum MessagePDF {
     }
 
     public static func render(_ string: NSAttributedString, page: CGSize, margin: CGFloat) -> Data? {
-        let data = NSMutableData()
-        guard let consumer = CGDataConsumer(data: data as CFMutableData) else { return nil }
-        var box = CGRect(origin: .zero, size: page)
-        guard let context = CGContext(consumer: consumer, mediaBox: &box, nil) else { return nil }
-        let setter = CTFramesetterCreateWithAttributedString(string)
-        let path = CGPath(rect: box.insetBy(dx: margin, dy: margin), transform: nil)
-        var start = 0
-        repeat {
-            context.beginPDFPage(nil)
-            let frame = CTFramesetterCreateFrame(setter, CFRange(location: start, length: 0), path, nil)
-            CTFrameDraw(frame, context)
-            context.endPDFPage()
-            let shown = CTFrameGetVisibleStringRange(frame).length
-            if shown == 0 { break }
-            start += shown
-        } while start < string.length
-        context.closePDF()
-        return data as Data
+        PagedPDF.render(string, page: page, margin: margin)
     }
 }
 
