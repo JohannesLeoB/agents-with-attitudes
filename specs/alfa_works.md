@@ -53,7 +53,5 @@ Leads und Projekte können aus einer Mail entstehen; wie, steht in [alfa_mails.m
 - „Zuletzt geändert“ durchläuft den ganzen Projektordner; ob das bei großen Ordnern in Google Drive trägt, zeigt der Gebrauch.
 - Werkzeuge an der Akte („Werkzeug öffnen“, etwa Aufmaß oder Moodboard) kommen, sobald es die Werkzeuge gibt.
 - Anlegen eines Kontakts aus Projekte wartet auf einen Kontakt-Stecker, der schreiben kann.
-- Werte der freien Formularfelder lassen sich noch nicht in der Akte eintragen; heute kommen sie nur aus der Datei für Angaben.
 - Phase und Art aus anderen Quellen (Tracker, ClickUp, Stash) braucht Stecker, die Angaben liefern; welcher führt, wenn zwei liefern.
-- Ordnen nach jedem Feld: Freitextfelder des Projektformulars, Datum angelegt, geändert und zuletzt geänderte Datei, Kunde; jeweils auf- und absteigend. Heute ordnet Projekte nach Nummer, Name, Datum, Art und von Hand.
 - Zwei Wurzeln für Projekte: der Ordner-Stecker liest einen lokalen Ordner, Mail und Assistent arbeiten mit der Drive-Wurzel. Beide stehen in der Karte Projektordner unter Einstellungen › Projekte. Welche führt und ob die andere ihr folgt.
