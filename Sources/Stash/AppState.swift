@@ -152,33 +152,11 @@ final class AppState {
     }
 
     static func message(for error: Error) -> String {
-        if let failure = error as? SourceFailure { return message(for: failure) }
         let text = "\(error)"
-        if text.contains("notConnected") { return "Die Quelle ist nicht verbunden. Zugang im Hub eintragen." }
         if text.contains("notAnArchive") { return "Die Datei ist kein lesbares ZIP-Archiv." }
         if text.contains("encrypted") || text.contains("zip64") || text.contains("unsupported(") { return "Dieses ZIP-Format wird nicht unterstützt (verschlüsselt, zip64 oder unbekannte Komprimierung)." }
         if text.contains("tooLarge") { return "Das Archiv ist zu groß oder enthält zu viele Dateien." }
         if text.contains("corrupt(") { return "Das Archiv ist beschädigt. Die Prüfsumme einer Datei stimmt nicht." }
-        if text.contains("insecureURL") { return "Die Projektadresse muss mit https:// beginnen." }
-        if text.contains("invalidTable") { return "Der Tabellenname der Quelle ist ungültig. Firmenwerte prüfen." }
-        if text.contains("http(401)") || text.contains("http(403)") || text.contains("rejected(401") || text.contains("rejected(403") {
-            return "Die Quelle hat den Zugang abgelehnt. Schlüssel im Hub prüfen."
-        }
-        if text.contains("http(404)") || text.contains("rejected(404") { return "Basis oder Tabelle der Quelle wurde nicht gefunden. Firmenwerte prüfen." }
-        if text.contains("http(429)") { return "Die Quelle begrenzt gerade die Anfragen. Später erneut versuchen." }
         return error.localizedDescription
-    }
-
-    nonisolated static func message(for failure: SourceFailure) -> String {
-        switch failure {
-        case .notConnected: "Die Quelle ist nicht verbunden. Zugang im Hub eintragen."
-        case .offline: "Keine Verbindung zur Quelle. Der Datensatz bleibt lokal benutzbar."
-        case .rateLimited(let seconds): "Die Quelle bremst die Anfragen. Nächster Versuch in \(seconds) s."
-        case .denied: "Die Quelle hat den Zugang abgelehnt. Schlüssel im Hub prüfen."
-        case .notFound: "Basis oder Tabelle der Quelle wurde nicht gefunden."
-        case .scopeMissing: "Dem Zugang fehlt das Recht, Basen und Tabellen aufzulisten. Basis von Hand eintragen."
-        case .unreadable(let detail): "Die Antwort der Quelle war nicht lesbar: \(detail)"
-        case .missingFiles(let count): "Anhänge nicht geladen: \(count). Später erneut versuchen; schon geladene bleiben liegen."
-        }
     }
 }

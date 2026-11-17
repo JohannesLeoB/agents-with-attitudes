@@ -67,7 +67,7 @@ struct EditorLane: View {
             .accessibilityValue(Text(verbatim: title))
             .animation(appearance.ease(Tokens.Duration.hover), value: hovering)
             Spacer(minLength: 0)
-            DrawsHeadTools(desk: desk, lane: .leading, name: appearance.string("app.draws"))
+            LaneTools(desk: desk, lane: .leading, name: appearance.string("app.draws"))
         }
     }
 

@@ -231,21 +231,7 @@ struct DeskLane: View {
         LaneHead(lane: lane) {
             if !(pane?.hidesTitle(lane) ?? false) { HeaderTitle(text: title.text(appearance)) }
             Spacer(minLength: 0)
-            tools
-        }
-    }
-
-    @ViewBuilder
-    private var tools: some View {
-        let open = desk.widths.all.filter { $0 > desk.measure.laneFolded }.count
-        let name = self.name.string(appearance)
-        if lane == .center {
-            let maxed = desk.laneMode(desk.currentID).maximized == .center
-            SymbolButton(help: maxed ? appearance.string("settings.account.back") : appearance.format("mail.grow.named", name),
-                         glyph: maxed ? .shrink : .expand, pressed: false) { desk.toggleMaximize(.center) }
-        }
-        if open > 1 {
-            SymbolButton(help: appearance.format("mail.fold.named", name), glyph: .minus, pressed: lane != .center) { desk.toggleFold(lane) }
+            LaneTools(desk: desk, lane: lane, name: name.string(appearance))
         }
     }
 }

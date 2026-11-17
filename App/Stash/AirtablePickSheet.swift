@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Design
 import Stash
 import SwiftUI
@@ -15,7 +16,7 @@ struct AirtablePickSheet: View {
     @State private var sheets: [SourceSheet] = []
     @State private var tableID: String?
     @State private var viewID: String?
-    @State private var cadence = DatasetCadence.manual
+    @State private var cadence = CadenceChoice.manual
     @State private var loadingSpaces = false
     @State private var loadingSheets = false
     @State private var sheetRequest = 0
@@ -114,7 +115,7 @@ struct AirtablePickSheet: View {
             }
             SettingsRow(label: appearance.text("stash.airtable.cadence"), line: false) {
                 ChoiceButton(label: appearance.text(cadence.key)) {
-                    DatasetCadence.allCases.map { option in
+                    DatasetLink.choices.map { option in
                         .row(MenuItem(id: option.rawValue, label: appearance.text(option.key), check: check(option == cadence)) {
                             cadence = option
                         })
@@ -207,19 +208,11 @@ struct AirtablePickSheet: View {
         guard let port, let sheet, let loadedSpace else { return }
         chosen = DatasetLink(kind: port.kind, inlet: port.inlet, space: loadedSpace,
                              spaceName: spaces.first { $0.id == loadedSpace }?.name ?? "",
-                             table: sheet.id, tableName: sheet.name, view: viewID, cadence: cadence.seconds)
+                             table: sheet.id, tableName: sheet.name, view: viewID, cadence: cadence.cadence)
     }
 
     private func message(_ error: any Error) -> String {
-        switch AirtableDatasetAdapter.failure(error) {
-        case .notConnected: appearance.string("stash.airtable.failure.notConnected")
-        case .offline: appearance.string("stash.airtable.failure.offline")
-        case .rateLimited(let seconds): appearance.format("stash.airtable.failure.rateLimited", String(seconds))
-        case .denied: appearance.string("stash.airtable.failure.denied")
-        case .notFound: appearance.string("stash.airtable.failure.notFound")
-        case .scopeMissing: appearance.string("stash.airtable.failure.scopeMissing")
-        case .unreadable(let detail): appearance.format("stash.airtable.failure.unreadable", detail)
-        case .missingFiles(let count): appearance.format("stash.airtable.failure.files", String(count))
-        }
+        let failure = AirtableDatasetAdapter.failure(error)
+        return appearance.format(failure.key, arguments: failure.arguments)
     }
 }

@@ -1,10 +1,6 @@
+import Core
 import Foundation
 import Hub
-
-public struct ProjectRootAccess: Sendable {
-    public let url: URL
-    let stop: @Sendable () -> Void
-}
 
 public struct FolderConnectorStore: Sendable {
     static let schemeKey = "projects.folder.scheme"
@@ -29,7 +25,7 @@ public struct FolderConnectorStore: Sendable {
     }
 
     public func choose(_ url: URL) throws -> Data {
-        let bookmark = try url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+        let bookmark = try FolderBookmarkStore.bookmark(for: url)
         try settings.store(bookmark, forKey: Self.rootKey)
         return bookmark
     }
@@ -38,14 +34,9 @@ public struct FolderConnectorStore: Sendable {
         try settings.remove(key: Self.rootKey)
     }
 
-    public func open(_ bookmark: Data) -> ProjectRootAccess? {
-        var stale = false
-        guard let url = try? URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale)
-        else { return nil }
-        let scoped = url.startAccessingSecurityScopedResource()
-        if stale, let renewed = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) {
-            try? settings.store(renewed, forKey: Self.rootKey)
-        }
-        return ProjectRootAccess(url: url) { if scoped { url.stopAccessingSecurityScopedResource() } }
+    public func open(_ bookmark: Data) -> URL? {
+        guard let folder = FolderBookmarkStore.open(bookmark) else { return nil }
+        if let renewed = folder.renewed { try? settings.store(renewed, forKey: Self.rootKey) }
+        return folder.url
     }
 }

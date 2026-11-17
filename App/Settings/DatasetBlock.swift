@@ -110,20 +110,14 @@ struct DatasetBlock: View {
 
     private var state: String {
         let status = shelf.status[dataset.id]
-        if case .idle(let last) = status, let last { return appearance.format("settings.datasets.link.last", Self.clock(last)) }
-        if let hint = status?.hint { return hint }
+        if case .idle(let last) = status, let last { return appearance.format("settings.datasets.link.last", SyncStatus.clock(last)) }
+        if let hint = status?.hint(appearance) { return hint }
         guard let last = shelf.stand(of: dataset.id).lastPull else { return appearance.string("settings.datasets.link.never") }
-        return appearance.format("settings.datasets.link.last", Self.clock(last))
+        return appearance.format("settings.datasets.link.last", SyncStatus.clock(last))
     }
 
     private func reveal(_ folder: URL) {
         let shown = FileManager.default.fileExists(atPath: folder.path) ? folder : folder.deletingLastPathComponent()
         NSWorkspace.shared.activateFileViewerSelecting([shown])
-    }
-
-    static func clock(_ date: Date) -> String {
-        Calendar.current.isDateInToday(date)
-            ? date.formatted(date: .omitted, time: .shortened)
-            : date.formatted(.dateTime.day().month(.twoDigits).hour().minute())
     }
 }

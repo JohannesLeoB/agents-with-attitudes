@@ -178,45 +178,14 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(store.load(), [])
         XCTAssertEqual(store.areasFolder.lastPathComponent, "areas")
         let records = [area("stash-1a2b3c4d", "stash", "Teppichlager"), AreaRecord.make(kind: "stash", title: "Seifen", existing: [])]
-        XCTAssertTrue(store.save(records))
+        store.save(records)
         XCTAssertEqual(AreaStore(folder: store.folder).load(), records)
-        XCTAssertTrue(store.save(Array(records.prefix(1))))
+        store.save(Array(records.prefix(1)))
         XCTAssertEqual(store.load(), Array(records.prefix(1)))
         let text = try String(contentsOf: store.url, encoding: .utf8)
         XCTAssertTrue(text.contains("\"created\" : \"2027-01-15T08:00:00Z\""))
         let names = try FileManager.default.contentsOfDirectory(atPath: store.folder.path)
         XCTAssertEqual(names, ["areas.json"])
-    }
-
-    func testAreaStoreBacksUpABrokenFileBeforeWriting() throws {
-        let folder = try temporaryFolder()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let store = AreaStore(folder: folder)
-        let broken = Data(#"{"areas":[{"id":"stash-1a2b3c4d","kind":"stash""#.utf8)
-        try broken.write(to: store.url)
-        XCTAssertEqual(store.load(), [])
-        XCTAssertEqual(try Data(contentsOf: store.url), broken)
-        let record = area("stash-5e6f7a8b", "stash", "Seifen")
-        XCTAssertTrue(store.save([record]))
-        XCTAssertEqual(store.load(), [record])
-        let backups = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("areas.json.kaputt-") }
-        XCTAssertEqual(backups.count, 1)
-        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(try XCTUnwrap(backups.first))), broken)
-    }
-
-    func testAreaStoreKeepsGoodRecordsAndBacksUpWhenOneRecordIsBroken() throws {
-        let folder = try temporaryFolder()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let store = AreaStore(folder: folder)
-        let mixed = Data(#"{"areas":[{"id":"stash-1a2b3c4d","kind":"stash","title":"Lager","mark":"L","created":"2027-01-15T08:00:00Z"},{"id":"stash-5e6f7a8b"}]}"#.utf8)
-        try mixed.write(to: store.url)
-        XCTAssertEqual(store.load().map(\.id), ["stash-1a2b3c4d"])
-        XCTAssertTrue(store.save(store.load()))
-        let backups = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("areas.json.kaputt-") }
-        XCTAssertEqual(backups.count, 1)
-        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(try XCTUnwrap(backups.first))), mixed)
-        XCTAssertTrue(store.save(store.load()))
-        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("areas.json.kaputt-") }.count, 1)
     }
 
     @MainActor

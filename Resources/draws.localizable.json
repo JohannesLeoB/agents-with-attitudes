@@ -101,6 +101,10 @@
    "de": "Fassung klonen",
    "en": "Clone edition"
   },
+  "draws.edition.cloud": {
+   "de": "in der Cloud, wird geladen",
+   "en": "in the cloud, loading"
+  },
   "draws.deck.menu": {
    "de": "Fassungen",
    "en": "Editions"

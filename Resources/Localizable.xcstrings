@@ -12055,6 +12055,22 @@
         }
       }
     },
+    "draws.edition.cloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in der Cloud, wird geladen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in the cloud, loading"
+          }
+        }
+      }
+    },
     "draws.edition.meta" : {
       "localizations" : {
         "de" : {
@@ -14793,6 +14809,38 @@
         }
       }
     },
+    "lane.fold.named" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} falten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold {1}"
+          }
+        }
+      }
+    },
+    "lane.grow.named" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} groß"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlarge {1}"
+          }
+        }
+      }
+    },
     "lane.handle.leading" : {
       "comment" : "roh",
       "localizations" : {
@@ -14840,6 +14888,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} pt"
+          }
+        }
+      }
+    },
+    "lane.shrink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
           }
         }
       }
@@ -16754,23 +16818,6 @@
         }
       }
     },
-    "mail.fold.named" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} falten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fold {1}"
-          }
-        }
-      }
-    },
     "mail.folder.outbox" : {
       "localizations" : {
         "de" : {
@@ -16911,23 +16958,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Underline"
-          }
-        }
-      }
-    },
-    "mail.grow.named" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} groß"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enlarge {1}"
           }
         }
       }
@@ -19989,6 +20019,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No projects in the project folder yet."
+          }
+        }
+      }
+    },
+    "projects.facts.cloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Angaben dieses Projekts liegen nur in der Cloud und werden geladen. Geändert wird erst, wenn sie da sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project's details are only in the cloud and are loading. Nothing changes until they are here."
           }
         }
       }
@@ -24308,13 +24354,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entfernen? Speicher und Bilder wandern in den Ordner „Entfernt“."
+            "value" : "Entfernen? Speicher und Bilder wandern in den Papierkorb."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove? Store and images move to the “Entfernt” folder."
+            "value" : "Remove? Store and images move to the Trash."
           }
         }
       }
@@ -30612,6 +30658,22 @@
         }
       }
     },
+    "stash.area.broken" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner dieses Bereichs lässt sich nicht öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This area’s folder can’t be opened."
+          }
+        }
+      }
+    },
     "stash.area.fromKassette" : {
       "localizations" : {
         "de" : {
@@ -30729,13 +30791,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bereich entfernen? Sein Ordner wandert beim nächsten Start nach „Entfernt“."
+            "value" : "Bereich entfernen? Sein Ordner wandert in den Papierkorb."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove area? Its folder moves to “Entfernt” on the next start."
+            "value" : "Remove area? Its folder moves to the Trash."
           }
         }
       }
@@ -30880,6 +30942,470 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show datasets · to check in {1}"
+          }
+        }
+      }
+    },
+    "stash.source.failure.denied" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Quelle hat den Zugang abgelehnt. Schlüssel unter Verbindungen prüfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source refused access. Check the key under Connections."
+          }
+        }
+      }
+    },
+    "stash.source.failure.files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhänge nicht geladen: {1}. Später erneut versuchen; schon geladene bleiben liegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachments not loaded: {1}. Try again later; loaded ones stay."
+          }
+        }
+      }
+    },
+    "stash.source.failure.notConnected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Quelle ist nicht verbunden. Zugang unter Verbindungen eintragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source isn’t connected. Add access under Connections."
+          }
+        }
+      }
+    },
+    "stash.source.failure.notFound" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis oder Tabelle der Quelle wurde nicht gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base or table of the source wasn’t found."
+          }
+        }
+      }
+    },
+    "stash.source.failure.offline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Verbindung zur Quelle. Der Datensatz bleibt lokal benutzbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection to the source. The dataset stays usable locally."
+          }
+        }
+      }
+    },
+    "stash.source.failure.rateLimited" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Quelle bremst die Anfragen. Nächster Versuch in {1} s."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source is slowing requests. Next try in {1} s."
+          }
+        }
+      }
+    },
+    "stash.source.failure.scopeMissing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis nicht erreichbar oder dem Schlüssel fehlt das Recht, Basen und Tabellen aufzulisten. Basis und Rechte des Schlüssels prüfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base not reachable, or the key lacks the right to list bases and tables. Check the base and the key’s rights."
+          }
+        }
+      }
+    },
+    "stash.source.failure.unapplied" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgleich fehlgeschlagen. Nichts wurde verändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync failed. Nothing was changed."
+          }
+        }
+      }
+    },
+    "stash.source.failure.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Antwort der Quelle war nicht lesbar: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source’s reply couldn’t be read: {1}"
+          }
+        }
+      }
+    },
+    "stash.sync.added" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} new"
+          }
+        }
+      }
+    },
+    "stash.sync.applied" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgeglichen {1}, rückgängig möglich: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced {1}, can be undone: {2}"
+          }
+        }
+      }
+    },
+    "stash.sync.back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} wieder da"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} back"
+          }
+        }
+      }
+    },
+    "stash.sync.changed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} changed"
+          }
+        }
+      }
+    },
+    "stash.sync.columns" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Spalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} columns"
+          }
+        }
+      }
+    },
+    "stash.sync.columns.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Spalte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 column"
+          }
+        }
+      }
+    },
+    "stash.sync.conflicts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Konflikte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} conflicts"
+          }
+        }
+      }
+    },
+    "stash.sync.conflicts.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Konflikt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 conflict"
+          }
+        }
+      }
+    },
+    "stash.sync.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgeglichen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced: {1}"
+          }
+        }
+      }
+    },
+    "stash.sync.gone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} removed"
+          }
+        }
+      }
+    },
+    "stash.sync.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "keine Änderungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no changes"
+          }
+        }
+      }
+    },
+    "stash.sync.offline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "offline seit {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "offline since {1}"
+          }
+        }
+      }
+    },
+    "stash.sync.pulling" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleiche ab …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing …"
+          }
+        }
+      }
+    },
+    "stash.sync.pulling.rows" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleiche ab … {1} Zeilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing … {1} rows"
+          }
+        }
+      }
+    },
+    "stash.sync.undone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgleich rückgängig gemacht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync undone"
+          }
+        }
+      }
+    },
+    "stash.sync.undone.kept" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgleich rückgängig gemacht. {1} Einträge wurden seither geändert und bleiben, wie sie sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync undone. {1} entries changed since and stay as they are."
+          }
+        }
+      }
+    },
+    "stash.sync.undone.kept.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgleich rückgängig gemacht. Pos {1} wurde seither geändert und bleibt, wie sie ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync undone. Pos {1} changed since and stays as it is."
+          }
+        }
+      }
+    },
+    "stash.sync.unloaded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Anhänge nicht geladen: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} attachments not loaded: {2}"
+          }
+        }
+      }
+    },
+    "stash.sync.unloaded.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Anhang nicht geladen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 attachment not loaded: {1}"
+          }
+        }
+      }
+    },
+    "stash.sync.waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle bremst, nächster Versuch {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source is slowing down, next try {1}"
           }
         }
       }

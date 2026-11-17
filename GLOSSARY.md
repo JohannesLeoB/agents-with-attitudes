@@ -78,7 +78,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_plans | unklar | – | – | Idee |
 | alfa_anything | Ablage für Material, kein Auftrag | – | Zweig `alfa_anything` | läuft |
 | alfa_pluto | iOS-Auskopplung | – | Pakete ohne AppKit; `Package.swift` nennt iOS | Idee |
-| alfa_earth | Dateiordner für die Dateien von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang. Im Finder sichtbar; keine eigene Ansicht | „Dateiordner“ | Lesezeichen über `FolderAccess` | Idee · [Spec](specs/alfa_earth.md) |
+| alfa_earth | Dateiordner für die Dateien von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang. Im Finder sichtbar; keine eigene Ansicht | „Dateiordner“ | Räume in `EarthFolderStore`; Lesezeichen für Ordner über `FolderBookmarkStore` | Idee · [Spec](specs/alfa_earth.md) |
 | alfa_can_inventory | Fähigkeit Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen. Kommt aus einem Pack | – | – | Idee · [Spec](specs/pack.md) |
 | alfa_alcatraz | eine Datei `.lic`: Schlüssel, Zugänge und Lizenz; die App legt sie in ihren Bereich im Schlüsselbund von macOS. Keine eigene Ansicht, kein eigener Tresor | „Schlüssel-Inventar“ (soll „alfa_alcatraz“) | `KeychainPort`, `KeychainStore` | läuft (Schlüsselbund), Idee (Karte) · [Spec](specs/alfa_alcatraz.md) |
 | alfa_os als Stecker | die App bietet ihre Datensätze, Kassetten und Packs als MCP-Server an, damit Claude-Werkzeuge mit ihnen arbeiten | – | – | Idee |
@@ -90,7 +90,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Stash, Tabelle | angeschlossene Tabelle | „DIY Stash“ | `Dataset` (heute `Stash…`) | im Bau |
 | Bauart | fertige Zusammenstellung aus Bausteinen, etwa „Stash“; Bereiche sind Instanzen davon. Bereiche, die der Nutzer anlegt, stehen hinter der Vorlage ihrer Bauart | Titel des Bereichs im Blobmenü | Feld `kind` in `Resources/apps.json`; Bereiche des Nutzers `AreaRecord`, `AreaStore` (areas.json in Application Support/alfa_os) | im Bau |
 | Datensatz | ganze Sammlung in einem Bereich, mit eigenem Speicher | Name im Stapel | `StashDataset`, `StashShelf` (soll `Dataset`) | im Bau |
-| Stapel | Wechsel unten links, wie die Konten in Mail | – | `CardDeck` in `Sources/Chrome` | im Bau |
+| Stapel | Wechsel unten links, wie die Konten in Mail; der Kopf ist die Aktion („Neue Mail“, „Neuer Artikel“, „Neue Fassung“), daneben steht, was gerade gilt | – | `CardDeck`, Kopf `DeckHead` in `Sources/Chrome` | im Bau |
 | Prüfen, roter Punkt | ein Datensatz hat Einträge zu prüfen oder einen ungesehenen Fehler beim Speichern; der Punkt steht am Kürzel im Stapel und geht weg, wenn nichts mehr zu prüfen ist oder der Datensatz geöffnet wurde | roter Punkt, „… zu prüfen“ | `DatasetSignal` | im Bau |
 | Artikel, Eintrag, Zeile | eine Zeile einer Tabelle | „Artikel“ | `Entry` (heute `Item`) | im Bau |
 | Spalte, Angabe | Feld einer Tabelle | Spaltenname | `Column` | im Bau |
@@ -115,7 +115,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Lead | Projekt vor dem Auftrag: ohne Nummer und Ordnerbaum, im Ordner für Leads (Einstellung des Ordner-Steckers). „Zum Projekt machen“ gibt ihm Nummer und Baum | „Leads“, „Neuer Lead“, „Zum Projekt machen“ | `ProjectFacts.lead`, `ProjectStart.lead`, `FolderBundlePort.promote` | im Bau |
 | Nachtrag | eigenes Projekt mit Nummer und Ordner, das sich merkt, zu welchem Projekt es gehört | „Nachtrag anlegen“, „Nachtrag zu“ | `ProjectFacts.supplementTo`, `ProjectStart.supplement` | im Bau |
 | Projektformular | Firmenvorgabe für die Akte: Abschnitte mit Feldern, die an- und ausgeschaltet werden, dazu Phasen, Arten, was angelegt werden kann und die Ordnung der Liste | Einstellungen › Firma › Projekte | `ProjectForm`, `ProjectFormState`, Vorbelegung `Resources/project_form.json` | im Bau |
-| Verknüpfung | gespeicherte Einrichtung Datensatz ↔ Quelle: Verbindung, Basis, Tabelle, Ansicht, Takt; der Stand des letzten Abgleichs liegt daneben | Quelle und Takt in der Karte „Datensätze“ | `DatasetLink`; Stand `SyncStand` in `Abgleich/<id>/stand.json` | im Bau |
+| Verknüpfung | gespeicherte Einrichtung Datensatz ↔ Quelle: Verbindung, Basis, Tabelle, Ansicht, Takt; der Stand des letzten Abgleichs liegt daneben | Quelle und Takt in der Karte „Datensätze“ | `DatasetLink`; Takt `Cadence`, `CadenceChoice`, `CadenceClock` in `Sources/Core`, wie bei den Verbindungen; Stand `SyncStand` in `Abgleich/<id>/stand.json` | im Bau |
 | Abgleich, Abgleich-Plan | Vorschau, was ein Abgleich ändert (neu, geändert, entfernt), vor dem Übernehmen; Rückgängig möglich. Die Quelle führt, zurückgeschrieben wird nichts | „Abgleich ansehen …“, „Jetzt abgleichen“ | `SyncPlan`, `SyncPlanEngine`, `SourceSyncStore` | im Bau |
 | was ein Anschluss liefert | Mail, Kalender, Kontakte … | – | `Capability` | läuft |
 | Technik eines Anbieters | – | – | Ordner `Adapter` | läuft |
@@ -123,7 +123,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Beipackzettel, Quellprofil | gespeicherte Zuordnung einer Quelle, als Daten | – | `Mapping` | Idee |
 | Kassette | ZIP aus Daten, Bildern und Beipackzettel | – | – | Idee · [Spec](specs/kassette.md) |
 | Zuordnungs-Assistent | führt eine Quelle ohne Beipackzettel Schritt für Schritt in einen neuen Datensatz und schreibt den Beipackzettel | „Neuer Datensatz aus Quelle“ | – | im Bau · [Spec](specs/kassette.md) |
-| Sicherheitspunkt | Zeichen an einer Zuordnung oder einem Wert: sicher, wahrscheinlich, geraten | Punkt | – | im Bau · [Spec](specs/herkunft.md) |
+| Sicherheitspunkt | Zeichen an einer Zuordnung oder einem Wert: sicher, wahrscheinlich, geraten; am Wert aus einer Quelle: unverändert = sicher, hier geändert = wahrscheinlich | Punkt | `CertaintyDot` in `Sources/Chrome` | im Bau · [Spec](specs/herkunft.md) |
 | Herkunft | woher ein Wert kommt, wie sicher er ist und mit welchem Spielraum | – | `originJSON` am Eintrag, `OriginEngine` | im Bau · [Spec](specs/herkunft.md) |
 | Stecker-Fragebogen | feste Fragen an die Haus-KI eines Anbieters vor jedem neuen Stecker oder Pack | – | – | Idee · [Spec](specs/stecker_fragebogen.md) |
 | Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen; je Datensatz eingeschaltet | „Pack“ | `Pack`, `PackInfo`, `PackStore`; Feld `packs` am `StashDataset` | im Bau · [Spec](specs/pack.md) |

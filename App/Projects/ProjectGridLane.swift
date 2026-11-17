@@ -28,19 +28,13 @@ struct ProjectGridLane: View {
 
     private var head: some View {
         let name = appearance.string(projects.category.key)
-        let open = desk.widths.all.filter { $0 > desk.measure.laneFolded }.count
-        let maxed = desk.laneMode(desk.currentID).maximized == .center
         return LaneHead(lane: .center) {
             HeaderTitle(text: Text(verbatim: name))
             if !projects.visible.isEmpty { Counter(value: Format.number(projects.visible.count)) }
             Spacer(minLength: 0)
             SymbolButton(help: appearance.string("projects.order"), glyph: .list, pressed: false) { arrangeMenu() }
                 .background(AnchorMarker(box: arrange))
-            SymbolButton(help: maxed ? appearance.string("settings.account.back") : appearance.format("mail.grow.named", name),
-                         glyph: maxed ? .shrink : .expand, pressed: false) { desk.toggleMaximize(.center) }
-            if open > 1 {
-                SymbolButton(help: appearance.format("mail.fold.named", name), glyph: .minus, pressed: false) { desk.toggleFold(.center) }
-            }
+            LaneTools(desk: desk, lane: .center, name: name)
         }
     }
 

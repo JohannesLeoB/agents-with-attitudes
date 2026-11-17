@@ -18,6 +18,7 @@ public enum RootNameParser {
     enum Piece: Equatable {
         case literal(String)
         case part(RootNamePart)
+        case serial(width: Int)
     }
 
     static let fence = CharacterSet(charactersIn: "<>").union(.whitespacesAndNewlines)
@@ -31,8 +32,14 @@ public enum RootNameParser {
             if let part = RootNamePart.allCases.first(where: { rest.hasPrefix($0.rawValue) }) {
                 if !literal.isEmpty { pieces.append(.literal(literal)) }
                 literal = ""
-                pieces.append(.part(part))
-                rest = rest.dropFirst(part.rawValue.count)
+                if part == .serial, let mark = part.rawValue.first {
+                    let width = rest.prefix { $0 == mark }.count
+                    pieces.append(.serial(width: width))
+                    rest = rest.dropFirst(width)
+                } else {
+                    pieces.append(.part(part))
+                    rest = rest.dropFirst(part.rawValue.count)
+                }
             } else {
                 literal.append(rest.removeFirst())
             }
@@ -43,7 +50,7 @@ public enum RootNameParser {
 
     public static func numbered(_ pattern: String) -> Bool {
         let parts = pieces(pattern)
-        return parts.contains(.part(.year)) && parts.contains(.part(.serial))
+        return parts.contains(.part(.year)) && parts.contains { if case .serial = $0 { true } else { false } }
     }
 
     static let leadingNumber = "^(\\d{4})[\\s_.-]+(\\d+)"
@@ -61,12 +68,15 @@ public enum RootNameParser {
 
     public static func parse(_ name: String, pattern: String) -> RootName? {
         let parts = pieces(pattern)
-        guard parts.contains(where: { if case .part = $0 { true } else { false } }) else { return nil }
+        guard parts.contains(where: { if case .literal = $0 { false } else { true } }) else { return nil }
         var expression = "^"
         var order: [RootNamePart] = []
         for piece in parts {
             switch piece {
             case .literal(let text): expression += NSRegularExpression.escapedPattern(for: text)
+            case .serial:
+                order.append(.serial)
+                expression += "(\\d+)"
             case .part(let part):
                 order.append(part)
                 switch part {
@@ -93,7 +103,8 @@ public enum RootNameParser {
             switch piece {
             case .literal(let text): text
             case .part(.year): String(year)
-            case .part(.serial): number(serial)
+            case .part(.serial): number(serial, width: RootNamePart.serial.rawValue.count)
+            case .serial(let width): number(serial, width: width)
             case .part(.customer): clean(customer)
             case .part(.code): clean(code)
             }
@@ -102,12 +113,11 @@ public enum RootNameParser {
     }
 
     public static func id(year: Int, serial: Int) -> String {
-        String(year) + "-" + number(serial)
+        String(year) + "-" + number(serial, width: RootNamePart.serial.rawValue.count)
     }
 
-    static func number(_ serial: Int) -> String {
+    static func number(_ serial: Int, width: Int) -> String {
         let digits = String(serial)
-        let width = RootNamePart.serial.rawValue.count
         return String(repeating: "0", count: max(0, width - digits.count)) + digits
     }
 

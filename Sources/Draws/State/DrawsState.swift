@@ -10,6 +10,7 @@ public final class DrawsState {
     public let projects: ProjectsState
     public private(set) var projectID: String?
     public private(set) var editions: [Edition] = []
+    public private(set) var clouded: [String] = []
     public private(set) var currentID: String?
     public var editor: EditorKind = .configurator
     public var tool: CanvasMode = .select
@@ -19,7 +20,9 @@ public final class DrawsState {
     public private(set) var surveyChanged = false
     public private(set) var failure: ProjectFailure?
     @ObservationIgnored private let port: @MainActor () -> (any FolderBundlePort)?
+    @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
+    @ObservationIgnored private var fetching: Task<Void, Never>?
     @ObservationIgnored private var taken: Set<String> = []
     @ObservationIgnored private var writing: [String: Task<Void, Never>] = [:]
 
@@ -31,7 +34,7 @@ public final class DrawsState {
         currentID = first.id
     }
 
-    public var project: Project? { projectID.flatMap { projects.project($0) } }
+    public var project: Project? { projectID.flatMap { projects.project($0) } ?? held }
 
     public var current: Edition? { editions.first { $0.id == currentID } }
 
@@ -72,13 +75,16 @@ public final class DrawsState {
     public func choose(project id: String?) {
         guard id != projectID else { return }
         projectID = id
+        held = id.flatMap { projects.project($0) }
         load()
     }
 
     public func load() {
         loading?.cancel()
+        fetching?.cancel()
         selectedSegment = 0
         taken = []
+        clouded = []
         guard let project, let port = port() else {
             let first = Edition(letter: EditionEngine.nextLetter(taken: []))
             editions = [first]
@@ -90,18 +96,30 @@ public final class DrawsState {
         loading = Task { [weak self] in
             var found: [Edition] = []
             var letters: Set<String> = []
+            var cloud: [ProjectNode] = []
             let files = (try? await port.entries(at: EditionEngine.folder, in: project)) ?? []
             for file in files where file.url.pathExtension == "json" && !file.folder {
                 letters.insert(EditionEngine.letter(file.path))
+                if file.cloud {
+                    cloud.append(file)
+                    continue
+                }
                 guard let data = try? await port.read(file.path, in: project),
                       let edition = try? JSONDecoder().decode(Edition.self, from: data) else { continue }
                 found.append(edition)
             }
             guard let self, !Task.isCancelled, self.projectID == project.id else { return }
             self.taken = letters
-            if found.isEmpty { found = [Edition(letter: EditionEngine.nextLetter(taken: letters))] }
+            self.clouded = cloud.map { EditionEngine.letter($0.path) }.sorted()
+            if found.isEmpty && cloud.isEmpty { found = [Edition(letter: EditionEngine.nextLetter(taken: letters))] }
             self.editions = EditionEngine.sorted(found)
             self.currentID = self.editions.last?.id
+            guard !cloud.isEmpty else { return }
+            self.fetching = Task { [weak self] in
+                for file in cloud { await port.download(file.path, in: project) }
+                guard let self, !Task.isCancelled, self.projectID == project.id else { return }
+                self.load()
+            }
         }
     }
 
@@ -172,7 +190,12 @@ public final class DrawsState {
     }
 
     private func store(_ edition: Edition) {
-        guard let project, let port = port(), let data = try? JSONEncoder().encode(edition) else { return }
+        guard projectID != nil else { return }
+        guard let project, let port = port() else {
+            failure = .noRoot
+            return
+        }
+        guard let data = try? JSONEncoder().encode(edition) else { return }
         let previous = writing[edition.letter]
         writing[edition.letter] = Task { [weak self] in
             await previous?.value

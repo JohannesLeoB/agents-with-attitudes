@@ -28,7 +28,7 @@ struct InspectorLane: View {
                     .designText(\.inkTertiary, size: Tokens.TextSize.small)
                     .monospacedDigit()
                 Spacer(minLength: 0)
-                DrawsHeadTools(desk: desk, lane: .trailing, name: appearance.string("draws.layers"))
+                LaneTools(desk: desk, lane: .trailing, name: appearance.string("draws.layers"))
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {

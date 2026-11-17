@@ -16,8 +16,7 @@ struct Pack: Equatable, Sendable {
 
     var info: PackInfo {
         PackInfo(id: id, title: title, version: version, fields: fields.count, rules: checks.count, unreadable: unreadable,
-                 vehicles: usableVehicles, hasKnowledge: file(knowledgeFile).map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
-                 folder: folder)
+                 vehicles: usableVehicles, folder: folder)
     }
 
     var usableVehicles: [String] {
@@ -74,16 +73,7 @@ public struct PackInfo: Identifiable, Equatable, Sendable {
     public let rules: Int
     public let unreadable: [String]
     public let vehicles: [String]
-    public let hasKnowledge: Bool
     public let folder: URL
-}
-
-public struct DatasetSource: Equatable, Sendable {
-    public let name: String
-    public let table: String
-    public let columns: Int
-    public let pack: String?
-    public let read: Date?
 }
 
 public struct PackKnowledgeText: Equatable, Sendable {

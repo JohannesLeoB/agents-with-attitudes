@@ -28,11 +28,4 @@ enum PackOrderStore {
         }
         return nil
     }
-
-    static func load(_ id: String, in root: URL) -> PackOrder? {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        guard let data = try? Data(contentsOf: folder(in: root).appendingPathComponent(id + ".json")) else { return nil }
-        return try? decoder.decode(PackOrder.self, from: data)
-    }
 }

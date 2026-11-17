@@ -83,7 +83,7 @@ extension StashShelf {
               let mapping = SourceImportStore.loadProfile(dataset, root: space.root) else { return nil }
         let file = folders(for: dataset).profile
         let read = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date
-        return DatasetSource(name: mapping.source, table: mapping.table, columns: mapping.columns.count, pack: mapping.pack, read: read)
+        return DatasetSource(name: mapping.source, table: mapping.table, columns: mapping.columns.count, read: read)
     }
 
     public func profile(of id: String) -> SourceMapping? {

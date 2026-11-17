@@ -138,7 +138,6 @@ struct MessageLane: View {
 
     @ViewBuilder
     private func laneTools(width: Double) -> some View {
-        let open = desk.widths.all.filter { $0 > desk.measure.laneFolded }.count
         let maxed = desk.laneMode(desk.currentID).maximized == .center
         let tilesShown = inbox.offersTiles && (width >= SheetValues.tilesBreakpoint || inbox.tiles)
         if tilesShown {
@@ -147,17 +146,7 @@ struct MessageLane: View {
                 inbox.toggleTiles()
             }
         }
-        if !(width < SheetValues.tilesBreakpoint && inbox.tiles && !maxed) {
-            SymbolButton(help: maxed ? appearance.string("settings.account.back") : appearance.format("mail.grow.named", title),
-                         glyph: maxed ? .shrink : .expand, hover: .none, pressed: false) {
-                desk.toggleMaximize(.center)
-            }
-        }
-        if open > 1 {
-            SymbolButton(help: appearance.format("mail.fold.named", title), glyph: .minus, hover: .none, pressed: false) {
-                desk.toggleFold(.center)
-            }
-        }
+        LaneTools(desk: desk, lane: .center, name: title, grows: !(width < SheetValues.tilesBreakpoint && inbox.tiles && !maxed), hover: .none)
     }
 
     private var searchField: some View {

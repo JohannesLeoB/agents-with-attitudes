@@ -1,3 +1,4 @@
+import Chrome
 import SwiftUI
 
 struct Badge: View {
@@ -109,12 +110,7 @@ struct InfoRow: View {
                 Text(value).font(.alfaBody).foregroundStyle(Tok.C.ink).textSelection(.enabled)
                 Spacer(minLength: 0)
                 if let origin {
-                    Circle()
-                        .strokeBorder(Tok.C.ink3, lineWidth: 1)
-                        .background(Circle().fill(origin.locallyChanged ? Color.clear : Tok.C.ink3))
-                        .frame(width: 6, height: 6)
-                        .help(origin.text)
-                        .accessibilityLabel(origin.text)
+                    CertaintyDot(level: origin.locallyChanged ? .likely : .sure, label: Text(verbatim: origin.text))
                 }
             }
         }

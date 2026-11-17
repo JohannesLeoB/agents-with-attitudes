@@ -12,46 +12,14 @@ public struct AreaStore: Sendable {
     public var areasFolder: URL { folder.appendingPathComponent("areas", isDirectory: true) }
 
     public func load() -> [AreaRecord] {
-        read()?.areas.compactMap(\.record) ?? []
+        guard let data = try? Data(contentsOf: url) else { return [] }
+        return (try? Self.decoder.decode(Book.self, from: data))?.areas ?? []
     }
 
-    @discardableResult
-    public func save(_ records: [AreaRecord]) -> Bool {
-        write(Book(areas: records.map(Slot.init)))
-    }
-
-    private func read() -> Book? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        return try? Self.decoder.decode(Book.self, from: data)
-    }
-
-    private var intact: Bool {
-        guard FileManager.default.fileExists(atPath: url.path) else { return true }
-        guard let book = read() else { return false }
-        return book.areas.allSatisfy { $0.record != nil }
-    }
-
-    private func write(_ book: Book) -> Bool {
-        guard intact || backUp() else { return false }
-        guard let data = try? Self.encoder.encode(book) else { return false }
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try data.write(to: url, options: .atomic)
-            return true
-        } catch {
-            return false
-        }
-    }
-
-    private func backUp() -> Bool {
-        let stamp = String(Int(Date().timeIntervalSince1970))
-        var target = folder.appendingPathComponent("areas.json.kaputt-" + stamp)
-        var round = 1
-        while FileManager.default.fileExists(atPath: target.path) {
-            round += 1
-            target = folder.appendingPathComponent("areas.json.kaputt-" + stamp + "-" + String(round))
-        }
-        return (try? FileManager.default.copyItem(at: url, to: target)) != nil
+    public func save(_ records: [AreaRecord]) {
+        guard let data = try? Self.encoder.encode(Book(areas: records)) else { return }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? data.write(to: url, options: .atomic)
     }
 
     private static var encoder: JSONEncoder {
@@ -68,22 +36,6 @@ public struct AreaStore: Sendable {
     }
 
     private struct Book: Codable {
-        let areas: [Slot]
-    }
-
-    private struct Slot: Codable {
-        let record: AreaRecord?
-
-        init(_ record: AreaRecord) {
-            self.record = record
-        }
-
-        init(from decoder: Decoder) throws {
-            record = try? AreaRecord(from: decoder)
-        }
-
-        func encode(to encoder: Encoder) throws {
-            try record?.encode(to: encoder)
-        }
+        let areas: [AreaRecord]
     }
 }

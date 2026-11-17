@@ -6,8 +6,9 @@ public struct DeckEntry: Identifiable, Equatable, Sendable {
     public let alert: Bool
     public let alertHint: String
     public let menuTitle: String
+    public let faint: Bool
 
-    public init(id: String, mark: String, name: String, help: String, alert: Bool, alertHint: String, menuTitle: String) {
+    public init(id: String, mark: String, name: String, help: String, alert: Bool, alertHint: String, menuTitle: String, faint: Bool = false) {
         self.id = id
         self.mark = mark
         self.name = name
@@ -15,5 +16,6 @@ public struct DeckEntry: Identifiable, Equatable, Sendable {
         self.alert = alert
         self.alertHint = alertHint
         self.menuTitle = menuTitle
+        self.faint = faint
     }
 }

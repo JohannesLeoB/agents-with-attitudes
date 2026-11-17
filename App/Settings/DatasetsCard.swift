@@ -9,7 +9,7 @@ struct DatasetsCard: View {
     @Environment(\.appearance) private var appearance
     let areas: AreaBoard
     let state: SettingsState
-    @State private var kassetteURLs: [URL]?
+    @State private var cassetteURLs: [URL]?
 
     private var packs: [PackInfo] {
         areas.ids.lazy.compactMap { areas.shelves[$0]?.installedPacks }.first ?? []
@@ -23,21 +23,29 @@ struct DatasetsCard: View {
                     if let shelf = areas.shelves[id] {
                         AreaSection(areas: areas, state: state, id: id, shelf: shelf, packs: packs)
                             .id(id)
+                    } else {
+                        VStack(spacing: 0) {
+                            CardHero(title: areas.title(id) ?? "", sub: appearance.text("stash.area.broken"), mark: areas.mark(id))
+                            SettingsRow(label: Text(verbatim: areas.title(id) ?? "")) {
+                                AreaRemovePill(areas: areas, id: id)
+                            }
+                        }
+                        .id(id)
                     }
                 }
                 PackBlock(packs: packs)
                 HStack {
                     Spacer(minLength: 0)
                     TextButton(label: appearance.text("stash.area.fromKassette"), kind: .neutral) {
-                        kassetteURLs = SourceSetupView.pick(folder: "Kassetten", title: appearance.string("stash.area.fromKassette.title"))
+                        cassetteURLs = SourceSetupView.pick(folder: EarthFolderStore.cassettes, title: appearance.string("stash.area.fromKassette.title"))
                     }
                     TextButton(label: appearance.text("stash.area.new"), kind: .neutral) {
                         areas.create(title: areas.freeTitle(appearance.string("stash.area.newTitle")))
                     }
                 }
-                .sheet(isPresented: Binding(get: { kassetteURLs != nil }, set: { if !$0 { kassetteURLs = nil } })) {
-                    SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: kassetteURLs ?? [],
-                                    commit: { areas.create(from: $0, table: $1, mapping: $2, name: $3)?.result }) { kassetteURLs = nil }
+                .sheet(isPresented: Binding(get: { cassetteURLs != nil }, set: { if !$0 { cassetteURLs = nil } })) {
+                    SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: cassetteURLs ?? [],
+                                    commit: { areas.create(from: $0, table: $1, mapping: $2, name: $3)?.result }) { cassetteURLs = nil }
                 }
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
                 .padding(.vertical, CGFloat(Tokens.Spacing.step12))
@@ -76,16 +84,7 @@ struct AreaSection: View {
                     draft = title
                 }
                 if areas.removable(id) {
-                    ConfirmPill(
-                        label: appearance.text("stash.area.remove"),
-                        question: appearance.text("stash.area.remove.question"),
-                        yes: appearance.text("stash.area.remove"),
-                        no: appearance.text("confirm.no"),
-                        holdHint: Text(verbatim: appearance.format("settings.confirm.hold", appearance.string("stash.area.remove"))),
-                        showsProgress: false,
-                        onYes: { areas.remove(id) }
-                    )
-                    .rowPill()
+                    AreaRemovePill(areas: areas, id: id)
                 }
             }
             BlockHead(key: "settings.datasets.head")
@@ -126,6 +125,25 @@ struct AreaSection: View {
     }
 }
 
+struct AreaRemovePill: View {
+    @Environment(\.appearance) private var appearance
+    let areas: AreaBoard
+    let id: String
+
+    var body: some View {
+        ConfirmPill(
+            label: appearance.text("stash.area.remove"),
+            question: appearance.text("stash.area.remove.question"),
+            yes: appearance.text("stash.area.remove"),
+            no: appearance.text("confirm.no"),
+            holdHint: Text(verbatim: appearance.format("settings.confirm.hold", appearance.string("stash.area.remove"))),
+            showsProgress: false,
+            onYes: { areas.remove(id) }
+        )
+        .rowPill()
+    }
+}
+
 struct DatasetLinkRows: View {
     @Environment(\.appearance) private var appearance
     let shelf: StashShelf
@@ -137,15 +155,15 @@ struct DatasetLinkRows: View {
 
     var body: some View {
         SettingsRow(label: appearance.text("settings.datasets.link.cadence")) {
-            ChoiceButton(label: Text(verbatim: DatasetCadence.title(link.cadence, in: appearance))) {
-                DatasetCadence.allCases.map { option in
+            ChoiceButton(label: appearance.text((CadenceChoice(link.cadence) ?? .manual).key)) {
+                DatasetLink.choices.map { option in
                     .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
-                                  check: option.seconds == link.cadence ? appearance.text(SettingsKeys.menuCheck) : nil) {
-                        shelf.setCadence(id, seconds: option.seconds)
+                                  check: option.cadence == link.cadence ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                        shelf.setCadence(id, option.cadence)
                     })
                 }
             }
-            TextButton(label: appearance.text(pulling ? "settings.link.working" : "settings.sync.now"), kind: .neutral) {
+            TextButton(label: appearance.text(pulling ? "settings.link.working" : "settings.sync.now"), kind: .neutral, disabled: pulling) {
                 Task { await shelf.pull(id) }
             }
             TextButton(label: appearance.text("settings.datasets.link.open"), kind: .neutral) { reviewing = true }

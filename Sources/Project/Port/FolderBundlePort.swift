@@ -11,4 +11,6 @@ public protocol FolderBundlePort: ProjectConnectorPort {
     func entries(at path: String, in project: Project) async throws -> [ProjectNode]
     func read(_ path: String, in project: Project) async throws -> Data?
     func write(_ data: Data, to path: String, in project: Project) async throws
+    func download(_ path: String, in project: Project) async
+    func downloadFacts(of project: Project) async
 }

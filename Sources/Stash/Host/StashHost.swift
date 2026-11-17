@@ -1,4 +1,5 @@
 import AppKit
+import Chrome
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
@@ -85,6 +86,7 @@ public final class StashHost {
 }
 
 struct StashLeading: View {
+    @Environment(\.appearance) private var appearance
     @Environment(\.modelContext) private var context
     @Environment(AppState.self) private var app
     @Query(sort: \Item.position) private var items: [Item]
@@ -158,7 +160,7 @@ struct StashLeading: View {
     private var pulling: Bool { app.shelf?.status[app.datasetID]?.isPulling ?? false }
 
     private func syncHelp(_ link: DatasetLink) -> String {
-        if let hint = app.shelf?.status[app.datasetID]?.hint, pulling { return hint }
+        if let hint = app.shelf?.status[app.datasetID]?.hint(appearance), pulling { return hint }
         return "Abgleich mit \(link.tableName.isEmpty ? link.kindTitle : link.tableName) \u{2026}"
     }
 

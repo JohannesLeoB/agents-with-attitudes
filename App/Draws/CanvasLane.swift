@@ -57,7 +57,7 @@ struct CanvasLane: View {
                 .designText(\.inkTertiary, size: Tokens.TextSize.small)
                 .monospacedDigit()
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            DrawsHeadTools(desk: desk, lane: .center, name: name)
+            LaneTools(desk: desk, lane: .center, name: name)
         }
     }
 

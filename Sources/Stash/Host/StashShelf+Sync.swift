@@ -1,3 +1,5 @@
+import Chrome
+import Core
 import Foundation
 import SwiftData
 
@@ -22,8 +24,6 @@ extension StashShelf {
         return !SourceSyncStore.snapshots(in: SourceSyncStore.folder(for: dataset, in: space.root)).isEmpty
     }
 
-    public var ticking: [String] { clocks.keys.sorted() }
-
     public func create(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, name: String,
                        link: DatasetLink?) -> SourceResult? {
         guard let link else { return create(from: inventory, table: table, mapping: mapping, name: name) }
@@ -46,12 +46,12 @@ extension StashShelf {
         datasets[index].link = link
         store.save(datasets)
         hosts[id]?.app.link = link
-        if previous?.cadence != link.cadence || clocks[id] == nil { startClock(id) }
+        if previous?.cadence != link.cadence { startClock(id) }
     }
 
-    public func setCadence(_ id: String, seconds: Int) {
+    public func setCadence(_ id: String, _ cadence: Cadence) {
         guard var link = link(of: id) else { return }
-        link.cadence = seconds
+        link.cadence = cadence
         setLink(id, link)
     }
 
@@ -62,9 +62,10 @@ extension StashShelf {
     }
 
     public func pull(_ id: String, manual: Bool = true) async {
-        guard let dataset = datasets.first(where: { $0.id == id }), let link = dataset.link else { return }
+        guard let dataset = datasets.first(where: { $0.id == id }), let link = dataset.link, clock.begin(id) else { return }
+        defer { clock.end(id) }
         guard let port = port(for: link) else {
-            status[id] = .failed(AppState.message(for: SourceFailure.notConnected), at: Date())
+            status[id] = .failed(.notConnected, at: Date())
             return
         }
         let folder = SourceSyncStore.folder(for: dataset, in: space.root)
@@ -104,7 +105,7 @@ extension StashShelf {
             }
             prepared[id] = PreparedSync(plan: plan, files: files, link: link)
             status[id] = .ready(plan.summary)
-            if !manual, link.autoApply, plan.isSafe { apply(id) }
+            if !manual, link.autoApply, plan.isSafe, plan.automatic { apply(id) }
         } catch {
             if Task.isCancelled || error is CancellationError {
                 status[id] = previous
@@ -113,7 +114,8 @@ extension StashShelf {
             switch error as? SourceFailure {
             case .offline: status[id] = .offline(since: offline ?? Date())
             case .rateLimited(let seconds): status[id] = .waiting(until: Date().addingTimeInterval(TimeInterval(seconds)))
-            default: status[id] = .failed(AppState.message(for: error), at: Date())
+            case let failure?: status[id] = .failed(failure, at: Date())
+            case nil: status[id] = .failed(.unreadable(error.localizedDescription), at: Date())
             }
         }
     }
@@ -141,7 +143,7 @@ extension StashShelf {
         guard let receipt = SourceSyncStore.apply(ready.plan, choices: choices, link: ready.link, images: folders.images,
                                                   attachments: folders.attachments, folder: SourceSyncStore.folder(for: dataset, in: space.root),
                                                   files: ready.files, context: host.context) else {
-            status[id] = .failed("Abgleich fehlgeschlagen. Nichts wurde verändert.", at: Date())
+            status[id] = .failed(.unapplied, at: Date())
             return false
         }
         SourceImportStore.saveProfile(ready.plan.mapping, dataset: dataset, root: space.root)
@@ -150,7 +152,7 @@ extension StashShelf {
         prepared[id] = nil
         if id == currentID, Self.active === self {
             status[id] = .idle(last: ready.plan.fetched)
-            host.app.notify("Abgeglichen: " + receipt.summary.text) { [weak self] in self?.undo(id) }
+            host.app.notify(texts.format("stash.sync.done", receipt.summary.text(texts))) { [weak self] in self?.undo(id, snapshot: receipt.file) }
         } else {
             status[id] = .applied(receipt.summary, at: receipt.at)
         }
@@ -158,16 +160,16 @@ extension StashShelf {
     }
 
     @discardableResult
-    public func undo(_ id: String) -> Bool {
+    public func undo(_ id: String, snapshot: URL? = nil) -> Bool {
         guard let dataset = datasets.first(where: { $0.id == id }), let host = try? host(for: id),
-              let last = SourceSyncStore.snapshots(in: SourceSyncStore.folder(for: dataset, in: space.root)).last,
+              let last = snapshot ?? SourceSyncStore.snapshots(in: SourceSyncStore.folder(for: dataset, in: space.root)).last,
               let undone = SourceSyncStore.undo(last, context: host.context) else { return false }
         fullPulled.remove(id)
         if case .applied = status[id] { status[id] = .idle(last: nil) }
         switch undone.kept.count {
-        case 0: host.app.notify("Abgleich rückgängig gemacht")
-        case 1: host.app.notify("Abgleich rückgängig gemacht. Pos \(undone.kept[0]) wurde seither geändert und bleibt, wie sie ist.")
-        default: host.app.notify("Abgleich rückgängig gemacht. \(undone.kept.count) Einträge wurden seither geändert und bleiben, wie sie sind.")
+        case 0: host.app.notify(texts.string("stash.sync.undone"))
+        case 1: host.app.notify(texts.format("stash.sync.undone.kept.one", String(undone.kept[0])))
+        default: host.app.notify(texts.format("stash.sync.undone.kept", String(undone.kept.count)))
         }
         return true
     }
@@ -177,8 +179,7 @@ extension StashShelf {
     }
 
     public func stopClocks() {
-        for clock in clocks.values { clock.cancel() }
-        clocks = [:]
+        clock.stopAll()
     }
 
     func startClocks() {
@@ -186,21 +187,9 @@ extension StashShelf {
     }
 
     func startClock(_ id: String) {
-        stopClock(id)
-        guard let link = link(of: id), link.cadence > 0 else { return }
-        let seconds = link.cadence
-        clocks[id] = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(seconds))
-                guard !Task.isCancelled, let self else { return }
-                await self.pull(id, manual: false)
-            }
+        clock.plan(id, link(of: id)?.cadence ?? .off) { [weak self] in
+            await self?.pull(id, manual: false)
         }
-    }
-
-    func stopClock(_ id: String) {
-        clocks[id]?.cancel()
-        clocks[id] = nil
     }
 
     func port(for link: DatasetLink) -> (any DatasetSourcePort)? {

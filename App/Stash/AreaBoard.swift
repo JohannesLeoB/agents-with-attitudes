@@ -49,7 +49,7 @@ final class AreaBoard {
     func removable(_ id: String) -> Bool { id != Self.diy && records.contains { $0.id == id } }
 
     func directory(_ bundled: AppDirectory) -> AppDirectory {
-        bundled.adding(records)
+        bundled.adding(records.filter { $0.id == Self.diy || shelves[$0.id] != nil })
     }
 
     func freeTitle(_ pattern: String) -> String {
@@ -69,7 +69,7 @@ final class AreaBoard {
     func create(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, name: String) -> (id: String, result: SourceResult)? {
         let opened = open(name)
         guard let result = opened.shelf.fill(from: inventory, table: table, mapping: mapping) else {
-            discard(opened.record.id)
+            discard(opened.record.id, root: opened.shelf.space.root)
             return nil
         }
         keep(opened.record)
@@ -96,9 +96,10 @@ final class AreaBoard {
     }
 
     func remove(_ id: String) {
+        guard let record = records.first(where: { $0.id == id }) else { return }
         records.removeAll { $0.id == id }
         store.save(records)
-        discard(id)
+        discard(id, root: Self.space(record, in: store).root)
     }
 
     private func open(_ title: String) -> (record: AreaRecord, shelf: StashShelf) {
@@ -115,12 +116,13 @@ final class AreaBoard {
         changed()
     }
 
-    private func discard(_ id: String) {
-        guard let shelf = shelves.removeValue(forKey: id) else { return }
-        shelf.stopClocks()
-        if StashShelf.active === shelf { shelves[Self.diy]?.activate() }
+    private func discard(_ id: String, root: URL) {
+        if let shelf = shelves.removeValue(forKey: id) {
+            shelf.stopClocks()
+            if StashShelf.active === shelf { shelves[Self.diy]?.activate() }
+        }
         changed()
-        try? FileManager.default.removeItem(at: shelf.space.root)
+        try? FileManager.default.trashItem(at: root, resultingItemURL: nil)
     }
 
     private static func space(_ record: AreaRecord, in store: AreaStore) -> StashSpace {
