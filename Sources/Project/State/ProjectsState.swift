@@ -20,8 +20,17 @@ public final class ProjectsState {
 
     public private(set) var projects: [Project] = []
     public var query = ""
-    public var category: ProjectCategory = .active
-    public var order: ProjectOrder?
+    public var category: ProjectCategory = .active {
+        didSet { chosenFacet = nil }
+    }
+    public var order: ProjectOrder {
+        didSet {
+            orderStore.save(order)
+            if oldValue.group != order.group { chosenFacet = nil }
+        }
+    }
+    public private(set) var manual: [String]
+    private var chosenFacet: String?
     public private(set) var creating: ProjectStart?
     public private(set) var parentID: String?
     public private(set) var archivedID: String?
@@ -45,21 +54,81 @@ public final class ProjectsState {
     @ObservationIgnored private var detail: Task<Void, Never>?
     @ObservationIgnored private var nodes: [String: ProjectNode] = [:]
     @ObservationIgnored private var asked: [String: Date?] = [:]
+    @ObservationIgnored private let orderStore: ProjectOrderStore
 
-    public init(connectors: @escaping @MainActor () -> [any ProjectConnectorPort]) {
+    public init(connectors: @escaping @MainActor () -> [any ProjectConnectorPort], orderStore: ProjectOrderStore = ProjectOrderStore()) {
         self.connectors = connectors
+        self.orderStore = orderStore
+        order = orderStore.order()
+        manual = orderStore.manual()
     }
 
-    public var visible: [Project] { ProjectListEngine.filter(projects, query: query, category: category) }
+    public var facet: String? {
+        get { order.group.facets ? chosenFacet : nil }
+        set { chosenFacet = newValue }
+    }
+
+    public var visible: [Project] {
+        if let facet { return ProjectListEngine.filter(projects, query: query, facet: facet, by: order.group) }
+        return ProjectListEngine.filter(projects, query: query, category: category)
+    }
 
     public func count(_ category: ProjectCategory) -> Int {
         ProjectListEngine.filter(projects, query: query, category: category).count
     }
 
+    public func count(facet: String) -> Int {
+        ProjectListEngine.filter(projects, query: query, facet: facet, by: order.group).count
+    }
+
+    public func facets(known: [String]) -> [String] {
+        order.group.facets ? ProjectListEngine.facets(projects, known: known, by: order.group) : []
+    }
+
+    public func sort(by sort: ProjectSort) {
+        if sort == .manual, order.sort != .manual { keep(ProjectListEngine.sorted(projects, by: order.sort, manual: manual).map(\.id)) }
+        order.sort = sort
+    }
+
+    public func move(_ id: String, to target: String, after: Bool) {
+        guard id != target else { return }
+        var list = ProjectListEngine.sorted(projects, by: order.sort, manual: manual).map(\.id)
+        list.removeAll { $0 == id }
+        guard let index = list.firstIndex(of: target) else { return }
+        list.insert(id, at: after ? index + 1 : index)
+        keep(list)
+        order.sort = .manual
+    }
+
+    public func drop(_ id: String, on target: String, after: Bool) async {
+        guard id != target, let dragged = project(id), let goal = project(target) else { return }
+        let group = order.group
+        let value = ProjectListEngine.value(goal, by: group)
+        guard group.facets, ProjectListEngine.value(dragged, by: group) != value else {
+            move(id, to: target, after: after)
+            return
+        }
+        if order.sort == .manual { move(id, to: target, after: after) }
+        await assign(id, value)
+    }
+
+    public func assign(_ id: String, _ value: String) async {
+        switch order.group {
+        case .phase: await change(id) { $0.phase = value }
+        case .kind: await change(id) { $0.kind = value }
+        case .none, .customer: break
+        }
+    }
+
+    private func keep(_ list: [String]) {
+        manual = list
+        orderStore.save(manual: list)
+    }
+
     public var front: ProjectCard? { open.last }
 
-    public func groups(_ fallback: ProjectOrder) -> [ProjectGroup] {
-        ProjectListEngine.arranged(visible, order: order ?? fallback)
+    public var groups: [ProjectGroup] {
+        ProjectListEngine.arranged(visible, order: order, manual: manual)
     }
 
     public func project(_ id: String) -> Project? {

@@ -42,20 +42,55 @@ struct ProjectFilterLane: View {
         return ScrollView {
             VStack(spacing: 0) {
                 ForEach(ProjectCategory.allCases) { category in
-                    let selected = projects.category == category
+                    let selected = projects.category == category && projects.facet == nil
                     let count = projects.count(category)
                     LaneRow(glyph: Self.glyph(category), label: appearance.text(category.key), selected: selected,
                             count: count > 0 ? Format.number(count) : nil,
                             countTone: selected ? \.onInverseSecondary : category == .incomplete ? \.signal : \.inkTertiary) {
                         projects.category = category
                     }
+                    .dropSpot(ProjectDragPayload.self, accepts: category == .favorites || category == .archived) { payload, _ in
+                        drop(payload, on: category)
+                    }
                 }
+                facets
             }
             .padding(.horizontal, Raster.listInset)
             .padding(.vertical, Raster.contentTop)
         }
         .scrollIndicators(.hidden)
         .scrollEdge($scrolled)
+    }
+
+    @ViewBuilder
+    private var facets: some View {
+        let values = projects.facets(known: projects.order.group == .phase ? form.form.phases : form.form.kinds)
+        if !values.isEmpty {
+            SectionHead(text: appearance.text(projects.order.group == .phase ? "projects.form.phases" : "projects.form.kinds"))
+            ForEach(values, id: \.self) { value in
+                let selected = projects.facet == value
+                let count = projects.count(facet: value)
+                LaneRow(glyph: .tag, label: Text(verbatim: value), selected: selected,
+                        count: count > 0 ? Format.number(count) : nil, countTone: selected ? \.onInverseSecondary : \.inkTertiary) {
+                    projects.facet = selected ? nil : value
+                }
+                .dropSpot(ProjectDragPayload.self) { payload, _ in
+                    guard payload.valid else { return }
+                    Task { await projects.assign(payload.id, value) }
+                }
+            }
+        }
+    }
+
+    private func drop(_ payload: ProjectDragPayload, on category: ProjectCategory) {
+        guard payload.valid else { return }
+        switch category {
+        case .favorites: Task { await projects.change(payload.id) { $0.favorite = true } }
+        case .archived:
+            guard projects.project(payload.id)?.facts.archived == false else { return }
+            Task { await projects.archive(payload.id) }
+        case .active, .leads, .incomplete: break
+        }
     }
 
     private func menu(_ root: URL) -> [MenuEntry] {

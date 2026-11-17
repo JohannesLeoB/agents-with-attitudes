@@ -6,27 +6,16 @@ import Project
 import Shell
 import SwiftUI
 
-struct FolderConnectorCard: View {
+struct FolderSchemeCard: View {
     @Environment(\.appearance) private var appearance
     let folders: FolderConnectorState
     let state: SettingsState
+    @State private var preview = false
 
     var body: some View {
         @Bindable var folders = folders
-        let dangling = folders.dangling
+        let paths = folders.paths
         VStack(spacing: 0) {
-            BlockNote(text: appearance.text("projects.folder.use"))
-            FieldRow(label: appearance.text("settings.row.state")) {
-                ConnectionStatus(state: folders.status, label: appearance.text(folders.statusKey))
-            }
-            FieldRow(label: appearance.text("projects.folder.root"), sub: folders.root.map { Text(verbatim: $0.path) }) {
-                ProjectRootValue(folders: folders)
-                TextButton(label: appearance.text("projects.folder.choose"), kind: .neutral) { chooseRoot() }
-                if folders.root != nil {
-                    TextButton(label: appearance.text("projects.folder.forget"), kind: .plain) { folders.forget() }
-                }
-            }
-            BlockHead(key: "projects.folder.scheme")
             BlockNote(text: appearance.text("projects.folder.scheme.note"))
             FieldRow(label: appearance.text("projects.folder.pattern"), sub: appearance.text("projects.folder.pattern.sub")) {
                 ValueField(text: $folders.scheme.rootPattern, labelKey: "projects.folder.pattern",
@@ -36,7 +25,7 @@ struct FolderConnectorCard: View {
                 ValueField(text: $folders.scheme.factsFile, labelKey: "projects.folder.facts", prompt: Text(verbatim: FolderScheme.factsFileDefault),
                            onEnd: save)
             }
-            FieldRow(label: appearance.text("projects.folder.leads"), sub: appearance.text("projects.folder.leads.sub")) {
+            FieldRow(label: appearance.text("projects.folder.leads"), sub: appearance.text("projects.folder.leads.sub"), line: false) {
                 ValueField(text: $folders.scheme.leadFolder, labelKey: "projects.folder.leads", prompt: Text(verbatim: FolderScheme.leadFolderDefault),
                            onEnd: save)
             }
@@ -47,11 +36,18 @@ struct FolderConnectorCard: View {
             ForEach(folders.lines) { line in
                 SchemeFolderEditor(folders: folders, line: line, done: done)
             }
-            BlockHead(key: "projects.folder.preview")
-            let paths = folders.paths
-            BlockNote(text: Text(verbatim: appearance.format(
-                paths.count == 1 ? "projects.folder.preview.one" : "projects.folder.preview.other", String(paths.count))))
             if !paths.isEmpty {
+                Disclosure(open: preview, help: appearance.string(preview ? "settings.scheme.preview.hide" : "settings.scheme.preview.show")) {
+                    Text(verbatim: appearance.format("settings.scheme.preview", FolderSchemeCard.count(paths.count, appearance: appearance)))
+                        .designText(\.inkSecondary, size: Tokens.TextSize.small)
+                } action: {
+                    preview.toggle()
+                }
+                .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+                .padding(.vertical, CGFloat(Tokens.Spacing.step8))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if preview, !paths.isEmpty {
                 Text(verbatim: paths.joined(separator: "\n"))
                     .font(.face(Tokens.TextSize.small))
                     .monospaced()
@@ -62,50 +58,11 @@ struct FolderConnectorCard: View {
                     .padding(.bottom, CGFloat(Tokens.Spacing.step8))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            BlockHead(key: "projects.folder.roles")
-            BlockNote(text: appearance.text("projects.folder.roles.note"))
-            if !dangling.isEmpty {
-                BlockNotice(kind: .warning, title: Text(verbatim: appearance.format(
-                    dangling.count == 1 ? "projects.folder.dangling.one" : "projects.folder.dangling.other", String(dangling.count))))
-            }
-            ForEach(ProjectRole.allCases) { role in
-                roleRow(role, dangling: dangling.contains(role), paths: paths)
-            }
         }
     }
 
-    private func roleRow(_ role: ProjectRole, dangling: Bool, paths: [String]) -> some View {
-        let current = folders.path(for: role)
-        let check = appearance.text(SettingsKeys.menuCheck)
-        let label: Text = switch current {
-        case .some(let path) where dangling: Text(verbatim: appearance.format("projects.folder.role.missing", path))
-        case .some(let path): Text(verbatim: path)
-        case .none: appearance.text("projects.role.none")
-        }
-        return FieldRow(label: appearance.text(role.key)) {
-            if dangling {
-                Glyph(.alert).foregroundStyle(appearance.color(\.signal))
-            }
-            ChoiceButton(label: label) {
-                [.row(MenuItem(id: "none", label: appearance.text("projects.role.none"), check: current == nil ? check : nil) {
-                    done(folders.assign(role, to: nil))
-                })]
-                    + paths.map { path in
-                        .row(MenuItem(id: path, label: Text(verbatim: path), check: current == path ? check : nil) {
-                            done(folders.assign(role, to: path))
-                        })
-                    }
-            }
-        }
-    }
-
-    private func chooseRoot() {
-        guard let url = Self.pickFolder() else { return }
-        if folders.choose(url) {
-            state.notify("projects.folder.chosen", name: url.lastPathComponent)
-        } else {
-            state.notify(SettingsKeys.failedUnknown, failed: true)
-        }
+    static func count(_ paths: Int, appearance: Appearance) -> String {
+        appearance.format(paths == 1 ? "projects.folder.preview.one" : "projects.folder.preview.other", String(paths))
     }
 
     static func adopt(folders: FolderConnectorState, state: SettingsState) {
@@ -113,7 +70,7 @@ struct FolderConnectorCard: View {
         Task { report(await folders.adopt(url), state: state) }
     }
 
-    private static func pickFolder(from start: URL? = nil) -> URL? {
+    static func pickFolder(from start: URL? = nil) -> URL? {
         let panel = NSOpenPanel()
         panel.appearance = ForeignContent.panel
         panel.canChooseDirectories = true
@@ -135,6 +92,59 @@ struct FolderConnectorCard: View {
 
     static func report(_ saved: Bool, state: SettingsState) {
         if !saved { state.notify(SettingsKeys.failedUnknown, failed: true) }
+    }
+}
+
+struct FolderRolesCard: View {
+    @Environment(\.appearance) private var appearance
+    let folders: FolderConnectorState
+    let state: SettingsState
+
+    var body: some View {
+        let dangling = folders.dangling
+        let paths = folders.paths
+        VStack(spacing: 0) {
+            BlockNote(text: appearance.text("projects.folder.roles.note"))
+            if !dangling.isEmpty {
+                BlockNotice(kind: .warning, title: Text(verbatim: FolderRolesCard.dangling(dangling.count, appearance: appearance)))
+            }
+            ForEach(ProjectRole.allCases) { role in
+                roleRow(role, dangling: dangling.contains(role), paths: paths, last: role == ProjectRole.allCases.last)
+            }
+        }
+    }
+
+    static func dangling(_ count: Int, appearance: Appearance) -> String {
+        appearance.format(count == 1 ? "projects.folder.dangling.one" : "projects.folder.dangling.other", String(count))
+    }
+
+    private func roleRow(_ role: ProjectRole, dangling: Bool, paths: [String], last: Bool) -> some View {
+        let current = folders.path(for: role)
+        let check = appearance.text(SettingsKeys.menuCheck)
+        let label: Text = switch current {
+        case .some(let path) where dangling: Text(verbatim: appearance.format("projects.folder.role.missing", path))
+        case .some(let path): Text(verbatim: path)
+        case .none: appearance.text("projects.role.none")
+        }
+        return FieldRow(label: appearance.text(role.key), line: !last) {
+            if dangling {
+                Glyph(.alert).foregroundStyle(appearance.color(\.signal))
+            }
+            ChoiceButton(label: label) {
+                [.row(MenuItem(id: "none", label: appearance.text("projects.role.none"), check: current == nil ? check : nil) {
+                    done(folders.assign(role, to: nil))
+                })]
+                    + paths.map { path in
+                        .row(MenuItem(id: path, label: Text(verbatim: path), check: current == path ? check : nil) {
+                            done(folders.assign(role, to: path))
+                        })
+                    }
+            }
+        }
+    }
+
+    private func done(_ saved: Bool) {
+        FolderSchemeCard.report(saved, state: state)
     }
 }
 

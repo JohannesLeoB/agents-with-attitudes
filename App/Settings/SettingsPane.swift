@@ -172,6 +172,8 @@ struct SettingsContext {
             return mailbox(inlet, readings) == nil ? .section(.allMailboxes) : nil
         case .pack(let pack):
             return packs.contains { $0.id == pack } ? nil : .section(.companyData)
+        case .form(let section):
+            return form.form.sections.contains { $0.id == section } ? nil : .section(.formStarts)
         default:
             return nil
         }
@@ -207,6 +209,12 @@ struct SettingsContext {
         case .mail:
             return [SettingsBlock(id: "mail", ids: sections),
                     SettingsBlock(id: "mailboxes", labelKey: "settings.mailboxes.head", ids: mailboxes(readings).map { SettingsEntry.mailbox($0.id).id })]
+        case .projects:
+            return [SettingsBlock(id: "folders", labelKey: "settings.projects.folders",
+                                  ids: [SettingsSection.projectFolder, .folderScheme, .folderRoles].map(\.rawValue)),
+                    SettingsBlock(id: "form", labelKey: "projects.form.form", detailKey: "settings.projects.form.detail",
+                                  ids: [SettingsSection.formStarts, .formPhases, .formKinds].map(\.rawValue)
+                                      + form.form.sections.map { SettingsEntry.form($0.id).id })]
         case .areas:
             return [SettingsBlock(id: "areas", ids: areas.ids.map { SettingsEntry.area($0).id })]
         case .stashArea(let area):

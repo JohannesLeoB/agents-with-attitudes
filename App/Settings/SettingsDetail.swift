@@ -28,14 +28,13 @@ struct SettingsDetail: View {
         case .area(let area): AreaCard(context: context, id: area)
         case .dataset(let area, let dataset):
             if let shelf = context.areas.shelves[area], let item = shelf.datasets.first(where: { $0.id == dataset }) {
-                VStack(spacing: 0) {
-                    DatasetBlock(shelf: shelf, dataset: item, packs: context.packs)
-                }
-                .onAppear { shelf.refreshPacks() }
+                DatasetCard(shelf: shelf, dataset: item, packs: context.packs)
+                    .onAppear { shelf.refreshPacks() }
             }
         case .pack(let pack): PackCard(context: context, id: pack)
         case .mailbox(let inlet):
             if let inlet = context.mailbox(inlet, context.readings) { MailboxCard(context: context, inlet: inlet) }
+        case .form(let section): ProjectFormCard(form: context.form, part: .section(section))
         case nil: EmptyView()
         }
     }
@@ -50,13 +49,16 @@ struct SettingsDetail: View {
         case .companyData:
             CompanyCard(state: context.state)
                 .onAppear { for shelf in context.areas.shelves.values { shelf.refreshPacks() } }
-        case .companyProjects: ProjectFormCard(form: context.form)
         case .contacts: ContactCard(context: context)
         case .keyInventory: KeyCard(context: context)
         case .allMailboxes: AllMailboxesCard(context: context)
         case .templates: TemplatesCard(state: context.state)
-        case .projectFolder: FolderConnectorCard(folders: context.folders, state: context.state)
-        case .folders: FoldersCard(context: context)
+        case .projectFolder: ProjectFolderCard(context: context)
+        case .folderScheme: FolderSchemeCard(folders: context.folders, state: context.state)
+        case .folderRoles: FolderRolesCard(folders: context.folders, state: context.state)
+        case .formStarts: ProjectFormCard(form: context.form, part: .starts)
+        case .formPhases: ProjectFormCard(form: context.form, part: .phases)
+        case .formKinds: ProjectFormCard(form: context.form, part: .kinds)
         case .assistant: AssistantSettingsCard(state: context.state, privacy: context.privacy, conversation: context.conversation)
         case .about: AboutCard()
         }
@@ -118,39 +120,6 @@ struct CompanyCard: View {
                         text: Binding(get: { state.imprint[entry.rawValue] ?? "" }, set: { state.setImprint(entry, $0) }),
                         labelKey: entry.key, prompt: appearance.text(entry.promptKey))
                 }
-            }
-        }
-    }
-}
-
-struct FoldersCard: View {
-    @Environment(\.appearance) private var appearance
-    let context: SettingsContext
-
-    var body: some View {
-        let source = context.readings.first { $0.info.id == "airtable" && $0.state == .connected }
-        VStack(spacing: 0) {
-            FieldRow(label: appearance.text("projects.folder.root"), sub: context.folders.root.map { Text(verbatim: $0.path) }) {
-                ProjectRootValue(folders: context.folders)
-            }
-            row("settings.folders.projects", context.roots.current().map { Text(verbatim: driveRootName($0, appearance)) })
-            row("settings.folders.data", source.map { appearance.text($0.info.nameKey) })
-            FieldRow(label: appearance.text("settings.folders.templates"), line: false) {
-                if let template = context.state.currentTemplate {
-                    SettingsValue(text: Text(verbatim: template.name))
-                } else {
-                    SettingsValue(text: appearance.text("settings.templates.none"), tone: \.inkTertiary)
-                }
-            }
-        }
-    }
-
-    private func row(_ key: String, _ value: Text?) -> some View {
-        FieldRow(label: appearance.text(key)) {
-            if let value {
-                SettingsValue(text: value)
-            } else {
-                SettingsValue(text: appearance.text(SettingsKeys.valueEmpty), tone: \.inkTertiary)
             }
         }
     }

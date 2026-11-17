@@ -62,6 +62,7 @@ public enum Tokens {
         public static let toggleKnobOffsetOn = 14.0
         public static let toggleKnobOffsetOff = 2.0
         public static let selectionRingWidth = 2.0
+        public static let dropLineWidth = 2.0
         public static let overviewHoverLift = 3.0
         public static let menuReelPerspective = 600.0
         public static let orbGlowBlur = 2.4

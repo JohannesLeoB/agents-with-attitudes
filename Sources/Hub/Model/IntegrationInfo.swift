@@ -109,7 +109,6 @@ public struct IntegrationValues: Equatable, Sendable {
 }
 
 public enum IntegrationExtraKind: Sendable {
-    case projectRoot
     case clear
 }
 
@@ -171,13 +170,16 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     case lock
     case account
     case companyData
-    case companyProjects
     case contacts
     case keyInventory
     case allMailboxes
     case templates
     case projectFolder
-    case folders
+    case folderScheme
+    case folderRoles
+    case formStarts
+    case formPhases
+    case formKinds
     case assistant
     case about
 
@@ -186,10 +188,10 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     public var group: SettingsGroup {
         switch self {
         case .profile, .appearance, .lock, .account: .me
-        case .companyData, .companyProjects: .company
+        case .companyData: .company
         case .contacts, .keyInventory: .connections
         case .allMailboxes, .templates: .mail
-        case .projectFolder, .folders: .projects
+        case .projectFolder, .folderScheme, .folderRoles, .formStarts, .formPhases, .formKinds: .projects
         case .assistant, .about: .system
         }
     }
@@ -198,7 +200,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
 
     public var detailKey: String? {
         switch self {
-        case .folders, .keyInventory, .projectFolder, .contacts: nil
+        case .keyInventory, .contacts, .projectFolder, .formStarts, .formPhases, .formKinds: nil
         default: "settings.section." + rawValue + ".detail"
         }
     }
@@ -258,6 +260,7 @@ public enum SettingsEntry: Hashable, Sendable {
     case dataset(area: String, dataset: String)
     case pack(String)
     case mailbox(String)
+    case form(String)
 
     public init?(id: String) {
         if let section = SettingsSection(rawValue: id) {
@@ -271,6 +274,7 @@ public enum SettingsEntry: Hashable, Sendable {
         case "area": self = .area(rest)
         case "pack": self = .pack(rest)
         case "mailbox": self = .mailbox(rest)
+        case "form": self = .form(rest)
         case "dataset":
             guard let split = rest.firstIndex(of: ".") else { return nil }
             self = .dataset(area: String(rest[..<split]), dataset: String(rest[rest.index(after: split)...]))
@@ -286,6 +290,7 @@ public enum SettingsEntry: Hashable, Sendable {
         case .dataset(let area, let dataset): "dataset." + area + "." + dataset
         case .pack(let pack): "pack." + pack
         case .mailbox(let inlet): "mailbox." + inlet
+        case .form(let section): "form." + section
         }
     }
 
@@ -297,6 +302,7 @@ public enum SettingsEntry: Hashable, Sendable {
         case .dataset(let area, _): .stashArea(area)
         case .pack: .company
         case .mailbox: .mail
+        case .form: .projects
         }
     }
 }

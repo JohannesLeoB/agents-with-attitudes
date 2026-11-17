@@ -69,12 +69,9 @@ struct DatasetLinkRows: View {
     let shelf: StashShelf
     let id: String
     let link: DatasetLink
-    @State private var reviewing = false
-
-    private var pulling: Bool { shelf.status[id]?.isPulling ?? false }
 
     var body: some View {
-        FieldRow(label: appearance.text("settings.datasets.link.cadence")) {
+        FieldRow(label: appearance.text("settings.datasets.cadence")) {
             ChoiceButton(label: appearance.text((CadenceChoice(link.cadence) ?? .manual).key)) {
                 DatasetLink.choices.map { option in
                     .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
@@ -83,15 +80,9 @@ struct DatasetLinkRows: View {
                     })
                 }
             }
-            TextButton(label: appearance.text(pulling ? "settings.link.working" : "settings.sync.now"), kind: .neutral, disabled: pulling) {
-                Task { await shelf.pull(id) }
-            }
-            TextButton(label: appearance.text("settings.datasets.link.open"), kind: .neutral) { reviewing = true }
         }
-        .sheet(isPresented: $reviewing) {
-            SyncSheet(shelf: shelf, id: id) { reviewing = false }
-        }
-        FieldRow(label: appearance.text("settings.datasets.link.autoApply"), sub: appearance.text("settings.datasets.link.autoApply.sub")) {
+        FieldRow(label: appearance.text("settings.datasets.link.autoApply"), sub: appearance.text("settings.datasets.link.autoApply.sub"),
+                 line: false) {
             ToggleSwitch(isOn: Binding(get: { link.autoApply }, set: { shelf.setAutoApply(id, $0) }), labelKey: "settings.datasets.link.autoApply")
         }
     }

@@ -22118,22 +22118,6 @@
         }
       }
     },
-    "projects.folder.choose" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wählen …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose …"
-          }
-        }
-      }
-    },
     "projects.folder.chosen" : {
       "localizations" : {
         "de" : {
@@ -22210,22 +22194,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sits in the project folder: phase, kind, title, favorite, lead, archive. Folders without it work too."
-          }
-        }
-      }
-    },
-    "projects.folder.forget" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lösen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Detach"
           }
         }
       }
@@ -22374,22 +22342,6 @@
         }
       }
     },
-    "projects.folder.preview" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorschau"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preview"
-          }
-        }
-      }
-    },
     "projects.folder.preview.one" : {
       "localizations" : {
         "de" : {
@@ -22498,22 +22450,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} (missing)"
-          }
-        }
-      }
-    },
-    "projects.folder.roles" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anschlüsse"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connections"
           }
         }
       }
@@ -22822,22 +22758,6 @@
         }
       }
     },
-    "projects.form.order" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordnung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Order"
-          }
-        }
-      }
-    },
     "projects.form.phases" : {
       "localizations" : {
         "de" : {
@@ -22854,22 +22774,6 @@
         }
       }
     },
-    "projects.form.preset" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorgabe"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preset"
-          }
-        }
-      }
-    },
     "projects.form.remove" : {
       "localizations" : {
         "de" : {
@@ -22882,22 +22786,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove"
-          }
-        }
-      }
-    },
-    "projects.form.reset" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zurücksetzen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset"
           }
         }
       }
@@ -23414,22 +23302,6 @@
         }
       }
     },
-    "projects.order.company" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie Vorgabe der Firma"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As the company default"
-          }
-        }
-      }
-    },
     "projects.order.group" : {
       "localizations" : {
         "de" : {
@@ -23890,6 +23762,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kind"
+          }
+        }
+      }
+    },
+    "projects.sort.manual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Hand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By hand"
           }
         }
       }
@@ -25676,6 +25564,22 @@
         }
       }
     },
+    "settings.dataset.open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Stash öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Stash"
+          }
+        }
+      }
+    },
     "settings.datasets.add" : {
       "localizations" : {
         "de" : {
@@ -25688,6 +25592,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New dataset"
+          }
+        }
+      }
+    },
+    "settings.datasets.cadence" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interval"
           }
         }
       }
@@ -25964,22 +25884,6 @@
         }
       }
     },
-    "settings.datasets.link.open" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abgleich ansehen …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Review sync …"
-          }
-        }
-      }
-    },
     "settings.datasets.name" : {
       "localizations" : {
         "de" : {
@@ -25992,38 +25896,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
-          }
-        }
-      }
-    },
-    "settings.datasets.open" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open"
-          }
-        }
-      }
-    },
-    "settings.datasets.pack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pack: {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pack: {1}"
           }
         }
       }
@@ -26088,22 +25960,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "View …"
-          }
-        }
-      }
-    },
-    "settings.datasets.remove" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove"
           }
         }
       }
@@ -26461,38 +26317,6 @@
         }
       }
     },
-    "settings.folders.data" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projektdaten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project data"
-          }
-        }
-      }
-    },
-    "settings.folders.projects" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekte in Google Drive"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projects in Google Drive"
-          }
-        }
-      }
-    },
     "settings.folders.projects.configured" : {
       "localizations" : {
         "de" : {
@@ -26509,18 +26333,50 @@
         }
       }
     },
-    "settings.folders.templates" : {
+    "settings.form.on" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorlagen"
+            "value" : "{1} von {2} an"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Templates"
+            "value" : "{1} of {2} on"
+          }
+        }
+      }
+    },
+    "settings.form.reset" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektformular zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset project form"
+          }
+        }
+      }
+    },
+    "settings.form.reset.question" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektformular auf die Vorgabe zurücksetzen? Das gilt für alle in der Firma."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset the project form to the preset? This applies to everyone in the company."
           }
         }
       }
@@ -28397,6 +28253,102 @@
         }
       }
     },
+    "settings.projectFolder.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner wählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose folder …"
+          }
+        }
+      }
+    },
+    "settings.projectFolder.drive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Google Drive"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Google Drive"
+          }
+        }
+      }
+    },
+    "settings.projectFolder.drive.folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
+          }
+        }
+      }
+    },
+    "settings.projectFolder.drive.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ist nicht verbunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google isn’t connected"
+          }
+        }
+      }
+    },
+    "settings.projectFolder.forget" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner lösen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release folder"
+          }
+        }
+      }
+    },
+    "settings.projectFolder.mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner auf diesem Mac"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder on this Mac"
+          }
+        }
+      }
+    },
     "settings.projectRoot.drive" : {
       "localizations" : {
         "de" : {
@@ -28429,34 +28381,34 @@
         }
       }
     },
-    "settings.projectRoot.syncFailed" : {
+    "settings.projects.folders" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abgleich fehlgeschlagen · Projektordner nicht erreichbar"
+            "value" : "Ordner"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync failed · project folder unavailable"
+            "value" : "Folders"
           }
         }
       }
     },
-    "settings.projectRoot.synced" : {
+    "settings.projects.form.detail" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Projektordner abgeglichen · gerade eben"
+            "value" : "gilt für alle in der Firma"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Project folder synced · just now"
+            "value" : "applies to everyone in the company"
           }
         }
       }
@@ -28585,6 +28537,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status"
+          }
+        }
+      }
+    },
+    "settings.scheme.preview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau · {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview · {1}"
+          }
+        }
+      }
+    },
+    "settings.scheme.preview.hide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau verbergen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide preview"
+          }
+        }
+      }
+    },
+    "settings.scheme.preview.show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show preview"
           }
         }
       }
@@ -28862,6 +28862,70 @@
         }
       }
     },
+    "settings.section.folderRoles" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anschlüsse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder roles"
+          }
+        }
+      }
+    },
+    "settings.section.folderRoles.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wohin die App Dateien ablegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where the app files documents"
+          }
+        }
+      }
+    },
+    "settings.section.folderScheme" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordnerschema"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder scheme"
+          }
+        }
+      }
+    },
+    "settings.section.folderScheme.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wurzelname, Angaben, Leads und Ordnerbaum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Root name, facts, leads and folder tree"
+          }
+        }
+      }
+    },
     "settings.section.folders" : {
       "localizations" : {
         "de" : {
@@ -28874,6 +28938,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projects and templates"
+          }
+        }
+      }
+    },
+    "settings.section.formKinds" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinds"
+          }
+        }
+      }
+    },
+    "settings.section.formPhases" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phasen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phases"
+          }
+        }
+      }
+    },
+    "settings.section.formStarts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
           }
         }
       }

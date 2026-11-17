@@ -27,11 +27,16 @@ enum SettingsCommand: Equatable, Sendable {
     case addSignature
     case removeSignature
     case toConnection
+    case chooseRoot
+    case forgetRoot
+    case resetForm
+    case openDataset
+    case removeDataset
     case fold
 
-    var asks: Bool { [.disconnect, .resetFolders, .removeArea, .signOut, .retire].contains(self) }
+    var asks: Bool { [.disconnect, .resetFolders, .resetForm, .removeArea, .removeDataset, .signOut, .retire].contains(self) }
 
-    var signal: Bool { [.disconnect, .removeArea, .retire].contains(self) }
+    var signal: Bool { [.disconnect, .removeArea, .removeDataset, .retire].contains(self) }
 
     var glyph: Icon {
         switch self {
@@ -51,6 +56,11 @@ enum SettingsCommand: Equatable, Sendable {
         case .addSignature: .compose
         case .removeSignature: .minus
         case .toConnection: .plug
+        case .chooseRoot: .folder
+        case .forgetRoot: .unlink
+        case .resetForm: .minus
+        case .openDataset: .forward
+        case .removeDataset: .trash
         }
     }
 
@@ -76,6 +86,11 @@ enum SettingsCommand: Equatable, Sendable {
         case .addSignature: "settings.signature.create"
         case .removeSignature: "settings.signature.remove"
         case .toConnection: "settings.mailbox.connection"
+        case .chooseRoot: "settings.projectFolder.choose"
+        case .forgetRoot: "settings.projectFolder.forget"
+        case .resetForm: "settings.form.reset"
+        case .openDataset: "settings.dataset.open"
+        case .removeDataset: "settings.datasets.removeRow"
         case .fold: "settings.action.foldColumn"
         }
     }
@@ -129,7 +144,9 @@ struct SettingsCommandHead: View {
         case .pack: return [.revealPack]
         case .mailbox(let id): return [context.state.signature(id) == nil ? .addSignature : .removeSignature]
         case .section(.templates): return [.addTemplate]
-        case .section(.projectFolder): return [.addFolder, .adoptFolders, .resetFolders]
+        case .section(.projectFolder): return [.chooseRoot] + (context.folders.root == nil ? [] : [.forgetRoot])
+        case .section(.folderScheme): return [.addFolder, .adoptFolders]
+        case .dataset(let area, _): return context.areas.shelves[area] == nil ? [] : [.openDataset]
         case .section(.contacts): return [.addContact]
         case .area(let id):
             let make: [SettingsCommand] = context.areas.shelves[id] == nil ? []
@@ -144,6 +161,11 @@ struct SettingsCommandHead: View {
         switch entry {
         case .section(.account): return [.retire]
         case .mailbox(let id): return context.mailbox(id, readings).flatMap(connection) == nil ? [] : [.toConnection]
+        case .section(.folderScheme): return [.resetFolders]
+        case .section(.formStarts), .section(.formPhases), .section(.formKinds), .form: return context.form.custom ? [.resetForm] : []
+        case .dataset(let area, let id):
+            guard let shelf = context.areas.shelves[area] else { return [] }
+            return shelf.space.first.id == id ? [] : [.removeDataset]
         default: return []
         }
     }
@@ -175,7 +197,19 @@ struct SettingsCommandHead: View {
         case .disconnect: if let reading { disconnectPill(reading) }
         case .resetFolders:
             confirm(.resetFolders, question: appearance.text("projects.folder.reset.question"), hold: appearance.text("projects.folder.reset.hold")) {
-                FolderConnectorCard.report(context.folders.reset(), state: state)
+                FolderSchemeCard.report(context.folders.reset(), state: state)
+            }
+        case .resetForm:
+            confirm(.resetForm, question: appearance.text("settings.form.reset.question")) {
+                context.form.reset()
+            }
+        case .removeDataset:
+            if case .dataset(let area, let id) = entry, let shelf = context.areas.shelves[area],
+               let dataset = shelf.datasets.first(where: { $0.id == id }) {
+                confirm(.removeDataset, question: appearance.text(dataset.isFolder ? "settings.datasets.remove.folderQuestion"
+                                                                    : "settings.datasets.remove.question")) {
+                    shelf.remove(id)
+                }
             }
         case .removeArea:
             if let area {
@@ -238,8 +272,15 @@ struct SettingsCommandHead: View {
         case .connect: if let reading { context.flow.perform(reading.step, for: reading.info.id) }
         case .addTemplate: TemplatesCard.add(state: state)
         case .addFolder:
-            FolderConnectorCard.report(context.folders.add(under: nil, name: appearance.string("projects.folder.newName")), state: state)
-        case .adoptFolders: FolderConnectorCard.adopt(folders: context.folders, state: state)
+            FolderSchemeCard.report(context.folders.add(under: nil, name: appearance.string("projects.folder.newName")), state: state)
+        case .adoptFolders: FolderSchemeCard.adopt(folders: context.folders, state: state)
+        case .chooseRoot: ProjectFolderCard.choose(folders: context.folders, state: state)
+        case .forgetRoot: ProjectFolderCard.forget(folders: context.folders, state: state)
+        case .openDataset:
+            if case .dataset(let area, let id) = entry, let shelf = context.areas.shelves[area] {
+                shelf.choose(id)
+                context.desk.select(area)
+            }
         case .addContact: context.inbox.contacts.add()
         case .newDataset:
             if let area, let dataset = context.areas.shelves[area]?.create() {
@@ -258,7 +299,7 @@ struct SettingsCommandHead: View {
         case .toConnection:
             if case .mailbox(let id) = entry, let service = context.mailbox(id, readings).flatMap(connection) { state.show(.service(service)) }
         case .fold: context.desk.toggleFold(.trailing)
-        case .disconnect, .resetFolders, .removeArea, .signOut, .retire: break
+        case .disconnect, .resetFolders, .resetForm, .removeArea, .removeDataset, .signOut, .retire: break
         }
     }
 

@@ -257,18 +257,6 @@
    "de": "Abgemeldet · die App startet neu",
    "en": "Signed out · the app restarts"
   },
-  "settings.section.folders": {
-   "de": "Projekte und Vorlagen",
-   "en": "Projects and templates"
-  },
-  "settings.projectRoot.synced": {
-   "de": "Projektordner abgeglichen · gerade eben",
-   "en": "Project folder synced · just now"
-  },
-  "settings.projectRoot.syncFailed": {
-   "de": "Abgleich fehlgeschlagen · Projektordner nicht erreichbar",
-   "en": "Sync failed · project folder unavailable"
-  },
   "settings.privacy.images.on": {
    "de": "Bilder werden geladen. Zählpixel melden dem Absender damit, wann du die Mail geöffnet hast.",
    "en": "Images are loaded. Tracking pixels tell the sender when you opened the mail."
@@ -641,21 +629,9 @@
    "de": "Keine Antwort",
    "en": "No response"
   },
-  "settings.folders.data": {
-   "de": "Projektdaten",
-   "en": "Project data"
-  },
-  "settings.folders.projects": {
-   "de": "Projekte in Google Drive",
-   "en": "Projects in Google Drive"
-  },
   "settings.folders.projects.configured": {
    "de": "Aus {1}",
    "en": "From {1}"
-  },
-  "settings.folders.templates": {
-   "de": "Vorlagen",
-   "en": "Templates"
   },
   "settings.group.company": {
    "de": "Firma",
@@ -881,14 +857,6 @@
    "de": "Firma, Anschrift, Kontakt, Impressum",
    "en": "Company, address, contact, imprint"
   },
-  "settings.section.companyProjects": {
-   "de": "Projekte",
-   "en": "Projects"
-  },
-  "settings.section.companyProjects.detail": {
-   "de": "Ordnung und Formular für alle",
-   "en": "Order and form for everyone"
-  },
   "settings.section.contacts": {
    "de": "Kontakte",
    "en": "Contacts"
@@ -900,6 +868,90 @@
   "settings.section.projectFolder": {
    "de": "Projektordner",
    "en": "Project folder"
+  },
+  "settings.section.folderScheme": {
+   "de": "Ordnerschema",
+   "en": "Folder scheme"
+  },
+  "settings.section.folderScheme.detail": {
+   "de": "Wurzelname, Angaben, Leads und Ordnerbaum",
+   "en": "Root name, facts, leads and folder tree"
+  },
+  "settings.section.folderRoles": {
+   "de": "Anschlüsse",
+   "en": "Folder roles"
+  },
+  "settings.section.folderRoles.detail": {
+   "de": "Wohin die App Dateien ablegt",
+   "en": "Where the app files documents"
+  },
+  "settings.section.formStarts": {
+   "de": "Anlegen",
+   "en": "Create"
+  },
+  "settings.section.formPhases": {
+   "de": "Phasen",
+   "en": "Phases"
+  },
+  "settings.section.formKinds": {
+   "de": "Arten",
+   "en": "Kinds"
+  },
+  "settings.projects.folders": {
+   "de": "Ordner",
+   "en": "Folders"
+  },
+  "settings.projects.form.detail": {
+   "de": "gilt für alle in der Firma",
+   "en": "applies to everyone in the company"
+  },
+  "settings.projectFolder.mac": {
+   "de": "Ordner auf diesem Mac",
+   "en": "Folder on this Mac"
+  },
+  "settings.projectFolder.drive": {
+   "de": "In Google Drive",
+   "en": "In Google Drive"
+  },
+  "settings.projectFolder.drive.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "settings.projectFolder.drive.none": {
+   "de": "Google ist nicht verbunden",
+   "en": "Google isn’t connected"
+  },
+  "settings.projectFolder.choose": {
+   "de": "Ordner wählen …",
+   "en": "Choose folder …"
+  },
+  "settings.projectFolder.forget": {
+   "de": "Ordner lösen",
+   "en": "Release folder"
+  },
+  "settings.scheme.preview": {
+   "de": "Vorschau · {1}",
+   "en": "Preview · {1}"
+  },
+  "settings.scheme.preview.show": {
+   "de": "Vorschau zeigen",
+   "en": "Show preview"
+  },
+  "settings.scheme.preview.hide": {
+   "de": "Vorschau verbergen",
+   "en": "Hide preview"
+  },
+  "settings.form.on": {
+   "de": "{1} von {2} an",
+   "en": "{1} of {2} on"
+  },
+  "settings.form.reset": {
+   "de": "Projektformular zurücksetzen",
+   "en": "Reset project form"
+  },
+  "settings.form.reset.question": {
+   "de": "Projektformular auf die Vorgabe zurücksetzen? Das gilt für alle in der Firma.",
+   "en": "Reset the project form to the preset? This applies to everyone in the company."
   },
   "settings.datasets.add": {
    "de": "Neuer Datensatz",
@@ -929,6 +981,10 @@
    "de": "Abgleich",
    "en": "Sync"
   },
+  "settings.datasets.cadence": {
+   "de": "Takt",
+   "en": "Interval"
+  },
   "settings.datasets.link.last": {
    "de": "zuletzt {1}",
    "en": "last {1}"
@@ -937,25 +993,13 @@
    "de": "noch nicht abgeglichen",
    "en": "not synced yet"
   },
-  "settings.datasets.link.open": {
-   "de": "Abgleich ansehen …",
-   "en": "Review sync …"
-  },
   "settings.datasets.name": {
    "de": "Name",
    "en": "Name"
   },
-  "settings.datasets.open": {
-   "de": "Öffnen",
-   "en": "Open"
-  },
   "settings.area.dataset.view": {
    "de": "Ansehen …",
    "en": "View …"
-  },
-  "settings.datasets.remove": {
-   "de": "Entfernen",
-   "en": "Remove"
   },
   "settings.datasets.remove.question": {
    "de": "Entfernen? Speicher und Bilder wandern in den Papierkorb.",
@@ -964,6 +1008,10 @@
   "settings.datasets.removeRow": {
    "de": "Datensatz entfernen",
    "en": "Remove dataset"
+  },
+  "settings.dataset.open": {
+   "de": "Im Stash öffnen",
+   "en": "Open in Stash"
   },
   "settings.datasets.head": {
    "de": "Datensätze",
@@ -988,10 +1036,6 @@
   "settings.datasets.profile.view": {
    "de": "Ansehen …",
    "en": "View …"
-  },
-  "settings.datasets.pack": {
-   "de": "Pack: {1}",
-   "en": "Pack: {1}"
   },
   "settings.datasets.pack.toggle": {
    "de": "Pack einschalten",
@@ -1196,10 +1240,6 @@
   "settings.service.google.area.mail": {
    "de": "Mail",
    "en": "Mail"
-  },
-  "settings.service.google.extra.driveFolders": {
-   "de": "Drive-Ordner der Projekte",
-   "en": "Project Drive folders"
   },
   "settings.service.google.name": {
    "de": "Google",

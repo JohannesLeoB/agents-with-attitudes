@@ -41,10 +41,6 @@
    "de": "Gruppieren nach",
    "en": "Group by"
   },
-  "projects.order.company": {
-   "de": "Wie Vorgabe der Firma",
-   "en": "As the company default"
-  },
   "projects.sort.number": {
    "de": "Nummer",
    "en": "Number"
@@ -60,6 +56,10 @@
   "projects.sort.kind": {
    "de": "Art",
    "en": "Kind"
+  },
+  "projects.sort.manual": {
+   "de": "Von Hand",
+   "en": "By hand"
   },
   "projects.group.none": {
    "de": "Nicht gruppieren",
@@ -525,14 +525,6 @@
    "de": "Ordner der Projekte",
    "en": "Projects folder"
   },
-  "projects.folder.choose": {
-   "de": "Wählen …",
-   "en": "Choose …"
-  },
-  "projects.folder.forget": {
-   "de": "Lösen",
-   "en": "Detach"
-  },
   "projects.folder.chosen": {
    "de": "Projektordner · {1}",
    "en": "Project folder · {1}"
@@ -577,10 +569,6 @@
    "de": "Gilt für alle in der Firma. Die Angaben selbst liegen beim Projekt, in seiner Quelle.",
    "en": "Applies to everyone in the company. The details themselves stay with the project, in its source."
   },
-  "projects.form.order": {
-   "de": "Ordnung",
-   "en": "Order"
-  },
   "projects.form.starts": {
    "de": "Anlegen",
    "en": "Create"
@@ -620,14 +608,6 @@
   "projects.form.field": {
    "de": "Feld zeigen",
    "en": "Show field"
-  },
-  "projects.form.preset": {
-   "de": "Vorgabe",
-   "en": "Preset"
-  },
-  "projects.form.reset": {
-   "de": "Zurücksetzen",
-   "en": "Reset"
   },
   "projects.folder.tree": {
    "de": "Ordnerbaum",
@@ -669,10 +649,6 @@
    "de": "Entfernen",
    "en": "Remove"
   },
-  "projects.folder.preview": {
-   "de": "Vorschau",
-   "en": "Preview"
-  },
   "projects.folder.preview.one": {
    "de": "1 Ordnerpfad",
    "en": "1 folder path"
@@ -680,10 +656,6 @@
   "projects.folder.preview.other": {
    "de": "{1} Ordnerpfade",
    "en": "{1} folder paths"
-  },
-  "projects.folder.roles": {
-   "de": "Anschlüsse",
-   "en": "Connections"
   },
   "projects.folder.roles.note": {
    "de": "Diese Ordner steuert die App direkt an, abgelegte Dateien landen dort. Wird ein Ordner oben umbenannt oder verschoben, zieht der Anschluss mit; wird er entfernt, zeigt der Anschluss ins Leere.",

@@ -11,7 +11,7 @@ extension PartsSheet {
     }
 
     var laneParts: [Part] {
-        [laneHead, headerTitle, headToolButton, laneRail, laneRow, richRow, rowActions, counter, hairline, sectionHead, rowsOrTiles, addTile, treeLine]
+        [laneHead, headerTitle, headToolButton, laneRail, laneRow, richRow, rowActions, counter, hairline, sectionHead, rowsOrTiles, addTile, dropSpot, treeLine]
     }
 
     private func search(active: Bool) -> HeadSearch {
@@ -257,6 +257,28 @@ extension PartsSheet {
             },
             variant("tileDisabled", ["layout": "tiles", "size": "small", "state": "disabled"], width: tile) {
                 AddTile(label: text(sample.addLabel), layout: .tiles, size: size, disabled: true, action: {})
+            }
+        ])
+    }
+
+    private var dropSpot: Part {
+        let size = OverviewSize.small
+        let tile = size.tileMinWidth + Raster.listInset * 2
+        return Part(name: "DropSpot", group: "rows", variants: [
+            variant("rest", ["place": "none"], width: lane) {
+                LaneRow(glyph: .flag, label: text(sample.row(1)), selected: false, action: {}).dropMark(nil)
+            },
+            variant("onto", ["place": "onto"], width: lane) {
+                LaneRow(glyph: .flag, label: text(sample.row(1)), selected: false, action: {}).dropMark(.onto)
+            },
+            variant("before", ["place": "before", "axis": "vertical"], width: lane) {
+                LaneRow(glyph: .folder, label: text(sample.project(0)), selected: false, action: {}).dropMark(.before)
+            },
+            variant("after", ["place": "after", "axis": "vertical"], width: lane) {
+                LaneRow(glyph: .folder, label: text(sample.project(0)), selected: false, action: {}).dropMark(.after)
+            },
+            variant("tileBefore", ["place": "before", "axis": "horizontal"], width: tile) {
+                AddTile(label: text(sample.addLabel), layout: .tiles, size: size, action: {}).dropMark(.before, axis: .horizontal)
             }
         ])
     }

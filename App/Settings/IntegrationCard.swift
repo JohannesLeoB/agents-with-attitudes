@@ -243,10 +243,6 @@ struct IntegrationCard: View {
     @ViewBuilder
     private func extraRows(_ extra: IntegrationExtra, _ reading: IntegrationReading) -> some View {
         switch extra.kind {
-        case .projectRoot:
-            if let inlet = reading.inlets.first(where: { extra.capability.map($0.capabilities.contains) ?? false }) {
-                ProjectRootRows(context: context, info: info, extra: extra, inlet: inlet)
-            }
         case .clear:
             FieldRow(label: appearance.text(info.extraKey(extra))) {
                 TextButton(label: appearance.text(extra.actionKey)) {
@@ -339,114 +335,5 @@ struct UsageBlock: View {
     private func scaled(_ tokens: Int) -> String {
         let value = UsageEngine.scaled(tokens)
         return appearance.format(value.millions ? "settings.usage.million" : "settings.usage.thousand", value.amount)
-    }
-}
-
-@MainActor
-func driveRootName(_ root: DriveRoot, _ appearance: Appearance) -> String {
-    root.name.isEmpty ? appearance.format("settings.folders.projects.configured", DriveConfigStore.fileName) : root.name
-}
-
-struct ProjectRootRows: View {
-    @Environment(\.appearance) private var appearance
-    let context: SettingsContext
-    let info: IntegrationInfo
-    let extra: IntegrationExtra
-    let inlet: Inlet
-    @State private var root: DriveRoot?
-    @State private var drives: [FileFolder] = []
-    @State private var anchor = AnchorBox()
-
-    var body: some View {
-        Group {
-            FieldRow(label: appearance.text("settings.folders.projects")) {
-                ChoiceButton(label: root.map { Text(verbatim: driveRootName($0, appearance)) } ?? appearance.text("settings.value.choose"),
-                             entries: { driveEntries }, anchor: anchor)
-            }
-            if root != nil {
-                FieldRow(label: appearance.text(info.extraKey(extra))) {
-                    TextButton(label: appearance.text(extra.actionKey)) { sync() }
-                }
-            }
-        }
-        .task(id: inlet.id) {
-            root = context.roots.current()
-            do {
-                drives = try await port()?.drives() ?? []
-            } catch {
-                drives = []
-                Log.failure("DrivesUnlisted", detail: String(describing: error))
-            }
-        }
-    }
-
-    private var driveEntries: [MenuEntry] {
-        var result: [MenuEntry] = [.head(id: "drive.head", label: appearance.text("settings.projectRoot.drive"))]
-        if drives.isEmpty {
-            result.append(.head(id: "drive.none", label: appearance.text("settings.root.none")))
-        }
-        for drive in drives {
-            result.append(.row(MenuItem(id: drive.id, label: Text(verbatim: name(of: drive))) { open(drive) }))
-        }
-        return result
-    }
-
-    private func name(of drive: FileFolder) -> String {
-        drive.id == FileFolder.ownDrive ? appearance.string("settings.root.drive") : drive.name
-    }
-
-    private func open(_ drive: FileFolder) {
-        Task {
-            let folders = await listing(drive.id)
-            var result: [MenuEntry] = [.head(id: "root.head", label: Text(verbatim: name(of: drive)))]
-            if folders.isEmpty {
-                result.append(.head(id: "root.none", label: appearance.text("settings.root.none")))
-            }
-            for folder in folders {
-                result.append(.row(MenuItem(id: folder.id, label: Text(verbatim: folder.name),
-                                            check: folder.id == root?.id ? appearance.text(SettingsKeys.menuCheck) : nil) {
-                    choose(folder, in: drive)
-                }))
-            }
-            anchor.showMenu(result)
-        }
-    }
-
-    private func port() -> (any FilesPort)? {
-        try? context.access.port((any FilesPort).self, for: inlet.id)
-    }
-
-    private func listing(_ folderID: String) async -> [FileEntry] {
-        let all: [FileEntry]
-        do {
-            all = try await port()?.files(in: folderID) ?? []
-        } catch {
-            Log.failure("FoldersUnlisted", detail: String(describing: error))
-            return []
-        }
-        return all.filter(\.isFolder).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-    }
-
-    private func choose(_ folder: FileEntry, in drive: FileFolder) {
-        let label = appearance.format("settings.projectRoot.path", name(of: drive), folder.name)
-        let chosen = DriveRoot(id: folder.id, name: label)
-        do {
-            try context.roots.choose(chosen)
-        } catch {
-            context.state.notify(SettingsKeys.failedUnknown, failed: true)
-            return
-        }
-        root = chosen
-        context.state.notify("settings.toast.rootChosen", name: label)
-    }
-
-    private func sync() {
-        Task {
-            switch await context.syncNow(inlet.id, .files) {
-            case .finished: context.state.notify("settings.projectRoot.synced")
-            case .failed: context.state.notify("settings.projectRoot.syncFailed", failed: true) { sync() }
-            case .skipped: break
-            }
-        }
     }
 }

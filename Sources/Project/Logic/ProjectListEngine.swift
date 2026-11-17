@@ -37,13 +37,23 @@ public enum ProjectListEngine {
         }
     }
 
-    public static func sorted(_ projects: [Project], by sort: ProjectSort) -> [Project] {
+    public static func sorted(_ projects: [Project], by sort: ProjectSort, manual: [String] = []) -> [Project] {
         let numbered = sorted(projects)
         let rank = Dictionary(uniqueKeysWithValues: numbered.enumerated().map { ($1.id, $0) })
         func byNumber(_ left: Project, _ right: Project) -> Bool { (rank[left.id] ?? 0) < (rank[right.id] ?? 0) }
         switch sort {
         case .number:
             return numbered
+        case .manual:
+            let placed = Dictionary(manual.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+            return numbered.sorted { left, right in
+                switch (placed[left.id], placed[right.id]) {
+                case let (l?, r?): return l < r
+                case (_?, nil): return true
+                case (nil, _?): return false
+                default: return byNumber(left, right)
+                }
+            }
         case .name:
             return projects.sorted { left, right in
                 let order = left.title.localizedStandardCompare(right.title)
@@ -68,17 +78,11 @@ public enum ProjectListEngine {
         }
     }
 
-    public static func arranged(_ projects: [Project], order: ProjectOrder) -> [ProjectGroup] {
-        let list = sorted(projects, by: order.sort)
-        let key: (Project) -> String
-        switch order.group {
-        case .none: return [ProjectGroup(id: "", label: nil, projects: list)]
-        case .kind: key = { $0.facts.kind }
-        case .phase: key = { $0.facts.phase }
-        case .customer: key = { $0.customer }
-        }
+    public static func arranged(_ projects: [Project], order: ProjectOrder, manual: [String] = []) -> [ProjectGroup] {
+        let list = sorted(projects, by: order.sort, manual: manual)
+        guard order.group != .none else { return [ProjectGroup(id: "", label: nil, projects: list)] }
         var groups: [String: [Project]] = [:]
-        for project in list { groups[key(project).trimmingCharacters(in: .whitespacesAndNewlines), default: []].append(project) }
+        for project in list { groups[value(project, by: order.group), default: []].append(project) }
         return groups.keys.sorted { left, right in
             if left.isEmpty != right.isEmpty { return !left.isEmpty }
             return left.localizedStandardCompare(right) == .orderedAscending
@@ -86,14 +90,37 @@ public enum ProjectListEngine {
         .map { ProjectGroup(id: $0, label: $0, projects: groups[$0] ?? []) }
     }
 
+    public static func value(_ project: Project, by group: ProjectGrouping) -> String {
+        let raw = switch group {
+        case .none: ""
+        case .kind: project.facts.kind
+        case .phase: project.facts.phase
+        case .customer: project.customer
+        }
+        return raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    public static func facets(_ projects: [Project], known: [String], by group: ProjectGrouping) -> [String] {
+        var seen = Set<String>()
+        let listed = known.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty && seen.insert($0).inserted }
+        let found = projects.filter { !$0.facts.archived }.map { value($0, by: group) }.filter { !$0.isEmpty && seen.insert($0).inserted }
+        return listed + found.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
     public static func filter(_ projects: [Project], query: String, category: ProjectCategory) -> [Project] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return projects.filter { project in
-            guard contains(project, category) else { return false }
-            guard !needle.isEmpty else { return true }
-            return [project.id, project.name, project.customer, project.code, project.facts.title, project.facts.kind, project.facts.phase]
-                .contains { $0.localizedStandardContains(needle) }
-        }
+        return projects.filter { contains($0, category) && matches($0, needle) }
+    }
+
+    public static func filter(_ projects: [Project], query: String, facet: String, by group: ProjectGrouping) -> [Project] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return projects.filter { !$0.facts.archived && value($0, by: group) == facet && matches($0, needle) }
+    }
+
+    static func matches(_ project: Project, _ needle: String) -> Bool {
+        guard !needle.isEmpty else { return true }
+        return [project.id, project.name, project.customer, project.code, project.facts.title, project.facts.kind, project.facts.phase]
+            .contains { $0.localizedStandardContains(needle) }
     }
 
     public static func contains(_ project: Project, _ category: ProjectCategory) -> Bool {

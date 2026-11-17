@@ -32,7 +32,7 @@ struct SettingsFace: Identifiable {
             title = appearance.string(section.key)
             meta = Self.value(of: section, context: context, appearance: appearance)
             line = Self.line(of: section, context: context, appearance: appearance)
-            bad = section == .projectFolder && context.folders.unreachable
+            bad = (section == .projectFolder && context.folders.unreachable) || (section == .folderRoles && !context.folders.dangling.isEmpty)
             logo = nil
         case .area(let area):
             let shelf = context.areas.shelves[area]
@@ -57,6 +57,13 @@ struct SettingsFace: Identifiable {
             meta = pack.map { PackCard.summary($0, appearance: appearance) } ?? ""
             line = pack.map { PackCard.switchedOn($0, context: context, appearance: appearance) } ?? ""
             bad = !(pack?.unreadable.isEmpty ?? true)
+            logo = nil
+        case .form(let id):
+            let section = context.form.form.sections.first { $0.id == id }
+            title = section.map { ProjectFormCard.title($0, appearance: appearance) } ?? id
+            meta = section.map { ProjectFormCard.on($0.fields.filter(\.on).count, of: $0.fields.count, appearance: appearance) } ?? ""
+            line = section.map { ProjectFormCard.names($0.fields, appearance: appearance) } ?? ""
+            bad = false
             logo = nil
         case .mailbox(let id):
             let inlet = context.mailbox(id, readings)
@@ -87,14 +94,30 @@ struct SettingsFace: Identifiable {
         case .companyData: return state.company[CompanyEntry.name.rawValue] ?? ""
         case .templates: return state.currentTemplate?.name ?? ""
         case .projectFolder: return appearance.string(context.folders.statusKey)
+        case .folderScheme: return FolderSchemeCard.count(context.folders.paths.count, appearance: appearance)
+        case .folderRoles:
+            let dangling = context.folders.dangling.count
+            return dangling > 0 ? FolderRolesCard.dangling(dangling, appearance: appearance) : ""
+        case .formStarts:
+            return ProjectFormCard.on(context.form.form.starts.count, of: ProjectStart.allCases.count, appearance: appearance)
+        case .formPhases: return Format.number(context.form.form.phases.count)
+        case .formKinds: return Format.number(context.form.form.kinds.count)
         default: return ""
         }
     }
 
     @MainActor
     private static func line(of section: SettingsSection, context: SettingsContext, appearance: Appearance) -> String {
-        if section == .projectFolder { return appearance.string("projects.folder.use") }
-        return context.state.detailKey(of: section).map { appearance.string($0) } ?? ""
+        let form = context.form.form
+        switch section {
+        case .projectFolder:
+            return [context.folders.root?.lastPathComponent, context.roots.current().map { driveRootName($0, appearance) }]
+                .compactMap { $0 }.joined(separator: " \u{00B7} ")
+        case .formStarts: return form.starts.map { appearance.string($0.key) }.joined(separator: ", ")
+        case .formPhases: return form.phases.joined(separator: ", ")
+        case .formKinds: return form.kinds.joined(separator: ", ")
+        default: return context.state.detailKey(of: section).map { appearance.string($0) } ?? ""
+        }
     }
 }
 
