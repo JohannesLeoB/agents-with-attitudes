@@ -40,7 +40,7 @@ final class ProjectListAdapter: ProjectListPort, ProjectFolderPort, @unchecked S
             throw PortFailure.failed(text.text("projects.failure.noRoleFolder", []))
         }
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        let file = folder.appendingPathComponent(name)
+        let file = folder.appendingPathComponent(name.replacingOccurrences(of: "/", with: "-"))
         defer { try? FileManager.default.removeItem(at: folder) }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
