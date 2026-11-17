@@ -177,10 +177,16 @@ public struct ToolScope: Sendable, Equatable {
     }
 }
 
-public enum FocusNeed: Sendable, Equatable {
-    case none
-    case driveFolder
-    case taskList
+public enum ToolKit: String, CaseIterable, Sendable, Equatable {
+    case notes
+    case mail
+    case calendar
+    case contacts
+    case files
+    case projects
+    case time
+    case estimate
+    case stock
 }
 
 public enum ToolAccess: String, Sendable, Equatable {

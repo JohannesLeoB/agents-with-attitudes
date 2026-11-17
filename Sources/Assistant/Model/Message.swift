@@ -176,11 +176,12 @@ struct ConversationContext: Sendable {
     var projects: [ProjectEntry]
     var profile: UserProfile?
     var knowledge: ActiveKnowledge?
+    var brief: AreaBrief?
     var actorUserID: String
 
     init(focusedProjectID: String? = nil, focusedDriveFolderID: String? = nil, focusedTaskListID: String? = nil,
                 signals: [Signal] = [], projects: [ProjectEntry] = [], profile: UserProfile? = nil,
-                knowledge: ActiveKnowledge? = nil, actorUserID: String = "assistant") {
+                knowledge: ActiveKnowledge? = nil, brief: AreaBrief? = nil, actorUserID: String = "assistant") {
         self.focusedProjectID = focusedProjectID
         self.focusedDriveFolderID = focusedDriveFolderID
         self.focusedTaskListID = focusedTaskListID
@@ -188,6 +189,7 @@ struct ConversationContext: Sendable {
         self.projects = projects
         self.profile = profile
         self.knowledge = knowledge
+        self.brief = brief
         self.actorUserID = actorUserID
     }
 
@@ -221,7 +223,7 @@ enum Signal: Sendable, Equatable {
     }
 }
 
-struct ProjectEntry: Sendable, Equatable {
+public struct ProjectEntry: Sendable, Equatable {
     let projectNumber: String
     let title: String
     let customerName: String?
@@ -229,8 +231,8 @@ struct ProjectEntry: Sendable, Equatable {
     let phase: String?
     let budget: Double?
 
-    init(projectNumber: String, title: String, customerName: String? = nil, driveFolderID: String? = nil,
-         phase: String? = nil, budget: Double? = nil) {
+    public init(projectNumber: String, title: String, customerName: String? = nil, driveFolderID: String? = nil,
+                phase: String? = nil, budget: Double? = nil) {
         self.projectNumber = projectNumber
         self.title = title
         self.customerName = customerName

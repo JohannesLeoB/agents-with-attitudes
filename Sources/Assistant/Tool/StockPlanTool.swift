@@ -9,9 +9,10 @@ public struct StockReorderTool: ToolPort {
         self.files = files
     }
 
-    public var name: String { "stock_reorder" }
+    public var name: String { "list_reorder" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
     public var parameters: [ToolParameter] { [] }
@@ -42,9 +43,10 @@ public struct StockProjectsTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "stock_projects" }
+    public var name: String { "list_stock_projects" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
     public var parameters: [ToolParameter] { [] }
@@ -68,9 +70,10 @@ public struct StockPlanTool: ToolPort {
         self.files = files
     }
 
-    public var name: String { "stock_plan" }
+    public var name: String { "read_stock_plan" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
     public var parameters: [ToolParameter] { [ToolParameter("project", required: true)] }
@@ -113,9 +116,10 @@ public struct ProposeProjectTool: ToolPort {
         self.files = files
     }
 
-    public var name: String { "propose_project" }
+    public var name: String { "propose_stock_project" }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
     public var parameters: [ToolParameter] {

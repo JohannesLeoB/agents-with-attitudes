@@ -5,35 +5,23 @@
    "de": "{1} ist für den Assistenten aus",
    "en": "{1} is off for the assistant"
   },
-  "assistant.activity.create_airtable_kontakt": {
-   "de": "Kontakt-Vorschlag erstellt",
-   "en": "Contact suggestion created"
-  },
-  "assistant.activity.create_contact": {
+  "assistant.activity.propose_contact": {
    "de": "Kontakt-Entwurf erstellt",
    "en": "Contact draft created"
   },
-  "assistant.activity.create_draft": {
+  "assistant.activity.propose_mail_draft": {
    "de": "Mail-Entwurf vorbereitet",
    "en": "Mail draft prepared"
-  },
-  "assistant.activity.erzeuge_datei": {
-   "de": "Datei erzeugt",
-   "en": "File created"
   },
   "assistant.activity.find_offers": {
    "de": "Angebote im Drive gesucht",
    "en": "Searched Drive for offers"
   },
-  "assistant.activity.list_belege": {
+  "assistant.activity.list_receipts": {
    "de": "Belege gelesen",
    "en": "Read receipts"
   },
-  "assistant.activity.list_bemusterung": {
-   "de": "Bemusterung gelesen",
-   "en": "Read sampling"
-  },
-  "assistant.activity.list_calendar_events": {
+  "assistant.activity.list_events": {
    "de": "Kalender gelesen",
    "en": "Read calendar"
   },
@@ -45,7 +33,7 @@
    "de": "Drive-Ordner gelesen",
    "en": "Read Drive folder"
   },
-  "assistant.activity.list_lager": {
+  "assistant.activity.list_warehouse": {
    "de": "Lager gelesen",
    "en": "Read stock"
   },
@@ -53,21 +41,13 @@
    "de": "Projekte gelesen",
    "en": "Read projects"
   },
-  "assistant.activity.list_zeiten": {
+  "assistant.activity.list_time_entries": {
    "de": "Zeiten gelesen",
    "en": "Read times"
   },
   "assistant.activity.log_friction_point": {
    "de": "Tagebuch-Eintrag",
    "en": "Journal entry"
-  },
-  "assistant.activity.lookup_kontakt": {
-   "de": "Kontaktverzeichnis gelesen",
-   "en": "Read contact directory"
-  },
-  "assistant.activity.lookup_kunde": {
-   "de": "Kunde nachgeschlagen",
-   "en": "Looked up customer"
   },
   "assistant.activity.notes": {
    "de": "Notizen",
@@ -77,27 +57,23 @@
    "de": "ClickUp-Änderung vorbereitet",
    "en": "ClickUp change prepared"
   },
-  "assistant.activity.propose_termin": {
+  "assistant.activity.propose_event": {
    "de": "Termin vorbereitet",
    "en": "Appointment prepared"
   },
-  "assistant.activity.propose_warenkorb": {
+  "assistant.activity.propose_cart_item": {
    "de": "Warenkorb-Vorschlag erstellt",
    "en": "Cart suggestion created"
-  },
-  "assistant.activity.query_studio_knowledge": {
-   "de": "Wissensbasis durchsucht",
-   "en": "Searched knowledge base"
   },
   "assistant.activity.read_drive_file": {
    "de": "Datei gelesen",
    "en": "Read file"
   },
-  "assistant.activity.read_email": {
+  "assistant.activity.read_mail": {
    "de": "Mail gelesen",
    "en": "Read mail"
   },
-  "assistant.activity.schaetze_projekt": {
+  "assistant.activity.estimate_project": {
    "de": "Kostenschätzung erstellt",
    "en": "Cost estimate created"
   },
@@ -105,15 +81,15 @@
    "de": "Kontakte durchsucht",
    "en": "Searched contacts"
   },
-  "assistant.activity.search_gmail": {
+  "assistant.activity.search_mail": {
    "de": "Gmail durchsucht",
    "en": "Searched Gmail"
   },
-  "assistant.activity.search_katalog": {
+  "assistant.activity.search_catalog": {
    "de": "Katalog durchsucht",
    "en": "Searched catalog"
   },
-  "assistant.activity.suggest_calendar_event": {
+  "assistant.activity.suggest_event_link": {
    "de": "Kalender-Link generiert",
    "en": "Calendar link generated"
   },
@@ -121,11 +97,7 @@
    "de": "Interne Aufgaben",
    "en": "Internal tasks"
   },
-  "assistant.activity.update_airtable_kontakt": {
-   "de": "Kontakt-Änderung vorgeschlagen",
-   "en": "Contact change suggested"
-  },
-  "assistant.activity.verfolge_sendung": {
+  "assistant.activity.track_shipment": {
    "de": "Sendung verfolgt",
    "en": "Shipment tracked"
   },
@@ -302,8 +274,8 @@
    "en": "Confirmation card created: “{1}” to status {2}. NOT changed yet."
   },
   "assistant.change.unknownAction": {
-   "de": "Unbekannte Aktion — erlaubt: anlegen, status, faelligkeit, zuweisen.",
-   "en": "Unknown action — allowed: anlegen, status, faelligkeit, zuweisen."
+   "de": "Unbekannte Aktion — erlaubt: create, status, due, assign.",
+   "en": "Unknown action — allowed: create, status, due, assign."
   },
   "assistant.common.emptyQuery": {
    "de": "Leere Suchabfrage.",
@@ -321,30 +293,6 @@
    "de": " · Projekt {1}",
    "en": " · project {1}"
   },
-  "assistant.contactDraft.airtable": {
-   "de": "Airtable-Kontakt-Entwurf: {1}.",
-   "en": "Airtable contact draft: {1}."
-  },
-  "assistant.contactDraft.airtableReady": {
-   "de": " Zeige dem Nutzer die Bestätigungskarte — der Kontakt wird erst nach Bestätigung in Airtable angelegt, nicht von dir.",
-   "en": " Show the user the confirmation card — the contact is only created in Airtable after confirmation, not by you."
-  },
-  "assistant.contactDraft.change": {
-   "de": "Kontakt-Änderungs-Entwurf für ID {1}: {2}. Zeige dem Nutzer die Bestätigungskarte — die Änderung wird erst nach Bestätigung übernommen.",
-   "en": "Contact change draft for ID {1}: {2}. Show the user the confirmation card — the change is only applied after confirmation."
-  },
-  "assistant.contactDraft.changeUnchanged": {
-   "de": "Kontakt-Änderungs-Entwurf für ID {1}: (unverändert). Zeige dem Nutzer die Bestätigungskarte — die Änderung wird erst nach Bestätigung übernommen.",
-   "en": "Contact change draft for ID {1}: (unchanged). Show the user the confirmation card — the change is only applied after confirmation."
-  },
-  "assistant.contactDraft.duplicate": {
-   "de": " ACHTUNG — möglicher Doppel-Eintrag: ",
-   "en": " WARNING — possible duplicate: "
-  },
-  "assistant.contactDraft.duplicateAsk": {
-   "de": ". Frage den Nutzer, ob trotzdem NEU angelegt werden soll, statt ungeprüft zu doppeln.",
-   "en": ". Ask the user whether to create a NEW one anyway, instead of duplicating unchecked."
-  },
   "assistant.contactDraft.google": {
    "de": "Kontakt-Entwurf: {1}. Zeige dem Nutzer die Bestätigungskarte — der Kontakt wird erst nach Bestätigung angelegt, nicht von dir.",
    "en": "Contact draft: {1}. Show the user the confirmation card — the contact is only created after confirmation, not by you."
@@ -352,10 +300,6 @@
   "assistant.contactDraft.noName": {
    "de": "Kein Name für den Kontakt angegeben.",
    "en": "No name given for the contact."
-  },
-  "assistant.contactDraft.noRecord": {
-   "de": "Keine Record-ID angegeben. Ermittle sie erst mit lookup_kontakt.",
-   "en": "No record ID given. Find it first with lookup_kontakt."
   },
   "assistant.contacts.google.empty": {
    "de": "Keine Kontakte für „{1}“ gefunden.",
@@ -368,50 +312,6 @@
   "assistant.contacts.google.notConnected": {
    "de": "Google ist nicht verbunden. Bitte in den Einstellungen verbinden.",
    "en": "Google is not connected. Please connect it in Settings."
-  },
-  "assistant.contacts.listEmpty": {
-   "de": "Keine Kontakte im Verzeichnis gefunden.",
-   "en": "No contacts found in the directory."
-  },
-  "assistant.contacts.listEmptyCategory": {
-   "de": "Keine Kontakte im Verzeichnis mit Kategorie '{1}' gefunden.",
-   "en": "No contacts found in the directory with category '{1}'."
-  },
-  "assistant.contacts.listHeader": {
-   "de": "Kontaktverzeichnis ({1}):",
-   "en": "Contact directory ({1}):"
-  },
-  "assistant.contacts.noHits": {
-   "de": "Keine Kontakte für „{1}“ gefunden.",
-   "en": "No contacts found for “{1}”."
-  },
-  "assistant.contacts.project": {
-   "de": "Projekt {1}",
-   "en": "Project {1}"
-  },
-  "assistant.customers.examples": {
-   "de": "Beispiele: {1}",
-   "en": "Examples: {1}"
-  },
-  "assistant.customers.noHits": {
-   "de": "Keine Kunden für „{1}“ gefunden. Tipp: Teil des Namens oder Kundennummer.",
-   "en": "No customers found for “{1}”. Tip: part of the name or customer number."
-  },
-  "assistant.customers.overview": {
-   "de": "Kunden-Verzeichnis (lokaler Sync): {1} Kunden.",
-   "en": "Customer directory (local sync): {1} customers."
-  },
-  "assistant.customers.projectMany": {
-   "de": "· {1} Projekte",
-   "en": "· {1} projects"
-  },
-  "assistant.customers.projectOne": {
-   "de": "· {1} Projekt",
-   "en": "· {1} project"
-  },
-  "assistant.customers.row": {
-   "de": "• {1} · Kundennr. {2}",
-   "en": "• {1} · customer no. {2}"
   },
   "assistant.draft.needContent": {
    "de": "Für einen Entwurf brauche ich mindestens Betreff oder Text.",
@@ -460,22 +360,6 @@
   "assistant.drive.subfolderMissing": {
    "de": "Unterordner '{1}' nicht gefunden. Vorhandene Ordner: {2}",
    "en": "Subfolder '{1}' not found. Existing folders: {2}"
-  },
-  "assistant.duplicate.company": {
-   "de": "Firma „{1}“ existiert bereits",
-   "en": "Company “{1}” already exists"
-  },
-  "assistant.duplicate.email": {
-   "de": "E-Mail {1} ist bereits bei {2} hinterlegt",
-   "en": "Email {1} is already stored for {2}"
-  },
-  "assistant.duplicate.name": {
-   "de": "Kontakt „{1}“ existiert bereits",
-   "en": "Contact “{1}” already exists"
-  },
-  "assistant.duplicate.phone": {
-   "de": "Telefon ist bereits bei {1} hinterlegt",
-   "en": "Phone is already stored for {1}"
   },
   "assistant.engine.assistantOff": {
    "de": "Der Assistent ist per Datenschutz-Einstellung (KI komplett aus) ausgeschaltet — schalte ihn in den Einstellungen wieder ein, um zu antworten.",
@@ -609,41 +493,13 @@
    "de": "Empfänger (An)",
    "en": "Recipient (To)"
   },
-  "assistant.file.badFormat": {
-   "de": "Unbekanntes Format „{1}“ — erlaubt: text, csv, pdf.",
-   "en": "Unknown format “{1}” — allowed: text, csv, pdf."
-  },
   "assistant.file.content": {
    "de": "Inhalt von {1}:",
    "en": "Content of {1}:"
   },
-  "assistant.file.empty": {
-   "de": "Eine leere Datei wird nicht angelegt.",
-   "en": "An empty file is not created."
-  },
   "assistant.file.noAccess": {
    "de": "Drive-Lesezugriff fehlt. Google in den Einstellungen (neu) verbinden — der drive.readonly-Scope wird für Dateiinhalte gebraucht.",
    "en": "Drive read access is missing. Connect Google in Settings (again) — the drive.readonly scope is needed for file contents."
-  },
-  "assistant.file.noName": {
-   "de": "Es fehlt der Dateiname.",
-   "en": "The file name is missing."
-  },
-  "assistant.file.noPdf": {
-   "de": "PDF-Erzeugung ist nicht angebunden.",
-   "en": "PDF creation is not connected."
-  },
-  "assistant.file.noProject": {
-   "de": "Kein Projekt im Fokus. Nenne das Projekt (Name/Nummer).",
-   "en": "No project in focus. Name the project (name/number)."
-  },
-  "assistant.file.noProjectFolder": {
-   "de": "Projekt {1} hat keinen Drive-Ordner hinterlegt — die Datei kann dort nicht abgelegt werden.",
-   "en": "Project {1} has no Drive folder stored — the file cannot be saved there."
-  },
-  "assistant.file.noProjectMatch": {
-   "de": "Kein Projekt passt auf „{1}“ — ohne Projekt kann die Datei nicht abgelegt werden.",
-   "en": "No project matches “{1}” — without a project the file cannot be saved."
   },
   "assistant.file.noText": {
    "de": "{1}: kein lesbarer Textinhalt (Bild/Binärformat).",
@@ -657,25 +513,13 @@
    "de": "Datei konnte nicht gelesen werden: {1}",
    "en": "File could not be read: {1}"
   },
-  "assistant.file.saved": {
-   "de": "Datei {1} im Datenordner der App angelegt.",
-   "en": "File {1} created in the app data folder."
-  },
-  "assistant.file.savedProject": {
-   "de": "Datei {1} im Datenordner der App angelegt. Bestätigungskarte für den Drive-Ordner von Projekt {2} erzeugt — noch NICHT im Drive.",
-   "en": "File {1} created in the app data folder. Confirmation card created for the Drive folder of project {2} — NOT in Drive yet."
-  },
   "assistant.file.whichFile": {
    "de": "Welche Datei? Nenne (einen Teil) des Dateinamens.",
    "en": "Which file? Give (part of) the file name."
   },
-  "assistant.file.writeFailed": {
-   "de": "Datei konnte nicht angelegt werden: {1}",
-   "en": "File could not be created: {1}"
-  },
   "assistant.gate.hint": {
-   "de": "[GROUNDING-GATE] Der Entwurf wurde NICHT als Karte angezeigt: folgende Werte sind durch kein Tool-Ergebnis und keine Nutzer-Angabe belegt und dürfen nicht erfunden werden: {1}. Nutze ein Lese-Werkzeug (z. B. search_contacts / lookup_kontakt / search_gmail) für den echten Wert oder frag den Nutzer. Erfinde niemals eine Adresse oder Nummer.",
-   "en": "[GROUNDING-GATE] The draft was NOT shown as a card: the following values are backed by no tool result and no user statement and must not be invented: {1}. Use a read tool (e.g. search_contacts / lookup_kontakt / search_gmail) for the real value or ask the user. Never invent an address or number."
+   "de": "[GROUNDING-GATE] Der Entwurf wurde NICHT als Karte angezeigt: folgende Werte sind durch kein Tool-Ergebnis und keine Nutzer-Angabe belegt und dürfen nicht erfunden werden: {1}. Nutze ein Lese-Werkzeug (z. B. search_contacts / lookup_kontakt / search_mail) für den echten Wert oder frag den Nutzer. Erfinde niemals eine Adresse oder Nummer.",
+   "en": "[GROUNDING-GATE] The draft was NOT shown as a card: the following values are backed by no tool result and no user statement and must not be invented: {1}. Use a read tool (e.g. search_contacts / lookup_kontakt / search_mail) for the real value or ask the user. Never invent an address or number."
   },
   "assistant.gate.hintValue": {
    "de": "{1} „{2}“ (Feld {3})",
@@ -704,10 +548,6 @@
   "assistant.list.more": {
    "de": "… und {1} weitere. Suche eingrenzen.",
    "en": "… and {1} more. Narrow the search."
-  },
-  "assistant.list.moreContacts": {
-   "de": "… und {1} weitere.",
-   "en": "… and {1} more."
   },
   "assistant.mail.attachments": {
    "de": " · Anhänge: {1}",
@@ -885,10 +725,6 @@
    "de": "Eingehend ({1}):",
    "en": "Incoming ({1}):"
   },
-  "assistant.offers.noFolder": {
-   "de": "Für {1} ({2}) ist kein Drive-Ordner verknüpft.",
-   "en": "No Drive folder is linked for {1} ({2})."
-  },
   "assistant.offers.outgoing": {
    "de": "ausgehend",
    "en": "outgoing"
@@ -934,8 +770,20 @@
    "en": ", phase {1}"
   },
   "assistant.prompt.identity": {
-   "de": "Du bist der alfa_os-Projektassistent für ein Design-/Küchenstudio. ",
-   "en": "You are the alfa_os project assistant for a design/kitchen studio. "
+   "de": "Du bist der Assistent in alfa_os. ",
+   "en": "You are the assistant in alfa_os. "
+  },
+  "assistant.role.mail": {
+   "de": "Der Nutzer arbeitet gerade im Bereich Mail: Es geht vor allem um Nachrichten, Entwürfe, Kontakte und Termine. ",
+   "en": "The user is working in the Mail area: it is mainly about messages, drafts, contacts and appointments. "
+  },
+  "assistant.role.projects": {
+   "de": "Der Nutzer arbeitet gerade im Bereich Projekte: Es geht vor allem um Projekte, ihre Ordner, Angebote, Aufgaben und Schätzungen. ",
+   "en": "The user is working in the Projects area: it is mainly about projects, their folders, offers, tasks and estimates. "
+  },
+  "assistant.role.stash": {
+   "de": "Der Nutzer arbeitet gerade im Stash „{1}“: Du hilfst mit diesem Bestand, suchst, zeigst und schlägst Änderungen vor. Was die Dinge darin sind und wie man mit ihnen arbeitet, sagt das Pack-Wissen, wenn unten eines steht, nicht eine Branche. ",
+   "en": "The user is working in the Stash \"{1}\": you help with this stock, search, show and propose changes. What the things in it are and how to work with them is given by the pack knowledge, if there is any below, not by an industry. "
   },
   "assistant.prompt.memory": {
    "de": "Gedächtnis: Du siehst die letzten Nachrichten dieses Gesprächs wörtlich; Älteres aus den letzten ~4 Wochen steht, falls vorhanden, unten als Zusammenfassung. Beides ist lokal gespeichert und überlebt App-Neustarts. Knüpfe daran an. Behaupte nicht, du hättest kein Gedächtnis. Steht etwas weder im Verlauf noch in der Zusammenfassung, sag das schlicht — rekonstruiere es nicht.",
@@ -966,8 +814,8 @@
    "en": "Important: do not invent facts. In this version you have NO live access to mails, calendar, Drive or tasks — refer only to the context given above and say openly when information is missing. You may only phrase write actions (mails, appointments) as a suggestion, never present them as already done."
   },
   "assistant.prompt.projectsHeader": {
-   "de": "Projekte im Studio:",
-   "en": "Projects in the studio:"
+   "de": "Projekte:",
+   "en": "Projects:"
   },
   "assistant.prompt.signalsHeader": {
    "de": "Offene Signale:",
@@ -998,8 +846,8 @@
    "en": "Today is {1}."
   },
   "assistant.prompt.tools.draftRule": {
-   "de": "Mails kannst du als ENTWURF vorbereiten (create_draft, mit Bestätigung) — VERSENDEN tust du nie und stellst es nie als erledigt dar.",
-   "en": "You can prepare mails as a DRAFT (create_draft, with confirmation) — you NEVER SEND them and never present it as done."
+   "de": "Mails kannst du als ENTWURF vorbereiten (propose_mail_draft, mit Bestätigung) — VERSENDEN tust du nie und stellst es nie als erledigt dar.",
+   "en": "You can prepare mails as a DRAFT (propose_mail_draft, with confirmation) — you NEVER SEND them and never present it as done."
   },
   "assistant.prompt.tools.header": {
    "de": "Wichtig: Erfinde keine Fakten. Du hast LIVE-Lesezugriff auf folgende Werkzeuge — nutze sie statt zu raten. Triff keine Aussage über Termine, Aufgaben, Mails, Dateien, Kontakte oder Preise, ohne in DIESER Antwort das passende Werkzeug aufgerufen zu haben — auch nicht „es gibt keine“. Über deine eigenen Fähigkeiten sagst du nur, was aus dieser Werkzeugliste folgt; ",
@@ -1024,22 +872,6 @@
   "assistant.receipts.none": {
    "de": "Im Belegregister steht noch nichts.",
    "en": "The receipt register is still empty."
-  },
-  "assistant.samples.defective": {
-   "de": "({1} Einträge ließen sich nicht lesen.)",
-   "en": "({1} entries could not be read.)"
-  },
-  "assistant.samples.failed": {
-   "de": "Bemusterung konnte nicht gelesen werden: {1}",
-   "en": "Sampling could not be read: {1}"
-  },
-  "assistant.samples.noProject": {
-   "de": "Bitte eine Projektnummer angeben.",
-   "en": "Please give a project number."
-  },
-  "assistant.samples.none": {
-   "de": "Für Projekt {1} ist noch kein Muster erfasst.",
-   "en": "No sample has been recorded for project {1} yet."
   },
   "assistant.shipment.failed": {
    "de": "Sendung konnte nicht abgefragt werden: {1}",
@@ -1117,7 +949,7 @@
    "de": "Bestand",
    "en": "Stock"
   },
-  "assistant.activity.pack_instruction": {
+  "assistant.activity.create_pack_handout": {
    "de": "Anleitung für fremde KI",
    "en": "Instruction for another AI"
   },
@@ -1145,13 +977,13 @@
    "de": "- search_stock: Artikel im Werkstatt-Bestand suchen.",
    "en": "- search_stock: search items in the workshop stock."
   },
-  "assistant.tool.low_stock.description": {
+  "assistant.tool.list_low_stock.description": {
    "de": "Listet Artikel im Werkstatt-Bestand, die unter ihrem Mindestbestand liegen.",
    "en": "Lists workshop stock items that are below their minimum quantity."
   },
-  "assistant.tool.low_stock.prompt": {
-   "de": "- low_stock: Artikel unter Mindestbestand auflisten.",
-   "en": "- low_stock: list items below minimum stock."
+  "assistant.tool.list_low_stock.prompt": {
+   "de": "- list_low_stock: Artikel unter Mindestbestand auflisten.",
+   "en": "- list_low_stock: list items below minimum stock."
   },
   "assistant.stock.item.noPosition": {
    "de": "Keine Positionsnummer angegeben.",
@@ -1197,49 +1029,49 @@
    "de": "Eingetragene Verknüpfungen von Pos {1} zu Pos {2}:",
    "en": "Recorded links from pos {1} to pos {2}:"
   },
-  "assistant.tool.stock_item.description": {
+  "assistant.tool.read_stock_item.description": {
    "de": "Zeigt zu einer Positionsnummer des Werkstatt-Bestands die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Tags und Zusatzfelder. Fehlende Werte werden als – ausgegeben.",
    "en": "Shows the stored details for a workshop stock position: quantity, container, category, voltage, rated current, dimensions, manufacturer, tags and extra fields. Missing values are shown as –."
   },
-  "assistant.tool.stock_item.param.position": {
+  "assistant.tool.read_stock_item.param.position": {
    "de": "Positionsnummer des Artikels",
    "en": "Position number of the item"
   },
-  "assistant.tool.stock_item.prompt": {
-   "de": "- stock_item: gespeicherte Angaben zu einer Position des Werkstatt-Bestands.",
-   "en": "- stock_item: stored details of a workshop stock position."
+  "assistant.tool.read_stock_item.prompt": {
+   "de": "- read_stock_item: gespeicherte Angaben zu einer Position des Werkstatt-Bestands.",
+   "en": "- read_stock_item: stored details of a workshop stock position."
   },
-  "assistant.tool.stock_links.description": {
+  "assistant.tool.list_stock_links.description": {
    "de": "Listet die eingetragenen Verknüpfungen einer Position im Werkstatt-Bestand, optional gefiltert nach Art: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts.",
    "en": "Lists the recorded links of a workshop stock position, optionally filtered by kind: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
   },
-  "assistant.tool.stock_links.param.position": {
+  "assistant.tool.list_stock_links.param.position": {
    "de": "Positionsnummer des Artikels",
    "en": "Position number of the item"
   },
-  "assistant.tool.stock_links.param.kind": {
+  "assistant.tool.list_stock_links.param.kind": {
    "de": "Art der Verknüpfung als Filter, leer für alle",
    "en": "Link kind as filter, empty for all"
   },
-  "assistant.tool.stock_links.prompt": {
-   "de": "- stock_links: Verknüpfungen einer Position im Werkstatt-Bestand.",
-   "en": "- stock_links: links of a workshop stock position."
+  "assistant.tool.list_stock_links.prompt": {
+   "de": "- list_stock_links: Verknüpfungen einer Position im Werkstatt-Bestand.",
+   "en": "- list_stock_links: links of a workshop stock position."
   },
-  "assistant.tool.stock_compare.description": {
+  "assistant.tool.compare_stock_items.description": {
    "de": "Stellt Spannung und Nennstrom zweier Positionen des Werkstatt-Bestands nebeneinander und nennt eingetragene Verknüpfungen. Es wird nur verglichen, was gespeichert ist; fehlende Werte werden als fehlend ausgewiesen.",
    "en": "Puts voltage and rated current of two workshop stock positions side by side and lists recorded links. Only stored values are compared; missing values are reported as missing."
   },
-  "assistant.tool.stock_compare.param.position_a": {
+  "assistant.tool.compare_stock_items.param.position_a": {
    "de": "Positionsnummer des ersten Artikels, zum Beispiel der Quelle",
    "en": "Position number of the first item, for example the source"
   },
-  "assistant.tool.stock_compare.param.position_b": {
+  "assistant.tool.compare_stock_items.param.position_b": {
    "de": "Positionsnummer des zweiten Artikels, zum Beispiel der Last",
    "en": "Position number of the second item, for example the load"
   },
-  "assistant.tool.stock_compare.prompt": {
-   "de": "- stock_compare: Spannung und Nennstrom zweier Positionen vergleichen.",
-   "en": "- stock_compare: compare voltage and rated current of two positions."
+  "assistant.tool.compare_stock_items.prompt": {
+   "de": "- compare_stock_items: Spannung und Nennstrom zweier Positionen vergleichen.",
+   "en": "- compare_stock_items: compare voltage and rated current of two positions."
   },
   "assistant.stock.reorder.none": {
    "de": "Nichts zu bestellen: Kein Artikel liegt unter dem Mindestbestand und kein Projekt hat Mangel.",
@@ -1293,81 +1125,81 @@
    "de": "Nicht übernommen: {1}",
    "en": "Not included: {1}"
   },
-  "assistant.tool.stock_reorder.description": {
+  "assistant.tool.list_reorder.description": {
    "de": "Listet, was nachzubestellen ist: Artikel unter dem Mindestbestand und Mangel aus Projekten, mit Bestellmenge, Grund und Link. Legt die Liste als Datei zum Speichern vor.",
    "en": "Lists what to reorder: items below minimum and project shortages, with order quantity, reason and link. Offers the list as a file to save."
   },
-  "assistant.tool.stock_reorder.prompt": {
-   "de": "- stock_reorder: Nachbestellliste des Werkstatt-Bestands.",
-   "en": "- stock_reorder: reorder list of the workshop stock."
+  "assistant.tool.list_reorder.prompt": {
+   "de": "- list_reorder: Nachbestellliste des Werkstatt-Bestands.",
+   "en": "- list_reorder: reorder list of the workshop stock."
   },
-  "assistant.tool.stock_projects.description": {
+  "assistant.tool.list_stock_projects.description": {
    "de": "Listet die Projekte des Werkstatt-Bestands mit Status, Zeilenzahl und Zahl der Zeilen mit Mangel.",
    "en": "Lists the workshop stock projects with status, line count and number of short lines."
   },
-  "assistant.tool.stock_projects.prompt": {
-   "de": "- stock_projects: Projekte im Werkstatt-Bestand.",
-   "en": "- stock_projects: projects in the workshop stock."
+  "assistant.tool.list_stock_projects.prompt": {
+   "de": "- list_stock_projects: Projekte im Werkstatt-Bestand.",
+   "en": "- list_stock_projects: projects in the workshop stock."
   },
-  "assistant.tool.stock_plan.description": {
+  "assistant.tool.read_stock_plan.description": {
    "de": "Zeigt ein Projekt mit Bedarf je Teil, Zustand (Bedarf, reserviert, verbraucht), Baugruppe und fehlenden Mengen. Legt die Liste als Datei zum Speichern vor.",
    "en": "Shows a project with need per part, state (need, reserved, consumed), assembly and missing quantities. Offers the list as a file to save."
   },
-  "assistant.tool.stock_plan.prompt": {
-   "de": "- stock_plan: Bedarf und Mangel eines Projekts.",
-   "en": "- stock_plan: need and shortage of a project."
+  "assistant.tool.read_stock_plan.prompt": {
+   "de": "- read_stock_plan: Bedarf und Mangel eines Projekts.",
+   "en": "- read_stock_plan: need and shortage of a project."
   },
-  "assistant.tool.stock_plan.param.project": {
+  "assistant.tool.read_stock_plan.param.project": {
    "de": "Name oder Nummer des Projekts",
    "en": "Name or number of the project"
   },
-  "assistant.tool.propose_project.description": {
+  "assistant.tool.propose_stock_project.description": {
    "de": "Schlägt ein Projekt aus Teilen des Werkstatt-Bestands vor. Prüft jede Positionsnummer gegen den Bestand und nennt vorhandene und fehlende Mengen. Legt eine Projektdatei zum Speichern vor, die im Stash eingelesen werden kann. Legt nichts im Stash an.",
    "en": "Proposes a project from workshop stock parts. Checks every position number against stock and reports available and missing quantities. Offers a project file to save that can be read in the Stash. Creates nothing in the Stash."
   },
-  "assistant.tool.propose_project.prompt": {
-   "de": "- propose_project: Projekt aus Bestandsteilen vorschlagen.",
-   "en": "- propose_project: propose a project from stock parts."
+  "assistant.tool.propose_stock_project.prompt": {
+   "de": "- propose_stock_project: Projekt aus Bestandsteilen vorschlagen.",
+   "en": "- propose_stock_project: propose a project from stock parts."
   },
-  "assistant.tool.propose_project.param.name": {
+  "assistant.tool.propose_stock_project.param.name": {
    "de": "Name des Projekts",
    "en": "Name of the project"
   },
-  "assistant.tool.propose_project.param.parts": {
+  "assistant.tool.propose_stock_project.param.parts": {
    "de": "Teile als Positionsnummer x Menge, kommagetrennt, zum Beispiel 12x2, 15x1",
    "en": "Parts as position x quantity, comma separated, for example 12x2, 15x1"
   },
-  "assistant.tool.propose_project.param.number": {
+  "assistant.tool.propose_stock_project.param.number": {
    "de": "Projektnummer, leer lassen wenn es keine gibt",
    "en": "Project number, leave empty if there is none"
   },
-  "assistant.tool.show_in_stash.description": {
+  "assistant.tool.show_stock_items.description": {
    "de": "Zeigt ausgewählte Artikel direkt in der Liste des Stash, als abschaltbare Auswahl des Assistenten.",
    "en": "Shows chosen items right in the Stash list, as a selection the user can switch off."
   },
-  "assistant.tool.show_in_stash.param.positions": {
+  "assistant.tool.show_stock_items.param.positions": {
    "de": "Positionsnummern, durch Komma getrennt, z. B. 3, 4, 36; leer hebt die Auswahl auf",
    "en": "Position numbers, comma separated, e.g. 3, 4, 36; empty clears the selection"
   },
-  "assistant.tool.show_in_stash.prompt": {
-   "de": "- show_in_stash: Wenn der Nutzer Artikel sehen will oder eine Auswahl im Stash gezeigt haben möchte, die Positionen hier übergeben. Sie erscheinen dann gefiltert in der Liste. Will er die Auswahl wieder loswerden, positions leer übergeben.",
-   "en": "- show_in_stash: When the user wants to see items or have a selection shown in the Stash, pass the positions here. They then appear filtered in the list. To clear the selection, pass empty positions."
+  "assistant.tool.show_stock_items.prompt": {
+   "de": "- show_stock_items: Wenn der Nutzer Artikel sehen will oder eine Auswahl im Stash gezeigt haben möchte, die Positionen hier übergeben. Sie erscheinen dann gefiltert in der Liste. Will er die Auswahl wieder loswerden, positions leer übergeben.",
+   "en": "- show_stock_items: When the user wants to see items or have a selection shown in the Stash, pass the positions here. They then appear filtered in the list. To clear the selection, pass empty positions."
   },
-  "assistant.tool.pack_instruction.description": {
+  "assistant.tool.create_pack_handout.description": {
    "de": "Stellt die Anleitung für eine fremde KI zusammen (Wissen des Packs, Vehikel des Werkzeugs, Auftragskennung) und legt sie als Karte zum Kopieren in den Chat. Vergibt dabei eine neue Auftragskennung.",
    "en": "Assembles the instruction for another AI (the pack's knowledge, the tool's vehicle, an order id) and puts it into the chat as a card to copy. Issues a new order id each time."
   },
-  "assistant.tool.pack_instruction.param.pack": {
+  "assistant.tool.create_pack_handout.param.pack": {
    "de": "Name des Packs; leer nimmt das Pack, das im offenen Datensatz aktiv ist",
    "en": "Name of the pack; empty takes the pack active in the open dataset"
   },
-  "assistant.tool.pack_instruction.param.werkzeug": {
+  "assistant.tool.create_pack_handout.param.vehicle": {
    "de": "Werkzeug, für das die Anleitung gilt, z. B. gemini; leer ohne Werkzeug-Teil",
    "en": "Tool the instruction is for, e.g. gemini; empty leaves out the tool part"
   },
-  "assistant.tool.pack_instruction.prompt": {
-   "de": "- pack_instruction: Wenn der Nutzer eine Anleitung, einen Prompt oder einen Auftrag für eine fremde KI (etwa Gemini) haben will. Der Text erscheint als Karte mit Knopf zum Kopieren. Tippe ihn nie ab, gib ihn nie verändert oder gekürzt wieder, verweise auf die Karte und nenne die Auftragskennung. Gibt es mehrere Werkzeuge und hat der Nutzer keins genannt, frag zuerst, für welches. Rufe das Werkzeug nur auf, wenn der Nutzer die Anleitung wirklich haben will: Jeder Aufruf vergibt einen neuen Auftrag.",
-   "en": "- pack_instruction: When the user wants an instruction, a prompt or an order for another AI (such as Gemini). The text appears as a card with a copy button. Never retype it, never repeat it changed or shortened, point to the card and name the order id. If there are several tools and the user named none, ask first which one. Only call it when the user really wants the instruction: each call issues a new order."
+  "assistant.tool.create_pack_handout.prompt": {
+   "de": "- create_pack_handout: Wenn der Nutzer eine Anleitung, einen Prompt oder einen Auftrag für eine fremde KI (etwa Gemini) haben will. Der Text erscheint als Karte mit Knopf zum Kopieren. Tippe ihn nie ab, gib ihn nie verändert oder gekürzt wieder, verweise auf die Karte und nenne die Auftragskennung. Gibt es mehrere Werkzeuge und hat der Nutzer keins genannt, frag zuerst, für welches. Rufe das Werkzeug nur auf, wenn der Nutzer die Anleitung wirklich haben will: Jeder Aufruf vergibt einen neuen Auftrag.",
+   "en": "- create_pack_handout: When the user wants an instruction, a prompt or an order for another AI (such as Gemini). The text appears as a card with a copy button. Never retype it, never repeat it changed or shortened, point to the card and name the order id. If there are several tools and the user named none, ask first which one. Only call it when the user really wants the instruction: each call issues a new order."
   },
   "assistant.stock.show.done": {
    "de": "{1} Artikel im Stash als Auswahl gezeigt.",
@@ -1413,33 +1245,33 @@
    "de": "Für das Werkzeug „{1}“ hat das Pack kein Vehikel. Vorhandene Werkzeuge: {2}.",
    "en": "The pack has no vehicle for the tool “{1}”. Available tools: {2}."
   },
-  "assistant.tool.change_stock.description": {
-   "de": "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt: buchen, bestand_setzen, korb, projekt, anlegen, aendern, status, loeschen.",
+  "assistant.tool.propose_stock_change.description": {
+   "de": "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt: buchen, Bestand setzen, in einen Korb, in ein Projekt, anlegen, ändern, Status, löschen.",
    "en": "Proposes a change in the Stash that the user confirms with Yes: book, set stock, basket, project, create, update, status, delete."
   },
-  "assistant.tool.change_stock.param.aktion": {
-   "de": "buchen | bestand_setzen | korb | projekt | anlegen | aendern | status | loeschen",
-   "en": "buchen | bestand_setzen | korb | projekt | anlegen | aendern | status | loeschen"
+  "assistant.tool.propose_stock_change.param.action": {
+   "de": "book | set_stock | basket | project | create | update | status | delete",
+   "en": "book | set_stock | basket | project | create | update | status | delete"
   },
-  "assistant.tool.change_stock.param.position": {
-   "de": "Positionsnummer des Artikels (nicht bei anlegen)",
-   "en": "Position number of the item (not for anlegen)"
+  "assistant.tool.propose_stock_change.param.position": {
+   "de": "Positionsnummer des Artikels (nicht bei create)",
+   "en": "Position number of the item (not for create)"
   },
-  "assistant.tool.change_stock.param.menge": {
-   "de": "buchen: Änderung mit Vorzeichen, z. B. -2; bestand_setzen: neuer Bestand; korb, projekt, anlegen: Anzahl",
-   "en": "buchen: signed change, e.g. -2; bestand_setzen: new stock; korb, projekt, anlegen: count"
+  "assistant.tool.propose_stock_change.param.quantity": {
+   "de": "book: Änderung mit Vorzeichen, z. B. -2; set_stock: neuer Bestand; basket, project, create: Anzahl",
+   "en": "book: signed change, e.g. -2; set_stock: new stock; basket, project, create: count"
   },
-  "assistant.tool.change_stock.param.ziel": {
-   "de": "korb: Name des Korbs; projekt: Name oder Nummer des Projekts; status: entwurf, aktiv, gesperrt oder archiviert",
-   "en": "korb: basket name; projekt: project name or number; status: entwurf, aktiv, gesperrt or archiviert"
+  "assistant.tool.propose_stock_change.param.target": {
+   "de": "basket: Name des Korbs; project: Name oder Nummer des Projekts; status: entwurf, aktiv, gesperrt oder archiviert",
+   "en": "basket: basket name; project: project name or number; status: entwurf, aktiv, gesperrt or archiviert"
   },
-  "assistant.tool.change_stock.param.felder": {
-   "de": "anlegen, aendern: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge",
-   "en": "anlegen, aendern: field=value; field=value. Fields: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
+  "assistant.tool.propose_stock_change.param.fields": {
+   "de": "create, update: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge",
+   "en": "create, update: field=value; field=value. Fields: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
   },
-  "assistant.tool.change_stock.prompt": {
-   "de": "- change_stock: Für jede Änderung im Stash, die der Nutzer will, eine Karte vorschlagen. Er bestätigt mit Ja, ändert oder bricht ab. Mehrere Änderungen = mehrere Aufrufe. Nichts ist ausgeführt, bevor er Ja klickt.",
-   "en": "- change_stock: For every change in the Stash the user wants, propose a card. The user confirms with Yes, changes or cancels. Several changes = several calls. Nothing is carried out before the user clicks Yes."
+  "assistant.tool.propose_stock_change.prompt": {
+   "de": "- propose_stock_change: Für jede Änderung im Stash, die der Nutzer will, eine Karte vorschlagen. Er bestätigt mit Ja, ändert oder bricht ab. Mehrere Änderungen = mehrere Aufrufe. Nichts ist ausgeführt, bevor er Ja klickt.",
+   "en": "- propose_stock_change: For every change in the Stash the user wants, propose a card. The user confirms with Yes, changes or cancels. Several changes = several calls. Nothing is carried out before the user clicks Yes."
   },
   "assistant.stock.change.waiting": {
    "de": "Vorschlag liegt zur Bestätigung bereit: {1}",
@@ -1458,8 +1290,8 @@
    "en": "This action needs a target."
   },
   "assistant.stock.change.noFields": {
-   "de": "Für diese Aktion fehlen Felder (anlegen braucht mindestens name=…).",
-   "en": "This action needs fields (anlegen needs at least name=…)."
+   "de": "Für diese Aktion fehlen Felder (create braucht mindestens name=…).",
+   "en": "This action needs fields (create needs at least name=…)."
   },
   "assistant.stock.file.failed": {
    "de": "Die Datei konnte nicht gespeichert werden.",
@@ -1472,70 +1304,6 @@
   "assistant.stock.file.savedProposal": {
    "de": "Als Datei gespeichert: {1}. Im Stash unter Vorschläge einlesen.",
    "en": "Saved as file: {1}. Read it in the Stash under Proposals."
-  },
-  "assistant.studio.issues": {
-   "de": " · {1} Problem-Signale",
-   "en": " · {1} problem signals"
-  },
-  "assistant.studio.last": {
-   "de": " · zuletzt {1}",
-   "en": " · last {1}"
-  },
-  "assistant.studio.maxAmount": {
-   "de": " · max € {1}",
-   "en": " · max € {1}"
-  },
-  "assistant.studio.member": {
-   "de": "• Team: {1} — {2} Nachrichten",
-   "en": "• Team: {1} — {2} messages"
-  },
-  "assistant.studio.messages": {
-   "de": " · {1} Nachrichten",
-   "en": " · {1} messages"
-  },
-  "assistant.studio.noHits": {
-   "de": "Keine Treffer in der Studio-Wissensbasis für „{1}“. Tipp: Kundenname, Ort oder Lieferant.",
-   "en": "No hits in the studio knowledge base for “{1}”. Tip: customer name, place or supplier."
-  },
-  "assistant.studio.overviewHeader": {
-   "de": "Studio-Wissensbasis (Stand {1}):",
-   "en": "Studio knowledge base (as of {1}):"
-  },
-  "assistant.studio.supplier": {
-   "de": "• Lieferant {1}: {2} Erwähnungen in Projekt-Channels",
-   "en": "• Supplier {1}: {2} mentions in project channels"
-  },
-  "assistant.studio.topSuppliers": {
-   "de": "Top-Lieferanten: {1}",
-   "en": "Top suppliers: {1}"
-  },
-  "assistant.studio.topTeam": {
-   "de": "Aktivste Köpfe: {1}",
-   "en": "Most active people: {1}"
-  },
-  "assistant.studio.total.channels": {
-   "de": "Channels: {1}",
-   "en": "Channels: {1}"
-  },
-  "assistant.studio.total.issue_signals": {
-   "de": "Problem-Signale: {1}",
-   "en": "Problem signals: {1}"
-  },
-  "assistant.studio.total.messages": {
-   "de": "Nachrichten: {1}",
-   "en": "Messages: {1}"
-  },
-  "assistant.studio.total.offer_channels": {
-   "de": "Angebots-Channels: {1}",
-   "en": "Offer channels: {1}"
-  },
-  "assistant.studio.total.price_observations": {
-   "de": "Preis-Beobachtungen: {1}",
-   "en": "Price observations: {1}"
-  },
-  "assistant.studio.total.project_channels": {
-   "de": "Projekt-Channels: {1}",
-   "en": "Project channels: {1}"
   },
   "assistant.tasks.due": {
    "de": " · fällig {1}",
@@ -1598,8 +1366,8 @@
    "en": "This week, booked: {1} h"
   },
   "assistant.time.none": {
-   "de": "Für diesen Zeitraum ({1}) sind keine Zeiten gebucht.",
-   "en": "No times booked for this period ({1})."
+   "de": "Für diesen Zeitraum sind keine Zeiten gebucht.",
+   "en": "No times booked for this period."
   },
   "assistant.todos.completed": {
    "de": "Aufgabe [{1}] erledigt: {2}",
@@ -1657,101 +1425,69 @@
    "de": "Welche Aufgabe? Nenne Kurzbezug oder Titelausschnitt.",
    "en": "Which task? Give the short reference or a title excerpt."
   },
-  "assistant.tool.complete_task.description": {
-   "de": "Hakt eine Aufgabe als erledigt ab (oder öffnet sie mit erledigt=false wieder). 'aufgabe' = Kurzbezug/ID oder Teil des Titels.",
-   "en": "Ticks a task off as done (or reopens it with erledigt=false). 'aufgabe' = short reference/ID or part of the title."
+  "assistant.tool.complete_todo.description": {
+   "de": "Hakt eine Aufgabe als erledigt ab (oder öffnet sie mit done=false wieder). 'todo' = Kurzbezug/ID oder Teil des Titels.",
+   "en": "Ticks a task off as done (or reopens it with done=false). 'todo' = short reference/ID or part of the title."
   },
-  "assistant.tool.complete_task.param.aufgabe": {
+  "assistant.tool.complete_todo.param.todo": {
    "de": "Kurzbezug, ID oder Titelausschnitt der Aufgabe",
    "en": "Short reference, ID or title excerpt of the task"
   },
-  "assistant.tool.complete_task.param.erledigt": {
+  "assistant.tool.complete_todo.param.done": {
    "de": "true (Standard) = abhaken, false = wieder öffnen",
    "en": "true (default) = tick off, false = reopen"
   },
-  "assistant.tool.complete_task.prompt": {
-   "de": "- complete_task: Aufgabe abhaken.",
-   "en": "- complete_task: tick off a task."
+  "assistant.tool.complete_todo.prompt": {
+   "de": "- complete_todo: Aufgabe abhaken.",
+   "en": "- complete_todo: tick off a task."
   },
-  "assistant.tool.create_airtable_kontakt.description": {
-   "de": "Schlägt einen NEUEN Kontakt im Airtable-Verzeichnis vor. Schreibt NICHTS automatisch — der Nutzer bestätigt an einer Karte. Pflichtfeld: Name. KEIN Delete.",
-   "en": "Suggests a NEW contact in the Airtable directory. Writes NOTHING automatically — the user confirms on a card. Required field: name. NO delete."
+  "assistant.tool.propose_contact.description": {
+   "de": "Schlägt einen NEUEN Google-Kontakt vor. Schreibt nichts automatisch — der Nutzer bestätigt den Kontakt an einer Karte. Pflichtfeld: Vorname (oder vollständiger Name in 'given_name').",
+   "en": "Suggests a NEW Google contact. Writes nothing automatically — the user confirms the contact on a card. Required field: first name (or full name in 'given_name')."
   },
-  "assistant.tool.create_airtable_kontakt.param.adresse": {
-   "de": "Adresse (optional)",
-   "en": "Address (optional)"
-  },
-  "assistant.tool.create_airtable_kontakt.param.email": {
+  "assistant.tool.propose_contact.param.email": {
    "de": "E-Mail (optional)",
    "en": "Email (optional)"
   },
-  "assistant.tool.create_airtable_kontakt.param.kategorie": {
-   "de": "Kategorie: Projektkunde / Lieferant / Handwerker / Architekt/Planer / Team / Sonstige",
-   "en": "Category: project customer / supplier / tradesperson / architect/planner / team / other"
-  },
-  "assistant.tool.create_airtable_kontakt.param.name": {
-   "de": "Vollständiger Name (Pflicht)",
-   "en": "Full name (required)"
-  },
-  "assistant.tool.create_airtable_kontakt.param.organisation": {
+  "assistant.tool.propose_contact.param.company": {
    "de": "Firma/Organisation (optional)",
    "en": "Company/organisation (optional)"
   },
-  "assistant.tool.create_airtable_kontakt.param.telefon": {
-   "de": "Telefon (optional)",
-   "en": "Phone (optional)"
-  },
-  "assistant.tool.create_airtable_kontakt.prompt": {
-   "de": "- create_airtable_kontakt: schlägt vor, einen Airtable-Kontakt ANZULEGEN. Du schreibst NICHT selbst — es entsteht eine Bestätigungskarte, der Nutzer bestätigt (+ Audit). KEIN Löschen.",
-   "en": "- create_airtable_kontakt: suggests CREATING an Airtable contact. You do NOT write yourself — a confirmation card is created, the user confirms (+ audit). NO deleting."
-  },
-  "assistant.tool.create_contact.description": {
-   "de": "Schlägt einen NEUEN Google-Kontakt vor. Schreibt nichts automatisch — der Nutzer bestätigt den Kontakt an einer Karte. Pflichtfeld: Vorname (oder vollständiger Name in 'vorname').",
-   "en": "Suggests a NEW Google contact. Writes nothing automatically — the user confirms the contact on a card. Required field: first name (or full name in 'vorname')."
-  },
-  "assistant.tool.create_contact.param.email": {
-   "de": "E-Mail (optional)",
-   "en": "Email (optional)"
-  },
-  "assistant.tool.create_contact.param.firma": {
-   "de": "Firma/Organisation (optional)",
-   "en": "Company/organisation (optional)"
-  },
-  "assistant.tool.create_contact.param.nachname": {
+  "assistant.tool.propose_contact.param.family_name": {
    "de": "Nachname (optional)",
    "en": "Last name (optional)"
   },
-  "assistant.tool.create_contact.param.telefon": {
+  "assistant.tool.propose_contact.param.phone": {
    "de": "Telefon (optional)",
    "en": "Phone (optional)"
   },
-  "assistant.tool.create_contact.param.vorname": {
+  "assistant.tool.propose_contact.param.given_name": {
    "de": "Vorname (oder vollständiger Name)",
    "en": "First name (or full name)"
   },
-  "assistant.tool.create_contact.prompt": {
-   "de": "- create_contact: schlägt einen NEUEN Google-Kontakt vor. Du schreibst NICHT selbst — es entsteht eine Bestätigungskarte, der Nutzer legt den Kontakt an. Nenne die Kontaktdaten, behaupte aber nie, der Kontakt sei schon gespeichert.",
-   "en": "- create_contact: suggests a NEW Google contact. You do NOT write yourself — a confirmation card is created, the user creates the contact. State the contact details, but never claim the contact is already saved."
+  "assistant.tool.propose_contact.prompt": {
+   "de": "- propose_contact: schlägt einen NEUEN Google-Kontakt vor. Du schreibst NICHT selbst — es entsteht eine Bestätigungskarte, der Nutzer legt den Kontakt an. Nenne die Kontaktdaten, behaupte aber nie, der Kontakt sei schon gespeichert.",
+   "en": "- propose_contact: suggests a NEW Google contact. You do NOT write yourself — a confirmation card is created, the user creates the contact. State the contact details, but never claim the contact is already saved."
   },
-  "assistant.tool.create_draft.description": {
+  "assistant.tool.propose_mail_draft.description": {
    "de": "Bereitet einen E-Mail-ENTWURF vor (Empfänger optional, Betreff, Text). Du schreibst NICHT selbst und versendest NIE — es entsteht eine Bestätigungskarte, der Nutzer legt den Entwurf in Gmail ab (erscheint dann auch in Apple Mail). Behaupte nie, die Mail sei gesendet oder schon gespeichert.",
    "en": "Prepares an email DRAFT (recipient optional, subject, text). You do NOT write yourself and NEVER send — a confirmation card is created, the user saves the draft in Gmail (it then also appears in Apple Mail). Never claim the mail was sent or already saved."
   },
-  "assistant.tool.create_draft.param.an": {
+  "assistant.tool.propose_mail_draft.param.to": {
    "de": "Empfänger-E-Mail (optional)",
    "en": "Recipient email (optional)"
   },
-  "assistant.tool.create_draft.param.betreff": {
+  "assistant.tool.propose_mail_draft.param.subject": {
    "de": "Betreff der Mail",
    "en": "Subject of the mail"
   },
-  "assistant.tool.create_draft.param.text": {
+  "assistant.tool.propose_mail_draft.param.text": {
    "de": "Mailtext (Body)",
    "en": "Mail text (body)"
   },
-  "assistant.tool.create_draft.prompt": {
-   "de": "- create_draft: bereitet einen E-Mail-ENTWURF vor (Betreff/Text/optional Empfänger). Es entsteht eine Bestätigungskarte; der Nutzer legt den Entwurf in Gmail ab. Du VERSENDEST NIE und behauptest nie, die Mail sei gesendet/gespeichert.",
-   "en": "- create_draft: prepares an email DRAFT (subject/text/optional recipient). A confirmation card is created; the user saves the draft in Gmail. You NEVER SEND and never claim the mail was sent/saved."
+  "assistant.tool.propose_mail_draft.prompt": {
+   "de": "- propose_mail_draft: bereitet einen E-Mail-ENTWURF vor (Betreff/Text/optional Empfänger). Es entsteht eine Bestätigungskarte; der Nutzer legt den Entwurf in Gmail ab. Du VERSENDEST NIE und behauptest nie, die Mail sei gesendet/gespeichert.",
+   "en": "- propose_mail_draft: prepares an email DRAFT (subject/text/optional recipient). A confirmation card is created; the user saves the draft in Gmail. You NEVER SEND and never claim the mail was sent/saved."
   },
   "assistant.tool.create_note.description": {
    "de": "Legt eine persistente Notiz/Erinnerung an (lokal gespeichert, überlebt den Chat-/App-Neustart). Nutze es, wenn der Nutzer etwas notieren oder sich erinnern lassen will. Im Projekt-Chat wird die Notiz automatisch diesem Projekt zugeordnet.",
@@ -1761,7 +1497,7 @@
    "de": "Der Notiztext",
    "en": "The note text"
   },
-  "assistant.tool.create_note.param.trotzdem": {
+  "assistant.tool.create_note.param.force": {
    "de": "true = auch anlegen, wenn es schon eine sehr ähnliche Notiz gibt",
    "en": "true = create even if a very similar note already exists"
   },
@@ -1769,21 +1505,21 @@
    "de": "- create_note: persistente Notizen & Erinnerungen lokal anlegen. Wenn der Nutzer etwas notieren oder sich erinnern lassen will, lege es mit create_note an (überlebt den Neustart) — KEIN Kalender-Link nötig.",
    "en": "- create_note: create persistent notes & reminders locally. When the user wants to note something or be reminded, create it with create_note (survives restart) — NO calendar link needed."
   },
-  "assistant.tool.create_task.description": {
+  "assistant.tool.create_todo.description": {
    "de": "Legt eine persistente Aufgabe/Erinnerung an (lokal, überlebt den Neustart). Nutze es für interne Memos und To-dos, die der Nutzer sich selbst setzt. Optionales Fälligkeitsdatum als ISO (yyyy-MM-dd); mit Fälligkeit wird eine Erinnerung ausgelöst. Im Projekt-Chat wird die Aufgabe automatisch diesem Projekt zugeordnet.",
    "en": "Creates a persistent task/reminder (local, survives restart). Use it for internal memos and to-dos the user sets for themselves. Optional due date as ISO (yyyy-MM-dd); with a due date a reminder is triggered. In the project chat the task is assigned to this project automatically."
   },
-  "assistant.tool.create_task.param.faellig": {
+  "assistant.tool.create_todo.param.due": {
    "de": "Optionales Fälligkeitsdatum (yyyy-MM-dd), sonst leer",
    "en": "Optional due date (yyyy-MM-dd), otherwise empty"
   },
-  "assistant.tool.create_task.param.titel": {
+  "assistant.tool.create_todo.param.title": {
    "de": "Worum geht die Aufgabe",
    "en": "What the task is about"
   },
-  "assistant.tool.create_task.prompt": {
-   "de": "- create_task: interne Aufgabenliste (To-dos/Erinnerungen) lokal verwalten. Für kleine Memos und Erinnerungen, die der Nutzer sich selbst setzt; optionales Fälligkeitsdatum (yyyy-MM-dd), zu dem eine Erinnerung ausgelöst wird.",
-   "en": "- create_task: manage the internal task list (to-dos/reminders) locally. For small memos and reminders the user sets for themselves; optional due date (yyyy-MM-dd) at which a reminder is triggered."
+  "assistant.tool.create_todo.prompt": {
+   "de": "- create_todo: interne Aufgabenliste (To-dos/Erinnerungen) lokal verwalten. Für kleine Memos und Erinnerungen, die der Nutzer sich selbst setzt; optionales Fälligkeitsdatum (yyyy-MM-dd), zu dem eine Erinnerung ausgelöst wird.",
+   "en": "- create_todo: manage the internal task list (to-dos/reminders) locally. For small memos and reminders the user sets for themselves; optional due date (yyyy-MM-dd) at which a reminder is triggered."
   },
   "assistant.tool.delete_note.description": {
    "de": "Löscht eine Notiz. 'note' = Kurzbezug/ID oder Teil des Textes.",
@@ -1797,127 +1533,95 @@
    "de": "- delete_note: eine Notiz löschen.",
    "en": "- delete_note: delete a note."
   },
-  "assistant.tool.delete_task.description": {
-   "de": "Löscht eine Aufgabe. 'aufgabe' = Kurzbezug/ID oder Teil des Titels.",
-   "en": "Deletes a task. 'aufgabe' = short reference/ID or part of the title."
+  "assistant.tool.delete_todo.description": {
+   "de": "Löscht eine Aufgabe. 'todo' = Kurzbezug/ID oder Teil des Titels.",
+   "en": "Deletes a task. 'todo' = short reference/ID or part of the title."
   },
-  "assistant.tool.delete_task.param.aufgabe": {
+  "assistant.tool.delete_todo.param.todo": {
    "de": "Kurzbezug, ID oder Titelausschnitt der zu löschenden Aufgabe",
    "en": "Short reference, ID or title excerpt of the task to delete"
   },
-  "assistant.tool.delete_task.prompt": {
-   "de": "- delete_task: Aufgabe entfernen.",
-   "en": "- delete_task: remove a task."
-  },
-  "assistant.tool.erzeuge_datei.description": {
-   "de": "Erzeugt eine Datei — Text, Tabelle (CSV) oder PDF — und legt sie im Datenordner der App ab. Mit 'projekt' erscheint zusätzlich eine Bestätigungskarte, erst der Klick des Nutzers legt sie auch in den Drive-Ordner dieses Projekts. Für CSV und für PDF-Tabellen: Spalten mit Semikolon trennen, eine Zeile je Datensatz, die erste Zeile ist die Kopfzeile.",
-   "en": "Creates a file — text, table (CSV) or PDF — and stores it in the app data folder. With 'projekt' a confirmation card also appears; only the user's click also puts it into this project's Drive folder. For CSV and PDF tables: separate columns with semicolons, one row per record, the first row is the header."
-  },
-  "assistant.tool.erzeuge_datei.param.dateiname": {
-   "de": "Name ohne Pfad, z. B. Materialliste",
-   "en": "Name without path, e.g. Materialliste"
-  },
-  "assistant.tool.erzeuge_datei.param.format": {
-   "de": "text | csv | pdf",
-   "en": "text | csv | pdf"
-  },
-  "assistant.tool.erzeuge_datei.param.inhalt": {
-   "de": "Der vollständige Inhalt der Datei",
-   "en": "The complete content of the file"
-  },
-  "assistant.tool.erzeuge_datei.param.projekt": {
-   "de": "Projektnummer, wenn die Datei auch ins Projekt soll",
-   "en": "Project number, if the file should also go into the project"
-  },
-  "assistant.tool.erzeuge_datei.param.titel": {
-   "de": "Überschrift im PDF; ohne Angabe der Dateiname",
-   "en": "Heading in the PDF; without it the file name"
+  "assistant.tool.delete_todo.prompt": {
+   "de": "- delete_todo: Aufgabe entfernen.",
+   "en": "- delete_todo: remove a task."
   },
   "assistant.tool.find_offers.description": {
-   "de": "Findet Angebote und Rechnungen im Google-Drive-Projektordner (eingehende UND ausgehende, auch verschachtelt z. B. in '01 INFOS'). Nur lesen. Im Projekt-Chat automatisch fürs offene Projekt; sonst das Projekt über 'projekt' (Name/Nummer/Kunde) angeben.",
-   "en": "Finds offers and invoices in the Google Drive project folder (incoming AND outgoing, also nested, e.g. in '01 INFOS'). Read only. In the project chat automatically for the open project; otherwise give the project via 'projekt' (name/number/customer)."
+   "de": "Findet Angebote und Rechnungen im Google-Drive-Projektordner (eingehende UND ausgehende, auch verschachtelt z. B. in '01 INFOS'). Nur lesen. Das Projekt über 'project' (Teil des Ordnernamens: Name, Nummer oder Kunde) angeben.",
+   "en": "Finds offers and invoices in the Google Drive project folder (incoming AND outgoing, also nested, e.g. in '01 INFOS'). Read only. Give the project via 'project' (part of the folder name: name, number or customer)."
   },
-  "assistant.tool.find_offers.param.projekt": {
-   "de": "Projekt (Name, Nummer oder Kunde) — nur nötig ohne offenes Projekt",
-   "en": "Project (name, number or customer) — only needed without an open project"
+  "assistant.tool.find_offers.param.project": {
+   "de": "Projekt als Teil des Ordnernamens (Name, Nummer oder Kunde)",
+   "en": "Project as part of the folder name (name, number or customer)"
   },
   "assistant.tool.find_offers.prompt": {
-   "de": "- find_offers: Angebote & Rechnungen im Drive finden (eingehend/ausgehend, auch verschachtelt in '01 INFOS'). Im Projekt-Chat automatisch das offene Projekt; ein anderes per 'projekt' nennen. Nutze DIESES Werkzeug für Angebots-/Rechnungsfragen statt zu sagen, Drive sei außer Reichweite.",
-   "en": "- find_offers: find offers & invoices in Drive (incoming/outgoing, also nested in '01 INFOS'). In the project chat automatically the open project; name another one via 'projekt'. Use THIS tool for offer/invoice questions instead of saying Drive is out of reach."
+   "de": "- find_offers: Angebote & Rechnungen im Drive finden (eingehend/ausgehend, auch verschachtelt in '01 INFOS'). Das Projekt per 'project' nennen. Nutze DIESES Werkzeug für Angebots-/Rechnungsfragen statt zu sagen, Drive sei außer Reichweite.",
+   "en": "- find_offers: find offers & invoices in Drive (incoming/outgoing, also nested in '01 INFOS'). Name the project via 'project'. Use THIS tool for offer/invoice questions instead of saying Drive is out of reach."
   },
-  "assistant.tool.list_belege.description": {
+  "assistant.tool.list_receipts.description": {
    "de": "Listet die in sevDesk angelegten Belege mit Belegnummer, Art, Projekt und Kunde. Nutze es bei Fragen nach Angeboten, Rechnungen oder Belegnummern. Nur lesen, legt nichts an.",
    "en": "Lists the receipts created in sevDesk with receipt number, kind, project and customer. Use it for questions about offers, invoices or receipt numbers. Read only, creates nothing."
   },
-  "assistant.tool.list_belege.param.projekt": {
+  "assistant.tool.list_receipts.param.project": {
    "de": "Optionale Projektnummer oder Kundenname als Filter",
    "en": "Optional project number or customer name as filter"
   },
-  "assistant.tool.list_bemusterung.description": {
-   "de": "Listet die Muster eines Projekts: Bezeichnung, Hersteller, Kategorie und Status (vorgeschlagen, freigegeben, verworfen). Nur lesen.",
-   "en": "Lists the samples of a project: name, manufacturer, category and status (suggested, approved, discarded). Read only."
-  },
-  "assistant.tool.list_bemusterung.param.projekt": {
-   "de": "Projektnummer, z. B. 2408-01",
-   "en": "Project number, e.g. 2408-01"
-  },
-  "assistant.tool.list_calendar_events.description": {
+  "assistant.tool.list_events.description": {
    "de": "Listet anstehende Kalendertermine des Nutzers (nur lesen) — der eigene Kalender UND alle abonnierten Team-Kalender. Optionaler 'query'-Filter (Freitext über Titel/Ort), 'within_days' begrenzt den Zeitraum (Standard 14).",
    "en": "Lists upcoming calendar appointments of the user (read only) — the own calendar AND all subscribed team calendars. Optional 'query' filter (free text over title/place), 'within_days' limits the period (default 14)."
   },
-  "assistant.tool.list_calendar_events.param.query": {
+  "assistant.tool.list_events.param.query": {
    "de": "Optionaler Freitext-Filter",
    "en": "Optional free-text filter"
   },
-  "assistant.tool.list_calendar_events.param.within_days": {
+  "assistant.tool.list_events.param.within_days": {
    "de": "Zeitraum in Tagen (Standard 14)",
    "en": "Period in days (default 14)"
   },
-  "assistant.tool.list_calendar_events.prompt": {
-   "de": "- list_calendar_events: Termine aus Google Kalender.",
-   "en": "- list_calendar_events: appointments from Google Calendar."
+  "assistant.tool.list_events.prompt": {
+   "de": "- list_events: Termine aus Google Kalender.",
+   "en": "- list_events: appointments from Google Calendar."
   },
   "assistant.tool.list_clickup_tasks.description": {
-   "de": "Listet offene ClickUp-Aufgaben (nur lesen) mit Status, Fälligkeit und Zuständigkeit. Ohne Parameter: die Liste des aktuellen Projekts (nur im Projekt-Chat). Mit 'alle=true' oder 'projekt' (Name/Nummer als Filter): projektübergreifende Übersicht aller offenen Aufgaben, gruppiert nach Projekt.",
-   "en": "Lists open ClickUp tasks (read only) with status, due date and assignee. Without parameters: the list of the current project (only in the project chat). With 'alle=true' or 'projekt' (name/number as filter): cross-project overview of all open tasks, grouped by project."
+   "de": "Listet offene ClickUp-Aufgaben (nur lesen) mit Status, Fälligkeit und Zuständigkeit. Ohne Parameter: die Liste des aktuellen Projekts (nur im Projekt-Chat). Mit 'all=true' oder 'project' (Name/Nummer als Filter): projektübergreifende Übersicht aller offenen Aufgaben, gruppiert nach Projekt.",
+   "en": "Lists open ClickUp tasks (read only) with status, due date and assignee. Without parameters: the list of the current project (only in the project chat). With 'all=true' or 'project' (name/number as filter): cross-project overview of all open tasks, grouped by project."
   },
-  "assistant.tool.list_clickup_tasks.param.alle": {
+  "assistant.tool.list_clickup_tasks.param.all": {
    "de": "true = projektübergreifende Übersicht aller offenen Aufgaben",
    "en": "true = cross-project overview of all open tasks"
   },
-  "assistant.tool.list_clickup_tasks.param.projekt": {
+  "assistant.tool.list_clickup_tasks.param.project": {
    "de": "Optionaler Projekt-Filter (Name oder Nummer) für die projektübergreifende Übersicht",
    "en": "Optional project filter (name or number) for the cross-project overview"
   },
   "assistant.tool.list_clickup_tasks.prompt": {
-   "de": "- list_clickup_tasks: offene ClickUp-Aufgaben (Status, Fälligkeit). Ohne Parameter die Liste des aktuellen Projekts; mit 'alle=true' oder 'projekt' eine PROJEKTÜBERGREIFENDE Übersicht, gruppiert nach Projekt — nutze sie für „Was steht insgesamt/überall offen?“.",
-   "en": "- list_clickup_tasks: open ClickUp tasks (status, due date). Without parameters the list of the current project; with 'alle=true' or 'projekt' a CROSS-PROJECT overview, grouped by project — use it for \"What is open overall/everywhere?\"."
+   "de": "- list_clickup_tasks: offene ClickUp-Aufgaben (Status, Fälligkeit). Ohne Parameter die Liste des aktuellen Projekts; mit 'all=true' oder 'project' eine PROJEKTÜBERGREIFENDE Übersicht, gruppiert nach Projekt — nutze sie für „Was steht insgesamt/überall offen?“.",
+   "en": "- list_clickup_tasks: open ClickUp tasks (status, due date). Without parameters the list of the current project; with 'all=true' or 'project' a CROSS-PROJECT overview, grouped by project — use it for \"What is open overall/everywhere?\"."
   },
   "assistant.tool.list_drive_folder.description": {
-   "de": "Listet Dateien und Unterordner im verlinkten Google-Drive-Projektordner. Gibt Name, Typ und Änderungsdatum zurück — liest KEINE Dateiinhalte. Mit 'unterordner' (z. B. '01 ANGEBOTE', '02 CAD') gezielt in einen Unterordner schauen.",
-   "en": "Lists files and subfolders in the linked Google Drive project folder. Returns name, type and modification date — reads NO file contents. With 'unterordner' (e.g. '01 ANGEBOTE', '02 CAD') look into a subfolder directly."
+   "de": "Listet Dateien und Unterordner im Drive-Projektordner (Wurzel aus den Einstellungen, im Projekt dessen Ordner). Gibt Name, Typ und Änderungsdatum zurück — liest KEINE Dateiinhalte. Mit 'subfolder' (z. B. ein Projekt, '01 ANGEBOTE', '02 CAD') gezielt in einen Unterordner schauen.",
+   "en": "Lists files and subfolders in the Drive project folder (root from the settings, in a project its folder). Returns name, type and modification date — reads NO file contents. With 'subfolder' (e.g. a project, '01 ANGEBOTE', '02 CAD') look into a subfolder directly."
   },
-  "assistant.tool.list_drive_folder.param.unterordner": {
-   "de": "Optionaler Unterordner-Name (z. B. '01 ANGEBOTE'). Leer = Projektordner-Wurzel.",
-   "en": "Optional subfolder name (e.g. '01 ANGEBOTE'). Empty = project folder root."
+  "assistant.tool.list_drive_folder.param.subfolder": {
+   "de": "Optionaler Unterordner-Name (z. B. '01 ANGEBOTE'). Leer = Wurzel des Projektordners.",
+   "en": "Optional subfolder name (e.g. '01 ANGEBOTE'). Empty = root of the project folder."
   },
   "assistant.tool.list_drive_folder.prompt": {
-   "de": "- list_drive_folder: Dateien und Unterordner im verlinkten Drive-Projektordner (nur Metadaten lesen). Mit 'unterordner' gezielt z. B. in '01 INFOS' schauen.",
-   "en": "- list_drive_folder: files and subfolders in the linked Drive project folder (read metadata only). With 'unterordner' look directly into e.g. '01 INFOS'."
+   "de": "- list_drive_folder: Dateien und Unterordner im Drive-Projektordner (nur Metadaten lesen). Mit 'subfolder' gezielt z. B. in ein Projekt oder '01 INFOS' schauen.",
+   "en": "- list_drive_folder: files and subfolders in the Drive project folder (read metadata only). With 'subfolder' look directly into e.g. a project or '01 INFOS'."
   },
-  "assistant.tool.list_lager.description": {
+  "assistant.tool.list_warehouse.description": {
    "de": "Durchsucht die Lagerliste: was vorrätig ist, mit Bestand, Hersteller und Preisen. Nutze es bei Fragen wie \"haben wir das noch da\" oder \"was liegt im Lager\". Nur lesen.",
    "en": "Searches the stock list: what is in stock, with quantity, manufacturer and prices. Use it for questions like \"do we still have that\" or \"what is in stock\". Read only."
   },
-  "assistant.tool.list_lager.param.suche": {
+  "assistant.tool.list_warehouse.param.query": {
    "de": "Optionaler Filter auf Bezeichnung, Hersteller, Kategorie oder Artikelnummer",
    "en": "Optional filter on name, manufacturer, category or item number"
   },
   "assistant.tool.list_notes.description": {
-   "de": "Listet gespeicherte Notizen/Erinnerungen (neueste zuerst) mit Kurzbezug. Im Projekt-Chat standardmäßig die Notizen DIESES Projekts plus die globalen; mit alle=true alle Projekte.",
-   "en": "Lists saved notes/reminders (newest first) with short reference. In the project chat by default the notes of THIS project plus the global ones; with alle=true all projects."
+   "de": "Listet gespeicherte Notizen/Erinnerungen (neueste zuerst) mit Kurzbezug. Im Projekt-Chat standardmäßig die Notizen DIESES Projekts plus die globalen; mit all=true alle Projekte.",
+   "en": "Lists saved notes/reminders (newest first) with short reference. In the project chat by default the notes of THIS project plus the global ones; with all=true all projects."
   },
-  "assistant.tool.list_notes.param.alle": {
+  "assistant.tool.list_notes.param.all": {
    "de": "true = Notizen aller Projekte, sonst nur das aktuelle + globale",
    "en": "true = notes of all projects, otherwise only the current + global"
   },
@@ -1926,90 +1630,70 @@
    "en": "- list_notes: list saved notes."
   },
   "assistant.tool.list_projects.description": {
-   "de": "Listet die Projekte des Studios mit Nummer, Titel, Kunde und Phase. Nutze es, wenn nach den Projekten gefragt wird, nach dem Stand eines Projekts, oder wenn du zu einem Namen die Projektnummer brauchst. Nur lesen.",
-   "en": "Lists the studio's projects with number, title, customer and phase. Use it when asked about the projects, the state of a project, or when you need the project number for a name. Read only."
+   "de": "Listet die Projekte mit Nummer, Titel, Kunde und Phase. Nutze es, wenn nach den Projekten gefragt wird, nach dem Stand eines Projekts, oder wenn du zu einem Namen die Projektnummer brauchst. Nur lesen.",
+   "en": "Lists the projects with number, title, customer and phase. Use it when asked about the projects, the state of a project, or when you need the project number for a name. Read only."
   },
-  "assistant.tool.list_projects.param.suche": {
+  "assistant.tool.list_projects.prompt": {
+   "de": "- list_projects: Projekte mit Nummer, Titel, Kunde und Phase.",
+   "en": "- list_projects: projects with number, title, customer and phase."
+  },
+  "assistant.tool.list_projects.param.query": {
    "de": "Optionaler Filter auf Projektnummer, Titel oder Kundenname",
    "en": "Optional filter on project number, title or customer name"
   },
-  "assistant.tool.list_tasks.description": {
-   "de": "Listet Aufgaben/Erinnerungen (offene zuerst, nach Fälligkeit) mit Kurzbezug und Status. Im Projekt-Chat standardmäßig die Aufgaben DIESES Projekts plus globale; mit alle=true alle Projekte.",
-   "en": "Lists tasks/reminders (open first, by due date) with short reference and status. In the project chat by default the tasks of THIS project plus global ones; with alle=true all projects."
+  "assistant.tool.list_todos.description": {
+   "de": "Listet Aufgaben/Erinnerungen (offene zuerst, nach Fälligkeit) mit Kurzbezug und Status. Im Projekt-Chat standardmäßig die Aufgaben DIESES Projekts plus globale; mit all=true alle Projekte.",
+   "en": "Lists tasks/reminders (open first, by due date) with short reference and status. In the project chat by default the tasks of THIS project plus global ones; with all=true all projects."
   },
-  "assistant.tool.list_tasks.param.alle": {
+  "assistant.tool.list_todos.param.all": {
    "de": "true = Aufgaben aller Projekte, sonst nur das aktuelle + globale",
    "en": "true = tasks of all projects, otherwise only the current + global"
   },
-  "assistant.tool.list_tasks.param.nur_offen": {
+  "assistant.tool.list_todos.param.open_only": {
    "de": "true = nur offene Aufgaben, sonst alle",
    "en": "true = only open tasks, otherwise all"
   },
-  "assistant.tool.list_tasks.prompt": {
-   "de": "- list_tasks: interne Aufgaben auflisten.",
-   "en": "- list_tasks: list internal tasks."
+  "assistant.tool.list_todos.prompt": {
+   "de": "- list_todos: interne Aufgaben auflisten.",
+   "en": "- list_todos: list internal tasks."
   },
-  "assistant.tool.list_zeiten.description": {
+  "assistant.tool.list_time_entries.description": {
    "de": "Zeigt die eigenen, in Clockodo gebuchten Zeiten des gewählten Zeitraums mit Kunde, Leistung und Dauer. Nur die eigenen Buchungen, nur lesen.",
    "en": "Shows the own times booked in Clockodo for the chosen period with customer, service and duration. Only the own bookings, read only."
   },
-  "assistant.tool.list_zeiten.param.zeitraum": {
-   "de": "heute, woche oder monat — Vorgabe: woche",
-   "en": "heute, woche or monat — default: woche"
+  "assistant.tool.list_time_entries.param.period": {
+   "de": "today, week oder month — Vorgabe: week",
+   "en": "today, week or month — default: week"
   },
   "assistant.tool.log_friction_point.description": {
    "de": "Notiert einen kurzen Friktionspunkt im Assistenten-Tagebuch (append-only, kein Code-/Datei-Zugriff) — z. B. eine Datei, die du nicht lesen konntest, widersprüchliche Daten, oder eine fehlende Information. NICHT für normale Konversation nutzen, nur bei einem echten Hindernis bei der aktuellen Aufgabe.",
    "en": "Notes a short friction point in the assistant journal (append-only, no code/file access) — e.g. a file you could not read, contradictory data, or missing information. Do NOT use for normal conversation, only for a real obstacle in the current task."
   },
-  "assistant.tool.log_friction_point.param.art": {
-   "de": "Eine von: kann_nicht_lesen, widerspruch, fehlende_info, sonstiges",
-   "en": "One of: kann_nicht_lesen, widerspruch, fehlende_info, sonstiges"
+  "assistant.tool.log_friction_point.param.kind": {
+   "de": "Eine von: cannot_read, contradiction, missing_info, other",
+   "en": "One of: cannot_read, contradiction, missing_info, other"
   },
   "assistant.tool.log_friction_point.param.text": {
    "de": "Kurze, konkrete Beschreibung des Friktionspunkts",
    "en": "Short, concrete description of the friction point"
   },
-  "assistant.tool.lookup_kontakt.description": {
-   "de": "Durchsucht das Airtable-Kontaktverzeichnis (Kunden, Lieferanten, Handwerker, Team): liefert Name, Organisation, Telefon, E-Mail, ADRESSE, Kategorie, Projekt und Record-ID. Mit 'query' (Name, Organisation oder Projekt) suchen; ohne 'query' das Verzeichnis auflisten, optional mit 'kategorie' gefiltert. Nur lesen, kein Live-API-Call.",
-   "en": "Searches the Airtable contact directory (customers, suppliers, tradespeople, team): returns name, organisation, phone, email, ADDRESS, category, project and record ID. Search with 'query' (name, organisation or project); without 'query' list the directory, optionally filtered with 'kategorie'. Read only, no live API call."
-  },
-  "assistant.tool.lookup_kontakt.param.kategorie": {
-   "de": "Optionaler Kategorie-Filter (z. B. Projektkunde, Lieferant, Handwerker, Team, Sonstige)",
-   "en": "Optional category filter (e.g. Projektkunde, Lieferant, Handwerker, Team, Sonstige)"
-  },
-  "assistant.tool.lookup_kontakt.param.query": {
-   "de": "Name, Organisation oder Projekt (leer = Verzeichnis auflisten)",
-   "en": "Name, organisation or project (empty = list directory)"
-  },
-  "assistant.tool.lookup_kontakt.prompt": {
-   "de": "- lookup_kontakt: Airtable-Kontaktverzeichnis (Kunden, Lieferanten, Handwerker, Team) mit Telefon, E-Mail und ADRESSE. Mit 'query' suchen, ohne 'query' (optional mit 'kategorie') auflisten. Nutze DIESES Werkzeug für Adress-/Telefon-/E-Mail-Fragen zu Personen (z. B. „Adresse Beispielkunde?“) — es ist lokal verfügbar, du musst dafür nicht auf Google warten. Du HAST also Zugriff auf die Kontakte — behaupte nie das Gegenteil.",
-   "en": "- lookup_kontakt: Airtable contact directory (customers, suppliers, tradespeople, team) with phone, email and ADDRESS. Search with 'query', without 'query' (optionally with 'kategorie') list. Use THIS tool for address/phone/email questions about people (e.g. \"address of sample customer?\") — it is available locally, you do not have to wait for Google. So you HAVE access to the contacts — never claim the opposite."
-  },
-  "assistant.tool.lookup_kunde.description": {
-   "de": "Durchsucht die lokal synchronisierten Kunden (nur lesen): Kundenname, Kundennummer und Anzahl Projekte. Liefert KEINE E-Mail/Telefon — dafür lookup_kontakt oder search_contacts. Leere Anfrage = Kundenübersicht.",
-   "en": "Searches the locally synced customers (read only): customer name, customer number and number of projects. Returns NO email/phone — use lookup_kontakt or search_contacts for that. Empty query = customer overview."
-  },
-  "assistant.tool.lookup_kunde.param.query": {
-   "de": "Kundenname oder Kundennummer (leer = Übersicht)",
-   "en": "Customer name or customer number (empty = overview)"
-  },
   "assistant.tool.propose_clickup_change.description": {
-   "de": "Schlägt eine Änderung in ClickUp vor: Aufgabe ANLEGEN, STATUS setzen (auch abhaken), FÄLLIGKEIT setzen oder ZUWEISEN. Du schreibst NICHT selbst — es entsteht eine Bestätigungskarte, erst der Klick des Nutzers führt aus. Im Projekt-Chat gilt die Liste des offenen Projekts; sonst 'projekt' (Nummer oder Titel) nennen.",
-   "en": "Suggests a change in ClickUp: CREATE a task, set STATUS (also tick off), set DUE DATE or ASSIGN. You do NOT write yourself — a confirmation card is created, only the user's click executes. In the project chat the list of the open project applies; otherwise name 'projekt' (number or title)."
+   "de": "Schlägt eine Änderung in ClickUp vor: Aufgabe ANLEGEN, STATUS setzen (auch abhaken), FÄLLIGKEIT setzen oder ZUWEISEN. Du schreibst NICHT selbst — es entsteht eine Bestätigungskarte, erst der Klick des Nutzers führt aus. Im Projekt-Chat gilt die Liste des offenen Projekts; sonst 'project' (Nummer oder Titel) nennen.",
+   "en": "Suggests a change in ClickUp: CREATE a task, set STATUS (also tick off), set DUE DATE or ASSIGN. You do NOT write yourself — a confirmation card is created, only the user's click executes. In the project chat the list of the open project applies; otherwise name 'project' (number or title)."
   },
-  "assistant.tool.propose_clickup_change.param.aktion": {
-   "de": "anlegen | status | faelligkeit | zuweisen",
-   "en": "anlegen | status | faelligkeit | zuweisen"
+  "assistant.tool.propose_clickup_change.param.action": {
+   "de": "create | status | due | assign",
+   "en": "create | status | due | assign"
   },
-  "assistant.tool.propose_clickup_change.param.aufgabe": {
-   "de": "Name der Aufgabe (bei anlegen der neue Name, sonst (Teil des) vorhandenen Namens)",
-   "en": "Name of the task (for anlegen the new name, otherwise (part of) the existing name)"
+  "assistant.tool.propose_clickup_change.param.task": {
+   "de": "Name der Aufgabe (bei create der neue Name, sonst (Teil des) vorhandenen Namens)",
+   "en": "Name of the task (for create the new name, otherwise (part of) the existing name)"
   },
-  "assistant.tool.propose_clickup_change.param.faellig": {
+  "assistant.tool.propose_clickup_change.param.due": {
    "de": "Fälligkeit als yyyy-MM-dd",
    "en": "Due date as yyyy-MM-dd"
   },
-  "assistant.tool.propose_clickup_change.param.projekt": {
+  "assistant.tool.propose_clickup_change.param.project": {
    "de": "Projektnummer oder Titel, wenn kein Projekt offen ist",
    "en": "Project number or title, if no project is open"
   },
@@ -2017,137 +1701,125 @@
    "de": "Zielstatus, genau wie er in list_clickup_tasks in eckigen Klammern steht",
    "en": "Target status, exactly as it appears in square brackets in list_clickup_tasks"
   },
-  "assistant.tool.propose_clickup_change.param.wem": {
-   "de": "Bei zuweisen: Name des Teammitglieds, wie es in ClickUp heißt",
-   "en": "For zuweisen: name of the team member as it is called in ClickUp"
+  "assistant.tool.propose_clickup_change.param.assignee": {
+   "de": "Bei assign: Name des Teammitglieds, wie es in ClickUp heißt",
+   "en": "For assign: name of the team member as it is called in ClickUp"
   },
   "assistant.tool.propose_clickup_change.prompt": {
    "de": "- propose_clickup_change: schlägt vor, in ClickUp eine Aufgabe ANZULEGEN, ihren STATUS zu setzen (auch abhaken) oder die FÄLLIGKEIT zu setzen. Du schreibst NICHT selbst — es entsteht eine Bestätigungskarte, erst der Klick des Nutzers führt aus. Behaupte nie, es sei schon geschehen. Statusnamen nimmst du aus list_clickup_tasks.",
    "en": "- propose_clickup_change: suggests CREATING a task in ClickUp, setting its STATUS (also tick off) or setting the DUE DATE. You do NOT write yourself — a confirmation card is created, only the user's click executes. Never claim it has already happened. Take status names from list_clickup_tasks."
   },
-  "assistant.tool.propose_termin.description": {
-   "de": "Schlägt einen Termin im Google-Kalender vor. Du legst ihn NICHT selbst an — es entsteht eine Bestätigungskarte, erst der Klick des Nutzers schreibt in den Kalender. Nimm dieses Werkzeug statt suggest_calendar_event, wenn der Termin wirklich eingetragen werden soll.",
-   "en": "Suggests an appointment in Google Calendar. You do NOT create it yourself — a confirmation card is created, only the user's click writes to the calendar. Use this tool instead of suggest_calendar_event when the appointment is really to be entered."
+  "assistant.tool.propose_event.description": {
+   "de": "Schlägt einen Termin im Google-Kalender vor. Du legst ihn NICHT selbst an — es entsteht eine Bestätigungskarte, erst der Klick des Nutzers schreibt in den Kalender. Nimm dieses Werkzeug statt suggest_event_link, wenn der Termin wirklich eingetragen werden soll.",
+   "en": "Suggests an appointment in Google Calendar. You do NOT create it yourself — a confirmation card is created, only the user's click writes to the calendar. Use this tool instead of suggest_event_link when the appointment is really to be entered."
   },
-  "assistant.tool.propose_termin.param.dauer": {
+  "assistant.tool.propose_event.param.duration": {
    "de": "Dauer in Minuten, Vorgabe 60 (bei ganztägig ohne Wirkung)",
    "en": "Duration in minutes, default 60 (no effect for all-day)"
   },
-  "assistant.tool.propose_termin.param.gaeste": {
+  "assistant.tool.propose_event.param.guests": {
    "de": "E-Mail-Adressen, mit Komma getrennt",
    "en": "Email addresses, separated by commas"
   },
-  "assistant.tool.propose_termin.param.notiz": {
+  "assistant.tool.propose_event.param.notes": {
    "de": "Beschreibung",
    "en": "Description"
   },
-  "assistant.tool.propose_termin.param.ort": {
+  "assistant.tool.propose_event.param.location": {
    "de": "Ort des Termins",
    "en": "Place of the appointment"
   },
-  "assistant.tool.propose_termin.param.start": {
+  "assistant.tool.propose_event.param.start": {
    "de": "Beginn als yyyy-MM-dd HH:mm oder yyyy-MM-dd für ganztägig",
    "en": "Start as yyyy-MM-dd HH:mm or yyyy-MM-dd for all-day"
   },
-  "assistant.tool.propose_termin.param.titel": {
+  "assistant.tool.propose_event.param.title": {
    "de": "Titel des Termins",
    "en": "Title of the appointment"
   },
-  "assistant.tool.propose_warenkorb.description": {
+  "assistant.tool.propose_cart_item.description": {
    "de": "Schlägt vor, einen Artikel in den Warenkorb zu legen. Du legst ihn NICHT selbst hinein — es entsteht eine Bestätigungskarte, erst der Klick des Nutzers legt ab. Der Artikel wird zuerst im Katalog, dann im Lager gesucht; ohne Treffer wird nichts vorgeschlagen.",
    "en": "Suggests putting an item into the cart. You do NOT put it in yourself — a confirmation card is created, only the user's click places it. The item is searched first in the catalog, then in stock; without a hit nothing is suggested."
   },
-  "assistant.tool.propose_warenkorb.param.artikel": {
-   "de": "Artikelnummer oder Bezeichnung, wie in search_katalog oder list_lager gefunden",
-   "en": "Item number or name, as found in search_katalog or list_lager"
+  "assistant.tool.propose_cart_item.param.article": {
+   "de": "Artikelnummer oder Bezeichnung, wie in search_catalog oder list_warehouse gefunden",
+   "en": "Item number or name, as found in search_catalog or list_warehouse"
   },
-  "assistant.tool.propose_warenkorb.param.menge": {
+  "assistant.tool.propose_cart_item.param.quantity": {
    "de": "Stückzahl, Vorgabe 1",
    "en": "Quantity, default 1"
   },
-  "assistant.tool.query_studio_knowledge.description": {
-   "de": "Durchsucht die lokale Studio-Wissensbasis aus der Projekthistorie (Projekte mit Phase/Problem-Signalen/Beträgen, Lieferanten, Team). Nutze sie für Fragen zu früheren oder laufenden Projekten, Kunden und Lieferanten. Leere/allgemeine Anfrage gibt eine Gesamtübersicht (Kennzahlen, Top-Köpfe/Lieferanten).",
-   "en": "Searches the local studio knowledge base built from the project history (projects with phase/problem signals/amounts, suppliers, team). Use it for questions about past or ongoing projects, customers and suppliers. An empty/general query returns a full overview (figures, top people/suppliers)."
-  },
-  "assistant.tool.query_studio_knowledge.param.query": {
-   "de": "Kunde, Projekt, Ort oder Lieferant (leer = Übersicht)",
-   "en": "Customer, project, place or supplier (empty = overview)"
-  },
-  "assistant.tool.query_studio_knowledge.prompt": {
-   "de": "- query_studio_knowledge: Studio-Wissensbasis aus der Projekthistorie (Projekte, Lieferanten, Team, Problem-Signale, Preis-Nennungen). Nutze sie für Fragen zu früheren/laufenden Projekten und Lieferanten. Sie ist ein Schnappschuss, nicht live: nenne bei jeder Aussage daraus das Stand-Datum aus der Werkzeug-Ausgabe.",
-   "en": "- query_studio_knowledge: studio knowledge base from the project history (projects, suppliers, team, problem signals, price mentions). Use it for questions about past/ongoing projects and suppliers. It is a snapshot, not live: with every statement from it, name the as-of date from the tool output."
-  },
   "assistant.tool.read_drive_file.description": {
-   "de": "Liest den INHALT einer Datei im Google-Drive-Projektordner (PDF, Google Docs/Sheets/Slides, Textdateien) als Klartext. Nutze es, um z. B. einen Fragebogen, ein Angebot oder eine Notiz im Drive auszuwerten. 'datei' = Dateiname (Teil reicht). Im Projekt-Chat automatisch das offene Projekt; ein anderes Projekt über 'projekt' angeben. Nur lesen.",
-   "en": "Reads the CONTENT of a file in the Google Drive project folder (PDF, Google Docs/Sheets/Slides, text files) as plain text. Use it to evaluate e.g. a questionnaire, an offer or a note in Drive. 'datei' = file name (part is enough). In the project chat automatically the open project; give another project via 'projekt'. Read only."
+   "de": "Liest den INHALT einer Datei im Google-Drive-Projektordner (PDF, Google Docs/Sheets/Slides, Textdateien) als Klartext. Nutze es, um z. B. einen Fragebogen, ein Angebot oder eine Notiz im Drive auszuwerten. 'file' = Dateiname (Teil reicht). Mit 'project' (Teil des Ordnernamens) nur in diesem Projektordner suchen. Nur lesen.",
+   "en": "Reads the CONTENT of a file in the Google Drive project folder (PDF, Google Docs/Sheets/Slides, text files) as plain text. Use it to evaluate e.g. a questionnaire, an offer or a note in Drive. 'file' = file name (part is enough). With 'project' (part of the folder name) search only in that project folder. Read only."
   },
-  "assistant.tool.read_drive_file.param.datei": {
+  "assistant.tool.read_drive_file.param.file": {
    "de": "Dateiname oder Teil davon (z. B. 'Fragebogen')",
    "en": "File name or part of it (e.g. 'Fragebogen')"
   },
-  "assistant.tool.read_drive_file.param.projekt": {
-   "de": "Projekt (Name/Nummer/Kunde) — leer = das offene Projekt",
-   "en": "Project (name/number/customer) — empty = the open project"
+  "assistant.tool.read_drive_file.param.project": {
+   "de": "Projekt als Teil des Ordnernamens (Name/Nummer/Kunde) — leer = ganzer Projektordner",
+   "en": "Project as part of the folder name (name/number/customer) — empty = whole project folder"
   },
   "assistant.tool.read_drive_file.prompt": {
-   "de": "- read_drive_file: liest den INHALT einer Drive-Datei (PDF, Google Docs/Sheets/Slides, Text) als Klartext. Nutze es, um z. B. einen Fragebogen oder ein Angebot auszuwerten — du hast also sehr wohl Lesezugriff auf Dateiinhalte, behaupte nicht das Gegenteil. 'datei' = (Teil des) Dateinamens.",
-   "en": "- read_drive_file: reads the CONTENT of a Drive file (PDF, Google Docs/Sheets/Slides, text) as plain text. Use it to evaluate e.g. a questionnaire or an offer — so you do have read access to file contents, do not claim the opposite. 'datei' = (part of the) file name."
+   "de": "- read_drive_file: liest den INHALT einer Drive-Datei (PDF, Google Docs/Sheets/Slides, Text) als Klartext. Nutze es, um z. B. einen Fragebogen oder ein Angebot auszuwerten — du hast also sehr wohl Lesezugriff auf Dateiinhalte, behaupte nicht das Gegenteil. 'file' = (Teil des) Dateinamens, 'project' grenzt auf einen Projektordner ein.",
+   "en": "- read_drive_file: reads the CONTENT of a Drive file (PDF, Google Docs/Sheets/Slides, text) as plain text. Use it to evaluate e.g. a questionnaire or an offer — so you do have read access to file contents, do not claim the opposite. 'file' = (part of the) file name, 'project' narrows to one project folder."
   },
-  "assistant.tool.read_email.description": {
-   "de": "Liest den VOLLEN Inhalt einer E-Mail (nicht nur die Vorschau). 'query' = Gmail-Suche, die die Mail eindeutig trifft (z. B. 'from:name subject:Leuchten'). Optional 'nummer' = n-ter Treffer (Standard 1). Nutze es, wenn der Nutzer den Mailinhalt wissen will.",
-   "en": "Reads the FULL content of an email (not just the preview). 'query' = Gmail search that hits the mail unambiguously (e.g. 'from:name subject:Leuchten'). Optional 'nummer' = nth hit (default 1). Use it when the user wants to know the mail content."
+  "assistant.tool.read_mail.description": {
+   "de": "Liest den VOLLEN Inhalt einer E-Mail (nicht nur die Vorschau). 'query' = Gmail-Suche, die die Mail eindeutig trifft (z. B. 'from:name subject:Leuchten'). Optional 'index' = n-ter Treffer (Standard 1). Nutze es, wenn der Nutzer den Mailinhalt wissen will.",
+   "en": "Reads the FULL content of an email (not just the preview). 'query' = Gmail search that hits the mail unambiguously (e.g. 'from:name subject:Leuchten'). Optional 'index' = nth hit (default 1). Use it when the user wants to know the mail content."
   },
-  "assistant.tool.read_email.param.nummer": {
+  "assistant.tool.read_mail.param.index": {
    "de": "n-ter Treffer (Standard 1)",
    "en": "nth hit (default 1)"
   },
-  "assistant.tool.read_email.param.query": {
+  "assistant.tool.read_mail.param.query": {
    "de": "Gmail-Suche, die die Mail trifft",
    "en": "Gmail search that hits the mail"
   },
-  "assistant.tool.read_email.prompt": {
-   "de": "- read_email: den VOLLEN Inhalt einer gefundenen Mail lesen (nicht nur die Vorschau).",
-   "en": "- read_email: read the FULL content of a found mail (not just the preview)."
+  "assistant.tool.read_mail.prompt": {
+   "de": "- read_mail: den VOLLEN Inhalt einer gefundenen Mail lesen (nicht nur die Vorschau).",
+   "en": "- read_mail: read the FULL content of a found mail (not just the preview)."
   },
-  "assistant.tool.schaetze_projekt.description": {
+  "assistant.tool.estimate_project.description": {
    "de": "Erstellt eine Kostenschätzung für ein Innenausbau-Projekt (Küche/Beleuchtung/Ausbau) auf Basis einer Freitext-Beschreibung. Gibt Min/Mitte/Max-Netto und Konfidenz zurück und legt dabei eine Lern-Sitzung in der Kalkulationsdatenbank an. Funktioniert auch ohne offenes Projekt (allgemeiner Assistent/Mail) — im Projekt-Chat wird die Schätzung zusätzlich diesem Projekt zugeordnet.",
    "en": "Creates a cost estimate for an interior fit-out project (kitchen/lighting/fit-out) based on a free-text description. Returns min/mid/max net and confidence and creates a learning session in the calculation database. Also works without an open project (general assistant/mail) — in the project chat the estimate is additionally assigned to this project."
   },
-  "assistant.tool.schaetze_projekt.param.beschreibung": {
+  "assistant.tool.estimate_project.param.description": {
    "de": "Freitext-Beschreibung (Raum, Materialien, Größe, Besonderheiten)",
    "en": "Free-text description (room, materials, size, special features)"
   },
-  "assistant.tool.schaetze_projekt.param.entfernung_km": {
+  "assistant.tool.estimate_project.param.distance_km": {
    "de": "Entfernung zur Baustelle in Kilometern, für die Anfahrt.",
    "en": "Distance to the site in kilometres, for travel."
   },
-  "assistant.tool.schaetze_projekt.param.fronten": {
+  "assistant.tool.estimate_project.param.front_finish": {
    "de": "Ausführung der Fronten: melamin, linoleum, furnier, lack, glas, massivholz oder edelstahl.",
    "en": "Front finish: melamin, linoleum, furnier, lack, glas, massivholz or edelstahl."
   },
-  "assistant.tool.schaetze_projekt.param.korpusanzahl": {
+  "assistant.tool.estimate_project.param.carcass_count": {
    "de": "Anzahl Korpusse, falls bekannt. Grober Anhalt: ein Laufmeter Küche ≈ 1,7 Korpusse. Stärkster Hebel auf die Spanne.",
    "en": "Number of carcasses, if known. Rough guide: one running metre of kitchen ≈ 1.7 carcasses. Strongest lever on the range."
   },
-  "assistant.tool.schaetze_projekt.param.schubkaesten_holz": {
+  "assistant.tool.estimate_project.param.wood_drawers": {
    "de": "Anzahl Schubkästen in Massivholz.",
    "en": "Number of solid wood drawers."
   },
-  "assistant.tool.schaetze_projekt.param.schubkaesten_legrabox": {
+  "assistant.tool.estimate_project.param.legrabox_drawers": {
    "de": "Anzahl Schubkästen mit Serienauszug (Blum Legrabox o. ä.).",
    "en": "Number of drawers with series runners (Blum Legrabox or similar)."
   },
-  "assistant.tool.schaetze_projekt.param.werkstatt": {
+  "assistant.tool.estimate_project.param.workshop": {
    "de": "Ausführende Werkstatt, falls bekannt.",
    "en": "Executing workshop, if known."
   },
-  "assistant.tool.schaetze_projekt.prompt": {
-   "de": "- schaetze_projekt: Kostenschätzung (Min/Mitte/Max-Netto) aus der lokalen Kalkulationsdatenbank. Die Werkzeug-Karte IST die Schätzung: kommentiere ihre Zahlen (Annahmen, Unsicherheit, was fehlt), aber ersetze oder „korrigiere“ sie NIE durch eigene Hausnummern — eigene Beträge nennst du nur, wenn das Werkzeug fehlschlägt, und dann klar als grobe Einordnung markiert.\n  Das Band ist der Tischler-Einkaufspreis für Möbel: OHNE Marge, OHNE Geräte, OHNE Arbeitsplatte. Die Werkzeug-Ausgabe nennt diese Ausschlüsse als offene Zeilen — gib sie weiter, statt sie zu verschweigen. Setze NIE selbst eine Marge an und nenne nie eine Zahl „inklusive allem“, solange diese Zeilen offen sind.\n  Die Marge setzt ein Mensch, nie du. Sie ist bei jedem Projekt anders. Nenne nie einen Endkunden- oder Verkaufspreis und rechne keinen Aufschlag — alles, was du ausgibst, ist Einkauf.\n  Verfeinern statt neu raten: das Werkzeug nimmt korpusanzahl, fronten, schubkaesten_legrabox, schubkaesten_holz, werkstatt und entfernung_km entgegen. Nennt die Ausgabe Felder, die ohne Angabe geschätzt wurden, stelle dazu HÖCHSTENS zwei bis drei kurze Rückfragen und rufe das Werkzeug mit der Antwort erneut auf. Korpusanzahl, Werkstatt und Fronten bewegen die Spanne am stärksten; die Schubkastenzahl kaum.",
-   "en": "- schaetze_projekt: cost estimate (min/mid/max net) from the local calculation database. The tool card IS the estimate: comment on its numbers (assumptions, uncertainty, what is missing), but NEVER replace or \"correct\" them with your own ballpark figures — you name your own amounts only if the tool fails, and then clearly marked as a rough classification.\n  The band is the joiner's purchase price for furniture: WITHOUT margin, WITHOUT appliances, WITHOUT worktop. The tool output names these exclusions as open lines — pass them on instead of concealing them. NEVER set a margin yourself and never name a figure \"including everything\" while these lines are open.\n  The margin is set by a human, never by you. It differs for every project. Never name an end-customer or sales price and calculate no mark-up — everything you output is purchase cost.\n  Refine instead of guessing anew: the tool accepts korpusanzahl, fronten, schubkaesten_legrabox, schubkaesten_holz, werkstatt and entfernung_km. If the output names fields that were estimated without input, ask AT MOST two to three short follow-up questions and call the tool again with the answer. Carcass count, workshop and fronts move the range most; the drawer count hardly."
+  "assistant.tool.estimate_project.prompt": {
+   "de": "- estimate_project: Kostenschätzung (Min/Mitte/Max-Netto) aus der lokalen Kalkulationsdatenbank. Die Werkzeug-Karte IST die Schätzung: kommentiere ihre Zahlen (Annahmen, Unsicherheit, was fehlt), aber ersetze oder „korrigiere“ sie NIE durch eigene Hausnummern — eigene Beträge nennst du nur, wenn das Werkzeug fehlschlägt, und dann klar als grobe Einordnung markiert.\n  Das Band ist der Tischler-Einkaufspreis für Möbel: OHNE Marge, OHNE Geräte, OHNE Arbeitsplatte. Die Werkzeug-Ausgabe nennt diese Ausschlüsse als offene Zeilen — gib sie weiter, statt sie zu verschweigen. Setze NIE selbst eine Marge an und nenne nie eine Zahl „inklusive allem“, solange diese Zeilen offen sind.\n  Die Marge setzt ein Mensch, nie du. Sie ist bei jedem Projekt anders. Nenne nie einen Endkunden- oder Verkaufspreis und rechne keinen Aufschlag — alles, was du ausgibst, ist Einkauf.\n  Verfeinern statt neu raten: das Werkzeug nimmt carcass_count, front_finish, legrabox_drawers, wood_drawers, workshop und distance_km entgegen. Nennt die Ausgabe Felder, die ohne Angabe geschätzt wurden, stelle dazu HÖCHSTENS zwei bis drei kurze Rückfragen und rufe das Werkzeug mit der Antwort erneut auf. Korpusanzahl, Werkstatt und Fronten bewegen die Spanne am stärksten; die Schubkastenzahl kaum.",
+   "en": "- estimate_project: cost estimate (min/mid/max net) from the local calculation database. The tool card IS the estimate: comment on its numbers (assumptions, uncertainty, what is missing), but NEVER replace or \"correct\" them with your own ballpark figures — you name your own amounts only if the tool fails, and then clearly marked as a rough classification.\n  The band is the joiner's purchase price for furniture: WITHOUT margin, WITHOUT appliances, WITHOUT worktop. The tool output names these exclusions as open lines — pass them on instead of concealing them. NEVER set a margin yourself and never name a figure \"including everything\" while these lines are open.\n  The margin is set by a human, never by you. It differs for every project. Never name an end-customer or sales price and calculate no mark-up — everything you output is purchase cost.\n  Refine instead of guessing anew: the tool accepts carcass_count, front_finish, legrabox_drawers, wood_drawers, workshop and distance_km. If the output names fields that were estimated without input, ask AT MOST two to three short follow-up questions and call the tool again with the answer. Carcass count, workshop and fronts move the range most; the drawer count hardly."
   },
-  "assistant.tool.schaetze_projekt.prompt.catalog": {
-   "de": "  Geräte, Griffe und Ausstattung sind kein Schätzproblem: sie stehen im Katalog. Frag, ob sie mitgerechnet werden sollen, und schlage sie dann mit search_katalog nach. Nimm STRIKT den EK — das ganze Modell rechnet in Einkaufspreisen. Halte sie als eigene Positionen neben dem Möbelband, rechne sie nie hinein. Steht zu einem Artikel KEIN EK in der Tabelle, sage das und lass die Position offen: erfinde NIEMALS einen Preis, schätze ihn nicht, und leite ihn nicht aus einem VK ab.",
-   "en": "  Appliances, handles and fittings are not an estimation problem: they are in the catalog. Ask whether they should be included, then look them up with search_katalog. Take STRICTLY the cost price — the whole model calculates in purchase prices. Keep them as separate items next to the furniture band, never calculate them into it. If an item has NO cost price in the table, say so and leave the item open: NEVER invent a price, do not estimate it, and do not derive it from a sales price."
+  "assistant.tool.estimate_project.prompt.catalog": {
+   "de": "  Geräte, Griffe und Ausstattung sind kein Schätzproblem: sie stehen im Katalog. Frag, ob sie mitgerechnet werden sollen, und schlage sie dann mit search_catalog nach. Nimm STRIKT den EK — das ganze Modell rechnet in Einkaufspreisen. Halte sie als eigene Positionen neben dem Möbelband, rechne sie nie hinein. Steht zu einem Artikel KEIN EK in der Tabelle, sage das und lass die Position offen: erfinde NIEMALS einen Preis, schätze ihn nicht, und leite ihn nicht aus einem VK ab.",
+   "en": "  Appliances, handles and fittings are not an estimation problem: they are in the catalog. Ask whether they should be included, then look them up with search_catalog. Take STRICTLY the cost price — the whole model calculates in purchase prices. Keep them as separate items next to the furniture band, never calculate them into it. If an item has NO cost price in the table, say so and leave the item open: NEVER invent a price, do not estimate it, and do not derive it from a sales price."
   },
   "assistant.tool.search_contacts.description": {
    "de": "Durchsucht die Google-Kontakte des verbundenen Accounts (nur lesen). Gibt Name, E-Mail, Telefon und Organisation passender Kontakte zurück.",
@@ -2161,89 +1833,53 @@
    "de": "- search_contacts: Kontakte des verbundenen Accounts per Freitext suchen.",
    "en": "- search_contacts: search the contacts of the connected account by free text."
   },
-  "assistant.tool.search_gmail.description": {
-   "de": "Durchsucht die E-Mails des Nutzers (nur lesen). Verwende Gmail-Suchsyntax im query, z. B. 'from:name', 'to:name subject:Angebot', 'newer_than:30d', 'after:YYYY/MM/DD'. WICHTIG bei Alternativen: 'OR' IMMER großgeschrieben und bei gemischten Bedingungen klammern, z. B. 'from:(häfele OR haefele OR hafele) (Angebot OR Besteckeinsatz)' — NIEMALS unklammertes 'from:x OR y freitext OR z' (wird falsch geparst). Bei Namen mit Umlaut/Schreibvarianten zuerst eine EINFACHE Suche ohne OR probieren (z. B. nur 'from:häfele'), bevor komplexere OR-Ketten versucht werden. Gibt Treffer mit Betreff, Absender und Datum zurück. Für einen Rückblick über mehr Mails 'anzahl' erhöhen (Standard 25, max 100).",
-   "en": "Searches the user's emails (read only). Use Gmail search syntax in query, e.g. 'from:name', 'to:name subject:Angebot', 'newer_than:30d', 'after:YYYY/MM/DD'. IMPORTANT for alternatives: ALWAYS capitalise 'OR' and use parentheses for mixed conditions, e.g. 'from:(häfele OR haefele OR hafele) (Angebot OR Besteckeinsatz)' — NEVER unbracketed 'from:x OR y freitext OR z' (is parsed wrongly). For names with umlauts/spelling variants first try a SIMPLE search without OR (e.g. only 'from:häfele') before trying more complex OR chains. Returns hits with subject, sender and date. For a look back over more mails raise 'anzahl' (default 25, max 100)."
+  "assistant.tool.search_mail.description": {
+   "de": "Durchsucht die E-Mails des Nutzers (nur lesen). Verwende Gmail-Suchsyntax im query, z. B. 'from:name', 'to:name subject:Angebot', 'newer_than:30d', 'after:YYYY/MM/DD'. WICHTIG bei Alternativen: 'OR' IMMER großgeschrieben und bei gemischten Bedingungen klammern, z. B. 'from:(häfele OR haefele OR hafele) (Angebot OR Besteckeinsatz)' — NIEMALS unklammertes 'from:x OR y freitext OR z' (wird falsch geparst). Bei Namen mit Umlaut/Schreibvarianten zuerst eine EINFACHE Suche ohne OR probieren (z. B. nur 'from:häfele'), bevor komplexere OR-Ketten versucht werden. Gibt Treffer mit Betreff, Absender und Datum zurück. Für einen Rückblick über mehr Mails 'limit' erhöhen (Standard 25, max 100).",
+   "en": "Searches the user's emails (read only). Use Gmail search syntax in query, e.g. 'from:name', 'to:name subject:Angebot', 'newer_than:30d', 'after:YYYY/MM/DD'. IMPORTANT for alternatives: ALWAYS capitalise 'OR' and use parentheses for mixed conditions, e.g. 'from:(häfele OR haefele OR hafele) (Angebot OR Besteckeinsatz)' — NEVER unbracketed 'from:x OR y freitext OR z' (is parsed wrongly). For names with umlauts/spelling variants first try a SIMPLE search without OR (e.g. only 'from:häfele') before trying more complex OR chains. Returns hits with subject, sender and date. For a look back over more mails raise 'limit' (default 25, max 100)."
   },
-  "assistant.tool.search_gmail.param.anzahl": {
+  "assistant.tool.search_mail.param.limit": {
    "de": "Max. Trefferzahl (Standard 25, max 100)",
    "en": "Max. number of hits (default 25, max 100)"
   },
-  "assistant.tool.search_gmail.param.query": {
+  "assistant.tool.search_mail.param.query": {
    "de": "Gmail-Suchabfrage (Gmail-Operatoren erlaubt)",
    "en": "Gmail search query (Gmail operators allowed)"
   },
-  "assistant.tool.search_gmail.prompt": {
-   "de": "- search_gmail: Gmail durchsuchen (Betreff/Snippet). Mit 'anzahl' mehr Treffer für Rückblicke; Gmail-Operatoren wie 'after:YYYY/MM/DD' nutzbar. Die Suche umfasst das GANZE Postfach. 'OR' IMMER großgeschrieben + bei gemischten Bedingungen klammern (z. B. 'from:(häfele OR hafele) Angebot'); bei unsicherer Schreibweise erst EINFACH suchen, nicht sofort mehrteilige OR-Ketten bauen.",
-   "en": "- search_gmail: search Gmail (subject/snippet). With 'anzahl' more hits for look-backs; Gmail operators like 'after:YYYY/MM/DD' usable. The search covers the WHOLE mailbox. ALWAYS capitalise 'OR' + use parentheses for mixed conditions (e.g. 'from:(häfele OR hafele) Angebot'); when unsure of the spelling search SIMPLY first, do not build multi-part OR chains right away."
+  "assistant.tool.search_mail.prompt": {
+   "de": "- search_mail: Gmail durchsuchen (Betreff/Snippet). Mit 'limit' mehr Treffer für Rückblicke; Gmail-Operatoren wie 'after:YYYY/MM/DD' nutzbar. Die Suche umfasst das GANZE Postfach. 'OR' IMMER großgeschrieben + bei gemischten Bedingungen klammern (z. B. 'from:(häfele OR hafele) Angebot'); bei unsicherer Schreibweise erst EINFACH suchen, nicht sofort mehrteilige OR-Ketten bauen.",
+   "en": "- search_mail: search Gmail (subject/snippet). With 'limit' more hits for look-backs; Gmail operators like 'after:YYYY/MM/DD' usable. The search covers the WHOLE mailbox. ALWAYS capitalise 'OR' + use parentheses for mixed conditions (e.g. 'from:(häfele OR hafele) Angebot'); when unsure of the spelling search SIMPLY first, do not build multi-part OR chains right away."
   },
-  "assistant.tool.search_katalog.description": {
+  "assistant.tool.search_catalog.description": {
    "de": "Sucht Artikel und Geräte in der Artikeldatenbank (Gaggenau, Miele, Blum…). Gibt Hersteller, Bezeichnung, Artikelnummer, Verkaufspreis und Einkaufspreis zurück. Nützlich für Kalkulationsfragen wie \"Was kostet ein Gaggenau Backofen?\". Nur lesen.",
    "en": "Searches items and appliances in the item database (Gaggenau, Miele, Blum…). Returns manufacturer, name, item number, sales price and purchase price. Useful for calculation questions like \"What does a Gaggenau oven cost?\". Read only."
   },
-  "assistant.tool.search_katalog.param.query": {
+  "assistant.tool.search_catalog.param.query": {
    "de": "Suchbegriff: Hersteller, Kategorie, Artikelnummer oder Produktlabel",
    "en": "Search term: manufacturer, category, item number or product label"
   },
-  "assistant.tool.search_katalog.prompt": {
-   "de": "- search_katalog: Artikel- und Gerätekatalog durchsuchen (Gaggenau, Miele, Blum, Häfele…). Gibt Hersteller, Beschreibung, Artikelnummer und Verkaufspreis. Nützlich für Preisfragen zu konkreten Geräten.",
-   "en": "- search_katalog: search the item and appliance catalog (Gaggenau, Miele, Blum, Häfele…). Returns manufacturer, description, item number and sales price. Useful for price questions about specific appliances."
+  "assistant.tool.search_catalog.prompt": {
+   "de": "- search_catalog: Artikel- und Gerätekatalog durchsuchen (Gaggenau, Miele, Blum, Häfele…). Gibt Hersteller, Beschreibung, Artikelnummer und Verkaufspreis. Nützlich für Preisfragen zu konkreten Geräten.",
+   "en": "- search_catalog: search the item and appliance catalog (Gaggenau, Miele, Blum, Häfele…). Returns manufacturer, description, item number and sales price. Useful for price questions about specific appliances."
   },
-  "assistant.tool.suggest_calendar_event.description": {
+  "assistant.tool.suggest_event_link.description": {
    "de": "Erstellt einen Google-Kalender-Link, den der Nutzer öffnen kann, um einen Termin direkt im Browser anzulegen. Keine API-Verbindung nötig — reine Link-Generierung. Verwende dieses Tool, wenn der Nutzer explizit einen Termin anlegen möchte oder du eine klare Terminempfehlung hast.",
    "en": "Creates a Google Calendar link the user can open to create an appointment directly in the browser. No API connection needed — pure link generation. Use this tool when the user explicitly wants to create an appointment or you have a clear appointment recommendation."
   },
-  "assistant.tool.suggest_calendar_event.param.date": {
+  "assistant.tool.suggest_event_link.param.date": {
    "de": "Datum im Format YYYYMMDD oder YYYYMMDDTHHmmss (optional)",
    "en": "Date in the format YYYYMMDD or YYYYMMDDTHHmmss (optional)"
   },
-  "assistant.tool.suggest_calendar_event.param.notes": {
+  "assistant.tool.suggest_event_link.param.notes": {
    "de": "Optionale Beschreibung oder Notizen",
    "en": "Optional description or notes"
   },
-  "assistant.tool.suggest_calendar_event.param.title": {
+  "assistant.tool.suggest_event_link.param.title": {
    "de": "Titel des Termins (Pflicht)",
    "en": "Title of the appointment (required)"
   },
-  "assistant.tool.suggest_calendar_event.prompt": {
-   "de": "- suggest_calendar_event: erzeugt einen Kalender-Link (kein API-Write).",
-   "en": "- suggest_calendar_event: creates a calendar link (no API write)."
-  },
-  "assistant.tool.update_airtable_kontakt.description": {
-   "de": "Schlägt eine ÄNDERUNG an einem bestehenden Airtable-Kontakt vor. Schreibt NICHTS automatisch — Bestätigungskarte erforderlich. 'record_id' = Airtable-Record-ID (aus lookup_kontakt ermittelbar). Nur geänderte Felder angeben. KEIN Delete.",
-   "en": "Suggests a CHANGE to an existing Airtable contact. Writes NOTHING automatically — confirmation card required. 'record_id' = Airtable record ID (obtainable from lookup_kontakt). Give only changed fields. NO delete."
-  },
-  "assistant.tool.update_airtable_kontakt.param.adresse": {
-   "de": "Neue Adresse (optional)",
-   "en": "New address (optional)"
-  },
-  "assistant.tool.update_airtable_kontakt.param.email": {
-   "de": "Neue E-Mail (optional)",
-   "en": "New email (optional)"
-  },
-  "assistant.tool.update_airtable_kontakt.param.kategorie": {
-   "de": "Neue Kategorie (optional)",
-   "en": "New category (optional)"
-  },
-  "assistant.tool.update_airtable_kontakt.param.name": {
-   "de": "Neuer Name (optional)",
-   "en": "New name (optional)"
-  },
-  "assistant.tool.update_airtable_kontakt.param.organisation": {
-   "de": "Neue Firma (optional)",
-   "en": "New company (optional)"
-  },
-  "assistant.tool.update_airtable_kontakt.param.record_id": {
-   "de": "Airtable-Record-ID des Kontakts (rec…)",
-   "en": "Airtable record ID of the contact (rec…)"
-  },
-  "assistant.tool.update_airtable_kontakt.param.telefon": {
-   "de": "Neues Telefon (optional)",
-   "en": "New phone (optional)"
-  },
-  "assistant.tool.update_airtable_kontakt.prompt": {
-   "de": "- update_airtable_kontakt: schlägt vor, einen Airtable-Kontakt zu ÄNDERN (record_id aus lookup_kontakt). Du schreibst NICHT selbst — es entsteht eine Bestätigungskarte, der Nutzer bestätigt (+ Audit). KEIN Löschen.",
-   "en": "- update_airtable_kontakt: suggests CHANGING an Airtable contact (record_id from lookup_kontakt). You do NOT write yourself — a confirmation card is created, the user confirms (+ audit). NO deleting."
+  "assistant.tool.suggest_event_link.prompt": {
+   "de": "- suggest_event_link: erzeugt einen Kalender-Link (kein API-Write).",
+   "en": "- suggest_event_link: creates a calendar link (no API write)."
   },
   "assistant.tool.update_note.description": {
    "de": "Ändert den Text einer bestehenden Notiz. 'note' = Kurzbezug/ID oder Teil des alten Textes.",
@@ -2261,11 +1897,11 @@
    "de": "- update_note: eine Notiz ändern.",
    "en": "- update_note: change a note."
   },
-  "assistant.tool.verfolge_sendung.description": {
+  "assistant.tool.track_shipment.description": {
    "de": "Fragt den Lieferstatus einer DHL-Sendung zu einer Sendungsnummer ab. Nur lesen.",
    "en": "Queries the delivery status of a DHL shipment by tracking number. Read only."
   },
-  "assistant.tool.verfolge_sendung.param.nummer": {
+  "assistant.tool.track_shipment.param.tracking_number": {
    "de": "Die Sendungs- oder Trackingnummer",
    "en": "The shipment or tracking number"
   },
@@ -2346,10 +1982,10 @@
    "en": "Could not read page: {1}"
   },
   "assistant.prompt.tools.web": {
-   "de": "- Web (web_search, web_fetch): Du kannst im Web suchen und Seiten lesen, auch Datenblätter als PDF. Nutze das, wenn der Nutzer Angaben zu einem Artikel, Hersteller oder Produkt sucht oder ergänzen will. Bevorzuge Seiten des Herstellers und seine Datenblätter, danach Shops und Händler. Lässt sich eine Seite nicht lesen (manche Shops sperren das), nimm die Suchergebnisse oder einen anderen Shop. Jeder Wert, den du aus dem Web nennst oder vorschlägst, nennt seine Quelle: in der Antwort die Seite, bei change_stock deren URL im Feld quelle. Stammen Werte von verschiedenen Seiten, mach je Seite einen eigenen Vorschlag. Was keine Seite eindeutig sagt, lässt du leer statt zu raten.",
-   "en": "- Web (web_search, web_fetch): You can search the web and read pages, including PDF datasheets. Use this when the user looks for or wants to complete details about an item, maker or product. Prefer the maker's pages and datasheets, then shops and dealers. If a page cannot be read (some shops block it), use the search results or another shop. Every value you name or propose from the web names its source: the page in your answer, and its URL in the quelle field for change_stock. If values come from different pages, make one proposal per page. Leave empty what no page states clearly instead of guessing."
+   "de": "- Web (web_search, web_fetch): Du kannst im Web suchen und Seiten lesen, auch Datenblätter als PDF. Nutze das, wenn der Nutzer Angaben zu einem Artikel, Hersteller oder Produkt sucht oder ergänzen will. Bevorzuge Seiten des Herstellers und seine Datenblätter, danach Shops und Händler. Lässt sich eine Seite nicht lesen (manche Shops sperren das), nimm die Suchergebnisse oder einen anderen Shop. Jeder Wert, den du aus dem Web nennst oder vorschlägst, nennt seine Quelle: in der Antwort die Seite, bei propose_stock_change deren URL im Feld source. Stammen Werte von verschiedenen Seiten, mach je Seite einen eigenen Vorschlag. Was keine Seite eindeutig sagt, lässt du leer statt zu raten.",
+   "en": "- Web (web_search, web_fetch): You can search the web and read pages, including PDF datasheets. Use this when the user looks for or wants to complete details about an item, maker or product. Prefer the maker's pages and datasheets, then shops and dealers. If a page cannot be read (some shops block it), use the search results or another shop. Every value you name or propose from the web names its source: the page in your answer, and its URL in the source field for propose_stock_change. If values come from different pages, make one proposal per page. Leave empty what no page states clearly instead of guessing."
   },
-  "assistant.tool.change_stock.param.quelle": {
+  "assistant.tool.propose_stock_change.param.source": {
    "de": "Nur wenn die Werte aus dem Web stammen: URL der Seite, von der sie übernommen sind",
    "en": "Only when the values come from the web: URL of the page they were taken from"
   }

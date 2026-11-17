@@ -7,24 +7,30 @@ public struct ChangeStockTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "change_stock" }
+    public var name: String { "propose_stock_change" }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
     public var parameters: [ToolParameter] {
-        [ToolParameter("aktion", required: true), ToolParameter("position", kind: .integer), ToolParameter("menge", kind: .integer),
-         ToolParameter("ziel"), ToolParameter("felder"), ToolParameter("quelle")]
+        [ToolParameter("action", required: true), ToolParameter("position", kind: .integer), ToolParameter("quantity", kind: .integer),
+         ToolParameter("target"), ToolParameter("fields"), ToolParameter("source")]
     }
 
+    static let actions: [String: StockChange.Kind] = [
+        "book": .book, "set_stock": .setStock, "basket": .basket, "project": .project,
+        "create": .create, "update": .update, "status": .status, "delete": .delete,
+    ]
+
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        guard let kind = StockChange.Kind(rawValue: input.text("aktion").lowercased()) else {
-            return .failure("assistant.stock.change.badAction", input.text("aktion"))
+        guard let kind = Self.actions[input.text("action").lowercased()] else {
+            return .failure("assistant.stock.change.badAction", input.text("action"))
         }
         let position = input.integer("position")
-        let amount = input.integer("menge")
-        let target = input.text("ziel")
-        let fields = Self.fields(in: input.text("felder"))
+        let amount = input.integer("quantity")
+        let target = input.text("target")
+        let fields = Self.fields(in: input.text("fields"))
         if kind != .create, position == nil { return .failure("assistant.stock.item.noPosition") }
         let place = await stock.place()
         var name = ""
@@ -46,7 +52,7 @@ public struct ChangeStockTool: ToolPort {
         }
         let change = StockChange(kind: kind, position: position, amount: amount, target: target, fields: fields,
                                  title: Self.title(kind: kind, position: position, name: name, amount: amount, target: target, fields: fields),
-                                 place: place, source: input.optionalText("quelle"))
+                                 place: place, source: input.optionalText("source"))
         return ToolResult(.make("assistant.stock.change.waiting", change.title), cards: [.stockChange(change)])
     }
 

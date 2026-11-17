@@ -7,14 +7,15 @@ public struct PackHandoutTool: ToolPort {
         self.packs = packs
     }
 
-    public var name: String { "pack_instruction" }
+    public var name: String { "create_pack_handout" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
-    public var parameters: [ToolParameter] { [ToolParameter("pack"), ToolParameter("werkzeug")] }
+    public var parameters: [ToolParameter] { [ToolParameter("pack"), ToolParameter("vehicle")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let vehicle = input.optionalText("werkzeug")
+        let vehicle = input.optionalText("vehicle")
         switch await packs.handout(pack: input.optionalText("pack"), vehicle: vehicle) {
         case .ready(let handout, let vehicles):
             guard handout.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false else {

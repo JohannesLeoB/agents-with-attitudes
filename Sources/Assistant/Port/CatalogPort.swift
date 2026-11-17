@@ -8,10 +8,6 @@ public protocol StockPort: Sendable {
     func current() async -> StockListState
 }
 
-protocol SamplePort: Sendable {
-    func samples(projectNumber: String) async throws -> SampleListing
-}
-
 public protocol ShipmentPort: Sendable {
     func track(number: String) async throws -> ShipmentStatus
 }
@@ -29,9 +25,8 @@ public protocol TaskBoardPort: Sendable {
     func members(listID: String) async throws -> [TaskMember]
 }
 
-protocol ArtifactPort: Sendable {
-    @discardableResult
-    func write(_ data: Data, name: String, at date: Date) throws -> URL
+public protocol ProjectListPort: Sendable {
+    func projects() async -> [ProjectEntry]
 }
 
 public protocol DrivePort: Sendable {

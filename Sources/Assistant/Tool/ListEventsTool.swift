@@ -10,9 +10,10 @@ public struct ListEventsTool: ToolPort {
         self.calendar = calendar
     }
 
-    public var name: String { "list_calendar_events" }
+    public var name: String { "list_events" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .calendar }
+    public var kit: ToolKit { .calendar }
     public var manifestID: String { "CALENDAR_LIST" }
     public var parameters: [ToolParameter] {
         [ToolParameter("query"), ToolParameter("within_days", kind: .integer)]
@@ -114,15 +115,16 @@ public struct ProposeEventTool: ToolPort {
 
     public init() {}
 
-    public var name: String { "propose_termin" }
+    public var name: String { "propose_event" }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .calendar }
+    public var kit: ToolKit { .calendar }
     public var documented: Bool { false }
     public var parameters: [ToolParameter] {
         [
-            ToolParameter("titel", required: true), ToolParameter("start", required: true),
-            ToolParameter("dauer", kind: .integer), ToolParameter("ort"), ToolParameter("notiz"),
-            ToolParameter("gaeste"),
+            ToolParameter("title", required: true), ToolParameter("start", required: true),
+            ToolParameter("duration", kind: .integer), ToolParameter("location"), ToolParameter("notes"),
+            ToolParameter("guests"),
         ]
     }
 
@@ -147,18 +149,18 @@ public struct ProposeEventTool: ToolPort {
     }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let title = input.text("titel")
+        let title = input.text("title")
         guard title.isEmpty == false else { return .failure("assistant.appointment.noTitle") }
         guard let parsed = Self.parse(input.text("start")) else { return .failure("assistant.appointment.badStart") }
-        let minutes = input.integer("dauer") ?? Self.defaultMinutes
+        let minutes = input.integer("duration") ?? Self.defaultMinutes
         let end: Date = parsed.allDay
             ? Self.calendar().date(byAdding: .day, value: 1, to: parsed.start) ?? parsed.start
             : parsed.start.addingTimeInterval(TimeInterval(max(minutes, Self.minimumMinutes) * 60))
-        let guests = input.text("gaeste").split(separator: ",")
+        let guests = input.text("guests").split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { $0.contains("@") }
         let draft = AppointmentDraft(title: title, start: parsed.start, end: end, allDay: parsed.allDay,
-                                     location: input.optionalText("ort"), details: input.optionalText("notiz"), guests: guests)
+                                     location: input.optionalText("location"), details: input.optionalText("notes"), guests: guests)
         return ToolResult(.make("assistant.appointment.ready", title), cards: [.appointmentDraft(draft)])
     }
 }
@@ -166,9 +168,10 @@ public struct ProposeEventTool: ToolPort {
 public struct SuggestEventLinkTool: ToolPort {
     public init() {}
 
-    public var name: String { "suggest_calendar_event" }
+    public var name: String { "suggest_event_link" }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .calendar }
+    public var kit: ToolKit { .calendar }
     public var manifestID: String { "CALENDAR_SUGGEST" }
     public var parameters: [ToolParameter] {
         [ToolParameter("title", required: true), ToolParameter("date"), ToolParameter("notes")]

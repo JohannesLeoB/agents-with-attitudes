@@ -62,9 +62,10 @@ public struct StockItemTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "stock_item" }
+    public var name: String { "read_stock_item" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
     public var parameters: [ToolParameter] { [ToolParameter("position", kind: .integer, required: true)] }
@@ -83,9 +84,10 @@ public struct StockLinksTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "stock_links" }
+    public var name: String { "list_stock_links" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
     public var parameters: [ToolParameter] { [ToolParameter("position", kind: .integer, required: true), ToolParameter("kind")] }
@@ -105,9 +107,10 @@ public struct StockCompareTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "stock_compare" }
+    public var name: String { "compare_stock_items" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
     public var parameters: [ToolParameter] {
