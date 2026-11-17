@@ -176,17 +176,12 @@ final class ShellTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: folder) }
         let store = AreaStore(folder: folder.appendingPathComponent("alfa_os", isDirectory: true))
         XCTAssertEqual(store.load(), [])
-        XCTAssertEqual(store.retired(), [])
         XCTAssertEqual(store.areasFolder.lastPathComponent, "areas")
         let records = [area("stash-1a2b3c4d", "stash", "Teppichlager"), AreaRecord.make(kind: "stash", title: "Seifen", existing: [])]
         XCTAssertTrue(store.save(records))
         XCTAssertEqual(AreaStore(folder: store.folder).load(), records)
-        XCTAssertTrue(store.save(retired: ["stash-00000000"]))
-        XCTAssertEqual(store.load(), records)
-        XCTAssertEqual(store.retired(), ["stash-00000000"])
         XCTAssertTrue(store.save(Array(records.prefix(1))))
         XCTAssertEqual(store.load(), Array(records.prefix(1)))
-        XCTAssertEqual(store.retired(), ["stash-00000000"])
         let text = try String(contentsOf: store.url, encoding: .utf8)
         XCTAssertTrue(text.contains("\"created\" : \"2027-01-15T08:00:00Z\""))
         let names = try FileManager.default.contentsOfDirectory(atPath: store.folder.path)

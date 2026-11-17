@@ -64,12 +64,10 @@ public protocol StockDetailPort: Sendable {
     func detail(position: Int) async -> StockDetail?
     func links(of position: Int, kind: String?, limit: Int) async -> [StockLink]
     func place() async -> String?
-    func lastRead() async -> String?
 }
 
 public extension StockDetailPort {
     func place() async -> String? { nil }
-    func lastRead() async -> String? { nil }
 }
 
 public protocol StockViewPort: Sendable {

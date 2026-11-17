@@ -21,19 +21,18 @@ final class AreaBoard {
 
     init(store: AreaStore, diy: StashShelf?) {
         self.store = store
-        Self.retire(store)
         let records = store.load()
         var shelves: [String: StashShelf] = [:]
         if let diy { shelves[Self.diy] = diy }
         for record in records where record.kind == Self.kind && record.id != Self.diy {
-            if let shelf = try? StashShelf(space: Self.space(record, in: store)) { shelves[record.id] = shelf }
+            shelves[record.id] = try! StashShelf(space: Self.space(record, in: store))
         }
         self.records = records
         self.shelves = shelves
     }
 
     var ids: [String] {
-        let own = records.map(\.id).filter { $0 != Self.diy && shelves[$0] != nil }
+        let own = records.map(\.id).filter { $0 != Self.diy }
         return (shelves[Self.diy] == nil ? [] : [Self.diy]) + own
     }
 
@@ -46,7 +45,7 @@ final class AreaBoard {
     func removable(_ id: String) -> Bool { id != Self.diy && records.contains { $0.id == id } }
 
     func directory(_ bundled: AppDirectory) -> AppDirectory {
-        bundled.adding(records.filter { $0.id == Self.diy || shelves[$0.id] != nil })
+        bundled.adding(records)
     }
 
     func freeTitle(_ pattern: String) -> String {
@@ -57,18 +56,20 @@ final class AreaBoard {
     }
 
     @discardableResult
-    func create(title: String) -> String? {
-        guard let opened = open(title) else { return nil }
-        return keep(opened.record) ? opened.record.id : nil
+    func create(title: String) -> String {
+        let opened = open(title)
+        keep(opened.record)
+        return opened.record.id
     }
 
     func create(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, name: String) -> (id: String, result: SourceResult)? {
-        guard let opened = open(name) else { return nil }
+        let opened = open(name)
         guard let result = opened.shelf.fill(from: inventory, table: table, mapping: mapping) else {
             discard(opened.record.id)
             return nil
         }
-        return keep(opened.record) ? (opened.record.id, result) : nil
+        keep(opened.record)
+        return (opened.record.id, result)
     }
 
     func rename(_ id: String, to title: String) {
@@ -91,58 +92,34 @@ final class AreaBoard {
     }
 
     func remove(_ id: String) {
-        guard removable(id) else { return }
         records.removeAll { $0.id == id }
-        guard store.save(records) else {
-            records = store.load()
-            return
-        }
+        store.save(records)
         discard(id)
     }
 
-    private func open(_ title: String) -> (record: AreaRecord, shelf: StashShelf)? {
-        let trimmed = title.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return nil }
-        let record = AreaRecord.make(kind: Self.kind, title: trimmed, existing: records)
-        guard let shelf = try? StashShelf(space: Self.space(record, in: store)) else { return nil }
+    private func open(_ title: String) -> (record: AreaRecord, shelf: StashShelf) {
+        let record = AreaRecord.make(kind: Self.kind, title: title.trimmingCharacters(in: .whitespaces), existing: records)
+        let shelf = try! StashShelf(space: Self.space(record, in: store))
         configure(shelf)
         shelves[record.id] = shelf
         return (record, shelf)
     }
 
-    private func keep(_ record: AreaRecord) -> Bool {
+    private func keep(_ record: AreaRecord) {
         records.append(record)
-        guard store.save(records) else {
-            records.removeAll { $0.id == record.id }
-            discard(record.id)
-            return false
-        }
+        store.save(records)
         changed()
-        return true
     }
 
     private func discard(_ id: String) {
-        shelves[id]?.stopClocks()
-        if let shelf = shelves[id], StashShelf.active === shelf { shelves[Self.diy]?.activate() }
-        shelves[id] = nil
-        store.save(retired: store.retired().filter { $0 != id } + [id])
+        guard let shelf = shelves.removeValue(forKey: id) else { return }
+        shelf.stopClocks()
+        if StashShelf.active === shelf { shelves[Self.diy]?.activate() }
         changed()
+        try? FileManager.default.removeItem(at: shelf.space.root)
     }
 
     private static func space(_ record: AreaRecord, in store: AreaStore) -> StashSpace {
         .area(id: record.id, title: record.title, mark: record.mark, in: store.areasFolder)
-    }
-
-    private static func retire(_ store: AreaStore) {
-        let waiting = store.retired()
-        guard !waiting.isEmpty else { return }
-        let live = Set(store.load().map(\.id))
-        let left = waiting.filter { id in
-            guard id != diy, !live.contains(id) else { return false }
-            let space = StashSpace.area(id: id, title: id, mark: id, in: store.areasFolder)
-            guard FileManager.default.fileExists(atPath: space.root.path) else { return false }
-            return !StashShelf.shelve(space)
-        }
-        if left != waiting { store.save(retired: left) }
     }
 }

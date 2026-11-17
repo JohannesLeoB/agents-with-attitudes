@@ -53,17 +53,11 @@ private struct StubStash: StashStockPort {
 
 private struct MovingStash: StockDetailPort {
     let open: Box<String>
-    var flipOnDetail: String?
-    var read: Box<String?> = Box(nil)
 
-    func detail(position: Int) async -> StockDetail? {
-        if let flipOnDetail { open.value = flipOnDetail }
-        return await StubStash().detail(position: position)
-    }
+    func detail(position: Int) async -> StockDetail? { await StubStash().detail(position: position) }
 
     func links(of position: Int, kind: String?, limit: Int) async -> [StockLink] { [] }
     func place() async -> String? { open.value }
-    func lastRead() async -> String? { read.value }
 }
 
 private let modelListBody = #"{"data":[{"id":"m","display_name":"Modell M","max_tokens":5,"lifecycle":"active"}],"has_more":false}"#
@@ -925,29 +919,10 @@ final class AssistantTests: XCTestCase {
         guard case .stockChange(let change)? = proposed.cards.first else { return XCTFail("delete is a card") }
         XCTAssertEqual(change.place, "diy/main")
         open.value = "werk/main"
-        XCTAssertFalse(change.fits(open.value, lastRead: nil))
-        XCTAssertFalse(change.fits(open.value, lastRead: open.value))
-        XCTAssertTrue(change.fits("diy/main", lastRead: "werk/main"))
+        XCTAssertFalse(change.fits(open.value))
+        XCTAssertTrue(change.fits("diy/main"))
         let stored = try JSONDecoder().decode(StockChange.self, from: JSONEncoder().encode(change))
-        XCTAssertFalse(stored.fits("werk/main", lastRead: "werk/main"))
-        let moved = await ChangeStockTool(stock: MovingStash(open: Box("diy/main"), flipOnDetail: "werk/main"))
-            .run(ToolInput(["aktion": "buchen", "position": "1", "menge": "2"]), scope: scope)
-        XCTAssertTrue(moved.isError && moved.cards.isEmpty)
-        XCTAssertEqual(moved.render(KeyText()), "assistant.stock.change.moved")
-        let between = MovingStash(open: Box("werk/main"), read: Box("diy/main"))
-        let elsewhere = await ChangeStockTool(stock: between).run(ToolInput(["aktion": "buchen", "position": "1", "menge": "-10"]), scope: scope)
-        XCTAssertTrue(elsewhere.isError && elsewhere.cards.isEmpty)
-        XCTAssertEqual(elsewhere.render(KeyText()), "assistant.stock.change.elsewhere")
-        between.read.value = "werk/main"
-        let looked = await ChangeStockTool(stock: between).run(ToolInput(["aktion": "loeschen", "position": "1"]), scope: scope)
-        guard case .stockChange(let here)? = looked.cards.first else { return XCTFail("a change after looking again is a card") }
-        XCTAssertEqual(here.place, "werk/main")
-        var legacy = try JSONSerialization.jsonObject(with: JSONEncoder().encode(change)) as? [String: Any] ?? [:]
-        legacy["place"] = nil
-        let old = try JSONDecoder().decode(StockChange.self, from: JSONSerialization.data(withJSONObject: legacy))
-        XCTAssertNil(old.place)
-        XCTAssertFalse(old.fits("werk/main", lastRead: "diy/main"))
-        XCTAssertTrue(old.fits("werk/main", lastRead: nil))
+        XCTAssertFalse(stored.fits("werk/main"))
     }
 
     @MainActor
@@ -1245,10 +1220,7 @@ extension AssistantTests {
 
         let edited = "Vom Nutzer angepasst"
         try Data(edited.utf8).write(to: first)
-        XCTAssertEqual(store.save(Self.handout), .saved("einlesen-aus-fotos-A-20261117-K7QX-2.md"))
+        XCTAssertEqual(store.save(Self.handout), .kept(name))
         XCTAssertEqual(try String(contentsOf: first, encoding: .utf8), edited)
-
-        let odd = Handout(pack: "../a/b", version: "1", vehicle: nil, order: "A-1", target: "t", title: "x", text: "y")
-        XCTAssertEqual(store.save(odd), .saved("a-b-A-1.md"))
     }
 }

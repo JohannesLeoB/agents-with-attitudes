@@ -80,12 +80,10 @@ struct GaitBlock: View {
     private func change(_ edit: (inout Gait) -> Void) {
         var next = gait
         edit(&next)
-        next.drag = true
         store(next)
     }
 
     private func store(_ next: Gait) {
-        guard next != gait else { return }
         state.setGait(next, for: area)
         shelf.use(gait: next)
     }

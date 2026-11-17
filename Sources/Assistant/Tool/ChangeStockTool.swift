@@ -29,12 +29,10 @@ public struct ChangeStockTool: ToolPort {
         let place = await stock.place()
         var name = ""
         if let position, kind != .create {
-            if let read = await stock.lastRead(), read != place { return .failure("assistant.stock.change.elsewhere") }
             guard let detail = await stock.detail(position: position) else {
                 return ToolResult(.make("assistant.stock.item.notFound", String(position)), isError: true)
             }
             name = detail.name
-            guard await stock.place() == place else { return .failure("assistant.stock.change.moved") }
         }
         switch kind {
         case .book where amount == nil || amount == 0, .setStock where amount == nil:

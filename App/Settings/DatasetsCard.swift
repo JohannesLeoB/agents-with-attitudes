@@ -19,9 +19,6 @@ struct DatasetsCard: View {
         let packs = packs
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
-                if areas.ids.isEmpty {
-                    BlockNote(text: appearance.text("settings.datasets.none"))
-                }
                 ForEach(areas.ids, id: \.self) { id in
                     if let shelf = areas.shelves[id] {
                         AreaSection(areas: areas, state: state, id: id, shelf: shelf, packs: packs)
@@ -149,7 +146,7 @@ struct DatasetLinkRows: View {
                     })
                 }
             }
-            TextButton(label: appearance.text(pulling ? "settings.link.working" : "settings.sync.now"), kind: .neutral, disabled: pulling) {
+            TextButton(label: appearance.text(pulling ? "settings.link.working" : "settings.sync.now"), kind: .neutral) {
                 Task { await shelf.pull(id) }
             }
             TextButton(label: appearance.text("settings.datasets.link.open"), kind: .neutral) { reviewing = true }

@@ -161,22 +161,6 @@ public final class StashShelf {
         DatasetStore.shelve(dataset, in: space.root)
     }
 
-    @discardableResult
-    public static func shelve(_ space: StashSpace) -> Bool {
-        let root = space.root.standardizedFileURL
-        guard !space.isDIY, root != StashSpace.diy.root.standardizedFileURL,
-              FileManager.default.fileExists(atPath: root.path) else { return false }
-        let aside = root.deletingLastPathComponent().appendingPathComponent("Entfernt", isDirectory: true)
-            .appendingPathComponent(space.id + "-" + String(Int(Date().timeIntervalSince1970)), isDirectory: true)
-        do {
-            try FileManager.default.createDirectory(at: aside.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try FileManager.default.moveItem(at: root, to: aside)
-            return true
-        } catch {
-            return false
-        }
-    }
-
     func read(_ inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, into host: StashHost,
               origin: OriginStamp? = nil) -> SourceResult? {
         let folders = folders(for: host.dataset)
