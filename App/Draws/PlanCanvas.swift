@@ -53,7 +53,6 @@ struct PlanCanvas: View {
     }
 
     private func panel(_ variant: Variant, factor: Double, marks: [Int: ZoneChange], width: Double) -> some View {
-        let elevation = draws.setup.elevation
         let stroke = Tokens.Size.segmentStroke
         let fine = Tokens.Size.hairline
         return VariantPanel(title: Text(verbatim: appearance.format("draws.variant.name", variant.letter)), stage: appearance.text(variant.stage.key),
@@ -64,8 +63,9 @@ struct PlanCanvas: View {
                         .designText(\.inkTertiary, size: Tokens.TextSize.small)
                     if !zone.parsed.isEmpty, factor > 0 {
                         let widths = zone.parsed.map { Double($0.width) * factor }
-                        PlanFront(widths: widths, faces: DrawsText.faces(zone), worktop: Double(elevation.worktop) * factor,
-                                  carcass: Double(elevation.carcass) * factor, plinth: Double(elevation.plinth) * factor, stroke: stroke,
+                        let heights = PlanEngine.heights(zone, packs: draws.packs, library: draws.library())
+                        PlanFront(widths: widths, faces: DrawsText.faces(zone, draws), worktop: heights.worktop * factor,
+                                  carcass: heights.carcass * factor, plinth: heights.plinth * factor, stroke: stroke,
                                   fine: fine, marked: marks[index]?.segments ?? [])
                             .opacity(draws.isHidden(.view) ? Tokens.Opacity.canvasHidden : 1)
                         DimensionChain(widths: widths, labels: zone.parsed.map { Format.number($0.width) }, height: Tokens.Spacing.step16,

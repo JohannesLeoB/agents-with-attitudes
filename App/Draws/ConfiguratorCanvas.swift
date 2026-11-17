@@ -11,7 +11,10 @@ struct ConfiguratorCanvas: View {
     let draws: DrawsState
     let drag: DrawsDrag
     @State private var resizing: Resize?
+    @State private var widthEdit: Int?
+    @State private var widthText = ""
     @FocusState private var focused: Bool
+    @FocusState private var widthFocused: Bool
     @State private var addAnchor = AnchorBox()
     @State private var row = Row()
 
@@ -20,35 +23,64 @@ struct ConfiguratorCanvas: View {
         let width: Int
     }
 
+    struct Elevation {
+        let boxes: [Kitchen.Box]
+        let scale: Double
+        let top: Double
+        let extent: Double
+        let worktop: Double
+
+        var width: Double { extent * scale }
+
+        var height: Double { top * scale }
+
+        var hang: Double? { boxes.filter { $0.mount == Self.wallMount }.map(\.z).min() }
+
+        func frame(_ box: Kitchen.Box) -> CGRect {
+            CGRect(x: box.x * scale, y: (top - box.z - box.height) * scale, width: box.width * scale, height: box.height * scale)
+        }
+
+        func lane(_ wall: Bool) -> [Int] {
+            boxes.indices.filter { (boxes[$0].mount == Self.wallMount) == wall }.sorted { boxes[$0].x < boxes[$1].x }
+        }
+
+        static let wallMount = "wall"
+    }
+
     @MainActor
     final class Row {
         var frame: CGRect = .null
-        var widths: [Int] = []
+        var elevation: Elevation?
         var zone = 0
 
         func aim(_ pointer: CGPoint, in canvas: CGRect) -> DrawsAim? {
-            let total = widths.reduce(0, +)
-            guard total > 0, !frame.isNull, frame.width > 0 else {
+            guard let elevation, !frame.isNull, elevation.scale > 0 else {
                 let height = CGFloat(Tokens.Size.segmentHeight)
                 return DrawsAim(spot: DrawsSpot(zone: zone, gap: 0), line: CGRect(x: canvas.midX, y: canvas.midY - height / 2, width: 0, height: height))
             }
-            let reach = Double(pointer.x - frame.minX) / Double(frame.width) * Double(total)
-            var start = 0
-            var gap = 0
-            for width in widths {
-                if Double(start) + Double(width) / 2 < reach { gap += 1 }
-                start += width
+            let scale = elevation.scale
+            let reach = Double(pointer.x - frame.minX) / scale
+            let rise = elevation.top - Double(pointer.y - frame.minY) / scale
+            let walls = elevation.lane(true)
+            let wall = !walls.isEmpty && rise >= (elevation.hang ?? .infinity)
+            let lane = wall ? walls : elevation.lane(false)
+            guard let last = lane.last else {
+                return DrawsAim(spot: DrawsSpot(zone: zone, gap: elevation.boxes.count), line: CGRect(x: frame.maxX, y: frame.minY, width: 0, height: frame.height))
             }
-            let edge = widths.prefix(gap).reduce(0, +)
-            let x = frame.minX + frame.width * CGFloat(edge) / CGFloat(total)
-            return DrawsAim(spot: DrawsSpot(zone: zone, gap: gap), line: CGRect(x: x, y: frame.minY, width: 0, height: frame.height))
+            let boxes = elevation.boxes
+            let before = lane.filter { boxes[$0].x + boxes[$0].width / 2 < reach }.count
+            let gap = before < lane.count ? lane[before] : last + 1
+            let edge = before < lane.count ? boxes[lane[before]].x : boxes[last].x + boxes[last].width
+            let span = lane.map { elevation.frame(boxes[$0]) }.reduce(CGRect.null) { $0.union($1) }
+            return DrawsAim(spot: DrawsSpot(zone: zone, gap: gap),
+                            line: CGRect(x: frame.minX + CGFloat(edge * scale), y: frame.minY + span.minY, width: 0, height: span.height))
         }
     }
 
     var body: some View {
         @Bindable var draws = draws
-        let segments = shown(draws.segments)
-        let total = SegmentParser.total(segments)
+        let zone = shown(draws.zone)
+        let elevation = zone.flatMap(measure)
         let column = VStack(spacing: CGFloat(Tokens.Spacing.step24)) {
             VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 line("draws.zone") {
@@ -60,8 +92,8 @@ struct ConfiguratorCanvas: View {
                 }
             }
             .frame(maxWidth: CGFloat(Tokens.Size.segmentFieldWidth))
-            if !segments.isEmpty, total > 0 {
-                elevation(segments, total: total)
+            if let zone, let elevation {
+                drawing(zone, elevation)
             }
             if let caption = roomCaption {
                 Text(verbatim: caption)
@@ -89,8 +121,11 @@ struct ConfiguratorCanvas: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
             drag.landings[Self.landing] = DrawsLanding(frame: frame) { [row] pointer in row.aim(pointer, in: frame) }
         }
-        .onChange(of: draws.selectedZone, initial: true) { _, zone in row.zone = zone }
-        .onChange(of: segments.map(\.width), initial: true) { _, widths in row.widths = widths }
+        .onChange(of: draws.selectedZone, initial: true) { _, zone in
+            row.zone = zone
+            widthEdit = nil
+        }
+        .onChange(of: elevation?.boxes, initial: true) { _, _ in row.elevation = elevation }
         .onDisappear { drag.landings[Self.landing] = nil }
     }
 
@@ -117,72 +152,70 @@ struct ConfiguratorCanvas: View {
         }
     }
 
-    private func elevation(_ segments: [Segment], total: Int) -> some View {
-        let width = CGFloat(min(Tokens.Size.elevationMaxWidth, max(Tokens.Size.elevationMinWidth, Double(total) * Tokens.Ratio.elevationScale)))
-        let stroke = CGFloat(Tokens.Size.segmentStroke)
-        let radius = CGFloat(Tokens.Radius.stroke)
-        let zone = draws.zone
+    private func measure(_ zone: Zone) -> Elevation? {
+        let boxes = PlanEngine.boxes(zone, packs: draws.packs, library: draws.library())
+        guard let pack = draws.packs.kitchen, !boxes.isEmpty else { return nil }
+        let worktop = pack.heights.worktop
+        let extent = boxes.map { $0.x + $0.width }.max() ?? 0
+        let top = boxes.map { $0.z + $0.height + ($0.worktop ? worktop : 0) }.max() ?? 0
+        guard extent > 0, top > 0 else { return nil }
+        let wide = min(Tokens.Size.elevationMaxWidth, max(Tokens.Size.elevationMinWidth, extent * Tokens.Ratio.elevationScale))
+        let scale = min(wide / extent, Tokens.Size.elevationMaxHeight / top)
+        return Elevation(boxes: boxes, scale: scale, top: top, extent: extent, worktop: worktop)
+    }
+
+    private func drawing(_ zone: Zone, _ elevation: Elevation) -> some View {
+        let boxes = elevation.boxes
+        let scale = elevation.scale
+        let floor = boxes.filter { $0.mount != Elevation.wallMount }
         return VStack(spacing: 0) {
-            UnevenRoundedRectangle(topLeadingRadius: radius, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: radius)
-                .fill(appearance.color(\.ink))
-                .frame(height: CGFloat(Tokens.Size.segmentTopHeight))
-                .opacity(draws.isHidden(.top) ? Tokens.Opacity.canvasHidden : 1)
-            HStack(spacing: -stroke) {
-                ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
-                    let fits = zone?.compartments(at: index) ?? []
-                    let kind = fits.isEmpty ? draws.cabinet(segment)?.name ?? DrawsText.kind(segment, appearance)
-                        : fits.map { DrawsText.fit($0, appearance) }.joined(separator: ", ")
-                    SegmentTile(face: DrawsText.face(segment, fits: fits), label: Text(verbatim: kind),
-                                help: Text(verbatim: appearance.format("draws.segment.label", String(index + 1), Format.number(segment.width), kind)),
-                                selected: index == draws.selectedSegment) {
-                        draws.selectSegment(index)
-                        focused = true
-                    }
-                    .frame(width: share(width, segment, total: total))
-                    .opacity(lifted(index) ? Tokens.Opacity.dragGhost : 1)
-                    .simultaneousGesture(lift(index, name: kind))
-                    .overlay(alignment: .trailing) { handle(index, base: draws.segments.indices.contains(index) ? draws.segments[index].width : segment.width, scale: Double(width) / Double(total)) }
+            if !elevation.lane(true).isEmpty {
+                widths(zone, elevation, wall: true)
+                    .padding(.bottom, CGFloat(Tokens.Spacing.step10))
+                    .overlay(alignment: .bottom) { Hairline(tone: \.inkTertiary) }
+                    .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+            }
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(floor.enumerated()), id: \.offset) { _, box in
+                    Rectangle()
+                        .fill(appearance.color(\.inkSecondary))
+                        .frame(width: CGFloat(box.width * scale), height: CGFloat(box.z * scale))
+                        .offset(x: CGFloat(box.x * scale), y: CGFloat((elevation.top - box.z) * scale))
+                        .opacity(draws.isHidden(.plinth) ? Tokens.Opacity.canvasHidden : 1)
+                }
+                ForEach(Array(floor.filter(\.worktop).enumerated()), id: \.offset) { _, box in
+                    Rectangle()
+                        .fill(appearance.color(\.ink))
+                        .frame(width: CGFloat(box.width * scale), height: CGFloat(elevation.worktop * scale))
+                        .offset(x: CGFloat(box.x * scale), y: CGFloat((elevation.top - box.z - box.height - elevation.worktop) * scale))
+                        .opacity(draws.isHidden(.top) ? Tokens.Opacity.canvasHidden : 1)
+                }
+                ForEach(boxes.indices, id: \.self) { index in
+                    tile(zone, at: index, frame: elevation.frame(boxes[index]))
                 }
             }
-            .frame(height: CGFloat(Tokens.Size.segmentHeight))
+            .frame(width: CGFloat(elevation.width), height: CGFloat(elevation.height), alignment: .topLeading)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [row] frame in row.frame = frame }
-            .opacity(draws.isHidden(.base) ? Tokens.Opacity.canvasHidden : 1)
-            .overlay(alignment: .trailing) {
+            .overlay(alignment: .bottomTrailing) {
                 SymbolButton(help: appearance.string("draws.width.add"), glyph: .plus) { addAnchor.showMenu(addEntries) }
                     .background(AnchorMarker(box: addAnchor))
                     .offset(x: CGFloat(Tokens.Size.symbolSize + Tokens.Spacing.step8))
             }
-            Rectangle()
-                .fill(appearance.color(\.inkSecondary))
-                .frame(height: CGFloat(Tokens.Size.segmentPlinthHeight))
-                .padding(.horizontal, CGFloat(Tokens.Size.segmentPlinthInset))
-                .opacity(draws.isHidden(.plinth) ? Tokens.Opacity.canvasHidden : 1)
-            HStack(spacing: 0) {
-                ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                    Text(verbatim: Format.number(segment.width))
-                        .designText(\.ink, size: Tokens.TextSize.small)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .frame(width: share(width, segment, total: total))
-                        .padding(.top, CGFloat(Tokens.Spacing.step4))
-                        .overlay(alignment: .leading) {
-                            Rectangle().fill(appearance.color(\.inkTertiary)).frame(width: CGFloat(Tokens.Size.hairline))
-                        }
-                }
-            }
-            .padding(.top, CGFloat(Tokens.Spacing.step10))
-            .overlay(alignment: .top) { Hairline(tone: \.inkTertiary) }
-            Text(verbatim: appearance.format("draws.sum", Format.number(total)))
+            widths(zone, elevation, wall: false)
+                .padding(.top, CGFloat(Tokens.Spacing.step10))
+                .overlay(alignment: .top) { Hairline(tone: \.inkTertiary) }
+            Text(verbatim: appearance.format("draws.sum", Format.number(zone.total)))
                 .designText(\.inkSecondary, size: Tokens.TextSize.small)
                 .monospacedDigit()
                 .padding(.top, CGFloat(Tokens.Spacing.step8))
         }
-        .frame(width: width)
-        .animation(resizing == nil ? appearance.ease(Tokens.Duration.toggle) : nil, value: segments)
+        .frame(width: CGFloat(elevation.width))
+        .animation(resizing == nil ? appearance.ease(Tokens.Duration.toggle) : nil, value: boxes)
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
         .onKeyPress(.delete) {
+            guard widthEdit == nil else { return .ignored }
             draws.removeSegment(at: draws.selectedSegment)
             return .handled
         }
@@ -191,6 +224,80 @@ struct ConfiguratorCanvas: View {
             draws.duplicateSegment(at: draws.selectedSegment)
             return .handled
         }
+    }
+
+    private func tile(_ zone: Zone, at index: Int, frame: CGRect) -> some View {
+        let segments = zone.parsed
+        let width = segments.indices.contains(index) ? segments[index].width : 0
+        let name = DrawsText.label(draws, zone: zone, at: index, appearance)
+        let base = draws.segments.indices.contains(index) ? draws.segments[index].width : width
+        return SegmentTile(face: DrawsText.face(zone, at: index, draws), label: Text(verbatim: name),
+                           help: Text(verbatim: appearance.format("draws.segment.label", String(index + 1), Format.number(width), name)),
+                           selected: index == draws.selectedSegment) {
+            draws.selectSegment(index)
+            focused = true
+        }
+        .frame(width: frame.width, height: frame.height)
+        .overlay {
+            RightClickOverlay { point in
+                CabinetMenu.show(draws, at: index, point: point, appearance: appearance) { beginWidth(index) }
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if widthEdit == index { widthField(index, width: frame.width) }
+        }
+        .overlay(alignment: .trailing) { handle(index, base: base, scale: frame.width / CGFloat(max(width, 1))) }
+        .simultaneousGesture(TapGesture(count: 2).onEnded { beginWidth(index) })
+        .opacity(lifted(index) ? Tokens.Opacity.dragGhost : 1)
+        .simultaneousGesture(lift(index, name: name))
+        .opacity(draws.isHidden(.base) ? Tokens.Opacity.canvasHidden : 1)
+        .offset(x: frame.minX, y: frame.minY)
+    }
+
+    private func widths(_ zone: Zone, _ elevation: Elevation, wall: Bool) -> some View {
+        let scale = elevation.scale
+        return ZStack(alignment: .topLeading) {
+            ForEach(elevation.lane(wall), id: \.self) { index in
+                let box = elevation.boxes[index]
+                Text(verbatim: Format.number(Int(box.width.rounded())))
+                    .designText(\.ink, size: Tokens.TextSize.small)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .frame(width: CGFloat(box.width * scale))
+                    .padding(.top, CGFloat(Tokens.Spacing.step4))
+                    .overlay(alignment: .leading) {
+                        Rectangle().fill(appearance.color(\.inkTertiary)).frame(width: CGFloat(Tokens.Size.hairline))
+                    }
+                    .offset(x: CGFloat(box.x * scale))
+            }
+        }
+        .frame(width: CGFloat(elevation.width), alignment: .topLeading)
+    }
+
+    private func widthField(_ index: Int, width: CGFloat) -> some View {
+        InputField(text: $widthText, placeholder: nil, labelKey: "draws.field.width", focus: $widthFocused)
+            .monospacedDigit()
+            .frame(width: max(width, CGFloat(Tokens.Size.segmentWidthField)))
+            .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
+            .background(appearance.color(\.lane))
+            .onSubmit { commitWidth(index) }
+            .onExitCommand { widthEdit = nil }
+            .onAppear { widthFocused = true }
+            .onChange(of: widthFocused) { _, now in if !now { widthEdit = nil } }
+    }
+
+    private func beginWidth(_ index: Int) {
+        guard draws.segments.indices.contains(index) else { return }
+        draws.selectSegment(index)
+        widthText = String(draws.segments[index].width)
+        widthEdit = index
+    }
+
+    private func commitWidth(_ index: Int) {
+        let digits = widthText.filter(\.isNumber)
+        if let width = Int(digits), width > 0 { draws.setWidth(width, at: index) }
+        widthEdit = nil
+        focused = true
     }
 
     private var addEntries: [MenuEntry] {
@@ -203,11 +310,10 @@ struct ConfiguratorCanvas: View {
         }
     }
 
-    private func shown(_ segments: [Segment]) -> [Segment] {
-        guard let resizing, segments.indices.contains(resizing.index) else { return segments }
-        var copy = segments
-        copy[resizing.index].width = resizing.width
-        return copy
+    private func shown(_ zone: Zone?) -> Zone? {
+        guard var zone, let resizing else { return zone }
+        zone.segments = SegmentParser.replacingWidth(in: zone.segments, at: resizing.index, with: resizing.width)
+        return zone
     }
 
     private func handle(_ index: Int, base: Int, scale: Double) -> some View {
@@ -257,9 +363,5 @@ struct ConfiguratorCanvas: View {
                 drag.drop(into: draws)
                 focused = true
             }
-    }
-
-    private func share(_ width: CGFloat, _ segment: Segment, total: Int) -> CGFloat {
-        width * CGFloat(segment.width) / CGFloat(total)
     }
 }

@@ -181,8 +181,11 @@ struct PlanZone: View {
         }
 
         func item(at pointer: CGPoint) -> Int? {
-            guard let point = local(pointer) else { return nil }
-            return picks.last { $0.contains(point) }.flatMap { Kitchen.slot($0.id, prefix: PlanEngine.prefix(zone))?.item }
+            local(pointer).flatMap(item(sheet:))
+        }
+
+        func item(sheet point: CGPoint) -> Int? {
+            picks.last { $0.contains(point) }.flatMap { Kitchen.slot($0.id, prefix: PlanEngine.prefix(zone))?.item }
         }
 
         func aim(_ pointer: CGPoint) -> DrawsAim? {
@@ -209,6 +212,13 @@ struct PlanZone: View {
 
     var body: some View {
         SheetDrawing(sheet: sheet, unit: unit, pick: pick)
+            .overlay {
+                RightClickOverlay(local: { screen, point in
+                    guard unit > 0, let item = spot.item(sheet: CGPoint(x: Double(point.x) / unit, y: Double(point.y) / unit)) else { return }
+                    if zone != draws.selectedZone { draws.selectZone(zone) }
+                    CabinetMenu.show(draws, at: item, point: screen, appearance: appearance)
+                })
+            }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 spot.frame = frame
                 drag.landings[key] = DrawsLanding(frame: frame) { [spot] pointer in spot.aim(pointer) }

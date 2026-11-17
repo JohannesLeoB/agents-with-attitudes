@@ -10,19 +10,43 @@ struct SegmentPanel: View {
     let draws: DrawsState
     @State private var partsOpen = false
     @State private var unitsOpen = false
+    @State private var packOpen = false
 
     var body: some View {
         if let segment = draws.selected {
+            let index = draws.selectedSegment
+            let override = draws.override
             let front = draws.material(.front)
-            SectionHead(text: Text(verbatim: appearance.format("draws.inspector.segment", String(draws.selectedSegment + 1))))
+            let kind = draws.cabinet(at: index)?.kind ?? .base
+            let box = draws.box(at: index)
+            let stock = override.kind == nil ? draws.cabinet(segment) : nil
+            let check = appearance.text(SettingsKeys.menuCheck)
+            SectionHead(text: Text(verbatim: appearance.format("draws.inspector.segment", String(index + 1))))
                 .padding(.horizontal, Raster.listInset)
             FieldRow(label: appearance.text("draws.field.width")) {
                 ChoiceButton(label: Text(verbatim: appearance.format("draws.value.mm", Format.number(segment.width))), entries: { widths(segment) })
                 dot(.sure)
             }
             FieldRow(label: appearance.text("draws.field.type")) {
-                value(Text(verbatim: draws.cabinet(segment)?.name ?? DrawsText.kind(segment, appearance)))
-                dot(.sure)
+                ChoiceButton(label: Text(verbatim: DrawsText.type(draws, at: index)), entries: { CabinetMenu.types(draws, at: index, check: check) })
+                dot(override.kind != nil || stock == nil ? .sure : .likely)
+            }
+            measure("draws.field.height", given: override.height, stock: stock?.height, shown: box?.height, path: "kinds." + kind.rawValue + ".height") {
+                draws.setHeight($0, at: index)
+            }
+            measure("draws.field.depth", given: override.depth, stock: stock?.depth, shown: box?.depth, path: "kinds." + kind.rawValue + ".depth") {
+                draws.setDepth($0, at: index)
+            }
+            FieldRow(label: appearance.text("draws.field.split")) {
+                ChoiceButton(label: Text(verbatim: DrawsText.split(draws, at: index, appearance)),
+                             entries: { CabinetMenu.splits(draws, at: index, check: check, appearance: appearance) })
+            }
+            if let hinge = draws.hinge(at: index) {
+                FieldRow(label: appearance.text("draws.field.hinge")) {
+                    SegmentedControl(options: [HingeSide.left, HingeSide.right].map { SegmentOption(id: $0, label: Text(verbatim: DrawsText.hinge($0, appearance))) },
+                                     selection: Binding(get: { hinge }, set: { draws.setHinge($0, at: index) }))
+                        .fixedSize()
+                }
             }
             FieldRow(label: appearance.text("draws.field.front")) {
                 if let front {
@@ -35,6 +59,66 @@ struct SegmentPanel: View {
             }
             compartments
             pieces
+            packValues(kind: kind, box: box)
+        }
+    }
+
+    private func measure(_ key: String, given: Int?, stock: Int?, shown: Double?, path: String, set: @escaping (Int?) -> Void) -> some View {
+        FieldRow(label: appearance.text(key)) {
+            InputField(text: Binding(get: { given.map(String.init) ?? "" }, set: { text in
+                let digits = text.filter(\.isNumber)
+                set(digits.isEmpty ? nil : Int(digits))
+            }), placeholder: shown.map { Text(verbatim: Format.number(Int($0.rounded()))) }, labelKey: key)
+                .monospacedDigit()
+                .frame(maxWidth: CGFloat(Tokens.Size.inspectorLabelWidth))
+            appearance.text("draws.unit.mm")
+                .designText(\.inkTertiary, size: Tokens.TextSize.small)
+            if given != nil {
+                dot(.sure)
+            } else if stock != nil {
+                dot(.likely)
+            } else {
+                mark(path)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func packValues(kind: CabinetKind, box: Kitchen.Box?) -> some View {
+        let rows = DrawsText.packRows(kind: kind, box: box)
+        let values = draws.packs.values
+        let open = rows.contains { values[$0.path]?.decided != true }
+        FieldRow(label: appearance.text("draws.pack.values")) {
+            if open { mark(nil) }
+            Disclosure(open: packOpen, help: appearance.string(packOpen ? "draws.fold.hide" : "draws.fold.show"), content: {
+                Text(verbatim: Format.number(rows.count))
+                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .monospacedDigit()
+            }, action: { packOpen.toggle() })
+        }
+        if packOpen {
+            ForEach(rows, id: \.path) { row in
+                let value = values[row.path]
+                FieldRow(label: appearance.text(row.key), sub: value.map { Text(verbatim: $0.layer) }) {
+                    value.map { self.value(Text(verbatim: appearance.format("draws.value.mm", $0.value))) }
+                    mark(row.path)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func mark(_ path: String?) -> some View {
+        if let path {
+            if let value = draws.packs.values[path] {
+                if !value.decided {
+                    CertaintyDot(level: value.status == .open ? .guess : .likely, label: Text(verbatim: DrawsText.source(value, appearance)))
+                }
+            } else {
+                CertaintyDot(level: .guess, label: appearance.text("draws.status.none"))
+            }
+        } else {
+            CertaintyDot(level: .likely, label: appearance.text("draws.pack.unconfirmed"))
         }
     }
 

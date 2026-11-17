@@ -79,8 +79,88 @@ enum DrawsText {
         }
     }
 
-    static func faces(_ zone: Zone) -> [SegmentFace] {
-        zone.parsed.enumerated().map { face($1, fits: zone.compartments(at: $0)) }
+    static func faces(_ zone: Zone, _ draws: DrawsState) -> [SegmentFace] {
+        zone.parsed.indices.map { face(zone, at: $0, draws) }
+    }
+
+    static func face(_ zone: Zone, at index: Int, _ draws: DrawsState) -> SegmentFace {
+        let leaves = PlanEngine.leaves(zone, at: index, packs: draws.packs, library: draws.library())
+        guard leaves.isEmpty else { return face(leaves) }
+        let segments = zone.parsed
+        return segments.indices.contains(index) ? face(segments[index], fits: zone.compartments(at: index)) : .door
+    }
+
+    static func face(_ leaves: [FrontLeaf]) -> SegmentFace {
+        .leaves(leaves.map { leaf in
+            SegmentLeaf(frame: leaf.frame, kind: leafKind(leaf.type), hinge: leaf.hinge.flatMap { $0 == .left ? .left : $0 == .right ? .right : nil })
+        })
+    }
+
+    static func leafKind(_ type: FrontType) -> SegmentLeafKind {
+        switch type {
+        case .door, .open: .door
+        case .glass: .glass
+        case .drawers: .drawer
+        case .appliance: .appliance
+        }
+    }
+
+    static func kinds(_ draws: DrawsState) -> [(kind: CabinetKind, name: String)] {
+        guard let pack = draws.packs.kitchen else { return [] }
+        return CabinetKind.allCases.compactMap { kind in pack.kinds[kind.rawValue].map { (kind, $0.name) } }
+    }
+
+    static func type(_ draws: DrawsState, at index: Int) -> String {
+        let segments = draws.segments
+        guard segments.indices.contains(index) else { return "" }
+        if draws.zone?.override(at: index).kind == nil, let own = draws.cabinet(segments[index]) { return own.name }
+        let kind = draws.cabinet(at: index)?.kind ?? .base
+        return draws.packs.kitchen?.kinds[kind.rawValue]?.name ?? ""
+    }
+
+    static func label(_ draws: DrawsState, zone: Zone, at index: Int, _ appearance: Appearance) -> String {
+        let segments = zone.parsed
+        guard segments.indices.contains(index) else { return "" }
+        let override = zone.override(at: index)
+        if override.kind != nil { return type(draws, at: index) }
+        if let split = override.division { return self.split(split, pack: draws.packs.kitchen, appearance) }
+        let fits = zone.compartments(at: index)
+        guard fits.isEmpty else { return fits.map { fit($0, appearance) }.joined(separator: ", ") }
+        return draws.cabinet(segments[index])?.name ?? kind(segments[index], appearance)
+    }
+
+    static func split(_ split: Split, pack: KitchenPack?, _ appearance: Appearance) -> String {
+        switch split {
+        case .drawers(let count): appearance.format("draws.split.drawers", String(count))
+        case .appliance(let device): pack?.appliance[device.rawValue]?.name ?? device.rawValue
+        case .door, .pair, .glass, .drawerDoor, .open: appearance.string("draws.split." + split.name)
+        }
+    }
+
+    static func split(_ draws: DrawsState, at index: Int, _ appearance: Appearance) -> String {
+        draws.zone?.override(at: index).division.map { split($0, pack: draws.packs.kitchen, appearance) } ?? appearance.string("draws.split.own")
+    }
+
+    static func packRows(kind: CabinetKind, box: Kitchen.Box?) -> [(key: String, path: String)] {
+        let mount = box?.mount ?? ""
+        var rows: [(key: String, path: String)] = []
+        if mount != wallMount { rows.append(("draws.pack.plinth", "heights.plinth")) }
+        if box?.worktop == true { rows.append(("draws.pack.worktop", "heights.worktop")) }
+        if mount == wallMount { rows.append(("draws.pack.wallGap", "wallGap")) }
+        rows += [("draws.pack.width", "kinds." + kind.rawValue + ".width"), ("draws.pack.edge", "front.edge"), ("draws.pack.gap", "front.gap"),
+                 ("draws.pack.thickness", "front.thickness"), ("draws.pack.panel", "panel"), ("draws.pack.back", "back")]
+        return rows
+    }
+
+    static let wallMount = "wall"
+
+    static func source(_ value: SetupValue, _ appearance: Appearance) -> String {
+        let head = appearance.format("draws.pack.source", appearance.string(value.status.key), appearance.string(value.level.key), value.layer)
+        return value.note.isEmpty ? head : head + "\n" + value.note
+    }
+
+    static func hinge(_ side: HingeSide, _ appearance: Appearance) -> String {
+        appearance.string("draws.hinge." + side.rawValue)
     }
 
     static func material(_ part: MaterialPart, in variant: Variant, setup: DrawingSetup, _ appearance: Appearance) -> String? {

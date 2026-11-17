@@ -2726,6 +2726,22 @@
         }
       }
     },
+    "assistant.draws.cabinets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpusse mit Typ, Breite × Höhe × Tiefe, Teilung und Anschlag: {1}. Typen: {2}. Teilungen: {3}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabinets with type, width × height × depth, division and hinge: {1}. Types: {2}. Divisions: {3}."
+          }
+        }
+      }
+    },
     "assistant.draws.changed" : {
       "localizations" : {
         "de" : {
@@ -2818,6 +2834,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unknown action “{1}”."
+          }
+        }
+      }
+    },
+    "assistant.draws.unknownValue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ gibt es hier nicht. Möglich: {2}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” does not exist here. Possible: {2}."
           }
         }
       }
@@ -7963,13 +7995,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ändert in Draws die offene Zone: set_segments (ganze Kurzschrift), insert_segment (Breite oder Kürzel aus der Bibliothek, an Position), set_width, move_segment (nach target), duplicate_segment, delete_segment, select_zone (wechseln), add_zone. Positionen zählen ab 1."
+            "value" : "Ändert in Draws die offene Zone: set_segments (ganze Kurzschrift), insert_segment (Breite oder Kürzel aus der Bibliothek, an Position), set_width, move_segment (nach target), duplicate_segment, delete_segment, select_zone (wechseln), add_zone. Je Korpus: set_type (Typ aus dem Küchen-Pack), set_division (Teilung), set_hinge (Anschlag left oder right), set_height, set_depth (leer heißt: Wert des Typs), reset_cabinet (zurück auf den Typ). Positionen zählen ab 1."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changes the open zone in Draws: set_segments (whole shorthand), insert_segment (width or library code, at position), set_width, move_segment (to target), duplicate_segment, delete_segment, select_zone (switch), add_zone. Positions count from 1."
+            "value" : "Changes the open zone in Draws: set_segments (whole shorthand), insert_segment (width or library code, at position), set_width, move_segment (to target), duplicate_segment, delete_segment, select_zone (switch), add_zone. Per cabinet: set_type (type from the kitchen pack), set_division, set_hinge (left or right), set_height, set_depth (empty means the type's value), reset_cabinet (back to the type). Positions count from 1."
           }
         }
       }
@@ -7979,13 +8011,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone oder add_zone"
+            "value" : "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone, add_zone, set_type, set_division, set_hinge, set_height, set_depth oder reset_cabinet"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone or add_zone"
+            "value" : "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone, add_zone, set_type, set_division, set_hinge, set_height, set_depth or reset_cabinet"
           }
         }
       }
@@ -8002,6 +8034,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Code of a cabinet from the library"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.depth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefe in mm; leer nimmt die Tiefe des Typs (nur bei set_depth)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depth in mm; empty takes the type's depth (set_depth only)"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.division" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilung aus read_configurator, etwa door, pair, glass, drawerdoor oder drawers3 (nur bei set_division)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Division from read_configurator, e.g. door, pair, glass, drawerdoor or drawers3 (set_division only)"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe in mm; leer nimmt die Höhe des Typs (nur bei set_height)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height in mm; empty takes the type's height (set_height only)"
           }
         }
       }
@@ -8038,6 +8118,22 @@
         }
       }
     },
+    "assistant.tool.change_configurator.param.side" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anschlag der Tür: left oder right (nur bei set_hinge)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Door hinge side: left or right (set_hinge only)"
+          }
+        }
+      }
+    },
     "assistant.tool.change_configurator.param.target" : {
       "localizations" : {
         "de" : {
@@ -8050,6 +8146,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New position when moving, from 1"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ des Korpus aus read_configurator, etwa base, wall oder tall (nur bei set_type)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabinet type from read_configurator, e.g. base, wall or tall (set_type only)"
           }
         }
       }
@@ -18343,6 +18455,22 @@
         }
       }
     },
+    "draws.field.depth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depth"
+          }
+        }
+      }
+    },
     "draws.field.front" : {
       "localizations" : {
         "de" : {
@@ -18355,6 +18483,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Front"
+          }
+        }
+      }
+    },
+    "draws.field.height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height"
+          }
+        }
+      }
+    },
+    "draws.field.hinge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anschlag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinge"
+          }
+        }
+      }
+    },
+    "draws.field.split" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Division"
           }
         }
       }
@@ -18743,6 +18919,38 @@
         }
       }
     },
+    "draws.hinge.left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "links"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "left"
+          }
+        }
+      }
+    },
+    "draws.hinge.right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rechts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "right"
+          }
+        }
+      }
+    },
     "draws.inspector.segment" : {
       "localizations" : {
         "de" : {
@@ -18940,13 +19148,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unterschränke"
+            "value" : "Korpusse"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Base units"
+            "value" : "Cabinets"
           }
         }
       }
@@ -19431,6 +19639,86 @@
         }
       }
     },
+    "draws.level.company" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firma"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Company"
+          }
+        }
+      }
+    },
+    "draws.level.default" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
+          }
+        }
+      }
+    },
+    "draws.level.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
+          }
+        }
+      }
+    },
+    "draws.level.user" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutzer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User"
+          }
+        }
+      }
+    },
+    "draws.level.workshop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkstatt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workshop"
+          }
+        }
+      }
+    },
     "draws.library.add" : {
       "localizations" : {
         "de" : {
@@ -19795,6 +20083,310 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Material"
+          }
+        }
+      }
+    },
+    "draws.menu.duplicate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplizieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate"
+          }
+        }
+      }
+    },
+    "draws.menu.hinge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anschlag {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinge {1}"
+          }
+        }
+      }
+    },
+    "draws.menu.insertLeft" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links einfügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert left"
+          }
+        }
+      }
+    },
+    "draws.menu.insertRight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechts einfügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert right"
+          }
+        }
+      }
+    },
+    "draws.menu.remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "draws.menu.reset" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        }
+      }
+    },
+    "draws.menu.width" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite ändern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change width"
+          }
+        }
+      }
+    },
+    "draws.pack.back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückwand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back panel"
+          }
+        }
+      }
+    },
+    "draws.pack.edge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuge je Kante"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gap per edge"
+          }
+        }
+      }
+    },
+    "draws.pack.gap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuge zwischen Fronten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gap between fronts"
+          }
+        }
+      }
+    },
+    "draws.pack.panel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpusplatte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carcass panel"
+          }
+        }
+      }
+    },
+    "draws.pack.plinth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sockel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plinth"
+          }
+        }
+      }
+    },
+    "draws.pack.source" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · Ebene {2} · {3}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · layer {2} · {3}"
+          }
+        }
+      }
+    },
+    "draws.pack.thickness" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frontstärke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front thickness"
+          }
+        }
+      }
+    },
+    "draws.pack.unconfirmed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werte noch nicht freigegeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Values not approved yet"
+          }
+        }
+      }
+    },
+    "draws.pack.values" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küchen-Pack"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kitchen pack"
+          }
+        }
+      }
+    },
+    "draws.pack.wallGap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nische"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niche"
+          }
+        }
+      }
+    },
+    "draws.pack.width" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startbreite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start width"
+          }
+        }
+      }
+    },
+    "draws.pack.worktop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitsplatte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktop"
           }
         }
       }
@@ -20695,6 +21287,118 @@
         }
       }
     },
+    "draws.split.door" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Door"
+          }
+        }
+      }
+    },
+    "draws.split.drawerdoor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Schub + Tür"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawer + door"
+          }
+        }
+      }
+    },
+    "draws.split.drawers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Schübe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} drawers"
+          }
+        }
+      }
+    },
+    "draws.split.glass" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glas"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass"
+          }
+        }
+      }
+    },
+    "draws.split.open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "offen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "open"
+          }
+        }
+      }
+    },
+    "draws.split.own" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wie Typ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "as type"
+          }
+        }
+      }
+    },
+    "draws.split.pair" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Türpaar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair of doors"
+          }
+        }
+      }
+    },
     "draws.stage" : {
       "localizations" : {
         "de" : {
@@ -20755,6 +21459,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proof"
+          }
+        }
+      }
+    },
+    "draws.status.decided" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "freigegeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "approved"
+          }
+        }
+      }
+    },
+    "draws.status.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ohne Quelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no source"
+          }
+        }
+      }
+    },
+    "draws.status.open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "offen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "open"
+          }
+        }
+      }
+    },
+    "draws.status.proposed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vorgeschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "proposed"
           }
         }
       }

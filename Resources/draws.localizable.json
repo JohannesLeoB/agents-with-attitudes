@@ -266,8 +266,8 @@
    "en": "Show: {1}"
   },
   "draws.layer.configurator.base": {
-   "de": "Unterschränke",
-   "en": "Base units"
+   "de": "Korpusse",
+   "en": "Cabinets"
   },
   "draws.layer.configurator.top": {
    "de": "Arbeitsplatte",
@@ -348,6 +348,170 @@
   "draws.field.front": {
    "de": "Front",
    "en": "Front"
+  },
+  "draws.field.height": {
+   "de": "Höhe",
+   "en": "Height"
+  },
+  "draws.field.depth": {
+   "de": "Tiefe",
+   "en": "Depth"
+  },
+  "draws.field.split": {
+   "de": "Teilung",
+   "en": "Division"
+  },
+  "draws.field.hinge": {
+   "de": "Anschlag",
+   "en": "Hinge"
+  },
+  "draws.split.own": {
+   "de": "wie Typ",
+   "en": "as type"
+  },
+  "draws.split.door": {
+   "de": "Tür",
+   "en": "Door"
+  },
+  "draws.split.pair": {
+   "de": "Türpaar",
+   "en": "Pair of doors"
+  },
+  "draws.split.glass": {
+   "de": "Glas",
+   "en": "Glass"
+  },
+  "draws.split.drawerdoor": {
+   "de": "1 Schub + Tür",
+   "en": "Drawer + door"
+  },
+  "draws.split.drawers": {
+   "de": "{1} Schübe",
+   "en": "{1} drawers"
+  },
+  "draws.split.open": {
+   "de": "offen",
+   "en": "open"
+  },
+  "draws.hinge.left": {
+   "de": "links",
+   "en": "left"
+  },
+  "draws.hinge.right": {
+   "de": "rechts",
+   "en": "right"
+  },
+  "draws.menu.hinge": {
+   "de": "Anschlag {1}",
+   "en": "Hinge {1}"
+  },
+  "draws.menu.width": {
+   "de": "Breite ändern",
+   "en": "Change width"
+  },
+  "draws.menu.insertLeft": {
+   "de": "Links einfügen",
+   "en": "Insert left"
+  },
+  "draws.menu.insertRight": {
+   "de": "Rechts einfügen",
+   "en": "Insert right"
+  },
+  "draws.menu.duplicate": {
+   "de": "Duplizieren",
+   "en": "Duplicate"
+  },
+  "draws.menu.reset": {
+   "de": "Zurücksetzen",
+   "en": "Reset"
+  },
+  "draws.menu.remove": {
+   "de": "Entfernen",
+   "en": "Remove"
+  },
+  "draws.pack.values": {
+   "de": "Küchen-Pack",
+   "en": "Kitchen pack"
+  },
+  "draws.pack.unconfirmed": {
+   "de": "Werte noch nicht freigegeben",
+   "en": "Values not approved yet"
+  },
+  "draws.pack.source": {
+   "de": "{1} · Ebene {2} · {3}",
+   "en": "{1} · layer {2} · {3}"
+  },
+  "draws.pack.plinth": {
+   "de": "Sockel",
+   "en": "Plinth"
+  },
+  "draws.pack.worktop": {
+   "de": "Arbeitsplatte",
+   "en": "Worktop"
+  },
+  "draws.pack.wallGap": {
+   "de": "Nische",
+   "en": "Niche"
+  },
+  "draws.pack.width": {
+   "de": "Startbreite",
+   "en": "Start width"
+  },
+  "draws.pack.edge": {
+   "de": "Fuge je Kante",
+   "en": "Gap per edge"
+  },
+  "draws.pack.gap": {
+   "de": "Fuge zwischen Fronten",
+   "en": "Gap between fronts"
+  },
+  "draws.pack.thickness": {
+   "de": "Frontstärke",
+   "en": "Front thickness"
+  },
+  "draws.pack.panel": {
+   "de": "Korpusplatte",
+   "en": "Carcass panel"
+  },
+  "draws.pack.back": {
+   "de": "Rückwand",
+   "en": "Back panel"
+  },
+  "draws.status.decided": {
+   "de": "freigegeben",
+   "en": "approved"
+  },
+  "draws.status.proposed": {
+   "de": "vorgeschlagen",
+   "en": "proposed"
+  },
+  "draws.status.open": {
+   "de": "offen",
+   "en": "open"
+  },
+  "draws.status.none": {
+   "de": "ohne Quelle",
+   "en": "no source"
+  },
+  "draws.level.default": {
+   "de": "Default",
+   "en": "Default"
+  },
+  "draws.level.company": {
+   "de": "Firma",
+   "en": "Company"
+  },
+  "draws.level.workshop": {
+   "de": "Werkstatt",
+   "en": "Workshop"
+  },
+  "draws.level.user": {
+   "de": "Nutzer",
+   "en": "User"
+  },
+  "draws.level.project": {
+   "de": "Projekt",
+   "en": "Project"
   },
   "draws.value.mm": {
    "de": "{1} mm",
