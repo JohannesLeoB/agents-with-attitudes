@@ -42,6 +42,26 @@ public enum SegmentParser {
         return text
     }
 
+    public static func groups(_ text: String) -> (lead: String, groups: [String]) {
+        var lead: [Substring] = []
+        var groups: [[Substring]] = []
+        for token in text.split(whereSeparator: separates) {
+            let run = token.prefix { $0.isNumber || grouping.contains($0) }
+            if let number = Int(run.filter(\.isNumber)), number >= segmentMinimum {
+                groups.append([token])
+            } else if groups.isEmpty {
+                lead.append(token)
+            } else {
+                groups[groups.count - 1].append(token)
+            }
+        }
+        return (lead.joined(separator: " "), groups.map { $0.joined(separator: " ") })
+    }
+
+    public static func joined(lead: String, groups: [String]) -> String {
+        ([lead] + groups).filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
     static func separates(_ character: Character) -> Bool {
         character == " " || character.isNewline || character == "\t" || character == "," || character == ";"
     }

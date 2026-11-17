@@ -9,11 +9,24 @@ import SwiftUI
 struct ConfiguratorCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    @State private var resizing: Resize?
+    @State private var moving: Move?
+    @FocusState private var focused: Bool
+
+    struct Resize: Equatable {
+        let index: Int
+        let width: Int
+    }
+
+    struct Move: Equatable {
+        let index: Int
+        let offset: Double
+    }
 
     var body: some View {
         @Bindable var draws = draws
-        let segments = draws.segments
-        let total = draws.total
+        let segments = shown(draws.segments)
+        let total = SegmentParser.total(segments)
         let column = VStack(spacing: CGFloat(Tokens.Spacing.step24)) {
             VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 line("draws.zone") {
@@ -92,8 +105,13 @@ struct ConfiguratorCanvas: View {
                                 help: Text(verbatim: appearance.format("draws.segment.label", String(index + 1), Format.number(segment.width), kind)),
                                 selected: index == draws.selectedSegment) {
                         draws.selectSegment(index)
+                        focused = true
                     }
                     .frame(width: share(width, segment, total: total))
+                    .offset(x: CGFloat(moving?.index == index ? moving?.offset ?? 0 : 0))
+                    .zIndex(moving?.index == index ? 1 : 0)
+                    .simultaneousGesture(move(index, segments: segments, scale: Double(width) / Double(total)))
+                    .overlay(alignment: .trailing) { handle(index, base: draws.segments.indices.contains(index) ? draws.segments[index].width : segment.width, scale: Double(width) / Double(total)) }
                 }
             }
             .frame(height: CGFloat(Tokens.Size.segmentHeight))
@@ -124,7 +142,68 @@ struct ConfiguratorCanvas: View {
                 .padding(.top, CGFloat(Tokens.Spacing.step8))
         }
         .frame(width: width)
-        .animation(appearance.ease(Tokens.Duration.toggle), value: segments)
+        .animation(resizing == nil && moving == nil ? appearance.ease(Tokens.Duration.toggle) : nil, value: segments)
+        .focusable()
+        .focused($focused)
+        .focusEffectDisabled()
+        .onKeyPress(.delete) {
+            draws.removeSegment(at: draws.selectedSegment)
+            return .handled
+        }
+        .onKeyPress(keys: ["d"]) { press in
+            guard press.modifiers.contains(.command) else { return .ignored }
+            draws.duplicateSegment(at: draws.selectedSegment)
+            return .handled
+        }
+    }
+
+    private func shown(_ segments: [Segment]) -> [Segment] {
+        guard let resizing, segments.indices.contains(resizing.index) else { return segments }
+        var copy = segments
+        copy[resizing.index].width = resizing.width
+        return copy
+    }
+
+    private func handle(_ index: Int, base: Int, scale: Double) -> some View {
+        Color.clear
+            .frame(width: CGFloat(Tokens.Spacing.step8))
+            .contentShape(Rectangle())
+            .onHover { inside in inside ? NSCursor.resizeLeftRight.push() : NSCursor.pop() }
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    guard scale > 0 else { return }
+                    let free = Int((Double(base) + Double(value.translation.width) / scale).rounded())
+                    resizing = Resize(index: index, width: snapped(max(free, 1), scale: scale))
+                }
+                .onEnded { _ in
+                    if let resizing { draws.setWidth(resizing.width, at: resizing.index) }
+                    resizing = nil
+                })
+            .accessibilityHidden(true)
+    }
+
+    private func snapped(_ width: Int, scale: Double) -> Int {
+        let reach = Tokens.Spacing.step8 / scale
+        return draws.setup.widths.min { abs($0 - width) < abs($1 - width) }.flatMap { abs(Double($0 - width)) <= reach ? $0 : nil } ?? width
+    }
+
+    private func move(_ index: Int, segments: [Segment], scale: Double) -> some Gesture {
+        DragGesture(minimumDistance: Tokens.Spacing.step8)
+            .onChanged { value in moving = Move(index: index, offset: Double(value.translation.width)) }
+            .onEnded { value in
+                defer { moving = nil }
+                guard scale > 0 else { return }
+                var start = 0.0
+                let starts = segments.map { segment in
+                    defer { start += Double(segment.width) }
+                    return start
+                }
+                guard starts.indices.contains(index) else { return }
+                let center = starts[index] + Double(segments[index].width) / 2 + Double(value.translation.width) / scale
+                let target = starts.lastIndex { $0 <= center } ?? 0
+                draws.moveSegment(from: index, to: target)
+                focused = true
+            }
     }
 
     private func share(_ width: CGFloat, _ segment: Segment, total: Int) -> CGFloat {
