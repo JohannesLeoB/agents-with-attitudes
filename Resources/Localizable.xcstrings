@@ -51,22 +51,6 @@
         }
       }
     },
-    "app.projects.lane.center" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Übersicht"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overview"
-          }
-        }
-      }
-    },
     "app.projects.lane.leading" : {
       "localizations" : {
         "de" : {
@@ -18057,6 +18041,22 @@
         }
       }
     },
+    "projects.card.cloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angaben in der Cloud"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details in the cloud"
+          }
+        }
+      }
+    },
     "projects.card.favorite" : {
       "localizations" : {
         "de" : {
@@ -18085,6 +18085,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lead"
+          }
+        }
+      }
+    },
+    "projects.card.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angaben nicht lesbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details unreadable"
           }
         }
       }
@@ -18313,22 +18329,6 @@
         }
       }
     },
-    "projects.detail.sub" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} · {2}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} · {2}"
-          }
-        }
-      }
-    },
     "projects.empty" : {
       "localizations" : {
         "de" : {
@@ -18357,6 +18357,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This project folder already exists"
+          }
+        }
+      }
+    },
+    "projects.failure.factsUnreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Angaben dieses Projekts sind nicht geladen. Die Datei liegt nur in der Cloud oder lässt sich nicht lesen; geändert wird erst, wenn sie da ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project's details are not loaded. The file is only in the cloud or cannot be read; nothing changes until it is available."
           }
         }
       }
@@ -19801,22 +19817,6 @@
         }
       }
     },
-    "projects.new" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neues Projekt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New project"
-          }
-        }
-      }
-    },
     "projects.new.cancel" : {
       "localizations" : {
         "de" : {
@@ -20750,7 +20750,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widerrufen"
+            "value" : "Rückgängig"
           }
         },
         "en" : {

@@ -32,8 +32,6 @@ public final class ProjectsState {
 
     public var visible: [Project] { ProjectListEngine.filter(projects, query: query, category: category) }
 
-    public var counts: [ProjectCategory: Int] { ProjectListEngine.counts(projects) }
-
     public func groups(_ fallback: ProjectOrder) -> [ProjectGroup] {
         ProjectListEngine.arranged(visible, order: order ?? fallback)
     }
@@ -99,6 +97,10 @@ public final class ProjectsState {
     public func change(_ id: String, _ edit: (inout ProjectFacts) -> Void) async -> Bool {
         guard let index = projects.firstIndex(where: { $0.id == id }) else { return false }
         let before = projects[index]
+        guard before.factsLoaded else {
+            failure = .factsUnreadable
+            return false
+        }
         var after = before
         edit(&after.facts)
         guard after.facts != before.facts else { return true }

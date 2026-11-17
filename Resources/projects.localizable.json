@@ -234,7 +234,7 @@
    "en": "Archived"
   },
   "projects.undo": {
-   "de": "Widerrufen",
+   "de": "Rückgängig",
    "en": "Undo"
   },
   "projects.start.project": {
@@ -264,10 +264,6 @@
   "projects.count.filtered": {
    "de": "{1} von {2} Projekten",
    "en": "{1} of {2} projects"
-  },
-  "projects.new": {
-   "de": "Neues Projekt",
-   "en": "New project"
   },
   "projects.new.customer": {
    "de": "Kunde",
@@ -384,10 +380,6 @@
   "projects.detail.failed": {
    "de": "Das Projekt ließ sich nicht lesen. Vielleicht wurde sein Ordner umbenannt oder entfernt.",
    "en": "The project could not be read. Its folder may have been renamed or removed."
-  },
-  "projects.detail.sub": {
-   "de": "{1} · {2}",
-   "en": "{1} · {2}"
   },
   "projects.recent": {
    "de": "Zuletzt geändert",
@@ -512,6 +504,18 @@
   "projects.failure.unwritable": {
    "de": "Konnte nicht in den Projektordner schreiben",
    "en": "Could not write to the project folder"
+  },
+  "projects.failure.factsUnreadable": {
+   "de": "Die Angaben dieses Projekts sind nicht geladen. Die Datei liegt nur in der Cloud oder lässt sich nicht lesen; geändert wird erst, wenn sie da ist.",
+   "en": "This project's details are not loaded. The file is only in the cloud or cannot be read; nothing changes until it is available."
+  },
+  "projects.card.cloud": {
+   "de": "Angaben in der Cloud",
+   "en": "Details in the cloud"
+  },
+  "projects.card.unreadable": {
+   "de": "Angaben nicht lesbar",
+   "en": "Details unreadable"
   },
   "projects.folder.use": {
    "de": "Ordner-Stecker: liest Projektordner, legt neue an und legt Dateien nach Rolle ab",

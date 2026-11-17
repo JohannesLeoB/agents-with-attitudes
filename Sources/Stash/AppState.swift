@@ -91,7 +91,6 @@ final class AppState {
     var link: DatasetLink?
     var profile: SourceMapping?
     var checks: [PackCheck] = []
-    var gait: Gait = .playful
     @ObservationIgnored weak var shelf: StashShelf?
     var toast: String?
     var toastUndo: (() -> Void)?

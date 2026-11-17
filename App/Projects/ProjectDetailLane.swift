@@ -109,7 +109,7 @@ struct ProjectCommandHead: View {
             main.append(CommandSlot(id: "favorite", action: .favorite, accent: facts.favorite))
             main.append(CommandSlot(id: "folder", action: .folder, priority: 1, off: folder == nil))
             if facts.lead && !facts.archived {
-                main.append(CommandSlot(id: "promote", action: .promote, priority: 1))
+                main.append(CommandSlot(id: "promote", action: .promote, kind: .pill, cost: ShellValues.commandLabelCost))
             }
             if !facts.lead && !facts.archived && form.form.starts.contains(.supplement) {
                 main.append(CommandSlot(id: "supplement", action: .supplement, priority: 2))
@@ -121,7 +121,9 @@ struct ProjectCommandHead: View {
         let plan = CommandBarEngine.plan(main: main, tail: [], fan: [], fold: fold, staticMore: false, width: width - Tokens.Size.edge)
         return CommandHead(plan: plan, moreHelp: appearance.string("projects.action.more"), glyph: glyph, help: help, perform: perform,
                            more: more) {
-            EmptyView()
+            TextButton(label: appearance.text("projects.action.promote"), kind: .neutral) { perform(.promote) } glyph: {
+                Glyph(.personAdd)
+            }
         }
     }
 

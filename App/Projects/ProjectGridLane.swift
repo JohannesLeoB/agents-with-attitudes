@@ -32,6 +32,7 @@ struct ProjectGridLane: View {
         let maxed = desk.laneMode(desk.currentID).maximized == .center
         return LaneHead(lane: .center) {
             HeaderTitle(text: Text(verbatim: name))
+            if !projects.visible.isEmpty { Counter(value: Format.number(projects.visible.count)) }
             Spacer(minLength: 0)
             SymbolButton(help: appearance.string("projects.order"), glyph: .list, pressed: false) { arrangeMenu() }
                 .background(AnchorMarker(box: arrange))
@@ -75,7 +76,7 @@ struct ProjectGridLane: View {
                 EmptyView()
             }
         } else {
-            OverviewGrid(groups: groups, size: .small, hot: hot, aim: { hot = $0 })
+            OverviewGrid(groups: groups, size: .medium, hot: hot, aim: { hot = $0 })
         }
     }
 
@@ -94,7 +95,11 @@ struct ProjectGridLane: View {
     private func entry(_ project: Project) -> OverviewEntry {
         let facts = project.facts
         let title = project.title
-        let tagKey: String? = facts.favorite ? "projects.card.favorite" : nil
+        let tagKey: String? = switch project.factsStatus {
+        case .cloud: "projects.card.cloud"
+        case .unreadable: "projects.card.unreadable"
+        case .loaded: facts.favorite ? "projects.card.favorite" : nil
+        }
         return OverviewEntry(
             id: project.id, mark: .text(Initials.from(title)), title: Text(verbatim: title),
             date: project.lead ? appearance.text("projects.card.lead") : Text(verbatim: project.number),

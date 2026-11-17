@@ -146,6 +146,7 @@ public enum ShellValues {
     public static let commandIconCost = 28.0
     public static let commandSendCost = 92.0
     public static let commandConfirmCost = 290.0
+    public static let commandLabelCost = 140.0
     static let commandSeparatorCost = 9.0
     static let commandSlack = 12.0
 }

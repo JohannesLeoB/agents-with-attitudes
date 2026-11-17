@@ -35,23 +35,28 @@ public struct FolderProjectAdapter: FolderBundlePort {
         for role in ProjectRole.allCases {
             if let path = scheme.path(for: role) { roles[role] = path }
         }
+        if project.factsStatus == .cloud, let file = scheme.factsName {
+            try? FileManager.default.startDownloadingUbiquitousItem(at: folder.appendingPathComponent(file))
+        }
         let root = Self.node(folder, path: "")
         return .folder(FolderContribution(inlet: inlet, root: root, missing: missing, roles: roles))
     }
 
     public func write(_ facts: ProjectFacts, to project: Project) async throws {
         guard let file = scheme.factsName else { throw ProjectFailure.noFactsFile }
+        guard project.factsLoaded else { throw ProjectFailure.factsUnreadable }
         let folder = try await self.folder(of: project)
-        try Self.store(facts, in: folder, file: file)
+        try Self.store(facts, over: project.facts, in: folder, file: file)
     }
 
     public func children(of node: ProjectNode) async throws -> [ProjectNode] {
-        try Self.entries(of: node.url, path: node.path)
+        try Self.entries(of: node.url, path: node.path).filter { !(node.path.isEmpty && $0.name == scheme.factsName) }
     }
 
     public func recent(in project: Project, limit: Int) async throws -> [ProjectNode] {
         let folder = try await self.folder(of: project)
-        let walk = Task.detached(priority: .utility) { Self.newest(below: folder, limit: limit) }
+        let skip = scheme.factsName
+        let walk = Task.detached(priority: .utility) { Self.newest(below: folder, limit: limit, skipping: skip) }
         return await withTaskCancellationHandler { await walk.value } onCancel: { walk.cancel() }
     }
 
@@ -81,14 +86,15 @@ public struct FolderProjectAdapter: FolderBundlePort {
                     try manager.createDirectory(at: folder.appendingPathComponent(path, isDirectory: true), withIntermediateDirectories: true)
                 }
             }
-            if let file = scheme.factsName { try Self.store(draft.facts, in: folder, file: file) }
+            if let file = scheme.factsName { try Self.store(draft.facts, over: .empty, in: folder, file: file) }
         } catch {
-            throw ProjectFailure.unwritable
+            throw error as? ProjectFailure ?? .unwritable
         }
         return project(Self.node(folder, path: ""), lead: draft.start == .lead)
     }
 
     public func promote(_ lead: Project, year: Int, among projects: [Project]) async throws -> Project {
+        guard lead.factsLoaded else { throw ProjectFailure.factsUnreadable }
         let source = try await folder(of: lead)
         let known = try await self.projects() + projects
         let draft = ProjectDraft(customer: lead.customer, title: lead.facts.title, code: lead.code, year: year)
@@ -103,9 +109,9 @@ public struct FolderProjectAdapter: FolderBundlePort {
             for path in FolderSchemeEngine.paths(scheme.folders) {
                 try manager.createDirectory(at: target.appendingPathComponent(path, isDirectory: true), withIntermediateDirectories: true)
             }
-            if let file = scheme.factsName { try Self.store(facts, in: target, file: file) }
+            if let file = scheme.factsName { try Self.store(facts, over: lead.facts, in: target, file: file) }
         } catch {
-            throw ProjectFailure.unwritable
+            throw error as? ProjectFailure ?? .unwritable
         }
         return project(Self.node(target, path: ""), lead: false)
     }
@@ -148,7 +154,8 @@ public struct FolderProjectAdapter: FolderBundlePort {
     }
 
     func project(_ node: ProjectNode, lead: Bool) -> Project {
-        var facts = Self.facts(in: node.url, file: scheme.factsName)
+        let read = Self.facts(in: node.url, file: scheme.factsName)
+        var facts = read.facts
         facts.lead = facts.lead || lead
         let parsed = lead ? nil : RootNameParser.read(node.name, pattern: scheme.rootPattern)
         let id = parsed.flatMap { name in name.year.flatMap { year in name.serial.map { RootNameParser.id(year: year, serial: $0) } } }
@@ -157,7 +164,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
         return Project(id: id ?? (lead ? (scheme.leadName ?? "") + FolderSchemeEngine.separator + node.name : node.name),
                        year: id == nil ? nil : parsed?.year, serial: id == nil ? nil : parsed?.serial,
                        customer: customer.isEmpty ? facts.customer : customer, code: code.isEmpty ? facts.code : code,
-                       name: node.name, modified: node.modified, connectors: [inlet], facts: facts)
+                       name: node.name, modified: node.modified, connectors: [inlet], facts: facts, factsStatus: read.status)
     }
 
     func folder(of project: Project) async throws -> URL {
@@ -178,22 +185,68 @@ public struct FolderProjectAdapter: FolderBundlePort {
         return FileManager.default.fileExists(atPath: url.path, isDirectory: &directory) && directory.boolValue
     }
 
-    static func facts(in folder: URL, file: String?) -> ProjectFacts {
-        guard let file, let data = try? Data(contentsOf: folder.appendingPathComponent(file)) else { return .empty }
-        return (try? JSONDecoder().decode(ProjectFacts.self, from: data)) ?? .empty
+    static func facts(in folder: URL, file: String?) -> (facts: ProjectFacts, status: ProjectFactsStatus) {
+        guard let file else { return (.empty, .loaded) }
+        let read = content(of: folder.appendingPathComponent(file))
+        guard let data = read.data else { return (.empty, read.status) }
+        guard let facts = try? JSONDecoder().decode(ProjectFacts.self, from: data) else { return (.empty, .unreadable) }
+        return (facts, .loaded)
     }
 
-    static func store(_ facts: ProjectFacts, in folder: URL, file: String) throws {
+    static func content(of url: URL) -> (data: Data?, status: ProjectFactsStatus) {
+        guard FileManager.default.fileExists(atPath: url.path) else { return (nil, .loaded) }
+        let values = try? url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey])
+        if values?.isUbiquitousItem == true && values?.ubiquitousItemDownloadingStatus == .notDownloaded { return (nil, .cloud) }
+        guard let data = try? Data(contentsOf: url) else { return (nil, .unreadable) }
+        return (data, .loaded)
+    }
+
+    static func store(_ facts: ProjectFacts, over old: ProjectFacts, in folder: URL, file: String) throws {
         let url = folder.appendingPathComponent(file)
-        var merged = (try? Data(contentsOf: url)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
-        let ours = try JSONSerialization.jsonObject(with: JSONEncoder().encode(facts)) as? [String: Any] ?? [:]
-        merged.merge(ours) { _, new in new }
+        let read = content(of: url)
+        guard read.status == .loaded else { throw ProjectFailure.factsUnreadable }
+        var merged: [String: Any] = [:]
+        if let data = read.data {
+            guard let stored = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { throw ProjectFailure.factsUnreadable }
+            merged = stored
+        }
+        let before = try object(old)
+        var changed = false
+        for (key, value) in try object(facts) {
+            if let inner = value as? [String: Any], let past = before[key] as? [String: Any] {
+                var kept = merged[key] as? [String: Any] ?? [:]
+                for (name, entry) in inner where !same(past[name], entry) { kept[name] = entry }
+                for name in past.keys where inner[name] == nil { kept[name] = nil }
+                guard !same(past, inner) else { continue }
+                merged[key] = kept
+                changed = true
+            } else if !same(before[key], value) {
+                merged[key] = value
+                changed = true
+            }
+        }
+        guard changed else { return }
         let data = try JSONSerialization.data(withJSONObject: merged, options: [.prettyPrinted, .sortedKeys])
+        let date = (try? folder.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
         do {
             try data.write(to: url, options: .atomic)
         } catch {
             throw ProjectFailure.unwritable
         }
+        guard let date else { return }
+        var values = URLResourceValues()
+        values.contentModificationDate = date
+        var target = folder
+        try? target.setResourceValues(values)
+    }
+
+    static func object(_ facts: ProjectFacts) throws -> [String: Any] {
+        try JSONSerialization.jsonObject(with: JSONEncoder().encode(facts)) as? [String: Any] ?? [:]
+    }
+
+    static func same(_ left: Any?, _ right: Any?) -> Bool {
+        guard let left, let right else { return left == nil && right == nil }
+        return (left as AnyObject).isEqual(right)
     }
 
     static func entries(of folder: URL, path: String) throws -> [ProjectNode] {
@@ -216,7 +269,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
                            modified: values?.contentModificationDate, cloud: cloud)
     }
 
-    static func newest(below folder: URL, limit: Int) -> [ProjectNode] {
+    static func newest(below folder: URL, limit: Int, skipping file: String?) -> [ProjectNode] {
         guard let walk = FileManager.default.enumerator(
             at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return [] }
         var found: [ProjectNode] = []
@@ -224,7 +277,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
         while !Task.isCancelled, let url = walk.nextObject() as? URL {
             let path = String(url.standardizedFileURL.path.dropFirst(base.count + 1))
             let node = node(url, path: path)
-            guard !node.folder, node.modified != nil else { continue }
+            guard !node.folder, node.modified != nil, path != file else { continue }
             found.append(node)
             if found.count > limit {
                 found.sort { ($0.modified ?? .distantPast) > ($1.modified ?? .distantPast) }

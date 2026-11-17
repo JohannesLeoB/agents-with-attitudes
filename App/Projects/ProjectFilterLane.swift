@@ -23,7 +23,6 @@ struct ProjectFilterLane: View {
 
     var body: some View {
         @Bindable var projects = projects
-        let counts = projects.counts
         VStack(alignment: .leading, spacing: 0) {
             InputField(text: $projects.query, placeholder: appearance.text("projects.search"), labelKey: "projects.search") {
                 Glyph(.search).foregroundStyle(appearance.color(\.inkTertiary))
@@ -33,9 +32,9 @@ struct ProjectFilterLane: View {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(ProjectCategory.allCases) { category in
-                        let count = counts[category] ?? 0
-                        LaneRow(glyph: Self.glyph(category), label: appearance.text(category.key), selected: projects.category == category,
-                                count: count > 0 ? Format.number(count) : nil) { projects.category = category }
+                        LaneRow(glyph: Self.glyph(category), label: appearance.text(category.key), selected: projects.category == category) {
+                            projects.category = category
+                        }
                     }
                 }
                 .padding(CGFloat(Tokens.Spacing.step8))

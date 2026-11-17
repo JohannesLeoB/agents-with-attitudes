@@ -98,6 +98,7 @@ public enum ProjectListEngine {
 
     public static func contains(_ project: Project, _ category: ProjectCategory) -> Bool {
         let facts = project.facts
+        guard project.factsLoaded else { return category == (facts.lead ? .leads : .active) }
         if category == .archived { return facts.archived }
         guard !facts.archived else { return false }
         switch category {
@@ -111,14 +112,6 @@ public enum ProjectListEngine {
 
     public static func incomplete(_ project: Project) -> Bool {
         [project.facts.phase, project.facts.kind, project.customer].contains { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    }
-
-    public static func counts(_ projects: [Project]) -> [ProjectCategory: Int] {
-        var counts: [ProjectCategory: Int] = [:]
-        for category in ProjectCategory.allCases {
-            counts[category] = projects.filter { contains($0, category) }.count
-        }
-        return counts
     }
 
     public static func nextSerial(year: Int, among projects: [Project]) -> Int {

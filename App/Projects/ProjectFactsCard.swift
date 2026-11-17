@@ -16,6 +16,9 @@ struct ProjectFactsCard: View {
         VStack(alignment: .leading, spacing: 0) {
             CardHero(title: project.title, sub: Text(verbatim: use), mark: Initials.from(project.title))
                 .padding(.top, CGFloat(Tokens.Spacing.step8))
+            if !project.factsLoaded {
+                BlockNote(text: appearance.text(ProjectFailure.factsUnreadable.key))
+            }
             SettingsRow(label: appearance.text("projects.phase")) {
                 pill(facts.phase, among: form.form.phases) { value in Task { await projects.change(project.id) { $0.phase = value } } }
             }
@@ -40,10 +43,8 @@ struct ProjectFactsCard: View {
         let filled = fields.compactMap { field in value(field).map { (field, $0) } }
         let empty = fields.filter { value($0) == nil }
         BlockHead(text: section.name.map { Text(verbatim: $0) } ?? appearance.text(section.key))
-        ForEach(Array(filled.enumerated()), id: \.element.0.id) { index, item in
-            SettingsRow(label: label(item.0), line: index < filled.count - 1) {
-                SettingsValue(text: Text(verbatim: item.1))
-            }
+        if !filled.isEmpty {
+            FactGrid(items: filled.map { FactGridItem(id: $0.0.id, label: label($0.0), value: Text(verbatim: $0.1)) })
         }
         if !empty.isEmpty {
             BlockNote(text: Text(verbatim: appearance.format("projects.fields.empty", empty.map(name).joined(separator: ", "))))
