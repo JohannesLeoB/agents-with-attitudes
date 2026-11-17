@@ -155,9 +155,8 @@ extension StashHost {
             return "Pos \(position) geändert: " + fields.keys.sorted().joined(separator: ", ")
         case .status(let position, let raw):
             let item = try item(position)
-            guard let status = ItemStatus.allCases.first(where: {
-                $0.rawValue == raw.lowercased() || $0.title.lowercased() == raw.lowercased()
-            }) else { throw StashError.invalid("Status \(raw) gibt es nicht.") }
+            guard let status = ItemStatus(stored: raw.lowercased()) ?? ItemStatus.allCases.first(where: { $0.title.lowercased() == raw.lowercased() })
+            else { throw StashError.invalid("Status \(raw) gibt es nicht.") }
             item.status = status
             try context.save()
             return "Pos \(position): \(status.title)"
