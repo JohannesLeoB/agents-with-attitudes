@@ -109,7 +109,10 @@ struct ConversationRow: View {
         let tone = InkSet.of(selected)
         let preview = conversation.preview
         RichRow(selected: selected, separated: separated && !selected) {
-            Mark(conversation.mentions.first.map { MarkFace.text(Initials.from($0.name)) } ?? .icon(.people), inverted: selected)
+            Mark(conversation.mentions.first.map { mention in
+                let initials = Initials.from(mention.name)
+                return initials.isEmpty ? MarkFace.icon(MentionGlyph.of(mention.kind)) : .text(initials)
+            } ?? .icon(.people), inverted: selected)
         } title: {
             Text(verbatim: conversation.title)
                 .designText(tone.primary, size: Tokens.TextSize.body, weight: .medium)
