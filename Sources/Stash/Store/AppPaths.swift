@@ -11,7 +11,7 @@ enum AppPaths {
         return supportURL
     }()
 
-    static let storeURL = supportDir.appendingPathComponent("DIYStash.store")
+    static let storeURL = supportDir.appendingPathComponent(Core.AppIdentity.stashStore)
 
     static let imagesDir: URL = {
         let dir = supportDir.appendingPathComponent("Images", isDirectory: true)
