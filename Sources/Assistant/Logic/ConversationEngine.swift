@@ -225,7 +225,7 @@ public final class ConversationEngine {
             for use in reply.toolUses {
                 let label = blockedLabel(name: use.name, turn: turn) ?? activityLabel(name: use.name, inputJSON: use.inputJSON)
                 chat.updateStreamingActivities(
-                    id: turn.placeholderID, activities: activities + [.toolActivity(label: label + " \u{2026}", isError: false)],
+                    id: turn.placeholderID, activities: activities + [.toolRunning(label: runningLabel(name: use.name))],
                     in: turn.conversation)
                 let result = await runWithTimeout(use, turn: turn)
                 let rendered = result.render(text)
@@ -264,7 +264,12 @@ public final class ConversationEngine {
 
     private func shown(_ id: UUID, in scope: ConversationScope) -> [ContentBlock] {
         let blocks = chat.messages(for: scope).first { $0.id == id }?.blocks ?? []
-        return blocks.filter { if case .text = $0 { false } else { true } }
+        return blocks.filter {
+            switch $0 {
+            case .text, .toolRunning: false
+            default: true
+            }
+        }
     }
 
     private func settle(_ id: UUID, blocks: [ContentBlock], status: TurnStatus, in scope: ConversationScope) {
@@ -373,6 +378,7 @@ public final class ConversationEngine {
     static func isGatedDraft(_ card: ContentBlock) -> Bool {
         switch card {
         case .mailDraft, .contactDraft, .airtableContactDraft: true
+        case .proposal(let proposal): if case .mailDraft = proposal.action { true } else { false }
         default: false
         }
     }
@@ -380,6 +386,7 @@ public final class ConversationEngine {
     static func subject(of card: ContentBlock) -> ProvenanceEngine.Subject? {
         switch card {
         case .mailDraft(let draft): ProvenanceEngine.subject(draft)
+        case .proposal(let proposal): if case .mailDraft(let draft) = proposal.action { ProvenanceEngine.subject(draft) } else { nil }
         case .contactDraft(let draft): ProvenanceEngine.subject(draft)
         case .airtableContactDraft(let draft): ProvenanceEngine.subject(draft)
         default: nil
@@ -391,6 +398,10 @@ public final class ConversationEngine {
         let detail = input.text("query").isEmpty ? input.text("path") : input.text("query")
         let base = registry.tool(named: name).map { text.text($0.activityKey, []) } ?? name
         return detail.isEmpty ? base : "\(base) \u{00B7} \(detail)"
+    }
+
+    func runningLabel(name: String) -> String {
+        say(registry.tool(named: name)?.runningKey ?? "assistant.running.read")
     }
 
     func blockedLabel(name: String, turn: Turn) -> String? {
@@ -501,7 +512,8 @@ enum ThreadEngine {
         case .contactDraft(let draft): [.draft(DraftSummary(kind: .contact, title: draft.displayName, line: draft.organization ?? draft.email))]
         case .mailDraft(let draft): [.draft(DraftSummary(kind: .mail, title: draft.subject, line: draft.to))]
         case .driveFiles(let links): links.map { .file($0.name) }
-        case .estimate(_, _, let minNet, let maxNet, _, _, _): [.estimate(minNet: minNet, maxNet: maxNet)]
+        case .estimate(_, _, let minNet, let maxNet, let midNet, let confidence, let evidenceCount):
+            [.estimate(minNet: minNet, maxNet: maxNet, midNet: midNet, confidence: confidence, evidenceCount: evidenceCount)]
         case .estimateBreakdown(_, let lines, _): [.breakdown(lines: lines.count)]
         case .airtableContactDraft(let draft): [.draft(DraftSummary(kind: .contact, title: draft.name, line: draft.organization ?? draft.email))]
         case .taskChangeDraft(let draft): [.draft(DraftSummary(kind: .task, title: draft.taskName, line: draft.projectNumber))]
@@ -509,6 +521,8 @@ enum ThreadEngine {
         case .cartDraft(let draft): [.draft(DraftSummary(kind: .cart, title: draft.label, line: draft.articleNumber))]
         case .fileDraft(let draft): [.draft(DraftSummary(kind: .file, title: draft.fileName, line: draft.projectNumber))]
         case .stockChange(let change): [.stockChange(change)]
+        case .proposal(let proposal): [.proposal(proposal)]
+        case .toolRunning(let label): [.running(label)]
         case .handout(let handout): [.handout(handout)]
         case .image(let ref), .document(let ref): [.file(ref.fileName)]
         case .unreadable: [.unreadable]

@@ -314,11 +314,26 @@ extension AppSession {
         return [.general] + projects + datasets
     }
 
-    func decideStock(_ change: StockChange, _ decision: StockDecision) {
+    func decideStock(_ change: StockChange, _ decision: ProposalDecision) {
         switch decision {
         case .confirm: Task { await conversation.confirm(change) }
         case .revise: conversation.revise(change)
         case .cancel: conversation.cancel(change)
+        case .open: break
+        }
+    }
+
+    func settleProposal(_ proposal: Proposal, _ decision: ProposalDecision) {
+        switch decision {
+        case .confirm: Task { await conversation.confirm(proposal) }
+        case .revise: conversation.revise(proposal)
+        case .cancel: conversation.cancel(proposal)
+        case .open:
+            switch proposal.action {
+            case .formFill(let fill): NSWorkspace.shared.open(assembly.attachments.url(for: fill.file))
+            case .shippingLabel(let label): if let url = URL(string: label.link) { NSWorkspace.shared.open(url) }
+            default: break
+            }
         }
     }
 

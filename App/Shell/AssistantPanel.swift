@@ -26,7 +26,8 @@ struct AssistantPanel: View {
                 .frame(height: CGFloat(Tokens.Size.hairline))
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
             if !turns.isEmpty {
-                AssistantThread(turns: turns, room: room, retry: session.retryAssistant, decide: session.decideStock, ask: session.askProposal)
+                AssistantThread(turns: turns, room: room, retry: session.retryAssistant, decide: session.decideStock, settle: session.settleProposal,
+                                ask: session.askProposal)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { thread = $0 }
                     .onDisappear { thread = 0 }
             }
@@ -61,6 +62,7 @@ struct AssistantPanel: View {
         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
         .padding(.bottom, CGFloat(Tokens.Spacing.step8))
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { whole = $0 }
+        .assistantDrop(conversation, open: session.assistantFiles && !off)
         .onAppear { session.seeAssistant() }
     }
 
@@ -254,6 +256,12 @@ struct AssistantInput: View {
         .frame(height: CGFloat(Tokens.Spacing.step40))
         .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(surface.field)))
         .opacity(off ? Tokens.Opacity.disabled : 1)
+        .eventMonitor(.keyDown, active: focused && files) { sample in
+            guard sample.event.modifierFlags.contains(.command), sample.event.charactersIgnoringModifiers == "v",
+                  let drops = AssistantDrop.pasted() else { return false }
+            Task { await conversation.attach(drops) }
+            return true
+        }
         .task {
             try? await Task.sleep(for: .seconds(Tokens.Duration.toggle))
             focused = true
@@ -267,7 +275,8 @@ struct AssistantMessage: View {
     let turn: ChatTurn
     var last = false
     let retry: () -> Void
-    let decide: (StockChange, StockDecision) -> Void
+    let decide: (StockChange, ProposalDecision) -> Void
+    let settle: (Proposal, ProposalDecision) -> Void
     var ask: (String) -> Void = { _ in }
 
     private var user: Bool { turn.kind == .user }
@@ -288,9 +297,11 @@ struct AssistantMessage: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             if turn.kind == .streaming {
-                appearance.text("shell.assistantMessage.thinking")
-                    .foregroundStyle(appearance.color(surface.ink.tertiary))
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
+                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                    if let running { AgentPill(label: Text(verbatim: running)) }
+                    TextShimmer(text: running.map { Text(verbatim: $0) } ?? appearance.text("shell.assistantMessage.thinking"), ink: surface.ink)
+                }
+                .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
             }
             if turn.kind == .failed {
                 ViewThatFits(in: .horizontal) {
@@ -316,6 +327,11 @@ struct AssistantMessage: View {
 
     private var retryButton: some View {
         TextButton(label: appearance.text("mail.list.failed.act"), kind: surface.button, action: retry)
+    }
+
+    private var running: String? {
+        guard case .running(let label) = turn.blocks.last else { return nil }
+        return label
     }
 
     private var proposals: [String] {
@@ -350,9 +366,12 @@ struct AssistantMessage: View {
             }
         case .draft(let draft):
             AssistantCard(draft: draft)
-        case .estimate(let minNet, let maxNet):
+        case .estimate(let minNet, let maxNet, let midNet, let confidence, let evidenceCount):
             AssistantCard(kindKey: "shell.assistantCard.kind.estimate",
-                          title: appearance.format("shell.assistantCard.estimateRange", amount(minNet), amount(maxNet)), line: nil)
+                          title: appearance.format("shell.assistantCard.estimateMid", amount(midNet)),
+                          line: appearance.format("shell.assistantCard.estimateFacts", amount(minNet), amount(maxNet),
+                                                  confidence.formatted(.percent.precision(.fractionLength(0)).locale(appearance.locale)),
+                                                  String(evidenceCount)))
         case .breakdown(let lines):
             AssistantCard(kindKey: "shell.assistantCard.kind.estimate",
                           title: appearance.format("shell.assistantCard.breakdownLines", String(lines)), line: nil)
@@ -360,6 +379,10 @@ struct AssistantMessage: View {
             AssistantAttachment(name: name)
         case .stockChange(let change):
             StockChangeCard(change: change, decide: decide)
+        case .proposal(let proposal):
+            ProposalCard(proposal: proposal, settle: settle)
+        case .running:
+            EmptyView()
         case .handout(let handout):
             HandoutCard(handout: handout)
         case .unreadable:
@@ -401,7 +424,8 @@ struct AssistantThread: View {
     let turns: [ChatTurn]
     let room: CGFloat
     let retry: () -> Void
-    let decide: (StockChange, StockDecision) -> Void
+    let decide: (StockChange, ProposalDecision) -> Void
+    let settle: (Proposal, ProposalDecision) -> Void
     let ask: (String) -> Void
     @State private var height = CGFloat.zero
 
@@ -409,7 +433,7 @@ struct AssistantThread: View {
         ScrollView(.vertical) {
             VStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                 ForEach(turns) { turn in
-                    AssistantMessage(turn: turn, last: turn.id == turns.last?.id, retry: retry, decide: decide, ask: ask)
+                    AssistantMessage(turn: turn, last: turn.id == turns.last?.id, retry: retry, decide: decide, settle: settle, ask: ask)
                 }
             }
             .padding(.vertical, CGFloat(Tokens.Spacing.step4))
@@ -501,15 +525,11 @@ struct ThinkingOrb: View {
     }
 }
 
-enum StockDecision {
-    case confirm, revise, cancel
-}
-
 struct StockChangeCard: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.assistantSurface) private var surface
     let change: StockChange
-    let decide: (StockChange, StockDecision) -> Void
+    let decide: (StockChange, ProposalDecision) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {

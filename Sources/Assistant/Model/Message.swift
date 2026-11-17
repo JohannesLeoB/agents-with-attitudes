@@ -77,6 +77,8 @@ public enum ContentBlock: Codable, Sendable, Equatable {
     case cartDraft(CartDraft)
     case fileDraft(FileDraft)
     case stockChange(StockChange)
+    case proposal(Proposal)
+    case toolRunning(label: String)
     case handout(Handout)
     case image(AttachmentRef)
     case document(AttachmentRef)
@@ -127,10 +129,12 @@ public enum TurnBlock: Equatable, Sendable {
     case activity(label: String, failed: Bool)
     case text(String)
     case draft(DraftSummary)
-    case estimate(minNet: Double, maxNet: Double)
+    case estimate(minNet: Double, maxNet: Double, midNet: Double, confidence: Double, evidenceCount: Int)
     case breakdown(lines: Int)
     case file(String)
     case stockChange(StockChange)
+    case proposal(Proposal)
+    case running(String)
     case handout(Handout)
     case unreadable
     case sources([WebSource])
@@ -232,6 +236,7 @@ enum Signal: Sendable, Equatable {
 }
 
 public struct ProjectEntry: Sendable, Equatable {
+    let id: String
     let projectNumber: String
     let title: String
     let customerName: String?
@@ -240,7 +245,8 @@ public struct ProjectEntry: Sendable, Equatable {
     let budget: Double?
 
     public init(projectNumber: String, title: String, customerName: String? = nil, driveFolderID: String? = nil,
-                phase: String? = nil, budget: Double? = nil) {
+                phase: String? = nil, budget: Double? = nil, id: String? = nil) {
+        self.id = id ?? projectNumber
         self.projectNumber = projectNumber
         self.title = title
         self.customerName = customerName

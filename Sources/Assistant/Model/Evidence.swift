@@ -14,6 +14,7 @@ public struct Evidence: Equatable, Sendable, Identifiable {
     public var reads: [String] = []
     public var links: [WebSource] = []
     public var changes: [StockChange] = []
+    public var proposals: [Proposal] = []
     public var drafts: [DraftSummary] = []
     public var files: [String] = []
     public var handouts: [Handout] = []
@@ -24,7 +25,7 @@ public struct Evidence: Equatable, Sendable, Identifiable {
     public var id: String { kind.rawValue }
 
     public var count: Int {
-        reads.count + links.count + changes.count + drafts.count + files.count + handouts.count + ranges.count + steps.count
+        reads.count + links.count + changes.count + proposals.count + drafts.count + files.count + handouts.count + ranges.count + steps.count
     }
 
     init(kind: Kind) {

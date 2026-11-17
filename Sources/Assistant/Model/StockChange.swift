@@ -25,9 +25,7 @@ public struct StockChange: Codable, Sendable, Equatable, Identifiable {
         }
     }
 
-    public enum State: String, Codable, Sendable {
-        case pending, done, cancelled, failed
-    }
+    public typealias State = ProposalState
 
     public var id: UUID
     public var kind: Kind
@@ -59,9 +57,4 @@ public struct StockChange: Codable, Sendable, Equatable, Identifiable {
     public var sourceHost: String? { source.map(WebSource.host) }
 
     public func fits(_ current: String) -> Bool { place == current }
-}
-
-public enum StockChangeOutcome: Sendable, Equatable {
-    case done(String)
-    case failed(String)
 }

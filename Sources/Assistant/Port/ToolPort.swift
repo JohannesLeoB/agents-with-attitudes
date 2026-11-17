@@ -8,6 +8,7 @@ public protocol ToolPort: Sendable {
     var parameters: [ToolParameter] { get }
     var manifestID: String { get }
     var activityKey: String { get }
+    var runningKey: String { get }
     var documented: Bool { get }
     func promptKeys(available: Set<String>) -> [String]
     func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult
@@ -16,6 +17,7 @@ public protocol ToolPort: Sendable {
 public extension ToolPort {
     var manifestID: String { ToolManifest.umbrellaID }
     var activityKey: String { "assistant.activity." + name }
+    var runningKey: String { "assistant.running." + access.rawValue }
     var documented: Bool { true }
 
     func promptKeys(available: Set<String>) -> [String] { [promptKey] }

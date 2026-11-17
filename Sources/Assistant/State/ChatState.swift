@@ -11,6 +11,12 @@ public final class ChatState {
         case privacyUnreadable
     }
 
+    public enum Drop: Sendable, Equatable {
+        case file(URL)
+        case link(URL)
+        case data(Attachment)
+    }
+
     public struct Pending: Identifiable, Equatable, Sendable {
         public let id: UUID
         public let file: AttachmentRef
@@ -30,6 +36,7 @@ public final class ChatState {
     @ObservationIgnored private var running: ConversationScope?
     public let usage: UsageState?
     @ObservationIgnored private let stock: (any StockActPort)?
+    @ObservationIgnored private let proposals: (any ProposalPort)?
     @ObservationIgnored private let packs: (any PackPort)?
     public let models: ModelChoiceState?
     @ObservationIgnored private let chat: any ChatPort
@@ -40,9 +47,10 @@ public final class ChatState {
 
     public init(chat: any ChatPort, engine: ConversationEngine, attachments: any AttachmentPort, privacy: any PrivacyPort,
                 usage: UsageState? = nil, stock: (any StockActPort)? = nil, models: ModelChoiceState? = nil,
-                packs: (any PackPort)? = nil, threads: (any ThreadPort)? = nil) {
+                packs: (any PackPort)? = nil, threads: (any ThreadPort)? = nil, proposals: (any ProposalPort)? = nil) {
         self.usage = usage
         self.stock = stock
+        self.proposals = proposals
         self.packs = packs
         self.models = models
         self.chat = chat
@@ -138,15 +146,33 @@ public final class ChatState {
     }
 
     public func attach(_ urls: [URL]) async {
-        for url in urls {
+        await attach(urls.map(Drop.file))
+    }
+
+    public func attach(_ drops: [Drop]) async {
+        for drop in drops {
             do {
-                let file = try await attachments.save(url)
+                let file = switch drop {
+                case .file(let url): try await attachments.save(url)
+                case .link(let url):
+                    try attachments.save(Attachment(filename: url.absoluteString, mimeType: AttachmentKind.linkType,
+                                                    data: Data(url.absoluteString.utf8)))
+                case .data(let attachment): try attachments.save(attachment)
+                }
                 pending.append(Pending(id: UUID(), file: file))
             } catch let failure as AttachmentFailure {
                 show(.rejected(failure))
             } catch {
-                show(.rejected(.unreadable(url.lastPathComponent)))
+                show(.rejected(.unreadable(Self.name(of: drop))))
             }
+        }
+    }
+
+    static func name(of drop: Drop) -> String {
+        switch drop {
+        case .file(let url): url.lastPathComponent
+        case .link(let url): url.absoluteString
+        case .data(let attachment): attachment.filename
         }
     }
 
@@ -206,22 +232,15 @@ public final class ChatState {
     public func confirm(_ change: StockChange) async {
         guard change.state == .pending, let stock else { return }
         var settled = change
-        switch await stock.perform(change) {
-        case .done(let text):
-            settled.state = .done
-            settled.outcome = text
-        case .failed(let text):
-            settled.state = .failed
-            settled.outcome = text
-        }
-        replace(settled)
+        Self.settle(&settled.state, &settled.outcome, await stock.perform(change))
+        replace(.stockChange(settled), id: change.id)
     }
 
     public func cancel(_ change: StockChange) {
         guard change.state == .pending else { return }
         var settled = change
         settled.state = .cancelled
-        replace(settled)
+        replace(.stockChange(settled), id: change.id)
     }
 
     public func revise(_ change: StockChange) {
@@ -229,13 +248,46 @@ public final class ChatState {
         draft = "\(change.title) \u{2013} bitte so ändern: "
     }
 
-    private func replace(_ change: StockChange) {
-        for message in chat.messages(for: scope) {
-            guard message.blocks.contains(where: { if case .stockChange(let held) = $0 { held.id == change.id } else { false } }) else { continue }
-            let blocks = message.blocks.map { block -> ContentBlock in
-                if case .stockChange(let held) = block, held.id == change.id { return .stockChange(change) }
-                return block
+    public func confirm(_ proposal: Proposal) async {
+        guard proposal.state == .pending, proposal.confirmable, let proposals else { return }
+        var settled = proposal
+        Self.settle(&settled.state, &settled.outcome, await proposals.perform(proposal))
+        replace(.proposal(settled), id: proposal.id)
+    }
+
+    public func cancel(_ proposal: Proposal) {
+        guard proposal.state == .pending else { return }
+        var settled = proposal
+        settled.state = .cancelled
+        replace(.proposal(settled), id: proposal.id)
+    }
+
+    public func revise(_ proposal: Proposal) {
+        cancel(proposal)
+        draft = "\(proposal.title) \u{2013} bitte so ändern: "
+    }
+
+    private static func settle(_ state: inout ProposalState, _ outcome: inout String?, _ result: ProposalOutcome) {
+        switch result {
+        case .done(let text):
+            state = .done
+            outcome = text
+        case .failed(let text):
+            state = .failed
+            outcome = text
+        }
+    }
+
+    private func replace(_ settled: ContentBlock, id: UUID) {
+        func held(_ block: ContentBlock) -> Bool {
+            switch block {
+            case .stockChange(let change): change.id == id
+            case .proposal(let proposal): proposal.id == id
+            default: false
             }
+        }
+        for message in chat.messages(for: scope) where message.blocks.contains(where: held) {
+            let blocks = message.blocks.map { held($0) ? settled : $0 }
             do {
                 try chat.updateAssistantTurn(id: message.id, blocks: blocks, status: message.status, in: scope)
             } catch {

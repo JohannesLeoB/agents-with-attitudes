@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 @MainActor @Observable
-public final class ConversationStore: ChatPort, ThreadPort, PlanPort {
+public final class ConversationStore: ChatPort, ThreadPort, PlanPort, ConversationCardsPort {
     static let fileExtension = "json"
     static let nameLength = 40
     static let idLength = 8
@@ -92,6 +92,7 @@ public final class ConversationStore: ChatPort, ThreadPort, PlanPort {
             for block in message.blocks {
                 switch block {
                 case .image(let ref), .document(let ref): paths.insert(ref.relativePath)
+                case .proposal(let proposal): if case .formFill(let fill) = proposal.action { paths.insert(fill.file.relativePath) }
                 default: break
                 }
             }
@@ -121,6 +122,10 @@ public final class ConversationStore: ChatPort, ThreadPort, PlanPort {
         conversations[index].messages[at].blocks = blocks
         conversations[index].messages[at].status = status
         try write(conversations[index])
+    }
+
+    public func blocks(in conversation: UUID) -> [ContentBlock] {
+        conversations.first { $0.id == conversation }?.messages.flatMap(\.blocks) ?? []
     }
 
     public func plan(for conversation: UUID) -> [PlanStep] {

@@ -153,6 +153,9 @@ struct EvidenceCard: View {
                 }
             }
         }
+        ForEach(evidence.proposals) { proposal in
+            ProposalCard(proposal: proposal, settle: session.settleProposal)
+        }
         ForEach(Array(evidence.drafts.enumerated()), id: \.offset) { _, draft in
             AssistantCard(draft: draft)
         }

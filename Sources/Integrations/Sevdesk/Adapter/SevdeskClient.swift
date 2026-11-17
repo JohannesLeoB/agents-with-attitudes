@@ -110,12 +110,29 @@ struct SevdeskClient: Sendable {
         return components?.url
     }
 
+    func saveOrder(_ body: [String: Any]) async throws -> String? {
+        let payload = try JSONSerialization.data(withJSONObject: body)
+        guard let data = try await send(path: "Order/Factory/saveOrder", method: "POST", body: payload) else {
+            throw SevdeskFailure.invalidResponse
+        }
+        return SevdeskResponseParser.savedOrderNumber(from: data)
+    }
+
     private func get(path: String, query: [URLQueryItem] = []) async throws -> Data? {
+        try await send(path: path, query: query)
+    }
+
+    private func send(path: String, query: [URLQueryItem] = [], method: String = "GET", body: Data? = nil) async throws -> Data? {
         guard let held = try? credentials.load() else { throw SevdeskFailure.notConnected }
         guard let url = Self.url(path: path, query: query) else { throw SevdeskFailure.invalidResponse }
         var request = URLRequest(url: url)
+        request.httpMethod = method
         request.setValue(held.token, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = body
+        }
         let (data, response) = try await http.data(for: request)
         guard let status = response as? HTTPURLResponse else { throw SevdeskFailure.invalidResponse }
         if status.statusCode == 404 { return nil }

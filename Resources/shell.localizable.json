@@ -13,6 +13,14 @@
    "de": "{1} wird nicht unterstützt",
    "en": "{1} isn’t supported"
   },
+  "shell.assistantAttachment.pasted": {
+   "de": "Eingefügt",
+   "en": "Pasted"
+  },
+  "shell.assistantAttachment.picture": {
+   "de": "Bild",
+   "en": "Picture"
+  },
   "shell.assistantCard.breakdownLines": {
    "de": "{1} Positionen",
    "en": "{1} items"
@@ -92,6 +100,26 @@
   "shell.assistantCard.kind.handout": {
    "de": "Pack",
    "en": "Pack"
+  },
+  "shell.assistantCard.kind.project": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "shell.assistantCard.kind.time": {
+   "de": "Zeit",
+   "en": "Time"
+  },
+  "shell.assistantCard.kind.offer": {
+   "de": "Angebot",
+   "en": "Offer"
+  },
+  "shell.assistantCard.kind.form": {
+   "de": "Formular",
+   "en": "Form"
+  },
+  "shell.assistantCard.kind.shipping": {
+   "de": "Versand",
+   "en": "Shipping"
   },
   "shell.assistantCard.handoutTitle": {
    "de": "Anleitung für fremde KI · {1} · Auftrag {2}",
@@ -440,6 +468,18 @@
   "assistant.area.audience.dataset": {
    "de": "Für den Datensatz {1}",
    "en": "For the dataset {1}"
+  },
+  "assistant.area.claude": {
+   "de": "Claude",
+   "en": "Claude"
+  },
+  "assistant.area.ready": {
+   "de": "Bereit",
+   "en": "Ready"
+  },
+  "assistant.area.working": {
+   "de": "Arbeitet …",
+   "en": "Working …"
   },
   "assistant.evidence.sources": {
    "de": "Gelesen",
@@ -1978,6 +2018,30 @@
   "shell.assistantCard.stockSource": {
    "de": "Herkunft: übernommen von {1}",
    "en": "Origin: taken from {1}"
+  },
+  "shell.assistantCard.view": {
+   "de": "Ansehen",
+   "en": "View"
+  },
+  "shell.assistantCard.shippingOpen": {
+   "de": "Bei DHL öffnen",
+   "en": "Open at DHL"
+  },
+  "shell.assistantCard.copyAddress": {
+   "de": "Adresse kopieren",
+   "en": "Copy address"
+  },
+  "shell.assistantCard.copied": {
+   "de": "Adresse kopiert",
+   "en": "Address copied"
+  },
+  "shell.assistantCard.estimateMid": {
+   "de": "Mitte {1} €",
+   "en": "Middle {1} €"
+  },
+  "shell.assistantCard.estimateFacts": {
+   "de": "{1} – {2} € · Konfidenz {3} · {4} Preisbelege · netto",
+   "en": "{1} – {2} € · confidence {3} · {4} price evidences · net"
   },
   "shell.assistantSources.title": {
    "de": "Quellen",

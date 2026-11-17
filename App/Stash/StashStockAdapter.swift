@@ -23,7 +23,7 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
         await MainActor.run { host.snapshots(matching: query, limit: limit).map(Self.line) }
     }
 
-    func perform(_ change: StockChange) async -> StockChangeOutcome {
+    func perform(_ change: StockChange) async -> ProposalOutcome {
         guard let request = Self.request(change) else { return .failed("Pos fehlt") }
         return await MainActor.run {
             let name = shelf.dataset.name

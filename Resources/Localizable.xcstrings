@@ -438,6 +438,22 @@
         }
       }
     },
+    "assistant.activity.fill_form" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formular ausgefüllt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Form filled"
+          }
+        }
+      }
+    },
     "assistant.activity.find_offers" : {
       "localizations" : {
         "de" : {
@@ -870,6 +886,54 @@
         }
       }
     },
+    "assistant.activity.propose_offer_draft" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angebotsentwurf vorbereitet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offer draft prepared"
+          }
+        }
+      }
+    },
+    "assistant.activity.propose_project_change" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektänderung vorbereitet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project change prepared"
+          }
+        }
+      }
+    },
+    "assistant.activity.propose_shipping_label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versandetikett vorbereitet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shipping label prepared"
+          }
+        }
+      }
+    },
     "assistant.activity.propose_termin" : {
       "localizations" : {
         "de" : {
@@ -882,6 +946,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appointment prepared"
+          }
+        }
+      }
+    },
+    "assistant.activity.propose_time_entry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitbuchung vorbereitet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time entry prepared"
           }
         }
       }
@@ -994,6 +1074,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remembered"
+          }
+        }
+      }
+    },
+    "assistant.activity.save_to_project_folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Projektordner gelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to the project folder"
           }
         }
       }
@@ -1222,6 +1318,22 @@
         }
       }
     },
+    "assistant.activity.verify_compatibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verträglichkeit geprüft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compatibility checked"
+          }
+        }
+      }
+    },
     "assistant.activity.webFetch" : {
       "localizations" : {
         "de" : {
@@ -1430,6 +1542,22 @@
         }
       }
     },
+    "assistant.area.claude" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude"
+          }
+        }
+      }
+    },
     "assistant.area.deck.hide" : {
       "localizations" : {
         "de" : {
@@ -1622,6 +1750,22 @@
         }
       }
     },
+    "assistant.area.ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready"
+          }
+        }
+      }
+    },
     "assistant.area.search" : {
       "localizations" : {
         "de" : {
@@ -1714,6 +1858,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unpin"
+          }
+        }
+      }
+    },
+    "assistant.area.working" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitet …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working …"
           }
         }
       }
@@ -1814,82 +1974,34 @@
         }
       }
     },
-    "assistant.cart.ambiguous" : {
+    "assistant.cart.noStash" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mehrere Artikel passen auf \"{1}\": {2}. Bitte genauer benennen."
+            "value" : "Es ist kein Stash offen. Der Nutzer öffnet zuerst einen Datensatz."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Several items match \"{1}\": {2}. Please be more specific."
+            "value" : "No Stash is open. The user opens a dataset first."
           }
         }
       }
     },
-    "assistant.cart.noArticle" : {
+    "assistant.cart.waiting" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es fehlt der Artikel."
+            "value" : "Bestätigungskarte erzeugt: {1} in den Warenkorb von {2}. Noch NICHT im Warenkorb."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The item is missing."
-          }
-        }
-      }
-    },
-    "assistant.cart.noMatch" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Artikel passt auf \"{1}\" — weder im Katalog noch im Lager. Es wird nichts vorgeschlagen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No item matches \"{1}\" — neither in the catalog nor in stock. Nothing is suggested."
-          }
-        }
-      }
-    },
-    "assistant.cart.readyCatalog" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestätigungskarte erzeugt: {1}× {2}. Noch NICHT im Warenkorb."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmation card created: {1}× {2}. NOT in the cart yet."
-          }
-        }
-      }
-    },
-    "assistant.cart.readyStock" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestätigungskarte erzeugt: {1}× {2} aus dem Lager. Noch NICHT im Warenkorb."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmation card created: {1}× {2} from stock. NOT in the cart yet."
+            "value" : "Confirmation card created: {1} into the cart of {2}. NOT in the cart yet."
           }
         }
       }
@@ -2523,13 +2635,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entwurf vorbereitet: {1} · an (kein Empfänger). Zeige dem Nutzer die Bestätigungskarte — der Entwurf wird erst nach Bestätigung in Gmail abgelegt, nicht von dir."
+            "value" : "Entwurf vorbereitet: {1} · an (kein Empfänger). Zeige dem Nutzer die Bestätigungskarte; der Entwurf kommt erst nach seiner Bestätigung ins Postfach, nicht durch dich."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Draft prepared: {1} · to (no recipient). Show the user the confirmation card — the draft is only saved in Gmail after confirmation, not by you."
+            "value" : "Draft prepared: {1} · to (no recipient). Show the user the confirmation card; the draft reaches the mailbox only after the user confirms, not through you."
           }
         }
       }
@@ -2539,13 +2651,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entwurf vorbereitet: {1} · an {2}. Zeige dem Nutzer die Bestätigungskarte — der Entwurf wird erst nach Bestätigung in Gmail abgelegt, nicht von dir."
+            "value" : "Entwurf vorbereitet: {1} · an {2}. Zeige dem Nutzer die Bestätigungskarte; der Entwurf kommt erst nach seiner Bestätigung ins Postfach, nicht durch dich."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Draft prepared: {1} · to {2}. Show the user the confirmation card — the draft is only saved in Gmail after confirmation, not by you."
+            "value" : "Draft prepared: {1} · to {2}. Show the user the confirmation card; the draft reaches the mailbox only after the user confirms, not through you."
           }
         }
       }
@@ -3638,6 +3750,182 @@
         }
       }
     },
+    "assistant.folder.badRole" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ablage „{1}“ gibt es nicht. Möglich: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no place “{1}”. Possible: {2}"
+          }
+        }
+      }
+    },
+    "assistant.folder.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht abgelegt: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved: {1}"
+          }
+        }
+      }
+    },
+    "assistant.folder.saved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} liegt jetzt im Projektordner von {2} unter {3}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} is now in the project folder of {2} under {3}."
+          }
+        }
+      }
+    },
+    "assistant.form.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Felder ausgefüllt · {2} leer · nach {3}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} fields filled · {2} empty · to {3}"
+          }
+        }
+      }
+    },
+    "assistant.form.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer geblieben: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left empty: {1}"
+          }
+        }
+      }
+    },
+    "assistant.form.fields" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} hat {2} Felder. Fülle sie mit values aus, Name=Wert getrennt durch Semikolon:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} has {2} fields. Fill them with values, name=value separated by semicolons:"
+          }
+        }
+      }
+    },
+    "assistant.form.filledName" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} ausgefüllt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} filled"
+          }
+        }
+      }
+    },
+    "assistant.form.noFields" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} hat keine ausfüllbaren Felder."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} has no fillable fields."
+          }
+        }
+      }
+    },
+    "assistant.form.notPDF" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} ist kein lesbares PDF."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} is not a readable PDF."
+          }
+        }
+      }
+    },
+    "assistant.form.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Felder gibt es im Formular nicht: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The form has no such fields: {1}"
+          }
+        }
+      }
+    },
+    "assistant.form.waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestätigungskarte erzeugt: {1} mit {2} Feldern, Ziel {3}. Noch NICHT gesichert; der Nutzer sieht es an und bestätigt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmation card created: {1} with {2} fields, target {3}. NOT saved yet; the user looks at it and confirms."
+          }
+        }
+      }
+    },
     "assistant.gate.hint" : {
       "localizations" : {
         "de" : {
@@ -4358,6 +4646,70 @@
         }
       }
     },
+    "assistant.offer.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Positionen · {2} € netto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} items · {2} € net"
+          }
+        }
+      }
+    },
+    "assistant.offer.noCustomer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es fehlen der Kunde oder der Titel des Angebots."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The customer or the title of the offer is missing."
+          }
+        }
+      }
+    },
+    "assistant.offer.noEstimate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Gespräch gibt es keine passende Schätzung. Zuerst estimate_project aufrufen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no matching estimate in this conversation. Call estimate_project first."
+          }
+        }
+      }
+    },
+    "assistant.offer.waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestätigungskarte erzeugt: Angebot „{1}“ für {2}, {3} € netto. Noch NICHT in sevDesk."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmation card created: offer “{1}” for {2}, {3} € net. NOT in sevDesk yet."
+          }
+        }
+      }
+    },
     "assistant.offers.emptyCurrent" : {
       "localizations" : {
         "de" : {
@@ -4770,6 +5122,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Step {1} is now {2}:"
+          }
+        }
+      }
+    },
+    "assistant.project.change.badField" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Feld „{1}“ gibt es im Projektformular nicht. Möglich: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project form has no field “{1}”. Possible: {2}"
+          }
+        }
+      }
+    },
+    "assistant.project.change.badPhase" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase „{1}“ gibt es nicht. Möglich: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no phase “{1}”. Possible: {2}"
+          }
+        }
+      }
+    },
+    "assistant.project.change.note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz → {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note → {1}"
+          }
+        }
+      }
+    },
+    "assistant.project.change.noteCleared" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz leeren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear note"
+          }
+        }
+      }
+    },
+    "assistant.project.change.nothing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts zu ändern. Gib Phase, Felder oder Notiz an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to change. Give a phase, fields or a note."
+          }
+        }
+      }
+    },
+    "assistant.project.change.phase" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase → {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase → {1}"
+          }
+        }
+      }
+    },
+    "assistant.project.change.waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestätigungskarte erzeugt: {1}. Noch NICHT geändert, erst der Klick des Nutzers ändert das Projekt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmation card created: {1}. NOT changed yet; only the user's click changes the project."
           }
         }
       }
@@ -5302,6 +5766,150 @@
         }
       }
     },
+    "assistant.proposal.booked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Clockodo gebucht, Eintrag {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "booked in Clockodo, entry {1}"
+          }
+        }
+      }
+    },
+    "assistant.proposal.carted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "im Warenkorb von {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in the cart of {1}"
+          }
+        }
+      }
+    },
+    "assistant.proposal.formGone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ausgefüllte PDF ist nicht mehr da"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The filled PDF is gone"
+          }
+        }
+      }
+    },
+    "assistant.proposal.formSaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gesichert als {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "saved as {1}"
+          }
+        }
+      }
+    },
+    "assistant.proposal.mailSaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwurf liegt in den Entwürfen von {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draft is in the drafts of {1}"
+          }
+        }
+      }
+    },
+    "assistant.proposal.mailUnsaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwurf nicht im Postfach gesichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draft not saved in the mailbox"
+          }
+        }
+      }
+    },
+    "assistant.proposal.notConnected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} ist nicht verbunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} is not connected"
+          }
+        }
+      }
+    },
+    "assistant.proposal.projectChanged" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} changed"
+          }
+        }
+      }
+    },
+    "assistant.proposal.selfService" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das erledigt der Nutzer selbst über den Link."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The user does this himself via the link."
+          }
+        }
+      }
+    },
     "assistant.receipts.noMatch" : {
       "localizations" : {
         "de" : {
@@ -5398,6 +6006,102 @@
         }
       }
     },
+    "assistant.running.estimate_project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzt …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimating …"
+          }
+        }
+      }
+    },
+    "assistant.running.fill_form" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füllt aus …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filling in …"
+          }
+        }
+      }
+    },
+    "assistant.running.propose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereitet vor …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing …"
+          }
+        }
+      }
+    },
+    "assistant.running.read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading …"
+          }
+        }
+      }
+    },
+    "assistant.running.verify_compatibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüft …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking …"
+          }
+        }
+      }
+    },
+    "assistant.running.write" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitet …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working …"
+          }
+        }
+      }
+    },
     "assistant.shipment.failed" : {
       "localizations" : {
         "de" : {
@@ -5442,6 +6146,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shipment tracking is not connected — DHL key missing."
+          }
+        }
+      }
+    },
+    "assistant.shipping.noAddress" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für das Etikett fehlen Empfänger, Straße oder Ort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipient, street or city is missing for the label."
+          }
+        }
+      }
+    },
+    "assistant.shipping.waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte erzeugt: Versand an {1}. Das Etikett kauft der Nutzer selbst bei DHL über den Link; du kaufst nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card created: shipment to {1}. The user buys the label at DHL via the link; you buy nothing."
           }
         }
       }
@@ -6582,6 +7318,150 @@
         }
       }
     },
+    "assistant.time.entry.badTime" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeit ist nicht lesbar: start als HH:mm, dazu end als HH:mm oder hours; date als JJJJ-MM-TT. Das Ende liegt nach dem Anfang."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The time can’t be read: start as HH:mm, plus end as HH:mm or hours; date as YYYY-MM-DD. The end is after the start."
+          }
+        }
+      }
+    },
+    "assistant.time.entry.customer.many" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere Clockodo-Kunden passen auf „{1}“: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Several Clockodo customers match “{1}”: {2}"
+          }
+        }
+      }
+    },
+    "assistant.time.entry.customer.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Clockodo-Kunde passt auf „{1}“. Vorhanden: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Clockodo customer matches “{1}”. Available: {2}"
+          }
+        }
+      }
+    },
+    "assistant.time.entry.noTarget" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es fehlt das Projekt oder der Kunde in Clockodo."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Clockodo project or customer is missing."
+          }
+        }
+      }
+    },
+    "assistant.time.entry.project.many" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere Clockodo-Projekte passen auf „{1}“: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Several Clockodo projects match “{1}”: {2}"
+          }
+        }
+      }
+    },
+    "assistant.time.entry.project.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Clockodo-Projekt passt auf „{1}“. Vorhanden: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Clockodo project matches “{1}”. Available: {2}"
+          }
+        }
+      }
+    },
+    "assistant.time.entry.service.many" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere Clockodo-Leistungen passen auf „{1}“: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Several Clockodo services match “{1}”: {2}"
+          }
+        }
+      }
+    },
+    "assistant.time.entry.service.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Clockodo-Leistung passt auf „{1}“. Vorhanden: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Clockodo service matches “{1}”. Available: {2}"
+          }
+        }
+      }
+    },
+    "assistant.time.entry.waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestätigungskarte erzeugt: {1}, {2}. Noch NICHT in Clockodo gebucht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmation card created: {1}, {2}. NOT booked in Clockodo yet."
+          }
+        }
+      }
+    },
     "assistant.time.error" : {
       "localizations" : {
         "de" : {
@@ -6658,6 +7538,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No times booked for this period."
+          }
+        }
+      }
+    },
+    "assistant.time.notConnected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clockodo ist nicht verbunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clockodo is not connected."
           }
         }
       }
@@ -8326,6 +9222,118 @@
         }
       }
     },
+    "assistant.tool.fill_form.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füllt ein PDF-Formular aus. Ohne values listet es die Felder. Mit values entsteht das ausgefüllte PDF und eine Karte zum Ansehen; gesichert wird erst nach Bestätigung, im Projektordner (project, role) oder neben dem Formular in alfa_earth."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fills in a PDF form. Without values it lists the fields. With values it makes the filled PDF and a card to view it; it is saved only after confirmation, in the project folder (project, role) or next to the form in alfa_earth."
+          }
+        }
+      }
+    },
+    "assistant.tool.fill_form.param.file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateiname eines Anhangs im Gespräch oder Pfad in alfa_earth"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File name of an attachment in the conversation or a path in alfa_earth"
+          }
+        }
+      }
+    },
+    "assistant.tool.fill_form.param.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateiname des ausgefüllten PDF, optional"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File name of the filled PDF, optional"
+          }
+        }
+      }
+    },
+    "assistant.tool.fill_form.param.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt, in dessen Ordner das ausgefüllte PDF kommt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project whose folder gets the filled PDF"
+          }
+        }
+      }
+    },
+    "assistant.tool.fill_form.param.role" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ablage im Projektordner, Vorgabe questionnaire"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place in the project folder, default questionnaire"
+          }
+        }
+      }
+    },
+    "assistant.tool.fill_form.param.values" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feldname=Wert, getrennt durch Semikolon; Kontrollkästchen mit true"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "field name=value, separated by semicolons; checkboxes with true"
+          }
+        }
+      }
+    },
+    "assistant.tool.fill_form.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- fill_form: ein PDF-Formular aus Projekt- und Kontaktdaten ausfüllen. Erst ohne values die Felder lesen, Daten mit den anderen Werkzeugen holen, dann ausfüllen. Was du nicht weißt, bleibt leer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- fill_form: fill in a PDF form from project and contact data. First read the fields without values, get the data with the other tools, then fill in. What you don’t know stays empty."
+          }
+        }
+      }
+    },
     "assistant.tool.find_offers.description" : {
       "localizations" : {
         "de" : {
@@ -9771,29 +10779,45 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlägt vor, einen Artikel in den Warenkorb zu legen. Du legst ihn NICHT selbst hinein — es entsteht eine Bestätigungskarte, erst der Klick des Nutzers legt ab. Der Artikel wird zuerst im Katalog, dann im Lager gesucht; ohne Treffer wird nichts vorgeschlagen."
+            "value" : "Schlägt vor, einen Eintrag aus dem offenen Stash in den Warenkorb eines Projekts zu legen. Der Warenkorb hält nur den Verweis auf den Eintrag und die Menge. Es entsteht eine Bestätigungskarte."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suggests putting an item into the cart. You do NOT put it in yourself — a confirmation card is created, only the user's click places it. The item is searched first in the catalog, then in stock; without a hit nothing is suggested."
+            "value" : "Proposes putting an entry from the open Stash into a project's cart. The cart holds only a reference to the entry and the quantity. A confirmation card is created."
           }
         }
       }
     },
-    "assistant.tool.propose_cart_item.param.article" : {
+    "assistant.tool.propose_cart_item.param.position" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Artikelnummer oder Bezeichnung, wie in search_catalog oder list_warehouse gefunden"
+            "value" : "Position (#) des Eintrags im Stash"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Item number or name, as found in search_catalog or list_warehouse"
+            "value" : "Position (#) of the entry in the Stash"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_cart_item.param.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektnummer oder Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project number or name"
           }
         }
       }
@@ -9803,13 +10827,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stückzahl, Vorgabe 1"
+            "value" : "Menge, Vorgabe 1"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quantity, default 1"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_cart_item.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_cart_item: einen Stash-Eintrag (Position) in den Warenkorb eines Projekts legen, mit Bestätigung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_cart_item: put a Stash entry (position) into a project's cart, with confirmation."
           }
         }
       }
@@ -10251,13 +11291,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bereitet einen E-Mail-ENTWURF vor (Empfänger optional, Betreff, Text). Du schreibst NICHT selbst und versendest NIE — es entsteht eine Bestätigungskarte, der Nutzer legt den Entwurf in Gmail ab (erscheint dann auch in Apple Mail). Behaupte nie, die Mail sei gesendet oder schon gespeichert."
+            "value" : "Bereitet einen E-Mail-ENTWURF vor (Empfänger optional, Betreff, Text). Du versendest NIE. Es entsteht eine Bestätigungskarte; bestätigt der Nutzer, legt die App den Entwurf in den Entwürfen des gewählten Postfachs ab. Behaupte nie, die Mail sei gesendet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prepares an email DRAFT (recipient optional, subject, text). You do NOT write yourself and NEVER send — a confirmation card is created, the user saves the draft in Gmail (it then also appears in Apple Mail). Never claim the mail was sent or already saved."
+            "value" : "Prepares an email DRAFT (recipient optional, subject, text). You NEVER send. A confirmation card is created; when the user confirms, the app puts the draft into the drafts of the chosen mailbox. Never claim the mail was sent."
           }
         }
       }
@@ -10315,13 +11355,93 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- propose_mail_draft: bereitet einen E-Mail-ENTWURF vor (Betreff/Text/optional Empfänger). Es entsteht eine Bestätigungskarte; der Nutzer legt den Entwurf in Gmail ab. Du VERSENDEST NIE und behauptest nie, die Mail sei gesendet/gespeichert."
+            "value" : "- propose_mail_draft: bereitet einen E-Mail-ENTWURF vor (Betreff, Text, optional Empfänger). Nach Bestätigung liegt er in den Entwürfen des Postfachs. Du VERSENDEST NIE."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- propose_mail_draft: prepares an email DRAFT (subject/text/optional recipient). A confirmation card is created; the user saves the draft in Gmail. You NEVER SEND and never claim the mail was sent/saved."
+            "value" : "- propose_mail_draft: prepares an email DRAFT (subject, text, optional recipient). After confirmation it is in the mailbox’s drafts. You NEVER SEND."
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_offer_draft.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt einen Angebotsentwurf in sevDesk vor, gebaut aus einer Schätzung von estimate_project in diesem Gespräch: je Posten der Schätzung eine Position, sonst eine Position mit der Mitte. Es entsteht eine Bestätigungskarte; erst der Klick des Nutzers legt den Entwurf an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposes an offer draft in sevDesk, built from an estimate_project estimate in this conversation: one position per estimate line, otherwise one position with the middle value. A confirmation card is created; only the user’s click creates the draft."
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_offer_draft.param.customer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde in sevDesk, Name oder Kundennummer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customer in sevDesk, name or customer number"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_offer_draft.param.estimate_id" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kennung der Schätzung, Vorgabe die letzte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate ID, default the latest"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_offer_draft.param.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel des Angebots"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title of the offer"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_offer_draft.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_offer_draft: aus der letzten Schätzung einen Angebotsentwurf in sevDesk vorschlagen. Erst schätzen, dann vorschlagen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_offer_draft: propose an offer draft in sevDesk from the latest estimate. Estimate first, then propose."
           }
         }
       }
@@ -10402,6 +11522,230 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- propose_project: propose a project from stock parts."
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_project_change.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt eine Änderung an einem Projekt vor: Phase, Felder des Projektformulars oder Notiz. Es entsteht eine Bestätigungskarte; erst der Klick des Nutzers schreibt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposes a change to a project: phase, project form fields or note. A confirmation card is created; only the user's click writes."
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_project_change.param.fields" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felder des Projektformulars als key=value; getrennt durch Semikolon"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project form fields as key=value; separated by semicolons"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_project_change.param.note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz zum Projekt; leer leert die Notiz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note on the project; empty clears the note"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_project_change.param.phase" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Phase, genau wie in der Liste der Phasen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New phase, exactly as in the list of phases"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_project_change.param.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektnummer oder Name, wie in list_projects"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project number or name, as in list_projects"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_project_change.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_project_change: Phase, Felder oder Notiz eines Projekts ändern. Je Projekt eine Karte; nichts ist geändert, bevor der Nutzer bestätigt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_project_change: change the phase, fields or note of a project. One card per project; nothing is changed before the user confirms."
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_shipping_label.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereitet ein DHL-Versandetikett vor: eine Karte mit Adresse und Link zu DHL. Der Nutzer kauft das Etikett selbst; es wird nichts gekauft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepares a DHL shipping label: a card with the address and a link to DHL. The user buys the label; nothing is bought."
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_shipping_label.param.city" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "City"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_shipping_label.param.country" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Land, wenn nicht Deutschland"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Country, if not Germany"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_shipping_label.param.postal_code" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postleitzahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postal code"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_shipping_label.param.recipient" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Empfängers"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name of the recipient"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_shipping_label.param.street" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straße und Hausnummer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Street and number"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_shipping_label.param.weight_kg" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht in kg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight in kg"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_shipping_label.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_shipping_label: DHL-Etikett als Karte mit Link vorbereiten. Kaufen tut der Nutzer selbst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_shipping_label: prepare a DHL label as a card with a link. The user buys it."
           }
         }
       }
@@ -10722,6 +12066,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Title of the appointment"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_time_entry.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt vor, eine Zeit in Clockodo zu buchen: Projekt oder Kunde, Leistung, Tag, Anfang und Ende oder Stunden. Es entsteht eine Bestätigungskarte; erst der Klick des Nutzers bucht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposes booking a time in Clockodo: project or customer, service, day, start and end or hours. A confirmation card is created; only the user’s click books."
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_time_entry.param.billable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "true oder false, Vorgabe true"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "true or false, default true"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_time_entry.param.customer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clockodo-Kunde, wenn kein Projekt passt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clockodo customer, if no project fits"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_time_entry.param.date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag als JJJJ-MM-TT, Vorgabe heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day as YYYY-MM-DD, default today"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_time_entry.param.end" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ende als HH:mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End as HH:mm"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_time_entry.param.hours" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer in Stunden, wenn kein Ende angegeben ist"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration in hours if no end is given"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_time_entry.param.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clockodo-Projekt, Name oder Teil davon"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clockodo project, name or part of it"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_time_entry.param.service" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clockodo-Leistung, etwa Planung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clockodo service, for example planning"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_time_entry.param.start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfang als HH:mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start as HH:mm"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_time_entry.param.text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschreibung der Arbeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description of the work"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_time_entry.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_time_entry: eine Zeit in Clockodo buchen, mit Bestätigung. Projekt und Leistung so nennen, wie Clockodo sie führt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_time_entry: book a time in Clockodo, with confirmation. Name project and service as Clockodo has them."
           }
         }
       }
@@ -11282,6 +12802,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- Memory (remember_fact, forget_fact): keep and delete what holds beyond this conversation."
+          }
+        }
+      }
+    },
+    "assistant.tool.save_to_project_folder.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legt eine Datei in den Projektordner, in die Ablage einer Rolle. Die Datei ist ein Anhang des Gesprächs (Dateiname) oder ein Pfad in alfa_earth. Schreibt sofort, ohne Karte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puts a file into the project folder, into the place of a role. The file is an attachment of the conversation (file name) or a path in alfa_earth. Writes at once, without a card."
+          }
+        }
+      }
+    },
+    "assistant.tool.save_to_project_folder.param.file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateiname eines Anhangs im Gespräch oder Pfad in alfa_earth"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File name of an attachment in the conversation or a path in alfa_earth"
+          }
+        }
+      }
+    },
+    "assistant.tool.save_to_project_folder.param.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Dateiname, optional"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New file name, optional"
+          }
+        }
+      }
+    },
+    "assistant.tool.save_to_project_folder.param.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektnummer oder Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project number or name"
+          }
+        }
+      }
+    },
+    "assistant.tool.save_to_project_folder.param.role" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ablage: inbox, infos, offers_out, offers_in, questionnaire, presentation, cad, trades, defect_photos"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place: inbox, infos, offers_out, offers_in, questionnaire, presentation, cad, trades, defect_photos"
+          }
+        }
+      }
+    },
+    "assistant.tool.save_to_project_folder.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- save_to_project_folder: eine Datei oder einen Anhang in den Projektordner legen. Schreibt direkt; sag dem Nutzer, wo die Datei jetzt liegt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- save_to_project_folder: put a file or attachment into the project folder. Writes directly; tell the user where the file is now."
           }
         }
       }
@@ -12630,6 +14246,70 @@
         }
       }
     },
+    "assistant.tool.verify_compatibility.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüft, ob eine Stromquelle zu einer Last im Stash passt: Spannung gleich, Strom reicht, und ob die Last eine Strombegrenzung an dieser Quelle braucht (Verknüpfung requires_limit). Fehlt ein Wert, wird er als fehlend genannt, nie geraten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checks whether a power source fits a load in the Stash: same voltage, enough current, and whether the load needs a current limit at this source (link requires_limit). A missing value is named as missing, never guessed."
+          }
+        }
+      }
+    },
+    "assistant.tool.verify_compatibility.param.load" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position (#) der Last"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position (#) of the load"
+          }
+        }
+      }
+    },
+    "assistant.tool.verify_compatibility.param.source" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position (#) der Stromquelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position (#) of the power source"
+          }
+        }
+      }
+    },
+    "assistant.tool.verify_compatibility.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- verify_compatibility: ob Netzteil oder Quelle zu einer Last passt. Nenne fehlende Werte als fehlend, rate nie eine Spannung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- verify_compatibility: whether a power supply or source fits a load. Name missing values as missing, never guess a voltage."
+          }
+        }
+      }
+    },
     "assistant.tool.write_file.description" : {
       "localizations" : {
         "de" : {
@@ -12674,6 +14354,198 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Path relative to alfa_earth"
+          }
+        }
+      }
+    },
+    "assistant.verify.current.enough" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strom reicht: {1} liefert {2}, {3} braucht {4}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current suffices: {1} delivers {2}, {3} needs {4}"
+          }
+        }
+      }
+    },
+    "assistant.verify.current.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strom fehlt bei {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current missing for {1}"
+          }
+        }
+      }
+    },
+    "assistant.verify.current.short" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strom reicht nicht: {1} liefert {2}, {3} braucht {4}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current too low: {1} delivers {2}, {3} needs {4}"
+          }
+        }
+      }
+    },
+    "assistant.verify.fails" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} passt NICHT zu {2}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} does NOT fit {2}."
+          }
+        }
+      }
+    },
+    "assistant.verify.fits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} passt zu {2}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} fits {2}."
+          }
+        }
+      }
+    },
+    "assistant.verify.limit.given" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} braucht Strombegrenzung, {2} ist dafür eingetragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} needs a current limit; {2} is entered for it."
+          }
+        }
+      }
+    },
+    "assistant.verify.limit.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} braucht Strombegrenzung, {2} ist dafür nicht eingetragen. Eingetragen: {3}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} needs a current limit; {2} is not entered for it. Entered: {3}"
+          }
+        }
+      }
+    },
+    "assistant.verify.limit.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} verlangt keine Strombegrenzung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} needs no current limit."
+          }
+        }
+      }
+    },
+    "assistant.verify.open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ob {1} zu {2} passt, ist offen: Angaben fehlen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whether {1} fits {2} is open: values are missing."
+          }
+        }
+      }
+    },
+    "assistant.verify.voltage.differs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spannung verschieden: {1} hat {2}, {3} braucht {4}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Different voltage: {1} has {2}, {3} needs {4}"
+          }
+        }
+      }
+    },
+    "assistant.verify.voltage.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spannung fehlt bei {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltage missing for {1}"
+          }
+        }
+      }
+    },
+    "assistant.verify.voltage.same" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spannung gleich: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same voltage: {1}"
           }
         }
       }
@@ -35337,6 +37209,118 @@
         }
       }
     },
+    "sevdesk.offer.gaps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für einen Angebotsentwurf fehlt in sevDesk: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For an offer draft, sevDesk lacks: {1}"
+          }
+        }
+      }
+    },
+    "sevdesk.offer.manyContacts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In sevDesk passen mehrere Kontakte auf „{1}“: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Several contacts in sevDesk match “{1}”: {2}"
+          }
+        }
+      }
+    },
+    "sevdesk.offer.noContact" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In sevDesk gibt es keinen Kontakt „{1}“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no contact “{1}” in sevDesk"
+          }
+        }
+      }
+    },
+    "sevdesk.offer.personOnly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ ist in sevDesk nur eine Ansprechperson, keine Firma"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” is only a contact person in sevDesk, not a company"
+          }
+        }
+      }
+    },
+    "sevdesk.offer.saved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angebotsentwurf {1} in sevDesk angelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offer draft {1} created in sevDesk"
+          }
+        }
+      }
+    },
+    "shell.assistantAttachment.pasted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingefügt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasted"
+          }
+        }
+      }
+    },
+    "shell.assistantAttachment.picture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture"
+          }
+        }
+      }
+    },
     "shell.assistantAttachment.tooLarge" : {
       "localizations" : {
         "de" : {
@@ -35449,6 +37433,38 @@
         }
       }
     },
+    "shell.assistantCard.copied" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse kopiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address copied"
+          }
+        }
+      }
+    },
+    "shell.assistantCard.copyAddress" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy address"
+          }
+        }
+      }
+    },
     "shell.assistantCard.done" : {
       "localizations" : {
         "de" : {
@@ -35461,6 +37477,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done · {1}"
+          }
+        }
+      }
+    },
+    "shell.assistantCard.estimateFacts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} – {2} € · Konfidenz {3} · {4} Preisbelege · netto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} – {2} € · confidence {3} · {4} price evidences · net"
+          }
+        }
+      }
+    },
+    "shell.assistantCard.estimateMid" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitte {1} €"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Middle {1} €"
           }
         }
       }
@@ -35721,6 +37769,22 @@
         }
       }
     },
+    "shell.assistantCard.kind.form" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formular"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Form"
+          }
+        }
+      }
+    },
     "shell.assistantCard.kind.handout" : {
       "localizations" : {
         "de" : {
@@ -35749,6 +37813,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mail"
+          }
+        }
+      }
+    },
+    "shell.assistantCard.kind.offer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angebot"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offer"
+          }
+        }
+      }
+    },
+    "shell.assistantCard.kind.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
+          }
+        }
+      }
+    },
+    "shell.assistantCard.kind.shipping" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shipping"
           }
         }
       }
@@ -35785,6 +37897,22 @@
         }
       }
     },
+    "shell.assistantCard.kind.time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        }
+      }
+    },
     "shell.assistantCard.off" : {
       "localizations" : {
         "de" : {
@@ -35817,6 +37945,22 @@
         }
       }
     },
+    "shell.assistantCard.shippingOpen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei DHL öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at DHL"
+          }
+        }
+      }
+    },
     "shell.assistantCard.stockSource" : {
       "localizations" : {
         "de" : {
@@ -35845,6 +37989,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unreadable"
+          }
+        }
+      }
+    },
+    "shell.assistantCard.view" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
           }
         }
       }

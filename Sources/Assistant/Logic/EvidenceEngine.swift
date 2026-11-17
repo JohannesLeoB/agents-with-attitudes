@@ -24,6 +24,11 @@ public enum EvidenceEngine {
                         evidence.changes.removeAll { $0.id == change.id }
                         evidence.changes.append(change)
                     }
+                case .proposal(let proposal):
+                    add(.proposals, at: index) { evidence in
+                        evidence.proposals.removeAll { $0.id == proposal.id }
+                        evidence.proposals.append(proposal)
+                    }
                 case .draft(let draft):
                     if draft.kind == .mail {
                         add(.mail, at: index) { $0.drafts.append(draft) }
@@ -34,11 +39,11 @@ public enum EvidenceEngine {
                     add(.files, at: index) { evidence in if !evidence.files.contains(name) { evidence.files.append(name) } }
                 case .handout(let handout):
                     add(.files, at: index) { $0.handouts.append(handout) }
-                case .estimate(let low, let high):
+                case .estimate(let low, let high, _, _, _):
                     add(.estimate, at: index) { $0.ranges.append(EstimateRange(low: low, high: high)) }
                 case .breakdown(let lines):
                     add(.estimate, at: index) { $0.lines = lines }
-                case .text, .unreadable:
+                case .text, .unreadable, .running:
                     continue
                 }
             }

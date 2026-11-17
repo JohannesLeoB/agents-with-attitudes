@@ -141,6 +141,6 @@ public struct ProposeMailDraftTool: ToolPort {
         let recipient = input.optionalText("to")
         let draft = MailDraft(to: recipient, subject: subject, body: body)
         let line: Phrase = recipient.map { .make("assistant.draft.readyTo", subject, $0) } ?? .make("assistant.draft.ready", subject)
-        return ToolResult(line, cards: [.mailDraft(draft)])
+        return ToolResult(line, cards: [.proposal(Proposal(action: .mailDraft(draft), title: subject, detail: recipient))])
     }
 }

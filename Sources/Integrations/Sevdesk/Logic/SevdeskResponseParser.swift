@@ -58,6 +58,12 @@ enum SevdeskResponseParser {
         return result
     }
 
+    static func savedOrderNumber(from data: Data) -> String? {
+        guard let root = object(data), let objects = root["objects"] as? [String: Any],
+              let order = objects["order"] as? [String: Any] else { return nil }
+        return text(order["orderNumber"]) ?? text(order["id"])
+    }
+
     static func nextNumber(from data: Data) -> String? {
         guard let root = object(data) else { return nil }
         if let direct = root["objects"] as? String, direct.isEmpty == false { return direct }

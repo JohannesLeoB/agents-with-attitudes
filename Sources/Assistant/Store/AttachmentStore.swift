@@ -45,7 +45,7 @@ public struct AttachmentStore: AttachmentPort {
         }
     }
 
-    func save(_ file: Attachment) throws -> AttachmentRef {
+    public func save(_ file: Attachment) throws -> AttachmentRef {
         guard let kind = AttachmentKind(mimeType: file.mimeType) else { throw AttachmentFailure.unsupported(file.filename) }
         var mime = file.mimeType
         var data = file.data
@@ -62,6 +62,10 @@ public struct AttachmentStore: AttachmentPort {
         case .text:
             guard let text = String(data: data, encoding: .utf8) else { throw AttachmentFailure.unreadable(file.filename) }
             if text.count > Self.textCharacterLimit { throw AttachmentFailure.tooLarge(file.filename) }
+        case .link:
+            guard let text = String(data: data, encoding: .utf8), URL(string: text)?.scheme != nil else {
+                throw AttachmentFailure.unreadable(file.filename)
+            }
         }
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         let ext = mime == file.mimeType ? (file.filename as NSString).pathExtension : "jpg"
@@ -72,8 +76,12 @@ public struct AttachmentStore: AttachmentPort {
         return AttachmentRef(fileName: file.filename, mimeType: mime, byteCount: data.count, relativePath: name, sha256: digest)
     }
 
-    func data(for ref: AttachmentRef) -> Data? {
-        try? Data(contentsOf: directory.appendingPathComponent(ref.relativePath))
+    public func data(for ref: AttachmentRef) -> Data? {
+        try? Data(contentsOf: url(for: ref))
+    }
+
+    public func url(for ref: AttachmentRef) -> URL {
+        directory.appendingPathComponent(ref.relativePath)
     }
 
     static func jpegData(from data: Data) -> Data? {

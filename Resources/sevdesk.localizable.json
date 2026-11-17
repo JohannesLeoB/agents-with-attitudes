@@ -40,6 +40,26 @@
   "sevdesk.gap.versionUnreadable": {
    "de": "Buchhaltungs-Version nicht lesbar — Antwort hatte ein unerwartetes Format.",
    "en": "Accounting version not readable — the response had an unexpected format."
+  },
+  "sevdesk.offer.gaps": {
+   "de": "Für einen Angebotsentwurf fehlt in sevDesk: {1}",
+   "en": "For an offer draft, sevDesk lacks: {1}"
+  },
+  "sevdesk.offer.saved": {
+   "de": "Angebotsentwurf {1} in sevDesk angelegt",
+   "en": "Offer draft {1} created in sevDesk"
+  },
+  "sevdesk.offer.noContact": {
+   "de": "In sevDesk gibt es keinen Kontakt „{1}“",
+   "en": "There is no contact “{1}” in sevDesk"
+  },
+  "sevdesk.offer.personOnly": {
+   "de": "„{1}“ ist in sevDesk nur eine Ansprechperson, keine Firma",
+   "en": "“{1}” is only a contact person in sevDesk, not a company"
+  },
+  "sevdesk.offer.manyContacts": {
+   "de": "In sevDesk passen mehrere Kontakte auf „{1}“: {2}",
+   "en": "Several contacts in sevDesk match “{1}”: {2}"
   }
  }
 }

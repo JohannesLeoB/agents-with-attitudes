@@ -27,6 +27,13 @@ public protocol TaskBoardPort: Sendable {
 
 public protocol ProjectListPort: Sendable {
     func projects() async -> [ProjectEntry]
+    func phases() async -> [String]
+    func fieldIDs() async -> [String]
+}
+
+public protocol ProjectFolderPort: Sendable {
+    func roles() async -> [String]
+    func place(_ data: Data, named name: String, role: String, project: String) async throws -> String
 }
 
 public protocol DrivePort: Sendable {

@@ -173,11 +173,11 @@ public struct ContactDraft: Codable, Sendable, Equatable {
 }
 
 public struct MailDraft: Codable, Sendable, Equatable {
-    var to: String?
-    var cc: String?
-    var bcc: String?
-    var subject: String
-    var body: String
+    public var to: String?
+    public var cc: String?
+    public var bcc: String?
+    public var subject: String
+    public var body: String
 
     init(to: String? = nil, cc: String? = nil, bcc: String? = nil, subject: String, body: String) {
         self.to = to

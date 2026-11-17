@@ -51,6 +51,7 @@ final class Assembly {
     let projects: ProjectsState
     let form: ProjectFormState
     let draws: DrawsState
+    let attachments: Assistant.AttachmentStore
 
     struct Seed {
         let directory: URL
@@ -156,22 +157,27 @@ final class Assembly {
         skills.prepare()
         memory.prepare()
         folders.changed = { [projects] in Task { await projects.reload() } }
+        let form = ProjectFormState(store: ProjectFormStore(settings: settingStore, preset: Bundle.main.url(forResource: "project_form", withExtension: "json")))
+        let projectList = ProjectListAdapter(state: projects, form: form, text: text)
+        let files = EarthFileStore(root: seed.earth)
         let shelf = ToolShelf(
             access: connections.access, setup: connections.setup, keychain: keychain, http: http, text: text,
             notes: NoteStore(database: database, userID: person.id), todos: TodoStore(database: database, userID: person.id),
             journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text), receipts: receipts,
             learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
-            personID: person.id, stock: stock, packs: packs, projects: ProjectListAdapter(state: projects),
+            personID: person.id, stock: stock, packs: packs, projects: projectList, folders: projectList,
             driveRoot: { [roots] in roots.current()?.id },
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
-            files: EarthFileStore(root: seed.earth), plans: chatStore, skills: skills, memory: memory,
+            files: files, chatFiles: ChatFileStore(attachments: attachments, files: files, cards: chatStore), cards: chatStore,
+            plans: chatStore, skills: skills, memory: memory,
             anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
         self.folders = folders
         self.projects = projects
         draws = DrawsState(projects: projects, setup: DrawingSetupStore.load(Bundle.main.url(forResource: "draws_setup", withExtension: "json")),
                            port: { [folders] in folders.port })
-        form = ProjectFormState(store: ProjectFormStore(settings: settingStore, preset: Bundle.main.url(forResource: "project_form", withExtension: "json")))
+        self.form = form
+        self.attachments = attachments
         self.directory = directory
         self.database = database
         self.settingStore = settingStore
@@ -191,9 +197,13 @@ final class Assembly {
             summaries: SummaryStore(database: database, userID: person.id), log: IntegrationLogStore(database: database),
             skills: skills, memory: memory)
         self.conversationEngine = conversationEngine
+        let proposals = ProposalAdapter(projects: projects, inbox: seed.inbox, attachments: attachments, files: files, folders: projectList,
+                                        text: text,
+                                        time: { [shelf] in shelf.timeBooking() }, offers: { [shelf] in shelf.offerDrafts() })
         conversation = ChatState(chat: chatStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
                                  usage: UsageState(store: usageStore), stock: stock,
-                                 models: ModelChoiceState(port: seed.models, keys: claudeKeys), packs: packs, threads: chatStore)
+                                 models: ModelChoiceState(port: seed.models, keys: claudeKeys), packs: packs, threads: chatStore,
+                                 proposals: proposals)
         refreshContacts()
     }
 
@@ -307,9 +317,12 @@ struct ToolShelf {
     let stock: (any StashStockPort)?
     let packs: (any PackPort)?
     let projects: any ProjectListPort
+    let folders: any ProjectFolderPort
     let driveRoot: @Sendable () -> String?
     let stockFiles: any StockFilePort
     let files: EarthFileStore
+    let chatFiles: ChatFileStore
+    let cards: any ConversationCardsPort
     let plans: any PlanPort
     let skills: SkillStore
     let memory: MemoryStore
@@ -340,18 +353,23 @@ struct ToolShelf {
             DeleteTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
             JournalTool(journal: journal), ListProjectsTool(projects: projects),
             EstimateTool(estimation: estimation(inlet("airtable"))),
+            ProposeProjectChangeTool(projects: projects, text: text),
+            SaveToProjectFolderTool(projects: projects, folders: folders, files: chatFiles),
+            FillFormTool(files: chatFiles, projects: projects, folders: folders, text: text),
+            ProposeShippingLabelTool(), ProposeMailDraftTool(),
         ] + (stock.map { stock in
             [SearchStockTool(stock: stock), LowStockTool(stock: stock), StockItemTool(stock: stock), StockLinksTool(stock: stock),
              StockCompareTool(stock: stock), StockReorderTool(stock: stock, files: stockFiles), StockProjectsTool(stock: stock),
              StockPlanTool(stock: stock, files: stockFiles), ProposeProjectTool(stock: stock, files: stockFiles),
-             ShowStockTool(stock: stock), ChangeStockTool(stock: stock)]
+             ShowStockTool(stock: stock), ChangeStockTool(stock: stock), VerifyCompatibilityTool(stock: stock),
+             ProposeCartItemTool(projects: projects, stock: stock)]
         } ?? []) + (packs.map { [PackHandoutTool(packs: $0)] } ?? [])
     }
 
     private func google() -> [any ToolPort] {
         var tools: [any ToolPort] = []
         if let mail = inlet("google", .mail), let port = try? access.port((any MailSearchPort).self, for: mail.id) {
-            tools += [ReadMailTool(mail: port), SearchMailTool(mail: port), ProposeMailDraftTool()]
+            tools += [ReadMailTool(mail: port), SearchMailTool(mail: port)]
         }
         if let calendar = inlet("google", .calendar), let port = try? access.port((any CalendarPort).self, for: calendar.id) {
             tools += [ListEventsTool(calendar: port), ProposeEventTool(), SuggestEventLinkTool()]
@@ -376,11 +394,19 @@ struct ToolShelf {
     private func clockodo() -> [any ToolPort] {
         guard let inlet = inlet("clockodo") else { return [] }
         let client = ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, inlet: inlet.id), http: http)
-        return [ListTimeEntriesTool(time: client)]
+        return [ListTimeEntriesTool(time: client), ProposeTimeEntryTool(time: client)]
+    }
+
+    func timeBooking() -> (any TimeBookingPort)? {
+        inlet("clockodo").map { ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, inlet: $0.id), http: http) }
     }
 
     private func sevdesk() -> [any ToolPort] {
-        inlet("sevdesk") == nil ? [] : [ListDocumentsTool(receipts: receipts)]
+        inlet("sevdesk") == nil ? [] : [ListDocumentsTool(receipts: receipts), ProposeOfferDraftTool(cards: cards, text: text)]
+    }
+
+    func offerDrafts() -> (any OfferDraftPort)? {
+        inlet("sevdesk").map { OfferDraftClient(credentials: Sevdesk.CredentialsStore(keychain: keychain, inlet: $0.id), http: http, text: text) }
     }
 
     private func shipping() -> [any ToolPort] {
@@ -402,8 +428,7 @@ struct ToolShelf {
         guard let client = airtableClient(inlet("airtable")) else { return [] }
         let articles = ArticleStore(fetch: client)
         let stock = StockStore(fetch: client)
-        return [SearchCatalogTool(catalog: articles), ListStockTool(stock: stock),
-                ProposeCartItemTool(catalog: articles, stock: stock)]
+        return [SearchCatalogTool(catalog: articles), ListStockTool(stock: stock)]
     }
 
     private func estimation(_ airtable: Inlet?) -> EstimationEngine {

@@ -48,17 +48,28 @@ public struct EarthFileStore: Sendable {
     }
 
     func write(_ path: String, text: String) throws(EarthFileFailure) -> Bool {
+        try write(path, data: Data(text.utf8))
+    }
+
+    public func write(_ path: String, data: Data) throws(EarthFileFailure) -> Bool {
         let target = try url(path)
         var folder: ObjCBool = false
         let existed = FileManager.default.fileExists(atPath: target.path, isDirectory: &folder)
         if folder.boolValue { throw .folder(path) }
         do {
             try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try Data(text.utf8).write(to: target, options: .atomic)
+            try data.write(to: target, options: .atomic)
         } catch {
             throw .failed(error.localizedDescription)
         }
         return existed == false
+    }
+
+    func data(_ path: String) throws(EarthFileFailure) -> Data {
+        let target = try url(path)
+        guard Self.isFolder(target) == false else { throw .folder(path) }
+        guard let data = FileManager.default.contents(atPath: target.path) else { throw .missing(path) }
+        return data
     }
 
     func edit(_ path: String, old: String, new: String, all: Bool) throws(EarthFileFailure) -> Int {

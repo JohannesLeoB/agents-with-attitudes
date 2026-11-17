@@ -28,12 +28,15 @@ struct ConversationLane: View {
         .foregroundStyle(appearance.color(\.ink))
         .environment(\.assistantSurface, .lane)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .assistantDrop(chat, open: session.assistantFiles && !session.assistantOff)
         .onAppear { chat.load() }
     }
 
     private var head: some View {
         LaneHead(scrolled: scrolled, lane: .center, fold: LaneFold(desk: desk, lane: .center, name: title)) {
-            HeaderTitle(text: Text(verbatim: title), help: Text(verbatim: AudienceDeck.help(chat.audience, appearance: appearance)))
+            HeaderTitle(text: appearance.text("assistant.area.claude"),
+                        detail: appearance.text(chat.busy ? "assistant.area.working" : "assistant.area.ready"),
+                        help: Text(verbatim: "\(title) \u{00B7} \(AudienceDeck.help(chat.audience, appearance: appearance))"))
         } actions: {
             if let current = chat.current {
                 SymbolButton(help: appearance.string(current.pinned ? "assistant.area.unpin" : "assistant.area.pin"), glyph: .pin,
@@ -58,7 +61,7 @@ struct ConversationLane: View {
                 VStack(spacing: CGFloat(Tokens.Spacing.step16)) {
                     ForEach(turns) { turn in
                         AssistantMessage(turn: turn, last: turn.id == turns.last?.id, retry: session.retryAssistant, decide: session.decideStock,
-                                         ask: session.askProposal)
+                                         settle: session.settleProposal, ask: session.askProposal)
                     }
                 }
                 .frame(maxWidth: CGFloat(Tokens.Size.conversationColumn))

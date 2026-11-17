@@ -184,6 +184,8 @@ public struct ClaudeClient: ConversationPort {
         case .text:
             guard let text = String(data: data, encoding: .utf8) else { return placeholder }
             return .textDocument(text: String(text.prefix(AttachmentStore.textCharacterLimit)), title: ref.fileName)
+        case .link:
+            return .text("[link: \(String(decoding: data, as: UTF8.self))]")
         }
     }
 
@@ -203,8 +205,8 @@ public struct ClaudeClient: ConversationPort {
             case .verbatim(let data):
                 if let value = try? JSONDecoder().decode(JSONValue.self, from: data) { blocks.append(.raw(value)) }
             case .toolActivity, .calendarLink, .contactDraft, .mailDraft, .driveFiles, .estimate, .estimateBreakdown,
-                 .airtableContactDraft, .taskChangeDraft, .appointmentDraft, .cartDraft, .fileDraft, .stockChange, .handout,
-                 .unreadable, .sources:
+                 .airtableContactDraft, .taskChangeDraft, .appointmentDraft, .cartDraft, .fileDraft, .stockChange, .proposal,
+                 .toolRunning, .handout, .unreadable, .sources:
                 break
             }
         }

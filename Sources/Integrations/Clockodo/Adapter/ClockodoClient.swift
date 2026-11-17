@@ -165,6 +165,33 @@ public struct ClockodoClient: MasterDataPort, BookingPort, TimeEntryPort {
     }
 }
 
+extension ClockodoClient: TimeBookingPort {
+    public func choices() async throws -> TimeChoices {
+        do {
+            async let customers = self.customers()
+            async let projects = self.projects()
+            async let services = self.activities()
+            return TimeChoices(
+                customers: try await customers.filter(\.isActive).map { TimeChoice(id: $0.id, name: $0.name) },
+                projects: try await projects.filter(\.isActive).map { TimeChoice(id: $0.id, name: $0.name, customerID: $0.customerID) },
+                services: try await services.filter(\.isActive).map { TimeChoice(id: $0.id, name: $0.name) })
+        } catch RequestFailure.notConnected {
+            throw PortFailure.notConnected
+        } catch {
+            throw PortFailure.failed(Self.detail(error))
+        }
+    }
+
+    public func book(_ entry: TimeEntryDraft) async throws -> String {
+        do {
+            return try await createEntry(customerID: entry.customerID, activityID: entry.serviceID, projectID: entry.projectID,
+                                         since: entry.start, until: entry.end, billable: entry.billable, text: entry.text, confirmed: true)
+        } catch {
+            throw PortFailure.failed(Self.detail(error))
+        }
+    }
+}
+
 public struct ConnectionCheck: ConnectionCheckPort {
     private let http: any HttpPort
     private let clock: @Sendable () -> Date

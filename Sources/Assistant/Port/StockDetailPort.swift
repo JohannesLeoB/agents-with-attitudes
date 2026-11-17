@@ -75,7 +75,7 @@ public protocol StockViewPort: Sendable {
 }
 
 public protocol StockActPort: Sendable {
-    func perform(_ change: StockChange) async -> StockChangeOutcome
+    func perform(_ change: StockChange) async -> ProposalOutcome
 }
 
 public protocol StashStockPort: StockSearchPort, StockDetailPort, StockPlanPort, StockViewPort, StockActPort {}

@@ -461,26 +461,6 @@
    "de": "WICHTIG: Diese Kalender konnten nicht gelesen werden: {1}. Sage das dem Nutzer dazu. Behaupte NICHT, dort gebe es keine Termine.",
    "en": "IMPORTANT: These calendars could not be read: {1}. Tell the user this as well. Do NOT claim they have no appointments."
   },
-  "assistant.cart.ambiguous": {
-   "de": "Mehrere Artikel passen auf \"{1}\": {2}. Bitte genauer benennen.",
-   "en": "Several items match \"{1}\": {2}. Please be more specific."
-  },
-  "assistant.cart.noArticle": {
-   "de": "Es fehlt der Artikel.",
-   "en": "The item is missing."
-  },
-  "assistant.cart.noMatch": {
-   "de": "Kein Artikel passt auf \"{1}\" — weder im Katalog noch im Lager. Es wird nichts vorgeschlagen.",
-   "en": "No item matches \"{1}\" — neither in the catalog nor in stock. Nothing is suggested."
-  },
-  "assistant.cart.readyCatalog": {
-   "de": "Bestätigungskarte erzeugt: {1}× {2}. Noch NICHT im Warenkorb.",
-   "en": "Confirmation card created: {1}× {2}. NOT in the cart yet."
-  },
-  "assistant.cart.readyStock": {
-   "de": "Bestätigungskarte erzeugt: {1}× {2} aus dem Lager. Noch NICHT im Warenkorb.",
-   "en": "Confirmation card created: {1}× {2} from stock. NOT in the cart yet."
-  },
   "assistant.catalog.article": {
    "de": " | Art. {1}",
    "en": " | Item {1}"
@@ -638,12 +618,12 @@
    "en": "For a draft I need at least a subject or text."
   },
   "assistant.draft.ready": {
-   "de": "Entwurf vorbereitet: {1} · an (kein Empfänger). Zeige dem Nutzer die Bestätigungskarte — der Entwurf wird erst nach Bestätigung in Gmail abgelegt, nicht von dir.",
-   "en": "Draft prepared: {1} · to (no recipient). Show the user the confirmation card — the draft is only saved in Gmail after confirmation, not by you."
+   "de": "Entwurf vorbereitet: {1} · an (kein Empfänger). Zeige dem Nutzer die Bestätigungskarte; der Entwurf kommt erst nach seiner Bestätigung ins Postfach, nicht durch dich.",
+   "en": "Draft prepared: {1} · to (no recipient). Show the user the confirmation card; the draft reaches the mailbox only after the user confirms, not through you."
   },
   "assistant.draft.readyTo": {
-   "de": "Entwurf vorbereitet: {1} · an {2}. Zeige dem Nutzer die Bestätigungskarte — der Entwurf wird erst nach Bestätigung in Gmail abgelegt, nicht von dir.",
-   "en": "Draft prepared: {1} · to {2}. Show the user the confirmation card — the draft is only saved in Gmail after confirmation, not by you."
+   "de": "Entwurf vorbereitet: {1} · an {2}. Zeige dem Nutzer die Bestätigungskarte; der Entwurf kommt erst nach seiner Bestätigung ins Postfach, nicht durch dich.",
+   "en": "Draft prepared: {1} · to {2}. Show the user the confirmation card; the draft reaches the mailbox only after the user confirms, not through you."
   },
   "assistant.drive.emptyRoot": {
    "de": "Projektordner: leer.",
@@ -1669,6 +1649,46 @@
    "de": "Für diesen Zeitraum sind keine Zeiten gebucht.",
    "en": "No times booked for this period."
   },
+  "assistant.time.notConnected": {
+   "de": "Clockodo ist nicht verbunden.",
+   "en": "Clockodo is not connected."
+  },
+  "assistant.time.entry.project.none": {
+   "de": "Kein Clockodo-Projekt passt auf „{1}“. Vorhanden: {2}",
+   "en": "No Clockodo project matches “{1}”. Available: {2}"
+  },
+  "assistant.time.entry.project.many": {
+   "de": "Mehrere Clockodo-Projekte passen auf „{1}“: {2}",
+   "en": "Several Clockodo projects match “{1}”: {2}"
+  },
+  "assistant.time.entry.customer.none": {
+   "de": "Kein Clockodo-Kunde passt auf „{1}“. Vorhanden: {2}",
+   "en": "No Clockodo customer matches “{1}”. Available: {2}"
+  },
+  "assistant.time.entry.customer.many": {
+   "de": "Mehrere Clockodo-Kunden passen auf „{1}“: {2}",
+   "en": "Several Clockodo customers match “{1}”: {2}"
+  },
+  "assistant.time.entry.service.none": {
+   "de": "Keine Clockodo-Leistung passt auf „{1}“. Vorhanden: {2}",
+   "en": "No Clockodo service matches “{1}”. Available: {2}"
+  },
+  "assistant.time.entry.service.many": {
+   "de": "Mehrere Clockodo-Leistungen passen auf „{1}“: {2}",
+   "en": "Several Clockodo services match “{1}”: {2}"
+  },
+  "assistant.time.entry.noTarget": {
+   "de": "Es fehlt das Projekt oder der Kunde in Clockodo.",
+   "en": "The Clockodo project or customer is missing."
+  },
+  "assistant.time.entry.badTime": {
+   "de": "Die Zeit ist nicht lesbar: start als HH:mm, dazu end als HH:mm oder hours; date als JJJJ-MM-TT. Das Ende liegt nach dem Anfang.",
+   "en": "The time can’t be read: start as HH:mm, plus end as HH:mm or hours; date as YYYY-MM-DD. The end is after the start."
+  },
+  "assistant.time.entry.waiting": {
+   "de": "Bestätigungskarte erzeugt: {1}, {2}. Noch NICHT in Clockodo gebucht.",
+   "en": "Confirmation card created: {1}, {2}. NOT booked in Clockodo yet."
+  },
   "assistant.todos.completed": {
    "de": "Aufgabe [{1}] erledigt: {2}",
    "en": "Task [{1}] done: {2}"
@@ -1770,8 +1790,8 @@
    "en": "- propose_contact: suggests a NEW Google contact. You do NOT write yourself — a confirmation card is created, the user creates the contact. State the contact details, but never claim the contact is already saved."
   },
   "assistant.tool.propose_mail_draft.description": {
-   "de": "Bereitet einen E-Mail-ENTWURF vor (Empfänger optional, Betreff, Text). Du schreibst NICHT selbst und versendest NIE — es entsteht eine Bestätigungskarte, der Nutzer legt den Entwurf in Gmail ab (erscheint dann auch in Apple Mail). Behaupte nie, die Mail sei gesendet oder schon gespeichert.",
-   "en": "Prepares an email DRAFT (recipient optional, subject, text). You do NOT write yourself and NEVER send — a confirmation card is created, the user saves the draft in Gmail (it then also appears in Apple Mail). Never claim the mail was sent or already saved."
+   "de": "Bereitet einen E-Mail-ENTWURF vor (Empfänger optional, Betreff, Text). Du versendest NIE. Es entsteht eine Bestätigungskarte; bestätigt der Nutzer, legt die App den Entwurf in den Entwürfen des gewählten Postfachs ab. Behaupte nie, die Mail sei gesendet.",
+   "en": "Prepares an email DRAFT (recipient optional, subject, text). You NEVER send. A confirmation card is created; when the user confirms, the app puts the draft into the drafts of the chosen mailbox. Never claim the mail was sent."
   },
   "assistant.tool.propose_mail_draft.param.to": {
    "de": "Empfänger-E-Mail (optional)",
@@ -1786,8 +1806,8 @@
    "en": "Mail text (body)"
   },
   "assistant.tool.propose_mail_draft.prompt": {
-   "de": "- propose_mail_draft: bereitet einen E-Mail-ENTWURF vor (Betreff/Text/optional Empfänger). Es entsteht eine Bestätigungskarte; der Nutzer legt den Entwurf in Gmail ab. Du VERSENDEST NIE und behauptest nie, die Mail sei gesendet/gespeichert.",
-   "en": "- propose_mail_draft: prepares an email DRAFT (subject/text/optional recipient). A confirmation card is created; the user saves the draft in Gmail. You NEVER SEND and never claim the mail was sent/saved."
+   "de": "- propose_mail_draft: bereitet einen E-Mail-ENTWURF vor (Betreff, Text, optional Empfänger). Nach Bestätigung liegt er in den Entwürfen des Postfachs. Du VERSENDEST NIE.",
+   "en": "- propose_mail_draft: prepares an email DRAFT (subject, text, optional recipient). After confirmation it is in the mailbox’s drafts. You NEVER SEND."
   },
   "assistant.tool.create_note.description": {
    "de": "Legt eine persistente Notiz/Erinnerung an (lokal gespeichert, überlebt den Chat-/App-Neustart). Nutze es, wenn der Nutzer etwas notieren oder sich erinnern lassen will. Im Projekt-Chat wird die Notiz automatisch diesem Projekt zugeordnet.",
@@ -2038,16 +2058,24 @@
    "en": "Title of the appointment"
   },
   "assistant.tool.propose_cart_item.description": {
-   "de": "Schlägt vor, einen Artikel in den Warenkorb zu legen. Du legst ihn NICHT selbst hinein — es entsteht eine Bestätigungskarte, erst der Klick des Nutzers legt ab. Der Artikel wird zuerst im Katalog, dann im Lager gesucht; ohne Treffer wird nichts vorgeschlagen.",
-   "en": "Suggests putting an item into the cart. You do NOT put it in yourself — a confirmation card is created, only the user's click places it. The item is searched first in the catalog, then in stock; without a hit nothing is suggested."
-  },
-  "assistant.tool.propose_cart_item.param.article": {
-   "de": "Artikelnummer oder Bezeichnung, wie in search_catalog oder list_warehouse gefunden",
-   "en": "Item number or name, as found in search_catalog or list_warehouse"
+   "de": "Schlägt vor, einen Eintrag aus dem offenen Stash in den Warenkorb eines Projekts zu legen. Der Warenkorb hält nur den Verweis auf den Eintrag und die Menge. Es entsteht eine Bestätigungskarte.",
+   "en": "Proposes putting an entry from the open Stash into a project's cart. The cart holds only a reference to the entry and the quantity. A confirmation card is created."
   },
   "assistant.tool.propose_cart_item.param.quantity": {
-   "de": "Stückzahl, Vorgabe 1",
+   "de": "Menge, Vorgabe 1",
    "en": "Quantity, default 1"
+  },
+  "assistant.tool.propose_cart_item.param.project": {
+   "de": "Projektnummer oder Name",
+   "en": "Project number or name"
+  },
+  "assistant.tool.propose_cart_item.param.position": {
+   "de": "Position (#) des Eintrags im Stash",
+   "en": "Position (#) of the entry in the Stash"
+  },
+  "assistant.tool.propose_cart_item.prompt": {
+   "de": "- propose_cart_item: einen Stash-Eintrag (Position) in den Warenkorb eines Projekts legen, mit Bestätigung.",
+   "en": "- propose_cart_item: put a Stash entry (position) into a project's cart, with confirmation."
   },
   "assistant.tool.read_drive_file.description": {
    "de": "Liest den INHALT einer Datei im Google-Drive-Projektordner (PDF, Google Docs/Sheets/Slides, Textdateien) als Klartext. Nutze es, um z. B. einen Fragebogen, ein Angebot oder eine Notiz im Drive auszuwerten. 'file' = Dateiname (Teil reicht). Mit 'project' (Teil des Ordnernamens) nur in diesem Projektordner suchen. Nur lesen.",
@@ -2285,6 +2313,34 @@
    "de": "Seite nicht lesbar: {1}",
    "en": "Could not read page: {1}"
   },
+  "assistant.activity.propose_project_change": {
+   "de": "Projektänderung vorbereitet",
+   "en": "Project change prepared"
+  },
+  "assistant.activity.save_to_project_folder": {
+   "de": "In den Projektordner gelegt",
+   "en": "Saved to the project folder"
+  },
+  "assistant.activity.propose_time_entry": {
+   "de": "Zeitbuchung vorbereitet",
+   "en": "Time entry prepared"
+  },
+  "assistant.activity.propose_offer_draft": {
+   "de": "Angebotsentwurf vorbereitet",
+   "en": "Offer draft prepared"
+  },
+  "assistant.activity.fill_form": {
+   "de": "Formular ausgefüllt",
+   "en": "Form filled"
+  },
+  "assistant.activity.propose_shipping_label": {
+   "de": "Versandetikett vorbereitet",
+   "en": "Shipping label prepared"
+  },
+  "assistant.activity.verify_compatibility": {
+   "de": "Verträglichkeit geprüft",
+   "en": "Compatibility checked"
+  },
   "assistant.prompt.tools.web": {
    "de": "- Web (web_search, web_fetch): Du kannst im Web suchen und Seiten lesen, auch Datenblätter als PDF. Nutze das, wenn der Nutzer Angaben zu einem Artikel, Hersteller oder Produkt sucht oder ergänzen will. Bevorzuge Seiten des Herstellers und seine Datenblätter, danach Shops und Händler. Lässt sich eine Seite nicht lesen (manche Shops sperren das), nimm die Suchergebnisse oder einen anderen Shop. Jeder Wert, den du aus dem Web nennst oder vorschlägst, nennt seine Quelle: in der Antwort die Seite, bei propose_stock_change deren URL im Feld source. Stammen Werte von verschiedenen Seiten, mach je Seite einen eigenen Vorschlag. Was keine Seite eindeutig sagt, lässt du leer statt zu raten.",
    "en": "- Web (web_search, web_fetch): You can search the web and read pages, including PDF datasheets. Use this when the user looks for or wants to complete details about an item, maker or product. Prefer the maker's pages and datasheets, then shops and dealers. If a page cannot be read (some shops block it), use the search results or another shop. Every value you name or propose from the web names its source: the page in your answer, and its URL in the source field for propose_stock_change. If values come from different pages, make one proposal per page. Leave empty what no page states clearly instead of guessing."
@@ -2292,6 +2348,406 @@
   "assistant.tool.propose_stock_change.param.source": {
    "de": "Nur wenn die Werte aus dem Web stammen: URL der Seite, von der sie übernommen sind",
    "en": "Only when the values come from the web: URL of the page they were taken from"
+  },
+  "assistant.tool.propose_project_change.description": {
+   "de": "Schlägt eine Änderung an einem Projekt vor: Phase, Felder des Projektformulars oder Notiz. Es entsteht eine Bestätigungskarte; erst der Klick des Nutzers schreibt.",
+   "en": "Proposes a change to a project: phase, project form fields or note. A confirmation card is created; only the user's click writes."
+  },
+  "assistant.tool.propose_project_change.param.project": {
+   "de": "Projektnummer oder Name, wie in list_projects",
+   "en": "Project number or name, as in list_projects"
+  },
+  "assistant.tool.propose_project_change.param.phase": {
+   "de": "Neue Phase, genau wie in der Liste der Phasen",
+   "en": "New phase, exactly as in the list of phases"
+  },
+  "assistant.tool.propose_project_change.param.fields": {
+   "de": "Felder des Projektformulars als key=value; getrennt durch Semikolon",
+   "en": "Project form fields as key=value; separated by semicolons"
+  },
+  "assistant.tool.propose_project_change.param.note": {
+   "de": "Notiz zum Projekt; leer leert die Notiz",
+   "en": "Note on the project; empty clears the note"
+  },
+  "assistant.tool.propose_project_change.prompt": {
+   "de": "- propose_project_change: Phase, Felder oder Notiz eines Projekts ändern. Je Projekt eine Karte; nichts ist geändert, bevor der Nutzer bestätigt.",
+   "en": "- propose_project_change: change the phase, fields or note of a project. One card per project; nothing is changed before the user confirms."
+  },
+  "assistant.tool.save_to_project_folder.description": {
+   "de": "Legt eine Datei in den Projektordner, in die Ablage einer Rolle. Die Datei ist ein Anhang des Gesprächs (Dateiname) oder ein Pfad in alfa_earth. Schreibt sofort, ohne Karte.",
+   "en": "Puts a file into the project folder, into the place of a role. The file is an attachment of the conversation (file name) or a path in alfa_earth. Writes at once, without a card."
+  },
+  "assistant.tool.save_to_project_folder.param.project": {
+   "de": "Projektnummer oder Name",
+   "en": "Project number or name"
+  },
+  "assistant.tool.save_to_project_folder.param.file": {
+   "de": "Dateiname eines Anhangs im Gespräch oder Pfad in alfa_earth",
+   "en": "File name of an attachment in the conversation or a path in alfa_earth"
+  },
+  "assistant.tool.save_to_project_folder.param.role": {
+   "de": "Ablage: inbox, infos, offers_out, offers_in, questionnaire, presentation, cad, trades, defect_photos",
+   "en": "Place: inbox, infos, offers_out, offers_in, questionnaire, presentation, cad, trades, defect_photos"
+  },
+  "assistant.tool.save_to_project_folder.param.name": {
+   "de": "Neuer Dateiname, optional",
+   "en": "New file name, optional"
+  },
+  "assistant.tool.save_to_project_folder.prompt": {
+   "de": "- save_to_project_folder: eine Datei oder einen Anhang in den Projektordner legen. Schreibt direkt; sag dem Nutzer, wo die Datei jetzt liegt.",
+   "en": "- save_to_project_folder: put a file or attachment into the project folder. Writes directly; tell the user where the file is now."
+  },
+  "assistant.tool.propose_time_entry.description": {
+   "de": "Schlägt vor, eine Zeit in Clockodo zu buchen: Projekt oder Kunde, Leistung, Tag, Anfang und Ende oder Stunden. Es entsteht eine Bestätigungskarte; erst der Klick des Nutzers bucht.",
+   "en": "Proposes booking a time in Clockodo: project or customer, service, day, start and end or hours. A confirmation card is created; only the user’s click books."
+  },
+  "assistant.tool.propose_time_entry.param.project": {
+   "de": "Clockodo-Projekt, Name oder Teil davon",
+   "en": "Clockodo project, name or part of it"
+  },
+  "assistant.tool.propose_time_entry.param.customer": {
+   "de": "Clockodo-Kunde, wenn kein Projekt passt",
+   "en": "Clockodo customer, if no project fits"
+  },
+  "assistant.tool.propose_time_entry.param.service": {
+   "de": "Clockodo-Leistung, etwa Planung",
+   "en": "Clockodo service, for example planning"
+  },
+  "assistant.tool.propose_time_entry.param.date": {
+   "de": "Tag als JJJJ-MM-TT, Vorgabe heute",
+   "en": "Day as YYYY-MM-DD, default today"
+  },
+  "assistant.tool.propose_time_entry.param.start": {
+   "de": "Anfang als HH:mm",
+   "en": "Start as HH:mm"
+  },
+  "assistant.tool.propose_time_entry.param.end": {
+   "de": "Ende als HH:mm",
+   "en": "End as HH:mm"
+  },
+  "assistant.tool.propose_time_entry.param.hours": {
+   "de": "Dauer in Stunden, wenn kein Ende angegeben ist",
+   "en": "Duration in hours if no end is given"
+  },
+  "assistant.tool.propose_time_entry.param.text": {
+   "de": "Beschreibung der Arbeit",
+   "en": "Description of the work"
+  },
+  "assistant.tool.propose_time_entry.param.billable": {
+   "de": "true oder false, Vorgabe true",
+   "en": "true or false, default true"
+  },
+  "assistant.tool.propose_time_entry.prompt": {
+   "de": "- propose_time_entry: eine Zeit in Clockodo buchen, mit Bestätigung. Projekt und Leistung so nennen, wie Clockodo sie führt.",
+   "en": "- propose_time_entry: book a time in Clockodo, with confirmation. Name project and service as Clockodo has them."
+  },
+  "assistant.tool.propose_offer_draft.description": {
+   "de": "Schlägt einen Angebotsentwurf in sevDesk vor, gebaut aus einer Schätzung von estimate_project in diesem Gespräch: je Posten der Schätzung eine Position, sonst eine Position mit der Mitte. Es entsteht eine Bestätigungskarte; erst der Klick des Nutzers legt den Entwurf an.",
+   "en": "Proposes an offer draft in sevDesk, built from an estimate_project estimate in this conversation: one position per estimate line, otherwise one position with the middle value. A confirmation card is created; only the user’s click creates the draft."
+  },
+  "assistant.tool.propose_offer_draft.param.customer": {
+   "de": "Kunde in sevDesk, Name oder Kundennummer",
+   "en": "Customer in sevDesk, name or customer number"
+  },
+  "assistant.tool.propose_offer_draft.param.title": {
+   "de": "Titel des Angebots",
+   "en": "Title of the offer"
+  },
+  "assistant.tool.propose_offer_draft.param.estimate_id": {
+   "de": "Kennung der Schätzung, Vorgabe die letzte",
+   "en": "Estimate ID, default the latest"
+  },
+  "assistant.tool.propose_offer_draft.prompt": {
+   "de": "- propose_offer_draft: aus der letzten Schätzung einen Angebotsentwurf in sevDesk vorschlagen. Erst schätzen, dann vorschlagen.",
+   "en": "- propose_offer_draft: propose an offer draft in sevDesk from the latest estimate. Estimate first, then propose."
+  },
+  "assistant.tool.fill_form.description": {
+   "de": "Füllt ein PDF-Formular aus. Ohne values listet es die Felder. Mit values entsteht das ausgefüllte PDF und eine Karte zum Ansehen; gesichert wird erst nach Bestätigung, im Projektordner (project, role) oder neben dem Formular in alfa_earth.",
+   "en": "Fills in a PDF form. Without values it lists the fields. With values it makes the filled PDF and a card to view it; it is saved only after confirmation, in the project folder (project, role) or next to the form in alfa_earth."
+  },
+  "assistant.tool.fill_form.param.file": {
+   "de": "Dateiname eines Anhangs im Gespräch oder Pfad in alfa_earth",
+   "en": "File name of an attachment in the conversation or a path in alfa_earth"
+  },
+  "assistant.tool.fill_form.param.values": {
+   "de": "Feldname=Wert, getrennt durch Semikolon; Kontrollkästchen mit true",
+   "en": "field name=value, separated by semicolons; checkboxes with true"
+  },
+  "assistant.tool.fill_form.param.project": {
+   "de": "Projekt, in dessen Ordner das ausgefüllte PDF kommt",
+   "en": "Project whose folder gets the filled PDF"
+  },
+  "assistant.tool.fill_form.param.role": {
+   "de": "Ablage im Projektordner, Vorgabe questionnaire",
+   "en": "Place in the project folder, default questionnaire"
+  },
+  "assistant.tool.fill_form.param.name": {
+   "de": "Dateiname des ausgefüllten PDF, optional",
+   "en": "File name of the filled PDF, optional"
+  },
+  "assistant.tool.fill_form.prompt": {
+   "de": "- fill_form: ein PDF-Formular aus Projekt- und Kontaktdaten ausfüllen. Erst ohne values die Felder lesen, Daten mit den anderen Werkzeugen holen, dann ausfüllen. Was du nicht weißt, bleibt leer.",
+   "en": "- fill_form: fill in a PDF form from project and contact data. First read the fields without values, get the data with the other tools, then fill in. What you don’t know stays empty."
+  },
+  "assistant.tool.propose_shipping_label.description": {
+   "de": "Bereitet ein DHL-Versandetikett vor: eine Karte mit Adresse und Link zu DHL. Der Nutzer kauft das Etikett selbst; es wird nichts gekauft.",
+   "en": "Prepares a DHL shipping label: a card with the address and a link to DHL. The user buys the label; nothing is bought."
+  },
+  "assistant.tool.propose_shipping_label.param.recipient": {
+   "de": "Name des Empfängers",
+   "en": "Name of the recipient"
+  },
+  "assistant.tool.propose_shipping_label.param.street": {
+   "de": "Straße und Hausnummer",
+   "en": "Street and number"
+  },
+  "assistant.tool.propose_shipping_label.param.postal_code": {
+   "de": "Postleitzahl",
+   "en": "Postal code"
+  },
+  "assistant.tool.propose_shipping_label.param.city": {
+   "de": "Ort",
+   "en": "City"
+  },
+  "assistant.tool.propose_shipping_label.param.country": {
+   "de": "Land, wenn nicht Deutschland",
+   "en": "Country, if not Germany"
+  },
+  "assistant.tool.propose_shipping_label.param.weight_kg": {
+   "de": "Gewicht in kg",
+   "en": "Weight in kg"
+  },
+  "assistant.tool.propose_shipping_label.prompt": {
+   "de": "- propose_shipping_label: DHL-Etikett als Karte mit Link vorbereiten. Kaufen tut der Nutzer selbst.",
+   "en": "- propose_shipping_label: prepare a DHL label as a card with a link. The user buys it."
+  },
+  "assistant.tool.verify_compatibility.description": {
+   "de": "Prüft, ob eine Stromquelle zu einer Last im Stash passt: Spannung gleich, Strom reicht, und ob die Last eine Strombegrenzung an dieser Quelle braucht (Verknüpfung requires_limit). Fehlt ein Wert, wird er als fehlend genannt, nie geraten.",
+   "en": "Checks whether a power source fits a load in the Stash: same voltage, enough current, and whether the load needs a current limit at this source (link requires_limit). A missing value is named as missing, never guessed."
+  },
+  "assistant.tool.verify_compatibility.param.source": {
+   "de": "Position (#) der Stromquelle",
+   "en": "Position (#) of the power source"
+  },
+  "assistant.tool.verify_compatibility.param.load": {
+   "de": "Position (#) der Last",
+   "en": "Position (#) of the load"
+  },
+  "assistant.tool.verify_compatibility.prompt": {
+   "de": "- verify_compatibility: ob Netzteil oder Quelle zu einer Last passt. Nenne fehlende Werte als fehlend, rate nie eine Spannung.",
+   "en": "- verify_compatibility: whether a power supply or source fits a load. Name missing values as missing, never guess a voltage."
+  },
+  "assistant.project.change.badPhase": {
+   "de": "Phase „{1}“ gibt es nicht. Möglich: {2}",
+   "en": "There is no phase “{1}”. Possible: {2}"
+  },
+  "assistant.project.change.badField": {
+   "de": "Das Feld „{1}“ gibt es im Projektformular nicht. Möglich: {2}",
+   "en": "The project form has no field “{1}”. Possible: {2}"
+  },
+  "assistant.project.change.nothing": {
+   "de": "Nichts zu ändern. Gib Phase, Felder oder Notiz an.",
+   "en": "Nothing to change. Give a phase, fields or a note."
+  },
+  "assistant.project.change.waiting": {
+   "de": "Bestätigungskarte erzeugt: {1}. Noch NICHT geändert, erst der Klick des Nutzers ändert das Projekt.",
+   "en": "Confirmation card created: {1}. NOT changed yet; only the user's click changes the project."
+  },
+  "assistant.project.change.phase": {
+   "de": "Phase → {1}",
+   "en": "Phase → {1}"
+  },
+  "assistant.project.change.note": {
+   "de": "Notiz → {1}",
+   "en": "Note → {1}"
+  },
+  "assistant.project.change.noteCleared": {
+   "de": "Notiz leeren",
+   "en": "Clear note"
+  },
+  "assistant.cart.noStash": {
+   "de": "Es ist kein Stash offen. Der Nutzer öffnet zuerst einen Datensatz.",
+   "en": "No Stash is open. The user opens a dataset first."
+  },
+  "assistant.cart.waiting": {
+   "de": "Bestätigungskarte erzeugt: {1} in den Warenkorb von {2}. Noch NICHT im Warenkorb.",
+   "en": "Confirmation card created: {1} into the cart of {2}. NOT in the cart yet."
+  },
+  "assistant.folder.badRole": {
+   "de": "Die Ablage „{1}“ gibt es nicht. Möglich: {2}",
+   "en": "There is no place “{1}”. Possible: {2}"
+  },
+  "assistant.folder.saved": {
+   "de": "{1} liegt jetzt im Projektordner von {2} unter {3}.",
+   "en": "{1} is now in the project folder of {2} under {3}."
+  },
+  "assistant.folder.failed": {
+   "de": "Nicht abgelegt: {1}",
+   "en": "Not saved: {1}"
+  },
+  "assistant.offer.noCustomer": {
+   "de": "Es fehlen der Kunde oder der Titel des Angebots.",
+   "en": "The customer or the title of the offer is missing."
+  },
+  "assistant.offer.noEstimate": {
+   "de": "In diesem Gespräch gibt es keine passende Schätzung. Zuerst estimate_project aufrufen.",
+   "en": "There is no matching estimate in this conversation. Call estimate_project first."
+  },
+  "assistant.offer.detail": {
+   "de": "{1} Positionen · {2} € netto",
+   "en": "{1} items · {2} € net"
+  },
+  "assistant.offer.waiting": {
+   "de": "Bestätigungskarte erzeugt: Angebot „{1}“ für {2}, {3} € netto. Noch NICHT in sevDesk.",
+   "en": "Confirmation card created: offer “{1}” for {2}, {3} € net. NOT in sevDesk yet."
+  },
+  "assistant.form.notPDF": {
+   "de": "{1} ist kein lesbares PDF.",
+   "en": "{1} is not a readable PDF."
+  },
+  "assistant.form.noFields": {
+   "de": "{1} hat keine ausfüllbaren Felder.",
+   "en": "{1} has no fillable fields."
+  },
+  "assistant.form.fields": {
+   "de": "{1} hat {2} Felder. Fülle sie mit values aus, Name=Wert getrennt durch Semikolon:",
+   "en": "{1} has {2} fields. Fill them with values, name=value separated by semicolons:"
+  },
+  "assistant.form.filledName": {
+   "de": "{1} ausgefüllt",
+   "en": "{1} filled"
+  },
+  "assistant.form.detail": {
+   "de": "{1} Felder ausgefüllt · {2} leer · nach {3}",
+   "en": "{1} fields filled · {2} empty · to {3}"
+  },
+  "assistant.form.waiting": {
+   "de": "Bestätigungskarte erzeugt: {1} mit {2} Feldern, Ziel {3}. Noch NICHT gesichert; der Nutzer sieht es an und bestätigt.",
+   "en": "Confirmation card created: {1} with {2} fields, target {3}. NOT saved yet; the user looks at it and confirms."
+  },
+  "assistant.form.unknown": {
+   "de": "Diese Felder gibt es im Formular nicht: {1}",
+   "en": "The form has no such fields: {1}"
+  },
+  "assistant.form.empty": {
+   "de": "Leer geblieben: {1}",
+   "en": "Left empty: {1}"
+  },
+  "assistant.running.fill_form": {
+   "de": "Füllt aus …",
+   "en": "Filling in …"
+  },
+  "assistant.running.verify_compatibility": {
+   "de": "Prüft …",
+   "en": "Checking …"
+  },
+  "assistant.running.read": {
+   "de": "Liest …",
+   "en": "Reading …"
+  },
+  "assistant.running.propose": {
+   "de": "Bereitet vor …",
+   "en": "Preparing …"
+  },
+  "assistant.running.write": {
+   "de": "Arbeitet …",
+   "en": "Working …"
+  },
+  "assistant.running.estimate_project": {
+   "de": "Schätzt …",
+   "en": "Estimating …"
+  },
+  "assistant.shipping.noAddress": {
+   "de": "Für das Etikett fehlen Empfänger, Straße oder Ort.",
+   "en": "Recipient, street or city is missing for the label."
+  },
+  "assistant.shipping.waiting": {
+   "de": "Karte erzeugt: Versand an {1}. Das Etikett kauft der Nutzer selbst bei DHL über den Link; du kaufst nichts.",
+   "en": "Card created: shipment to {1}. The user buys the label at DHL via the link; you buy nothing."
+  },
+  "assistant.verify.fits": {
+   "de": "{1} passt zu {2}.",
+   "en": "{1} fits {2}."
+  },
+  "assistant.verify.fails": {
+   "de": "{1} passt NICHT zu {2}.",
+   "en": "{1} does NOT fit {2}."
+  },
+  "assistant.verify.open": {
+   "de": "Ob {1} zu {2} passt, ist offen: Angaben fehlen.",
+   "en": "Whether {1} fits {2} is open: values are missing."
+  },
+  "assistant.verify.voltage.same": {
+   "de": "Spannung gleich: {1}",
+   "en": "Same voltage: {1}"
+  },
+  "assistant.verify.voltage.differs": {
+   "de": "Spannung verschieden: {1} hat {2}, {3} braucht {4}",
+   "en": "Different voltage: {1} has {2}, {3} needs {4}"
+  },
+  "assistant.verify.voltage.missing": {
+   "de": "Spannung fehlt bei {1}",
+   "en": "Voltage missing for {1}"
+  },
+  "assistant.verify.current.enough": {
+   "de": "Strom reicht: {1} liefert {2}, {3} braucht {4}",
+   "en": "Current suffices: {1} delivers {2}, {3} needs {4}"
+  },
+  "assistant.verify.current.short": {
+   "de": "Strom reicht nicht: {1} liefert {2}, {3} braucht {4}",
+   "en": "Current too low: {1} delivers {2}, {3} needs {4}"
+  },
+  "assistant.verify.current.missing": {
+   "de": "Strom fehlt bei {1}",
+   "en": "Current missing for {1}"
+  },
+  "assistant.verify.limit.none": {
+   "de": "{1} verlangt keine Strombegrenzung.",
+   "en": "{1} needs no current limit."
+  },
+  "assistant.verify.limit.given": {
+   "de": "{1} braucht Strombegrenzung, {2} ist dafür eingetragen.",
+   "en": "{1} needs a current limit; {2} is entered for it."
+  },
+  "assistant.verify.limit.missing": {
+   "de": "{1} braucht Strombegrenzung, {2} ist dafür nicht eingetragen. Eingetragen: {3}",
+   "en": "{1} needs a current limit; {2} is not entered for it. Entered: {3}"
+  },
+  "assistant.proposal.selfService": {
+   "de": "Das erledigt der Nutzer selbst über den Link.",
+   "en": "The user does this himself via the link."
+  },
+  "assistant.proposal.projectChanged": {
+   "de": "{1} geändert",
+   "en": "{1} changed"
+  },
+  "assistant.proposal.carted": {
+   "de": "im Warenkorb von {1}",
+   "en": "in the cart of {1}"
+  },
+  "assistant.proposal.notConnected": {
+   "de": "{1} ist nicht verbunden",
+   "en": "{1} is not connected"
+  },
+  "assistant.proposal.booked": {
+   "de": "in Clockodo gebucht, Eintrag {1}",
+   "en": "booked in Clockodo, entry {1}"
+  },
+  "assistant.proposal.mailUnsaved": {
+   "de": "Entwurf nicht im Postfach gesichert",
+   "en": "Draft not saved in the mailbox"
+  },
+  "assistant.proposal.mailSaved": {
+   "de": "Entwurf liegt in den Entwürfen von {1}",
+   "en": "Draft is in the drafts of {1}"
+  },
+  "assistant.proposal.formGone": {
+   "de": "Das ausgefüllte PDF ist nicht mehr da",
+   "en": "The filled PDF is gone"
+  },
+  "assistant.proposal.formSaved": {
+   "de": "gesichert als {1}",
+   "en": "saved as {1}"
   }
  }
 }
