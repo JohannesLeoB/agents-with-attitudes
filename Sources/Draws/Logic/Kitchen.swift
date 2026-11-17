@@ -45,6 +45,9 @@ public struct Kitchen: Sendable {
         public var depth: Double
         public var mount: String
         public var worktop: Bool
+
+        public var wall: Bool { mount == "wall" }
+        public var floor: Bool { mount == "floor" }
     }
 
     public static func boxes(_ spec: KitchenSpec, pack: KitchenPack) throws -> [[Box]] {

@@ -142,17 +142,15 @@ enum DrawsText {
     }
 
     static func packRows(kind: CabinetKind, box: Kitchen.Box?) -> [(key: String, path: String)] {
-        let mount = box?.mount ?? ""
+        let wall = box?.wall == true
         var rows: [(key: String, path: String)] = []
-        if mount != wallMount { rows.append(("draws.pack.plinth", "heights.plinth")) }
+        if !wall { rows.append(("draws.pack.plinth", "heights.plinth")) }
         if box?.worktop == true { rows.append(("draws.pack.worktop", "heights.worktop")) }
-        if mount == wallMount { rows.append(("draws.pack.wallGap", "wallGap")) }
+        if wall { rows.append(("draws.pack.wallGap", "wallGap")) }
         rows += [("draws.pack.width", "kinds." + kind.rawValue + ".width"), ("draws.pack.edge", "front.edge"), ("draws.pack.gap", "front.gap"),
                  ("draws.pack.thickness", "front.thickness"), ("draws.pack.panel", "panel"), ("draws.pack.back", "back")]
         return rows
     }
-
-    static let wallMount = "wall"
 
     static func source(_ value: SetupValue, _ appearance: Appearance) -> String {
         let head = appearance.format("draws.pack.source", appearance.string(value.status.key), appearance.string(value.level.key), value.layer)

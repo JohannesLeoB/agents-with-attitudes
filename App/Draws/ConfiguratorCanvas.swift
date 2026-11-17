@@ -34,17 +34,15 @@ struct ConfiguratorCanvas: View {
 
         var height: Double { top * scale }
 
-        var hang: Double? { boxes.filter { $0.mount == Self.wallMount }.map(\.z).min() }
+        var hang: Double? { boxes.filter(\.wall).map(\.z).min() }
 
         func frame(_ box: Kitchen.Box) -> CGRect {
             CGRect(x: box.x * scale, y: (top - box.z - box.height) * scale, width: box.width * scale, height: box.height * scale)
         }
 
         func lane(_ wall: Bool) -> [Int] {
-            boxes.indices.filter { (boxes[$0].mount == Self.wallMount) == wall }.sorted { boxes[$0].x < boxes[$1].x }
+            boxes.indices.filter { boxes[$0].wall == wall }.sorted { boxes[$0].x < boxes[$1].x }
         }
-
-        static let wallMount = "wall"
     }
 
     @MainActor
@@ -180,7 +178,7 @@ struct ConfiguratorCanvas: View {
     private func drawing(_ zone: Zone, _ elevation: Elevation) -> some View {
         let boxes = elevation.boxes
         let scale = elevation.scale
-        let floor = boxes.filter { $0.mount != Elevation.wallMount }
+        let floor = boxes.filter(\.floor)
         return VStack(spacing: 0) {
             if !elevation.lane(true).isEmpty {
                 widths(zone, elevation, wall: true)
