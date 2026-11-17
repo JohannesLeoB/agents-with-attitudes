@@ -1,6 +1,7 @@
 import Foundation
 
 public protocol FolderBundlePort: ProjectConnectorPort {
+    func folder(of project: Project) async throws -> URL
     func children(of node: ProjectNode) async throws -> [ProjectNode]
     func recent(in project: Project, limit: Int) async throws -> [ProjectNode]
     func proposal(for draft: ProjectDraft, among projects: [Project]) throws -> ProjectProposal

@@ -203,7 +203,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
                        name: node.name, modified: node.modified, connectors: [inlet], facts: facts, factsStatus: read.status)
     }
 
-    func folder(of project: Project) async throws -> URL {
+    public func folder(of project: Project) async throws -> URL {
         let bases = project.lead ? [leadsURL, root] : [root, leadsURL]
         if let direct = bases.compactMap({ $0?.appendingPathComponent(project.name, isDirectory: true) }).first(where: Self.isFolder) {
             return direct

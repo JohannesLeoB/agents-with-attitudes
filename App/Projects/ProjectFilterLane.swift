@@ -1,3 +1,4 @@
+import AppKit
 import Chrome
 import Core
 import Design
@@ -10,58 +11,58 @@ struct ProjectFilterLane: View {
     let projects: ProjectsState
     let folders: FolderConnectorState
     let form: ProjectFormState
+    let desk: DeskState
     let reveal: () -> Void
     let openSettings: () -> Void
-    @State private var chosen: ProjectStart?
-    @State private var kinds = AnchorBox()
-
-    private var starts: [ProjectStart] { form.form.starts }
-
-    private var start: ProjectStart? {
-        chosen.flatMap { starts.contains($0) ? $0 : nil } ?? starts.first
-    }
+    @State private var scrolled = false
 
     var body: some View {
-        @Bindable var projects = projects
-        VStack(alignment: .leading, spacing: 0) {
-            InputField(text: $projects.query, placeholder: appearance.text("projects.search"), labelKey: "projects.search") {
-                Glyph(.search).foregroundStyle(appearance.color(\.inkTertiary))
-            }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.vertical, CGFloat(Tokens.Spacing.step8))
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(ProjectCategory.allCases) { category in
-                        LaneRow(glyph: Self.glyph(category), label: appearance.text(category.key), selected: projects.category == category) {
-                            projects.category = category
-                        }
-                    }
-                }
-                .padding(CGFloat(Tokens.Spacing.step8))
-            }
-            .scrollIndicators(.never)
-            .scrollEdge()
-            Hairline()
-            VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
-                Text(verbatim: count)
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                    .monospacedDigit()
-                if !folders.connected {
-                    TextButton(label: appearance.text("projects.connect"), kind: .neutral) { openSettings() }
-                } else if let start {
-                    HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-                        TextButton(label: appearance.text(start.key), kind: .accent) { begin(start) }
-                        if starts.count > 1 {
-                            SymbolButton(help: appearance.string("projects.start.choose"), glyph: .chevron, hover: .fill) { chooseStart() }
-                                .background(AnchorMarker(box: kinds))
-                        }
-                    }
-                }
-            }
-            .padding(CGFloat(Tokens.Spacing.step16))
-            .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(spacing: 0) {
+            head
+            list
+            ProjectDeck(projects: projects, folders: folders, form: form, reveal: reveal, openSettings: openSettings)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var head: some View {
+        let name = appearance.string("app.projects")
+        return LaneHead(scrolled: scrolled, lane: .leading, fold: LaneFold(desk: desk, lane: .leading, name: name)) {
+            if let root = folders.root {
+                HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: root.path),
+                            menuTitle: appearance.text("projects.connector.folder")) { menu(root) }
+            } else {
+                HeaderTitle(text: Text(verbatim: name))
+            }
+        }
+    }
+
+    private var list: some View {
+        @Bindable var projects = projects
+        return ScrollView {
+            VStack(spacing: 0) {
+                ForEach(ProjectCategory.allCases) { category in
+                    let selected = projects.category == category
+                    let count = projects.count(category)
+                    LaneRow(glyph: Self.glyph(category), label: appearance.text(category.key), selected: selected,
+                            count: count > 0 ? Format.number(count) : nil,
+                            countTone: selected ? \.onInverseSecondary : category == .incomplete ? \.signal : \.inkTertiary) {
+                        projects.category = category
+                    }
+                }
+            }
+            .padding(.horizontal, Raster.listInset)
+            .padding(.vertical, Raster.contentTop)
+        }
+        .scrollIndicators(.hidden)
+        .scrollEdge($scrolled)
+    }
+
+    private func menu(_ root: URL) -> [MenuEntry] {
+        [
+            .row(MenuItem(id: "finder", label: appearance.text("projects.file.finder")) { NSWorkspace.shared.open(root) }),
+            .row(MenuItem(id: "settings", label: appearance.text("projects.folder.settings")) { openSettings() })
+        ]
     }
 
     static func glyph(_ category: ProjectCategory) -> Icon {
@@ -73,26 +74,66 @@ struct ProjectFilterLane: View {
         case .archived: .archive
         }
     }
+}
 
-    private var count: String {
-        let shown = projects.visible.count
-        let all = projects.projects.count
-        if shown == all { return appearance.format(all == 1 ? "projects.count.one" : "projects.count.other", Format.number(all)) }
-        return appearance.format("projects.count.filtered", Format.number(shown), Format.number(all))
+struct ProjectDeck: View {
+    @Environment(\.appearance) private var appearance
+    let projects: ProjectsState
+    let folders: FolderConnectorState
+    let form: ProjectFormState
+    let reveal: () -> Void
+    let openSettings: () -> Void
+    @State private var chosen: ProjectStart?
+
+    private var starts: [ProjectStart] { form.form.starts }
+
+    private var start: ProjectStart? {
+        chosen.flatMap { starts.contains($0) ? $0 : nil } ?? starts.first
+    }
+
+    var body: some View {
+        if !folders.connected {
+            CardDeck(entries: [], help: { _, _ in "" }, pick: { _ in }) { named in
+                DeckHead(glyph: .folder, label: appearance.text("projects.connect"), meta: nil, named: named) { openSettings() }
+            } glyph: { open in
+                StackGlyph(open: open, flap: false)
+            }
+        } else if let start {
+            CardDeck(entries: starts.filter { $0 != start }.map(entry), help: toggleHelp, pick: pick) { named in
+                DeckHead(glyph: Self.glyph(start), label: appearance.text(start.key), meta: folders.root?.lastPathComponent, named: named,
+                         shortcut: KeyboardShortcut("n", modifiers: .command)) { begin(start) }
+            } glyph: { open in
+                StackGlyph(open: open, flap: false)
+            }
+        }
+    }
+
+    static func glyph(_ start: ProjectStart) -> Icon {
+        switch start {
+        case .project: .compose
+        case .lead: .personAdd
+        case .supplement: .plus
+        }
+    }
+
+    private func entry(_ start: ProjectStart) -> DeckEntry {
+        let name = appearance.string(start.key)
+        return DeckEntry(id: start.rawValue, mark: .icon(Self.glyph(start)), name: name, help: name, alert: false, alertHint: "",
+                         menuTitle: name)
+    }
+
+    private func toggleHelp(_ open: Bool, _ waiting: [DeckEntry]) -> String {
+        appearance.string(open ? "projects.deck.hide" : "projects.deck.show")
+    }
+
+    private func pick(_ entry: DeckEntry) {
+        guard let start = ProjectStart(rawValue: entry.id) else { return }
+        chosen = start
+        begin(start)
     }
 
     private func begin(_ start: ProjectStart) {
         projects.start(start, parent: start == .supplement ? projects.selected.flatMap { $0.lead ? nil : $0.id } : nil)
         reveal()
-    }
-
-    private func chooseStart() {
-        let check = appearance.text(SettingsKeys.menuCheck)
-        kinds.showMenu(starts.map { item in
-            .row(MenuItem(id: item.rawValue, label: appearance.text(item.key), check: item == start ? check : nil) {
-                chosen = item
-                begin(item)
-            })
-        })
     }
 }
