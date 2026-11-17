@@ -14,7 +14,7 @@ Nur in einer Ansicht gebaut, noch nicht als Bauteil:
 - Einstellungs-Karten für Bereich, Datensatz und Pack (`AreaCard`, `DatasetCard`, `PackCard`).
 - Quellprofil-Blatt: Spalte, Sicherheitspunkt, Rolle (`SourceProfileEditor`).
 - Auswahl-Blatt für eine Quelle mit Verbindung, Basis, Tabelle, Takt (`AirtablePickSheet`).
-- Abgleich-Blatt: Plan mit neu, geändert, entfernt, Konflikten, Rückgängig, nicht geladenen Anhängen (`SyncSheet`). Es öffnet nur noch aus dem Datensatz-Menü des Stash („Abgleich mit … …“).
+- Abgleich-Blatt: Plan mit neu, geändert, entfernt, Konflikten, Rückgängig, nicht geladenen Anhängen (`SyncSheet`). Die Gruppen klappen auf und zu, Konflikte stehen immer offen. Es öffnet nur noch aus dem Datensatz-Menü des Stash („Abgleich mit … …“).
 - Gruppe „Prüfen“ in der linken Bahn.
 - Karte „Anleitung für fremde KI“ im Assistenten mit Kopieren und Sichern.
 - Projekte: Projektkarte, Detail mit Ordnerbaum, Blatt „Neues Projekt“, Karten Projektordner, Ordnerschema mit Ordnerbaum und Anschlüsse (`ProjectFolderCard`, `FolderSchemeCard`, `FolderRolesCard`).
@@ -27,4 +27,3 @@ Nur in einer Ansicht gebaut, noch nicht als Bauteil:
 ## Offen
 
 - Welche dieser Stellen zuerst ein Bauteil werden; die Reihenfolge folgt dem Bau.
-- Abgleich-Blatt mit einklappbaren Gruppen (neu, geändert, entfernt, Konflikte).
