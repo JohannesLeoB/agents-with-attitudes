@@ -187,13 +187,6 @@ enum InventoryStore {
         }
     }
 
-    static func importRows(_ rows: [[String: String]], into context: ModelContext) throws -> ImportSummary {
-        var summary = ImportSummary()
-        importItems(rows, into: context, summary: &summary)
-        try context.save()
-        return summary
-    }
-
     static func importItems(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) {
         let existing = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         var byPosition = Dictionary(uniqueKeysWithValues: existing.map { ($0.position, $0) })

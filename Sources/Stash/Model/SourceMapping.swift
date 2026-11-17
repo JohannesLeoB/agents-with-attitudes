@@ -57,10 +57,19 @@ public enum SourceCertainty: Int, Codable, Sendable, Comparable {
 }
 
 public struct SourceColumn: Identifiable, Equatable, Codable, Sendable {
-    public let name: String
+    public var name: String
     public var role: SourceRole
     public var certainty: SourceCertainty
     public let samples: [String]
+    public var key: String?
+
+    public init(name: String, role: SourceRole, certainty: SourceCertainty, samples: [String], key: String? = nil) {
+        self.name = name
+        self.role = role
+        self.certainty = certainty
+        self.samples = samples
+        self.key = key
+    }
 
     public var id: String { name }
 }

@@ -35,6 +35,12 @@ public struct SourceSetupView: View {
                   commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3) }, close: close)
     }
 
+    public init(shelf: StashShelf, port: any DatasetSourcePort, link: DatasetLink, close: @escaping () -> Void) {
+        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("alfa-quelle-" + UUID().uuidString, isDirectory: true)
+        self.init(title: "Neuer Datensatz aus \(port.title)", load: { try await StashShelf.load(port, link: link, scratch: scratch) },
+                  commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3, link: link) }, close: close)
+    }
+
     private init(title: String, origin: Origin, commit: @escaping Commit, close: @escaping () -> Void) {
         self.title = title
         self.origin = origin

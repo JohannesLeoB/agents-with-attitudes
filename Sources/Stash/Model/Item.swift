@@ -42,6 +42,8 @@ final class Item {
     var targetQuantity: Int = 0
     var extraFieldsJSON: String = ""
     var customRank: Int = 0
+    var sourceKey: String = ""
+    var originJSON: String = ""
 
     init(position: Int) {
         self.position = position

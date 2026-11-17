@@ -100,6 +100,7 @@ struct SectionCard<Content: View>: View {
 struct InfoRow: View {
     let label: String
     let value: String
+    var origin: ValueOrigin? = nil
 
     var body: some View {
         if !value.isEmpty {
@@ -107,6 +108,14 @@ struct InfoRow: View {
                 Text(label).font(.alfaSmall).foregroundStyle(Tok.C.ink3).frame(width: 118, alignment: .leading)
                 Text(value).font(.alfaBody).foregroundStyle(Tok.C.ink).textSelection(.enabled)
                 Spacer(minLength: 0)
+                if let origin {
+                    Circle()
+                        .strokeBorder(Tok.C.ink3, lineWidth: 1)
+                        .background(Circle().fill(origin.locallyChanged ? Color.clear : Tok.C.ink3))
+                        .frame(width: 6, height: 6)
+                        .help(origin.text)
+                        .accessibilityLabel(origin.text)
+                }
             }
         }
     }
