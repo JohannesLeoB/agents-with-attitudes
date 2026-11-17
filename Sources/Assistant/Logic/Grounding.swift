@@ -18,11 +18,12 @@ enum Grounding {
         var knowledge: ActiveKnowledge?
         var skills: [Skill]
         var memory: String?
+        var toolSearch: Bool
 
         init(profile: UserProfile? = nil, brief: AreaBrief? = nil, focusedProjectID: String? = nil, conversationSummary: String? = nil,
              signals: [Signal] = [], projects: [ProjectEntry] = [], now: Date = Date(),
              tools: [any ToolPort] = [], toolsEnabled: Bool = false, chatFilesEnabled: Bool = false,
-             knowledge: ActiveKnowledge? = nil, skills: [Skill] = [], memory: String? = nil) {
+             knowledge: ActiveKnowledge? = nil, skills: [Skill] = [], memory: String? = nil, toolSearch: Bool = false) {
             self.profile = profile
             self.brief = brief
             self.focusedProjectID = focusedProjectID
@@ -36,6 +37,7 @@ enum Grounding {
             self.knowledge = knowledge
             self.skills = skills
             self.memory = memory
+            self.toolSearch = toolSearch
         }
     }
 
@@ -140,7 +142,7 @@ enum Grounding {
             for key in tool.promptKeys(available: available) { lines.append(text.text(key, [])) }
         }
         lines.append(text.text("assistant.prompt.tools.web", []))
-        lines.append(text.text("assistant.prompt.tools.search", []))
+        if input.toolSearch { lines.append(text.text("assistant.prompt.tools.search", [])) }
         var block = lines.joined(separator: "\n")
         block += "\n" + text.text("assistant.prompt.tools.noMatch", [])
         block += text.text("assistant.prompt.tools.draftRule", [])

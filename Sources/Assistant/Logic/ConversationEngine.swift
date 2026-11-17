@@ -130,10 +130,11 @@ public final class ConversationEngine {
     private func prepareTurn(placeholder: UUID, scope: ConversationScope, context: ConversationContext, privacy: PrivacySnapshot,
                              toolsEnabled: Bool, now: Date) async -> Turn {
         let persisted = chat.messages(for: scope).filter { $0.id != placeholder }
+        let current = await provider.compacts()
         let prepared: (convo: [Message], summary: String?)
         if privacy.shares(.chat) == false {
             prepared = (Array(persisted.suffix(1)), nil)
-        } else if await provider.compacts() {
+        } else if current {
             prepared = (SummaryEngine.sinceCompaction(persisted), nil)
         } else {
             prepared = await prepareSummary(SummaryEngine.trimToUserStart(persisted), scope: scope)
@@ -147,7 +148,7 @@ public final class ConversationEngine {
                 conversationSummary: prepared.summary, signals: context.signals, projects: context.projects, now: now,
                 tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
                 knowledge: privacy.shares(.catalogCalculation) ? context.knowledge : nil,
-                skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil),
+                skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil, toolSearch: current),
             text: text)
         let definitions = allowedTools.map { ToolDefinition(tool: $0, text: text) }
         return Turn(
