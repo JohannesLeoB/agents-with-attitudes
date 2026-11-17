@@ -4,7 +4,7 @@ alfa_os ist der Umbau von mykilOS Alpha, nicht ein Neubau. Wörter: [GLOSSARY.md
 
 ## Ziel
 
-Was Alpha kann und der Bauherr behalten will, läuft in alfa_os: erwachsen, im neuen Design, in erweiterter Form. Die Ansichtsbereiche werden sauberer, die Wege ordentlicher, Überflüssiges fällt weg.
+Was Alpha kann und der Bauherr behalten will, läuft in alfa_os: erwachsen, im neuen Design, in erweiterter Form. Die Ansichtsbereiche werden sauberer, die Wege ordentlicher, Überflüssiges fällt weg. Der [Assistent](alfa_assists.md) ist viel mehr eingebunden als in Alpha.
 
 ## Vorgehen
 
