@@ -1,5 +1,36 @@
 [
  {
+  "build": 1054,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Assistent mit Gesicht",
+    "text": "Im Kopf des Gesprächs sitzt der Orb mit Augen. Er denkt mit, hört zu, freut sich über 👍 und schläft nach einer Minute Ruhe. Darunter stehen Titel und Zustand: Bereit · n Dateien, Hört zu, Denkt nach, Antwortet, Legt ab, Fehler.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Pille wird Fläche",
+    "text": "Öffnest du den großen Assistenten aus dem Blob, wächst er aus der Pille heraus, statt aufzuspringen. Kurze Gespräche beginnen oben wie in Mail.",
+    "where": "Blob › Assistent"
+   },
+   {
+    "title": "Schritte und Quellen",
+    "text": "Über jeder Antwort steht, wie viele Schritte sie brauchte und wie lange, aufklappbar. Quellen erscheinen als Nummern im Text und als Liste darunter. Der Text blendet beim Schreiben weich ein, am Ende stehen Vorschläge zum Weiterfragen.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Dateien weitergeben",
+    "text": "Dateien des Assistenten und deine eigenen haben Vorschau, Sichern, In Projekt und In Mail. Rechts läuft die Leiste aller Dateien des Gesprächs, die zugeklappte Spalte zeigt, wie viele es sind. Eine gefundene Stelle wird in der Vorschau markiert.",
+    "where": "Assistent › rechte Spalte"
+   },
+   {
+    "title": "Weiß, wo er ist",
+    "text": "Der Assistent kennt alfa_os und seine Bereiche und kann sagen, was er dort für dich tun kann.",
+    "where": "Assistent"
+   }
+  ]
+ },
+ {
   "build": 1053,
   "date": "2026-11-17",
   "items": [

@@ -418,7 +418,6 @@ public enum Tokens {
         public static let chatDocumentByteLimit = 20000000
         public static let chatTextCharacterLimit = 120000
         public static let coordinateDigits = 5
-        public static let answerFileProjects = 8
     }
     public enum Opacity {
         public static let ringOnColor = 0.3

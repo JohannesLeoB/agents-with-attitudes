@@ -132,8 +132,7 @@ struct AnswerFileActions: View {
 
     private var choices: [Project] {
         guard let session else { return [] }
-        let projects = session.assembly.projects.projects.sorted { ($0.modified ?? .distantPast) > ($1.modified ?? .distantPast) }
-        return Array(projects.prefix(Tokens.Count.answerFileProjects))
+        return session.assembly.projects.projects.sorted { ($0.modified ?? .distantPast) > ($1.modified ?? .distantPast) }
     }
 
     var body: some View {
