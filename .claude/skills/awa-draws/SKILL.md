@@ -17,6 +17,7 @@ Material fehlt → Bauherrn fragen, wo es liegt. Neues hierher, eine Zeile; Erle
 ## Steht fest
 - Quellen (Vorlagen, Stashes, Projekt) → Draws → Ablagen (Projektordner, Mail, Drucker). Stash baut seine Stecker selbst.
 - Vorlagen-Muster = Seitentypen eines beliebigen Anwenders; Werte ins Kundensetup.
+- Strichstärken, Schriften, Maßstäbe, Plankopf-Aufteilung sind Einstellung des Nutzers: einstellbar machen, nicht gegen Muster nachmessen.
 - Ein Blatt: DrawingDude erweitert `PlanEngine`/`PlanSheet`.
 - Werte nur `Resources/tokens.json`, Bauteile nur `Sources/Chrome`, Mail ist Messlatte. Keine Tests.
 - Hub (Vorlagen-Arten, PDF/SVG-Import) baut awa_coder auf `main`.
