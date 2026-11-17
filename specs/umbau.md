@@ -6,7 +6,7 @@ alfa_os ist der Umbau von mykilOS Alpha, nicht ein Neubau. Wörter: [GLOSSARY.md
 
 Was Alpha kann und der Bauherr behalten will, läuft in alfa_os: erwachsen, im neuen Design, in erweiterter Form. Die Ansichtsbereiche werden sauberer, die Wege ordentlicher, Überflüssiges fällt weg. Der [Assistent](alfa_assists.md) ist viel mehr eingebunden als in Alpha.
 
-Die App hält die Daten nicht, sie gehören ihr nicht; sie macht sehr viel mit ihnen. Das gilt überall: Daten liegen in den Quellen, alfa_os liest, verbindet, verarbeitet und liefert hinüber. Selbst hält alfa_os nur eine Datenbank der Flüsse und Knoten: eigene Nummern und Kennungen (Projekt, Warenkorb, Auftrag …), die außen liegende Einträge und Dateien verbinden.
+Die App hält die Daten nicht, sie gehören ihr nicht; sie macht sehr viel mit ihnen. Das gilt überall: Daten liegen in den Quellen, alfa_os liest, verbindet, verarbeitet und liefert hinüber. Selbst hält alfa_os nur eine Datenbank der Flüsse und Knoten: eigene Nummern und Kennungen (Projekt, Warenkorb, Auftrag …), die außen liegende Einträge und Dateien verbinden. Ein Kontakt, ein Artikel, eine Arbeitsstunde, eine Rechnung, ein Moodboard, ein Mensch, ein Team, ein Geschirrspüler, ein Ablauf ist für sich allein gar nichts; Bedeutung bekommt er erst durch seine Verbindungen.
 
 ## Vorgehen
 
