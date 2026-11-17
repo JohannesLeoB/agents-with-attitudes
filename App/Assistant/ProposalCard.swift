@@ -5,7 +5,7 @@ import Design
 import SwiftUI
 
 enum ProposalDecision {
-    case confirm, revise, cancel, open
+    case confirm, revise(String), cancel, open
 }
 
 struct DecisionCard<Extra: View>: View {
@@ -33,7 +33,9 @@ struct DecisionCard<Extra: View>: View {
                     }
                     extra()
                     if revisable {
-                        TextButton(label: appearance.text("shell.assistantCard.revise"), kind: surface.button) { decide(.revise) }
+                        TextButton(label: appearance.text("shell.assistantCard.revise"), kind: surface.button) {
+                            decide(.revise(appearance.format("shell.assistantCard.reviseAsk", title)))
+                        }
                     }
                     TextButton(label: appearance.text("shell.assistantCard.cancel"), kind: surface.button) { decide(.cancel) }
                 }

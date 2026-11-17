@@ -245,9 +245,9 @@ public final class ChatState {
         replace(.stockChange(settled), id: change.id)
     }
 
-    public func revise(_ change: StockChange) {
+    public func revise(_ change: StockChange, ask: String) {
         cancel(change)
-        draft = "\(change.title) \u{2013} bitte so ändern: "
+        draft = ask
     }
 
     public func confirm(_ proposal: Proposal) async {
@@ -265,9 +265,9 @@ public final class ChatState {
         replace(.proposal(settled), id: proposal.id)
     }
 
-    public func revise(_ proposal: Proposal) {
+    public func revise(_ proposal: Proposal, ask: String) {
         cancel(proposal)
-        draft = "\(proposal.title) \u{2013} bitte so ändern: "
+        draft = ask
     }
 
     private static func settle(_ state: inout ProposalState, _ outcome: inout String?, _ result: ProposalOutcome) {

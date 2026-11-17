@@ -317,7 +317,7 @@ extension AppSession {
     func decideStock(_ change: StockChange, _ decision: ProposalDecision) {
         switch decision {
         case .confirm: Task { await conversation.confirm(change) }
-        case .revise: conversation.revise(change)
+        case .revise(let ask): conversation.revise(change, ask: ask)
         case .cancel: conversation.cancel(change)
         case .open: break
         }
@@ -326,7 +326,7 @@ extension AppSession {
     func settleProposal(_ proposal: Proposal, _ decision: ProposalDecision) {
         switch decision {
         case .confirm: Task { await conversation.confirm(proposal) }
-        case .revise: conversation.revise(proposal)
+        case .revise(let ask): conversation.revise(proposal, ask: ask)
         case .cancel: conversation.cancel(proposal)
         case .open:
             switch proposal.action {

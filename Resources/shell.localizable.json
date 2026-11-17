@@ -81,6 +81,10 @@
    "de": "Ändern",
    "en": "Change"
   },
+  "shell.assistantCard.reviseAsk": {
+   "de": "{1} \u2013 bitte so ändern: ",
+   "en": "{1} \u2013 please change it like this: "
+  },
   "shell.assistantCard.cancel": {
    "de": "Abbrechen",
    "en": "Cancel"

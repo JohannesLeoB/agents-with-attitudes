@@ -37945,6 +37945,22 @@
         }
       }
     },
+    "shell.assistantCard.reviseAsk" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} – bitte so ändern: "
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} – please change it like this: "
+          }
+        }
+      }
+    },
     "shell.assistantCard.shippingOpen" : {
       "localizations" : {
         "de" : {
