@@ -170,7 +170,7 @@ final class AppState {
         return error.localizedDescription
     }
 
-    static func message(for failure: SourceFailure) -> String {
+    nonisolated static func message(for failure: SourceFailure) -> String {
         switch failure {
         case .notConnected: "Die Quelle ist nicht verbunden. Zugang im Hub eintragen."
         case .offline: "Keine Verbindung zur Quelle. Der Datensatz bleibt lokal benutzbar."
@@ -179,6 +179,7 @@ final class AppState {
         case .notFound: "Basis oder Tabelle der Quelle wurde nicht gefunden."
         case .scopeMissing: "Dem Zugang fehlt das Recht, Basen und Tabellen aufzulisten. Basis von Hand eintragen."
         case .unreadable(let detail): "Die Antwort der Quelle war nicht lesbar: \(detail)"
+        case .missingFiles(let count): "Anhänge nicht geladen: \(count). Später erneut versuchen; schon geladene bleiben liegen."
         }
     }
 }

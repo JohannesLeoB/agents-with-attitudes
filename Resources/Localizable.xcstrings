@@ -25668,6 +25668,22 @@
         }
       }
     },
+    "stash.airtable.failure.files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhänge nicht geladen: {1}. Später erneut versuchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachments not loaded: {1}. Try again later."
+          }
+        }
+      }
+    },
     "stash.airtable.failure.notConnected" : {
       "localizations" : {
         "de" : {

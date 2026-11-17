@@ -16,7 +16,9 @@ struct AirtablePickSheet: View {
     @State private var tableID: String?
     @State private var viewID: String?
     @State private var cadence = DatasetCadence.manual
-    @State private var loading = false
+    @State private var loadingSpaces = false
+    @State private var loadingSheets = false
+    @State private var sheetRequest = 0
     @State private var problem: String?
     @State private var chosen: DatasetLink?
 
@@ -37,6 +39,8 @@ struct AirtablePickSheet: View {
     private var space: String { spaceID.trimmingCharacters(in: .whitespaces) }
 
     private var sheet: SourceSheet? { sheets.first { $0.id == tableID } }
+
+    private var loading: Bool { loadingSpaces || loadingSheets }
 
     var body: some View {
         if let chosen, let port {
@@ -121,7 +125,7 @@ struct AirtablePickSheet: View {
             HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                 Spacer(minLength: 0)
                 TextButton(label: appearance.text("text.common.cancel"), kind: .plain, action: close)
-                TextButton(label: appearance.text("stash.airtable.next"), kind: .accent, disabled: sheet == nil || loading) { proceed() }
+                TextButton(label: appearance.text("stash.airtable.next"), kind: .accent, disabled: sheet == nil || loading || space != loadedSpace) { proceed() }
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
             .padding(.top, CGFloat(Tokens.Spacing.step12))
@@ -149,6 +153,8 @@ struct AirtablePickSheet: View {
 
     private func loadSpaces() async {
         guard let port else { return }
+        let inlet = port.inlet
+        sheetRequest += 1
         spaces = []
         sheets = []
         tableID = nil
@@ -156,38 +162,52 @@ struct AirtablePickSheet: View {
         loadedSpace = nil
         problem = nil
         spaceID = port.preset()
-        loading = true
+        loadingSheets = false
+        loadingSpaces = true
+        let found: [SourceChoice]?
+        let failure: (any Error)?
         do {
-            spaces = try await port.spaces()
+            found = try await port.spaces()
+            failure = nil
         } catch {
-            problem = message(error)
+            found = nil
+            failure = error
         }
-        loading = false
+        guard !Task.isCancelled, self.port?.inlet == inlet else { return }
+        spaces = found ?? []
+        if let failure { problem = message(failure) }
+        loadingSpaces = false
         if !space.isEmpty { await loadSheets() }
     }
 
     private func loadSheets() async {
         guard let port, !space.isEmpty, space != loadedSpace else { return }
-        loadedSpace = space
+        let requested = space
+        sheetRequest += 1
+        let mine = sheetRequest
+        loadedSpace = requested
         sheets = []
         tableID = nil
         viewID = nil
         problem = nil
-        loading = true
+        loadingSheets = true
         do {
-            sheets = try await port.sheets(in: space)
-            if sheets.count == 1 { tableID = sheets.first?.id }
+            let found = try await port.sheets(in: requested)
+            guard mine == sheetRequest else { return }
+            sheets = found
+            if found.count == 1 { tableID = found.first?.id }
         } catch {
+            guard mine == sheetRequest else { return }
             loadedSpace = nil
             problem = message(error)
         }
-        loading = false
+        loadingSheets = false
     }
 
     private func proceed() {
-        guard let port, let sheet else { return }
-        chosen = DatasetLink(kind: port.kind, inlet: port.inlet, space: space,
-                             spaceName: spaces.first { $0.id == space }?.name ?? "",
+        guard let port, let sheet, let loadedSpace, loadedSpace == space else { return }
+        chosen = DatasetLink(kind: port.kind, inlet: port.inlet, space: loadedSpace,
+                             spaceName: spaces.first { $0.id == loadedSpace }?.name ?? "",
                              table: sheet.id, tableName: sheet.name, view: viewID, cadence: cadence.seconds)
     }
 
@@ -200,6 +220,7 @@ struct AirtablePickSheet: View {
         case .notFound: appearance.string("stash.airtable.failure.notFound")
         case .scopeMissing: appearance.string("stash.airtable.failure.scopeMissing")
         case .unreadable(let detail): appearance.format("stash.airtable.failure.unreadable", detail)
+        case .missingFiles(let count): appearance.format("stash.airtable.failure.files", String(count))
         }
     }
 }
