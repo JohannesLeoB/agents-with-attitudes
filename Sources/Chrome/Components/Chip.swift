@@ -6,14 +6,16 @@ public struct Chip<RemoveGlyph: View>: View {
     @Environment(\.appearance) private var appearance
     let name: String
     let detail: String?
+    let truncation: Text.TruncationMode
     let removeKey: String
     let onRemove: () -> Void
     let removeGlyph: RemoveGlyph
 
-    public init(name: String, detail: String? = nil, removeKey: String, onRemove: @escaping () -> Void,
+    public init(name: String, detail: String? = nil, truncation: Text.TruncationMode = .tail, removeKey: String, onRemove: @escaping () -> Void,
                 @ViewBuilder removeGlyph: () -> RemoveGlyph) {
         self.name = name
         self.detail = detail
+        self.truncation = truncation
         self.removeKey = removeKey
         self.onRemove = onRemove
         self.removeGlyph = removeGlyph()
@@ -23,13 +25,14 @@ public struct Chip<RemoveGlyph: View>: View {
         HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
             Text(verbatim: name)
                 .lineLimit(1)
-                .truncationMode(.tail)
+                .truncationMode(truncation)
                 .font(.face(Tokens.TextSize.body))
                 .foregroundStyle(appearance.color(\.ink))
             ChipRemove(titleKey: removeKey, action: onRemove) { removeGlyph }
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
         .padding(.trailing, CGFloat(Tokens.Spacing.step4))
+        .frame(minWidth: CGFloat(Tokens.Size.chipMinWidth), alignment: .leading)
         .frame(height: CGFloat(Tokens.Size.chipHeight))
         .ring(Pill(), appearance.color(\.lineStrong))
         .help(Text(verbatim: detail ?? name))
@@ -63,10 +66,15 @@ public struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
         let ink = InkSet.of(inverted)
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             glyph
-            Text(verbatim: name)
-                .lineLimit(1)
-                .truncationMode(.middle)
-            if let size {
+            HStack(spacing: 0) {
+                Text(verbatim: FileName.stem(name))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Text(verbatim: FileName.suffix(name))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            if let size, !size.isEmpty {
                 Text(verbatim: size).foregroundStyle(appearance.color(ink.tertiary))
             }
             if let removeKey, let onRemove {
@@ -77,6 +85,7 @@ public struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
         .foregroundStyle(appearance.color(ink.secondary))
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
         .padding(.trailing, CGFloat(onRemove == nil ? Tokens.Spacing.step8 : Tokens.Spacing.step4))
+        .frame(minWidth: CGFloat(Tokens.Size.chipMinWidth), alignment: .leading)
         .frame(height: CGFloat(Tokens.Size.chipHeight))
         .ring(Pill(), appearance.color(ink.line))
         .help(Text(verbatim: detail ?? name))
@@ -86,6 +95,18 @@ public struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
 extension AttachmentChip where RemoveGlyph == EmptyView {
     public init(name: String, size: String? = nil, detail: String? = nil, inverted: Bool = false, @ViewBuilder glyph: () -> Glyph) {
         self.init(name: name, size: size, detail: detail, inverted: inverted, removeKey: nil, onRemove: nil, glyph: glyph) { EmptyView() }
+    }
+}
+
+public enum FileName {
+    public static func suffix(_ name: String) -> String {
+        guard let dot = name.lastIndex(of: "."), dot != name.startIndex else { return "" }
+        let suffix = name[dot...]
+        return suffix.count > 1 && suffix.count <= Tokens.Count.fileSuffixMax && !suffix.contains(" ") ? String(suffix) : ""
+    }
+
+    public static func stem(_ name: String) -> String {
+        String(name.dropLast(suffix(name).count))
     }
 }
 

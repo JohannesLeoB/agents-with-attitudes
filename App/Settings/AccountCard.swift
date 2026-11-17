@@ -89,11 +89,13 @@ struct ProfileCard: View {
             }
             FieldRow(label: appearance.text("settings.identity.code")) {
                 ValueField(
-                    text: bind(\.code), labelKey: "settings.identity.code",
-                    prompt: Initials.from(profile.name).isEmpty ? appearance.text(SettingsKeys.valueEmpty) : Text(verbatim: Initials.from(profile.name)))
+                    text: Binding(get: { profile.code }, set: { value in state.updateProfile { $0.code = String(value.prefix(Initials.codeLength)) } }),
+                    labelKey: "settings.identity.code",
+                    prompt: Initials.from(profile.name).isEmpty ? appearance.text(SettingsKeys.valueEmpty) : Text(verbatim: Initials.from(profile.name)),
+                    fit: .whole)
             }
             FieldRow(label: appearance.text("settings.identity.phone")) {
-                ValueField(text: bind(\.phone), labelKey: "settings.identity.phone", prompt: appearance.text(SettingsKeys.valueEmpty))
+                ValueField(text: bind(\.phone), labelKey: "settings.identity.phone", prompt: appearance.text(SettingsKeys.valueEmpty), fit: .whole)
             }
             FieldRow(label: appearance.text("settings.identity.birthdays"), line: false) {
                 ToggleSwitch(

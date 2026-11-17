@@ -62,7 +62,7 @@ struct ThreadItemRow: View {
                 }
             }
             if let quote = item.quote {
-                QuoteToggle(label: item.quoteOpen ? appearance.text("mail.quote.hide") : Text(verbatim: appearance.format("mail.quote.show", String(quote.lines)))) {
+                QuoteToggle(label: item.quoteOpen ? appearance.text("mail.quote.hide") : Text(verbatim: appearance.count("mail.quote.show", quote.lines))) {
                     session.inbox.toggleQuote(card.id, message: item.id)
                 }
                 if item.quoteOpen {
@@ -101,15 +101,17 @@ struct ThreadItemRow: View {
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     appearance.text("mail.read.to").font(sheet(Tokens.TextSize.small))
                         .foregroundStyle(appearance.color(\.sheetInkTertiary))
-                    Text(verbatim: recipientsOpen ? appearance.format("mail.read.count", Format.number(people.all.count)) : people.summary)
+                    Text(verbatim: recipientsOpen ? appearance.count("mail.read.count", people.all.count) : people.summary)
                         .font(sheet(Tokens.TextSize.small, .medium))
                         .foregroundStyle(appearance.color(\.sheetInkSecondary))
                         .lineLimit(1)
-                        .truncationMode(.tail)
+                        .truncationMode(people.unnamed && !recipientsOpen ? .middle : .tail)
+                        .layoutPriority(-1)
                     if !recipientsOpen, let more = people.more {
-                        Text(verbatim: appearance.format("mail.read.more", Format.number(more)))
+                        Text(verbatim: appearance.count("mail.read.more", more))
                             .font(sheet(Tokens.TextSize.small))
                             .foregroundStyle(appearance.color(\.sheetInkTertiary))
+                            .fixedSize()
                     }
                 }
             } action: { recipientsOpen.toggle() }
@@ -401,11 +403,12 @@ struct AttachmentRow: View {
                 .frame(width: CGFloat(Tokens.Size.symbolSize), height: CGFloat(Tokens.Size.symbolSize))
                 .overlay(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.notice))
                     .strokeBorder(appearance.color(\.sheetLineStrong), lineWidth: CGFloat(Tokens.Size.hairline)))
-            Text(verbatim: PersonName.middle(row.name, limit: SheetValues.attachmentNameLimit))
-                .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .help(Text(verbatim: row.name))
+            HStack(spacing: 0) {
+                Text(verbatim: FileName.stem(row.name)).lineLimit(1).truncationMode(.tail)
+                Text(verbatim: FileName.suffix(row.name)).lineLimit(1).fixedSize()
+            }
+            .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
+            .help(Text(verbatim: row.name))
             Text(verbatim: row.size)
                 .font(.face(Tokens.TextSize.small))
                 .foregroundStyle(appearance.color(\.sheetInkTertiary))

@@ -24,15 +24,19 @@ struct SettingsCard: View {
                 Text(verbatim: face.title)
                     .designText(size: Tokens.TextSize.body, weight: .medium)
                     .lineLimit(1)
-                    .truncationMode(.tail)
+                    .truncationMode(face.titleTruncation)
+                    .help(face.title)
             } meta: {
-                Text(verbatim: face.meta)
-                    .font(.face(Tokens.TextSize.small))
-                    .foregroundStyle(ink)
-                    .opacity(CardStackEngine.metaOpacity(depth: depth))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                ViewThatFits(in: .horizontal) {
+                    Text(verbatim: face.meta)
+                        .font(.face(Tokens.TextSize.small))
+                        .foregroundStyle(ink)
+                        .opacity(CardStackEngine.metaOpacity(depth: depth))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Spacer(minLength: 0)
+                }
             } trailing: {
                 CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, fills: false) { context.state.close() }
             }

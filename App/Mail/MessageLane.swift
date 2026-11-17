@@ -150,7 +150,7 @@ struct MessageLane: View {
 
     private var unsavedOutbox: some View {
         Notice(kind: .failure, title: appearance.text("mail.notice.outboxUnsaved.title"),
-               text: Text(verbatim: appearance.format("mail.notice.outboxUnsaved.text", Format.number(inbox.outboxUnsaved))),
+               text: Text(verbatim: appearance.count("mail.notice.outboxUnsaved.text", inbox.outboxUnsaved)),
                glyph: { Glyph(.alert) },
                actions: { TextButton(label: appearance.text("mail.draft.saveFailed.retry"), kind: .accent) { inbox.resaveOutbox() } })
             .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
@@ -189,7 +189,7 @@ struct MessageLane: View {
         return ScrollView {
             LazyVStack(spacing: 0) {
                 if !inbox.typed.isEmpty, listed.total > 0 {
-                    SectionHead(text: Text(verbatim: appearance.format("mail.search.results", Format.number(inbox.resultCount(loaded: listed.total)))))
+                    SectionHead(text: Text(verbatim: appearance.count("mail.search.results", inbox.resultCount(loaded: listed.total))))
                 }
                 ForEach(Array(items.prefix(window).enumerated()), id: \.element.id) { index, item in
                     let next = items.indices.contains(index + 1) ? items[index + 1] : nil

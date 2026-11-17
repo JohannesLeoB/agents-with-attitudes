@@ -100,7 +100,7 @@ struct InboxRow: View {
         item.title(appearance)
             .designText(tone.primary, size: Tokens.TextSize.body, weight: item.unread ? .semibold : .medium)
             .lineLimit(1)
-            .truncationMode(.tail)
+            .truncationMode(item.unnamed ? .middle : .tail)
             .help(Text(verbatim: item.address))
     }
 
@@ -115,6 +115,8 @@ struct InboxRow: View {
             }
         }
         .lineLimit(1)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: Raster.line, alignment: .leading)
     }
 
@@ -133,12 +135,13 @@ struct InboxRow: View {
                 appearance.text(state.key).designText(state.needsAttention && !selected ? \.signal : tone.tertiary,
                                                       size: Tokens.TextSize.body, weight: .light)
             } else if let preview = item.preview {
-                Text(verbatim: preview).designText(tone.secondary, size: Tokens.TextSize.body, weight: .light)
+                Text(verbatim: "\u{200E}" + preview).designText(tone.secondary, size: Tokens.TextSize.body, weight: .light)
             } else {
                 appearance.text("mail.row.noText").designText(tone.tertiary, size: Tokens.TextSize.body, weight: .light)
             }
         }
         .lineLimit(SheetValues.previewLines)
+        .multilineTextAlignment(.leading)
         .lineHeight(Tokens.Size.textLine, size: Tokens.TextSize.body)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -146,20 +149,28 @@ struct InboxRow: View {
     @ViewBuilder
     private var chips: some View {
         let shown = Array(item.attachments.prefix(wide ? Tokens.Count.attachmentsWide : Tokens.Count.attachmentsNarrow))
-        let more = item.attachmentTotal - shown.count
         if !shown.isEmpty {
-            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                ForEach(shown) { row in
-                    AttachmentChip(name: PersonName.middle(row.name, limit: SheetValues.attachmentChipNameLimit),
-                                   detail: row.name + " \u{00B7} " + row.size, inverted: selected) { Glyph.small(.doc) }
-                }
-                if more > 0 {
-                    Counter(value: more.formatted(.number.sign(strategy: .always())), tone: tone.tertiary, ringTone: tone.line)
-                        .help(appearance.text("mail.row.moreAttachments"))
-                }
+            ViewThatFits(in: .horizontal) {
+                chipLine(shown)
+                chipLine(Array(shown.prefix(1)))
             }
             .padding(.top, CGFloat(Tokens.Spacing.step8))
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func chipLine(_ rows: [AttachmentEntry]) -> some View {
+        let more = item.attachmentTotal - rows.count
+        return HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+            ForEach(rows) { row in
+                AttachmentChip(name: row.name, detail: row.size.isEmpty ? row.name : row.name + " \u{00B7} " + row.size,
+                               inverted: selected) { Glyph.small(.doc) }
+            }
+            if more > 0 {
+                Counter(value: more.formatted(.number.sign(strategy: .always())), tone: tone.tertiary, ringTone: tone.line)
+                    .help(appearance.text("mail.row.moreAttachments"))
+                    .fixedSize()
+            }
         }
     }
 
@@ -277,7 +288,7 @@ extension RowPresentation {
     }
 
     func tileSubject(_ appearance: Appearance) -> String {
-        subject ?? (draft ? appearance.string("mail.draft.noSubject") : "")
+        subject ?? appearance.string(draft ? "mail.draft.noSubject" : "mail.row.noSubject")
     }
 }
 

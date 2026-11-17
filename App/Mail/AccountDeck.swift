@@ -1,5 +1,6 @@
 import AppKit
 import Chrome
+import Core
 import Design
 import Hub
 import Mail
@@ -28,9 +29,12 @@ struct AccountDeck: View {
     }
 
     private func entry(_ account: Inlet) -> DeckEntry {
-        DeckEntry(id: account.id, mark: .text(account.mailboxInitials), name: account.shownName(settings.display(account.id), appearance: appearance),
-                  help: account.account, alert: inbox.hasUnread(account.id), alertHint: appearance.string("mail.row.unread"),
-                  menuTitle: appearance.string("settings.account.show"))
+        let name = account.shownName(settings.display(account.id), appearance: appearance)
+        let failure: Hint? = if case .failed(let hint) = account.state { hint } else { nil }
+        return DeckEntry(id: account.id, mark: .text(Initials.from(name)), name: name, help: account.account,
+                         alert: failure != nil || inbox.hasUnread(account.id),
+                         alertHint: failure.map { appearance.string($0.text) } ?? appearance.string("mail.row.unread"),
+                         menuTitle: appearance.string("settings.account.show"))
     }
 
     private func toggleHelp(_ open: Bool, _ waiting: [DeckEntry]) -> String {

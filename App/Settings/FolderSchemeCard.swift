@@ -19,15 +19,15 @@ struct FolderSchemeCard: View {
             BlockNote(text: appearance.text("projects.folder.scheme.note"))
             FieldRow(label: appearance.text("projects.folder.pattern"), sub: appearance.text("projects.folder.pattern.sub")) {
                 ValueField(text: $folders.scheme.rootPattern, labelKey: "projects.folder.pattern",
-                           prompt: appearance.text("projects.folder.pattern.prompt"), onEnd: save)
+                           prompt: appearance.text("projects.folder.pattern.prompt"), fit: .middle, onEnd: save)
             }
             FieldRow(label: appearance.text("projects.folder.facts"), sub: appearance.text("projects.folder.facts.sub")) {
                 ValueField(text: $folders.scheme.factsFile, labelKey: "projects.folder.facts", prompt: Text(verbatim: FolderScheme.factsFileDefault),
-                           onEnd: save)
+                           fit: .middle, onEnd: save)
             }
             FieldRow(label: appearance.text("projects.folder.leads"), sub: appearance.text("projects.folder.leads.sub"), line: false) {
                 ValueField(text: $folders.scheme.leadFolder, labelKey: "projects.folder.leads", prompt: Text(verbatim: FolderScheme.leadFolderDefault),
-                           onEnd: save)
+                           fit: .middle, onEnd: save)
             }
             BlockHead(key: "projects.folder.tree")
             if folders.lines.isEmpty {
@@ -139,7 +139,7 @@ struct FolderRolesCard: View {
             if dangling {
                 Glyph(.alert).foregroundStyle(appearance.color(\.signal))
             }
-            ChoiceButton(label: label) {
+            ChoiceButton(label: label, truncation: .middle) {
                 [.row(MenuItem(id: "none", label: appearance.text("projects.role.none"), check: current == nil ? check : nil) {
                     done(folders.assign(role, to: nil))
                 })]
@@ -182,7 +182,7 @@ struct SchemeFolderEditor: View {
 
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Color.clear.frame(width: CGFloat(Tokens.Size.indentStep * Double(line.level)), height: 0)
+            Color.clear.frame(width: CGFloat(Tokens.Size.indentStep * Double(min(line.level, Tokens.Count.treeIndentMax))), height: 0)
             Glyph(.folder, size: Tokens.Spacing.step16)
                 .foregroundStyle(appearance.color(\.inkSecondary))
             TextField(text: $name) { appearance.text("projects.folder.name") }
@@ -193,14 +193,18 @@ struct SchemeFolderEditor: View {
                 .autocorrectionDisabled()
                 .onSubmit { commit() }
                 .onChange(of: focused) { _, now in if !now { commit() } }
-            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-                small("projects.folder.child", .plus) { done(folders.add(under: line.folder.id, name: appearance.string("projects.folder.newName"))) }
-                small("projects.folder.outdent", .reply) { done(folders.outdent(line.folder.id)) }
-                small("projects.folder.indent", .forward) { done(folders.indent(line.folder.id)) }
-                small("projects.folder.remove", .trash) { done(folders.remove(line.folder.id)) }
+        }
+        .overlay(alignment: .trailing) {
+            if hovering || focused {
+                HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+                    small("projects.folder.child", .plus) { done(folders.add(under: line.folder.id, name: appearance.string("projects.folder.newName"))) }
+                    small("projects.folder.outdent", .reply) { done(folders.outdent(line.folder.id)) }
+                    small("projects.folder.indent", .forward) { done(folders.indent(line.folder.id)) }
+                    small("projects.folder.remove", .trash) { done(folders.remove(line.folder.id)) }
+                }
+                .padding(.leading, CGFloat(Tokens.Spacing.step8))
+                .background(appearance.color(\.lane))
             }
-            .opacity(hovering || focused ? 1 : 0)
-            .allowsHitTesting(hovering || focused)
         }
         .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
         .frame(height: CGFloat(Tokens.Spacing.step28))

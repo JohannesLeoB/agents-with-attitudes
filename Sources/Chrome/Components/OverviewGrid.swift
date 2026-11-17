@@ -22,8 +22,10 @@ public struct OverviewEntry: Identifiable {
     public let id: String
     let mark: MarkFace
     let headline: Text
+    let headlineTruncation: Text.TruncationMode
     let meta: Text?
     let highlighted: Bool
+    let signal: Bool
     let body: String
     let preview: String
     let badge: Text?
@@ -32,13 +34,16 @@ public struct OverviewEntry: Identifiable {
     let commands: [OverviewCommand]
     let choose: () -> Void
 
-    public init(id: String, mark: MarkFace, headline: Text, meta: Text?, highlighted: Bool, body: String, preview: String, badge: Text? = nil,
-                current: Bool, close: (() -> Void)? = nil, commands: [OverviewCommand] = [], choose: @escaping () -> Void) {
+    public init(id: String, mark: MarkFace, headline: Text, headlineTruncation: Text.TruncationMode = .tail, meta: Text?, highlighted: Bool,
+                signal: Bool = false, body: String, preview: String, badge: Text? = nil, current: Bool, close: (() -> Void)? = nil, commands: [OverviewCommand] = [],
+                choose: @escaping () -> Void) {
         self.id = id
         self.mark = mark
         self.headline = headline
+        self.headlineTruncation = headlineTruncation
         self.meta = meta
         self.highlighted = highlighted
+        self.signal = signal
         self.body = body
         self.preview = preview
         self.badge = badge
@@ -196,14 +201,17 @@ public struct OverviewTile: View {
         .accessibilityAction { entry.choose() }
     }
 
+    private var dotTone: KeyPath<Colors, ColorValue> { entry.signal ? \.signal : \.ink }
+
     private var head: some View {
         let ink = appearance.color(\.ink)
-        return CardHeader(front: false, ink: ink, inset: Raster.rowInset, dot: entry.highlighted ? AlertDot(tone: \.ink, backdrop: \.well) : nil) {
+        return CardHeader(front: false, ink: ink, inset: Raster.rowInset, dot: entry.highlighted ? AlertDot(tone: dotTone, backdrop: \.well) : nil) {
             MarkFaceView(face: entry.mark)
         } title: {
-            entry.headline.designText(size: Tokens.TextSize.body, weight: .medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+            entry.headline.designText(size: Tokens.TextSize.body, weight: .medium).lineLimit(1).truncationMode(entry.headlineTruncation)
+                .frame(maxWidth: .infinity, alignment: .leading)
         } meta: {
-            entry.meta?.designText(\.inkTertiary, size: Tokens.TextSize.small).monospacedDigit().lineLimit(1).fixedSize()
+            entry.meta?.designText(entry.signal ? \.signal : \.inkTertiary, size: Tokens.TextSize.small).monospacedDigit().lineLimit(1).fixedSize()
         } trailing: {
             if let close = entry.close {
                 CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, pressed: false, action: close)
@@ -215,15 +223,16 @@ public struct OverviewTile: View {
         let ink = appearance.color(\.ink)
         return HStack(spacing: Raster.gap) {
             Mark(ink: ink) { MarkFaceView(face: entry.mark) }
-                .overlay(alignment: .topTrailing) { if entry.highlighted { AlertDot(tone: \.ink, backdrop: \.well) } }
+                .overlay(alignment: .topTrailing) { if entry.highlighted { AlertDot(tone: dotTone, backdrop: \.well) } }
                 .padding(.trailing, Raster.markGap - Raster.gap)
             VStack(alignment: .leading, spacing: 0) {
                 entry.headline
                     .designText(size: Tokens.TextSize.body, weight: .medium)
                     .lineLimit(SheetValues.overviewTitleLines)
+                    .truncationMode(entry.headlineTruncation)
                     .fixedSize(horizontal: false, vertical: true)
                 entry.meta?
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(entry.signal ? \.signal : \.inkTertiary, size: Tokens.TextSize.small)
                     .monospacedDigit()
                     .lineLimit(1)
             }

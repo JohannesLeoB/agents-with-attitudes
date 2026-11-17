@@ -91,7 +91,7 @@ public struct OpenMessage: Identifiable, Equatable, Sendable {
     }
 
     public var attachmentEntries: [AttachmentEntry] {
-        attachments.map { AttachmentEntry(id: $0.id, name: $0.filename, size: Format.bytes($0.sizeBytes)) }
+        attachments.map { AttachmentEntry(id: $0.id, name: $0.filename, size: $0.sizeBytes > 0 ? Format.bytes($0.sizeBytes) : "") }
     }
 
     public var hasConversation: Bool { conversation.count > 1 }
@@ -104,6 +104,7 @@ public struct RowPresentation: Identifiable, Equatable, Sendable {
     public let initials: String
     public let sender: String
     public let address: String
+    public let unnamed: Bool
     public let outgoing: Bool
     public let draft: Bool
     public let unread: Bool

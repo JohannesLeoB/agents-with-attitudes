@@ -28,6 +28,8 @@ public enum Tokens {
         public static let blobEyeGap = 4.0
         public static let suggestionRowHeight = 44.0
         public static let chipHeight = 24.0
+        public static let chipMinWidth = 72.0
+        public static let cardMetaMinWidth = 80.0
         public static let overviewTileHeightSmall = 144.0
         public static let overviewTileHeightMedium = 176.0
         public static let overviewTileHeightLarge = 248.0
@@ -323,6 +325,9 @@ public enum Tokens {
         public static let attachmentsNarrow = 2
         public static let attachmentsWide = 3
         public static let stackHeads = 3
+        public static let deckScrollAfter = 5
+        public static let fileSuffixMax = 6
+        public static let treeIndentMax = 3
         public static let menuStaggerMax = 14
         public static let projectFilesMax = 8
         public static let chatDocumentByteLimit = 20000000

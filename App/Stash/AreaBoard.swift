@@ -13,6 +13,7 @@ final class AreaBoard {
     @ObservationIgnored let store: AreaStore
     private(set) var records: [AreaRecord]
     private(set) var shelves: [String: StashShelf]
+    private(set) var packs: [PackInfo]
     @ObservationIgnored var changed: () -> Void = {}
     @ObservationIgnored var configure: (StashShelf) -> Void = { _ in } {
         didSet { for shelf in shelves.values { configure(shelf) } }
@@ -28,6 +29,12 @@ final class AreaBoard {
         }
         self.records = records
         self.shelves = shelves
+        packs = StashShelf.installed()
+    }
+
+    func refreshPacks() {
+        packs = StashShelf.installed()
+        for shelf in shelves.values { shelf.refreshPacks() }
     }
 
     var ids: [String] {

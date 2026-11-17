@@ -126,7 +126,7 @@ struct AirtablePickSheet: View {
                 }
             }
             FieldRow(label: appearance.text("stash.airtable.space.id"), sub: appearance.text("stash.airtable.space.id.sub")) {
-                ValueField(text: $spaceID, labelKey: "stash.airtable.space.id", prompt: Text(verbatim: "app\u{2026}")) {
+                ValueField(text: $spaceID, labelKey: "stash.airtable.space.id", prompt: Text(verbatim: "app\u{2026}"), fit: .middle) {
                     Task { await loadSheets() }
                 }
             }

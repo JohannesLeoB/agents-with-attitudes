@@ -163,11 +163,21 @@ struct FolderLane: View {
                 SectionHead(text: appearance.text("mail.lane.labels"))
             }
             ForEach(rows) { row in
-                LaneRow(glyph: row.glyph, label: Text(verbatim: row.folder.name), selected: row.selected, count: nil) {
+                LaneRow(glyph: row.glyph, label: labelName(row, among: rows), selected: row.selected, count: nil) {
                     Task { await inbox.selectFolder(row.folder.id) }
                 }
             }
         }
+    }
+
+    private func labelName(_ row: FolderEntry, among rows: [FolderEntry]) -> Text {
+        let name = Text(verbatim: row.folder.name)
+        guard rows.filter({ $0.folder.name == row.folder.name }).count > 1 else { return name }
+        let separator: Character = row.folder.id.contains("/") ? "/" : "."
+        guard let parent = row.folder.id.split(separator: separator).dropLast().last else { return name }
+        var quiet = AttributedString(" \u{00B7} " + parent)
+        quiet.foregroundColor = appearance.color(row.selected ? \.onInverseSecondary : \.inkTertiary)
+        return Text(AttributedString(row.folder.name) + quiet)
     }
 
     private func name(_ row: FolderEntry) -> Text {

@@ -48,11 +48,7 @@ public struct Appearance: Equatable, Sendable {
         ease(timing.duration, timing.easing, delay: timing.delay)
     }
 
-    public var locale: Locale {
-        guard let language = bundle.preferredLocalizations.first else { return .current }
-        let chosen = Locale(identifier: language)
-        return Locale.current.language.languageCode == chosen.language.languageCode ? .current : chosen
-    }
+    public var locale: Locale { Format.locale(of: bundle) }
 
     public func text(_ key: String) -> Text {
         Text(LocalizedStringKey(key), bundle: bundle)
@@ -68,6 +64,11 @@ public struct Appearance: Equatable, Sendable {
 
     public func format(_ key: String, arguments: [String]) -> String {
         PlaceholderEngine.fill(string(key), arguments)
+    }
+
+    public func count(_ key: String, _ number: Int, _ arguments: String...) -> String {
+        let counted = String(format: bundle.localizedString(forKey: key, value: nil, table: nil), locale: locale, number)
+        return PlaceholderEngine.fill(counted, arguments)
     }
 }
 

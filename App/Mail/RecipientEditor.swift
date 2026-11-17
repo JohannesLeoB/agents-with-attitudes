@@ -38,14 +38,17 @@ struct RecipientEditor: View {
                     summaryOrChips
                 } else {
                     Disclosure(open: true, help: appearance.string("mail.read.less")) {
-                        SmallText(text: Text(verbatim: appearance.format("mail.read.count", Format.number(people.count))))
+                        SmallText(text: Text(verbatim: appearance.count("mail.read.count", people.count)))
                     } action: { expanded = false }
                     Spacer(minLength: 0)
                 }
                 if field == .to {
                     SymbolButton(help: appearance.string("mail.compose.copy"), glyph: .people, selected: showCopy, hover: .none) { showCopy.toggle() }
+                        .fixedSize()
+                        .layoutPriority(1)
                 }
             }
+            .padding(.vertical, inline && !people.isEmpty ? CGFloat(Tokens.Spacing.step8) : 0)
             .padding(.leading, CGFloat(Tokens.Size.edge))
             .padding(.trailing, CGFloat(Tokens.Spacing.step8))
             .frame(minHeight: CGFloat(Tokens.Spacing.step44))
@@ -59,18 +62,22 @@ struct RecipientEditor: View {
     @ViewBuilder
     private var summaryOrChips: some View {
         if inline {
-            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+            ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
                 ForEach(people) { person in
-                    Chip(name: person.chipLabel, detail: person.address, removeKey: "mail.compose.remove",
+                    Chip(name: person.label, detail: person.address, truncation: person.name.isEmpty ? .middle : .tail, removeKey: "mail.compose.remove",
                          onRemove: { inbox.removeRecipient(card.id, field, at: person.id) }, removeGlyph: { Glyph.tiny(.close) })
                 }
                 inputField
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             Disclosure(open: false, help: appearance.format("mail.compose.showAll", Format.number(people.count))) {
                 Text(verbatim: people.first?.first ?? "")
                     .designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
-                SmallText(text: Text(verbatim: appearance.format("mail.read.more", Format.number(people.count - 1))))
+                    .truncationMode(people.first?.name.isEmpty == true ? .middle : .tail)
+                    .layoutPriority(-1)
+                SmallText(text: Text(verbatim: appearance.count("mail.read.more", people.count - 1)))
+                    .fixedSize()
             } action: { expanded = true }
             Spacer(minLength: 0)
         }
@@ -80,7 +87,7 @@ struct RecipientEditor: View {
         TextField(text: $input, prompt: placeholder) { label }
             .textFieldStyle(.plain)
             .designText(rejected ? \.signal : \.ink, size: Tokens.TextSize.body)
-            .frame(minWidth: CGFloat(Tokens.Size.recipientInputMinWidth))
+            .frame(minWidth: CGFloat(Tokens.Size.recipientInputMinWidth), minHeight: CGFloat(Tokens.Size.chipHeight))
             .padding(.leading, CGFloat(Tokens.Spacing.step4))
             .autocorrectionDisabled()
             .focused($focused)
@@ -209,9 +216,10 @@ struct RecipientRow<Trailing: View>: View {
                 if initials.isEmpty { Glyph.small(.person) } else { Text(verbatim: initials) }
             }
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: title).designText().lineLimit(1).frame(height: CGFloat(SheetValues.conversationLine))
+                Text(verbatim: title).designText().lineLimit(1).truncationMode(detail.isEmpty ? .middle : .tail)
+                    .frame(height: CGFloat(SheetValues.conversationLine))
                 if !detail.isEmpty {
-                    Text(verbatim: detail).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
+                    Text(verbatim: detail).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1).truncationMode(.middle)
                         .frame(height: CGFloat(SheetValues.conversationLine))
                 }
             }
@@ -251,9 +259,10 @@ struct SuggestionRow: View {
                     if item.initials.isEmpty { Glyph.small(.person) } else { Text(verbatim: item.initials) }
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: item.name.isEmpty ? item.shown : item.name).designText().lineLimit(1)
+                    Text(verbatim: item.name.isEmpty ? item.address : item.name).designText().lineLimit(1)
+                        .truncationMode(item.name.isEmpty ? .middle : .tail)
                         .frame(height: CGFloat(SheetValues.conversationLine))
-                    Text(verbatim: item.shown).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
+                    Text(verbatim: item.address).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1).truncationMode(.middle)
                         .frame(height: CGFloat(SheetValues.conversationLine))
                 }
                 Spacer(minLength: 0)
@@ -290,14 +299,16 @@ struct RecipientDetail: View {
                 .frame(width: CGFloat(Tokens.Spacing.step40), alignment: .leading)
                 Disclosure(open: open, help: appearance.string(open ? "mail.read.less" : "mail.read.all")) {
                     if open {
-                        SmallText(text: Text(verbatim: appearance.format("mail.read.count", Format.number(people.all.count))))
+                        SmallText(text: Text(verbatim: appearance.count("mail.read.count", people.all.count)))
                     } else {
                         Text(verbatim: people.summary)
                             .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
                             .lineLimit(1)
-                            .truncationMode(.tail)
+                            .truncationMode(people.unnamed ? .middle : .tail)
+                            .layoutPriority(-1)
                         if let more = people.more {
-                            SmallText(text: Text(verbatim: appearance.format("mail.read.more", Format.number(more))))
+                            SmallText(text: Text(verbatim: appearance.count("mail.read.more", more)))
+                                .fixedSize()
                         }
                     }
                 } action: { toggle() }

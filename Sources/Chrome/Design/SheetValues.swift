@@ -57,15 +57,11 @@ public enum SheetValues {
     public static let quarterTurn = 90.0
     public static let orbCount = 3
     public static let previewLines = 2
-    public static let attachmentChipNameLimit = 26
-    public static let attachmentNameLimit = 34
     public static let listWindow = 60
     public static let tilesBreakpoint = 320.0
     public static let listWindowStep = 120
     public static let listLoadAhead = 1200.0
     public static let conversationLine = 16.0
-    public static let cardTitleLimit = 34
-    public static let cardAddressLimit = 36
     public static let hintTick = 0.1
     public static let linkFieldWidth = 240.0
     public static let deckLift = 0.32

@@ -114,8 +114,7 @@ enum RecipientEngine {
     static func summary(_ people: [Participant]) -> String {
         guard let first = people.first else { return "" }
         if people.count > NameLimit.recipientsInline { return first.first }
-        return people.map { $0.name.isEmpty ? PersonName.middle($0.address, limit: NameLimit.summary) : $0.name }
-            .joined(separator: ", ")
+        return people.map(\.label).joined(separator: ", ")
     }
 }
 
@@ -148,18 +147,8 @@ enum SenderEngine {
 }
 
 public enum PersonName {
-    private static let ellipsis = "\u{2026}"
-
     public static func initials(_ name: String) -> String {
         Initials.from(name)
-    }
-
-    public static func middle(_ text: String, limit: Int) -> String {
-        let letters = Array(text)
-        guard letters.count > limit else { return text }
-        let head = Int((Double(limit - 1) * NameLimit.middleHead).rounded(.up))
-        let tail = limit - 1 - head
-        return String(letters.prefix(head)) + ellipsis + String(letters.suffix(tail))
     }
 
     static func display(_ raw: String) -> (name: String, address: String) {
@@ -175,13 +164,5 @@ public enum PersonName {
 }
 
 public enum NameLimit {
-    static let person = 40
-    static let chip = 30
-    static let summary = 30
-    static let sender = 40
-    static let middleHead = 0.55
-    static let personAddress = 44
-    static let firstName = 24
-    static let suggestionAddress = 40
     public static let recipientsInline = 2
 }

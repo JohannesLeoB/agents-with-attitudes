@@ -73,7 +73,7 @@ struct ProjectCreateCard: View {
                 ValueField(text: $title, labelKey: "projects.new.title", prompt: appearance.text("projects.new.title.prompt"))
             }
             FieldRow(label: appearance.text("projects.new.code"), line: false) {
-                ValueField(text: $code, labelKey: "projects.new.code", prompt: appearance.text("projects.new.code.prompt"))
+                ValueField(text: $code, labelKey: "projects.new.code", prompt: appearance.text("projects.new.code.prompt"), fit: .whole)
             }
             switch proposal {
             case .success(let next):

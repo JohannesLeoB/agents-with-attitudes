@@ -1917,6 +1917,10 @@
    "de": "Tokens in diesem Monat",
    "en": "Tokens this month"
   },
+  "settings.usage.tokens.empty": {
+   "de": "Noch keine",
+   "en": "None yet"
+  },
   "settings.usage.tokens.value": {
    "de": "Eingabe {1} · Ausgabe {2}",
    "en": "Input {1} · Output {2}"

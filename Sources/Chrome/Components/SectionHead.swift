@@ -5,11 +5,13 @@ public struct SectionHead<Accessory: View>: View {
     @Environment(\.appearance) private var appearance
     let text: Text
     let detail: Text?
+    let truncation: Text.TruncationMode
     let accessory: Accessory
 
-    public init(text: Text, detail: Text? = nil, @ViewBuilder accessory: () -> Accessory) {
+    public init(text: Text, detail: Text? = nil, truncation: Text.TruncationMode = .tail, @ViewBuilder accessory: () -> Accessory) {
         self.text = text
         self.detail = detail
+        self.truncation = truncation
         self.accessory = accessory()
     }
 
@@ -18,6 +20,8 @@ public struct SectionHead<Accessory: View>: View {
             text
                 .designText(\.inkTertiary, size: Tokens.TextSize.small)
                 .lineLimit(1)
+                .truncationMode(truncation)
+                .help(truncation == .middle ? text : Text(verbatim: ""))
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let detail {
                 detail
@@ -36,7 +40,7 @@ public struct SectionHead<Accessory: View>: View {
 }
 
 extension SectionHead where Accessory == EmptyView {
-    public init(text: Text, detail: Text? = nil) {
-        self.init(text: text, detail: detail) { EmptyView() }
+    public init(text: Text, detail: Text? = nil, truncation: Text.TruncationMode = .tail) {
+        self.init(text: text, detail: detail, truncation: truncation) { EmptyView() }
     }
 }

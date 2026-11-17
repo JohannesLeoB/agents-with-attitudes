@@ -149,7 +149,7 @@ struct DraftEditor: View {
         ScrollView(.horizontal) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 ForEach(Array(card.draft.attachments.enumerated()), id: \.offset) { index, item in
-                    AttachmentChip(name: PersonName.middle(item.filename, limit: SheetValues.attachmentNameLimit), size: item.humanSize,
+                    AttachmentChip(name: item.filename, size: item.humanSize,
                                    detail: item.filename, removeKey: "mail.compose.remove",
                                    onRemove: { inbox.removeAttachment(card.id, at: index) }, glyph: { Glyph.small(.doc) },
                                    removeGlyph: { Glyph.tiny(.close) })
@@ -182,10 +182,16 @@ struct FromButton: View {
         AddressButton(capsule: true, action: open) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 if name.isEmpty {
-                    Text(verbatim: address).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
+                    Text(verbatim: address).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1).truncationMode(.middle)
                 } else {
-                    Text(verbatim: name).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1).layoutPriority(1)
-                    Text(verbatim: address).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1).truncationMode(.tail)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                            Text(verbatim: name).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1).fixedSize()
+                            Text(verbatim: address).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1).truncationMode(.middle)
+                        }
+                        Text(verbatim: name).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
+                    }
+                    .help(Text(verbatim: address))
                 }
                 Glyph.small(.chevron).foregroundStyle(appearance.color(\.inkTertiary))
             }

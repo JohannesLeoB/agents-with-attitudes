@@ -37,18 +37,23 @@ struct MessageCard: View {
 }
 
 struct MessageDetail: View {
+    @Environment(\.appearance) private var appearance
     let session: AppSession
     let card: OpenMessage
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: 0) {
-                    RecipientDetail(session: session, card: card)
-                    SheetDetail(session: session, card: card)
-                }
+                SheetDetail(session: session, card: card)
             }
             .scrollIndicators(.automatic)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    RecipientDetail(session: session, card: card)
+                    SheetHead(card: card)
+                }
+                .background(appearance.color(\.lane))
+            }
             .task(id: card.id) {
                 if !card.summary.threadID.isEmpty, card.conversation.isEmpty { await session.inbox.loadThreadTexts(card.id) }
                 reveal(proxy)
@@ -129,11 +134,10 @@ extension MessageCard {
         @ViewBuilder
         private var titleView: some View {
             if case .message = ref, let party {
-                let name = party.name.isEmpty ? PersonName.middle(party.address, limit: SheetValues.cardTitleLimit) : party.name
-                Text(verbatim: name)
+                Text(verbatim: party.name.isEmpty ? party.address : party.name)
                     .designText(size: Tokens.TextSize.body, weight: .medium)
                     .lineLimit(1)
-                    .truncationMode(.tail)
+                    .truncationMode(party.name.isEmpty ? .middle : .tail)
                     .help(Text(verbatim: front ? party.address : ""))
                     .background(AnchorMarker(box: titleAnchor))
                     .onTapGesture { if front { personMenu(party: party) } }
@@ -147,7 +151,7 @@ extension MessageCard {
                 }
                 .designText(size: Tokens.TextSize.body, weight: .medium)
                 .lineLimit(1)
-                .truncationMode(.tail)
+                .truncationMode(draftPeople.first?.name.isEmpty == true ? .middle : .tail)
             }
         }
 
@@ -159,11 +163,17 @@ extension MessageCard {
         @ViewBuilder
         private var metaView: some View {
             if case .message(let id) = ref, let card = inbox.card(id), let party {
-                if front {
-                    Text(verbatim: party.name.isEmpty ? "" : PersonName.middle(party.address, limit: SheetValues.cardAddressLimit))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                if front && party.name.isEmpty {
+                    Spacer(minLength: 0)
+                } else if front {
+                    ViewThatFits(in: .horizontal) {
+                        Text(verbatim: party.address)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .frame(minWidth: CGFloat(Tokens.Size.cardMetaMinWidth), idealWidth: CGFloat(Tokens.Size.cardMetaMinWidth),
+                                   maxWidth: .infinity, alignment: .leading)
+                        Spacer(minLength: 0)
+                    }
                 } else {
                     Spacer(minLength: 0)
                     MessageDate.text(DateLabel.of(card.summary.receivedAt, now: inbox.now), draft: false, appearance: appearance)
@@ -175,20 +185,23 @@ extension MessageCard {
                 let more = max(0, draftPeople.count - 1)
                 if !front && more > 0 {
                     Spacer(minLength: 0)
-                    Text(verbatim: appearance.format("mail.read.more", Format.number(more)))
+                    Text(verbatim: appearance.count("mail.read.more", more))
                         .lineLimit(1)
+                        .fixedSize()
+                        .layoutPriority(2)
+                } else if front, let status = card.status {
+                    appearance.text(status.key)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .layoutPriority(2)
+                    Spacer(minLength: 0)
                 } else {
-                    draftMeta(card)
+                    Text(verbatim: card.draft.subject)
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-        }
-
-        private func draftMeta(_ card: OpenDraft) -> Text {
-            guard front else { return Text(verbatim: card.draft.subject) }
-            return card.status.map { appearance.text($0.key) } ?? Text(verbatim: card.draft.subject)
         }
     }
 }

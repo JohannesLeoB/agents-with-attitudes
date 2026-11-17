@@ -52,7 +52,7 @@ struct SettingsDetail: View {
         case .account: AccountCard(context: context)
         case .companyData:
             CompanyCard(state: context.state)
-                .onAppear { for shelf in context.areas.shelves.values { shelf.refreshPacks() } }
+                .onAppear { context.areas.refreshPacks() }
         case .contacts: ContactCard(context: context)
         case .newMailAccount: MailAccountSetupCard(context: context)
         case .allMailboxes: AllMailboxesCard(context: context)
@@ -115,7 +115,7 @@ struct CompanyCard: View {
                 FieldRow(label: appearance.text(entry.key), line: entry != CompanyEntry.allCases.last) {
                     ValueField(
                         text: Binding(get: { state.company[entry.rawValue] ?? "" }, set: { state.setCompany(entry, $0) }),
-                        labelKey: entry.key, prompt: appearance.text(entry.promptKey))
+                        labelKey: entry.key, prompt: appearance.text(entry.promptKey), fit: entry.fit)
                 }
             }
             BlockHead(key: "settings.imprint.head")
@@ -249,6 +249,16 @@ struct ChoiceRow<Choice: Hashable>: View {
     }
 }
 
+extension CompanyEntry {
+    var fit: TextFit {
+        switch self {
+        case .name, .address: .wrap
+        case .phone: .whole
+        case .web, .mail: .middle
+        }
+    }
+}
+
 extension AppearanceChoice {
     var scheme: ColorScheme? {
         switch self {
@@ -283,7 +293,7 @@ struct ContactCard: View {
                 BlockHead(key: "settings.contacts.sources")
                 ForEach(Array(sources.enumerated()), id: \.element.id) { index, source in
                     FieldRow(label: appearance.text(source.kind.key),
-                                sub: source.account.isEmpty ? nil : Text(verbatim: source.account), line: index < sources.count - 1) {
+                             sub: source.account.isEmpty ? nil : Text(verbatim: source.account), line: index < sources.count - 1, subFit: .middle) {
                         ToggleSwitch(isOn: Binding(get: { directory.isOn(source.id) }, set: { turn(source, $0) }), labelKey: source.kind.key)
                     }
                 }
@@ -297,7 +307,7 @@ struct ContactCard: View {
                     }
                     FieldRow(label: appearance.text("settings.contacts.address")) {
                         ValueField(text: Binding(get: { contact.address }, set: { contacts.edit(contact.id, address: $0) }),
-                                   labelKey: "settings.contacts.address")
+                                   labelKey: "settings.contacts.address", fit: .middle)
                     }
                     FieldRow(label: Text(verbatim: "")) {
                         TextButton(label: appearance.text("settings.contacts.done"), kind: .accent) { contacts.editing = nil }
@@ -305,7 +315,8 @@ struct ContactCard: View {
                     }
                 } else {
                     FieldRow(label: contact.name.isEmpty ? appearance.text("settings.contacts.unnamed") : Text(verbatim: contact.name),
-                                sub: contact.address.isEmpty ? appearance.text("settings.contacts.noAddress") : Text(verbatim: contact.address)) {
+                             sub: contact.address.isEmpty ? appearance.text("settings.contacts.noAddress") : Text(verbatim: contact.address),
+                             subFit: .middle) {
                         TextButton(label: appearance.text("settings.contacts.edit")) { contacts.editing = contact.id }
                     }
                 }
@@ -314,7 +325,7 @@ struct ContactCard: View {
                 BlockNote(text: appearance.text("settings.contacts.suggested"))
                 ForEach(Array(suggested.enumerated()), id: \.element.id) { index, item in
                     FieldRow(label: Text(verbatim: item.name.isEmpty ? item.address : item.name), sub: Text(verbatim: item.address),
-                                line: index < suggested.count - 1) {
+                             line: index < suggested.count - 1, labelFit: item.name.isEmpty ? .middle : .wrap, subFit: .middle) {
                         TextButton(label: appearance.text("settings.contacts.keep")) { notify(context.inbox.saveContact(item)) }
                     }
                 }

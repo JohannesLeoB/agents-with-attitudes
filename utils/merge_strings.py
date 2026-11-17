@@ -11,13 +11,15 @@ OUTPUT = os.path.join(RESOURCES, "Localizable.xcstrings")
 LANGUAGE = "de"
 LANGUAGES = ("de", "en")
 BODY = r'[a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9_]+)+'
-CALL = re.compile(r'(?:\b(?:string|text|format|key|LocalizedStringKey|LocalizationValue)\(\s*|\b(?:title|label|action|text|hint|message|help|placeholder)Key\s*[:=]\s*)"(%s)"' % BODY)
+CALL = re.compile(r'(?:\b(?:string|text|format|count|key|LocalizedStringKey|LocalizationValue)\(\s*|\b(?:title|label|action|text|hint|message|help|placeholder)Key\s*[:=]\s*)"(%s)"' % BODY)
 BRANCH = re.compile(r'\?\s*"(%s)"\s*:\s*"(%s)"' % (BODY, BODY))
 CODE_DIRS = ("App", "Sources")
 LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 
 
 def unit(value):
+    if isinstance(value, dict):
+        return {"variations": {"plural": {form: {"stringUnit": {"state": "translated", "value": text}} for form, text in value.items()}}}
     return {"stringUnit": {"state": "translated", "value": value}}
 
 
@@ -26,7 +28,11 @@ def entry(texts):
 
 
 def value_of(item, language=LANGUAGE):
-    return item.get("localizations", {}).get(language, {}).get("stringUnit", {}).get("value")
+    localization = item.get("localizations", {}).get(language, {})
+    plural = localization.get("variations", {}).get("plural")
+    if plural is not None:
+        return {form: variant.get("stringUnit", {}).get("value") for form, variant in plural.items()}
+    return localization.get("stringUnit", {}).get("value")
 
 
 def read_catalog(path):

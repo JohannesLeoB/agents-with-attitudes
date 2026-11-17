@@ -486,7 +486,9 @@ enum PreviewEngine {
             if trimmed == "--" || trimmed == "\u{2014}" || dividers.contains(where: lower.hasPrefix) || sendLines.contains(where: lower.hasPrefix) { break }
             kept.append(trimmed)
         }
-        var flat = ownText(broken(kept.joined(separator: "\n")))
+        let lines = broken(kept.joined(separator: "\n"))
+        var flat = ownText(lines)
+        if flat.allSatisfy(\.isWhitespace) { flat = unquoted(lines) }
         if let regex = quoteRuns {
             flat = regex.stringByReplacingMatches(in: flat, range: NSRange(flat.startIndex..., in: flat), withTemplate: " ")
         }
@@ -535,10 +537,22 @@ enum PreviewEngine {
 
     private static func after(_ quote: String) -> String {
         let lines = quote.components(separatedBy: "\n").dropFirst()
-        let tail = lines.drop { line in
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            return trimmed.isEmpty || trimmed.hasPrefix(">") || trimmed.hasPrefix("\u{203A}")
-        }
+        let tail = lines.drop(while: quoted)
+        if tail.isEmpty, lines.count == 1, let line = lines.first, quoted(line) { return afterSentence(line) }
         return tail.joined(separator: "\n")
+    }
+
+    private static func quoted(_ line: String) -> Bool {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        return trimmed.isEmpty || trimmed.hasPrefix(">") || trimmed.hasPrefix("\u{203A}")
+    }
+
+    private static func afterSentence(_ line: String) -> String {
+        guard let end = line.range(of: #"[.?!\u{2026}]\s+"#, options: .regularExpression) else { return "" }
+        return String(line[end.upperBound...])
+    }
+
+    private static func unquoted(_ text: String) -> String {
+        text.components(separatedBy: "\n").filter { !Quoting.isAttribution($0) }.joined(separator: " ")
     }
 }
