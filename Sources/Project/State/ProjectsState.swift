@@ -86,7 +86,7 @@ public final class ProjectsState {
     }
 
     public func sort(by sort: ProjectSort) {
-        if sort == .manual, order.sort != .manual { keep(ProjectListEngine.sorted(projects, by: order.sort, manual: manual).map(\.id)) }
+        if sort == .manual, order.sort != .manual, manual.isEmpty { keep(ProjectListEngine.sorted(projects, by: order.sort, manual: manual).map(\.id)) }
         order.sort = sort
     }
 
