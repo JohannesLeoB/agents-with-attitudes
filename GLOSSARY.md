@@ -107,7 +107,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Werkstatt, Werkstatt-Faktor | Tischlerei, die ein Möbel baut; beim Schätzen trägt sie einen eigenen Faktor | – | `workshop`, `WorkshopFactors` in `Sources/Estimate` | läuft |
 | Geist | Schrift der App | – | `font.family.text` in Tokens, `Typeface` in `Sources/Chrome` | läuft |
 | Ziehbild | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | – | `dragImage` (heute `ghost…`, `dragGhost` in Tokens) | läuft |
-| Ziehen, Ablegen | Kachel auf Ziel ziehen; in den Kacheln schwebt sie im Fenster, Nachbarn rücken nach, Zeilen links nehmen sie an | „… gelegt · Rückgängig“ | `DragModel`, `DragStage`, `DropEngine` | läuft |
+| Ziehen, Ablegen | Kachel auf Ziel ziehen; in den Kacheln schwebt sie im Fenster, Nachbarn rücken nach, Zeilen links nehmen sie an. In Draws schwebt der Korpus über die Leinwand, ein Strich zeigt die Stelle | „… gelegt · Rückgängig“, „… entfernt · Rückgängig“ | `DragModel`, `DragStage`, `DropEngine`; in Draws `DrawsDrag` | läuft |
 | Eigene Reihenfolge | Reihenfolge von Hand, durch Ziehen der Kacheln | „Eigene Reihenfolge“ | `SortOption.custom`, `customRank`, `CustomOrderEngine` | läuft |
 | Auswahl, Auswahlleiste | mehrere Einträge zugleich gewählt, mit ⌘- oder ⇧-Klick oder vom Assistenten; die Leiste unten trägt, was mit allen zugleich geht | „… ausgewählt“, „Abwählen“ | `picked` in `InboxState` und `AppState`; Bauteil `SelectionBar` | läuft |
 | Buchung, Buchungsgrund | Änderung des Bestands; der Grund ist eine feste Wahl, alter freier Text bleibt lesbar | „Zugang“, „Abgang“, „Korrektur“, „Projekt“ | `StockEntry`, `StockReason`, `StockEngine.adjust` | läuft |
@@ -124,7 +124,8 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Zeichnen, Aufmaß, Skizze, Atelier | ein Editor: Foto oder Plan als Unterlage, darauf Maße, Symbole, Linien, Ebenen; Ergebnis ein Aufmaß-Plan | „Zeichnen“ | `EditorKind.draw` | Idee |
 | Moodboard | Seiten aus Bild, Material, Text | – | `board` | Idee |
 | Konfigurator | Möbel aus Zonen, Segmenten und Fächern, Material je Teil, Raum-Quelle | „Konfigurator“ | `EditorKind.configurator`, `ConfiguratorCanvas`, `SegmentPanel` | im Bau |
-| Zone | benannte Zeile einer Variante mit eigener Segment-Kurzschrift, etwa „Hochschränke“, „Spülenzeile“ | „Zone 1“ (Zeile links), „Zone“ (Leinwand) | `Zone`, `ZoneList` | im Bau |
+| Bibliothek, Korpusbibliothek | Korpusse als Bildkacheln links in Konfigurator und Plan, gruppiert nach Unterschränken, Hochschränken, Oberschränken, Geräten, Abschlüssen; aus dem Küchen-Pack des Kundensetups und Stash-Datensätzen mit dem Pack „kueche“; ziehen setzt ein | „Unterschränke“, „Geräte“, „Korpus suchen“ | `LibraryCabinet`, `CabinetGroup`, `PlanEngine.shelf`, `CabinetLibrary`; Bauteile `PictureTile`, `IsoFigure` | im Bau |
+| Zone | benannte Zeile einer Variante mit eigener Segment-Kurzschrift, etwa „Hochschränke“, „Spülenzeile“ | „Zone 1“ (Auswahl rechts), „Zone“ (Leinwand) | `Zone` | im Bau |
 | Fach | Einteilung eines Segments: Schubkästen („2 × Schub“), offenes Regal, Fachböden, Geräteplatz; überdeckt das Typkürzel der Kurzschrift | „Fächer“ | `Compartment`, `CompartmentKind`; Bauteil `SegmentTile` mit `SegmentFill` | im Bau |
 | Material je Teil | Front, Korpus, Sockel (analog zu Front), Schubkästen, Griff, Arbeitsplatte, gewählt aus der Materialliste des Kundensetups | „Material“ | `MaterialPart`, `MaterialOption`, `MaterialList` | im Bau |
 | Raum-Quelle | woher der Raum kommt: Kundenfoto als Unterlage, Freie Maße B × T × H, kein Raum; Aufmaß folgt | „Raum-Quelle“ | `Room`, `RoomKind`, `RoomChoice` | im Bau |
