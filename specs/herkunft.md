@@ -15,6 +15,7 @@ Daten bleiben ehrlich, egal ob sie von Mensch, KI oder Hersteller kommen.
 - Alles bleibt umkehrbar: neuer Datensatz statt Überschreiben, zur Seite statt löschen, Rückgängig.
 - Was ein Nutzer mitbringt (Links, Werte, Belege, Altdaten), wird nicht als unerlaubt oder erfunden markiert. Es ist eine Angabe mit Herkunft und Zeitpunkt; ob ein Link heute noch geht, ist eine Auskunft, kein Urteil. Prüfregeln eines Packs urteilen nie über die Herkunft einer Angabe.
 - Erfinden darf nur die erfassende Seite nichts: Was sie nicht weiß, lässt sie leer.
+- Ein Datensatz, der mit einer Quelle verknüpft ist, ist ein Blick auf diese Quelle, kein zweiter Stand: Die Quelle führt, ihre Spalten sind in der App nicht bearbeitbar, jede Angabe trägt Quelle und Zeitpunkt, und der Datensatz zeigt sichtbar, woher er kommt und von wann er ist.
 
 ## Wenn die Welt widerspricht
 
