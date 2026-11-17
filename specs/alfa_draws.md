@@ -25,6 +25,9 @@ Aus einem Raum wird ein Entwurf und aus dem Entwurf alles, was andere brauchen: 
 Anschauungsmaterial, keine Vorgabe. Was gilt, entscheidet sich hier und heute.
 
 - Paket „DrawingDude“ im Drive: `Meine Ablage/AGENTS ALLSTARS/agents allstars/10_apps /alfa_os os draws creative/draws anatomy`, mit Originalen in `inputs/` (Aufmaß-Vorlage A3, DWG-Layouts, Moodboards, Präsentation, Grundriss).
+- Die Vorlagen des Studios im Drive unter `MYKILOS Team/mykilOS/mykilOS Papers/Vorlagen/`: Aufmaß-Vorlage A3 quer (PDF), Moodboard-Vorlage und -Beispiele, `VECTORWORKS PLÄNE` (DWG A0–A3, Elektro/Sanitär, PDF „DINA0-A3 Planlayouts Leer“), `SEVDESK` (HTML-Vorlagen v1.6 für Angebot, Auftragsbestätigung, Lieferschein, Rechnung, Gutschrift, Mahnung, je Standard und CI Orange Logo, mit Manifest), `SVG-Planbibliothek` (acht Blattvorlagen a3-sidebar/classic/wide/image/cover, a4-cover/presentation/contact als SVG mit `templates.json`, `page.schema.json` für die Befüllung mit Zeichnung, Platzierung, Feldern und Spezifikationen, `pages.json` mit 44 fertigen Blättern aus vier Dokumenten, Vorschau im Browser). Daneben in Papers: Ausstattung, Geräte, Licht, Mustertexturen, Dokumente je Hersteller, Musterlisten.
+- Plankopf-Schema aus der Vectorworks-Workgroup: `Standards/MYKILOS_plankopf_schema.csv`, 19 Felder mit Pflicht, Beispiel und Regel, darunter Revision R00… und die Dateinamen-Regel.
+- CI: `mykilOS/Briefpapier/CI FONT LOGO` (Fonts, Logo).
 - Die laufende App Alpha: Aufmaß, Konfigurator, Moodboard, Plan, Atelier (Funktionsliste im Eingang von alfa_earth unter `mykilos/`).
 
 ## Offen
