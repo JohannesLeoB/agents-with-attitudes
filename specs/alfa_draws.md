@@ -1,6 +1,6 @@
 # alfa_draws
 
-Der Bereich in alfa_os für Zeichnen, Aufmessen und Rendern. Wörter: [GLOSSARY.md](../GLOSSARY.md). Vorlage ist mykilOS Alpha, wo das alles schon läuft. Gebaut wird es neu in der Gestaltung von alfa_os: sauberere Ansichtsbereiche, ordentlichere Wege, und was nicht gebraucht wird, fällt weg.
+Der Bereich in alfa_os für Zeichnen, Aufmessen und Rendern. Wörter: [GLOSSARY.md](../GLOSSARY.md). mykilOS Alpha, wo vieles davon schon läuft, ist Ansichtsmaterial, keine Vorlage. Gebaut wird es neu in der Gestaltung von alfa_os: sauberere Ansichtsbereiche, ordentlichere Wege, und was nicht gebraucht wird, fällt weg.
 
 ## Ziel
 

@@ -1,6 +1,6 @@
 # Umbau
 
-alfa_os ist der Umbau von mykilOS Alpha, nicht ein Neubau. Wörter: [GLOSSARY.md](../GLOSSARY.md).
+alfa_os ist der Umbau von mykilOS Alpha, nicht ein Neubau. Alpha und alles Material daraus sind Ansicht, keine Vorlage und kein Zwang; was gilt, entscheidet sich hier und heute. Wörter: [GLOSSARY.md](../GLOSSARY.md).
 
 ## Ziel
 

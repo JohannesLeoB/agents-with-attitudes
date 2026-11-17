@@ -1,6 +1,6 @@
 # alfa_works
 
-Der Bereich Projekte. Wörter: [GLOSSARY.md](../GLOSSARY.md). Vorlage ist mykilOS Alpha; Vorgehen nach [umbau.md](umbau.md).
+Der Bereich Projekte. Wörter: [GLOSSARY.md](../GLOSSARY.md). mykilOS Alpha ist Ansichtsmaterial, keine Vorlage; Vorgehen nach [umbau.md](umbau.md).
 
 ## Was ein Projekt ist
 
