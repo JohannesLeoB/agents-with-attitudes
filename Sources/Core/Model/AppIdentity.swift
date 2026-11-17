@@ -6,4 +6,5 @@ public enum AppIdentity {
     public static let keychainPrefix = "\(bundleID)."
     public static let folder = name
     public static let stashFolder = "DIYStash"
+    public static let stashStore = "DIYStash.store"
 }

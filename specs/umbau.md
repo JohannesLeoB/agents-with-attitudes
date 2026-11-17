@@ -29,3 +29,4 @@ Die Funktionsliste der laufenden App und ihr Quellcode liegen im Eingang von [al
 - Was das für Datensätze heißt, die heute einen eigenen Stand im Stash haben (Abgleich mit Airtable).
 - Telefon und Geburtstag im Profil und das Impressum der Firma werden gesammelt, haben aber noch keinen Abnehmer (Team, Plansatz, Angebot).
 - Draws reiht sich in den Einstellungen später unter „Bereiche“ ein, wenn sein Zweig zurück ist.
+- Stash: Über dem Stapel rechts steht noch der alte Bahnkopf mit Titel und Knöpfen statt einer Befehlsleiste wie in Mail; der Name des Artikels steht dadurch doppelt.

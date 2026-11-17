@@ -16,7 +16,7 @@ enum SettingsCommand: Equatable, Sendable {
     case addTemplate
     case addFolder
     case adoptFolders
-    case resetFolders
+    case clearFolders
     case addContact
     case newDataset
     case datasetFromAirtable
@@ -33,12 +33,14 @@ enum SettingsCommand: Equatable, Sendable {
     case toConnection
     case chooseRoot
     case forgetRoot
+    case chooseEarth
+    case revealEarth
     case resetForm
     case openDataset
     case removeDataset
     case fold
 
-    var asks: Bool { [.disconnect, .resetUsage, .resetFolders, .resetForm, .removeArea, .removeDataset, .signOut, .retire].contains(self) }
+    var asks: Bool { [.disconnect, .resetUsage, .resetForm, .removeArea, .removeDataset, .signOut, .retire].contains(self) }
 
     var signal: Bool { [.disconnect, .removeArea, .removeDataset, .retire].contains(self) }
 
@@ -51,7 +53,7 @@ enum SettingsCommand: Equatable, Sendable {
         case .resetUsage, .clearCache: .minus
         case .addTemplate, .addFolder, .newDataset: .plus
         case .adoptFolders, .datasetFromFolder: .folder
-        case .resetFolders, .fold: .minus
+        case .clearFolders, .fold: .minus
         case .addContact: .personAdd
         case .datasetFromAirtable: .plug
         case .datasetFromSource: .docText
@@ -65,6 +67,8 @@ enum SettingsCommand: Equatable, Sendable {
         case .toConnection: .plug
         case .chooseRoot: .folder
         case .forgetRoot: .unlink
+        case .chooseEarth: .folder
+        case .revealEarth: .eye
         case .resetForm: .minus
         case .openDataset: .forward
         case .removeDataset: .trash
@@ -82,7 +86,7 @@ enum SettingsCommand: Equatable, Sendable {
         case .addTemplate: "settings.templates.create"
         case .addFolder: "projects.folder.addTop"
         case .adoptFolders: "projects.folder.adopt"
-        case .resetFolders: "projects.folder.reset"
+        case .clearFolders: "projects.folder.clear"
         case .addContact: "settings.contacts.new"
         case .newDataset: "settings.datasets.add"
         case .datasetFromAirtable: "settings.datasets.fromAirtable"
@@ -99,6 +103,8 @@ enum SettingsCommand: Equatable, Sendable {
         case .toConnection: "settings.mailbox.connection"
         case .chooseRoot: "settings.projectFolder.choose"
         case .forgetRoot: "settings.projectFolder.forget"
+        case .chooseEarth: "settings.projectFolder.choose"
+        case .revealEarth: "settings.finder"
         case .resetForm: "settings.form.reset"
         case .openDataset: "settings.dataset.open"
         case .removeDataset: "settings.datasets.removeRow"
@@ -158,6 +164,7 @@ struct SettingsCommandHead: View {
         case .mailAccount: return mailAccount == nil ? [] : [.check, .renew, .disconnect]
         case .section(.account): return (context.account.exporter.canRun ? [.export] : []) + [.signOut]
         case .section(.about): return [.copyDiagnosis]
+        case .section(.places): return [.chooseEarth, .revealEarth]
         case .pack: return [.revealPack]
         case .mailbox(let id): return [context.state.signature(id) == nil ? .addSignature : .removeSignature]
         case .section(.templates): return [.addTemplate]
@@ -183,7 +190,7 @@ struct SettingsCommandHead: View {
             let cache: [SettingsCommand] = reading.info.extras.contains { $0.kind == .clear } ? [.clearCache] : []
             return usage + cache
         case .mailbox(let id): return context.mailbox(id, readings).flatMap(context.connection) == nil ? [] : [.toConnection]
-        case .section(.folderScheme): return [.resetFolders]
+        case .section(.folderScheme): return context.folders.scheme == .empty ? [] : [.clearFolders]
         case .section(.formStarts), .section(.formPhases), .section(.formKinds), .form: return context.form.custom ? [.resetForm] : []
         case .dataset(let area, let id):
             guard let shelf = context.areas.shelves[area] else { return [] }
@@ -227,10 +234,6 @@ struct SettingsCommandHead: View {
         case .resetUsage:
             confirm(.resetUsage, question: appearance.text("settings.usage.reset.ask")) {
                 context.conversation.usage?.reset()
-            }
-        case .resetFolders:
-            confirm(.resetFolders, question: appearance.text("projects.folder.reset.question"), hold: appearance.text("projects.folder.reset.hold")) {
-                FolderSchemeCard.report(context.folders.reset(), state: state)
             }
         case .resetForm:
             confirm(.resetForm, question: appearance.text("settings.form.reset.question")) {
@@ -316,8 +319,11 @@ struct SettingsCommandHead: View {
         case .addFolder:
             FolderSchemeCard.report(context.folders.add(under: nil, name: appearance.string("projects.folder.newName")), state: state)
         case .adoptFolders: FolderSchemeCard.adopt(folders: context.folders, state: state)
+        case .clearFolders: FolderSchemeCard.clear(folders: context.folders, state: state)
         case .chooseRoot: ProjectFolderCard.choose(folders: context.folders, state: state)
         case .forgetRoot: ProjectFolderCard.forget(folders: context.folders, state: state)
+        case .chooseEarth: context.earth.choose(state: state)
+        case .revealEarth: context.earth.reveal()
         case .openDataset:
             if case .dataset(let area, let id) = entry, let shelf = context.areas.shelves[area] {
                 shelf.choose(id)
@@ -341,7 +347,7 @@ struct SettingsCommandHead: View {
         case .toConnection:
             if case .mailbox(let id) = entry, let target = context.mailbox(id, readings).flatMap(context.connection) { state.show(target) }
         case .fold: context.desk.toggleFold(.trailing)
-        case .disconnect, .resetUsage, .resetFolders, .resetForm, .removeArea, .removeDataset, .signOut, .retire: break
+        case .disconnect, .resetUsage, .resetForm, .removeArea, .removeDataset, .signOut, .retire: break
         }
     }
 

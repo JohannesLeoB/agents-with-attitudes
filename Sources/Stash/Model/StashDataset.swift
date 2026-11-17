@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
@@ -52,7 +53,7 @@ public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
 
     public var attachments: String { id == Self.first.id ? "Attachments" : "Attachments-\(id)" }
 
-    public static let first = StashDataset(id: "main", name: "DIY Stash", mark: "DS", store: "DIYStash.store")
+    public static let first = StashDataset(id: "main", name: "DIY Stash", mark: "DS", store: Core.AppIdentity.stashStore)
 
     static func mark(of name: String) -> String {
         let words = name.split(whereSeparator: { $0 == " " || $0 == "-" }).prefix(2)

@@ -94,7 +94,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Eigene Reihenfolge | Reihenfolge von Hand, durch Ziehen der Kacheln | „Eigene Reihenfolge“ | `SortOption.custom`, `customRank`, `CustomOrderEngine` | läuft |
 | Feder | Bewegung ohne Nachschwingen: Antwortzeit und Dämpfung 1, Tempo natürlich (verspielt) oder flink (nüchtern) | – | `motion.spring` in Tokens, `SpringMotion`, `DragTempo` | läuft |
 | Mengen-Schieber | Menge ziehen; ziehen heißt gezählt | – | `QuantityScrubber`, `StockRangeSlider`, `StockRange` | läuft |
-| geschätzt ≈ | Menge ohne Zählung | „≈“ | – | im Bau |
+| geschätzt ≈ | Menge ohne Zählung; steht in Tabelle, Kacheln und Stapel des Stash vor der Menge | „≈“ | `Item.countText` | läuft |
 | Abzug | Bildschirmfoto mit Maßen | „Abzug sichern …“ | `WindowSnapshot` | läuft |
 | Erfindungs-Schranke | Adressen und Nummern nur aus Quellen | – | `Assistant` | läuft |
 

@@ -673,17 +673,13 @@
    "de": "{1} (fehlt)",
    "en": "{1} (missing)"
   },
-  "projects.folder.reset": {
-   "de": "Auf Standard zurücksetzen",
-   "en": "Reset to default"
+  "projects.folder.clear": {
+   "de": "Leeren",
+   "en": "Clear"
   },
-  "projects.folder.reset.question": {
-   "de": "Ordnerbaum und Anschlüsse leeren?",
-   "en": "Clear the folder tree and assignments?"
-  },
-  "projects.folder.reset.hold": {
-   "de": "Halten zum Zurücksetzen",
-   "en": "Hold to reset"
+  "projects.folder.cleared": {
+   "de": "Ordnerschema geleert",
+   "en": "Folder scheme cleared"
   },
   "projects.folder.settings": {
    "de": "Projektordner einstellen …",

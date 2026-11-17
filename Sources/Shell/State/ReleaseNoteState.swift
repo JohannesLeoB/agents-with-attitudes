@@ -7,6 +7,7 @@ public final class ReleaseNoteState {
     public let notes: [ReleaseNote]
     public let build: Int
     public private(set) var open = false
+    private var since = 0
     @ObservationIgnored private let store: ReleaseNoteStore
 
     public init(store: ReleaseNoteStore) {
@@ -21,15 +22,17 @@ public final class ReleaseNoteState {
 
     public var shown: [ReleaseNote] {
         guard current != nil else { return notes }
-        return notes.filter { $0.build <= build }
+        return notes.filter { $0.build <= build && $0.build > since }
     }
 
     public func launch() {
         guard current != nil, store.seen != build else { return }
+        since = min(store.seen, build - 1)
         open = true
     }
 
     public func show() {
+        since = 0
         open = true
     }
 

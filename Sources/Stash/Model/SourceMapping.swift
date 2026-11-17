@@ -48,6 +48,28 @@ public enum SourceRole: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 
     var once: Bool { self != .extra && self != .skip }
+
+    public var group: SourceRoleGroup {
+        switch self {
+        case .title, .number, .group, .subgroup, .tags: .name
+        case .quantity, .unit, .minimum, .counted, .place, .condition, .confidence: .stock
+        case .maker, .model, .makerNumber, .barcode: .maker
+        case .image, .photoSource, .symbol, .link, .referenceLink, .datasheet: .media
+        case .voltage, .current, .electrical: .electrical
+        case .pitch, .width, .height, .depth, .length, .dimensions: .measures
+        case .extra, .skip: .other
+        }
+    }
+}
+
+public enum SourceRoleGroup: String, CaseIterable, Sendable, Identifiable {
+    case name, stock, maker, media, electrical, measures, other
+
+    public var id: String { rawValue }
+
+    public var key: String { "stash.role.group." + rawValue }
+
+    public var roles: [SourceRole] { SourceRole.allCases.filter { $0.group == self } }
 }
 
 public enum SourceCertainty: Int, Codable, Sendable, Comparable {

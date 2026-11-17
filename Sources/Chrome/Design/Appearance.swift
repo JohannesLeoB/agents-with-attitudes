@@ -5,12 +5,21 @@ import SwiftUI
 public struct Appearance: Equatable, Sendable {
     public let dark: Bool
     public let still: Bool
+    public let tempo: Double
     public let bundle: Bundle
 
-    public init(dark: Bool, still: Bool, bundle: Bundle = .main) {
+    public init(dark: Bool, still: Bool, tempo: Double = 1, bundle: Bundle = .main) {
         self.dark = dark
         self.still = still
+        self.tempo = tempo
         self.bundle = bundle
+    }
+
+    public static func tempo(_ gait: Gait) -> Double {
+        switch gait {
+        case .playful: 1
+        case .sober: Tokens.Ratio.tempoBrisk
+        }
     }
 
     public var colors: Colors { dark ? .dark : .light }
@@ -32,7 +41,7 @@ public struct Appearance: Equatable, Sendable {
     }
 
     public func ease(_ seconds: Double, _ curve: CubicBezier = Tokens.Easing.standard, delay: Double = 0) -> Animation? {
-        still ? nil : Animation.timingCurve(curve.x1, curve.y1, curve.x2, curve.y2, duration: seconds).delay(delay)
+        still ? nil : Animation.timingCurve(curve.x1, curve.y1, curve.x2, curve.y2, duration: seconds * tempo).delay(delay * tempo)
     }
 
     public func ease(_ timing: Timing) -> Animation? {

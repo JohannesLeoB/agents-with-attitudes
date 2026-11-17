@@ -48,7 +48,7 @@ extension SettingsPane {
             keychain: assembly.keychain, flow: flow, privacy: AssistantPrivacy(store: assembly.privacyStore), inbox: inbox, desk: desk,
             conversation: assembly.conversation, center: CenterChoice(), access: assembly.connections.access,
             roots: assembly.roots, areas: areas, folders: assembly.folders, form: assembly.form, lock: lock,
-            account: AccountActions(), clearCache: { assembly.reshelve() }))
+            account: AccountActions(), earth: EarthPlace(), clearCache: { assembly.reshelve() }))
     }
 }
 
@@ -154,6 +154,7 @@ struct SettingsContext {
     let form: ProjectFormState
     let lock: LockState
     let account: AccountActions
+    let earth: EarthPlace
     let clearCache: () -> Void
 
     var readings: [IntegrationReading] { IntegrationReadEngine.readAll(catalog, setup: setup, rules: rules) }
@@ -324,9 +325,10 @@ struct SettingsToast: View {
 
     var body: some View {
         if let key = state.toast {
+            let act = state.toastUndo ?? state.toastRetry
             ToastView(message: state.toastName.map { Text(verbatim: appearance.format(key, $0)) } ?? appearance.text(key),
-                      undoLabel: state.toastRetry == nil ? nil : appearance.text("mail.list.failed.act"),
-                      onUndo: state.toastRetry.map { retry in { state.dismissToast(); retry() } },
+                      undoLabel: act == nil ? nil : appearance.text(state.toastUndo == nil ? "mail.list.failed.act" : "projects.undo"),
+                      onUndo: act.map { run in { state.dismissToast(); run() } },
                       failed: state.toastFailed,
                       onDismiss: { state.dismissToast() })
                 .id(state.toastSerial)

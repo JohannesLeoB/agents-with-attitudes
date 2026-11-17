@@ -13,6 +13,7 @@ public final class SettingsState {
     public private(set) var toastSerial = 0
     public private(set) var toastFailed = false
     public private(set) var toastRetry: (@MainActor () -> Void)?
+    public private(set) var toastUndo: (@MainActor () -> Void)?
     public private(set) var appearance: AppearanceChoice = .system
     public private(set) var destination: StartDestination = .mail
     public private(set) var lockOn = true
@@ -330,11 +331,13 @@ public final class SettingsState {
         front = nil
     }
 
-    public func notify(_ key: String, name: String? = nil, failed: Bool = false, retry: (@MainActor () -> Void)? = nil) {
+    public func notify(_ key: String, name: String? = nil, failed: Bool = false, retry: (@MainActor () -> Void)? = nil,
+                       undo: (@MainActor () -> Void)? = nil) {
         toast = key
         toastName = name
         toastFailed = failed
         toastRetry = retry
+        toastUndo = undo
         toastSerial += 1
     }
 
@@ -343,6 +346,7 @@ public final class SettingsState {
         toastName = nil
         toastFailed = false
         toastRetry = nil
+        toastUndo = nil
     }
 
     private func save<V: Encodable>(_ key: String, _ value: V) {

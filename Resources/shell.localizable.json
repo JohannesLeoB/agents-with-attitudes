@@ -293,6 +293,10 @@
    "de": "Schließen",
    "en": "Close"
   },
+  "card.pin": {
+   "de": "Anheften · bleibt im Stapel",
+   "en": "Pin · stays in the stack"
+  },
   "confirm.no": {
    "de": "Nein",
    "en": "No"
@@ -796,6 +800,158 @@
   "stash.toast.undo": {
    "de": "Rückgängig",
    "en": "Undo"
+  },
+  "stash.quantity.estimated": {
+   "de": "≈ {1}",
+   "en": "≈ {1}"
+  },
+  "stash.role.group.name": {
+   "de": "Bezeichnung",
+   "en": "Name"
+  },
+  "stash.role.group.stock": {
+   "de": "Bestand",
+   "en": "Stock"
+  },
+  "stash.role.group.maker": {
+   "de": "Hersteller",
+   "en": "Maker"
+  },
+  "stash.role.group.media": {
+   "de": "Bild und Links",
+   "en": "Image and links"
+  },
+  "stash.role.group.electrical": {
+   "de": "Elektrik",
+   "en": "Electrical"
+  },
+  "stash.role.group.measures": {
+   "de": "Maße",
+   "en": "Dimensions"
+  },
+  "stash.role.group.other": {
+   "de": "Sonstiges",
+   "en": "Other"
+  },
+  "stash.syncSheet.title": {
+   "de": "Abgleich mit {1}",
+   "en": "Sync with {1}"
+  },
+  "stash.syncSheet.source": {
+   "de": "Quelle",
+   "en": "Source"
+  },
+  "stash.syncSheet.lead": {
+   "de": "Die Quelle führt, nichts wird zurückgeschrieben.",
+   "en": "The source leads; nothing is written back."
+  },
+  "stash.syncSheet.current": {
+   "de": "Alles auf Stand. Die Quelle bringt nichts Neues.",
+   "en": "Up to date. The source brings nothing new."
+  },
+  "stash.syncSheet.added": {
+   "de": "Neu",
+   "en": "New"
+  },
+  "stash.syncSheet.changed": {
+   "de": "Geändert",
+   "en": "Changed"
+  },
+  "stash.syncSheet.conflicts": {
+   "de": "Lokal geändert – Quelle überschreibt",
+   "en": "Changed locally – source overwrites"
+  },
+  "stash.syncSheet.gone": {
+   "de": "In {1} entfernt",
+   "en": "Removed in {1}"
+  },
+  "stash.syncSheet.back": {
+   "de": "Wieder in {1}",
+   "en": "Back in {1}"
+  },
+  "stash.syncSheet.columns": {
+   "de": "Spalten",
+   "en": "Columns"
+  },
+  "stash.syncSheet.unloaded": {
+   "de": "Anhänge nicht geladen",
+   "en": "Attachments not loaded"
+  },
+  "stash.syncSheet.fold": {
+   "de": "Zuklappen",
+   "en": "Collapse"
+  },
+  "stash.syncSheet.unfold": {
+   "de": "Aufklappen",
+   "en": "Expand"
+  },
+  "stash.syncSheet.position": {
+   "de": "Pos {1} {2}",
+   "en": "No. {1} {2}"
+  },
+  "stash.syncSheet.change": {
+   "de": "{1}: {2} → {3}",
+   "en": "{1}: {2} → {3}"
+  },
+  "stash.syncSheet.conflict": {
+   "de": "{1}: lokal {2} · {3} {4}",
+   "en": "{1}: local {2} · {3} {4}"
+  },
+  "stash.syncSheet.keepLocal": {
+   "de": "lokal behalten",
+   "en": "keep local"
+  },
+  "stash.syncSheet.archive": {
+   "de": "archivieren",
+   "en": "archive"
+  },
+  "stash.syncSheet.revive": {
+   "de": "wieder aktivieren",
+   "en": "reactivate"
+  },
+  "stash.syncSheet.rename": {
+   "de": "{1} → {2}",
+   "en": "{1} → {2}"
+  },
+  "stash.syncSheet.renamed": {
+   "de": "umbenannt, Zuordnung folgt",
+   "en": "renamed, mapping follows"
+  },
+  "stash.syncSheet.newColumn": {
+   "de": "neu, noch nicht zugeordnet",
+   "en": "new, not mapped yet"
+  },
+  "stash.syncSheet.missingColumn": {
+   "de": "fehlt in der Quelle",
+   "en": "missing in the source"
+  },
+  "stash.syncSheet.unloadedLine": {
+   "de": "ließ sich nicht laden, die Zeile wird trotzdem übernommen",
+   "en": "could not be loaded; the row is taken over anyway"
+  },
+  "stash.syncSheet.empty": {
+   "de": "leer",
+   "en": "empty"
+  },
+  "stash.syncSheet.quoted": {
+   "de": "„{1}“",
+   "en": "“{1}”"
+  },
+  "stash.syncSheet.undo": {
+   "de": "Letzten Abgleich rückgängig",
+   "en": "Undo last sync"
+  },
+  "stash.syncSheet.again": {
+   "de": "Neu abgleichen",
+   "en": "Sync again"
+  },
+  "stash.syncSheet.apply": {
+   "de": "Übernehmen",
+   "en": "Apply"
+  },
+  "stash.syncSheet.stand": {
+   "de": "Stand {1} {2} · {3} Zeilen",
+   "en": "{1} as of {2} · {3} rows"
   },
   "stash.basket.new": {
    "de": "Neuen Korb anlegen",

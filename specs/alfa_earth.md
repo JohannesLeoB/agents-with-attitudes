@@ -8,7 +8,7 @@ Der Nutzer hat einen Ordner für seine Dateien, den er im Finder sieht und anfas
 
 ## Was gilt
 
-- alfa_earth ist ein Ordner des Nutzers. Standard ist `~/alfa_earth`, der Ort ist wählbar.
+- alfa_earth ist ein Ordner des Nutzers. Standard ist `~/alfa_earth`; der Ort wird unter Einstellungen › System › Speicherorte gewählt, dort zeigt ihn auch der Finder.
 - Darin liegen: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen.
 - Er ist im Finder sichtbar und liegt in keiner Cloud, außer der Nutzer legt ihn selbst dorthin.
 - Die App legt ihn beim ersten Start an, ohne Sandbox.
@@ -30,7 +30,3 @@ Der Nutzer hat einen Ordner für seine Dateien, den er im Finder sieht und anfas
 
 - Keine Cloud von uns.
 - Keine Datenbanken, Packs oder Geheimnisse in alfa_earth.
-
-## Offen
-
-- Wo man den Ort wählt: unter Einstellungen › System, mit den Speicherorten von alfa_earth.

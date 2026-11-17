@@ -94,11 +94,12 @@ private struct StackRow: View {
     let item: Item
     let selected: Bool
     @Environment(AppState.self) private var app
+    @Environment(\.appearance) private var appearance
 
     var body: some View {
         LaneRow(path: StashGlyph.path(MainCategory.symbol(for: item.mainCategory)),
                 label: Text(verbatim: item.name.isEmpty ? String(item.position) : item.name), selected: selected,
-                count: (item.isQuantityConfirmed ? "" : "ca. ") + item.quantityText,
+                count: item.countText(appearance),
                 countTone: selected ? \.onInverseSecondary : item.isBelowMinimum ? \.signal : \.inkTertiary) {
             app.select(item.position)
             app.reveal(false)

@@ -80,19 +80,20 @@ struct StashRail: View {
     private var rows: [RailMark] {
         guard case .items(let filter) = app.workspace else { return [] }
         let shown = SearchEngine.visibleItems(items, filter: filter, query: app.search, sort: app.sortOption)
-        return shown.prefix(room).map(itemMark)
+        return shown.prefix(room).map { itemMark($0) }
     }
 
     private var front: [RailMark] {
-        guard let item = items.first(where: { $0.position == app.selectedPosition }) else { return [newItem] }
-        return [itemMark(item)]
+        let open = app.open.reversed().compactMap { position in items.first { $0.position == position } }
+        guard !open.isEmpty else { return [newItem] }
+        return open.prefix(room).map { itemMark($0, bring: true) }
     }
 
-    private func itemMark(_ item: Item) -> RailMark {
+    private func itemMark(_ item: Item, bring: Bool = false) -> RailMark {
         let name = item.name.isEmpty ? String(item.position) : item.name
         return RailMark(id: "item." + String(item.position), face: .text(initials(name)), help: Text(verbatim: name),
                         selected: app.selectedPosition == item.position, dot: item.isBelowMinimum) {
-            app.select(item.position)
+            if bring { app.bring(item.position) } else { app.select(item.position) }
             desk?.unfold(.trailing)
         }
     }

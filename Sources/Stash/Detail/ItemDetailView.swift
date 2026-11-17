@@ -1,5 +1,6 @@
 import Shell
 import Chrome
+import Core
 import Design
 import SwiftUI
 import SwiftData
@@ -8,6 +9,7 @@ struct ItemDetailView: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.desk) private var desk
     @Bindable var item: Item
+    let stack: [Item]
     let allItems: [Item]
     let relations: [Relation]
 
@@ -24,24 +26,16 @@ struct ItemDetailView: View {
     var body: some View {
         VStack(spacing: 0) {
             head
-            if app.isEditing {
-                ItemEditorView(item: item, groups: DatasetShape.groups(of: allItems))
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Raster.listInset) {
-                        facts
-                        switch app.detailTab {
-                        case .master: MasterTab(item: item, allItems: allItems, isMain: app.datasetID == StashDataset.first.id)
-                        case .stock: StockTab(item: item, allItems: allItems)
-                        case .media: MediaTab(item: item)
-                        case .parts: PartsTab(item: item, allItems: allItems, relations: relations)
-                        case .history: HistoryTab(position: item.position)
-                        }
+            CardStack(order: stack.map(\.position), overviewOpen: false) { position, depth in
+                if let card = stack.first(where: { $0.position == position }) {
+                    CardFace(depth: depth, lacquered: true, last: depth == stack.count - 1, bring: { app.bring(position) }) { ink in
+                        cardHead(card, depth: depth, ink: ink)
+                    } content: {
+                        content
                     }
-                    .padding(.horizontal, Raster.listInset)
-                    .padding(.vertical, Raster.contentTop)
                 }
-                .scrollEdge($scrolled)
+            } overview: {
+                EmptyView()
             }
         }
         .confirmationDialog("Artikel löschen?", isPresented: $confirmDelete) {
@@ -50,6 +44,54 @@ struct ItemDetailView: View {
             }
         } message: {
             Text("Pos \(item.position) mit Verlauf, Stückliste, Beziehungen und Anhängen wird entfernt.")
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if app.isEditing {
+            ItemEditorView(item: item, groups: DatasetShape.groups(of: allItems))
+        } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Raster.listInset) {
+                    facts
+                    switch app.detailTab {
+                    case .master: MasterTab(item: item, allItems: allItems, isMain: app.datasetID == StashDataset.first.id)
+                    case .stock: StockTab(item: item, allItems: allItems)
+                    case .media: MediaTab(item: item)
+                    case .parts: PartsTab(item: item, allItems: allItems, relations: relations)
+                    case .history: HistoryTab(position: item.position)
+                    }
+                }
+                .padding(.horizontal, Raster.listInset)
+                .padding(.vertical, Raster.contentTop)
+            }
+            .scrollEdge($scrolled)
+            .id(item.position)
+        }
+    }
+
+    private func cardHead(_ card: Item, depth: Int, ink: Color) -> some View {
+        let title = card.name.isEmpty ? appearance.string("stash.item.unnamed") : card.name
+        return CardHeader(front: depth == 0, ink: ink) {
+            Text(verbatim: Initials.from(title))
+        } title: {
+            Text(verbatim: title)
+                .designText(size: Tokens.TextSize.body, weight: .medium)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } meta: {
+            Text(verbatim: StashText.join(["#\(card.position)", card.countText(appearance)]))
+                .font(.face(Tokens.TextSize.small))
+                .foregroundStyle(ink)
+                .lineLimit(1)
+                .opacity(CardStackEngine.metaOpacity(depth: depth))
+        } trailing: {
+            if !app.pinned.contains(card.position) {
+                CardHeadButton(help: appearance.string("card.pin"), glyph: .pin, ink: ink) { app.pin(card.position) }
+            }
+            CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, fills: false) { app.close(card.position) }
         }
     }
 

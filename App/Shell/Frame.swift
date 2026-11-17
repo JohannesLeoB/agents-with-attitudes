@@ -16,7 +16,7 @@ struct Frame: View {
     private var desk: DeskState { session.desk }
 
     private var appearance: Appearance {
-        Appearance(dark: scheme == .dark, still: reduce)
+        Appearance(dark: scheme == .dark, still: reduce, tempo: Appearance.tempo(session.settings.gait))
     }
 
     var body: some View {

@@ -42,11 +42,13 @@ struct SourceProfileEditor: View {
                                     sub: column.samples.isEmpty ? nil : Text(verbatim: column.samples.joined(separator: " \u{00B7} "))) {
                             CertaintyDot(level: Self.level(column.certainty), label: appearance.text(Self.key(column.certainty)))
                             ChoiceButton(label: Text(verbatim: column.role.label)) {
-                                SourceRole.allCases.map { role in
-                                    .row(MenuItem(id: role.rawValue, label: Text(verbatim: role.label),
-                                                  check: role == column.role ? appearance.text(SettingsKeys.menuCheck) : nil) {
-                                        assign(role, at: index)
-                                    })
+                                SourceRoleGroup.allCases.flatMap { group in
+                                    [MenuEntry.head(id: group.key, label: appearance.text(group.key))] + group.roles.map { role in
+                                        .row(MenuItem(id: role.rawValue, label: Text(verbatim: role.label),
+                                                      check: role == column.role ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                                            assign(role, at: index)
+                                        })
+                                    }
                                 }
                             }
                         }

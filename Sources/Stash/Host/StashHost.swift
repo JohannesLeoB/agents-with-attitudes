@@ -306,7 +306,7 @@ struct StashTrailing: View {
     @Query private var checkouts: [Checkout]
     @Query private var checkoutLines: [CheckoutLine]
 
-    private var selectedItem: Item? { items.first { $0.position == app.selectedPosition } }
+    private var stack: [Item] { app.open.compactMap { position in items.first { $0.position == position } } }
 
     var body: some View {
         Group {
@@ -318,8 +318,9 @@ struct StashTrailing: View {
                     overview
                 }
             default:
-                if let item = selectedItem {
-                    ItemDetailView(item: item, allItems: items, relations: relations).id(item.position)
+                let stack = stack
+                if let item = stack.last {
+                    ItemDetailView(item: item, stack: stack, allItems: items, relations: relations)
                 } else {
                     overview
                 }
