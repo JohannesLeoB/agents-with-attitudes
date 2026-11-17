@@ -21,7 +21,7 @@ Jeder Preis kommt aus seiner Quelle: Stashes, Preise von Tischlern und anderen G
 ## Woher die Angaben kommen
 
 - Phase, Art, Kontakte und ähnliche Angaben sind Parameter. Sie kommen aus einer Quelle: einem Team-Bereich mit Kalender, einem eigenen Tracker zu Projekten, einem Stash oder einem Werkzeug wie ClickUp, Asana, Slack oder Google Kontakte.
-- Ein Warenkorb ist eine Liste von Verweisen auf Einträge und Dateien, die anderswo liegen: ein zeitweiliger Zusammenhang mit eigener Kennung, ohne eigenen Datenbestand ([umbau.md](umbau.md)).
+- Ein Warenkorb ist eine Liste von Verweisen auf Einträge und Dateien, die anderswo liegen: ein zeitweiliger Zusammenhang mit eigener Kennung, ohne eigenen Datenbestand ([umbau.md](umbau.md)). Ein Verweis auf einen Stash-Eintrag ist Datensatz, Position und Menge; der Warenkorb liegt in den Angaben des Projekts.
 
 ## Aus einer Mail
 
@@ -37,7 +37,7 @@ Leads und Projekte können aus einer Mail entstehen; wie, steht in [alfa_mails.m
 
 ## Angaben und Formular
 
-- Ein Projekt trägt Angaben: Phase, Art, Titel neben dem Kunden, Favorit, Lead, Archiviert, „Nachtrag zu“ und Felder des Projektformulars. Sie liegen in der Quelle, nicht in der App; jeder Stecker liest und schreibt sie für sich.
+- Ein Projekt trägt Angaben: Phase, Art, Titel neben dem Kunden, Favorit, Lead, Archiviert, „Nachtrag zu“, Notiz, Warenkorb und Felder des Projektformulars. Sie liegen in der Quelle, nicht in der App; jeder Stecker liest und schreibt sie für sich.
 - Phasen, Arten, was angelegt werden kann und das Projektformular sind Firmenvorgabe unter Einstellungen › Projekte, Abschnitt „Projektformular“. Das Formular hat Abschnitte mit Feldern, die an- und ausgeschaltet werden; die Akte zeigt die angeschalteten, leere Felder gesammelt als „Leer · …“. Die Vorbelegung steht in `Resources/project_form.json`.
 - Links stehen Aktiv, Favoriten, Leads, Unvollständig (Phase, Art oder Kunde fehlen) und Archiviert. „Ordnen“ in der Mitte sortiert nach Nummer, Name, Datum oder Art, von Hand oder gruppiert nach Art, Phase oder Kunde. Von Hand zieht man Projekte in Liste oder Kacheln an ihre Stelle. Zieht man ein Projekt links auf Favoriten, Archiviert oder eine Phase oder Art, bekommt es diese Angabe; ebenso beim Ziehen in eine andere Gruppe. Die Ordnung ist der eigene Zustand jedes Nutzers, keine Vorgabe der Firma.
 - Anlegen: Projekt, Lead oder Nachtrag, in der rechten Bahn. Kunde, Projektname, Straßenkürzel; der Stecker schlägt Nummer, Ordnername und Ordnerbaum vor. Ein Lead bekommt keine Nummer; „Zum Projekt machen“ holt sie nach. Ein Nachtrag ist ein eigenes Projekt mit Verweis auf sein Projekt.

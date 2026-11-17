@@ -46,6 +46,15 @@ Der Assistent arbeitet eine Aufgabe ab wie ein Kollege am Nachbartisch, nach dem
 - Lange Gespräche werden zusammengefasst, nicht abgeschnitten. Kann das Modell das selbst, fasst es zusammen und sucht sich seine Werkzeuge bei Bedarf; ältere Modelle bekommen alle Werkzeuge und eine Zusammenfassung der App.
 - Werkbank, Plan, Skills und Gedächtnis hängen an der Freigabe „alfa_earth“ in den Einstellungen.
 
+## Vorschläge
+
+- Was der Assistent außerhalb von alfa_earth ändert, legt er als Karte vor: Projekt (Phase, Felder, Notiz), Warenkorb, Zeit in Clockodo, Angebotsentwurf in sevDesk aus einer Schätzung, Mail-Entwurf im Postfach, ausgefülltes PDF-Formular. Ausgeführt wird erst nach Ja.
+- In den Projektordner legt er eine Datei oder einen Anhang direkt, ohne Karte.
+- Ein ausgefülltes Formular sieht der Nutzer vor dem Ja an; gesichert wird es im Projektordner oder neben dem Formular in alfa_earth.
+- Ein DHL-Etikett ist nur eine Karte mit Adresse und Link. Kaufen tut der Nutzer selbst, die App kauft nichts.
+- Ob eine Stromquelle zu einer Last passt, prüft er an Spannung, Strom und der Verknüpfung „braucht Strombegrenzung an“. Fehlt ein Wert, nennt er ihn als fehlend und rät nie.
+- Dateien, Bilder, Links und HTML lassen sich ins Gespräch ziehen oder einfügen; ein Link geht als Link mit, den der Assistent selbst lesen kann.
+
 ## Kontakt aus Mailsignatur
 
 Wie der Assistent aus einer Mailsignatur einen Kontakt macht, steht in [alfa_mails.md](alfa_mails.md).
