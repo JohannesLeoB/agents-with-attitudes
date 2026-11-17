@@ -1,5 +1,41 @@
 [
  {
+  "build": 1044,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Alles nach Mail-Maß",
+    "text": "Jede Spalte hat denselben Kopf: links Titel und Zähler, rechts immer in derselben Reihenfolge Suchen, Filter, Liste oder Karten, Ausklappen, Einklappen. Die erste Zeile liegt in allen Spalten auf einer Linie, Zeilen sind überall gleich hoch.",
+    "where": "überall"
+   },
+   {
+    "title": "Eingeklappt bleibt eine Leiste",
+    "text": "Eine eingeklappte Spalte bleibt als schmale Leiste mit ihren Symbolen stehen, wie die Postfächer in Mail.",
+    "where": "überall"
+   },
+   {
+    "title": "Draws: links der Editor",
+    "text": "Die linke Spalte gehört ganz dem Editor, der offen ist. Gewechselt wird unten links über den Stapel. Statt Fassungen gibt es Varianten A / B / + im Kopf, der Planvergleich ist ein Schalter im Plan.",
+    "where": "Draws"
+   },
+   {
+    "title": "Projekte wie Mail",
+    "text": "Suche im Kopf, Zähler je Kategorie, unten links „Neues Projekt“ mit ⌘N. Karten zeigen Kunde, Phase, Art und die zuletzt geänderte Datei. Geöffnete Projekte liegen rechts übereinander wie offene Mails.",
+    "where": "Projekte"
+   },
+   {
+    "title": "Stash aufgeräumt",
+    "text": "Suche, Sortieren und Ansicht sitzen im Kopf statt in einer zweiten Zeile; Korb, Haken und Löschen sitzen links im Kopf des Artikels.",
+    "where": "Stash"
+   },
+   {
+    "title": "Einstellungen nach Mail-Maß",
+    "text": "Karten mit Kreiskopf, Felder enden an einer Kante, Kartenaktionen sitzen im Fuß, Verbindungen als Kacheln.",
+    "where": "Einstellungen"
+   }
+  ]
+ },
+ {
   "build": 1043,
   "date": "2026-11-17",
   "items": [
