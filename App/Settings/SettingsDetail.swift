@@ -50,7 +50,7 @@ struct TemplatesCard: View {
         VStack(spacing: 0) {
             if state.templates.isEmpty { BlockNote(text: appearance.text("settings.templates.none")) }
             ForEach(state.templates) { template in
-                SettingsRow(label: Text(verbatim: template.name)) {
+                FieldRow(label: Text(verbatim: template.name)) {
                     ConfirmPill(
                         label: appearance.text("settings.contacts.remove"),
                         question: appearance.text("settings.templates.remove.question"),
@@ -66,7 +66,7 @@ struct TemplatesCard: View {
             if failed {
                 BlockNotice(kind: .failure, title: appearance.text(SettingsKeys.failedUnknown), text: nil)
             }
-            SettingsRow(label: appearance.text("settings.templates.create"), line: false) {
+            FieldRow(label: appearance.text("settings.templates.create"), line: false) {
                 TextButton(label: appearance.text("settings.templates.add"), kind: .neutral) { add() }
             }
         }
@@ -93,7 +93,7 @@ struct CompanyCard: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(CompanyEntry.allCases, id: \.self) { entry in
-                SettingsRow(label: appearance.text(entry.key), line: entry != CompanyEntry.allCases.last) {
+                FieldRow(label: appearance.text(entry.key), line: entry != CompanyEntry.allCases.last) {
                     ValueField(
                         text: Binding(get: { state.company[entry.rawValue] ?? "" }, set: { state.setCompany(entry, $0) }),
                         labelKey: entry.key, prompt: appearance.text(entry.promptKey))
@@ -110,12 +110,12 @@ struct FoldersCard: View {
     var body: some View {
         let source = context.readings.first { $0.info.id == "airtable" && $0.state == .connected }
         VStack(spacing: 0) {
-            SettingsRow(label: appearance.text("projects.folder.root"), sub: context.folders.root.map { Text(verbatim: $0.path) }) {
+            FieldRow(label: appearance.text("projects.folder.root"), sub: context.folders.root.map { Text(verbatim: $0.path) }) {
                 ProjectRootValue(folders: context.folders)
             }
             row("settings.folders.projects", context.roots.current().map { Text(verbatim: driveRootName($0, appearance)) })
             row("settings.folders.data", source.map { appearance.text($0.info.nameKey) })
-            SettingsRow(label: appearance.text("settings.folders.templates"), line: false) {
+            FieldRow(label: appearance.text("settings.folders.templates"), line: false) {
                 if let template = context.state.currentTemplate {
                     SettingsValue(text: Text(verbatim: template.name))
                 } else {
@@ -126,7 +126,7 @@ struct FoldersCard: View {
     }
 
     private func row(_ key: String, _ value: Text?) -> some View {
-        SettingsRow(label: appearance.text(key)) {
+        FieldRow(label: appearance.text(key)) {
             if let value {
                 SettingsValue(text: value)
             } else {
@@ -143,7 +143,7 @@ struct ImprintCard: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(ImprintEntry.allCases, id: \.self) { entry in
-                SettingsRow(label: appearance.text(entry.key), line: entry != ImprintEntry.allCases.last) {
+                FieldRow(label: appearance.text(entry.key), line: entry != ImprintEntry.allCases.last) {
                     ValueField(
                         text: Binding(get: { state.imprint[entry.rawValue] ?? "" }, set: { state.setImprint(entry, $0) }),
                         labelKey: entry.key, prompt: appearance.text(entry.promptKey))
@@ -169,7 +169,7 @@ struct KeyCard: View {
     private func row(_ reading: IntegrationReading) -> some View {
         let flow = context.flow
         let failure = flow.actedOn == reading.info.id ? flow.failure : nil
-        return SettingsRow(label: appearance.text(reading.info.nameKey),
+        return FieldRow(label: appearance.text(reading.info.nameKey),
                            sub: failure.map { Text(verbatim: appearance.format("settings.failed.title", $0.line(appearance))) }) {
             ConnectionStatus(state: reading.state.connection, label: appearance.text(reading.state.key))
             if reading.state == .notConnected {
@@ -216,21 +216,21 @@ struct PrivacyCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SettingsRow(label: appearance.text("settings.privacy.images"),
+            FieldRow(label: appearance.text("settings.privacy.images"),
                         sub: appearance.text(state.privacy.loadImages ? "settings.privacy.images.on" : "settings.privacy.images.off")) {
                 ToggleSwitch(isOn: Binding(get: { state.privacy.loadImages }, set: { value in state.updatePrivacy { $0.loadImages = value } }),
                              labelKey: "settings.privacy.images")
             }
-            SettingsRow(label: appearance.text("settings.privacy.assistantOff")) {
+            FieldRow(label: appearance.text("settings.privacy.assistantOff")) {
                 ToggleSwitch(isOn: Binding(get: { state.privacy.assistantOff }, set: { value in turnAssistant(off: value) }),
                              labelKey: "settings.privacy.assistantOff")
             }
-            SettingsRow(label: appearance.text("settings.privacy.chatFiles")) {
+            FieldRow(label: appearance.text("settings.privacy.chatFiles")) {
                 ToggleSwitch(isOn: Binding(get: { state.privacy.chatFiles }, set: { value in state.updatePrivacy { $0.chatFiles = value } }),
                              labelKey: "settings.privacy.chatFiles")
             }
             if exporter.canRun {
-                SettingsRow(label: appearance.text("settings.privacy.export")) {
+                FieldRow(label: appearance.text("settings.privacy.export")) {
                     TextButton(label: appearance.text("settings.privacy.export.action"), kind: .neutral, disabled: exporter.running) {
                         chooseExport()
                     }
@@ -238,7 +238,7 @@ struct PrivacyCard: View {
             }
             BlockHead(key: "settings.privacy.categories")
             ForEach(Array(categories.enumerated()), id: \.element) { index, category in
-                SettingsRow(label: appearance.text(category.key), line: index < categories.count - 1) {
+                FieldRow(label: appearance.text(category.key), line: index < categories.count - 1) {
                     ToggleSwitch(isOn: Binding(get: { privacy.shares(category) }, set: { share(category, $0) }),
                                  labelKey: category.key)
                 }
@@ -293,7 +293,7 @@ struct AppearanceCard: View {
                     labelKey: "settings.appearance.label", current: state.appearance, choices: AppearanceChoice.allCases,
                     key: { $0.key }, pick: { state.setAppearance($0) })
             } else {
-                SettingsRow(label: appearance.text("settings.appearance.label")) {
+                FieldRow(label: appearance.text("settings.appearance.label")) {
                     SegmentedControl(
                         options: AppearanceChoice.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) },
                         selection: Binding(get: { state.appearance }, set: { state.setAppearance($0) }))
@@ -304,7 +304,7 @@ struct AppearanceCard: View {
                     labelKey: "settings.gait.label", current: state.gait, choices: Gait.allCases,
                     key: Self.key, pick: use)
             } else {
-                SettingsRow(label: appearance.text("settings.gait.label")) {
+                FieldRow(label: appearance.text("settings.gait.label")) {
                     SegmentedControl(
                         options: Gait.allCases.map { SegmentOption(id: $0, label: appearance.text(Self.key($0))) },
                         selection: Binding(get: { state.gait }, set: use))
@@ -314,7 +314,7 @@ struct AppearanceCard: View {
                 labelKey: "settings.start.label", line: session?.lock.available ?? true, current: state.destination, choices: StartDestination.allCases,
                 key: { $0.key }, pick: { state.setDestination($0) })
             if session?.lock.available ?? true {
-                SettingsRow(label: appearance.text("settings.lock.label")) {
+                FieldRow(label: appearance.text("settings.lock.label")) {
                     ToggleSwitch(isOn: Binding(get: { state.lockOn }, set: { state.setLockOn($0) }), labelKey: "settings.lock.label")
                 }
                 ChoiceRow(
@@ -347,7 +347,7 @@ struct ChoiceRow<Choice: Hashable>: View {
     let pick: (Choice) -> Void
 
     var body: some View {
-        SettingsRow(label: appearance.text(labelKey), line: line) {
+        FieldRow(label: appearance.text(labelKey), line: line) {
             ChoiceButton(label: appearance.text(key(current))) {
                 choices.map { choice in
                     .row(MenuItem(id: key(choice), label: appearance.text(key(choice)),
@@ -393,7 +393,7 @@ struct ContactCard: View {
             if !sources.isEmpty {
                 BlockHead(key: "settings.contacts.sources")
                 ForEach(Array(sources.enumerated()), id: \.element.id) { index, source in
-                    SettingsRow(label: appearance.text(source.kind.key),
+                    FieldRow(label: appearance.text(source.kind.key),
                                 sub: source.account.isEmpty ? nil : Text(verbatim: source.account), line: index < sources.count - 1) {
                         ToggleSwitch(isOn: Binding(get: { directory.isOn(source.id) }, set: { turn(source, $0) }), labelKey: source.kind.key)
                     }
@@ -402,32 +402,32 @@ struct ContactCard: View {
             }
             ForEach(contacts.items) { contact in
                 if contacts.editing == contact.id {
-                    SettingsRow(label: appearance.text("settings.contacts.name")) {
+                    FieldRow(label: appearance.text("settings.contacts.name")) {
                         ValueField(text: Binding(get: { contact.name }, set: { contacts.edit(contact.id, name: $0) }),
                                    labelKey: "settings.contacts.name")
                     }
-                    SettingsRow(label: appearance.text("settings.contacts.address")) {
+                    FieldRow(label: appearance.text("settings.contacts.address")) {
                         ValueField(text: Binding(get: { contact.address }, set: { contacts.edit(contact.id, address: $0) }),
                                    labelKey: "settings.contacts.address")
                     }
-                    SettingsRow(label: Text(verbatim: "")) {
+                    FieldRow(label: Text(verbatim: "")) {
                         TextButton(label: appearance.text("settings.contacts.done"), kind: .accent) { contacts.editing = nil }
                         TextButton(label: appearance.text("settings.contacts.remove"), kind: .signal) { notify(contacts.remove(contact.id)) }
                     }
                 } else {
-                    SettingsRow(label: contact.name.isEmpty ? appearance.text("settings.contacts.unnamed") : Text(verbatim: contact.name),
+                    FieldRow(label: contact.name.isEmpty ? appearance.text("settings.contacts.unnamed") : Text(verbatim: contact.name),
                                 sub: contact.address.isEmpty ? appearance.text("settings.contacts.noAddress") : Text(verbatim: contact.address)) {
                         TextButton(label: appearance.text("settings.contacts.edit")) { contacts.editing = contact.id }
                     }
                 }
             }
-            SettingsRow(label: appearance.text("settings.contacts.new"), line: !suggested.isEmpty) {
+            FieldRow(label: appearance.text("settings.contacts.new"), line: !suggested.isEmpty) {
                 TextButton(label: appearance.text("settings.contacts.add")) { contacts.add() }
             }
             if !suggested.isEmpty {
                 BlockNote(text: appearance.text("settings.contacts.suggested"))
                 ForEach(Array(suggested.enumerated()), id: \.element.id) { index, item in
-                    SettingsRow(label: Text(verbatim: item.name.isEmpty ? item.address : item.name), sub: Text(verbatim: item.address),
+                    FieldRow(label: Text(verbatim: item.name.isEmpty ? item.address : item.name), sub: Text(verbatim: item.address),
                                 line: index < suggested.count - 1) {
                         TextButton(label: appearance.text("settings.contacts.keep")) { notify(context.inbox.saveContact(item)) }
                     }
@@ -464,29 +464,29 @@ struct IdentityCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SettingsRow(label: appearance.text("settings.identity.name")) {
+            FieldRow(label: appearance.text("settings.identity.name")) {
                 ValueField(text: bind(\.name), labelKey: "settings.identity.name", prompt: appearance.text(SettingsKeys.valueEmpty),
                            onEnd: { context.state.finishProfile() })
             }
-            SettingsRow(label: appearance.text("settings.identity.role")) {
+            FieldRow(label: appearance.text("settings.identity.role")) {
                 ValueField(text: bind(\.role), labelKey: "settings.identity.role", prompt: appearance.text(SettingsKeys.valueEmpty),
                            onEnd: { context.state.finishProfile() })
             }
-            SettingsRow(label: appearance.text("settings.identity.code")) {
+            FieldRow(label: appearance.text("settings.identity.code")) {
                 ValueField(
                     text: bind(\.code), labelKey: "settings.identity.code",
                     prompt: Initials.from(profile.name).isEmpty ? appearance.text(SettingsKeys.valueEmpty) : Text(verbatim: Initials.from(profile.name)))
             }
-            SettingsRow(label: appearance.text("settings.identity.phone")) {
+            FieldRow(label: appearance.text("settings.identity.phone")) {
                 ValueField(text: bind(\.phone), labelKey: "settings.identity.phone", prompt: appearance.text(SettingsKeys.valueEmpty))
             }
-            SettingsRow(label: appearance.text("settings.identity.birthdays")) {
+            FieldRow(label: appearance.text("settings.identity.birthdays")) {
                 ToggleSwitch(
                     isOn: Binding(get: { profile.birthdays }, set: { value in context.state.updateProfile { $0.birthdays = value } }),
                     labelKey: "settings.identity.birthdays")
             }
             BlockHead(key: "settings.identity.account")
-            SettingsRow(label: appearance.text("settings.identity.signOut"), sub: Text(verbatim: signOutSub)) {
+            FieldRow(label: appearance.text("settings.identity.signOut"), sub: Text(verbatim: signOutSub)) {
                 ConfirmPill(
                     label: appearance.text("settings.identity.signOut.action"),
                     question: appearance.text("settings.signOut.question"),
@@ -498,7 +498,7 @@ struct IdentityCard: View {
                 )
                 .rowPill()
             }
-            SettingsRow(label: appearance.text("settings.identity.retire"), sub: appearance.text("settings.identity.retire.sub"), line: false) {
+            FieldRow(label: appearance.text("settings.identity.retire"), sub: appearance.text("settings.identity.retire.sub"), line: false) {
                 ConfirmPill(
                     label: appearance.text("settings.identity.retire.action"),
                     question: appearance.text("settings.retire.question"),
@@ -589,17 +589,17 @@ struct SystemCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SettingsRow(label: appearance.text(SettingsLabel.version.key)) { SettingsValue(text: Text(verbatim: version), compact: true) }
+            FieldRow(label: appearance.text(SettingsLabel.version.key)) { SettingsValue(text: Text(verbatim: version), compact: true) }
             if let session {
-                SettingsRow(label: appearance.text("settings.system.releaseNotes")) {
+                FieldRow(label: appearance.text("settings.system.releaseNotes")) {
                     TextButton(label: appearance.text("settings.system.releaseNotes.show")) { session.releaseNotes.show() }
                 }
             }
             if let branch {
-                SettingsRow(label: appearance.text(SettingsLabel.branch.key)) { SettingsValue(text: Text(verbatim: branch), compact: true) }
+                FieldRow(label: appearance.text(SettingsLabel.branch.key)) { SettingsValue(text: Text(verbatim: branch), compact: true) }
             }
-            SettingsRow(label: appearance.text(SettingsLabel.database.key)) { SettingsValue(text: Text(verbatim: database)) }
-            SettingsRow(label: appearance.text(SettingsLabel.diagnosis.key), line: false) {
+            FieldRow(label: appearance.text(SettingsLabel.database.key)) { SettingsValue(text: Text(verbatim: database)) }
+            FieldRow(label: appearance.text(SettingsLabel.diagnosis.key), line: false) {
                 TextButton(label: appearance.text("settings.system.copy")) { copy() }
             }
         }

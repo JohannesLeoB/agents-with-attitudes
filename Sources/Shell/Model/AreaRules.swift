@@ -63,11 +63,11 @@ public enum LaneKind: String, Sendable, Codable, CaseIterable {
         }
     }
 
-    public var headLeading: Double { self == .trailing ? Tokens.Size.headPadLeftStack : Tokens.Size.headPadLeftList }
+    public var headLeading: Double { Tokens.Size.markEdge }
 
     public var headTrailing: Double { Tokens.Size.headPadRight }
 
-    public var headGap: Double { self == .trailing ? Tokens.Size.headGapStack : Tokens.Size.headGapList }
+    public var headGap: Double { Tokens.Size.headGap }
 }
 
 public struct LaneWidths: Sendable, Equatable {
@@ -147,7 +147,7 @@ public enum ShellValues {
     public static let commandSendCost = 92.0
     public static let commandConfirmCost = 290.0
     public static let commandLabelCost = 140.0
-    static let commandSeparatorCost = 9.0
+    static let commandSeparatorCost = Tokens.Size.hairline
     static let commandSlack = 12.0
 }
 

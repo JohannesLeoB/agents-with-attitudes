@@ -161,3 +161,138 @@ public struct SegmentedControl<ID: Hashable>: View {
         .ring(Pill(), appearance.color(\.lineStrong))
     }
 }
+
+public struct FieldRow<Trailing: View>: View {
+    @Environment(\.appearance) private var appearance
+    let label: Text
+    let sub: Text?
+    let line: Bool
+    let labelWidth: Double?
+    let labelGap: Double
+    let trailing: Trailing
+    @State private var width: CGFloat?
+
+    public init(label: Text, sub: Text? = nil, line: Bool = true, labelWidth: Double? = nil, labelGap: Double = Tokens.Spacing.step8,
+                @ViewBuilder trailing: () -> Trailing) {
+        self.label = label
+        self.sub = sub
+        self.line = line
+        self.labelWidth = labelWidth
+        self.labelGap = labelGap
+        self.trailing = trailing()
+    }
+
+    private var room: CGFloat? {
+        width.map { max(0, $0 - 2 * Raster.markEdge + CGFloat(Tokens.Size.confirmPillOffset)) }
+    }
+
+    public var body: some View {
+        Group {
+            if let labelWidth {
+                HStack(spacing: CGFloat(labelGap)) {
+                    label.designText(\.inkTertiary, size: Tokens.TextSize.small).frame(width: CGFloat(labelWidth), alignment: .leading)
+                    trailing
+                }
+            } else {
+                FieldRowLayout(gap: CGFloat(Tokens.Spacing.step12), minimum: CGFloat(Tokens.Size.fieldLabelMinWidth)) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        label
+                            .lineLimit(1)
+                            .help(label)
+                            .typeStyle(Tokens.TextStyle.body)
+                            .foregroundStyle(appearance.color(\.ink))
+                        if let sub {
+                            sub
+                                .typeStyle(Tokens.TextStyle.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(appearance.color(\.inkTertiary))
+                                .lineHeight(Tokens.TextStyle.caption.lineHeight, size: Tokens.TextStyle.caption.size)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: CGFloat(Tokens.Spacing.step12)) { trailing }
+                        .environment(\.pillRoom, room)
+                }
+                .padding(.vertical, Raster.contentTop)
+            }
+        }
+        .padding(.horizontal, Raster.markEdge)
+        .frame(minHeight: Raster.head)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .overlay(alignment: .bottom) {
+            if line {
+                Hairline().padding(.horizontal, Raster.markEdge)
+            }
+        }
+    }
+}
+
+struct FieldRowLayout: Layout {
+    let gap: CGFloat
+    let minimum: CGFloat
+
+    private struct Plan {
+        let trailing: CGFloat
+        let label: CGFloat
+    }
+
+    private func plan(_ width: CGFloat, _ subviews: Subviews) -> Plan {
+        let ideal = subviews[1].sizeThatFits(.unspecified).width
+        let least = subviews[1].sizeThatFits(ProposedViewSize(width: 0, height: nil)).width
+        let share = CGFloat(Tokens.Ratio.fieldValueMax) * width
+        let trailing = min(ideal, max(least, min(share, width - gap - minimum)))
+        return Plan(trailing: trailing, label: max(0, width - gap - trailing))
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard subviews.count == 2 else { return .zero }
+        let width = proposal.width ?? (subviews[0].sizeThatFits(.unspecified).width + gap + subviews[1].sizeThatFits(.unspecified).width)
+        let plan = plan(width, subviews)
+        let label = subviews[0].sizeThatFits(ProposedViewSize(width: plan.label, height: nil))
+        let trailing = subviews[1].sizeThatFits(ProposedViewSize(width: plan.trailing, height: nil))
+        return CGSize(width: width, height: max(label.height, trailing.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        let plan = plan(bounds.width, subviews)
+        let label = subviews[0].sizeThatFits(ProposedViewSize(width: plan.label, height: nil))
+        let trailing = subviews[1].sizeThatFits(ProposedViewSize(width: plan.trailing, height: nil))
+        subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
+                          proposal: ProposedViewSize(width: plan.label, height: label.height))
+        subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing,
+                          proposal: ProposedViewSize(width: plan.trailing, height: trailing.height))
+    }
+}
+
+public struct ValueField: View {
+    @Environment(\.appearance) private var appearance
+    @Binding var text: String
+    let labelKey: String
+    let prompt: Text?
+    let onEnd: (() -> Void)?
+    @FocusState private var focused: Bool
+
+    public init(text: Binding<String>, labelKey: String, prompt: Text? = nil, onEnd: (() -> Void)? = nil) {
+        self._text = text
+        self.labelKey = labelKey
+        self.prompt = prompt
+        self.onEnd = onEnd
+    }
+
+    public var body: some View {
+        TextField(text: $text, prompt: prompt?.foregroundStyle(appearance.color(\.inkTertiary))) { appearance.text(labelKey) }
+            .textFieldStyle(.plain)
+            .focused($focused)
+            .onSubmit { onEnd?() }
+            .onChange(of: focused) { _, now in if !now { onEnd?() } }
+            .multilineTextAlignment(.trailing)
+            .font(.face(Tokens.TextSize.body))
+            .foregroundStyle(appearance.color(\.ink))
+            .autocorrectionDisabled()
+            .padding(.trailing, CGFloat(Tokens.Size.trailingTextInset))
+            .frame(maxWidth: .infinity)
+            .frame(height: CGFloat(Tokens.Spacing.step28))
+    }
+}

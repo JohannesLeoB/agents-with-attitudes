@@ -48,7 +48,7 @@ public struct CommandPlan<Action: Equatable & Sendable>: Equatable, Sendable {
 public enum CommandBarEngine {
     public static func plan<Action>(main start: [CommandSlot<Action>], tail: [CommandSlot<Action>], fan: [CommandSlot<Action>],
                                     fold: [CommandSlot<Action>], staticMore: Bool, width: Double) -> CommandPlan<Action> {
-        let gap = Tokens.Spacing.step4
+        let gap = Tokens.Size.headGap
         func sum(_ slots: [CommandSlot<Action>]) -> Double {
             slots.reduce(0) { $0 + $1.cost } + Double(max(0, slots.count - 1)) * gap
         }

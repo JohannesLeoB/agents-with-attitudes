@@ -33,7 +33,7 @@ struct MailStoreBlock: View {
     }
 
     private var attachments: some View {
-        SettingsRow(label: appearance.text("settings.mailStore.attachments")) {
+        FieldRow(label: appearance.text("settings.mailStore.attachments")) {
             ToggleSwitch(isOn: Binding(get: { state.mailStore.attachments }, set: { value in
                 state.setStoreAttachments(value)
                 settle()
@@ -43,7 +43,7 @@ struct MailStoreBlock: View {
 
     private var limit: some View {
         let current = state.mailStore.limit
-        return SettingsRow(label: appearance.text("settings.mailStore.limit")) {
+        return FieldRow(label: appearance.text("settings.mailStore.limit")) {
             ChoiceButton(label: appearance.text(current.key)) {
                 MailStoreLimit.allCases.map { option in
                     .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
@@ -58,7 +58,7 @@ struct MailStoreBlock: View {
 
     private var folder: some View {
         let custom = state.mailStore.folder != nil
-        return SettingsRow(label: appearance.text("settings.mailStore.folder"),
+        return FieldRow(label: appearance.text("settings.mailStore.folder"),
                            sub: custom ? folderName.map { Text(verbatim: $0) } : nil, line: false) {
             ChoiceButton(label: appearance.text(custom ? "settings.mailStore.folder.custom" : "settings.value.default")) {
                 [
@@ -110,7 +110,7 @@ struct MailboxDisplayRow: View {
 
     var body: some View {
         let current = state.display(inlet.id)
-        SettingsRow(label: appearance.text("settings.account.show")) {
+        FieldRow(label: appearance.text("settings.account.show")) {
             ChoiceButton(label: label(current)) {
                 MailboxDisplay.allCases.map { option in
                     .row(MenuItem(id: option.rawValue, label: label(option),
@@ -133,7 +133,7 @@ struct MailboxImagesRow: View {
     let inlet: Inlet
 
     var body: some View {
-        SettingsRow(label: appearance.text("settings.privacy.images")) {
+        FieldRow(label: appearance.text("settings.privacy.images")) {
             ToggleSwitch(isOn: Binding(get: { state.loadImages(inlet.id) }, set: { state.setLoadImages($0, for: inlet.id) }),
                          labelKey: "settings.privacy.images")
         }
@@ -146,7 +146,7 @@ struct MailboxNameRow: View {
     let inlet: Inlet
 
     var body: some View {
-        SettingsRow(label: appearance.text("settings.account.name")) {
+        FieldRow(label: appearance.text("settings.account.name")) {
             ValueField(
                 text: Binding(get: { state.mailboxName(inlet.id) }, set: { state.setMailboxName($0, for: inlet.id) }),
                 labelKey: "settings.account.name", prompt: appearance.text("settings.account.name.prompt"))
@@ -165,7 +165,7 @@ struct MailboxRangeRow: View {
         let offered = inbox.ranges(inlet.id)
         if offered.count > 1 {
             let current = state.range(inlet.id).resolved(in: offered)
-            SettingsRow(label: label) {
+            FieldRow(label: label) {
                 ChoiceButton(label: appearance.text(current.key)) {
                     offered.map { option in
                         .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
@@ -200,7 +200,7 @@ struct MailboxServerCopyRow: View {
     var body: some View {
         if inbox.inboxOnly(inlet.id) {
             let current = state.serverCopy(inlet.id)
-            SettingsRow(label: appearance.text("settings.account.serverCopy")) {
+            FieldRow(label: appearance.text("settings.account.serverCopy")) {
                 ChoiceButton(label: appearance.text(current.key)) {
                     ServerCopy.allCases.map { option in
                         .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
@@ -236,15 +236,15 @@ struct SignatureBlock: View {
             .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Spacing.step36), alignment: .bottomLeading)
         if let signature {
             editor(signature)
-            SettingsRow(label: appearance.text("settings.signature.new"), sub: appearance.text("settings.signature.new.sub")) {
+            FieldRow(label: appearance.text("settings.signature.new"), sub: appearance.text("settings.signature.new.sub")) {
                 ToggleSwitch(isOn: Binding(get: { signature.onCompose }, set: { state.setSignatureOnCompose($0, for: inlet.id) }),
                              labelKey: "settings.signature.new")
             }
-            SettingsRow(label: appearance.text("settings.signature.above")) {
+            FieldRow(label: appearance.text("settings.signature.above")) {
                 ToggleSwitch(isOn: Binding(get: { signature.aboveQuote }, set: { state.setSignatureAboveQuote($0, for: inlet.id) }),
                              labelKey: "settings.signature.above")
             }
-            SettingsRow(label: Text(verbatim: ""), line: false) {
+            FieldRow(label: Text(verbatim: ""), line: false) {
                 TextButton(label: appearance.text("settings.signature.remove"), kind: .plain) {
                     written = false
                     state.removeSignature(for: inlet.id)
@@ -252,7 +252,7 @@ struct SignatureBlock: View {
             }
         } else {
             BlockNote(text: appearance.text("settings.signature.empty"))
-            SettingsRow(label: Text(verbatim: ""), line: false) {
+            FieldRow(label: Text(verbatim: ""), line: false) {
                 TextButton(label: appearance.text("settings.signature.create"), kind: .accent) {
                     written = true
                     state.setSignature("", for: inlet.id)

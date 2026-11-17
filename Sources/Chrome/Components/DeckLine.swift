@@ -13,8 +13,8 @@ public struct DeckLine<Mark: View, Label: View>: View {
     }
 
     public var body: some View {
-        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            mark.padding(.trailing, CGFloat(Tokens.Spacing.step12))
+        HStack(spacing: Raster.markGap) {
+            mark
             label
         }
         .padding(.leading, Deck.inset)

@@ -22,7 +22,7 @@ struct DatasetBlock: View {
     var body: some View {
         let source = shelf.source(of: dataset.id)
         let link = shelf.link(of: dataset.id)
-        SettingsRow(label: Text(verbatim: dataset.mark), sub: sub(link)) {
+        FieldRow(label: Text(verbatim: dataset.mark), sub: sub(link)) {
             ValueField(text: $draft, labelKey: "settings.datasets.name", prompt: Text(verbatim: dataset.name)) {
                 shelf.rename(dataset.id, to: draft)
                 draft = shelf.datasets.first { $0.id == dataset.id }?.name ?? draft
@@ -33,12 +33,12 @@ struct DatasetBlock: View {
         }
         .onAppear { draft = dataset.name }
         .onChange(of: dataset.name) { _, name in draft = name }
-        SettingsRow(label: appearance.text("settings.datasets.source")) {
+        FieldRow(label: appearance.text("settings.datasets.source")) {
             SettingsValue(text: Text(verbatim: source.map(line) ?? appearance.string("settings.datasets.source.none")),
                           tone: source == nil ? \.inkTertiary : \.inkSecondary)
         }
         if let source {
-            SettingsRow(label: appearance.text("settings.datasets.profile"),
+            FieldRow(label: appearance.text("settings.datasets.profile"),
                         sub: Text(verbatim: appearance.format("settings.datasets.profile.columns", Format.number(source.columns)))) {
                 TextButton(label: appearance.text("settings.datasets.profile.view"), kind: .neutral) { profiling = true }
             }
@@ -47,29 +47,29 @@ struct DatasetBlock: View {
             }
         }
         ForEach(packs) { pack in
-            SettingsRow(label: Text(verbatim: appearance.format("settings.datasets.pack", pack.title))) {
+            FieldRow(label: Text(verbatim: appearance.format("settings.datasets.pack", pack.title))) {
                 ToggleSwitch(isOn: Binding(get: { on(pack) }, set: { shelf.setPack(pack.id, active: $0, in: dataset.id) }),
                              labelKey: "settings.datasets.pack.toggle")
             }
         }
         if !packs.isEmpty {
-            SettingsRow(label: appearance.text("settings.datasets.check")) {
+            FieldRow(label: appearance.text("settings.datasets.check")) {
                 SettingsValue(text: checks)
             }
         }
-        SettingsRow(label: appearance.text("settings.datasets.images")) {
+        FieldRow(label: appearance.text("settings.datasets.images")) {
             SettingsValue(text: Text(verbatim: shelf.imagesFolder(of: dataset.id).lastPathComponent))
             TextButton(label: appearance.text("settings.finder"), kind: .neutral) { reveal(shelf.imagesFolder(of: dataset.id)) }
         }
         if let link {
             DatasetLinkRows(shelf: shelf, id: dataset.id, link: link)
         } else if source != nil {
-            SettingsRow(label: appearance.text("settings.datasets.link.cadence")) {
+            FieldRow(label: appearance.text("settings.datasets.link.cadence")) {
                 SettingsValue(text: appearance.text("settings.datasets.sync.manual"))
             }
         }
         if !first {
-            SettingsRow(label: appearance.text("settings.datasets.removeRow")) {
+            FieldRow(label: appearance.text("settings.datasets.removeRow")) {
                 ConfirmPill(
                     label: appearance.text("settings.datasets.remove"),
                     question: appearance.text("settings.datasets.remove.question"),

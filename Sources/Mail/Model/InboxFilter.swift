@@ -100,7 +100,7 @@ public struct StripMark: Identifiable, Equatable, Sendable {
     }
 
     public let id: String
-    public let face: StripFace
+    public let face: MarkFace
     public let help: FolderName
     public let selected: Bool
     public let dot: Bool
