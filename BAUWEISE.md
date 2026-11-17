@@ -4,7 +4,6 @@ Wie hier gebaut wird. Wörter: [GLOSSARY.md](GLOSSARY.md). Prüfregeln für Code
 
 ## Grundsätze
 
-- alfa_os ist kein weiterer Ort, an dem dasselbe noch einmal liegt, sondern die eine Stelle, die auf alle Orte schaut: Sehen (die Dinge bleiben, wo sie sind), Verbinden (Spuren desselben Dings mit ihrer Herkunft an einem Eintrag zusammenführen), Für den Nutzer arbeiten (finden, vorschlagen, schreiben; bestätigt wird von ihm). Jede Bauentscheidung wird daran gemessen.
 - Eine App für viele Firmen. Das Studio ist der erste Anwender, nicht der einzige.
 - Drei Schichten: Maschine (Code, für alle gleich) · Einstellungen (je Firma) · Pack (Branchenwissen, austauschbar).
 - Stash (im Code: `Dataset`) = angeschlossene Tabelle. Tabellen rein, Tabellenarbeiten, Tabellen raus.
