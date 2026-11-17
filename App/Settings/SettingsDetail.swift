@@ -47,7 +47,9 @@ struct SettingsDetail: View {
         case .appearance: AppearanceCard(state: context.state)
         case .lock: LockCard(state: context.state)
         case .account: AccountCard(context: context)
-        case .companyData: CompanyCard(state: context.state)
+        case .companyData:
+            CompanyCard(state: context.state)
+                .onAppear { for shelf in context.areas.shelves.values { shelf.refreshPacks() } }
         case .companyProjects: ProjectFormCard(form: context.form)
         case .contacts: ContactCard(context: context)
         case .keyInventory: KeyCard(context: context)

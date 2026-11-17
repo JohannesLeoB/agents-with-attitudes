@@ -61,6 +61,11 @@ extension AppSession {
 
     private static let accountsCard = "mailaccounts"
 
+    func openMailboxCard(of account: Inlet?) {
+        guard let account else { return openMailCard(of: nil) }
+        openSettingsCard(.mailbox(account.id))
+    }
+
     var hasProjectRoot: Bool {
         assembly.roots.current() != nil
     }

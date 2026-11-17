@@ -155,7 +155,7 @@ struct SettingsCommandHead: View {
     var body: some View {
         let main = asking == nil
             ? commands.enumerated().map { index, command in
-                CommandSlot(id: command.key, action: command, priority: index, off: command == .connect && reading?.state == .connecting,
+                CommandSlot(id: command.key, action: command, priority: index, off: (command == .connect && reading?.state == .connecting) || (command == .export && context.account.exporter.running),
                             signal: command.signal)
             }
             : []
