@@ -20,6 +20,7 @@ Material fehlt → Bauherrn fragen, wo es liegt. Neues hierher, eine Zeile; Erle
 - Ein Blatt: DrawingDude erweitert `PlanEngine`/`PlanSheet`.
 - Werte nur `Resources/tokens.json`, Bauteile nur `Sources/Chrome`, Mail ist Messlatte. Keine Tests.
 - Hub (Vorlagen-Arten, PDF/SVG-Import) baut awa_coder auf `main`.
+- Keine PRs je Änderung: committen und pushen auf den Zweig; eine Scheibe geht als Ganzes nach `main`.
 
 ## Namen, Werte, Bauteile
 - Namen (Gespräch · App · Code): `GLOSSARY.md`, Abschnitt Kreativbereiche; neue Namen dort zuerst.
