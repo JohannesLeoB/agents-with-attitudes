@@ -1,6 +1,6 @@
 # Kassette
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut ist das Einlesen mit und ohne Beipackzettel („Neuer Datensatz aus Quelle“, „Neuer Datensatz aus Kassette“). Es fehlen das Schreiben des Beipackzettels und das Ausgeben als Kassette.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut ist das Einlesen mit und ohne Beipackzettel („Neuer Datensatz aus Quelle“, „Neuer Bereich aus Kassette“). Es fehlen das Schreiben des Beipackzettels und das Ausgeben als Kassette.
 
 ## Ziel
 

@@ -7,9 +7,8 @@ Ansichten, Blöcke und Bedienteile, die gebaut sind oder kommen, aber noch kein 
 Im Repertoire angemeldet, aber frei gesetzt:
 - Glas-Blatt (`GlassSheet`), zuerst für „Neu in diesem Bau“.
 - Sicherheitspunkt (`CertaintyDot`).
-- aus alfa_draws: Segment (`SegmentTile`), Stufen-Chip (`StageChip`), Preisband (`PriceBand`), Leinwand mit Punktraster (`DotCanvas`).
 
-Im Entwurf, noch nicht im Repertoire: aus [alfa_draws · Bereich](https://claude.ai/artifact/UiMqrpA8yr6tcENkM1j9m5) Material-Slot, Plankopf, Unterlage.
+Aus dem Entwurf [alfa_draws · Bereich](https://claude.ai/artifact/UiMqrpA8yr6tcENkM1j9m5) sind im Repertoire angemeldet: Segment (`SegmentTile`), Stufen-Chip (`StageChip`), Preisband (`PriceBand`), Canvas (`DotCanvas`). Noch nicht im Repertoire: Material-Slot, Plankopf, Unterlage.
 
 Nur in einer Ansicht gebaut, noch nicht als Bauteil:
 - Einstellungs-Blöcke der Karte „Stash“ unter Bereiche: Packs, Block je Datensatz (`PackBlock`, `DatasetBlock`).

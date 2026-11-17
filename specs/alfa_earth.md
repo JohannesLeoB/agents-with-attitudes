@@ -1,6 +1,6 @@
 # alfa_earth
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut sind der Ordner mit wählbarem Ort und sechs Räumen, das Anlegen beim Start und die Dialoge für Quellen, die im Eingang öffnen.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut sind der Ordner mit sechs Räumen, das Anlegen beim Start und die Dialoge für Quellen, die im Eingang öffnen. Den Ort wählen kann man in der App noch nicht.
 
 ## Ziel
 
