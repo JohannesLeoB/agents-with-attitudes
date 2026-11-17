@@ -4,6 +4,16 @@
   "date": "2026-11-17",
   "items": [
    {
+    "title": "Projekte",
+    "text": "Neuer Bereich: Projekte als Karten, rechts das Projekt mit seinem Ordner, zuletzt geänderten Dateien, fehlenden Ordnern zum Anlegen und „+ Gewerk“. Neues Projekt schlägt die nächste freie Nummer vor und legt den Ordner nach deinem Schema an.",
+    "where": "Blobmenü › Projekte"
+   },
+   {
+    "title": "Ordner-Stecker",
+    "text": "Der Projektordner ist ein Stecker: Wurzelordner wählen, Wurzelname, Ordnerbaum und Anschlüsse frei einstellen. Das Schema beginnt leer; „Aus Beispielordner lesen“ übernimmt einen bestehenden Projektordner.",
+    "where": "Einstellungen › Verbindungen › Projektordner"
+   },
+   {
     "title": "Neu in diesem Bau",
     "text": "Nach jedem neuen Bau zeigt alfa_os einmal, was sich geändert hat und wo du es findest. Danach liegt die Übersicht im App-Menü und in den Einstellungen unter System.",
     "where": "alfa_os-Menü › Neu in diesem Bau …"
