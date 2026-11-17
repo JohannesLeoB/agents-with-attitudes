@@ -19,7 +19,7 @@ struct SettingsCard: View {
         let face = SettingsFace(id: id, context: context, readings: context.readings, appearance: appearance)
         CardFace(depth: depth, lacquered: true, last: true, bring: { context.state.open(id) }) { ink in
             CardHeader(front: depth == 0, ink: ink, dot: face.bad ? AlertDot(backdrop: \.lane) : nil) {
-                SettingsFaceMark(face: face)
+                MarkFaceView(face: face.mark)
             } title: {
                 Text(verbatim: face.title)
                     .designText(size: Tokens.TextSize.body, weight: .medium)

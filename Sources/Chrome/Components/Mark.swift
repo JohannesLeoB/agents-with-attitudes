@@ -1,3 +1,4 @@
+import AppKit
 import Design
 import Shell
 import SwiftUI
@@ -75,6 +76,16 @@ public struct Mark<Content: View>: View {
         }
     }
 
+    private var logo: Bool {
+        guard let face = (content as? MarkFaceView)?.face, case .logo = face else { return false }
+        return true
+    }
+
+    private var selectionRing: Color? {
+        guard fill == .filled, logo else { return nil }
+        return ink ?? appearance.color(set.primary)
+    }
+
     private var ring: Color? {
         guard fill == .rest, size != .large else { return nil }
         return ink.map { $0.opacity(Tokens.Opacity.ringOnMark) } ?? appearance.color(set.line)
@@ -90,6 +101,7 @@ public struct Mark<Content: View>: View {
             .background(outline.fill(background))
             .clipShape(outline)
             .ring(outline, ring)
+            .overlay(outline.strokeBorder(selectionRing ?? .clear, lineWidth: CGFloat(Tokens.Size.selectionRingWidth)))
     }
 }
 
@@ -103,11 +115,41 @@ extension Mark where Content == MarkFaceView {
 public struct MarkFaceView: View {
     let face: MarkFace
 
+    public init(face: MarkFace) {
+        self.face = face
+    }
+
     public var body: some View {
         switch face {
         case .text(let value): Text(verbatim: value)
         case .icon(let icon): Glyph(icon)
         case .path(let path): Glyph(path: path)
+        case .logo(let logo): LogoFace(logo: logo)
         }
+    }
+}
+
+struct LogoFace: View {
+    @Environment(\.appearance) private var appearance
+    let logo: IntegrationLogo
+
+    private var inset: CGFloat {
+        switch logo.kind {
+        case .full: 0
+        case .wide: CGFloat(Tokens.Spacing.step4)
+        case .mark: CGFloat(Tokens.Spacing.step6)
+        }
+    }
+
+    var body: some View {
+        Group {
+            if let image = NSImage(named: logo.resource) {
+                Image(nsImage: image).resizable().scaledToFit()
+            }
+        }
+        .padding(inset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(appearance.color(logo.ground))
+        .accessibilityHidden(true)
     }
 }

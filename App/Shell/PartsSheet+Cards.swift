@@ -48,11 +48,11 @@ extension PartsSheet {
     }
 
     private func overview(_ index: Int, highlighted: Bool = false, current: Bool = false, badge: Bool = false, close: Bool = false,
-                          commands: Bool = false) -> OverviewEntry {
+                          commands: Bool = false, mark: MarkFace? = nil) -> OverviewEntry {
         let name = sample.project(index)
         let actions = commands ? [OverviewCommand(id: "archive", help: Icon.archive.rawValue, icon: .archive, tone: \.inkSecondary, run: {}),
                                   OverviewCommand(id: "trash", help: Icon.trash.rawValue, icon: .trash, tone: \.signal, run: {})] : []
-        return OverviewEntry(id: String(index), mark: .text(Initials.from(name)), headline: text(name), meta: text(sample.projectMeta),
+        return OverviewEntry(id: String(index), mark: mark ?? .text(Initials.from(name)), headline: text(name), meta: text(sample.projectMeta),
                              highlighted: highlighted, body: sample.subject, preview: sample.preview, badge: badge ? text(sample.badge) : nil,
                              current: current, close: close ? {} : nil, commands: actions, choose: {})
     }
@@ -71,6 +71,9 @@ extension PartsSheet {
                 tile(overview(1, highlighted: true, badge: true))
             },
             variant("small", ["size": "small"], width: OverviewSize.small.tileMinWidth) { tile(overview(1), size: .small) },
+            variant("smallLogo", ["size": "small", "mark": "logo"], width: OverviewSize.small.tileMinWidth) {
+                tile(overview(1, mark: logo("clockodo")), size: .small)
+            },
             variant("large", ["size": "large"], width: OverviewSize.large.tileMinWidth) { tile(overview(1), size: .large) }
         ])
     }

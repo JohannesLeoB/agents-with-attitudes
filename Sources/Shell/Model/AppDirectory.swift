@@ -1,3 +1,4 @@
+import Design
 import Foundation
 
 struct AppGroup: Sendable, Decodable, Equatable {
@@ -238,4 +239,5 @@ public enum MarkFace: Equatable, Sendable {
     case text(String)
     case icon(Icon)
     case path(IconPath)
+    case logo(IntegrationLogo)
 }

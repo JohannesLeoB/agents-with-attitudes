@@ -1,4 +1,5 @@
 import Core
+import Design
 import Foundation
 
 public struct IntegrationInfo: Identifiable, Equatable, Sendable {
@@ -85,22 +86,6 @@ public struct IntegrationField: Equatable, Sendable {
         self.optional = optional
         self.fallbackKey = fallbackKey
         self.picked = picked
-    }
-}
-
-public struct IntegrationLogo: Equatable, Sendable {
-    public enum Kind: Sendable {
-        case full
-        case wide
-        case mark
-    }
-
-    public let resource: String
-    public let kind: Kind
-
-    init(resource: String, kind: Kind) {
-        self.resource = resource
-        self.kind = kind
     }
 }
 

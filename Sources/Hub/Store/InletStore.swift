@@ -1,4 +1,5 @@
 import Core
+import Design
 import Foundation
 import GRDB
 import LocalAuthentication
@@ -121,13 +122,13 @@ public struct IntegrationCatalogStore: IntegrationCatalogPort {
             fields: [IntegrationField(id: "email", secret: false), IntegrationField(id: "key", secret: true),
                      IntegrationField(id: "user", secret: false, optional: true)],
             areas: [], extras: [], listsAccounts: false, providers: ["clockodo"],
-            logo: IntegrationLogo(resource: "clockodo", kind: .full), hosts: ["my.clockodo.com"]),
+            logo: IntegrationLogo(resource: "clockodo", kind: .full, ground: \.clockodoBlue), hosts: ["my.clockodo.com"]),
         IntegrationInfo(
             id: "claude", access: .key, companyOwned: false,
             fields: [IntegrationField(id: "key", secret: true),
                      IntegrationField(id: "model", secret: false, optional: true, fallbackKey: "settings.value.default", picked: true)],
             areas: [], extras: [], listsAccounts: false, providers: ["claude"],
-            logo: IntegrationLogo(resource: "claude", kind: .full), hosts: ["api.anthropic.com"]),
+            logo: IntegrationLogo(resource: "claude", kind: .full, ground: \.claudeClay), hosts: ["api.anthropic.com"]),
         IntegrationInfo(
             id: "airtable", access: .key, companyOwned: true,
             fields: [IntegrationField(id: "base", secret: false), IntegrationField(id: "token", secret: true)],
@@ -138,7 +139,7 @@ public struct IntegrationCatalogStore: IntegrationCatalogPort {
         IntegrationInfo(
             id: "sevdesk", access: .key, companyOwned: true, fields: [IntegrationField(id: "token", secret: true)],
             areas: [], extras: [], listsAccounts: false, providers: ["sevdesk"],
-            logo: IntegrationLogo(resource: "sevdesk", kind: .full), hosts: ["my.sevdesk.de"]),
+            logo: IntegrationLogo(resource: "sevdesk", kind: .full, ground: \.sevdeskRed), hosts: ["my.sevdesk.de"]),
         IntegrationInfo(
             id: "dhl", access: .key, companyOwned: true,
             fields: [IntegrationField(id: "key", secret: true), IntegrationField(id: "shipKey", secret: true, optional: true),
@@ -146,7 +147,7 @@ public struct IntegrationCatalogStore: IntegrationCatalogPort {
                      IntegrationField(id: "password", secret: true, optional: true),
                      IntegrationField(id: "billing", secret: false, optional: true)],
             areas: [], extras: [], listsAccounts: false, providers: ["dhl"],
-            logo: IntegrationLogo(resource: "dhl", kind: .wide), hosts: ["api-eu.dhl.com"]),
+            logo: IntegrationLogo(resource: "dhl", kind: .wide, ground: \.dhlYellow), hosts: ["api-eu.dhl.com"]),
     ])
 }
 

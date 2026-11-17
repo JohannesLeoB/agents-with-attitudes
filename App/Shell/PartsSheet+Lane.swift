@@ -124,9 +124,10 @@ extension PartsSheet {
         ])
     }
 
-    private func rich(selected: Bool = false, marked: Bool = false, menuOpen: Bool = false, separated: Bool = false) -> some View {
+    private func rich(selected: Bool = false, marked: Bool = false, menuOpen: Bool = false, separated: Bool = false,
+                      face: MarkFace? = nil) -> some View {
         RichRow(selected: selected, marked: marked, menuOpen: menuOpen, separated: separated) {
-            Mark(.text(sample.initials), inverted: selected)
+            Mark(face ?? .text(sample.initials), inverted: selected)
         } title: {
             text(sample.person)
                 .designText(selected ? \.onInverse : \.ink, size: Tokens.TextSize.body, weight: .medium)
@@ -146,6 +147,7 @@ extension PartsSheet {
         Part(name: "RichRow", group: "rows", variants: [
             variant("rest", ["mark": "text", "lines": "subject + preview"], width: lane) { rich() },
             variant("selected", ["selected": "true"], width: lane) { rich(selected: true) },
+            variant("logo", ["mark": "logo"], width: lane) { rich(face: logo("dhl")) },
             variant("marked", ["marked": "true"], width: lane) { rich(marked: true) },
             variant("menuOpen", ["menuOpen": "true (looks like hover)"], width: lane) { rich(menuOpen: true) },
             variant("separated", ["separated": "true"], width: lane) {
