@@ -365,6 +365,22 @@
    "de": "Werkstatt",
    "en": "Workshop"
   },
+  "app.projects": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
+  "app.projects.lane.leading": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
+  "app.projects.lane.center": {
+   "de": "Übersicht",
+   "en": "Overview"
+  },
+  "app.projects.lane.trailing": {
+   "de": "Projekt",
+   "en": "Project"
+  },
   "app.stash": {
    "de": "DIY Stash",
    "en": "DIY Stash"

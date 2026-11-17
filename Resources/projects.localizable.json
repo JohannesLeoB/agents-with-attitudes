@@ -1,0 +1,373 @@
+{
+ "_rule": "Keys used by the Project area and its folder connector; text is resolved by the app.",
+ "keys": {
+  "projects.connector.folder": {
+   "de": "Projektordner",
+   "en": "Project folder"
+  },
+  "projects.search": {
+   "de": "Suchen",
+   "en": "Search"
+  },
+  "projects.year.all": {
+   "de": "Alle Jahre",
+   "en": "All years"
+  },
+  "projects.count.one": {
+   "de": "1 Projekt",
+   "en": "1 project"
+  },
+  "projects.count.other": {
+   "de": "{1} Projekte",
+   "en": "{1} projects"
+  },
+  "projects.count.filtered": {
+   "de": "{1} von {2} Projekten",
+   "en": "{1} of {2} projects"
+  },
+  "projects.new": {
+   "de": "Neues Projekt",
+   "en": "New project"
+  },
+  "projects.new.customer": {
+   "de": "Kunde",
+   "en": "Customer"
+  },
+  "projects.new.customer.prompt": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "projects.new.code": {
+   "de": "Straßenkürzel",
+   "en": "Street code"
+  },
+  "projects.new.code.prompt": {
+   "de": "STR-Nr",
+   "en": "STR-No"
+  },
+  "projects.new.number": {
+   "de": "Nummer",
+   "en": "Number"
+  },
+  "projects.new.name": {
+   "de": "Ordnername",
+   "en": "Folder name"
+  },
+  "projects.new.note": {
+   "de": "Der Ordnerbaum aus dem Ordnerschema wird mit angelegt.",
+   "en": "The folder tree from the folder scheme is created with it."
+  },
+  "projects.new.create": {
+   "de": "Anlegen",
+   "en": "Create"
+  },
+  "projects.connect": {
+   "de": "Projektordner einrichten …",
+   "en": "Set up project folder …"
+  },
+  "projects.none.title": {
+   "de": "Kein Projektordner",
+   "en": "No project folder"
+  },
+  "projects.none.text": {
+   "de": "Projekte kommen aus einem Ordner. Er wird in den Einstellungen unter Verbindungen gewählt.",
+   "en": "Projects come from a folder. It is chosen in Settings under Connections."
+  },
+  "projects.loading": {
+   "de": "Projekte werden gelesen …",
+   "en": "Reading projects …"
+  },
+  "projects.unreadable": {
+   "de": "Der Projektordner ließ sich nicht lesen.",
+   "en": "The project folder could not be read."
+  },
+  "projects.unreachable": {
+   "de": "Der Ordner der Projekte ist gerade nicht erreichbar, etwa weil Google Drive nicht läuft oder das Laufwerk nicht verbunden ist.",
+   "en": "The projects folder cannot be reached right now, for example because Google Drive is not running or the drive is not connected."
+  },
+  "projects.retry": {
+   "de": "Erneut versuchen",
+   "en": "Try again"
+  },
+  "projects.empty": {
+   "de": "Noch keine Projekte im Projektordner.",
+   "en": "No projects in the project folder yet."
+  },
+  "projects.noResults": {
+   "de": "Keine Projekte passen.",
+   "en": "No matching projects."
+  },
+  "projects.detail.none": {
+   "de": "Projekt wählen",
+   "en": "Choose a project"
+  },
+  "projects.detail.loading": {
+   "de": "Wird gelesen …",
+   "en": "Reading …"
+  },
+  "projects.detail.failed": {
+   "de": "Das Projekt ließ sich nicht lesen. Vielleicht wurde sein Ordner umbenannt oder entfernt.",
+   "en": "The project could not be read. Its folder may have been renamed or removed."
+  },
+  "projects.detail.sub": {
+   "de": "{1} · {2}",
+   "en": "{1} · {2}"
+  },
+  "projects.recent": {
+   "de": "Zuletzt geändert",
+   "en": "Recently changed"
+  },
+  "projects.tree": {
+   "de": "Ordner",
+   "en": "Folders"
+  },
+  "projects.missing": {
+   "de": "Fehlt laut Ordnerschema",
+   "en": "Missing per folder scheme"
+  },
+  "projects.missing.create": {
+   "de": "Anlegen",
+   "en": "Create"
+  },
+  "projects.roles": {
+   "de": "Anschlüsse",
+   "en": "Connections"
+  },
+  "projects.roles.note": {
+   "de": "Dateien auf eine Rolle ziehen, um sie dort abzulegen.",
+   "en": "Drop files on a role to place them there."
+  },
+  "projects.role.none": {
+   "de": "Nicht angeschlossen",
+   "en": "Not connected"
+  },
+  "projects.role.inbox": {
+   "de": "Eingang",
+   "en": "Inbox"
+  },
+  "projects.role.infos": {
+   "de": "Infos",
+   "en": "Infos"
+  },
+  "projects.role.offersOut": {
+   "de": "Angebote raus",
+   "en": "Offers out"
+  },
+  "projects.role.offersIn": {
+   "de": "Angebote rein",
+   "en": "Offers in"
+  },
+  "projects.role.questionnaire": {
+   "de": "Fragebogen",
+   "en": "Questionnaire"
+  },
+  "projects.role.presentation": {
+   "de": "Präsentation PDF",
+   "en": "Presentation PDF"
+  },
+  "projects.role.cad": {
+   "de": "CAD",
+   "en": "CAD"
+  },
+  "projects.role.trades": {
+   "de": "Gewerke",
+   "en": "Trades"
+  },
+  "projects.role.defectPhotos": {
+   "de": "Fotos Mängel",
+   "en": "Defect photos"
+  },
+  "projects.trade.add": {
+   "de": "+ Gewerk",
+   "en": "+ Trade"
+  },
+  "projects.trade.prompt": {
+   "de": "Name des Gewerks",
+   "en": "Trade name"
+  },
+  "projects.trade.create": {
+   "de": "Anlegen",
+   "en": "Create"
+  },
+  "projects.file.open": {
+   "de": "Öffnen",
+   "en": "Open"
+  },
+  "projects.file.preview": {
+   "de": "Übersicht",
+   "en": "Quick Look"
+  },
+  "projects.file.finder": {
+   "de": "Im Finder zeigen",
+   "en": "Show in Finder"
+  },
+  "projects.file.meta": {
+   "de": "{1} · {2}",
+   "en": "{1} · {2}"
+  },
+  "projects.failure.noRoot": {
+   "de": "Kein Projektordner eingerichtet",
+   "en": "No project folder set up"
+  },
+  "projects.failure.noPattern": {
+   "de": "Der Wurzelname braucht JJJJ und NNN",
+   "en": "The root name needs JJJJ and NNN"
+  },
+  "projects.failure.exists": {
+   "de": "Diesen Projektordner gibt es schon",
+   "en": "This project folder already exists"
+  },
+  "projects.failure.unknownProject": {
+   "de": "Projektordner nicht gefunden",
+   "en": "Project folder not found"
+  },
+  "projects.failure.noRoleFolder": {
+   "de": "Für diese Rolle ist kein Ordner angeschlossen",
+   "en": "No folder is connected for this role"
+  },
+  "projects.failure.unwritable": {
+   "de": "Konnte nicht in den Projektordner schreiben",
+   "en": "Could not write to the project folder"
+  },
+  "projects.folder.use": {
+   "de": "Ordner-Stecker: liest Projektordner, legt neue an und legt Dateien nach Rolle ab",
+   "en": "Folder connector: reads project folders, creates new ones and places files by role"
+  },
+  "projects.folder.state.connected": {
+   "de": "Eingerichtet",
+   "en": "Set up"
+  },
+  "projects.folder.state.none": {
+   "de": "Nicht eingerichtet",
+   "en": "Not set up"
+  },
+  "projects.folder.state.unreachable": {
+   "de": "Nicht erreichbar",
+   "en": "Unreachable"
+  },
+  "projects.folder.root": {
+   "de": "Ordner der Projekte",
+   "en": "Projects folder"
+  },
+  "projects.folder.choose": {
+   "de": "Wählen …",
+   "en": "Choose …"
+  },
+  "projects.folder.forget": {
+   "de": "Lösen",
+   "en": "Detach"
+  },
+  "projects.folder.chosen": {
+   "de": "Projektordner · {1}",
+   "en": "Project folder · {1}"
+  },
+  "projects.folder.scheme": {
+   "de": "Ordnerschema",
+   "en": "Folder scheme"
+  },
+  "projects.folder.scheme.note": {
+   "de": "Muster für neue Projektordner. Ändert nichts an bestehenden Ordnern, nur am Schema, nach dem künftige Projekte angelegt werden.",
+   "en": "Pattern for new project folders. Changes nothing in existing folders, only the scheme future projects are created from."
+  },
+  "projects.folder.pattern": {
+   "de": "Wurzelname",
+   "en": "Root name"
+  },
+  "projects.folder.pattern.sub": {
+   "de": "Platzhalter JJJJ, NNN, Kunde, STR-Nr",
+   "en": "Placeholders JJJJ, NNN, Kunde, STR-Nr"
+  },
+  "projects.folder.pattern.prompt": {
+   "de": "<JJJJ_NNN_Kunde_STR-Nr>",
+   "en": "<JJJJ_NNN_Kunde_STR-Nr>"
+  },
+  "projects.folder.tree": {
+   "de": "Ordnerbaum",
+   "en": "Folder tree"
+  },
+  "projects.folder.tree.empty": {
+   "de": "Noch keine Ordner.",
+   "en": "No folders yet."
+  },
+  "projects.folder.add": {
+   "de": "+ Ordner",
+   "en": "+ Folder"
+  },
+  "projects.folder.adopt": {
+   "de": "Aus Beispiel einlesen …",
+   "en": "Read from example …"
+  },
+  "projects.folder.newName": {
+   "de": "Neuer Ordner",
+   "en": "New folder"
+  },
+  "projects.folder.name": {
+   "de": "Ordnername",
+   "en": "Folder name"
+  },
+  "projects.folder.child": {
+   "de": "Unterordner",
+   "en": "Subfolder"
+  },
+  "projects.folder.indent": {
+   "de": "Einrücken",
+   "en": "Indent"
+  },
+  "projects.folder.outdent": {
+   "de": "Ausrücken",
+   "en": "Outdent"
+  },
+  "projects.folder.remove": {
+   "de": "Entfernen",
+   "en": "Remove"
+  },
+  "projects.folder.preview": {
+   "de": "Vorschau",
+   "en": "Preview"
+  },
+  "projects.folder.preview.one": {
+   "de": "1 Ordnerpfad",
+   "en": "1 folder path"
+  },
+  "projects.folder.preview.other": {
+   "de": "{1} Ordnerpfade",
+   "en": "{1} folder paths"
+  },
+  "projects.folder.roles": {
+   "de": "Anschlüsse",
+   "en": "Connections"
+  },
+  "projects.folder.roles.note": {
+   "de": "Diese Ordner steuert die App direkt an, abgelegte Dateien landen dort. Wird ein Ordner oben umbenannt oder verschoben, zieht der Anschluss mit; wird er entfernt, zeigt der Anschluss ins Leere.",
+   "en": "The app addresses these folders directly; placed files land there. Renaming or moving a folder above carries the connection along; removing it leaves the connection pointing nowhere."
+  },
+  "projects.folder.dangling.one": {
+   "de": "1 zeigt ins Leere",
+   "en": "1 points nowhere"
+  },
+  "projects.folder.dangling.other": {
+   "de": "{1} zeigen ins Leere",
+   "en": "{1} point nowhere"
+  },
+  "projects.folder.role.missing": {
+   "de": "{1} (fehlt)",
+   "en": "{1} (missing)"
+  },
+  "projects.folder.save": {
+   "de": "Speichern",
+   "en": "Save"
+  },
+  "projects.folder.discard": {
+   "de": "Verwerfen",
+   "en": "Discard"
+  },
+  "projects.folder.reset": {
+   "de": "Auf Standard zurücksetzen",
+   "en": "Reset to default"
+  },
+  "projects.folder.saved": {
+   "de": "Ordnerschema gespeichert",
+   "en": "Folder scheme saved"
+  }
+ }
+}

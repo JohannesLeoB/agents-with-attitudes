@@ -7,6 +7,7 @@ import Google
 import Hub
 import Mail
 import Observation
+import Project
 import Storage
 import SwiftUI
 import UniformTypeIdentifiers
@@ -29,6 +30,7 @@ struct SettingsDetail: View {
             case .templates: TemplatesCard(state: context.state)
             case .datasets: DatasetsCard(areas: context.areas, state: context.state)
             case .keyInventory: KeyCard(context: context)
+            case .projectFolder: FolderConnectorCard(folders: context.folders, state: context.state)
             case .contacts: ContactCard(context: context)
             case .privacy: PrivacyCard(state: context.state, privacy: context.privacy, conversation: context.conversation)
             case .system: SystemCard(state: context.state)

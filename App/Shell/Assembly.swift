@@ -11,6 +11,7 @@ import Google
 import Hub
 import Mail
 import Microsoft
+import Project
 import Sevdesk
 import Shipping
 import Stash
@@ -43,6 +44,8 @@ final class Assembly {
     let conversation: ChatState
     let shelf: ToolShelf
     let stash: StashShelf?
+    let folders: FolderConnectorState
+    let projects: ProjectsState
 
     init(openBrowser: @escaping @Sendable (URL) async -> Bool) throws {
         let directory = DatabaseStore.directory()
@@ -119,6 +122,11 @@ final class Assembly {
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
             anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
+        let folders = FolderConnectorState(store: FolderConnectorStore(settings: settingStore))
+        let projects = ProjectsState(connectors: { [folders] in folders.port.map { [$0] } ?? [] })
+        folders.changed = { [projects] in Task { await projects.reload() } }
+        self.folders = folders
+        self.projects = projects
         self.directory = directory
         self.database = database
         self.settingStore = settingStore

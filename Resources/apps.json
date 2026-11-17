@@ -18,6 +18,14 @@
       "titleKey": "group.workshop",
       "apps": [
         {
+          "id": "projects",
+          "titleKey": "app.projects",
+          "lanes": {
+            "leadingKey": "app.projects.lane.leading",
+            "trailingKey": "app.projects.lane.trailing"
+          }
+        },
+        {
           "id": "stash",
           "kind": "stash",
           "titleKey": "app.stash",

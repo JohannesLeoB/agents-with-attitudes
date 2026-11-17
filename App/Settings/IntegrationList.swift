@@ -2,6 +2,7 @@ import Chrome
 import Design
 import Hub
 import Observation
+import Project
 import Shell
 import SwiftUI
 
@@ -27,7 +28,7 @@ struct IntegrationList: View {
 
     var body: some View {
         let readings = context.readings
-        let counts: [TileGroup: Int] = [.integrations: readings.count, .keys: 1]
+        let counts: [TileGroup: Int] = [.integrations: readings.count + 1, .keys: 1]
         let current = active
         ScrollView {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {
@@ -42,6 +43,16 @@ struct IntegrationList: View {
                             selected: state.front == reading.info.id,
                             action: { state.open(reading.info.id) })
                     }
+                    let folder = SettingsSection.projectFolder
+                    SettingsTile(
+                        name: LocalizedStringKey(folder.key),
+                        initial: String(appearance.string(folder.key).prefix(1)),
+                        logo: nil,
+                        sub: context.folders.unreachable ? "projects.folder.state.unreachable"
+                            : context.folders.connected ? "projects.folder.state.connected" : "projects.folder.state.none",
+                        bad: context.folders.unreachable,
+                        selected: state.front == folder.rawValue,
+                        action: { state.open(folder.rawValue) })
                 }
                 group(.keys, active: current) {
                     let section = SettingsSection.keyInventory

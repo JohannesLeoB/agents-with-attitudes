@@ -172,6 +172,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     case templates
     case datasets
     case keyInventory
+    case projectFolder
     case contacts
     case privacy
     case system
@@ -185,7 +186,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
         case .companyData: .company
         case .folders, .templates: .folders
         case .datasets: .areas
-        case .keyInventory, .contacts: .connections
+        case .keyInventory, .projectFolder, .contacts: .connections
         case .privacy, .system, .imprint: .protection
         }
     }
@@ -194,7 +195,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
 
     public var detailKey: String? {
         switch self {
-        case .folders, .keyInventory, .contacts, .privacy: nil
+        case .folders, .keyInventory, .projectFolder, .contacts, .privacy: nil
         default: "settings.section." + rawValue + ".detail"
         }
     }

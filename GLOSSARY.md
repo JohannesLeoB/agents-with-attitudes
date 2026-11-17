@@ -71,7 +71,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_assists | Assistent in der App | „Assistent“ | `Sources/Assistant` | läuft |
 | alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Calculation` | läuft |
 | alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: Aufmaß, Konfigurator, Moodboard, Plan, Atelier und weitere Editoren, Planvergleich, Rendering über eine Bild-KI | – | – | Idee · [Spec](specs/alfa_draws.md) |
-| alfa_works | Projekte, Aufgaben, Projektordner | „Projekte“ | – | Idee |
+| alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist ein Bündel; Stecker tragen bei, was zu ihm gehört | „Projekte“ | `Sources/Project`, `App/Projects`; `ProjectsState`, `ProjectConnectorPort` | im Bau · [Spec](specs/alfa_works.md) |
 | alfa_data | Lieferantenkataloge und Artikeldaten | – | – | Idee |
 | alfa_sells | Shop, Showroom, eigene Produkte | – | – | Idee |
 | alfa_team | Team | – | – | Idee |
@@ -107,6 +107,8 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Steckdose | Anschluss, noch nicht eingerichtet | „Verbindungen“ | `Offer` | läuft |
 | Stecker, der steckt; Verbindung | eingerichteter Anschluss mit Konto | „Verbindungen“ | `Inlet` | läuft |
 | Datensatz-Stecker | Anschluss eines Datensatzes an eine Quelle mit eigenem Stand, etwa eine Airtable-Tabelle; getrennt von der Verbindung, über die er läuft | „Neuer Datensatz aus Airtable …“ | `DatasetSourcePort`, `AirtableDatasetAdapter` | im Bau |
+| Ordner-Stecker (Ordnerschema, Wurzelname) | Stecker, der einen Ordner mit Projektordnern ans Projekt hängt: liest sie, legt neue an und legt Dateien nach Rolle hinein. Ordnerschema = Wurzelname mit den Platzhaltern JJJJ, NNN, Kunde, STR-Nr und der Ordnerbaum darunter; es beginnt leer und gilt nur für neue Projekte | „Projektordner“ unter Verbindungen | `FolderProjectAdapter`, `FolderBundlePort`, `FolderScheme`, `RootNameParser`, `FolderConnectorState` | im Bau · [Spec](specs/alfa_works.md) |
+| Anschluss-Rolle | benannter Platz in einem Projekt, den Bereiche ansteuern: Eingang, Infos, Angebote raus, Angebote rein, Fragebogen, Präsentation PDF, CAD, Gewerke, Fotos Mängel; der Stecker ordnet jeder Rolle einen Ort zu | „Anschlüsse“ | `ProjectRole` | im Bau |
 | Verknüpfung | gespeicherte Einrichtung Datensatz ↔ Quelle: Verbindung, Basis, Tabelle, Ansicht, Takt; der Stand des letzten Abgleichs liegt daneben | Quelle und Takt in der Karte „Datensätze“ | `DatasetLink`; Stand `SyncStand` in `Abgleich/<id>/stand.json` | im Bau |
 | Abgleich, Abgleich-Plan | Vorschau, was ein Abgleich ändert (neu, geändert, entfernt), vor dem Übernehmen; Rückgängig möglich. Die Quelle führt, zurückgeschrieben wird nichts | „Abgleich ansehen …“, „Jetzt abgleichen“ | `SyncPlan`, `SyncPlanEngine`, `SourceSyncStore` | im Bau |
 | was ein Anschluss liefert | Mail, Kalender, Kontakte … | – | `Capability` | läuft |
@@ -191,6 +193,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Katalog | Lieferantenkatalog (alfa_data) und Gruppe mit Cover (Entwurf Galerie) | „Katalog“ nur für Lieferantenkataloge; das Cover gehört zur Gruppe |
 | Kassette · Kapsel | ein Ding, zwei Namen | „Kassette“ |
 | Pack · Branchenwissen | Pack ist mehr als Wissen | „Pack“ = Felder, Regeln und Wissen |
+| Projektordner · Projekte in Google Drive | zwei Wurzeln für Projekte: der Ordner-Stecker unter Verbindungen (lokaler Ordner) und die Drive-Wurzel unter Ordner, in die Mail sichert und aus der der Assistent liest | eine Wurzel; welche führt, steht offen in der [Spec alfa_works](specs/alfa_works.md) |
 | Werkstatt | DIY-Lager und Studio-Werkstatt (Vollbild-Konzepte) | Studio: „Atelier“ oder Bereichsname |
 | Abgleichen | Sync-Knopf und Planvergleich | Sync: „Abgleichen“, Plan: „Vergleichen“ |
 | Planvergleich · Planabgleich · Planscanner · `scanner` | vier Namen | „Planvergleich“, Code `compare` |

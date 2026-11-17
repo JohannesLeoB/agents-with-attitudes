@@ -674,8 +674,8 @@
    "en": "Project data"
   },
   "settings.folders.projects": {
-   "de": "Projektordner",
-   "en": "Project folder"
+   "de": "Projekte in Google Drive",
+   "en": "Projects in Google Drive"
   },
   "settings.folders.templates": {
    "de": "Vorlagen",
@@ -932,6 +932,10 @@
   "settings.section.keyInventory": {
    "de": "Schlüssel-Inventar",
    "en": "Key Inventory"
+  },
+  "settings.section.projectFolder": {
+   "de": "Projektordner",
+   "en": "Project folder"
   },
   "settings.section.privacy": {
    "de": "Datenschutz",

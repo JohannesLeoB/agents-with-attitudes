@@ -70,6 +70,8 @@ targets:
         product: Chrome
       - package: ALFA
         product: Stash
+      - package: ALFA
+        product: Project
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johannesleoberger.alfaos
