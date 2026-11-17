@@ -11,7 +11,7 @@ Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine da
 ## Woher die Angaben kommen
 
 - Phase, Art, Kontakte und ähnliche Angaben sind Parameter. Sie kommen aus einer Quelle: einem Team-Bereich mit Kalender, einem eigenen Tracker zu Projekten, einem Stash oder einem Werkzeug wie ClickUp, Asana, Slack oder Google Kontakte.
-- Ein Warenkorb ist nichts weiter als eine gehashte Zusammenschlüsselung außen liegender Einträge und Dateien: ein zeitweiliger Zusammenhang, kein eigener Datenbestand.
+- Ein Warenkorb ist nichts weiter als eine gehashte Zusammenschlüsselung außen liegender Einträge und Dateien: ein zeitweiliger Zusammenhang, kein eigener Datenbestand. In alfa_os ist er nur ein Knoten mit eigener Kennung, siehe [umbau.md](umbau.md).
 
 ## Ordner-Stecker
 
