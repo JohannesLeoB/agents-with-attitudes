@@ -46,7 +46,7 @@ struct AirtableDatasetAdapter: DatasetSourcePort {
         try await translated {
             let started = Date()
             let tables = try await client.schema(space: link.space)
-            guard let schema = tables.first(where: { $0.id == link.table }) ?? tables.first(where: { $0.name == link.table }) else {
+            guard let schema = tables.first(where: { $0.id == link.table }) else {
                 throw SourceFailure.notFound
             }
             let rows = try await client.rows(space: link.space, table: schema.id, view: link.view,
@@ -68,7 +68,7 @@ struct AirtableDatasetAdapter: DatasetSourcePort {
         var names: [String: [String: String]] = [:]
         for field in schema.fields {
             guard let linked = field.linkedTable, names[linked] == nil,
-                  let target = tables.first(where: { $0.id == linked }), !target.primaryField.isEmpty else { continue }
+                  let target = tables.first(where: { $0.id == linked }) else { continue }
             names[linked] = try await client.names(space: space, table: target.id, primaryField: target.primaryField)
         }
         return names
@@ -119,10 +119,7 @@ struct AirtableDatasetAdapter: DatasetSourcePort {
 
     static func failure(_ error: any Error) -> SourceFailure {
         if let failure = error as? SourceFailure { return failure }
-        guard let table = error as? TableFailure else {
-            if error is CancellationError { return .offline }
-            return .unreadable(String(describing: error))
-        }
+        guard let table = error as? TableFailure else { return .unreadable(String(describing: error)) }
         switch table {
         case .notConnected: return .notConnected
         case .offline: return .offline

@@ -58,22 +58,8 @@ public struct TableClient: Sendable {
     }
 
     public func schema(space: String) async throws -> [TableSchema] {
-        do {
-            let data = try await send(URL(string: "\(Self.endpoint)/meta/bases/\(space)/tables"), base: space, meta: true)
-            return try decode(SchemaPage.self, from: data).tables
-        } catch TableFailure.scopeMissing(let scope) {
-            guard try await listsSpaces() else { throw TableFailure.scopeMissing(scope) }
-            throw TableFailure.notFound
-        }
-    }
-
-    private func listsSpaces() async throws -> Bool {
-        do {
-            _ = try await send(URL(string: "\(Self.endpoint)/meta/bases"), base: Self.metaKey, meta: true)
-            return true
-        } catch TableFailure.scopeMissing {
-            return false
-        }
+        let data = try await send(URL(string: "\(Self.endpoint)/meta/bases/\(space)/tables"), base: space, meta: true)
+        return try decode(SchemaPage.self, from: data).tables
     }
 
     public func rows(space: String, table: String, view: String? = nil, fieldIDs: [String] = [], since: Date? = nil,
@@ -101,15 +87,9 @@ public struct TableClient: Sendable {
 
     public func download(_ refs: [AttachmentRef], into folder: URL) async throws -> FetchedFiles {
         var fetched = FetchedFiles()
-        var tried: Set<String> = []
         var missing = 0
-        let home = folder.standardizedFileURL
-        for ref in refs where tried.insert(ref.filename).inserted {
-            let target = home.appendingPathComponent(ref.filename).standardizedFileURL
-            guard target.deletingLastPathComponent().path == home.path else {
-                fetched.skipped.append(ref.filename)
-                continue
-            }
+        for ref in refs {
+            let target = folder.appendingPathComponent(ref.filename)
             if FileManager.default.fileExists(atPath: target.path) {
                 fetched.found[ref.filename] = target
                 continue
@@ -117,7 +97,7 @@ public struct TableClient: Sendable {
             let data: Data
             do {
                 data = try await content(of: ref)
-            } catch let failure as TableFailure where !Self.stopsBatch(failure) {
+            } catch let failure as TableFailure {
                 if Self.fleeting(failure) { missing += 1 } else { fetched.skipped.append(ref.filename) }
                 continue
             }
@@ -131,27 +111,11 @@ public struct TableClient: Sendable {
         return fetched
     }
 
-    static func stopsBatch(_ failure: TableFailure) -> Bool {
-        switch failure {
-        case .offline, .rateLimited, .notConnected: true
-        default: false
-        }
-    }
-
     static func fleeting(_ failure: TableFailure) -> Bool {
         switch failure {
         case .http(let status): !(400...499).contains(status) || status == 408 || status == 429
         case .denied, .notFound, .scopeMissing: false
         default: true
-        }
-    }
-
-    public func download(_ ref: AttachmentRef, to destination: URL) async throws {
-        let data = try await content(of: ref)
-        do {
-            try Self.write(data, to: destination)
-        } catch {
-            throw TableFailure.unreadable("write")
         }
     }
 
@@ -164,9 +128,6 @@ public struct TableClient: Sendable {
             throw Self.translate(error)
         }
         guard let reply = response as? HTTPURLResponse else { throw TableFailure.unreadable("response") }
-        if reply.statusCode == 429 {
-            throw TableFailure.rateLimited(seconds: Int((RequestPace.retryAfter(reply) ?? RequestPace.lockout).rounded(.up)))
-        }
         guard (200...299).contains(reply.statusCode) else { throw Self.failure(status: reply.statusCode, body: data, meta: false) }
         return data
     }

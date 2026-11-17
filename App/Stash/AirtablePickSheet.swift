@@ -34,7 +34,7 @@ struct AirtablePickSheet: View {
         (shelf.sourcePorts?() ?? []).compactMap { $0 as? AirtableDatasetAdapter }
     }
 
-    private var port: AirtableDatasetAdapter? { ports.first { $0.inlet == inletID } ?? ports.first }
+    private var port: AirtableDatasetAdapter? { ports.first { $0.inlet == inletID } }
 
     private var space: String { spaceID.trimmingCharacters(in: .whitespaces) }
 
@@ -125,7 +125,7 @@ struct AirtablePickSheet: View {
             HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                 Spacer(minLength: 0)
                 TextButton(label: appearance.text("text.common.cancel"), kind: .plain, action: close)
-                TextButton(label: appearance.text("stash.airtable.next"), kind: .accent, disabled: sheet == nil || loading || space != loadedSpace) { proceed() }
+                TextButton(label: appearance.text("stash.airtable.next"), kind: .accent, disabled: sheet == nil || space != loadedSpace) { proceed() }
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
             .padding(.top, CGFloat(Tokens.Spacing.step12))
@@ -153,7 +153,6 @@ struct AirtablePickSheet: View {
 
     private func loadSpaces() async {
         guard let port else { return }
-        let inlet = port.inlet
         sheetRequest += 1
         spaces = []
         sheets = []
@@ -173,7 +172,7 @@ struct AirtablePickSheet: View {
             found = nil
             failure = error
         }
-        guard !Task.isCancelled, self.port?.inlet == inlet else { return }
+        guard !Task.isCancelled else { return }
         spaces = found ?? []
         if let failure { problem = message(failure) }
         loadingSpaces = false
@@ -205,7 +204,7 @@ struct AirtablePickSheet: View {
     }
 
     private func proceed() {
-        guard let port, let sheet, let loadedSpace, loadedSpace == space else { return }
+        guard let port, let sheet, let loadedSpace else { return }
         chosen = DatasetLink(kind: port.kind, inlet: port.inlet, space: loadedSpace,
                              spaceName: spaces.first { $0.id == loadedSpace }?.name ?? "",
                              table: sheet.id, tableName: sheet.name, view: viewID, cadence: cadence.seconds)
