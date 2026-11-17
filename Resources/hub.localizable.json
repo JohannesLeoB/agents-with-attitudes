@@ -1321,6 +1321,10 @@
    "de": "Mail",
    "en": "Mail"
   },
+  "settings.start.stash": {
+   "de": "DIY Stash",
+   "en": "DIY Stash"
+  },
   "settings.start.settings": {
    "de": "Einstellungen",
    "en": "Settings"
