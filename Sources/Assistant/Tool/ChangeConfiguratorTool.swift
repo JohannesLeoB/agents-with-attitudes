@@ -18,6 +18,7 @@ public struct ChangeConfiguratorTool: ToolPort {
          ToolParameter("height", kind: .integer), ToolParameter("depth", kind: .integer), ToolParameter("part"), ToolParameter("option")]
     }
 
+    public func promptKeys(available: Set<String>) -> [String] { [promptKey, "assistant.tool.change_configurator.designer"] }
 
     static let hinges = ["left", "right"]
 
