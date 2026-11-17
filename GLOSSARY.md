@@ -66,7 +66,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Wort | was es ist | in der App | im Code | Stand |
 |---|---|---|---|---|
 | alfa_os | die ganze App; zugleich Bereich Hülle, Hub, Einstellungen | „alfa_os“ | `AppIdentity`; Bereich: `Shell`, `Hub`, `Chrome` | läuft |
-| alfa_mails | Mail mit mehreren Konten | „Mail“ | `Sources/Mail`, `App/Mail` | läuft |
+| alfa_mails | Mail mit mehreren Konten | „Mail“ | `Sources/Mail`, `App/Mail` | läuft · [Spec](specs/alfa_mails.md) |
 | alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY-Lager | „DIY Stash“ | `Sources/Stash`, `App/Stash` (soll `Dataset`) | im Bau |
 | alfa_assists | Assistent in der App | „Assistent“ | `Sources/Assistant` | läuft |
 | alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Calculation` | läuft |

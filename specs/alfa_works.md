@@ -25,7 +25,7 @@ Jeder Preis kommt aus seiner Quelle: Stashes, Preise von Tischlern und anderen G
 
 ## Aus einer Mail
 
-Eine Anfrage per Mail wird zum Lead, zur Anfrage oder zum Projekt. An der Mail ruft man den Assistenten (Rechtsklick oder Knopf an der Mail, oder im Chat „mach aus dieser Mail einen Lead“). Der Assistent nimmt den Kontext der Mail, also Absender, Signatur, Text und Anhänge, als Vorbelegung des Fragebogens; der Nutzer prüft und legt an. Die Mail bleibt mit dem neuen Knoten verbunden, der Absender wird Kontakt (siehe [alfa_assists.md](alfa_assists.md), Kontakt aus Mailsignatur).
+Leads, Anfragen und Projekte können aus einer Mail entstehen; wie, steht in [alfa_mails.md](alfa_mails.md).
 
 ## Ordner-Stecker
 
