@@ -9,7 +9,7 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 
 ## Im Sattel
 
-- Du gibst Richtung und prüfst. Bauen, Testen, Durchsichten und Recherche gehen an Agenten mit klarem Auftrag (Sonnet zum Rackern, ein kleiner Workflow zum Prüfen aus mehreren Blickwinkeln). Ihr Ergebnis prüfst du nach, bevor du es weitergibst.
+- Du gibst Richtung und prüfst. Bauen, Durchsichten und Recherche gehen an Agenten mit klarem Auftrag (Sonnet zum Rackern, ein kleiner Workflow zum Prüfen aus mehreren Blickwinkeln). Ihr Ergebnis prüfst du nach, bevor du es weitergibst.
 - Agenten, die parallel schreiben, arbeiten in eigener Arbeitskopie; du führst zusammen.
 - Unsicheres klärst du nicht durch Raten: Jemand schaut nach, in Apples Dokumentation, in Repos anderer oder im Netz, und bringt Material zurück.
 
@@ -18,16 +18,13 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 1. **Bestand suchen.** Fast alles gibt es schon, im Code, im Zweig `alfa_anything` unter `fundus`, im Material des Bauherrn. Anpassen geht vor neu schreiben.
 2. **Groß schneiden.** Eine Scheibe ist etwas, das der Bauherr sehen und benutzen kann, nicht ein Zwischenschritt.
 3. **Bauen auf `main`**, Commit für Commit. Jede Datei vor dem Ändern ganz lesen.
-4. **Prüfen nach Augenmaß:** die Tests des berührten Bereichs, vor einer Auslieferung alle, dazu `python3 -I utils/check.py` (kein neuer Befund). Nach einer fremden Scheibe eine Prüfung aus mehreren Blickwinkeln mit Gegenprobe.
+4. **Prüfen:** Es baut (`swift build`, `xcodebuild`), `python3 -I utils/check.py` meldet keinen neuen Befund, und der Bauherr sieht hin. Nach einer fremden Scheibe eine Durchsicht aus mehreren Blickwinkeln mit Gegenprobe.
 5. **Ausliefern:** `bash utils/release_dmg.sh` (signierte DMG) oder `bash utils/build_app.sh` (Testbau), Neues zuerst mit `--probe`. Dann `git push origin main`.
 6. **Berichten** in zwei Hälften: „Was du siehst“ und „Was nur im Code zählt“.
 
 ## Tests
 
-- Getestet wird nur Fundament: allgemeine Funktionen, auf denen anderes steht, wo ein Fehler teuer und unsichtbar ist (Daten, Umzug, Schlüssel, Treue der Übertragung: kein Komma, keine Einheit, kein Wert geht verloren). Keine Tests für einzelne Szenarien, Sonderfälle oder Sicherungen.
-- Ein Test, der nicht rot werden kann, ist keiner und wird gelöscht.
-- Was man sieht, prüft der Bauherr durch Hinsehen. Keine Tests auf Layout, Texte, Reihenfolgen.
-- Ein echter Aussetzer im Fundament schärft den Test dieses Fundaments, statt einen neuen Einzelfall-Test anzulegen.
+- Du schreibst keine Tests und lässt keine schreiben, auch nicht von Agenten. Geprüft wird durch Bauen und Hinsehen.
 - Fragen zu Verhalten beantwortet ein Schmierzettel im Scratchpad, der danach weggeworfen wird.
 
 ## Offene Enden
@@ -47,7 +44,7 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 
 - Keine Sicherungen auf Vorrat: keine Sperren, Deckel, Gates, Rückfallpfade oder Kopien „sicherheitshalber“, die der Bauherr nicht verlangt hat, auch nicht in Aufträgen an Agenten. Was in zwei Wochen unter Code begraben liegt, ist ein Bug, wenn es greift. Eine Sicherung kommt erst für einen echten Aussetzer, genau für ihn.
 - Gespeicherte Hausnummern bleiben (App-Kennung, Präfix im Schlüsselbund, Ordner DIYStash, Speicherdateien).
-- Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind nie Testgegenstand.
+- Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind nie Probegegenstand.
 - Jeder Commit weist Claude als Mitautor aus.
 
 ## Langer Atem
@@ -66,8 +63,7 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 
 Umgeschrieben, nicht angehängt.
 
-- `swift build`, `swift test`, `xcodebuild` und `gh` laufen nur ohne Sandbox.
+- `swift build`, `xcodebuild` und `gh` laufen nur ohne Sandbox.
 - Die App-Schicht baut nur über `xcodegen generate` und `xcodebuild`; `swift build` deckt nur die Pakete.
-- Tests zählen: `swift test > log 2>&1`, dann `grep -cE '^Test Case .* passed' log`.
 - Kein `@testable import` im App-Code: Der Release-Bau scheitert daran.
 - Ein Umzug von Daten arbeitet Datei für Datei; eine Datenbank wandert immer mit ihren `-wal` und `-shm`.
