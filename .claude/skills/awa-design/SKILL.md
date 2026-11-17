@@ -20,7 +20,7 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Code und auf dem Bauteilbog
 - **Archetyp vor Einzelfall.** Gezeichnet wird, was für jede Firma trägt. Es gilt die Teppich-Probe aus `BAUWEISE.md`.
 - **Gelesen oder gebaut.** Was aus einer Quelle kommt (Ordner eines Postfachs, Kategorien, Spalten), ist gelesen. Gezeichnet wird das Gefäß mit Platzhaltern, nicht der Inhalt.
 - **Kein Wert geschätzt.** Werte kommen aus `Resources/tokens.css` (erzeugt aus `Resources/tokens.json`). Fehlt ein Wert, wird er als neue Token-Zeile vorgeschlagen.
-- **Farbe bleibt neutral.** Graustufen und ein Signal, wie in `BAUWEISE.md`. Farben aus älteren Entwürfen werden nicht übernommen.
+- **Farbe** wie in `BAUWEISE.md`. Farben aus Entwürfen werden nicht übernommen.
 
 ## Start
 

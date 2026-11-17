@@ -15,14 +15,14 @@ Maß ist jedes Mal der Bauteilbogen.
 
 1. **Wo bin ich?** Sagt jede Spalte in ihrem Kopf, was sie zeigt?
 2. **Was ist gewählt?** Gibt es genau eine Sprache für Auswahl?
-3. **Was ist die Hauptaktion?** Eine je Ort, nie zwei.
+3. **Was ist die Hauptaktion?** Wie viele gibt es an diesem Ort, und welche Form tragen sie im Bauteilbogen?
 4. **Fluchtlinien.** Sitzen Zeilen, Hinweise, Felder und Symbole auf den Kanten des Rasters?
 5. **Formen.** Ist jedes Teil eines vom Bauteilbogen, in einem Zustand, den er zeigt?
-6. **Zustände.** Jede Ansicht in sechs Zuständen ansehen: normal, leer, lädt, Fehler, gewählt, deaktiviert. Ein leerer Zustand sagt einmal, was fehlt, und bietet die eine Handlung an.
-7. **Signal.** Das Signal steht nur für Fehler und Gefahr. Ein leerer Wert ist kein Fehler.
-8. **Text.** Abschneiden nur am Ende eines ganzen Worts, besser kürzerer Text bei enger Spalte. Kein Satz zweimal.
+6. **Zustände.** Jede Ansicht in sechs Zuständen ansehen: normal, leer, lädt, Fehler, gewählt, deaktiviert. Sagt der leere Zustand, was fehlt und was man tun kann?
+7. **Signal.** Wofür steht das Signal hier? Steht es in Mail und Einstellungen für dasselbe?
+8. **Text.** Was passiert mit Text in der engen Spalte? Steht ein Satz zweimal?
 9. **Gefaltet.** Zeigt eine eingeklappte Spalte noch, was in ihr steckt?
-10. **Abläufe.** Laufen sie in der Spalte, nicht als Fenster über allem? Systemdialoge (Kamera, Dateien) sind des Systems.
+10. **Abläufe.** Läuft ein Ablauf in der Spalte oder als Fenster darüber? Wie halten es Mail und Einstellungen?
 
 ## Die Prüfmatrix
 
