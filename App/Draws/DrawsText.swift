@@ -17,22 +17,24 @@ enum DrawsText {
     }
 
     static func meta(count: Int, total: Int, _ appearance: Appearance) -> String {
-        count == 1 ? appearance.format("draws.edition.meta.one", Format.number(total))
-            : appearance.format("draws.edition.meta", String(count), Format.number(total))
+        count == 1 ? appearance.format("draws.variant.meta.one", Format.number(total))
+            : appearance.format("draws.variant.meta", String(count), Format.number(total))
     }
 
-    static func project(_ draws: DrawsState, _ appearance: Appearance) -> String {
-        draws.project?.title ?? appearance.string("draws.project.none")
+    static func certaintyKey(_ level: CertaintyDot.Level) -> String {
+        switch level {
+        case .sure: "draws.certainty.measured"
+        case .likely: "draws.certainty.adopted"
+        case .guess: "draws.certainty.estimated"
+        }
+    }
+
+    static func variant(_ letter: String, _ appearance: Appearance) -> String {
+        appearance.format("draws.variant.name", letter)
     }
 
     static func zone(_ zone: Zone, at index: Int, _ appearance: Appearance) -> String {
         zone.name.isEmpty ? appearance.format("draws.zone.default", String(index + 1)) : zone.name
-    }
-
-    static func zoneMeta(_ zone: Zone, _ appearance: Appearance) -> String? {
-        let segments = zone.parsed
-        guard !segments.isEmpty else { return nil }
-        return appearance.format("draws.zone.meta", String(segments.count), Format.number(SegmentParser.total(segments)))
     }
 
     static func change(_ change: ZoneChange, zone name: String, _ appearance: Appearance) -> String {
@@ -81,9 +83,9 @@ enum DrawsText {
         zone.parsed.enumerated().map { face($1, fits: zone.compartments(at: $0)) }
     }
 
-    static func material(_ part: MaterialPart, in edition: Edition, setup: DrawingSetup, _ appearance: Appearance) -> String? {
-        guard let option = setup.material(edition.material(part)) else { return nil }
-        guard part == .plinth, edition.plinthLikeFront else { return option.name }
+    static func material(_ part: MaterialPart, in variant: Variant, setup: DrawingSetup, _ appearance: Appearance) -> String? {
+        guard let option = setup.material(variant.material(part)) else { return nil }
+        guard part == .plinth, variant.plinthLikeFront else { return option.name }
         return appearance.format("draws.material.likeFront.named", option.name)
     }
 
@@ -91,13 +93,13 @@ enum DrawsText {
         appearance.string(stage.key).uppercased(with: appearance.locale)
     }
 
-    static func lists(_ edition: Edition, setup: DrawingSetup, _ appearance: Appearance) -> [PlanList] {
-        let inventory = PlanEngine.inventory(edition)
+    static func lists(_ variant: Variant, setup: DrawingSetup, _ appearance: Appearance) -> [PlanList] {
+        let inventory = PlanEngine.inventory(variant)
         let devices = inventory.devices.map { appearance.format("draws.plan.device." + $0.key, String($0.count)) }
         let accessories = [carcasses(inventory.carcasses, appearance)]
             + inventory.accessories.map { appearance.format("draws.plan.accessory." + $0.key, String($0.count)) }
         let materials = MaterialPart.allCases.compactMap { part in
-            material(part, in: edition, setup: setup, appearance).map { appearance.string(part.key) + ": " + $0 }
+            material(part, in: variant, setup: setup, appearance).map { appearance.string(part.key) + ": " + $0 }
         }
         return [
             PlanList(id: "devices", title: appearance.string("draws.plan.devices"), lines: devices),
@@ -106,25 +108,25 @@ enum DrawsText {
         ]
     }
 
-    static func facts(_ draws: DrawsState, _ edition: Edition, scale: Int?, date: Date, _ appearance: Appearance) -> [String: String] {
+    static func facts(_ draws: DrawsState, _ variant: Variant, scale: Int?, date: Date, _ appearance: Appearance) -> [String: String] {
         let sheet = draws.setup.sheet
-        return PlanEngine.facts(project: draws.project, letter: edition.letter, stage: appearance.string(edition.stage.key),
+        return PlanEngine.facts(project: draws.project, letter: variant.letter, stage: appearance.string(variant.stage.key),
                                 scale: PlanEngine.scaleLabel(scale), format: sheet.format, date: PlanEngine.date(date, format: sheet.dateFormat))
     }
 
-    static func cells(_ draws: DrawsState, _ edition: Edition, scale: Int?, date: Date, _ appearance: Appearance) -> [TitleCell] {
-        let facts = facts(draws, edition, scale: scale, date: date, appearance)
+    static func cells(_ draws: DrawsState, _ variant: Variant, scale: Int?, date: Date, _ appearance: Appearance) -> [TitleCell] {
+        let facts = facts(draws, variant, scale: scale, date: date, appearance)
         return draws.setup.sheet.fields.map { field in
             TitleCell(id: field.id, label: field.label, value: PlanEngine.value(field, facts: facts), wide: field.wide)
         }
     }
 
-    static func mail(_ draws: DrawsState, _ edition: Edition, file: String?, _ appearance: Appearance) -> (subject: String, body: String) {
-        let project = project(draws, appearance)
-        let subject = appearance.format("draws.mail.subject", project, edition.letter)
-        let inventory = PlanEngine.inventory(edition)
-        var lines = [appearance.format("draws.mail.head", edition.letter, appearance.string(edition.stage.key)), ""]
-        let drawn = edition.zones.enumerated().filter { !$0.element.parsed.isEmpty }
+    static func mail(_ draws: DrawsState, _ variant: Variant, file: String?, _ appearance: Appearance) -> (subject: String, body: String) {
+        let project = draws.project?.title ?? ""
+        let subject = appearance.format(project.isEmpty ? "draws.mail.subject.bare" : "draws.mail.subject", variant.letter, project)
+        let inventory = PlanEngine.inventory(variant)
+        var lines = [appearance.format("draws.mail.head", variant.letter, appearance.string(variant.stage.key)), ""]
+        let drawn = variant.zones.enumerated().filter { !$0.element.parsed.isEmpty }
         if !drawn.isEmpty { lines.append(appearance.string("draws.mail.zones")) }
         for (index, zone) in drawn {
             let name = DrawsText.zone(zone, at: index, appearance)
@@ -138,7 +140,7 @@ enum DrawsText {
         }
         if inventory.carcasses > 0 { lines.append(appearance.format("draws.mail.carcasses", String(inventory.carcasses))) }
         let materials = MaterialPart.allCases.compactMap { part in
-            material(part, in: edition, setup: draws.setup, appearance).map { "- " + appearance.string(part.key) + ": " + $0 }
+            material(part, in: variant, setup: draws.setup, appearance).map { "- " + appearance.string(part.key) + ": " + $0 }
         }
         if !materials.isEmpty {
             lines += ["", appearance.string("draws.mail.materials")] + materials

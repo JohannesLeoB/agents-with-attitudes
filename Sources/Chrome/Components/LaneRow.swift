@@ -7,6 +7,8 @@ import SwiftUI
 public struct LaneRow<Trailing: View>: View {
     @Environment(\.appearance) private var appearance
     let path: IconPath?
+    let letters: String?
+    let ink: Color?
     let label: Text
     let selected: Bool
     let count: String?
@@ -18,9 +20,12 @@ public struct LaneRow<Trailing: View>: View {
     @State private var hovering = false
     @State private var menuOpen = false
 
-    public init(path: IconPath?, label: Text, selected: Bool, count: String? = nil, countTone: KeyPath<Colors, ColorValue> = \.inkTertiary,
-                level: Int = 0, menu: (() -> [MenuEntry])? = nil, action: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
+    public init(path: IconPath?, letters: String? = nil, ink: Color? = nil, label: Text, selected: Bool, count: String? = nil,
+                countTone: KeyPath<Colors, ColorValue> = \.inkTertiary, level: Int = 0, menu: (() -> [MenuEntry])? = nil,
+                action: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
         self.path = path
+        self.letters = letters
+        self.ink = ink
         self.label = label
         self.selected = selected
         self.count = count
@@ -35,7 +40,9 @@ public struct LaneRow<Trailing: View>: View {
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
         HStack(spacing: Raster.markGap) {
             if let path {
-                Mark(inverted: selected, tone: selected ? \.onInverse : \.inkTertiary) { Glyph(path: path) }
+                Mark(inverted: selected, tone: selected ? \.onInverse : \.inkTertiary, ink: selected ? nil : ink) { Glyph(path: path) }
+            } else if let letters {
+                Mark(.text(letters), inverted: selected, tone: selected ? \.onInverse : \.inkTertiary, ink: selected ? nil : ink)
             }
             label
                 .designText(selected ? \.onInverse : \.ink, size: Tokens.TextSize.body, weight: selected ? .medium : .regular)
@@ -75,11 +82,16 @@ public struct LaneRow<Trailing: View>: View {
 }
 
 extension LaneRow where Trailing == EmptyView {
-    public init(glyph: Icon, label: Text, selected: Bool, count: String? = nil, countTone: KeyPath<Colors, ColorValue> = \.inkTertiary,
+    public init(glyph: Icon, ink: Color? = nil, label: Text, selected: Bool, count: String? = nil,
+                countTone: KeyPath<Colors, ColorValue> = \.inkTertiary, menu: (() -> [MenuEntry])? = nil, action: @escaping () -> Void) {
+        self.init(path: glyph.path, ink: ink, label: label, selected: selected, count: count, countTone: countTone, menu: menu,
+                  action: action) { EmptyView() }
+    }
+
+    public init(letters: String, label: Text, selected: Bool, count: String? = nil, countTone: KeyPath<Colors, ColorValue> = \.inkTertiary,
                 menu: (() -> [MenuEntry])? = nil, action: @escaping () -> Void) {
-        self.init(path: glyph.path, label: label, selected: selected, count: count, countTone: countTone, menu: menu, action: action) {
-            EmptyView()
-        }
+        self.init(path: nil, letters: letters, label: label, selected: selected, count: count, countTone: countTone, menu: menu,
+                  action: action) { EmptyView() }
     }
 
     public init(path: IconPath?, label: Text, selected: Bool, count: String? = nil, countTone: KeyPath<Colors, ColorValue> = \.inkTertiary,

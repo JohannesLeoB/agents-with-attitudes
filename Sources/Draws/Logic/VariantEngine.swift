@@ -1,6 +1,6 @@
 import Foundation
 
-public enum EditionEngine {
+public enum VariantEngine {
     public static let folder = "entwuerfe"
     static let letters = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
     static let bandBase = 0.1
@@ -30,11 +30,11 @@ public enum EditionEngine {
         }
     }
 
-    public static func sorted(_ editions: [Edition]) -> [Edition] {
-        editions.sorted(by: precedes)
+    public static func sorted(_ variants: [Variant]) -> [Variant] {
+        variants.sorted(by: precedes)
     }
 
-    public static func precedes(_ left: Edition, _ right: Edition) -> Bool {
+    public static func precedes(_ left: Variant, _ right: Variant) -> Bool {
         if left.letter.count != right.letter.count { return left.letter.count < right.letter.count }
         return left.letter < right.letter
     }

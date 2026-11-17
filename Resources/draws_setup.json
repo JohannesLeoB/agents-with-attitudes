@@ -13,7 +13,7 @@
   {"id": "stone", "name": "Naturstein", "note": "Stärke nach Steinmetz"}
  ],
  "elevation": {"worktop": 40, "carcass": 720, "plinth": 100},
- "fileName": "<JJMMTT>_<Projekt>_Entwurf<Fassung>_<Stufe>.pdf",
+ "fileName": "<JJMMTT>_<Projekt>_Entwurf<Variante>_<Stufe>.pdf",
  "sheet": {
   "name": "A3 quer mit Spalte",
   "format": "A3 quer",
@@ -40,7 +40,7 @@
    {"id": "date", "label": "Datum", "source": "datum"},
    {"id": "scale", "label": "Maßstab", "source": "massstab"},
    {"id": "format", "label": "Format", "source": "format"},
-   {"id": "edition", "label": "Fassung", "source": "fassung"},
+   {"id": "variant", "label": "Variante", "source": "variante"},
    {"id": "stage", "label": "Stufe", "source": "stufe"},
    {"id": "revision", "label": "Revision", "source": "revision"},
    {"id": "drafter", "label": "Zeichner", "source": "zeichner"}

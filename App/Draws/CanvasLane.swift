@@ -2,6 +2,7 @@ import Chrome
 import Core
 import Design
 import Draws
+import Project
 import Shell
 import SwiftUI
 
@@ -11,6 +12,9 @@ struct CanvasLane: View {
     let desk: DeskState
     let mail: (String, String, URL?) -> Bool
     let canMail: () -> Bool
+    @State private var projectAnchor = AnchorBox()
+    @State private var compileAnchor = AnchorBox()
+    @State private var variantAnchor = AnchorBox()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,64 +28,101 @@ struct CanvasLane: View {
                         .designText(\.inkTertiary, size: Tokens.TextSize.body)
                 }
             }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
-            footer
+            .padding(Raster.listInset)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private var head: some View {
-        let name = appearance.string(draws.editor.key)
-        return LaneHead(lane: .center) {
-            HeaderTitle(text: Text(verbatim: name))
-            Text(verbatim: appearance.string(draws.editor.subtitleKey))
-                .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            Spacer(minLength: 0)
-            if draws.editor == .configurator {
-                HStack(spacing: CGFloat(Tokens.Spacing.step2)) {
-                    ForEach(CanvasMode.allCases) { tool in
-                        SymbolButton(help: appearance.string(tool.key), glyph: DrawsIcon.tool(tool), selected: draws.tool == tool,
-                                     tone: \.inkSecondary, ringed: false, hover: .fill) {
-                            draws.tool = tool
-                        }
-                    }
-                }
-                divider
-                TextButton(label: appearance.text("draws.underlay"), kind: .plain, size: .compact, pressed: false,
-                           plate: draws.underlay ? \.selection : nil) {
-                    draws.underlay.toggle()
-                }
-                .accessibilityAddTraits(draws.underlay ? .isSelected : [])
+        LaneHead(lane: .center, view: viewTool,
+                 fold: LaneFold(desk: desk, lane: .center, name: draws.project?.title ?? appearance.string(draws.editor.key))) {
+            if let project = draws.project {
+                HeaderTitle(text: Text(verbatim: project.title), help: appearance.text("draws.project.choose"),
+                            menuTitle: appearance.text("draws.project.choose"), menu: projectEntries)
             }
-            if draws.editor == .plan {
-                HStack(spacing: CGFloat(Tokens.Spacing.step2)) {
-                    ForEach(PlanMode.allCases) { mode in
-                        SymbolButton(help: appearance.string(mode.key), glyph: DrawsIcon.mode(mode), selected: draws.planMode == mode,
-                                     tone: \.inkSecondary, ringed: false, hover: .fill) {
-                            draws.planMode = mode
-                        }
-                    }
+        } actions: {
+            if draws.project == nil {
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.project.choose"), glyph: .folder, anchor: projectAnchor) {
+                    projectAnchor.showMenu(projectEntries())
+                })
+            }
+            variants
+            switch draws.editor {
+            case .draw:
+                ForEach(CanvasMode.allCases) { tool in
+                    HeadToolButton(tool: HeadTool(help: appearance.string(tool.key), glyph: DrawsIcon.tool(tool), selected: draws.tool == tool) {
+                        draws.tool = tool
+                    })
                 }
+            case .configurator, .plan:
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
+                    compileAnchor.showMenu(compileEntries)
+                })
+            case .board, .render:
+                EmptyView()
             }
-            if draws.editor.live {
-                divider
-                ChoiceButton(label: appearance.text("draws.compile"), entries: { compileEntries })
-            }
-            Text(verbatim: appearance.format("draws.zoom", Format.number(DrawsState.zoomPercent)))
-                .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                .monospacedDigit()
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            LaneTools(desk: desk, lane: .center, name: name)
         }
     }
 
-    private var divider: some View {
-        Rectangle()
-            .fill(appearance.color(\.line))
-            .frame(width: CGFloat(Tokens.Size.hairline), height: CGFloat(Tokens.Spacing.step16))
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
+    private var viewTool: HeadTool? {
+        switch draws.editor {
+        case .configurator:
+            guard draws.room.kind == .photo, draws.photo != nil else { return nil }
+            return HeadTool(help: appearance.string("draws.underlay"), glyph: .attach, selected: draws.underlay,
+                            label: appearance.text("draws.underlay")) { draws.underlay.toggle() }
+        case .plan:
+            return HeadTool(help: appearance.string("draws.compare.mode"), glyph: .compare, selected: draws.comparing,
+                            label: appearance.text("draws.compare.mode")) { draws.comparing.toggle() }
+        case .draw, .board, .render:
+            return nil
+        }
+    }
+
+    private static let addition = "variant.add"
+
+    @ViewBuilder
+    private var variants: some View {
+        let options = draws.variants.map { SegmentOption(id: $0.id, label: Text(verbatim: $0.letter)) }
+            + [SegmentOption(id: Self.addition, label: Text(verbatim: "+"))]
+        SegmentedControl(options: options, selection: Binding(get: { draws.currentID ?? "" }, set: { id in
+            if id == Self.addition {
+                variantAnchor.showMenu(variantEntries)
+            } else {
+                draws.select(id)
+            }
+        }))
+        .fixedSize()
+        .background(AnchorMarker(box: variantAnchor))
+        .help(appearance.text("draws.variants"))
+        .accessibilityLabel(appearance.text("draws.variants"))
+    }
+
+    private var variantEntries: [MenuEntry] {
+        var entries: [MenuEntry] = [.row(MenuItem(id: "variant.new", label: appearance.text("draws.variant.new")) { draws.add() })]
+        if let current = draws.current {
+            entries.append(.row(MenuItem(id: "variant.clone", label: Text(verbatim: appearance.format("draws.variant.clone", current.letter))) {
+                draws.clone(current.id)
+            }))
+        }
+        return entries
+    }
+
+    private func projectEntries() -> [MenuEntry] {
+        let check = appearance.text(SettingsKeys.menuCheck)
+        var entries: [MenuEntry] = [
+            .row(MenuItem(id: "none", label: appearance.text("draws.project.without"), check: draws.projectID == nil ? check : nil) {
+                draws.choose(project: nil)
+            }),
+        ]
+        let active = ProjectListEngine.filter(draws.projects.projects, query: "", category: .active)
+        if !active.isEmpty { entries.append(.separator(id: "projects")) }
+        entries += active.map { project in
+            .row(MenuItem(id: project.id, label: Text(verbatim: project.title), meta: project.number.isEmpty ? nil : Text(verbatim: project.number),
+                          check: draws.projectID == project.id ? check : nil) {
+                draws.choose(project: project.id)
+            })
+        }
+        return entries
     }
 
     private var compileEntries: [MenuEntry] {
@@ -95,43 +136,19 @@ struct CanvasLane: View {
     }
 
     private func filePlan() {
-        guard draws.canFile, let edition = draws.current, let url = PlanExport.render(draws) else { return }
-        Task { await draws.file(url, of: edition) }
+        guard draws.canFile, let variant = draws.current, let url = PlanExport.render(draws) else { return }
+        Task { await draws.file(url, of: variant) }
     }
 
     private func mailPlan() {
-        guard canMail(), let edition = draws.current else { return }
+        guard canMail(), let variant = draws.current else { return }
         let filed = draws.filedFile
         let rendered = filed == nil ? PlanExport.render(draws) : nil
         Task {
             var attached = filed ?? rendered
-            if let rendered, draws.canFile, let placed = await draws.file(rendered, of: edition) { attached = placed }
-            let text = DrawsText.mail(draws, edition, file: attached?.lastPathComponent, appearance)
+            if let rendered, draws.canFile, let placed = await draws.file(rendered, of: variant) { attached = placed }
+            let text = DrawsText.mail(draws, variant, file: attached?.lastPathComponent, appearance)
             _ = mail(text.subject, text.body, attached)
         }
-    }
-
-    private var footer: some View {
-        let crumb = appearance.format("draws.crumb", DrawsText.project(draws, appearance), draws.current?.letter ?? "",
-                                      appearance.string(draws.editor.key))
-        return HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Text(verbatim: crumb)
-                .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .help(Text(verbatim: crumb))
-            Spacer(minLength: 0)
-            if let filed = draws.filedNote {
-                let note = appearance.format("draws.compile.filed", filed)
-                Text(verbatim: note)
-                    .designText(\.inkSecondary, size: Tokens.TextSize.small)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .help(Text(verbatim: note))
-            }
-            StageChip(label: appearance.text(draws.stage.key))
-        }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-        .frame(height: CGFloat(Tokens.Size.headerHeight))
     }
 }

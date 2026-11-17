@@ -8,7 +8,7 @@ import SwiftUI
 struct PlanSheet: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
-    let edition: Edition
+    let variant: Variant
     let unit: Double
     let date: Date
     let printed: Bool
@@ -22,7 +22,7 @@ struct PlanSheet: View {
     }
 
     var body: some View {
-        let scale = PlanEngine.scale(edition, setup: draws.setup)
+        let scale = PlanEngine.scale(variant, setup: draws.setup)
         SheetPaper(width: sheet.width * unit, height: sheet.height * unit, margin: sheet.margin * unit, stroke: sheet.thick * unit,
                    lifted: !printed) {
             HStack(alignment: .top, spacing: 0) {
@@ -44,7 +44,7 @@ struct PlanSheet: View {
         let gap = sheet.gap * unit
         if let scale {
             VStack(alignment: .leading, spacing: CGFloat(gap)) {
-                ForEach(Array(edition.zones.enumerated()), id: \.element.id) { index, zone in
+                ForEach(Array(variant.zones.enumerated()), id: \.element.id) { index, zone in
                     if !zone.parsed.isEmpty {
                         elevation(zone, at: index, scale: scale)
                     }
@@ -92,7 +92,7 @@ struct PlanSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: CGFloat(sheet.logoHeight * unit))
             VStack(alignment: .leading, spacing: CGFloat(gap)) {
-                ForEach(DrawsText.lists(edition, setup: draws.setup, appearance).filter { !$0.lines.isEmpty }) { list in
+                ForEach(DrawsText.lists(variant, setup: draws.setup, appearance).filter { !$0.lines.isEmpty }) { list in
                     VStack(alignment: .leading, spacing: CGFloat(gap / 2)) {
                         Text(verbatim: list.title.uppercased(with: appearance.locale))
                             .font(.face(sheet.labelSize * type, weight: Tokens.Weight.medium))
@@ -109,7 +109,7 @@ struct PlanSheet: View {
             }
             .opacity(shown(.legend))
             Spacer(minLength: 0)
-            TitleBlock(cells: DrawsText.cells(draws, edition, scale: scale, date: date, appearance), stamp: DrawsText.stamp(edition.stage, appearance),
+            TitleBlock(cells: DrawsText.cells(draws, variant, scale: scale, date: date, appearance), stamp: DrawsText.stamp(variant.stage, appearance),
                        labelSize: sheet.labelSize * type, textSize: sheet.textSize * type, stampSize: sheet.stampSize * type,
                        stroke: sheet.thin * unit, pad: gap / 2)
                 .opacity(shown(.titleBlock))

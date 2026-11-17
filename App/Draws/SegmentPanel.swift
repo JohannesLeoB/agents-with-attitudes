@@ -9,98 +9,75 @@ struct SegmentPanel: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
 
-    private var fields: [InspectorField] {
-        guard let segment = draws.selected else { return [] }
-        let front = draws.material(.front)
-        return [
-            InspectorField(id: "width", label: appearance.text("draws.field.width"),
-                           value: Text(verbatim: appearance.format("draws.value.mm", Format.number(segment.width))), level: .sure),
-            InspectorField(id: "type", label: appearance.text("draws.field.type"), value: Text(verbatim: DrawsText.kind(segment, appearance)),
-                           level: .sure),
-            InspectorField(id: "front", label: appearance.text("draws.field.front"),
-                           value: front.map { Text(verbatim: $0.name) } ?? appearance.text("draws.value.empty"), level: front == nil ? nil : .likely),
-        ]
-    }
-
     var body: some View {
-        let title = draws.selected != nil
-            ? appearance.format("draws.inspector.segment", String(draws.selectedSegment + 1)) : appearance.string("draws.inspector.none")
-        VStack(alignment: .leading, spacing: 0) {
-            SectionHead(text: appearance.text("draws.inspector"), detail: Text(verbatim: title))
-            VStack(spacing: 0) {
-                ForEach(fields) { InspectorRow(field: $0) }
+        if let segment = draws.selected {
+            let front = draws.material(.front)
+            SectionHead(text: Text(verbatim: appearance.format("draws.inspector.segment", String(draws.selectedSegment + 1))))
+                .padding(.horizontal, Raster.listInset)
+            FieldRow(label: appearance.text("draws.field.width")) {
+                ChoiceButton(label: Text(verbatim: appearance.format("draws.value.mm", Format.number(segment.width))), entries: { widths(segment) })
+                dot(.sure)
             }
-            legend
-            if let segment = draws.selected {
-                widths(segment)
-                compartments
+            FieldRow(label: appearance.text("draws.field.type")) {
+                value(Text(verbatim: DrawsText.kind(segment, appearance)))
+                dot(.sure)
             }
-        }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step20))
-        .padding(.bottom, CGFloat(Tokens.Spacing.step12))
-    }
-
-    private var legend: some View {
-        HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
-            ForEach([CertaintyDot.Level.sure, .likely, .guess], id: \.self) { level in
-                HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-                    CertaintyDot(level: level, label: appearance.text(InspectorLane.certaintyKey(level)))
-                    appearance.text(InspectorLane.certaintyKey(level))
-                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
+            FieldRow(label: appearance.text("draws.field.front")) {
+                if let front {
+                    value(Text(verbatim: front.name))
+                    dot(.likely)
+                } else {
+                    appearance.text("draws.value.empty")
+                        .designText(\.inkTertiary, size: Tokens.TextSize.body)
                 }
             }
+            compartments
         }
-        .padding(.top, CGFloat(Tokens.Spacing.step8))
+    }
+
+    private func value(_ text: Text) -> some View {
+        text
+            .designText(\.ink, size: Tokens.TextSize.body)
+            .monospacedDigit()
+            .lineLimit(1)
+            .truncationMode(.tail)
+    }
+
+    private func dot(_ level: CertaintyDot.Level) -> some View {
+        CertaintyDot(level: level, label: appearance.text(DrawsText.certaintyKey(level)))
+    }
+
+    private func widths(_ segment: Segment) -> [MenuEntry] {
+        let check = appearance.text(SettingsKeys.menuCheck)
+        return draws.setup.widths.map { width in
+            .row(MenuItem(id: String(width), label: Text(verbatim: appearance.format("draws.value.mm", Format.number(width))),
+                          check: segment.width == width ? check : nil) {
+                draws.setWidth(width)
+            })
+        }
     }
 
     @ViewBuilder
-    private func widths(_ segment: Segment) -> some View {
-        if !draws.setup.widths.isEmpty {
-            SectionHead(text: appearance.text("draws.widths"))
-            ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step6)) {
-                ForEach(draws.setup.widths, id: \.self) { width in
-                    TextButton(label: Text(verbatim: Format.number(width)), kind: .quiet, size: .compact,
-                               plate: segment.width == width ? \.selection : nil) {
-                        draws.setWidth(width)
-                    }
-                    .accessibilityAddTraits(segment.width == width ? .isSelected : [])
-                }
-            }
-        }
-    }
-
     private var compartments: some View {
         let fits = draws.compartments
-        return VStack(alignment: .leading, spacing: 0) {
-            SectionHead(text: appearance.text("draws.fits"), detail: fits.isEmpty ? nil : Text(verbatim: Format.number(fits.count)))
+        if !fits.isEmpty {
+            SectionHead(text: appearance.text("draws.fits"))
+                .padding(.horizontal, Raster.listInset)
             ForEach(Array(fits.enumerated()), id: \.offset) { position, fit in
-                HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-                    Text(verbatim: DrawsText.fit(fit, appearance))
-                        .designText(\.ink, size: Tokens.TextSize.body)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                FieldRow(label: Text(verbatim: DrawsText.fit(fit, appearance))) {
                     if fit.kind.counted {
-                        SymbolButton(help: appearance.string("draws.fit.less"), glyph: .minus, disabled: fit.count <= 1, ringed: false,
-                                     hover: .fill) {
+                        SymbolButton(help: appearance.string("draws.fit.less"), glyph: .minus, disabled: fit.count <= 1) {
                             draws.step(compartment: position, by: -1)
                         }
-                        SymbolButton(help: appearance.string("draws.fit.more"), glyph: .plus, ringed: false, hover: .fill) {
+                        SymbolButton(help: appearance.string("draws.fit.more"), glyph: .plus) {
                             draws.step(compartment: position, by: 1)
                         }
                     }
-                    SymbolButton(help: appearance.string("draws.fit.remove"), glyph: .close, ringed: false, hover: .fill) {
+                    SymbolButton(help: appearance.string("draws.fit.remove"), glyph: .close) {
                         draws.removeCompartment(at: position)
                     }
                 }
-                .frame(height: CGFloat(Tokens.Size.inspectorRowHeight))
-                .overlay(alignment: .bottom) { Hairline() }
             }
-            ChoiceButton(label: appearance.text("draws.fit.add"), entries: {
-                CompartmentKind.allCases.map { kind in
-                    .row(MenuItem(id: kind.id, label: appearance.text(kind.key + ".name")) { draws.addCompartment(kind) })
-                }
-            })
-            .padding(.top, CGFloat(Tokens.Spacing.step8))
         }
     }
 }
