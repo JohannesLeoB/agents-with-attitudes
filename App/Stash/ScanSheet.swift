@@ -67,9 +67,7 @@ struct ScanSheet: View {
                 VStack(spacing: Tokens.Spacing.step8) {
                     Text("Kein Zugriff auf die Kamera.").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink))
                     TextButton(label: appearance.text("stash.scan.settings"), kind: .neutral) {
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
-                            NSWorkspace.shared.open(url)
-                        }
+                        if let url = CameraController.privacySettings { NSWorkspace.shared.open(url) }
                     }
                 }.padding(Tokens.Spacing.step16)
             case .unavailable:

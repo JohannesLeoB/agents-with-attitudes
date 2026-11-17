@@ -9,6 +9,22 @@ public final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBuf
     private var configured = false
     public var onCode: (@Sendable (ScannedCode) -> Void)?
 
+    public static let privacySettings = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera")
+
+    public static var access: CameraAccess {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized: .granted
+        case .notDetermined: .undecided
+        case .restricted: .restricted
+        default: .denied
+        }
+    }
+
+    public static func requestAccess() async -> CameraAccess {
+        _ = await AVCaptureDevice.requestAccess(for: .video)
+        return access
+    }
+
     public enum Failure: Error {
         case noCamera
         case cannotConfigure

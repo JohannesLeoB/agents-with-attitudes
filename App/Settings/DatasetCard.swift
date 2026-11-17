@@ -57,6 +57,7 @@ struct DatasetCard: View {
                     FinderButton { reveal(shelf.imagesFolder(of: dataset.id)) }
                 }
             }
+            CameraRow()
             if !packs.isEmpty {
                 BlockHead(key: "settings.packs.head")
                 ForEach(packs) { pack in
@@ -141,6 +142,28 @@ struct DatasetSourceRows: View {
                 SettingsValue(text: appearance.text("settings.datasets.folderSource.none"), tone: \.inkTertiary)
                 TextButton(label: appearance.text("settings.datasets.folderSource.adopt"), kind: .neutral) { shelf.migrate(id) }
             }
+        }
+    }
+}
+
+struct CameraRow: View {
+    @Environment(\.appearance) private var appearance
+    @State private var access = CameraController.access
+
+    var body: some View {
+        FieldRow(label: appearance.text("settings.datasets.camera"), sub: appearance.text("settings.datasets.camera.sub"), line: false) {
+            SettingsValue(text: appearance.text(access.key), tone: access == .granted ? \.inkSecondary : \.inkTertiary)
+            if access == .undecided {
+                TextButton(label: appearance.text("settings.datasets.camera.ask"), kind: .neutral) {
+                    Task { access = await CameraController.requestAccess() }
+                }
+            }
+            TextButton(label: appearance.text("settings.datasets.camera.open"), kind: .neutral) {
+                if let url = CameraController.privacySettings { NSWorkspace.shared.open(url) }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            access = CameraController.access
         }
     }
 }
