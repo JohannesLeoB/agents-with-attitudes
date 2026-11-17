@@ -11,6 +11,7 @@ enum SidebarFilter: Hashable {
     case lowConfidence
     case defect
     case belowMinimum
+    case check(PackCheck)
 
     var title: String {
         switch self {
@@ -23,6 +24,7 @@ enum SidebarFilter: Hashable {
         case .lowConfidence: "Niedrige Konfidenz"
         case .defect: "Defekt"
         case .belowMinimum: "Unter Mindestbestand"
+        case .check(let check): check.text
         }
     }
 
@@ -37,6 +39,7 @@ enum SidebarFilter: Hashable {
         case .lowConfidence: "questionmark.circle"
         case .defect: "exclamationmark.triangle"
         case .belowMinimum: "arrow.down.to.line"
+        case .check: "checkmark.circle"
         }
     }
 
@@ -52,6 +55,7 @@ enum SidebarFilter: Hashable {
         case .lowConfidence: item.confidence == "niedrig"
         case .defect: item.condition == "defekt"
         case .belowMinimum: item.isBelowMinimum
+        case .check(let check): PackRuleEngine.holds(check.condition, for: item, image: check.image)
         }
     }
 }

@@ -48,7 +48,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Hülle | Fensterrahmen mit Blob und Bahnen | – | `Shell` | läuft |
 | Fensterrahmen, Knöpfe, Bedienteile | Bauteile der Oberfläche | – | `Chrome` | läuft |
 | Baukasten, Tokens | Maße, Farben, Schrift, Bewegung für alle | – | `Resources/tokens.json` → `Tokens`, `Resources/tokens.css` | läuft |
-| Gangart | verspielt bis nüchtern, als Satz von Schaltern | „Bedienung“ | – | Idee · [Spec](specs/gangart.md) |
+| Gangart | verspielt bis nüchtern, als Satz von Schaltern; Vorlagen „Verspielt“ und „Nüchtern“, ein einzeln geänderter Schalter heißt „Eigene“ | „Bedienung“ | `Gait`, `GaitPreset`, `GaitEngine` in `Sources/Core` | im Bau · [Spec](specs/gangart.md) |
 | Insel | Web-Ansicht in der App | – | `WebView` | Prototyp |
 | Einstellungen, plumbing | alles rein und raus | „Einstellungen“ | `Hub` | läuft |
 | Steckdose | Anschluss, noch nicht eingerichtet | „Verbindungen“ | `Offer` | läuft |
@@ -62,8 +62,11 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Sicherheitspunkt | Zeichen an einer Zuordnung oder einem Wert: sicher, wahrscheinlich, geraten | Punkt | – | im Bau · [Spec](specs/herkunft.md) |
 | Herkunft | woher ein Wert kommt, wie sicher er ist und mit welchem Spielraum | – | – | Idee · [Spec](specs/herkunft.md) |
 | Stecker-Fragebogen | feste Fragen an die Haus-KI eines Anbieters vor jedem neuen Stecker oder Pack | – | – | Idee · [Spec](specs/stecker_fragebogen.md) |
-| Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen | – | `Pack` | Idee · [Spec](specs/pack.md) |
-| Vehikel | wie sich ein bestimmtes Werkzeug beim Erfassen verhalten hat; austauschbarer Teil eines Packs, getrennt von Daten und allgemeinen Regeln | – | Ordner `vehikel/<werkzeug>/` im Pack | Idee · [Spec](specs/pack.md) |
+| Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen; je Datensatz eingeschaltet | „Pack“ | `Pack`, `PackInfo`, `PackStore`; Feld `packs` am `StashDataset` | im Bau · [Spec](specs/pack.md) |
+| Prüfen-Regel | Regel eines Packs für „Prüfen“: ein Ausdruck über Angaben eines Eintrags, wird gelesen und ausgewertet, nie ausgeführt; eine unlesbare Regel wird genannt, nicht ausgewertet | Gruppe „Prüfen“ in der linken Bahn | `PackRule`, `PackCheck`, `PackRuleParser`, `PackRuleEngine`, `SidebarFilter.check` | im Bau · [Spec](specs/pack.md) |
+| Auftrag, Auftragskennung | eine ausgegebene Anleitung mit Kennung `A-JJJJMMTT-XXXX`, festgehalten im Ordner Auftraege des Bereichs, damit eine gelieferte Kassette mit ihrem Auftrag verglichen werden kann | „Auftrag A-…“ | `PackOrder`, `PackOrderStore` | im Bau · [Spec](specs/pack.md) |
+| Anleitung für fremde KI | Anleitung eines Packs, ergänzt um Auftragskennung und auf Wunsch das Vehikel eines Werkzeugs, als Text zum Kopieren | „Anleitung für fremde KI“ | `PackHandoutEngine`, `StashShelf.handout`; Werkzeug `pack_instruction` des Assistenten | im Bau · [Spec](specs/pack.md) |
+| Vehikel | wie sich ein bestimmtes Werkzeug beim Erfassen verhalten hat; austauschbarer Teil eines Packs, getrennt von Daten und allgemeinen Regeln | Werkzeug, etwa „gemini“ | Eintrag `vehikel` in pack.json, Datei `vehikel/<werkzeug>.md` im Pack | im Bau · [Spec](specs/pack.md) |
 | Vorbelegung, Setup-Pack | Startwerte einer Firma | – | `Preset` | im Bau |
 | Vorlage, Schema, Ordnerbaum | Struktur nach außen | „Vorlage“ | `Template` | im Bau |
 | rausschicken, feuern, Entnahme | Ausgabe | „Exportieren“ | `Export` | läuft |

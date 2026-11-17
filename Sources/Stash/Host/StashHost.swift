@@ -53,12 +53,13 @@ public final class StashHost {
 
     func rename(_ name: String) { app.datasetName = name }
 
-    func reportSource(_ result: SourceResult) {
+    func reportSource(_ result: SourceResult, pack: String? = nil) {
         var parts = ["\(result.entries) Einträge"]
         if result.images > 0 { parts.append("\(result.images) Bilder") }
         if result.relations > 0 { parts.append("\(result.relations) Beziehungen") }
         if !result.extras.isEmpty { parts.append("\(result.extras.count) weitere Felder") }
-        app.notify("Eingelesen: " + parts.joined(separator: ", "))
+        let adopted = pack.map { " \u{00B7} Pack \u{201E}\($0)\u{201C} aktiv" } ?? ""
+        app.notify("Eingelesen: " + parts.joined(separator: ", ") + adopted)
     }
 
     func failSave(_ error: Error) {

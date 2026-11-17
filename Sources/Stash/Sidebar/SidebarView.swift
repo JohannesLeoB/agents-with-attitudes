@@ -45,6 +45,8 @@ struct SidebarView: View {
 
     private func count(_ filter: SidebarFilter) -> Int { items.filter(filter.matches).count }
 
+    private var activeChecks: [PackCheck] { app.checks.filter { check in items.contains { SidebarFilter.check(check).matches($0) } } }
+
     private func isSelected(_ workspace: Workspace) -> Bool { app.workspace == workspace }
 
     var body: some View {
@@ -54,6 +56,9 @@ struct SidebarView: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { app.stage.leadingFrame = $0 }
         .onChange(of: visibleWidth, initial: true) { _, width in app.stage.leadingVisibleWidth = width }
         .onChange(of: groups) { leaveVanishedGroup() }
+        .onChange(of: app.checks) { _, checks in
+            if case .items(.check(let check)) = app.workspace, !checks.contains(check) { app.workspace = .items(.all) }
+        }
         .onChange(of: app.stage.choice) { _, choice in openWhileDragging(choice) }
     }
 
@@ -127,6 +132,11 @@ struct SidebarView: View {
                     smart(.lowConfidence)
                     smart(.defect)
                     ForEach(ItemStatus.allCases) { smart(.status($0)) }
+                }
+
+                let checks = activeChecks
+                if !checks.isEmpty {
+                    group("Prüfen") { ForEach(checks) { smart(.check($0)) } }
                 }
 
                 if !containers.isEmpty {

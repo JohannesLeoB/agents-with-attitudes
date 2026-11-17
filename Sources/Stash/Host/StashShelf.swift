@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Observation
 import SwiftData
@@ -16,6 +17,10 @@ public final class StashShelf {
     @ObservationIgnored var clocks: [String: Task<Void, Never>] = [:]
     @ObservationIgnored var fullPulled: Set<String> = []
     @ObservationIgnored var hosts: [String: StashHost] = [:]
+    @ObservationIgnored var packCache: [Pack]?
+    @ObservationIgnored var packsRoot: URL?
+    @ObservationIgnored var gait: Gait = .playful
+    var packStamp = 0
     @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
     @ObservationIgnored let store: DatasetStore
     @ObservationIgnored private let signalStore: SignalStore
@@ -24,17 +29,18 @@ public final class StashShelf {
     public private(set) static weak var active: StashShelf?
 
     public convenience init() throws {
-        try self.init(space: .diy, defaults: .standard)
+        try self.init(space: .diy, defaults: .standard, packs: AppPaths.packsDir)
         activate()
     }
 
     public convenience init(space: StashSpace) throws {
-        try self.init(space: space, defaults: .standard)
+        try self.init(space: space, defaults: .standard, packs: AppPaths.packsDir)
     }
 
-    init(space: StashSpace, defaults: UserDefaults) throws {
+    init(space: StashSpace, defaults: UserDefaults, packs: URL? = nil) throws {
         try FileManager.default.createDirectory(at: space.root, withIntermediateDirectories: true)
         self.space = space
+        packsRoot = packs
         store = .live(space)
         signalStore = SignalStore(url: space.signalsFile)
         self.defaults = defaults
@@ -176,7 +182,7 @@ public final class StashShelf {
                                                    attachments: folders.attachments, origin: origin ?? .file(inventory.name)) else { return nil }
         SourceImportStore.saveProfile(mapping, dataset: host.dataset, root: space.root)
         host.app.profile = mapping
-        host.reportSource(result)
+        host.reportSource(result, pack: adopt(mapping.pack, in: host.dataset.id))
         return result
     }
 
@@ -198,6 +204,7 @@ public final class StashShelf {
         host.app.link = datasets.first { $0.id == id }?.link ?? host.dataset.link
         host.app.profile = SourceImportStore.loadProfile(host.dataset, root: space.root)
         hosts[id] = host
+        equip(host)
         if let active = Self.active, active !== self { active.attachDiagnostics() }
     }
 

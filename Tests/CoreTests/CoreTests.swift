@@ -98,3 +98,24 @@ final class ContainerMoveTests: XCTestCase {
         XCTAssertEqual(defaults.integer(forKey: "b"), 2)
     }
 }
+
+final class GaitTests: XCTestCase {
+    func testPresetsRoundTripAndAChangedSwitchIsOwn() throws {
+        for preset in GaitPreset.allCases {
+            XCTAssertEqual(GaitEngine.preset(of: GaitEngine.gait(for: preset)), preset)
+            XCTAssertTrue(GaitEngine.gait(for: preset).drag)
+        }
+        var own = Gait.sober
+        own.gallery = true
+        XCTAssertNil(GaitEngine.preset(of: own))
+        let data = try JSONEncoder().encode(own)
+        XCTAssertEqual(try JSONDecoder().decode(Gait.self, from: data), own)
+    }
+
+    func testAStoredGaitWithFewerSwitchesFillsTheRestFromPlayful() throws {
+        let stored = try JSONDecoder().decode(Gait.self, from: Data(#"{"tempo":"brisk","motion":"unbekannt"}"#.utf8))
+        var expected = Gait.playful
+        expected.tempo = .brisk
+        XCTAssertEqual(stored, expected)
+    }
+}

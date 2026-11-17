@@ -1,4 +1,5 @@
 import CoreGraphics
+import Core
 import Design
 import Foundation
 
@@ -38,6 +39,14 @@ struct DragReach: Equatable {
 
 enum DragTempo: CaseIterable {
     case calm, natural, brisk
+
+    init(_ tempo: GaitTempo) {
+        switch tempo {
+        case .calm: self = .calm
+        case .natural: self = .natural
+        case .brisk: self = .brisk
+        }
+    }
 
     var factor: Double {
         switch self {

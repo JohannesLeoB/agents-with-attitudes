@@ -17,6 +17,56 @@ enum PackStore {
         }
     }
 
+    static func packs(root: URL = AppPaths.packsDir) -> [Pack] {
+        let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
+        var seen = Set<String>()
+        return folders.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap { folder in
+            guard let pack = pack(data: try? Data(contentsOf: folder.appendingPathComponent("pack.json")), folder: folder),
+                  seen.insert(pack.id.lowercased()).inserted else { return nil }
+            return pack
+        }
+    }
+
+    static func pack(data: Data?, folder: URL) -> Pack? {
+        guard let data, let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
+        let fallback = folder.lastPathComponent
+        let id = (object["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? fallback
+        var fields: [String: String] = [:]
+        for entry in (object["felder"] as? [[String: Any]]) ?? [] {
+            if let column = entry["spalte"] as? String, let role = entry["rolle"] as? String { fields[column] = role }
+        }
+        let image = fields.filter { $0.value == SourceRole.image.rawValue }.keys.sorted().first
+        var checks: [PackCheck] = []
+        var unreadable: [String] = []
+        for (index, entry) in ((object["regeln"] as? [Any]) ?? []).enumerated() {
+            let rule = entry as? [String: Any]
+            guard (rule?["fuer"] as? String) == "Prüfen" else { continue }
+            let name = (rule?["id"] as? String) ?? String(index + 1)
+            guard let source = rule?["wenn"] as? String, let condition = PackRuleParser.parse(source) else {
+                unreadable.append(name)
+                continue
+            }
+            let text = (rule?["text"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? name
+            checks.append(PackCheck(pack: id, rule: name, text: text, condition: condition, image: image))
+        }
+        var vehicles: [String: String] = [:]
+        for (name, path) in (object["vehikel"] as? [String: Any]) ?? [:] {
+            if let path = path as? String { vehicles[name] = path }
+        }
+        let example = (object["auftrag"] as? [String: Any])?["beispiel"] as? [String: Any]
+        return Pack(id: id, title: (object["anzeige"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? id,
+                    version: text(object["version"]) ?? "", folder: folder,
+                    profile: profile(data: data, fallback: fallback), fields: fields, checks: checks, unreadable: unreadable,
+                    knowledgeFile: object["wissen"] as? String, handoutFile: object["anleitung"] as? String,
+                    vehicles: vehicles, orderFormat: text(example?["beipackzettel_format"]) ?? "1")
+    }
+
+    static func text(_ value: Any?) -> String? {
+        if let string = value as? String { return string }
+        if let number = value as? NSNumber { return number.stringValue }
+        return nil
+    }
+
     static func profile(data: Data?, fallback: String) -> PackProfile? {
         guard let data, let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
         let source = object["quellprofil"] as? [String: Any]

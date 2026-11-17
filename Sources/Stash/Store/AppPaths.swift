@@ -19,7 +19,7 @@ enum AppPaths {
         return dir
     }()
 
-    static var packsDir: URL { supportDir.deletingLastPathComponent().appendingPathComponent(Core.AppIdentity.folder, isDirectory: true).appendingPathComponent("packs", isDirectory: true) }
+    static var packsDir: URL { supportURL.deletingLastPathComponent().appendingPathComponent(Core.AppIdentity.folder, isDirectory: true).appendingPathComponent("packs", isDirectory: true) }
 
     static var proposalsDir: URL { supportDir.appendingPathComponent("Vorschlaege", isDirectory: true) }
 

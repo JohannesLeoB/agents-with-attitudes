@@ -1,6 +1,6 @@
 # Gangart
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: Idee.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: im Bau.
 
 ## Ziel
 
@@ -26,6 +26,11 @@ Jeder Bereich und jeder Datensatz arbeitet so verspielt oder nüchtern, wie es z
   - Vorschläge des Assistenten
 - Eine Gangart setzt die Schalter als Vorlage. Wird einer einzeln geändert, heißt die Gangart „Eigene“.
 - Das Tempo hat einen Regler mit ruhig, natürlich, flink. Er steht als Token in `Resources/tokens.json`.
+- Vorlagen:
+  - Verspielt: Tempo natürlich, Bewegung voll, alle Schalter an.
+  - Nüchtern: Tempo flink, Bewegung knapp; Ziehen und Vorschläge des Assistenten an; Bahn automatisch aufklappen, Doppelklick einen Schritt nach rechts, Blob schütteln, Galerie und Covers aus.
+- Ohne gespeicherte Wahl gilt Verspielt. Fehlt einer gespeicherten Gangart ein Schalter, gilt dafür der Wert aus Verspielt.
+- Heute wirkt das Tempo auf das Ziehen im Stash; die übrigen Schalter werden gespeichert und gezeigt, bevor sie wirken.
 
 ## Fertig wenn
 
@@ -39,3 +44,9 @@ Jeder Bereich und jeder Datensatz arbeitet so verspielt oder nüchtern, wie es z
 
 - Keine Gangart streicht eine Geste.
 - Keine Rückfrage mitten in einer Geste.
+
+## Offen
+
+- Der Schalter „Ziehen“ steht in der Liste, aber keine Gangart streicht eine Geste. Bis der Bauherr entscheidet, ist er in jeder Vorlage an und lässt sich nicht ausschalten.
+- Die Werte beider Vorlagen sind ein Vorschlag; der Bauherr entscheidet sie, besonders, ob „Vorschläge des Assistenten“ in Nüchtern an bleiben.
+- Gilt eine Gangart je Bereich oder je Datensatz?
