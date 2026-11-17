@@ -106,7 +106,8 @@ struct ProjectGridLane: View {
         let lasts = Set(groups.compactMap { $0.projects.last?.id })
         let order = groups.flatMap(\.projects).map(\.id)
         return RowsOrTiles(groups: groups.map(rowsGroup), layout: projects.tiles ? .tiles : .rows) { project in
-            ProjectRow(projects: projects, project: project, separated: !lasts.contains(project.id)) { open(project) }
+            ProjectRow(projects: projects, project: project, separated: !lasts.contains(project.id), choose: { open(project) },
+                       pin: { open(project, pin: true) })
         } tile: { project in
             OverviewTile(entry: entry(project), index: order.firstIndex(of: project.id) ?? 0, size: .medium, hot: hot == project.id,
                          dimmed: hot != nil && hot != project.id, aim: { hot = $0 })
@@ -125,9 +126,9 @@ struct ProjectGridLane: View {
         return RowsGroup(id: group.id, label: label, items: group.projects)
     }
 
-    private func open(_ project: Project) {
+    private func open(_ project: Project, pin: Bool = false) {
         projects.overview = false
-        projects.select(project.id)
+        projects.select(project.id, pin: pin)
         reveal()
     }
 
@@ -178,6 +179,7 @@ struct ProjectRow: View {
     let project: Project
     let separated: Bool
     let choose: () -> Void
+    let pin: () -> Void
 
     var body: some View {
         let selected = project.id == projects.selectedID
@@ -223,6 +225,7 @@ struct ProjectRow: View {
         }
         .contentShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)))
         .onTapGesture(perform: choose)
+        .simultaneousGesture(TapGesture(count: 2).onEnded(pin))
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { choose() }

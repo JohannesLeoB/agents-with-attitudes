@@ -92,16 +92,16 @@ struct ProjectDeck: View {
     }
 
     var body: some View {
-        if folders.connected, let start {
-            CardDeck(entries: starts.filter { $0 != start }.map(entry), help: toggleHelp, pick: pick) { named in
-                DeckHead(glyph: Self.glyph(start), label: appearance.text(start.key), meta: folders.root?.lastPathComponent, named: named,
-                         shortcut: KeyboardShortcut("n", modifiers: .command)) { begin(start) }
+        if !folders.connected {
+            CardDeck(entries: [], help: { _, _ in "" }, pick: { _ in }) { named in
+                DeckHead(glyph: .folder, label: appearance.text("projects.connect"), meta: nil, named: named) { openSettings() }
             } glyph: { open in
                 StackGlyph(open: open, flap: false)
             }
-        } else {
-            CardDeck(entries: [], help: { _, _ in "" }, pick: { _ in }) { named in
-                DeckHead(glyph: .folder, label: appearance.text("projects.connect"), meta: nil, named: named) { openSettings() }
+        } else if let start {
+            CardDeck(entries: starts.filter { $0 != start }.map(entry), help: toggleHelp, pick: pick) { named in
+                DeckHead(glyph: Self.glyph(start), label: appearance.text(start.key), meta: folders.root?.lastPathComponent, named: named,
+                         shortcut: KeyboardShortcut("n", modifiers: .command)) { begin(start) }
             } glyph: { open in
                 StackGlyph(open: open, flap: false)
             }

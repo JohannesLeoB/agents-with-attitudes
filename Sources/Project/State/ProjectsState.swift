@@ -27,6 +27,7 @@ public final class ProjectsState {
     public private(set) var archivedID: String?
     public private(set) var selectedID: String?
     public private(set) var open: [ProjectCard] = []
+    public private(set) var pinned: Set<String> = []
     public var overview = false
     public var tiles = false
     public var searching = false
@@ -93,14 +94,24 @@ public final class ProjectsState {
             if case .project(let id) = card { return !known.contains(id) }
             return false
         }
+        pinned.formIntersection(known)
         if open.isEmpty { overview = false }
         let before = selectedID
         settle()
         if selectedID == before { refreshDetail() }
     }
 
-    public func select(_ id: String) {
+    public func select(_ id: String, pin: Bool = false) {
+        open.removeAll { card in
+            if case .project(let other) = card { return other != id && !pinned.contains(other) }
+            return false
+        }
+        if pin { pinned.insert(id) }
         bring(.project(id))
+    }
+
+    public func pin(_ id: String) {
+        pinned.insert(id)
     }
 
     public func bring(_ card: ProjectCard) {
@@ -111,6 +122,7 @@ public final class ProjectsState {
 
     public func close(_ card: ProjectCard) {
         open.removeAll { $0 == card }
+        if case .project(let id) = card { pinned.remove(id) }
         if card == .create {
             creating = nil
             parentID = nil
@@ -216,7 +228,7 @@ public final class ProjectsState {
         do {
             let made = try await port.promote(lead, year: Calendar.current.component(.year, from: Date()), among: projects)
             await reload()
-            select(made.id)
+            select(made.id, pin: true)
         } catch {
             await reload()
             failure = error as? ProjectFailure ?? .unwritable
@@ -255,7 +267,7 @@ public final class ProjectsState {
             let project = try await creator.create(draft, among: projects)
             await reload()
             category = project.lead ? .leads : .active
-            select(project.id)
+            select(project.id, pin: true)
             return project
         } catch {
             failure = error as? ProjectFailure ?? .unwritable

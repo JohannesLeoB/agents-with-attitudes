@@ -85,6 +85,10 @@
    "de": "Lead",
    "en": "Lead"
   },
+  "projects.card.pin": {
+   "de": "Anheften · bleibt im Stapel",
+   "en": "Pin · stays in the stack"
+  },
   "projects.card.favorite": {
    "de": "Favorit",
    "en": "Favorite"

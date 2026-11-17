@@ -70,7 +70,7 @@ struct ProjectRail: View {
                     projects.category = category
                     desk.unfold(.center)
                 }
-            } + [start]
+            } + [start].compactMap { $0 }
         case .center:
             let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
             return projects.visible.prefix(room).map { project in
@@ -82,16 +82,17 @@ struct ProjectRail: View {
             }
         case .trailing:
             let open = projects.open.reversed().compactMap(mark)
-            return open.isEmpty ? [start] : open
+            return open.isEmpty ? [start].compactMap { $0 } : open
         }
     }
 
-    private var start: RailMark {
-        guard folders.connected, let first = form.form.starts.first else {
+    private var start: RailMark? {
+        guard folders.connected else {
             return RailMark(id: "connect", face: .icon(.folder), help: appearance.text("projects.connect"), selected: false, accent: true) {
                 openSettings()
             }
         }
+        guard let first = form.form.starts.first else { return nil }
         return RailMark(id: "start", face: .icon(ProjectDeck.glyph(first)), help: appearance.text(first.key), selected: false, accent: true) {
             projects.start(first)
             desk.unfold(.trailing)

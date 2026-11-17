@@ -21366,6 +21366,22 @@
         }
       }
     },
+    "projects.card.pin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anheften · bleibt im Stapel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin · stays in the stack"
+          }
+        }
+      }
+    },
     "projects.card.unreadable" : {
       "localizations" : {
         "de" : {

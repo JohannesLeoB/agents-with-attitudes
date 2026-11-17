@@ -100,6 +100,9 @@ struct ProjectStackCard: View {
                 .lineLimit(1)
                 .opacity(CardStackEngine.metaOpacity(depth: depth))
         } trailing: {
+            if let project, !projects.pinned.contains(project.id) {
+                CardHeadButton(help: appearance.string("projects.card.pin"), glyph: .pin, ink: ink) { projects.pin(project.id) }
+            }
             CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, fills: false) { projects.close(card) }
         }
     }
