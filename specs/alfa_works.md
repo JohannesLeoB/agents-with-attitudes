@@ -45,6 +45,7 @@ Leads und Projekte können aus einer Mail entstehen; wie, steht in [alfa_mails.m
 
 ## Offen
 
+- Menschen am Arbeiten: Kontakte sind kein Einstellungsthema, sondern eine eigene Datenbank aus ihren Quellen (Google Kontakte und andere). Sie bekommen eine eigene Ansicht aus den Stash-Bausteinen, gefüllt mit dem, was zu Menschen gehört: Aufgaben (ClickUp, Asana), Zeiten (Clockodo), Team. In den Einstellungen steht davon nur die Verbindung zur Quelle.
 - Projekte sind fast wie ein Stash, nur leicht andersrum: Ein Datensatz holt über seinen Stecker Zeilen herein; ein Projekt bündelt, was draußen liegt, und bildet es dort, etwa seinen Ordner. Fest ist die Richtung bei keinem: Alles fließt im Kreis und hin und her, wie in einer großen Matrix. Ob Projekte eine Bauart aus denselben Bausteinen werden (Stapel, Bahnen, Karten, Stecker wie beim Datensatz), klärt der Umbau nach der ersten Fassung.
 
 - Welche weiteren Daten zum Bündel gehören und woher sie kommen; Auswahl des Bauherrn aus der Funktionsliste.
