@@ -23,14 +23,22 @@ struct MailAccountCard: View {
                 ConnectionStatus(state: state.connection, label: appearance.text(state.key))
             }
             notice
-            FieldRow(label: appearance.text("settings.row.access"), line: false) {
+            FieldRow(label: appearance.text("settings.row.access"), line: !areas.isEmpty) {
                 SettingsValue(text: Text(verbatim: appearance.format(reading.info.companyOwned ? "settings.access.company" : "settings.access.personal",
                                                                      appearance.string(reading.info.access.key))))
             }
             if let offer = flow.form, flow.actedOn == id, reading.info.providers.contains(offer.provider) {
                 AddEditor(flow: flow, offers: reading.offers, offer: offer, added: { context.state.notify("settings.toast.accountAdded") })
             }
+            SyncBlock(context: context, info: reading.info, areas: areas, state: state, hint: hint)
         }
+    }
+
+    private var areas: [AreaReading] { reading.areas.filter { $0.inlet == inlet.id } }
+
+    private var hint: Hint? {
+        if case .failed(let hint) = inlet.state { return hint }
+        return nil
     }
 
     @ViewBuilder

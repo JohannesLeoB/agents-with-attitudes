@@ -10,7 +10,6 @@ import SwiftUI
 
 struct IntegrationCard: View {
     @Environment(\.appearance) private var appearance
-    @Environment(\.narrowCard) private var narrow
     let context: SettingsContext
     let info: IntegrationInfo
     var disconnecting = false
@@ -55,7 +54,7 @@ struct IntegrationCard: View {
                 UsageBlock(usage: usage)
             }
             if reading.state != .notConnected {
-                areas(reading)
+                SyncBlock(context: context, info: info, areas: reading.areas, state: reading.state, hint: reading.hint)
             }
         }
         .task(id: reading.inlets.map(\.id).joined() + reading.state.rawValue) {
@@ -175,18 +174,28 @@ struct IntegrationCard: View {
     }
 
     private func reason(_ hint: Hint?) -> String {
-        guard let hint else { return appearance.string(SettingsKeys.failedUnknown) }
-        var text = appearance.string(hint.text)
-        if let status = hint.original?.status { text += " (\(status))" }
-        return text
+        SyncBlock.reason(hint, appearance: appearance)
     }
 
-    @ViewBuilder
-    private func areas(_ reading: IntegrationReading) -> some View {
-        if !reading.areas.isEmpty {
+    private func perform(_ step: IntegrationStep) {
+        flow.perform(step, for: info.id)
+    }
+}
+
+struct SyncBlock: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.narrowCard) private var narrow
+    let context: SettingsContext
+    let info: IntegrationInfo
+    let areas: [AreaReading]
+    let state: LinkState
+    let hint: Hint?
+
+    var body: some View {
+        if !areas.isEmpty {
             BlockHead(key: "settings.sync.head")
-            ForEach(reading.areas) { area in
-                FieldRow(label: areaLabel(area, shared: reading.inlets.count > 1), sub: sync(area, reading)) {
+            ForEach(areas) { area in
+                FieldRow(label: areaLabel(area, shared: Set(areas.map(\.inlet)).count > 1), sub: sync(area)) {
                     ChoiceButton(label: appearance.text(area.choice.key)) {
                         var entries: [MenuEntry] = CadenceChoice.offered(for: area.capability).map { choice in
                             .row(MenuItem(id: choice.rawValue, label: appearance.text(choice.key),
@@ -212,6 +221,13 @@ struct IntegrationCard: View {
         }
     }
 
+    static func reason(_ hint: Hint?, appearance: Appearance) -> String {
+        guard let hint else { return appearance.string(SettingsKeys.failedUnknown) }
+        var text = appearance.string(hint.text)
+        if let status = hint.original?.status { text += " (\(status))" }
+        return text
+    }
+
     private func areaLabel(_ area: AreaReading, shared: Bool) -> Text {
         let name = appearance.string(info.areaKey(area.area))
         guard shared, !area.account.isEmpty else { return Text(verbatim: name) }
@@ -225,19 +241,15 @@ struct IntegrationCard: View {
         }
     }
 
-    private func sync(_ area: AreaReading, _ reading: IntegrationReading) -> Text {
+    private func sync(_ area: AreaReading) -> Text {
         if area.running { return appearance.text("settings.link.working") }
         guard let last = area.lastSync else { return appearance.text("settings.sync.never") }
         let when = SettingsDates.relative(last, appearance: appearance)
-        switch reading.state {
-        case .failed: return Text(verbatim: appearance.format("settings.sync.lastFailed", reason(reading.hint), when))
+        switch state {
+        case .failed: return Text(verbatim: appearance.format("settings.sync.lastFailed", Self.reason(hint, appearance: appearance), when))
         case .connected: return Text(verbatim: appearance.format("settings.sync.lastOK", when))
         default: return Text(verbatim: appearance.format("settings.sync.last", when))
         }
-    }
-
-    private func perform(_ step: IntegrationStep) {
-        flow.perform(step, for: info.id)
     }
 }
 

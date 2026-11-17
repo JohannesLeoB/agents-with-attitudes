@@ -29957,13 +29957,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Firma"
+            "value" : "Für die Firma"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Company"
+            "value" : "For the company"
           }
         }
       }

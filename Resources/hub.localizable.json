@@ -1230,8 +1230,8 @@
    "en": "Mail, files, calendar, contacts"
   },
   "settings.service.group.company": {
-   "de": "Firma",
-   "en": "Company"
+   "de": "Für die Firma",
+   "en": "For the company"
   },
   "settings.service.group.personal": {
    "de": "Persönlich",
