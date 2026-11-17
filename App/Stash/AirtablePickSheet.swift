@@ -220,6 +220,7 @@ struct AirtablePickSheet: View {
         case .notFound: appearance.string("stash.airtable.failure.notFound")
         case .scopeMissing: appearance.string("stash.airtable.failure.scopeMissing")
         case .unreadable(let detail): appearance.format("stash.airtable.failure.unreadable", detail)
+        case .missingFiles(let count): appearance.format("stash.airtable.failure.files", String(count))
         }
     }
 }

@@ -101,26 +101,27 @@ public struct TableClient: Sendable {
 
     public func download(_ refs: [AttachmentRef], into folder: URL) async throws -> [String: URL] {
         var found: [String: URL] = [:]
-        var missing: Set<String> = []
+        var tried: Set<String> = []
+        var missing = 0
         let home = folder.standardizedFileURL
-        for ref in refs where found[ref.filename] == nil && !missing.contains(ref.filename) {
+        for ref in refs where tried.insert(ref.filename).inserted {
             let target = home.appendingPathComponent(ref.filename).standardizedFileURL
-            guard target.deletingLastPathComponent().path == home.path else {
-                missing.insert(ref.filename)
-                continue
-            }
+            guard target.deletingLastPathComponent().path == home.path else { continue }
             if FileManager.default.fileExists(atPath: target.path) {
                 found[ref.filename] = target
                 continue
             }
+            let data: Data
             do {
-                try await download(ref, to: target)
-                found[ref.filename] = target
+                data = try await content(of: ref)
             } catch let failure as TableFailure where !Self.stopsBatch(failure) {
-                missing.insert(ref.filename)
+                if Self.fleeting(failure) { missing += 1 }
+                continue
             }
+            guard (try? Self.write(data, to: target)) != nil else { continue }
+            found[ref.filename] = target
         }
-        guard missing.isEmpty else { throw TableFailure.missingFiles(missing.count) }
+        guard missing == 0 else { throw TableFailure.missingFiles(missing) }
         return found
     }
 
@@ -131,7 +132,24 @@ public struct TableClient: Sendable {
         }
     }
 
+    static func fleeting(_ failure: TableFailure) -> Bool {
+        switch failure {
+        case .http(let status): !(400...499).contains(status) || status == 408
+        case .denied, .notFound, .scopeMissing: false
+        default: true
+        }
+    }
+
     public func download(_ ref: AttachmentRef, to destination: URL) async throws {
+        let data = try await content(of: ref)
+        do {
+            try Self.write(data, to: destination)
+        } catch {
+            throw TableFailure.unreadable("write")
+        }
+    }
+
+    private func content(of ref: AttachmentRef) async throws -> Data {
         let data: Data
         let response: URLResponse
         do {
@@ -141,12 +159,12 @@ public struct TableClient: Sendable {
         }
         guard let reply = response as? HTTPURLResponse else { throw TableFailure.unreadable("response") }
         guard (200...299).contains(reply.statusCode) else { throw Self.failure(status: reply.statusCode, body: data, meta: false) }
-        do {
-            try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try data.write(to: destination, options: .atomic)
-        } catch {
-            throw TableFailure.unreadable("write")
-        }
+        return data
+    }
+
+    private static func write(_ data: Data, to destination: URL) throws {
+        try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: destination, options: .atomic)
     }
 
     private func rowPage(space: String, table: String, view: String?, fieldIDs: [String], since: Date?,

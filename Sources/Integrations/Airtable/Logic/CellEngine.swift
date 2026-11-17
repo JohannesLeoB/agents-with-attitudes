@@ -4,6 +4,7 @@ public enum CellEngine {
     static let precisionTypes: Set<String> = ["currency", "percent", "number"]
     static let fileSeparator = "|"
     static let listSeparator = ", "
+    static let nameBytes = 255
 
     public static func text(_ cell: Cell, field: FieldSchema?, names: [String: String] = [:]) -> String {
         switch cell {
@@ -20,7 +21,17 @@ public enum CellEngine {
 
     public static func localName(_ ref: AttachmentRef) -> String {
         let safe = ref.filename.replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: fileSeparator, with: "_")
-        return "at_\(ref.id)_\(safe.trimmingCharacters(in: .whitespacesAndNewlines))"
+            .replacingOccurrences(of: "\0", with: "_")
+        return fitted("at_\(ref.id)_", safe.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    static func fitted(_ prefix: String, _ name: String) -> String {
+        guard (prefix + name).utf8.count > nameBytes else { return prefix + name }
+        let kind = (name as NSString).pathExtension
+        let tail = kind.isEmpty || (prefix + "." + kind).utf8.count > nameBytes / 2 ? "" : "." + kind
+        var stem = tail.isEmpty ? Substring(name) : name.dropLast(tail.count)
+        while !stem.isEmpty, (prefix + stem + tail).utf8.count > nameBytes { stem = stem.dropLast() }
+        return prefix + stem.trimmingCharacters(in: .whitespacesAndNewlines) + tail
     }
 
     static func number(_ value: Decimal, field: FieldSchema?) -> String {

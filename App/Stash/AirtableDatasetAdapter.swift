@@ -1,6 +1,5 @@
 import Airtable
 import Assistant
-import Core
 import Foundation
 import Hub
 import Stash
@@ -131,8 +130,7 @@ struct AirtableDatasetAdapter: DatasetSourcePort {
         case .scopeMissing: return .scopeMissing
         case .unreadable(let detail): return .unreadable(detail)
         case .http(let status): return .unreadable("HTTP " + String(status))
-        case .missingFiles(let count):
-            return .unreadable(PlaceholderEngine.fill(String(localized: String.LocalizationValue("stash.airtable.failure.files")), [String(count)]))
+        case .missingFiles(let count): return .missingFiles(count)
         }
     }
 

@@ -458,8 +458,8 @@
    "en": "Airtable’s reply couldn’t be read: {1}"
   },
   "stash.airtable.failure.files": {
-   "de": "Anhänge nicht geladen: {1}. Der nächste Abgleich holt sie erneut.",
-   "en": "Attachments not loaded: {1}. The next sync fetches them again."
+   "de": "Anhänge nicht geladen: {1}. Später erneut versuchen.",
+   "en": "Attachments not loaded: {1}. Try again later."
   },
   "stash.deck.hide": {
    "de": "Datensätze ausblenden",

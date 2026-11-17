@@ -25673,13 +25673,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anhänge nicht geladen: {1}. Der nächste Abgleich holt sie erneut."
+            "value" : "Anhänge nicht geladen: {1}. Später erneut versuchen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attachments not loaded: {1}. The next sync fetches them again."
+            "value" : "Attachments not loaded: {1}. Try again later."
           }
         }
       }

@@ -453,6 +453,38 @@ final class TableReaderTests: XCTestCase {
         } catch { XCTAssertEqual(error as? TableFailure, .offline) }
     }
 
+    func testLastingDownloadFailuresDoNotBlockTheRest() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("airtable-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let refs = ["attA", "attB", "attC"].map {
+            AttachmentRef(id: $0, url: URL(string: "https://v5.airtableusercontent.com/\($0).pdf")!, filename: "at_\($0)_x.pdf")
+        }
+        let http = FakeHttp([(404, "{}"), (410, "{}"), (200, "C")])
+        let found = try await client(http).download(refs, into: folder)
+        XCTAssertEqual(Set(found.keys), ["at_attC_x.pdf"])
+        XCTAssertEqual(try String(contentsOf: found["at_attC_x.pdf"]!, encoding: .utf8), "C")
+    }
+
+    func testLongAttachmentNamesStillLand() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("airtable-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = URL(string: "https://v5.airtableusercontent.com/long")!
+        let long = String(repeating: "Prüfbericht Wärmepumpe ", count: 20) + ".pdf"
+        let decomposed = String(repeating: "Mo\u{308}bel ", count: 60) + "Liste"
+        for filename in [long, decomposed] {
+            let name = CellEngine.localName(AttachmentRef(id: "attLLLLLLLLLLLLLL", url: url, filename: filename))
+            XCTAssertLessThanOrEqual(name.utf8.count, CellEngine.nameBytes)
+            XCTAssertTrue(name.hasPrefix("at_attLLLLLLLLLLLLLL_"))
+            XCTAssertEqual(name, name.trimmingCharacters(in: .whitespaces))
+            let found = try await client(FakeHttp([(200, "PDF")])).download([AttachmentRef(id: "attLLLLLLLLLLLLLL", url: url, filename: name)],
+                                                                            into: folder)
+            XCTAssertEqual(try String(contentsOf: found[name]!, encoding: .utf8), "PDF")
+        }
+        XCTAssertTrue(CellEngine.localName(AttachmentRef(id: "attLLLLLLLLLLLLLL", url: url, filename: long)).hasSuffix(".pdf"))
+        let fits = String(repeating: "ä", count: 115) + ".pdf"
+        XCTAssertEqual(CellEngine.localName(AttachmentRef(id: "attLLLLLLLLLLLLLL", url: url, filename: fits)), "at_attLLLLLLLLLLLLLL_" + fits)
+    }
+
     func testBarcodeWithoutSymbologyReadsAsText() throws {
         let json = #"{"a":{"text":"4006381333931"},"b":{"text":"4006381333931","type":null},"c":{"text":"12","type":"upce"},"d":{"text":"x","k":1}}"#
         let cells = try JSONDecoder().decode([String: Cell].self, from: Data(json.utf8))
