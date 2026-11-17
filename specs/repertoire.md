@@ -8,7 +8,7 @@ Im Repertoire angemeldet, aber frei gesetzt:
 - Glas-Blatt (`GlassSheet`), zuerst für „Neu in diesem Bau“.
 - Sicherheitspunkt (`CertaintyDot`).
 
-Aus dem Entwurf [alfa_draws · Bereich](https://claude.ai/artifact/UiMqrpA8yr6tcENkM1j9m5) sind im Repertoire angemeldet: Segment (`SegmentTile`), Stufen-Chip (`StageChip`), Preisband (`PriceBand`), Canvas (`DotCanvas`). Noch nicht im Repertoire: Material-Slot, Plankopf, Unterlage.
+Aus dem Entwurf [alfa_draws · Bereich](https://claude.ai/artifact/UiMqrpA8yr6tcENkM1j9m5) sind im Repertoire angemeldet: Segment (`SegmentTile`), Stufen-Chip (`StageChip`), Preisband (`PriceBand`), Canvas (`DotCanvas`), Plankopf (`TitleBlock`), Blatt (`SheetPaper`). Noch nicht im Repertoire: Material-Slot, Unterlage.
 
 Nur in einer Ansicht gebaut, noch nicht als Bauteil:
 - Einstellungs-Karten für Bereich, Datensatz und Pack (`AreaCard`, `DatasetCard`, `PackCard`).

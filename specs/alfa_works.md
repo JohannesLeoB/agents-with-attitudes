@@ -6,11 +6,11 @@ Der Bereich Projekte. Wörter: [GLOSSARY.md](../GLOSSARY.md). mykilOS Alpha ist 
 
 Ein Projekt ist ein Bündel aus verschiedenen Daten, die zu ihm gehören: Mails, Dateien, Kontakte, Warenkorb, Entwürfe aus [alfa_draws](alfa_draws.md), Angebote, Aufgaben. Die Daten liegen in ihren Quellen; das Projekt bündelt sie.
 
-Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine davon: ein ein- und ausgehendes Verzeichnis, angeschlossen über den Ordner-Stecker. Ordnerschema und Anschlüsse sind Einstellungen dieses Steckers; mit ihnen bildet er neue Projektordner, liest sie zurück und legt Dateien nach ihrer Rolle hinein. Sie stehen unter Einstellungen › Projekte, zusammen mit dem Projektordner, der den lokalen Ordner und die Drive-Wurzel in einer Karte zeigt.
+Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine davon: ein ein- und ausgehendes Verzeichnis, angeschlossen über den Ordner-Stecker. Ordnerschema und Anschlüsse sind Einstellungen dieses Steckers; mit ihnen bildet er neue Projektordner, liest sie zurück und legt Dateien nach ihrer Rolle hinein. Sie stehen unter Einstellungen › Projekte, zusammen mit dem Projektordner, der den lokalen Ordner und die Drive-Wurzel in einer Karte zeigt. Projekte haben eine Wurzel: Der lokale Ordner führt, die Drive-Wurzel ist sein Spiegel.
 
 ## Woraus es gebaut ist
 
-Projekte, Kunden und das, was dazugehört, sind kein eigenes Gebäude. Es sind dieselben Bausteine wie im Rest von alfa_os, anders zusammengesetzt: ein Knoten mit eigener Kennung, Stecker zu den Quellen (Ordner, Mail, Kontakte, Werkzeuge), Bahnen, Stapel und Karten wie im Stash, Fassungen aus [alfa_draws](alfa_draws.md), Packs und Musterseiten aus dem Kundensetup. Ein Kunde ist ein Kontakt aus einer Quelle, mit Verbindungen zu seinen Projekten.
+Projekte, Kunden und das, was dazugehört, sind kein eigenes Gebäude. Es sind dieselben Bausteine wie im Rest von alfa_os, anders zusammengesetzt: ein Knoten mit eigener Kennung, Stecker zu den Quellen (Ordner, Mail, Kontakte, Werkzeuge), Bahnen, Stapel und Karten wie im Stash, Varianten aus [alfa_draws](alfa_draws.md), Packs und Musterseiten aus dem Kundensetup. Ein Kunde ist ein Kontakt aus einer Quelle, mit Verbindungen zu seinen Projekten.
 
 Die Arbeitskraft kommt genauso dazu: Menschen und Teams, Aufgaben, Termine und Stunden sind weitere Knoten und Stecker (Kalender, ClickUp, Asana, Clockodo, ein Team-Bereich). Ein Mensch hängt an Teams, Aufgaben und Stunden; eine Stunde an Mensch, Projekt und Aufgabe.
 
@@ -54,4 +54,4 @@ Leads und Projekte können aus einer Mail entstehen; wie, steht in [alfa_mails.m
 - Werkzeuge an der Akte („Werkzeug öffnen“, etwa Aufmaß oder Moodboard) kommen, sobald es die Werkzeuge gibt.
 - Anlegen eines Kontakts aus Projekte wartet auf einen Kontakt-Stecker, der schreiben kann.
 - Phase und Art aus anderen Quellen (Tracker, ClickUp, Stash) braucht Stecker, die Angaben liefern; welcher führt, wenn zwei liefern.
-- Zwei Wurzeln für Projekte: der Ordner-Stecker liest einen lokalen Ordner, Mail und Assistent arbeiten mit der Drive-Wurzel. Beide stehen in der Karte Projektordner unter Einstellungen › Projekte. Welche führt und ob die andere ihr folgt.
+- Mail und Assistent arbeiten heute mit der Drive-Wurzel; wie sie dem lokalen Ordner folgen, der führt.
