@@ -38,7 +38,7 @@ Wie man sich im Repo bewegt, für alle Rollen gleich. Was gilt, steht in `AGENTS
 - Der Typ nennt, an wen es geht: `coder`, `angel`, `design`, `tutor`, `legal`, `johannes` für den Bauherrn; `alert` für Dringendes an alle.
 - Labels: `awa_…` zeigt, bei wem es liegt; `alfa_…` den Bereich; dazu die Art, etwa `bereich`, `bauauftrag`, `befund`, `gespräch`, `nachhilfe`.
 - Haustür: das Issue eines Bereichs, Label `bereich`, verlinkt im README.
-- Bauauftrag: Label `bauauftrag`, Abschnitte Ziel, Wo, Fertig wenn, Nicht. `awa_angel` entwirft ihn als Plan; er gilt, wenn der Bauherr ihn freigibt.
+- Bauauftrag: Label `bauauftrag`, Abschnitte Ziel, Wo, Fertig wenn, Nicht. Die bauende Sitzung leitet ihn aus dem Chat ab, oder `awa_angel` entwirft ihn als Plan; er gilt, wenn der Bauherr ihn freigibt.
 - Befund: eigenes Issue mit Label `befund` oder Kommentar am Bereichs-Issue. Nur Feststellungen, mit Datei und Fundstelle.
 - Ein Kommentar beginnt mit `awa_x → awa_y`.
 - Im Gespräch mit dem Bauherrn heißt ein Issue nach seinem Titel, mit Link; die Nummer steht dahinter.

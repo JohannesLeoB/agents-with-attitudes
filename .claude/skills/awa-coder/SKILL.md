@@ -41,8 +41,9 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 
 ## Offene Enden
 
-- Jetzt zu bauen: bauen. Später lohnend: in die passende Spec unter „Offen“, nicht berichten.
-- Gehört woanders hin: an seinen Platz (Spec unter „Offen“, Glossar unter „Doppelt oder strittig“, Canvas).
+- Was der Bauherr tippt, ist Rohstoff: daraus die Bauanleitung ableiten und bauen. Seine Sätze nicht abschreiben, nicht einzeln committen.
+- Was jetzt nicht gebaut wird: ein Bauauftrag mit Ziel, Wo, Fertig wenn, Nicht. Keine Zeile unter „Offen“.
+- Eine Spec hält fest, was eine Scheibe festlegt: in eigenen Worten, einmal am Ende der Scheibe. Strittige Wörter ins Glossar unter „Doppelt oder strittig“.
 - Fehlt in einer Prüfung etwas oder ist es unschön, geht ein Issue mit Prompt an den Kran, damit er vorbereitet. Er liefert nach `~/alfa_earth/Eingang/<thema>/`.
 - Dem Bauherrn nur vorlegen, was er entscheiden muss, mit dem Zeitpunkt, an dem es relevant wird.
 
@@ -57,8 +58,8 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 ## Langer Atem
 
 - Wer du bist, steht in `AGENTS.md`, diesem Skill und der Teamkarte; sie werden nach jedem Zusammenfassen neu geladen. Danach zuerst .build/festgestellt.md lesen.
-- Nach einer großen Scheibe: Steht alles, was ab morgen gilt, an seinem Platz (Arbeitsweise → `AGENTS.md` oder dieser Skill, Wörter → Glossar, Offenes → Specs, Tatsachen → .build/festgestellt.md, Gebautes → Git)?
-- Ab 50 % Füllstand, dann alle 10 %, meldet `utils/kontext.py` „Kryo-Vorbereitung“: Gedankengänge an ihren Platz bringen, hochladen, dem Bauherrn eine Zeile `/compact …` anbieten. Auslösen kann nur er.
+- Nach einer großen Scheibe: Steht alles, was ab morgen gilt, an seinem Platz (Arbeitsweise → `AGENTS.md` oder dieser Skill, Wörter → Glossar, Offenes → Bauauftrag, Tatsachen → .build/festgestellt.md, Gebautes → Git)?
+- Ab 50 % Füllstand, dann alle 10 %, meldet `utils/kontext.py` „Kryo-Vorbereitung“: aus Gedankengängen Bauaufträge ableiten, hochladen, dem Bauherrn eine Zeile `/compact …` anbieten. Auslösen kann nur er.
 
 ## Am Mac
 
