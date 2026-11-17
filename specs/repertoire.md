@@ -11,13 +11,13 @@ Im Repertoire angemeldet, aber frei gesetzt:
 Aus dem Entwurf [alfa_draws · Bereich](https://claude.ai/artifact/UiMqrpA8yr6tcENkM1j9m5) sind im Repertoire angemeldet: Segment (`SegmentTile`), Stufen-Chip (`StageChip`), Preisband (`PriceBand`), Canvas (`DotCanvas`). Noch nicht im Repertoire: Material-Slot, Plankopf, Unterlage.
 
 Nur in einer Ansicht gebaut, noch nicht als Bauteil:
-- Einstellungs-Blöcke der Karte „Stash“ unter Bereiche: Packs, Block je Datensatz (`PackBlock`, `DatasetBlock`).
+- Einstellungs-Karten für Bereich, Datensatz und Pack (`AreaCard`, `DatasetCard`, `PackCard`).
 - Quellprofil-Blatt: Spalte, Sicherheitspunkt, Rolle (`SourceProfileEditor`).
 - Auswahl-Blatt für eine Quelle mit Verbindung, Basis, Tabelle, Takt (`AirtablePickSheet`).
-- Abgleich-Blatt: Plan mit neu, geändert, entfernt, Konflikten, Rückgängig, nicht geladenen Anhängen (`SyncSheet`).
+- Abgleich-Blatt: Plan mit neu, geändert, entfernt, Konflikten, Rückgängig, nicht geladenen Anhängen (`SyncSheet`). Es öffnet nur noch aus dem Datensatz-Menü des Stash („Abgleich mit … …“).
 - Gruppe „Prüfen“ in der linken Bahn.
 - Karte „Anleitung für fremde KI“ im Assistenten mit Kopieren und Sichern.
-- Projekte: Projektkarte, Detail mit Ordnerbaum, Blatt „Neues Projekt“, Karte des Ordner-Steckers mit Schema-Editor und Rollen.
+- Projekte: Projektkarte, Detail mit Ordnerbaum, Blatt „Neues Projekt“, Karten Projektordner, Ordnerschema mit Ordnerbaum und Anschlüsse (`ProjectFolderCard`, `FolderSchemeCard`, `FolderRolesCard`).
 
 ## Noch nicht entworfen
 
@@ -27,3 +27,5 @@ Nur in einer Ansicht gebaut, noch nicht als Bauteil:
 ## Offen
 
 - Welche dieser Stellen zuerst ein Bauteil werden; die Reihenfolge folgt dem Bau.
+- Abgleich-Blatt mit einklappbaren Gruppen (neu, geändert, entfernt, Konflikte).
+- „Neu in diesem Bau“ zeigt nur die Bauten seit dem zuletzt gesehenen.

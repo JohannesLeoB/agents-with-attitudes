@@ -6,7 +6,7 @@ Der Bereich Projekte. Wörter: [GLOSSARY.md](../GLOSSARY.md). mykilOS Alpha ist 
 
 Ein Projekt ist ein Bündel aus verschiedenen Daten, die zu ihm gehören: Mails, Dateien, Kontakte, Warenkorb, Entwürfe aus [alfa_draws](alfa_draws.md), Angebote, Aufgaben. Die Daten liegen in ihren Quellen; das Projekt bündelt sie.
 
-Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine davon: ein ein- und ausgehendes Verzeichnis, angeschlossen über den Ordner-Stecker. Ordnerschema und Anschlüsse sind Einstellungen dieses Steckers; mit ihnen bildet er neue Projektordner, liest sie zurück und legt Dateien nach ihrer Rolle hinein.
+Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine davon: ein ein- und ausgehendes Verzeichnis, angeschlossen über den Ordner-Stecker. Ordnerschema und Anschlüsse sind Einstellungen dieses Steckers; mit ihnen bildet er neue Projektordner, liest sie zurück und legt Dateien nach ihrer Rolle hinein. Sie stehen unter Einstellungen › Projekte, zusammen mit dem Projektordner, der den lokalen Ordner und die Drive-Wurzel in einer Karte zeigt.
 
 ## Woraus es gebaut ist
 
@@ -38,14 +38,14 @@ Leads und Projekte können aus einer Mail entstehen; wie, steht in [alfa_mails.m
 ## Angaben und Formular
 
 - Ein Projekt trägt Angaben: Phase, Art, Titel neben dem Kunden, Favorit, Lead, Archiviert, „Nachtrag zu“ und Felder des Projektformulars. Sie liegen in der Quelle, nicht in der App; jeder Stecker liest und schreibt sie für sich.
-- Phasen, Arten, was angelegt werden kann, die Ordnung der Liste und das Projektformular sind Firmenvorgabe unter Einstellungen › Firma › Projekte. Das Formular hat Abschnitte mit Feldern, die an- und ausgeschaltet werden; die Akte zeigt die angeschalteten, leere Felder gesammelt als „Leer · …“. Die Vorbelegung steht in `Resources/project_form.json`.
-- Links stehen Aktiv, Favoriten, Leads, Unvollständig (Phase, Art oder Kunde fehlen) und Archiviert. „Ordnen“ in der Mitte sortiert nach Nummer, Name, Datum oder Art und gruppiert nach Art, Phase oder Kunde; ohne eigene Wahl gilt die Vorgabe der Firma.
+- Phasen, Arten, was angelegt werden kann und das Projektformular sind Firmenvorgabe unter Einstellungen › Projekte, Abschnitt „Projektformular“. Das Formular hat Abschnitte mit Feldern, die an- und ausgeschaltet werden; die Akte zeigt die angeschalteten, leere Felder gesammelt als „Leer · …“. Die Vorbelegung steht in `Resources/project_form.json`.
+- Links stehen Aktiv, Favoriten, Leads, Unvollständig (Phase, Art oder Kunde fehlen) und Archiviert. „Ordnen“ in der Mitte sortiert nach Nummer, Name, Datum oder Art, von Hand oder gruppiert nach Art, Phase oder Kunde. Von Hand zieht man Projekte in Liste oder Kacheln an ihre Stelle. Zieht man ein Projekt links auf Favoriten, Archiviert oder eine Phase oder Art, bekommt es diese Angabe; ebenso beim Ziehen in eine andere Gruppe. Die Ordnung ist der eigene Zustand jedes Nutzers, keine Vorgabe der Firma.
 - Anlegen: Projekt, Lead oder Nachtrag, in der rechten Bahn. Kunde, Projektname, Straßenkürzel; der Stecker schlägt Nummer, Ordnername und Ordnerbaum vor. Ein Lead bekommt keine Nummer; „Zum Projekt machen“ holt sie nach. Ein Nachtrag ist ein eigenes Projekt mit Verweis auf sein Projekt.
 - Kopf der Akte: Favorit, Ordner öffnen, Zum Projekt machen, Nachtrag anlegen, Archivieren mit Rückgängig, Wieder aktiv.
 
 ## Offen
 
-- Menschen am Arbeiten: Kontakte sind kein Einstellungsthema, sondern eine eigene Datenbank aus ihren Quellen (Google Kontakte und andere). Jede Quelle hängt über ihren Stecker: Google Kontakte, Kontakte von macOS, Outlook, sevDesk-Kunden, eine Airtable-Tabelle, vCards in einem Ordner, Absender aus Mails als Vorschlag. Derselbe Mensch aus zwei Quellen ist ein Knoten mit zwei Herkünften. Die Ansicht wird aus den Stash-Bausteinen gebaut und mit dem gefüllt, was zu Menschen gehört: Aufgaben (ClickUp, Asana), Zeiten (Clockodo), Team. In den Einstellungen stehen davon nur die Stecker.
+- Menschen am Arbeiten: Kontakte sind kein Einstellungsthema, sondern eine eigene Datenbank aus ihren Quellen (Google Kontakte und andere). Jede Quelle hängt über ihren Stecker: Google Kontakte, Kontakte von macOS, Outlook, sevDesk-Kunden, eine Airtable-Tabelle, vCards in einem Ordner, Absender aus Mails als Vorschlag. Derselbe Mensch aus zwei Quellen ist ein Knoten mit zwei Herkünften. Die Ansicht wird aus den Stash-Bausteinen gebaut und mit dem gefüllt, was zu Menschen gehört: Aufgaben (ClickUp, Asana), Zeiten (Clockodo), Team. In den Einstellungen stehen davon nur die Stecker. Bis die Ansicht steht, liegen eigene Kontakte, Vorschläge aus Absendern und die Kontaktquellen als ein Eintrag „Kontakte“ unter Verbindungen.
 - Projekte sind fast wie ein Stash, nur leicht andersrum: Ein Datensatz holt über seinen Stecker Zeilen herein; ein Projekt bündelt, was draußen liegt, und bildet es dort, etwa seinen Ordner. Fest ist die Richtung bei keinem: Alles fließt im Kreis und hin und her, wie in einer großen Matrix. Ob Projekte eine Bauart aus denselben Bausteinen werden (Stapel, Bahnen, Karten, Stecker wie beim Datensatz), klärt der Umbau nach der ersten Fassung.
 
 - Welche weiteren Daten zum Bündel gehören und woher sie kommen; Auswahl des Bauherrn aus der Funktionsliste.
@@ -55,4 +55,4 @@ Leads und Projekte können aus einer Mail entstehen; wie, steht in [alfa_mails.m
 - Anlegen eines Kontakts aus Projekte wartet auf einen Kontakt-Stecker, der schreiben kann.
 - Werte der freien Formularfelder lassen sich noch nicht in der Akte eintragen; heute kommen sie nur aus der Datei für Angaben.
 - Phase und Art aus anderen Quellen (Tracker, ClickUp, Stash) braucht Stecker, die Angaben liefern; welcher führt, wenn zwei liefern.
-- Zwei Wurzeln für Projekte: der Ordner-Stecker liest einen lokalen Ordner, Mail und Assistent arbeiten mit der Drive-Wurzel (Einstellungen › Dateiordner, „Projekte in Google Drive“). Welche führt und ob die andere ihr folgt.
+- Zwei Wurzeln für Projekte: der Ordner-Stecker liest einen lokalen Ordner, Mail und Assistent arbeiten mit der Drive-Wurzel. Beide stehen in der Karte Projektordner unter Einstellungen › Projekte. Welche führt und ob die andere ihr folgt.
