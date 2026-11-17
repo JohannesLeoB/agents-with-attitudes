@@ -2,7 +2,6 @@ import Design
 import SwiftUI
 
 public enum SegmentFace: Hashable, Sendable {
-    case plain
     case door
     case sink
     case appliance
@@ -54,8 +53,6 @@ public struct SegmentTile: View {
         let stroke = CGFloat(Tokens.Size.segmentStroke)
         VStack(spacing: 0) {
             switch face {
-            case .plain:
-                Color.clear
             case .door:
                 handle(ink)
             case .sink:
@@ -86,7 +83,7 @@ public struct SegmentTile: View {
     }
 
     private func sink(_ ink: Color, stroke: CGFloat) -> some View {
-        let radius = CGFloat(Tokens.Spacing.step4 + Tokens.Spacing.step2)
+        let radius = CGFloat(Tokens.Size.segmentSinkRadius)
         let shape = UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: radius, bottomTrailingRadius: radius, topTrailingRadius: 0)
         return GeometryReader { proxy in
             shape

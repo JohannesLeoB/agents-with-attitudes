@@ -146,7 +146,9 @@ public struct FolderProjectAdapter: FolderBundlePort {
     }
 
     public func read(_ path: String, in project: Project) async throws -> Data? {
-        let read = Self.content(of: try await folder(of: project).appendingPathComponent(path))
+        let url = try await folder(of: project).appendingPathComponent(path)
+        let read = Self.content(of: url)
+        if read.status == .cloud { try? FileManager.default.startDownloadingUbiquitousItem(at: url) }
         guard read.status != .unreadable else { throw ProjectFailure.factsUnreadable }
         return read.data
     }

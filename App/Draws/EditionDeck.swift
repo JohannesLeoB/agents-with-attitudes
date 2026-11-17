@@ -11,17 +11,17 @@ struct EditionDeck: View {
     let draws: DrawsState
 
     var body: some View {
-        CardDeck(entries: draws.others.map(entry), help: help, menu: { _ in menu }, pick: { draws.select($0.id) }) { named in
-            EditionHead(draws: draws, named: named, menu: menu)
+        CardDeck(entries: draws.others.map(entry), help: help, menu: { menu(for: $0.id) }, pick: { draws.select($0.id) }) { named in
+            EditionHead(draws: draws, named: named, menu: draws.currentID.map(menu) ?? [])
         } glyph: { open in
             StackGlyph(open: open, flap: false)
         }
     }
 
-    private var menu: [MenuEntry] {
+    private func menu(for id: String) -> [MenuEntry] {
         [
             .row(MenuItem(id: "edition.new", label: appearance.text("draws.edition.new")) { draws.add() }),
-            .row(MenuItem(id: "edition.clone", label: appearance.text("draws.edition.clone")) { draws.clone() }),
+            .row(MenuItem(id: "edition.clone", label: appearance.text("draws.edition.clone")) { draws.clone(id) }),
         ]
     }
 

@@ -2,13 +2,14 @@ import Foundation
 
 public enum SegmentParser {
     static let segmentMinimum = 100
+    static let grouping: Set<Character> = [".", "\u{00A0}", "\u{202F}", "'"]
 
     public static func parse(_ text: String) -> [Segment] {
         var segments: [Segment] = []
-        for token in text.lowercased().split(whereSeparator: { $0.isWhitespace || $0 == "," || $0 == ";" }) {
-            let digits = token.prefix { $0.isNumber }
-            let letters = String(token.dropFirst(digits.count).filter(\.isLetter))
-            guard let number = Int(digits) else { continue }
+        for token in text.lowercased().split(whereSeparator: { $0 == " " || $0.isNewline || $0 == "\t" || $0 == "," || $0 == ";" }) {
+            let run = token.prefix { $0.isNumber || grouping.contains($0) }
+            let letters = String(token.dropFirst(run.count).filter(\.isLetter))
+            guard let number = Int(run.filter(\.isNumber)) else { continue }
             if number >= segmentMinimum {
                 segments.append(Segment(width: number, kind: kind(letters), count: letters == "s" ? 1 : 0))
             } else if letters == "s", number > 0, let last = segments.indices.last {

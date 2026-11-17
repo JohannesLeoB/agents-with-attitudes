@@ -119,7 +119,7 @@ struct InspectorLane: View {
         let start = EditionEngine.bandStart(total: draws.total)
         return VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {
             SectionMark(label: appearance.text("draws.variants"))
-            HStack(spacing: CGFloat(Tokens.Spacing.step4 + Tokens.Spacing.step2)) {
+            HStack(spacing: CGFloat(Tokens.Spacing.step6)) {
                 ForEach(["A", "B", "C"], id: \.self) { letter in
                     variant(letter)
                 }

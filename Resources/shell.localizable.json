@@ -401,10 +401,6 @@
    "de": "Editoren",
    "en": "Editors"
   },
-  "app.draws.lane.center": {
-   "de": "Leinwand",
-   "en": "Canvas"
-  },
   "app.draws.lane.trailing": {
    "de": "Ebenen",
    "en": "Layers"

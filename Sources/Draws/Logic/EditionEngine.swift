@@ -19,8 +19,7 @@ public enum EditionEngine {
         ((path as NSString).lastPathComponent as NSString).deletingPathExtension
     }
 
-    public static func nextLetter(after editions: [Edition]) -> String {
-        let taken = Set(editions.map(\.letter))
+    public static func nextLetter(taken: Set<String>) -> String {
         var round = 0
         while true {
             for letter in letters {

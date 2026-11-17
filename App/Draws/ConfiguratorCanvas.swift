@@ -13,24 +13,25 @@ struct ConfiguratorCanvas: View {
         @Bindable var draws = draws
         let segments = draws.segments
         let total = draws.total
-        ScrollView {
-            VStack(spacing: CGFloat(Tokens.Spacing.step24)) {
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    Text(verbatim: appearance.string("draws.segments"))
-                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                        .lineLimit(1)
-                    InputField(text: $draws.shorthand, placeholder: appearance.text("draws.segments.prompt"), labelKey: "draws.segments")
-                        .monospacedDigit()
-                }
-                .frame(maxWidth: CGFloat(Tokens.Size.segmentFieldWidth))
-                if !segments.isEmpty, total > 0 {
-                    elevation(segments, total: total)
-                }
+        let column = VStack(spacing: CGFloat(Tokens.Spacing.step24)) {
+            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                Text(verbatim: appearance.string("draws.segments"))
+                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .lineLimit(1)
+                InputField(text: $draws.shorthand, placeholder: appearance.text("draws.segments.prompt"), labelKey: "draws.segments")
+                    .monospacedDigit()
             }
-            .padding(CGFloat(Tokens.Spacing.step32))
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: CGFloat(Tokens.Size.segmentFieldWidth))
+            if !segments.isEmpty, total > 0 {
+                elevation(segments, total: total)
+            }
         }
-        .scrollIndicators(.never)
+        .padding(CGFloat(Tokens.Spacing.step32))
+        .frame(maxWidth: .infinity)
+        ViewThatFits(in: .vertical) {
+            column.frame(maxHeight: .infinity)
+            ScrollView { column }.scrollIndicators(.never)
+        }
     }
 
     private func elevation(_ segments: [Segment], total: Int) -> some View {
@@ -73,7 +74,7 @@ struct ConfiguratorCanvas: View {
                         }
                 }
             }
-            .padding(.top, CGFloat(Tokens.Spacing.step8 + Tokens.Spacing.step2))
+            .padding(.top, CGFloat(Tokens.Spacing.step10))
             .overlay(alignment: .top) { Hairline(tone: \.inkTertiary) }
             Text(verbatim: appearance.format("draws.sum", Format.number(total)))
                 .designText(\.inkSecondary, size: Tokens.TextSize.small)
@@ -90,8 +91,7 @@ struct ConfiguratorCanvas: View {
 
     private func face(_ segment: Segment) -> SegmentFace {
         switch segment.kind {
-        case .plain: .plain
-        case .door: .door
+        case .plain, .door: .door
         case .sink: .sink
         case .dishwasher: .appliance
         case .drawers: .drawers(segment.count)

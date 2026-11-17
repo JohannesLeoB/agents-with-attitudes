@@ -17,22 +17,6 @@
         }
       }
     },
-    "app.draws.lane.center" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leinwand"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Canvas"
-          }
-        }
-      }
-    },
     "app.draws.lane.leading" : {
       "localizations" : {
         "de" : {
@@ -12636,13 +12620,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gegenstand"
+            "value" : "Vergleichsfassung"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Against"
+            "value" : "Compared edition"
           }
         }
       }

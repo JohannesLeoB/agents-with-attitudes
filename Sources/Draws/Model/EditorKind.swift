@@ -15,7 +15,5 @@ public enum EditorKind: String, CaseIterable, Identifiable, Sendable {
 
     public var subtitleKey: String { "draws.editor.sub." + rawValue }
 
-    public var live: Bool { self == .configurator }
-
     public var layers: [EditorLayer] { EditorLayer.layers(of: self) }
 }

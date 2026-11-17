@@ -155,6 +155,7 @@
     --size-segmentHandleSide: 10px;
     --size-segmentSinkHeight: 10px;
     --size-segmentSinkTop: 8px;
+    --size-segmentSinkRadius: 6px;
     --size-segmentApplianceBand: 22px;
     --size-segmentDrawerHandleHeight: 2px;
     --size-segmentDrawerHandleTop: 10px;
@@ -180,7 +181,9 @@
     --radius-cardBottom: 0px;
     --spacing-step2: 2px;
     --spacing-step4: 4px;
+    --spacing-step6: 6px;
     --spacing-step8: 8px;
+    --spacing-step10: 10px;
     --spacing-step12: 12px;
     --spacing-step16: 16px;
     --spacing-step20: 20px;

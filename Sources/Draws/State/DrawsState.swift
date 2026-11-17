@@ -20,11 +20,13 @@ public final class DrawsState {
     public private(set) var failure: ProjectFailure?
     @ObservationIgnored private let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored private var loading: Task<Void, Never>?
+    @ObservationIgnored private var taken: Set<String> = []
+    @ObservationIgnored private var writing: [String: Task<Void, Never>] = [:]
 
     public init(projects: ProjectsState, port: @escaping @MainActor () -> (any FolderBundlePort)?) {
         self.projects = projects
         self.port = port
-        let first = Edition(letter: EditionEngine.nextLetter(after: []))
+        let first = Edition(letter: EditionEngine.nextLetter(taken: []))
         editions = [first]
         currentID = first.id
     }
@@ -76,8 +78,9 @@ public final class DrawsState {
     public func load() {
         loading?.cancel()
         selectedSegment = 0
+        taken = []
         guard let project, let port = port() else {
-            let first = Edition(letter: EditionEngine.nextLetter(after: []))
+            let first = Edition(letter: EditionEngine.nextLetter(taken: []))
             editions = [first]
             currentID = first.id
             return
@@ -86,14 +89,17 @@ public final class DrawsState {
         currentID = nil
         loading = Task { [weak self] in
             var found: [Edition] = []
+            var letters: Set<String> = []
             let files = (try? await port.entries(at: EditionEngine.folder, in: project)) ?? []
             for file in files where file.url.pathExtension == "json" && !file.folder {
+                letters.insert(EditionEngine.letter(file.path))
                 guard let data = try? await port.read(file.path, in: project),
                       let edition = try? JSONDecoder().decode(Edition.self, from: data) else { continue }
                 found.append(edition)
             }
             guard let self, !Task.isCancelled, self.projectID == project.id else { return }
-            if found.isEmpty { found = [Edition(letter: EditionEngine.nextLetter(after: []))] }
+            self.taken = letters
+            if found.isEmpty { found = [Edition(letter: EditionEngine.nextLetter(taken: letters))] }
             self.editions = EditionEngine.sorted(found)
             self.currentID = self.editions.last?.id
         }
@@ -106,15 +112,16 @@ public final class DrawsState {
     }
 
     public func add() {
-        let made = Edition(letter: EditionEngine.nextLetter(after: editions), stage: .planning, segments: "", variant: current?.variant ?? "A")
-        insert(made)
+        afterLoading { state in
+            Edition(letter: state.nextLetter, stage: .planning, segments: "", variant: state.current?.variant ?? "A")
+        }
     }
 
-    public func clone() {
-        guard let current else { return }
-        let made = Edition(letter: EditionEngine.nextLetter(after: editions), stage: current.stage, segments: current.segments,
-                           variant: current.variant)
-        insert(made)
+    public func clone(_ id: String) {
+        afterLoading { state in
+            guard let source = state.editions.first(where: { $0.id == id }) else { return nil }
+            return Edition(letter: state.nextLetter, stage: source.stage, segments: source.segments, variant: source.variant)
+        }
     }
 
     public func selectSegment(_ index: Int) {
@@ -131,6 +138,20 @@ public final class DrawsState {
 
     public func dismissFailure() {
         failure = nil
+    }
+
+    private var nextLetter: String {
+        EditionEngine.nextLetter(taken: taken.union(editions.map(\.letter)))
+    }
+
+    private func afterLoading(_ make: @escaping @MainActor (DrawsState) -> Edition?) {
+        let pending = loading
+        let project = projectID
+        Task { [weak self] in
+            await pending?.value
+            guard let self, self.projectID == project, let made = make(self) else { return }
+            self.insert(made)
+        }
     }
 
     private func insert(_ edition: Edition) {
@@ -152,7 +173,9 @@ public final class DrawsState {
 
     private func store(_ edition: Edition) {
         guard let project, let port = port(), let data = try? JSONEncoder().encode(edition) else { return }
-        Task { [weak self] in
+        let previous = writing[edition.letter]
+        writing[edition.letter] = Task { [weak self] in
+            await previous?.value
             do {
                 try await port.write(data, to: EditionEngine.path(edition.letter), in: project)
             } catch {

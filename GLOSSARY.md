@@ -32,11 +32,7 @@ stale-refs:
     changed_at: "2026-11-17T02:01:07"
     sections_changed: []
     summary: externally modified
-  - source: .claude/worktrees/wf_eb822c8d-266-1/specs/alfa_draws.md
-    changed_at: "2026-11-17T05:21:45"
-    sections_changed: [Offen, Stand]
 ---
-
 
 
 

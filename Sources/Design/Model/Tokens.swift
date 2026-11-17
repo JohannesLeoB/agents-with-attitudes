@@ -154,6 +154,7 @@ public enum Tokens {
         public static let segmentHandleSide = 10.0
         public static let segmentSinkHeight = 10.0
         public static let segmentSinkTop = 8.0
+        public static let segmentSinkRadius = 6.0
         public static let segmentApplianceBand = 22.0
         public static let segmentDrawerHandleHeight = 2.0
         public static let segmentDrawerHandleTop = 10.0
@@ -170,7 +171,9 @@ public enum Tokens {
     public enum Spacing {
         public static let step2 = 2.0
         public static let step4 = 4.0
+        public static let step6 = 6.0
         public static let step8 = 8.0
+        public static let step10 = 10.0
         public static let step12 = 12.0
         public static let step16 = 16.0
         public static let step20 = 20.0

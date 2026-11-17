@@ -22,7 +22,7 @@ public struct LayerLine: View {
 
     public var body: some View {
         let dot = CGFloat(Tokens.Size.layerDot)
-        HStack(spacing: CGFloat(Tokens.Spacing.step8 + Tokens.Spacing.step2)) {
+        HStack(spacing: CGFloat(Tokens.Spacing.step10)) {
             Circle().fill(tone).frame(width: dot, height: dot)
             name
                 .designText(\.ink, size: Tokens.TextSize.body)

@@ -18,7 +18,7 @@ public struct PriceBand: View {
     }
 
     public var body: some View {
-        VStack(spacing: CGFloat(Tokens.Spacing.step4 + Tokens.Spacing.step2)) {
+        VStack(spacing: CGFloat(Tokens.Spacing.step6)) {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(appearance.color(\.well))
