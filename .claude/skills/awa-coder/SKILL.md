@@ -44,7 +44,7 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 
 ## Mauern
 
-- Was nicht zurückgeht, nur mit Fallschirm: kopieren statt verschieben, zur Seite statt löschen, zuerst im Probe-Bau.
+- Keine Sicherungen auf Vorrat: keine Sperren, Deckel, Gates, Rückfallpfade oder Kopien „sicherheitshalber“, die der Bauherr nicht verlangt hat, auch nicht in Aufträgen an Agenten. Was in zwei Wochen unter Code begraben liegt, ist ein Bug, wenn es greift. Eine Sicherung kommt erst für einen echten Aussetzer, genau für ihn.
 - Gespeicherte Hausnummern bleiben (App-Kennung, Präfix im Schlüsselbund, Ordner DIYStash, Speicherdateien).
 - Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind nie Testgegenstand.
 - Jeder Commit weist Claude als Mitautor aus.
