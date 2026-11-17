@@ -123,6 +123,8 @@ struct MiddleLane: View {
 
     private var bar: some View {
         SelectionBar(count: Text(verbatim: appearance.format("stash.picked.count", Format.number(app.picked.count))), actions: [
+            SelectionBarAction(id: "less", label: appearance.text("stash.picked.less")) { _ in book(-1) },
+            SelectionBarAction(id: "more", label: appearance.text("stash.picked.more")) { _ in book(1) },
             SelectionBarAction(id: "basket", label: appearance.text("stash.picked.basket")) { $0.showMenu(basketEntries) },
             SelectionBarAction(id: "status", label: appearance.text("stash.picked.status")) { $0.showMenu(statusEntries) },
             SelectionBarAction(id: "export", label: appearance.text("stash.picked.export")) { $0.showMenu(export.entries(picked: picked)) },
@@ -149,6 +151,24 @@ struct MiddleLane: View {
         let dropper = StashDropper(items: allItems, baskets: baskets + (baskets.contains(basket) ? [] : [basket]), basketLines: basketLines,
                                    projects: projects, projectLines: projectLines, context: context, app: app)
         if dropper.drop(picked.map(\.position), on: .basket(basket.uid)) { app.clearPicked() }
+    }
+
+    private func book(_ delta: Int) {
+        app.trace("picked.book")
+        var booked: [Item] = []
+        var failure: String?
+        for item in picked {
+            do {
+                try StockEngine.adjust(item, by: delta, context: context)
+                booked.append(item)
+            } catch {
+                failure = failure ?? error.localizedDescription
+            }
+        }
+        let done = appearance.format(delta > 0 ? "stash.picked.moreDone" : "stash.picked.lessDone", Format.number(booked.count))
+        app.notify(failure.map { done + " \u{00B7} " + $0 } ?? done) { [context] in
+            for item in booked { try? StockEngine.undoLast(item, context: context) }
+        }
     }
 
     private var statusEntries: [MenuEntry] {
