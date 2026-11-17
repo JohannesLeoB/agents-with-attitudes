@@ -28,4 +28,3 @@ Nur in einer Ansicht gebaut, noch nicht als Bauteil:
 
 - Welche dieser Stellen zuerst ein Bauteil werden; die Reihenfolge folgt dem Bau.
 - Abgleich-Blatt mit einklappbaren Gruppen (neu, geändert, entfernt, Konflikte).
-- „Neu in diesem Bau“ zeigt nur die Bauten seit dem zuletzt gesehenen.
