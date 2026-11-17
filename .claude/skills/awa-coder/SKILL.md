@@ -64,6 +64,7 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 
 Umgeschrieben, nicht angehängt.
 
+- Kleine Stolperstellen mit Werkzeugen (Merge, md-Kopf, Workflows, Platte, Bau, Installieren) stehen im Skill awa-papercuts. Vor solchen Schritten laden, neue Schnitte dort sofort eintragen.
 - `swift build`, `xcodebuild` und `gh` laufen nur ohne Sandbox.
 - Die App-Schicht baut nur über `xcodegen generate` und `xcodebuild`; `swift build` deckt nur die Pakete.
 - Kein `@testable import` im App-Code: Der Release-Bau scheitert daran.

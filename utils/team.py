@@ -8,6 +8,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILLS = os.path.join(".claude", "skills")
 SHARED_SKILL = "awa-navi"
+SHARED_SKILLS = (SHARED_SKILL, "awa-papercuts")
 OUTSIDE = ("README.md", "CLAUDE.md", "AGENTS.md", "GLOSSARY.md", "BAUWEISE.md")
 WATCHED = ("README.md", "CLAUDE.md", "AGENTS.md", "GLOSSARY.md", "BAUWEISE.md", "specs", ".claude", "utils")
 CHANGED_ROOTS = ("README.md", "CLAUDE.md", ".claude", "Sources", "App")
@@ -21,6 +22,13 @@ ISSUE = re.compile(r"(?<![\w/&])#(\d+)\b")
 ROLE = re.compile(r"\bawa_[a-z]+\b")
 AREA = re.compile(r"^## (alfa_\w+)\s*$")
 CODE_LINE = re.compile(r"^Code:\s*(.*)$")
+WORD = re.compile(r"\w+")
+PLANNED = re.compile(r"\(soll\b")
+CODE_ROOTS = ("Sources", "App")
+FILE_ENDINGS = (".swift", ".json", ".md", ".css", ".sh", ".py", ".yml")
+LINKER_KEY = "stale-refs:"
+FACTS = os.path.join(".build", "festgestellt.md")
+FACTS_HEADING = "Festgestellt, nicht nochmal prüfen"
 NO_GH = "Kein gh in dieser Sitzung: Issues über die GitHub-Werkzeuge lesen."
 
 
@@ -158,14 +166,22 @@ def is_path(token, document):
     return token.split("/")[0] in PATH_ROOTS or document.startswith(SKILLS)
 
 
+def missing_paths(document):
+    found = []
+    for number, line in enumerate(read(document).split("\n"), 1):
+        for token in TICKS.findall(line):
+            if is_path(token, document) and not path_exists(token, document):
+                found.append((number, token))
+    return found
+
+
 def check(online):
     findings = []
     closed = closed_numbers() if online else set()
     for document in documents():
+        for number, token in missing_paths(document):
+            findings.append("%s:%d: Pfad fehlt: %s" % (document, number, token))
         for number, line in enumerate(read(document).split("\n"), 1):
-            for token in TICKS.findall(line):
-                if is_path(token, document) and not path_exists(token, document):
-                    findings.append("%s:%d: Pfad fehlt: %s" % (document, number, token))
             for issue in ISSUE.findall(line):
                 if int(issue) in closed:
                     findings.append("%s:%d: Issue #%s ist geschlossen" % (document, number, issue))
@@ -175,7 +191,7 @@ def check(online):
         if role.replace("_", "-") not in files:
             findings.append("%s: Rolle %s hat keinen Skill" % (SKILLS, role))
     for skill, paths in files.items():
-        if skill != SHARED_SKILL and skill.replace("-", "_") not in named:
+        if skill not in SHARED_SKILLS and skill.replace("-", "_") not in named:
             findings.append("AGENTS.md: Skill %s hat keine Rolle im Abschnitt Zusammenspiel" % skill)
         entry = os.path.join(SKILLS, skill, "SKILL.md")
         if entry not in paths:
@@ -228,9 +244,138 @@ def stop():
     return 0
 
 
+def hook_input():
+    if sys.stdin.isatty():
+        return {}
+    try:
+        return json.load(sys.stdin)
+    except ValueError:
+        return {}
+
+
+def facts():
+    common = run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"])
+    main_root = os.path.dirname(common.strip()) if common else ROOT
+    try:
+        with open(os.path.join(main_root, FACTS), encoding="utf-8") as handle:
+            text = handle.read().strip()
+    except OSError:
+        return ""
+    return "%s (%s):\n%s\n\n" % (FACTS_HEADING, os.path.join(main_root, FACTS), text) if text else ""
+
+
+def commit_paths():
+    output = run(["git", "diff", "--name-only", "HEAD^", "HEAD"])
+    if output is None:
+        output = run(["git", "show", "--name-only", "--format=", "HEAD"]) or ""
+    return [line for line in output.split("\n") if line.strip()]
+
+
+def code_words():
+    words = set()
+    for root in CODE_ROOTS:
+        for current, _, names in os.walk(os.path.join(ROOT, root)):
+            for name in names:
+                try:
+                    with open(os.path.join(current, name), encoding="utf-8") as handle:
+                        words.update(WORD.findall(handle.read()))
+                except (OSError, UnicodeDecodeError):
+                    continue
+    return words
+
+
+def glossary_code_rows():
+    rows = []
+    columns = None
+    for number, line in enumerate(read("GLOSSARY.md").split("\n"), 1):
+        if not line.startswith("|"):
+            columns = None
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if columns is None:
+            columns = cells
+            continue
+        if "im Code" not in columns or set(line) <= set("|-: "):
+            continue
+        index = columns.index("im Code")
+        if index < len(cells):
+            rows.append((number, cells[0], TICKS.findall(PLANNED.split(cells[index])[0])))
+    return rows
+
+
+def code_token_exists(token, words):
+    if token.split("/")[0] in PATH_ROOTS or token.endswith(FILE_ENDINGS):
+        return os.path.exists(os.path.join(ROOT, token.rstrip("/")))
+    return all(part in words for part in WORD.findall(token))
+
+
+def is_code_token(token):
+    if any(c in token for c in "<>*…{}$~ ") or token.startswith("alfa_"):
+        return False
+    return "/" not in token or token.split("/")[0] in PATH_ROOTS
+
+
+def has_linker_head(path):
+    head = run(["git", "show", "HEAD:" + path])
+    if not head or not head.startswith("---"):
+        return False
+    return LINKER_KEY in head.split("\n---", 1)[0]
+
+
+def nachziehen():
+    command = (hook_input().get("tool_input") or {}).get("command", "")
+    if command and "git commit" not in command:
+        return 0
+    changed = commit_paths()
+    if not changed:
+        return 0
+    lines = []
+    code = [path for path in changed if path.split("/")[0] in CODE_ROOTS]
+    folders = {"/".join(path.split("/")[:2]) for path in code}
+    patch = run(["git", "show", "--format=", "-U0", "HEAD", "--", *CODE_ROOTS]) or ""
+    diff = set(WORD.findall("\n".join(line[1:] for line in patch.split("\n")
+                                      if line[:1] in "+-" and line[:3] not in ("+++", "---"))))
+    every_row = "GLOSSARY.md" in changed or not code
+    words = code_words()
+    for number, word, tokens in glossary_code_rows():
+        tokens = [token for token in tokens if is_code_token(token)]
+        touched = any(token.rstrip("/") in folders or set(WORD.findall(token)) & diff for token in tokens)
+        if not (every_row or touched):
+            continue
+        gone = [token for token in tokens if not code_token_exists(token, words)]
+        if gone:
+            lines.append("GLOSSARY.md:%d %s: im Code nicht gefunden: %s" % (number, word, ", ".join(gone)))
+    tracked = run(["git", "ls-files", "*.md"]) or ""
+    for path in tracked.split("\n"):
+        if path.strip() and has_linker_head(path.strip()):
+            lines.append("%s: Kopf des md-linker im Commit. Entfernen." % path.strip())
+    named = documents() + sorted(os.path.join("specs", name) for name in os.listdir(os.path.join(ROOT, "specs"))
+                                 if name.endswith(".md"))
+    for document in named:
+        for number, token in missing_paths(document):
+            if document in changed or any(path.startswith(token.rstrip("/")) for path in changed):
+                lines.append("%s:%d: Pfad fehlt: %s" % (document, number, token))
+    glossary = read("GLOSSARY.md")
+    for folder in sorted(folders):
+        if os.path.isdir(os.path.join(ROOT, folder)) and run(["git", "cat-file", "-e", "HEAD^:" + folder]) is None:
+            name = folder.split("/")[1]
+            if "`%s`" % folder not in glossary and "`%s`" % name not in glossary:
+                lines.append("%s: neuer Ordner, keine Glossar-Zeile nennt ihn." % folder)
+    if lines:
+        text = "Nach dem letzten Commit passen Doku und Code hier nicht zusammen (utils/team.py --nachziehen):\n" + "\n".join(lines)
+        if command:
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}},
+                             ensure_ascii=False))
+        else:
+            print(text)
+    return 0
+
+
 def main(arguments):
     if "--stop" in arguments:
         return stop()
+    if "--nachziehen" in arguments:
+        return nachziehen()
     if "--check" in arguments:
         online = "--offline" not in arguments and gh_ready()
         findings = check(online)
@@ -240,7 +385,8 @@ def main(arguments):
             print(NO_GH if "--offline" not in arguments else "Ohne GitHub geprüft.")
         print("team: %d Befunde" % len(findings) if findings else "team: ok")
         return 1 if findings else 0
-    print(card())
+    hook_input()
+    print(facts() + card())
     return 0
 
 
