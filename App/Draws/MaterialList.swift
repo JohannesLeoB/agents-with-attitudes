@@ -11,7 +11,7 @@ struct MaterialList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionMark(label: appearance.text("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name))
+            SectionHead(text: appearance.text("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name))
             ForEach(MaterialPart.allCases) { part in
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     appearance.text(part.key)

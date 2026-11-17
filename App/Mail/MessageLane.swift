@@ -13,7 +13,6 @@ struct MessageLane: View {
     @State private var text = ""
     @State private var filterAnchor = AnchorBox()
     @State private var window = SheetValues.listWindow
-    @FocusState private var focused: Bool
 
     private static let relative: RelativeDateTimeFormatter = {
         let formatter = RelativeDateTimeFormatter()
@@ -53,47 +52,53 @@ struct MessageLane: View {
     }
 
     private func header(width: Double) -> some View {
-        LaneHead(scrolled: scrolled, lane: .center) {
-            if inbox.picking {
+        let maxed = desk.laneMode(desk.currentID).maximized == .center
+        let tilesShown = inbox.offersTiles && (width >= SheetValues.tilesBreakpoint || inbox.tiles)
+        let picking = inbox.picking
+        return LaneHead(scrolled: scrolled, lane: .center, search: picking ? nil : search, filter: picking ? nil : filter(width: width),
+                        view: tilesShown ? tilesTool : nil,
+                        fold: LaneFold(desk: desk, lane: .center, name: title, grows: !(width < SheetValues.tilesBreakpoint && inbox.tiles && !maxed))) {
+            if picking {
                 HeaderTitle(text: Text(verbatim: appearance.format("mail.pick.count", Format.number(inbox.pickedInList.count))))
-                Spacer(minLength: 0)
-                pickTools
-            } else if inbox.searching {
-                searchField
-                tools(width: width)
             } else {
-                HeaderTitle(text: Text(verbatim: title))
-                Spacer(minLength: 0)
-                tools(width: width)
+                HeaderTitle(text: Text(verbatim: title), count: folderCount)
             }
-            laneTools(width: width)
+        } actions: {
+            if picking { pickTools }
         }
     }
 
-    private func tools(width: Double) -> some View {
+    private var folderCount: String? {
+        guard let count = inbox.folderRows.first(where: \.selected)?.count, count > 0 else { return nil }
+        return Format.number(count)
+    }
+
+    private var tilesTool: HeadTool {
+        HeadTool(help: appearance.string(inbox.tiles ? "mail.tiles.list" : "mail.tiles.grid"), glyph: .grid, selected: inbox.tiles) {
+            inbox.toggleTiles()
+        }
+    }
+
+    private var search: HeadSearch {
+        let here = inbox.scope == .here
+        let placeholder = here ? appearance.format("mail.search.placeholder.here", title) : appearance.string("mail.search.placeholder.all")
+        let scope = SearchScope(label: Text(verbatim: here ? appearance.format("mail.search.scope.here", title) : appearance.string("mail.search.scope.all")),
+                                help: Text(verbatim: here ? appearance.format("mail.search.tip.here", title) : appearance.format("mail.search.tip.all", title))) {
+            Task { await inbox.toggleScope() }
+        }
+        return HeadSearch(query: $text, active: inbox.searching, placeholder: Text(verbatim: placeholder), labelKey: "mail.search.label",
+                          openHelp: appearance.string("mail.search.open"), closeHelp: appearance.string("mail.search.close"),
+                          scope: inbox.offersScope ? scope : nil,
+                          toggle: { Task { await inbox.setSearching(!inbox.searching) } },
+                          submit: { Task { await inbox.submit(text) } })
+    }
+
+    private func filter(width: Double) -> HeadTool {
         let on = inbox.filter != .all
-        let labelled = on && width >= Tokens.Size.breakpointFilterLabel
-        return HStack(spacing: CGFloat(Tokens.Size.headGapList)) {
-            SymbolButton(help: appearance.string(inbox.searching ? "mail.search.close" : "mail.search.open"), glyph: .search,
-                         selected: inbox.searching, hover: .none, pressed: false) {
-                Task { await inbox.setSearching(!inbox.searching) }
-            }
-            filterButton(on: on, labelled: labelled)
-        }
-    }
-
-    @ViewBuilder
-    private func filterButton(on: Bool, labelled: Bool) -> some View {
         let help = on ? appearance.format("mail.filter.named", filterName(inbox.filter)) : appearance.string("mail.filter")
-        Group {
-            if labelled {
-                TextButton(label: Text(verbatim: filterName(inbox.filter)), kind: .accent, pressed: false, action: openFilter) { Glyph(.filter) }
-            } else {
-                SymbolButton(help: help, glyph: .filter, selected: on, hover: .none, pressed: false, action: openFilter)
-            }
-        }
-        .help(Text(verbatim: help))
-        .background(AnchorMarker(box: filterAnchor))
+        return HeadTool(help: help, glyph: .filter, selected: on,
+                        label: width >= Tokens.Size.breakpointFilterLabel ? Text(verbatim: filterName(inbox.filter)) : nil,
+                        anchor: filterAnchor, action: openFilter)
     }
 
     private func filterName(_ filter: InboxFilter) -> String {
@@ -112,64 +117,19 @@ struct MessageLane: View {
         filterAnchor.showMenu(entries)
     }
 
+    @ViewBuilder
     private var pickTools: some View {
         let all = inbox.pickedInList.count == inbox.rows.count
-        return HStack(spacing: CGFloat(Tokens.Size.headGapList)) {
-            SymbolButton(help: appearance.string(all ? "mail.pick.none" : "mail.pick.all"), glyph: .list, hover: .none, pressed: false) {
-                inbox.pickAllToggle()
-            }
-            SymbolButton(help: appearance.string("mail.pick.read"), glyph: .envelope, hover: .none, pressed: false) {
-                Task { await inbox.bulk(.read) }
-            }
-            if inbox.offersArchive {
-                SymbolButton(help: appearance.string("mail.action.archive"), glyph: .archive, hover: .none, pressed: false) {
-                    Task { await inbox.bulk(.archive) }
-                }
-            }
-            if inbox.currentFolder?.role != .trash {
-                SymbolButton(help: appearance.string("mail.action.trash"), glyph: .trash, tone: \.signal, hover: .none, pressed: false) {
-                    Task { await inbox.bulk(.trash) }
-                }
-            }
-            SymbolButton(help: appearance.string("mail.pick.clear"), glyph: .close, hover: .none, pressed: false) { inbox.clearPicked() }
-                .keyboardShortcut(.cancelAction)
+        SymbolButton(help: appearance.string(all ? "mail.pick.none" : "mail.pick.all"), glyph: .list) { inbox.pickAllToggle() }
+        SymbolButton(help: appearance.string("mail.pick.read"), glyph: .envelope) { Task { await inbox.bulk(.read) } }
+        if inbox.offersArchive {
+            SymbolButton(help: appearance.string("mail.action.archive"), glyph: .archive) { Task { await inbox.bulk(.archive) } }
         }
-    }
-
-    @ViewBuilder
-    private func laneTools(width: Double) -> some View {
-        let maxed = desk.laneMode(desk.currentID).maximized == .center
-        let tilesShown = inbox.offersTiles && (width >= SheetValues.tilesBreakpoint || inbox.tiles)
-        if tilesShown {
-            SymbolButton(help: appearance.string(inbox.tiles ? "mail.tiles.list" : "mail.tiles.grid"), glyph: .grid,
-                         selected: inbox.tiles, hover: .none, pressed: false) {
-                inbox.toggleTiles()
-            }
+        if inbox.currentFolder?.role != .trash {
+            SymbolButton(help: appearance.string("mail.action.trash"), glyph: .trash, tone: \.signal) { Task { await inbox.bulk(.trash) } }
         }
-        LaneTools(desk: desk, lane: .center, name: title, grows: !(width < SheetValues.tilesBreakpoint && inbox.tiles && !maxed), hover: .none)
-    }
-
-    private var searchField: some View {
-        let here = inbox.scope == .here
-        let placeholder = here ? appearance.format("mail.search.placeholder.here", title) : appearance.string("mail.search.placeholder.all")
-        return InputField(text: $text, placeholder: Text(verbatim: placeholder), labelKey: "mail.search.label", focus: $focused) {
-            if inbox.offersScope {
-                TextButton(label: Text(verbatim: here ? appearance.format("mail.search.scope.here", title) : appearance.string("mail.search.scope.all")),
-                           kind: .quiet, size: .compact, truncates: true) {
-                    Task { await inbox.toggleScope() }
-                }
-                .help(Text(verbatim: here ? appearance.format("mail.search.tip.here", title) : appearance.format("mail.search.tip.all", title)))
-            }
-        }
-        .onSubmit { Task { await inbox.submit(text) } }
-        .onKeyPress(.escape) {
-            Task { await inbox.setSearching(false) }
-            return .handled
-        }
-        .task {
-            try? await Task.sleep(for: .seconds(Tokens.Duration.searchFocusDelay))
-            focused = true
-        }
+        SymbolButton(help: appearance.string("mail.pick.clear"), glyph: .close) { inbox.clearPicked() }
+            .keyboardShortcut(.cancelAction)
     }
 
     private var offline: some View {
@@ -225,15 +185,11 @@ struct MessageLane: View {
         let listed = inbox.rowWindow(limit: window + 1)
         let items = listed.items
         let picking = inbox.picking
-        let spacer = ListWindowEngine.spacer(count: listed.total, window: window)
+        let spacer = ListWindowEngine.spacer(count: listed.total, window: window, estimate: Tokens.Size.mailRowEstimate)
         return ScrollView {
             LazyVStack(spacing: 0) {
                 if !inbox.typed.isEmpty, listed.total > 0 {
-                    Text(verbatim: appearance.format("mail.search.results", Format.number(inbox.resultCount(loaded: listed.total))))
-                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                        .padding(.bottom, CGFloat(Tokens.Spacing.step8))
-                        .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Spacing.step32), alignment: .bottomLeading)
+                    SectionHead(text: Text(verbatim: appearance.format("mail.search.results", Format.number(inbox.resultCount(loaded: listed.total)))))
                 }
                 ForEach(Array(items.prefix(window).enumerated()), id: \.element.id) { index, item in
                     let next = items.indices.contains(index + 1) ? items[index + 1] : nil
@@ -258,7 +214,7 @@ struct MessageLane: View {
             .padding(CGFloat(Tokens.Spacing.step8))
         }
         .scrollIndicators(.automatic)
-        .scrolledSignal($scrolled)
+        .scrollEdge($scrolled)
         .loadsAhead(spacer: spacer) { inbox.extend(&window, total: listed.total) }
     }
 

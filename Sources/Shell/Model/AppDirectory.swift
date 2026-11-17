@@ -232,7 +232,7 @@ public struct IconPath: Equatable, Sendable {
     }
 }
 
-public enum StripFace: Equatable, Sendable {
-    case glyph(Icon)
+public enum MarkFace: Equatable, Sendable {
     case text(String)
+    case icon(Icon)
 }

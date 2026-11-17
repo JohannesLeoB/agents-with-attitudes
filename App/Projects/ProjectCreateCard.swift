@@ -34,30 +34,30 @@ struct ProjectCreateCard: View {
                 .padding(.top, CGFloat(Tokens.Spacing.step16))
                 .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             if start == .supplement {
-                SettingsRow(label: appearance.text("projects.new.parent")) {
+                FieldRow(label: appearance.text("projects.new.parent")) {
                     ChoiceButton(label: parentLabel) { parents }
                 }
             }
-            SettingsRow(label: appearance.text("projects.new.customer")) {
+            FieldRow(label: appearance.text("projects.new.customer")) {
                 ValueField(text: $customer, labelKey: "projects.new.customer", prompt: appearance.text("projects.new.customer.prompt"))
             }
-            SettingsRow(label: appearance.text("projects.new.title")) {
+            FieldRow(label: appearance.text("projects.new.title")) {
                 ValueField(text: $title, labelKey: "projects.new.title", prompt: appearance.text("projects.new.title.prompt"))
             }
-            SettingsRow(label: appearance.text("projects.new.code"), line: false) {
+            FieldRow(label: appearance.text("projects.new.code"), line: false) {
                 ValueField(text: $code, labelKey: "projects.new.code", prompt: appearance.text("projects.new.code.prompt"))
             }
             switch proposal {
             case .success(let next):
                 BlockHead(key: "projects.new.create")
-                SettingsRow(label: appearance.text("projects.new.number")) {
+                FieldRow(label: appearance.text("projects.new.number")) {
                     SettingsValue(text: next.id.map { Text(verbatim: $0) } ?? appearance.text("projects.new.number.none"))
                 }
-                SettingsRow(label: appearance.text("projects.new.name")) {
+                FieldRow(label: appearance.text("projects.new.name")) {
                     SettingsValue(text: Text(verbatim: next.name))
                         .monospaced()
                 }
-                SettingsRow(label: appearance.text("projects.new.tree"), line: false) {
+                FieldRow(label: appearance.text("projects.new.tree"), line: false) {
                     SettingsValue(text: next.folders.isEmpty ? appearance.text("projects.new.tree.none")
                                   : Text(verbatim: next.folders.joined(separator: " · ")))
                 }

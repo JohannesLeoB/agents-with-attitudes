@@ -29,7 +29,7 @@ struct EditorLane: View {
             .padding(.top, CGFloat(Tokens.Spacing.step4))
             .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             Hairline().padding(.horizontal, CGFloat(Tokens.Spacing.step20))
-            SectionMark(label: appearance.text("draws.editions"), detail: Text(verbatim: Format.number(draws.editions.count)))
+            SectionHead(text: appearance.text("draws.editions"), detail: Text(verbatim: Format.number(draws.editions.count)))
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step20))
             Spacer(minLength: 0)
             EditionDeck(draws: draws)

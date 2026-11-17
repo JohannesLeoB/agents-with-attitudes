@@ -13,7 +13,25 @@ private struct LaneVisibleWidthKey: EnvironmentKey {
     static let defaultValue = CGFloat.infinity
 }
 
+private struct HeadToolKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+private struct RowSelectedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
+    public var headTool: Bool {
+        get { self[HeadToolKey.self] }
+        set { self[HeadToolKey.self] = newValue }
+    }
+
+    public var rowSelected: Bool {
+        get { self[RowSelectedKey.self] }
+        set { self[RowSelectedKey.self] = newValue }
+    }
+
     public var appLocked: Bool {
         get { self[AppLockedKey.self] }
         set { self[AppLockedKey.self] = newValue }

@@ -56,7 +56,7 @@ struct StackLane: View {
 
     private func head(_ commands: CommandSet, width: Double) -> some View {
         let plan = CommandBarEngine.plan(main: commands.main, tail: commands.tail, fan: commands.fan, fold: commands.fold,
-                                         staticMore: false, width: width - Tokens.Size.edge)
+                                         staticMore: false, width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
         return CommandHead(plan: plan, moreHelp: appearance.string("settings.action.more"), glyph: { $0.glyph },
                            help: { session.help($0, appearance: appearance) }, shortcut: { $0.shortcut }, perform: perform,
                            more: { actions in
@@ -139,36 +139,24 @@ struct OverviewList: View {
                 let party = inbox.party(card.summary)
                 let name = party.name.isEmpty ? PersonName.middle(party.address, limit: SheetValues.cardTitleLimit) : party.name
                 let initials = PersonName.initials(party.name)
-                let entry = OverviewEntry(id: ref.id, mark: initials.isEmpty ? .icon(.person) : .text(initials), title: Text(verbatim: name),
-                                          date: MessageDate.text(DateLabel.of(card.summary.receivedAt, now: inbox.now), draft: false, appearance: appearance),
-                                          unread: !card.summary.flags.contains(.seen), subject: card.summary.subject,
+                let entry = OverviewEntry(id: ref.id, mark: initials.isEmpty ? .icon(.person) : .text(initials), headline: Text(verbatim: name),
+                                          meta: MessageDate.text(DateLabel.of(card.summary.receivedAt, now: inbox.now), draft: false, appearance: appearance),
+                                          highlighted: !card.summary.flags.contains(.seen), body: card.summary.subject,
                                           preview: inbox.preview(card.summary), current: inbox.frontRef == ref, close: { inbox.close(id) },
-                                          commands: commands(id), choose: { choose(ref) })
+                                          commands: session.overviewCommands(id, appearance: appearance), choose: { choose(ref) })
                 return (entry, ref)
             case .draft(let id):
                 guard let card = inbox.draft(id) else { return nil }
                 let first = card.addressees.first
                 let entry = OverviewEntry(id: ref.id, mark: .icon(.compose),
-                                          title: first.map { Text(verbatim: appearance.format("mail.row.to", $0.label)) } ?? appearance.text("mail.row.newMessage"),
-                                          date: appearance.text("mail.date.draft"), unread: false,
-                                          subject: card.draft.subject.isEmpty ? appearance.string("mail.draft.noSubject") : card.draft.subject,
+                                          headline: first.map { Text(verbatim: appearance.format("mail.row.to", $0.label)) } ?? appearance.text("mail.row.newMessage"),
+                                          meta: appearance.text("mail.date.draft"), highlighted: false,
+                                          body: card.draft.subject.isEmpty ? appearance.string("mail.draft.noSubject") : card.draft.subject,
                                           preview: card.draft.body, current: inbox.frontRef == ref,
                                           close: { Task { await inbox.closeDraft(id) } }, choose: { choose(ref) })
                 return (entry, ref)
             }
         }
-    }
-
-    private func commands(_ id: String) -> [OverviewCommand] {
-        [OverviewCommand(id: Action.reply.rawValue, help: appearance.string(Action.reply.key), icon: .reply, tone: \.inkSecondary) {
-            session.perform(.reply, message: id)
-        },
-         OverviewCommand(id: Action.archive.rawValue, help: appearance.string(Action.archive.key), icon: .archive, tone: \.inkSecondary) {
-            session.perform(.archive, message: id)
-        },
-         OverviewCommand(id: Action.trash.rawValue, help: appearance.string(Action.trash.key), icon: .trash, tone: \.signal) {
-            session.perform(.trash, message: id)
-        }].filter { (inbox.offersArchive || $0.id != Action.archive.rawValue) && (!inbox.inTrash(id) || $0.id != Action.trash.rawValue) }
     }
 
     var body: some View {
@@ -204,25 +192,14 @@ struct MessageTiles: View {
     private func entries(of rows: ArraySlice<RowPresentation>) -> [OverviewEntry] {
         rows.map { row in
             OverviewEntry(id: row.id, mark: row.initials.isEmpty ? .icon(.person) : .text(row.initials),
-                          title: row.title(appearance),
-                          date: MessageDate.text(row.date, draft: row.draft, appearance: appearance), unread: row.unread,
-                          subject: row.tileSubject(appearance), preview: row.preview ?? "",
-                          current: row.selected, commands: row.draft ? [] : commands(row.id),
+                          headline: row.title(appearance),
+                          meta: MessageDate.text(row.date, draft: row.draft, appearance: appearance), highlighted: row.unread,
+                          body: row.tileSubject(appearance), preview: row.preview ?? "",
+                          current: row.selected, commands: row.draft ? [] : session.overviewCommands(row.id, appearance: appearance),
                           choose: { if row.draft { Task { await inbox.editDraft(row.id) } } else { Task { await inbox.open(row.id) } } })
         }
     }
 
-    private func commands(_ id: String) -> [OverviewCommand] {
-        [OverviewCommand(id: Action.reply.rawValue, help: appearance.string(Action.reply.key), icon: .reply, tone: \.inkSecondary) {
-            session.perform(.reply, message: id)
-        },
-         OverviewCommand(id: Action.archive.rawValue, help: appearance.string(Action.archive.key), icon: .archive, tone: \.inkSecondary) {
-            session.perform(.archive, message: id)
-        },
-         OverviewCommand(id: Action.trash.rawValue, help: appearance.string(Action.trash.key), icon: .trash, tone: \.signal) {
-            session.perform(.trash, message: id)
-        }].filter { (inbox.offersArchive || $0.id != Action.archive.rawValue) && (!inbox.inTrash(id) || $0.id != Action.trash.rawValue) }
-    }
 }
 
 private struct MessageTileGrid: View {
@@ -309,5 +286,19 @@ struct SheetDetail: View {
         } else if let page = list.web {
             TextButton(label: appearance.text("mail.list.website"), kind: .sheet) { NSWorkspace.shared.open(page) }
         }
+    }
+}
+
+extension AppSession {
+    func overviewCommands(_ id: String, appearance: Appearance) -> [OverviewCommand] {
+        [OverviewCommand(id: Action.reply.rawValue, help: appearance.string(Action.reply.key), icon: .reply, tone: \.inkSecondary) {
+            self.perform(.reply, message: id)
+        },
+         OverviewCommand(id: Action.archive.rawValue, help: appearance.string(Action.archive.key), icon: .archive, tone: \.inkSecondary) {
+            self.perform(.archive, message: id)
+        },
+         OverviewCommand(id: Action.trash.rawValue, help: appearance.string(Action.trash.key), icon: .trash, tone: \.signal) {
+            self.perform(.trash, message: id)
+        }].filter { (inbox.offersArchive || $0.id != Action.archive.rawValue) && (!inbox.inTrash(id) || $0.id != Action.trash.rawValue) }
     }
 }
