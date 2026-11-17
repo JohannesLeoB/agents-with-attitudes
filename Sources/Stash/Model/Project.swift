@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-public enum ProjectStatus: String, CaseIterable, Identifiable {
+public enum ProjectStatus: String, CaseIterable, Identifiable, Sendable {
     case open
     case running
     case done
@@ -24,7 +24,7 @@ public enum ProjectStatus: String, CaseIterable, Identifiable {
     }
 }
 
-public enum LineState: String, CaseIterable {
+public enum LineState: String, CaseIterable, Sendable {
     case need
     case reserved
     case consumed

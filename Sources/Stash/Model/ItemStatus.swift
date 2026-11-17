@@ -1,6 +1,6 @@
 import Foundation
 
-public enum ItemStatus: String, CaseIterable, Identifiable {
+public enum ItemStatus: String, CaseIterable, Identifiable, Sendable {
     case draft
     case active
     case locked
