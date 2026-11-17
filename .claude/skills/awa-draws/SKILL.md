@@ -16,6 +16,7 @@ Material fehlt → Bauherrn fragen, wo es liegt. Neues hierher, eine Zeile; Erle
 - Vorlagen-Muster: Drive `Geteilte Ablagen/MYKILOS Team/mykilOS/mykilOS Papers/Vorlagen/`
 
 ## Steht fest
+- Ziel: Präsentationen, die Kunden gewinnen (Perspektive, Iso, Ansicht, Material, CI). Fertigungsmaße, Schnitte, Zuschnitt macht der Tischler. Die Fusion-Kette (`nischenkueche_fynn`) zeigt das Mögliche; in der App die einfachere Form.
 - Quellen (Vorlagen, Stashes, Projekt) → Draws → Ablagen (Projektordner, Mail, Drucker). Stash baut seine Stecker selbst.
 - Vorlagen-Muster = Seitentypen eines beliebigen Anwenders; Werte ins Kundensetup.
 - Was real frei ist, bleibt frei: Maße, Strichstärken, Schriften, Maßstäbe, Plankopf sind Einstellung des Nutzers. Hinweisen statt sperren, nicht gegen Muster nachmessen. Offen: Deckel in DrawingDude `Proto.swift`/`Validate.limit`, kein PDF bei „zu groß“ in `PlanEngine.scale`.
