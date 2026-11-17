@@ -399,6 +399,7 @@ public enum Tokens {
         public static let mentionSuggestions = 8
         public static let blobShakes = 3
         public static let stepTopics = 3
+        public static let feedbackExcerpt = 160
         public static let projectFilesMax = 8
         public static let chatDocumentByteLimit = 20000000
         public static let chatTextCharacterLimit = 120000

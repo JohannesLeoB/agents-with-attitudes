@@ -104,6 +104,64 @@ struct AssistantActivity: View {
     }
 }
 
+struct AssistantFeedback: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
+    @Environment(\.session) private var session
+    let turn: ChatTurn
+    let last: Bool
+    @State private var asking = false
+    @State private var copied = false
+
+    static func key(_ feedback: Feedback) -> String {
+        switch feedback {
+        case .helpful: "shell.assistantFeedback.helpful"
+        case .tooLong: "shell.assistantFeedback.tooLong"
+        case .inaccurate: "shell.assistantFeedback.inaccurate"
+        case .wrongFile: "shell.assistantFeedback.wrongFile"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+            if turn.feedback != nil {
+                appearance.text("shell.assistantFeedback.thanks")
+                    .typeStyle(Tokens.TextStyle.caption)
+                    .foregroundStyle(appearance.color(surface.ink.tertiary))
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
+            } else if asking {
+                ForEach(Feedback.reasons, id: \.self) { reason in
+                    TextButton(label: appearance.text(Self.key(reason)), kind: surface.button, size: .compact) { rate(reason) }
+                }
+            } else {
+                symbol(.thumbUp, help: Self.key(.helpful)) { rate(.helpful) }
+                symbol(.thumbDown, help: "shell.assistantFeedback.notHelpful") { asking = true }
+            }
+            symbol(copied ? .tick : .copy, help: copied ? "shell.assistantFeedback.copied" : "shell.assistantFeedback.copy", action: copy)
+            if last {
+                symbol(.retry, help: "shell.assistantFeedback.rephrase") { session?.rephraseAssistant() }
+            }
+        }
+        .animation(appearance.ease(Tokens.Duration.toggle), value: asking)
+    }
+
+    private func symbol(_ glyph: Icon, help: String, action: @escaping () -> Void) -> some View {
+        SymbolButton(help: appearance.string(help), glyph: glyph, side: Tokens.Spacing.step24, glyphSize: SheetValues.smallIcon, tone: surface.ink.tertiary,
+                     hoverTone: surface.ink.primary, ringed: false, hover: .fill, hoverFill: surface.hot, pressed: false, action: action)
+    }
+
+    private func rate(_ feedback: Feedback) {
+        asking = false
+        session?.rateAnswer(turn, feedback)
+    }
+
+    private func copy() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(ProseEngine.plain(turn.text), forType: .string)
+        copied = true
+    }
+}
+
 struct AssistantSteps: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.assistantSurface) private var surface
@@ -352,6 +410,10 @@ struct AssistantMessage: View {
                     TextShimmer(text: running.map { Text(verbatim: $0) } ?? appearance.text("shell.assistantMessage.thinking"), ink: surface.ink)
                 }
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
+            }
+            if turn.kind == .assistant {
+                AssistantFeedback(turn: turn, last: last)
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
             }
             if turn.kind == .failed {
                 ViewThatFits(in: .horizontal) {

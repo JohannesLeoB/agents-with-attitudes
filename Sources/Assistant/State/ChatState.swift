@@ -257,10 +257,29 @@ public final class ChatState {
     }
 
     public func retry(choices: PrivacyChoices, profile: UserProfile? = nil, brief: AreaBrief? = nil) async -> Bool {
+        await rerun(choices: choices, profile: profile, brief: brief) { if case .failed = $0.status { true } else { false } }
+    }
+
+    public func rephrase(choices: PrivacyChoices, profile: UserProfile? = nil, brief: AreaBrief? = nil) async -> Bool {
+        await rerun(choices: choices, profile: profile, brief: brief) { $0.role == .assistant && $0.status == .complete }
+    }
+
+    public func rate(_ turn: ChatTurn.ID, _ feedback: Feedback) {
+        guard let currentID, let threads else { return }
+        do {
+            try threads.change(currentID) { conversation in
+                guard let index = conversation.messages.firstIndex(where: { $0.id == turn }) else { return }
+                conversation.messages[index].feedback = feedback
+            }
+        } catch {
+            Log.failure("ConversationUnsaved", detail: String(describing: error))
+        }
+    }
+
+    private func rerun(choices: PrivacyChoices, profile: UserProfile?, brief: AreaBrief?, last: (Message) -> Bool) async -> Bool {
         load()
         let messages = chat.messages(for: scope)
-        guard busy == false,
-              let index = messages.lastIndex(where: { if case .failed = $0.status { true } else { false } }),
+        guard busy == false, let index = messages.indices.last, last(messages[index]),
               index > 0, messages[index - 1].role == .user else { return false }
         let question = messages[index - 1]
         do {

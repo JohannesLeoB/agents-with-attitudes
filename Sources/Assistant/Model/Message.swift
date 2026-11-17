@@ -87,12 +87,22 @@ public enum ContentBlock: Codable, Sendable, Equatable {
     case sources([WebSource])
 }
 
+public enum Feedback: String, Codable, Sendable, CaseIterable {
+    case helpful
+    case tooLong = "too_long"
+    case inaccurate
+    case wrongFile = "wrong_file"
+
+    public static let reasons: [Feedback] = [.tooLong, .inaccurate, .wrongFile]
+}
+
 public struct Message: Codable, Sendable, Equatable, Identifiable {
     public var id: UUID
     var role: MessageRole
     var blocks: [ContentBlock]
     public var status: TurnStatus
     var createdAt: Date
+    var feedback: Feedback?
 
     init(id: UUID = UUID(), role: MessageRole, blocks: [ContentBlock], status: TurnStatus = .complete,
                 createdAt: Date = Date()) {
@@ -123,6 +133,11 @@ public struct ChatTurn: Identifiable, Equatable, Sendable {
     public let id: UUID
     public let kind: Kind
     public let blocks: [TurnBlock]
+    public var feedback: Feedback?
+
+    public var text: String {
+        blocks.compactMap { if case .text(let value) = $0 { value } else { nil } }.joined(separator: "\n\n")
+    }
 }
 
 public enum TurnBlock: Equatable, Sendable {

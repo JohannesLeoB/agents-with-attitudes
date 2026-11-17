@@ -215,6 +215,50 @@
    "de": "Schritte ausblenden",
    "en": "Hide steps"
   },
+  "shell.assistantFeedback.helpful": {
+   "de": "Hilfreich",
+   "en": "Helpful"
+  },
+  "shell.assistantFeedback.notHelpful": {
+   "de": "Nicht hilfreich",
+   "en": "Not helpful"
+  },
+  "shell.assistantFeedback.tooLong": {
+   "de": "Zu lang",
+   "en": "Too long"
+  },
+  "shell.assistantFeedback.inaccurate": {
+   "de": "Ungenau",
+   "en": "Inaccurate"
+  },
+  "shell.assistantFeedback.wrongFile": {
+   "de": "Falsche Datei",
+   "en": "Wrong file"
+  },
+  "shell.assistantFeedback.thanks": {
+   "de": "Danke, gemerkt.",
+   "en": "Thanks, noted."
+  },
+  "shell.assistantFeedback.copy": {
+   "de": "Antwort kopieren",
+   "en": "Copy answer"
+  },
+  "shell.assistantFeedback.copied": {
+   "de": "Kopiert",
+   "en": "Copied"
+  },
+  "shell.assistantFeedback.rephrase": {
+   "de": "Neu formulieren",
+   "en": "Rephrase"
+  },
+  "shell.assistantFeedback.memoryName": {
+   "de": "Rückmeldung {1}",
+   "en": "Feedback {1}"
+  },
+  "shell.assistantFeedback.memoryFact": {
+   "de": "Der Nutzer hat eine Antwort so bewertet: {1}. Gespräch „{2}“, {3}. Anfang der Antwort: {4}",
+   "en": "The user rated an answer: {1}. Conversation “{2}”, {3}. Start of the answer: {4}"
+  },
   "shell.assistantMessage.user": {
    "de": "Deine Nachricht",
    "en": "Your message"

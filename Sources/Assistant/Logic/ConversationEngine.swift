@@ -497,7 +497,7 @@ enum ThreadEngine {
         if message.role == .user {
             blocks = blocks.filter(\.isFile) + blocks.filter { $0.isFile == false }
         }
-        return ChatTurn(id: message.id, kind: kind(message, failed: failure != nil), blocks: blocks)
+        return ChatTurn(id: message.id, kind: kind(message, failed: failure != nil), blocks: blocks, feedback: message.feedback)
     }
 
     static func kind(_ message: Message, failed: Bool) -> ChatTurn.Kind {

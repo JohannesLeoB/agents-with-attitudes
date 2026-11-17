@@ -1,6 +1,8 @@
 import AppKit
 import Assistant
+import Chrome
 import Core
+import Design
 import Foundation
 import Hub
 import Mail
@@ -340,6 +342,29 @@ extension AppSession {
         let profile = settings.profile
         let brief = assistantBrief
         Task { answered(await conversation.retry(choices: choices, profile: profile, brief: brief)) }
+    }
+
+    func rephraseAssistant() {
+        let conversation = conversation
+        let choices = settings.privacy
+        guard !choices.assistantOff else { return }
+        let profile = settings.profile
+        let brief = assistantBrief
+        Task { answered(await conversation.rephrase(choices: choices, profile: profile, brief: brief)) }
+    }
+
+    func rateAnswer(_ turn: ChatTurn, _ feedback: Feedback) {
+        conversation.rate(turn.id, feedback)
+        let texts = Appearance(dark: false, still: true)
+        let reason = texts.string(AssistantFeedback.key(feedback))
+        let excerpt = String(ProseEngine.plain(turn.text).prefix(Tokens.Count.feedbackExcerpt))
+        let fact = texts.format("shell.assistantFeedback.memoryFact", reason, conversation.current?.title ?? "",
+                                Format.day(Date(), locale: texts.locale, time: false), excerpt)
+        do {
+            _ = try assembly.shelf.memory.remember(texts.format("shell.assistantFeedback.memoryName", reason), fact: fact)
+        } catch {
+            Log.failure("FeedbackUnsaved", detail: String(describing: error))
+        }
     }
 
     func attachToAssistant() {
