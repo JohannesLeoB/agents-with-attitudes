@@ -12,6 +12,7 @@ Material fehlt → Bauherrn fragen, wo es liegt. Neues hierher, eine Zeile; Erle
 - DrawingDude läuft: `/Volumes/INTENSO/agents_allstars/10_apps/ROOKIES/draws_drawingdude/gebaut/DrawingDudeApp`
 - Wortlaut Bauherr: Issue #11 · Drive `…/draws anatomy/07-VORGABEN-JOHANNES-WOERTLICH.md`
 - Kran-Lieferungen: `~/alfa_earth/Eingang/draws/`, `…/mykilos/FUNKTIONEN_live.md` · awa_coder: `~/alfa_earth/Ausgang/draws_fuer_alfa_tries_drawing.md`
+- Werkplanung, die schon einmal lief (31.10., Matplotlib, Code nicht lokal): `~/Downloads/Werkplaene_A3_v3_3.pdf` (16 Blätter: Grundriss, Ansichten, Schnitte, Zuschnitt, Plattenaufteilung, Bedarf) · `~/Downloads/nischenkueche_fynn/` (STEP, Video, Perspektive, Geometrie-JSON, Zuschnitt-CSV) · build123d-Modell `~/Downloads/kuechenzeile_1_0.py`
 - Vorlagen-Muster: Drive `Geteilte Ablagen/MYKILOS Team/mykilOS/mykilOS Papers/Vorlagen/`
 
 ## Steht fest
