@@ -22,6 +22,7 @@ Kleine Schnitte, die schon einmal Zeit gekostet haben. Jede Zeile: Wenn … → 
 - Wenn `git revert` oder `git merge` sich weigert oder Seltsames tut → zuerst die md-Arbeitsdateien auf HEAD setzen.
 - Wenn ein Revert gescheitert ist → nie `git commit --amend`. Das hat schon den falschen Commit umgeschrieben.
 - Wenn nach einem Commit „Nach dem letzten Commit passen Doku und Code hier nicht zusammen“ kommt → README, GLOSSARY oder Spec gleich nachziehen (`utils/team.py --nachziehen`).
+- Wenn `utils/team.py --nachziehen` von Hand gestartet hängt → es wartet auf Hook-Eingabe. Mit `< /dev/null` starten. Mit `--seit <commit>` wartet es nicht.
 
 ## Prüfen
 

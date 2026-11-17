@@ -337,8 +337,8 @@ def has_linker_head(path):
     return LINKER_KEY in head.split("\n---", 1)[0]
 
 
-def nachziehen(base):
-    command = (hook_input().get("tool_input") or {}).get("command", "")
+def nachziehen(base, hook):
+    command = (hook_input().get("tool_input") or {}).get("command", "") if hook else ""
     if command and "git commit" not in command:
         return 0
     changed = commit_paths(base)
@@ -391,7 +391,8 @@ def main(arguments):
     if "--stop" in arguments:
         return stop()
     if "--nachziehen" in arguments:
-        return nachziehen(arguments[arguments.index("--seit") + 1] if "--seit" in arguments else "HEAD^")
+        rest = arguments[arguments.index("--seit") + 1:] if "--seit" in arguments else []
+        return nachziehen(rest[0] if rest else "HEAD^", "--seit" not in arguments)
     if "--check" in arguments:
         online = "--offline" not in arguments and gh_ready()
         findings = check(online)
