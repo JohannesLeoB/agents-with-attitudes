@@ -32,10 +32,12 @@ extension StashShelf {
 
     public func show(_ found: StashFind) {
         choose(found.dataset)
-        if let file = found.file {
-            media(of: found.dataset)?.select(file.id)
+        if let file = found.file, let state = media(of: found.dataset) {
+            state.query = MediaQuery(sort: state.query.sort)
+            state.select(file.id)
         } else if let position = found.position, let host = try? host(for: found.dataset) {
             host.app.search = ""
+            host.app.pickedShown = false
             host.app.workspace = .items(.all)
             host.app.select(position)
         }
@@ -48,6 +50,8 @@ extension StashShelf {
                 || item.modelType.localizedStandardContains(token) || item.manufacturerNumber.localizedStandardContains(token)
                 || item.ean.localizedStandardContains(token) || item.tags.localizedStandardContains(token)
                 || item.container.localizedStandardContains(token) || item.subcategory.localizedStandardContains(token)
+                || item.mainCategory.localizedStandardContains(token) || item.dimensionsNote.localizedStandardContains(token)
+                || item.electricalParameters.localizedStandardContains(token)
         })
         let named = (try? context.fetch(words)) ?? []
         guard let number = Int(token), !named.contains(where: { $0.position == number }) else { return named }

@@ -78,6 +78,10 @@ extension AppSession {
                 self?.desk.select("projects")
                 projects.query = customer
                 projects.searching = true
+                projects.facet = nil
+                if projects.count(projects.category) == 0, let shown = ProjectCategory.allCases.first(where: { projects.count($0) > 0 }) {
+                    projects.category = shown
+                }
             }
         }
     }
@@ -89,7 +93,7 @@ extension AppSession {
             .map { (id: String?.none, name: $0.name, address: $0.address) }
         return (own + directory).filter { GlobalSearch.fits([$0.name, $0.address], tokens) }.prefix(limit).map { person in
             let shown = person.name.isEmpty ? person.address : person.name
-            return FindHit(id: "contact." + person.address.lowercased(), kind: .contact, face: .letters(Initials.from(shown)), title: shown,
+            return FindHit(id: "contact." + (person.id ?? person.address.lowercased()), kind: .contact, face: .letters(Initials.from(shown)), title: shown,
                            meta: "", line: person.name.isEmpty ? "" : person.address) { [weak self] in
                 guard let self else { return }
                 if let id = person.id { self.inbox.contacts.editing = id }

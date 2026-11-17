@@ -168,6 +168,7 @@ extension InboxState {
         for inlet in accounts.map(\.id) {
             let hidden = Set(mailbox.folders(inlet).filter { $0.role == .spam || $0.role == .trash }.map(\.id))
             let hits = await mailbox.searchOpen(inlet, query: needle, excluding: hidden)
+                .filter { !$0.folderIDs.contains(where: hidden.contains) }
             found += hits.prefix(limit).map { FoundMessage(inlet: inlet, summary: $0) }
         }
         let newest = found.sorted { ($0.summary.receivedAt ?? .distantPast) > ($1.summary.receivedAt ?? .distantPast) }
