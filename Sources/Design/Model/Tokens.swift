@@ -203,6 +203,15 @@ public enum Tokens {
         public static let agentPillWidth = 56.0
         public static let agentPillDot = 12.0
         public static let agentPillBlur = 3.0
+        public static let selectionBarHeight = 40.0
+        public static let exportPageWidth = 595.0
+        public static let exportPageHeight = 842.0
+        public static let exportPageMargin = 40.0
+        public static let exportRowHeight = 36.0
+        public static let exportPhotoSide = 28.0
+        public static let exportColumnGap = 12.0
+        public static let exportMakerWidth = 140.0
+        public static let exportStockWidth = 72.0
     }
     public enum Spacing {
         public static let step2 = 2.0
@@ -526,6 +535,7 @@ public enum Tokens {
         public static let chipHeight = Size.chipHeight
         public static let overviewTileHeightMedium = Size.overviewTileHeightMedium
         public static let overviewTileMinWidthMedium = Size.overviewTileMinWidthMedium
+        public static let selectionBarHeight = Size.selectionBarHeight
     }
 }
 

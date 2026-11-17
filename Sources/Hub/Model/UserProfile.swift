@@ -50,6 +50,7 @@ public struct PrivacyChoices: Equatable, Sendable {
 
 public enum StartDestination: String, CaseIterable, Sendable {
     case mail
+    case stash
     case settings
     case lastOpen
 
@@ -58,6 +59,7 @@ public enum StartDestination: String, CaseIterable, Sendable {
     public var appID: String? {
         switch self {
         case .mail: "mail"
+        case .stash: "stash"
         case .settings: "settings"
         case .lastOpen: nil
         }

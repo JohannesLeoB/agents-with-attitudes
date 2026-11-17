@@ -1,18 +1,10 @@
 import Foundation
 
 public enum SortOption: String, CaseIterable, Identifiable {
-    case position, name, container, quantity, custom
+    case position, name, container, quantity, maker, custom
     public var id: String { rawValue }
 
-    public var title: String {
-        switch self {
-        case .position: "Position"
-        case .name: "Name"
-        case .container: "Container"
-        case .quantity: "Menge"
-        case .custom: "Eigene Reihenfolge"
-        }
-    }
+    public var key: String { "stash.sort.option." + rawValue }
 
     public func areInIncreasingOrder(_ a: Item, _ b: Item) -> Bool {
         switch self {
@@ -22,6 +14,10 @@ public enum SortOption: String, CaseIterable, Identifiable {
             let order = a.container.localizedStandardCompare(b.container)
             return order == .orderedSame ? a.position < b.position : order == .orderedAscending
         case .quantity: return a.quantity == b.quantity ? a.position < b.position : a.quantity > b.quantity
+        case .maker:
+            if a.manufacturer.isEmpty != b.manufacturer.isEmpty { return b.manufacturer.isEmpty }
+            let order = a.manufacturer.localizedStandardCompare(b.manufacturer)
+            return order == .orderedSame ? a.position < b.position : order == .orderedAscending
         case .custom:
             let left = Self.rank(a), right = Self.rank(b)
             return left == right ? a.position < b.position : left < right

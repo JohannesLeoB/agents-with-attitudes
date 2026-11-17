@@ -1,3 +1,4 @@
+import Chrome
 import Foundation
 
 public enum SidebarFilter: Hashable {
@@ -11,20 +12,23 @@ public enum SidebarFilter: Hashable {
     case lowConfidence
     case defect
     case belowMinimum
+    case withoutPicture
     case check(PackCheck)
 
-    public var title: String {
+    @MainActor
+    public func title(_ appearance: Appearance) -> String {
         switch self {
-        case .all: "Alle Artikel"
         case .category(let name), .container(let name): name
         case .subcategory(_, let name): name
         case .status(let status): status.title
-        case .withVoltage: "Mit Spannungsangabe"
-        case .uncertainQuantity: "Menge geschätzt"
-        case .lowConfidence: "Niedrige Konfidenz"
-        case .defect: "Defekt"
-        case .belowMinimum: "Unter Mindestbestand"
         case .check(let check): check.text
+        case .all: appearance.string("stash.filter.all")
+        case .withVoltage: appearance.string("stash.filter.withVoltage")
+        case .uncertainQuantity: appearance.string("stash.filter.uncertainQuantity")
+        case .lowConfidence: appearance.string("stash.filter.lowConfidence")
+        case .defect: appearance.string("stash.filter.defect")
+        case .belowMinimum: appearance.string("stash.filter.belowMinimum")
+        case .withoutPicture: appearance.string("stash.filter.withoutPicture")
         }
     }
 
@@ -39,6 +43,7 @@ public enum SidebarFilter: Hashable {
         case .lowConfidence: "questionmark.circle"
         case .defect: "exclamationmark.triangle"
         case .belowMinimum: "arrow.down.to.line"
+        case .withoutPicture: "photo"
         case .check: "checkmark.circle"
         }
     }
@@ -62,6 +67,7 @@ public enum SidebarFilter: Hashable {
         case .lowConfidence: item.confidence == "niedrig"
         case .defect: item.isBroken
         case .belowMinimum: item.isBelowMinimum
+        case .withoutPicture: item.imageFile.isEmpty
         case .check(let check): PackRuleEngine.holds(check.condition, for: item, image: check.image)
         }
     }

@@ -25,6 +25,15 @@ extension DatasetShelf {
         }
     }
 
+    public func file(of id: String) -> DatasetFile? {
+        guard let dataset = datasets.first(where: { $0.id == id }), let host = try? host(for: id) else { return nil }
+        return file(of: dataset, host: host)
+    }
+
+    private func file(of dataset: Dataset, host: StashHost) -> DatasetFile {
+        DatasetFile(id: thing(dataset.id), area: space.id, title: dataset.name, tables: DatasetFileEngine.tables(of: host.context))
+    }
+
     public func adoptFolders() {
         for dataset in datasets where needsFolder(dataset.id) { migrate(dataset.id) }
     }
@@ -33,7 +42,7 @@ extension DatasetShelf {
     public func migrate(_ id: String) -> Bool {
         guard needsFolder(id), let dataset = datasets.first(where: { $0.id == id }), let host = try? host(for: id) else { return false }
         let start = ContinuousClock.now
-        let file = DatasetFile(id: thing(id), area: space.id, title: dataset.name, tables: DatasetFileEngine.tables(of: host.context))
+        let file = self.file(of: dataset, host: host)
         let link = FolderSourceStore.link(named: FolderSourceStore.freeName(dataset.name, id: thing(id)))
         let folder = FolderSourceStore.folder(of: link)
         do {
@@ -94,7 +103,7 @@ extension DatasetShelf {
         writes.removeValue(forKey: id)?.cancel()
         guard let dataset = datasets.first(where: { $0.id == id }), let folder = sourceFolder(of: id), let host = hosts[id] else { return }
         let start = ContinuousClock.now
-        let file = DatasetFile(id: thing(id), area: space.id, title: dataset.name, tables: DatasetFileEngine.tables(of: host.context))
+        let file = self.file(of: dataset, host: host)
         let previous = try? FolderSourceStore.read(folder)
         if let previous, !previous.isLoose, previous.tables == file.tables {
             if copyFiles(file, of: dataset, into: folder) > 0 { stamp(id, folder: folder, rows: file.rows(of: .items).count) }

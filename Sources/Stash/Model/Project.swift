@@ -39,6 +39,7 @@ public final class Project {
     public var note: String = ""
     public var statusRaw: String = ProjectStatus.open.rawValue
     public var created: Date = Date()
+    public var reference: String = ""
 
     public init(name: String, number: String = "", note: String = "") {
         self.name = name
@@ -54,6 +55,10 @@ public final class Project {
     public var title: String {
         let label = name.trimmingCharacters(in: .whitespaces).isEmpty ? "Ohne Namen" : name
         return number.isEmpty ? label : "\(number) · \(label)"
+    }
+
+    public func title(_ references: [ProjectReference]) -> String {
+        references.first { $0.id == reference && !reference.isEmpty }?.label ?? title
     }
 }
 

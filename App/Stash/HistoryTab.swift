@@ -29,9 +29,10 @@ struct HistoryTab: View {
                         .monospacedDigit()
                         .frame(width: CGFloat(Tokens.Spacing.step44), alignment: .trailing)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: entry.text).designText(\.ink, size: Tokens.TextSize.body)
+                        Text(verbatim: entry.reason.map { appearance.string($0.key) } ?? entry.text).designText(\.ink, size: Tokens.TextSize.body)
                             .strikethrough(entry.reverted)
                         Text(verbatim: StashText.join([entry.date.formatted(date: .abbreviated, time: .shortened), entry.who,
+                                                       entry.reason == nil ? "" : entry.text,
                                                        appearance.format("stash.history.after", String(entry.after))]))
                             .designText(\.inkTertiary, size: Tokens.TextSize.small)
                     }

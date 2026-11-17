@@ -23,7 +23,7 @@ public enum DatasetFileEngine {
             ["pos_a": String($0.positionA), "kind": $0.kindRaw, "pos_b": String($0.positionB), "note": $0.note]
         }
         tables[DatasetTable.stock.rawValue] = all(StockEntry.self).map {
-            ["pos": String($0.itemPosition), "date": day($0.date), "who": $0.who, "text": $0.text, "delta": String($0.delta),
+            ["pos": String($0.itemPosition), "date": day($0.date), "who": $0.who, "reason": $0.reasonRaw, "text": $0.text, "delta": String($0.delta),
              "after": String($0.after), "reverted": flag($0.reverted), "undo": flag($0.isUndo)]
         }
         tables[DatasetTable.attachments.rawValue] = all(Attachment.self).map {
@@ -46,7 +46,8 @@ public enum DatasetFileEngine {
             ["checkout": $0.checkoutUID.uuidString, "pos": String($0.position), "qty": String($0.qty), "name": $0.name]
         }
         tables[DatasetTable.projects.rawValue] = all(Project.self).map {
-            ["uid": $0.uid.uuidString, "name": $0.name, "number": $0.number, "note": $0.note, "status": $0.statusRaw, "created": day($0.created)]
+            ["uid": $0.uid.uuidString, "name": $0.name, "number": $0.number, "note": $0.note, "status": $0.statusRaw, "created": day($0.created),
+             "reference": $0.reference]
         }
         tables[DatasetTable.projectLines.rawValue] = all(ProjectLine.self).map {
             ["project": $0.projectUID.uuidString, "pos": String($0.position), "qty": String($0.qty), "assembly": String($0.assemblyPosition),
@@ -226,8 +227,9 @@ public enum DatasetFileEngine {
         case .stock:
             clear(StockEntry.self)
             for row in rows {
-                let entry = StockEntry(itemPosition: int(row, "pos"), who: row["who"] ?? "", text: row["text"] ?? "", delta: int(row, "delta"),
-                                       after: int(row, "after"), isUndo: bool(row, "undo"))
+                let entry = StockEntry(itemPosition: int(row, "pos"), who: row["who"] ?? "", reason: .correction, text: row["text"] ?? "",
+                                       delta: int(row, "delta"), after: int(row, "after"), isUndo: bool(row, "undo"))
+                entry.reasonRaw = row["reason"] ?? ""
                 entry.date = date(row, "date")
                 entry.reverted = bool(row, "reverted")
                 context.insert(entry)
@@ -276,6 +278,7 @@ public enum DatasetFileEngine {
                 project.uid = uid(row, "uid")
                 project.statusRaw = row["status"] ?? project.statusRaw
                 project.created = date(row, "created")
+                project.reference = row["reference"] ?? ""
                 context.insert(project)
             }
         case .projectLines:

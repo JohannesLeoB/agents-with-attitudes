@@ -66,6 +66,22 @@ public final class AppState {
         select(positions.first)
     }
 
+    public func pick(_ position: Int) {
+        if let index = picked.firstIndex(of: position) { picked.remove(at: index) } else { picked.append(position) }
+        if picked.isEmpty { pickedShown = false }
+    }
+
+    public func pickRange(to position: Int, in order: [Int]) {
+        let anchor = (picked.last ?? selectedPosition).flatMap { order.firstIndex(of: $0) }
+        guard let anchor, let end = order.firstIndex(of: position) else { return pick(position) }
+        for next in order[min(anchor, end)...max(anchor, end)] where !picked.contains(next) { picked.append(next) }
+    }
+
+    public func clearPicked() {
+        picked = []
+        pickedShown = false
+    }
+
     public func select(_ position: Int?) {
         if selectedPosition != position { isEditing = false }
         selectedPosition = position

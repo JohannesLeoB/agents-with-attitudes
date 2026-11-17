@@ -28,6 +28,7 @@ public final class DatasetShelf {
     @ObservationIgnored public let texts = Appearance(dark: false, still: false)
     public var packStamp = 0
     @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
+    @ObservationIgnored public var projectReferences: @MainActor () -> [ProjectReference] = { [] }
     @ObservationIgnored public let store: DatasetStore
     @ObservationIgnored private let signalStore: SignalStore
     @ObservationIgnored private let defaults: UserDefaults

@@ -42,7 +42,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Prüfen, roter Punkt | ein Datensatz hat Einträge zu prüfen oder einen ungesehenen Fehler beim Speichern; der Punkt steht am Kürzel im Stapel und geht weg, wenn nichts mehr zu prüfen ist oder der Datensatz geöffnet wurde | roter Punkt, „… zu prüfen“ | `DatasetSignal` | läuft |
 | Artikel, Eintrag, Zeile | eine Zeile einer Tabelle | „Artikel“ | `Item` | läuft |
 | Spalte, Angabe | Feld einer Tabelle | Spaltenname | Felder von `Item`, weitere in `extraFieldsJSON`; in einer Quelle `SourceColumn` mit `SourceRole` | läuft |
-| Gruppe, Box, Korb, Kategorie, Container, Projekt, Zusammenstellung | benannte Menge von Zeilen | „Korb“, „Kategorie“, „Container“, „Projekte“ | `Basket`, `MainCategory`, `Project`; Feld `container` am `Item` | läuft |
+| Gruppe, Box, Korb, Kategorie, Container, Projekt, Zusammenstellung | benannte Menge von Zeilen | „Korb“, „Kategorie“, „Container“, „Projekte“ | `Basket`, `MainCategory`, `Project`; Feld `container` am `Item`; ein Projekt im Stash verweist über `Project.reference` (`ProjectReference`) auf sein Projekt in Projekte | läuft |
 | Warenkorb | Liste von Verweisen eines Projekts auf Einträge eines Stash (Datensatz, Position, Menge), ohne eigene Kopie der Daten; liegt in den Angaben des Projekts | „Warenkorb“ | `ProjectFacts.cart`, `CartItem`; `propose_cart_item` | im Bau · [Spec](specs/alfa_works.md) |
 | smarte Liste | Gruppe nach Regel | – | – | Idee |
 | Bahn, Spalte im Fenster | Spalte im Fenster | Bahntitel, etwa „Bestand“, „Detail“ | `LaneKind` (`leading`, `center`, `trailing`) | läuft |
@@ -83,7 +83,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Vorbelegung, Setup-Pack, Kundensetup | Startwerte und Unterlagen einer Firma: Planvorlagen, CI, Briefpapier, Bilder, Moodboard-Vorlagen als Packs; der Assistent macht sie aus Seeds zur Kassette. Für Draws: Materialliste, Schnellbreiten, Ansichtshöhen, Musterseite, Dateinamen-Muster | – | `Preset`; für Draws `DrawingSetup`, `DrawingSetupStore`, Beispiel `Resources/draws_setup.json` | im Bau · [Spec](specs/pack.md) |
 | Herauslösen, Clippen | aus einem Dokument Positionen, Texte oder Werte herausnehmen und weiterverwenden, mit Herkunft; Textbausteine in beide Richtungen | – | – | Idee · [Spec](specs/herausloesen.md) |
 | Vorlage, Musterseite | Blatt, Plankopf, Briefpapier, Moodboard-Layout als Musterseite unter dem Entwurf, wie in InDesign; kommt als Pack aus dem Kundensetup. Für Ordner: das Ordnerschema. Die Musterseite eines Plans ist Daten: Blattgröße, Ränder, Spalte, Maßstäbe, Strichstärken, Schriftgrößen, Logo-Platz, Plankopf-Felder | „Vorlage“, „Musterseite“ | `Template`; Plan: `SheetTemplate`, Felder `TitleField`; Bauteile `SheetPaper`, `TitleBlock` | im Bau · [Spec](specs/alfa_draws.md) |
-| rausschicken, feuern, Entnahme | Ausgabe | „Exportieren“ | `Export` | läuft |
+| rausschicken, feuern, Entnahme | Ausgabe | „Exportieren“ | `Export`; im Stash `ItemExportEngine`, `StashExport`; PDF über mehrere Seiten `PagedPDF` in `Sources/Core` | läuft |
 | Lizenz | signierter Ausweis: wer, welche Firma, welche Bereiche, wie lange. Offen lesbar, die App prüft die Unterschrift | – | – | Idee · [Spec](specs/alfa_alcatraz.md) |
 | Assistent, Claus | – | „Assistent“ | `Assistant` | läuft |
 | Werkzeug des Assistenten | was der Assistent selbst aufrufen kann, englisch Verb und Gegenstand, etwa `list_events`, `propose_stock_change` | Zeile in seinem Verlauf, etwa „Kalender gelesen“ | `ToolPort`, angemeldet in `ToolShelf` | läuft |
@@ -109,6 +109,8 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Ziehbild | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | – | `dragImage` (heute `ghost…`, `dragGhost` in Tokens) | läuft |
 | Ziehen, Ablegen | Kachel auf Ziel ziehen; in den Kacheln schwebt sie im Fenster, Nachbarn rücken nach, Zeilen links nehmen sie an | „… gelegt · Rückgängig“ | `DragModel`, `DragStage`, `DropEngine` | läuft |
 | Eigene Reihenfolge | Reihenfolge von Hand, durch Ziehen der Kacheln | „Eigene Reihenfolge“ | `SortOption.custom`, `customRank`, `CustomOrderEngine` | läuft |
+| Auswahl, Auswahlleiste | mehrere Einträge zugleich gewählt, mit ⌘- oder ⇧-Klick oder vom Assistenten; die Leiste unten trägt, was mit allen zugleich geht | „… ausgewählt“, „Abwählen“ | `picked` in `InboxState` und `AppState`; Bauteil `SelectionBar` | läuft |
+| Buchung, Buchungsgrund | Änderung des Bestands; der Grund ist eine feste Wahl, alter freier Text bleibt lesbar | „Zugang“, „Abgang“, „Korrektur“, „Projekt“ | `StockEntry`, `StockReason`, `StockEngine.adjust` | läuft |
 | Feder | Bewegung ohne Nachschwingen: Antwortzeit und Dämpfung 1, Tempo natürlich (verspielt) oder flink (nüchtern) | – | `motion.spring` in Tokens, `SpringMotion`, `DragTempo` | läuft |
 | Mengen-Schieber | Menge ziehen; ziehen heißt gezählt | – | `QuantityScrubber`, `StockRangeSlider`, `StockRange` | läuft |
 | geschätzt ≈ | Menge ohne Zählung; steht in Tabelle, Kacheln und Stapel des Stash vor der Menge | „≈“ | `Item.countText` | läuft |

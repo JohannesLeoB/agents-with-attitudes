@@ -199,7 +199,7 @@ public enum InventoryStore {
                 let before = item.quantity
                 item.update(from: row)
                 if item.quantity != before {
-                    context.insert(StockEntry(itemPosition: position, who: "Import", text: "Menge durch Import geändert",
+                    context.insert(StockEntry(itemPosition: position, who: "Import", reason: .correction, text: "Menge durch Import geändert",
                                               delta: item.quantity - before, after: item.quantity))
                 }
                 summary.itemsUpdated += 1
@@ -232,9 +232,7 @@ public enum InventoryStore {
                        includeImages: Bool) throws -> Int {
         let sortedItems = items.sorted { $0.position < $1.position }
         let extraColumns = Item.extraColumns(of: sortedItems)
-        try CSV.serialize(header: Item.columns + extraColumns,
-                          rows: sortedItems.map { item in item.exportValues + extraColumns.map { item.extraFields[$0] ?? "" } })
-            .write(to: folder.appendingPathComponent("inventar_master_v2.csv"))
+        try ItemExportEngine.csv(sortedItems).write(to: folder.appendingPathComponent("inventar_master_v2.csv"))
         try jsonData(for: sortedItems, extraColumns: extraColumns).write(to: folder.appendingPathComponent("inventar_master_v2.json"))
 
         let relationRows = relations

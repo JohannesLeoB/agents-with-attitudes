@@ -1089,6 +1089,38 @@
    "de": "Bildordner",
    "en": "Image folder"
   },
+  "settings.datasets.camera": {
+   "de": "Kamera",
+   "en": "Camera"
+  },
+  "settings.datasets.camera.sub": {
+   "de": "Zum Scannen von Codes und Fotos",
+   "en": "For scanning codes and photos"
+  },
+  "settings.datasets.camera.granted": {
+   "de": "Erlaubt",
+   "en": "Allowed"
+  },
+  "settings.datasets.camera.undecided": {
+   "de": "Noch nicht gefragt",
+   "en": "Not asked yet"
+  },
+  "settings.datasets.camera.denied": {
+   "de": "Nicht erlaubt",
+   "en": "Not allowed"
+  },
+  "settings.datasets.camera.restricted": {
+   "de": "Gesperrt",
+   "en": "Restricted"
+  },
+  "settings.datasets.camera.ask": {
+   "de": "Erlauben …",
+   "en": "Allow …"
+  },
+  "settings.datasets.camera.open": {
+   "de": "Systemeinstellungen",
+   "en": "System Settings"
+  },
   "settings.datasets.sync.manual": {
    "de": "Von Hand · Quelle ist eine Datei",
    "en": "By hand · the source is a file"
@@ -1324,6 +1356,10 @@
   "settings.start.mail": {
    "de": "Mail",
    "en": "Mail"
+  },
+  "settings.start.stash": {
+   "de": "DIY Stash",
+   "en": "DIY Stash"
   },
   "settings.start.settings": {
    "de": "Einstellungen",

@@ -7,7 +7,7 @@ extension PartsSheet {
     var controlParts: [Part] {
         [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, foldingActions, choiceButton, inputField, valueField, toggleSwitch, segmentedControl,
          fieldRow, confirmPill, chip, statTile, attachmentChip, disclosure, stageChip, connectionStatus, spinner, agentPill, textShimmer, toastView,
-         blockNotice, notice, contentPlaceholder]
+         selectionBar, blockNotice, notice, contentPlaceholder]
     }
 
     private var mark: Part {
@@ -301,6 +301,29 @@ extension PartsSheet {
             variant("rest", ["message": sample.toast]) { ToastView(message: text(sample.toast), onDismiss: {}) },
             variant("undo", ["undo": sample.undo]) { ToastView(message: text(sample.toast), undoLabel: text(sample.undo), onUndo: {}, onDismiss: {}) },
             variant("failed", ["failed": "true"]) { ToastView(message: text(sample.noticeTitle), failed: true, onDismiss: {}) }
+        ])
+    }
+
+    private var selectionBar: Part {
+        let actions = sample.selectionActions.enumerated().map { index, label in
+            SelectionBarAction(id: String(index), label: text(label), perform: { _ in })
+        }
+        let held = sample.selectionActions.enumerated().map { index, label in
+            SelectionBarAction(id: String(index), label: text(label), disabled: index == 0, perform: { _ in })
+        }
+        return Part(name: "SelectionBar", group: "notices", variants: [
+            variant("rest", ["count": sample.selection], width: lane) {
+                SelectionBar(count: text(sample.selection), actions: actions, clear: text(sample.selectionClear), onClear: {})
+            },
+            variant("one", ["count": sample.selectionOne], width: lane) {
+                SelectionBar(count: text(sample.selectionOne), actions: actions, clear: text(sample.selectionClear), onClear: {})
+            },
+            variant("disabled", ["disabled": sample.selectionActions.first ?? ""], width: lane) {
+                SelectionBar(count: text(sample.selection), actions: held, clear: text(sample.selectionClear), onClear: {})
+            },
+            variant("bare", ["actions": "0"], width: lane) {
+                SelectionBar(count: text(sample.selection), actions: [], clear: text(sample.selectionClear), onClear: {})
+            }
         ])
     }
 

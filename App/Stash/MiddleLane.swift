@@ -3,6 +3,7 @@ import Core
 import Design
 import Shell
 import Stash
+import SwiftData
 import SwiftUI
 
 struct MiddleLane: View {
@@ -13,6 +14,11 @@ struct MiddleLane: View {
     @Environment(AppState.self) private var app
     @Environment(\.appearance) private var appearance
     @Environment(\.desk) private var desk
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Basket.created) private var baskets: [Basket]
+    @Query private var basketLines: [BasketLine]
+    @Query(sort: \Project.created) private var projects: [Project]
+    @Query private var projectLines: [ProjectLine]
     @State private var scrolled = false
     @State private var searching = false
     @State private var sortAnchor = AnchorBox()
@@ -41,6 +47,7 @@ struct MiddleLane: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .bottom, spacing: 0) { if !app.picked.isEmpty { bar } }
             .itemKeys(shown)
         }
         .readsScrollEdge($scrolled)
@@ -49,8 +56,9 @@ struct MiddleLane: View {
 
     private func head(count: Int) -> some View {
         LaneHead(scrolled: scrolled, lane: .center, search: search, filter: sortTool, view: viewTool,
-                 fold: StashFold.lane(desk, .center, filter.title)) {
-            HeaderTitle(text: Text(verbatim: filter.title), count: Format.number(count))
+                 fold: StashFold.lane(desk, .center, filter.title(appearance))) {
+            HeaderTitle(text: Text(verbatim: filter.title(appearance)), count: Format.number(count), menuTitle: appearance.text("stash.export.head"),
+                        menu: { export.entries(view: visible, title: filter.title(appearance), all: allItems) })
         } actions: {
             if !app.picked.isEmpty { pickTools }
         }
@@ -70,7 +78,7 @@ struct MiddleLane: View {
     }
 
     private var sortTool: HeadTool {
-        let help = appearance.format("stash.sort.named", app.sortOption.title)
+        let help = appearance.format("stash.sort.named", appearance.string(app.sortOption.key))
         return HeadTool(help: help, glyph: .filter, selected: app.sortOption != .position, anchor: sortAnchor) {
             sortAnchor.showMenu(sortEntries)
         }
@@ -79,7 +87,7 @@ struct MiddleLane: View {
     private var sortEntries: [MenuEntry] {
         var entries: [MenuEntry] = [.head(id: "sort.head", label: appearance.text("stash.sort"))]
         entries += SortOption.allCases.map { option in
-            .row(MenuItem(id: "sort." + option.rawValue, label: Text(verbatim: option.title),
+            .row(MenuItem(id: "sort." + option.rawValue, label: appearance.text(option.key),
                           check: app.sortOption == option ? appearance.text("stash.menu.check") : nil) { app.sortOption = option })
         }
         if app.viewMode == .stacks {
@@ -102,10 +110,61 @@ struct MiddleLane: View {
         }
     }
 
-    @ViewBuilder
     private var pickTools: some View {
         SymbolButton(help: appearance.string(app.pickedShown ? "stash.picked.all" : "stash.picked.only"), glyph: .check,
                      selected: app.pickedShown) { app.pickedShown.toggle() }
-        SymbolButton(help: appearance.string("stash.picked.clear"), glyph: .close) { app.picked = [] }
+    }
+
+    private var export: StashExport { StashExport(app: app, appearance: appearance) }
+
+    private var picked: [Item] {
+        allItems.filter { app.picked.contains($0.position) }.sorted { app.sortOption.areInIncreasingOrder($0, $1) }
+    }
+
+    private var bar: some View {
+        SelectionBar(count: Text(verbatim: appearance.format("stash.picked.count", Format.number(app.picked.count))), actions: [
+            SelectionBarAction(id: "basket", label: appearance.text("stash.picked.basket")) { $0.showMenu(basketEntries) },
+            SelectionBarAction(id: "status", label: appearance.text("stash.picked.status")) { $0.showMenu(statusEntries) },
+            SelectionBarAction(id: "export", label: appearance.text("stash.picked.export")) { $0.showMenu(export.entries(picked: picked)) },
+        ], clear: appearance.text("stash.picked.clear")) { app.clearPicked() }
+        .padding(.horizontal, Raster.listInset)
+        .padding(.bottom, Raster.listInset)
+    }
+
+    private var basketEntries: [MenuEntry] {
+        var entries: [MenuEntry] = [.head(id: "picked.basket.head", label: appearance.text("stash.picked.basket"))]
+        entries += baskets.map { basket in
+            .row(MenuItem(id: "picked.basket." + basket.uid.uuidString, label: Text(verbatim: basket.name)) { putInBasket(basket) })
+        }
+        entries.append(.separator(id: "picked.basket.separator"))
+        entries.append(.row(MenuItem(id: "picked.basket.new", label: appearance.text("stash.picked.basketNew")) {
+            let basket = Basket(name: appearance.format("stash.basket.numbered", Format.number(baskets.count + 1)))
+            context.insert(basket)
+            putInBasket(basket)
+        }))
+        return entries
+    }
+
+    private func putInBasket(_ basket: Basket) {
+        let dropper = StashDropper(items: allItems, baskets: baskets + (baskets.contains(basket) ? [] : [basket]), basketLines: basketLines,
+                                   projects: projects, projectLines: projectLines, context: context, app: app)
+        if dropper.drop(picked.map(\.position), on: .basket(basket.uid)) { app.clearPicked() }
+    }
+
+    private var statusEntries: [MenuEntry] {
+        [.head(id: "picked.status.head", label: appearance.text("stash.picked.status"))] + ItemStatus.allCases.map { status in
+            .row(MenuItem(id: "picked.status." + status.rawValue, label: Text(verbatim: status.title)) { setStatus(status) })
+        }
+    }
+
+    private func setStatus(_ status: ItemStatus) {
+        app.trace("picked.status")
+        let before = picked.filter { ItemStore.accepts($0, status) }.map { ($0, $0.statusRaw) }
+        for (item, _) in before { item.status = status }
+        context.saveLogged()
+        app.notify(appearance.format("stash.picked.statusDone", Format.number(before.count), status.title)) { [context] in
+            for (item, raw) in before { item.statusRaw = raw }
+            context.saveLogged()
+        }
     }
 }

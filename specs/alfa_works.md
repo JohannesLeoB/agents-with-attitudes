@@ -22,6 +22,7 @@ Jeder Preis kommt aus seiner Quelle: Stashes, Preise von Tischlern und anderen G
 
 - Phase, Art, Kontakte und ähnliche Angaben sind Parameter. Sie kommen aus einer Quelle: einem Team-Bereich mit Kalender, einem eigenen Tracker zu Projekten, einem Stash oder einem Werkzeug wie ClickUp, Asana, Slack oder Google Kontakte.
 - Ein Warenkorb ist eine Liste von Verweisen auf Einträge und Dateien, die anderswo liegen: ein zeitweiliger Zusammenhang mit eigener Kennung, ohne eigenen Datenbestand ([umbau.md](umbau.md)). Ein Verweis auf einen Stash-Eintrag ist Datensatz, Position und Menge; der Warenkorb liegt in den Angaben des Projekts.
+- Material aus einem Stash steht im Projekt als Liste von Verweisen auf Artikel. Ein Projekt im Stash verweist auf sein Projekt hier; Name und Nummer, die der Stash noch selbst hält, gelten nur ohne Verweis.
 
 ## Aus einer Mail
 

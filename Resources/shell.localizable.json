@@ -1009,6 +1009,58 @@
    "de": "Sortierung: {1}",
    "en": "Sort: {1}"
   },
+  "stash.sort.option.position": {
+   "de": "Position",
+   "en": "Position"
+  },
+  "stash.sort.option.name": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "stash.sort.option.container": {
+   "de": "Container",
+   "en": "Container"
+  },
+  "stash.sort.option.quantity": {
+   "de": "Menge",
+   "en": "Quantity"
+  },
+  "stash.sort.option.maker": {
+   "de": "Hersteller",
+   "en": "Maker"
+  },
+  "stash.sort.option.custom": {
+   "de": "Eigene Reihenfolge",
+   "en": "Custom order"
+  },
+  "stash.filter.all": {
+   "de": "Alle Artikel",
+   "en": "All items"
+  },
+  "stash.filter.withVoltage": {
+   "de": "Mit Spannungsangabe",
+   "en": "With voltage"
+  },
+  "stash.filter.uncertainQuantity": {
+   "de": "Menge geschätzt",
+   "en": "Quantity estimated"
+  },
+  "stash.filter.lowConfidence": {
+   "de": "Niedrige Konfidenz",
+   "en": "Low confidence"
+  },
+  "stash.filter.defect": {
+   "de": "Defekt",
+   "en": "Defective"
+  },
+  "stash.filter.belowMinimum": {
+   "de": "Unter Mindestbestand",
+   "en": "Below minimum"
+  },
+  "stash.filter.withoutPicture": {
+   "de": "Ohne Bild",
+   "en": "Without picture"
+  },
   "stash.group": {
    "de": "Gruppieren nach",
    "en": "Group by"
@@ -1021,17 +1073,93 @@
    "de": "✓",
    "en": "✓"
   },
-  "stash.picked.only": {
-   "de": "Nur die Auswahl des Assistenten zeigen",
-   "en": "Show only the assistant’s pick"
-  },
   "stash.picked.all": {
    "de": "Alle Artikel zeigen",
    "en": "Show all items"
   },
+  "stash.picked.only": {
+   "de": "Nur die Auswahl zeigen",
+   "en": "Show only the selection"
+  },
   "stash.picked.clear": {
-   "de": "Auswahl verwerfen",
-   "en": "Discard pick"
+   "de": "Abwählen",
+   "en": "Deselect"
+  },
+  "stash.picked.count": {
+   "de": "{1} ausgewählt",
+   "en": "{1} selected"
+  },
+  "stash.picked.basket": {
+   "de": "In Korb",
+   "en": "Into basket"
+  },
+  "stash.picked.basketNew": {
+   "de": "Neuer Korb",
+   "en": "New basket"
+  },
+  "stash.picked.status": {
+   "de": "Status",
+   "en": "Status"
+  },
+  "stash.picked.statusDone": {
+   "de": "{1} Artikel auf „{2}“ gesetzt",
+   "en": "{1} items set to “{2}”"
+  },
+  "stash.picked.export": {
+   "de": "Export",
+   "en": "Export"
+  },
+  "stash.export.head": {
+   "de": "Exportieren",
+   "en": "Export"
+  },
+  "stash.export.csvView": {
+   "de": "Ansicht als CSV …",
+   "en": "View as CSV …"
+  },
+  "stash.export.csvAll": {
+   "de": "Alle Artikel als CSV …",
+   "en": "All items as CSV …"
+  },
+  "stash.export.json": {
+   "de": "Alles als JSON …",
+   "en": "Everything as JSON …"
+  },
+  "stash.export.pdfView": {
+   "de": "Ansicht als PDF-Liste …",
+   "en": "View as PDF list …"
+  },
+  "stash.export.csvPicked": {
+   "de": "Auswahl als CSV …",
+   "en": "Selection as CSV …"
+  },
+  "stash.export.pdfPicked": {
+   "de": "Auswahl als PDF-Liste …",
+   "en": "Selection as PDF list …"
+  },
+  "stash.export.column.name": {
+   "de": "Artikel",
+   "en": "Item"
+  },
+  "stash.export.column.maker": {
+   "de": "Hersteller",
+   "en": "Maker"
+  },
+  "stash.export.column.stock": {
+   "de": "Bestand",
+   "en": "Stock"
+  },
+  "stash.export.page": {
+   "de": "Seite {1} von {2}",
+   "en": "Page {1} of {2}"
+  },
+  "stash.export.saved": {
+   "de": "{1} gesichert",
+   "en": "{1} saved"
+  },
+  "stash.export.failed": {
+   "de": "Export fehlgeschlagen",
+   "en": "Export failed"
   },
   "stash.empty.title": {
    "de": "Keine Treffer",
@@ -1264,6 +1392,14 @@
   "stash.item.open": {
    "de": "Öffnen",
    "en": "Open"
+  },
+  "stash.item.less": {
+   "de": "Eins weniger",
+   "en": "One less"
+  },
+  "stash.item.more": {
+   "de": "Eins mehr",
+   "en": "One more"
   },
   "stash.item.photo.preview": {
    "de": "Groß ansehen (Leertaste)",
@@ -1511,13 +1647,21 @@
    "de": "Soll {1}",
    "en": "Target {1}"
   },
-  "stash.stock.manual": {
-   "de": "Manuelle Änderung",
-   "en": "Manual change"
+  "stash.stock.reason.incoming": {
+   "de": "Zugang",
+   "en": "Incoming"
   },
-  "stash.stock.setReason": {
-   "de": "Bestand gesetzt",
-   "en": "Stock set"
+  "stash.stock.reason.outgoing": {
+   "de": "Abgang",
+   "en": "Outgoing"
+  },
+  "stash.stock.reason.correction": {
+   "de": "Korrektur",
+   "en": "Correction"
+  },
+  "stash.stock.reason.project": {
+   "de": "Projekt",
+   "en": "Project"
   },
   "stash.stock.now": {
    "de": "Bestand: {1}",
@@ -1751,6 +1895,10 @@
    "de": "Korbname",
    "en": "Basket name"
   },
+  "stash.basket.numbered": {
+   "de": "Korb {1}",
+   "en": "Basket {1}"
+  },
   "stash.basket.menu": {
    "de": "Korb",
    "en": "Basket"
@@ -1831,6 +1979,14 @@
    "de": "Nummer ändern",
    "en": "Change number"
   },
+  "stash.project.reference": {
+   "de": "Gehört zu Projekt",
+   "en": "Belongs to project"
+  },
+  "stash.project.referenceNone": {
+   "de": "Keinem Projekt zuordnen",
+   "en": "No project"
+  },
   "stash.project.copy": {
    "de": "Liste kopieren",
    "en": "Copy list"
@@ -1878,6 +2034,18 @@
   "stash.receipt.save": {
    "de": "Beleg speichern …",
    "en": "Save receipt …"
+  },
+  "stash.receipt.copy": {
+   "de": "Als Text kopieren",
+   "en": "Copy as text"
+  },
+  "stash.receipt.pdf": {
+   "de": "Als PDF sichern …",
+   "en": "Save as PDF …"
+  },
+  "stash.receipt.copied": {
+   "de": "Beleg kopiert",
+   "en": "Receipt copied"
   },
   "stash.receipt.revert": {
    "de": "Zurückbuchen …",
@@ -1978,10 +2146,6 @@
   "stash.field.remark": {
    "de": "Anmerkung (optional)",
    "en": "Remark (optional)"
-  },
-  "stash.field.reason": {
-   "de": "Begründung (optional)",
-   "en": "Reason (optional)"
   },
   "stash.field.target": {
    "de": "Bestand setzen auf …",

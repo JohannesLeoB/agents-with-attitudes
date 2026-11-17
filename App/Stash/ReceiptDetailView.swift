@@ -28,11 +28,15 @@ struct ReceiptDetailView: View {
             LaneHead(scrolled: scrolled, lane: .trailing, fold: StashFold.lane(desk, .trailing, title)) {
                 HeaderTitle(text: Text(verbatim: title), help: Text(verbatim: StashText.join([title, checkout.recipient])))
             } actions: {
+                SymbolButton(help: appearance.string("stash.receipt.copy"), glyph: .docText, customPath: StashGlyph.path("doc.on.doc")) { copy() }
+                SymbolButton(help: appearance.string("stash.receipt.pdf"), glyph: .doc) {
+                    StashExport(app: app, appearance: appearance).receipt(text, name: name)
+                }
                 SymbolButton(help: appearance.string("stash.receipt.save"), glyph: .save) { save() }
                 SymbolButton(help: appearance.string("stash.receipt.revert"), glyph: .reply, disabled: checkout.reverted) { confirmRevert = true }
             }
             ScrollView {
-                Text(CheckoutEngine.receipt(checkout, lines: myLines, items: items))
+                Text(text)
                     .font(.system(size: Tokens.TextSize.body, design: .monospaced))
                     .foregroundStyle(appearance.color(\.ink))
                     .textSelection(.enabled)
@@ -55,6 +59,17 @@ struct ReceiptDetailView: View {
             try CheckoutEngine.revert(checkout, lines: myLines, items: items, context: context)
             app.notify("Beleg zurückgebucht")
         } catch { app.fail(error, title: "Rückbuchung nicht möglich") }
+    }
+
+    private var text: String { CheckoutEngine.receipt(checkout, lines: myLines, items: items) }
+
+    private var name: String { appearance.format("stash.receipt.title", String(format: "%04d", checkout.receiptNumber)) }
+
+    private func copy() {
+        app.trace("receipt.copy")
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        app.notify(appearance.string("stash.receipt.copied"))
     }
 
     private func save() {

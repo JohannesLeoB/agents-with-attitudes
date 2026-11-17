@@ -37,10 +37,13 @@ struct ProjectView: View {
     private var hasReserved: Bool { mine.contains { $0.state == .reserved } }
     private var hasConsumed: Bool { mine.contains { $0.state == .consumed } }
 
+    private var references: [ProjectReference] { app.shelf?.projectReferences() ?? [] }
+
     var body: some View {
         let shown = mine
+        let title = project.title(references)
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .center, fold: StashFold.lane(desk, .center, project.title)) {
+            LaneHead(scrolled: scrolled, lane: .center, fold: StashFold.lane(desk, .center, title)) {
                 if let editing {
                     InputField(text: editing == .name ? $project.name : $project.number,
                                placeholder: appearance.text(editing == .name ? "stash.project.name" : "stash.project.numberLabel"),
@@ -52,8 +55,8 @@ struct ProjectView: View {
                         }
                         .onAppear { fieldFocus = true }
                 } else {
-                    HeaderTitle(text: Text(verbatim: project.title), count: Format.number(shown.count),
-                                help: Text(verbatim: StashText.join([project.title, project.status.title, subtitle])),
+                    HeaderTitle(text: Text(verbatim: title), count: Format.number(shown.count),
+                                help: Text(verbatim: StashText.join([title, project.status.title, subtitle])),
                                 menuTitle: appearance.text("stash.project.menu"), menu: { menu })
                 }
             } actions: {
@@ -137,6 +140,17 @@ struct ProjectView: View {
                 context.saveLogged()
             })
         }
+        let references = self.references
+        if !references.isEmpty || !project.reference.isEmpty {
+            entries.append(.head(id: "project.reference", label: appearance.text("stash.project.reference")))
+            entries += references.map { reference in
+                .row(MenuItem(id: "project.reference." + reference.id, label: Text(verbatim: reference.label),
+                              check: project.reference == reference.id ? appearance.text("stash.menu.check") : nil) { refer(to: reference.id) })
+            }
+            if !project.reference.isEmpty {
+                entries.append(.row(MenuItem(id: "project.reference.none", label: appearance.text("stash.project.referenceNone")) { refer(to: "") }))
+            }
+        }
         entries += [
             .separator(id: "project.edit"),
             .row(MenuItem(id: "project.rename", label: appearance.text("stash.project.rename")) { editing = .name }),
@@ -174,6 +188,12 @@ struct ProjectView: View {
         if short > 0 { parts.append("es fehlen \(StashText.grouped(short)) \(item?.unit ?? "")") }
         else if let item, line.state == .need { parts.append("frei \(ProjectEngine.free(item, in: allLines))") }
         return parts.joined(separator: " · ")
+    }
+
+    private func refer(to id: String) {
+        app.trace("project.reference")
+        project.reference = id
+        context.saveLogged()
     }
 
     private func run(_ id: String, _ block: () throws -> Void) {

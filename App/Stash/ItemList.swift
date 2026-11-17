@@ -10,13 +10,14 @@ struct ItemList: View {
     @State private var window = SheetValues.listWindow
 
     var body: some View {
+        let order = items.map(\.position)
         RowsOrTiles(items: items, layout: .rows,
                     window: RowsWindow(shown: window, rowEstimate: Tokens.Size.itemRowEstimate, tileEstimate: Tokens.Size.mediaTileEstimate) {
                         window += SheetValues.listWindowStep
                     }) { item in
-            ItemRow(item: item)
+            ItemRow(item: item, order: order)
         } tile: { item in
-            ItemRow(item: item)
+            ItemRow(item: item, order: order)
         }
         .onChange(of: app.selectedPosition) { _, _ in keepSelectionInWindow() }
     }
