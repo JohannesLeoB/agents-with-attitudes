@@ -159,7 +159,7 @@ struct MiddleLane: View {
 
     private func setStatus(_ status: ItemStatus) {
         app.trace("picked.status")
-        let before = picked.map { ($0, $0.statusRaw) }
+        let before = picked.filter { ItemStore.accepts($0, status) }.map { ($0, $0.statusRaw) }
         for (item, _) in before { item.status = status }
         context.saveLogged()
         app.notify(appearance.format("stash.picked.statusDone", Format.number(before.count), status.title)) { [context] in

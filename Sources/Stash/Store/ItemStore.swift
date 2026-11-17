@@ -99,13 +99,17 @@ public enum ItemStore {
 
     public static func setStatus(_ item: Item, to status: ItemStatus, context: ModelContext, app: AppState) {
         app.trace("item.status", code: status.rawValue)
-        if status == .active, item.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        guard accepts(item, status) else {
             app.fail(StashError.invalid("Ein aktiver Artikel braucht eine Bezeichnung."), title: "Status nicht geändert")
             return
         }
         item.status = status
         context.saveLogged()
         app.notify("Pos \(item.position): \(status.title)")
+    }
+
+    public static func accepts(_ item: Item, _ status: ItemStatus) -> Bool {
+        status != .active || !item.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     public static func lookup(_ code: String, in items: [Item]) -> Item? {
