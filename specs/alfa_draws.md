@@ -8,7 +8,7 @@ Aus einem Raum wird ein Entwurf und aus dem Entwurf alles, was andere brauchen: 
 
 ## Was dazugehört
 
-Fünf Editoren, zusammengefasst nach dem, was sich ähnelt:
+Fünf Editoren, zusammengefasst nach dem, was sich ähnelt. Grobe Orientierung: Zeichnen denkt wie Illustrator, Plan und Moodboard wie InDesign, der Konfigurator wie CAD.
 - **Zeichnen:** Aufmaß und Skizze in einem. Foto oder Plan als Unterlage, darauf Maße, Symbole, Linien und Ebenen. Ergebnis ist ein Aufmaß-Plan mit Plankopf.
 - **Konfigurator:** je Projekt Fassungen, Zonen, Segmente und Material, Ansicht und 3D. Dazu eine Preisspanne aus Katalog und Preiswissen.
 - **Plan:** Blatt mit Plankopf; der Planvergleich ist ein Modus davon, zwei Fassungen übereinander.
