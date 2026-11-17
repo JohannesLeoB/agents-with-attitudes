@@ -78,9 +78,9 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_plans | unklar | – | – | Idee |
 | alfa_anything | Ablage für Material, kein Auftrag | – | Zweig `alfa_anything` | läuft |
 | alfa_pluto | iOS-Auskopplung | – | Pakete ohne AppKit; `Package.swift` nennt iOS | Idee |
-| alfa_earth | Ordner des Nutzers für seine Dateien: Eingang, Kassetten, Projekte, Vorlagen, Ausgang. Im Finder sichtbar, ohne Cloud | „Dateiordner“ | Lesezeichen über `FolderAccess` | Idee · [Spec](specs/alfa_earth.md) |
+| alfa_earth | Dateiordner für die Dateien von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang. Im Finder sichtbar; keine eigene Ansicht | „Dateiordner“ | Lesezeichen über `FolderAccess` | Idee · [Spec](specs/alfa_earth.md) |
 | alfa_can_inventory | Fähigkeit Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen. Kommt aus einem Pack | – | – | Idee · [Spec](specs/pack.md) |
-| alfa_alcatraz | der Bereich der App im Schlüsselbund von macOS für Schlüssel, Zugänge und Firmenschlüssel, dazu die Karte, die ihn zeigt. Kein eigener Tresor | „Schlüssel-Inventar“ (soll „alfa_alcatraz“) | `KeychainPort`, `KeychainStore` | läuft (Schlüsselbund), Idee (Karte) · [Spec](specs/alfa_alcatraz.md) |
+| alfa_alcatraz | eine Datei `.lic`: Schlüssel, Zugänge und Lizenz; die App legt sie in ihren Bereich im Schlüsselbund von macOS. Keine eigene Ansicht, kein eigener Tresor | „Schlüssel-Inventar“ (soll „alfa_alcatraz“) | `KeychainPort`, `KeychainStore` | läuft (Schlüsselbund), Idee (Karte) · [Spec](specs/alfa_alcatraz.md) |
 | alfa_os als Stecker | die App bietet ihre Datensätze, Kassetten und Packs als MCP-Server an, damit Claude-Werkzeuge mit ihnen arbeiten | – | – | Idee |
 
 ## Dinge in der App

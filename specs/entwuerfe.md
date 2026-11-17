@@ -50,11 +50,8 @@ Welcher Entwurf für welchen Bereich gilt, und was noch keinen hat. Bauteile ohn
 - **Aktuell:** [ALFA Assistent](https://claude.ai/artifact/NwyMBkyVo2irHn61X21HoG), 11.11., ein klickbarer Prototyp mit Verläufen, Chat, Kontext-Stapel, Dateien, Quellen, Regeln und Verbrauch. Dazu CHEF 2910 Editoren, 17.11., Seite „Assistent v2“.
 - **Älter:** Assistent Stufen (07.11.), Assistent Richtungen (03.11.), awa_bogen · Hüllen-Baukasten und Assist (13.11., Notiz).
 
-## alfa_earth
-Kein Artifact.
-
-## alfa_alcatraz
-Kein Artifact.
+## alfa_earth und alfa_alcatraz
+Brauchen keine eigene Ansicht: alfa_earth sind Dateiordner wie die Projektordner, alfa_alcatraz ist eine Datei `.lic`.
 
 ## Anderes (nicht alfa_os)
 Hier liegen eigene Werkzeuge und Material ohne alfa_os-Ansicht:
@@ -68,7 +65,6 @@ Hier liegen eigene Werkzeuge und Material ohne alfa_os-Ansicht:
 Zu Möbeln oder Leuchten gibt es kein Artifact.
 
 ## Ansichten ohne aktuelles Artifact
-- **alfa_earth** und **alfa_alcatraz**: gar nichts.
 - **alfa_draws**: keine gezeichnete Ansicht. Der Bereichs-Canvas ist leer, der Creative-Entwurf nur zugeordnet.
 - **Heute-Board und Widgets**: nur DATAN-Altmaterial und eine Notiz (Kantinen-Widget).
 - **Globale Suche**: nur DATAN-Altmaterial.
