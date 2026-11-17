@@ -496,6 +496,7 @@
     --count-mentionChipsInRow: 3;
     --count-mentionSuggestions: 8;
     --count-blobShakes: 3;
+    --count-stepTopics: 3;
     --count-projectFilesMax: 8;
     --count-chatDocumentByteLimit: 20000000;
     --count-chatTextCharacterLimit: 120000;

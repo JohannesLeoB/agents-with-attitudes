@@ -104,6 +104,48 @@ struct AssistantActivity: View {
     }
 }
 
+struct AssistantSteps: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
+    let steps: [TurnStep]
+    let running: Bool
+    @State private var open = false
+
+    private var summary: String {
+        let failed = steps.filter(\.failed).count
+        var parts = [appearance.count(running ? "shell.assistantSteps.running" : "shell.assistantSteps.done", steps.count)]
+        if failed > 0 { parts.append(appearance.count("shell.assistantSteps.failed", failed)) }
+        let topics = StepEngine.topics(steps)
+        if !topics.isEmpty {
+            let shown = topics.prefix(Tokens.Count.stepTopics).joined(separator: ", ")
+            parts.append(topics.count > Tokens.Count.stepTopics ? shown + " \u{2026}" : shown)
+        }
+        return parts.joined(separator: " \u{00B7} ")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
+            Disclosure(open: open, help: appearance.string(open ? "shell.assistantSteps.hide" : "shell.assistantSteps.show")) {
+                Text(verbatim: summary)
+                    .typeStyle(Tokens.TextStyle.caption)
+                    .foregroundStyle(appearance.color(steps.contains(where: \.failed) ? surface.ink.primary : surface.ink.tertiary))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            } action: {
+                open.toggle()
+            }
+            if open {
+                VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
+                    ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
+                        AssistantActivity(label: step.label, failed: step.failed)
+                    }
+                }
+            }
+        }
+        .animation(appearance.ease(Tokens.Duration.chevron), value: open)
+    }
+}
+
 struct AssistantSources: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.assistantSurface) private var surface
@@ -351,8 +393,11 @@ struct AssistantMessage: View {
 
     private var blocks: some View {
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
-            ForEach(Array(turn.blocks.enumerated()), id: \.offset) { _, block in
-                piece(block)
+            ForEach(Array(StepEngine.pieces(turn.blocks).enumerated()), id: \.offset) { _, part in
+                switch part {
+                case .steps(let steps): AssistantSteps(steps: steps, running: turn.kind == .streaming)
+                case .block(let block): piece(block)
+                }
             }
         }
         .padding(.vertical, user ? CGFloat(Tokens.Spacing.step8) : 0)

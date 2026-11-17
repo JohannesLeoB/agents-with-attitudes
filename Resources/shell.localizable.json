@@ -177,6 +177,44 @@
    "de": "Denkt nach …",
    "en": "Thinking …"
   },
+  "shell.assistantSteps.done": {
+   "de": {
+    "one": "%lld Schritt erledigt",
+    "other": "%lld Schritte erledigt"
+   },
+   "en": {
+    "one": "%lld step done",
+    "other": "%lld steps done"
+   }
+  },
+  "shell.assistantSteps.running": {
+   "de": {
+    "one": "%lld Schritt",
+    "other": "%lld Schritte"
+   },
+   "en": {
+    "one": "%lld step",
+    "other": "%lld steps"
+   }
+  },
+  "shell.assistantSteps.failed": {
+   "de": {
+    "one": "%lld fehlgeschlagen",
+    "other": "%lld fehlgeschlagen"
+   },
+   "en": {
+    "one": "%lld failed",
+    "other": "%lld failed"
+   }
+  },
+  "shell.assistantSteps.show": {
+   "de": "Schritte zeigen",
+   "en": "Show steps"
+  },
+  "shell.assistantSteps.hide": {
+   "de": "Schritte ausblenden",
+   "en": "Hide steps"
+  },
   "shell.assistantMessage.user": {
    "de": "Deine Nachricht",
    "en": "Your message"
