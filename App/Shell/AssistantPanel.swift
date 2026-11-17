@@ -527,31 +527,14 @@ struct ThinkingOrb: View {
 
 struct StockChangeCard: View {
     @Environment(\.appearance) private var appearance
-    @Environment(\.assistantSurface) private var surface
     let change: StockChange
     let decide: (StockChange, ProposalDecision) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
-            AssistantCard(kindKey: "shell.assistantCard.kind.stock", title: change.title, line: outcome)
-            if change.state == .pending {
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    TextButton(label: appearance.text("shell.assistantCard.confirm"), kind: surface.primary, plate: surface.primaryPlate) {
-                        decide(change, .confirm)
-                    }
-                    TextButton(label: appearance.text("shell.assistantCard.revise"), kind: surface.button) { decide(change, .revise) }
-                    TextButton(label: appearance.text("shell.assistantCard.cancel"), kind: surface.button) { decide(change, .cancel) }
-                }
-            }
-        }
-    }
-
-    private var outcome: String? {
-        switch change.state {
-        case .pending: change.sourceHost.map { appearance.format("shell.assistantCard.stockSource", $0) }
-        case .done: appearance.format("shell.assistantCard.done", change.outcome ?? "")
-        case .cancelled: appearance.string("shell.assistantCard.cancelled")
-        case .failed: appearance.format("shell.assistantCard.failed", change.outcome ?? "")
+        DecisionCard(kindKey: "shell.assistantCard.kind.stock", title: change.title,
+                     pending: change.sourceHost.map { appearance.format("shell.assistantCard.stockSource", $0) }, state: change.state,
+                     outcome: change.outcome, decide: { decide(change, $0) }) {
+            EmptyView()
         }
     }
 }
