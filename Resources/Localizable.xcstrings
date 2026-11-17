@@ -13447,6 +13447,54 @@
         }
       }
     },
+    "draws.library.add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpus ansetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add cabinet"
+          }
+        }
+      }
+    },
+    "draws.library.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Korpusbibliothek: im Stash einen Datensatz mit dem Pack „Küche · Korpusbibliothek“ anlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cabinet library yet: create a Stash dataset with the pack “Küche · Korpusbibliothek”"
+          }
+        }
+      }
+    },
+    "draws.library.meta" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2} mm · {3}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2} mm · {3}"
+          }
+        }
+      }
+    },
     "draws.mail.attached" : {
       "localizations" : {
         "de" : {

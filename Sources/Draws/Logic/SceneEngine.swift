@@ -40,8 +40,8 @@ struct SceneBox {
 }
 
 public enum SceneEngine {
-    public static func drawing(_ zone: Zone, setup: DrawingSetup) -> SceneDrawing? {
-        let boxes = boxes(zone, setup: setup)
+    public static func drawing(_ zone: Zone, setup: DrawingSetup, library: [Cabinet] = []) -> SceneDrawing? {
+        let boxes = boxes(zone, setup: setup, library: library)
         guard !boxes.isEmpty else { return nil }
         let azimuth = setup.look.azimuth * .pi / 180
         let tilt = setup.look.tilt * .pi / 180
@@ -70,51 +70,86 @@ public enum SceneEngine {
         return SceneDrawing(marks: shifted, width: right - left, height: bottom - top)
     }
 
-    static func boxes(_ zone: Zone, setup: DrawingSetup) -> [SceneBox] {
+    static func boxes(_ zone: Zone, setup: DrawingSetup, library: [Cabinet] = []) -> [SceneBox] {
         let segments = zone.parsed
         let heights = setup.elevation
         let rules = setup.carcass
         let depth = Double(heights.depth)
         guard depth > 0, !segments.isEmpty else { return [] }
-        let total = Double(zone.total)
         let plinth = Double(heights.plinth)
         let carcass = Double(heights.carcass)
         let worktop = Double(heights.worktop)
-        let skin = min(max(rules.frontThickness, 0), depth)
         let gap = max(rules.gap, 0)
+        let setback = min(max(rules.plinthSetback, 0), depth)
+        let overhang = max(rules.overhang, 0)
+        var back: [SceneBox] = []
+        var plinths: [SceneBox] = []
         var body: [SceneBox] = []
         var fronts: [SceneBox] = []
+        var tops: [SceneBox] = []
         var inlays: [SceneBox] = []
-        if plinth > 0 {
-            let setback = min(max(rules.plinthSetback, 0), depth)
-            body.append(SceneBox(x: 0, y: setback, z: 0, width: total, depth: depth - setback, height: plinth))
+        var run: (x: Double, width: Double)?
+        func closeRun() {
+            if let open = run, worktop > 0 {
+                tops.append(SceneBox(x: open.x, y: -overhang, z: plinth + carcass, width: open.width, depth: depth + overhang, height: worktop))
+            }
+            run = nil
         }
         var x = 0.0
         for (index, segment) in segments.enumerated() {
             let width = Double(segment.width)
-            if carcass > 0 {
-                body.append(SceneBox(x: x, y: skin, z: plinth, width: width, depth: depth - skin, height: carcass))
+            let cabinet = segment.code.isEmpty ? nil : library.first { $0.code == segment.code }
+            let mount = cabinet?.mount ?? .floor
+            let deep = cabinet?.depth.map(Double.init) ?? depth
+            let high = cabinet?.height.map(Double.init) ?? carcass
+            let skin = min(max(rules.frontThickness, 0), deep)
+            let base: Double
+            let y: Double
+            switch mount {
+            case .floor, .tall:
+                base = plinth
+                y = 0
+                if plinth > 0 { plinths.append(SceneBox(x: x, y: setback, z: 0, width: width, depth: max(deep - setback, 0), height: plinth)) }
+            case .wall:
+                base = rules.wallBottom > 0 ? rules.wallBottom : plinth + carcass + worktop
+                y = depth - deep
+            }
+            if high > 0 {
+                let shell = SceneBox(x: x, y: y + skin, z: base, width: width, depth: max(deep - skin, 0), height: high)
+                if mount == .wall { back.append(shell) } else { body.append(shell) }
+                let own = cabinet.map { Self.bands(of: $0.fronts) } ?? []
+                let chosen = own.isEmpty ? Self.bands(segment, fits: zone.compartments(at: index), rules: rules) : own
                 if skin > 0 {
-                    for band in bands(segment, fits: zone.compartments(at: index), rules: rules) {
-                        let top = plinth + carcass * (1 - band.from)
-                        let bottom = plinth + carcass * (1 - band.to)
-                        fronts.append(SceneBox(x: x + gap / 2, y: 0, z: bottom + gap / 2, width: max(width - gap, 0), depth: skin,
-                                               height: max(top - bottom - gap, 0)))
+                    for band in chosen {
+                        let top = base + high * (1 - band.from)
+                        let bottom = base + high * (1 - band.to)
+                        let panel = SceneBox(x: x + gap / 2, y: y, z: bottom + gap / 2, width: max(width - gap, 0), depth: skin,
+                                             height: max(top - bottom - gap, 0))
+                        if mount == .wall { back.append(panel) } else { fronts.append(panel) }
                     }
                 }
             }
-            if segment.kind == .sink, let sink = rules.sink, worktop > 0, sink.width <= width {
-                inlays.append(SceneBox(x: x + (width - sink.width) / 2, y: sink.fromFront - rules.overhang, z: plinth + carcass,
-                                       width: sink.width, depth: sink.depth, height: worktop, flat: true))
+            if mount == .floor {
+                run = run.map { ($0.x, $0.width + width) } ?? (x, width)
+                if segment.kind == .sink, let sink = rules.sink, worktop > 0, sink.width <= width {
+                    inlays.append(SceneBox(x: x + (width - sink.width) / 2, y: sink.fromFront - overhang, z: plinth + carcass,
+                                           width: sink.width, depth: sink.depth, height: worktop, flat: true))
+                }
+            } else {
+                closeRun()
             }
             x += width
         }
-        var boxes = body + fronts
-        if worktop > 0 {
-            let overhang = max(rules.overhang, 0)
-            boxes.append(SceneBox(x: 0, y: -overhang, z: plinth + carcass, width: total, depth: depth + overhang, height: worktop))
+        closeRun()
+        return back + plinths + body + fronts + tops + inlays
+    }
+
+    static func bands(of fronts: [FrontBand]) -> [Band] {
+        var start = 0.0
+        return fronts.compactMap { front in
+            defer { start += front.share }
+            return front.kind == .open ? nil : Band(from: start, to: start + front.share)
         }
-        return boxes + inlays
     }
 
     struct Band {

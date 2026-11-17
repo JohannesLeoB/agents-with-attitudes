@@ -696,6 +696,18 @@
   "settings.draws.projects.sub": {
    "de": "Aus: Draws arbeitet ohne Projekt. An: In Draws ein Projekt suchen oder seinen Ordner wählen.",
    "en": "Off: Draws works without a project. On: search a project in Draws or choose its folder."
+  },
+  "draws.library.add": {
+   "de": "Korpus ansetzen",
+   "en": "Add cabinet"
+  },
+  "draws.library.meta": {
+   "de": "{1} · {2} mm · {3}",
+   "en": "{1} · {2} mm · {3}"
+  },
+  "draws.library.empty": {
+   "de": "Noch keine Korpusbibliothek: im Stash einen Datensatz mit dem Pack „Küche · Korpusbibliothek“ anlegen",
+   "en": "No cabinet library yet: create a Stash dataset with the pack “Küche · Korpusbibliothek”"
   }
  }
 }

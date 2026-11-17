@@ -11,7 +11,7 @@ public enum SegmentParser {
             let letters = String(token.dropFirst(run.count).filter(\.isLetter))
             guard let number = Int(run.filter(\.isNumber)) else { continue }
             if number >= segmentMinimum {
-                segments.append(Segment(width: number, kind: kind(letters), count: letters == "s" ? 1 : 0))
+                segments.append(Segment(width: number, kind: kind(letters), count: letters == "s" ? 1 : 0, code: letters))
             } else if letters == "s", number > 0, let last = segments.indices.last {
                 segments[last].kind = .drawers
                 segments[last].count = number

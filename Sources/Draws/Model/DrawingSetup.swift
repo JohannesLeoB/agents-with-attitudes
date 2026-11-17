@@ -7,17 +7,19 @@ public struct DrawingSetup: Codable, Equatable, Sendable {
     public var elevation: Elevation
     public var look: Look
     public var carcass: CarcassRules
+    public var words: CabinetWords
     public var sheet: SheetTemplate
     public var fileName: String
 
     public init(name: String = "", widths: [Int] = [], materials: [MaterialOption] = [], elevation: Elevation = Elevation(),
-                look: Look = Look(), carcass: CarcassRules = CarcassRules(), sheet: SheetTemplate = SheetTemplate(), fileName: String = "") {
+                look: Look = Look(), carcass: CarcassRules = CarcassRules(), words: CabinetWords = CabinetWords(), sheet: SheetTemplate = SheetTemplate(), fileName: String = "") {
         self.name = name
         self.widths = widths
         self.materials = materials
         self.elevation = elevation
         self.look = look
         self.carcass = carcass
+        self.words = words
         self.sheet = sheet
         self.fileName = fileName
     }
@@ -30,6 +32,7 @@ public struct DrawingSetup: Codable, Equatable, Sendable {
         elevation = try values.decodeIfPresent(Elevation.self, forKey: .elevation) ?? Elevation()
         look = try values.decodeIfPresent(Look.self, forKey: .look) ?? Look()
         carcass = try values.decodeIfPresent(CarcassRules.self, forKey: .carcass) ?? CarcassRules()
+        words = try values.decodeIfPresent(CabinetWords.self, forKey: .words) ?? CabinetWords()
         sheet = try values.decodeIfPresent(SheetTemplate.self, forKey: .sheet) ?? SheetTemplate()
         fileName = try values.decodeIfPresent(String.self, forKey: .fileName) ?? ""
     }

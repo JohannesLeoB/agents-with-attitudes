@@ -31,6 +31,7 @@ public final class DrawsState {
     @ObservationIgnored public var linksProjects: @MainActor () -> Bool = { false }
     @ObservationIgnored public var recentProjectIDs: @MainActor () -> [String] = { [] }
     @ObservationIgnored public var notedProject: @MainActor (String) -> Void = { _ in }
+    @ObservationIgnored public var library: @MainActor () -> [Cabinet] = { [] }
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
@@ -102,7 +103,7 @@ public final class DrawsState {
         return PlanEngine.changes(from: compared, to: current)
     }
 
-    public var planScale: Int? { current.flatMap { PlanEngine.scale($0, setup: setup) } }
+    public var planScale: Int? { current.flatMap { PlanEngine.scale($0, setup: setup, library: library()) } }
 
     public var filedNote: String? { filed?.variant.id == currentID ? filed?.label : nil }
 

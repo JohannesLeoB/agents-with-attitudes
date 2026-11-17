@@ -32,6 +32,16 @@ extension DrawsState {
         }
     }
 
+    public func insertSegment(width: Int, code: String, at index: Int) {
+        guard width > 0 else { return }
+        reshape { groups, fits in
+            let target = min(max(index, 0), groups.count)
+            groups.insert(String(width) + CabinetWords.code(code), at: target)
+            fits.insert([], at: target)
+            return target
+        }
+    }
+
     public func duplicateSegment(at index: Int) {
         reshape { groups, fits in
             guard groups.indices.contains(index) else { return nil }

@@ -22,7 +22,7 @@ struct PlanSheet: View {
     }
 
     var body: some View {
-        let scale = PlanEngine.scale(variant, setup: draws.setup)
+        let scale = PlanEngine.scale(variant, setup: draws.setup, library: draws.library())
         SheetPaper(width: sheet.width * unit, height: sheet.height * unit, margin: sheet.margin * unit, stroke: sheet.thick * unit,
                    lifted: !printed) {
             HStack(alignment: .top, spacing: 0) {
@@ -64,7 +64,7 @@ struct PlanSheet: View {
         let factor = unit / Double(scale)
         let widths = zone.parsed.map { Double($0.width) * factor }
         let title = DrawsText.zone(zone, at: index, appearance) + " · " + appearance.format("draws.plan.scale", PlanEngine.scaleLabel(scale))
-        let scene = SceneEngine.drawing(zone, setup: draws.setup)
+        let scene = SceneEngine.drawing(zone, setup: draws.setup, library: draws.library())
         return HStack(alignment: .top, spacing: CGFloat(gap)) {
             front(zone, title: title, widths: widths, factor: factor)
             if let scene {

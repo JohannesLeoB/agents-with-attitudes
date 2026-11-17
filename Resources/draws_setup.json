@@ -14,9 +14,14 @@
  ],
  "elevation": {"worktop": 40, "carcass": 720, "plinth": 100, "depth": 600},
  "look": {"azimuth": 30, "tilt": 30},
- "carcass": {"frontThickness": 18, "gap": 2, "plinthSetback": 50, "overhang": 20,
+ "carcass": {"frontThickness": 18, "gap": 2, "plinthSetback": 50, "overhang": 20, "wallBottom": 1460,
   "drawers": {"2": [0.4, 0.6], "3": [0.2, 0.3, 0.5], "4": [0.2, 0.2, 0.3, 0.5]},
   "sink": {"width": 500, "depth": 400, "fromFront": 80}},
+ "words": {
+  "pack": "kueche",
+  "columns": {"code": "Kürzel", "fronts": "Fronten", "appliance": "Gerät"},
+  "mounts": {"Unterschrank": "floor", "Eckschrank": "floor", "Gerät": "floor", "Hochschrank": "tall", "Wandschrank": "wall", "Aufsatz": "wall", "Regal": "wall"},
+  "fronts": {"Schub": "drawer", "Schubkasten": "drawer", "Auszug": "drawer", "Tür": "door", "Klappe": "door", "Paar": "door", "offen": "open", "Gerät": "appliance"}},
  "fileName": "<JJMMTT>_<Projekt>_Entwurf<Variante>_<Stufe>.pdf",
  "sheet": {
   "name": "A3 quer mit Spalte",

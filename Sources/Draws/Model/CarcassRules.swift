@@ -5,15 +5,17 @@ public struct CarcassRules: Codable, Equatable, Sendable {
     public var gap: Double
     public var plinthSetback: Double
     public var overhang: Double
+    public var wallBottom: Double
     public var drawers: [String: [Double]]
     public var sink: Inlay?
 
-    public init(frontThickness: Double = 0, gap: Double = 0, plinthSetback: Double = 0, overhang: Double = 0,
+    public init(frontThickness: Double = 0, gap: Double = 0, plinthSetback: Double = 0, overhang: Double = 0, wallBottom: Double = 0,
                 drawers: [String: [Double]] = [:], sink: Inlay? = nil) {
         self.frontThickness = frontThickness
         self.gap = gap
         self.plinthSetback = plinthSetback
         self.overhang = overhang
+        self.wallBottom = wallBottom
         self.drawers = drawers
         self.sink = sink
     }
@@ -24,6 +26,7 @@ public struct CarcassRules: Codable, Equatable, Sendable {
         gap = try values.decodeIfPresent(Double.self, forKey: .gap) ?? 0
         plinthSetback = try values.decodeIfPresent(Double.self, forKey: .plinthSetback) ?? 0
         overhang = try values.decodeIfPresent(Double.self, forKey: .overhang) ?? 0
+        wallBottom = try values.decodeIfPresent(Double.self, forKey: .wallBottom) ?? 0
         drawers = try values.decodeIfPresent([String: [Double]].self, forKey: .drawers) ?? [:]
         sink = try values.decodeIfPresent(Inlay.self, forKey: .sink)
     }

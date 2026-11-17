@@ -12,6 +12,7 @@ struct ConfiguratorCanvas: View {
     @State private var resizing: Resize?
     @State private var moving: Move?
     @FocusState private var focused: Bool
+    @State private var addAnchor = AnchorBox()
 
     struct Resize: Equatable {
         let index: Int
@@ -116,6 +117,11 @@ struct ConfiguratorCanvas: View {
             }
             .frame(height: CGFloat(Tokens.Size.segmentHeight))
             .opacity(draws.isHidden(.base) ? Tokens.Opacity.canvasHidden : 1)
+            .overlay(alignment: .trailing) {
+                SymbolButton(help: appearance.string("draws.library.add"), glyph: .plus) { addAnchor.showMenu(addEntries) }
+                    .background(AnchorMarker(box: addAnchor))
+                    .offset(x: CGFloat(Tokens.Size.symbolSize + Tokens.Spacing.step8))
+            }
             Rectangle()
                 .fill(appearance.color(\.inkSecondary))
                 .frame(height: CGFloat(Tokens.Size.segmentPlinthHeight))
@@ -155,6 +161,31 @@ struct ConfiguratorCanvas: View {
             draws.duplicateSegment(at: draws.selectedSegment)
             return .handled
         }
+    }
+
+    private var addEntries: [MenuEntry] {
+        let place = draws.segments.isEmpty ? 0 : draws.selectedSegment + 1
+        let fallback = draws.selected?.width ?? draws.setup.widths.first ?? 0
+        let cabinets = draws.library()
+        var entries: [MenuEntry] = cabinets.map { cabinet in
+            let width = cabinet.width ?? fallback
+            return .row(MenuItem(id: cabinet.id, label: Text(verbatim: cabinet.name),
+                                 meta: Text(verbatim: appearance.format("draws.library.meta", cabinet.code, Format.number(width), cabinet.library))) {
+                draws.insertSegment(width: width, code: cabinet.code, at: place)
+                focused = true
+            })
+        }
+        if cabinets.isEmpty {
+            entries.append(.row(MenuItem(id: "library.empty", label: appearance.text("draws.library.empty")) {}))
+        }
+        entries.append(.separator(id: "widths"))
+        entries += draws.setup.widths.map { width in
+            .row(MenuItem(id: "width." + String(width), label: Text(verbatim: appearance.format("draws.value.mm", Format.number(width)))) {
+                draws.insertSegment(width: width, code: "", at: place)
+                focused = true
+            })
+        }
+        return entries
     }
 
     private func shown(_ segments: [Segment]) -> [Segment] {

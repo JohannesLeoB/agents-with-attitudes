@@ -138,6 +138,8 @@ final class Assembly {
         draws.linksProjects = { [settings] in settings.drawsProjects }
         draws.recentProjectIDs = { [settings] in settings.drawsRecent }
         draws.notedProject = { [settings] id in settings.noteDrawsProject(id) }
+        let words = draws.setup.words
+        draws.library = { [stash] in DrawsLibrary.cabinets(StashShelf.active ?? stash, words: words) }
         self.draws = draws
         form = ProjectFormState(store: ProjectFormStore(settings: settingStore, preset: Bundle.main.url(forResource: "project_form", withExtension: "json")))
         self.directory = directory

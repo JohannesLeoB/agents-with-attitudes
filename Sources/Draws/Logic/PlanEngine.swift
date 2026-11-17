@@ -57,13 +57,13 @@ public enum PlanEngine {
         return name
     }
 
-    public static func scale(_ variant: Variant, setup: DrawingSetup) -> Int? {
+    public static func scale(_ variant: Variant, setup: DrawingSetup, library: [Cabinet] = []) -> Int? {
         let sheet = setup.sheet
         guard sheet.drawable else { return nil }
         let drawn = variant.zones.filter { !$0.parsed.isEmpty }
         let height = Double(setup.elevation.height)
         let rows = drawn.map { zone in
-            let scene = SceneEngine.drawing(zone, setup: setup)
+            let scene = SceneEngine.drawing(zone, setup: setup, library: library)
             return (width: Double(zone.total) + (scene?.width ?? 0), height: max(height, scene?.height ?? 0), gap: scene == nil ? 0.0 : 1.0)
         }
         return sheet.scales.filter { $0 > 0 }.sorted().first { scale in
