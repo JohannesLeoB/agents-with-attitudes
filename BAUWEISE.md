@@ -6,12 +6,12 @@ Wie hier gebaut wird. Wörter: [GLOSSARY.md](GLOSSARY.md). Prüfregeln für Code
 
 - Eine App für viele Firmen. Das Studio ist der erste Anwender, nicht der einzige.
 - Drei Schichten: Maschine (Code, für alle gleich) · Einstellungen (je Firma) · Pack (Branchenwissen, austauschbar).
-- Stash (im Code: `Dataset`) = angeschlossene Tabelle. Tabellen rein, Tabellenarbeiten, Tabellen raus.
-- Im Hub hat jeder Stecker einen Schaltkasten, in beide Richtungen: herein umformen, zuordnen, absichern, verteilen; hinaus in das Schema des Ziels übersetzen. Vorbelegungen machen den Anfang.
+- Stash (im Code: `StashDataset`) = angeschlossene Tabelle. Tabellen rein, Tabellenarbeiten, Tabellen raus.
+- Vorgesehen: Im Hub bekommt jeder Stecker einen Schaltkasten, in beide Richtungen: herein umformen, zuordnen, absichern, verteilen; hinaus in das Schema des Ziels übersetzen. Vorbelegungen machen den Anfang. Gebaut ist davon die Zuordnung Quelle → Rolle in Stash (`SourceMapping`).
 - Eine Bedeutung braucht nur der Bereich, der mit einer Spalte rechnet oder handelt.
 - Gruppe = benannte Menge von Zeilen, von Hand oder nach Regel. Box, Kategorie, Korb, Projekt sind Gruppen.
 - Vorlage = Struktur, die die App nach außen anlegt (Ordnerbaum, Aufgabenliste, Dokument). Sie ist Einstellung und lässt sich in der App bauen oder aus einem bestehenden Beispiel einlesen.
-- Der Wert entsteht darüber: Assistent und Arbeitsbereiche verbinden mehrere Tabellen zu Angebot, Projekt, Auskunft.
+- Der Wert entsteht darüber: Assistent und Bereiche verbinden mehrere Tabellen zu Angebot, Projekt, Auskunft.
 - Probe: Ergäbe dieses Stück Code für eine Firma mit Teppichen und Seifen Sinn? Wenn nein: Pack oder Einstellungen.
 - Bildschirme: Die App läuft im Fenster und im Vollbild, auf Displays mit und ohne Kerbe, in jeder Skalierung, auf einem oder mehreren Bildschirmen. Abgenommen wird auf einem MacBook Pro 14 Zoll mit Kerbe unter macOS 27, bei 1512 × 982 und bei 1800 × 1169, und an zwei externen 27-Zoll-Displays.
 - Die Zügel der Gestaltung liegen in einer Hand: `Resources/tokens.json` und `Sources/Chrome`. Bereiche gestalten nicht selbst, sie setzen Bauteile zusammen; ein eigenes Farbsystem, eigene Bedienteile oder eigene Maße in einem Bereich gibt es nicht.
@@ -34,6 +34,6 @@ Die Vorsilbe sagt, wovon die Rede ist: `alfa_` ist die App, `awa_` sind die Akte
 - Höchstens drei Wörter.
 - Eine Tätigkeit, die kein Bereich ist, ist immer ein `alfa_can_…`, auch Finden.
 - Ein Name gilt, wenn er im [Glossar](GLOSSARY.md) steht.
-- Diese Namen sind Etiketten für Bereiche, Akteure, Issues und Labels. Im Code kommen sie nicht vor. Dort heißen Module und Typen englisch, ohne Vorsilbe, nach dem, was sie tun; die Zeile „Code“ je Bereich führt vom Etikett zum Ordner.
+- Diese Namen sind Etiketten für Bereiche, Akteure, Issues und Labels. Im Code kommen sie nicht vor. Dort heißen Module und Typen englisch, ohne Vorsilbe, nach dem, was sie tun; die Spalte „heißt im Code“ im Glossar unter „App und Bereiche“ führt vom Etikett zum Ordner.
 
 Wer an welcher Stelle baut und was er liest: [AGENTS.md](AGENTS.md).

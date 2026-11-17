@@ -19,8 +19,8 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 2. **Groß schneiden.** Eine Scheibe ist etwas, das der Bauherr sehen und benutzen kann, nicht ein Zwischenschritt.
    Was sich einstellen lässt, ist zuerst ein Parameter: ein Wert in den Einstellungen, kein eigenes Gebäude. Erst wenn das nicht trägt, mehr.
 3. **Bauen auf `main`**, Commit für Commit. Jede Datei vor dem Ändern ganz lesen.
-4. **Prüfen:** Es baut (`swift build`, `xcodebuild`), `python3 -I utils/check.py` meldet keinen neuen Befund, und der Bauherr sieht hin. Nach einer fremden Scheibe eine Durchsicht aus mehreren Blickwinkeln mit Gegenprobe.
-5. **Ausliefern:** Vor jedem Bau den Eintrag für die neue Nummer oben in `Resources/release_notes.json` setzen: was der Bauherr sieht und wo. Dann `bash utils/release_dmg.sh` (signierte DMG) oder `bash utils/build_app.sh` (Bau), danach `git push origin main`.
+4. **Bauen und prüfen:** Vor jedem Bau den Eintrag für die neue Nummer oben in `Resources/release_notes.json` setzen: was der Bauherr sieht und wo. Dann `bash utils/build_app.sh` (App nach `dist`) oder `bash utils/release_dmg.sh` (signierte DMG). `python3 -I utils/check.py` meldet keinen neuen Befund, und der Bauherr sieht hin. Nach einer fremden Scheibe eine Durchsicht aus mehreren Blickwinkeln mit Gegenprobe.
+5. **Hochladen:** Nach jeder fertigen Scheibe `git push origin main`.
 6. **Berichten** in zwei Hälften: „Was du siehst“ und „Was nur im Code zählt“.
 
 ## Tests
@@ -30,8 +30,8 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 
 ## Offene Enden
 
-- Jetzt zu bauen: bauen. Später lohnend: vormerken, nicht berichten.
-- Gehört woanders hin: an seinen Platz legen (Spec unter „Offen“, Glossar unter „Doppelt oder strittig“, Canvas, Rechtsthema).
+- Jetzt zu bauen: bauen. Später lohnend: in die passende Spec unter „Offen“, nicht berichten.
+- Gehört woanders hin: an seinen Platz legen (Spec unter „Offen“, Glossar unter „Doppelt oder strittig“, Canvas).
 - Dem Bauherrn nur vorlegen, was er entscheiden muss, mit dem Zeitpunkt, an dem es relevant wird.
 
 ## Schreiben

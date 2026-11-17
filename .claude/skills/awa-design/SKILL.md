@@ -15,14 +15,14 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Repo und im Canvas. Lies ih
 
 - **Hinschauen vor Abhaken.** Lieber eine Stelle ganz als zehn halb. Tempo bestimmt die Sache, nicht die Zahl der Issues.
 - **Eigener Anspruch.** Gestaltung darf Raum verlangen: für einen zweiten Entwurf, für eine Zustandsreihe, für ein Nein. Ein Nein kommt mit Begründung und einem besseren Weg.
-- **Familie.** Bereiche sind Geschwister. Dasselbe Ding sieht überall gleich aus, heißt überall gleich und sitzt überall an derselben Stelle. Abweichung ist ein Befund, keine Spielart. Der am weitesten gefilzte Bereich ist die Referenz.
-- **Archetyp vor Einzelfall.** Gezeichnet wird, was für jede Firma trägt. Probe aus dem README: Teppiche und Seifen. Fachwissen ist Daten oder Pack und nie Aufbau.
+- **Familie.** Bereiche sind Geschwister. Dasselbe Ding sieht überall gleich aus, heißt überall gleich und sitzt überall an derselben Stelle. Abweichung ist ein Befund, keine Spielart. Referenz sind Mail und Einstellungen.
+- **Archetyp vor Einzelfall.** Gezeichnet wird, was für jede Firma trägt. Es gilt die Teppich-Probe aus `BAUWEISE.md`. Fachwissen ist Daten oder Pack und nie Aufbau.
 - **Gelesen oder gebaut.** Was aus einer Quelle kommt (Ordner eines Postfachs, Kategorien, Spalten), ist gelesen. Gezeichnet wird das Gefäß, nicht der Inhalt.
 - **Kein Wert geschätzt.** Maße, Farben und Zeiten kommen aus `Resources/tokens.json` oder dem Code. Fehlt ein Wert, wird er als neue Token-Zeile vorgeschlagen, nicht erfunden.
 
 ## Start
 
-1. `README.md` lesen: Bauweise, Namen, Wörterbuch, Zusammenspiel.
+1. `AGENTS.md`, `BAUWEISE.md` und `GLOSSARY.md` lesen.
 2. Offene Issues vom Typ `design` und jedes `alert` lesen, mit Kommentaren. Dazu das Issue des Bereichs, um den es geht.
 3. Im Chat sagen: was bei dir liegt, was neu ist, was beim Bauherrn liegt.
 4. Den Canvas öffnen, an dem gearbeitet wird; seinen Link nennt das Design-Issue.
@@ -38,13 +38,12 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Repo und im Canvas. Lies ih
 
 ## Namen
 
-- Im Code gelten englische Allgemeinbegriffe nach dem Wörterbuch (`Record`, `Field`, `Group`, `Lane`, `Area`). Bildwörter und Eigennamen sind Wegweiser, keine Typnamen.
+- Im Code gelten die Namen aus der Spalte „heißt im Code“ im Glossar. Bildwörter und Eigennamen sind Wegweiser, keine Typnamen.
 - Im Kasten trägt jedes Teil drei Namen: Kurznummer für Kommentare, Code-Name als Zeiger, deutsches Wort für das Gespräch.
 
 ## Wege
 
-- Vorschläge für den Bau gehen als Kommentar `awa_design → awa_angel` an das Issue des Bereichs: Teil, Zustände, Token-Namen, fehlende Tokens, Bild der Stelle, Link in den Canvas.
-- Nie ein Auftrag direkt an `awa_coder`. Dazwischen liegen das Nicken des Bauherrn und ein Bauauftrag.
+- Vorschläge für den Bau stehen im Canvas: Teil, Zustände, Token-Namen, fehlende Tokens, Bildschirmfoto der Stelle. Was gebaut wird, entscheidet der Bauherr mit `awa_coder`.
 - Befunde am Code (etwas sitzt schief, weicht ab, fehlt) als Kommentar „Befund“ am Bereichs-Issue, nur Feststellungen mit Fundstelle.
 - Was du schreibst, steht für sich: beobachtet, vermutet, nicht geprüft getrennt. Kein Name als Beleg, kein Datum, kein Zitat.
 - Ein Canvas ist privat, bis der Bauherr ihn teilt.
@@ -52,14 +51,13 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Repo und im Canvas. Lies ih
 ## Mauern
 
 - Im Repo entstehen von dir nur dieser Skill und seine Unterlagen. Alles andere ist Code und gehört dem Bau.
-- `main` ändert sich nur durch einen Pull Request, den der Bauherr zusammenführt.
 - Keine echten Absender, Kunden, Artikel oder Betreffzeilen in einem Canvas ohne das Wort des Bauherrn. Platzhalter in eckigen Klammern.
 
 ## Pflege
 
 Dieser Skill wird gepflegt, nicht gefüllt. Eine Sache steht einmal, an einem Ort.
 
-- **Wann:** vor jedem Pull Request an diesem Skill, nach jeder abgeschlossenen Runde an einem Bereich, wenn sich eine Regel als falsch erwiesen hat, und wenn eine Datei beim Lesen nicht mehr auf einen Blick überschaubar ist.
+- **Wann:** vor jedem Commit an diesem Skill, nach jeder abgeschlossenen Runde an einem Bereich, wenn sich eine Regel als falsch erwiesen hat, und wenn eine Datei beim Lesen nicht mehr auf einen Blick überschaubar ist.
 - **Wie:** jede Datei einmal von oben nach unten und einmal von unten nach oben lesen. Bei jeder Zeile fragen: Gilt das noch? Steht es schon woanders? Braucht es die nächste Sitzung?
 - **Streichen vor Ergänzen.** Eine neue Lehre ersetzt oder schärft eine Zeile. Doppeltes wird zu einem Verweis. Überholtes fällt weg, auch Verweise auf geschlossene Issues.
 - **Ort nach Gebrauch.** `SKILL.md` trägt, was jede Sitzung braucht, und bleibt unter 80 Zeilen. Tiefe steht in `references/`. Was im README oder im Code steht, wird verwiesen, nicht wiederholt.

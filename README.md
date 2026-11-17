@@ -19,9 +19,11 @@ alfa_os ist eine Mac-App für Firmen, die mit Mails, Tabellen, Projekten und Ent
 ## Bauen und prüfen
 
 ```
-swift test                                  Tests
+swift build                                 Pakete
+xcodegen generate && xcodebuild             App
 python3 -I utils/check.py                   Prüfregeln
 bash utils/build_app.sh                     App nach dist/, Nummer = höchste + 1
+bash utils/release_dmg.sh                   signierte DMG
 python3 -I utils/generate_tokens.py         nach Änderungen an Resources/tokens.json
 python3 -I utils/merge_strings.py           nach neuen Texten in Resources/*.localizable.json
 ```
@@ -30,18 +32,16 @@ python3 -I utils/merge_strings.py           nach neuen Texten in Resources/*.loc
 
 | Bereich | worum es geht | Vorschau | Haustür |
 |---|---|---|---|
-| alfa_os | shell, global UI Design, alfa_assists | [CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS) · [Bau-Canvas](https://claude.ai/artifact/SAQmSJkEtr4E1EcNEChavt) · [Blob](https://claude.ai/artifact/XYJUbjKdm6VyPXmhTy9Cz3) · [alfa_os live](https://claude.ai/artifact/DaYYzxuZNtddT3kNB3cti9) | [#16](https://github.com/JohannesLeoB/agents-with-attitudes/issues/16) · [#13 awa_design, ui](https://github.com/JohannesLeoB/agents-with-attitudes/issues/13) |
+| alfa_os | Hülle, Hub, Einstellungen, gemeinsame Bauteile | [CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS) · [Bau-Canvas](https://claude.ai/artifact/SAQmSJkEtr4E1EcNEChavt) · [Blob](https://claude.ai/artifact/XYJUbjKdm6VyPXmhTy9Cz3) · [alfa_os live](https://claude.ai/artifact/DaYYzxuZNtddT3kNB3cti9) | [#16](https://github.com/JohannesLeoB/agents-with-attitudes/issues/16) |
 | alfa_mails | full onboard multi account mail client, built in ai alfa_assists | [Bau-Canvas](https://claude.ai/artifact/SAQmSJkEtr4E1EcNEChavt) · [Mail Richtungen](https://claude.ai/artifact/4yYi9Db2DnHCiDd4cmLcku) | [#17](https://github.com/JohannesLeoB/agents-with-attitudes/issues/17) |
-| alfa_works | all things work, projects, projectmanagement, projectfolders, tasks, assignments, tickets, fully integrated Connectors to e.g. Slack, ClickUp, Asana, Monday.com, file | [Projekte, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS) | [#25](https://github.com/JohannesLeoB/agents-with-attitudes/issues/25) |
+| alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist ein Bündel; Stecker tragen bei, was zu ihm gehört. Stecker gibt es für ClickUp und Ordner; Slack, Asana, Monday.com sind Idee. | [Projekte, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS) | [#25](https://github.com/JohannesLeoB/agents-with-attitudes/issues/25) |
 | alfa_draws | kreativbereich, design-tools in ansichtsbereichen mit verschiedenen funktionsbereichen: editoren, configuratoren, moodboard, skizzen, aufmaß in fotos, pläne zeichnen, pdf ausgaben, renderings | [alfa_draws · Bereich](https://claude.ai/artifact/UiMqrpA8yr6tcENkM1j9m5) (leer) | [#11](https://github.com/JohannesLeoB/agents-with-attitudes/issues/11) |
 | alfa_stash | angeschlossene Tabellen, erstes Beispiel DIY-Lager | [DIY Stash · Ansichtsbereich 1:1](https://claude.ai/artifact/F2XGd2kghfbMrRTsv6FdPc) · [DIY Stash 1:1](https://claude.ai/artifact/YXPU6H68QHSL3TEiV1JkEL) | [#18](https://github.com/JohannesLeoB/agents-with-attitudes/issues/18) |
 | alfa_assists | Assistent in der App; `alfa_can_estimate` | [ALFA Assistent](https://claude.ai/artifact/NwyMBkyVo2irHn61X21HoG) · [Assistent v2, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS) | [#19](https://github.com/JohannesLeoB/agents-with-attitudes/issues/19) · [#22](https://github.com/JohannesLeoB/agents-with-attitudes/issues/22) |
 | alfa_data, alfa_sells, alfa_team, alfa_plans | noch offen | – | – |
 
-Wo ein Bereich im Code liegt, steht im [Glossar](GLOSSARY.md#app-und-bereiche).
+Wo ein Bereich im Code liegt, steht im [Glossar](GLOSSARY.md#app-und-bereiche). Bereiche ohne eigene Ansicht (alfa_earth, alfa_alcatraz, alfa_pluto) stehen nur dort.
 
 ## alfa_anything
 
-Zweig `alfa_anything`: Ablage von Johannes zum Herantragen von eigenem Material. Was dort liegt, ist Material, kein Auftrag. Im Ordner `fundus` liegen ältere Stände als Fundstelle: `alfa-os-stash`, `DIYStash`, `stash-design`, `stash-db`.
-
-skills: awa_asks – asks agents for concepts, reports, plans, evaluation, and strategies → [#12 awa_asks](https://github.com/JohannesLeoB/agents-with-attitudes/issues/12)
+Zweig `alfa_anything`: Ablage des Bauherrn zum Herantragen von eigenem Material. Was dort liegt, ist Material, kein Auftrag. Im Ordner `fundus` liegen ältere Stände als Fundstelle: `alfa-os-stash`, `DIYStash`, `stash-design`, `stash-db`.
