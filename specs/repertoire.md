@@ -10,6 +10,8 @@ Im Repertoire angemeldet, aber frei gesetzt:
 
 Aus dem Entwurf [alfa_draws · Bereich](https://claude.ai/artifact/UiMqrpA8yr6tcENkM1j9m5) sind im Repertoire angemeldet: Segment (`SegmentTile`), Stufen-Chip (`StageChip`), Preisband (`PriceBand`), Canvas (`DotCanvas`), Plankopf (`TitleBlock`), Blatt (`SheetPaper`). Noch nicht im Repertoire: Material-Slot, Unterlage.
 
+Aus dem Leitentwurf, Seite ALFA Assistent v2, sind im Repertoire angemeldet: Arbeitspille (`AgentPill`) und schimmernder Text (`TextShimmer`).
+
 Nur in einer Ansicht gebaut, noch nicht als Bauteil:
 - Einstellungs-Karten für Bereich, Datensatz und Pack (`AreaCard`, `DatasetCard`, `PackCard`).
 - Quellprofil-Blatt: Spalte, Sicherheitspunkt, Rolle (`SourceProfileEditor`).

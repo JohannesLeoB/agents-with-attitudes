@@ -199,6 +199,10 @@ public enum Tokens {
         public static let segmentFieldWidth = 460.0
         public static let inspectorLabelWidth = 96.0
         public static let priceBandHeight = 8.0
+        public static let agentPillHeight = 24.0
+        public static let agentPillWidth = 56.0
+        public static let agentPillDot = 12.0
+        public static let agentPillBlur = 3.0
     }
     public enum Spacing {
         public static let step2 = 2.0
@@ -306,6 +310,8 @@ public enum Tokens {
         public static let glassDelay = 0.04
         public static let springLoad = 0.7
         public static let edgeScrollTick = 0.016
+        public static let agentPillLoop = 3.2
+        public static let textShimmer = 2.0
     }
     public enum Easing {
         public static let standard = CubicBezier(x1: 0.2, y1: 0.8, x2: 0.2, y2: 1.0)
@@ -455,6 +461,9 @@ public enum Tokens {
         public static let planChainLine = 0.62
         public static let planTick = 0.22
         public static let planStampTracking = 0.08
+        public static let agentPillTravel = 0.35
+        public static let agentPillSwell = 1.2
+        public static let textShimmerBand = 0.3
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)

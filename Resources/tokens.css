@@ -200,6 +200,10 @@
     --size-segmentFieldWidth: 460px;
     --size-inspectorLabelWidth: 96px;
     --size-priceBandHeight: 8px;
+    --size-agentPillHeight: 24px;
+    --size-agentPillWidth: 56px;
+    --size-agentPillDot: 12px;
+    --size-agentPillBlur: 3px;
     --radius-lane: 20px;
     --radius-blob: 20px;
     --radius-contextMenu: 16px;
@@ -366,6 +370,8 @@
     --motion-duration-glassDelay: 40ms;
     --motion-duration-springLoad: 700ms;
     --motion-duration-edgeScrollTick: 16ms;
+    --motion-duration-agentPillLoop: 3200ms;
+    --motion-duration-textShimmer: 2000ms;
     --motion-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1.0);
     --motion-easing-blobFlight: cubic-bezier(0.2, 1.15, 0.3, 1.0);
     --motion-easing-stack: cubic-bezier(0.22, 1.08, 0.36, 1.0);
@@ -526,6 +532,9 @@
     --ratio-planChainLine: 0.62;
     --ratio-planTick: 0.22;
     --ratio-planStampTracking: 0.08;
+    --ratio-agentPillTravel: 0.35;
+    --ratio-agentPillSwell: 1.2;
+    --ratio-textShimmerBand: 0.3;
     --color-ground: #ffffff;
     --color-line: #e8e8e8;
     --color-lineStrong: #d9d9d9;

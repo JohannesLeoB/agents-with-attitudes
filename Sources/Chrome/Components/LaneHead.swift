@@ -305,6 +305,7 @@ public struct LaneSearch: View {
 public struct HeaderTitle: View {
     @Environment(\.appearance) private var appearance
     let text: Text
+    let detail: Text?
     let count: String?
     let help: Text?
     let menuTitle: Text?
@@ -314,8 +315,10 @@ public struct HeaderTitle: View {
     @State private var anchor = AnchorBox()
     @State private var natural: Double?
 
-    public init(text: Text, count: String? = nil, help: Text? = nil, menuTitle: Text? = nil, menu: (() -> [MenuEntry])? = nil) {
+    public init(text: Text, detail: Text? = nil, count: String? = nil, help: Text? = nil, menuTitle: Text? = nil,
+                menu: (() -> [MenuEntry])? = nil) {
         self.text = text
+        self.detail = detail
         self.count = count
         self.help = help
         self.menuTitle = menuTitle
@@ -346,7 +349,10 @@ public struct HeaderTitle: View {
 
     private var probe: some View {
         HStack(spacing: Raster.gap) {
-            text.designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
+            VStack(alignment: .leading, spacing: 0) {
+                text.designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
+                if let detail { detail.designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1) }
+            }
             if let count { Counter(value: count) }
         }
         .fixedSize()
@@ -358,12 +364,20 @@ public struct HeaderTitle: View {
 
     private var label: some View {
         let lit = menu != nil && (hovering || open)
-        return text
-            .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
-            .lineLimit(1)
-            .truncationMode(.middle)
+        return VStack(alignment: .leading, spacing: 0) {
+            text
+                .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            if let detail {
+                detail
+                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+        }
             .padding(.horizontal, Raster.rowInset)
-            .frame(height: Raster.mark)
+            .frame(minHeight: Raster.mark)
             .background(Capsule().fill(lit ? appearance.color(\.hover) : Color.clear))
             .contentShape(Capsule())
             .padding(.horizontal, -Raster.rowInset)

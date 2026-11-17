@@ -80,6 +80,7 @@ struct PartsSample: Decodable {
     let fileSize: String
     let address: String
     let stage: String
+    let working: String
     let priceFrom: String
     let priceNote: String
     let priceTo: String

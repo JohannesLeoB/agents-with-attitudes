@@ -6,8 +6,8 @@ import SwiftUI
 extension PartsSheet {
     var controlParts: [Part] {
         [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, foldingActions, choiceButton, inputField, valueField, toggleSwitch, segmentedControl,
-         fieldRow, confirmPill, chip, statTile, attachmentChip, disclosure, stageChip, connectionStatus, spinner, toastView, blockNotice, notice,
-         contentPlaceholder]
+         fieldRow, confirmPill, chip, statTile, attachmentChip, disclosure, stageChip, connectionStatus, spinner, agentPill, textShimmer, toastView,
+         blockNotice, notice, contentPlaceholder]
     }
 
     private var mark: Part {
@@ -273,6 +273,26 @@ extension PartsSheet {
             variant("track", ["side": PartsSheet.points(Tokens.Spacing.step12), "track": "lineStrong"]) {
                 Spinner(side: Tokens.Spacing.step12, arc: SheetValues.confirmSpinnerArc, stroke: Tokens.Size.spinnerStroke, track: \.lineStrong)
             }
+        ])
+    }
+
+    private var agentPill: Part {
+        Part(name: "AgentPill", group: "notices", variants: [
+            variant("running", ["label": sample.working]) { AgentPill(label: text(sample.working)) },
+            variant("paused", ["paused": "true"]) { AgentPill(label: text(sample.working), paused: true) },
+            variant("withShimmer", ["text": "TextShimmer"]) {
+                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                    AgentPill(label: text(sample.working))
+                    TextShimmer(text: text(sample.working))
+                }
+            }
+        ])
+    }
+
+    private var textShimmer: Part {
+        Part(name: "TextShimmer", group: "notices", variants: [
+            variant("lane", ["ink": "lane"]) { TextShimmer(text: text(sample.working)) },
+            variant("inverted", ["ink": "inverse"], ground: \.inverse) { TextShimmer(text: text(sample.working), ink: .inverse) }
         ])
     }
 
