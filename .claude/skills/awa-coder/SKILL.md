@@ -24,9 +24,10 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 
 ## Tests
 
-- Nur wo ein Fehler teuer und unsichtbar ist: Daten, Umzug, Schlüssel, Treue der Übertragung (kein Komma, keine Einheit, kein Wert geht verloren, nichts wird überschrieben).
+- Getestet wird nur Fundament: allgemeine Funktionen, auf denen anderes steht, wo ein Fehler teuer und unsichtbar ist (Daten, Umzug, Schlüssel, Treue der Übertragung: kein Komma, keine Einheit, kein Wert geht verloren). Keine Tests für einzelne Szenarien, Sonderfälle oder Sicherungen.
+- Ein Test, der nicht rot werden kann, ist keiner und wird gelöscht.
 - Was man sieht, prüft der Bauherr durch Hinsehen. Keine Tests auf Layout, Texte, Reihenfolgen.
-- Ein echter Aussetzer wird zum Test für genau diesen Aussetzer.
+- Ein echter Aussetzer im Fundament schärft den Test dieses Fundaments, statt einen neuen Einzelfall-Test anzulegen.
 - Fragen zu Verhalten beantwortet ein Schmierzettel im Scratchpad, der danach weggeworfen wird.
 
 ## Offene Enden

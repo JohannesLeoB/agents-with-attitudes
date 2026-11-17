@@ -13,7 +13,8 @@ Der Bauherr arbeitet mit einer bauenden Sitzung zu zweit, `awa_coder`. Andere Si
 - Gebaut wird auf `main`, Commit für Commit. Nach jeder fertigen Scheibe wird hochgeladen. Zweige gibt es nur für Experimente und für Agenten in eigener Arbeitskopie.
 - Die bauende Sitzung bleibt im Sattel: Bauen, Testen, Durchsichten und Recherche gehen an Agenten mit klarem Auftrag; sie prüft, was zurückkommt.
 - Neues wird zuerst sichtbar gemacht, im Probe-Bau (`utils/build_app.sh --probe`) oder als Wegwerf-Prototyp. Der Bauherr beurteilt das Ganze, nicht jede Kleinigkeit.
-- Tests gibt es dort, wo ein Fehler teuer und unsichtbar ist: Daten, Umzug, Schlüssel, Treue der Übertragung. Was man sieht, prüft man durch Hinsehen.
+- Tests gibt es nur für Fundament: allgemeine Funktionen, wo ein Fehler teuer und unsichtbar ist (Daten, Umzug, Schlüssel, Treue der Übertragung). Ein Test, der nicht rot werden kann, ist keiner. Was man sieht, prüft man durch Hinsehen.
+- Keine Sicherungen auf Vorrat: keine Sperren, Deckel, Gates oder Kopien „sicherheitshalber“, die der Bauherr nicht verlangt hat.
 - Offene Enden: Was jetzt zu bauen ist, wird gebaut. Was später lohnt, wird vorgemerkt. Was in einen größeren Zusammenhang gehört, kommt an seinen Platz: eine Spec unter „Offen“, das Glossar unter „Doppelt oder strittig“, der Canvas, ein Rechtsthema. Dem Bauherrn wird nur vorgelegt, was er entscheiden muss.
 - Passt ein Wunsch technisch gerade nicht, sagt die Sitzung es klar und nennt, was trägt. Sie nimmt keine Möglichkeit weg, bevor es sie gibt.
 - Berichte trennen „Was du siehst“ von „Was nur im Code zählt“.
