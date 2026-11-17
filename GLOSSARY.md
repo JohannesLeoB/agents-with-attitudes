@@ -101,7 +101,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Hülle | Fensterrahmen mit Blob und Bahnen | – | `Shell` | läuft |
 | Fensterrahmen, Knöpfe, Bedienteile | Bauteile der Oberfläche | – | `Chrome` | läuft |
 | Baukasten, Tokens | Maße, Farben, Schrift, Bewegung für alle | – | `Resources/tokens.json` → `Tokens`, `Resources/tokens.css` | läuft |
-| Gangart | verspielt bis nüchtern, als Satz von Schaltern; Vorlagen „Verspielt“ und „Nüchtern“, ein einzeln geänderter Schalter heißt „Eigene“ | „Bedienung“ | `Gait`, `GaitPreset`, `GaitEngine` in `Sources/Core` | im Bau · [Spec](specs/gangart.md) |
+| Gangart | ein Schalter in den Einstellungen unter „Darstellung“: verspielt oder nüchtern, gilt für die ganze App | „Gangart“: „Verspielt“, „Nüchtern“ | `Gait` (`playful`, `sober`) in `Sources/Core`, `SettingsState.gait` | im Bau · [Spec](specs/gangart.md) |
 | Insel | Web-Ansicht in der App | – | `WebView` | Prototyp |
 | Einstellungen, plumbing | alles rein und raus | „Einstellungen“ | `Hub` | läuft |
 | Steckdose | Anschluss, noch nicht eingerichtet | „Verbindungen“ | `Offer` | läuft |
@@ -138,7 +138,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Geist | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | – | `ghost…`, `dragGhost` in Tokens | läuft |
 | Ziehen, Ablegen | Kachel auf Ziel ziehen; in den Kacheln schwebt sie im Fenster, Nachbarn rücken nach, Zeilen links nehmen sie an | „… gelegt · Rückgängig“ | `DragModel`, `DragStage`, `DropEngine` | läuft |
 | Eigene Reihenfolge | Reihenfolge von Hand, durch Ziehen der Kacheln | „Eigene Reihenfolge“ | `SortOption.custom`, `customRank`, `CustomOrderEngine` | läuft |
-| Feder | Bewegung ohne Nachschwingen: Antwortzeit und Dämpfung 1, Tempo ruhig, natürlich, flink | – | `motion.spring` in Tokens, `SpringMotion`, `DragTempo` | läuft |
+| Feder | Bewegung ohne Nachschwingen: Antwortzeit und Dämpfung 1, Tempo natürlich (verspielt) oder flink (nüchtern) | – | `motion.spring` in Tokens, `SpringMotion`, `DragTempo` | läuft |
 | Mengen-Schieber | Menge ziehen; ziehen heißt gezählt | – | `ScrubAndRange`, `StockRange` | im Bau |
 | geschätzt ≈ | Menge ohne Zählung | „≈“ | – | im Bau |
 | Abzug | Bildschirmfoto mit Maßen | „Abzug sichern …“ | `WindowSnapshot` | läuft |

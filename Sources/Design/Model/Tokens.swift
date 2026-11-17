@@ -360,7 +360,6 @@ public enum Tokens {
         public static let imageTile = 1.3333
         public static let fieldValueMax = 0.6
         public static let dragTether = 0.3
-        public static let tempoCalm = 1.35
         public static let tempoBrisk = 0.75
     }
     public enum TextStyle {

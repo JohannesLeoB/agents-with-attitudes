@@ -24,7 +24,7 @@ public final class SettingsState {
     public private(set) var imprint: [String: String] = [:]
     public private(set) var mailStore = MailStoreSettings()
     public private(set) var undoSend = UndoSend.standard
-    public private(set) var gaits: [String: Gait] = [:]
+    public private(set) var gait: Gait = .playful
     private(set) var mailboxDisplays: [Inlet.ID: MailboxDisplay] = [:]
     private(set) var mailboxRanges: [Inlet.ID: MailboxRange] = [:]
     private(set) var serverCopies: [Inlet.ID: ServerCopy] = [:]
@@ -85,6 +85,7 @@ public final class SettingsState {
             limit: text(SettingsKey.mailStoreLimit).flatMap(MailStoreLimit.init(rawValue:)) ?? .standard,
             folder: SettingEngine.decoded(stored[SettingsKey.mailStoreFolder], as: Data.self))
         undoSend = text(SettingsKey.undoSend).flatMap(UndoSend.init(rawValue:)) ?? .standard
+        gait = text(SettingsKey.gait).flatMap(Gait.init(rawValue:)) ?? .playful
         for entry in CompanyEntry.allCases { company[entry.rawValue] = text(entry.storageKey) ?? "" }
         for entry in ImprintEntry.allCases { imprint[entry.rawValue] = text(entry.storageKey) ?? "" }
         for key in stored.keys where key.hasPrefix(SettingsKey.mailboxDisplayPrefix) {
@@ -120,11 +121,6 @@ public final class SettingsState {
         for key in stored.keys where key.hasPrefix(SettingsKey.mailboxServerCopyPrefix) {
             if let copy = text(key).flatMap(ServerCopy.init(rawValue:)) {
                 serverCopies[String(key.dropFirst(SettingsKey.mailboxServerCopyPrefix.count))] = copy
-            }
-        }
-        for key in stored.keys where key.hasPrefix(SettingsKey.gaitPrefix) {
-            if let gait = SettingEngine.decoded(stored[key], as: Gait.self) {
-                gaits[String(key.dropFirst(SettingsKey.gaitPrefix.count))] = gait
             }
         }
         for key in stored.keys where key.hasPrefix(SettingsKey.mailboxImagesPrefix) {
@@ -209,13 +205,9 @@ public final class SettingsState {
         save(SettingsKey.mailStoreFolder, value)
     }
 
-    public func gait(_ area: String) -> Gait {
-        gaits[area] ?? .playful
-    }
-
-    public func setGait(_ gait: Gait, for area: String) {
-        gaits[area] = gait
-        save(SettingsKey.gait(area), gait)
+    public func setGait(_ value: Gait) {
+        gait = value
+        save(SettingsKey.gait, value.rawValue)
     }
 
     public func setImprint(_ entry: ImprintEntry, _ text: String) {

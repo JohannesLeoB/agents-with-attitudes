@@ -21584,199 +21584,7 @@
         }
       }
     },
-    "settings.gait.autoLane" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bahn automatisch aufklappen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open lanes automatically"
-          }
-        }
-      }
-    },
-    "settings.gait.blobShake" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blob schütteln"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shake the blob"
-          }
-        }
-      }
-    },
-    "settings.gait.doubleClickStep" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doppelklick einen Schritt nach rechts"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Double-click moves one step right"
-          }
-        }
-      }
-    },
-    "settings.gait.drag" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziehen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dragging"
-          }
-        }
-      }
-    },
-    "settings.gait.drag.sub" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geht in jeder Gangart"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Works in every gait"
-          }
-        }
-      }
-    },
-    "settings.gait.gallery" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Galerie und Covers"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gallery and covers"
-          }
-        }
-      }
-    },
-    "settings.gait.head" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bedienung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Handling"
-          }
-        }
-      }
-    },
-    "settings.gait.motion" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bewegung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Motion"
-          }
-        }
-      }
-    },
-    "settings.gait.motion.brief" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "knapp"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "brief"
-          }
-        }
-      }
-    },
-    "settings.gait.motion.full" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "voll"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "full"
-          }
-        }
-      }
-    },
-    "settings.gait.motion.off" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "aus"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "off"
-          }
-        }
-      }
-    },
-    "settings.gait.note" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Bewegung reduzieren“ im System gilt immer. Heute wirkt das Tempo auf das Ziehen; die übrigen Schalter werden gespeichert und wirken später."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Reduce motion” in the system always applies. Today the tempo affects dragging; the other switches are saved and take effect later."
-          }
-        }
-      }
-    },
-    "settings.gait.preset" : {
+    "settings.gait.label" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21792,23 +21600,7 @@
         }
       }
     },
-    "settings.gait.preset.own" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigene"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom"
-          }
-        }
-      }
-    },
-    "settings.gait.preset.playful" : {
+    "settings.gait.playful" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21824,7 +21616,7 @@
         }
       }
     },
-    "settings.gait.preset.sober" : {
+    "settings.gait.sober" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21836,86 +21628,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sober"
-          }
-        }
-      }
-    },
-    "settings.gait.suggestions" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorschläge des Assistenten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assistant suggestions"
-          }
-        }
-      }
-    },
-    "settings.gait.tempo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tempo"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tempo"
-          }
-        }
-      }
-    },
-    "settings.gait.tempo.brisk" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "flink"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "brisk"
-          }
-        }
-      }
-    },
-    "settings.gait.tempo.calm" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ruhig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "calm"
-          }
-        }
-      }
-    },
-    "settings.gait.tempo.natural" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "natürlich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "natural"
           }
         }
       }
@@ -23766,13 +23478,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erscheinung, Startansicht, App-Sperre"
+            "value" : "Erscheinung, Gangart, Startansicht, App-Sperre"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appearance, start view, app lock"
+            "value" : "Appearance, gait, start view, app lock"
           }
         }
       }

@@ -295,6 +295,17 @@ struct AppearanceCard: View {
                         selection: Binding(get: { state.appearance }, set: { state.setAppearance($0) }))
                 }
             }
+            if narrow {
+                ChoiceRow(
+                    labelKey: "settings.gait.label", current: state.gait, choices: Gait.allCases,
+                    key: Self.key, pick: use)
+            } else {
+                SettingsRow(label: appearance.text("settings.gait.label")) {
+                    SegmentedControl(
+                        options: Gait.allCases.map { SegmentOption(id: $0, label: appearance.text(Self.key($0))) },
+                        selection: Binding(get: { state.gait }, set: use))
+                }
+            }
             SettingsRow(label: appearance.text("settings.appearance.foreign"), line: false) {
                 SettingsValue(text: appearance.text("settings.appearance.foreign.value"))
             }
@@ -309,6 +320,18 @@ struct AppearanceCard: View {
                     labelKey: "settings.lock.after", line: false, current: state.lockDelay, choices: LockDelay.allCases,
                     key: { $0.key }, pick: { state.setLockDelay($0) })
             }
+        }
+    }
+
+    private func use(_ gait: Gait) {
+        state.setGait(gait)
+        session?.areas.use(gait: gait)
+    }
+
+    static func key(_ gait: Gait) -> String {
+        switch gait {
+        case .playful: "settings.gait.playful"
+        case .sober: "settings.gait.sober"
         }
     }
 }

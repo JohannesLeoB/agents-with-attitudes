@@ -88,7 +88,6 @@ struct AreaSection: View {
                     .rowPill()
                 }
             }
-            GaitBlock(state: state, area: id, shelf: shelf)
             BlockHead(key: "settings.datasets.head")
             ForEach(shelf.datasets) { dataset in
                 DatasetBlock(shelf: shelf, dataset: dataset, packs: packs)

@@ -545,6 +545,18 @@
    "de": "Automatisch",
    "en": "Automatic"
   },
+  "settings.gait.label": {
+   "de": "Gangart",
+   "en": "Gait"
+  },
+  "settings.gait.playful": {
+   "de": "Verspielt",
+   "en": "Playful"
+  },
+  "settings.gait.sober": {
+   "de": "Nüchtern",
+   "en": "Sober"
+  },
   "settings.cadence.hour1": {
    "de": "Jede Stunde",
    "en": "Every hour"
@@ -898,8 +910,8 @@
    "en": "Appearance"
   },
   "settings.section.appearance.detail": {
-   "de": "Erscheinung, Startansicht, App-Sperre",
-   "en": "Appearance, start view, app lock"
+   "de": "Erscheinung, Gangart, Startansicht, App-Sperre",
+   "en": "Appearance, gait, start view, app lock"
   },
   "settings.section.companyData": {
    "de": "Firmendaten",
@@ -1088,90 +1100,6 @@
   "settings.area.packs.other": {
    "de": "{1} Packs aktiv",
    "en": "{1} packs on"
-  },
-  "settings.gait.head": {
-   "de": "Bedienung",
-   "en": "Handling"
-  },
-  "settings.gait.preset": {
-   "de": "Gangart",
-   "en": "Gait"
-  },
-  "settings.gait.preset.playful": {
-   "de": "Verspielt",
-   "en": "Playful"
-  },
-  "settings.gait.preset.sober": {
-   "de": "Nüchtern",
-   "en": "Sober"
-  },
-  "settings.gait.preset.own": {
-   "de": "Eigene",
-   "en": "Custom"
-  },
-  "settings.gait.tempo": {
-   "de": "Tempo",
-   "en": "Tempo"
-  },
-  "settings.gait.tempo.calm": {
-   "de": "ruhig",
-   "en": "calm"
-  },
-  "settings.gait.tempo.natural": {
-   "de": "natürlich",
-   "en": "natural"
-  },
-  "settings.gait.tempo.brisk": {
-   "de": "flink",
-   "en": "brisk"
-  },
-  "settings.gait.motion": {
-   "de": "Bewegung",
-   "en": "Motion"
-  },
-  "settings.gait.motion.full": {
-   "de": "voll",
-   "en": "full"
-  },
-  "settings.gait.motion.brief": {
-   "de": "knapp",
-   "en": "brief"
-  },
-  "settings.gait.motion.off": {
-   "de": "aus",
-   "en": "off"
-  },
-  "settings.gait.drag": {
-   "de": "Ziehen",
-   "en": "Dragging"
-  },
-  "settings.gait.drag.sub": {
-   "de": "Geht in jeder Gangart",
-   "en": "Works in every gait"
-  },
-  "settings.gait.autoLane": {
-   "de": "Bahn automatisch aufklappen",
-   "en": "Open lanes automatically"
-  },
-  "settings.gait.doubleClickStep": {
-   "de": "Doppelklick einen Schritt nach rechts",
-   "en": "Double-click moves one step right"
-  },
-  "settings.gait.blobShake": {
-   "de": "Blob schütteln",
-   "en": "Shake the blob"
-  },
-  "settings.gait.gallery": {
-   "de": "Galerie und Covers",
-   "en": "Gallery and covers"
-  },
-  "settings.gait.suggestions": {
-   "de": "Vorschläge des Assistenten",
-   "en": "Assistant suggestions"
-  },
-  "settings.gait.note": {
-   "de": "„Bewegung reduzieren“ im System gilt immer. Heute wirkt das Tempo auf das Ziehen; die übrigen Schalter werden gespeichert und wirken später.",
-   "en": "“Reduce motion” in the system always applies. Today the tempo affects dragging; the other switches are saved and take effect later."
   },
   "settings.packs.head": {
    "de": "Packs",

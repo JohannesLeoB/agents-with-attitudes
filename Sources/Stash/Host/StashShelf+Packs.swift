@@ -132,7 +132,7 @@ extension StashShelf {
         let checks = checks(for: current).map { $0.reading(image: image) }
         if host.app.checks != checks { host.app.checks = checks }
         if host.app.gait != gait { host.app.gait = gait }
-        host.app.stage.tempo = DragTempo(gait.tempo)
+        host.app.stage.tempo = DragTempo(gait)
     }
 
     func update(_ id: String, _ change: (inout StashDataset) -> Void) {
