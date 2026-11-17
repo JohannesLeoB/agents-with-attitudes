@@ -144,6 +144,10 @@ public final class MediaFolderState {
 
     public func fields(of id: String) -> MediaFields { fields[id] ?? .empty }
 
+    public func find(_ text: String, limit: Int) -> [MediaFile] {
+        Array(MediaListEngine.shown(files, query: MediaQuery(text: text), fields: fields).prefix(limit))
+    }
+
     public func change(_ id: String, to next: MediaFields) {
         let old = fields(of: id)
         guard next != old, let store else { return }

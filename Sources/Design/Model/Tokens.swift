@@ -137,6 +137,8 @@ public enum Tokens {
         public static let cardStateTextMaxWidth = 320.0
         public static let glassSheetWidth = 440.0
         public static let glassSheetMaxHeight = 560.0
+        public static let glassSearchWidth = 600.0
+        public static let glassSearchTop = 96.0
         public static let confirmPillWidth = 96.0
         public static let confirmPillOffset = 3.0
         public static let fieldLabelMinWidth = 96.0
@@ -362,6 +364,7 @@ public enum Tokens {
         public static let fileSuffixMax = 6
         public static let treeIndentMax = 3
         public static let menuStaggerMax = 14
+        public static let findPerKind = 6
         public static let projectFilesMax = 8
         public static let chatDocumentByteLimit = 20000000
         public static let chatTextCharacterLimit = 120000

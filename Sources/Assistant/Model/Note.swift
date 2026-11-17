@@ -2,11 +2,11 @@ import Foundation
 
 public struct Note: Codable, Identifiable, Equatable, Sendable {
     public let id: String
-    var body: String
+    public internal(set) var body: String
     public var projectID: String?
     var color: String?
     let createdAt: Date
-    var updatedAt: Date
+    public internal(set) var updatedAt: Date
 
     init(id: String = UUID().uuidString, body: String, projectID: String? = nil, color: String? = nil,
                 createdAt: Date = Date(), updatedAt: Date = Date()) {

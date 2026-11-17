@@ -161,6 +161,25 @@ extension InboxState {
         }
     }
 
+    public func find(_ text: String, limit: Int) async -> [FoundMessage] {
+        let needle = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !needle.isEmpty else { return [] }
+        var found: [FoundMessage] = []
+        for inlet in accounts.map(\.id) {
+            let hidden = Set(mailbox.folders(inlet).filter { $0.role == .spam || $0.role == .trash }.map(\.id))
+            let hits = await mailbox.searchOpen(inlet, query: needle, excluding: hidden)
+                .filter { !$0.folderIDs.contains(where: hidden.contains) }
+            found += hits.prefix(limit).map { FoundMessage(inlet: inlet, summary: $0) }
+        }
+        let newest = found.sorted { ($0.summary.receivedAt ?? .distantPast) > ($1.summary.receivedAt ?? .distantPast) }
+        return Array(newest.prefix(limit))
+    }
+
+    public func show(_ found: FoundMessage) async {
+        if found.inlet != selectedInlet { await selectAccount(found.inlet) }
+        await open(found.summary)
+    }
+
     public func setSearching(_ on: Bool) async {
         searching = on
         if !on { typed = "" }

@@ -225,6 +225,62 @@
    "de": "Gehe zu",
    "en": "Go"
   },
+  "shell.menu.find": {
+   "de": "Überall suchen …",
+   "en": "Search Everywhere…"
+  },
+  "shell.find.label": {
+   "de": "Überall suchen",
+   "en": "Search everywhere"
+  },
+  "shell.find.placeholder": {
+   "de": "Bereiche, Projekte, Kunden, Artikel, Mails …",
+   "en": "Areas, projects, customers, items, mail…"
+  },
+  "shell.find.empty": {
+   "de": "Nichts gefunden",
+   "en": "Nothing found"
+  },
+  "shell.find.projects": {
+   "de": "{1} Projekte",
+   "en": "{1} projects"
+  },
+  "shell.find.kind.area": {
+   "de": "Bereiche",
+   "en": "Areas"
+  },
+  "shell.find.kind.project": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
+  "shell.find.kind.customer": {
+   "de": "Kunden",
+   "en": "Customers"
+  },
+  "shell.find.kind.contact": {
+   "de": "Kontakte",
+   "en": "Contacts"
+  },
+  "shell.find.kind.item": {
+   "de": "Artikel",
+   "en": "Items"
+  },
+  "shell.find.kind.mail": {
+   "de": "Mails",
+   "en": "Mail"
+  },
+  "shell.find.kind.media": {
+   "de": "Medien",
+   "en": "Media"
+  },
+  "shell.find.kind.note": {
+   "de": "Notizen",
+   "en": "Notes"
+  },
+  "shell.find.kind.setting": {
+   "de": "Einstellungen",
+   "en": "Settings"
+  },
   "shell.menu.message": {
    "de": "E-Mail",
    "en": "Message"
@@ -352,6 +408,10 @@
   "menu.search": {
    "de": "Finden",
    "en": "Find"
+  },
+  "menu.findEverywhere": {
+   "de": "Überall suchen nach „{1}“",
+   "en": "Search everywhere for “{1}”"
   },
   "overview.large": {
    "de": "Groß",

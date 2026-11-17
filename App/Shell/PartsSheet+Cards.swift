@@ -14,7 +14,7 @@ extension PartsSheet {
 
     var cardParts: [Part] {
         [overviewTile, overviewGrid, cardHeader, cardHeadButton, cardFace, cardStack, cardDeck, deckHead, deckLeaf, deckToggle, deckGhost,
-         cardHero, glassSheet, anchoredMenu, commandHead, commandFoot, pictureTile, pictureMark]
+         cardHero, glassSheet, glassSearch, anchoredMenu, commandHead, commandFoot, pictureTile, pictureMark]
     }
 
     private var pictureTile: Part {
@@ -250,6 +250,31 @@ extension PartsSheet {
                     ground: \.ground) {
                 GlassSheet(mark: text(sample.glassMark), title: text(sample.glassTitle), action: text(sample.button), onAction: {}) {
                     text(sample.glassText).designText(size: Tokens.TextSize.body).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        ])
+    }
+
+    private var glassSearch: Part {
+        let width = Tokens.Size.glassSearchWidth + Tokens.Spacing.step24 * 2
+        let hits = sample.projects.prefix(2).map { title in
+            FindHit(id: title, kind: .project, face: .letters(Initials.from(title)), title: title, meta: sample.time,
+                    line: sample.person) {}
+        }
+        return Part(name: "GlassSearch", group: "cards", variants: [
+            variant("empty", ["query": ""], width: width, ground: \.ground) {
+                GlassSearch(query: .constant(""), placeholder: text(sample.placeholder), labelKey: "shell.find.label", move: { _ in }, choose: {},
+                            close: {}) { EmptyView() }
+            },
+            variant("results", ["query": sample.query, "hot": "first row"], width: width, ground: \.ground) {
+                GlassSearch(query: .constant(sample.query), placeholder: text(sample.placeholder), labelKey: "shell.find.label", move: { _ in },
+                            choose: {}, close: {}) {
+                    VStack(spacing: 0) {
+                        SectionHead(text: text(sample.section))
+                        ForEach(Array(hits.enumerated()), id: \.element.id) { index, hit in
+                            GlobalSearchRow(hit: hit, hot: index == 0) {}
+                        }
+                    }
                 }
             }
         ])

@@ -31,6 +31,7 @@ final class AppSession {
     let shield: WindowShield
     let redo = RedoWatch()
     let releaseNotes: ReleaseNoteState
+    let search = GlobalSearch()
     @ObservationIgnored private var shelved: Set<Inlet.ID> = []
 
     init(assembly: Assembly, directory: AppDirectory, defaults: UserDefaults = .standard) {
@@ -65,6 +66,8 @@ final class AppSession {
         areas.changed = { [weak self] in self?.areasChanged() }
         lock.launch()
         releaseNotes.launch()
+        search.quick = { [weak self] in self?.quickFind($0) ?? [] }
+        search.slow = { [weak self] text in await self?.slowFind(text) ?? [] }
     }
 
     static func live() throws -> AppSession {
