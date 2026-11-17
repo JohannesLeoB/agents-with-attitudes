@@ -7,19 +7,20 @@ public struct CalculationTool: ToolPort {
         self.estimation = estimation
     }
 
-    public var name: String { "schaetze_projekt" }
+    public var name: String { "estimate_project" }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .estimate }
     public var manifestID: String { "KALKULATION_LOCAL" }
     public var parameters: [ToolParameter] {
         [
-            ToolParameter("beschreibung", required: true),
-            ToolParameter("korpusanzahl", kind: .integer),
-            ToolParameter("fronten"),
-            ToolParameter("schubkaesten_legrabox", kind: .integer),
-            ToolParameter("schubkaesten_holz", kind: .integer),
-            ToolParameter("werkstatt"),
-            ToolParameter("entfernung_km", kind: .number),
+            ToolParameter("description", required: true),
+            ToolParameter("carcass_count", kind: .integer),
+            ToolParameter("front_finish"),
+            ToolParameter("legrabox_drawers", kind: .integer),
+            ToolParameter("wood_drawers", kind: .integer),
+            ToolParameter("workshop"),
+            ToolParameter("distance_km", kind: .number),
         ]
     }
 
@@ -30,15 +31,15 @@ public struct CalculationTool: ToolPort {
     }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let description = input.text("beschreibung")
+        let description = input.text("description")
         guard description.isEmpty == false else { return .failure("assistant.estimate.noDescription") }
         let override = EstimateOverride(
-            carcassCount: input.integer("korpusanzahl"),
-            frontExecution: input.optionalText("fronten"),
-            drawersLegrabox: input.integer("schubkaesten_legrabox"),
-            drawersSolid: input.integer("schubkaesten_holz"),
-            workshop: input.optionalText("werkstatt"),
-            distanceKm: input.number("entfernung_km"))
+            carcassCount: input.integer("carcass_count"),
+            frontExecution: input.optionalText("front_finish"),
+            drawersLegrabox: input.integer("legrabox_drawers"),
+            drawersSolid: input.integer("wood_drawers"),
+            workshop: input.optionalText("workshop"),
+            distanceKm: input.number("distance_km"))
         do {
             let estimate = try await estimation.estimate(projectID: scope.projectID, text: description, override: override)
             return ToolResult(lines: Self.summary(estimate), cards: Self.cards(estimate))
@@ -84,7 +85,7 @@ public struct CalculationTool: ToolPort {
 }
 
 public struct SearchCatalogTool: ToolPort {
-    static let wireName = "search_katalog"
+    static let wireName = "search_catalog"
     static let hitLimit = 10
 
     private let catalog: any CatalogPort
@@ -96,6 +97,7 @@ public struct SearchCatalogTool: ToolPort {
     public var name: String { Self.wireName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .estimate }
     public var manifestID: String { "AIRTABLE_ARTIKELKATALOG" }
     public var parameters: [ToolParameter] { [ToolParameter("query", required: true)] }
 
@@ -137,14 +139,15 @@ public struct ListStockTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "list_lager" }
+    public var name: String { "list_warehouse" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .estimate }
     public var documented: Bool { false }
-    public var parameters: [ToolParameter] { [ToolParameter("suche")] }
+    public var parameters: [ToolParameter] { [ToolParameter("query")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let query = input.text("suche").lowercased()
+        let query = input.text("query").lowercased()
         switch await stock.current() {
         case .loading:
             return ToolResult(.make("assistant.stock.loading"))
@@ -175,40 +178,6 @@ public struct ListStockTool: ToolPort {
     }
 }
 
-struct ListSamplesTool: ToolPort {
-    private let samples: any SamplePort
-
-    init(samples: any SamplePort) {
-        self.samples = samples
-    }
-
-    var name: String { "list_bemusterung" }
-    var access: ToolAccess { .read }
-    var privacy: PrivacyCategory { .studioKnowledge }
-    var documented: Bool { false }
-    var parameters: [ToolParameter] { [ToolParameter("projekt", required: true)] }
-
-    func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let number = input.text("projekt")
-        guard number.isEmpty == false else { return .failure("assistant.samples.noProject") }
-        do {
-            let listing = try await samples.samples(projectNumber: number)
-            guard listing.samples.isEmpty == false else { return ToolResult(.make("assistant.samples.none", number)) }
-            let rows: [Phrase] = listing.samples.prefix(ListingEngine.rowLimit).map { sample in
-                var text = "\u{2022} \(sample.label)"
-                if let manufacturer = sample.manufacturer, manufacturer.isEmpty == false { text += " | \(manufacturer)" }
-                if let category = sample.category, category.isEmpty == false { text += " | \(category)" }
-                return .raw(text + " | \(sample.statusLabel)")
-            }
-            var lines = ListingEngine.clip(rows, total: listing.samples.count)
-            if listing.defective > 0 { lines.append(.make("assistant.samples.defective", String(listing.defective))) }
-            return ToolResult(lines: lines)
-        } catch {
-            return .failure("assistant.samples.failed", PortFailure.detail(of: error))
-        }
-    }
-}
-
 public struct ProposeCartItemTool: ToolPort {
     static let matchLimit = 5
 
@@ -220,11 +189,12 @@ public struct ProposeCartItemTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "propose_warenkorb" }
+    public var name: String { "propose_cart_item" }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .estimate }
     public var documented: Bool { false }
-    public var parameters: [ToolParameter] { [ToolParameter("artikel", required: true), ToolParameter("menge", kind: .integer)] }
+    public var parameters: [ToolParameter] { [ToolParameter("article", required: true), ToolParameter("quantity", kind: .integer)] }
 
     private enum Found {
         case one(CartDraft, label: String)
@@ -233,9 +203,9 @@ public struct ProposeCartItemTool: ToolPort {
     }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let search = input.text("artikel")
+        let search = input.text("article")
         guard search.isEmpty == false else { return .failure("assistant.cart.noArticle") }
-        let quantity = max(input.integer("menge") ?? 1, 1)
+        let quantity = max(input.integer("quantity") ?? 1, 1)
         switch await find(search, quantity: quantity) {
         case .none:
             return .failure("assistant.cart.noMatch", search)
@@ -281,14 +251,15 @@ public struct TrackShipmentTool: ToolPort {
         self.shipments = shipments
     }
 
-    public var name: String { "verfolge_sendung" }
+    public var name: String { "track_shipment" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .estimate }
     public var documented: Bool { false }
-    public var parameters: [ToolParameter] { [ToolParameter("nummer", required: true)] }
+    public var parameters: [ToolParameter] { [ToolParameter("tracking_number", required: true)] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let number = input.text("nummer")
+        let number = input.text("tracking_number")
         guard number.isEmpty == false else { return .failure("assistant.shipment.noNumber") }
         do {
             let status = try await shipments.track(number: number)

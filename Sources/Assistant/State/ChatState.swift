@@ -81,7 +81,7 @@ public final class ChatState {
         sweep()
     }
 
-    public func send(choices: PrivacyChoices, profile: UserProfile? = nil) async -> Bool {
+    public func send(choices: PrivacyChoices, profile: UserProfile? = nil, brief: AreaBrief? = nil) async -> Bool {
         guard canSend else { return false }
         closeUndo()
         let text = draft
@@ -90,10 +90,10 @@ public final class ChatState {
         pending = []
         if choices.chatFiles == false { sweep() }
         guard text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false || files.isEmpty == false else { return false }
-        return await run(text, files: files, choices: choices, profile: profile)
+        return await run(text, files: files, choices: choices, profile: profile, brief: brief)
     }
 
-    public func retry(choices: PrivacyChoices, profile: UserProfile? = nil) async -> Bool {
+    public func retry(choices: PrivacyChoices, profile: UserProfile? = nil, brief: AreaBrief? = nil) async -> Bool {
         load()
         let messages = chat.messages(for: scope)
         guard busy == false,
@@ -105,7 +105,7 @@ public final class ChatState {
         } catch {
             return false
         }
-        return await run(question.text, files: ThreadEngine.attachments(question), choices: choices, profile: profile)
+        return await run(question.text, files: ThreadEngine.attachments(question), choices: choices, profile: profile, brief: brief)
     }
 
     public func confirm(_ change: StockChange) async {
@@ -213,14 +213,15 @@ public final class ChatState {
         attachments.sweep(keeping: stored.union(held.map(\.relativePath)))
     }
 
-    private func run(_ text: String, files: [AttachmentRef], choices: PrivacyChoices, profile: UserProfile?) async -> Bool {
+    private func run(_ text: String, files: [AttachmentRef], choices: PrivacyChoices, profile: UserProfile?,
+                     brief: AreaBrief?) async -> Bool {
         load()
         busy = true
         let reading = privacy.current()
         if reading.readable == false { show(.privacyUnreadable) }
         var knowledge: ActiveKnowledge?
         if choices.assistantOff == false, reading.settings.shares(.catalogCalculation) { knowledge = await packs?.knowledge() }
-        await engine.send(text, scope: scope, context: ConversationContext(profile: profile, knowledge: knowledge),
+        await engine.send(text, scope: scope, context: ConversationContext(profile: profile, knowledge: knowledge, brief: brief),
                           privacy: PrivacySnapshot(choices: choices, settings: reading.settings), attachments: files)
         busy = false
         guard let last = chat.messages(for: scope).last else { return false }

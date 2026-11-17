@@ -1,3 +1,4 @@
+import Assistant
 import Shell
 import Stash
 import Chrome
@@ -12,6 +13,8 @@ struct StashPane: Pane {
     let openConnections: () -> Void
 
     var badge: Int { shelf.alerts }
+
+    var brief: AreaBrief? { AreaBrief(role: "assistant.role.stash", name: shelf.dataset.name, kits: [.notes, .stock]) }
 
     var toast: AnyView? {
         guard let media = shelf.currentMedia else { return shelf.current.toast() }

@@ -177,10 +177,16 @@ public struct ToolScope: Sendable, Equatable {
     }
 }
 
-public enum FocusNeed: Sendable, Equatable {
-    case none
-    case driveFolder
-    case taskList
+public enum ToolKit: String, CaseIterable, Sendable, Equatable {
+    case notes
+    case mail
+    case calendar
+    case contacts
+    case files
+    case projects
+    case time
+    case estimate
+    case stock
 }
 
 public enum ToolAccess: String, Sendable, Equatable {
@@ -218,7 +224,7 @@ public enum PrivacyCategory: String, CaseIterable, Codable, Sendable, Equatable 
     case notes
     case tasks
     case catalogCalculation
-    case studioKnowledge
+    case projects = "studioKnowledge"
     case chat
     case time
 
@@ -232,7 +238,7 @@ public enum PrivacyCategory: String, CaseIterable, Codable, Sendable, Equatable 
         case .notes: "settings.privacy.category.notes"
         case .tasks: "settings.privacy.category.tasks"
         case .catalogCalculation: "settings.privacy.category.catalogCalculation"
-        case .studioKnowledge: "settings.privacy.category.studioKnowledge"
+        case .projects: "settings.privacy.category.projects"
         case .chat: "settings.privacy.category.chat"
         case .time: "settings.privacy.category.time"
         }

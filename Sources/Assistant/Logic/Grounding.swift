@@ -6,6 +6,7 @@ enum Grounding {
 
     struct Input: Sendable {
         var profile: UserProfile?
+        var brief: AreaBrief?
         var focusedProjectID: String?
         var conversationSummary: String?
         var signals: [Signal]
@@ -14,15 +15,14 @@ enum Grounding {
         var tools: [any ToolPort]
         var toolsEnabled: Bool
         var chatFilesEnabled: Bool
-        var hasDriveFocus: Bool
-        var hasTaskListFocus: Bool
         var knowledge: ActiveKnowledge?
 
-        init(profile: UserProfile? = nil, focusedProjectID: String? = nil, conversationSummary: String? = nil,
+        init(profile: UserProfile? = nil, brief: AreaBrief? = nil, focusedProjectID: String? = nil, conversationSummary: String? = nil,
              signals: [Signal] = [], projects: [ProjectEntry] = [], now: Date = Date(),
              tools: [any ToolPort] = [], toolsEnabled: Bool = false, chatFilesEnabled: Bool = false,
-             hasDriveFocus: Bool = false, hasTaskListFocus: Bool = false, knowledge: ActiveKnowledge? = nil) {
+             knowledge: ActiveKnowledge? = nil) {
             self.profile = profile
+            self.brief = brief
             self.focusedProjectID = focusedProjectID
             self.conversationSummary = conversationSummary
             self.signals = signals
@@ -31,8 +31,6 @@ enum Grounding {
             self.tools = tools
             self.toolsEnabled = toolsEnabled
             self.chatFilesEnabled = chatFilesEnabled
-            self.hasDriveFocus = hasDriveFocus
-            self.hasTaskListFocus = hasTaskListFocus
             self.knowledge = knowledge
         }
     }
@@ -55,6 +53,7 @@ enum Grounding {
             intro += say("assistant.prompt.actsFor", profile.name)
             intro += say("assistant.prompt.noImpersonation")
         }
+        if let brief = input.brief { intro += say(brief.role, brief.name) }
         intro += say("assistant.prompt.style")
         fixed.append(intro)
         changing.append(say("assistant.prompt.today", dateString(input.now)))
@@ -118,11 +117,6 @@ enum Grounding {
         ]
         let available = Set(input.tools.map(\.name))
         for tool in input.tools where tool.documented {
-            switch tool.focusNeed {
-            case .none: break
-            case .driveFolder: if input.hasDriveFocus == false { continue }
-            case .taskList: if input.hasTaskListFocus == false { continue }
-            }
             for key in tool.promptKeys(available: available) { lines.append(text.text(key, [])) }
         }
         lines.append(text.text("assistant.prompt.tools.web", []))

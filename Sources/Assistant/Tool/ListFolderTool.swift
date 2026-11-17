@@ -1,24 +1,37 @@
 import Foundation
 
+enum DriveFolders {
+    static func base(_ scope: ToolScope, root: @Sendable () -> String?) -> String? {
+        scope.driveFolderID ?? root().flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    static func child(_ query: String, in folderID: String, drive: any DrivePort) async throws -> DriveEntry? {
+        let needle = query.lowercased()
+        return try await drive.list(folderID: folderID).first { $0.isFolder && $0.name.lowercased().contains(needle) }
+    }
+}
+
 public struct ListFolderTool: ToolPort {
     static let rowLimit = 30
 
     private let drive: any DrivePort
+    private let root: @Sendable () -> String?
 
-    public init(drive: any DrivePort) {
+    public init(drive: any DrivePort, root: @escaping @Sendable () -> String?) {
         self.drive = drive
+        self.root = root
     }
 
     public var name: String { "list_drive_folder" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .drive }
+    public var kit: ToolKit { .files }
     public var manifestID: String { "DRIVE_ASSISTANT_LIST" }
-    public var focusNeed: FocusNeed { .driveFolder }
-    public var parameters: [ToolParameter] { [ToolParameter("unterordner")] }
+    public var parameters: [ToolParameter] { [ToolParameter("subfolder")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        guard let folderID = scope.driveFolderID else { return .failure("assistant.drive.noFolder") }
-        let filter = input.text("unterordner").lowercased()
+        guard let folderID = DriveFolders.base(scope, root: root) else { return .failure("assistant.drive.noFolder") }
+        let filter = input.text("subfolder").lowercased()
         do {
             var files = try await drive.list(folderID: folderID)
             var subfolder: String?
@@ -61,14 +74,15 @@ public struct ListDocumentsTool: ToolPort {
         self.receipts = receipts
     }
 
-    public var name: String { "list_belege" }
+    public var name: String { "list_receipts" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .drive }
+    public var kit: ToolKit { .files }
     public var documented: Bool { false }
-    public var parameters: [ToolParameter] { [ToolParameter("projekt")] }
+    public var parameters: [ToolParameter] { [ToolParameter("project")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let query = input.text("projekt").lowercased()
+        let query = input.text("project").lowercased()
         let all = await receipts.receipts()
         let match = query.isEmpty ? all : all.filter {
             $0.projectNumber.lowercased().contains(query)
@@ -87,32 +101,34 @@ public struct ListDocumentsTool: ToolPort {
     }
 }
 
-struct ReadFileTool: ToolPort {
+public struct ReadFileTool: ToolPort {
     private let drive: any DrivePort
-    private let projects: ProjectSearchEngine
+    private let root: @Sendable () -> String?
 
-    init(drive: any DrivePort, projects: ProjectSearchEngine) {
+    public init(drive: any DrivePort, root: @escaping @Sendable () -> String?) {
         self.drive = drive
-        self.projects = projects
+        self.root = root
     }
 
-    var name: String { "read_drive_file" }
-    var access: ToolAccess { .read }
-    var privacy: PrivacyCategory { .drive }
-    var manifestID: String { "DRIVE_FILE_READ" }
-    var parameters: [ToolParameter] { [ToolParameter("datei", required: true), ToolParameter("projekt")] }
+    public var name: String { "read_drive_file" }
+    public var access: ToolAccess { .read }
+    public var privacy: PrivacyCategory { .drive }
+    public var kit: ToolKit { .files }
+    public var manifestID: String { "DRIVE_FILE_READ" }
+    public var parameters: [ToolParameter] { [ToolParameter("file", required: true), ToolParameter("project")] }
 
-    func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let fileName = input.text("datei")
+    public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
+        let fileName = input.text("file")
         guard fileName.isEmpty == false else { return .failure("assistant.file.whichFile") }
-        var folderID = scope.driveFolderID ?? ""
-        let query = input.text("projekt")
-        if query.isEmpty == false, let folder = projects.resolve(query)?.driveFolderID, folder.isEmpty == false {
-            folderID = folder
-        } else if folderID.isEmpty {
-            return .failure("assistant.file.noProject")
-        }
+        guard var folderID = DriveFolders.base(scope, root: root) else { return .failure("assistant.drive.noFolder") }
+        let query = input.text("project")
         do {
+            if query.isEmpty == false {
+                guard let folder = try await DriveFolders.child(query, in: folderID, drive: drive) else {
+                    return .failure("assistant.offers.projectMissing", query)
+                }
+                folderID = folder.id
+            }
             guard let file = try await drive.findFile(named: fileName, in: folderID) else {
                 return .failure("assistant.file.notFound", fileName)
             }
@@ -128,113 +144,39 @@ struct ReadFileTool: ToolPort {
     }
 }
 
-struct ProposeFileTool: ToolPort {
-    private let artifacts: any ArtifactPort
-    private let projects: ProjectSearchEngine
-    private let pdf: (any PdfRenderPort)?
-    private let clock: @Sendable () -> Date
-
-    init(artifacts: any ArtifactPort, projects: ProjectSearchEngine, pdf: (any PdfRenderPort)? = nil,
-         clock: @escaping @Sendable () -> Date = { Date() }) {
-        self.artifacts = artifacts
-        self.projects = projects
-        self.pdf = pdf
-        self.clock = clock
-    }
-
-    var name: String { "erzeuge_datei" }
-    var access: ToolAccess { .write }
-    var privacy: PrivacyCategory { .drive }
-    var documented: Bool { false }
-    var parameters: [ToolParameter] {
-        [
-            ToolParameter("dateiname", required: true), ToolParameter("format", required: true),
-            ToolParameter("inhalt", required: true), ToolParameter("titel"), ToolParameter("projekt"),
-        ]
-    }
-
-    func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let fileName = input.text("dateiname")
-        guard fileName.isEmpty == false else { return .failure("assistant.file.noName") }
-        let rawFormat = input.text("format").lowercased()
-        guard let format = FileDraft.Format(rawValue: rawFormat) else { return .failure("assistant.file.badFormat", rawFormat) }
-        let content = input.values["inhalt"] ?? ""
-        guard content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false else {
-            return .failure("assistant.file.empty")
-        }
-        var projectNumber: String?
-        let wanted = input.text("projekt")
-        if wanted.isEmpty == false {
-            guard let match = projects.resolve(wanted) else { return .failure("assistant.file.noProjectMatch", wanted) }
-            guard let folder = match.driveFolderID, folder.isEmpty == false else {
-                return .failure("assistant.file.noProjectFolder", match.projectNumber)
-            }
-            projectNumber = match.projectNumber
-        }
-        let title = input.text("titel")
-        var draft = FileDraft(fileName: fileName, format: format, title: title.isEmpty ? fileName : title,
-                              content: content, projectNumber: projectNumber)
-        let data: Data
-        do {
-            data = try await Self.data(for: draft, pdf: pdf)
-        } catch PortFailure.notConnected {
-            return .failure("assistant.file.noPdf")
-        } catch {
-            return .failure("assistant.file.writeFailed", error.localizedDescription)
-        }
-        do {
-            draft.savedPath = try artifacts.write(data, name: draft.fullName, at: clock()).path
-        } catch {
-            return .failure("assistant.file.writeFailed", error.localizedDescription)
-        }
-        let line: Phrase = projectNumber.map { .make("assistant.file.savedProject", draft.fullName, $0) }
-            ?? .make("assistant.file.saved", draft.fullName)
-        return ToolResult(line, cards: [.fileDraft(draft)])
-    }
-
-    private static func data(for draft: FileDraft, pdf: (any PdfRenderPort)?) async throws -> Data {
-        switch draft.format {
-        case .text, .csv:
-            return Data(draft.content.utf8)
-        case .pdf:
-            guard let pdf else { throw PortFailure.notConnected }
-            return try await pdf.render(title: draft.title, rows: draft.rows)
-        }
-    }
-}
-
-struct FindOffersTool: ToolPort {
+public struct FindOffersTool: ToolPort {
     static let textLimit = 20
     static let cardLimit = 40
 
     private let drive: any DrivePort
-    private let projects: ProjectSearchEngine
+    private let root: @Sendable () -> String?
 
-    init(drive: any DrivePort, projects: ProjectSearchEngine) {
+    public init(drive: any DrivePort, root: @escaping @Sendable () -> String?) {
         self.drive = drive
-        self.projects = projects
+        self.root = root
     }
 
-    var name: String { "find_offers" }
-    var access: ToolAccess { .read }
-    var privacy: PrivacyCategory { .drive }
-    var manifestID: String { "DRIVE_OFFERS_FIND" }
-    var parameters: [ToolParameter] { [ToolParameter("projekt")] }
+    public var name: String { "find_offers" }
+    public var access: ToolAccess { .read }
+    public var privacy: PrivacyCategory { .drive }
+    public var kit: ToolKit { .files }
+    public var manifestID: String { "DRIVE_OFFERS_FIND" }
+    public var parameters: [ToolParameter] { [ToolParameter("project")] }
 
-    func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        var folderID = scope.driveFolderID ?? ""
+    public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
+        guard var folderID = DriveFolders.base(scope, root: root) else { return .failure("assistant.drive.noFolder") }
         var label: String?
-        let query = input.text("projekt")
-        if folderID.isEmpty || query.isEmpty == false {
-            guard query.isEmpty == false else { return .failure("assistant.offers.whichProject") }
-            guard let entry = projects.resolve(query) else { return .failure("assistant.offers.projectMissing", query) }
-            guard let folder = entry.driveFolderID, folder.isEmpty == false else {
-                return .failure("assistant.offers.noFolder", entry.title, entry.projectNumber)
-            }
-            folderID = folder
-            label = "\(entry.title) (\(entry.projectNumber))"
-        }
+        let query = input.text("project")
         do {
+            if query.isEmpty == false {
+                guard let folder = try await DriveFolders.child(query, in: folderID, drive: drive) else {
+                    return .failure("assistant.offers.projectMissing", query)
+                }
+                folderID = folder.id
+                label = folder.name
+            } else if scope.driveFolderID == nil {
+                return .failure("assistant.offers.whichProject")
+            }
             let listing = try await drive.offers(folderID: folderID)
             return Self.result(listing, label: label)
         } catch PortFailure.notConnected {

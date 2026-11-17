@@ -109,36 +109,6 @@ public struct MailHit: Sendable, Equatable {
     }
 }
 
-struct Contact: Sendable, Equatable, Identifiable {
-    public let id: String
-    public var name: String
-    var organization: String?
-    var email: String?
-    var phone: String?
-    var address: String?
-    var category: String?
-    var project: String?
-
-    init(id: String, name: String, organization: String? = nil, email: String? = nil, phone: String? = nil,
-                address: String? = nil, category: String? = nil, project: String? = nil) {
-        self.id = id
-        self.name = name
-        self.organization = organization
-        self.email = email
-        self.phone = phone
-        self.address = address
-        self.category = category
-        self.project = project
-    }
-
-    func matches(_ query: String) -> Bool {
-        let lowered = query.lowercased()
-        return name.lowercased().contains(lowered)
-            || (organization?.lowercased().contains(lowered) ?? false)
-            || (project?.lowercased().contains(lowered) ?? false)
-    }
-}
-
 public struct GoogleContact: Sendable, Equatable {
     let displayName: String
     let organization: String?

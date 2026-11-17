@@ -1,4 +1,5 @@
 import AppKit
+import Assistant
 import Chrome
 import Core
 import Design
@@ -375,6 +376,7 @@ protocol Pane {
     var opened: Int { get }
     var limits: AreaLimits { get }
     var toast: AnyView? { get }
+    var brief: AreaBrief? { get }
     func ownsHead(_ lane: LaneKind) -> Bool
     func title(_ lane: LaneKind) -> PaneTitle?
     func name(_ lane: LaneKind) -> PaneTitle?
@@ -395,6 +397,8 @@ extension Pane {
     var limits: AreaLimits { AreaLimits() }
 
     var toast: AnyView? { nil }
+
+    var brief: AreaBrief? { nil }
 
     func ownsHead(_ lane: LaneKind) -> Bool { false }
 

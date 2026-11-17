@@ -1,3 +1,4 @@
+import Assistant
 import Chrome
 import Core
 import Design
@@ -15,6 +16,10 @@ struct ProjectsPane: Pane {
     let openSettings: () -> Void
 
     var toast: AnyView? { AnyView(ProjectsToast(projects: projects)) }
+
+    var brief: AreaBrief? {
+        AreaBrief(role: "assistant.role.projects", kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate])
+    }
 
     func ownsHead(_ lane: LaneKind) -> Bool { true }
 

@@ -16,12 +16,13 @@ public struct ListTasksTool: ToolPort {
     public var name: String { "list_clickup_tasks" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .clickUp }
+    public var kit: ToolKit { .projects }
     public var manifestID: String { "CLICKUP_TASKS" }
-    public var parameters: [ToolParameter] { [ToolParameter("projekt"), ToolParameter("alle")] }
+    public var parameters: [ToolParameter] { [ToolParameter("project"), ToolParameter("all")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        if input.optionalText("projekt") != nil || input.flag("alle") {
-            return await overview(filter: input.text("projekt").lowercased())
+        if input.optionalText("project") != nil || input.flag("all") {
+            return await overview(filter: input.text("project").lowercased())
         }
         return await focused(scope)
     }
@@ -95,15 +96,16 @@ public struct ProposeTaskChangeTool: ToolPort {
     public var name: String { "propose_clickup_change" }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .clickUp }
+    public var kit: ToolKit { .projects }
     public var manifestID: String { "CLICKUP_TASKS" }
     public var parameters: [ToolParameter] {
         [
-            ToolParameter("aktion", required: true),
-            ToolParameter("aufgabe", required: true),
+            ToolParameter("action", required: true),
+            ToolParameter("task", required: true),
             ToolParameter("status"),
-            ToolParameter("faellig"),
-            ToolParameter("wem"),
-            ToolParameter("projekt"),
+            ToolParameter("due"),
+            ToolParameter("assignee"),
+            ToolParameter("project"),
         ]
     }
 
@@ -116,11 +118,11 @@ public struct ProposeTaskChangeTool: ToolPort {
     }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let action = input.text("aktion").lowercased()
-        let taskName = input.text("aufgabe")
+        let action = input.text("action").lowercased()
+        let taskName = input.text("task")
         guard taskName.isEmpty == false else { return .failure("assistant.change.noTaskName") }
 
-        let project = input.text("projekt")
+        let project = input.text("project")
         var listID = scope.taskListID ?? ""
         var projectNumber = scope.projectID ?? ""
         if project.isEmpty == false {
@@ -138,11 +140,11 @@ public struct ProposeTaskChangeTool: ToolPort {
         }
         guard listID.isEmpty == false else { return .failure("assistant.change.noList") }
 
-        let dueText = input.text("faellig")
+        let dueText = input.text("due")
         let dueDate = dueText.isEmpty ? nil : Self.day(dueText)
         if dueText.isEmpty == false, dueDate == nil { return .failure("assistant.change.badDate") }
 
-        if action == "anlegen" {
+        if action == "create" {
             let draft = ClickUpChangeDraft(intent: .create, listID: listID, projectNumber: projectNumber,
                                            taskName: taskName, dueDate: dueDate)
             return ToolResult(.make("assistant.change.createReady", taskName), cards: [.taskChangeDraft(draft)])
@@ -170,12 +172,12 @@ public struct ProposeTaskChangeTool: ToolPort {
             let draft = ClickUpChangeDraft(intent: .status, listID: listID, projectNumber: projectNumber,
                                            taskID: task.id, taskName: task.name, status: status)
             return ToolResult(.make("assistant.change.statusReady", task.name, status), cards: [.taskChangeDraft(draft)])
-        case "faelligkeit":
+        case "due":
             guard let dueDate else { return .failure("assistant.change.noDue") }
             let draft = ClickUpChangeDraft(intent: .dueDate, listID: listID, projectNumber: projectNumber,
                                            taskID: task.id, taskName: task.name, dueDate: dueDate)
             return ToolResult(.make("assistant.change.dueReady", task.name, dueText), cards: [.taskChangeDraft(draft)])
-        case "zuweisen":
+        case "assign":
             return await assign(input, listID: listID, projectNumber: projectNumber, task: task)
         default:
             return .failure("assistant.change.unknownAction")
@@ -183,7 +185,7 @@ public struct ProposeTaskChangeTool: ToolPort {
     }
 
     private func assign(_ input: ToolInput, listID: String, projectNumber: String, task: TaskItem) async -> ToolResult {
-        let who = input.text("wem")
+        let who = input.text("assignee")
         guard who.isEmpty == false else { return .failure("assistant.change.noAssignee") }
         let members: [TaskMember]
         do {
@@ -203,59 +205,38 @@ public struct ProposeTaskChangeTool: ToolPort {
     }
 }
 
-struct ListProjectsTool: ToolPort {
-    private let projects: ProjectSearchEngine
+public struct ListProjectsTool: ToolPort {
+    private let projects: any ProjectListPort
 
-    init(projects: ProjectSearchEngine) {
+    public init(projects: any ProjectListPort) {
         self.projects = projects
     }
 
-    var name: String { "list_projects" }
-    var access: ToolAccess { .read }
-    var privacy: PrivacyCategory { .studioKnowledge }
-    var documented: Bool { false }
-    var parameters: [ToolParameter] { [ToolParameter("suche")] }
+    public var name: String { "list_projects" }
+    public var access: ToolAccess { .read }
+    public var privacy: PrivacyCategory { .projects }
+    public var kit: ToolKit { .projects }
+    public var parameters: [ToolParameter] { [ToolParameter("query")] }
 
-    func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let query = input.text("suche").lowercased()
-        let match = projects.filter(query)
+    public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
+        let query = input.text("query").lowercased()
+        let all = await projects.projects()
+        let match = query.isEmpty ? all : all.filter {
+            $0.projectNumber.lowercased().contains(query)
+                || $0.title.lowercased().contains(query)
+                || ($0.customerName?.lowercased().contains(query) ?? false)
+        }
         guard match.isEmpty == false else {
             return ToolResult(query.isEmpty ? .make("assistant.projects.none") : .make("assistant.projects.noMatch", query))
         }
         let rows: [Phrase] = match.prefix(ListingEngine.rowLimit).map { entry in
-            var parts: [Phrase] = [.raw("\u{2022} \(entry.projectNumber) | \(entry.title)")]
+            var parts: [Phrase] = [.raw("\u{2022} \(entry.projectNumber.isEmpty ? "\u{2013}" : entry.projectNumber) | \(entry.title)")]
             if let customer = entry.customerName, customer.isEmpty == false { parts.append(.raw(" | \(customer)")) }
             if let phase = entry.phase, phase.isEmpty == false { parts.append(.make("assistant.projects.phase", phase)) }
             if let budget = ListingEngine.money(entry.budget) { parts.append(.make("assistant.projects.budget", budget)) }
             return .join(parts, "")
         }
         return ToolResult(lines: ListingEngine.clip(rows, total: match.count))
-    }
-}
-
-struct StudioKnowledgeTool: ToolPort {
-    static let overviewWords: Set<String> = ["\u{FC}bersicht", "overview", "statistik", "gesamt", "stats"]
-
-    private let knowledge: StudioKnowledge
-
-    init(knowledge: StudioKnowledge) {
-        self.knowledge = knowledge
-    }
-
-    var name: String { "query_studio_knowledge" }
-    var access: ToolAccess { .read }
-    var privacy: PrivacyCategory { .studioKnowledge }
-    var manifestID: String { "STUDIO_KNOWLEDGE_QUERY" }
-    var parameters: [ToolParameter] { [ToolParameter("query")] }
-
-    func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let query = input.text("query")
-        if query.isEmpty || Self.overviewWords.contains(query.lowercased()) {
-            return ToolResult(lines: knowledge.overview())
-        }
-        let hits = knowledge.lookup(query)
-        guard hits.isEmpty == false else { return ToolResult(.make("assistant.studio.noHits", query)) }
-        return ToolResult(lines: hits.map(knowledge.describe))
     }
 }
 
@@ -266,14 +247,15 @@ public struct ListTimeEntriesTool: ToolPort {
         self.time = time
     }
 
-    public var name: String { "list_zeiten" }
+    public var name: String { "list_time_entries" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .time }
+    public var kit: ToolKit { .time }
     public var documented: Bool { false }
-    public var parameters: [ToolParameter] { [ToolParameter("zeitraum")] }
+    public var parameters: [ToolParameter] { [ToolParameter("period")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let period = TimePeriod(rawValue: input.text("zeitraum").lowercased()) ?? .week
+        let period = TimePeriod(rawValue: input.text("period").lowercased()) ?? .week
         let report = await time.report(period: period)
         if report.entries.isEmpty, let error = report.error { return .failure("assistant.time.error", error) }
         guard report.entries.isEmpty == false else {

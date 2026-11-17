@@ -229,7 +229,7 @@ private final class FakeAlarm: AlarmPort, @unchecked Sendable {
 }
 
 private struct Stub: MailSearchPort, CalendarPort, DrivePort, GoogleContactsPort, TaskBoardPort, CatalogPort, StockPort,
-                     SamplePort, TimeEntryPort, ReceiptPort, ShipmentPort, PdfRenderPort {
+                     TimeEntryPort, ReceiptPort, ShipmentPort, ProjectListPort {
     var hasTeamCalendars: Bool { false }
     func search(query: String, limit: Int) async throws -> [MailHit] {
         [MailHit(id: "m1", subject: "Angebot", from: "a@b.de", receivedAt: nil, labels: ["INBOX", "UNREAD"], snippet: "s")]
@@ -248,11 +248,10 @@ private struct Stub: MailSearchPort, CalendarPort, DrivePort, GoogleContactsPort
     func members(listID: String) async throws -> [TaskMember] { [] }
     func search(term: String, limit: Int) async -> ArticleSearchState { .empty }
     func current() async -> StockListState { .empty }
-    func samples(projectNumber: String) async throws -> SampleListing { SampleListing(samples: []) }
+    func projects() async -> [ProjectEntry] { [ProjectEntry(projectNumber: "2408-01", title: "Haus")] }
     func report(period: TimePeriod) async -> TimeReport { TimeReport(entries: []) }
     func receipts() async -> [ReceiptEntry] { [] }
     func track(number: String) async throws -> ShipmentStatus { ShipmentStatus(number: number, statusLabel: "x") }
-    func render(title: String, rows: [[String]]) async throws -> Data { Data("pdf".utf8) }
 }
 
 private final class FakeEstimation:EstimationPort, @unchecked Sendable {
@@ -272,32 +271,25 @@ final class AssistantTests: XCTestCase {
         let notes = NoteStore(database: database, userID: "u")
         let todos = TodoStore(database: database, userID: "u")
         let journal = JournalStore(database: database)
-        let projects = ProjectSearchEngine(entries: [ProjectEntry(projectNumber: "2408-01", title: "Haus", driveFolderID: "f")])
         let lists = [ProjectTaskList(projectNumber: "2408-01", title: "Haus", listID: "L1")]
-        let knowledge = try XCTUnwrap(StudioKnowledge(data: Data("{}".utf8)))
-        let artifacts = ArtifactStore(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         return [
             SearchMailTool(mail: stub), ReadMailTool(mail: stub), ProposeMailDraftTool(),
             ListEventsTool(calendar: stub), SuggestEventLinkTool(), ProposeEventTool(),
-            ListFolderTool(drive: stub), FindOffersTool(drive: stub, projects: projects), ReadFileTool(drive: stub, projects: projects),
+            ListFolderTool(drive: stub, root: { "f" }), FindOffersTool(drive: stub, root: { "f" }), ReadFileTool(drive: stub, root: { "f" }),
             SearchGoogleContactsTool(contacts: stub), ProposeGoogleContactTool(),
             ListTasksTool(board: stub, lists: lists), ProposeTaskChangeTool(board: stub, lists: lists),
             SearchCatalogTool(catalog: stub), ListStockTool(stock: stub), ProposeCartItemTool(catalog: stub, stock: stub),
-            StudioKnowledgeTool(knowledge: knowledge), LookupCustomerTool(customers: CustomerSearchEngine(customers: [])),
-            SearchContactsTool(directory: ContactSearchEngine(contacts: [])), ProposeContactTool(directory: ContactSearchEngine(contacts: [])),
-            ProposeContactChangeTool(),
             CreateNoteTool(notes: notes), ListNotesTool(notes: notes), UpdateNoteTool(notes: notes), DeleteNoteTool(notes: notes),
             CreateTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
             CompleteTodoTool(todos: todos, alarm: alarm), DeleteTodoTool(todos: todos, alarm: alarm),
             JournalTool(journal: journal), CalculationTool(estimation: FakeEstimation()),
-            ListProjectsTool(projects: projects), ListSamplesTool(samples: stub), ListTimeEntriesTool(time: stub),
+            ListProjectsTool(projects: stub), ListTimeEntriesTool(time: stub),
             ListDocumentsTool(receipts: stub), TrackShipmentTool(shipments: stub),
             SearchStockTool(stock: StubStash()), LowStockTool(stock: StubStash()), StockItemTool(stock: StubStash()),
             StockLinksTool(stock: StubStash()), StockCompareTool(stock: StubStash()), StockProjectsTool(stock: StubStash()),
             StockReorderTool(stock: StubStash(), files: StockFileStore(root: scratch())),
             StockPlanTool(stock: StubStash(), files: StockFileStore(root: scratch())),
             ProposeProjectTool(stock: StubStash(), files: StockFileStore(root: scratch())), ShowStockTool(stock: StubStash()), ChangeStockTool(stock: StubStash()),
-            ProposeFileTool(artifacts: artifacts, projects: projects, pdf: stub),
         ]
     }
 
@@ -305,27 +297,25 @@ final class AssistantTests: XCTestCase {
         let tools = try makeTools(database: SQLiteStore.inMemory())
         XCTAssertEqual(Set(tools.map(\.name)).count, tools.count)
         let expected: [String: (ToolAccess, PrivacyCategory)] = [
-            "search_gmail": (.read, .mail), "read_email": (.read, .mail), "create_draft": (.propose, .mail),
-            "list_calendar_events": (.read, .calendar), "suggest_calendar_event": (.propose, .calendar),
-            "propose_termin": (.propose, .calendar), "list_drive_folder": (.read, .drive), "find_offers": (.read, .drive),
-            "read_drive_file": (.read, .drive), "search_contacts": (.read, .contacts), "create_contact": (.propose, .contacts),
+            "search_mail": (.read, .mail), "read_mail": (.read, .mail), "propose_mail_draft": (.propose, .mail),
+            "list_events": (.read, .calendar), "suggest_event_link": (.propose, .calendar),
+            "propose_event": (.propose, .calendar), "list_drive_folder": (.read, .drive), "find_offers": (.read, .drive),
+            "read_drive_file": (.read, .drive), "search_contacts": (.read, .contacts), "propose_contact": (.propose, .contacts),
             "list_clickup_tasks": (.read, .clickUp), "propose_clickup_change": (.propose, .clickUp),
-            "search_katalog": (.read, .catalogCalculation), "list_lager": (.read, .catalogCalculation),
-            "propose_warenkorb": (.propose, .catalogCalculation), "query_studio_knowledge": (.read, .studioKnowledge),
-            "lookup_kunde": (.read, .contacts), "lookup_kontakt": (.read, .contacts),
-            "create_airtable_kontakt": (.propose, .contacts), "update_airtable_kontakt": (.propose, .contacts),
+            "search_catalog": (.read, .catalogCalculation), "list_warehouse": (.read, .catalogCalculation),
+            "propose_cart_item": (.propose, .catalogCalculation),
             "create_note": (.write, .notes), "list_notes": (.read, .notes), "update_note": (.write, .notes),
-            "delete_note": (.write, .notes), "create_task": (.write, .tasks), "list_tasks": (.read, .tasks),
-            "complete_task": (.write, .tasks), "delete_task": (.write, .tasks), "log_friction_point": (.write, .chat),
-            "schaetze_projekt": (.write, .catalogCalculation), "list_projects": (.read, .studioKnowledge),
-            "list_bemusterung": (.read, .studioKnowledge), "list_zeiten": (.read, .time), "list_belege": (.read, .drive),
-            "verfolge_sendung": (.read, .catalogCalculation), "erzeuge_datei": (.write, .drive),
-            "search_stock": (.read, .catalogCalculation), "low_stock": (.read, .catalogCalculation),
-            "stock_item": (.read, .catalogCalculation), "stock_links": (.read, .catalogCalculation),
-            "stock_compare": (.read, .catalogCalculation), "stock_projects": (.read, .catalogCalculation),
-            "stock_reorder": (.read, .catalogCalculation), "stock_plan": (.read, .catalogCalculation),
-            "propose_project": (.propose, .catalogCalculation), "show_in_stash": (.read, .catalogCalculation),
-            "change_stock": (.propose, .catalogCalculation),
+            "delete_note": (.write, .notes), "create_todo": (.write, .tasks), "list_todos": (.read, .tasks),
+            "complete_todo": (.write, .tasks), "delete_todo": (.write, .tasks), "log_friction_point": (.write, .chat),
+            "estimate_project": (.write, .catalogCalculation), "list_projects": (.read, .projects),
+            "list_time_entries": (.read, .time), "list_receipts": (.read, .drive),
+            "track_shipment": (.read, .catalogCalculation),
+            "search_stock": (.read, .catalogCalculation), "list_low_stock": (.read, .catalogCalculation),
+            "read_stock_item": (.read, .catalogCalculation), "list_stock_links": (.read, .catalogCalculation),
+            "compare_stock_items": (.read, .catalogCalculation), "list_stock_projects": (.read, .catalogCalculation),
+            "list_reorder": (.read, .catalogCalculation), "read_stock_plan": (.read, .catalogCalculation),
+            "propose_stock_project": (.propose, .catalogCalculation), "show_stock_items": (.read, .catalogCalculation),
+            "propose_stock_change": (.propose, .catalogCalculation),
         ]
         for tool in tools {
             guard let (access, privacy) = expected[tool.name] else { continue }
@@ -380,16 +370,16 @@ final class AssistantTests: XCTestCase {
     func testNumericToolInputIsReplayedNotEmptied() async throws {
         let sent = Box<[URLRequest]>([])
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: []))
-        let input = Data(#"{"korpusanzahl":12,"entfernung_km":2.5,"x":"y"}"#.utf8)
+        let input = Data(#"{"carcass_count":12,"distance_km":2.5,"x":"y"}"#.utf8)
         let messages = [
             Message.text("hi", role: .user),
-            Message(role: .assistant, blocks: [.toolUse(id: "1", name: "schaetze_projekt", inputJSON: input)]),
+            Message(role: .assistant, blocks: [.toolUse(id: "1", name: "estimate_project", inputJSON: input)]),
             Message(role: .user, blocks: [.toolResult(toolUseID: "1", summary: "ok", isError: false)]),
         ]
         _ = try await client.respond(ChatRequest(messages: messages, system: "s"))
         let body = String(decoding: try XCTUnwrap(sent.value.first?.httpBody), as: UTF8.self)
-        XCTAssertTrue(body.contains(#""korpusanzahl":12"#), body)
-        XCTAssertTrue(body.contains(#""entfernung_km":2.5"#), body)
+        XCTAssertTrue(body.contains(#""carcass_count":12"#), body)
+        XCTAssertTrue(body.contains(#""distance_km":2.5"#), body)
         XCTAssertEqual(sent.value.first?.value(forHTTPHeaderField: "anthropic-version"), "2023-06-01")
     }
 
@@ -496,11 +486,11 @@ final class AssistantTests: XCTestCase {
 
     func testSystemPromptKeepsNoInventedNumbersRuleAndMarker() throws {
         let tools = try makeTools(database: SQLiteStore.inMemory())
-        let prompt = Grounding.systemPrompt(Grounding.Input(tools: tools, toolsEnabled: true, hasDriveFocus: true), text: KeyText())
-        XCTAssertTrue(prompt.contains("assistant.tool.schaetze_projekt.prompt"))
-        XCTAssertTrue(prompt.contains("assistant.tool.schaetze_projekt.prompt.catalog"))
+        let prompt = Grounding.systemPrompt(Grounding.Input(tools: tools, toolsEnabled: true), text: KeyText())
+        XCTAssertTrue(prompt.contains("assistant.tool.estimate_project.prompt"))
+        XCTAssertTrue(prompt.contains("assistant.tool.estimate_project.prompt.catalog"))
         XCTAssertTrue(prompt.contains("assistant.tool.list_drive_folder.prompt"))
-        XCTAssertFalse(prompt.contains("assistant.tool.list_zeiten.prompt"))
+        XCTAssertFalse(prompt.contains("assistant.tool.list_time_entries.prompt"))
         XCTAssertTrue(prompt.contains(Grounding.volatileMarker))
         let blocks = ClaudeClient.systemBlocks(from: prompt)
         XCTAssertEqual(blocks.count, 2)
@@ -515,7 +505,7 @@ final class AssistantTests: XCTestCase {
     func testCalculationToolPassesOverridesDeclaresWriteAndCards() async throws {
         let estimation = FakeEstimation()
         let tool = CalculationTool(estimation: estimation)
-        let result = await tool.run(ToolInput(json: Data(#"{"beschreibung":"K\#u{FC}che","korpusanzahl":12,"entfernung_km":7.5,"fronten":"lack"}"#.utf8)),
+        let result = await tool.run(ToolInput(json: Data(#"{"description":"K\#u{FC}che","carcass_count":12,"distance_km":7.5,"front_finish":"lack"}"#.utf8)),
                                     scope: ToolScope(projectID: "P1"))
         XCTAssertFalse(result.isError)
         XCTAssertEqual(estimation.overrides.value.first, EstimateOverride(carcassCount: 12, frontExecution: "lack", distanceKm: 7.5))
@@ -558,14 +548,6 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(entries.first?.kind, .missingInfo)
     }
 
-    func testArtifactStoreWritesAtomicallyWithSafeName() throws {
-        let artifact = ArtifactStore(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
-        let url = try artifact.write(Data("x".utf8), name: "../a..b/c.txt")
-        XCTAssertFalse(url.lastPathComponent.contains("/"))
-        XCTAssertFalse(url.lastPathComponent.contains(".."))
-        XCTAssertEqual(try Data(contentsOf: url), Data("x".utf8))
-    }
-
     func testAlarmDecisionRules() {
         let now = Date(timeIntervalSince1970: 1000)
         let due = Todo(title: "t", dueDate: Date(timeIntervalSince1970: 2000), alarmActive: true)
@@ -582,7 +564,7 @@ final class AssistantTests: XCTestCase {
         let database = try SQLiteStore.inMemory()
         let alarm = FakeAlarm()
         let tools = try makeTools(database: database, alarm: alarm)
-        let call = ToolUse(id: "u1", name: "create_task", inputJSON: Data(#"{"titel":"Anruf","faellig":"2031-01-02"}"#.utf8))
+        let call = ToolUse(id: "u1", name: "create_todo", inputJSON: Data(#"{"title":"Anruf","due":"2031-01-02"}"#.utf8))
         let provider = ScriptedProvider([
             Reply(text: "", toolUses: [call], stopReason: "tool_use"),
             Reply(text: "Erledigt", toolUses: [], stopReason: "end_turn"),
@@ -604,14 +586,14 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(alarm.scheduled.value.first?.alarmActive, true)
         XCTAssertEqual(alarm.scheduled.value.first?.projectID, "2408-01")
         let offered = provider.requests.first?.tools.map(\.name) ?? []
-        XCTAssertTrue(offered.contains("create_task"))
+        XCTAssertTrue(offered.contains("create_todo"))
     }
 
     func testEngineEnforcesPrivacyOnOfferAndOnRun() async throws {
         let database = try SQLiteStore.inMemory()
         let alarm = FakeAlarm()
         let tools = try makeTools(database: database, alarm: alarm)
-        let call = ToolUse(id: "u1", name: "create_task", inputJSON: Data(#"{"titel":"x"}"#.utf8))
+        let call = ToolUse(id: "u1", name: "create_todo", inputJSON: Data(#"{"title":"x"}"#.utf8))
         let provider = ScriptedProvider([
             Reply(text: "", toolUses: [call], stopReason: "tool_use"),
             Reply(text: "ok", toolUses: [], stopReason: "end_turn"),
@@ -621,13 +603,12 @@ final class AssistantTests: XCTestCase {
         let privacy = PrivacySnapshot(settings: PrivacySettings(disabled: [.tasks, .time, .drive]))
         await engine.send("hallo", scope: .home, privacy: privacy)
         let offered = Set(provider.requests.first?.tools.map(\.name) ?? [])
-        XCTAssertFalse(offered.contains("create_task"))
-        XCTAssertFalse(offered.contains("list_zeiten"))
-        XCTAssertFalse(offered.contains("erzeuge_datei"))
-        XCTAssertTrue(alarm.scheduled.value.isEmpty)
+        XCTAssertFalse(offered.contains("create_todo"))
+        XCTAssertFalse(offered.contains("list_time_entries"))
+                XCTAssertTrue(alarm.scheduled.value.isEmpty)
         let todos = try await TodoStore(database: database, userID: "u").all()
         XCTAssertTrue(todos.isEmpty)
-        let denied = await ToolRegistry(tools: tools).run(name: "create_task", inputJSON: Data(), scope: ToolScope(), allowed: [])
+        let denied = await ToolRegistry(tools: tools).run(name: "create_todo", inputJSON: Data(), scope: ToolScope(), allowed: [])
         XCTAssertTrue(denied.isError)
     }
 
@@ -646,9 +627,9 @@ final class AssistantTests: XCTestCase {
         let database = try SQLiteStore.inMemory()
         let tools: [any ToolPort] = [ProposeMailDraftTool()]
         func run(address: String) async -> [ContentBlock] {
-            let args = #"{"betreff":"S","text":"T","an":"\#(address)"}"#
+            let args = #"{"subject":"S","text":"T","to":"\#(address)"}"#
             let provider = ScriptedProvider([
-                Reply(text: "", toolUses: [ToolUse(id: "1", name: "create_draft", inputJSON: Data(args.utf8))], stopReason: nil),
+                Reply(text: "", toolUses: [ToolUse(id: "1", name: "propose_mail_draft", inputJSON: Data(args.utf8))], stopReason: nil),
                 Reply(text: "fertig", toolUses: [], stopReason: nil),
             ])
             let chat = await MainActor.run { ChatStore(database: database, userID: UUID().uuidString) }
@@ -823,7 +804,7 @@ final class AssistantTests: XCTestCase {
         let tools: [any ToolPort] = [SearchMailTool(mail: Stub())]
         let limit = await MainActor.run { ConversationEngine.maxToolRounds }
         let replies = (0...limit).map { round in
-            Reply(text: "", toolUses: [ToolUse(id: "u\(round)", name: "search_gmail", inputJSON: Data(#"{"query":"q\#(round)"}"#.utf8))],
+            Reply(text: "", toolUses: [ToolUse(id: "u\(round)", name: "search_mail", inputJSON: Data(#"{"query":"q\#(round)"}"#.utf8))],
                   stopReason: "tool_use")
         }
         let provider = ScriptedProvider(replies)
@@ -898,16 +879,16 @@ final class AssistantTests: XCTestCase {
     func testTheAssistantProposesStashChangesAsCardsToConfirm() async throws {
         let tool = ChangeStockTool(stock: StubStash())
         let scope = ToolScope()
-        let basket = await tool.run(ToolInput(["aktion": "korb", "position": "2", "menge": "3", "ziel": "LED"]), scope: scope)
+        let basket = await tool.run(ToolInput(["action": "basket", "position": "2", "quantity": "3", "target": "LED"]), scope: scope)
         guard case .stockChange(let change)? = basket.cards.first else { return XCTFail("a basket change is a card") }
         XCTAssertEqual(change.state, .pending)
         XCTAssertEqual(change.kind, .basket)
         XCTAssertTrue(change.title.contains("#2 Stecker XT60") && change.title.contains("LED"), change.title)
-        let unknown = await tool.run(ToolInput(["aktion": "fliegen", "position": "1"]), scope: scope)
-        let countless = await tool.run(ToolInput(["aktion": "buchen", "position": "1"]), scope: scope)
-        let nameless = await tool.run(ToolInput(["aktion": "anlegen", "felder": "container=Box 3"]), scope: scope)
+        let unknown = await tool.run(ToolInput(["action": "fly", "position": "1"]), scope: scope)
+        let countless = await tool.run(ToolInput(["action": "book", "position": "1"]), scope: scope)
+        let nameless = await tool.run(ToolInput(["action": "create", "fields": "container=Box 3"]), scope: scope)
         XCTAssertTrue(unknown.isError && countless.isError && nameless.isError)
-        let created = await tool.run(ToolInput(["aktion": "anlegen", "felder": "name=LED-Leiste; einheit=Stk"]), scope: scope)
+        let created = await tool.run(ToolInput(["action": "create", "fields": "name=LED-Leiste; einheit=Stk"]), scope: scope)
         guard case .stockChange(let fresh)? = created.cards.first else { return XCTFail("create is a card") }
         XCTAssertEqual(fresh.fields, ["name": "LED-Leiste", "einheit": "Stk"])
     }
@@ -915,7 +896,7 @@ final class AssistantTests: XCTestCase {
     func testAStashChangeStaysBoundToTheAreaWhereItWasProposed() async throws {
         let open = Box("diy/main")
         let scope = ToolScope()
-        let proposed = await ChangeStockTool(stock: MovingStash(open: open)).run(ToolInput(["aktion": "loeschen", "position": "1"]), scope: scope)
+        let proposed = await ChangeStockTool(stock: MovingStash(open: open)).run(ToolInput(["action": "delete", "position": "1"]), scope: scope)
         guard case .stockChange(let change)? = proposed.cards.first else { return XCTFail("delete is a card") }
         XCTAssertEqual(change.place, "diy/main")
         open.value = "werk/main"
@@ -1138,7 +1119,7 @@ extension AssistantTests {
     func testThePackToolHandsTheTextToACardAndTellsTheModelOnlyASummary() async {
         let packs = PackStub(outcome: .ready(Self.handout, vehicles: ["gemini", "claude"]))
         let tool = PackHandoutTool(packs: packs)
-        XCTAssertEqual(tool.name, "pack_instruction")
+        XCTAssertEqual(tool.name, "create_pack_handout")
         XCTAssertEqual(tool.access, .read)
         XCTAssertEqual(tool.privacy, .catalogCalculation)
 
@@ -1152,12 +1133,12 @@ extension AssistantTests {
         XCTAssertEqual(packs.asked.value.first?.0, "einlesen-aus-fotos")
         XCTAssertNil(packs.asked.value.first?.1)
 
-        let named = await tool.run(ToolInput(["werkzeug": "gemini"]), scope: ToolScope())
+        let named = await tool.run(ToolInput(["vehicle": "gemini"]), scope: ToolScope())
         XCTAssertFalse(named.render(KeyText()).contains("assistant.pack.handout.vehicles"))
         XCTAssertEqual(packs.asked.value.last?.1, "gemini")
 
         let missing = await PackHandoutTool(packs: PackStub(outcome: .unknownVehicle("chatgpt", vehicles: ["gemini"])))
-            .run(ToolInput(["werkzeug": "chatgpt"]), scope: ToolScope())
+            .run(ToolInput(["vehicle": "chatgpt"]), scope: ToolScope())
         XCTAssertTrue(missing.cards.isEmpty)
         XCTAssertEqual(missing.render(KeyText()), "assistant.pack.handout.unknownVehicle|chatgpt|gemini")
 
@@ -1169,7 +1150,7 @@ extension AssistantTests {
     @MainActor
     func testTheHandoutIsKeptInTheChatButNeverSentBackToTheModel() async throws {
         let database = try SQLiteStore.inMemory()
-        let call = ToolUse(id: "t1", name: "pack_instruction", inputJSON: Data(#"{"werkzeug":"gemini"}"#.utf8))
+        let call = ToolUse(id: "t1", name: "create_pack_handout", inputJSON: Data(#"{"vehicle":"gemini"}"#.utf8))
         let provider = RecordingProvider([
             Reply(text: "", toolUses: [call], stopReason: "tool_use"),
             Reply(text: "Die Anleitung liegt als Karte bereit.", toolUses: [], stopReason: "end_turn"),

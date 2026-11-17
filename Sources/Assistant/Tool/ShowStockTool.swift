@@ -7,9 +7,10 @@ public struct ShowStockTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "show_in_stash" }
+    public var name: String { "show_stock_items" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogCalculation }
+    public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
     public var parameters: [ToolParameter] { [ToolParameter("positions")] }

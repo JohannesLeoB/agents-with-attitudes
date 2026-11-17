@@ -145,18 +145,19 @@ final class Assembly {
         let packs = stash.map { StashPackAdapter(fallback: $0) }
         let stock = stash.map { StashStockAdapter(fallback: $0) }
         let chatStore = ChatStore(database: database, userID: person.id)
+        let folders = FolderConnectorState(store: FolderConnectorStore(settings: settingStore))
+        let projects = ProjectsState(connectors: { [folders] in folders.port.map { [$0] } ?? [] })
+        folders.changed = { [projects] in Task { await projects.reload() } }
         let shelf = ToolShelf(
             access: connections.access, setup: connections.setup, keychain: keychain, http: http, text: text,
             notes: NoteStore(database: database, userID: person.id), todos: TodoStore(database: database, userID: person.id),
             journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text), receipts: receipts,
             learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
-            personID: person.id, stock: stock, packs: packs,
+            personID: person.id, stock: stock, packs: packs, projects: ProjectListAdapter(state: projects),
+            driveRoot: { [roots] in roots.current()?.id },
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
             anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
-        let folders = FolderConnectorState(store: FolderConnectorStore(settings: settingStore))
-        let projects = ProjectsState(connectors: { [folders] in folders.port.map { [$0] } ?? [] })
-        folders.changed = { [projects] in Task { await projects.reload() } }
         self.folders = folders
         self.projects = projects
         draws = DrawsState(projects: projects, setup: DrawingSetupStore.load(Bundle.main.url(forResource: "draws_setup", withExtension: "json")),
@@ -295,6 +296,8 @@ struct ToolShelf {
     let personID: String
     let stock: (any StashStockPort)?
     let packs: (any PackPort)?
+    let projects: any ProjectListPort
+    let driveRoot: @Sendable () -> String?
     let stockFiles: any StockFilePort
     let anchorsFailed: @MainActor () -> Void
 
@@ -313,7 +316,7 @@ struct ToolShelf {
             CreateNoteTool(notes: notes), UpdateNoteTool(notes: notes), DeleteNoteTool(notes: notes), ListNotesTool(notes: notes),
             CreateTodoTool(todos: todos, alarm: alarm), CompleteTodoTool(todos: todos, alarm: alarm),
             DeleteTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
-            JournalTool(journal: journal),
+            JournalTool(journal: journal), ListProjectsTool(projects: projects),
             CalculationTool(estimation: estimation(inlet("airtable"))),
         ] + (stock.map { stock in
             [SearchStockTool(stock: stock), LowStockTool(stock: stock), StockItemTool(stock: stock), StockLinksTool(stock: stock),
@@ -335,7 +338,8 @@ struct ToolShelf {
             tools += [SearchGoogleContactsTool(contacts: port), ProposeGoogleContactTool()]
         }
         if let files = inlet("google", .files), let port = try? access.port((any Assistant.DrivePort).self, for: files.id) {
-            tools.append(ListFolderTool(drive: port))
+            tools += [ListFolderTool(drive: port, root: driveRoot), ReadFileTool(drive: port, root: driveRoot),
+                      FindOffersTool(drive: port, root: driveRoot)]
         }
         return tools
     }
@@ -377,7 +381,7 @@ struct ToolShelf {
         let articles = ArticleStore(fetch: client)
         let stock = StockStore(fetch: client)
         return [SearchCatalogTool(catalog: articles), ListStockTool(stock: stock),
-                ProposeCartItemTool(catalog: articles, stock: stock), ProposeContactChangeTool()]
+                ProposeCartItemTool(catalog: articles, stock: stock)]
     }
 
     private func estimation(_ airtable: Inlet?) -> EstimationEngine {

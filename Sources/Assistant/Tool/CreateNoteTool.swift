@@ -10,15 +10,16 @@ public struct CreateNoteTool: ToolPort {
     public var name: String { "create_note" }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .notes }
+    public var kit: ToolKit { .notes }
     public var manifestID: String { "ASSISTANT_NOTES" }
     public var activityKey: String { "assistant.activity.notes" }
-    public var parameters: [ToolParameter] { [ToolParameter("text", required: true), ToolParameter("trotzdem")] }
+    public var parameters: [ToolParameter] { [ToolParameter("text", required: true), ToolParameter("force")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         let text = input.text("text")
         guard text.isEmpty == false else { return .failure("assistant.notes.noText") }
         do {
-            if input.flag("trotzdem") == false, let existing = NoteDuplicateEngine.existing(for: text, in: try await notes.all()) {
+            if input.flag("force") == false, let existing = NoteDuplicateEngine.existing(for: text, in: try await notes.all()) {
                 return ToolResult(.make("assistant.notes.duplicate", existing.ref, existing.body))
             }
             let note = try await notes.create(text, projectID: scope.projectID)
@@ -42,13 +43,14 @@ public struct ListNotesTool: ToolPort {
     public var name: String { "list_notes" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .notes }
+    public var kit: ToolKit { .notes }
     public var manifestID: String { "ASSISTANT_NOTES" }
     public var activityKey: String { "assistant.activity.notes" }
-    public var parameters: [ToolParameter] { [ToolParameter("alle")] }
+    public var parameters: [ToolParameter] { [ToolParameter("all")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         do {
-            let all = input.flag("alle") || scope.projectID == nil
+            let all = input.flag("all") || scope.projectID == nil
             let found = all ? try await notes.all() : try await notes.scoped(to: scope.projectID)
             guard found.isEmpty == false else { return ToolResult(.make("assistant.notes.none")) }
             return ToolResult(lines: found.map { note in
@@ -73,6 +75,7 @@ public struct UpdateNoteTool: ToolPort {
     public var name: String { "update_note" }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .notes }
+    public var kit: ToolKit { .notes }
     public var manifestID: String { "ASSISTANT_NOTES" }
     public var activityKey: String { "assistant.activity.notes" }
     public var parameters: [ToolParameter] { [ToolParameter("note", required: true), ToolParameter("text", required: true)] }
@@ -102,6 +105,7 @@ public struct DeleteNoteTool: ToolPort {
     public var name: String { "delete_note" }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .notes }
+    public var kit: ToolKit { .notes }
     public var manifestID: String { "ASSISTANT_NOTES" }
     public var activityKey: String { "assistant.activity.notes" }
     public var parameters: [ToolParameter] { [ToolParameter("note", required: true)] }
@@ -127,17 +131,18 @@ public struct ListTodosTool: ToolPort {
         self.todos = todos
     }
 
-    public var name: String { "list_tasks" }
+    public var name: String { "list_todos" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .tasks }
+    public var kit: ToolKit { .notes }
     public var manifestID: String { "ASSISTANT_TASKS" }
     public var activityKey: String { "assistant.activity.tasks" }
-    public var parameters: [ToolParameter] { [ToolParameter("nur_offen"), ToolParameter("alle")] }
+    public var parameters: [ToolParameter] { [ToolParameter("open_only"), ToolParameter("all")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let openOnly = input.flag("nur_offen")
+        let openOnly = input.flag("open_only")
         do {
-            let all = input.flag("alle") || scope.projectID == nil
+            let all = input.flag("all") || scope.projectID == nil
             var found = all ? try await todos.all() : try await todos.scoped(to: scope.projectID)
             if openOnly { found = found.filter { !$0.done } }
             guard found.isEmpty == false else {
@@ -164,12 +169,13 @@ public struct CreateTodoTool: ToolPort {
         self.alarm = alarm
     }
 
-    public var name: String { "create_task" }
+    public var name: String { "create_todo" }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .tasks }
+    public var kit: ToolKit { .notes }
     public var manifestID: String { "ASSISTANT_TASKS" }
     public var activityKey: String { "assistant.activity.tasks" }
-    public var parameters: [ToolParameter] { [ToolParameter("titel", required: true), ToolParameter("faellig")] }
+    public var parameters: [ToolParameter] { [ToolParameter("title", required: true), ToolParameter("due")] }
 
     static func parseDue(_ raw: String?) -> Date? {
         let text = (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -187,9 +193,9 @@ public struct CreateTodoTool: ToolPort {
     }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let title = input.optionalText("titel") ?? input.text("text")
+        let title = input.optionalText("title") ?? input.text("text")
         guard title.isEmpty == false else { return .failure("assistant.todos.noTitle") }
-        let due = Self.parseDue(input.text("faellig"))
+        let due = Self.parseDue(input.text("due"))
         do {
             let todo = try await todos.create(title, dueDate: due, projectID: scope.projectID, alarmActive: due != nil)
             await alarm.reschedule(todo)
@@ -213,17 +219,18 @@ public struct CompleteTodoTool: ToolPort {
         self.alarm = alarm
     }
 
-    public var name: String { "complete_task" }
+    public var name: String { "complete_todo" }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .tasks }
+    public var kit: ToolKit { .notes }
     public var manifestID: String { "ASSISTANT_TASKS" }
     public var activityKey: String { "assistant.activity.tasks" }
-    public var parameters: [ToolParameter] { [ToolParameter("aufgabe", required: true), ToolParameter("erledigt")] }
+    public var parameters: [ToolParameter] { [ToolParameter("todo", required: true), ToolParameter("done")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let query = input.text("aufgabe")
+        let query = input.text("todo")
         guard query.isEmpty == false else { return .failure("assistant.todos.whichTodo") }
-        let done = input.text("erledigt").lowercased() != "false"
+        let done = input.text("done").lowercased() != "false"
         do {
             guard let todo = try await todos.setDone(matching: query, done: done, scopedTo: scope.projectID) else {
                 return .failure("assistant.todos.notFound", query)
@@ -245,15 +252,16 @@ public struct DeleteTodoTool: ToolPort {
         self.alarm = alarm
     }
 
-    public var name: String { "delete_task" }
+    public var name: String { "delete_todo" }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .tasks }
+    public var kit: ToolKit { .notes }
     public var manifestID: String { "ASSISTANT_TASKS" }
     public var activityKey: String { "assistant.activity.tasks" }
-    public var parameters: [ToolParameter] { [ToolParameter("aufgabe", required: true)] }
+    public var parameters: [ToolParameter] { [ToolParameter("todo", required: true)] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let query = input.text("aufgabe")
+        let query = input.text("todo")
         guard query.isEmpty == false else { return .failure("assistant.todos.whichTodo") }
         do {
             guard let todo = try await todos.delete(matching: query, scopedTo: scope.projectID) else {
@@ -277,14 +285,15 @@ public struct JournalTool: ToolPort {
     public var name: String { "log_friction_point" }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .chat }
+    public var kit: ToolKit { .notes }
     public var documented: Bool { false }
-    public var parameters: [ToolParameter] { [ToolParameter("art", required: true), ToolParameter("text", required: true)] }
+    public var parameters: [ToolParameter] { [ToolParameter("kind", required: true), ToolParameter("text", required: true)] }
 
     static func kind(from raw: String?) -> JournalEntry.Kind {
         switch raw?.lowercased() {
-        case "kann_nicht_lesen", "kannnichtlesen": .cannotRead
-        case "widerspruch": .contradiction
-        case "fehlende_info", "fehlendeinfo": .missingInfo
+        case "cannot_read": .cannotRead
+        case "contradiction": .contradiction
+        case "missing_info": .missingInfo
         default: .other
         }
     }
@@ -293,7 +302,7 @@ public struct JournalTool: ToolPort {
         let text = input.text("text")
         guard text.isEmpty == false else { return .failure("assistant.journal.noText") }
         do {
-            try await journal.append(JournalEntry(projectID: scope.projectID, kind: Self.kind(from: input.optionalText("art")), text: text))
+            try await journal.append(JournalEntry(projectID: scope.projectID, kind: Self.kind(from: input.optionalText("kind")), text: text))
             return ToolResult(.make("assistant.journal.logged"))
         } catch {
             return .failure("assistant.journal.failed", error.localizedDescription)

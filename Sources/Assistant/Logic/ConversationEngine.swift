@@ -80,14 +80,12 @@ public final class ConversationEngine {
         let windowed = shareChat ? MemoryEngine.window(persisted, now: now) : Array(persisted.suffix(1))
         let prepared = shareChat ? await prepareMemory(windowed, scope: scope) : (convo: windowed, summary: nil as String?)
 
-        let allowedTools = toolsEnabled ? ToolAccessEngine.allowed(registry.tools, privacy: privacy) : []
+        let allowedTools = toolsEnabled ? ToolAccessEngine.allowed(registry.tools, privacy: privacy, kits: context.brief?.kits) : []
         let system = Grounding.systemPrompt(
             Grounding.Input(
-                profile: context.profile, focusedProjectID: context.focusedProjectID,
+                profile: context.profile, brief: context.brief, focusedProjectID: context.focusedProjectID,
                 conversationSummary: prepared.summary, signals: context.signals, projects: context.projects, now: now,
                 tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
-                hasDriveFocus: context.focusedDriveFolderID?.isEmpty == false,
-                hasTaskListFocus: context.focusedTaskListID?.isEmpty == false,
                 knowledge: privacy.shares(.catalogCalculation) ? context.knowledge : nil),
             text: text)
         let definitions = allowedTools.map { ToolDefinition(tool: $0, text: text) }
@@ -409,8 +407,8 @@ public final class ConversationEngine {
 }
 
 enum ToolAccessEngine {
-    static func allowed(_ tools: [any ToolPort], privacy: PrivacySnapshot) -> [any ToolPort] {
-        tools.filter { privacy.shares($0.privacy) }
+    static func allowed(_ tools: [any ToolPort], privacy: PrivacySnapshot, kits: Set<ToolKit>? = nil) -> [any ToolPort] {
+        tools.filter { privacy.shares($0.privacy) && (kits?.contains($0.kit) ?? true) }
     }
 
     static func names(_ tools: [any ToolPort], privacy: PrivacySnapshot) -> Set<String> {

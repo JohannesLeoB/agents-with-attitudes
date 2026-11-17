@@ -9,16 +9,17 @@ public struct SearchMailTool: ToolPort {
         self.mail = mail
     }
 
-    public var name: String { "search_gmail" }
+    public var name: String { "search_mail" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .mail }
+    public var kit: ToolKit { .mail }
     public var manifestID: String { "GMAIL_SEARCH" }
     public var parameters: [ToolParameter] {
-        [ToolParameter("query", required: true), ToolParameter("anzahl", kind: .integer)]
+        [ToolParameter("query", required: true), ToolParameter("limit", kind: .integer)]
     }
 
     static func limit(_ input: ToolInput) -> Int {
-        guard let requested = input.integer("anzahl") else { return defaultLimit }
+        guard let requested = input.integer("limit") else { return defaultLimit }
         return max(1, min(requested, maxLimit))
     }
 
@@ -77,18 +78,19 @@ public struct ReadMailTool: ToolPort {
         self.mail = mail
     }
 
-    public var name: String { "read_email" }
+    public var name: String { "read_mail" }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .mail }
+    public var kit: ToolKit { .mail }
     public var manifestID: String { "GMAIL_SEARCH" }
     public var parameters: [ToolParameter] {
-        [ToolParameter("query", required: true), ToolParameter("nummer", kind: .integer)]
+        [ToolParameter("query", required: true), ToolParameter("index", kind: .integer)]
     }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         let query = input.text("query")
         guard query.isEmpty == false else { return .failure("assistant.common.emptyQuery") }
-        let index = max(1, input.integer("nummer") ?? 1)
+        let index = max(1, input.integer("index") ?? 1)
         do {
             let hits = try await mail.search(query: query, limit: max(index, 5))
             guard hits.isEmpty == false else { return ToolResult(.make("assistant.mail.notFound", query)) }
@@ -123,19 +125,20 @@ public struct ReadMailTool: ToolPort {
 public struct ProposeMailDraftTool: ToolPort {
     public init() {}
 
-    public var name: String { "create_draft" }
+    public var name: String { "propose_mail_draft" }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .mail }
+    public var kit: ToolKit { .mail }
     public var manifestID: String { "GMAIL_DRAFT_CREATE" }
     public var parameters: [ToolParameter] {
-        [ToolParameter("betreff", required: true), ToolParameter("text", required: true), ToolParameter("an")]
+        [ToolParameter("subject", required: true), ToolParameter("text", required: true), ToolParameter("to")]
     }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        let subject = input.text("betreff")
+        let subject = input.text("subject")
         let body = input.text("text")
         guard subject.isEmpty == false || body.isEmpty == false else { return .failure("assistant.draft.needContent") }
-        let recipient = input.optionalText("an")
+        let recipient = input.optionalText("to")
         let draft = MailDraft(to: recipient, subject: subject, body: body)
         let line: Phrase = recipient.map { .make("assistant.draft.readyTo", subject, $0) } ?? .make("assistant.draft.ready", subject)
         return ToolResult(line, cards: [.mailDraft(draft)])

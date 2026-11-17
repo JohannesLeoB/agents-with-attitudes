@@ -260,7 +260,8 @@ extension AppSession {
         let choices = settings.privacy
         guard !choices.assistantOff, conversation.canSend else { return }
         let profile = settings.profile
-        Task { answered(await conversation.send(choices: choices, profile: profile)) }
+        let brief = panes[desk.currentID]?.brief
+        Task { answered(await conversation.send(choices: choices, profile: profile, brief: brief)) }
     }
 
     func decideStock(_ change: StockChange, _ decision: StockDecision) {
@@ -276,7 +277,8 @@ extension AppSession {
         let choices = settings.privacy
         guard !choices.assistantOff else { return }
         let profile = settings.profile
-        Task { answered(await conversation.retry(choices: choices, profile: profile)) }
+        let brief = panes[desk.currentID]?.brief
+        Task { answered(await conversation.retry(choices: choices, profile: profile, brief: brief)) }
     }
 
     func attachToAssistant() {

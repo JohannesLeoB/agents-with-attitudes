@@ -35,5 +35,6 @@ Die Vorsilbe sagt, wovon die Rede ist: `alfa_` ist die App, `awa_` sind die Akte
 - Eine Tätigkeit, die kein Bereich ist, ist immer ein `alfa_can_…`, auch Finden.
 - Ein Name gilt, wenn er im [Glossar](GLOSSARY.md) steht.
 - Diese Namen sind Etiketten für Bereiche, Akteure, Issues und Labels. Im Code kommen sie nicht vor. Dort heißen Module und Typen englisch, ohne Vorsilbe, nach dem, was sie tun; die Spalte „im Code“ im Glossar unter „App und Bereiche“ führt vom Etikett zum Ordner.
+- Was die App nach außen gibt, ist englisch. Werkzeuge des Assistenten heißen Verb und Gegenstand (`list_events`, `read_drive_file`), Parameter und feste Werte ebenso, in snake_case. Ein Werkzeug, das nur eine Karte zum Bestätigen vorlegt, beginnt mit `propose_`. Was der Nutzer liest, bleibt deutsch.
 
 Wer an welcher Stelle baut und was er liest: [AGENTS.md](AGENTS.md).
