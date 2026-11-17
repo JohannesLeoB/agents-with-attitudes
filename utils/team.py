@@ -24,6 +24,7 @@ AREA = re.compile(r"^## (alfa_\w+)\s*$")
 CODE_LINE = re.compile(r"^Code:\s*(.*)$")
 WORD = re.compile(r"\w+")
 PLANNED = re.compile(r"\(soll\b")
+BUILT = re.compile(r"läuft|im Bau")
 CODE_ROOTS = ("Sources", "App")
 FILE_ENDINGS = (".swift", ".json", ".md", ".css", ".sh", ".py", ".yml")
 LINKER_KEY = "stale-refs:"
@@ -274,7 +275,8 @@ def commit_paths():
 def code_words():
     words = set()
     for root in CODE_ROOTS:
-        for current, _, names in os.walk(os.path.join(ROOT, root)):
+        for current, folders, names in os.walk(os.path.join(ROOT, root)):
+            words.update(WORD.findall(" ".join(folders + names)))
             for name in names:
                 try:
                     with open(os.path.join(current, name), encoding="utf-8") as handle:
@@ -295,11 +297,16 @@ def glossary_code_rows():
         if columns is None:
             columns = cells
             continue
-        if "im Code" not in columns or set(line) <= set("|-: "):
+        header = next((name for name in columns if name.endswith("im Code")), None)
+        if header is None or set(line) <= set("|-: "):
             continue
-        index = columns.index("im Code")
-        if index < len(cells):
-            rows.append((number, cells[0], TICKS.findall(PLANNED.split(cells[index])[0])))
+        index = columns.index(header)
+        stand = cells[columns.index("Stand")] if "Stand" in columns and columns.index("Stand") < len(cells) else None
+        if index >= len(cells) or (stand is not None and not BUILT.search(stand)):
+            continue
+        cell = cells[index]
+        current = cell.split("(heute", 1)[1] if "(heute" in cell else PLANNED.split(cell)[0]
+        rows.append((number, cells[0], TICKS.findall(current)))
     return rows
 
 
