@@ -52,7 +52,7 @@ struct ItemStacksView: View {
 
             if isOpen {
                 VStack(spacing: 0) {
-                    ForEach(list) { item in ItemRow(item: item) }
+                    ForEach(list) { item in ItemRow(item: item, order: list.map(\.position)) }
                 }
                 .padding(.top, Raster.listInset)
                 .transition(.opacity)

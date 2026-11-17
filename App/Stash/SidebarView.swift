@@ -105,6 +105,7 @@ struct SidebarView: View {
                     smart(.uncertainQuantity)
                     smart(.lowConfidence)
                     smart(.defect)
+                    smart(.withoutPicture)
                     ForEach(ItemStatus.allCases) { smart(.status($0)) }
                 }
 
@@ -182,7 +183,7 @@ struct SidebarView: View {
     }
 
     private func smart(_ filter: SidebarFilter) -> some View {
-        row(.items(filter), symbol: filter.symbol, title: filter.title, count: count(filter), attention: filter.wantsAttention)
+        row(.items(filter), symbol: filter.symbol, title: filter.title(appearance), count: count(filter), attention: filter.wantsAttention)
     }
 
     private var dropper: StashDropper {
@@ -212,7 +213,7 @@ struct SidebarView: View {
     }
 
     private func addBasket() {
-        let basket = Basket(name: "Korb \(baskets.count + 1)")
+        let basket = Basket(name: appearance.format("stash.basket.numbered", Format.number(baskets.count + 1)))
         context.insert(basket)
         context.saveLogged()
         openGroup = "Körbe"

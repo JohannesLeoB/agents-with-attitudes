@@ -5,7 +5,7 @@ import Design
 import Foundation
 
 @MainActor
-public enum ExportEngine {
+public enum ItemExportEngine {
     public static var page: CGSize { CGSize(width: Tokens.Size.exportPageWidth, height: Tokens.Size.exportPageHeight) }
 
     public static var margin: CGFloat { CGFloat(Tokens.Size.exportPageMargin) }

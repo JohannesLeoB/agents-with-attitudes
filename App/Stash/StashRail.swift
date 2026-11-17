@@ -33,7 +33,7 @@ struct StashRail: View {
     }
 
     private var places: [RailMark] {
-        var marks = [place("all", "square.grid.2x2", SidebarFilter.all.title, .items(.all))]
+        var marks = [place("all", "square.grid.2x2", SidebarFilter.all.title(appearance), .items(.all))]
         for name in DatasetShape.groups(of: items) {
             let known = MainCategory(rawValue: name) != nil
             marks.append(place("group." + name, known ? .path(symbol(MainCategory.symbol(for: name))) : .text(initials(name)), name,

@@ -1,3 +1,4 @@
+import AppKit
 import Chrome
 import Design
 import Stash
@@ -31,14 +32,13 @@ struct ItemTilesView: View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: Self.columnMinimum), spacing: Self.gap)], spacing: Self.gap) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
-                    ItemTile(item: item, selected: app.selectedPosition == item.position)
+                    ItemTile(item: item, selected: app.selectedPosition == item.position || app.picked.contains(item.position))
                         .opacity(app.stage.opacity(of: item.position))
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { app.stage.grid.itemHeight = $0 }
-                        .onTapGesture {
-                            app.select(item.position)
-                            app.reveal(false)
-                        }
-                        .simultaneousGesture(TapGesture(count: 2).onEnded { app.reveal(true) })
+                        .onTapGesture { tap(item, in: shown) }
+                        .simultaneousGesture(TapGesture(count: 2).onEnded {
+                            if NSEvent.modifierFlags.intersection([.shift, .command]).isEmpty { app.reveal(true) }
+                        })
                         .gesture(drag(item, at: index))
                         .onDisappear { app.stage.lost(item.position) }
                         .accessibilityAddTraits(.isButton)
@@ -75,6 +75,18 @@ struct ItemTilesView: View {
             stopEdgeScroll()
             app.stage.end()
             app.stage.gridBounds = .null
+        }
+    }
+
+    private func tap(_ item: Item, in shown: [Item]) {
+        let keys = NSEvent.modifierFlags
+        if keys.contains(.shift) {
+            app.pickRange(to: item.position, in: shown.map(\.position))
+        } else if keys.contains(.command) {
+            app.pick(item.position)
+        } else {
+            app.select(item.position)
+            app.reveal(false)
         }
     }
 
@@ -147,7 +159,7 @@ struct ItemTilesView: View {
         let basis = app.sortOption
         guard let undo = CustomOrderEngine.arrange(after, all: allItems, seenAs: basis, context: context) else { return }
         if basis != .custom { app.sortOption = .custom }
-        app.notify(SortOption.custom.title) { [app] in
+        app.notify(appearance.string(SortOption.custom.key)) { [app] in
             undo()
             if app.sortOption == .custom { app.sortOption = basis }
         }

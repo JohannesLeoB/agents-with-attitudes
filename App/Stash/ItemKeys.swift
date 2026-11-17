@@ -2,11 +2,14 @@ import AppKit
 import Chrome
 import QuickLook
 import Stash
+import SwiftData
 import SwiftUI
 
 struct ItemKeys: ViewModifier {
     let items: [Item]
     @Environment(AppState.self) private var app
+    @Environment(\.appearance) private var appearance
+    @Environment(\.modelContext) private var context
     @State private var preview: URL?
 
     func body(content: Content) -> some View {
@@ -42,6 +45,11 @@ struct ItemKeys: ViewModifier {
             return true
         default:
             break
+        }
+        if let delta = StockSteps.key(event.charactersIgnoringModifiers ?? ""),
+           let item = items.first(where: { $0.position == app.selectedPosition }) {
+            StockNudge.run(item, by: delta, app: app, context: context, appearance: appearance)
+            return true
         }
         guard event.charactersIgnoringModifiers == MediaActions.previewKey,
               let url = items.first(where: { $0.position == app.selectedPosition })?.pictureURL else { return false }
