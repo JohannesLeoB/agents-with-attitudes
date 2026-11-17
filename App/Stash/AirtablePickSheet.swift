@@ -8,6 +8,7 @@ struct AirtablePickSheet: View {
     @Environment(\.appearance) private var appearance
     let shelf: StashShelf
     let ports: [AirtableDatasetAdapter]
+    let openConnections: () -> Void
     let close: () -> Void
     @State private var inletID: String
     @State private var spaces: [SourceChoice] = []
@@ -18,14 +19,21 @@ struct AirtablePickSheet: View {
     @State private var viewID: String?
     @State private var cadence = CadenceChoice.manual
     @State private var loadingSpaces = false
+    @State private var spacesRead = false
     @State private var loadingSheets = false
     @State private var sheetRequest = 0
-    @State private var problem: String?
-    @State private var chosen: DatasetLink?
+    @State private var failure: SourceFailure?
+    @State private var chosen: ChosenTable?
 
-    init(shelf: StashShelf, ports: [AirtableDatasetAdapter], close: @escaping () -> Void) {
+    private struct ChosenTable {
+        let port: AirtableDatasetAdapter
+        let link: DatasetLink
+    }
+
+    init(shelf: StashShelf, ports: [AirtableDatasetAdapter], openConnections: @escaping () -> Void, close: @escaping () -> Void) {
         self.shelf = shelf
         self.ports = ports
+        self.openConnections = openConnections
         self.close = close
         _inletID = State(initialValue: ports.first?.inlet ?? "")
     }
@@ -43,26 +51,61 @@ struct AirtablePickSheet: View {
 
     private var loading: Bool { loadingSpaces || loadingSheets }
 
+    private var baseMissing: Bool { spacesRead && !loading && spaces.isEmpty && space.isEmpty && failure == nil }
+
+    private var showsWayToConnections: Bool {
+        if baseMissing { return true }
+        switch failure {
+        case .notConnected, .denied, .scopeMissing, .notFound: return true
+        default: return false
+        }
+    }
+
     var body: some View {
-        if let chosen, let port {
-            SourceSetupView(shelf: shelf, port: port, link: chosen, close: close)
+        if let chosen {
+            SourceSetupView(title: appearance.format("stash.source.title.named", appearance.string(chosen.port.titleKey)),
+                            shelf: shelf, port: chosen.port, link: chosen.link, close: close)
+        } else if ports.isEmpty {
+            page {
+                BlockNotice(kind: .warning, title: appearance.text("stash.airtable.noConnection.title"),
+                            text: appearance.text("stash.airtable.noConnection.text"))
+            } actions: {
+                TextButton(label: appearance.text("text.common.cancel"), kind: .plain, action: close)
+                TextButton(label: appearance.text("stash.airtable.toConnections"), kind: .accent, action: openConnections)
+            }
         } else {
             form
         }
     }
 
-    private var form: some View {
+    private func page<Content: View, Actions: View>(@ViewBuilder _ content: () -> Content,
+                                                    @ViewBuilder actions: () -> Actions) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             appearance.text("stash.airtable.title")
                 .typeStyle(Tokens.TextStyle.title)
                 .foregroundStyle(appearance.color(\.ink))
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
                 .padding(.bottom, CGFloat(Tokens.Spacing.step12))
+            content()
+            HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
+                Spacer(minLength: 0)
+                actions()
+            }
+            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
+            .padding(.top, CGFloat(Tokens.Spacing.step12))
+        }
+        .padding(.vertical, CGFloat(Tokens.Spacing.step20))
+        .frame(minWidth: CGFloat(Tokens.Size.laneRestWidth) * 2, alignment: .topLeading)
+        .background(appearance.color(\.lane))
+    }
+
+    private var form: some View {
+        page {
             if ports.count > 1, let port {
                 SettingsRow(label: appearance.text("stash.airtable.inlet")) {
-                    ChoiceButton(label: Text(verbatim: port.title)) {
+                    ChoiceButton(label: appearance.text(port.titleKey)) {
                         ports.map { option in
-                            .row(MenuItem(id: option.inlet, label: Text(verbatim: option.title), check: check(option.inlet == inletID)) {
+                            .row(MenuItem(id: option.inlet, label: appearance.text(option.titleKey), check: check(option.inlet == inletID)) {
                                 inletID = option.inlet
                             })
                         }
@@ -122,18 +165,14 @@ struct AirtablePickSheet: View {
                     }
                 }
             }
-            BlockNote(text: notice)
-            HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
-                Spacer(minLength: 0)
-                TextButton(label: appearance.text("text.common.cancel"), kind: .plain, action: close)
-                TextButton(label: appearance.text("stash.airtable.next"), kind: .accent, disabled: sheet == nil || space != loadedSpace) { proceed() }
+            notice
+        } actions: {
+            if showsWayToConnections {
+                TextButton(label: appearance.text("stash.airtable.toConnections"), kind: .neutral, action: openConnections)
             }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.top, CGFloat(Tokens.Spacing.step12))
+            TextButton(label: appearance.text("text.common.cancel"), kind: .plain, action: close)
+            TextButton(label: appearance.text("stash.airtable.next"), kind: .accent, disabled: sheet == nil || space != loadedSpace) { proceed() }
         }
-        .padding(.vertical, CGFloat(Tokens.Spacing.step20))
-        .frame(minWidth: CGFloat(Tokens.Size.laneRestWidth) * 2, alignment: .topLeading)
-        .background(appearance.color(\.lane))
         .task(id: inletID) { await loadSpaces() }
     }
 
@@ -142,10 +181,17 @@ struct AirtablePickSheet: View {
         return appearance.text("stash.airtable.space.pick")
     }
 
-    private var notice: Text {
-        if loading { return appearance.text("stash.airtable.loading") }
-        if let problem { return Text(verbatim: problem) }
-        return appearance.text("stash.airtable.readOnly")
+    @ViewBuilder
+    private var notice: some View {
+        if loading {
+            BlockNote(text: appearance.text("stash.airtable.loading"))
+        } else if let failure {
+            BlockNotice(kind: .failure, title: Text(verbatim: appearance.format(failure.key, arguments: failure.arguments)))
+        } else if baseMissing {
+            BlockNotice(kind: .warning, title: appearance.text("stash.airtable.noBase.title"), text: appearance.text("stash.airtable.noBase.text"))
+        } else {
+            BlockNote(text: appearance.text("stash.airtable.readOnly"))
+        }
     }
 
     private func check(_ on: Bool) -> Text? {
@@ -160,23 +206,25 @@ struct AirtablePickSheet: View {
         tableID = nil
         viewID = nil
         loadedSpace = nil
-        problem = nil
+        failure = nil
+        spacesRead = false
         spaceID = port.preset()
         loadingSheets = false
         loadingSpaces = true
         let found: [SourceChoice]?
-        let failure: (any Error)?
+        let refused: SourceFailure?
         do {
             found = try await port.spaces()
-            failure = nil
+            refused = nil
         } catch {
             found = nil
-            failure = error
+            refused = AirtableDatasetAdapter.failure(error)
         }
         guard !Task.isCancelled else { return }
         spaces = found ?? []
-        if let failure { problem = message(failure) }
+        failure = refused
         loadingSpaces = false
+        spacesRead = true
         if !space.isEmpty { await loadSheets() }
     }
 
@@ -189,7 +237,7 @@ struct AirtablePickSheet: View {
         sheets = []
         tableID = nil
         viewID = nil
-        problem = nil
+        failure = nil
         loadingSheets = true
         do {
             let found = try await port.sheets(in: requested)
@@ -199,20 +247,16 @@ struct AirtablePickSheet: View {
         } catch {
             guard mine == sheetRequest else { return }
             loadedSpace = nil
-            problem = message(error)
+            failure = AirtableDatasetAdapter.failure(error)
         }
         loadingSheets = false
     }
 
     private func proceed() {
         guard let port, let sheet, let loadedSpace else { return }
-        chosen = DatasetLink(kind: port.kind, inlet: port.inlet, space: loadedSpace,
-                             spaceName: spaces.first { $0.id == loadedSpace }?.name ?? "",
-                             table: sheet.id, tableName: sheet.name, view: viewID, cadence: cadence.cadence)
-    }
-
-    private func message(_ error: any Error) -> String {
-        let failure = AirtableDatasetAdapter.failure(error)
-        return appearance.format(failure.key, arguments: failure.arguments)
+        let link = DatasetLink(kind: port.kind, inlet: port.inlet, space: loadedSpace,
+                               spaceName: spaces.first { $0.id == loadedSpace }?.name ?? "",
+                               table: sheet.id, tableName: sheet.name, view: viewID, cadence: cadence.cadence)
+        chosen = ChosenTable(port: port, link: link)
     }
 }

@@ -8,6 +8,7 @@ struct StashPane: Pane {
     let shelf: StashShelf
     let areas: AreaBoard
     let openSettings: () -> Void
+    let openConnections: () -> Void
 
     var badge: Int { shelf.alerts }
 
@@ -26,7 +27,7 @@ struct StashPane: Pane {
         case .leading:
             return AnyView(VStack(spacing: 0) {
                 host.leading().id(id)
-                DatasetDeck(shelf: shelf, areas: areas, openSettings: openSettings)
+                DatasetDeck(shelf: shelf, areas: areas, openSettings: openSettings, openConnections: openConnections)
             })
         case .center: return AnyView(host.center().id(id))
         case .trailing: return AnyView(host.trailing().id(id))

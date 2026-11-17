@@ -237,7 +237,9 @@ final class AccountFlow {
         busy = false
         guard failed.isEmpty else {
             let names = failed.map { failure in
-                let name = setup.inlets.first { $0.id == failure.inlet }.map { $0.account.isEmpty ? $0.title : $0.account } ?? failure.inlet
+                let name = setup.inlets.first { $0.id == failure.inlet }.map {
+                    $0.account.isEmpty ? String(localized: String.LocalizationValue($0.title)) : $0.account
+                } ?? failure.inlet
                 return name + " (" + failure.reason + ")"
             }
             failure = Hint(text: SettingsKeys.failedUnknown, detail: names.joined(separator: ", "))

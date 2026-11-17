@@ -119,7 +119,8 @@ final class AppSession {
 
     private func mountAreas() {
         for (id, shelf) in areas.shelves where (panes[id] as? StashPane)?.shelf !== shelf {
-            let pane = StashPane(shelf: shelf, areas: areas, openSettings: { [weak self] in self?.openAreaCard(id) })
+            let pane = StashPane(shelf: shelf, areas: areas, openSettings: { [weak self] in self?.openAreaCard(id) },
+                                 openConnections: { [weak self] in self?.openSettingsCard(AirtableDatasetAdapter.kind) })
             panes[id] = pane
             shelf.reveal = { [desk] strong in strong ? desk.unfold(.trailing) : desk.reveal(.trailing) }
             desk.limit(id, pane.limits)

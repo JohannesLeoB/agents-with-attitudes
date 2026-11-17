@@ -10,6 +10,7 @@ struct DatasetDeck: View {
     let shelf: StashShelf
     let areas: AreaBoard
     let openSettings: () -> Void
+    let openConnections: () -> Void
     @Environment(\.appearance) private var appearance
     @Environment(\.desk) private var desk
     @State private var sourceURLs: [URL]?
@@ -39,19 +40,18 @@ struct DatasetDeck: View {
             })
         }
         .sheet(isPresented: $airtable) {
-            AirtablePickSheet(shelf: shelf, ports: AirtablePickSheet.ports(shelf)) { airtable = false }
+            AirtablePickSheet(shelf: shelf, ports: AirtablePickSheet.ports(shelf), openConnections: {
+                airtable = false
+                openConnections()
+            }) { airtable = false }
         }
     }
 
     private var menu: [MenuEntry] {
-        var entries: [MenuEntry] = [
+        [
             .row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) { shelf.create() }),
             .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.deck.fromSource")) { sourceURLs = SourceSetupView.pick() }),
-        ]
-        if !AirtablePickSheet.ports(shelf).isEmpty {
-            entries.append(.row(MenuItem(id: "dataset.fromAirtable", label: appearance.text("stash.deck.fromAirtable")) { airtable = true }))
-        }
-        return entries + [
+            .row(MenuItem(id: "dataset.fromAirtable", label: appearance.text("stash.deck.fromAirtable")) { airtable = true }),
             .separator(id: "area.separator"),
             .row(MenuItem(id: "area.new", label: appearance.text("stash.area.new")) { createArea() }),
             .row(MenuItem(id: "area.fromKassette", label: appearance.text("stash.area.fromKassette")) {
