@@ -78,10 +78,15 @@ extension PlanEngine {
 
     public static func drawing(_ zone: Zone, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = [], prefix: String = "",
                                layout: String? = nil, size: CGSize, scale: Double?, look: ViewSpec, style: IsoStyle?, dimensions: Bool,
-                               fonts: SheetFonts) throws -> Sheet? {
+                               fonts: SheetFonts, hidden: Set<String> = []) throws -> Sheet? {
         guard var ci = packs.ci, var template = packs.template,
-              let built = try parts(zone, setup: setup, packs: packs, library: library, prefix: prefix) else {
+              var built = try parts(zone, setup: setup, packs: packs, library: library, prefix: prefix) else {
             return nil
+        }
+        if !hidden.isEmpty {
+            built.parts.removeAll { hidden.contains($0.id) }
+            built.units.removeAll { unit in (unit.front + unit.body).contains(where: hidden.contains) }
+            guard !built.parts.isEmpty else { return nil }
         }
         for (key, tone) in packs.kitchen?.tints ?? [:] where ci.tints[key] == nil { ci.tints[key] = tone }
         template.width = Double(size.width)
@@ -125,28 +130,41 @@ extension PlanEngine {
     static func cabinet(_ segment: Segment, fits: [Compartment], library: [LibraryCabinet], pack: KitchenPack? = nil) -> Cabinet {
         let width = Double(segment.width)
         if !segment.code.isEmpty, let own = library.first(where: { $0.code == segment.code }) {
-            let kind: CabinetKind = switch own.mount {
-            case .floor: .base
-            case .tall: .tall
-            case .wall: .wall
-            }
             let height = own.height.map(Double.init)
-            let room = height ?? pack?.kinds[kind.rawValue]?.height
-            let fronts = own.fronts.enumerated().map { index, band in
-                front(band.kind, height: index < own.fronts.count - 1 ? room.map { $0 * band.share } : nil)
+            let room = height ?? pack?.kinds[own.form.rawValue]?.height
+            let device = pack.flatMap { appliance(own.appliance, in: $0) }
+            var fronts = own.fronts.enumerated().map { index, band in
+                front(band.kind, height: index < own.fronts.count - 1 ? room.map { $0 * band.share } : nil, device: device)
             }
-            return Cabinet(kind: kind, width: width, height: height, depth: own.depth.map(Double.init), fronts: fronts.isEmpty ? nil : fronts,
+            if let device, let pack, !fronts.contains(where: { $0.appliance == device }), pack.kinds[own.form.rawValue]?.front != device.rawValue {
+                let fixed = pack.appliance[device.rawValue]
+                if fixed?.inlay != nil {
+                    fronts.insert(Front(type: .appliance, appliance: device), at: 0)
+                    if fronts.count == 1 { fronts.append(Front(type: .door)) }
+                } else if fronts.isEmpty {
+                    fronts = [Front(type: .appliance, appliance: device)] + ((fixed?.height ?? 0) > 0 ? [Front(type: .door)] : [])
+                }
+            }
+            return Cabinet(kind: own.form, width: width, height: height, depth: own.depth.map(Double.init), fronts: fronts.isEmpty ? nil : fronts,
                            name: own.name)
         }
         return Cabinet(kind: .base, width: width, fronts: fronts(segment, fits: fits))
     }
 
-    static func front(_ kind: FrontKind, height: Double?) -> Front {
+    static func appliance(_ name: String, in pack: KitchenPack) -> Appliance? {
+        let wanted = name.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !wanted.isEmpty else { return nil }
+        return Appliance.allCases.first { device in
+            device.rawValue == wanted || pack.appliance[device.rawValue]?.name.lowercased() == wanted
+        }
+    }
+
+    static func front(_ kind: FrontKind, height: Double?, device: Appliance? = nil) -> Front {
         switch kind {
         case .door: Front(type: .door, height: height)
         case .drawer: Front(type: .drawers, count: 1, height: height)
         case .open: Front(type: .open, height: height)
-        case .appliance: Front(type: .open, height: height)
+        case .appliance: device.map { Front(type: .appliance, appliance: $0, height: height) } ?? Front(type: .open, height: height)
         }
     }
 

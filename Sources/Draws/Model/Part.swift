@@ -146,4 +146,22 @@ public struct Face2D: Sendable {
     }
 }
 
+public enum Facing: Sendable {
+    case top
+    case side
+    case front
+    case ground
+}
+
+extension Face2D {
+    public var facing: Facing {
+        switch normal {
+        case 4, 5: .top
+        case 2, 3: .side
+        case 0, 1: .front
+        default: .ground
+        }
+    }
+}
+
 public enum ProjectionMethod: String, Codable, Sendable { case first, third }

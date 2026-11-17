@@ -13,6 +13,26 @@ public enum FrontKind: String, Codable, Sendable {
     case appliance
 }
 
+public enum CabinetGroup: String, Codable, CaseIterable, Sendable, Identifiable {
+    case base
+    case tall
+    case wall
+    case appliance
+    case finish
+
+    public var id: String { rawValue }
+
+    public var key: String { "draws.group." + rawValue }
+
+    init(_ mount: CabinetMount) {
+        switch mount {
+        case .floor: self = .base
+        case .tall: self = .tall
+        case .wall: self = .wall
+        }
+    }
+}
+
 public struct FrontBand: Hashable, Sendable {
     public let kind: FrontKind
     public let share: Double
@@ -30,9 +50,11 @@ public struct LibraryCabinet: Identifiable, Hashable, Sendable {
     public let fronts: [FrontBand]
     public let appliance: String
     public let library: String
+    public let group: CabinetGroup
+    public let form: CabinetKind
 
     public init(id: String, name: String, code: String, kind: String, mount: CabinetMount, width: Int?, height: Int?, depth: Int?,
-                fronts: [FrontBand], appliance: String, library: String) {
+                fronts: [FrontBand], appliance: String, library: String, group: CabinetGroup? = nil, form: CabinetKind? = nil) {
         self.id = id
         self.name = name
         self.code = CabinetWords.code(code)
@@ -44,6 +66,14 @@ public struct LibraryCabinet: Identifiable, Hashable, Sendable {
         self.fronts = fronts
         self.appliance = appliance
         self.library = library
+        self.group = group ?? (appliance.isEmpty ? CabinetGroup(mount) : .appliance)
+        self.form = form ?? {
+            switch mount {
+            case .floor: .base
+            case .tall: .tall
+            case .wall: .wall
+            }
+        }()
     }
 }
 
@@ -52,12 +82,17 @@ public struct CabinetWords: Codable, Equatable, Sendable {
     public var columns: [String: String]
     public var mounts: [String: CabinetMount]
     public var fronts: [String: FrontKind]
+    public var groups: [String: CabinetGroup]
+    public var prefixes: [String: CabinetGroup]
 
-    public init(pack: String = "", columns: [String: String] = [:], mounts: [String: CabinetMount] = [:], fronts: [String: FrontKind] = [:]) {
+    public init(pack: String = "", columns: [String: String] = [:], mounts: [String: CabinetMount] = [:], fronts: [String: FrontKind] = [:],
+                groups: [String: CabinetGroup] = [:], prefixes: [String: CabinetGroup] = [:]) {
         self.pack = pack
         self.columns = columns
         self.mounts = mounts
         self.fronts = fronts
+        self.groups = groups
+        self.prefixes = prefixes
     }
 
     public init(from decoder: any Decoder) throws {
@@ -66,6 +101,8 @@ public struct CabinetWords: Codable, Equatable, Sendable {
         columns = try values.decodeIfPresent([String: String].self, forKey: .columns) ?? [:]
         mounts = try values.decodeIfPresent([String: CabinetMount].self, forKey: .mounts) ?? [:]
         fronts = try values.decodeIfPresent([String: FrontKind].self, forKey: .fronts) ?? [:]
+        groups = try values.decodeIfPresent([String: CabinetGroup].self, forKey: .groups) ?? [:]
+        prefixes = try values.decodeIfPresent([String: CabinetGroup].self, forKey: .prefixes) ?? [:]
     }
 
     public func column(_ role: String) -> String { columns[role] ?? "" }
@@ -74,6 +111,16 @@ public struct CabinetWords: Codable, Equatable, Sendable {
 
     public func mount(_ kind: String) -> CabinetMount {
         mounts.first { $0.key.lowercased() == kind.trimmingCharacters(in: .whitespaces).lowercased() }?.value ?? .floor
+    }
+
+    public func group(kind: String, code: String, appliance: String) -> CabinetGroup {
+        let art = kind.trimmingCharacters(in: .whitespaces).lowercased()
+        if let named = groups.first(where: { $0.key.lowercased() == art })?.value { return named }
+        let letters = Self.code(code)
+        if let start = prefixes.filter({ letters.hasPrefix(Self.code($0.key)) && !$0.key.isEmpty }).max(by: { $0.key.count < $1.key.count }) {
+            return start.value
+        }
+        return appliance.trimmingCharacters(in: .whitespaces).isEmpty ? CabinetGroup(mount(kind)) : .appliance
     }
 
     public func fronts(_ text: String) -> [FrontBand] {

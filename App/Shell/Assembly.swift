@@ -184,7 +184,8 @@ final class Assembly {
         draws.recentProjectIDs = { [settings] in settings.drawsRecent }
         draws.notedProject = { [settings] id in settings.noteDrawsProject(id) }
         let words = draws.setup.words
-        draws.library = { [stash] in DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) }
+        let packShelf = PlanEngine.shelf(draws.packs.kitchen)
+        draws.library = { [stash] in packShelf + DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) }
         self.draws = draws
         drawsTools.draws = draws
         self.form = form

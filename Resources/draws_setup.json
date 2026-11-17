@@ -18,6 +18,8 @@
   "pack": "kueche",
   "columns": {"code": "Kürzel", "fronts": "Fronten", "appliance": "Gerät"},
   "mounts": {"Unterschrank": "floor", "Eckschrank": "floor", "Gerät": "floor", "Hochschrank": "tall", "Wandschrank": "wall", "Aufsatz": "wall", "Regal": "wall"},
+  "groups": {"Gerät": "appliance", "Abschluss": "finish", "Element": "finish"},
+  "prefixes": {"e": "finish"},
   "fronts": {"Schub": "drawer", "Schubkasten": "drawer", "Auszug": "drawer", "Tür": "door", "Klappe": "door", "Paar": "door", "offen": "open", "Gerät": "appliance", "Blende": "drawer"}},
  "fileName": "<JJMMTT>_<Projekt>_Entwurf<Variante>_<Stufe>.pdf",
  "sheet": {

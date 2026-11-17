@@ -9,10 +9,12 @@ enum DrawsLibrary {
         return shelf.entries(withPack: words.pack).compactMap { entry in
             let code = CabinetWords.code(entry.extra(words.column("code")))
             guard !code.isEmpty else { return nil }
+            let appliance = entry.extra(words.column("appliance"))
             return LibraryCabinet(id: entry.dataset + "/" + String(entry.position), name: entry.name, code: code, kind: entry.group,
                            mount: words.mount(entry.group), width: entry.width.map { Int($0.rounded()) }, height: entry.height.map { Int($0.rounded()) },
                            depth: entry.depth.map { Int($0.rounded()) }, fronts: words.fronts(entry.extra(words.column("fronts"))),
-                           appliance: entry.extra(words.column("appliance")), library: entry.datasetName)
+                           appliance: appliance, library: entry.datasetName,
+                           group: words.group(kind: entry.group, code: code, appliance: appliance))
         }
     }
 }
