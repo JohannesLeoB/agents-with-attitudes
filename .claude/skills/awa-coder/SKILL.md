@@ -21,7 +21,7 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 
 ## Eine Scheibe
 
-1. **Bestand suchen.** Fast alles gibt es schon, im Code, im Zweig `alfa_anything` unter `fundus`, im Material des Bauherrn. Anpassen geht vor neu schreiben.
+1. **Bestand suchen.** Fast alles gibt es schon, im Code von `main` und im Material, das der Bauherr zeigt. Anpassen geht vor neu schreiben. Alter Code (Zweig `alfa_anything`, Ordner `fundus`) nur, wenn er darauf zeigt.
 2. **Groß schneiden.** Eine Scheibe ist etwas, das der Bauherr sehen und benutzen kann. Was sich einstellen lässt, ist zuerst ein Wert in den Einstellungen, kein eigenes Gebäude.
 3. **Bauen auf `main`**, Commit für Commit. Jede Datei vor dem Ändern ganz lesen.
 4. **Bau:** Oben in `Resources/release_notes.json` den Eintrag für die neue Nummer setzen: was der Bauherr sieht und wo. Dann `bash utils/build_app.sh`; der Bau liegt in `dist`, dort bleiben die letzten drei von selbst. Die signierte DMG macht `bash utils/release_dmg.sh`.
@@ -51,7 +51,7 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 - Keine Sicherungen auf Vorrat, auch nicht in Aufträgen an Agenten: keine Sperren, Deckel, Gates, Rückfallpfade oder Kopien „sicherheitshalber“. Eine Sicherung kommt erst für einen echten Aussetzer, genau für ihn.
 - Gespeicherte Hausnummern bleiben (App-Kennung, Präfix im Schlüsselbund, Ordner DIYStash, Speicherdateien).
 - Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind nie Probegegenstand.
-- Eine Sache steht einmal, dort, wo sie hingehört, als das, was gilt. Die Teppich-Probe aus `BAUWEISE.md` gilt für jedes Stück Code.
+- Eine Sache steht einmal, dort, wo sie hingehört, als das, was gilt. Die Teppich-Probe aus `BAUWEISE.md` gilt für den verbindenden Gedanken der App. Konten, Zugänge und Einstellungen in alfa_os sind normale Merkmale, die dem Nutzer anvertraut werden.
 - Jeder Commit weist Claude als Mitautor aus.
 
 ## Langer Atem
