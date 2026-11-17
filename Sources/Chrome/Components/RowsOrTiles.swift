@@ -21,11 +21,13 @@ extension HeadTool {
 public struct RowsGroup<Item: Identifiable>: Identifiable {
     public let id: String
     let label: Text?
+    let detail: Text?
     let items: [Item]
 
-    public init(id: String, label: Text?, items: [Item]) {
+    public init(id: String, label: Text?, detail: Text? = nil, items: [Item]) {
         self.id = id
         self.label = label
+        self.detail = detail
         self.items = items
     }
 }
@@ -77,7 +79,7 @@ public struct RowsOrTiles<Item: Identifiable, Row: View, Tile: View>: View {
         for group in groups where budget > 0 {
             let items = Array(group.items.prefix(budget))
             budget -= items.count
-            kept.append(RowsGroup(id: group.id, label: group.label, items: items))
+            kept.append(RowsGroup(id: group.id, label: group.label, detail: group.detail, items: items))
         }
         return kept
     }
@@ -107,7 +109,7 @@ public struct RowsOrTiles<Item: Identifiable, Row: View, Tile: View>: View {
             case .rows:
                 LazyVStack(spacing: 0) {
                     ForEach(shown) { group in
-                        if let label = group.label { SectionHead(text: label) }
+                        if let label = group.label { SectionHead(text: label, detail: group.detail) }
                         ForEach(group.items) { row($0) }
                     }
                     if spacer > 0 { Color.clear.frame(height: CGFloat(spacer)).accessibilityHidden(true) }
@@ -121,7 +123,7 @@ public struct RowsOrTiles<Item: Identifiable, Row: View, Tile: View>: View {
                         Section {
                             ForEach(group.items) { tile($0) }
                         } header: {
-                            if let label = group.label { SectionHead(text: label) }
+                            if let label = group.label { SectionHead(text: label, detail: group.detail) }
                         }
                     }
                 }

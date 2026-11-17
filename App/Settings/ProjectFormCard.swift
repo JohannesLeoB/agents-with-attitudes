@@ -1,65 +1,54 @@
 import Chrome
+import Core
 import Design
+import Hub
 import Project
 import Shell
 import SwiftUI
 
+enum ProjectFormPart: Equatable {
+    case starts
+    case phases
+    case kinds
+    case section(String)
+}
+
 struct ProjectFormCard: View {
     @Environment(\.appearance) private var appearance
     let form: ProjectFormState
+    let part: ProjectFormPart
 
     var body: some View {
         let current = form.form
         VStack(spacing: 0) {
             BlockNote(text: appearance.text("projects.form.note"))
-            BlockHead(key: "projects.form.order")
-            FieldRow(label: appearance.text("projects.order.sort")) {
-                ChoiceButton(label: appearance.text(current.order.sort.key)) {
-                    ProjectSort.allCases.map { sort in
-                        row(sort.rawValue, sort.key, on: current.order.sort == sort) {
-                            form.setOrder(ProjectOrder(sort: sort, group: current.order.group))
+            switch part {
+            case .starts:
+                ForEach(ProjectStart.allCases) { start in
+                    FieldRow(label: appearance.text(start.key), line: start != ProjectStart.allCases.last) {
+                        ToggleSwitch(isOn: Binding(get: { form.form.starts.contains(start) }, set: { form.turn(start, on: $0) }),
+                                     labelKey: start.key)
+                    }
+                }
+            case .phases:
+                values(current.phases, remove: { form.remove(phase: $0) })
+                ProjectFormAddRow(promptKey: "projects.form.newPhase") { form.add(phase: $0) }
+            case .kinds:
+                values(current.kinds, remove: { form.remove(kind: $0) })
+                ProjectFormAddRow(promptKey: "projects.form.newKind") { form.add(kind: $0) }
+            case .section(let id):
+                if let section = current.sections.first(where: { $0.id == id }) {
+                    ForEach(section.fields) { field in
+                        FieldRow(label: field.name.map { Text(verbatim: $0) } ?? appearance.text(field.key)) {
+                            ToggleSwitch(isOn: Binding(get: { field.on }, set: { form.turn(field: field.id, in: section.id, on: $0) }),
+                                         labelKey: "projects.form.field")
                         }
                     }
+                    ProjectFormAddRow(promptKey: "projects.form.newField") { form.add(field: $0, to: section.id) }
                 }
-            }
-            FieldRow(label: appearance.text("projects.order.group"), line: false) {
-                ChoiceButton(label: appearance.text(current.order.group.key)) {
-                    ProjectGrouping.allCases.map { group in
-                        row(group.rawValue, group.key, on: current.order.group == group) {
-                            form.setOrder(ProjectOrder(sort: current.order.sort, group: group))
-                        }
-                    }
-                }
-            }
-            BlockHead(key: "projects.form.starts")
-            ForEach(ProjectStart.allCases) { start in
-                FieldRow(label: appearance.text(start.key), line: start != ProjectStart.allCases.last) {
-                    ToggleSwitch(isOn: Binding(get: { form.form.starts.contains(start) }, set: { form.turn(start, on: $0) }),
-                                 labelKey: start.key)
-                }
-            }
-            BlockHead(key: "projects.form.phases")
-            values(current.phases, remove: { form.remove(phase: $0) })
-            ProjectFormAddRow(promptKey: "projects.form.newPhase") { form.add(phase: $0) }
-            BlockHead(key: "projects.form.kinds")
-            values(current.kinds, remove: { form.remove(kind: $0) })
-            ProjectFormAddRow(promptKey: "projects.form.newKind") { form.add(kind: $0) }
-            BlockHead(key: "projects.form.form")
-            ForEach(current.sections) { section in
-                BlockHead(text: section.name.map { Text(verbatim: $0) } ?? appearance.text(section.key))
-                ForEach(section.fields) { field in
-                    FieldRow(label: field.name.map { Text(verbatim: $0) } ?? appearance.text(field.key)) {
-                        ToggleSwitch(isOn: Binding(get: { field.on }, set: { form.turn(field: field.id, in: section.id, on: $0) }),
-                                     labelKey: "projects.form.field")
-                    }
-                }
-                ProjectFormAddRow(promptKey: "projects.form.newField") { form.add(field: $0, to: section.id) }
             }
             if form.failed {
                 BlockNotice(kind: .failure, title: appearance.text(SettingsKeys.failedUnknown))
-            }
-            FieldRow(label: appearance.text("projects.form.preset"), line: false) {
-                TextButton(label: appearance.text("projects.form.reset"), kind: .plain, disabled: !form.custom) { form.reset() }
             }
         }
     }
@@ -74,8 +63,16 @@ struct ProjectFormCard: View {
         }
     }
 
-    private func row(_ id: String, _ key: String, on: Bool, action: @escaping () -> Void) -> MenuEntry {
-        .row(MenuItem(id: id, label: appearance.text(key), check: on ? appearance.text(SettingsKeys.menuCheck) : nil, action: action))
+    static func title(_ section: ProjectFormSection, appearance: Appearance) -> String {
+        section.name ?? appearance.string(section.key)
+    }
+
+    static func on(_ count: Int, of total: Int, appearance: Appearance) -> String {
+        appearance.format("settings.form.on", Format.number(count), Format.number(total))
+    }
+
+    static func names(_ fields: [ProjectFormField], appearance: Appearance) -> String {
+        fields.filter(\.on).map { $0.name ?? appearance.string($0.key) }.joined(separator: ", ")
     }
 }
 

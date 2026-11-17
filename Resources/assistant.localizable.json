@@ -2321,17 +2321,13 @@
    "de": "Preise fehlen. Trage die Preise je Million Tokens ein, dann schätzt alfa_os die Kosten.",
    "en": "Prices are missing. Enter the prices per million tokens and alfa_os estimates the cost."
   },
-  "settings.usage.counter": {
-   "de": "Zähler",
-   "en": "Counter"
-  },
   "settings.usage.reset": {
-   "de": "Zurücksetzen",
-   "en": "Reset"
+   "de": "Verbrauch zurücksetzen",
+   "en": "Reset usage"
   },
   "settings.usage.reset.ask": {
-   "de": "Zurücksetzen?",
-   "en": "Reset?"
+   "de": "Verbrauch zurücksetzen?",
+   "en": "Reset usage?"
   },
   "assistant.activity.webSearch": {
    "de": "Im Web gesucht: {1}",

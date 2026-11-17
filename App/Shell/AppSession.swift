@@ -53,10 +53,10 @@ final class AppSession {
         shield = WindowShield(lock: lock)
         shelved = connectedInlets
         panes["mail"] = InboxPane(session: self)
-        panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk, areas: areas)
+        panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk, areas: areas, lock: lock)
         panes["projects"] = ProjectsPane(projects: assembly.projects, folders: assembly.folders, form: assembly.form, desk: desk,
                                          reveal: { [desk] in desk.reveal(.trailing) },
-                                         openSettings: { [weak self] in self?.openSettingsCard(SettingsSection.projectFolder.rawValue) })
+                                         openSettings: { [weak self] in self?.openSettingsCard(.section(.projectFolder)) })
         panes["draws"] = DrawsPane(draws: assembly.draws, folders: assembly.folders, desk: desk,
                                    mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? false },
                                    canMail: { [weak self] in self?.inbox.selectedInlet != nil })
@@ -120,8 +120,9 @@ final class AppSession {
 
     private func mountAreas() {
         for (id, shelf) in areas.shelves where (panes[id] as? StashPane)?.shelf !== shelf {
-            let pane = StashPane(shelf: shelf, areas: areas, openSettings: { [weak self] in self?.openAreaCard(id) },
-                                 openConnections: { [weak self] in self?.openSettingsCard(AirtableDatasetAdapter.kind) })
+            let pane = StashPane(shelf: shelf, areas: areas, openSettings: { [weak self] in self?.openSettingsCard(.area(id)) },
+                                 openDatasetSettings: { [weak self] in self?.openSettingsCard(.dataset(area: id, dataset: $0)) },
+                                 openConnections: { [weak self] in self?.openSettingsCard(.service(AirtableDatasetAdapter.kind)) })
             panes[id] = pane
             shelf.reveal = { [desk] strong in strong ? desk.unfold(.trailing) : desk.reveal(.trailing) }
             desk.limit(id, pane.limits)
@@ -291,8 +292,7 @@ extension AppSession {
     }
 
     func openAssistantSettings() {
-        settings.select(.protection, showing: SettingsSection.privacy.rawValue)
-        desk.select("settings")
+        openSettingsCard(.section(.assistant))
     }
 
     func openClaudeSettings() {
@@ -300,7 +300,7 @@ extension AppSession {
             desk.select("settings")
             return
         }
-        openSettingsCard(card)
+        openSettingsCard(.service(card))
     }
 
     private func answered(_ complete: Bool) {

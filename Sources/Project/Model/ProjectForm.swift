@@ -4,14 +4,12 @@ public struct ProjectForm: Codable, Equatable, Sendable {
     public var phases: [String]
     public var kinds: [String]
     public var starts: [ProjectStart]
-    public var order: ProjectOrder
     public var sections: [ProjectFormSection]
 
-    public init(phases: [String], kinds: [String], starts: [ProjectStart], order: ProjectOrder, sections: [ProjectFormSection]) {
+    public init(phases: [String], kinds: [String], starts: [ProjectStart], sections: [ProjectFormSection]) {
         self.phases = phases
         self.kinds = kinds
         self.starts = starts
-        self.order = order
         self.sections = sections
     }
 
@@ -20,11 +18,10 @@ public struct ProjectForm: Codable, Equatable, Sendable {
         phases = try values.decodeIfPresent([String].self, forKey: .phases) ?? []
         kinds = try values.decodeIfPresent([String].self, forKey: .kinds) ?? []
         starts = try values.decodeIfPresent([ProjectStart].self, forKey: .starts) ?? ProjectStart.allCases
-        order = try values.decodeIfPresent(ProjectOrder.self, forKey: .order) ?? ProjectOrder()
         sections = try values.decodeIfPresent([ProjectFormSection].self, forKey: .sections) ?? []
     }
 
-    public static let empty = ProjectForm(phases: [], kinds: [], starts: ProjectStart.allCases, order: ProjectOrder(), sections: [])
+    public static let empty = ProjectForm(phases: [], kinds: [], starts: ProjectStart.allCases, sections: [])
 }
 
 public struct ProjectFormSection: Codable, Equatable, Sendable, Identifiable {
@@ -90,6 +87,7 @@ public enum ProjectSort: String, CaseIterable, Codable, Sendable {
     case name
     case date
     case kind
+    case manual
 
     public var key: String { "projects.sort." + rawValue }
 }
@@ -101,6 +99,8 @@ public enum ProjectGrouping: String, CaseIterable, Codable, Sendable {
     case customer
 
     public var key: String { "projects.group." + rawValue }
+
+    public var facets: Bool { self == .phase || self == .kind }
 }
 
 public enum ProjectCategory: String, CaseIterable, Sendable, Identifiable {

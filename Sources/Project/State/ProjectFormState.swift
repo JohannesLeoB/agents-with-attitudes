@@ -15,10 +15,6 @@ public final class ProjectFormState {
 
     public var custom: Bool { form != store.preset }
 
-    public func setOrder(_ order: ProjectOrder) {
-        change { $0.order = order }
-    }
-
     public func turn(_ start: ProjectStart, on: Bool) {
         change { form in
             form.starts = ProjectStart.allCases.filter { $0 == start ? on : form.starts.contains($0) }

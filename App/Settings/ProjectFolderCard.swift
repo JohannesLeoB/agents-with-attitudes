@@ -1,0 +1,148 @@
+import AppKit
+import Chrome
+import Core
+import Design
+import Google
+import Hub
+import Project
+import SwiftUI
+
+struct ProjectFolderCard: View {
+    @Environment(\.appearance) private var appearance
+    let context: SettingsContext
+
+    private var folders: FolderConnectorState { context.folders }
+
+    private var driveInlet: Inlet? {
+        context.readings.first { $0.info.id == ProjectFolderCard.driveService && $0.state != .notConnected }?
+            .inlets.first { $0.capabilities.contains(.files) }
+    }
+
+    static let driveService = "google"
+
+    var body: some View {
+        VStack(spacing: 0) {
+            BlockNote(text: appearance.text("projects.folder.use"))
+            FieldRow(label: appearance.text("settings.row.state")) {
+                ConnectionStatus(state: folders.status, label: appearance.text(folders.statusKey))
+            }
+            FieldRow(label: appearance.text("settings.projectFolder.mac"), sub: folders.root.map { Text(verbatim: $0.path) }, line: false) {
+                ProjectRootValue(folders: folders)
+            }
+            BlockHead(key: "settings.projectFolder.drive")
+            if let inlet = driveInlet {
+                DriveRootRow(context: context, inlet: inlet)
+            } else {
+                FieldRow(label: appearance.text("settings.projectFolder.drive.folder"), line: false) {
+                    SettingsValue(text: appearance.text("settings.projectFolder.drive.none"), tone: \.inkTertiary)
+                    TextButton(label: appearance.text("settings.mailbox.connection"), kind: .neutral) {
+                        context.state.show(.service(ProjectFolderCard.driveService))
+                    }
+                }
+            }
+        }
+    }
+
+    static func choose(folders: FolderConnectorState, state: SettingsState) {
+        guard let url = FolderSchemeCard.pickFolder() else { return }
+        if folders.choose(url) {
+            state.notify("projects.folder.chosen", name: url.lastPathComponent)
+        } else {
+            state.notify(SettingsKeys.failedUnknown, failed: true)
+        }
+    }
+
+    static func forget(folders: FolderConnectorState, state: SettingsState) {
+        FolderSchemeCard.report(folders.forget(), state: state)
+    }
+}
+
+@MainActor
+func driveRootName(_ root: DriveRoot, _ appearance: Appearance) -> String {
+    root.name.isEmpty ? appearance.format("settings.folders.projects.configured", DriveConfigStore.fileName) : root.name
+}
+
+struct DriveRootRow: View {
+    @Environment(\.appearance) private var appearance
+    let context: SettingsContext
+    let inlet: Inlet
+    @State private var root: DriveRoot?
+    @State private var drives: [FileFolder] = []
+    @State private var anchor = AnchorBox()
+
+    var body: some View {
+        FieldRow(label: appearance.text("settings.projectFolder.drive.folder"), line: false) {
+            ChoiceButton(label: root.map { Text(verbatim: driveRootName($0, appearance)) } ?? appearance.text("settings.value.choose"),
+                         entries: { driveEntries }, anchor: anchor)
+        }
+        .task(id: inlet.id) {
+            root = context.roots.current()
+            do {
+                drives = try await port()?.drives() ?? []
+            } catch {
+                drives = []
+                Log.failure("DrivesUnlisted", detail: String(describing: error))
+            }
+        }
+    }
+
+    private var driveEntries: [MenuEntry] {
+        var result: [MenuEntry] = [.head(id: "drive.head", label: appearance.text("settings.projectRoot.drive"))]
+        if drives.isEmpty {
+            result.append(.head(id: "drive.none", label: appearance.text("settings.root.none")))
+        }
+        for drive in drives {
+            result.append(.row(MenuItem(id: drive.id, label: Text(verbatim: name(of: drive))) { open(drive) }))
+        }
+        return result
+    }
+
+    private func name(of drive: FileFolder) -> String {
+        drive.id == FileFolder.ownDrive ? appearance.string("settings.root.drive") : drive.name
+    }
+
+    private func open(_ drive: FileFolder) {
+        Task {
+            let folders = await listing(drive.id)
+            var result: [MenuEntry] = [.head(id: "root.head", label: Text(verbatim: name(of: drive)))]
+            if folders.isEmpty {
+                result.append(.head(id: "root.none", label: appearance.text("settings.root.none")))
+            }
+            for folder in folders {
+                result.append(.row(MenuItem(id: folder.id, label: Text(verbatim: folder.name),
+                                            check: folder.id == root?.id ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                    choose(folder, in: drive)
+                }))
+            }
+            anchor.showMenu(result)
+        }
+    }
+
+    private func port() -> (any FilesPort)? {
+        try? context.access.port((any FilesPort).self, for: inlet.id)
+    }
+
+    private func listing(_ folderID: String) async -> [FileEntry] {
+        let all: [FileEntry]
+        do {
+            all = try await port()?.files(in: folderID) ?? []
+        } catch {
+            Log.failure("FoldersUnlisted", detail: String(describing: error))
+            return []
+        }
+        return all.filter(\.isFolder).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    private func choose(_ folder: FileEntry, in drive: FileFolder) {
+        let label = appearance.format("settings.projectRoot.path", name(of: drive), folder.name)
+        let chosen = DriveRoot(id: folder.id, name: label)
+        do {
+            try context.roots.choose(chosen)
+        } catch {
+            context.state.notify(SettingsKeys.failedUnknown, failed: true)
+            return
+        }
+        root = chosen
+        context.state.notify("settings.toast.rootChosen", name: label)
+    }
+}

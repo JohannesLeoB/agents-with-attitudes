@@ -109,7 +109,6 @@ public struct IntegrationValues: Equatable, Sendable {
 }
 
 public enum IntegrationExtraKind: Sendable {
-    case projectRoot
     case clear
 }
 
@@ -166,30 +165,34 @@ public struct AreaReading: Identifiable, Equatable, Sendable {
 }
 
 public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
-    case identity
+    case profile
     case appearance
+    case lock
+    case account
     case companyData
-    case companyProjects
-    case folders
-    case templates
-    case datasets
-    case keyInventory
-    case projectFolder
     case contacts
-    case privacy
-    case system
-    case imprint
+    case newMailAccount
+    case allMailboxes
+    case templates
+    case projectFolder
+    case folderScheme
+    case folderRoles
+    case formStarts
+    case formPhases
+    case formKinds
+    case assistant
+    case about
 
     public var id: String { rawValue }
 
-    var group: SettingsGroup {
+    public var group: SettingsGroup {
         switch self {
-        case .identity, .appearance: .me
-        case .companyData, .companyProjects: .company
-        case .folders, .templates: .folders
-        case .datasets: .areas
-        case .keyInventory, .projectFolder, .contacts: .connections
-        case .privacy, .system, .imprint: .protection
+        case .profile, .appearance, .lock, .account: .me
+        case .companyData: .company
+        case .contacts, .newMailAccount: .connections
+        case .allMailboxes, .templates: .mail
+        case .projectFolder, .folderScheme, .folderRoles, .formStarts, .formPhases, .formKinds: .projects
+        case .assistant, .about: .system
         }
     }
 
@@ -197,52 +200,120 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
 
     public var detailKey: String? {
         switch self {
-        case .folders, .keyInventory, .projectFolder, .contacts, .privacy: nil
+        case .contacts, .newMailAccount, .projectFolder, .formStarts, .formPhases, .formKinds: nil
         default: "settings.section." + rawValue + ".detail"
         }
     }
 }
 
-public enum SettingsGroup: String, CaseIterable, Sendable {
+public enum SettingsGroup: Hashable, Sendable {
     case me
     case company
-    case folders
-    case areas
     case connections
-    case protection
+    case mail
+    case projects
+    case areas
+    case stashArea(String)
+    case system
 
-    public var key: String { "settings.group." + rawValue }
+    public static let listed: [SettingsGroup] = [.me, .company, .connections, .mail, .projects, .areas, .system]
+
+    public var id: String {
+        switch self {
+        case .me: "me"
+        case .company: "company"
+        case .connections: "connections"
+        case .mail: "mail"
+        case .projects: "projects"
+        case .areas: "areas"
+        case .stashArea(let area): "stashArea." + area
+        case .system: "system"
+        }
+    }
+
+    public var listedAs: SettingsGroup {
+        if case .stashArea = self { return .areas }
+        return self
+    }
+
+    public var key: String { "settings.group." + listedAs.id }
 
     public var symbol: String {
         switch self {
         case .me: "person"
         case .company: "building"
-        case .folders: "folder"
-        case .areas: "grid"
         case .connections: "plug"
-        case .protection: "system"
-        }
-    }
-
-    public var opening: String {
-        switch self {
-        case .me: SettingsSection.identity.rawValue
-        case .company: SettingsSection.companyData.rawValue
-        case .folders: SettingsSection.folders.rawValue
-        case .areas: SettingsSection.datasets.rawValue
-        case .connections: "google"
-        case .protection: SettingsSection.privacy.rawValue
+        case .mail: "envelope"
+        case .projects: "folder"
+        case .areas, .stashArea: "grid"
+        case .system: "system"
         }
     }
 
     public var sections: [SettingsSection] { SettingsSection.allCases.filter { $0.group == self } }
 }
 
+public enum SettingsEntry: Hashable, Sendable {
+    case section(SettingsSection)
+    case service(String)
+    case area(String)
+    case dataset(area: String, dataset: String)
+    case pack(String)
+    case mailbox(String)
+    case mailAccount(String)
+    case form(String)
+
+    public init?(id: String) {
+        if let section = SettingsSection(rawValue: id) {
+            self = .section(section)
+            return
+        }
+        guard let dot = id.firstIndex(of: ".") else { return nil }
+        let rest = String(id[id.index(after: dot)...])
+        switch id[..<dot] {
+        case "service": self = .service(rest)
+        case "area": self = .area(rest)
+        case "pack": self = .pack(rest)
+        case "mailbox": self = .mailbox(rest)
+        case "mailAccount": self = .mailAccount(rest)
+        case "form": self = .form(rest)
+        case "dataset":
+            guard let split = rest.firstIndex(of: ".") else { return nil }
+            self = .dataset(area: String(rest[..<split]), dataset: String(rest[rest.index(after: split)...]))
+        default: return nil
+        }
+    }
+
+    public var id: String {
+        switch self {
+        case .section(let section): section.rawValue
+        case .service(let service): "service." + service
+        case .area(let area): "area." + area
+        case .dataset(let area, let dataset): "dataset." + area + "." + dataset
+        case .pack(let pack): "pack." + pack
+        case .mailbox(let inlet): "mailbox." + inlet
+        case .mailAccount(let inlet): "mailAccount." + inlet
+        case .form(let section): "form." + section
+        }
+    }
+
+    public var group: SettingsGroup {
+        switch self {
+        case .section(let section): section.group
+        case .service, .mailAccount: .connections
+        case .area: .areas
+        case .dataset(let area, _): .stashArea(area)
+        case .pack: .company
+        case .mailbox: .mail
+        case .form: .projects
+        }
+    }
+}
+
 public enum SettingsLabel: String, CaseIterable, Sendable {
     case version
     case branch
     case database
-    case diagnosis
 
     public var key: String { "settings.label." + rawValue }
 }

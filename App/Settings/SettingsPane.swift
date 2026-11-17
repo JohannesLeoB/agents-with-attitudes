@@ -14,16 +14,16 @@ import SwiftUI
 struct SettingsPane: Pane {
     let context: SettingsContext
 
-    var badge: Int { IntegrationReadEngine.failedCount(context.readings) }
+    var badge: Int { context.total(context.readings) }
 
     func ownsHead(_ lane: LaneKind) -> Bool { lane != .leading }
 
     func title(_ lane: LaneKind) -> PaneTitle? {
-        lane == .center ? .key(context.state.group.key) : nil
+        lane == .center ? context.groupTitle : nil
     }
 
     func name(_ lane: LaneKind) -> PaneTitle? {
-        lane == .center ? .key(context.state.group.key) : nil
+        lane == .center ? context.groupTitle : nil
     }
 
     func marks(_ lane: LaneKind, height: Double) -> AnyView? {
@@ -40,15 +40,15 @@ struct SettingsPane: Pane {
 }
 
 extension SettingsPane {
-    static func make(assembly: Assembly, desk: DeskState, areas: AreaBoard) -> SettingsPane {
+    static func make(assembly: Assembly, desk: DeskState, areas: AreaBoard, lock: LockState) -> SettingsPane {
         let inbox = assembly.inbox
         let flow = AccountFlow(setup: assembly.connections.setup, added: { await inbox.selectAccount($0) })
         return SettingsPane(context: SettingsContext(
             state: assembly.settings, catalog: assembly.catalog, setup: assembly.connections.setup, rules: assembly.connections.rules,
             keychain: assembly.keychain, flow: flow, privacy: AssistantPrivacy(store: assembly.privacyStore), inbox: inbox, desk: desk,
             conversation: assembly.conversation, center: CenterChoice(), access: assembly.connections.access,
-            roots: assembly.roots, areas: areas, folders: assembly.folders, form: assembly.form,
-            clearCache: { assembly.reshelve() }))
+            roots: assembly.roots, areas: areas, folders: assembly.folders, form: assembly.form, lock: lock,
+            account: AccountActions(), clearCache: { assembly.reshelve() }))
     }
 }
 
@@ -73,12 +73,12 @@ struct GroupList: View {
     let context: SettingsContext
 
     var body: some View {
-        let bad = IntegrationReadEngine.badCount(context.readings)
+        let readings = context.readings
         ScrollView {
             VStack(spacing: 0) {
-                ForEach(SettingsGroup.allCases, id: \.self) { group in
-                    let selected = context.state.group == group
-                    let count = group == .connections ? bad : 0
+                ForEach(SettingsGroup.listed, id: \.self) { group in
+                    let selected = context.state.group.listedAs == group
+                    let count = context.count(of: group, readings)
                     LaneRow(glyph: Icon(rawValue: group.symbol) ?? .system, label: appearance.text(group.key), selected: selected,
                             count: count > 0 ? String(count) : nil, countTone: selected ? \.onInverseSecondary : \.signal) {
                         context.choose(group)
@@ -101,21 +101,20 @@ struct SettingsMarkList: View {
     private var state: SettingsState { context.state }
 
     var body: some View {
-        let readings = context.readings
-        let failed = Set(readings.filter { $0.state == .failed }.map(\.info.id))
-        LaneRail(marks: items(readings: readings, failed: failed))
+        LaneRail(marks: items(readings: context.readings))
     }
 
     private func face(_ id: String, _ readings: [IntegrationReading]) -> SettingsFace {
         SettingsFace(id: id, context: context, readings: readings, appearance: appearance)
     }
 
-    private func items(readings: [IntegrationReading], failed: Set<String>) -> [RailMark] {
+    private func items(readings: [IntegrationReading]) -> [RailMark] {
         switch lane {
         case .leading:
-            return SettingsGroup.allCases.map { group in
-                RailMark(id: "group." + group.rawValue, face: .icon(Icon(rawValue: group.symbol) ?? .system),
-                              help: appearance.text(group.key), selected: state.group == group, dot: false) { context.choose(group) }
+            return SettingsGroup.listed.map { group in
+                RailMark(id: "group." + group.id, face: .icon(Icon(rawValue: group.symbol) ?? .system),
+                              help: appearance.text(group.key), selected: state.group.listedAs == group,
+                              dot: context.count(of: group, readings) > 0) { context.choose(group) }
             }
         case .center:
             let entries = context.entryIDs(readings)
@@ -123,7 +122,7 @@ struct SettingsMarkList: View {
             return entries.prefix(room).map { id in
                 let item = face(id, readings)
                 return RailMark(id: "entry." + id, face: .text(item.mark), help: Text(verbatim: item.title), selected: state.front == id,
-                                     dot: failed.contains(id)) { state.open(id) }
+                                     dot: item.bad) { state.open(id) }
             }
         case .trailing:
             return state.front.map { id in
@@ -153,26 +152,164 @@ struct SettingsContext {
     let areas: AreaBoard
     let folders: FolderConnectorState
     let form: ProjectFormState
+    let lock: LockState
+    let account: AccountActions
     let clearCache: () -> Void
 
     var readings: [IntegrationReading] { IntegrationReadEngine.readAll(catalog, setup: setup, rules: rules) }
 
+    var entry: SettingsEntry? { state.front.flatMap(SettingsEntry.init(id:)) }
+
+    var landing: SettingsEntry? {
+        switch entry {
+        case .area(let area):
+            return areas.ids.contains(area) ? nil : areas.ids.first.map(SettingsEntry.area)
+        case .dataset(let area, let dataset):
+            guard let shelf = areas.shelves[area] else { return areas.ids.first.map(SettingsEntry.area) }
+            return shelf.datasets.contains { $0.id == dataset } ? nil : shelf.datasets.first.map { .dataset(area: area, dataset: $0.id) }
+        case .mailbox(let inlet):
+            return mailbox(inlet, readings) == nil ? .section(.allMailboxes) : nil
+        case .mailAccount(let inlet):
+            return mailAccounts(readings).contains { $0.id == inlet } ? nil : connectionLanding(readings)
+        case .service(let service):
+            return catalog.info(service)?.listsAccounts == true ? connectionLanding(readings) : nil
+        case .pack(let pack):
+            return packs.contains { $0.id == pack } ? nil : .section(.companyData)
+        case .form(let section):
+            return form.form.sections.contains { $0.id == section } ? nil : .section(.formStarts)
+        default:
+            return nil
+        }
+    }
+
+    var packs: [PackInfo] {
+        areas.ids.lazy.compactMap { areas.shelves[$0]?.installedPacks }.first ?? []
+    }
+
+    var groupTitle: PaneTitle {
+        guard case .stashArea(let area) = state.group else { return .key(state.group.key) }
+        return areas.title(area).map(PaneTitle.verbatim) ?? .key(AreaCard.fallbackKey)
+    }
+
     func entryIDs(_ readings: [IntegrationReading]) -> [String] {
-        state.group == .connections
-            ? readings.map(\.info.id) + [SettingsSection.projectFolder.rawValue, SettingsSection.keyInventory.rawValue]
-            : state.group.sections.map(\.rawValue)
+        entryIDs(of: state.group, readings)
+    }
+
+    func entryIDs(of group: SettingsGroup, _ readings: [IntegrationReading]) -> [String] {
+        blocks(of: group, readings).flatMap(\.ids)
+    }
+
+    func blocks(of group: SettingsGroup, _ readings: [IntegrationReading]) -> [SettingsBlock] {
+        let sections = group.sections.filter { $0 != .lock || lock.available }.map(\.rawValue)
+        switch group {
+        case .connections:
+            let services = readings.filter { !$0.info.listsAccounts }
+            let personal = services.filter { !$0.info.companyOwned }.map { SettingsEntry.service($0.info.id).id }
+            let company = services.filter(\.info.companyOwned).map { SettingsEntry.service($0.info.id).id }
+            return [SettingsBlock(id: "personal", labelKey: "settings.service.group.personal", ids: personal + [SettingsSection.contacts.rawValue]),
+                    SettingsBlock(id: "company", labelKey: "settings.service.group.company", ids: company),
+                    SettingsBlock(id: "mailAccounts", labelKey: "settings.mailAccounts.head",
+                                  ids: mailAccounts(readings).map { SettingsEntry.mailAccount($0.id).id })]
+        case .company:
+            let rows = packs.map { SettingsEntry.pack($0.id).id }
+            return [SettingsBlock(id: "company", ids: sections)]
+                + (rows.isEmpty ? [] : [SettingsBlock(id: "packs", labelKey: "settings.packs.head", detailKey: "settings.packs.detail", ids: rows)])
+        case .mail:
+            return [SettingsBlock(id: "mail", ids: sections),
+                    SettingsBlock(id: "mailboxes", labelKey: "settings.mailboxes.head", ids: mailboxes(readings).map { SettingsEntry.mailbox($0.id).id })]
+        case .projects:
+            return [SettingsBlock(id: "folders", labelKey: "settings.projects.folders",
+                                  ids: [SettingsSection.projectFolder, .folderScheme, .folderRoles].map(\.rawValue)),
+                    SettingsBlock(id: "form", labelKey: "projects.form.form", detailKey: "settings.projects.form.detail",
+                                  ids: [SettingsSection.formStarts, .formPhases, .formKinds].map(\.rawValue)
+                                      + form.form.sections.map { SettingsEntry.form($0.id).id })]
+        case .areas:
+            return [SettingsBlock(id: "areas", ids: areas.ids.map { SettingsEntry.area($0).id })]
+        case .stashArea(let area):
+            return [SettingsBlock(id: group.id, ids: (areas.shelves[area]?.datasets ?? []).map { SettingsEntry.dataset(area: area, dataset: $0.id).id })]
+        default:
+            return [SettingsBlock(id: group.id, ids: sections)]
+        }
+    }
+
+    func count(of group: SettingsGroup, _ readings: [IntegrationReading]) -> Int {
+        let own = entryIDs(of: group, readings).filter { alerts($0, readings) }.count
+        switch group {
+        case .mail: return 0
+        case .areas: return own + areas.ids.reduce(0) { $0 + count(of: .stashArea($1), readings) }
+        default: return own
+        }
+    }
+
+    func total(_ readings: [IntegrationReading]) -> Int {
+        SettingsGroup.listed.reduce(0) { $0 + count(of: $1, readings) }
+    }
+
+    func alerts(_ id: String, _ readings: [IntegrationReading]) -> Bool {
+        switch SettingsEntry(id: id) {
+        case .service(let service):
+            return readings.first { $0.info.id == service }?.state.isBad == true || failed(service)
+        case .mailAccount(let inlet):
+            return mailAccounts(readings).first { $0.id == inlet }.map { LinkState($0.state).isBad } == true || failed(id)
+        case .mailbox(let inlet):
+            return mailbox(inlet, readings).map { LinkState($0.state).isBad } ?? false
+        case .section(.projectFolder): return folders.unreachable
+        case .section(.folderRoles): return !folders.dangling.isEmpty
+        case .area(let area): return areas.shelves[area] == nil
+        case .dataset(let area, let dataset): return areas.shelves[area]?.alerting(dataset) ?? false
+        case .pack(let pack): return !(packs.first { $0.id == pack }?.unreadable.isEmpty ?? true)
+        default: return false
+        }
+    }
+
+    private func failed(_ acted: String) -> Bool {
+        flow.actedOn == acted && !flow.busy && flow.failure != nil
+    }
+
+    func mailboxes(_ readings: [IntegrationReading]) -> [Inlet] {
+        var seen = Set<Inlet.ID>()
+        return readings.flatMap(\.inlets).filter { $0.capabilities.contains(.mail) && seen.insert($0.id).inserted }
+    }
+
+    func mailbox(_ id: Inlet.ID, _ readings: [IntegrationReading]) -> Inlet? {
+        mailboxes(readings).first { $0.id == id }
+    }
+
+    func mailAccounts(_ readings: [IntegrationReading]) -> [Inlet] {
+        readings.first { $0.info.listsAccounts }?.inlets ?? []
+    }
+
+    private func connectionLanding(_ readings: [IntegrationReading]) -> SettingsEntry {
+        mailAccounts(readings).first.map { .mailAccount($0.id) }
+            ?? entryIDs(of: .connections, readings).first.flatMap(SettingsEntry.init(id:)) ?? .section(.contacts)
+    }
+
+    func connection(of inlet: Inlet) -> SettingsEntry? {
+        guard let info = catalog.info(forProvider: inlet.provider) else { return nil }
+        return info.listsAccounts ? .mailAccount(inlet.id) : .service(info.id)
+    }
+
+    func addMailAccount() {
+        guard let reading = readings.first(where: { $0.info.listsAccounts }) else { return }
+        state.show(.section(.newMailAccount))
+        flow.claim(SettingsSection.newMailAccount.rawValue)
+        flow.open(reading.offers)
     }
 
     func choose(_ group: SettingsGroup) {
-        let first = group == .connections
-            ? (readings.first?.info.id ?? SettingsSection.keyInventory.rawValue)
-            : group.sections.first?.rawValue
-        state.select(group, showing: first)
+        state.select(group, showing: entryIDs(of: group, readings).first)
     }
 
     func syncNow(_ inlet: Inlet.ID, _ capability: Capability) async -> SyncReport.Result {
         await rules.syncNow(inlet, capability).result
     }
+}
+
+struct SettingsBlock {
+    let id: String
+    var labelKey: String?
+    var detailKey: String?
+    let ids: [String]
 }
 
 enum SettingsKeys {
@@ -194,125 +331,5 @@ struct SettingsToast: View {
                       onDismiss: { state.dismissToast() })
                 .id(state.toastSerial)
         }
-    }
-}
-
-struct SettingsCommandHead: View {
-    @Environment(\.appearance) private var appearance
-    let context: SettingsContext
-    let readings: [IntegrationReading]
-    let width: Double
-    @Binding var disconnecting: String?
-
-    private var state: SettingsState { context.state }
-
-    private var reading: IntegrationReading? {
-        state.front.flatMap { id in readings.first { $0.info.id == id } }
-    }
-
-    private var openLanes: Int {
-        context.desk.widths.all.filter { $0 > context.desk.measure.laneFolded }.count
-    }
-
-    var body: some View {
-        let reading = reading
-        let asking = reading.map { disconnecting == $0.info.id } ?? false
-        var main: [CommandSlot<SettingsCommand>] = []
-        if let reading, !asking {
-            if !reading.info.listsAccounts {
-                main.append(CommandSlot(id: "connect", action: .connect, off: reading.state == .connecting))
-            }
-            if reading.state.canDisconnect {
-                main.append(CommandSlot(id: "disconnect", action: .disconnect, signal: true))
-            }
-        }
-        let tail = asking ? [CommandSlot<SettingsCommand>(id: "disconnectPill", action: .disconnect, kind: .pill, cost: ShellValues.commandConfirmCost)] : []
-        let fold = openLanes > 1 && !asking ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
-        let plan = CommandBarEngine.plan(main: main, tail: tail, fan: [], fold: fold, staticMore: false,
-                                         width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
-        return CommandHead(plan: plan, moreHelp: appearance.string("settings.action.more"), glyph: glyph, help: help, perform: perform, more: more) {
-            if let reading { pill(reading) }
-        }
-    }
-
-    private func pill(_ reading: IntegrationReading) -> some View {
-        let target = reading.leadAddress ?? appearance.string(reading.info.nameKey)
-        let label = appearance.string("settings.action.disconnect")
-        return ConfirmPill(question: Text(verbatim: appearance.format("settings.disconnect.ask", target)), yes: Text(verbatim: label),
-                           no: appearance.text("text.common.cancel"), holdHint: Text(verbatim: appearance.format("settings.confirm.hold", label)),
-                           startsAsking: true, showsProgress: false,
-                           onYes: {
-                               let removed = reading.removedOnDisconnect
-                               disconnecting = nil
-                               context.flow.claim(reading.info.id)
-                               Task { await context.flow.remove(removed) }
-                           }, onNo: { disconnecting = nil }) {
-            Glyph(.unlink)
-        }
-    }
-
-    private func glyph(_ command: SettingsCommand) -> Icon? {
-        switch command {
-        case .connect: .link
-        case .disconnect: .unlink
-        case .fold: .minus
-        }
-    }
-
-    private func help(_ command: SettingsCommand) -> String {
-        switch command {
-        case .connect: appearance.string(reading?.asksReconnect == true ? "settings.action.reconnect" : "settings.action.connect")
-        case .disconnect: appearance.string("settings.action.disconnect")
-        case .fold: appearance.string("settings.action.foldColumn")
-        }
-    }
-
-    private func perform(_ command: SettingsCommand) {
-        switch command {
-        case .connect: if let reading { context.flow.perform(reading.step, for: reading.info.id) }
-        case .disconnect: disconnecting = reading?.info.id
-        case .fold: context.desk.toggleFold(.trailing)
-        }
-    }
-
-    private func more(_ commands: [SettingsCommand]) -> [MenuEntry] {
-        commands.enumerated().map { index, command in
-            .row(MenuItem(id: String(index), label: Text(verbatim: help(command))) { perform(command) })
-        }
-    }
-}
-
-enum SettingsCommand: Equatable, Sendable {
-    case connect
-    case disconnect
-    case fold
-}
-
-extension IntegrationReading {
-    var removedOnDisconnect: [Inlet.ID] {
-        leadAddress != nil ? lead.map { [$0.id] } ?? [] : inlets.map(\.id)
-    }
-}
-
-struct SettingsStack: View {
-    let context: SettingsContext
-    @State private var disconnecting: String?
-
-    private var state: SettingsState { context.state }
-
-    var body: some View {
-        let readings = context.readings
-        GeometryReader { proxy in
-            VStack(spacing: 0) {
-                SettingsCommandHead(context: context, readings: readings, width: proxy.size.width, disconnecting: $disconnecting)
-                CardStack(order: state.front.map { [$0] } ?? [], overviewOpen: false) { id, depth in
-                    SettingsCard(context: context, id: id, depth: depth, disconnecting: disconnecting == id)
-                } overview: {
-                    EmptyView()
-                }
-                .environment(\.narrowCard, proxy.size.width < Tokens.Size.breakpointNarrowCard)
-            }
-        }
-        .onChange(of: state.front) { disconnecting = nil }
     }
 }

@@ -105,8 +105,7 @@ public struct IntegrationCatalogStore: IntegrationCatalogPort {
             id: "google", access: .browser, companyOwned: false, fields: [],
             areas: [IntegrationArea(id: "mail", capability: .mail), IntegrationArea(id: "contacts", capability: .contacts),
                     IntegrationArea(id: "files", capability: .files)],
-            extras: [IntegrationExtra(id: "driveFolders", capability: .files, kind: .projectRoot, actionKey: "settings.sync.now")],
-            listsAccounts: false, providers: ["google"], logo: IntegrationLogo(resource: "google", kind: .mark)),
+            extras: [], listsAccounts: false, providers: ["google"], logo: IntegrationLogo(resource: "google", kind: .mark)),
         IntegrationInfo(
             id: "mailaccounts", access: .password, companyOwned: false, fields: [],
             areas: [IntegrationArea(id: "mail", capability: .mail)], extras: [],

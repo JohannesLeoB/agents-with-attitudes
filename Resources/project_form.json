@@ -2,7 +2,6 @@
  "phases": ["Briefing", "Vorplanungsangebot", "Planung", "Bestellung", "Ausführung", "Abschluss", "Service"],
  "kinds": ["Küche", "Licht", "Nachtrag", "Angebot", "Intern"],
  "starts": ["project", "lead", "supplement"],
- "order": {"sort": "number", "group": "none"},
  "sections": [
   {"id": "infos", "fields": [
    {"id": "number", "on": true}, {"id": "customer", "on": true}, {"id": "title", "on": true}, {"id": "supplementTo", "on": true},

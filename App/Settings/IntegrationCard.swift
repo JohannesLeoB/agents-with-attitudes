@@ -10,7 +10,6 @@ import SwiftUI
 
 struct IntegrationCard: View {
     @Environment(\.appearance) private var appearance
-    @Environment(\.narrowCard) private var narrow
     let context: SettingsContext
     let info: IntegrationInfo
     var disconnecting = false
@@ -34,15 +33,6 @@ struct IntegrationCard: View {
             }
             notices(reading)
             if disconnecting { disconnectNotice(reading) }
-            if info.listsAccounts { AccountBlock(context: context, info: info, reading: reading) }
-            if reading.state != .notConnected, !info.listsAccounts {
-                ForEach(reading.inlets.filter(AccountBlock.hasMailbox)) { inlet in
-                    MailboxImagesRow(state: context.state, inlet: inlet)
-                }
-            }
-            if reading.state != .notConnected {
-                MailStoreBlock(context: context, inlets: reading.inlets.filter(AccountBlock.hasMailbox))
-            }
             FieldRow(label: appearance.text("settings.row.access")) {
                 SettingsValue(text: Text(verbatim: access))
             }
@@ -64,18 +54,7 @@ struct IntegrationCard: View {
                 UsageBlock(usage: usage)
             }
             if reading.state != .notConnected {
-                if !info.listsAccounts {
-                    ForEach(reading.inlets.filter(AccountBlock.hasMailbox)) { inlet in
-                        MailboxNameRow(state: context.state, inlet: inlet)
-                        MailboxDisplayRow(state: context.state, inlet: inlet)
-                        MailboxServerCopyRow(state: context.state, inbox: context.inbox, inlet: inlet)
-                        SignatureBlock(state: context.state, inlet: inlet)
-                    }
-                }
-                areas(reading)
-                ForEach(info.extras, id: \.id) { extra in
-                    extraRows(extra, reading)
-                }
+                SyncBlock(context: context, info: info, areas: reading.areas, state: reading.state, hint: reading.hint)
             }
         }
         .task(id: reading.inlets.map(\.id).joined() + reading.state.rawValue) {
@@ -190,23 +169,33 @@ struct IntegrationCard: View {
     private func disconnectNotice(_ reading: IntegrationReading) -> some View {
         let target = reading.leadAddress ?? name
         let text = appearance.format("settings.disconnect.text", target)
-        let waiting = AccountBlock.waiting(reading.removedOnDisconnect, context: context, appearance: appearance)
+        let waiting = MailAccountCard.waiting(reading.removedOnDisconnect, context: context, appearance: appearance)
         return BlockNotice(kind: .warning, title: Text(verbatim: waiting.map { text + " " + $0 } ?? text))
     }
 
     private func reason(_ hint: Hint?) -> String {
-        guard let hint else { return appearance.string(SettingsKeys.failedUnknown) }
-        var text = appearance.string(hint.text)
-        if let status = hint.original?.status { text += " (\(status))" }
-        return text
+        SyncBlock.reason(hint, appearance: appearance)
     }
 
-    @ViewBuilder
-    private func areas(_ reading: IntegrationReading) -> some View {
-        if !reading.areas.isEmpty {
+    private func perform(_ step: IntegrationStep) {
+        flow.perform(step, for: info.id)
+    }
+}
+
+struct SyncBlock: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.narrowCard) private var narrow
+    let context: SettingsContext
+    let info: IntegrationInfo
+    let areas: [AreaReading]
+    let state: LinkState
+    let hint: Hint?
+
+    var body: some View {
+        if !areas.isEmpty {
             BlockHead(key: "settings.sync.head")
-            ForEach(reading.areas) { area in
-                FieldRow(label: areaLabel(area, shared: reading.inlets.count > 1), sub: sync(area, reading)) {
+            ForEach(areas) { area in
+                FieldRow(label: areaLabel(area, shared: Set(areas.map(\.inlet)).count > 1), sub: sync(area)) {
                     ChoiceButton(label: appearance.text(area.choice.key)) {
                         var entries: [MenuEntry] = CadenceChoice.offered(for: area.capability).map { choice in
                             .row(MenuItem(id: choice.rawValue, label: appearance.text(choice.key),
@@ -232,6 +221,13 @@ struct IntegrationCard: View {
         }
     }
 
+    static func reason(_ hint: Hint?, appearance: Appearance) -> String {
+        guard let hint else { return appearance.string(SettingsKeys.failedUnknown) }
+        var text = appearance.string(hint.text)
+        if let status = hint.original?.status { text += " (\(status))" }
+        return text
+    }
+
     private func areaLabel(_ area: AreaReading, shared: Bool) -> Text {
         let name = appearance.string(info.areaKey(area.area))
         guard shared, !area.account.isEmpty else { return Text(verbatim: name) }
@@ -245,36 +241,15 @@ struct IntegrationCard: View {
         }
     }
 
-    private func sync(_ area: AreaReading, _ reading: IntegrationReading) -> Text {
+    private func sync(_ area: AreaReading) -> Text {
         if area.running { return appearance.text("settings.link.working") }
         guard let last = area.lastSync else { return appearance.text("settings.sync.never") }
         let when = SettingsDates.relative(last, appearance: appearance)
-        switch reading.state {
-        case .failed: return Text(verbatim: appearance.format("settings.sync.lastFailed", reason(reading.hint), when))
+        switch state {
+        case .failed: return Text(verbatim: appearance.format("settings.sync.lastFailed", Self.reason(hint, appearance: appearance), when))
         case .connected: return Text(verbatim: appearance.format("settings.sync.lastOK", when))
         default: return Text(verbatim: appearance.format("settings.sync.last", when))
         }
-    }
-
-    @ViewBuilder
-    private func extraRows(_ extra: IntegrationExtra, _ reading: IntegrationReading) -> some View {
-        switch extra.kind {
-        case .projectRoot:
-            if let inlet = reading.inlets.first(where: { extra.capability.map($0.capabilities.contains) ?? false }) {
-                ProjectRootRows(context: context, info: info, extra: extra, inlet: inlet)
-            }
-        case .clear:
-            FieldRow(label: appearance.text(info.extraKey(extra))) {
-                TextButton(label: appearance.text(extra.actionKey)) {
-                    context.clearCache()
-                    context.state.notify("settings.toast.cacheCleared")
-                }
-            }
-        }
-    }
-
-    private func perform(_ step: IntegrationStep) {
-        flow.perform(step, for: info.id)
     }
 }
 
@@ -310,6 +285,7 @@ struct UsageBlock: View {
 
     var body: some View {
         BlockHead(key: "settings.usage.head")
+            .task { usage.refresh() }
         FieldRow(label: tokensLabel) {
             if usage.totals.calls > 0 {
                 SettingsValue(text: Text(verbatim: appearance.format(
@@ -325,25 +301,12 @@ struct UsageBlock: View {
                        labelKey: "settings.usage.price.output", prompt: appearance.text(SettingsKeys.valueEmpty))
         }
         if let estimate = usage.estimate {
-            FieldRow(label: appearance.text("settings.usage.estimate")) {
+            FieldRow(label: appearance.text("settings.usage.estimate"), line: false) {
                 SettingsValue(text: Text(verbatim: appearance.format("settings.usage.estimate.value", UsageEngine.money(estimate))))
             }
         } else {
             BlockNote(text: appearance.text("settings.usage.prices.missing"))
         }
-        FieldRow(label: appearance.text("settings.usage.counter"), line: false) {
-            ConfirmPill(
-                label: appearance.text("settings.usage.reset"),
-                question: appearance.text("settings.usage.reset.ask"),
-                yes: appearance.text("settings.usage.reset"),
-                no: appearance.text("confirm.no"),
-                holdHint: Text(verbatim: appearance.format("settings.confirm.hold", appearance.string("settings.usage.reset"))),
-                showsProgress: false,
-                onYes: { usage.reset() }
-            )
-            .rowPill()
-        }
-        .task { usage.refresh() }
     }
 
     private var tokensLabel: Text {
@@ -355,114 +318,5 @@ struct UsageBlock: View {
     private func scaled(_ tokens: Int) -> String {
         let value = UsageEngine.scaled(tokens)
         return appearance.format(value.millions ? "settings.usage.million" : "settings.usage.thousand", value.amount)
-    }
-}
-
-@MainActor
-func driveRootName(_ root: DriveRoot, _ appearance: Appearance) -> String {
-    root.name.isEmpty ? appearance.format("settings.folders.projects.configured", DriveConfigStore.fileName) : root.name
-}
-
-struct ProjectRootRows: View {
-    @Environment(\.appearance) private var appearance
-    let context: SettingsContext
-    let info: IntegrationInfo
-    let extra: IntegrationExtra
-    let inlet: Inlet
-    @State private var root: DriveRoot?
-    @State private var drives: [FileFolder] = []
-    @State private var anchor = AnchorBox()
-
-    var body: some View {
-        Group {
-            FieldRow(label: appearance.text("settings.folders.projects")) {
-                ChoiceButton(label: root.map { Text(verbatim: driveRootName($0, appearance)) } ?? appearance.text("settings.value.choose"),
-                             entries: { driveEntries }, anchor: anchor)
-            }
-            if root != nil {
-                FieldRow(label: appearance.text(info.extraKey(extra))) {
-                    TextButton(label: appearance.text(extra.actionKey)) { sync() }
-                }
-            }
-        }
-        .task(id: inlet.id) {
-            root = context.roots.current()
-            do {
-                drives = try await port()?.drives() ?? []
-            } catch {
-                drives = []
-                Log.failure("DrivesUnlisted", detail: String(describing: error))
-            }
-        }
-    }
-
-    private var driveEntries: [MenuEntry] {
-        var result: [MenuEntry] = [.head(id: "drive.head", label: appearance.text("settings.projectRoot.drive"))]
-        if drives.isEmpty {
-            result.append(.head(id: "drive.none", label: appearance.text("settings.root.none")))
-        }
-        for drive in drives {
-            result.append(.row(MenuItem(id: drive.id, label: Text(verbatim: name(of: drive))) { open(drive) }))
-        }
-        return result
-    }
-
-    private func name(of drive: FileFolder) -> String {
-        drive.id == FileFolder.ownDrive ? appearance.string("settings.root.drive") : drive.name
-    }
-
-    private func open(_ drive: FileFolder) {
-        Task {
-            let folders = await listing(drive.id)
-            var result: [MenuEntry] = [.head(id: "root.head", label: Text(verbatim: name(of: drive)))]
-            if folders.isEmpty {
-                result.append(.head(id: "root.none", label: appearance.text("settings.root.none")))
-            }
-            for folder in folders {
-                result.append(.row(MenuItem(id: folder.id, label: Text(verbatim: folder.name),
-                                            check: folder.id == root?.id ? appearance.text(SettingsKeys.menuCheck) : nil) {
-                    choose(folder, in: drive)
-                }))
-            }
-            anchor.showMenu(result)
-        }
-    }
-
-    private func port() -> (any FilesPort)? {
-        try? context.access.port((any FilesPort).self, for: inlet.id)
-    }
-
-    private func listing(_ folderID: String) async -> [FileEntry] {
-        let all: [FileEntry]
-        do {
-            all = try await port()?.files(in: folderID) ?? []
-        } catch {
-            Log.failure("FoldersUnlisted", detail: String(describing: error))
-            return []
-        }
-        return all.filter(\.isFolder).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-    }
-
-    private func choose(_ folder: FileEntry, in drive: FileFolder) {
-        let label = appearance.format("settings.projectRoot.path", name(of: drive), folder.name)
-        let chosen = DriveRoot(id: folder.id, name: label)
-        do {
-            try context.roots.choose(chosen)
-        } catch {
-            context.state.notify(SettingsKeys.failedUnknown, failed: true)
-            return
-        }
-        root = chosen
-        context.state.notify("settings.toast.rootChosen", name: label)
-    }
-
-    private func sync() {
-        Task {
-            switch await context.syncNow(inlet.id, .files) {
-            case .finished: context.state.notify("settings.projectRoot.synced")
-            case .failed: context.state.notify("settings.projectRoot.syncFailed", failed: true) { sync() }
-            case .skipped: break
-            }
-        }
     }
 }

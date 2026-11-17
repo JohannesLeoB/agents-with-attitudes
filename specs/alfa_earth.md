@@ -30,3 +30,7 @@ Der Nutzer hat einen Ordner für seine Dateien, den er im Finder sieht und anfas
 
 - Keine Cloud von uns.
 - Keine Datenbanken, Packs oder Geheimnisse in alfa_earth.
+
+## Offen
+
+- Wo man den Ort wählt: unter Einstellungen › System, mit den Speicherorten von alfa_earth.

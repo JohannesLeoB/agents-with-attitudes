@@ -8,6 +8,7 @@ struct StashPane: Pane {
     let shelf: StashShelf
     let areas: AreaBoard
     let openSettings: () -> Void
+    let openDatasetSettings: (String) -> Void
     let openConnections: () -> Void
 
     var badge: Int { shelf.alerts }
@@ -41,7 +42,7 @@ struct StashPane: Pane {
             switch lane {
             case .leading:
                 return AnyView(VStack(spacing: 0) {
-                    MediaFolderLane(media: media, name: shelf.dataset.name, reconnect: reconnect, openSettings: openSettings).id(id)
+                    MediaFolderLane(media: media, name: shelf.dataset.name, reconnect: reconnect, openSettings: { openDatasetSettings(id) }).id(id)
                     DatasetDeck(shelf: shelf, areas: areas, openSettings: openSettings, openConnections: openConnections)
                 })
             case .center: return AnyView(MediaGridLane(media: media, reconnect: reconnect).id(id))
