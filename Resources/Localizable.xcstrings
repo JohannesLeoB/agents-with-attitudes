@@ -9451,13 +9451,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt: buchen, Bestand setzen, in einen Korb, in ein Projekt, anlegen, ändern, Status, löschen."
+            "value" : "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt. action: book (buchen), set_stock (Bestand setzen), basket (in einen Korb), project (in ein Projekt), create (anlegen), update (ändern), status (Status setzen), delete (löschen)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proposes a change in the Stash that the user confirms with Yes: book, set stock, basket, project, create, update, status, delete."
+            "value" : "Proposes a change in the Stash that the user confirms with Yes. action: book, set_stock, basket, project, create, update, status, delete."
           }
         }
       }

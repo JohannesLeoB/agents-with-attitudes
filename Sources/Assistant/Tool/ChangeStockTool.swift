@@ -18,13 +18,8 @@ public struct ChangeStockTool: ToolPort {
          ToolParameter("target"), ToolParameter("fields"), ToolParameter("source")]
     }
 
-    static let actions: [String: StockChange.Kind] = [
-        "book": .book, "set_stock": .setStock, "basket": .basket, "project": .project,
-        "create": .create, "update": .update, "status": .status, "delete": .delete,
-    ]
-
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        guard let kind = Self.actions[input.text("action").lowercased()] else {
+        guard let kind = StockChange.Kind(rawValue: input.text("action").lowercased()) else {
             return .failure("assistant.stock.change.badAction", input.text("action"))
         }
         let position = input.integer("position")

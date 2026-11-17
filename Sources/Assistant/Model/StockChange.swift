@@ -2,14 +2,27 @@ import Foundation
 
 public struct StockChange: Codable, Sendable, Equatable, Identifiable {
     public enum Kind: String, Codable, Sendable, CaseIterable {
-        case book = "buchen"
-        case setStock = "bestand_setzen"
-        case basket = "korb"
-        case project = "projekt"
-        case create = "anlegen"
-        case update = "aendern"
+        case book
+        case setStock = "set_stock"
+        case basket
+        case project
+        case create
+        case update
         case status
-        case delete = "loeschen"
+        case delete
+
+        static let stored: [String: Kind] = [
+            "buchen": .book, "bestand_setzen": .setStock, "korb": .basket, "projekt": .project,
+            "anlegen": .create, "aendern": .update, "loeschen": .delete,
+        ]
+
+        public init(from decoder: any Decoder) throws {
+            let value = try decoder.singleValueContainer().decode(String.self)
+            guard let kind = Kind(rawValue: value) ?? Self.stored[value] else {
+                throw DecodingError.dataCorrupted(DecodingError.Context(codingPath: decoder.codingPath, debugDescription: value))
+            }
+            self = kind
+        }
     }
 
     public enum State: String, Codable, Sendable {
