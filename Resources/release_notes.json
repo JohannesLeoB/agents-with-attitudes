@@ -1,5 +1,26 @@
 [
  {
+  "build": 1040,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Projekte nach dem Leitentwurf",
+    "text": "Links Aktiv, Favoriten, Leads, Unvollständig, Archiviert. Karten mit Phase · Art. Im Projekt: Favorit, Ordner öffnen, Zum Projekt machen, Nachtrag anlegen, Archivieren mit Rückgängig. Anlegen in der rechten Bahn: Projekt, Lead oder Nachtrag.",
+    "where": "Blobmenü › Projekte"
+   },
+   {
+    "title": "Projektformular der Firma",
+    "text": "Phasen, Arten und das Formular mit Feldern an/aus stellst du unter Firma ein. Angaben liegen als projekt.json im Projektordner.",
+    "where": "Einstellungen › Firma › Projekte"
+   },
+   {
+    "title": "Gangart ist ein Schalter",
+    "text": "Verspielt oder Nüchtern, sonst nichts. Der Block Bedienung auf der Bereiche-Karte ist weg.",
+    "where": "Einstellungen › Darstellung"
+   }
+  ]
+ },
+ {
   "build": 1039,
   "date": "2026-11-17",
   "items": [
