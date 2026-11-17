@@ -25,7 +25,7 @@ final class AreaBoard {
         var shelves: [String: StashShelf] = [:]
         if let diy { shelves[Self.diy] = diy }
         for record in records where record.kind == Self.kind && record.id != Self.diy {
-            shelves[record.id] = try! StashShelf(space: Self.space(record, in: store))
+            shelves[record.id] = try? StashShelf(space: Self.space(record, in: store))
         }
         self.records = records
         self.shelves = shelves
