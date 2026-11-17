@@ -32,7 +32,7 @@ enum AnswerFileEngine {
         case "read_file":
             let path = input.text("path")
             let first = max(1, input.integer("offset") ?? 1)
-            let lines = input.integer("limit").map { first...(first + max(1, $0) - 1) } ?? (input.integer("offset") == nil ? nil : first...first)
+            let lines = input.integer("limit").map { first...(first + max(1, $0) - 1) } ?? (input.integer("offset") == nil ? nil : first...Int.max)
             found.append(AnswerFile(name: (path as NSString).lastPathComponent, place: .earth(path), lines: lines))
         case "write_file", "edit_file":
             let path = input.text("path")

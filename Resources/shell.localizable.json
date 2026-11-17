@@ -289,6 +289,10 @@
    "de": "Zeilen {1}–{2} · Quelle markiert",
    "en": "Lines {1}–{2} · source marked"
   },
+  "shell.answerFile.markedFrom": {
+   "de": "Ab Zeile {1} · Quelle markiert",
+   "en": "From line {1} · source marked"
+  },
   "shell.answerFile.large": {
    "de": "Groß ansehen",
    "en": "View large"

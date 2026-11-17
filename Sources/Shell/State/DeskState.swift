@@ -30,6 +30,7 @@ public final class DeskState {
     public private(set) var window: BlobSize
     private(set) var lanes: [String: LaneMode]
     private var limits: [String: AreaLimits] = [:]
+    private var spreadFrom: [String: LaneMode] = [:]
     @ObservationIgnored private var dragStart: [Double]?
     @ObservationIgnored private var dragMoved = false
     @ObservationIgnored private var unfoldedStrip: (lane: LaneKind, at: Double)?
@@ -296,13 +297,22 @@ public final class DeskState {
         changed()
     }
 
+    public var spreading: Bool { spreadFrom[currentID] != nil }
+
     public func spread(_ lane: LaneKind) {
         var state = laneMode(currentID)
+        if spreadFrom[currentID] == nil { spreadFrom[currentID] = state }
         state.maximized = nil
         state.folded[LaneKind.leading.index] = lane != .leading
         state.folded[lane.index] = false
         state.preferred[lane.index] = max(measure.laneRest, window.width * Tokens.Ratio.spreadLane)
         lanes[currentID] = state
+        changed()
+    }
+
+    public func unspread() {
+        guard let before = spreadFrom.removeValue(forKey: currentID) else { return }
+        lanes[currentID] = before
         changed()
     }
 

@@ -26,17 +26,22 @@ enum AnswerFileFacts {
         }
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Format.bytes) ?? ""
         if type(url)?.conforms(to: .image) == true { return appearance.format("shell.answerFile.image", size) }
-        if isText(url), let text = try? String(contentsOf: url, encoding: .utf8) {
-            return appearance.format("shell.answerFile.text", Format.number(text.components(separatedBy: "\n").count))
+        if isText(url), let lines = lines(url) {
+            return appearance.format("shell.answerFile.text", Format.number(lines.count))
         }
         return size
+    }
+
+    static func lines(_ url: URL) -> [String]? {
+        if let text = try? String(contentsOf: url, encoding: .utf8) { return text.components(separatedBy: "\n") }
+        guard type(url)?.conforms(to: .text) == true, let text = try? String(contentsOf: url, encoding: .windowsCP1252) else { return nil }
+        return text.components(separatedBy: "\n")
     }
 }
 
 struct AssistantFiles: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.assistantSurface) private var surface
-    @Environment(\.session) private var session
     let files: [AnswerFile]
 
     var body: some View {
@@ -81,10 +86,10 @@ struct AnswerFileCard: View {
     @Environment(\.appearance) private var appearance
     let session: AppSession
     let file: AnswerFile
-    @State private var large = false
 
     private var line: String {
         guard let lines = file.lines else { return "" }
+        if lines.upperBound == Int.max { return appearance.format("shell.answerFile.markedFrom", String(lines.lowerBound)) }
         return appearance.format("shell.answerFile.marked", String(lines.lowerBound), String(lines.upperBound))
     }
 
@@ -93,14 +98,17 @@ struct AnswerFileCard: View {
             LaneHead(lane: .trailing, fold: LaneFold(desk: session.desk, lane: .trailing, name: file.name)) {
                 HeaderTitle(text: Text(verbatim: file.name), detail: line.isEmpty ? nil : Text(verbatim: line), help: Text(verbatim: file.name))
             } actions: {
-                TextButton(label: appearance.text(large ? "shell.answerFile.small" : "shell.answerFile.large"), kind: .neutral, size: .compact) {
-                    large ? session.desk.resetLane() : session.desk.spread(.trailing)
-                    large.toggle()
+                TextButton(label: appearance.text(session.desk.spreading ? "shell.answerFile.small" : "shell.answerFile.large"), kind: .neutral,
+                           size: .compact) {
+                    session.desk.spreading ? session.desk.unspread() : session.desk.spread(.trailing)
                 }
                 if session.answerProject != nil {
                     TextButton(label: appearance.text("shell.answerFile.projects"), kind: .neutral, size: .compact, action: session.openInProjects)
                 }
-                SymbolButton(help: appearance.string("shell.answerFile.close"), glyph: .close) { session.conversation.preview = nil }
+                SymbolButton(help: appearance.string("shell.answerFile.close"), glyph: .close) {
+                    session.desk.unspread()
+                    session.conversation.preview = nil
+                }
             }
             if let url = session.answerURL(file) {
                 AnswerFileBody(url: url, lines: file.lines)
@@ -121,6 +129,7 @@ private struct AnswerFileBody: View {
     let url: URL
     let lines: ClosedRange<Int>?
     @State private var text: [String]?
+    @State private var loaded = false
 
     var body: some View {
         Group {
@@ -128,7 +137,7 @@ private struct AnswerFileBody: View {
                 PDFSheet(url: url)
             } else if let text {
                 textSheet(text)
-            } else if AnswerFileFacts.isText(url) {
+            } else if AnswerFileFacts.isText(url) && !loaded {
                 Color.clear
             } else {
                 MediaPreview(url: url, stamp: url.path)
@@ -137,7 +146,8 @@ private struct AnswerFileBody: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task(id: url) {
             guard AnswerFileFacts.isText(url), !AnswerFileFacts.isPDF(url) else { return }
-            text = (try? String(contentsOf: url, encoding: .utf8))?.components(separatedBy: "\n")
+            text = AnswerFileFacts.lines(url)
+            loaded = true
         }
     }
 

@@ -38937,6 +38937,22 @@
         }
       }
     },
+    "shell.answerFile.markedFrom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab Zeile {1} · Quelle markiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From line {1} · source marked"
+          }
+        }
+      }
+    },
     "shell.answerFile.missing" : {
       "localizations" : {
         "de" : {
