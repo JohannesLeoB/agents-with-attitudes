@@ -286,8 +286,8 @@
    "en": "Signed out · the app restarts"
   },
   "settings.section.folders": {
-   "de": "Dateiordner",
-   "en": "File folders"
+   "de": "Projekte und Vorlagen",
+   "en": "Projects and templates"
   },
   "settings.projectRoot.synced": {
    "de": "Projektordner abgeglichen · gerade eben",
@@ -688,6 +688,10 @@
   "settings.folders.projects": {
    "de": "Projekte in Google Drive",
    "en": "Projects in Google Drive"
+  },
+  "settings.folders.projects.configured": {
+   "de": "Aus {1}",
+   "en": "From {1}"
   },
   "settings.folders.templates": {
    "de": "Vorlagen",

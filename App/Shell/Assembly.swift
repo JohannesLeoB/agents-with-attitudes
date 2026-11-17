@@ -45,6 +45,7 @@ final class Assembly {
     let conversation: ChatState
     let shelf: ToolShelf
     let stash: StashShelf?
+    let roots: DriveRootStore
     let folders: FolderConnectorState
     let projects: ProjectsState
     let form: ProjectFormState
@@ -66,10 +67,12 @@ final class Assembly {
         let http = URLSession.shared
         let models = ServerModels(http: http)
         let person = Self.localPerson
+        let roots = DriveRootStore(settings: settingStore, configured: DriveConfigStore.load(in: directory).projectsRoot)
+        self.roots = roots
         let configuration = Configuration(
             person: person, company: CompanySetup(),
             providers: Self.providers(directory: directory, catalog: catalog, http: http, models: models,
-                                      roots: DriveRootStore(settings: settingStore),
+                                      roots: roots,
                                       database: database,
                                       openBrowser: openBrowser),
             keychain: keychain, cadence: TimerCadence(), cost: CostStore(database: database), catalog: Self.ports(),

@@ -404,6 +404,11 @@ struct UsageBlock: View {
     }
 }
 
+@MainActor
+func driveRootName(_ root: DriveRoot, _ appearance: Appearance) -> String {
+    root.name.isEmpty ? appearance.format("settings.folders.projects.configured", DriveConfigStore.fileName) : root.name
+}
+
 struct ProjectRootRows: View {
     @Environment(\.appearance) private var appearance
     let context: SettingsContext
@@ -417,7 +422,7 @@ struct ProjectRootRows: View {
     var body: some View {
         Group {
             SettingsRow(label: appearance.text("settings.folders.projects")) {
-                ChoiceButton(label: root.map { Text(verbatim: $0.name) } ?? appearance.text("settings.value.choose"),
+                ChoiceButton(label: root.map { Text(verbatim: driveRootName($0, appearance)) } ?? appearance.text("settings.value.choose"),
                              entries: { driveEntries }, anchor: anchor)
             }
             if root != nil {

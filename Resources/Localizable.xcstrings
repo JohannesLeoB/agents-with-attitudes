@@ -22134,22 +22134,6 @@
         }
       }
     },
-    "projects.folder.discard" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwerfen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discard"
-          }
-        }
-      }
-    },
     "projects.folder.facts" : {
       "localizations" : {
         "de" : {
@@ -22422,6 +22406,38 @@
         }
       }
     },
+    "projects.folder.reset.hold" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten zum Zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to reset"
+          }
+        }
+      }
+    },
+    "projects.folder.reset.question" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordnerbaum und Anschlüsse leeren?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the folder tree and assignments?"
+          }
+        }
+      }
+    },
     "projects.folder.role.missing" : {
       "localizations" : {
         "de" : {
@@ -22482,38 +22498,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projects folder"
-          }
-        }
-      }
-    },
-    "projects.folder.save" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save"
-          }
-        }
-      }
-    },
-    "projects.folder.saved" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordnerschema gespeichert"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Folder scheme saved"
           }
         }
       }
@@ -26189,6 +26173,22 @@
         }
       }
     },
+    "settings.folders.projects.configured" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From {1}"
+          }
+        }
+      }
+    },
     "settings.folders.templates" : {
       "localizations" : {
         "de" : {
@@ -28227,13 +28227,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dateiordner"
+            "value" : "Projekte und Vorlagen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "File folders"
+            "value" : "Projects and templates"
           }
         }
       }

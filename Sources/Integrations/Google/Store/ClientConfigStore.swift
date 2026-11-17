@@ -41,14 +41,16 @@ public struct DriveRootStore: Sendable {
     static let key = "google.drive.projectsRoot"
 
     private let settings: SettingStore
+    private let configured: String
 
-    public init(settings: SettingStore) {
+    public init(settings: SettingStore, configured: String = "") {
         self.settings = settings
+        self.configured = configured
     }
 
     public func current() -> DriveRoot? {
-        guard let root = try? settings.value(Self.key, as: DriveRoot.self), !root.id.isEmpty else { return nil }
-        return root
+        if let root = try? settings.value(Self.key, as: DriveRoot.self), !root.id.isEmpty { return root }
+        return configured.isEmpty ? nil : DriveRoot(id: configured, name: "")
     }
 
     public func choose(_ root: DriveRoot) throws {
@@ -57,7 +59,7 @@ public struct DriveRootStore: Sendable {
 }
 
 public enum DriveConfigStore {
-    static let fileName = "google-drive.json"
+    public static let fileName = "google-drive.json"
 
     private static let inert = DriveConfig(
         projectsRoot: "", forbiddenFolderIDs: [],

@@ -2,7 +2,6 @@ import AppKit
 import Chrome
 import Core
 import Design
-import Google
 import Hub
 import Mail
 import PDFKit
@@ -63,8 +62,7 @@ extension AppSession {
     private static let accountsCard = "mailaccounts"
 
     var hasProjectRoot: Bool {
-        DriveRootStore(settings: assembly.settingStore).current() != nil
-            || !DriveConfigStore.load(in: assembly.directory).projectsRoot.isEmpty
+        assembly.roots.current() != nil
     }
 
     func openSettingsCard(_ id: String) {
