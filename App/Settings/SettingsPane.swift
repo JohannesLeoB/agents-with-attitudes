@@ -93,6 +93,7 @@ struct GroupList: View {
             .padding(CGFloat(Tokens.Spacing.step8))
         }
         .scrollIndicators(.never)
+        .scrollEdge()
     }
 }
 
@@ -121,6 +122,7 @@ struct SectionList: View {
             .padding(CGFloat(Tokens.Spacing.step8))
         }
         .scrollIndicators(.never)
+        .scrollEdge()
     }
 
     private func value(of section: SettingsSection) -> String? {

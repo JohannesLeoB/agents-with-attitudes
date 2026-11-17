@@ -114,7 +114,7 @@ struct FolderLane: View {
     }
 
     private var head: some View {
-        LaneHead(scrolled: scrolled, lane: .leading) {
+        LaneHead(scrolled: scrolled, lane: .leading, fold: LaneFold(desk: desk, lane: .leading, name: appearance.string("mail.lane.title"))) {
             if let current {
                 let display = session.settings.display(current.id)
                 HeaderTitle(text: Text(verbatim: current.shownName(display, appearance: appearance)), help: Text(verbatim: current.account),
@@ -126,8 +126,6 @@ struct FolderLane: View {
             } else {
                 HeaderTitle(text: appearance.text("mail.lane.title"))
             }
-            Spacer(minLength: 0)
-            LaneTools(desk: desk, lane: .leading, name: appearance.string("mail.lane.title"))
         }
     }
 
