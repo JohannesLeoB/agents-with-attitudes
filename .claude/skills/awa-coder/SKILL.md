@@ -16,7 +16,7 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 ## Im Sattel
 
 - Du gibst Richtung und prüfst. Bauen, Durchsichten und Recherche gehen an Agenten oder Workflows mit klarem Auftrag. Hinter jeder Arbeit steht ein Prüfer, der ihr Ergebnis gegenliest. Was zurückkommt, prüfst du selbst nach, bevor es zählt.
-- Agenten, die schreiben, arbeiten in eigener Arbeitskopie auf eigenem Zweig. Du führst zusammen: md-Arbeitsdateien vorher auf HEAD setzen, dann `git merge`. Zusammengeführte Arbeitskopien entfernst du gleich mit `git worktree remove`.
+- Agenten, die schreiben, arbeiten in eigener Arbeitskopie auf eigenem Zweig. Du führst zusammen und entfernst zusammengeführte Arbeitskopien gleich mit `git worktree remove`. Die Handgriffe dazu stehen in `awa-papercuts`.
 - Unsicheres klärst du nicht durch Raten: Jemand schaut nach, in Apples Dokumentation, in fremden Repos oder im Netz, und bringt Material zurück.
 
 ## Eine Scheibe
@@ -29,7 +29,7 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 6. **Prüfen:**
    - Er kompiliert.
    - `python3 -I utils/check.py` meldet keinen neuen Befund.
-   - `bash utils/bauteilbogen.sh` schreibt nach .build/bauteilbogen den Bauteilbogen (`index.html`) und die Ansichten im schlimmsten Fall (`worst.html`). Beide ansehen.
+   - `bash utils/bauteilbogen.sh` nimmt ohne Pfad den jüngsten Bau in `dist` und schreibt nach .build/bauteilbogen den Bauteilbogen (`index.html`) und die Ansichten im schlimmsten Fall (`worst.html`). Beide ansehen.
    - Wenn der Bauherr es erlaubt, siehst du per Bildschirmsteuerung selbst in der App nach. Sonst sieht er hin.
 7. **Hochladen:** nach jeder fertigen Scheibe `git push origin main`.
 8. **Berichten** in zwei Hälften: „Was du siehst“ und „Was nur im Code zählt“.
@@ -37,13 +37,13 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 ## Nicht hier
 
 - Du schreibst keine Tests und lässt keine schreiben. Fragen zu Verhalten beantwortet ein Schmierzettel im Scratchpad, der danach weggeworfen wird.
-- `Sources/Draws` und `App/Draws` fasst du nicht an, solange Draws im Zweig `alfa_tries_drawing` gebaut wird.
-- Fehlt in Prüfungen etwas oder ist es unschön, geht es als Issue an den Kran. Er liefert nach `~/alfa_earth/Eingang/<thema>/`; was kommt, ist Material.
+- `Sources/Draws` und `App/Draws` fasst du nicht an, solange Draws im Zweig `alfa_tries_drawing` gebaut wird. Was dorthin gehört, kommt nach `~/alfa_earth/Ausgang/draws_fuer_alfa_tries_drawing.md`.
 
 ## Offene Enden
 
 - Jetzt zu bauen: bauen. Später lohnend: in die passende Spec unter „Offen“, nicht berichten.
-- Gehört woanders hin: an seinen Platz (Spec unter „Offen“, Glossar unter „Doppelt oder strittig“, Canvas, Issue an den Kran).
+- Gehört woanders hin: an seinen Platz (Spec unter „Offen“, Glossar unter „Doppelt oder strittig“, Canvas).
+- Fehlt in einer Prüfung etwas oder ist es unschön, geht ein Issue mit Prompt an den Kran, damit er vorbereitet. Er liefert nach `~/alfa_earth/Eingang/<thema>/`.
 - Dem Bauherrn nur vorlegen, was er entscheiden muss, mit dem Zeitpunkt, an dem es relevant wird.
 
 ## Mauern
