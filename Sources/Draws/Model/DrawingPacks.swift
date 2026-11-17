@@ -36,9 +36,11 @@ public struct DrawingPacks: Sendable {
     public var widthChain: [String]
     public var heightChain: [String]
     public var defects: [String]
+    public var values: [String: SetupValue]
 
     public init(ci: CIPack? = nil, template: TemplatePack? = nil, material: MaterialPack? = nil, kitchen: KitchenPack? = nil,
-                layouts: [DrawingLayout] = [], perspective: Double = 0, widthChain: [String] = [], heightChain: [String] = [], defects: [String] = []) {
+                layouts: [DrawingLayout] = [], perspective: Double = 0, widthChain: [String] = [], heightChain: [String] = [], defects: [String] = [],
+                values: [String: SetupValue] = [:]) {
         self.ci = ci
         self.template = template
         self.material = material
@@ -48,6 +50,7 @@ public struct DrawingPacks: Sendable {
         self.widthChain = widthChain
         self.heightChain = heightChain
         self.defects = defects
+        self.values = values
     }
 
     public static let empty = DrawingPacks()

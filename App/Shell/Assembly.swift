@@ -178,8 +178,9 @@ final class Assembly {
         self.folders = folders
         self.projects = projects
         let setupFile = Bundle.main.url(forResource: "draws_setup", withExtension: "json")
-        let draws = DrawsState(projects: projects, setup: DrawingSetupStore.load(setupFile), port: { [folders] in folders.port })
-        draws.packs = DrawingSetupStore.packs(setupFile)
+        let drawingSetup = DrawingSetupStore.load(setupFile)
+        let draws = DrawsState(projects: projects, setup: drawingSetup, port: { [folders] in folders.port })
+        draws.packs = DrawingSetupStore.packs(setupFile, layers: DrawsLibrary.layers(drawingSetup.words.pack))
         draws.linksProjects = { [settings] in settings.drawsProjects }
         draws.recentProjectIDs = { [settings] in settings.drawsRecent }
         draws.notedProject = { [settings] id in settings.noteDrawsProject(id) }

@@ -12,7 +12,6 @@
   {"id": "solid-wood", "name": "Massivholz", "note": "Holzart nach Wahl"},
   {"id": "stone", "name": "Naturstein", "note": "Stärke nach Steinmetz"}
  ],
- "elevation": {"worktop": 40, "carcass": 720, "plinth": 100, "depth": 600},
  "look": {"azimuth": 45, "tilt": 35.264},
  "words": {
   "pack": "kueche",
@@ -55,7 +54,7 @@
   ]
  },
  "drawing": {
-  "chain": {"width": ["carcass"], "height": ["plinth", "carcass", "worktop"]},
+  "chain": {"width": ["carcass"], "height": ["plinth", "carcass", "front", "worktop"]},
   "ci": {
    "platzhalter": true,
    "quelle": "Werte aus ref/python/render.py (CI-Dict, Linien und Schriften der SVG-Ausgabe). Kein Studio-CI. iso.top/side/front aus render.py (shade). iso.outline, iso.shadow, iso.spread und accent haben keine Vorlage: Testwerte nach dem Anatomy-Stil, accent = signal. Schriften kommen nicht aus diesem Pack: Upload aus den Einstellungen, sonst ALFA-Standardschrift (Johannes 21.10.).",
@@ -318,23 +317,8 @@
    }
   },
   "kitchen": {
-   "heights": {
-    "plinth": 80,
-    "carcass": 800,
-    "worktop": 40
-   },
-   "front": {
-    "thickness": 18,
-    "gap": 2
-   },
-   "panel": 19,
-   "back": 8,
    "shelf": 300,
-   "overhang": 20,
-   "wallGap": 600,
-   "plinthSetback": 50,
    "door": {
-    "pairFrom": 800,
     "angle": 100,
     "flap": 90,
     "side": "right"
@@ -365,59 +349,40 @@
       "high"
      ]
     },
-    "min": 100,
     "reserve": 150
    },
    "kinds": {
     "base": {
      "mount": "floor",
      "worktop": true,
-     "width": 600,
-     "height": 800,
-     "depth": 600,
      "name": "Unterschrank",
      "front": "door"
     },
     "wall": {
      "mount": "wall",
-     "width": 600,
-     "height": 800,
-     "depth": 370,
      "name": "Oberschrank",
      "front": "door"
     },
     "tall": {
      "mount": "floor",
      "carries": true,
-     "width": 600,
-     "height": 2000,
-     "depth": 600,
      "name": "Hochschrank",
      "front": "door"
     },
     "housing": {
      "mount": "floor",
      "carries": true,
-     "width": 600,
-     "height": 2000,
-     "depth": 600,
      "name": "Geräteschrank",
      "front": "fridge"
     },
     "top": {
      "mount": "stack",
-     "width": 600,
-     "height": 400,
-     "depth": 600,
      "name": "Aufsatzschrank",
      "front": "door"
     },
     "cornerBase": {
      "mount": "floor",
      "worktop": true,
-     "width": 880,
-     "height": 800,
-     "depth": 880,
      "name": "Eckunterschrank",
      "front": "door",
      "cornerDepths": {
@@ -427,9 +392,6 @@
     },
     "cornerWall": {
      "mount": "wall",
-     "width": 675,
-     "height": 800,
-     "depth": 675,
      "name": "Eckoberschrank",
      "front": "door",
      "cornerDepths": {
@@ -438,9 +400,6 @@
     },
     "open": {
      "mount": "wall",
-     "width": 200,
-     "height": 600,
-     "depth": 370,
      "name": "Regal",
      "front": "none"
     }
@@ -548,7 +507,279 @@
     "kochfeld": "#3a3d40",
     "spuele": "#7f858a",
     "glas": "#cfdde3"
-   }
+   },
+   "layers": [
+    {
+     "id": "SET-DRAWS-START",
+     "level": "default",
+     "label": "Startwerte aus cabinetclaude und Küchenwissen",
+     "status": "proposed",
+     "values": {
+      "heights.plinth": {
+       "value": 80,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0001",
+       "note": "METOD-Unterschränke stehen auf 8-cm-Füßen mit 8-cm-Sockel; cabinetclaude system.md: Sockel 0 bis 80, Startwert"
+      },
+      "heights.carcass": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0001",
+       "note": "METOD-Unterschränke sind 80 cm hoch; cabinetclaude system.md: Korpus 80 bis 880, Startwert"
+      },
+      "heights.worktop": {
+       "value": 40,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude system.md: Arbeitsplatte 880 bis 920, Startwert"
+      },
+      "wallGap": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude system.md: Nische 920 bis 1520, mindestens 560"
+      },
+      "overhang": {
+       "value": 20,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude system.md: Plattenüberstand vorn und am Ende 20"
+      },
+      "plinthSetback": {
+       "value": 50,
+       "status": "open",
+       "evidence": "interpretation",
+       "note": "cabinetclaude README: Sockelrücksprung 50, Claude-Wahl, offen"
+      },
+      "panel": {
+       "value": 19,
+       "status": "proposed",
+       "evidence": "owner",
+       "atom": "ATM-BRD-0001",
+       "note": "Die Standardplatte für den Korpus ist 19 mm Dekorspan oder 19 mm Furnierplatte."
+      },
+      "back": {
+       "value": 8,
+       "status": "proposed",
+       "evidence": "owner",
+       "atom": "ATM-BRD-0002",
+       "note": "Die Rückwand ist meist 8 oder 9 mm stark."
+      },
+      "front.thickness": {
+       "value": 18,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude fronten.md: Dicke 18"
+      },
+      "front.edge": {
+       "value": 2,
+       "status": "proposed",
+       "evidence": "owner",
+       "atom": "ATM-OWN-0001",
+       "note": "Standardfuge ca. 1,5 bis 2 mm je Frontkante."
+      },
+      "front.gap": {
+       "value": 4,
+       "status": "proposed",
+       "evidence": "owner",
+       "atom": "ATM-OWN-0001",
+       "note": "Zwischen den Fronten zweier Korpusse ca. 3 bis 4 mm."
+      },
+      "door.pairFrom": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude fronten.md: Türpaar ab Breite 800"
+      },
+      "drawer.min": {
+       "value": 100,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude fronten.md: Mindesthöhe einer Schublade 100"
+      },
+      "kinds.base.width": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0001",
+       "note": "METOD-Unterschränke: 80 cm hoch, 37 oder 60 cm tief, 20/30/40/60/80 cm breit; cabinetclaude korpus.md: Unter"
+      },
+      "kinds.base.height": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0001",
+       "note": "METOD-Unterschränke: 80 cm hoch, 37 oder 60 cm tief, 20/30/40/60/80 cm breit; cabinetclaude korpus.md: Unter"
+      },
+      "kinds.base.depth": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0001",
+       "note": "METOD-Unterschränke: 80 cm hoch, 37 oder 60 cm tief, 20/30/40/60/80 cm breit; cabinetclaude korpus.md: Unter"
+      },
+      "kinds.wall.width": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hängeschränke: 37 cm tief, 40/60/80/100 cm hoch; cabinetclaude korpus.md: Wand"
+      },
+      "kinds.wall.height": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hängeschränke: 37 cm tief, 40/60/80/100 cm hoch; cabinetclaude korpus.md: Wand"
+      },
+      "kinds.wall.depth": {
+       "value": 370,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hängeschränke: 37 cm tief, 40/60/80/100 cm hoch; cabinetclaude korpus.md: Wand"
+      },
+      "kinds.tall.width": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch"
+      },
+      "kinds.tall.height": {
+       "value": 2000,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch"
+      },
+      "kinds.tall.depth": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch"
+      },
+      "kinds.housing.width": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch-Kühl"
+      },
+      "kinds.housing.height": {
+       "value": 2000,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch-Kühl"
+      },
+      "kinds.housing.depth": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch-Kühl"
+      },
+      "kinds.top.width": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Aufsatz, Breite wie der tragende Schrank, Höhe 400"
+      },
+      "kinds.top.height": {
+       "value": 400,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Aufsatz, Breite wie der tragende Schrank, Höhe 400"
+      },
+      "kinds.top.depth": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Aufsatz, Breite wie der tragende Schrank, Höhe 400"
+      },
+      "kinds.cornerBase.width": {
+       "value": 880,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Eck L 880 × 800 × 880"
+      },
+      "kinds.cornerBase.height": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Eck L 880 × 800 × 880"
+      },
+      "kinds.cornerBase.depth": {
+       "value": 880,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Eck L 880 × 800 × 880"
+      },
+      "kinds.cornerWall.width": {
+       "value": 675,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Wand-Eck 675 × 800 × 675"
+      },
+      "kinds.cornerWall.height": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Wand-Eck 675 × 800 × 675"
+      },
+      "kinds.cornerWall.depth": {
+       "value": 675,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Wand-Eck 675 × 800 × 675"
+      },
+      "kinds.open.width": {
+       "value": 200,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Offen/Regal 200 × 600 × 370"
+      },
+      "kinds.open.height": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Offen/Regal 200 × 600 × 370"
+      },
+      "kinds.open.depth": {
+       "value": 370,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Offen/Regal 200 × 600 × 370"
+      }
+     }
+    },
+    {
+     "id": "SET-STUDIO-EXAMPLE",
+     "level": "company",
+     "parent": "SET-DEFAULT",
+     "label": "Studiowerte vom Bauherrn und aus den Stammdaten",
+     "status": "proposed",
+     "values": {
+      "back": {
+       "value": 8,
+       "status": "proposed",
+       "evidence": "master_data",
+       "note": "Die Bohrraster des Studios nennen „RW8“."
+      },
+      "panel": {
+       "value": null,
+       "status": "open",
+       "evidence": "interpretation",
+       "note": "Noch kein Wert in den Stammdaten gelesen. Die 19 eines früheren Beispiel-Setups hatte keine Quelle."
+      }
+     },
+     "note": "Alle Werte warten auf die Bestätigung des Bauherrn. Ein Projekt-Setup überschreibt ein Werkstatt-Setup."
+    }
+   ]
   },
   "perspective": 4.5,
   "layouts": [

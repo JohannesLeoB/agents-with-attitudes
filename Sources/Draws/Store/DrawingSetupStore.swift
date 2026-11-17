@@ -10,7 +10,9 @@ public enum DrawingSetupStore {
         return setup
     }
 
-    public static func packs(_ url: URL?) -> DrawingPacks {
+    static let layersKey = "layers"
+
+    public static func packs(_ url: URL?, layers installed: [Data] = []) -> DrawingPacks {
         guard let url, let data = try? Data(contentsOf: url),
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let drawing = root[drawingKey] as? [String: Any] else {
@@ -36,8 +38,12 @@ public enum DrawingSetupStore {
             packs.material = loaded.pack
             packs.defects += loaded.defects
         }
-        if let data = section("kitchen"), let pack = try? KitchenPack.decode(data) {
+        let own = drawing["kitchen"] as? [String: Any]
+        let layers = (own?[layersKey] as? [[String: Any]] ?? []) + installed.flatMap(SetupLayerEngine.layers)
+        let applied = own.map { SetupLayerEngine.apply(layers, to: $0) }
+        if let applied, let data = try? JSONSerialization.data(withJSONObject: applied.kitchen), let pack = try? KitchenPack.decode(data) {
             packs.kitchen = pack
+            packs.values = applied.values
         } else {
             packs.defects.append("drawing.kitchen")
         }

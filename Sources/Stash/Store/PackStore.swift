@@ -57,7 +57,7 @@ public enum PackStore {
                     profile: profile(data: data, fallback: fallback).map { PackProfile(name: id, version: $0.version, roles: $0.roles) },
                     fields: fields, checks: checks, unreadable: unreadable,
                     knowledgeFile: object["wissen"] as? String, handoutFile: object["anleitung"] as? String,
-                    vehicles: vehicles, orderFormat: text(example?["beipackzettel_format"]) ?? "1")
+                    vehicles: vehicles, orderFormat: text(example?["beipackzettel_format"]) ?? "1", layersFile: filled(object["ebenen"]))
     }
 
     public static func text(_ value: Any?) -> String? {

@@ -13,6 +13,7 @@ public struct Pack: Equatable, Sendable {
     public let handoutFile: String?
     public let vehicles: [String: String]
     public let orderFormat: String
+    public let layersFile: String?
 
     public var info: PackInfo {
         PackInfo(id: id, title: title, version: version, fields: fields.count, rules: checks.count, unreadable: unreadable,
@@ -39,6 +40,16 @@ public struct Pack: Equatable, Sendable {
         guard let url = file(relative), let data = try? Data(contentsOf: url) else { return nil }
         let text = String(decoding: data, as: UTF8.self)
         return text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : text
+    }
+
+    public func layers() -> [Data] {
+        guard let root = file(layersFile) else { return [] }
+        var folder: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: root.path, isDirectory: &folder), folder.boolValue else {
+            return (try? Data(contentsOf: root)).map { [$0] } ?? []
+        }
+        let names = ((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []).filter { $0.hasSuffix(".json") }.sorted()
+        return names.compactMap { name in file((layersFile ?? "") + "/" + name).flatMap { try? Data(contentsOf: $0) } }
     }
 
     public func named(_ name: String) -> Bool {

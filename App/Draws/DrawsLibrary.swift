@@ -17,4 +17,9 @@ enum DrawsLibrary {
                            group: words.group(kind: entry.group, code: code, appliance: appliance))
         }
     }
+
+    static func layers(_ pack: String) -> [Data] {
+        guard !pack.isEmpty else { return [] }
+        return PackStore.packs().first { $0.named(pack) }?.layers() ?? []
+    }
 }
