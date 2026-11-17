@@ -99,6 +99,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Gedächtnis | was der Assistent über Gespräche hinweg behält: ein Fakt je Datei in alfa_earth unter Assistent/Gedächtnis, Index MEMORY.md im Systemtext | – | `MemoryStore`; `remember_fact`, `forget_fact` | läuft |
 | gesetzte Antwort | Antwort mit Absätzen, Listen und Tabellen; nächste Schritte am Ende als Knöpfe | – | `ProseEngine`, `ProseColumn` | läuft |
 | Blob, Blobmenü | Knopf mit zwei Augen oben links | – | `Blob` (Menü-Zustand) | läuft |
+| Laune des Blobs | was die Augen zeigen: Ruhe (zu, die Pille atmet), Wach (folgen der Maus), Hört zu, Arbeitet (mit dem Verb des Werkzeugs), Erledigt (lachen, kleiner Hüpfer), Fehler (sinken, Signalpunkt, Kopfschütteln), Hinweis (Punkt oben rechts, Blick dorthin); mit „Bewegung reduzieren“ still | – | `BlobMood`, `BlobEyes`, `DeskState.telling` | läuft |
 | umdrehen, Blobassistent | – | – | `Blob` (Assistenten-Zustand), Ansicht `AssistantPanel` | läuft |
 | Suche über alles | ein Feld über allen Bereichen: findet Bereiche, Projekte, Kunden, Kontakte, Artikel, Medien, Mails, Notizen und Einstellungen in dem, was die App schon hat; Pfeile und Return springen hin | „Überall suchen“ (⌘K, Menü „Gehe zu“, Suchfeld im Blobmenü) | `GlobalSearch`, Ansicht `GlobalSearchCard`, Bauteil `GlassSearch` | läuft |
 | mitnehmen, andocken | – | – | `BlobPlacement` | läuft |

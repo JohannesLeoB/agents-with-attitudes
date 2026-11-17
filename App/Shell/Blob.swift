@@ -20,8 +20,35 @@ struct Blob: View {
     @State private var anchor = BlobAnchor(up: false, right: false)
     @FocusState private var faceFocused: Bool
     @State private var facePointer = false
+    @State private var flash: BlobMood?
+    @State private var flashing: Task<Void, Never>?
+    @State private var jolt = CGSize.zero
+    @State private var breath = 1.0
 
     private var desk: DeskState { session.desk }
+
+    private var mood: BlobMood {
+        if let flash { return flash }
+        if session.conversation.busy { return .working }
+        if session.assistantUnseen && desk.mode == nil && !desk.docked { return .notice }
+        if desk.assistantOpen { return .listening }
+        if desk.awake || desk.mode != nil || pressing { return .awake }
+        return .rest
+    }
+
+    private var telling: String? {
+        let chat = session.conversation
+        return chat.busy ? chat.runningLabel ?? appearance.string("shell.assistantMessage.thinking") : nil
+    }
+
+    private var look: CGSize {
+        switch mood {
+        case .working: CGSize(width: 0, height: Tokens.Size.blobEyeTravelY)
+        case .notice: CGSize(width: Tokens.Size.blobEyeTravelX, height: -Tokens.Size.blobEyeTravelY)
+        case .failed: CGSize(width: 0, height: Tokens.Size.blobEyeSink)
+        case .rest, .awake, .listening, .done: eyes
+        }
+    }
 
     var body: some View {
         let measure = desk.measure
@@ -55,7 +82,8 @@ struct Blob: View {
                     .allowsHitTesting(false)
             }
         }
-        .blobStretch(stretch, squeeze: squeezed ? Tokens.Scale.pressButton : 1)
+        .blobStretch(stretch, squeeze: squeezed ? Tokens.Scale.pressButton : breath)
+        .offset(jolt)
         .onHover { desk.setHovering($0) }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Frame.space)) } action: { frame = $0 }
         .animation(flight) {
@@ -64,7 +92,57 @@ struct Blob: View {
         }
         .onChange(of: place, initial: true) { _, next in anchor = next }
         .onChange(of: pointer) { _, next in follow(next) }
+        .onChange(of: telling, initial: true) { _, next in desk.telling = next }
+        .onChange(of: session.conversation.busy) { was, now in if was && !now { settle() } }
         .task { await blinkLoop() }
+        .task(id: mood == .rest) { await breathe(mood == .rest) }
+    }
+
+    private func settle() {
+        let failed = session.conversation.turns.last?.kind == .failed
+        flashing?.cancel()
+        flash = failed ? .failed : .done
+        flashing = Task {
+            if !appearance.still {
+                if failed { await shake() } else { await hop() }
+            }
+            try? await Task.sleep(for: .seconds(Tokens.Duration.blobMoodHold))
+            guard !Task.isCancelled else { return }
+            flash = nil
+        }
+    }
+
+    private func hop() async {
+        let half = Tokens.Duration.blobHop / 2
+        withAnimation(.easeOut(duration: half)) { jolt = CGSize(width: 0, height: -Tokens.Size.blobHop) }
+        try? await Task.sleep(for: .seconds(half))
+        withAnimation(.easeIn(duration: half)) { jolt = .zero }
+    }
+
+    private func shake() async {
+        let swings = Tokens.Count.blobShakes * 2
+        let step = Tokens.Duration.blobShake / Double(swings + 1)
+        for index in 0..<swings {
+            let side = index.isMultiple(of: 2) ? Tokens.Size.blobShake : -Tokens.Size.blobShake
+            withAnimation(.easeInOut(duration: step)) { jolt = CGSize(width: side, height: 0) }
+            try? await Task.sleep(for: .seconds(step))
+        }
+        withAnimation(.easeOut(duration: step)) { jolt = .zero }
+    }
+
+    private func breathe(_ on: Bool) async {
+        guard on, !appearance.still else {
+            breath = 1
+            return
+        }
+        let half = Tokens.Duration.blobBreath / 2
+        while !Task.isCancelled {
+            withAnimation(.easeInOut(duration: half)) { breath = Tokens.Scale.blobBreath }
+            try? await Task.sleep(for: .seconds(half))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: half)) { breath = 1 }
+            try? await Task.sleep(for: .seconds(half))
+        }
     }
 
     private func radii(docked: Bool, right: Bool) -> RectangleCornerRadii {
@@ -95,15 +173,16 @@ struct Blob: View {
 
     private func face(open: Bool, docked: Bool) -> some View {
         let orbFace = desk.assistantOpen && desk.face == .orb
-        let label = (desk.awake && !open && !docked) || orbFace
-        let dot = !open && !docked && session.assistantUnseen
+        let label = ((desk.awake || desk.telling != nil) && !open && !docked) || orbFace
+        let failed = mood == .failed && !docked
+        let dot = (!open && !docked && session.assistantUnseen) || failed
         return HStack(spacing: 0) {
             if orbFace {
                 ThinkingOrb(size: Tokens.Size.symbolSize)
             } else {
-                BlobEyes(ring: !docked, open: desk.awake || open || pressing, follow: eyes, lid: lid)
+                BlobEyes(ring: !docked, mood: pressing ? .open : mood.eyes, follow: look, lid: lid)
             }
-            Text(verbatim: orbFace ? appearance.string("shell.blobFace.assistant") : desk.current?.label(appearance.string) ?? "")
+            Text(verbatim: orbFace ? appearance.string("shell.blobFace.assistant") : desk.telling ?? desk.current?.label(appearance.string) ?? "")
                 .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
                 .lineLimit(1)
                 .fixedSize()
@@ -121,7 +200,7 @@ struct Blob: View {
         .frame(maxWidth: .infinity, alignment: docked ? .center : .leading)
         .frame(height: CGFloat(desk.measure.blobHeight))
         .overlay(alignment: .topTrailing) {
-            if dot { NoticeDot().padding(CGFloat(Tokens.Spacing.step8)) }
+            if dot { NoticeDot(signal: failed).padding(CGFloat(Tokens.Spacing.step8)) }
         }
         .contentShape(Rectangle())
         .focusable()
@@ -220,14 +299,43 @@ struct BlobAnchor: Equatable {
     let right: Bool
 }
 
+enum BlobMood: Equatable {
+    case rest
+    case awake
+    case listening
+    case working
+    case done
+    case failed
+    case notice
+
+    var eyes: EyeMood {
+        switch self {
+        case .rest: .shut
+        case .awake, .working, .notice: .open
+        case .listening: .wide
+        case .done: .joy
+        case .failed: .low
+        }
+    }
+}
+
+enum EyeMood: Equatable {
+    case open
+    case shut
+    case wide
+    case joy
+    case low
+}
+
 struct NoticeDot: View {
     @Environment(\.appearance) private var appearance
+    var signal = false
     @State private var progress = 0.0
 
     var body: some View {
         let size = CGFloat(Tokens.Spacing.step4)
         Circle()
-            .fill(.foreground)
+            .fill(signal ? AnyShapeStyle(appearance.color(\.signal)) : AnyShapeStyle(.foreground))
             .frame(width: size, height: size)
             .pulse(progress: progress)
             .onAppear {
@@ -256,10 +364,26 @@ struct LidMotion: Equatable {
 struct BlobEyes: View {
     @Environment(\.appearance) private var appearance
     let ring: Bool
-    let open: Bool
+    let mood: EyeMood
     let follow: CGSize
     let lid: LidMotion
     @State private var progress = 1.0
+
+    private var lidScale: Double {
+        switch mood {
+        case .open, .wide, .joy: 1
+        case .shut: Tokens.Scale.blobEyeShut
+        case .low: Tokens.Scale.blobEyeLow
+        }
+    }
+
+    private var lidOffset: Double {
+        switch mood {
+        case .open, .wide, .joy: 0
+        case .shut: Tokens.Size.blobLidOffset
+        case .low: Tokens.Size.blobEyeSink
+        }
+    }
 
     var body: some View {
         let size = CGFloat(Tokens.Size.symbolSize)
@@ -269,11 +393,12 @@ struct BlobEyes: View {
         }
         .lidShift(
             progress: progress,
-            kind: lid.kind,
-            scale: open ? 1 : SheetValues.lidRestScale,
-            shift: open ? 0 : Tokens.Size.blobLidOffset
+            kind: mood == .joy ? nil : lid.kind,
+            scale: lidScale,
+            shift: lidOffset
         )
-        .animation(appearance.ease(Tokens.Duration.blobEyes), value: open)
+        .scaleEffect(mood == .wide ? Tokens.Scale.blobEyeListen : 1)
+        .animation(appearance.ease(Tokens.Duration.blobEyes), value: mood)
         .offset(follow)
         .animation(nil, value: follow)
         .frame(width: size, height: size)
@@ -281,10 +406,18 @@ struct BlobEyes: View {
         .onChange(of: lid) { _, next in run(next) }
     }
 
+    @ViewBuilder
     private var eye: some View {
-        RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.stroke))
-            .fill(.foreground)
-            .frame(width: CGFloat(Tokens.Size.blobEyeWidth), height: CGFloat(Tokens.Size.blobEyeHeight))
+        if mood == .joy {
+            JoyEye()
+                .stroke(.foreground, style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.blobJoyStroke), lineCap: .round))
+                .frame(width: CGFloat(Tokens.Size.blobJoyWidth), height: CGFloat(Tokens.Size.blobJoyHeight))
+                .frame(height: CGFloat(Tokens.Size.blobEyeHeight))
+        } else {
+            RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.stroke))
+                .fill(.foreground)
+                .frame(width: CGFloat(Tokens.Size.blobEyeWidth), height: CGFloat(Tokens.Size.blobEyeHeight))
+        }
     }
 
     private func run(_ motion: LidMotion) {
@@ -298,6 +431,15 @@ struct BlobEyes: View {
         Task { @MainActor in
             withAnimation(animation) { progress = 1 }
         }
+    }
+}
+
+struct JoyEye: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY), control: CGPoint(x: rect.midX, y: rect.minY - rect.height))
+        return path
     }
 }
 

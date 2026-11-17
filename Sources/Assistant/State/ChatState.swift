@@ -87,6 +87,11 @@ public final class ChatState {
         return conversations.filter { $0.searchable.contains(needle) }
     }
 
+    public var runningLabel: String? {
+        guard busy, case .running(let label) = turns.last?.blocks.last else { return nil }
+        return label
+    }
+
     public var touched: [Mention] {
         Mention.merged(mentions, current?.mentions ?? [])
     }

@@ -46,6 +46,7 @@ public final class DeskState {
     public private(set) var slowLane = false
     private(set) var stackEmpty: Bool?
     public var labelWidth = 0.0
+    public var telling: String?
     public var query = "" {
         didSet { if query != oldValue { hot = -1 } }
     }
@@ -76,7 +77,7 @@ public final class DeskState {
     public var blobWidth: Double {
         if mode != nil { return measure.menuWidth }
         if docked { return measure.blobDock + (hovering ? ShellValues.dockHoverGrow : 0) }
-        return awake ? BlobPlacement.awakeWidth(label: labelWidth) : measure.blobWidth
+        return awake || telling != nil ? BlobPlacement.awakeWidth(label: labelWidth) : measure.blobWidth
     }
 
     public func laneMode(_ id: String) -> LaneMode {
