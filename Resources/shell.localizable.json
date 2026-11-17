@@ -1004,6 +1004,38 @@
   "stash.field.target": {
    "de": "Bestand setzen auf …",
    "en": "Set stock to …"
+  },
+  "partsSheet.raster.head": {
+   "de": "Kopf {1}",
+   "en": "Head {1}"
+  },
+  "partsSheet.raster.baseline": {
+   "de": "Titelgrundlinie {1}",
+   "en": "Title baseline {1}"
+  },
+  "partsSheet.raster.firstRow": {
+   "de": "erste Zeile {1}",
+   "en": "First row {1}"
+  },
+  "partsSheet.raster.pitch": {
+   "de": "Zeilenschritt {1}",
+   "en": "Row pitch {1}"
+  },
+  "partsSheet.raster.mark": {
+   "de": "Zeichen {1}",
+   "en": "Mark {1}"
+  },
+  "partsSheet.raster.textLine": {
+   "de": "Textzeile {1}",
+   "en": "Text line {1}"
+  },
+  "partsSheet.raster.markEdge": {
+   "de": "Zeichenkante {1}",
+   "en": "Mark edge {1}"
+  },
+  "partsSheet.raster.textEdge": {
+   "de": "Textkante {1}",
+   "en": "Text edge {1}"
   }
  }
 }

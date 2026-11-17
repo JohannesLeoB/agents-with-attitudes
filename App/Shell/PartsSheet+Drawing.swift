@@ -1,0 +1,157 @@
+import Chrome
+import Design
+import Shell
+import SwiftUI
+
+extension PartsSheet {
+    var drawingParts: [Part] {
+        [segmentTile, planFront, dimensionChain, titleBlock, sheetPaper, priceBand, variantPanel, dotCanvas, factGrid, stackGlyph]
+    }
+
+    private var faces: [SegmentFace] {
+        [.door, .sink, .appliance, .drawers(sample.drawers), .fitted([.drawers(sample.drawers - 1), .open, .shelves(1)])]
+    }
+
+    private var segmentTile: Part {
+        let named = Array(zip(sample.segments, faces))
+        let plain = named.map { label, face in
+            variant(PartsSheet.faceName(face), ["face": PartsSheet.faceName(face)], width: sample.segmentWidth, height: Tokens.Size.segmentHeight) {
+                SegmentTile(face: face, label: text(label), help: text(label), selected: false, action: {})
+            }
+        }
+        return Part(name: "SegmentTile", group: "drawing", variants: plain + [
+            variant("selected", ["face": "drawers", "selected": "true"], width: sample.segmentWidth, height: Tokens.Size.segmentHeight) {
+                SegmentTile(face: faces[faces.count - 2], label: text(sample.segments[faces.count - 2]), help: text(sample.stage), selected: true, action: {})
+            }
+        ])
+    }
+
+    static func faceName(_ face: SegmentFace) -> String {
+        switch face {
+        case .door: "door"
+        case .sink: "sink"
+        case .appliance: "appliance"
+        case .drawers: "drawers"
+        case .fitted: "fitted"
+        }
+    }
+
+    private var planValues: [String: String] {
+        let plan = sample.plan
+        return ["widths": plan.widths.map(PartsSheet.points).joined(separator: ", "), "worktop": PartsSheet.points(plan.worktop),
+                "carcass": PartsSheet.points(plan.carcass), "plinth": PartsSheet.points(plan.plinth), "stroke": PartsSheet.points(plan.stroke),
+                "fine": PartsSheet.points(plan.fine)]
+    }
+
+    private func front(marked: Set<Int> = []) -> some View {
+        let plan = sample.plan
+        return PlanFront(widths: plan.widths, faces: Array(faces.prefix(plan.widths.count)), worktop: plan.worktop, carcass: plan.carcass,
+                         plinth: plan.plinth, stroke: plan.stroke, fine: plan.fine, marked: marked)
+    }
+
+    private func chain(strong: Bool = false) -> some View {
+        let plan = sample.plan
+        return DimensionChain(widths: plan.widths, labels: plan.labels, height: plan.chain, stroke: plan.fine, textSize: plan.textSize, strong: strong)
+    }
+
+    private var planFront: Part {
+        Part(name: "PlanFront", group: "drawing", variants: [
+            variant("rest", planValues, ground: \.sheet) { front() },
+            variant("marked", planValues.merging(["marked": "1"]) { $1 }, ground: \.sheet) { front(marked: [1]) }
+        ])
+    }
+
+    private var dimensionChain: Part {
+        let values = ["labels": sample.plan.labels.joined(separator: ", "), "height": PartsSheet.points(sample.plan.chain),
+                      "textSize": PartsSheet.points(sample.plan.textSize)]
+        return Part(name: "DimensionChain", group: "drawing", variants: [
+            variant("rest", values, ground: \.sheet) { chain() },
+            variant("strong", values.merging(["strong": "true"]) { $1 }, ground: \.sheet) { chain(strong: true) }
+        ])
+    }
+
+    private var cells: [TitleCell] { sample.titleCells.map { TitleCell(id: $0.id, label: $0.label, value: $0.value, wide: $0.wide) } }
+
+    private func block() -> some View {
+        let paper = sample.paper
+        return TitleBlock(cells: cells, stamp: sample.stamp, labelSize: paper.labelSize, textSize: paper.textSize, stampSize: paper.stampSize,
+                          stroke: paper.stroke, pad: paper.pad)
+    }
+
+    private var titleBlock: Part {
+        Part(name: "TitleBlock", group: "drawing", variants: [
+            variant("rest", ["cells": String(cells.count), "stamp": sample.stamp], width: lane / 2 + Raster.textEdge, ground: \.sheet) { block() }
+        ])
+    }
+
+    private func paper(lifted: Bool) -> some View {
+        let paper = sample.paper
+        return SheetPaper(width: paper.width, height: paper.height, margin: paper.margin, stroke: paper.stroke, lifted: lifted) {
+            HStack(alignment: .bottom, spacing: CGFloat(paper.margin)) {
+                VStack(alignment: .leading, spacing: CGFloat(paper.pad)) {
+                    front()
+                    chain()
+                }
+                .fixedSize()
+                block()
+            }
+            .padding(CGFloat(paper.margin))
+            .frame(maxHeight: .infinity, alignment: .bottom)
+        }
+    }
+
+    private var sheetPaper: Part {
+        let values = ["width": PartsSheet.points(sample.paper.width), "height": PartsSheet.points(sample.paper.height),
+                      "margin": PartsSheet.points(sample.paper.margin)]
+        return Part(name: "SheetPaper", group: "drawing", variants: [
+            variant("printed", values.merging(["lifted": "false"]) { $1 }, ground: \.well) { paper(lifted: false) },
+            variant("lifted", values.merging(["lifted": "true"]) { $1 }, ground: \.well) { paper(lifted: true) }
+        ])
+    }
+
+    private var priceBand: Part {
+        Part(name: "PriceBand", group: "drawing", variants: [
+            variant("rest", ["start": PartsSheet.points(sample.priceStart), "share": PartsSheet.points(sample.priceShare)], width: lane) {
+                PriceBand(from: text(sample.priceFrom), note: text(sample.priceNote), to: text(sample.priceTo), start: sample.priceStart,
+                          share: sample.priceShare)
+            }
+        ])
+    }
+
+    private var variantPanel: Part {
+        let width = sample.plan.widths.reduce(0, +) + Tokens.Spacing.step16 * 2
+        return Part(name: "VariantPanel", group: "drawing", variants: [
+            variant("rest", ["title": sample.variant, "stage": sample.stage, "width": PartsSheet.points(width)], ground: \.well) {
+                VariantPanel(title: text(sample.variant), stage: text(sample.stage), meta: text(sample.variantMeta), width: width) {
+                    VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
+                        front()
+                        chain()
+                    }
+                }
+            }
+        ])
+    }
+
+    private var dotCanvas: Part {
+        Part(name: "DotCanvas", group: "drawing", variants: [
+            variant("rest", ["content": "PlanFront"], width: lane, height: lane / 2) { DotCanvas { front() } }
+        ])
+    }
+
+    private var factGrid: Part {
+        let items = sample.facts.enumerated().map { FactGridItem(id: String($0.offset), label: text($0.element.label), value: text($0.element.value)) }
+        return Part(name: "FactGrid", group: "fields", variants: [
+            variant("rest", ["items": String(items.count)], width: lane) { FactGrid(items: items) }
+        ])
+    }
+
+    private var stackGlyph: Part {
+        Part(name: "StackGlyph", group: "marks", variants: [
+            variant("shut", ["open": "false", "flap": "true"]) { Themed { StackGlyph(open: false, flap: true).foregroundStyle($0.color(\.inkTertiary)) } },
+            variant("open", ["open": "true", "flap": "true"]) { Themed { StackGlyph(open: true, flap: true).foregroundStyle($0.color(\.inkTertiary)) } },
+            variant("plain", ["open": "false", "flap": "false"]) {
+                Themed { StackGlyph(open: false, flap: false).foregroundStyle($0.color(\.inkTertiary)) }
+            }
+        ])
+    }
+}
