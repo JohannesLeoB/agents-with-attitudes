@@ -23,6 +23,10 @@ Kleine Schnitte, die schon einmal Zeit gekostet haben. Jede Zeile: Wenn … → 
 - Wenn ein Revert gescheitert ist → nie `git commit --amend`. Das hat schon den falschen Commit umgeschrieben.
 - Wenn nach einem Commit „Nach dem letzten Commit passen Doku und Code hier nicht zusammen“ kommt → README, GLOSSARY oder Spec gleich nachziehen (`utils/team.py --nachziehen`).
 
+## Prüfen
+
+- Wenn `utils/team.py --check` rot ist wegen eines Skills aus einem Plugin („Rolle … hat keinen Skill“) und der Stop-Hook bei Änderungen unter .claude/skills blockiert → in AGENTS.md hinter die Rolle „(Skill aus Plugin)“ schreiben, etwa `awa_angel` (Skill aus Plugin). Plugin-Skills liegen nicht verlässlich unter ~/.claude/plugins.
+
 ## Workflows
 
 - Wenn ein Prompt in einem Workflow-Skript ein Apostroph enthält („Mail's“) → bricht ein String in einfachen Anführungszeichen. Prompts immer in Backticks schreiben.

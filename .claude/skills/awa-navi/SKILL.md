@@ -1,6 +1,6 @@
 ---
 name: awa-navi
-description: Gemeinsamer Einstieg jeder Rolle im Repo agents-with-attitudes (awa_angel, awa_coder, awa_design, awa_tutor). Laden zu Beginn jeder Sitzung, zusammen mit dem Skill der eigenen Rolle, und wann immer unklar ist, wie Namen, Issues, Bauaufträge oder Änderungen am README hier laufen.
+description: Gemeinsamer Einstieg jeder Rolle im Repo agents-with-attitudes (awa_angel, awa_coder, awa_design, awa_oma, awa_tutor). Laden zu Beginn jeder Sitzung, zusammen mit dem Skill der eigenen Rolle, und wann immer unklar ist, wie Namen, Issues, Bauaufträge oder Änderungen am README hier laufen.
 ---
 
 # awa-navi
@@ -11,7 +11,7 @@ Wie man sich im Repo bewegt, für alle Rollen gleich. Was gilt, steht in `AGENTS
 
 1. Die Karte lesen. Sie kommt beim Start vom Skript `utils/team.py`: Rollen, Bereiche, jüngste Änderungen, offene Issues. Fehlt sie, `python3 -I utils/team.py` selbst laufen lassen.
 2. Die eigene Rolle nennt der Bauherr. Ohne Rolle: fragen, nicht raten.
-3. Den Skill der Rolle laden: `awa-angel`, `awa-coder`, `awa-design` oder `awa-tutor`.
+3. Den Skill der Rolle laden: `awa-angel` (aus einem Plugin), `awa-coder`, `awa-design`, `awa-oma` oder `awa-tutor`.
 
 ## Namen
 

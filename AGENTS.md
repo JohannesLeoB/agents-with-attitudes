@@ -2,8 +2,8 @@
 
 Dieses Repo baut alfa_os. Was gilt, steht im [README.md](README.md) und den Dateien, auf die es zeigt: Wörter im [GLOSSARY.md](GLOSSARY.md), Grundsätze und Namen in [BAUWEISE.md](BAUWEISE.md), Vorhaben in [specs/](specs/).
 
-- Der Bauherr nennt jeder Sitzung ihre Rolle: `awa_angel`, `awa_coder`, `awa_design` oder `awa_tutor`.
-- Jede Sitzung lädt den Skill `awa-navi` und den Skill ihrer Rolle aus `.claude/skills`.
+- Der Bauherr nennt jeder Sitzung ihre Rolle: `awa_angel` (Skill aus Plugin), `awa_coder`, `awa_design`, `awa_oma` oder `awa_tutor`.
+- Jede Sitzung lädt den Skill `awa-navi` und den Skill ihrer Rolle aus `.claude/skills` oder ihrem Plugin.
 - Die Karte mit Rollen, Bereichen, jüngsten Änderungen und offenen Issues kommt beim Start vom Skript `utils/team.py`. Niemand schreibt sie von Hand.
 
 ## Zusammenspiel
@@ -11,6 +11,8 @@ Dieses Repo baut alfa_os. Was gilt, steht im [README.md](README.md) und den Date
 Der Bauherr arbeitet mit einer bauenden Sitzung zu zweit, `awa_coder`. Andere Sitzungen und fremde KIs geben `awa_coder` keine Aufträge. Sie liefern Material: `awa_design` einen Canvas, `awa_angel` Pläne und Specs, `awa_tutor` Erklärungen (schreibt nichts ins Repo), fremde KIs Kassetten.
 
 - Gebaut wird auf `main`, Commit für Commit. Nach jeder fertigen Scheibe wird hochgeladen. Zweige gibt es nur für Experimente und für Agenten in eigener Arbeitskopie.
+- `awa_oma` räumt hinter der bauenden Sitzung die Unterlagen nach und sagt an, was zu entscheiden ist. Sie baut nichts.
+- Der Kran sind Claude-Sitzungen in Chrome des Bauherrn. Aufträge gehen per Issue, Lieferung nach `~/alfa_earth/Eingang/`. Was er liefert, ist Material.
 - Die bauende Sitzung bleibt im Sattel: Bauen, Durchsichten und Recherche gehen an Agenten mit klarem Auftrag; sie prüft, was zurückkommt.
 - Neues wird sofort sichtbar gemacht, im Bau (`utils/build_app.sh`) oder als Wegwerf-Prototyp. Der Bauherr beurteilt das Ganze, nicht jede Kleinigkeit.
 - Die bauende Sitzung schreibt keine Tests und lässt keine schreiben. Geprüft wird durch Bauen und Hinsehen.

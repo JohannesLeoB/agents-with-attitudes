@@ -30,6 +30,9 @@ FILE_ENDINGS = (".swift", ".json", ".md", ".css", ".sh", ".py", ".yml")
 LINKER_KEY = "stale-refs:"
 FACTS = os.path.join(".build", "festgestellt.md")
 FACTS_HEADING = "Festgestellt, nicht nochmal prüfen"
+CALLS = os.path.join(".build", "ansagen.md")
+CALLS_HEADING = "Ansagen der Oma"
+PLUGIN_ROLE = re.compile(r"`?(awa_[a-z]+)`?\s*\(Skill aus Plugin\)")
 NO_GH = "Kein gh in dieser Sitzung: Issues über die GitHub-Werkzeuge lesen."
 
 
@@ -80,6 +83,10 @@ def roles():
     text = read("AGENTS.md")
     section = text.split("## Zusammenspiel", 1)[-1].split("\n## ", 1)[0]
     return sorted(set(ROLE.findall(section)))
+
+
+def plugin_roles():
+    return set(PLUGIN_ROLE.findall(read("AGENTS.md")))
 
 
 def areas():
@@ -188,8 +195,9 @@ def check(online):
                     findings.append("%s:%d: Issue #%s ist geschlossen" % (document, number, issue))
     files = skill_files()
     named = roles()
+    from_plugin = plugin_roles()
     for role in named:
-        if role.replace("_", "-") not in files:
+        if role.replace("_", "-") not in files and role not in from_plugin:
             findings.append("%s: Rolle %s hat keinen Skill" % (SKILLS, role))
     for skill, paths in files.items():
         if skill not in SHARED_SKILLS and skill.replace("-", "_") not in named:
@@ -254,19 +262,19 @@ def hook_input():
         return {}
 
 
-def facts():
+def notes(path, heading):
     common = run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"])
     main_root = os.path.dirname(common.strip()) if common else ROOT
     try:
-        with open(os.path.join(main_root, FACTS), encoding="utf-8") as handle:
+        with open(os.path.join(main_root, path), encoding="utf-8") as handle:
             text = handle.read().strip()
     except OSError:
         return ""
-    return "%s (%s):\n%s\n\n" % (FACTS_HEADING, os.path.join(main_root, FACTS), text) if text else ""
+    return "%s (%s):\n%s\n\n" % (heading, os.path.join(main_root, path), text) if text else ""
 
 
-def commit_paths():
-    output = run(["git", "diff", "--name-only", "HEAD^", "HEAD"])
+def commit_paths(base):
+    output = run(["git", "diff", "--name-only", base, "HEAD"])
     if output is None:
         output = run(["git", "show", "--name-only", "--format=", "HEAD"]) or ""
     return [line for line in output.split("\n") if line.strip()]
@@ -329,17 +337,17 @@ def has_linker_head(path):
     return LINKER_KEY in head.split("\n---", 1)[0]
 
 
-def nachziehen():
+def nachziehen(base):
     command = (hook_input().get("tool_input") or {}).get("command", "")
     if command and "git commit" not in command:
         return 0
-    changed = commit_paths()
+    changed = commit_paths(base)
     if not changed:
         return 0
     lines = []
     code = [path for path in changed if path.split("/")[0] in CODE_ROOTS]
     folders = {"/".join(path.split("/")[:2]) for path in code}
-    patch = run(["git", "show", "--format=", "-U0", "HEAD", "--", *CODE_ROOTS]) or ""
+    patch = run(["git", "diff", "-U0", base, "HEAD", "--", *CODE_ROOTS]) or ""
     diff = set(WORD.findall("\n".join(line[1:] for line in patch.split("\n")
                                       if line[:1] in "+-" and line[:3] not in ("+++", "---"))))
     every_row = "GLOSSARY.md" in changed or not code
@@ -364,12 +372,13 @@ def nachziehen():
                 lines.append("%s:%d: Pfad fehlt: %s" % (document, number, token))
     glossary = read("GLOSSARY.md")
     for folder in sorted(folders):
-        if os.path.isdir(os.path.join(ROOT, folder)) and run(["git", "cat-file", "-e", "HEAD^:" + folder]) is None:
+        if os.path.isdir(os.path.join(ROOT, folder)) and run(["git", "cat-file", "-e", base + ":" + folder]) is None:
             name = folder.split("/")[1]
             if "`%s`" % folder not in glossary and "`%s`" % name not in glossary:
                 lines.append("%s: neuer Ordner, keine Glossar-Zeile nennt ihn." % folder)
     if lines:
-        text = "Nach dem letzten Commit passen Doku und Code hier nicht zusammen (utils/team.py --nachziehen):\n" + "\n".join(lines)
+        since = "Nach dem letzten Commit" if base == "HEAD^" else "Seit " + base
+        text = since + " passen Doku und Code hier nicht zusammen (utils/team.py --nachziehen):\n" + "\n".join(lines)
         if command:
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}},
                              ensure_ascii=False))
@@ -382,7 +391,7 @@ def main(arguments):
     if "--stop" in arguments:
         return stop()
     if "--nachziehen" in arguments:
-        return nachziehen()
+        return nachziehen(arguments[arguments.index("--seit") + 1] if "--seit" in arguments else "HEAD^")
     if "--check" in arguments:
         online = "--offline" not in arguments and gh_ready()
         findings = check(online)
@@ -393,7 +402,7 @@ def main(arguments):
         print("team: %d Befunde" % len(findings) if findings else "team: ok")
         return 1 if findings else 0
     hook_input()
-    print(facts() + card())
+    print(notes(FACTS, FACTS_HEADING) + notes(CALLS, CALLS_HEADING) + card())
     return 0
 
 
