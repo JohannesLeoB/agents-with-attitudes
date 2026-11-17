@@ -14,6 +14,8 @@ Projekte, Kunden und das, was dazugehört, sind kein eigenes Gebäude. Es sind d
 
 Die Arbeitskraft kommt genauso dazu: Menschen und Teams, Aufgaben, Termine und Stunden sind weitere Knoten und Stecker (Kalender, ClickUp, Asana, Clockodo, ein Team-Bereich). Ein Mensch hängt an Teams, Aufgaben und Stunden; eine Stunde an Mensch, Projekt und Aufgabe.
 
+Geld und Sales ebenso: Angebot, Auftrag, Rechnung, Warenkorb, Katalogpreis und Budget sind Knoten an denselben Projekten und Kunden; ihre Quellen sind Stecker (sevDesk, Katalog, Preiswissen). Das Rechnen bis auf den Cent bleibt beim Werkzeug vor dem Stecker ([umbau.md](umbau.md)); alfa_os verbindet und zeigt: was angeboten, beauftragt, berechnet und an Stunden verbraucht ist.
+
 ## Woher die Angaben kommen
 
 - Phase, Art, Kontakte und ähnliche Angaben sind Parameter. Sie kommen aus einer Quelle: einem Team-Bereich mit Kalender, einem eigenen Tracker zu Projekten, einem Stash oder einem Werkzeug wie ClickUp, Asana, Slack oder Google Kontakte.
