@@ -57,6 +57,7 @@ struct PartsSample: Decodable {
     let toggleLabel: String
     let choice: String
     let longLabel: String
+    let statLabel: String
     let placeholder: String
     let query: String
     let secret: String

@@ -5,8 +5,8 @@ import SwiftUI
 
 extension PartsSheet {
     var controlParts: [Part] {
-        [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, choiceButton, inputField, valueField, toggleSwitch, segmentedControl,
-         fieldRow, confirmPill, chip, attachmentChip, disclosure, stageChip, connectionStatus, spinner, toastView, blockNotice, notice,
+        [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, foldingActions, choiceButton, inputField, valueField, toggleSwitch, segmentedControl,
+         fieldRow, confirmPill, chip, statTile, attachmentChip, disclosure, stageChip, connectionStatus, spinner, toastView, blockNotice, notice,
          contentPlaceholder]
     }
 
@@ -187,6 +187,31 @@ extension PartsSheet {
             variant("ask", ["startsAsking": "true"]) {
                 ConfirmPill(label: text(sample.yes), question: text(sample.question), yes: text(sample.yes), no: text(sample.no), holdHint: text(sample.hold),
                             startsAsking: true, onYes: {})
+            }
+        ])
+    }
+
+    private var foldingActions: Part {
+        let actions = sample.menu.enumerated().map { index, label in
+            FoldingAction(id: label, label: text(label), kind: index == 0 ? .accent : .neutral, disabled: index == 2, action: {})
+        }
+        return Part(name: "FoldingActions", group: "buttons", variants: [
+            variant("wide", ["actions": String(actions.count), "disabled": "third"], width: lane * 2) {
+                FoldingActions(actions: actions, moreHelp: sample.action)
+            },
+            variant("folded", ["actions": String(actions.count), "fits": "partly, rest in more"], width: lane) {
+                FoldingActions(actions: actions, moreHelp: sample.action)
+            }
+        ])
+    }
+
+    private var statTile: Part {
+        Part(name: "StatTile", group: "fields", variants: [
+            variant("rest", ["value": sample.count, "symbol": "Glyph inbox"], width: lane / 2) {
+                StatTile(value: text(sample.count), label: text(sample.statLabel)) { Glyph(.inbox) }
+            },
+            variant("long", ["label": "long"], width: lane / 2) {
+                StatTile(value: text(sample.fileSize), label: text(sample.longLabel)) { Glyph(.folder) }
             }
         ])
     }
