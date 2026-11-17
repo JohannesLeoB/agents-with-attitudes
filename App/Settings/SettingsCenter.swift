@@ -110,12 +110,9 @@ struct SettingsCenter: View {
     private func add(_ block: String, _ readings: [IntegrationReading]) -> SettingsAdd? {
         switch state.group {
         case .connections, .mail:
-            guard block == "integrations" || block == "mailboxes", let reading = readings.first(where: { $0.info.listsAccounts }) else { return nil }
-            let flow = context.flow
-            return SettingsAdd(label: appearance.text("settings.accounts.add"), disabled: flow.busy || reading.offers.isEmpty) {
-                state.show(.service(reading.info.id))
-                flow.claim(reading.info.id)
-                flow.open(reading.offers)
+            guard block == "mailAccounts" || block == "mailboxes", let reading = readings.first(where: { $0.info.listsAccounts }) else { return nil }
+            return SettingsAdd(label: appearance.text("settings.accounts.add"), disabled: context.flow.busy || reading.offers.isEmpty) {
+                context.addMailAccount()
             }
         case .areas:
             return SettingsAdd(label: appearance.text("stash.area.new"), disabled: false) {

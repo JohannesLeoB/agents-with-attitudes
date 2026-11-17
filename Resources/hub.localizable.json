@@ -125,14 +125,6 @@
    "de": "STARTTLS",
    "en": "STARTTLS"
   },
-  "settings.account.remove": {
-   "de": "Konto entfernen",
-   "en": "Remove Account"
-  },
-  "settings.account.remove.ask": {
-   "de": "Konto entfernen?",
-   "en": "Remove account?"
-  },
   "settings.add.failed.title": {
    "de": "Prüfung",
    "en": "Check"
@@ -448,14 +440,6 @@
   "settings.account.show.own": {
    "de": "Eigener Name",
    "en": "Own name"
-  },
-  "settings.accounts.head": {
-   "de": "Postfächer",
-   "en": "Mailboxes"
-  },
-  "settings.accounts.none.title": {
-   "de": "Noch kein Mail-Konto.",
-   "en": "No mail account yet."
   },
   "settings.action.connect": {
    "de": "Verbinden",
@@ -860,10 +844,6 @@
   "settings.section.contacts": {
    "de": "Kontakte",
    "en": "Contacts"
-  },
-  "settings.section.keyInventory": {
-   "de": "Schlüssel-Inventar",
-   "en": "Key Inventory"
   },
   "settings.section.projectFolder": {
    "de": "Projektordner",
@@ -1333,10 +1313,6 @@
    "de": "Noch keine Vorlage.",
    "en": "No template yet."
   },
-  "settings.tiles.keys": {
-   "de": "Schlüssel",
-   "en": "Keys"
-  },
   "settings.view.rows": {
    "de": "Als Liste",
    "en": "As list"
@@ -1588,6 +1564,18 @@
   "settings.pack.place": {
    "de": "{1} › {2}",
    "en": "{1} › {2}"
+  },
+  "settings.section.newMailAccount": {
+   "de": "Neues Mail-Konto",
+   "en": "New mail account"
+  },
+  "settings.mailAccounts.head": {
+   "de": "Mail-Konten",
+   "en": "Mail accounts"
+  },
+  "settings.action.clearCache": {
+   "de": "Zwischenspeicher leeren",
+   "en": "Clear cache"
   }
  }
 }

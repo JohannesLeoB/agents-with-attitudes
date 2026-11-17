@@ -34,6 +34,10 @@ struct SettingsDetail: View {
         case .pack(let pack): PackCard(context: context, id: pack)
         case .mailbox(let inlet):
             if let inlet = context.mailbox(inlet, context.readings) { MailboxCard(context: context, inlet: inlet) }
+        case .mailAccount(let inlet):
+            if let reading = context.readings.first(where: { $0.info.listsAccounts }), let inlet = reading.inlets.first(where: { $0.id == inlet }) {
+                MailAccountCard(context: context, inlet: inlet, reading: reading)
+            }
         case .form(let section): ProjectFormCard(form: context.form, part: .section(section))
         case nil: EmptyView()
         }
@@ -50,7 +54,7 @@ struct SettingsDetail: View {
             CompanyCard(state: context.state)
                 .onAppear { for shelf in context.areas.shelves.values { shelf.refreshPacks() } }
         case .contacts: ContactCard(context: context)
-        case .keyInventory: KeyCard(context: context)
+        case .newMailAccount: MailAccountSetupCard(context: context)
         case .allMailboxes: AllMailboxesCard(context: context)
         case .templates: TemplatesCard(state: context.state)
         case .projectFolder: ProjectFolderCard(context: context)
@@ -122,56 +126,6 @@ struct CompanyCard: View {
                 }
             }
         }
-    }
-}
-
-struct KeyCard: View {
-    @Environment(\.appearance) private var appearance
-    let context: SettingsContext
-
-    var body: some View {
-        let readings = context.readings.filter { !$0.info.listsAccounts }
-        VStack(spacing: 0) {
-            ForEach(readings) { reading in
-                row(reading)
-            }
-        }
-    }
-
-    private func row(_ reading: IntegrationReading) -> some View {
-        let flow = context.flow
-        let failure = flow.actedOn == reading.info.id ? flow.failure : nil
-        return FieldRow(label: appearance.text(reading.info.nameKey),
-                           sub: failure.map { Text(verbatim: appearance.format("settings.failed.title", $0.line(appearance))) }) {
-            ConnectionStatus(state: reading.state.connection, label: appearance.text(reading.state.key))
-            if reading.state == .notConnected {
-                TextButton(label: appearance.text("settings.action.connect"), kind: .accent, disabled: flow.busy) {
-                    context.state.show(.service(reading.info.id))
-                    flow.perform(reading.step, for: reading.info.id)
-                }
-            } else if !reading.inlets.isEmpty {
-                ConfirmPill(
-                    label: appearance.text("settings.contacts.remove"),
-                    question: Text(verbatim: question(reading)),
-                    yes: appearance.text("settings.contacts.remove"),
-                    no: appearance.text("confirm.no"),
-                    holdHint: appearance.text("settings.hold.remove"),
-                    showsProgress: false,
-                    onYes: {
-                        flow.claim(reading.info.id)
-                        Task { await flow.remove(reading.inlets.map(\.id)) }
-                    }
-                )
-                .rowPill()
-            }
-        }
-        .help(failure?.detail ?? "")
-    }
-
-    private func question(_ reading: IntegrationReading) -> String {
-        [appearance.format("settings.disconnect.ask", appearance.string(reading.info.nameKey)),
-         AccountBlock.waiting(reading.inlets.map(\.id), context: context, appearance: appearance)]
-            .compactMap { $0 }.joined(separator: " ")
     }
 }
 

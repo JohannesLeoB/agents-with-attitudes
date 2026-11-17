@@ -9,6 +9,10 @@ import SwiftUI
 enum SettingsCommand: Equatable, Sendable {
     case connect
     case disconnect
+    case check
+    case renew
+    case resetUsage
+    case clearCache
     case addTemplate
     case addFolder
     case adoptFolders
@@ -34,7 +38,7 @@ enum SettingsCommand: Equatable, Sendable {
     case removeDataset
     case fold
 
-    var asks: Bool { [.disconnect, .resetFolders, .resetForm, .removeArea, .removeDataset, .signOut, .retire].contains(self) }
+    var asks: Bool { [.disconnect, .resetUsage, .resetFolders, .resetForm, .removeArea, .removeDataset, .signOut, .retire].contains(self) }
 
     var signal: Bool { [.disconnect, .removeArea, .removeDataset, .retire].contains(self) }
 
@@ -42,6 +46,9 @@ enum SettingsCommand: Equatable, Sendable {
         switch self {
         case .connect: .link
         case .disconnect: .unlink
+        case .check: .tick
+        case .renew: .link
+        case .resetUsage, .clearCache: .minus
         case .addTemplate, .addFolder, .newDataset: .plus
         case .adoptFolders, .datasetFromFolder: .folder
         case .resetFolders, .fold: .minus
@@ -68,6 +75,10 @@ enum SettingsCommand: Equatable, Sendable {
         switch self {
         case .connect: "settings.action.connect"
         case .disconnect: "settings.action.disconnect"
+        case .check: "text.settings.action.check"
+        case .renew: "settings.action.reconnect"
+        case .resetUsage: "settings.usage.reset"
+        case .clearCache: "settings.action.clearCache"
         case .addTemplate: "settings.templates.create"
         case .addFolder: "projects.folder.addTop"
         case .adoptFolders: "projects.folder.adopt"
@@ -125,6 +136,11 @@ struct SettingsCommandHead: View {
         return readings.first { $0.info.id == id }
     }
 
+    private var mailAccount: Inlet? {
+        guard case .mailAccount(let id) = entry else { return nil }
+        return context.mailAccounts(readings).first { $0.id == id }
+    }
+
     private var area: String? {
         guard case .area(let id) = entry else { return nil }
         return id
@@ -139,6 +155,7 @@ struct SettingsCommandHead: View {
         case .service:
             guard let reading else { return [] }
             return (reading.info.listsAccounts ? [] : [.connect]) + (reading.state.canDisconnect ? [.disconnect] : [])
+        case .mailAccount: return mailAccount == nil ? [] : [.check, .renew, .disconnect]
         case .section(.account): return (context.account.exporter.canRun ? [.export] : []) + [.signOut]
         case .section(.about): return [.copyDiagnosis]
         case .pack: return [.revealPack]
@@ -160,7 +177,12 @@ struct SettingsCommandHead: View {
         guard asking == nil else { return [] }
         switch entry {
         case .section(.account): return [.retire]
-        case .mailbox(let id): return context.mailbox(id, readings).flatMap(connection) == nil ? [] : [.toConnection]
+        case .service:
+            guard let reading, reading.state != .notConnected else { return [] }
+            let usage: [SettingsCommand] = reading.info.id == "claude" && context.conversation.usage != nil ? [.resetUsage] : []
+            let cache: [SettingsCommand] = reading.info.extras.contains { $0.kind == .clear } ? [.clearCache] : []
+            return usage + cache
+        case .mailbox(let id): return context.mailbox(id, readings).flatMap(context.connection) == nil ? [] : [.toConnection]
         case .section(.folderScheme): return [.resetFolders]
         case .section(.formStarts), .section(.formPhases), .section(.formKinds), .form: return context.form.custom ? [.resetForm] : []
         case .dataset(let area, let id):
@@ -170,14 +192,12 @@ struct SettingsCommandHead: View {
         }
     }
 
-    private func connection(_ inlet: Inlet) -> String? {
-        context.catalog.info(forProvider: inlet.provider)?.id
-    }
-
     var body: some View {
         let main = asking == nil
             ? commands.enumerated().map { index, command in
-                CommandSlot(id: command.key, action: command, priority: index, off: (command == .connect && reading?.state == .connecting) || (command == .export && context.account.exporter.running),
+                CommandSlot(id: command.key, action: command, priority: index,
+                            off: (command == .connect && reading?.state == .connecting) || (command == .export && context.account.exporter.running)
+                                || ([.check, .renew].contains(command) && context.flow.busy),
                             signal: command.signal)
             }
             : []
@@ -194,7 +214,20 @@ struct SettingsCommandHead: View {
     @ViewBuilder
     private var pill: some View {
         switch asking {
-        case .disconnect: if let reading { disconnectPill(reading) }
+        case .disconnect:
+            if let reading {
+                disconnectPill(reading)
+            } else if let mailAccount {
+                confirm(.disconnect, question: Text(verbatim: MailAccountCard.question(mailAccount, context: context, appearance: appearance)),
+                        hold: appearance.text("settings.hold.remove")) {
+                    context.flow.claim(SettingsEntry.mailAccount(mailAccount.id).id)
+                    Task { await context.flow.remove([mailAccount.id]) }
+                }
+            }
+        case .resetUsage:
+            confirm(.resetUsage, question: appearance.text("settings.usage.reset.ask")) {
+                context.conversation.usage?.reset()
+            }
         case .resetFolders:
             confirm(.resetFolders, question: appearance.text("projects.folder.reset.question"), hold: appearance.text("projects.folder.reset.hold")) {
                 FolderSchemeCard.report(context.folders.reset(), state: state)
@@ -270,6 +303,15 @@ struct SettingsCommandHead: View {
         }
         switch command {
         case .connect: if let reading { context.flow.perform(reading.step, for: reading.info.id) }
+        case .check:
+            if let mailAccount {
+                context.flow.claim(SettingsEntry.mailAccount(mailAccount.id).id)
+                Task { await context.flow.probe(mailAccount.id) }
+            }
+        case .renew: if let mailAccount { context.flow.perform(.renew(mailAccount.id), for: SettingsEntry.mailAccount(mailAccount.id).id) }
+        case .clearCache:
+            context.clearCache()
+            state.notify("settings.toast.cacheCleared")
         case .addTemplate: TemplatesCard.add(state: state)
         case .addFolder:
             FolderSchemeCard.report(context.folders.add(under: nil, name: appearance.string("projects.folder.newName")), state: state)
@@ -297,9 +339,9 @@ struct SettingsCommandHead: View {
         case .addSignature: if case .mailbox(let id) = entry { state.setSignature("", for: id) }
         case .removeSignature: if case .mailbox(let id) = entry { state.removeSignature(for: id) }
         case .toConnection:
-            if case .mailbox(let id) = entry, let service = context.mailbox(id, readings).flatMap(connection) { state.show(.service(service)) }
+            if case .mailbox(let id) = entry, let target = context.mailbox(id, readings).flatMap(context.connection) { state.show(target) }
         case .fold: context.desk.toggleFold(.trailing)
-        case .disconnect, .resetFolders, .resetForm, .removeArea, .removeDataset, .signOut, .retire: break
+        case .disconnect, .resetUsage, .resetFolders, .resetForm, .removeArea, .removeDataset, .signOut, .retire: break
         }
     }
 

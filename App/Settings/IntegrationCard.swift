@@ -34,7 +34,6 @@ struct IntegrationCard: View {
             }
             notices(reading)
             if disconnecting { disconnectNotice(reading) }
-            if info.listsAccounts { AccountBlock(context: context, info: info, reading: reading) }
             FieldRow(label: appearance.text("settings.row.access")) {
                 SettingsValue(text: Text(verbatim: access))
             }
@@ -57,9 +56,6 @@ struct IntegrationCard: View {
             }
             if reading.state != .notConnected {
                 areas(reading)
-                ForEach(info.extras, id: \.id) { extra in
-                    extraRows(extra, reading)
-                }
             }
         }
         .task(id: reading.inlets.map(\.id).joined() + reading.state.rawValue) {
@@ -174,7 +170,7 @@ struct IntegrationCard: View {
     private func disconnectNotice(_ reading: IntegrationReading) -> some View {
         let target = reading.leadAddress ?? name
         let text = appearance.format("settings.disconnect.text", target)
-        let waiting = AccountBlock.waiting(reading.removedOnDisconnect, context: context, appearance: appearance)
+        let waiting = MailAccountCard.waiting(reading.removedOnDisconnect, context: context, appearance: appearance)
         return BlockNotice(kind: .warning, title: Text(verbatim: waiting.map { text + " " + $0 } ?? text))
     }
 
@@ -240,19 +236,6 @@ struct IntegrationCard: View {
         }
     }
 
-    @ViewBuilder
-    private func extraRows(_ extra: IntegrationExtra, _ reading: IntegrationReading) -> some View {
-        switch extra.kind {
-        case .clear:
-            FieldRow(label: appearance.text(info.extraKey(extra))) {
-                TextButton(label: appearance.text(extra.actionKey)) {
-                    context.clearCache()
-                    context.state.notify("settings.toast.cacheCleared")
-                }
-            }
-        }
-    }
-
     private func perform(_ step: IntegrationStep) {
         flow.perform(step, for: info.id)
     }
@@ -290,6 +273,7 @@ struct UsageBlock: View {
 
     var body: some View {
         BlockHead(key: "settings.usage.head")
+            .task { usage.refresh() }
         FieldRow(label: tokensLabel) {
             if usage.totals.calls > 0 {
                 SettingsValue(text: Text(verbatim: appearance.format(
@@ -305,25 +289,12 @@ struct UsageBlock: View {
                        labelKey: "settings.usage.price.output", prompt: appearance.text(SettingsKeys.valueEmpty))
         }
         if let estimate = usage.estimate {
-            FieldRow(label: appearance.text("settings.usage.estimate")) {
+            FieldRow(label: appearance.text("settings.usage.estimate"), line: false) {
                 SettingsValue(text: Text(verbatim: appearance.format("settings.usage.estimate.value", UsageEngine.money(estimate))))
             }
         } else {
             BlockNote(text: appearance.text("settings.usage.prices.missing"))
         }
-        FieldRow(label: appearance.text("settings.usage.counter"), line: false) {
-            ConfirmPill(
-                label: appearance.text("settings.usage.reset"),
-                question: appearance.text("settings.usage.reset.ask"),
-                yes: appearance.text("settings.usage.reset"),
-                no: appearance.text("confirm.no"),
-                holdHint: Text(verbatim: appearance.format("settings.confirm.hold", appearance.string("settings.usage.reset"))),
-                showsProgress: false,
-                onYes: { usage.reset() }
-            )
-            .rowPill()
-        }
-        .task { usage.refresh() }
     }
 
     private var tokensLabel: Text {

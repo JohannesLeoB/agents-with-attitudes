@@ -23,11 +23,22 @@ struct SettingsFace: Identifiable {
         switch SettingsEntry(id: id) {
         case .service(let service):
             let reading = readings.first { $0.info.id == service }
+            let failure = Self.failure(acted: service, hint: reading?.state.isBad == true ? reading?.hint : nil, context: context, appearance: appearance)
             title = reading.map { appearance.string($0.info.nameKey) } ?? service
             meta = reading.map { appearance.string($0.state.key) } ?? ""
-            line = reading.map { appearance.string($0.info.useKey) } ?? ""
-            bad = reading?.state.isBad ?? false
+            line = failure ?? reading.map { appearance.string($0.info.useKey) } ?? ""
+            bad = (reading?.state.isBad ?? false) || failure != nil
             logo = reading?.info.logo
+        case .mailAccount(let id):
+            let inlet = context.mailAccounts(readings).first { $0.id == id }
+            let state = inlet.map { LinkState($0.state) }
+            let hint: Hint? = if case .failed(let hint) = inlet?.state { hint } else { nil }
+            let failure = Self.failure(acted: SettingsEntry.mailAccount(id).id, hint: hint, context: context, appearance: appearance)
+            title = inlet.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? id
+            meta = state.map { appearance.string($0.key) } ?? ""
+            line = failure ?? inlet.map { appearance.string($0.title) } ?? ""
+            bad = (state?.isBad ?? false) || failure != nil
+            logo = nil
         case .section(let section):
             title = appearance.string(section.key)
             meta = Self.value(of: section, context: context, appearance: appearance)
@@ -81,6 +92,13 @@ struct SettingsFace: Identifiable {
             logo = nil
         }
         self.mark = mark ?? String(title.prefix(1))
+    }
+
+    @MainActor
+    private static func failure(acted id: String, hint: Hint?, context: SettingsContext, appearance: Appearance) -> String? {
+        let flow = context.flow
+        let shown = flow.actedOn == id && !flow.busy ? flow.failure ?? hint : hint
+        return shown.map { appearance.format("settings.failed.title", $0.line(appearance)) }
     }
 
     @MainActor

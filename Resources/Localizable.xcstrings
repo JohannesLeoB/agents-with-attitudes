@@ -24374,38 +24374,6 @@
         }
       }
     },
-    "settings.account.remove" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konto entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove Account"
-          }
-        }
-      }
-    },
-    "settings.account.remove.ask" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konto entfernen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove account?"
-          }
-        }
-      }
-    },
     "settings.account.searching" : {
       "localizations" : {
         "de" : {
@@ -24582,38 +24550,6 @@
         }
       }
     },
-    "settings.accounts.head" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Postfächer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mailboxes"
-          }
-        }
-      }
-    },
-    "settings.accounts.none.title" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch kein Mail-Konto."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No mail account yet."
-          }
-        }
-      }
-    },
     "settings.action.clear" : {
       "localizations" : {
         "de" : {
@@ -24626,6 +24562,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear"
+          }
+        }
+      }
+    },
+    "settings.action.clearCache" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwischenspeicher leeren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear cache"
           }
         }
       }
@@ -27281,6 +27233,22 @@
         }
       }
     },
+    "settings.mailAccounts.head" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail-Konten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail accounts"
+          }
+        }
+      }
+    },
     "settings.mailStore.attachments" : {
       "localizations" : {
         "de" : {
@@ -29119,6 +29087,22 @@
         }
       }
     },
+    "settings.section.newMailAccount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Mail-Konto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New mail account"
+          }
+        }
+      }
+    },
     "settings.section.packs" : {
       "localizations" : {
         "de" : {
@@ -30641,22 +30625,6 @@
         }
       }
     },
-    "settings.tiles.keys" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlüssel"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keys"
-          }
-        }
-      }
-    },
     "settings.toast.accountAdded" : {
       "localizations" : {
         "de" : {
@@ -30817,22 +30785,6 @@
         }
       }
     },
-    "settings.usage.counter" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zähler"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Counter"
-          }
-        }
-      }
-    },
     "settings.usage.day.one" : {
       "localizations" : {
         "de" : {
@@ -30982,13 +30934,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zurücksetzen"
+            "value" : "Verbrauch zurücksetzen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reset"
+            "value" : "Reset usage"
           }
         }
       }
@@ -30998,13 +30950,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zurücksetzen?"
+            "value" : "Verbrauch zurücksetzen?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reset?"
+            "value" : "Reset usage?"
           }
         }
       }

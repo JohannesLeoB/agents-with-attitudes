@@ -56,10 +56,11 @@ extension AppSession {
     }
 
     func openMailCard(of account: Inlet?) {
-        openSettingsCard(.service(account.flatMap { assembly.catalog.info(forProvider: $0.provider)?.id } ?? Self.accountsCard))
+        guard let account, let info = assembly.catalog.info(forProvider: account.provider) else {
+            return openSettingsCard(.section(.newMailAccount))
+        }
+        openSettingsCard(info.listsAccounts ? .mailAccount(account.id) : .service(info.id))
     }
-
-    private static let accountsCard = "mailaccounts"
 
     func openMailboxCard(of account: Inlet?) {
         guard let account else { return openMailCard(of: nil) }
