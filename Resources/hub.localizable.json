@@ -997,10 +997,6 @@
    "de": "Name",
    "en": "Name"
   },
-  "settings.datasets.none": {
-   "de": "Der Stash ist nicht verfügbar.",
-   "en": "The stash is not available."
-  },
   "settings.datasets.open": {
    "de": "Öffnen",
    "en": "Open"

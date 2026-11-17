@@ -15,19 +15,9 @@ public struct AreaStore: Sendable {
         read()?.areas.compactMap(\.record) ?? []
     }
 
-    public func retired() -> [String] {
-        read()?.retired ?? []
-    }
-
     @discardableResult
     public func save(_ records: [AreaRecord]) -> Bool {
-        write(Book(areas: records.map(Slot.init), retired: read()?.retired))
-    }
-
-    @discardableResult
-    public func save(retired: [String]) -> Bool {
-        let stored = read()
-        return write(Book(areas: stored?.areas.filter { $0.record != nil } ?? [], retired: retired.isEmpty ? nil : retired))
+        write(Book(areas: records.map(Slot.init)))
     }
 
     private func read() -> Book? {
@@ -79,7 +69,6 @@ public struct AreaStore: Sendable {
 
     private struct Book: Codable {
         let areas: [Slot]
-        let retired: [String]?
     }
 
     private struct Slot: Codable {

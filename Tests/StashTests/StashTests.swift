@@ -158,9 +158,6 @@ final class StashTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: space.root.appendingPathComponent(made.store).path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: space.root.appendingPathComponent("Entfernt").path))
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["stash-0a1b2c3d"])
-        XCTAssertTrue(StashShelf.shelve(space))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: space.root.path))
-        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent("Entfernt").path).count, 1)
     }
 
     @MainActor

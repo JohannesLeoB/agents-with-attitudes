@@ -61,7 +61,7 @@ struct DatasetDeck: View {
     }
 
     private func createArea() {
-        guard let id = areas.create(title: areas.freeTitle(appearance.string("stash.area.newTitle"))) else { return }
+        let id = areas.create(title: areas.freeTitle(appearance.string("stash.area.newTitle")))
         desk?.select(id)
     }
 

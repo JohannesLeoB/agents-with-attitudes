@@ -41,10 +41,7 @@ public struct StockChange: Codable, Sendable, Equatable, Identifiable {
         self.place = place
     }
 
-    public func fits(_ current: String, lastRead: String?) -> Bool {
-        if let place { return place == current }
-        return lastRead.map { $0 == current } ?? true
-    }
+    public func fits(_ current: String) -> Bool { place == current }
 }
 
 public enum StockChangeOutcome: Sendable, Equatable {
