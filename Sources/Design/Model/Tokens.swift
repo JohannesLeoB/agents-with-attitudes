@@ -93,7 +93,6 @@ public enum Tokens {
         public static let stripReserveBottom = 96.0
         public static let stackFanStep = 52.0
         public static let overviewActionsOffset = 6.0
-        public static let safeAreaTop = 32.0
         public static let tileLogoSize = 18.0
         public static let focusRingWidth = 2.0
         public static let focusRingOffset = 1.0
