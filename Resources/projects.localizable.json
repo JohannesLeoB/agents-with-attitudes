@@ -717,21 +717,9 @@
    "de": "{1} (fehlt)",
    "en": "{1} (missing)"
   },
-  "projects.folder.save": {
-   "de": "Speichern",
-   "en": "Save"
-  },
-  "projects.folder.discard": {
-   "de": "Verwerfen",
-   "en": "Discard"
-  },
   "projects.folder.reset": {
    "de": "Auf Standard zurücksetzen",
    "en": "Reset to default"
-  },
-  "projects.folder.saved": {
-   "de": "Ordnerschema gespeichert",
-   "en": "Folder scheme saved"
   }
  }
 }

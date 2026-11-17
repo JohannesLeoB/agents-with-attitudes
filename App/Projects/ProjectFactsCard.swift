@@ -32,7 +32,7 @@ struct ProjectFactsCard: View {
                 pill(facts.kind, among: form.form.kinds) { value in Task { await projects.change(project.id) { $0.kind = value } } }
             }
             ForEach(form.form.sections) { section in
-                let fields = section.fields.filter(\.on)
+                let fields = section.fields.filter { $0.on && $0.builtin != .folders }
                 if !fields.isEmpty { block(section, fields) }
             }
         }
@@ -84,7 +84,7 @@ struct ProjectFactsCard: View {
         case .customer: text = project.customer
         case .title: text = project.facts.title
         case .supplementTo: text = parent
-        case .folders: text = folder
+        case .folders: text = ""
         case nil: text = project.facts.fields[field.id] ?? ""
         }
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -96,13 +96,5 @@ struct ProjectFactsCard: View {
         guard !id.isEmpty else { return "" }
         guard let parent = projects.project(id) else { return id }
         return [parent.title, parent.number].filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-
-    private var folder: String {
-        projects.contributions.compactMap { contribution -> String? in
-            switch contribution {
-            case .folder(let folder): projects.children[folder.root.id]?.filter(\.folder).map(\.name).joined(separator: " · ")
-            }
-        }.first ?? ""
     }
 }

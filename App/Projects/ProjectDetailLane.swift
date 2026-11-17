@@ -53,6 +53,10 @@ struct ProjectDetailLane: View {
         .quickLookPreview($preview)
     }
 
+    private var showsTree: Bool {
+        form.form.sections.contains { section in section.fields.contains { $0.on && $0.builtin == .folders } }
+    }
+
     @ViewBuilder
     private var contributions: some View {
         if projects.contributions.isEmpty {
@@ -69,7 +73,7 @@ struct ProjectDetailLane: View {
         ForEach(projects.contributions) { contribution in
             switch contribution {
             case .folder(let folder):
-                FolderContributionCard(projects: projects, contribution: folder, preview: $preview)
+                FolderContributionCard(projects: projects, contribution: folder, showsTree: showsTree, preview: $preview)
             }
         }
     }

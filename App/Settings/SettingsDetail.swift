@@ -110,7 +110,10 @@ struct FoldersCard: View {
     var body: some View {
         let source = context.readings.first { $0.info.id == "airtable" && $0.state == .connected }
         VStack(spacing: 0) {
-            row("settings.folders.projects", context.roots.current().map { Text(verbatim: $0.name) })
+            SettingsRow(label: appearance.text("projects.folder.root"), sub: context.folders.root.map { Text(verbatim: $0.path) }) {
+                ProjectRootValue(folders: context.folders)
+            }
+            row("settings.folders.projects", context.roots.current().map { Text(verbatim: driveRootName($0, appearance)) })
             row("settings.folders.data", source.map { appearance.text($0.info.nameKey) })
             SettingsRow(label: appearance.text("settings.folders.templates"), line: false) {
                 if let template = context.state.currentTemplate {

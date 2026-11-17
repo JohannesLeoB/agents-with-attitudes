@@ -22,8 +22,7 @@ struct FolderConnectorCard: View {
                 ConnectionStatus(state: status, label: appearance.text(statusKey))
             }
             SettingsRow(label: appearance.text("projects.folder.root"), sub: folders.root.map { Text(verbatim: $0.path) }) {
-                SettingsValue(text: folders.root.map { Text(verbatim: $0.lastPathComponent) } ?? appearance.text(SettingsKeys.valueEmpty),
-                              tone: folders.root == nil ? \.inkTertiary : \.inkSecondary)
+                ProjectRootValue(folders: folders)
                 TextButton(label: appearance.text("projects.folder.choose"), kind: .neutral) { chooseRoot() }
                 if folders.root != nil {
                     TextButton(label: appearance.text("projects.folder.forget"), kind: .plain) { folders.forget() }
@@ -32,25 +31,27 @@ struct FolderConnectorCard: View {
             BlockHead(key: "projects.folder.scheme")
             BlockNote(text: appearance.text("projects.folder.scheme.note"))
             SettingsRow(label: appearance.text("projects.folder.pattern"), sub: appearance.text("projects.folder.pattern.sub")) {
-                ValueField(text: $folders.draft.rootPattern, labelKey: "projects.folder.pattern",
-                           prompt: appearance.text("projects.folder.pattern.prompt"))
+                ValueField(text: $folders.scheme.rootPattern, labelKey: "projects.folder.pattern",
+                           prompt: appearance.text("projects.folder.pattern.prompt"), onEnd: save)
             }
             SettingsRow(label: appearance.text("projects.folder.facts"), sub: appearance.text("projects.folder.facts.sub")) {
-                ValueField(text: $folders.draft.factsFile, labelKey: "projects.folder.facts", prompt: Text(verbatim: FolderScheme.factsFileDefault))
+                ValueField(text: $folders.scheme.factsFile, labelKey: "projects.folder.facts", prompt: Text(verbatim: FolderScheme.factsFileDefault),
+                           onEnd: save)
             }
             SettingsRow(label: appearance.text("projects.folder.leads"), sub: appearance.text("projects.folder.leads.sub")) {
-                ValueField(text: $folders.draft.leadFolder, labelKey: "projects.folder.leads", prompt: Text(verbatim: FolderScheme.leadFolderDefault))
+                ValueField(text: $folders.scheme.leadFolder, labelKey: "projects.folder.leads", prompt: Text(verbatim: FolderScheme.leadFolderDefault),
+                           onEnd: save)
             }
             BlockHead(key: "projects.folder.tree")
             if folders.lines.isEmpty {
                 BlockNote(text: appearance.text("projects.folder.tree.empty"))
             }
             ForEach(folders.lines) { line in
-                SchemeFolderEditor(folders: folders, line: line)
+                SchemeFolderEditor(folders: folders, line: line, done: done)
             }
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 TextButton(label: appearance.text("projects.folder.add"), kind: .neutral, size: .compact) {
-                    folders.add(under: nil, name: appearance.string("projects.folder.newName"))
+                    done(folders.add(under: nil, name: appearance.string("projects.folder.newName")))
                 }
                 TextButton(label: appearance.text("projects.folder.adopt"), kind: .plain, size: .compact) { adopt() }
                 Spacer(minLength: 0)
@@ -82,12 +83,8 @@ struct FolderConnectorCard: View {
                 roleRow(role, dangling: dangling.contains(role), paths: paths)
             }
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                TextButton(label: appearance.text("projects.folder.save"), kind: .accent, disabled: !folders.dirty) { save() }
-                if folders.dirty {
-                    TextButton(label: appearance.text("projects.folder.discard"), kind: .plain) { folders.discard() }
-                }
                 Spacer(minLength: 0)
-                TextButton(label: appearance.text("projects.folder.reset"), kind: .signal) { folders.reset() }
+                TextButton(label: appearance.text("projects.folder.reset"), kind: .signal) { done(folders.reset()) }
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
             .padding(.vertical, CGFloat(Tokens.Spacing.step12))
@@ -118,11 +115,11 @@ struct FolderConnectorCard: View {
             }
             ChoiceButton(label: label) {
                 [.row(MenuItem(id: "none", label: appearance.text("projects.role.none"), check: current == nil ? check : nil) {
-                    folders.assign(role, to: nil)
+                    done(folders.assign(role, to: nil))
                 })]
                     + paths.map { path in
                         .row(MenuItem(id: path, label: Text(verbatim: path), check: current == path ? check : nil) {
-                            folders.assign(role, to: path)
+                            done(folders.assign(role, to: path))
                         })
                     }
             }
@@ -140,7 +137,7 @@ struct FolderConnectorCard: View {
 
     private func adopt() {
         guard let url = pickFolder(from: folders.root) else { return }
-        Task { await folders.adopt(url) }
+        Task { done(await folders.adopt(url)) }
     }
 
     private func pickFolder(from start: URL? = nil) -> URL? {
@@ -156,10 +153,24 @@ struct FolderConnectorCard: View {
     }
 
     private func save() {
-        if folders.save() {
-            state.notify("projects.folder.saved")
+        done(folders.save())
+    }
+
+    private func done(_ saved: Bool) {
+        if !saved { state.notify(SettingsKeys.failedUnknown, failed: true) }
+    }
+}
+
+struct ProjectRootValue: View {
+    @Environment(\.appearance) private var appearance
+    let folders: FolderConnectorState
+
+    var body: some View {
+        if let root = folders.root {
+            SettingsValue(text: Text(verbatim: root.lastPathComponent), tone: \.inkSecondary)
         } else {
-            state.notify(SettingsKeys.failedUnknown, failed: true)
+            SettingsValue(text: appearance.text(folders.unreachable ? "projects.folder.state.unreachable" : SettingsKeys.valueEmpty),
+                          tone: folders.unreachable ? \.signal : \.inkTertiary)
         }
     }
 }
@@ -168,6 +179,7 @@ struct SchemeFolderEditor: View {
     @Environment(\.appearance) private var appearance
     let folders: FolderConnectorState
     let line: SchemeLine
+    let done: (Bool) -> Void
     @State private var name = ""
     @State private var hovering = false
     @FocusState private var focused: Bool
@@ -186,10 +198,10 @@ struct SchemeFolderEditor: View {
                 .onSubmit { commit() }
                 .onChange(of: focused) { _, now in if !now { commit() } }
             HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-                small("projects.folder.child", .plus) { folders.add(under: line.folder.id, name: appearance.string("projects.folder.newName")) }
-                small("projects.folder.outdent", .reply) { folders.outdent(line.folder.id) }
-                small("projects.folder.indent", .forward) { folders.indent(line.folder.id) }
-                small("projects.folder.remove", .trash) { folders.remove(line.folder.id) }
+                small("projects.folder.child", .plus) { done(folders.add(under: line.folder.id, name: appearance.string("projects.folder.newName"))) }
+                small("projects.folder.outdent", .reply) { done(folders.outdent(line.folder.id)) }
+                small("projects.folder.indent", .forward) { done(folders.indent(line.folder.id)) }
+                small("projects.folder.remove", .trash) { done(folders.remove(line.folder.id)) }
             }
             .opacity(hovering || focused ? 1 : 0)
             .allowsHitTesting(hovering || focused)
@@ -212,6 +224,6 @@ struct SchemeFolderEditor: View {
             name = line.folder.name
             return
         }
-        if clean != line.folder.name { folders.rename(line.folder.id, to: clean) }
+        if clean != line.folder.name { done(folders.rename(line.folder.id, to: clean)) }
     }
 }

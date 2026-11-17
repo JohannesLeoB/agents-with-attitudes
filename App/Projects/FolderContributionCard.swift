@@ -10,6 +10,7 @@ struct FolderContributionCard: View {
     @Environment(\.appearance) private var appearance
     let projects: ProjectsState
     let contribution: FolderContribution
+    let showsTree: Bool
     @Binding var preview: URL?
     @State private var trade = ""
     @State private var addingTrade = false
@@ -35,16 +36,18 @@ struct FolderContributionCard: View {
                 }
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
             }
-            BlockHead(key: "projects.tree")
-            VStack(spacing: 0) {
-                ForEach(lines) { entry in
-                    line(entry)
-                    if addingTrade, entry.node.folder, entry.node.path == tradesPath {
-                        tradeField(level: entry.level + 1)
+            if showsTree {
+                BlockHead(key: "projects.tree")
+                VStack(spacing: 0) {
+                    ForEach(lines) { entry in
+                        line(entry)
+                        if addingTrade, entry.node.folder, entry.node.path == tradesPath {
+                            tradeField(level: entry.level + 1)
+                        }
                     }
                 }
+                .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
             }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
             if !contribution.missing.isEmpty {
                 BlockHead(key: "projects.missing")
                 ForEach(Array(contribution.missing.enumerated()), id: \.element) { index, path in

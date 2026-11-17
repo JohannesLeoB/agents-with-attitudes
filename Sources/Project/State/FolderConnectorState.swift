@@ -4,8 +4,7 @@ import Observation
 @MainActor
 @Observable
 public final class FolderConnectorState {
-    public private(set) var saved: FolderScheme
-    public var draft: FolderScheme
+    public var scheme: FolderScheme
     public private(set) var root: URL?
     public private(set) var unreachable = false
     @ObservationIgnored private let store: FolderConnectorStore
@@ -13,24 +12,20 @@ public final class FolderConnectorState {
 
     public init(store: FolderConnectorStore) {
         self.store = store
-        let scheme = store.scheme()
-        saved = scheme
-        draft = scheme
+        scheme = store.scheme()
         if let bookmark = store.bookmark() { attach(bookmark) }
     }
 
     public var connected: Bool { root != nil }
 
-    public var dirty: Bool { draft != saved }
+    public var lines: [SchemeLine] { FolderSchemeEngine.lines(scheme.folders) }
 
-    public var lines: [SchemeLine] { FolderSchemeEngine.lines(draft.folders) }
+    public var paths: [String] { FolderSchemeEngine.paths(scheme.folders) }
 
-    public var paths: [String] { FolderSchemeEngine.paths(draft.folders) }
-
-    public var dangling: [ProjectRole] { FolderSchemeEngine.dangling(draft) }
+    public var dangling: [ProjectRole] { FolderSchemeEngine.dangling(scheme) }
 
     public var port: FolderProjectAdapter? {
-        root.map { FolderProjectAdapter(root: $0, scheme: saved) }
+        root.map { FolderProjectAdapter(root: $0, scheme: scheme) }
     }
 
     @discardableResult
@@ -57,60 +52,72 @@ public final class FolderConnectorState {
 
     @discardableResult
     public func save() -> Bool {
-        guard (try? store.save(draft)) != nil else { return false }
-        saved = draft
+        guard (try? store.save(scheme)) != nil else { return false }
         changed()
         return true
     }
 
-    public func reset() {
-        draft = .empty
+    @discardableResult
+    public func reset() -> Bool {
+        scheme = .empty
+        return save()
     }
 
-    public func discard() {
-        draft = saved
+    @discardableResult
+    public func adopt(_ folder: URL) async -> Bool {
+        scheme.folders = await Task.detached { FolderProjectAdapter.folders(below: folder) }.value
+        return save()
     }
 
-    public func adopt(_ folder: URL) async {
-        draft.folders = await Task.detached { FolderProjectAdapter.folders(below: folder) }.value
+    @discardableResult
+    public func add(under parent: String?, name: String) -> Bool {
+        scheme.folders = FolderSchemeEngine.adding(SchemeFolder(name: name), under: parent, to: scheme.folders)
+        return save()
     }
 
-    public func add(under parent: String?, name: String) {
-        draft.folders = FolderSchemeEngine.adding(SchemeFolder(name: name), under: parent, to: draft.folders)
+    @discardableResult
+    public func rename(_ id: String, to name: String) -> Bool {
+        guard let old = FolderSchemeEngine.path(of: id, in: scheme.folders) else { return true }
+        scheme.folders = FolderSchemeEngine.renaming(id, to: name, in: scheme.folders)
+        if let new = FolderSchemeEngine.path(of: id, in: scheme.folders), new != old {
+            scheme.roles = FolderSchemeEngine.following(scheme.roles, from: old, to: new)
+        }
+        return save()
     }
 
-    public func rename(_ id: String, to name: String) {
-        guard let old = FolderSchemeEngine.path(of: id, in: draft.folders) else { return }
-        draft.folders = FolderSchemeEngine.renaming(id, to: name, in: draft.folders)
-        guard let new = FolderSchemeEngine.path(of: id, in: draft.folders), new != old else { return }
-        draft.roles = FolderSchemeEngine.following(draft.roles, from: old, to: new)
+    @discardableResult
+    public func remove(_ id: String) -> Bool {
+        scheme.folders = FolderSchemeEngine.removing(id, from: scheme.folders)
+        return save()
     }
 
-    public func remove(_ id: String) {
-        draft.folders = FolderSchemeEngine.removing(id, from: draft.folders)
-    }
-
-    public func indent(_ id: String) {
+    @discardableResult
+    public func indent(_ id: String) -> Bool {
         move(id) { FolderSchemeEngine.indenting(id, in: $0) }
     }
 
-    public func outdent(_ id: String) {
+    @discardableResult
+    public func outdent(_ id: String) -> Bool {
         move(id) { FolderSchemeEngine.outdenting(id, in: $0) }
     }
 
-    public func assign(_ role: ProjectRole, to path: String?) {
-        draft.roles[role.rawValue] = path
+    @discardableResult
+    public func assign(_ role: ProjectRole, to path: String?) -> Bool {
+        scheme.roles[role.rawValue] = path
+        return save()
     }
 
     public func path(for role: ProjectRole) -> String? {
-        draft.path(for: role)
+        scheme.path(for: role)
     }
 
-    private func move(_ id: String, _ change: ([SchemeFolder]) -> [SchemeFolder]) {
-        let old = FolderSchemeEngine.path(of: id, in: draft.folders)
-        draft.folders = change(draft.folders)
-        guard let old, let new = FolderSchemeEngine.path(of: id, in: draft.folders), new != old else { return }
-        draft.roles = FolderSchemeEngine.following(draft.roles, from: old, to: new)
+    private func move(_ id: String, _ change: ([SchemeFolder]) -> [SchemeFolder]) -> Bool {
+        let old = FolderSchemeEngine.path(of: id, in: scheme.folders)
+        scheme.folders = change(scheme.folders)
+        if let old, let new = FolderSchemeEngine.path(of: id, in: scheme.folders), new != old {
+            scheme.roles = FolderSchemeEngine.following(scheme.roles, from: old, to: new)
+        }
+        return save()
     }
 
     private func attach(_ bookmark: Data) {
