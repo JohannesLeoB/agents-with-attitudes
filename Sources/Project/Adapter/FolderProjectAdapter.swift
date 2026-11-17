@@ -20,15 +20,13 @@ public struct FolderProjectAdapter: FolderBundlePort {
     public var inlet: String { Self.kind }
 
     public func projects() async throws -> [Project] {
-        let found = try Self.entries(of: root, path: "").filter(\.folder).map(project)
-        let repeated = Set(Dictionary(grouping: found, by: \.id).filter { $0.value.count > 1 }.keys)
-        return found.map { repeated.contains($0.id) ? $0.identified(by: $0.name) : $0 }
+        try located().map(\.project)
     }
 
     public func contribution(to project: Project) async throws -> ProjectContribution {
         let folder = try await self.folder(of: project)
         let manager = FileManager.default
-        let missing = FolderSchemeEngine.paths(scheme.folders).filter { path in
+        let missing = project.lead ? [] : FolderSchemeEngine.paths(scheme.folders).filter { path in
             var directory: ObjCBool = false
             return !manager.fileExists(atPath: folder.appendingPathComponent(path, isDirectory: true).path, isDirectory: &directory)
                 || !directory.boolValue
@@ -37,26 +35,42 @@ public struct FolderProjectAdapter: FolderBundlePort {
         for role in ProjectRole.allCases {
             if let path = scheme.path(for: role) { roles[role] = path }
         }
+        if project.factsStatus == .cloud, let file = scheme.factsName {
+            try? FileManager.default.startDownloadingUbiquitousItem(at: folder.appendingPathComponent(file))
+        }
         let root = Self.node(folder, path: "")
         return .folder(FolderContribution(inlet: inlet, root: root, missing: missing, roles: roles))
     }
 
+    public func write(_ facts: ProjectFacts, to project: Project) async throws {
+        guard let file = scheme.factsName else { throw ProjectFailure.noFactsFile }
+        guard project.factsLoaded else { throw ProjectFailure.factsUnreadable }
+        let folder = try await self.folder(of: project)
+        try Self.store(facts, over: project.facts, in: folder, file: file)
+    }
+
     public func children(of node: ProjectNode) async throws -> [ProjectNode] {
-        try Self.entries(of: node.url, path: node.path)
+        try Self.entries(of: node.url, path: node.path).filter { !(node.path.isEmpty && $0.name == scheme.factsName) }
     }
 
     public func recent(in project: Project, limit: Int) async throws -> [ProjectNode] {
         let folder = try await self.folder(of: project)
-        let walk = Task.detached(priority: .utility) { Self.newest(below: folder, limit: limit) }
+        let skip = scheme.factsName
+        let walk = Task.detached(priority: .utility) { Self.newest(below: folder, limit: limit, skipping: skip) }
         return await withTaskCancellationHandler { await walk.value } onCancel: { walk.cancel() }
     }
 
     public func proposal(for draft: ProjectDraft, among projects: [Project]) throws -> ProjectProposal {
+        if draft.start == .lead {
+            guard let leads = scheme.leadName else { throw ProjectFailure.noLeadFolder }
+            return ProjectProposal(id: nil, name: leads + FolderSchemeEngine.separator + Self.leadName(draft), folders: [])
+        }
         guard RootNameParser.numbered(scheme.rootPattern) else { throw ProjectFailure.noPattern }
         let serial = ProjectListEngine.nextSerial(year: draft.year, among: projects)
         return ProjectProposal(
             id: RootNameParser.id(year: draft.year, serial: serial),
-            name: RootNameParser.name(scheme.rootPattern, year: draft.year, serial: serial, customer: draft.customer, code: draft.code))
+            name: RootNameParser.name(scheme.rootPattern, year: draft.year, serial: serial, customer: draft.customer, code: draft.code),
+            folders: FolderSchemeEngine.lines(scheme.folders).filter { $0.level == 0 }.map(\.path))
     }
 
     public func create(_ draft: ProjectDraft, among projects: [Project]) async throws -> Project {
@@ -66,14 +80,40 @@ public struct FolderProjectAdapter: FolderBundlePort {
         let manager = FileManager.default
         guard !manager.fileExists(atPath: folder.path) else { throw ProjectFailure.exists }
         do {
-            try manager.createDirectory(at: folder, withIntermediateDirectories: false)
-            for path in FolderSchemeEngine.paths(scheme.folders) {
-                try manager.createDirectory(at: folder.appendingPathComponent(path, isDirectory: true), withIntermediateDirectories: true)
+            try manager.createDirectory(at: folder, withIntermediateDirectories: draft.start == .lead)
+            if draft.start != .lead {
+                for path in FolderSchemeEngine.paths(scheme.folders) {
+                    try manager.createDirectory(at: folder.appendingPathComponent(path, isDirectory: true), withIntermediateDirectories: true)
+                }
             }
+            if let file = scheme.factsName { try Self.store(draft.facts, over: .empty, in: folder, file: file) }
         } catch {
-            throw ProjectFailure.unwritable
+            throw error as? ProjectFailure ?? .unwritable
         }
-        return project(Self.node(folder, path: ""))
+        return project(Self.node(folder, path: ""), lead: draft.start == .lead)
+    }
+
+    public func promote(_ lead: Project, year: Int, among projects: [Project]) async throws -> Project {
+        guard lead.factsLoaded else { throw ProjectFailure.factsUnreadable }
+        let source = try await folder(of: lead)
+        let known = try await self.projects() + projects
+        let draft = ProjectDraft(customer: lead.customer, title: lead.facts.title, code: lead.code, year: year)
+        let proposal = try proposal(for: draft, among: known)
+        let target = root.appendingPathComponent(proposal.name, isDirectory: true)
+        let manager = FileManager.default
+        guard !manager.fileExists(atPath: target.path) else { throw ProjectFailure.exists }
+        var facts = lead.facts
+        facts.lead = false
+        do {
+            try manager.moveItem(at: source, to: target)
+            for path in FolderSchemeEngine.paths(scheme.folders) {
+                try manager.createDirectory(at: target.appendingPathComponent(path, isDirectory: true), withIntermediateDirectories: true)
+            }
+            if let file = scheme.factsName { try Self.store(facts, over: lead.facts, in: target, file: file) }
+        } catch {
+            throw error as? ProjectFailure ?? .unwritable
+        }
+        return project(Self.node(target, path: ""), lead: false)
     }
 
     public func add(folder path: String, in project: Project) async throws {
@@ -99,22 +139,114 @@ public struct FolderProjectAdapter: FolderBundlePort {
         }
     }
 
-    func project(_ node: ProjectNode) -> Project {
-        let parsed = RootNameParser.read(node.name, pattern: scheme.rootPattern)
+    private var leadsURL: URL? {
+        scheme.leadName.map { root.appendingPathComponent($0, isDirectory: true) }
+    }
+
+    func located() throws -> [(project: Project, url: URL)] {
+        let leads = scheme.leadName
+        var found = try Self.entries(of: root, path: "").filter { $0.folder && $0.name != leads }.map { (project($0, lead: false), $0.url) }
+        if let leadsURL, Self.isFolder(leadsURL) {
+            found += try Self.entries(of: leadsURL, path: "").filter(\.folder).map { (project($0, lead: true), $0.url) }
+        }
+        let repeated = Set(Dictionary(grouping: found, by: \.0.id).filter { $0.value.count > 1 }.keys)
+        return found.map { item in (repeated.contains(item.0.id) ? item.0.identified(by: item.0.name) : item.0, item.1) }
+    }
+
+    func project(_ node: ProjectNode, lead: Bool) -> Project {
+        let read = Self.facts(in: node.url, file: scheme.factsName)
+        var facts = read.facts
+        facts.lead = facts.lead || lead
+        let parsed = lead ? nil : RootNameParser.read(node.name, pattern: scheme.rootPattern)
         let id = parsed.flatMap { name in name.year.flatMap { year in name.serial.map { RootNameParser.id(year: year, serial: $0) } } }
-        return Project(id: id ?? node.name, year: id == nil ? nil : parsed?.year, serial: id == nil ? nil : parsed?.serial,
-                       customer: parsed?.customer ?? "", code: parsed?.code ?? "", name: node.name, modified: node.modified,
-                       connectors: [inlet])
+        let customer = parsed?.customer ?? ""
+        let code = parsed?.code ?? ""
+        return Project(id: id ?? (lead ? (scheme.leadName ?? "") + FolderSchemeEngine.separator + node.name : node.name),
+                       year: id == nil ? nil : parsed?.year, serial: id == nil ? nil : parsed?.serial,
+                       customer: customer.isEmpty ? facts.customer : customer, code: code.isEmpty ? facts.code : code,
+                       name: node.name, modified: node.modified, connectors: [inlet], facts: facts, factsStatus: read.status)
     }
 
     func folder(of project: Project) async throws -> URL {
-        let direct = root.appendingPathComponent(project.name, isDirectory: true)
-        var directory: ObjCBool = false
-        if FileManager.default.fileExists(atPath: direct.path, isDirectory: &directory), directory.boolValue {
+        let bases = project.lead ? [leadsURL, root] : [root, leadsURL]
+        if let direct = bases.compactMap({ $0?.appendingPathComponent(project.name, isDirectory: true) }).first(where: Self.isFolder) {
             return direct
         }
-        guard let found = try await projects().first(where: { $0.id == project.id }) else { throw ProjectFailure.unknownProject }
-        return root.appendingPathComponent(found.name, isDirectory: true)
+        guard let found = try located().first(where: { $0.project.id == project.id }) else { throw ProjectFailure.unknownProject }
+        return found.url
+    }
+
+    static func leadName(_ draft: ProjectDraft) -> String {
+        [draft.customer, draft.title].map(RootNameParser.clean).filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    static func isFolder(_ url: URL) -> Bool {
+        var directory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: url.path, isDirectory: &directory) && directory.boolValue
+    }
+
+    static func facts(in folder: URL, file: String?) -> (facts: ProjectFacts, status: ProjectFactsStatus) {
+        guard let file else { return (.empty, .loaded) }
+        let read = content(of: folder.appendingPathComponent(file))
+        guard let data = read.data else { return (.empty, read.status) }
+        guard let facts = try? JSONDecoder().decode(ProjectFacts.self, from: data) else { return (.empty, .unreadable) }
+        return (facts, .loaded)
+    }
+
+    static func content(of url: URL) -> (data: Data?, status: ProjectFactsStatus) {
+        guard FileManager.default.fileExists(atPath: url.path) else { return (nil, .loaded) }
+        let values = try? url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey])
+        if values?.isUbiquitousItem == true && values?.ubiquitousItemDownloadingStatus == .notDownloaded { return (nil, .cloud) }
+        guard let data = try? Data(contentsOf: url) else { return (nil, .unreadable) }
+        return (data, .loaded)
+    }
+
+    static func store(_ facts: ProjectFacts, over old: ProjectFacts, in folder: URL, file: String) throws {
+        let url = folder.appendingPathComponent(file)
+        let read = content(of: url)
+        guard read.status == .loaded else { throw ProjectFailure.factsUnreadable }
+        var merged: [String: Any] = [:]
+        if let data = read.data {
+            guard let stored = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { throw ProjectFailure.factsUnreadable }
+            merged = stored
+        }
+        let before = try object(old)
+        var changed = false
+        for (key, value) in try object(facts) {
+            if let inner = value as? [String: Any], let past = before[key] as? [String: Any] {
+                var kept = merged[key] as? [String: Any] ?? [:]
+                for (name, entry) in inner where !same(past[name], entry) { kept[name] = entry }
+                for name in past.keys where inner[name] == nil { kept[name] = nil }
+                guard !same(past, inner) else { continue }
+                merged[key] = kept
+                changed = true
+            } else if !same(before[key], value) {
+                merged[key] = value
+                changed = true
+            }
+        }
+        guard changed else { return }
+        let data = try JSONSerialization.data(withJSONObject: merged, options: [.prettyPrinted, .sortedKeys])
+        let date = (try? folder.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        do {
+            try data.write(to: url, options: .atomic)
+        } catch {
+            throw ProjectFailure.unwritable
+        }
+        guard let date else { return }
+        var values = URLResourceValues()
+        values.contentModificationDate = date
+        var target = folder
+        try? target.setResourceValues(values)
+    }
+
+    static func object(_ facts: ProjectFacts) throws -> [String: Any] {
+        try JSONSerialization.jsonObject(with: JSONEncoder().encode(facts)) as? [String: Any] ?? [:]
+    }
+
+    static func same(_ left: Any?, _ right: Any?) -> Bool {
+        guard let left, let right else { return left == nil && right == nil }
+        return (left as AnyObject).isEqual(right)
     }
 
     static func entries(of folder: URL, path: String) throws -> [ProjectNode] {
@@ -137,7 +269,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
                            modified: values?.contentModificationDate, cloud: cloud)
     }
 
-    static func newest(below folder: URL, limit: Int) -> [ProjectNode] {
+    static func newest(below folder: URL, limit: Int, skipping file: String?) -> [ProjectNode] {
         guard let walk = FileManager.default.enumerator(
             at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return [] }
         var found: [ProjectNode] = []
@@ -145,7 +277,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
         while !Task.isCancelled, let url = walk.nextObject() as? URL {
             let path = String(url.standardizedFileURL.path.dropFirst(base.count + 1))
             let node = node(url, path: path)
-            guard !node.folder, node.modified != nil else { continue }
+            guard !node.folder, node.modified != nil, path != file else { continue }
             found.append(node)
             if found.count > limit {
                 found.sort { ($0.modified ?? .distantPast) > ($1.modified ?? .distantPast) }

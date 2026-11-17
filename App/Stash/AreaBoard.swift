@@ -42,6 +42,10 @@ final class AreaBoard {
         records.first { $0.id == id }?.mark ?? shelves[id]?.space.first.mark ?? ""
     }
 
+    func use(gait: Gait) {
+        for shelf in shelves.values { shelf.use(gait: gait) }
+    }
+
     func removable(_ id: String) -> Bool { id != Self.diy && records.contains { $0.id == id } }
 
     func directory(_ bundled: AppDirectory) -> AppDirectory {

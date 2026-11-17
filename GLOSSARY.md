@@ -71,7 +71,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_assists | Assistent in der App | „Assistent“ | `Sources/Assistant` | läuft |
 | alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Calculation` | läuft |
 | alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: Aufmaß, Konfigurator, Moodboard, Plan, Atelier und weitere Editoren, Planvergleich, Rendering über eine Bild-KI | – | – | Idee · [Spec](specs/alfa_draws.md) |
-| alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist ein Bündel; Stecker tragen bei, was zu ihm gehört | „Projekte“ | `Sources/Project`, `App/Projects`; `ProjectsState`, `ProjectConnectorPort` | im Bau · [Spec](specs/alfa_works.md) |
+| alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist ein Bündel; Stecker tragen bei, was zu ihm gehört | „Projekte“ | `Sources/Project`, `App/Projects`; `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` | im Bau · [Spec](specs/alfa_works.md) |
 | alfa_data | Lieferantenkataloge und Artikeldaten | – | – | Idee |
 | alfa_sells | Shop, Showroom, eigene Produkte | – | – | Idee |
 | alfa_team | Team | – | – | Idee |
@@ -101,7 +101,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Hülle | Fensterrahmen mit Blob und Bahnen | – | `Shell` | läuft |
 | Fensterrahmen, Knöpfe, Bedienteile | Bauteile der Oberfläche | – | `Chrome` | läuft |
 | Baukasten, Tokens | Maße, Farben, Schrift, Bewegung für alle | – | `Resources/tokens.json` → `Tokens`, `Resources/tokens.css` | läuft |
-| Gangart | verspielt bis nüchtern, als Satz von Schaltern; Vorlagen „Verspielt“ und „Nüchtern“, ein einzeln geänderter Schalter heißt „Eigene“ | „Bedienung“ | `Gait`, `GaitPreset`, `GaitEngine` in `Sources/Core` | im Bau · [Spec](specs/gangart.md) |
+| Gangart | ein Schalter in den Einstellungen unter „Darstellung“: verspielt oder nüchtern, gilt für die ganze App | „Gangart“: „Verspielt“, „Nüchtern“ | `Gait` (`playful`, `sober`) in `Sources/Core`, `SettingsState.gait` | im Bau · [Spec](specs/gangart.md) |
 | Insel | Web-Ansicht in der App | – | `WebView` | Prototyp |
 | Einstellungen, plumbing | alles rein und raus | „Einstellungen“ | `Hub` | läuft |
 | Steckdose | Anschluss, noch nicht eingerichtet | „Verbindungen“ | `Offer` | läuft |
@@ -109,6 +109,12 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Datensatz-Stecker | Anschluss eines Datensatzes an eine Quelle mit eigenem Stand, etwa eine Airtable-Tabelle; getrennt von der Verbindung, über die er läuft | „Neuer Datensatz aus Airtable …“ | `DatasetSourcePort`, `AirtableDatasetAdapter` | im Bau |
 | Ordner-Stecker (Ordnerschema, Wurzelname) | Stecker, der einen Ordner mit Projektordnern ans Projekt hängt: liest sie, legt neue an und legt Dateien nach Rolle hinein. Ordnerschema = Wurzelname mit den Platzhaltern JJJJ, NNN, Kunde, STR-Nr und der Ordnerbaum darunter; es beginnt leer und gilt nur für neue Projekte | „Projektordner“ unter Verbindungen | `FolderProjectAdapter`, `FolderBundlePort`, `FolderScheme`, `RootNameParser`, `FolderConnectorState` | im Bau · [Spec](specs/alfa_works.md) |
 | Anschluss-Rolle | benannter Platz in einem Projekt, den Bereiche ansteuern: Eingang, Infos, Angebote raus, Angebote rein, Fragebogen, Präsentation PDF, CAD, Gewerke, Fotos Mängel; der Stecker ordnet jeder Rolle einen Ort zu | „Anschlüsse“ | `ProjectRole` | im Bau |
+| Angaben eines Projekts (Phase, Art, Titel, Favorit, Archiv) | was zu einem Projekt neben seinen Daten gehört. Die Angaben liegen in seiner Quelle, beim Ordner-Stecker in einer kleinen Datei im Projektordner (Name als Einstellung des Steckers, anfangs „projekt.json“); Ordner ohne sie gehen auch | Kopf und Formular der Akte | `ProjectFacts`, `ProjectConnectorPort.write` | im Bau · [Spec](specs/alfa_works.md) |
+| Phase | Stand eines Projekts in seinem Ablauf, etwa Briefing, Vorplanungsangebot, Planung, Bestellung, Ausführung, Abschluss, Service. Die Liste ist Firmenwert | „Phase“ | `ProjectFacts.phase`, `ProjectForm.phases` | im Bau |
+| Art | Sorte eines Projekts, etwa Küche oder Licht. Die Liste ist Firmenwert | „Art“ | `ProjectFacts.kind`, `ProjectForm.kinds` | im Bau |
+| Lead | Projekt vor dem Auftrag: ohne Nummer und Ordnerbaum, im Ordner für Leads (Einstellung des Ordner-Steckers). „Zum Projekt machen“ gibt ihm Nummer und Baum | „Leads“, „Neuer Lead“, „Zum Projekt machen“ | `ProjectFacts.lead`, `ProjectStart.lead`, `FolderBundlePort.promote` | im Bau |
+| Nachtrag | eigenes Projekt mit Nummer und Ordner, das sich merkt, zu welchem Projekt es gehört | „Nachtrag anlegen“, „Nachtrag zu“ | `ProjectFacts.supplementTo`, `ProjectStart.supplement` | im Bau |
+| Projektformular | Firmenvorgabe für die Akte: Abschnitte mit Feldern, die an- und ausgeschaltet werden, dazu Phasen, Arten, was angelegt werden kann und die Ordnung der Liste | Einstellungen › Firma › Projekte | `ProjectForm`, `ProjectFormState`, Vorbelegung `Resources/project_form.json` | im Bau |
 | Verknüpfung | gespeicherte Einrichtung Datensatz ↔ Quelle: Verbindung, Basis, Tabelle, Ansicht, Takt; der Stand des letzten Abgleichs liegt daneben | Quelle und Takt in der Karte „Datensätze“ | `DatasetLink`; Stand `SyncStand` in `Abgleich/<id>/stand.json` | im Bau |
 | Abgleich, Abgleich-Plan | Vorschau, was ein Abgleich ändert (neu, geändert, entfernt), vor dem Übernehmen; Rückgängig möglich. Die Quelle führt, zurückgeschrieben wird nichts | „Abgleich ansehen …“, „Jetzt abgleichen“ | `SyncPlan`, `SyncPlanEngine`, `SourceSyncStore` | im Bau |
 | was ein Anschluss liefert | Mail, Kalender, Kontakte … | – | `Capability` | läuft |
@@ -138,7 +144,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Geist | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | – | `ghost…`, `dragGhost` in Tokens | läuft |
 | Ziehen, Ablegen | Kachel auf Ziel ziehen; in den Kacheln schwebt sie im Fenster, Nachbarn rücken nach, Zeilen links nehmen sie an | „… gelegt · Rückgängig“ | `DragModel`, `DragStage`, `DropEngine` | läuft |
 | Eigene Reihenfolge | Reihenfolge von Hand, durch Ziehen der Kacheln | „Eigene Reihenfolge“ | `SortOption.custom`, `customRank`, `CustomOrderEngine` | läuft |
-| Feder | Bewegung ohne Nachschwingen: Antwortzeit und Dämpfung 1, Tempo ruhig, natürlich, flink | – | `motion.spring` in Tokens, `SpringMotion`, `DragTempo` | läuft |
+| Feder | Bewegung ohne Nachschwingen: Antwortzeit und Dämpfung 1, Tempo natürlich (verspielt) oder flink (nüchtern) | – | `motion.spring` in Tokens, `SpringMotion`, `DragTempo` | läuft |
 | Mengen-Schieber | Menge ziehen; ziehen heißt gezählt | – | `ScrubAndRange`, `StockRange` | im Bau |
 | geschätzt ≈ | Menge ohne Zählung | „≈“ | – | im Bau |
 | Abzug | Bildschirmfoto mit Maßen | „Abzug sichern …“ | `WindowSnapshot` | läuft |

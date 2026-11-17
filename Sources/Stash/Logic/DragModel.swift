@@ -37,20 +37,18 @@ struct DragReach: Equatable {
                                     stickiness: CGFloat(Tokens.Size.reorderStickiness))
 }
 
-enum DragTempo: CaseIterable {
-    case calm, natural, brisk
+enum DragTempo {
+    case natural, brisk
 
-    init(_ tempo: GaitTempo) {
-        switch tempo {
-        case .calm: self = .calm
-        case .natural: self = .natural
-        case .brisk: self = .brisk
+    init(_ gait: Gait) {
+        switch gait {
+        case .playful: self = .natural
+        case .sober: self = .brisk
         }
     }
 
     var factor: Double {
         switch self {
-        case .calm: Tokens.Ratio.tempoCalm
         case .natural: 1
         case .brisk: Tokens.Ratio.tempoBrisk
         }

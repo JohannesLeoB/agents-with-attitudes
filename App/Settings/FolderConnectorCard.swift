@@ -35,6 +35,12 @@ struct FolderConnectorCard: View {
                 ValueField(text: $folders.draft.rootPattern, labelKey: "projects.folder.pattern",
                            prompt: appearance.text("projects.folder.pattern.prompt"))
             }
+            SettingsRow(label: appearance.text("projects.folder.facts"), sub: appearance.text("projects.folder.facts.sub")) {
+                ValueField(text: $folders.draft.factsFile, labelKey: "projects.folder.facts", prompt: Text(verbatim: FolderScheme.factsFileDefault))
+            }
+            SettingsRow(label: appearance.text("projects.folder.leads"), sub: appearance.text("projects.folder.leads.sub")) {
+                ValueField(text: $folders.draft.leadFolder, labelKey: "projects.folder.leads", prompt: Text(verbatim: FolderScheme.leadFolderDefault))
+            }
             BlockHead(key: "projects.folder.tree")
             if folders.lines.isEmpty {
                 BlockNote(text: appearance.text("projects.folder.tree.empty"))

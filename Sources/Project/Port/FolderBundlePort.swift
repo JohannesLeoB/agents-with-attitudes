@@ -5,6 +5,7 @@ public protocol FolderBundlePort: ProjectConnectorPort {
     func recent(in project: Project, limit: Int) async throws -> [ProjectNode]
     func proposal(for draft: ProjectDraft, among projects: [Project]) throws -> ProjectProposal
     func create(_ draft: ProjectDraft, among projects: [Project]) async throws -> Project
+    func promote(_ lead: Project, year: Int, among projects: [Project]) async throws -> Project
     func add(folder path: String, in project: Project) async throws
     func place(_ file: URL, as role: ProjectRole, in project: Project) async throws -> URL
 }

@@ -9,9 +9,249 @@
    "de": "Suchen",
    "en": "Search"
   },
-  "projects.year.all": {
-   "de": "Alle Jahre",
-   "en": "All years"
+  "projects.category.active": {
+   "de": "Aktiv",
+   "en": "Active"
+  },
+  "projects.category.favorites": {
+   "de": "Favoriten",
+   "en": "Favorites"
+  },
+  "projects.category.leads": {
+   "de": "Leads",
+   "en": "Leads"
+  },
+  "projects.category.incomplete": {
+   "de": "Unvollständig",
+   "en": "Incomplete"
+  },
+  "projects.category.archived": {
+   "de": "Archiviert",
+   "en": "Archived"
+  },
+  "projects.order": {
+   "de": "Ordnen",
+   "en": "Arrange"
+  },
+  "projects.order.sort": {
+   "de": "Sortieren nach",
+   "en": "Sort by"
+  },
+  "projects.order.group": {
+   "de": "Gruppieren nach",
+   "en": "Group by"
+  },
+  "projects.order.company": {
+   "de": "Wie Vorgabe der Firma",
+   "en": "As the company default"
+  },
+  "projects.sort.number": {
+   "de": "Nummer",
+   "en": "Number"
+  },
+  "projects.sort.name": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "projects.sort.date": {
+   "de": "Datum",
+   "en": "Date"
+  },
+  "projects.sort.kind": {
+   "de": "Art",
+   "en": "Kind"
+  },
+  "projects.group.none": {
+   "de": "Nicht gruppieren",
+   "en": "Don't group"
+  },
+  "projects.group.kind": {
+   "de": "Art",
+   "en": "Kind"
+  },
+  "projects.group.phase": {
+   "de": "Phase",
+   "en": "Phase"
+  },
+  "projects.group.customer": {
+   "de": "Kunde",
+   "en": "Customer"
+  },
+  "projects.group.without": {
+   "de": "Ohne {1}",
+   "en": "No {1}"
+  },
+  "projects.card.lead": {
+   "de": "Lead",
+   "en": "Lead"
+  },
+  "projects.card.favorite": {
+   "de": "Favorit",
+   "en": "Favorite"
+  },
+  "projects.phase": {
+   "de": "Phase",
+   "en": "Phase"
+  },
+  "projects.kind": {
+   "de": "Art",
+   "en": "Kind"
+  },
+  "projects.choose": {
+   "de": "Wählen",
+   "en": "Choose"
+  },
+  "projects.fields.empty": {
+   "de": "Leer · {1}",
+   "en": "Empty · {1}"
+  },
+  "projects.section.infos": {
+   "de": "Infos",
+   "en": "Info"
+  },
+  "projects.section.files": {
+   "de": "Dateien",
+   "en": "Files"
+  },
+  "projects.section.tasks": {
+   "de": "Aufgaben",
+   "en": "Tasks"
+  },
+  "projects.section.times": {
+   "de": "Zeiten",
+   "en": "Times"
+  },
+  "projects.section.money": {
+   "de": "Geld",
+   "en": "Money"
+  },
+  "projects.section.mail": {
+   "de": "Mail und Termine",
+   "en": "Mail and dates"
+  },
+  "projects.field.number": {
+   "de": "Projektnummer",
+   "en": "Project number"
+  },
+  "projects.field.customer": {
+   "de": "Kunde",
+   "en": "Customer"
+  },
+  "projects.field.title": {
+   "de": "Titel",
+   "en": "Title"
+  },
+  "projects.field.supplementTo": {
+   "de": "Nachtrag zu",
+   "en": "Supplement to"
+  },
+  "projects.field.origin": {
+   "de": "Herkunft",
+   "en": "Origin"
+  },
+  "projects.field.chance": {
+   "de": "Wahrscheinlichkeit",
+   "en": "Likelihood"
+  },
+  "projects.field.followUp": {
+   "de": "Nachfassen",
+   "en": "Follow up"
+  },
+  "projects.field.folders": {
+   "de": "Ordnerbaum",
+   "en": "Folder tree"
+  },
+  "projects.field.tasks": {
+   "de": "Aufgabenliste",
+   "en": "Task list"
+  },
+  "projects.field.time": {
+   "de": "Gebuchte Zeit",
+   "en": "Booked time"
+  },
+  "projects.field.focus": {
+   "de": "Fokus heute",
+   "en": "Focus today"
+  },
+  "projects.field.budget": {
+   "de": "Budget",
+   "en": "Budget"
+  },
+  "projects.field.offerDate": {
+   "de": "Angebotsdatum",
+   "en": "Offer date"
+  },
+  "projects.field.orderDate": {
+   "de": "Auftragsdatum",
+   "en": "Order date"
+  },
+  "projects.field.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "projects.field.dates": {
+   "de": "Termine",
+   "en": "Dates"
+  },
+  "projects.action.favorite": {
+   "de": "Favorit",
+   "en": "Favorite"
+  },
+  "projects.action.unfavorite": {
+   "de": "Kein Favorit",
+   "en": "Not a favorite"
+  },
+  "projects.action.folder": {
+   "de": "Ordner öffnen",
+   "en": "Open folder"
+  },
+  "projects.action.promote": {
+   "de": "Zum Projekt machen",
+   "en": "Make it a project"
+  },
+  "projects.action.supplement": {
+   "de": "Nachtrag anlegen",
+   "en": "Add supplement"
+  },
+  "projects.action.archive": {
+   "de": "Archivieren",
+   "en": "Archive"
+  },
+  "projects.action.unarchive": {
+   "de": "Wieder aktiv",
+   "en": "Make active again"
+  },
+  "projects.action.more": {
+   "de": "Mehr",
+   "en": "More"
+  },
+  "projects.action.fold": {
+   "de": "Spalte falten",
+   "en": "Fold column"
+  },
+  "projects.archived": {
+   "de": "Archiviert",
+   "en": "Archived"
+  },
+  "projects.undo": {
+   "de": "Rückgängig",
+   "en": "Undo"
+  },
+  "projects.start.project": {
+   "de": "Neues Projekt",
+   "en": "New project"
+  },
+  "projects.start.lead": {
+   "de": "Neuer Lead",
+   "en": "New lead"
+  },
+  "projects.start.supplement": {
+   "de": "Neuer Nachtrag",
+   "en": "New supplement"
+  },
+  "projects.start.choose": {
+   "de": "Was anlegen",
+   "en": "What to create"
   },
   "projects.count.one": {
    "de": "1 Projekt",
@@ -24,10 +264,6 @@
   "projects.count.filtered": {
    "de": "{1} von {2} Projekten",
    "en": "{1} of {2} projects"
-  },
-  "projects.new": {
-   "de": "Neues Projekt",
-   "en": "New project"
   },
   "projects.new.customer": {
    "de": "Kunde",
@@ -44,6 +280,42 @@
   "projects.new.code.prompt": {
    "de": "STR-Nr",
    "en": "STR-No"
+  },
+  "projects.new.title": {
+   "de": "Projektname",
+   "en": "Project name"
+  },
+  "projects.new.title.prompt": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "projects.new.parent": {
+   "de": "Nachtrag zu",
+   "en": "Supplement to"
+  },
+  "projects.new.number.none": {
+   "de": "keine",
+   "en": "none"
+  },
+  "projects.new.tree": {
+   "de": "Ordnerbaum",
+   "en": "Folder tree"
+  },
+  "projects.new.tree.none": {
+   "de": "keiner",
+   "en": "none"
+  },
+  "projects.new.note.lead": {
+   "de": "Ein Lead bekommt keine Nummer und keinen Ordnerbaum. Er liegt im Ordner für Leads, bis er zum Projekt wird.",
+   "en": "A lead gets no number and no folder tree. It stays in the leads folder until it becomes a project."
+  },
+  "projects.new.note.supplement": {
+   "de": "Ein Nachtrag ist ein eigenes Projekt mit Nummer und Ordner. Es merkt sich, zu welchem Projekt es gehört.",
+   "en": "A supplement is a project of its own with number and folder. It remembers which project it belongs to."
+  },
+  "projects.new.cancel": {
+   "de": "Abbrechen",
+   "en": "Cancel"
   },
   "projects.new.number": {
    "de": "Nummer",
@@ -108,10 +380,6 @@
   "projects.detail.failed": {
    "de": "Das Projekt ließ sich nicht lesen. Vielleicht wurde sein Ordner umbenannt oder entfernt.",
    "en": "The project could not be read. Its folder may have been renamed or removed."
-  },
-  "projects.detail.sub": {
-   "de": "{1} · {2}",
-   "en": "{1} · {2}"
   },
   "projects.recent": {
    "de": "Zuletzt geändert",
@@ -225,9 +493,29 @@
    "de": "Für diese Rolle ist kein Ordner angeschlossen",
    "en": "No folder is connected for this role"
   },
+  "projects.failure.noFactsFile": {
+   "de": "Für Angaben ist keine Datei eingestellt",
+   "en": "No file is set for project details"
+  },
+  "projects.failure.noLeadFolder": {
+   "de": "Für Leads ist kein Ordner eingestellt",
+   "en": "No folder is set for leads"
+  },
   "projects.failure.unwritable": {
    "de": "Konnte nicht in den Projektordner schreiben",
    "en": "Could not write to the project folder"
+  },
+  "projects.failure.factsUnreadable": {
+   "de": "Die Angaben dieses Projekts sind nicht geladen. Die Datei liegt nur in der Cloud oder lässt sich nicht lesen; geändert wird erst, wenn sie da ist.",
+   "en": "This project's details are not loaded. The file is only in the cloud or cannot be read; nothing changes until it is available."
+  },
+  "projects.card.cloud": {
+   "de": "Angaben in der Cloud",
+   "en": "Details in the cloud"
+  },
+  "projects.card.unreadable": {
+   "de": "Angaben nicht lesbar",
+   "en": "Details unreadable"
   },
   "projects.folder.use": {
    "de": "Ordner-Stecker: liest Projektordner, legt neue an und legt Dateien nach Rolle ab",
@@ -280,6 +568,78 @@
   "projects.folder.pattern.prompt": {
    "de": "<JJJJ_NNN_Kunde_STR-Nr>",
    "en": "<JJJJ_NNN_Kunde_STR-Nr>"
+  },
+  "projects.folder.facts": {
+   "de": "Datei für Angaben",
+   "en": "File for details"
+  },
+  "projects.folder.facts.sub": {
+   "de": "Liegt im Projektordner: Phase, Art, Titel, Favorit, Lead, Archiv. Ordner ohne sie gehen auch.",
+   "en": "Sits in the project folder: phase, kind, title, favorite, lead, archive. Folders without it work too."
+  },
+  "projects.folder.leads": {
+   "de": "Ordner für Leads",
+   "en": "Folder for leads"
+  },
+  "projects.folder.leads.sub": {
+   "de": "Liegt im Ordner der Projekte. Leads haben keine Nummer.",
+   "en": "Sits in the projects folder. Leads have no number."
+  },
+  "projects.form.note": {
+   "de": "Gilt für alle in der Firma. Die Angaben selbst liegen beim Projekt, in seiner Quelle.",
+   "en": "Applies to everyone in the company. The details themselves stay with the project, in its source."
+  },
+  "projects.form.order": {
+   "de": "Ordnung",
+   "en": "Order"
+  },
+  "projects.form.starts": {
+   "de": "Anlegen",
+   "en": "Create"
+  },
+  "projects.form.phases": {
+   "de": "Phasen",
+   "en": "Phases"
+  },
+  "projects.form.kinds": {
+   "de": "Arten",
+   "en": "Kinds"
+  },
+  "projects.form.form": {
+   "de": "Projektformular",
+   "en": "Project form"
+  },
+  "projects.form.add": {
+   "de": "Hinzufügen",
+   "en": "Add"
+  },
+  "projects.form.newField": {
+   "de": "Neues Feld",
+   "en": "New field"
+  },
+  "projects.form.newPhase": {
+   "de": "Neue Phase",
+   "en": "New phase"
+  },
+  "projects.form.newKind": {
+   "de": "Neue Art",
+   "en": "New kind"
+  },
+  "projects.form.remove": {
+   "de": "Entfernen",
+   "en": "Remove"
+  },
+  "projects.form.field": {
+   "de": "Feld zeigen",
+   "en": "Show field"
+  },
+  "projects.form.preset": {
+   "de": "Vorgabe",
+   "en": "Preset"
+  },
+  "projects.form.reset": {
+   "de": "Zurücksetzen",
+   "en": "Reset"
   },
   "projects.folder.tree": {
    "de": "Ordnerbaum",

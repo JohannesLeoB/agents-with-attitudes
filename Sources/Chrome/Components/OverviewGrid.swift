@@ -31,13 +31,14 @@ public struct OverviewEntry: Identifiable {
     let unread: Bool
     let subject: String
     let preview: String
+    let tag: Text?
     let current: Bool
     let close: (() -> Void)?
     let commands: [OverviewCommand]
     let choose: () -> Void
 
-    public init(id: String, mark: OverviewMark, title: Text, date: Text, unread: Bool, subject: String, preview: String, current: Bool,
-                close: (() -> Void)? = nil, commands: [OverviewCommand] = [], choose: @escaping () -> Void) {
+    public init(id: String, mark: OverviewMark, title: Text, date: Text, unread: Bool, subject: String, preview: String, tag: Text? = nil,
+                current: Bool, close: (() -> Void)? = nil, commands: [OverviewCommand] = [], choose: @escaping () -> Void) {
         self.id = id
         self.mark = mark
         self.title = title
@@ -45,6 +46,7 @@ public struct OverviewEntry: Identifiable {
         self.unread = unread
         self.subject = subject
         self.preview = preview
+        self.tag = tag
         self.current = current
         self.close = close
         self.commands = commands
@@ -52,8 +54,20 @@ public struct OverviewEntry: Identifiable {
     }
 }
 
-public struct OverviewGrid: View {
+public struct OverviewGroup: Identifiable {
+    public let id: String
+    let label: Text?
     let entries: [OverviewEntry]
+
+    public init(id: String, label: Text?, entries: [OverviewEntry]) {
+        self.id = id
+        self.label = label
+        self.entries = entries
+    }
+}
+
+public struct OverviewGrid: View {
+    let groups: [OverviewGroup]
     let size: OverviewSize
     let hot: String?
     let still: Bool
@@ -62,7 +76,12 @@ public struct OverviewGrid: View {
 
     public init(entries: [OverviewEntry], size: OverviewSize, hot: String?, still: Bool = false, aim: @escaping (String?) -> Void,
                 more: (() -> Void)? = nil) {
-        self.entries = entries
+        self.init(groups: [OverviewGroup(id: "", label: nil, entries: entries)], size: size, hot: hot, still: still, aim: aim, more: more)
+    }
+
+    public init(groups: [OverviewGroup], size: OverviewSize, hot: String?, still: Bool = false, aim: @escaping (String?) -> Void,
+                more: (() -> Void)? = nil) {
+        self.groups = groups
         self.size = size
         self.hot = hot
         self.still = still
@@ -74,14 +93,38 @@ public struct OverviewGrid: View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(size.tileMinWidth)), spacing: CGFloat(Tokens.Spacing.step8), alignment: .top)],
                       spacing: CGFloat(Tokens.Spacing.step8)) {
-                ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                    OverviewTile(entry: entry, index: index, size: size, hot: hot == entry.id,
-                                 dimmed: hot != nil && hot != entry.id, still: still, aim: aim)
+                ForEach(groups) { group in
+                    Section {
+                        ForEach(Array(group.entries.enumerated()), id: \.element.id) { index, entry in
+                            OverviewTile(entry: entry, index: index, size: size, hot: hot == entry.id,
+                                         dimmed: hot != nil && hot != entry.id, still: still, aim: aim)
+                        }
+                    } header: {
+                        if let label = group.label { OverviewGroupHead(label: label) }
+                    }
                 }
             }
             .padding(CGFloat(Tokens.Spacing.step8))
         }
         .loadsAhead { more?() }
+    }
+}
+
+public struct OverviewGroupHead: View {
+    @Environment(\.appearance) private var appearance
+    let label: Text
+
+    public init(label: Text) {
+        self.label = label
+    }
+
+    public var body: some View {
+        label
+            .designText(\.inkTertiary, size: Tokens.TextSize.small)
+            .lineLimit(1)
+            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+            .padding(.bottom, CGFloat(Tokens.Spacing.step4))
+            .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Spacing.step24), alignment: .bottomLeading)
     }
 }
 
@@ -136,6 +179,7 @@ public struct OverviewTile: View {
         .frame(height: CGFloat(size.tileHeight))
         .background(shape.fill(appearance.color(\.well)))
         .ring(shape, entry.current ? appearance.color(\.inkTertiary) : appearance.color(\.line))
+        .overlay(alignment: .bottomLeading) { tag }
         .overlay(alignment: .bottomTrailing) { commands }
         .clipShape(shape)
         .contentShape(shape)
@@ -193,6 +237,17 @@ public struct OverviewTile: View {
         }
         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
         .frame(height: CGFloat(Tokens.Size.headerHeight))
+    }
+
+    @ViewBuilder
+    private var tag: some View {
+        if let tag = entry.tag {
+            tag
+                .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                .lineLimit(1)
+                .padding(.horizontal, CGFloat(Tokens.Size.edge))
+                .padding(.bottom, CGFloat(Tokens.Spacing.step12))
+        }
     }
 
     @ViewBuilder

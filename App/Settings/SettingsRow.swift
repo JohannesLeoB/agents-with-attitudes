@@ -163,10 +163,21 @@ struct ValueField: View {
 
 struct BlockHead: View {
     @Environment(\.appearance) private var appearance
-    let key: String
+    private let key: String?
+    private let text: Text?
+
+    init(key: String) {
+        self.key = key
+        text = nil
+    }
+
+    init(text: Text) {
+        key = nil
+        self.text = text
+    }
 
     var body: some View {
-        appearance.text(key)
+        (text ?? appearance.text(key ?? ""))
             .font(.face(Tokens.TextSize.small))
             .foregroundStyle(appearance.color(\.inkTertiary))
             .padding(.horizontal, CGFloat(Tokens.Spacing.step16))

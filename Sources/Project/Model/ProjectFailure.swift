@@ -6,7 +6,10 @@ public enum ProjectFailure: Error, Equatable, Sendable {
     case exists
     case unknownProject
     case noRoleFolder
+    case noFactsFile
+    case noLeadFolder
     case unwritable
+    case factsUnreadable
 
     public var key: String {
         switch self {
@@ -15,7 +18,10 @@ public enum ProjectFailure: Error, Equatable, Sendable {
         case .exists: "projects.failure.exists"
         case .unknownProject: "projects.failure.unknownProject"
         case .noRoleFolder: "projects.failure.noRoleFolder"
+        case .noFactsFile: "projects.failure.noFactsFile"
+        case .noLeadFolder: "projects.failure.noLeadFolder"
         case .unwritable: "projects.failure.unwritable"
+        case .factsUnreadable: "projects.failure.factsUnreadable"
         }
     }
 }
