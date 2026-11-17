@@ -17,6 +17,7 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 
 1. **Bestand suchen.** Fast alles gibt es schon, im Code, im Zweig `alfa_anything` unter `fundus`, im Material des Bauherrn. Anpassen geht vor neu schreiben.
 2. **Groß schneiden.** Eine Scheibe ist etwas, das der Bauherr sehen und benutzen kann, nicht ein Zwischenschritt.
+   Was sich einstellen lässt, ist zuerst ein Parameter: ein Wert in den Einstellungen, kein eigenes Gebäude. Erst wenn das nicht trägt, mehr.
 3. **Bauen auf `main`**, Commit für Commit. Jede Datei vor dem Ändern ganz lesen.
 4. **Prüfen:** Es baut (`swift build`, `xcodebuild`), `python3 -I utils/check.py` meldet keinen neuen Befund, und der Bauherr sieht hin. Nach einer fremden Scheibe eine Durchsicht aus mehreren Blickwinkeln mit Gegenprobe.
 5. **Ausliefern:** Vor jedem Bau den Eintrag für die neue Nummer oben in `Resources/release_notes.json` setzen: was der Bauherr sieht und wo. Dann `bash utils/release_dmg.sh` (signierte DMG) oder `bash utils/build_app.sh` (Bau), danach `git push origin main`.
