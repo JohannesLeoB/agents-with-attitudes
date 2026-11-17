@@ -10,6 +10,14 @@
           "lanes": {
             "leadingKey": "app.mail.lane.leading"
           }
+        },
+        {
+          "id": "assistant",
+          "titleKey": "app.assistant",
+          "lanes": {
+            "leadingKey": "app.assistant.lane.leading",
+            "trailingKey": "app.assistant.lane.trailing"
+          }
         }
       ]
     },

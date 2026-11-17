@@ -79,6 +79,11 @@ public struct BlobPlacement: Sendable, Codable, Equatable {
         return max(Tokens.Size.blobMenuMinHeight, room - Tokens.Size.menuEdge)
     }
 
+    public func panelRoom(window: BlobSize, measure m: Measure) -> Double {
+        let deck = opensUpward(window: window, measure: m) ? 0 : Tokens.Size.headerHeight + Tokens.Spacing.step8
+        return max(Tokens.Size.blobMenuMinHeight, menuRoom(window: window, measure: m) - deck)
+    }
+
     static func awakeWidth(label: Double) -> Double {
         let need = (Tokens.Spacing.blobInset + Tokens.Size.symbolSize + Tokens.Size.menuRowGap + label + Tokens.Size.blobLabelPadding).rounded(.up)
         return need <= Tokens.Size.blobAwakeWidth ? Tokens.Size.blobAwakeWidth : Tokens.Size.blobPopupFallbackWidth

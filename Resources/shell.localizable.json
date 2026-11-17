@@ -157,9 +157,13 @@
    "de": "Keine Nachricht offen.",
    "en": "No message open."
   },
-  "shell.assistantThread.cleared": {
-   "de": "Verlauf gelöscht",
-   "en": "History cleared"
+  "shell.assistantThread.deleted": {
+   "de": "„{1}“ gelöscht",
+   "en": "Deleted “{1}”"
+  },
+  "shell.assistantScope.open": {
+   "de": "Im Bereich öffnen",
+   "en": "Open in area"
   },
   "shell.attention.newMail.many": {
    "de": "{1} neue E-Mails",
@@ -241,9 +245,9 @@
    "de": "Dateien im Chat sind aus",
    "en": "Files in chat are off"
   },
-  "shell.symbolButton.assistantClear.tooltip": {
-   "de": "Verlauf löschen",
-   "en": "Clear History"
+  "shell.symbolButton.assistantNew.tooltip": {
+   "de": "Neues Gespräch",
+   "en": "New conversation"
   },
   "shell.menu.redo": {
    "de": "Wiederholen",
@@ -276,6 +280,138 @@
   "app.mail.lane.leading": {
    "de": "Postfach",
    "en": "Mailbox"
+  },
+  "app.assistant": {
+   "de": "Assistent",
+   "en": "Assistant"
+  },
+  "app.assistant.lane.leading": {
+   "de": "Gespräche",
+   "en": "Conversations"
+  },
+  "app.assistant.lane.trailing": {
+   "de": "Belege",
+   "en": "Evidence"
+  },
+  "assistant.area.new": {
+   "de": "Neues Gespräch",
+   "en": "New conversation"
+  },
+  "assistant.area.start": {
+   "de": "Für: {1}. Frag, was du sonst nachschlagen und herüberkopieren würdest.",
+   "en": "For: {1}. Ask what you would otherwise look up and copy over."
+  },
+  "assistant.area.search": {
+   "de": "Gespräche durchsuchen",
+   "en": "Search conversations"
+  },
+  "assistant.area.search.placeholder": {
+   "de": "Gespräche durchsuchen",
+   "en": "Search conversations"
+  },
+  "assistant.area.search.open": {
+   "de": "Suchen",
+   "en": "Search"
+  },
+  "assistant.area.search.close": {
+   "de": "Suche schließen",
+   "en": "Close search"
+  },
+  "assistant.area.empty": {
+   "de": "Noch keine Gespräche. Frag unten oder doppelklicke den Blob.",
+   "en": "No conversations yet. Ask below or double-click the blob."
+  },
+  "assistant.area.noResults": {
+   "de": "Kein Gespräch passt.",
+   "en": "No conversation matches."
+  },
+  "assistant.area.group.pinned": {
+   "de": "Angeheftet",
+   "en": "Pinned"
+  },
+  "assistant.area.group.today": {
+   "de": "Heute",
+   "en": "Today"
+  },
+  "assistant.area.group.yesterday": {
+   "de": "Gestern",
+   "en": "Yesterday"
+  },
+  "assistant.area.group.area": {
+   "de": "Früher · {1}",
+   "en": "Earlier · {1}"
+  },
+  "assistant.area.group.elsewhere": {
+   "de": "Anderswo",
+   "en": "Elsewhere"
+  },
+  "assistant.area.pin": {
+   "de": "Anheften",
+   "en": "Pin"
+  },
+  "assistant.area.unpin": {
+   "de": "Lösen",
+   "en": "Unpin"
+  },
+  "assistant.area.delete": {
+   "de": "Löschen",
+   "en": "Delete"
+  },
+  "assistant.area.deck.show": {
+   "de": "Für wen zeigen",
+   "en": "Show for whom"
+  },
+  "assistant.area.deck.hide": {
+   "de": "Für wen ausblenden",
+   "en": "Hide for whom"
+  },
+  "assistant.area.audience.general": {
+   "de": "Allgemein",
+   "en": "General"
+  },
+  "assistant.area.audience.general.help": {
+   "de": "Allgemein, für nichts Bestimmtes",
+   "en": "General, for nothing in particular"
+  },
+  "assistant.area.audience.project": {
+   "de": "Für das Projekt {1}",
+   "en": "For the project {1}"
+  },
+  "assistant.area.audience.dataset": {
+   "de": "Für den Datensatz {1}",
+   "en": "For the dataset {1}"
+  },
+  "assistant.evidence.sources": {
+   "de": "Gelesen",
+   "en": "Read"
+  },
+  "assistant.evidence.links": {
+   "de": "Seiten im Netz",
+   "en": "Web pages"
+  },
+  "assistant.evidence.reads": {
+   "de": "In der App",
+   "en": "In the app"
+  },
+  "assistant.evidence.proposals": {
+   "de": "Vorschläge",
+   "en": "Proposals"
+  },
+  "assistant.evidence.files": {
+   "de": "Dateien",
+   "en": "Files"
+  },
+  "assistant.evidence.estimate": {
+   "de": "Schätzung",
+   "en": "Estimate"
+  },
+  "assistant.evidence.range": {
+   "de": "Spanne",
+   "en": "Range"
+  },
+  "assistant.evidence.mail": {
+   "de": "Mail",
+   "en": "Mail"
   },
   "app.settings": {
    "de": "Einstellungen",

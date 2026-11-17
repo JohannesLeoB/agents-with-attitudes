@@ -4,7 +4,8 @@ public enum EarthFolderStore {
     public static let inbox = "Eingang"
     public static let cassettes = "Kassetten"
     public static let outbox = "Ausgang"
-    public static let rooms = [inbox, cassettes, "Projekte", "Vorlagen", outbox, "Wissen"]
+    public static let assistant = "Assistent"
+    public static let rooms = [inbox, cassettes, "Projekte", "Vorlagen", outbox, "Wissen", assistant]
     static let key = "alfa.earth.path"
 
     public static func folder(defaults: UserDefaults = .standard, home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {

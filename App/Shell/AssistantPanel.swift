@@ -19,14 +19,14 @@ struct AssistantPanel: View {
         let turns = conversation.turns
         let off = session.assistantOff
         let fixed = max(CGFloat(Tokens.Spacing.step40 + Tokens.Spacing.step28 + Tokens.Spacing.step44), whole - thread)
-        let room = CGFloat(desk.blob.menuRoom(window: desk.window, measure: desk.measure)) - fixed
+        let room = CGFloat(desk.blob.panelRoom(window: desk.window, measure: desk.measure)) - fixed
         VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             Rectangle()
                 .fill(appearance.color(\.inverseLine))
                 .frame(height: CGFloat(Tokens.Size.hairline))
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
             if !turns.isEmpty {
-                AssistantThread(turns: turns, room: room, retry: session.retryAssistant, decide: session.decideStock)
+                AssistantThread(turns: turns, room: room, retry: session.retryAssistant, decide: session.decideStock, ask: session.askProposal)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { thread = $0 }
                     .onDisappear { thread = 0 }
             }
@@ -42,8 +42,8 @@ struct AssistantPanel: View {
             if off {
                 settingsCard("shell.assistantCard.off", offered: session.assistantOffersSettings, open: session.openAssistantSettings)
             }
-            if !turns.isEmpty {
-                AssistantScope(clear: conversation.clear)
+            if !off {
+                AssistantScope(open: session.openAssistantArea, fresh: session.startConversation)
             }
             if !conversation.pending.isEmpty {
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {
@@ -81,6 +81,7 @@ struct AssistantPanel: View {
 
 struct AssistantActivity: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
     let label: String
     let failed: Bool
 
@@ -95,12 +96,13 @@ struct AssistantActivity: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .typeStyle(Tokens.TextStyle.caption)
-        .foregroundStyle(appearance.color(failed ? \.onInverse : \.onInverseTertiary))
+        .foregroundStyle(appearance.color(failed ? surface.ink.primary : surface.ink.tertiary))
     }
 }
 
 struct AssistantSources: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
     let sources: [WebSource]
 
     var body: some View {
@@ -119,12 +121,13 @@ struct AssistantSources: View {
             }
         }
         .typeStyle(Tokens.TextStyle.caption)
-        .foregroundStyle(appearance.color(\.onInverseTertiary))
+        .foregroundStyle(appearance.color(surface.ink.tertiary))
     }
 }
 
 struct AssistantAttachment: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
     let name: String
     var onRemove: (() -> Void)?
 
@@ -137,20 +140,21 @@ struct AssistantAttachment: View {
                 .truncationMode(.tail)
             if let onRemove {
                 SymbolButton(help: appearance.string("shell.chipRemove.assistant.tooltip"), glyph: .close, side: Tokens.Spacing.step20,
-                             glyphSize: SheetValues.smallIcon, tone: nil, hoverTone: nil, ringed: false, hover: .fill, hoverFill: \.inverseHot,
+                             glyphSize: SheetValues.smallIcon, tone: nil, hoverTone: nil, ringed: false, hover: .fill, hoverFill: surface.hot,
                              pressed: false, action: onRemove)
             }
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
         .padding(.trailing, CGFloat(onRemove == nil ? Tokens.Spacing.step12 : Tokens.Spacing.step4))
         .frame(height: CGFloat(Tokens.Spacing.step28))
-        .background(Capsule().fill(appearance.color(\.inverseField)))
+        .background(Capsule().fill(appearance.color(surface.field)))
         .help(Text(verbatim: name))
     }
 }
 
 struct AssistantCard: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
     let kindKey: String
     let title: String
     let line: String?
@@ -160,21 +164,21 @@ struct AssistantCard: View {
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
             appearance.text(kindKey)
                 .typeStyle(Tokens.TextStyle.caption)
-                .foregroundStyle(appearance.color(\.onInverseTertiary))
+                .foregroundStyle(appearance.color(surface.ink.tertiary))
             Text(verbatim: title)
                 .typeStyle(Tokens.TextStyle.bodyEmphasis)
                 .fixedSize(horizontal: false, vertical: true)
             if let line {
                 Text(verbatim: addressed ? appearance.format("mail.row.to", line) : line)
                     .typeStyle(Tokens.TextStyle.caption)
-                    .foregroundStyle(appearance.color(\.onInverseTertiary))
+                    .foregroundStyle(appearance.color(surface.ink.tertiary))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, CGFloat(Tokens.Spacing.step8))
         .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(\.inverseField)))
+        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(surface.field)))
     }
 }
 
@@ -198,6 +202,7 @@ extension AssistantCard {
 
 struct AssistantInput: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
     @Bindable var conversation: ChatState
     let off: Bool
     let files: Bool
@@ -211,7 +216,7 @@ struct AssistantInput: View {
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
             SymbolButton(help: appearance.string(files ? "mail.action.attachFile" : "shell.symbolButton.assistantAttachOff.tooltip"),
-                         glyph: .attach, disabled: !files, tone: nil, hoverTone: nil, ringed: false, hover: .fill, hoverFill: \.inverseHot, pressed: false,
+                         glyph: .attach, disabled: !files, tone: nil, hoverTone: nil, ringed: false, hover: .fill, hoverFill: surface.hot, pressed: false,
                          action: attach)
             ZStack(alignment: .leading) {
                 if conversation.draft.isEmpty {
@@ -234,13 +239,14 @@ struct AssistantInput: View {
             .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
             .frame(maxWidth: .infinity)
             SymbolButton(help: appearance.string("mail.action.send"), glyph: .send, disabled: !ready, dimmed: false,
-                         tone: ready ? \.inverse : \.onInverseTertiary, hoverTone: nil, ringed: false, plate: ready ? \.onInverse : nil, hover: .none,
+                         tone: ready ? surface.sendTone : surface.ink.tertiary, hoverTone: nil,
+                         ringed: false, plate: ready ? surface.ink.primary : nil, hover: .none,
                          pressed: false, action: send)
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step4))
         .padding(.trailing, CGFloat(Tokens.Spacing.step8))
         .frame(height: CGFloat(Tokens.Spacing.step40))
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(\.inverseField)))
+        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(surface.field)))
         .opacity(off ? Tokens.Opacity.disabled : 1)
         .task {
             try? await Task.sleep(for: .seconds(Tokens.Duration.toggle))
@@ -251,9 +257,12 @@ struct AssistantInput: View {
 
 struct AssistantMessage: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
     let turn: ChatTurn
+    var last = false
     let retry: () -> Void
     let decide: (StockChange, StockDecision) -> Void
+    var ask: (String) -> Void = { _ in }
 
     private var user: Bool { turn.kind == .user }
 
@@ -262,9 +271,19 @@ struct AssistantMessage: View {
             if !turn.blocks.isEmpty {
                 blocks
             }
+            if last && turn.kind == .assistant && !proposals.isEmpty {
+                ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {
+                    ForEach(proposals, id: \.self) { proposal in
+                        TextButton(label: Text(verbatim: proposal), kind: surface.button, truncates: true) { ask(proposal) }
+                            .help(Text(verbatim: proposal))
+                    }
+                }
+                .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if turn.kind == .streaming {
                 appearance.text("shell.assistantMessage.thinking")
-                    .foregroundStyle(appearance.color(\.onInverseTertiary))
+                    .foregroundStyle(appearance.color(surface.ink.tertiary))
                     .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
             }
             if turn.kind == .failed {
@@ -290,7 +309,14 @@ struct AssistantMessage: View {
     }
 
     private var retryButton: some View {
-        TextButton(label: appearance.text("mail.list.failed.act"), kind: .inverse, action: retry)
+        TextButton(label: appearance.text("mail.list.failed.act"), kind: surface.button, action: retry)
+    }
+
+    private var proposals: [String] {
+        turn.blocks.flatMap { block -> [String] in
+            if case .text(let value) = block { return ProseEngine.read(value).proposals }
+            return []
+        }
     }
 
     private var blocks: some View {
@@ -301,7 +327,7 @@ struct AssistantMessage: View {
         }
         .padding(.vertical, user ? CGFloat(Tokens.Spacing.step8) : 0)
         .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(user ? appearance.color(\.inverseField) : Color.clear))
+        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(user ? appearance.color(surface.field) : Color.clear))
     }
 
     @ViewBuilder
@@ -310,8 +336,12 @@ struct AssistantMessage: View {
         case .activity(let label, let failed):
             AssistantActivity(label: label, failed: failed)
         case .text(let value):
-            Text(verbatim: value)
-                .fixedSize(horizontal: false, vertical: true)
+            if user {
+                Text(verbatim: value)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                ProseColumn(prose: ProseEngine.read(value), ink: surface.ink, field: surface.field)
+            }
         case .draft(let draft):
             AssistantCard(draft: draft)
         case .estimate(let minNet, let maxNet):
@@ -328,7 +358,7 @@ struct AssistantMessage: View {
             HandoutCard(handout: handout)
         case .unreadable:
             appearance.text("shell.assistantCard.unreadable")
-                .foregroundStyle(appearance.color(\.onInverseTertiary))
+                .foregroundStyle(appearance.color(surface.ink.tertiary))
         case .sources(let sources):
             AssistantSources(sources: sources)
         }
@@ -341,17 +371,21 @@ struct AssistantMessage: View {
 
 struct AssistantScope: View {
     @Environment(\.appearance) private var appearance
-    let clear: () -> Void
+    let open: () -> Void
+    let fresh: () -> Void
 
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+            TextButton(label: appearance.text("shell.assistantScope.open"), kind: .inverse, size: .compact, action: open) {
+                Glyph(.expand, size: SheetValues.smallIcon)
+            }
             Spacer(minLength: 0)
-            SymbolButton(help: appearance.string("shell.symbolButton.assistantClear.tooltip"), glyph: .trash, tone: nil, hoverTone: nil, ringed: false,
-                         hover: .fill, hoverFill: \.inverseHot, pressed: false, action: clear)
+            SymbolButton(help: appearance.string("shell.symbolButton.assistantNew.tooltip"), glyph: .compose, tone: nil, hoverTone: nil, ringed: false,
+                         hover: .fill, hoverFill: \.inverseHot, pressed: false, action: fresh)
         }
         .typeStyle(Tokens.TextStyle.caption)
         .foregroundStyle(appearance.color(\.onInverseTertiary))
-        .padding(.leading, CGFloat(Tokens.Spacing.step12))
+        .padding(.leading, CGFloat(Tokens.Spacing.step4))
         .padding(.trailing, CGFloat(Tokens.Spacing.step4))
         .frame(height: CGFloat(Tokens.Spacing.step28))
     }
@@ -362,13 +396,14 @@ struct AssistantThread: View {
     let room: CGFloat
     let retry: () -> Void
     let decide: (StockChange, StockDecision) -> Void
+    let ask: (String) -> Void
     @State private var height = CGFloat.zero
 
     var body: some View {
         ScrollView(.vertical) {
             VStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                 ForEach(turns) { turn in
-                    AssistantMessage(turn: turn, retry: retry, decide: decide)
+                    AssistantMessage(turn: turn, last: turn.id == turns.last?.id, retry: retry, decide: decide, ask: ask)
                 }
             }
             .padding(.vertical, CGFloat(Tokens.Spacing.step4))
@@ -388,8 +423,8 @@ struct AssistantToast: View {
     var body: some View {
         if let note = conversation.note {
             switch note {
-            case .cleared:
-                ToastView(message: appearance.text("shell.assistantThread.cleared"), undoLabel: appearance.text("mail.toast.undo"),
+            case .deleted(let title):
+                ToastView(message: Text(verbatim: appearance.format("shell.assistantThread.deleted", title)), undoLabel: appearance.text("mail.toast.undo"),
                           onUndo: conversation.undo, onDismiss: conversation.dismiss)
                     .id(conversation.noteSerial)
             case .rejected(let failure):
@@ -466,6 +501,7 @@ enum StockDecision {
 
 struct StockChangeCard: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
     let change: StockChange
     let decide: (StockChange, StockDecision) -> Void
 
@@ -474,9 +510,11 @@ struct StockChangeCard: View {
             AssistantCard(kindKey: "shell.assistantCard.kind.stock", title: change.title, line: outcome)
             if change.state == .pending {
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    TextButton(label: appearance.text("shell.assistantCard.confirm"), kind: .inverse) { decide(change, .confirm) }
-                    TextButton(label: appearance.text("shell.assistantCard.revise"), kind: .quiet) { decide(change, .revise) }
-                    TextButton(label: appearance.text("shell.assistantCard.cancel"), kind: .quiet) { decide(change, .cancel) }
+                    TextButton(label: appearance.text("shell.assistantCard.confirm"), kind: surface.primary, plate: surface.primaryPlate) {
+                        decide(change, .confirm)
+                    }
+                    TextButton(label: appearance.text("shell.assistantCard.revise"), kind: surface.button) { decide(change, .revise) }
+                    TextButton(label: appearance.text("shell.assistantCard.cancel"), kind: surface.button) { decide(change, .cancel) }
                 }
             }
         }
@@ -494,6 +532,7 @@ struct StockChangeCard: View {
 
 struct HandoutCard: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
     let handout: Handout
     @State private var note: Note?
 
@@ -507,8 +546,8 @@ struct HandoutCard: View {
             AssistantCard(kindKey: "shell.assistantCard.kind.handout",
                           title: appearance.format("shell.assistantCard.handoutTitle", handout.title, handout.order), line: line)
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                TextButton(label: appearance.text("shell.assistantCard.handoutCopy"), kind: .inverse, action: copy)
-                TextButton(label: appearance.text("shell.assistantCard.handoutSave"), kind: .quiet, action: save)
+                TextButton(label: appearance.text("shell.assistantCard.handoutCopy"), kind: surface.primary, plate: surface.primaryPlate, action: copy)
+                TextButton(label: appearance.text("shell.assistantCard.handoutSave"), kind: surface.button, action: save)
             }
         }
     }

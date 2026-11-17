@@ -1,0 +1,143 @@
+import Assistant
+import Chrome
+import Core
+import Design
+import Shell
+import SwiftUI
+
+struct ConversationListLane: View {
+    @Environment(\.appearance) private var appearance
+    let session: AppSession
+    @State private var scrolled = false
+    @State private var searching = false
+
+    private var chat: ChatState { session.conversation }
+
+    private var desk: DeskState { session.desk }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 0) {
+                head
+                content
+            }
+            .readsScrollEdge($scrolled)
+            .frame(maxHeight: .infinity, alignment: .top)
+            AudienceDeck(session: session)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onAppear { chat.load() }
+    }
+
+    private var head: some View {
+        LaneHead(scrolled: scrolled, lane: .leading, search: search,
+                 fold: LaneFold(desk: desk, lane: .leading, name: appearance.string("app.assistant"))) {
+            HeaderTitle(text: appearance.text("app.assistant"), count: chat.conversations.isEmpty ? nil : Format.number(chat.conversations.count))
+        }
+    }
+
+    private var search: HeadSearch {
+        @Bindable var chat = chat
+        return HeadSearch(query: $chat.query, active: searching, placeholder: appearance.text("assistant.area.search.placeholder"),
+                          labelKey: "assistant.area.search", openHelp: appearance.string("assistant.area.search.open"),
+                          closeHelp: appearance.string("assistant.area.search.close"),
+                          toggle: {
+                              searching.toggle()
+                              if !searching { chat.query = "" }
+                          },
+                          submit: {
+                              if let first = chat.found.first { open(first) }
+                          })
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        let found = chat.found
+        if found.isEmpty {
+            ContentPlaceholder(kind: chat.conversations.isEmpty ? .empty : .noResults,
+                               text: appearance.text(chat.conversations.isEmpty ? "assistant.area.empty" : "assistant.area.noResults")) {
+                Glyph(chat.conversations.isEmpty ? .compose : .search)
+            } action: {
+                EmptyView()
+            }
+        } else {
+            let groups = ConversationGroupEngine.groups(found)
+            let lasts = Set(groups.compactMap { $0.conversations.last?.id })
+            RowsOrTiles(groups: groups.map(rowsGroup), layout: .rows) { conversation in
+                ConversationRow(session: session, conversation: conversation, separated: !lasts.contains(conversation.id)) { open(conversation) }
+            } tile: { _ in
+                EmptyView()
+            }
+        }
+    }
+
+    private func rowsGroup(_ group: ConversationGroup) -> RowsGroup<Conversation> {
+        let label: Text = switch group.kind {
+        case .pinned: appearance.text("assistant.area.group.pinned")
+        case .today: appearance.text("assistant.area.group.today")
+        case .yesterday: appearance.text("assistant.area.group.yesterday")
+        case .area(let area): Text(verbatim: appearance.format("assistant.area.group.area", areaName(area)))
+        }
+        return RowsGroup(id: group.id, label: label, items: group.conversations)
+    }
+
+    private func areaName(_ area: String) -> String {
+        desk.directory.apps.first { $0.id == area }?.label(appearance.string) ?? appearance.string("assistant.area.group.elsewhere")
+    }
+
+    private func open(_ conversation: Conversation) {
+        chat.open(conversation.id)
+        desk.unfold(.center)
+    }
+}
+
+struct ConversationRow: View {
+    @Environment(\.appearance) private var appearance
+    let session: AppSession
+    let conversation: Conversation
+    let separated: Bool
+    let choose: () -> Void
+
+    private var chat: ChatState { session.conversation }
+
+    var body: some View {
+        let selected = conversation.id == chat.currentID
+        let tone = InkSet.of(selected)
+        let preview = conversation.preview
+        RichRow(selected: selected, separated: separated && !selected) {
+            Mark(AudienceDeck.mark(conversation.audience), inverted: selected)
+        } title: {
+            Text(verbatim: conversation.title)
+                .designText(tone.primary, size: Tokens.TextSize.body, weight: .medium)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .help(Text(verbatim: conversation.title))
+        } meta: {
+            if conversation.pinned {
+                Glyph.small(.pin).foregroundStyle(appearance.color(tone.secondary))
+            }
+            Text(verbatim: Format.day(conversation.updated, locale: appearance.locale, time: Calendar.current.isDateInToday(conversation.updated)))
+                .designText(tone.tertiary, size: Tokens.TextSize.small)
+                .monospacedDigit()
+                .lineLimit(1)
+                .fixedSize()
+        } lines: {
+            Text(verbatim: preview.isEmpty ? AudienceDeck.name(conversation.audience, appearance: appearance) : preview)
+                .designText(tone.secondary, size: Tokens.TextSize.body, weight: .light)
+                .lineLimit(1)
+                .frame(height: Raster.line, alignment: .leading)
+        } actions: {
+            RowActions {
+                RowAction(help: appearance.string(conversation.pinned ? "assistant.area.unpin" : "assistant.area.pin"), glyph: .pin) {
+                    chat.pin(conversation.id)
+                }
+                RowAction(help: appearance.string("assistant.area.delete"), glyph: .trash) { chat.delete(conversation.id) }
+            }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)))
+        .onTapGesture(perform: choose)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { choose() }
+    }
+}

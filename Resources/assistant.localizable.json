@@ -781,6 +781,10 @@
    "de": "Der Nutzer arbeitet gerade im Bereich Projekte: Es geht vor allem um Projekte, ihre Ordner, Angebote, Aufgaben und Schätzungen. ",
    "en": "The user is working in the Projects area: it is mainly about projects, their folders, offers, tasks and estimates. "
   },
+  "assistant.role.project": {
+   "de": "Das Gespräch gilt dem Projekt „{1}“: Es geht um dieses Projekt, seinen Ordner, Angebote, Aufgaben, Termine und Schätzungen. ",
+   "en": "The conversation is about the project \"{1}\": it concerns this project, its folder, offers, tasks, appointments and estimates. "
+  },
   "assistant.role.stash": {
    "de": "Der Nutzer arbeitet gerade im Stash „{1}“: Du hilfst mit diesem Bestand, suchst, zeigst und schlägst Änderungen vor. Was die Dinge darin sind und wie man mit ihnen arbeitet, sagt das Pack-Wissen, wenn unten eines steht, nicht eine Branche. ",
    "en": "The user is working in the Stash \"{1}\": you help with this stock, search, show and propose changes. What the things in it are and how to work with them is given by the pack knowledge, if there is any below, not by an industry. "

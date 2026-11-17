@@ -53,6 +53,7 @@ final class AppSession {
         shield = WindowShield(lock: lock)
         shelved = connectedInlets
         panes["mail"] = InboxPane(session: self)
+        panes[Assembly.assistantArea] = AssistantPane(session: self)
         panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk, areas: areas, lock: lock)
         panes["projects"] = ProjectsPane(projects: assembly.projects, folders: assembly.folders, form: assembly.form, desk: desk,
                                          reveal: { [desk] in desk.reveal(.trailing) },
@@ -260,8 +261,54 @@ extension AppSession {
         let choices = settings.privacy
         guard !choices.assistantOff, conversation.canSend else { return }
         let profile = settings.profile
-        let brief = panes[desk.currentID]?.brief
-        Task { answered(await conversation.send(choices: choices, profile: profile, brief: brief)) }
+        let brief = assistantBrief
+        let area = desk.currentID
+        Task { answered(await conversation.send(choices: choices, profile: profile, brief: brief, area: area)) }
+    }
+
+    func askProposal(_ text: String) {
+        let conversation = conversation
+        let choices = settings.privacy
+        guard !choices.assistantOff else { return }
+        let profile = settings.profile
+        let brief = assistantBrief
+        let area = desk.currentID
+        Task { answered(await conversation.ask(text, choices: choices, profile: profile, brief: brief, area: area)) }
+    }
+
+    var assistantBrief: AreaBrief? {
+        if desk.currentID == Assembly.assistantArea || conversation.audience.kind != .general {
+            return Self.brief(for: conversation.audience)
+        }
+        return panes[desk.currentID]?.brief
+    }
+
+    static func brief(for audience: ConversationAudience) -> AreaBrief? {
+        switch audience.kind {
+        case .general: nil
+        case .project:
+            AreaBrief(role: "assistant.role.project", name: audience.name,
+                      kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate])
+        case .dataset: AreaBrief(role: "assistant.role.stash", name: audience.name, kits: [.notes, .stock])
+        }
+    }
+
+    func openAssistantArea() {
+        desk.select(Assembly.assistantArea)
+    }
+
+    func startConversation() {
+        conversation.startNew()
+    }
+
+    var audiences: [ConversationAudience] {
+        let projects = assembly.projects.projects.filter { !$0.facts.archived }.map { project in
+            ConversationAudience(kind: .project, key: project.number.isEmpty ? project.id : project.number, name: project.title)
+        }
+        let datasets = areas.shelves.keys.sorted().compactMap { areas.shelves[$0] }.flatMap(\.datasets).map { dataset in
+            ConversationAudience(kind: .dataset, key: dataset.id, name: dataset.name)
+        }
+        return [.general] + projects + datasets
     }
 
     func decideStock(_ change: StockChange, _ decision: StockDecision) {
@@ -277,7 +324,7 @@ extension AppSession {
         let choices = settings.privacy
         guard !choices.assistantOff else { return }
         let profile = settings.profile
-        let brief = panes[desk.currentID]?.brief
+        let brief = assistantBrief
         Task { answered(await conversation.retry(choices: choices, profile: profile, brief: brief)) }
     }
 

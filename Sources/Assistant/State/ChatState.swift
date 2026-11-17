@@ -6,7 +6,7 @@ import Observation
 @MainActor @Observable
 public final class ChatState {
     public enum Note: Equatable, Sendable {
-        case cleared
+        case deleted(String)
         case rejected(AttachmentFailure)
         case privacyUnreadable
     }
@@ -17,38 +17,63 @@ public final class ChatState {
     }
 
     public var draft = ""
-    private(set) var scope = ConversationScope.home
+    public var query = ""
+    public private(set) var currentID: UUID?
+    public private(set) var audience = ConversationAudience.general
     public private(set) var pending: [Pending] = []
-    private(set) var busy = false
+    public private(set) var busy = false
     public private(set) var note: Note?
     public private(set) var noteSerial = 0
     public private(set) var availableCategories: Set<PrivacyCategory> = []
-    @ObservationIgnored private var cleared: [Message] = []
+    @ObservationIgnored private var deleted: (conversation: Conversation, trashed: URL?)?
+    @ObservationIgnored private var resumed = false
     public let usage: UsageState?
     @ObservationIgnored private let stock: (any StockActPort)?
     @ObservationIgnored private let packs: (any PackPort)?
     public let models: ModelChoiceState?
     @ObservationIgnored private let chat: any ChatPort
+    @ObservationIgnored private let threads: (any ThreadPort)?
     @ObservationIgnored private let engine: ConversationEngine
     @ObservationIgnored private let attachments: any AttachmentPort
     @ObservationIgnored private let privacy: any PrivacyPort
 
     public init(chat: any ChatPort, engine: ConversationEngine, attachments: any AttachmentPort, privacy: any PrivacyPort,
                 usage: UsageState? = nil, stock: (any StockActPort)? = nil, models: ModelChoiceState? = nil,
-                packs: (any PackPort)? = nil) {
+                packs: (any PackPort)? = nil, threads: (any ThreadPort)? = nil) {
         self.usage = usage
         self.stock = stock
         self.packs = packs
         self.models = models
         self.chat = chat
+        self.threads = threads
         self.engine = engine
         self.attachments = attachments
         self.privacy = privacy
         engine.observeCategories { [weak self] categories in self?.availableCategories = categories }
     }
 
+    private var scope: ConversationScope {
+        guard let currentID else { return threads == nil ? .home : .thread(UUID()) }
+        return .thread(currentID)
+    }
+
     public var turns: [ChatTurn] {
         ThreadEngine.turns(chat.messages(for: scope))
+    }
+
+    public var conversations: [Conversation] {
+        threads?.conversations ?? []
+    }
+
+    public var current: Conversation? {
+        guard let currentID else { return nil }
+        return conversations.first { $0.id == currentID }
+    }
+
+    public var found: [Conversation] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !needle.isEmpty else { return conversations }
+        return conversations.filter { $0.searchable.contains(needle) }
     }
 
     public var canSend: Bool {
@@ -56,11 +81,61 @@ public final class ChatState {
     }
 
     public func load() {
+        threads?.load()
         do {
             try chat.loadIfNeeded(scope)
         } catch {
             Log.failure("ChatUnloaded", detail: String(describing: error))
         }
+        guard !resumed else { return }
+        resumed = true
+        if currentID == nil, let first = conversations.first { open(first.id) }
+    }
+
+    public func open(_ id: UUID) {
+        guard let conversation = conversations.first(where: { $0.id == id }) else { return }
+        currentID = id
+        audience = conversation.audience
+    }
+
+    public func startNew(for audience: ConversationAudience? = nil) {
+        if let audience { self.audience = audience }
+        currentID = nil
+    }
+
+    public func pin(_ id: UUID) {
+        do {
+            try threads?.change(id) { $0.pinned.toggle() }
+        } catch {
+            Log.failure("ConversationUnsaved", detail: String(describing: error))
+        }
+    }
+
+    public func delete(_ id: UUID) {
+        guard let threads, let conversation = conversations.first(where: { $0.id == id }) else { return }
+        do {
+            let trashed = try threads.discard(id)
+            deleted = (conversation, trashed)
+            if currentID == id {
+                engine.cancel()
+                currentID = nil
+            }
+            show(.deleted(conversation.title))
+        } catch {
+            Log.failure("ConversationUndeleted", detail: String(describing: error))
+        }
+    }
+
+    public func undo() {
+        guard case .deleted = note, let deleted, let threads else { return }
+        note = nil
+        do {
+            try threads.restore(deleted.conversation, from: deleted.trashed)
+            open(deleted.conversation.id)
+        } catch {
+            Log.failure("ConversationUnrestored", detail: String(describing: error))
+        }
+        self.deleted = nil
     }
 
     public func attach(_ urls: [URL]) async {
@@ -81,7 +156,7 @@ public final class ChatState {
         sweep()
     }
 
-    public func send(choices: PrivacyChoices, profile: UserProfile? = nil, brief: AreaBrief? = nil) async -> Bool {
+    public func send(choices: PrivacyChoices, profile: UserProfile? = nil, brief: AreaBrief? = nil, area: String = "") async -> Bool {
         guard canSend else { return false }
         closeUndo()
         let text = draft
@@ -90,7 +165,28 @@ public final class ChatState {
         pending = []
         if choices.chatFiles == false { sweep() }
         guard text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false || files.isEmpty == false else { return false }
+        guard begin(text.isEmpty ? files.first?.fileName ?? "" : text, area: area) else { return false }
         return await run(text, files: files, choices: choices, profile: profile, brief: brief)
+    }
+
+    public func ask(_ text: String, choices: PrivacyChoices, profile: UserProfile? = nil, brief: AreaBrief? = nil, area: String = "") async -> Bool {
+        guard busy == false, text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false else { return false }
+        closeUndo()
+        guard begin(text, area: area) else { return false }
+        return await run(text, files: [], choices: choices, profile: profile, brief: brief)
+    }
+
+    private func begin(_ question: String, area: String) -> Bool {
+        guard currentID == nil, let threads else { return true }
+        let conversation = Conversation(title: Conversation.title(from: question), area: area, audience: audience)
+        do {
+            try threads.start(conversation)
+            currentID = conversation.id
+            return true
+        } catch {
+            Log.failure("ConversationUnsaved", detail: String(describing: error))
+            return false
+        }
     }
 
     public func retry(choices: PrivacyChoices, profile: UserProfile? = nil, brief: AreaBrief? = nil) async -> Bool {
@@ -154,74 +250,40 @@ public final class ChatState {
         engine.cancel()
     }
 
-    public func clear() {
-        load()
-        let messages = chat.messages(for: scope)
-        guard messages.isEmpty == false else { return }
-        engine.cancel()
-        do {
-            try chat.clear(scope)
-        } catch {
-            return
-        }
-        cleared = messages.map(Self.settled)
-        pending = []
-        show(.cleared)
-    }
-
-    public func undo() {
-        guard note == .cleared else { return }
-        let restore = cleared
-        note = nil
-        if chat.messages(for: scope).isEmpty {
-            do {
-                for message in restore { try chat.append(message, to: scope) }
-            } catch {
-                do {
-                    try chat.clear(scope)
-                } catch {
-                    Log.failure("ChatUncleared", detail: String(describing: error))
-                }
-                show(.cleared)
-                return
-            }
-        }
-        cleared = []
-        sweep()
-    }
-
     public func dismiss() {
-        let closing = note == .cleared
-        if closing { cleared = [] }
+        let closing = deleted != nil && note.map { if case .deleted = $0 { true } else { false } } == true
+        if closing { deleted = nil }
         note = nil
         if closing { sweep() }
     }
 
     private func closeUndo() {
-        if note == .cleared { dismiss() }
+        if case .deleted = note { dismiss() }
     }
 
     private func show(_ next: Note) {
-        if next != .cleared { closeUndo() }
+        if case .deleted = next {} else { closeUndo() }
         note = next
         noteSerial += 1
     }
 
     private func sweep() {
         guard let stored = try? chat.attachmentPaths() else { return }
-        let held = cleared.flatMap(ThreadEngine.attachments) + pending.map(\.file)
+        let held = (deleted?.conversation.messages ?? []).flatMap(ThreadEngine.attachments) + pending.map(\.file)
         attachments.sweep(keeping: stored.union(held.map(\.relativePath)))
     }
 
     private func run(_ text: String, files: [AttachmentRef], choices: PrivacyChoices, profile: UserProfile?,
                      brief: AreaBrief?) async -> Bool {
         load()
+        let scope = scope
         busy = true
         let reading = privacy.current()
         if reading.readable == false { show(.privacyUnreadable) }
         var knowledge: ActiveKnowledge?
         if choices.assistantOff == false, reading.settings.shares(.catalogCalculation) { knowledge = await packs?.knowledge() }
-        await engine.send(text, scope: scope, context: ConversationContext(profile: profile, knowledge: knowledge, brief: brief),
+        let context = ConversationContext(focusedProjectID: audience.projectNumber, profile: profile, knowledge: knowledge, brief: brief)
+        await engine.send(text, scope: scope, context: context,
                           privacy: PrivacySnapshot(choices: choices, settings: reading.settings), attachments: files)
         busy = false
         guard let last = chat.messages(for: scope).last else { return false }
