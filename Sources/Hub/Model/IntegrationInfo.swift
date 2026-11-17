@@ -170,26 +170,26 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     case appearance
     case companyData
     case companyProjects
-    case folders
-    case templates
-    case datasets
-    case keyInventory
-    case projectFolder
+    case packs
     case contacts
+    case keyInventory
+    case templates
+    case projectFolder
+    case folders
     case privacy
     case system
     case imprint
 
     public var id: String { rawValue }
 
-    var group: SettingsGroup {
+    public var group: SettingsGroup {
         switch self {
         case .identity, .appearance: .me
-        case .companyData, .companyProjects: .company
-        case .folders, .templates: .folders
-        case .datasets: .areas
-        case .keyInventory, .projectFolder, .contacts: .connections
-        case .privacy, .system, .imprint: .protection
+        case .companyData, .companyProjects, .packs: .company
+        case .contacts, .keyInventory: .connections
+        case .templates: .mail
+        case .projectFolder, .folders: .projects
+        case .privacy, .system, .imprint: .system
         }
     }
 
@@ -197,45 +197,99 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
 
     public var detailKey: String? {
         switch self {
-        case .folders, .keyInventory, .projectFolder, .contacts, .privacy: nil
+        case .folders, .keyInventory, .projectFolder, .contacts, .privacy, .packs: nil
         default: "settings.section." + rawValue + ".detail"
         }
     }
 }
 
-public enum SettingsGroup: String, CaseIterable, Sendable {
+public enum SettingsGroup: Hashable, Sendable {
     case me
     case company
-    case folders
-    case areas
     case connections
-    case protection
+    case mail
+    case projects
+    case areas
+    case stashArea(String)
+    case system
 
-    public var key: String { "settings.group." + rawValue }
+    public static let listed: [SettingsGroup] = [.me, .company, .connections, .mail, .projects, .areas, .system]
+
+    public var id: String {
+        switch self {
+        case .me: "me"
+        case .company: "company"
+        case .connections: "connections"
+        case .mail: "mail"
+        case .projects: "projects"
+        case .areas: "areas"
+        case .stashArea(let area): "stashArea." + area
+        case .system: "system"
+        }
+    }
+
+    public var listedAs: SettingsGroup {
+        if case .stashArea = self { return .areas }
+        return self
+    }
+
+    public var key: String { "settings.group." + listedAs.id }
 
     public var symbol: String {
         switch self {
         case .me: "person"
         case .company: "building"
-        case .folders: "folder"
-        case .areas: "grid"
         case .connections: "plug"
-        case .protection: "system"
-        }
-    }
-
-    public var opening: String {
-        switch self {
-        case .me: SettingsSection.identity.rawValue
-        case .company: SettingsSection.companyData.rawValue
-        case .folders: SettingsSection.folders.rawValue
-        case .areas: SettingsSection.datasets.rawValue
-        case .connections: "google"
-        case .protection: SettingsSection.privacy.rawValue
+        case .mail: "envelope"
+        case .projects: "folder"
+        case .areas, .stashArea: "grid"
+        case .system: "system"
         }
     }
 
     public var sections: [SettingsSection] { SettingsSection.allCases.filter { $0.group == self } }
+}
+
+public enum SettingsEntry: Hashable, Sendable {
+    case section(SettingsSection)
+    case service(String)
+    case area(String)
+    case dataset(area: String, dataset: String)
+
+    public init?(id: String) {
+        if let section = SettingsSection(rawValue: id) {
+            self = .section(section)
+            return
+        }
+        guard let dot = id.firstIndex(of: ".") else { return nil }
+        let rest = String(id[id.index(after: dot)...])
+        switch id[..<dot] {
+        case "service": self = .service(rest)
+        case "area": self = .area(rest)
+        case "dataset":
+            guard let split = rest.firstIndex(of: ".") else { return nil }
+            self = .dataset(area: String(rest[..<split]), dataset: String(rest[rest.index(after: split)...]))
+        default: return nil
+        }
+    }
+
+    public var id: String {
+        switch self {
+        case .section(let section): section.rawValue
+        case .service(let service): "service." + service
+        case .area(let area): "area." + area
+        case .dataset(let area, let dataset): "dataset." + area + "." + dataset
+        }
+    }
+
+    public var group: SettingsGroup {
+        switch self {
+        case .section(let section): section.group
+        case .service: .connections
+        case .area: .areas
+        case .dataset(let area, _): .stashArea(area)
+        }
+    }
 }
 
 public enum SettingsLabel: String, CaseIterable, Sendable {

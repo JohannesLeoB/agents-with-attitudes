@@ -61,10 +61,6 @@
    "de": "Adresse",
    "en": "Address"
   },
-  "settings.group.folders": {
-   "de": "Dateiordner",
-   "en": "File folders"
-  },
   "settings.group.areas": {
    "de": "Bereiche",
    "en": "Areas"
@@ -685,13 +681,21 @@
    "de": "Verbindungen",
    "en": "Connections"
   },
+  "settings.group.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "settings.group.projects": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
   "settings.group.me": {
    "de": "Ich",
    "en": "Me"
   },
-  "settings.group.protection": {
-   "de": "Schutz und System",
-   "en": "Protection and System"
+  "settings.group.system": {
+   "de": "System",
+   "en": "System"
   },
   "settings.hold.remove": {
    "de": "Halten zum Entfernen",
@@ -913,6 +917,10 @@
    "de": "Ordnung und Formular für alle",
    "en": "Order and form for everyone"
   },
+  "settings.section.packs": {
+   "de": "Packs",
+   "en": "Packs"
+  },
   "settings.section.contacts": {
    "de": "Kontakte",
    "en": "Contacts"
@@ -952,14 +960,6 @@
   "settings.section.system.detail": {
    "de": "Version, Build, Datenbank",
    "en": "Version, build, database"
-  },
-  "settings.section.datasets": {
-   "de": "Stash",
-   "en": "Stash"
-  },
-  "settings.section.datasets.detail": {
-   "de": "Datensätze, Packs, Bedienung",
-   "en": "Datasets, packs, handling"
   },
   "settings.datasets.add": {
    "de": "Neuer Datensatz",
@@ -1008,6 +1008,10 @@
   "settings.datasets.open": {
    "de": "Öffnen",
    "en": "Open"
+  },
+  "settings.area.dataset.view": {
+   "de": "Ansehen …",
+   "en": "View …"
   },
   "settings.datasets.remove": {
    "de": "Entfernen",
@@ -1408,6 +1412,10 @@
   "text.settings.action.addAccount": {
    "de": "Konto hinzufügen",
    "en": "Add Account"
+  },
+  "settings.accounts.add": {
+   "de": "Mail-Konto hinzufügen",
+   "en": "Add mail account"
   },
   "text.settings.action.check": {
    "de": "Prüfen",

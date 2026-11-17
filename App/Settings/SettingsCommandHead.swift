@@ -1,0 +1,259 @@
+import Chrome
+import Core
+import Design
+import Hub
+import Shell
+import Stash
+import SwiftUI
+
+enum SettingsCommand: Equatable, Sendable {
+    case connect
+    case disconnect
+    case addTemplate
+    case addFolder
+    case adoptFolders
+    case resetFolders
+    case addContact
+    case newDataset
+    case datasetFromAirtable
+    case datasetFromSource
+    case datasetFromFolder
+    case removeArea
+    case fold
+
+    var asks: Bool { self == .disconnect || self == .resetFolders || self == .removeArea }
+
+    var signal: Bool { self == .disconnect || self == .removeArea }
+
+    var glyph: Icon {
+        switch self {
+        case .connect: .link
+        case .disconnect: .unlink
+        case .addTemplate, .addFolder, .newDataset: .plus
+        case .adoptFolders, .datasetFromFolder: .folder
+        case .resetFolders, .fold: .minus
+        case .addContact: .personAdd
+        case .datasetFromAirtable: .plug
+        case .datasetFromSource: .docText
+        case .removeArea: .trash
+        }
+    }
+
+    var key: String {
+        switch self {
+        case .connect: "settings.action.connect"
+        case .disconnect: "settings.action.disconnect"
+        case .addTemplate: "settings.templates.create"
+        case .addFolder: "projects.folder.addTop"
+        case .adoptFolders: "projects.folder.adopt"
+        case .resetFolders: "projects.folder.reset"
+        case .addContact: "settings.contacts.new"
+        case .newDataset: "settings.datasets.add"
+        case .datasetFromAirtable: "settings.datasets.fromAirtable"
+        case .datasetFromSource: "settings.datasets.fromSource"
+        case .datasetFromFolder: "settings.datasets.fromFolder"
+        case .removeArea: "stash.area.remove"
+        case .fold: "settings.action.foldColumn"
+        }
+    }
+}
+
+enum SettingsSheet: Identifiable {
+    case airtable(String)
+    case source(String, [URL])
+
+    var id: String {
+        switch self {
+        case .airtable(let area): "airtable." + area
+        case .source(let area, _): "source." + area
+        }
+    }
+}
+
+struct SettingsCommandHead: View {
+    @Environment(\.appearance) private var appearance
+    let context: SettingsContext
+    let readings: [IntegrationReading]
+    let width: Double
+    @Binding var asking: SettingsCommand?
+    @Binding var sheet: SettingsSheet?
+
+    private var state: SettingsState { context.state }
+
+    private var entry: SettingsEntry? { context.entry }
+
+    private var reading: IntegrationReading? {
+        guard case .service(let id) = entry else { return nil }
+        return readings.first { $0.info.id == id }
+    }
+
+    private var area: String? {
+        guard case .area(let id) = entry else { return nil }
+        return id
+    }
+
+    private var openLanes: Int {
+        context.desk.widths.all.filter { $0 > context.desk.measure.laneFolded }.count
+    }
+
+    private var commands: [SettingsCommand] {
+        switch entry {
+        case .service:
+            guard let reading else { return [] }
+            return (reading.info.listsAccounts ? [] : [.connect]) + (reading.state.canDisconnect ? [.disconnect] : [])
+        case .section(.templates): return [.addTemplate]
+        case .section(.projectFolder): return [.addFolder, .adoptFolders, .resetFolders]
+        case .section(.contacts): return [.addContact]
+        case .area(let id):
+            let make: [SettingsCommand] = context.areas.shelves[id] == nil ? []
+                : [.newDataset, .datasetFromAirtable, .datasetFromSource, .datasetFromFolder]
+            return make + (context.areas.removable(id) ? [.removeArea] : [])
+        default: return []
+        }
+    }
+
+    var body: some View {
+        let main = asking == nil
+            ? commands.enumerated().map { index, command in
+                CommandSlot(id: command.key, action: command, priority: index, off: command == .connect && reading?.state == .connecting,
+                            signal: command.signal)
+            }
+            : []
+        let tail = asking.map { [CommandSlot<SettingsCommand>(id: "pill", action: $0, kind: .pill, cost: ShellValues.commandConfirmCost)] } ?? []
+        let fold = openLanes > 1 && asking == nil ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
+        let plan = CommandBarEngine.plan(main: main, tail: tail, fan: [], fold: fold, staticMore: false,
+                                         width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
+        return CommandHead(plan: plan, moreHelp: appearance.string("settings.action.more"), glyph: \.glyph, help: help, perform: perform,
+                           more: more) {
+            pill
+        }
+    }
+
+    @ViewBuilder
+    private var pill: some View {
+        switch asking {
+        case .disconnect: if let reading { disconnectPill(reading) }
+        case .resetFolders:
+            confirm(.resetFolders, question: appearance.text("projects.folder.reset.question")) {
+                FolderConnectorCard.report(context.folders.reset(), state: state)
+            }
+        case .removeArea:
+            if let area {
+                confirm(.removeArea, question: appearance.text("stash.area.remove.question")) {
+                    context.areas.remove(area)
+                    state.select(.areas, showing: context.areas.ids.first.map { SettingsEntry.area($0).id })
+                }
+            }
+        default: EmptyView()
+        }
+    }
+
+    private func confirm(_ command: SettingsCommand, question: Text, onYes: @escaping () -> Void) -> some View {
+        let label = appearance.string(command.key)
+        return ConfirmPill(question: question, yes: Text(verbatim: label), no: appearance.text("confirm.no"),
+                           holdHint: Text(verbatim: appearance.format("settings.confirm.hold", label)), startsAsking: true, showsProgress: false,
+                           onYes: {
+                               asking = nil
+                               onYes()
+                           }, onNo: { asking = nil }) {
+            Glyph(command.glyph)
+        }
+    }
+
+    private func disconnectPill(_ reading: IntegrationReading) -> some View {
+        let target = reading.leadAddress ?? appearance.string(reading.info.nameKey)
+        let label = appearance.string("settings.action.disconnect")
+        return ConfirmPill(question: Text(verbatim: appearance.format("settings.disconnect.ask", target)), yes: Text(verbatim: label),
+                           no: appearance.text("text.common.cancel"), holdHint: Text(verbatim: appearance.format("settings.confirm.hold", label)),
+                           startsAsking: true, showsProgress: false,
+                           onYes: {
+                               let removed = reading.removedOnDisconnect
+                               asking = nil
+                               context.flow.claim(reading.info.id)
+                               Task { await context.flow.remove(removed) }
+                           }, onNo: { asking = nil }) {
+            Glyph(.unlink)
+        }
+    }
+
+    private func help(_ command: SettingsCommand) -> String {
+        if command == .connect, reading?.asksReconnect == true { return appearance.string("settings.action.reconnect") }
+        return appearance.string(command.key)
+    }
+
+    private func perform(_ command: SettingsCommand) {
+        if command.asks {
+            asking = command
+            return
+        }
+        switch command {
+        case .connect: if let reading { context.flow.perform(reading.step, for: reading.info.id) }
+        case .addTemplate: TemplatesCard.add(state: state)
+        case .addFolder:
+            FolderConnectorCard.report(context.folders.add(under: nil, name: appearance.string("projects.folder.newName")), state: state)
+        case .adoptFolders: FolderConnectorCard.adopt(folders: context.folders, state: state)
+        case .addContact: context.inbox.contacts.add()
+        case .newDataset:
+            if let area, let dataset = context.areas.shelves[area]?.create() {
+                state.show(.dataset(area: area, dataset: dataset.id))
+            }
+        case .datasetFromAirtable: if let area { sheet = .airtable(area) }
+        case .datasetFromSource: if let area, let urls = SourceSetupView.pick() { sheet = .source(area, urls) }
+        case .datasetFromFolder:
+            if let area, let shelf = context.areas.shelves[area], let url = MediaFolderPicker.pick(appearance) { shelf.connect(folder: url) }
+        case .fold: context.desk.toggleFold(.trailing)
+        case .disconnect, .resetFolders, .removeArea: break
+        }
+    }
+
+    private func more(_ commands: [SettingsCommand]) -> [MenuEntry] {
+        commands.map { command in
+            .row(MenuItem(id: command.key, label: Text(verbatim: help(command)), danger: command.signal) { perform(command) })
+        }
+    }
+}
+
+extension IntegrationReading {
+    var removedOnDisconnect: [Inlet.ID] {
+        leadAddress != nil ? lead.map { [$0.id] } ?? [] : inlets.map(\.id)
+    }
+}
+
+struct SettingsStack: View {
+    let context: SettingsContext
+    @State private var asking: SettingsCommand?
+    @State private var sheet: SettingsSheet?
+
+    private var state: SettingsState { context.state }
+
+    var body: some View {
+        let readings = context.readings
+        GeometryReader { proxy in
+            VStack(spacing: 0) {
+                SettingsCommandHead(context: context, readings: readings, width: proxy.size.width, asking: $asking, sheet: $sheet)
+                CardStack(order: state.front.map { [$0] } ?? [], overviewOpen: false) { id, depth in
+                    SettingsCard(context: context, id: id, depth: depth, disconnecting: asking == .disconnect && state.front == id)
+                } overview: {
+                    EmptyView()
+                }
+                .environment(\.narrowCard, proxy.size.width < Tokens.Size.breakpointNarrowCard)
+            }
+        }
+        .onChange(of: state.front) { asking = nil }
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
+            case .airtable(let area):
+                if let shelf = context.areas.shelves[area] {
+                    AirtablePickSheet(shelf: shelf, ports: AirtablePickSheet.ports(shelf), openConnections: {
+                        self.sheet = nil
+                        state.show(.service(AirtableDatasetAdapter.kind))
+                    }) { self.sheet = nil }
+                }
+            case .source(let area, let urls):
+                if let shelf = context.areas.shelves[area] {
+                    SourceSetupView(shelf: shelf, urls: urls) { self.sheet = nil }
+                }
+            }
+        }
+    }
+}

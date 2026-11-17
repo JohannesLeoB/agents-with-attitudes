@@ -13,7 +13,6 @@ final class AreaBoard {
     @ObservationIgnored let store: AreaStore
     private(set) var records: [AreaRecord]
     private(set) var shelves: [String: StashShelf]
-    var focus: String?
     @ObservationIgnored var changed: () -> Void = {}
     @ObservationIgnored var configure: (StashShelf) -> Void = { _ in } {
         didSet { for shelf in shelves.values { configure(shelf) } }

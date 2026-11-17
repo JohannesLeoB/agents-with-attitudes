@@ -24614,6 +24614,22 @@
         }
       }
     },
+    "settings.accounts.add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail-Konto hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add mail account"
+          }
+        }
+      }
+    },
     "settings.accounts.head" : {
       "localizations" : {
         "de" : {
@@ -24919,6 +24935,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} · {2}"
+          }
+        }
+      }
+    },
+    "settings.area.dataset.view" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansehen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View …"
           }
         }
       }
@@ -26542,6 +26574,22 @@
         }
       }
     },
+    "settings.group.mail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
+          }
+        }
+      }
+    },
     "settings.group.me" : {
       "comment" : "roh",
       "localizations" : {
@@ -26559,6 +26607,22 @@
         }
       }
     },
+    "settings.group.projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects"
+          }
+        }
+      }
+    },
     "settings.group.protection" : {
       "localizations" : {
         "de" : {
@@ -26571,6 +26635,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protection and System"
+          }
+        }
+      }
+    },
+    "settings.group.system" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
           }
         }
       }
@@ -28539,6 +28619,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Key Inventory"
+          }
+        }
+      }
+    },
+    "settings.section.packs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packs"
           }
         }
       }

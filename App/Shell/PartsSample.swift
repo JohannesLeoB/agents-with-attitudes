@@ -51,6 +51,7 @@ struct PartsSample: Decodable {
     let sectionDetail: String
     let projects: [String]
     let projectMeta: String
+    let addLabel: String
     let fieldLabel: String
     let fieldSub: String
     let fieldValue: String

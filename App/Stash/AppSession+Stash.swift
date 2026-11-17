@@ -3,8 +3,7 @@ import Stash
 
 extension AppSession {
     func openAreaCard(_ id: String) {
-        areas.focus = id
-        settings.select(.areas, showing: SettingsSection.datasets.rawValue)
+        settings.show(.area(id))
         desk.select("settings")
     }
 

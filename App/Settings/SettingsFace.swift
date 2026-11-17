@@ -4,6 +4,7 @@ import Core
 import Design
 import Hub
 import Project
+import Stash
 import SwiftUI
 
 struct SettingsFace: Identifiable {
@@ -18,33 +19,53 @@ struct SettingsFace: Identifiable {
     @MainActor
     init(id: String, context: SettingsContext, readings: [IntegrationReading], appearance: Appearance) {
         self.id = id
-        if let reading = readings.first(where: { $0.info.id == id }) {
-            title = appearance.string(reading.info.nameKey)
-            meta = appearance.string(reading.state.key)
-            line = appearance.string(reading.info.useKey)
-            bad = reading.state.isBad
-            logo = reading.info.logo
-        } else if let section = SettingsSection(rawValue: id) {
+        var mark: String?
+        switch SettingsEntry(id: id) {
+        case .service(let service):
+            let reading = readings.first { $0.info.id == service }
+            title = reading.map { appearance.string($0.info.nameKey) } ?? service
+            meta = reading.map { appearance.string($0.state.key) } ?? ""
+            line = reading.map { appearance.string($0.info.useKey) } ?? ""
+            bad = reading?.state.isBad ?? false
+            logo = reading?.info.logo
+        case .section(let section):
             title = appearance.string(section.key)
             meta = Self.value(of: section, context: context, appearance: appearance)
             line = Self.line(of: section, context: context, appearance: appearance)
             bad = section == .projectFolder && context.folders.unreachable
             logo = nil
-        } else {
+        case .area(let area):
+            let shelf = context.areas.shelves[area]
+            title = context.areas.title(area) ?? appearance.string(AreaCard.fallbackKey)
+            meta = shelf.map { AreaCard.summary($0, packs: context.packs, appearance: appearance) } ?? ""
+            line = shelf == nil ? appearance.string("stash.area.broken") : ""
+            bad = shelf == nil
+            logo = nil
+            mark = context.areas.mark(area)
+        case .dataset(let area, let dataset):
+            let shelf = context.areas.shelves[area]
+            let item = shelf?.datasets.first { $0.id == dataset }
+            title = item?.name ?? dataset
+            meta = shelf?.currentID == dataset ? appearance.string("settings.datasets.current") : ""
+            line = item?.link?.title ?? ""
+            bad = false
+            logo = nil
+            mark = item?.mark
+        case nil:
             title = id
             meta = ""
             line = ""
             bad = false
             logo = nil
         }
-        mark = String(title.prefix(1))
+        self.mark = mark ?? String(title.prefix(1))
     }
 
     @MainActor
     private static func value(of section: SettingsSection, context: SettingsContext, appearance: Appearance) -> String {
         switch section {
         case .appearance: appearance.string(context.state.appearance.key)
-        case .datasets: Format.number(context.areas.ids.reduce(0) { $0 + (context.areas.shelves[$1]?.datasets.count ?? 0) })
+        case .packs: Format.number(context.packs.count)
         case .projectFolder: appearance.string(context.folders.statusKey)
         default: ""
         }

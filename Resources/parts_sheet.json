@@ -15,6 +15,7 @@
   "sectionDetail": "4",
   "projects": ["Küche Altbau", "Bad Dachgeschoss", "Werkstatt Umbau", "Büro Empfang"],
   "projectMeta": "März",
+  "addLabel": "Neues Projekt",
   "fieldLabel": "Stundensatz",
   "fieldSub": "netto, je Stunde",
   "fieldValue": "68 €",

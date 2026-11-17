@@ -8,6 +8,7 @@ import Hub
 import Mail
 import Observation
 import Project
+import Stash
 import Storage
 import SwiftUI
 import UniformTypeIdentifiers
@@ -18,24 +19,43 @@ struct SettingsDetail: View {
     var disconnecting = false
 
     var body: some View {
-        if let info = context.catalog.info(id) {
-            IntegrationCard(context: context, info: info, disconnecting: disconnecting)
-        } else if let section = SettingsSection(rawValue: id) {
-            switch section {
-            case .identity: IdentityCard(context: context)
-            case .appearance: AppearanceCard(state: context.state)
-            case .companyData: CompanyCard(state: context.state)
-            case .companyProjects: ProjectFormCard(form: context.form)
-            case .folders: FoldersCard(context: context)
-            case .templates: TemplatesCard(state: context.state)
-            case .datasets: DatasetsCard(areas: context.areas, state: context.state)
-            case .keyInventory: KeyCard(context: context)
-            case .projectFolder: FolderConnectorCard(folders: context.folders, state: context.state)
-            case .contacts: ContactCard(context: context)
-            case .privacy: PrivacyCard(state: context.state, privacy: context.privacy, conversation: context.conversation)
-            case .system: SystemCard(state: context.state)
-            case .imprint: ImprintCard(state: context.state)
+        switch SettingsEntry(id: id) {
+        case .service(let service):
+            if let info = context.catalog.info(service) {
+                IntegrationCard(context: context, info: info, disconnecting: disconnecting)
             }
+        case .section(let section): card(section)
+        case .area(let area): AreaCard(context: context, id: area)
+        case .dataset(let area, let dataset):
+            if let shelf = context.areas.shelves[area], let item = shelf.datasets.first(where: { $0.id == dataset }) {
+                VStack(spacing: 0) {
+                    DatasetBlock(shelf: shelf, dataset: item, packs: context.packs)
+                }
+            }
+        case nil: EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func card(_ section: SettingsSection) -> some View {
+        switch section {
+        case .identity: IdentityCard(context: context)
+        case .appearance: AppearanceCard(state: context.state)
+        case .companyData: CompanyCard(state: context.state)
+        case .companyProjects: ProjectFormCard(form: context.form)
+        case .packs:
+            VStack(spacing: 0) {
+                PackBlock(packs: context.packs)
+            }
+            .onAppear { for shelf in context.areas.shelves.values { shelf.refreshPacks() } }
+        case .contacts: ContactCard(context: context)
+        case .keyInventory: KeyCard(context: context)
+        case .templates: TemplatesCard(state: context.state)
+        case .projectFolder: FolderConnectorCard(folders: context.folders, state: context.state)
+        case .folders: FoldersCard(context: context)
+        case .privacy: PrivacyCard(state: context.state, privacy: context.privacy, conversation: context.conversation)
+        case .system: SystemCard(state: context.state)
+        case .imprint: ImprintCard(state: context.state)
         }
     }
 }
@@ -162,7 +182,7 @@ struct KeyCard: View {
             ConnectionStatus(state: reading.state.connection, label: appearance.text(reading.state.key))
             if reading.state == .notConnected {
                 TextButton(label: appearance.text("settings.action.connect"), kind: .accent, disabled: flow.busy) {
-                    context.state.open(reading.info.id)
+                    context.state.show(.service(reading.info.id))
                     flow.perform(reading.step, for: reading.info.id)
                 }
             } else if !reading.inlets.isEmpty {

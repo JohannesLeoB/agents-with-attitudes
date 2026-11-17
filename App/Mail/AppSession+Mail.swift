@@ -28,7 +28,7 @@ extension AppSession {
         case .editContact:
             guard let contact = inbox.contact(address) else { return }
             inbox.contacts.editing = contact.id
-            openSettingsCard(SettingsSection.contacts.rawValue)
+            openSettingsCard(.section(.contacts))
         default: break
         }
     }
@@ -56,7 +56,7 @@ extension AppSession {
     }
 
     func openMailCard(of account: Inlet?) {
-        openSettingsCard(account.flatMap { assembly.catalog.info(forProvider: $0.provider)?.id } ?? Self.accountsCard)
+        openSettingsCard(.service(account.flatMap { assembly.catalog.info(forProvider: $0.provider)?.id } ?? Self.accountsCard))
     }
 
     private static let accountsCard = "mailaccounts"
@@ -65,9 +65,8 @@ extension AppSession {
         assembly.roots.current() != nil
     }
 
-    func openSettingsCard(_ id: String) {
-        settings.group = .connections
-        settings.open(id)
+    func openSettingsCard(_ entry: SettingsEntry) {
+        settings.show(entry)
         desk.select("settings")
     }
 }
@@ -243,7 +242,7 @@ enum ProjectFolderList {
         anchor.showMenu([
             .head(id: "head", label: appearance.text(title)),
             note("mail.projectFiles.noRoot", appearance: appearance),
-            .row(MenuItem(id: "chooseRoot", label: appearance.text("mail.projectFiles.chooseRoot")) { session.openSettingsCard("google") }),
+            .row(MenuItem(id: "chooseRoot", label: appearance.text("mail.projectFiles.chooseRoot")) { session.openSettingsCard(.service("google")) }),
         ])
     }
 
