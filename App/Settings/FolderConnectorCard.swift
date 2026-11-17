@@ -26,6 +26,9 @@ struct FolderConnectorCard: View {
                     TextButton(label: appearance.text("projects.folder.forget"), kind: .plain) { folders.forget() }
                 }
             }
+            FieldRow(label: appearance.text("settings.draws.projects"), sub: appearance.text("settings.draws.projects.sub")) {
+                ToggleSwitch(isOn: Binding(get: { state.drawsProjects }, set: { state.setDrawsProjects($0) }), labelKey: "settings.draws.projects")
+            }
             BlockHead(key: "projects.folder.scheme")
             BlockNote(text: appearance.text("projects.folder.scheme.note"))
             FieldRow(label: appearance.text("projects.folder.pattern"), sub: appearance.text("projects.folder.pattern.sub")) {

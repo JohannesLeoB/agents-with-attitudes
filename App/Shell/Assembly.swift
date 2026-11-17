@@ -133,8 +133,12 @@ final class Assembly {
         folders.changed = { [projects] in Task { await projects.reload() } }
         self.folders = folders
         self.projects = projects
-        draws = DrawsState(projects: projects, setup: DrawingSetupStore.load(Bundle.main.url(forResource: "draws_setup", withExtension: "json")),
-                           port: { [folders] in folders.port })
+        let draws = DrawsState(projects: projects, setup: DrawingSetupStore.load(Bundle.main.url(forResource: "draws_setup", withExtension: "json")),
+                               port: { [folders] in folders.port })
+        draws.linksProjects = { [settings] in settings.drawsProjects }
+        draws.recentProjectIDs = { [settings] in settings.drawsRecent }
+        draws.notedProject = { [settings] id in settings.noteDrawsProject(id) }
+        self.draws = draws
         form = ProjectFormState(store: ProjectFormStore(settings: settingStore, preset: Bundle.main.url(forResource: "project_form", withExtension: "json")))
         self.directory = directory
         self.database = database

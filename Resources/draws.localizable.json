@@ -664,6 +664,38 @@
   "draws.mail.subject.bare": {
    "de": "Anfrage Tischler · Variante {1}",
    "en": "Joiner request · Variant {1}"
+  },
+  "draws.project.search": {
+   "de": "Projekt suchen",
+   "en": "Search project"
+  },
+  "draws.project.search.prompt": {
+   "de": "Projekt, Kunde oder Nummer",
+   "en": "Project, customer or number"
+  },
+  "draws.project.search.close": {
+   "de": "Suche schließen",
+   "en": "Close search"
+  },
+  "draws.project.search.none": {
+   "de": "Kein Projekt gefunden",
+   "en": "No project found"
+  },
+  "draws.project.folder": {
+   "de": "Ordner wählen …",
+   "en": "Choose folder …"
+  },
+  "draws.project.folder.unknown": {
+   "de": "Dieser Ordner ist kein Projekt im Projektordner.",
+   "en": "This folder is not a project in the project folder."
+  },
+  "settings.draws.projects": {
+   "de": "Draws mit Projektordnern verbinden",
+   "en": "Connect Draws to project folders"
+  },
+  "settings.draws.projects.sub": {
+   "de": "Aus: Draws arbeitet ohne Projekt. An: In Draws ein Projekt suchen oder seinen Ordner wählen.",
+   "en": "Off: Draws works without a project. On: search a project in Draws or choose its folder."
   }
  }
 }

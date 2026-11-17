@@ -17,6 +17,8 @@ public final class SettingsState {
     public private(set) var destination: StartDestination = .mail
     public private(set) var lockOn = true
     public private(set) var lockDelay: LockDelay = .minutes5
+    public private(set) var drawsProjects = false
+    public private(set) var drawsRecent: [String] = []
     public private(set) var privacy = PrivacyChoices()
     public private(set) var templates: [TemplateFile] = []
     public private(set) var profile = UserProfile()
@@ -71,6 +73,8 @@ public final class SettingsState {
         destination = StartDestination.stored(text(SettingsKey.startDestination))
         lockOn = flag(SettingsKey.lockOn) ?? true
         lockDelay = text(SettingsKey.lockDelay).flatMap(LockDelay.init(rawValue:)) ?? .minutes5
+        drawsProjects = flag(SettingsKey.drawsProjects) ?? false
+        drawsRecent = SettingEngine.decoded(stored[SettingsKey.drawsRecent], as: [String].self) ?? []
         privacy = PrivacyChoices(
             loadImages: flag(SettingsKey.loadImages) ?? false,
             assistantOff: flag(SettingsKey.assistantOff) ?? false,
@@ -143,6 +147,16 @@ public final class SettingsState {
     public func setLockOn(_ value: Bool) {
         lockOn = value
         save(SettingsKey.lockOn, value)
+    }
+
+    public func setDrawsProjects(_ value: Bool) {
+        drawsProjects = value
+        save(SettingsKey.drawsProjects, value)
+    }
+
+    public func noteDrawsProject(_ id: String) {
+        drawsRecent = Array(([id] + drawsRecent.filter { $0 != id }).prefix(Self.drawsRecentLimit))
+        save(SettingsKey.drawsRecent, drawsRecent)
     }
 
     public func setLockDelay(_ value: LockDelay) {
@@ -362,6 +376,7 @@ public final class SettingsState {
     }
 
     private static let saveFailedKey = "settings.failed.unknown"
+    private static let drawsRecentLimit = 5
 }
 
 @MainActor @Observable

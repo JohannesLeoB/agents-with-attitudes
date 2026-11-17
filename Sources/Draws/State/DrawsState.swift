@@ -26,6 +26,11 @@ public final class DrawsState {
     public private(set) var rolePath: String?
     public private(set) var photo: Data?
     public internal(set) var filed: FiledPlan?
+    public var searchingProjects = false
+    public var projectQuery = ""
+    @ObservationIgnored public var linksProjects: @MainActor () -> Bool = { false }
+    @ObservationIgnored public var recentProjectIDs: @MainActor () -> [String] = { [] }
+    @ObservationIgnored public var notedProject: @MainActor (String) -> Void = { _ in }
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
@@ -104,11 +109,33 @@ public final class DrawsState {
     public var filedFile: URL? { filed?.variant == current ? filed?.url : nil }
 
     public func choose(project id: String?) {
+        searchingProjects = false
+        projectQuery = ""
+        if let id { notedProject(id) }
         guard id != projectID else { return }
         projectID = id
         held = id.flatMap { projects.project($0) }
         load()
     }
+
+    public var recentProjects: [Project] { recentProjectIDs().compactMap { projects.project($0) } }
+
+    public var foundProjects: [Project] {
+        let query = projectQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return recentProjects }
+        return Array(ProjectListEngine.filter(projects.projects, query: query, category: .active).prefix(Self.foundLimit))
+    }
+
+    @discardableResult
+    public func choose(folder url: URL) -> Bool {
+        let name = url.standardizedFileURL.lastPathComponent
+        guard let project = projects.projects.first(where: { $0.id == name || $0.id.hasSuffix(FolderSchemeEngine.separator + name) })
+        else { return false }
+        choose(project: project.id)
+        return true
+    }
+
+    static let foundLimit = 8
 
     public func load() {
         loading?.cancel()
