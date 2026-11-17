@@ -1,34 +1,41 @@
-# Bau-Canvas
+# Bögen und Canvases
 
-## Aufbau
+## Bauteilbogen
 
-- Ein Canvas vom Artifact-Typ „Design“. Seiten: Schablonenkasten, dann je Bereich eine Seite.
-- `project/kasten/werte.css`: alle Werte aus `Resources/tokens.json` als CSS-Variablen, Erscheinungen hell, hellgrau, dunkel. Erzeugt, nie von Hand geändert.
-- `project/kasten/bauteile.css`: die Formen. Jede Regel nennt ihre Quelle im Code. Werte nur über Variablen. Werte aus dem Code, die nicht in der Token-Datei stehen, heißen `--sv-*` und stehen auf der Übersicht als Vorschlag.
-- `project/K..-Name.dc.html`: ein Bauteil. Allein geöffnet ist es sein Bogen mit allen Zuständen. Eingesetzt (`<dc-import … drin="{{ja}}">`) ist es eine einzelne Instanz.
-- `project/E-*.dc.html`: Etagen. Sie setzen nur Bauteile ein. Container wie Fenster, Bahn und Karte tragen ihre Kurznummer von Hand.
+- https://claude.ai/artifact/FNX3jdkMzPoRgmma5pndVj
+- Alle Bauteile aus `Sources/Chrome` in jedem Zustand, hell und dunkel, mit Code-Name, Datei und Parametern. Dazu das Raster und `tokens.css`.
+- Seite „Echte Ansichten“: Mail und Einstellungen aus dem Bau, mit Daten im schlimmsten Fall, je Zustand, Breite, Erscheinung und Sprache.
+- Er ist der gültige Stand. Was nicht auf ihm steht, gibt es nicht.
+- Neu erzeugen: Debug bauen (`utils/build_app.sh`), dann `utils/bauteilbogen.sh <app>`. Es schreibt nach .build/bauteilbogen. Veröffentlicht wird eine Kopie im Scratchpad ohne Doctype, in zwei Durchgängen, an denselben Link.
 
-## Gelernt
+## Nachplanung
 
-- Eigenschaften an `dc-import` mit Bindestrich schreiben (`count-ton`). HTML schreibt Attributnamen klein, aus `countTon` würde `countton`.
+- https://claude.ai/artifact/DjF3CgtP9FBvGUu4ZjhnCG
+- Jede Ansicht von alfa_os, aus dem Code erfasst: wozu, Daten, Eingaben, Aktionen, Zustände, was technisch fest ist. Oben je Ansicht die Fragen ans Design.
+- Sie sagt, was eine Ansicht braucht. Wie sie aussieht, sagt der Entwurf.
+
+## Ältere Canvases
+
+- Leit-Canvas („CHEF 2910“) und Bau-Canvas sind Material. Links im README unter alfa_os, Übersicht in specs/entwuerfe.md.
+- Ihre Werte sind alte Kopien von `tokens.css`. Werte nur aus `Resources/tokens.css` nehmen.
+- Formen und Ideen daraus werden am Bauteilbogen gemessen, nicht übernommen.
+
+## Ein Entwurf
+
+- Ein neuer Canvas vom Artifact-Typ „Design“, eine Seite je Gruppe von Ansichten.
+- Er lädt `Resources/tokens.css` und setzt nur Bauteile aus dem Bauteilbogen ein.
+- Ein neues Bauteil steht einzeln, mit allen Zuständen, Token-Namen und fehlenden Tokens.
+- Je Ansicht: leer, lädt und Fehler mit, nicht nur voll. Dazu kurz die Antworten auf die Fragen der Nachplanung.
+
+## Kran
+
+- Chrome-Sitzungen des Bauherrn können Artifacts öffnen und neue anlegen. Aufträge gehen per Issue, Lieferung nach `~/alfa_earth/Eingang/design/`.
+- Was der Kran liefert, ist Material. Es wird am Bauteilbogen geprüft.
+
+## Design-Canvas bauen
+
+- Eigenschaften an `dc-import` mit Bindestrich schreiben (`count-ton`). HTML schreibt Attributnamen klein.
 - Keine Eigenschaft `name` an `dc-import` und keine Eigenschaft `from` an `x-import`. Beide wählen das Bauteil.
-- Keine Liste (`sc-for`, `sc-if`) in `<table>`, `<tr>` oder `<tbody>`. Der Parser schiebt sie aus der Tabelle. Tabellen aus `div` mit `display: table`, Listen darin mit `display: contents`.
+- Keine Liste (`sc-for`, `sc-if`) in `<table>`, `<tr>` oder `<tbody>`. Tabellen aus `div` mit `display: table`, Listen darin mit `display: contents`.
 - Reset-Regeln mit `:where(.alfa)` schreiben, sonst schlagen sie Bauteil-Klassen.
-- Ein eingesetztes Bauteil setzt kein eigenes `.alfa`, damit es Erscheinung und Werte der Etage erbt.
-- Tracking steht in der Token-Datei als Anteil der Schriftgröße, im CSS also in `em`.
-- SwiftUI-Schatten: Unschärfe der Token-Datei ist die CSS-Unschärfe; Kontur-Schichten (Unschärfe 0, Ausdehnung ≠ 0) sind `0 0 0 <spread>`.
-- Das Maßblatt aus „Abzug sichern …“ enthält bisher nur das Fenster. Nachmessen geht erst, wenn benannte Elemente darin stehen.
-
-## Werkzeuge
-
-- `tools/tokens2css.py <tokens.json> <commit> > kasten/werte.css`: Werte übertragen.
-- `tools/bau.py` mit `teile2.py`, `teile3.py`, `etagen.py` und `stash.py`: schreibt alle `.dc.html` und `canvas.json` nach `$CANVAS_ROOT` (Vorgabe `./canvas/project`). `tools/kasten/bauteile.css` dorthin unter `kasten/` legen. Bodies und Varianten stehen von Hand im Skript; das Skript wiederholt nur das Gerüst.
-- `tools/atlas_auszug.py <staende.json> <atlas.json>`: liest Werte und Token-Namen aus mehreren Ständen (JSON, CSS, `.dc.html`), legt Farben nach ΔE zusammen, zählt nach Ständen und baut die Matrix der Kernrollen. `tools/atlas.py` macht daraus die Seite „Atlas“, wenn `ATLAS_JSON` gesetzt ist. Nur technische Dateien einlesen, keine Berichte.
-- Hochgeladene Dateien (Schrift, Logos) stehen im Canvas als `/_blob/<id>`; die IDs stehen in `bau.py`.
-- `tools/vorschau/`: `server.py <projekt>` liefert die Dateien mit Bildtypen aus, `vorschau.html?f=<datei>&p=<props>` rendert eine Datei, `shot.js` fotografiert mit Playwright. Für den lokalen Blick die hochgeladenen Dateien unter `_blob/<id>` ins Projekt legen.
-- Ältere Canvases im Format „omelette“ laufen lokal mit ihrer eigenen `support.js`: Dateien lesen, mit `python3 -m http.server` ausliefern, mit Playwright öffnen. Zustände über die Vorgaben in `data-props` setzen.
-
-## Prüfen
-
-- Der Canvas selbst ist nur im Browser des Bauherrn zu sehen. Für den eigenen Blick die Vorschau unter Werkzeuge.
-- Ein Blick je Runde, dann korrigieren, dann hochladen. Den Unterschied zwischen Nachbau und echter Laufzeit beim Bericht nennen.
+- Der Canvas ist nur im Browser des Bauherrn zu sehen. Für den eigenen Blick lokal rendern; den Unterschied zur echten Laufzeit im Bericht nennen.
