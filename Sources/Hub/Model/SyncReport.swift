@@ -11,7 +11,7 @@ public struct SyncReport: Equatable, Sendable {
     public var capability: Capability
     public var result: Result
 
-    init(inlet: Inlet.ID, capability: Capability, result: Result) {
+    public init(inlet: Inlet.ID, capability: Capability, result: Result) {
         self.inlet = inlet
         self.capability = capability
         self.result = result

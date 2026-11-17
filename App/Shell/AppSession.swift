@@ -30,16 +30,17 @@ final class AppSession {
     let lock: LockState
     let shield: WindowShield
     let redo = RedoWatch()
-    let releaseNotes = ReleaseNoteState(store: ReleaseNoteStore())
+    let releaseNotes: ReleaseNoteState
     @ObservationIgnored private var shelved: Set<Inlet.ID> = []
 
-    init(assembly: Assembly, directory: AppDirectory) {
+    init(assembly: Assembly, directory: AppDirectory, defaults: UserDefaults = .standard) {
         self.assembly = assembly
         bundled = directory
+        releaseNotes = ReleaseNoteState(store: ReleaseNoteStore(defaults: defaults))
         let areas = AreaBoard(store: AreaStore(folder: assembly.directory), diy: assembly.stash)
         areas.configure = { [assembly] shelf in Self.equip(shelf, assembly: assembly) }
         self.areas = areas
-        let store = ShellStore()
+        let store = ShellStore(defaults: defaults)
         let measure = Measure()
         let desk = DeskState(
             directory: areas.directory(directory), measure: measure, window: measure.windowMin, snapshot: store.load(),
