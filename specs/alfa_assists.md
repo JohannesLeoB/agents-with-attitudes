@@ -38,6 +38,11 @@ Ohne Assistent hätte der Nutzer die Werte im Browser gesucht und Feld für Feld
 
 Steht in einer Mail eine Signatur mit Name, Firma, Adresse, Telefon oder Webseite und gibt es den Absender in keiner Kontaktquelle, legt der Assistent ihn als Kontakt an: aus den Angaben der Signatur, in der Kontaktquelle über ihren Stecker (etwa Google Kontakte). Gibt es ihn schon, ergänzt er nur, was fehlt. Jede Angabe trägt ihre [Herkunft](herkunft.md): aus der Signatur der Mail vom Datum.
 
+Auslösen auf drei Wegen:
+- Rechtsklick auf eine Mail: „Kontakt aus Signatur“.
+- Im Chat: „Such mir aus dieser Mail oder den letzten fünf Mails die Kontakte raus.“
+- Der Assistent gleicht dabei mit den Kontaktquellen ab und zeigt, was neu ist und was er ergänzen würde, bevor er schreibt.
+
 ## Offen
 
 - Wort und Code-Name: Zeile im Glossar und Name des Werkzeugs im Assistenten.
