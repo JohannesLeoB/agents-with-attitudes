@@ -73,6 +73,7 @@ final class AppState {
     var workspace: Workspace = .items(.all)
     var selectedPosition: Int?
     var open: [Int] = []
+    var pinned: Set<Int> = []
     var search = ""
     var picked: [Int] = []
     var openCategories: Set<String> = []
@@ -121,12 +122,25 @@ final class AppState {
         if selectedPosition != position { isEditing = false }
         selectedPosition = position
         guard let position else { return }
+        open.removeAll { $0 == position || !pinned.contains($0) }
+        open.append(position)
+    }
+
+    func bring(_ position: Int) {
+        guard open.contains(position) else { return select(position) }
+        if selectedPosition != position { isEditing = false }
+        selectedPosition = position
         open.removeAll { $0 == position }
         open.append(position)
     }
 
+    func pin(_ position: Int) {
+        pinned.insert(position)
+    }
+
     func close(_ position: Int) {
         open.removeAll { $0 == position }
+        pinned.remove(position)
         if selectedPosition == position {
             isEditing = false
             selectedPosition = open.last

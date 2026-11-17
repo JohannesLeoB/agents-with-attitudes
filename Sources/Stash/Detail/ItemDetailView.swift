@@ -28,7 +28,7 @@ struct ItemDetailView: View {
             head
             CardStack(order: stack.map(\.position), overviewOpen: false) { position, depth in
                 if let card = stack.first(where: { $0.position == position }) {
-                    CardFace(depth: depth, lacquered: true, last: depth == stack.count - 1, bring: { app.select(position) }) { ink in
+                    CardFace(depth: depth, lacquered: true, last: depth == stack.count - 1, bring: { app.bring(position) }) { ink in
                         cardHead(card, depth: depth, ink: ink)
                     } content: {
                         content
@@ -88,6 +88,9 @@ struct ItemDetailView: View {
                 .lineLimit(1)
                 .opacity(CardStackEngine.metaOpacity(depth: depth))
         } trailing: {
+            if !app.pinned.contains(card.position) {
+                CardHeadButton(help: appearance.string("card.pin"), glyph: .pin, ink: ink) { app.pin(card.position) }
+            }
             CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, fills: false) { app.close(card.position) }
         }
     }

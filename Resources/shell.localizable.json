@@ -293,6 +293,10 @@
    "de": "Schließen",
    "en": "Close"
   },
+  "card.pin": {
+   "de": "Anheften · bleibt im Stapel",
+   "en": "Pin · stays in the stack"
+  },
   "confirm.no": {
    "de": "Nein",
    "en": "No"
