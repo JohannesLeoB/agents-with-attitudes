@@ -74,6 +74,7 @@ final class AppSession {
         releaseNotes.launch()
         search.quick = { [weak self] in self?.quickFind($0) ?? [] }
         search.slow = { [weak self] text in await self?.slowFind(text) ?? [] }
+        assembly.projects.cartLine = { [weak self] item in self?.cartLine(item) }
     }
 
     static func live() throws -> AppSession {

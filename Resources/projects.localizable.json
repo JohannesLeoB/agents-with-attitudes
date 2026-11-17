@@ -736,6 +736,14 @@
   "projects.action.backToStack": {
    "de": "Zurück zum Stapel",
    "en": "Back to the stack"
+  },
+  "projects.cart": {
+   "de": "Warenkorb",
+   "en": "Cart"
+  },
+  "projects.cart.unknown": {
+   "de": "{1}× #{2} · Stash nicht gefunden",
+   "en": "{1}× #{2} · Stash not found"
   }
  }
 }

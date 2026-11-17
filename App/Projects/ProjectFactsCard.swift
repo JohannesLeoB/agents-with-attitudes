@@ -36,6 +36,7 @@ struct ProjectFactsCard: View {
                     if projects.editing { editBlock(section, fields) } else { block(section, fields) }
                 }
             }
+            if !facts.cart.isEmpty { cart(facts.cart) }
         }
         .onChange(of: projects.editing, initial: true) { _, on in if on { fill() } }
     }
@@ -112,6 +113,22 @@ struct ProjectFactsCard: View {
         if !empty.isEmpty {
             BlockNote(text: Text(verbatim: appearance.format("projects.fields.empty", empty.map(name).joined(separator: ", "))))
         }
+    }
+
+    @ViewBuilder
+    private func cart(_ items: [CartItem]) -> some View {
+        SectionHead(text: appearance.text("projects.cart"), detail: Text(verbatim: Format.number(items.count)))
+            .padding(.horizontal, Raster.listInset)
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                if let line = projects.cartLine(item) {
+                    LinkLine(glyph: .tag, title: line.title, meta: line.meta, action: line.open)
+                } else {
+                    LinkLine(glyph: .tag, title: appearance.format("projects.cart.unknown", Format.number(item.quantity), String(item.position)))
+                }
+            }
+        }
+        .padding(.horizontal, Raster.listInset)
     }
 
     private func pill(_ current: String, among values: [String], set: @escaping (String) -> Void) -> some View {

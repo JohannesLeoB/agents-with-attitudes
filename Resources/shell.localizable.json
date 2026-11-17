@@ -1089,6 +1089,22 @@
    "de": "{1} ausgewählt",
    "en": "{1} selected"
   },
+  "stash.picked.less": {
+   "de": "−1",
+   "en": "−1"
+  },
+  "stash.picked.more": {
+   "de": "+1",
+   "en": "+1"
+  },
+  "stash.picked.lessDone": {
+   "de": "{1} Artikel um 1 weniger gebucht",
+   "en": "{1} items booked down by 1"
+  },
+  "stash.picked.moreDone": {
+   "de": "{1} Artikel um 1 mehr gebucht",
+   "en": "{1} items booked up by 1"
+  },
   "stash.picked.basket": {
    "de": "In Korb",
    "en": "Into basket"
