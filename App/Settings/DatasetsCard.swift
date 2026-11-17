@@ -77,12 +77,12 @@ struct AreaSection: View {
             ForEach(shelf.datasets) { dataset in
                 DatasetBlock(shelf: shelf, dataset: dataset, packs: packs)
             }
-            HStack {
-                Spacer(minLength: 0)
-                TextButton(label: appearance.text("settings.datasets.fromAirtable"), kind: .neutral) { airtable = true }
-                TextButton(label: appearance.text("settings.datasets.fromSource"), kind: .neutral) { sourceURLs = SourceSetupView.pick() }
-                TextButton(label: appearance.text("settings.datasets.add"), kind: .neutral) { shelf.create() }
-            }
+            FoldingActions(actions: [
+                FoldingAction(id: "add", label: appearance.text("settings.datasets.add")) { shelf.create() },
+                FoldingAction(id: "airtable", label: appearance.text("settings.datasets.fromAirtable")) { airtable = true },
+                FoldingAction(id: "source", label: appearance.text("settings.datasets.fromSource")) { sourceURLs = SourceSetupView.pick() },
+            ], moreHelp: appearance.string("settings.action.more"))
+            .frame(maxWidth: .infinity, alignment: .trailing)
             .sheet(isPresented: Binding(get: { sourceURLs != nil }, set: { if !$0 { sourceURLs = nil } })) {
                 SourceSetupView(shelf: shelf, urls: sourceURLs ?? []) { sourceURLs = nil }
             }

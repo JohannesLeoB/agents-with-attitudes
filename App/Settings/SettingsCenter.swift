@@ -97,7 +97,7 @@ struct SettingsCenter: View {
     private func tiles(_ groups: [EntryGroup]) -> some View {
         let shown = groups.map { group in
             OverviewGroup(id: group.id, label: group.label, entries: group.faces.map { face in
-                OverviewEntry(id: face.id, mark: .text(face.mark), headline: Text(verbatim: face.title), meta: Text(verbatim: face.meta),
+                OverviewEntry(id: face.id, mark: .text(face.mark), headline: Text(verbatim: face.title), meta: face.meta.isEmpty ? nil : Text(verbatim: face.meta),
                               highlighted: face.bad, body: face.line, preview: "", current: state.front == face.id) {
                     state.open(face.id)
                 }

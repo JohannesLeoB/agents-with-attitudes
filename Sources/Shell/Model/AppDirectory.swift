@@ -17,7 +17,7 @@ public struct AppDirectory: Sendable, Decodable, Equatable {
         self.groups = groups
     }
 
-    var apps: [AppEntry] { groups.flatMap(\.apps) }
+    public var apps: [AppEntry] { groups.flatMap(\.apps) }
 
     var first: AppEntry? { apps.first }
 
