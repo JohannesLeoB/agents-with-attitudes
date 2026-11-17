@@ -329,6 +329,38 @@
    "de": "Detail",
    "en": "Detail"
   },
+  "stash.area.fromKassette": {
+   "de": "Neuer Bereich aus Kassette …",
+   "en": "New area from cassette …"
+  },
+  "stash.area.fromKassette.title": {
+   "de": "Neuer Bereich aus Kassette",
+   "en": "New area from cassette"
+  },
+  "stash.area.head": {
+   "de": "Bereich",
+   "en": "Area"
+  },
+  "stash.area.name": {
+   "de": "Name des Bereichs",
+   "en": "Area name"
+  },
+  "stash.area.new": {
+   "de": "Neuer Bereich",
+   "en": "New area"
+  },
+  "stash.area.newTitle": {
+   "de": "Stash {1}",
+   "en": "Stash {1}"
+  },
+  "stash.area.remove": {
+   "de": "Bereich entfernen",
+   "en": "Remove area"
+  },
+  "stash.area.remove.question": {
+   "de": "Bereich entfernen? Sein Ordner wandert beim nächsten Start nach „Entfernt“.",
+   "en": "Remove area? Its folder moves to “Entfernt” on the next start."
+  },
   "stash.deck.fromSource": {
    "de": "Neuer Datensatz aus Quelle …",
    "en": "New dataset from source …"
@@ -352,6 +384,10 @@
   "stash.deck.show": {
    "de": "Datensätze zeigen",
    "en": "Show datasets"
+  },
+  "stash.deck.showWaiting": {
+   "de": "Datensätze zeigen · zu prüfen in {1}",
+   "en": "Show datasets · to check in {1}"
   }
  }
 }

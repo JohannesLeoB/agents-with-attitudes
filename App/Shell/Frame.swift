@@ -77,8 +77,12 @@ struct Frame: View {
         .onChange(of: shut) { _, now in if now { desk.close() } }
         .onExitCommand { desk.close() }
         .focusedSceneValue(\.openArea, desk.currentID)
-        .onChange(of: desk.currentID, initial: true) { measureLabel(appearance) }
+        .onChange(of: desk.currentID, initial: true) {
+            measureLabel(appearance)
+            session.areaShown()
+        }
         .onChange(of: locale) { measureLabel(appearance) }
+        .onChange(of: desk.current?.title) { measureLabel(appearance) }
         .onChange(of: session.stackReport, initial: true) { _, report in desk.stack(empty: report, still: appearance.still) }
         .onChange(of: session.panes.mapValues(\.opened)) { old, new in
             for (id, count) in new where old[id] != count { desk.reveal(.trailing, in: id) }
@@ -96,7 +100,7 @@ struct Frame: View {
     nonisolated static let space = "shell"
 
     private func measureLabel(_ appearance: Appearance) {
-        desk.labelWidth = Typeface.width(appearance.string(desk.current?.titleKey ?? ""), size: Tokens.TextSize.body, weight: Tokens.Weight.medium)
+        desk.labelWidth = Typeface.width(desk.current?.label(appearance.string) ?? "", size: Tokens.TextSize.body, weight: Tokens.Weight.medium)
     }
 
     private func laneAnimation(_ appearance: Appearance) -> Animation? {

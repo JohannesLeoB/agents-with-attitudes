@@ -7,8 +7,12 @@ import SwiftUI
 
 struct DatasetDeck: View {
     let shelf: StashShelf
+    let areas: AreaBoard
     @Environment(\.appearance) private var appearance
+    @Environment(\.desk) private var desk
     @State private var sourceURLs: [URL]?
+    @State private var kassetteURLs: [URL]?
+    @State private var made: String?
 
     var body: some View {
         CardDeck(entries: shelf.others.map(entry), help: help, menu: { _ in menu }, pick: { shelf.choose($0.id) }) { named in
@@ -19,20 +23,44 @@ struct DatasetDeck: View {
         .sheet(isPresented: Binding(get: { sourceURLs != nil }, set: { if !$0 { sourceURLs = nil } })) {
             SourceSetupView(shelf: shelf, urls: sourceURLs ?? []) { sourceURLs = nil }
         }
+        .sheet(isPresented: Binding(get: { kassetteURLs != nil }, set: { if !$0 { kassetteURLs = nil } })) {
+            SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: kassetteURLs ?? [], commit: { inventory, table, mapping, name in
+                let created = areas.create(from: inventory, table: table, mapping: mapping, name: name)
+                made = created?.id
+                return created?.result
+            }, close: {
+                kassetteURLs = nil
+                if let made { desk?.select(made) }
+                made = nil
+            })
+        }
     }
 
     private var menu: [MenuEntry] {
         [.row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) { shelf.create() }),
-         .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.deck.fromSource")) { sourceURLs = SourceSetupView.pick() })]
+         .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.deck.fromSource")) { sourceURLs = SourceSetupView.pick() }),
+         .separator(id: "area.separator"),
+         .row(MenuItem(id: "area.new", label: appearance.text("stash.area.new")) { createArea() }),
+         .row(MenuItem(id: "area.fromKassette", label: appearance.text("stash.area.fromKassette")) {
+             kassetteURLs = SourceSetupView.pick(folder: "Kassetten", title: appearance.string("stash.area.fromKassette.title"))
+         })]
+    }
+
+    private func createArea() {
+        guard let id = areas.create(title: areas.freeTitle(appearance.string("stash.area.newTitle"))) else { return }
+        desk?.select(id)
     }
 
     private func entry(_ dataset: StashDataset) -> DeckEntry {
-        DeckEntry(id: dataset.id, mark: dataset.mark, name: dataset.name, help: dataset.name, alert: false, alertHint: "",
-                  menuTitle: appearance.string("stash.deck.menu"))
+        let alert = shelf.alerting(dataset.id)
+        return DeckEntry(id: dataset.id, mark: dataset.mark, name: dataset.name, help: dataset.name, alert: alert,
+                         alertHint: alert ? shelf.hint(dataset.id) ?? "" : "", menuTitle: appearance.string("stash.deck.menu"))
     }
 
     private func help(_ open: Bool, _ waiting: [DeckEntry]) -> String {
-        appearance.string(open ? "stash.deck.hide" : "stash.deck.show")
+        if open { return appearance.string("stash.deck.hide") }
+        if waiting.isEmpty { return appearance.string("stash.deck.show") }
+        return appearance.format("stash.deck.showWaiting", ListFormatter.localizedString(byJoining: waiting.map(\.name)))
     }
 }
 
