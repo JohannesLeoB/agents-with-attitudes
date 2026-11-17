@@ -33,7 +33,7 @@ final class Assembly {
     let database: SQLiteStore
     let settingStore: SettingStore
     let settings: SettingsState
-    let keychain: KeychainStore
+    let keychain: any KeychainPort
     let catalog: IntegrationCatalogStore
     let connections: Connections
     let inbox: InboxState
@@ -51,7 +51,23 @@ final class Assembly {
     let form: ProjectFormState
     let draws: DrawsState
 
-    init(openBrowser: @escaping @Sendable (URL) async -> Bool) throws {
+    struct Seed {
+        let directory: URL
+        let database: SQLiteStore
+        let settingStore: SettingStore
+        let settings: SettingsState
+        let keychain: any KeychainPort
+        let connections: Connections
+        let inbox: InboxState
+        let events: Broadcast<MailboxEvent>
+        let receipts: ReceiptStore
+        let stash: StashShelf?
+        let roots: DriveRootStore
+        let http: URLSession
+        let models: ServerModels
+    }
+
+    convenience init(openBrowser: @escaping @Sendable (URL) async -> Bool) throws {
         let directory = DatabaseStore.directory()
         let database = try DatabaseStore.open(in: directory)
         let defaults = UserDefaults.standard
@@ -66,11 +82,9 @@ final class Assembly {
         let catalog = IntegrationCatalogStore.standard
         let http = URLSession.shared
         let models = ServerModels(http: http)
-        let person = Self.localPerson
         let roots = DriveRootStore(settings: settingStore, configured: DriveConfigStore.load(in: directory).projectsRoot)
-        self.roots = roots
         let configuration = Configuration(
-            person: person, company: CompanySetup(),
+            person: Self.localPerson, company: CompanySetup(),
             providers: Self.providers(directory: directory, catalog: catalog, http: http, models: models,
                                       roots: roots,
                                       database: database,
@@ -94,16 +108,28 @@ final class Assembly {
         let inbox = InboxState(mailbox: mailbox, outbox: outbox, contacts: ContactState(book: ContactStore(defaults: defaults)),
                                directory: ContactSourceState(settings: settingStore),
                                signatures: { [settings] inlet in settings.signature(inlet) },
-                               quoteTexts: {
-                                   let appearance = Appearance(dark: false, still: true)
-                                   return QuoteTexts(dated: appearance.string("mail.compose.quote.dated"),
-                                                     undated: appearance.string("mail.compose.quote.undated"), locale: appearance.locale)
-                               },
+                               quoteTexts: Self.quoteTexts,
                                holdChoice: { [settings] in .seconds(settings.undoSend.seconds) },
                                unsubscribePost: UnsubscribeClient.post)
 
         let receipts = ReceiptStore(database: database)
         try receipts.adopt(legacy: defaults)
+        try self.init(Seed(directory: directory, database: database, settingStore: settingStore, settings: settings, keychain: keychain,
+                           connections: connections, inbox: inbox, events: events, receipts: receipts, stash: try? StashShelf(),
+                           roots: roots, http: http, models: models))
+    }
+
+    init(_ seed: Seed) throws {
+        let database = seed.database
+        let directory = seed.directory
+        let settingStore = seed.settingStore
+        let settings = seed.settings
+        let connections = seed.connections
+        let keychain = seed.keychain
+        let http = seed.http
+        let person = Self.localPerson
+        let receipts = seed.receipts
+        roots = seed.roots
         let stored = try settingStore.value(Self.workshopFactorsKey, as: [String: Double].self)
         let workshop = WorkshopFactors(stored ?? [:])
         if stored == nil { try settingStore.store(workshop.values, forKey: Self.workshopFactorsKey) }
@@ -113,8 +139,8 @@ final class Assembly {
         let attachments = AttachmentStore(root: directory.appendingPathComponent(Self.attachmentsFolder, isDirectory: true))
         let usageStore = ClaudeUsageStore(database: database)
         let claudeKeys = ClaudeKeyStore(credential: credential)
-        let claude = ClaudeClient(keys: claudeKeys, http: http, attachments: attachments, usage: usageStore, models: models)
-        let stash = try? StashShelf()
+        let claude = ClaudeClient(keys: claudeKeys, http: http, attachments: attachments, usage: usageStore, models: seed.models)
+        let stash = seed.stash
         self.stash = stash
         let packs = stash.map { StashPackAdapter(fallback: $0) }
         let stock = stash.map { StashStockAdapter(fallback: $0) }
@@ -141,10 +167,10 @@ final class Assembly {
         self.settingStore = settingStore
         self.settings = settings
         self.keychain = keychain
-        self.catalog = catalog
+        catalog = IntegrationCatalogStore.standard
         self.connections = connections
-        self.inbox = inbox
-        self.mailEvents = events
+        inbox = seed.inbox
+        mailEvents = seed.events
         self.receipts = receipts
         self.chatStore = chatStore
         let privacyStore = PrivacyStore(database: database)
@@ -156,8 +182,14 @@ final class Assembly {
         self.conversationEngine = conversationEngine
         conversation = ChatState(chat: chatStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
                                  usage: UsageState(store: usageStore), stock: stock,
-                                 models: ModelChoiceState(port: models, keys: claudeKeys), packs: packs)
+                                 models: ModelChoiceState(port: seed.models, keys: claudeKeys), packs: packs)
         refreshContacts()
+    }
+
+    static func quoteTexts() -> QuoteTexts {
+        let appearance = Appearance(dark: false, still: true)
+        return QuoteTexts(dated: appearance.string("mail.compose.quote.dated"),
+                          undated: appearance.string("mail.compose.quote.undated"), locale: appearance.locale)
     }
 
     func reshelve() {

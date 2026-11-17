@@ -445,7 +445,7 @@ public struct OutboxItem: Identifiable, Equatable, Sendable {
                   state: .waiting, attempts: 0)
     }
 
-    init(id: UUID, inlet: Inlet.ID, draft: Draft, messageID: String, draftID: String?, mirrorID: String? = nil,
+    public init(id: UUID, inlet: Inlet.ID, draft: Draft, messageID: String, draftID: String?, mirrorID: String? = nil,
          state: OutboxState, attempts: Int) {
         self.id = id
         self.inlet = inlet
