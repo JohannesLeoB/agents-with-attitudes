@@ -194,6 +194,7 @@ public enum Tokens {
         public static let segmentDrawerHandleHeight = 2.0
         public static let segmentDrawerHandleTop = 10.0
         public static let segmentStroke = 1.5
+        public static let isoFigureStroke = 1.0
         public static let elevationMinWidth = 260.0
         public static let elevationMaxWidth = 760.0
         public static let segmentFieldWidth = 460.0

@@ -6,6 +6,7 @@ import SwiftUI
 public struct PictureTile: View {
     @Environment(\.appearance) private var appearance
     let image: NSImage?
+    let figure: AnyView?
     let path: IconPath
     let title: Text
     let meta: Text?
@@ -18,8 +19,18 @@ public struct PictureTile: View {
         self.init(image: image, path: glyph.path, title: title, meta: meta, badge: badge, selected: selected, faint: faint)
     }
 
+    public init<Figure: View>(figure: Figure, title: Text, meta: Text? = nil, badge: Text? = nil, selected: Bool = false, faint: Bool = false) {
+        self.init(image: nil, figure: AnyView(figure), path: Icon.configurator.path, title: title, meta: meta, badge: badge, selected: selected,
+                  faint: faint)
+    }
+
     public init(image: NSImage?, path: IconPath, title: Text, meta: Text? = nil, badge: Text? = nil, selected: Bool = false, faint: Bool = false) {
+        self.init(image: image, figure: nil, path: path, title: title, meta: meta, badge: badge, selected: selected, faint: faint)
+    }
+
+    private init(image: NSImage?, figure: AnyView?, path: IconPath, title: Text, meta: Text?, badge: Text?, selected: Bool, faint: Bool) {
         self.image = image
+        self.figure = figure
         self.path = path
         self.title = title
         self.meta = meta
@@ -36,7 +47,9 @@ public struct PictureTile: View {
                 .aspectRatio(CGFloat(Tokens.Ratio.imageTile), contentMode: .fit)
                 .frame(maxWidth: .infinity)
                 .overlay {
-                    if let image {
+                    if let figure {
+                        figure.padding(CGFloat(Tokens.Spacing.step8))
+                    } else if let image {
                         Image(nsImage: image)
                             .resizable()
                             .scaledToFit()
