@@ -24,6 +24,15 @@ extension InboxState {
         return add(inlet: inlet, Draft(subject: subject, body: body), signing: true)
     }
 
+    public func storeDraft(_ draft: Draft) async -> String? {
+        guard let inlet = selectedInlet ?? accounts.first?.id else { return nil }
+        let id = add(inlet: inlet, draft, signing: true)
+        await save(id)
+        let stored = if case .saved = self.draft(id)?.state { true } else { false }
+        await closeDraft(id)
+        return stored ? accounts.first { $0.id == inlet }?.account : nil
+    }
+
     static func blank(_ draft: Draft) -> Bool {
         (draft.to ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && draft.subject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
