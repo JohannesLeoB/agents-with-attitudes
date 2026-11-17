@@ -510,8 +510,6 @@ struct AccountBlock: View {
     private var flow: AccountFlow { context.flow }
 
     var body: some View {
-        BlockHead(key: "settings.mail.compose")
-        undoSend
         BlockHead(key: "settings.accounts.head")
         if let offer = flow.form, info.providers.contains(offer.provider) {
             AddEditor(flow: flow, offers: reading.offers, offer: offer, added: { context.state.notify("settings.toast.accountAdded") })
@@ -522,20 +520,12 @@ struct AccountBlock: View {
         } else {
             ForEach(reading.inlets) { inlet in
                 FieldRow(label: inlet.account.isEmpty ? appearance.text(inlet.title) : Text(verbatim: inlet.account),
-                            sub: inlet.account.isEmpty ? nil : appearance.text(inlet.title),
-                            line: !Self.hasMailbox(inlet)) {
+                            sub: inlet.account.isEmpty ? nil : appearance.text(inlet.title)) {
                     ConnectionStatus(state: LinkState(inlet.state).connection, label: appearance.text(LinkState(inlet.state).key))
                     TextButton(label: appearance.text("text.settings.action.check"), kind: .plain, disabled: flow.busy) {
                         flow.claim(info.id)
                         Task { await flow.probe(inlet.id) }
                     }
-                }
-                if Self.hasMailbox(inlet) {
-                    MailboxNameRow(state: context.state, inlet: inlet)
-                    MailboxDisplayRow(state: context.state, inlet: inlet)
-                    MailboxImagesRow(state: context.state, inlet: inlet)
-                    MailboxServerCopyRow(state: context.state, inbox: context.inbox, inlet: inlet)
-                    SignatureBlock(state: context.state, inlet: inlet)
                 }
                 FieldRow(label: appearance.text("settings.account.remove")) {
                     ConfirmPill(
@@ -561,10 +551,6 @@ struct AccountBlock: View {
         }
     }
 
-    static func hasMailbox(_ inlet: Inlet) -> Bool {
-        inlet.capabilities.contains(.mail)
-    }
-
     static func waiting(_ inlets: [Inlet.ID], context: SettingsContext, appearance: Appearance) -> String? {
         let count = inlets.reduce(0) { $0 + context.inbox.unsent($1) }
         let local = inlets.contains(where: context.inbox.inboxOnly) ? appearance.string("settings.disconnect.local") : nil
@@ -572,25 +558,6 @@ struct AccountBlock: View {
             : appearance.format("settings.disconnect.waiting.other", Format.number(count))
         let text = [local, unsent].compactMap { $0 }.joined(separator: " ")
         return text.isEmpty ? nil : text
-    }
-
-    private var undoSend: some View {
-        let current = context.state.undoSend
-        return FieldRow(label: appearance.text("settings.mail.undoSend")) {
-            ChoiceButton(label: Text(verbatim: label(current))) {
-                UndoSend.allCases.map { option in
-                    .row(MenuItem(id: option.rawValue, label: Text(verbatim: label(option)),
-                                  check: option == current ? appearance.text(SettingsKeys.menuCheck) : nil) {
-                        context.state.setUndoSend(option)
-                    })
-                }
-            }
-        }
-    }
-
-    private func label(_ option: UndoSend) -> String {
-        guard option != .off else { return appearance.string("settings.mail.undoOff") }
-        return appearance.format("settings.mail.undoSeconds", String(option.seconds))
     }
 
     private func addAccount(kind: TextButtonKind) -> some View {

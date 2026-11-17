@@ -35,14 +35,6 @@ struct IntegrationCard: View {
             notices(reading)
             if disconnecting { disconnectNotice(reading) }
             if info.listsAccounts { AccountBlock(context: context, info: info, reading: reading) }
-            if reading.state != .notConnected, !info.listsAccounts {
-                ForEach(reading.inlets.filter(AccountBlock.hasMailbox)) { inlet in
-                    MailboxImagesRow(state: context.state, inlet: inlet)
-                }
-            }
-            if reading.state != .notConnected {
-                MailStoreBlock(context: context, inlets: reading.inlets.filter(AccountBlock.hasMailbox))
-            }
             FieldRow(label: appearance.text("settings.row.access")) {
                 SettingsValue(text: Text(verbatim: access))
             }
@@ -64,14 +56,6 @@ struct IntegrationCard: View {
                 UsageBlock(usage: usage)
             }
             if reading.state != .notConnected {
-                if !info.listsAccounts {
-                    ForEach(reading.inlets.filter(AccountBlock.hasMailbox)) { inlet in
-                        MailboxNameRow(state: context.state, inlet: inlet)
-                        MailboxDisplayRow(state: context.state, inlet: inlet)
-                        MailboxServerCopyRow(state: context.state, inbox: context.inbox, inlet: inlet)
-                        SignatureBlock(state: context.state, inlet: inlet)
-                    }
-                }
                 areas(reading)
                 ForEach(info.extras, id: \.id) { extra in
                     extraRows(extra, reading)

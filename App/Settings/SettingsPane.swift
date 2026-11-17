@@ -40,15 +40,15 @@ struct SettingsPane: Pane {
 }
 
 extension SettingsPane {
-    static func make(assembly: Assembly, desk: DeskState, areas: AreaBoard) -> SettingsPane {
+    static func make(assembly: Assembly, desk: DeskState, areas: AreaBoard, lock: LockState) -> SettingsPane {
         let inbox = assembly.inbox
         let flow = AccountFlow(setup: assembly.connections.setup, added: { await inbox.selectAccount($0) })
         return SettingsPane(context: SettingsContext(
             state: assembly.settings, catalog: assembly.catalog, setup: assembly.connections.setup, rules: assembly.connections.rules,
             keychain: assembly.keychain, flow: flow, privacy: AssistantPrivacy(store: assembly.privacyStore), inbox: inbox, desk: desk,
             conversation: assembly.conversation, center: CenterChoice(), access: assembly.connections.access,
-            roots: assembly.roots, areas: areas, folders: assembly.folders, form: assembly.form,
-            clearCache: { assembly.reshelve() }))
+            roots: assembly.roots, areas: areas, folders: assembly.folders, form: assembly.form, lock: lock,
+            account: AccountActions(), clearCache: { assembly.reshelve() }))
     }
 }
 
@@ -153,6 +153,8 @@ struct SettingsContext {
     let areas: AreaBoard
     let folders: FolderConnectorState
     let form: ProjectFormState
+    let lock: LockState
+    let account: AccountActions
     let clearCache: () -> Void
 
     var readings: [IntegrationReading] { IntegrationReadEngine.readAll(catalog, setup: setup, rules: rules) }
@@ -166,6 +168,10 @@ struct SettingsContext {
         case .dataset(let area, let dataset):
             guard let shelf = areas.shelves[area] else { return areas.ids.first.map(SettingsEntry.area) }
             return shelf.datasets.contains { $0.id == dataset } ? nil : shelf.datasets.first.map { .dataset(area: area, dataset: $0.id) }
+        case .mailbox(let inlet):
+            return mailbox(inlet, readings) == nil ? .section(.allMailboxes) : nil
+        case .pack(let pack):
+            return packs.contains { $0.id == pack } ? nil : .section(.companyData)
         default:
             return nil
         }
@@ -185,16 +191,42 @@ struct SettingsContext {
     }
 
     func entryIDs(of group: SettingsGroup, _ readings: [IntegrationReading]) -> [String] {
+        blocks(of: group, readings).flatMap(\.ids)
+    }
+
+    func blocks(of group: SettingsGroup, _ readings: [IntegrationReading]) -> [SettingsBlock] {
+        let sections = group.sections.filter { $0 != .lock || lock.available }.map(\.rawValue)
         switch group {
         case .connections:
-            readings.map { SettingsEntry.service($0.info.id).id } + [SettingsSection.contacts.rawValue, SettingsSection.keyInventory.rawValue]
+            return [SettingsBlock(id: "integrations", ids: readings.map { SettingsEntry.service($0.info.id).id } + [SettingsSection.contacts.rawValue]),
+                    SettingsBlock(id: "keys", labelKey: "settings.tiles.keys", ids: [SettingsSection.keyInventory.rawValue])]
+        case .company:
+            let rows = packs.map { SettingsEntry.pack($0.id).id }
+            return [SettingsBlock(id: "company", ids: sections)]
+                + (rows.isEmpty ? [] : [SettingsBlock(id: "packs", labelKey: "settings.packs.head", detailKey: "settings.packs.detail", ids: rows)])
+        case .mail:
+            return [SettingsBlock(id: "mail", ids: sections),
+                    SettingsBlock(id: "mailboxes", labelKey: "settings.mailboxes.head", ids: mailboxes(readings).map { SettingsEntry.mailbox($0.id).id })]
         case .areas:
-            areas.ids.map { SettingsEntry.area($0).id }
+            return [SettingsBlock(id: "areas", ids: areas.ids.map { SettingsEntry.area($0).id })]
         case .stashArea(let area):
-            (areas.shelves[area]?.datasets ?? []).map { SettingsEntry.dataset(area: area, dataset: $0.id).id }
+            return [SettingsBlock(id: group.id, ids: (areas.shelves[area]?.datasets ?? []).map { SettingsEntry.dataset(area: area, dataset: $0.id).id })]
         default:
-            group.sections.map(\.rawValue)
+            return [SettingsBlock(id: group.id, ids: sections)]
         }
+    }
+
+    func mailboxes(_ readings: [IntegrationReading]) -> [Inlet] {
+        var seen = Set<Inlet.ID>()
+        return readings.flatMap(\.inlets).filter { $0.capabilities.contains(.mail) && seen.insert($0.id).inserted }
+    }
+
+    func mailbox(_ id: Inlet.ID, _ readings: [IntegrationReading]) -> Inlet? {
+        mailboxes(readings).first { $0.id == id }
+    }
+
+    var mailAccounts: IntegrationReading? {
+        readings.first { $0.info.listsAccounts }
     }
 
     func choose(_ group: SettingsGroup) {
@@ -204,6 +236,13 @@ struct SettingsContext {
     func syncNow(_ inlet: Inlet.ID, _ capability: Capability) async -> SyncReport.Result {
         await rules.syncNow(inlet, capability).result
     }
+}
+
+struct SettingsBlock {
+    let id: String
+    var labelKey: String?
+    var detailKey: String?
+    let ids: [String]
 }
 
 enum SettingsKeys {

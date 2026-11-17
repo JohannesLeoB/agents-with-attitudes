@@ -19,11 +19,19 @@ enum SettingsCommand: Equatable, Sendable {
     case datasetFromSource
     case datasetFromFolder
     case removeArea
+    case export
+    case signOut
+    case retire
+    case copyDiagnosis
+    case revealPack
+    case addSignature
+    case removeSignature
+    case toConnection
     case fold
 
-    var asks: Bool { self == .disconnect || self == .resetFolders || self == .removeArea }
+    var asks: Bool { [.disconnect, .resetFolders, .removeArea, .signOut, .retire].contains(self) }
 
-    var signal: Bool { self == .disconnect || self == .removeArea }
+    var signal: Bool { [.disconnect, .removeArea, .retire].contains(self) }
 
     var glyph: Icon {
         switch self {
@@ -35,7 +43,14 @@ enum SettingsCommand: Equatable, Sendable {
         case .addContact: .personAdd
         case .datasetFromAirtable: .plug
         case .datasetFromSource: .docText
-        case .removeArea: .trash
+        case .removeArea, .retire: .trash
+        case .export: .export
+        case .signOut: .unlink
+        case .copyDiagnosis: .doc
+        case .revealPack: .folder
+        case .addSignature: .compose
+        case .removeSignature: .minus
+        case .toConnection: .plug
         }
     }
 
@@ -53,6 +68,14 @@ enum SettingsCommand: Equatable, Sendable {
         case .datasetFromSource: "settings.datasets.fromSource"
         case .datasetFromFolder: "settings.datasets.fromFolder"
         case .removeArea: "stash.area.remove"
+        case .export: "settings.account.export"
+        case .signOut: "settings.identity.signOut.action"
+        case .retire: "settings.identity.retire.action"
+        case .copyDiagnosis: "settings.system.copyDiagnosis"
+        case .revealPack: "settings.finder"
+        case .addSignature: "settings.signature.create"
+        case .removeSignature: "settings.signature.remove"
+        case .toConnection: "settings.mailbox.connection"
         case .fold: "settings.action.foldColumn"
         }
     }
@@ -101,6 +124,10 @@ struct SettingsCommandHead: View {
         case .service:
             guard let reading else { return [] }
             return (reading.info.listsAccounts ? [] : [.connect]) + (reading.state.canDisconnect ? [.disconnect] : [])
+        case .section(.account): return (context.account.exporter.canRun ? [.export] : []) + [.signOut]
+        case .section(.about): return [.copyDiagnosis]
+        case .pack: return [.revealPack]
+        case .mailbox(let id): return [context.state.signature(id) == nil ? .addSignature : .removeSignature]
         case .section(.templates): return [.addTemplate]
         case .section(.projectFolder): return [.addFolder, .adoptFolders, .resetFolders]
         case .section(.contacts): return [.addContact]
@@ -112,6 +139,19 @@ struct SettingsCommandHead: View {
         }
     }
 
+    private var moreOnly: [SettingsCommand] {
+        guard asking == nil else { return [] }
+        switch entry {
+        case .section(.account): return [.retire]
+        case .mailbox(let id): return context.mailbox(id, readings).flatMap(connection) == nil ? [] : [.toConnection]
+        default: return []
+        }
+    }
+
+    private func connection(_ inlet: Inlet) -> String? {
+        context.catalog.info(forProvider: inlet.provider)?.id
+    }
+
     var body: some View {
         let main = asking == nil
             ? commands.enumerated().map { index, command in
@@ -121,7 +161,7 @@ struct SettingsCommandHead: View {
             : []
         let tail = asking.map { [CommandSlot<SettingsCommand>(id: "pill", action: $0, kind: .pill, cost: ShellValues.commandConfirmCost)] } ?? []
         let fold = openLanes > 1 && asking == nil ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
-        let plan = CommandBarEngine.plan(main: main, tail: tail, fan: [], fold: fold, staticMore: false,
+        let plan = CommandBarEngine.plan(main: main, tail: tail, fan: [], fold: fold, staticMore: !moreOnly.isEmpty,
                                          width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
         return CommandHead(plan: plan, moreHelp: appearance.string("settings.action.more"), glyph: \.glyph, help: help, perform: perform,
                            more: more) {
@@ -143,6 +183,14 @@ struct SettingsCommandHead: View {
                     context.areas.remove(area)
                     state.select(.areas, showing: context.areas.ids.first.map { SettingsEntry.area($0).id })
                 }
+            }
+        case .signOut:
+            confirm(.signOut, question: appearance.text("settings.signOut.question")) {
+                context.account.signOut(retiring: false, context: context)
+            }
+        case .retire:
+            confirm(.retire, question: appearance.text("settings.retire.question")) {
+                context.account.signOut(retiring: true, context: context)
             }
         default: EmptyView()
         }
@@ -201,13 +249,21 @@ struct SettingsCommandHead: View {
         case .datasetFromSource: if let area, let urls = SourceSetupView.pick() { sheet = .source(area, urls) }
         case .datasetFromFolder:
             if let area, let shelf = context.areas.shelves[area], let url = MediaFolderPicker.pick(appearance) { shelf.connect(folder: url) }
+        case .export: context.account.export(state: state)
+        case .copyDiagnosis: AboutCard.copyDiagnosis(state: state, appearance: appearance)
+        case .revealPack:
+            if case .pack(let id) = entry, let pack = context.packs.first(where: { $0.id == id }) { PackCard.reveal(pack) }
+        case .addSignature: if case .mailbox(let id) = entry { state.setSignature("", for: id) }
+        case .removeSignature: if case .mailbox(let id) = entry { state.removeSignature(for: id) }
+        case .toConnection:
+            if case .mailbox(let id) = entry, let service = context.mailbox(id, readings).flatMap(connection) { state.show(.service(service)) }
         case .fold: context.desk.toggleFold(.trailing)
-        case .disconnect, .resetFolders, .removeArea: break
+        case .disconnect, .resetFolders, .removeArea, .signOut, .retire: break
         }
     }
 
     private func more(_ commands: [SettingsCommand]) -> [MenuEntry] {
-        commands.map { command in
+        (commands + moreOnly).map { command in
             .row(MenuItem(id: command.key, label: Text(verbatim: help(command)), danger: command.signal) { perform(command) })
         }
     }

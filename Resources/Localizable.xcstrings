@@ -24214,6 +24214,54 @@
         }
       }
     },
+    "settings.account.connected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden auf diesem Mac"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected on this Mac"
+          }
+        }
+      }
+    },
+    "settings.account.connected.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Dienst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 service"
+          }
+        }
+      }
+    },
+    "settings.account.connected.other" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Dienste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} services"
+          }
+        }
+      }
+    },
     "settings.account.continue" : {
       "localizations" : {
         "de" : {
@@ -24242,6 +24290,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Email Address"
+          }
+        }
+      }
+    },
+    "settings.account.export" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten exportieren …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Data …"
           }
         }
       }
@@ -26895,6 +26959,22 @@
         }
       }
     },
+    "settings.imprint.head" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impressum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imprint"
+          }
+        }
+      }
+    },
     "settings.imprint.row.author" : {
       "localizations" : {
         "de" : {
@@ -27249,6 +27329,22 @@
         }
       }
     },
+    "settings.lock.off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
     "settings.mail.compose" : {
       "localizations" : {
         "de" : {
@@ -27261,6 +27357,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Composing"
+          }
+        }
+      }
+    },
+    "settings.mail.read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading"
           }
         }
       }
@@ -27553,6 +27665,38 @@
         }
       }
     },
+    "settings.mailbox.connection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur Verbindung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Connection"
+          }
+        }
+      }
+    },
+    "settings.mailboxes.head" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postfächer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mailboxes"
+          }
+        }
+      }
+    },
     "settings.model.standard" : {
       "localizations" : {
         "de" : {
@@ -27665,6 +27809,150 @@
         }
       }
     },
+    "settings.pack.fields" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fields"
+          }
+        }
+      }
+    },
+    "settings.pack.on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeschaltet in"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switched on in"
+          }
+        }
+      }
+    },
+    "settings.pack.on.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In keinem Datensatz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In no dataset"
+          }
+        }
+      }
+    },
+    "settings.pack.place" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} › {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} › {2}"
+          }
+        }
+      }
+    },
+    "settings.pack.rules" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rules"
+          }
+        }
+      }
+    },
+    "settings.pack.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht lesbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unreadable"
+          }
+        }
+      }
+    },
+    "settings.pack.vehicles" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehikel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicles"
+          }
+        }
+      }
+    },
+    "settings.pack.version" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        }
+      }
+    },
+    "settings.packs.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "für alle Bereiche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "for all areas"
+          }
+        }
+      }
+    },
     "settings.packs.head" : {
       "localizations" : {
         "de" : {
@@ -27686,77 +27974,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version {1} · Felder: {2} · Regeln: {3}"
+            "value" : "Version {1} · {2} Felder · {3} Regeln"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version {1} · Fields: {2} · Rules: {3}"
-          }
-        }
-      }
-    },
-    "settings.packs.none" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Pack installiert. Ein Pack ist ein Ordner mit pack.json im Ordner „packs“ der App."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No pack installed. A pack is a folder with pack.json in the app’s “packs” folder."
-          }
-        }
-      }
-    },
-    "settings.packs.note" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Packs gelten für alle Bereiche und werden je Datensatz eingeschaltet. Die App liest Packs nur, sie ändert sie nie."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Packs apply to all areas and are switched on per dataset. The app only reads packs and never changes them."
-          }
-        }
-      }
-    },
-    "settings.packs.unreadable" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nicht lesbar: {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "unreadable: {1}"
-          }
-        }
-      }
-    },
-    "settings.packs.vehicles" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vehikel: {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vehicles: {1}"
+            "value" : "Version {1} · {2} fields · {3} rules"
           }
         }
       }
@@ -28365,6 +28589,102 @@
         }
       }
     },
+    "settings.section.about" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über alfa_os"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About alfa_os"
+          }
+        }
+      }
+    },
+    "settings.section.about.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version, Zweig, Datenbank"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version, branch, database"
+          }
+        }
+      }
+    },
+    "settings.section.account" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        }
+      }
+    },
+    "settings.section.account.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten exportieren, abmelden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export data, sign out"
+          }
+        }
+      }
+    },
+    "settings.section.allMailboxes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Postfächer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Mailboxes"
+          }
+        }
+      }
+    },
+    "settings.section.allMailboxes.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder, Senden widerrufen, lokale Ablage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images, undo send, local storage"
+          }
+        }
+      }
+    },
     "settings.section.appearance" : {
       "comment" : "roh",
       "localizations" : {
@@ -28387,13 +28707,45 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erscheinung, Gangart, Startansicht, App-Sperre"
+            "value" : "Erscheinung, Gangart, Beim Öffnen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appearance, gait, start view, app lock"
+            "value" : "Appearance, gait, on open"
+          }
+        }
+      }
+    },
+    "settings.section.assistant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistent"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
+          }
+        }
+      }
+    },
+    "settings.section.assistant.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was der Assistent sehen darf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the assistant may see"
           }
         }
       }
@@ -28419,13 +28771,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Firma, Anschrift, Kontakt"
+            "value" : "Firma, Anschrift, Kontakt, Impressum"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Company, address, contact"
+            "value" : "Company, address, contact, imprint"
           }
         }
       }
@@ -28623,6 +28975,38 @@
         }
       }
     },
+    "settings.section.lock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperre"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock"
+          }
+        }
+      }
+    },
+    "settings.section.lock.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Sperre und wann sie greift"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App lock and when it starts"
+          }
+        }
+      }
+    },
     "settings.section.packs" : {
       "localizations" : {
         "de" : {
@@ -28651,6 +29035,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "settings.section.profile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        }
+      }
+    },
+    "settings.section.profile.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, Rolle, Kürzel, Telefon"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, role, initials, phone"
           }
         }
       }
@@ -28709,13 +29125,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorlagen"
+            "value" : "Druckvorlagen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Templates"
+            "value" : "Print Templates"
           }
         }
       }
@@ -29969,18 +30385,18 @@
         }
       }
     },
-    "settings.system.copy" : {
+    "settings.system.copyDiagnosis" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kopieren"
+            "value" : "Diagnose kopieren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy"
+            "value" : "Copy Diagnosis"
           }
         }
       }
@@ -30054,13 +30470,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorlage anlegen"
+            "value" : "Vorlage einlesen …"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create template"
+            "value" : "Import Template …"
           }
         }
       }
@@ -30093,6 +30509,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove template?"
+          }
+        }
+      }
+    },
+    "settings.templates.used" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "benutzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in use"
           }
         }
       }

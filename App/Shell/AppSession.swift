@@ -52,7 +52,7 @@ final class AppSession {
         shield = WindowShield(lock: lock)
         shelved = connectedInlets
         panes["mail"] = InboxPane(session: self)
-        panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk, areas: areas)
+        panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk, areas: areas, lock: lock)
         panes["projects"] = ProjectsPane(projects: assembly.projects, folders: assembly.folders, form: assembly.form, desk: desk,
                                          reveal: { [desk] in desk.reveal(.trailing) },
                                          openSettings: { [weak self] in self?.openSettingsCard(.section(.projectFolder)) })
@@ -290,7 +290,7 @@ extension AppSession {
     }
 
     func openAssistantSettings() {
-        settings.show(.section(.privacy))
+        settings.show(.section(.assistant))
         desk.select("settings")
     }
 

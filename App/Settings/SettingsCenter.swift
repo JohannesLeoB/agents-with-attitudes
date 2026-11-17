@@ -90,13 +90,12 @@ struct SettingsCenter: View {
     }
 
     private func groups(_ readings: [IntegrationReading]) -> [RowsGroup<SettingsCenterItem>] {
-        let ids = context.entryIDs(readings)
-        guard state.group == .connections else {
-            return [RowsGroup(id: state.group.id, label: nil, items: items(ids, readings, add: add(readings)))]
+        context.blocks(of: state.group, readings).compactMap { block in
+            let add = add(block.id, readings)
+            guard !block.ids.isEmpty || add != nil else { return nil }
+            return RowsGroup(id: block.id, label: block.labelKey.map { appearance.text($0) }, detail: block.detailKey.map { appearance.text($0) },
+                             items: items(block.ids, readings, add: add))
         }
-        let keys = SettingsSection.keyInventory.rawValue
-        return [RowsGroup(id: "integrations", label: nil, items: items(ids.filter { $0 != keys }, readings, add: add(readings))),
-                RowsGroup(id: "keys", label: appearance.text("settings.tiles.keys"), items: items([keys], readings, add: nil))]
     }
 
     private func items(_ ids: [String], _ readings: [IntegrationReading], add: SettingsAdd?) -> [SettingsCenterItem] {
@@ -108,13 +107,13 @@ struct SettingsCenter: View {
         return rows + (add.map { [SettingsCenterItem.add($0)] } ?? [])
     }
 
-    private func add(_ readings: [IntegrationReading]) -> SettingsAdd? {
+    private func add(_ block: String, _ readings: [IntegrationReading]) -> SettingsAdd? {
         switch state.group {
-        case .connections:
-            guard let reading = readings.first(where: { $0.info.listsAccounts }) else { return nil }
+        case .connections, .mail:
+            guard block == "integrations" || block == "mailboxes", let reading = readings.first(where: { $0.info.listsAccounts }) else { return nil }
             let flow = context.flow
             return SettingsAdd(label: appearance.text("settings.accounts.add"), disabled: flow.busy || reading.offers.isEmpty) {
-                state.open(SettingsEntry.service(reading.info.id).id)
+                state.show(.service(reading.info.id))
                 flow.claim(reading.info.id)
                 flow.open(reading.offers)
             }

@@ -51,6 +51,21 @@ struct SettingsFace: Identifiable {
             bad = false
             logo = nil
             mark = item?.mark
+        case .pack(let id):
+            let pack = context.packs.first { $0.id == id }
+            title = pack?.title ?? id
+            meta = pack.map { PackCard.summary($0, appearance: appearance) } ?? ""
+            line = pack.map { PackCard.switchedOn($0, context: context, appearance: appearance) } ?? ""
+            bad = !(pack?.unreadable.isEmpty ?? true)
+            logo = nil
+        case .mailbox(let id):
+            let inlet = context.mailbox(id, readings)
+            let state = inlet.map { LinkState($0.state) }
+            title = inlet.map { MailboxCard.name($0, state: context.state, appearance: appearance) } ?? id
+            meta = state.map { appearance.string($0.key) } ?? ""
+            line = inlet.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? ""
+            bad = state?.isBad ?? false
+            logo = nil
         case nil:
             title = id
             meta = ""
@@ -63,11 +78,16 @@ struct SettingsFace: Identifiable {
 
     @MainActor
     private static func value(of section: SettingsSection, context: SettingsContext, appearance: Appearance) -> String {
+        let state = context.state
         switch section {
-        case .appearance: appearance.string(context.state.appearance.key)
-        case .packs: Format.number(context.packs.count)
-        case .projectFolder: appearance.string(context.folders.statusKey)
-        default: ""
+        case .profile: return state.profile.name
+        case .appearance: return appearance.string(state.appearance.key)
+        case .lock: return appearance.string(state.lockOn ? state.lockDelay.key : "settings.lock.off")
+        case .account: return AccountCard.connected(context, appearance: appearance)
+        case .companyData: return state.company[CompanyEntry.name.rawValue] ?? ""
+        case .templates: return state.currentTemplate?.name ?? ""
+        case .projectFolder: return appearance.string(context.folders.statusKey)
+        default: return ""
         }
     }
 
