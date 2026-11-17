@@ -3,6 +3,8 @@ import Foundation
 public struct FolderProjectAdapter: FolderBundlePort {
     public static let kind = "folder"
 
+    static let downloadPause: Duration = .seconds(2)
+
     static let keys: [URLResourceKey] = [
         .isDirectoryKey, .isPackageKey, .fileSizeKey, .contentModificationDateKey, .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey,
     ]
@@ -34,9 +36,6 @@ public struct FolderProjectAdapter: FolderBundlePort {
         var roles: [ProjectRole: String] = [:]
         for role in ProjectRole.allCases {
             if let path = scheme.path(for: role) { roles[role] = path }
-        }
-        if project.factsStatus == .cloud, let file = scheme.factsName {
-            try? FileManager.default.startDownloadingUbiquitousItem(at: folder.appendingPathComponent(file))
         }
         let root = Self.node(folder, path: "")
         return .folder(FolderContribution(inlet: inlet, root: root, missing: missing, roles: roles))
@@ -105,11 +104,11 @@ public struct FolderProjectAdapter: FolderBundlePort {
         var facts = lead.facts
         facts.lead = false
         do {
+            if let file = scheme.factsName { try Self.store(facts, over: lead.facts, in: source, file: file) }
             try manager.moveItem(at: source, to: target)
             for path in FolderSchemeEngine.paths(scheme.folders) {
                 try manager.createDirectory(at: target.appendingPathComponent(path, isDirectory: true), withIntermediateDirectories: true)
             }
-            if let file = scheme.factsName { try Self.store(facts, over: lead.facts, in: target, file: file) }
         } catch {
             throw error as? ProjectFailure ?? .unwritable
         }
@@ -148,9 +147,22 @@ public struct FolderProjectAdapter: FolderBundlePort {
     public func read(_ path: String, in project: Project) async throws -> Data? {
         let url = try await folder(of: project).appendingPathComponent(path)
         let read = Self.content(of: url)
-        if read.status == .cloud { try? FileManager.default.startDownloadingUbiquitousItem(at: url) }
         guard read.status != .unreadable else { throw ProjectFailure.factsUnreadable }
         return read.data
+    }
+
+    public func download(_ path: String, in project: Project) async {
+        guard let folder = try? await folder(of: project) else { return }
+        let url = folder.appendingPathComponent(path)
+        try? FileManager.default.startDownloadingUbiquitousItem(at: url)
+        while !Task.isCancelled, Self.content(of: URL(fileURLWithPath: url.path)).status == .cloud {
+            try? await Task.sleep(for: Self.downloadPause)
+        }
+    }
+
+    public func downloadFacts(of project: Project) async {
+        guard let file = scheme.factsName else { return }
+        await download(file, in: project)
     }
 
     public func write(_ data: Data, to path: String, in project: Project) async throws {

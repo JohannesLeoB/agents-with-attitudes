@@ -1,3 +1,4 @@
+import Chrome
 import Core
 import Foundation
 import Observation
@@ -14,12 +15,13 @@ public final class StashShelf {
     @ObservationIgnored public var sourcePorts: (@MainActor () -> [any DatasetSourcePort])? {
         didSet { startClocks() }
     }
-    @ObservationIgnored var clocks: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored let clock = CadenceClock<String>()
     @ObservationIgnored var fullPulled: Set<String> = []
     @ObservationIgnored var hosts: [String: StashHost] = [:]
     @ObservationIgnored var packCache: [Pack]?
     @ObservationIgnored var packsRoot: URL?
     @ObservationIgnored var gait: Gait = .playful
+    @ObservationIgnored let texts = Appearance(dark: false, still: false)
     var packStamp = 0
     @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
     @ObservationIgnored let store: DatasetStore
@@ -82,7 +84,7 @@ public final class StashShelf {
     public func alerting(_ id: String) -> Bool { (signals[id]?.alert ?? false) || (status[id]?.alert ?? false) }
 
     public func hint(_ id: String) -> String? {
-        let parts = [status[id]?.hint, signals[id]?.hint].compactMap { $0 }
+        let parts = [status[id]?.hint(texts), signals[id]?.hint].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
     }
 
@@ -148,7 +150,7 @@ public final class StashShelf {
     public func remove(_ id: String) {
         guard id != space.first.id, let dataset = datasets.first(where: { $0.id == id }) else { return }
         if currentID == id { choose(space.first.id) }
-        stopClock(id)
+        clock.stop(id)
         status[id] = nil
         prepared[id] = nil
         hosts[id] = nil
@@ -156,7 +158,7 @@ public final class StashShelf {
         store.save(datasets)
         signals[id] = nil
         signalStore.save(signals)
-        DatasetStore.shelve(dataset, in: space.root)
+        DatasetStore.trash(dataset, in: space.root)
     }
 
     func read(_ inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, into host: StashHost,

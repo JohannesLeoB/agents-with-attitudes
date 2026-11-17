@@ -2,7 +2,7 @@ import Core
 import Foundation
 
 public struct HandoutStore: Sendable {
-    public static let room = "Ausgang"
+    public static let room = EarthFolderStore.outbox
     static let fileExtension = "md"
 
     private let folder: URL

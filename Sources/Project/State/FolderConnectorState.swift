@@ -9,7 +9,6 @@ public final class FolderConnectorState {
     public private(set) var root: URL?
     public private(set) var unreachable = false
     @ObservationIgnored private let store: FolderConnectorStore
-    @ObservationIgnored private var access: ProjectRootAccess?
     @ObservationIgnored public var changed: () -> Void = {}
 
     public init(store: FolderConnectorStore) {
@@ -18,10 +17,6 @@ public final class FolderConnectorState {
         saved = scheme
         draft = scheme
         if let bookmark = store.bookmark() { attach(bookmark) }
-    }
-
-    isolated deinit {
-        access?.stop()
     }
 
     public var connected: Bool { root != nil }
@@ -54,8 +49,6 @@ public final class FolderConnectorState {
     @discardableResult
     public func forget() -> Bool {
         guard (try? store.forget()) != nil else { return false }
-        access?.stop()
-        access = nil
         root = nil
         unreachable = false
         changed()
@@ -121,9 +114,7 @@ public final class FolderConnectorState {
     }
 
     private func attach(_ bookmark: Data) {
-        access?.stop()
-        access = store.open(bookmark)
-        root = access?.url
-        unreachable = access == nil
+        root = store.open(bookmark)
+        unreachable = root == nil
     }
 }

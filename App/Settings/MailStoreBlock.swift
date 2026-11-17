@@ -1,5 +1,6 @@
 import AppKit
 import Chrome
+import Core
 import Design
 import Hub
 import Mail
@@ -24,8 +25,8 @@ struct MailStoreBlock: View {
             limit
             folder
                 .task(id: state.mailStore.folder) {
-                    folderName = state.mailStore.folder.flatMap(AttachmentFolder.url(for:)).map {
-                        ($0.appendingPathComponent(AttachmentFolder.name).path as NSString).abbreviatingWithTildeInPath
+                    folderName = state.mailStore.folder.flatMap(FolderBookmarkStore.open).map {
+                        ($0.url.appendingPathComponent(AttachmentFolder.name).path as NSString).abbreviatingWithTildeInPath
                     }
                 }
         }
@@ -82,7 +83,7 @@ struct MailStoreBlock: View {
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        guard let bookmark = AttachmentFolder.bookmark(for: url) else {
+        guard let bookmark = try? FolderBookmarkStore.bookmark(for: url) else {
             state.notify("settings.toast.mailStoreMove", failed: true)
             return
         }

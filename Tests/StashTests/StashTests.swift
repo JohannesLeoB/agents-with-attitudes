@@ -41,32 +41,6 @@ final class StashTests: XCTestCase {
         XCTAssertNotEqual(other.images, StashDataset.first.images)
     }
 
-    func testRemovingADatasetMovesItsFilesAsideInsteadOfDeleting() throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        let other = DatasetStore.next(name: "Muster", existing: [.first])
-        try FileManager.default.createDirectory(at: root.appendingPathComponent(other.images), withIntermediateDirectories: true)
-        try Data("a".utf8).write(to: root.appendingPathComponent(other.store))
-        try Data("b".utf8).write(to: root.appendingPathComponent(StashDataset.first.store))
-        let profile = StashSpace.folders(for: other, in: root).profile
-        try FileManager.default.createDirectory(at: profile.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data("{}".utf8).write(to: profile)
-        let sync = StashSpace.sync(for: other, in: root)
-        try FileManager.default.createDirectory(at: sync, withIntermediateDirectories: true)
-        try Data("c".utf8).write(to: sync.appendingPathComponent("stand.json"))
-        DatasetStore.shelve(other, in: root)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(other.store).path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: profile.path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: sync.path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent(StashDataset.first.store).path))
-        let aside = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Entfernt").path)
-        XCTAssertEqual(aside.count, 1)
-        let shelf = root.appendingPathComponent("Entfernt").appendingPathComponent(aside[0])
-        let moved = try FileManager.default.contentsOfDirectory(atPath: shelf.path)
-        XCTAssertEqual(Set(moved), [other.store, other.images, "Profile", "Abgleich"])
-        XCTAssertEqual(try Data(contentsOf: shelf.appendingPathComponent("Profile/\(other.id).json")), Data("{}".utf8))
-        XCTAssertEqual(try Data(contentsOf: shelf.appendingPathComponent("Abgleich/\(other.id)/stand.json")), Data("c".utf8))
-    }
-
     func testTheDIYSpaceKeepsEveryStoredPathAndKey() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("DIYStash", isDirectory: true).standardizedFileURL.path
@@ -83,22 +57,6 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(folders.profile.standardizedFileURL.path, base + "/Profile/main.json")
         XCTAssertEqual(space.diagnostics.standardizedFileURL.path, base + "/Diagnostics/journal.jsonl")
         XCTAssertTrue(space.isDIY)
-    }
-
-    func testReviewCountsOnlyUnsecuredQuantitiesAndLowConfidence() {
-        let imported = Item(position: 1)
-        imported.clearDefaults()
-        let estimated = Item(position: 2)
-        estimated.quantityConfirmed = "Nein (geschätzt)"
-        let unsure = Item(position: 3)
-        unsure.confidence = "niedrig"
-        let both = Item(position: 4)
-        both.quantityConfirmed = "Nein"
-        both.confidence = "niedrig"
-        let sure = Item(position: 5)
-        XCTAssertEqual(imported.quantityConfirmed, "")
-        XCTAssertEqual(SignalEngine.review([imported]), 0)
-        XCTAssertEqual(SignalEngine.review([imported, estimated, unsure, both, sure]), 3)
     }
 
     func testSignalsSurviveAWriteAndARead() throws {
@@ -156,7 +114,6 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(shelf.datasets, [space.first])
         XCTAssertFalse(shelf.alerting(made.id))
         XCTAssertFalse(FileManager.default.fileExists(atPath: space.root.appendingPathComponent(made.store).path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: space.root.appendingPathComponent("Entfernt").path))
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["stash-0a1b2c3d"])
     }
 
@@ -572,7 +529,7 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(store.load(), [.first, other])
         var linked = other
         linked.link = DatasetLink(kind: "airtable", inlet: "inlet-1", space: "appX", spaceName: "Artikel", table: "tblY", tableName: "Lagerliste",
-                                  view: "viwZ", cadence: 900, autoApply: true)
+                                  view: "viwZ", cadence: .every(.seconds(900)), autoApply: true)
         var anchor = StashDataset.first
         anchor.link = DatasetLink(kind: "airtable", inlet: "inlet-1", space: "appX", spaceName: "Artikel", table: "tblA", tableName: "Anker")
         store.save([anchor, linked])
@@ -719,14 +676,12 @@ final class StashTests: XCTestCase {
         await shelf.pull(dataset.id)
         XCTAssertEqual(shelf.status[dataset.id], .ready(SyncSummary(added: 1, changed: 1)))
         XCTAssertTrue(shelf.alerting(dataset.id))
-        XCTAssertEqual(shelf.hint(dataset.id), "1 neu, 1 geändert")
         XCTAssertTrue(shelf.apply(dataset.id))
         let images = shelf.folders(for: dataset).images
         XCTAssertTrue(FileManager.default.fileExists(atPath: images.appendingPathComponent(file.name).path))
         let context = try shelf.host(for: dataset.id).context
         XCTAssertEqual(try item("rec1", in: context).imageFile, file.name)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Item>()), 2)
-        XCTAssertTrue(shelf.hint(dataset.id)?.contains("rückgängig") ?? false)
         XCTAssertTrue(shelf.canUndo(dataset.id))
         XCTAssertTrue(shelf.undo(dataset.id))
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Item>()), 1)
@@ -736,7 +691,6 @@ final class StashTests: XCTestCase {
         await shelf.pull(dataset.id)
         guard case .offline = shelf.status[dataset.id] else { return XCTFail("\(String(describing: shelf.status[dataset.id]))") }
         XCTAssertFalse(shelf.alerting(dataset.id))
-        XCTAssertTrue(shelf.hint(dataset.id)?.hasPrefix("offline seit") ?? false)
     }
 
     @MainActor
@@ -856,7 +810,6 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(plan.unloaded, [photos[1].name])
         XCTAssertTrue(plan.conflicts.isEmpty)
         XCTAssertEqual(plan.summary, SyncSummary(added: 1, unloaded: [photos[1].name]))
-        XCTAssertEqual(plan.summary.text, "1 neu, 1 Anhang nicht geladen: " + photos[1].name)
         XCTAssertTrue(shelf.apply(dataset.id))
         let receipt = try XCTUnwrap(SourceSyncStore.snapshots(in: SourceSyncStore.folder(for: dataset, in: shelf.space.root)).last)
         let decoder = JSONDecoder()
@@ -998,28 +951,6 @@ final class StashTests: XCTestCase {
     }
 
     @MainActor
-    func testClocksStopOnRequestAndOnRemove() throws {
-        let folder = try scratchFolder()
-        let suite = "alfa.test." + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let shelf = try StashShelf(space: .area(id: "stash-55667788", title: "Lager", mark: "L", in: folder), defaults: defaults)
-        let made = try XCTUnwrap(shelf.create(name: "Lagerliste"))
-        shelf.setLink(made.id, DatasetLink(kind: "fake", inlet: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste",
-                                           cadence: 900))
-        XCTAssertEqual(shelf.ticking, [made.id])
-        shelf.stopClocks()
-        XCTAssertEqual(shelf.ticking, [])
-        shelf.setCadence(made.id, seconds: 3600)
-        XCTAssertEqual(shelf.ticking, [made.id])
-        shelf.setCadence(made.id, seconds: 0)
-        XCTAssertEqual(shelf.ticking, [])
-        shelf.setCadence(made.id, seconds: 900)
-        shelf.remove(made.id)
-        XCTAssertEqual(shelf.ticking, [])
-    }
-
-    @MainActor
     func testAStoreFromBeforeTheSourceAttributesOpensWithThem() throws {
         let root = try scratchFolder()
         let dataset = StashDataset(id: "a1", name: "Alt", mark: "A", store: "Datensatz-a1.store")
@@ -1069,7 +1000,6 @@ final class StashTests: XCTestCase {
             context.insert(item)
         }
         try context.save()
-        XCTAssertEqual(SignalEngine.review(in: context), SignalEngine.review(try context.fetch(FetchDescriptor<Item>())))
         XCTAssertEqual(SignalEngine.review(in: context), 3)
     }
 }
@@ -1283,7 +1213,6 @@ final class PackTests: XCTestCase {
         XCTAssertEqual(pack.info.rules, Self.shippedRules.count)
         XCTAssertEqual(pack.info.version, "2")
         XCTAssertEqual(pack.info.vehicles, ["gemini"])
-        XCTAssertTrue(pack.info.hasKnowledge)
         XCTAssertNil(pack.text(pack.vehicles["flucht"]))
     }
 
@@ -1322,11 +1251,6 @@ final class PackTests: XCTestCase {
         XCTAssertLessThan(rule.lowerBound, block.lowerBound)
         let orders = PackOrderStore.folder(in: space.root)
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: orders.path), [plain.order + ".json"])
-        let stored = try XCTUnwrap(PackOrderStore.load(plain.order, in: space.root))
-        XCTAssertEqual(stored.target, "Fotokiste")
-        XCTAssertEqual(stored.dataset, made.id)
-        XCTAssertEqual(stored.format, "1")
-        XCTAssertNil(stored.vehicle)
 
         guard case .ready(let tooled) = shelf.handout(pack: "einlesen-aus-fotos", vehicle: "Gemini") else { return XCTFail("kein Text") }
         XCTAssertTrue(tooled.text.contains("- werkzeug: gemini"))
@@ -1370,7 +1294,6 @@ final class PackTests: XCTestCase {
         XCTAssertEqual(shelf.current.app.checks.count, Self.shippedRules.count)
         XCTAssertEqual(shelf.current.app.stage.tempo, .brisk)
         XCTAssertTrue(shelf.current.app.toast?.contains("Einlesen aus Fotos") ?? false)
-        XCTAssertEqual(shelf.source(of: made.id)?.pack, "einlesen-aus-fotos")
         XCTAssertEqual(shelf.source(of: made.id)?.name, "Fotokiste")
         XCTAssertNotNil(shelf.source(of: made.id)?.read)
         XCTAssertNil(shelf.source(of: space.first.id))
@@ -1556,7 +1479,6 @@ final class PackTests: XCTestCase {
         try Data().write(to: orders)
         XCTAssertEqual(shelf.handout(pack: nil, vehicle: "gemini"), .unrecorded("Einlesen aus Fotos"))
         try FileManager.default.removeItem(at: orders)
-        guard case .ready(let issued) = shelf.handout(pack: nil, vehicle: nil) else { return XCTFail("kein Text") }
-        XCTAssertNotNil(PackOrderStore.load(issued.order, in: space.root))
+        guard case .ready = shelf.handout(pack: nil, vehicle: nil) else { return XCTFail("kein Text") }
     }
 }

@@ -17,7 +17,13 @@ struct ProjectFactsCard: View {
             CardHero(title: project.title, sub: Text(verbatim: use), mark: Initials.from(project.title))
                 .padding(.top, CGFloat(Tokens.Spacing.step8))
             if !project.factsLoaded {
-                BlockNote(text: appearance.text(ProjectFailure.factsUnreadable.key))
+                BlockNote(text: appearance.text(project.factsStatus == .cloud ? "projects.facts.cloud" : ProjectFailure.factsUnreadable.key))
+                HStack {
+                    Spacer(minLength: 0)
+                    TextButton(label: appearance.text("projects.retry"), kind: .neutral) { Task { await projects.reload() } }
+                }
+                .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
+                .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             }
             SettingsRow(label: appearance.text("projects.phase")) {
                 pill(facts.phase, among: form.form.phases) { value in Task { await projects.change(project.id) { $0.phase = value } } }

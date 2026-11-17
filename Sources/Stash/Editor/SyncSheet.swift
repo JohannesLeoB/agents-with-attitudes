@@ -1,6 +1,8 @@
+import Chrome
 import SwiftUI
 
 public struct SyncSheet: View {
+    @Environment(\.appearance) private var appearance
     let shelf: StashShelf
     let id: String
     let close: () -> Void
@@ -51,11 +53,11 @@ public struct SyncSheet: View {
         if let status, status.isPulling {
             HStack(spacing: Tok.Space.step12) {
                 ProgressView().controlSize(.small)
-                Text(status.hint ?? "").foregroundStyle(Tok.C.ink2)
+                Text(status.hint(appearance) ?? "").foregroundStyle(Tok.C.ink2)
             }
         } else if let plan, !plan.isEmpty {
             ScrollView { sections(plan) }
-        } else if let hint = status?.hint {
+        } else if let hint = status?.hint(appearance) {
             Text(hint).foregroundStyle(Tok.C.ink2)
         } else {
             Text("Alles auf Stand. Die Quelle bringt nichts Neues.").foregroundStyle(Tok.C.ink2)
@@ -143,7 +145,11 @@ public struct SyncSheet: View {
 
     private var footer: some View {
         HStack(spacing: Tok.Space.step12) {
-            Text(standText).foregroundStyle(Tok.C.ink3).lineLimit(1)
+            if let failure {
+                Text(failure).foregroundStyle(Tok.C.signal).lineLimit(2)
+            } else {
+                Text(standText).foregroundStyle(Tok.C.ink3).lineLimit(1)
+            }
             Spacer()
             if shelf.canUndo(id) {
                 Button("Letzten Abgleich rückgängig") { shelf.undo(id) }
@@ -157,6 +163,11 @@ public struct SyncSheet: View {
             .keyboardShortcut(.defaultAction)
             .disabled(plan?.isEmpty ?? true)
         }
+    }
+
+    private var failure: String? {
+        guard case .failed = status, let plan, !plan.isEmpty else { return nil }
+        return status?.hint(appearance)
     }
 
     private var standText: String {

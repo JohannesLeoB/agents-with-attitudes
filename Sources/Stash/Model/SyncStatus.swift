@@ -1,3 +1,4 @@
+import Chrome
 import Foundation
 
 public enum SyncStatus: Equatable, Sendable {
@@ -5,7 +6,7 @@ public enum SyncStatus: Equatable, Sendable {
     case pulling(rows: Int)
     case ready(SyncSummary)
     case applied(SyncSummary, at: Date)
-    case failed(String, at: Date)
+    case failed(SourceFailure, at: Date)
     case offline(since: Date)
     case waiting(until: Date)
 
@@ -21,19 +22,19 @@ public enum SyncStatus: Equatable, Sendable {
         return false
     }
 
-    public var hint: String? {
+    public func hint(_ appearance: Appearance) -> String? {
         switch self {
         case .idle: nil
-        case .pulling(let rows): rows > 0 ? "Gleiche ab \u{2026} \(StashText.grouped(rows)) Zeilen" : "Gleiche ab \u{2026}"
-        case .ready(let summary): summary.text
-        case .applied(let summary, let at): "Abgeglichen \(Self.clock(at)), rückgängig möglich: " + summary.text
-        case .failed(let text, _): text
-        case .offline(let since): "offline seit \(Self.clock(since))"
-        case .waiting(let until): "Quelle bremst, nächster Versuch \(Self.clock(until))"
+        case .pulling(let rows): rows > 0 ? appearance.format("stash.sync.pulling.rows", StashText.grouped(rows)) : appearance.string("stash.sync.pulling")
+        case .ready(let summary): summary.text(appearance)
+        case .applied(let summary, let at): appearance.format("stash.sync.applied", Self.clock(at), summary.text(appearance))
+        case .failed(let failure, _): appearance.format(failure.key, arguments: failure.arguments)
+        case .offline(let since): appearance.format("stash.sync.offline", Self.clock(since))
+        case .waiting(let until): appearance.format("stash.sync.waiting", Self.clock(until))
         }
     }
 
-    static func clock(_ date: Date) -> String {
+    public static func clock(_ date: Date) -> String {
         Calendar.current.isDateInToday(date)
             ? date.formatted(date: .omitted, time: .shortened)
             : date.formatted(.dateTime.day().month(.twoDigits).hour().minute())

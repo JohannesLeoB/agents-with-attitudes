@@ -56,6 +56,10 @@ public struct Appearance: Equatable, Sendable {
     public func format(_ key: String, _ arguments: String...) -> String {
         PlaceholderEngine.fill(string(key), arguments)
     }
+
+    public func format(_ key: String, arguments: [String]) -> String {
+        PlaceholderEngine.fill(string(key), arguments)
+    }
 }
 
 extension Appearance {

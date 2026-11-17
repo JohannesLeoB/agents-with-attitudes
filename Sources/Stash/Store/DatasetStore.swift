@@ -31,18 +31,12 @@ struct DatasetStore {
         return StashDataset(id: String(id), name: name, mark: StashDataset.mark(of: name), store: "Datensatz-\(id).store")
     }
 
-    static func shelve(_ dataset: StashDataset, in root: URL = AppPaths.supportDir) {
-        let shelf = root.appendingPathComponent("Entfernt", isDirectory: true)
-            .appendingPathComponent(dataset.id + "-" + String(Int(Date().timeIntervalSince1970)), isDirectory: true)
+    static func trash(_ dataset: StashDataset, in root: URL = AppPaths.supportDir) {
         let folders = StashSpace.folders(for: dataset, in: root)
         let stores = [dataset.store, dataset.store + "-shm", dataset.store + "-wal"].map { root.appendingPathComponent($0) }
-        let sources = stores + [folders.images, folders.attachments, folders.profile, StashSpace.sync(for: dataset, in: root)]
-        let base = root.standardizedFileURL.path + "/"
-        for source in sources where FileManager.default.fileExists(atPath: source.path) {
-            let relative = String(source.standardizedFileURL.path.dropFirst(base.count))
-            let target = shelf.appendingPathComponent(relative)
-            try? FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try? FileManager.default.moveItem(at: source, to: target)
+        for source in stores + [folders.images, folders.attachments, folders.profile, StashSpace.sync(for: dataset, in: root)]
+            where FileManager.default.fileExists(atPath: source.path) {
+            try? FileManager.default.trashItem(at: source, resultingItemURL: nil)
         }
     }
 

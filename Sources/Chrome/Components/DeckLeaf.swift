@@ -30,6 +30,7 @@ public struct DeckLeaf: View {
         let shape = Deck.bottomRounded(Tokens.Radius.card)
         Button(action: action) {
             DeckMark(mark: entry.mark, name: entry.name, ink: ink, alert: entry.alert, named: named)
+                .opacity(entry.faint ? Tokens.Opacity.disabled : 1)
                 .foregroundStyle(ink)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .background(appearance.paint(step.surface).animation(appearance.ease(Tokens.Duration.stackBackground, Tokens.Easing.stack), value: level))

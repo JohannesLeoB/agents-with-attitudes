@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import GRDB
 import Hub
@@ -5,28 +6,6 @@ import Storage
 
 public enum AttachmentFolder {
     public static let name = "mail-attachments"
-
-    public static func bookmark(for url: URL) -> Data? {
-        try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
-    }
-
-    public static func url(for bookmark: Data) -> URL? {
-        var stale = false
-        return try? URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale)
-    }
-
-    static func access(_ bookmark: Data) -> FolderAccess? {
-        var stale = false
-        guard let url = try? URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale),
-              url.startAccessingSecurityScopedResource() else { return nil }
-        return FolderAccess(url: url, renewed: stale ? Self.bookmark(for: url) : nil) { url.stopAccessingSecurityScopedResource() }
-    }
-}
-
-struct FolderAccess: Sendable {
-    let url: URL
-    let renewed: Data?
-    let stop: @Sendable () -> Void
 }
 
 public enum AttachmentSourceStore {
@@ -42,15 +21,15 @@ final class AttachmentFileStore {
     private let now: @Sendable () -> Date
     let settings: @MainActor () -> MailStoreSettings
     private let cap: @MainActor (MailStoreSettings) -> Int?
-    private let resolve: @MainActor (Data) -> FolderAccess?
+    private let resolve: @MainActor (Data) -> RememberedFolder?
     private let renew: @MainActor (Data) -> Void
-    private var scopes: [Data: FolderAccess] = [:]
+    private var folders: [Data: RememberedFolder] = [:]
     private var moving = false
 
     init(database: SQLiteStore, directory: URL, now: @escaping @Sendable () -> Date = { Date() },
          settings: @escaping @MainActor () -> MailStoreSettings = { MailStoreSettings() },
          cap: @escaping @MainActor (MailStoreSettings) -> Int? = { $0.limit.bytes },
-         resolve: @escaping @MainActor (Data) -> FolderAccess? = { AttachmentFolder.access($0) },
+         resolve: @escaping @MainActor (Data) -> RememberedFolder? = { FolderBookmarkStore.open($0) },
          renew: @escaping @MainActor (Data) -> Void = { _ in }) {
         self.database = database
         self.directory = directory
@@ -59,10 +38,6 @@ final class AttachmentFileStore {
         self.cap = cap
         self.resolve = resolve
         self.renew = renew
-    }
-
-    isolated deinit {
-        for access in scopes.values { access.stop() }
     }
 
     var enabled: Bool { settings().attachments && !moving }
@@ -76,23 +51,20 @@ final class AttachmentFileStore {
 
     func root(for bookmark: Data?) -> URL? {
         guard let bookmark else { return directory.appendingPathComponent(AttachmentFolder.name, isDirectory: true) }
-        if let known = scopes[bookmark] { return known.url.appendingPathComponent(AttachmentFolder.name, isDirectory: true) }
-        guard let access = resolve(bookmark) else { return nil }
-        if let renewed = access.renewed, settings().folder == bookmark { renew(renewed) }
-        if let renewed = access.renewed, settings().folder == renewed {
-            scopes[renewed] = access
+        if let known = folders[bookmark] { return known.url.appendingPathComponent(AttachmentFolder.name, isDirectory: true) }
+        guard let remembered = resolve(bookmark) else { return nil }
+        if let renewed = remembered.renewed, settings().folder == bookmark { renew(renewed) }
+        if let renewed = remembered.renewed, settings().folder == renewed {
+            folders[renewed] = remembered
         } else {
-            scopes[bookmark] = access
+            folders[bookmark] = remembered
         }
-        return access.url.appendingPathComponent(AttachmentFolder.name, isDirectory: true)
+        return remembered.url.appendingPathComponent(AttachmentFolder.name, isDirectory: true)
     }
 
     private func release() {
         let current = settings().folder
-        for (bookmark, access) in scopes where bookmark != current {
-            access.stop()
-            scopes[bookmark] = nil
-        }
+        folders = folders.filter { $0.key == current }
     }
 
     func files(inlet: String? = nil) -> [StoredAttachment] {

@@ -405,14 +405,6 @@
    "de": "Ungelesen",
    "en": "Unread"
   },
-  "mail.fold.named": {
-   "de": "{1} falten",
-   "en": "Fold {1}"
-  },
-  "mail.grow.named": {
-   "de": "{1} groß",
-   "en": "Enlarge {1}"
-  },
   "mail.hint.failed": {
    "de": "Fehler",
    "en": "Error"
@@ -432,10 +424,6 @@
   "mail.hint.mailboxFull": {
    "de": "Postfach voll",
    "en": "Mailbox full"
-  },
-  "mail.lane.fold": {
-   "de": "Postfach falten",
-   "en": "Fold mailbox"
   },
   "mail.lane.labels": {
    "de": "Labels",

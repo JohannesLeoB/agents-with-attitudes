@@ -1,3 +1,4 @@
+import Chrome
 import Foundation
 
 public struct FieldKey: Hashable, Sendable {
@@ -46,23 +47,24 @@ public struct SyncSummary: Codable, Equatable, Sendable {
 
     public var isEmpty: Bool { added == 0 && changed == 0 && conflicts == 0 && gone == 0 && columns == 0 && back == 0 }
 
-    public var text: String {
+    public func text(_ appearance: Appearance) -> String {
         var parts: [String] = []
-        if added > 0 { parts.append("\(added) neu") }
-        if changed > 0 { parts.append("\(changed) geändert") }
-        if conflicts > 0 { parts.append(conflicts == 1 ? "1 Konflikt" : "\(conflicts) Konflikte") }
-        if gone > 0 { parts.append("\(gone) entfernt") }
-        if back > 0 { parts.append("\(back) wieder da") }
-        if columns > 0 { parts.append(columns == 1 ? "1 Spalte" : "\(columns) Spalten") }
-        if parts.isEmpty { parts.append("keine Änderungen") }
-        if let missing = Self.unloadedText(unloaded) { parts.append(missing) }
+        if added > 0 { parts.append(appearance.format("stash.sync.added", String(added))) }
+        if changed > 0 { parts.append(appearance.format("stash.sync.changed", String(changed))) }
+        if conflicts > 0 { parts.append(conflicts == 1 ? appearance.string("stash.sync.conflicts.one") : appearance.format("stash.sync.conflicts", String(conflicts))) }
+        if gone > 0 { parts.append(appearance.format("stash.sync.gone", String(gone))) }
+        if back > 0 { parts.append(appearance.format("stash.sync.back", String(back))) }
+        if columns > 0 { parts.append(columns == 1 ? appearance.string("stash.sync.columns.one") : appearance.format("stash.sync.columns", String(columns))) }
+        if parts.isEmpty { parts.append(appearance.string("stash.sync.none")) }
+        if let missing = Self.unloadedText(unloaded, appearance) { parts.append(missing) }
         return parts.joined(separator: ", ")
     }
 
-    public static func unloadedText(_ names: [String]) -> String? {
+    public static func unloadedText(_ names: [String], _ appearance: Appearance) -> String? {
         guard !names.isEmpty else { return nil }
         let shown = names.prefix(named).joined(separator: ", ") + (names.count > named ? " \u{2026}" : "")
-        return (names.count == 1 ? "1 Anhang" : "\(names.count) Anhänge") + " nicht geladen: " + shown
+        return names.count == 1 ? appearance.format("stash.sync.unloaded.one", shown)
+            : appearance.format("stash.sync.unloaded", String(names.count), shown)
     }
 }
 
@@ -118,6 +120,8 @@ public struct SyncPlan: Equatable, Sendable {
     public var conflicts: [FieldChange] { changes.filter(\.conflict) }
 
     public var isSafe: Bool { conflicts.isEmpty }
+
+    public var automatic: Bool { !added.isEmpty || !changes.isEmpty || !back.isEmpty || !renamed.isEmpty || !newColumns.isEmpty }
 
     public var summary: SyncSummary {
         let conflicted = Set(conflicts.map(\.position))

@@ -1,4 +1,6 @@
 import AppKit
+import Chrome
+import Core
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -10,6 +12,7 @@ public struct SourceSetupView: View {
         case reader(@Sendable (URL) async throws -> SourceInventory)
     }
 
+    @Environment(\.appearance) private var appearance
     let title: String
     private let origin: Origin
     let commit: Commit
@@ -50,7 +53,7 @@ public struct SourceSetupView: View {
     }
 
     @MainActor
-    public static func pick(folder: String = "Eingang", title: String = "Neuer Datensatz aus Quelle") -> [URL]? {
+    public static func pick(folder: String = EarthFolderStore.inbox, title: String = "Neuer Datensatz aus Quelle") -> [URL]? {
         let panel = NSOpenPanel()
         panel.title = title
         panel.message = "ZIP, Ordner, CSV oder JSON wählen"
@@ -62,8 +65,7 @@ public struct SourceSetupView: View {
     }
 
     private static func earth(_ folder: String) -> URL? {
-        let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("alfa_earth", isDirectory: true)
-            .appendingPathComponent(folder, isDirectory: true)
+        let url = EarthFolderStore.room(folder)
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
@@ -126,7 +128,7 @@ public struct SourceSetupView: View {
         if !inventory.documents.isEmpty { parts.append("\(inventory.documents.count) PDFs") }
         if inventory.skipped > 0 { parts.append("\(inventory.skipped) übersprungen") }
         if !inventory.unreadable.isEmpty { parts.append("unlesbar: " + inventory.unreadable.joined(separator: ", ")) }
-        if let missing = SyncSummary.unloadedText(inventory.unloaded) { parts.append(missing) }
+        if let missing = SyncSummary.unloadedText(inventory.unloaded, appearance) { parts.append(missing) }
         for twin in inventory.duplicates.keys.sorted() {
             parts.append("\(twin) ist dieselbe Tabelle")
         }

@@ -47,22 +47,3 @@ struct DrawsToast: View {
         }
     }
 }
-
-struct DrawsHeadTools: View {
-    @Environment(\.appearance) private var appearance
-    let desk: DeskState
-    let lane: LaneKind
-    let name: String
-
-    var body: some View {
-        let open = desk.widths.all.filter { $0 > desk.measure.laneFolded }.count
-        if lane == .center {
-            let maxed = desk.laneMode(desk.currentID).maximized == .center
-            SymbolButton(help: maxed ? appearance.string("settings.account.back") : appearance.format("mail.grow.named", name),
-                         glyph: maxed ? .shrink : .expand, pressed: false) { desk.toggleMaximize(.center) }
-        }
-        if open > 1 {
-            SymbolButton(help: appearance.format("mail.fold.named", name), glyph: .minus, pressed: lane != .center) { desk.toggleFold(lane) }
-        }
-    }
-}

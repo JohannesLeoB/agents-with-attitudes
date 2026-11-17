@@ -24,7 +24,7 @@ public enum ContainerMoveStore {
         var report = ContainerMoveReport()
         let files = FileManager.default
         let support = home.appendingPathComponent("Library/Application Support", isDirectory: true)
-        let own = support.appendingPathComponent(AppIdentity.name, isDirectory: true)
+        let own = support.appendingPathComponent(AppIdentity.folder, isDirectory: true)
         let marker = own.appendingPathComponent(markerName)
         guard !files.fileExists(atPath: marker.path) else { return report }
         let since = (try? own.appendingPathComponent(firstMarkerName).resourceValues(forKeys: [.creationDateKey]))?.creationDate

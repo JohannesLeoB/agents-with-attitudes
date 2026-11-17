@@ -144,6 +144,7 @@ public final class ProjectsState {
             await reload()
             select(made.id)
         } catch {
+            await reload()
             failure = error as? ProjectFailure ?? .unwritable
         }
     }
@@ -248,6 +249,13 @@ public final class ProjectsState {
                 guard let self, !Task.isCancelled, self.selectedID == project.id else { return }
                 self.recent[port.inlet] = found
             }
+            guard project.factsStatus == .cloud else { return }
+            for port in ports {
+                guard let port = port as? any FolderBundlePort else { continue }
+                await port.downloadFacts(of: project)
+            }
+            guard let self, !Task.isCancelled, self.selectedID == project.id else { return }
+            await self.reload()
         }
     }
 

@@ -1030,8 +1030,8 @@
    "en": "Remove"
   },
   "settings.datasets.remove.question": {
-   "de": "Entfernen? Speicher und Bilder wandern in den Ordner „Entfernt“.",
-   "en": "Remove? Store and images move to the “Entfernt” folder."
+   "de": "Entfernen? Speicher und Bilder wandern in den Papierkorb.",
+   "en": "Remove? Store and images move to the Trash."
   },
   "settings.datasets.removeRow": {
    "de": "Datensatz entfernen",

@@ -17,7 +17,7 @@ public struct RootName: Equatable, Sendable {
 public enum RootNameParser {
     enum Piece: Equatable {
         case literal(String)
-        case part(RootNamePart)
+        case part(RootNamePart, width: Int)
     }
 
     static let fence = CharacterSet(charactersIn: "<>").union(.whitespacesAndNewlines)
@@ -31,8 +31,10 @@ public enum RootNameParser {
             if let part = RootNamePart.allCases.first(where: { rest.hasPrefix($0.rawValue) }) {
                 if !literal.isEmpty { pieces.append(.literal(literal)) }
                 literal = ""
-                pieces.append(.part(part))
-                rest = rest.dropFirst(part.rawValue.count)
+                let mark = part.rawValue.first
+                let width = part == .serial ? rest.prefix { $0 == mark }.count : part.rawValue.count
+                pieces.append(.part(part, width: width))
+                rest = rest.dropFirst(width)
             } else {
                 literal.append(rest.removeFirst())
             }
@@ -42,8 +44,10 @@ public enum RootNameParser {
     }
 
     public static func numbered(_ pattern: String) -> Bool {
-        let parts = pieces(pattern)
-        return parts.contains(.part(.year)) && parts.contains(.part(.serial))
+        let parts = pieces(pattern).compactMap { piece -> RootNamePart? in
+            if case .part(let part, _) = piece { part } else { nil }
+        }
+        return parts.contains(.year) && parts.contains(.serial)
     }
 
     static let leadingNumber = "^(\\d{4})[\\s_.-]+(\\d+)"
@@ -67,7 +71,7 @@ public enum RootNameParser {
         for piece in parts {
             switch piece {
             case .literal(let text): expression += NSRegularExpression.escapedPattern(for: text)
-            case .part(let part):
+            case .part(let part, _):
                 order.append(part)
                 switch part {
                 case .year: expression += "(\\d{4})"
@@ -92,22 +96,21 @@ public enum RootNameParser {
         pieces(pattern).map { piece in
             switch piece {
             case .literal(let text): text
-            case .part(.year): String(year)
-            case .part(.serial): number(serial)
-            case .part(.customer): clean(customer)
-            case .part(.code): clean(code)
+            case .part(.year, _): String(year)
+            case .part(.serial, let width): number(serial, width: width)
+            case .part(.customer, _): clean(customer)
+            case .part(.code, _): clean(code)
             }
         }
         .joined()
     }
 
     public static func id(year: Int, serial: Int) -> String {
-        String(year) + "-" + number(serial)
+        String(year) + "-" + number(serial, width: RootNamePart.serial.rawValue.count)
     }
 
-    static func number(_ serial: Int) -> String {
+    static func number(_ serial: Int, width: Int) -> String {
         let digits = String(serial)
-        let width = RootNamePart.serial.rawValue.count
         return String(repeating: "0", count: max(0, width - digits.count)) + digits
     }
 
