@@ -76,36 +76,11 @@ public final class ConversationEngine {
             return
         }
 
-        let persisted = chat.messages(for: scope).filter { $0.id != placeholder.id }
-        let prepared: (convo: [Message], summary: String?)
-        if privacy.shares(.chat) == false {
-            prepared = (Array(persisted.suffix(1)), nil)
-        } else if await provider.compacts() {
-            prepared = (SummaryEngine.sinceCompaction(persisted), nil)
-        } else {
-            prepared = await prepareSummary(SummaryEngine.trimToUserStart(persisted), scope: scope)
-        }
-        let earth = privacy.shares(.earth)
-
-        let allowedTools = toolsEnabled ? ToolAccessEngine.allowed(registry.tools, privacy: privacy, kits: context.brief?.kits) : []
-        let system = Grounding.systemPrompt(
-            Grounding.Input(
-                profile: context.profile, brief: context.brief, focusedProjectID: context.focusedProjectID,
-                conversationSummary: prepared.summary, signals: context.signals, projects: context.projects, now: now,
-                tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
-                knowledge: privacy.shares(.catalogCalculation) ? context.knowledge : nil,
-                skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil),
-            text: text)
-        let definitions = allowedTools.map { ToolDefinition(tool: $0, text: text) }
-        let turn = Turn(
-            convo: prepared.convo, system: system, definitions: definitions, web: toolsEnabled ? ToolDefinition.web : [],
-            allowed: Set(allowedTools.map(\.name)),
-            scope: context.scope, actor: context.actorUserID, placeholderID: placeholder.id,
-            conversation: scope, disabled: privacy.settings.disabled, sharesFiles: privacy.chatFiles)
-
         let task = Task { [weak self] in
             guard let self else { return }
             do {
+                let turn = await self.prepareTurn(placeholder: placeholder.id, scope: scope, context: context, privacy: privacy,
+                                                  toolsEnabled: toolsEnabled, now: now)
                 let outcome = try await self.run(turn)
                 let sources: [ContentBlock] = outcome.sources.isEmpty ? [] : [.sources(outcome.sources)]
                 let compaction: [ContentBlock] = outcome.compaction.map { [$0] } ?? []
@@ -150,6 +125,36 @@ public final class ConversationEngine {
 
     func say(_ key: String, _ arguments: String...) -> String {
         text.text(key, arguments)
+    }
+
+    private func prepareTurn(placeholder: UUID, scope: ConversationScope, context: ConversationContext, privacy: PrivacySnapshot,
+                             toolsEnabled: Bool, now: Date) async -> Turn {
+        let persisted = chat.messages(for: scope).filter { $0.id != placeholder }
+        let prepared: (convo: [Message], summary: String?)
+        if privacy.shares(.chat) == false {
+            prepared = (Array(persisted.suffix(1)), nil)
+        } else if await provider.compacts() {
+            prepared = (SummaryEngine.sinceCompaction(persisted), nil)
+        } else {
+            prepared = await prepareSummary(SummaryEngine.trimToUserStart(persisted), scope: scope)
+        }
+        let earth = privacy.shares(.earth)
+
+        let allowedTools = toolsEnabled ? ToolAccessEngine.allowed(registry.tools, privacy: privacy, kits: context.brief?.kits) : []
+        let system = Grounding.systemPrompt(
+            Grounding.Input(
+                profile: context.profile, brief: context.brief, focusedProjectID: context.focusedProjectID,
+                conversationSummary: prepared.summary, signals: context.signals, projects: context.projects, now: now,
+                tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
+                knowledge: privacy.shares(.catalogCalculation) ? context.knowledge : nil,
+                skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil),
+            text: text)
+        let definitions = allowedTools.map { ToolDefinition(tool: $0, text: text) }
+        return Turn(
+            convo: prepared.convo, system: system, definitions: definitions, web: toolsEnabled ? ToolDefinition.web : [],
+            allowed: Set(allowedTools.map(\.name)),
+            scope: context.scope, actor: context.actorUserID, placeholderID: placeholder,
+            conversation: scope, disabled: privacy.settings.disabled, sharesFiles: privacy.chatFiles)
     }
 
     private func prepareSummary(_ windowed: [Message], scope: ConversationScope) async -> (convo: [Message], summary: String?) {
