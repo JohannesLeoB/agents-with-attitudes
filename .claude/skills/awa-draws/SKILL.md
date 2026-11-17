@@ -5,7 +5,7 @@ description: Schmierzettel für alfa_draws im Zweig alfa_tries_drawing: wo das M
 
 # awa-draws · Zettel
 
-Material fehlt → Bauherrn fragen, wo es liegt. Neues hierher, eine Zeile; Erledigtes streichen. Was sich gleich tun lässt: tun, nicht aufschreiben.
+Material fehlt → Bauherrn fragen, wo es liegt. Was Agenten geschrieben oder zusammengefasst haben (Specs, Lebensläufe, Wissensbasis, Kran), ist Rohstoff, kein Kanon; es gilt der Wortlaut des Bauherrn. Neues hierher, eine Zeile; Erledigtes streichen. Was sich gleich tun lässt: tun, nicht aufschreiben.
 
 ## Wo
 - DrawingDude Code+Packs: GitHub `ALFA_OS` Zweig `alfa-draws` · Abzug `~/Downloads/ALFA_OS-alfa-draws` · Karte `alfaos/Draws/NOTES.md`
