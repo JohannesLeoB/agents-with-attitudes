@@ -1,6 +1,6 @@
 # alfa_draws
 
-Der Bereich in alfa_os für Zeichnen, Aufmessen und Rendern. Wörter: [GLOSSARY.md](../GLOSSARY.md). mykilOS Alpha, wo vieles davon schon läuft, ist Ansichtsmaterial, keine Vorlage. Gebaut wird es neu in der Gestaltung von alfa_os: sauberere Ansichtsbereiche, ordentlichere Wege, und was nicht gebraucht wird, fällt weg.
+Der Bereich in alfa_os für Zeichnen, Aufmessen und Rendern. Wörter: [GLOSSARY.md](../GLOSSARY.md). mykilOS Alpha, wo vieles davon schon läuft, ist Anschauungsmaterial, keine Vorlage. Gebaut wird es neu in der Gestaltung von alfa_os: sauberere Ansichtsbereiche, ordentlichere Wege, und was nicht gebraucht wird, fällt weg.
 
 ## Ziel
 
@@ -22,7 +22,7 @@ Aus einem Raum wird ein Entwurf und aus dem Entwurf alles, was andere brauchen: 
 
 ## Material
 
-Ansichtsmaterial, keine Vorgabe. Was gilt, entscheidet sich hier und heute.
+Anschauungsmaterial, keine Vorgabe. Was gilt, entscheidet sich hier und heute.
 
 - Paket „DrawingDude“ im Drive: `Meine Ablage/AGENTS ALLSTARS/agents allstars/10_apps /alfa_os os draws creative/draws anatomy`, mit Originalen in `inputs/` (Aufmaß-Vorlage A3, DWG-Layouts, Moodboards, Präsentation, Grundriss).
 - Die laufende App Alpha: Aufmaß, Konfigurator, Moodboard, Plan, Atelier (Funktionsliste im Eingang von alfa_earth unter `mykilos/`).
