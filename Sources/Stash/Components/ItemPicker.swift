@@ -1,5 +1,6 @@
 import Chrome
 import Design
+import SwiftData
 import SwiftUI
 
 struct ItemPickList: View {
