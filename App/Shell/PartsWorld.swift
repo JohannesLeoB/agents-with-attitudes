@@ -55,7 +55,7 @@ struct PartsWorld {
             connections: Connections(access: hub, setup: hub, rules: hub), inbox: inbox, events: Broadcast<MailboxEvent>(),
             receipts: ReceiptStore(database: database), stash: nil, roots: DriveRootStore(settings: settingStore),
             http: URLSession.shared, models: ServerModels(http: URLSession.shared),
-            conversations: folder.appendingPathComponent(EarthFolderStore.assistant, isDirectory: true)))
+            conversations: folder.appendingPathComponent(EarthFolderStore.assistant, isDirectory: true), earth: { folder }))
         connectFolders(sample.settings.folder, assembly: assembly, in: folder)
         let session = AppSession(assembly: assembly, directory: try ShellResources(bundle: .main).directory, defaults: defaults)
         await inbox.start()

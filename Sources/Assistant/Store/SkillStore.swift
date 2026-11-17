@@ -8,10 +8,11 @@ public struct SkillStore: Sendable {
 
     private let folder: @Sendable () -> URL
 
-    public init(folder: @escaping @Sendable () -> URL = {
-        EarthFolderStore.room(EarthFolderStore.assistant).appendingPathComponent(SkillStore.folderName, isDirectory: true)
-    }) {
-        self.folder = folder
+    public init(earth: @escaping @Sendable () -> URL = { EarthFolderStore.folder() }) {
+        folder = {
+            earth().appendingPathComponent(EarthFolderStore.assistant, isDirectory: true)
+                .appendingPathComponent(SkillStore.folderName, isDirectory: true)
+        }
     }
 
     public func prepare() {

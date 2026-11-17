@@ -67,6 +67,7 @@ final class Assembly {
         let http: URLSession
         let models: ServerModels
         var conversations = EarthFolderStore.room(EarthFolderStore.assistant)
+        var earth: @Sendable () -> URL = { EarthFolderStore.folder() }
     }
 
     convenience init(openBrowser: @escaping @Sendable (URL) async -> Bool) throws {
@@ -150,8 +151,8 @@ final class Assembly {
         chatStore.adopt(ChatStore(database: database, userID: person.id), area: Self.assistantArea)
         let folders = FolderConnectorState(store: FolderConnectorStore(settings: settingStore))
         let projects = ProjectsState(connectors: { [folders] in folders.port.map { [$0] } ?? [] })
-        let skills = SkillStore()
-        let memory = MemoryStore()
+        let skills = SkillStore(earth: seed.earth)
+        let memory = MemoryStore(earth: seed.earth)
         skills.prepare()
         memory.prepare()
         folders.changed = { [projects] in Task { await projects.reload() } }
@@ -163,7 +164,7 @@ final class Assembly {
             personID: person.id, stock: stock, packs: packs, projects: ProjectListAdapter(state: projects),
             driveRoot: { [roots] in roots.current()?.id },
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
-            files: EarthFileStore(), plans: chatStore, skills: skills, memory: memory,
+            files: EarthFileStore(root: seed.earth), plans: chatStore, skills: skills, memory: memory,
             anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
         self.folders = folders
