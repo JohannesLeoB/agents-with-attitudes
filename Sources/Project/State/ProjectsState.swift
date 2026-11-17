@@ -371,6 +371,14 @@ public final class ProjectsState {
         return placed
     }
 
+    public func place(_ file: URL, as role: ProjectRole, into id: String) async throws -> URL {
+        guard let project = project(id) else { throw ProjectFailure.unknownProject }
+        guard let port = project.connectors.lazy.compactMap({ self.folderPort($0) }).first else { throw ProjectFailure.noRoot }
+        let placed = try await port.place(file, as: role, in: project)
+        if selectedID == id { refreshDetail() }
+        return placed
+    }
+
     private func refreshDetail() {
         detail?.cancel()
         let open = expanded.compactMap { nodes[$0] }
