@@ -5910,6 +5910,38 @@
         }
       }
     },
+    "assistant.prompt.tools.waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Werkzeuge kommen dazu, sobald der Nutzer den Dienst verbindet. Fragt er nach etwas, das nur sie können, sag nicht, dass du es nicht kannst, sondern nenn den Weg: nach Verbinden von <Dienst> in Einstellungen › Verbindungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These tools are added as soon as the user connects the service. If they ask for something only these tools can do, don't say you can't; name the way: after connecting <service> in Settings › Connections."
+          }
+        }
+      }
+    },
+    "assistant.prompt.tools.waitingLine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- nach Verbinden von {1} in Einstellungen › Verbindungen: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- after connecting {1} in Settings › Connections: {2}"
+          }
+        }
+      }
+    },
     "assistant.prompt.tools.web" : {
       "localizations" : {
         "de" : {

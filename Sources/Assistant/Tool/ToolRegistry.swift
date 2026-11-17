@@ -1,10 +1,22 @@
 import Foundation
 
+public struct WaitingTools: Sendable, Equatable {
+    public let connector: String
+    public let tools: [String]
+
+    public init(connector: String, tools: [String]) {
+        self.connector = connector
+        self.tools = tools
+    }
+}
+
 public struct ToolRegistry: Sendable {
     let tools: [any ToolPort]
+    let waiting: [WaitingTools]
 
-    public init(tools: [any ToolPort]) {
+    public init(tools: [any ToolPort], waiting: [WaitingTools] = []) {
         self.tools = tools
+        self.waiting = waiting
     }
 
     var categories: Set<PrivacyCategory> { Set(tools.map(\.privacy)) }

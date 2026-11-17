@@ -1141,6 +1141,14 @@
    "de": "Wenn für eine Frage kein Werkzeug oben passt (z. B. Rechnungen), sag offen, dass dir der Live-Zugriff fehlt. ",
    "en": "If no tool above fits a question (e.g. invoices), say openly that you lack live access. "
   },
+  "assistant.prompt.tools.waiting": {
+   "de": "Diese Werkzeuge kommen dazu, sobald der Nutzer den Dienst verbindet. Fragt er nach etwas, das nur sie können, sag nicht, dass du es nicht kannst, sondern nenn den Weg: nach Verbinden von <Dienst> in Einstellungen › Verbindungen.",
+   "en": "These tools are added as soon as the user connects the service. If they ask for something only these tools can do, don't say you can't; name the way: after connecting <service> in Settings › Connections."
+  },
+  "assistant.prompt.tools.waitingLine": {
+   "de": "- nach Verbinden von {1} in Einstellungen › Verbindungen: {2}",
+   "en": "- after connecting {1} in Settings › Connections: {2}"
+  },
   "assistant.prompt.tools.withFiles": {
    "de": "Bilder, PDFs und Textdateien, die der Nutzer in den Chat legt, siehst du als Inhalt seiner Nachricht — von älteren Anhängen bleibt dir nur der Dateiname.",
    "en": "Images, PDFs and text files the user drops into the chat you see as content of their message — of older attachments only the file name remains."
