@@ -71,7 +71,7 @@ struct PlanSheet: View {
             try PlanEngine.drawing(zone, setup: draws.setup, packs: draws.packs, library: draws.library(), prefix: PlanEngine.prefix(index),
                                    layout: draws.layout, size: size, scale: scale.map(Double.init),
                                    look: style?.view ?? ViewSpec(kind: .iso), style: style.flatMap { own in draws.packs.ci.map { own.iso($0.iso) } },
-                                   dimensions: printed || !draws.isHidden(.dimensions), fonts: SheetDrawing.fonts, hidden: draws.hiddenParts)
+                                   dimensions: printed || !draws.isHidden(.dimensions), fonts: SheetDrawing.fonts, hidden: printed ? [] : draws.hiddenParts)
         }
         switch made {
         case .success(let drawn?):
@@ -231,6 +231,7 @@ struct PlanZone: View {
                     drag.follow(value.location)
                 }
                 .onEnded { _ in
+                    drag.release()
                     guard case .placed(let from, _, _, _)? = drag.load, from == zone else { return }
                     drag.drop(into: draws)
                 })

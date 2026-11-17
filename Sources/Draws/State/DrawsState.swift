@@ -153,6 +153,7 @@ public final class DrawsState {
         fetching?.cancel()
         undoManager?.removeAllActions(withTarget: self)
         lastEdit = nil
+        hiddenParts = []
         selectedZone = 0
         selectedSegment = 0
         compareID = nil
