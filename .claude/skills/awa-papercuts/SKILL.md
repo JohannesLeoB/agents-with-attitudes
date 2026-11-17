@@ -40,7 +40,7 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 
 - Wenn `utils/check.py` etwas in dist/ meldet → dort liegt etwas anderes als .app oder .dmg. Wegräumen.
 - Wenn ein Probebau ansteht → `-scheme alfa_os` ausdrücklich nennen. Das erste Schema der Liste ist ein einzelnes Modul (Airtable) und prüft die App nicht.
-- Wenn ein Push angehalten wird → der Hook vor `git push` hat alfa_os nicht bauen können. Die Fehler stehen in `.build/vor-push.log`.
+- Wenn ein Push angehalten wird → der Hook vor `git push` hat alfa_os nicht bauen können. Die Fehler stehen im Protokoll vor-push.log im Ordner .build.
 - Wenn ein Werkzeug eine neue md-Datei nicht anlegen darf → das ist die Markdown-Schranke. Dem Bauherrn sagen, dass die Datei wartet. Er gibt sie mit „PIN ####“ frei. Nicht auf anderem Weg anlegen.
 - Wenn mehrere alfa_os gleichzeitig laufen → alle teilen eine App-Kennung, die Kennung trennt sie nicht. Mit `pkill -f` über den Pfad der .app beenden, mit `ditto` nach /Applications/alfa_os.app installieren.
 
