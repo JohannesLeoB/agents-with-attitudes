@@ -6,6 +6,8 @@ alfa_os ist der Umbau von mykilOS Alpha, nicht ein Neubau. Wörter: [GLOSSARY.md
 
 Was Alpha kann und der Bauherr behalten will, läuft in alfa_os: erwachsen, im neuen Design, in erweiterter Form. Die Ansichtsbereiche werden sauberer, die Wege ordentlicher, Überflüssiges fällt weg. Der [Assistent](alfa_assists.md) ist viel mehr eingebunden als in Alpha.
 
+Die App hält die Daten nicht, sie gehören ihr nicht; sie macht sehr viel mit ihnen. Das gilt überall: Daten liegen in den Quellen, alfa_os liest, verbindet, verarbeitet und liefert hinüber.
+
 ## Vorgehen
 
 - **Triage:** Jede Funktion aus Alpha kommt auf die Auswahlliste; der Bauherr entscheidet, was mitkommt.
@@ -24,3 +26,4 @@ Die Funktionsliste der laufenden App und ihr Quellcode liegen im Eingang von [al
 
 - Powercore: was es im Code ist; dann eine Zeile im Glossar.
 - Auswahl des Bauherrn aus der Funktionsliste.
+- Was das für Datensätze heißt, die heute einen eigenen Stand im Stash haben (Abgleich mit Airtable).
