@@ -42,6 +42,16 @@ public struct SourceFile: Identifiable, Equatable, Sendable {
     }
 }
 
+public struct SourceFetch: Equatable, Sendable {
+    public let files: [String: URL]
+    public let skipped: [String]
+
+    public init(files: [String: URL] = [:], skipped: [String] = []) {
+        self.files = files
+        self.skipped = skipped
+    }
+}
+
 public struct SourcePull: Equatable, Sendable {
     public let table: SourceTable
     public let files: [String: SourceFile]

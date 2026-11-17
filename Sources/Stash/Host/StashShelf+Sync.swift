@@ -50,6 +50,7 @@ extension StashShelf {
         if link == nil {
             status[id] = nil
             prepared[id] = nil
+            downloaded[id] = nil
         }
         if link == nil || previous?.cadence != link?.cadence || clocks[id] == nil { startClock(id) }
     }
@@ -90,18 +91,20 @@ extension StashShelf {
             let mapping = SourceImportStore.loadProfile(dataset, root: space.root)
                 ?? Self.suggest(pulled.table, in: SourceInventory(name: link.tableName, tables: [pulled.table]), packs: [])
             let items = (try? host.context.fetch(FetchDescriptor<Item>())) ?? []
-            let plan = await SyncPlanEngine.plan(pulled, mapping: mapping, items: items)
+            var plan = await SyncPlanEngine.plan(pulled, mapping: mapping, items: items)
             let folders = folders(for: dataset)
             var files: [String: URL] = [:]
             let pictures = plan.files.filter(\.isImage)
             let papers = plan.files.filter { !$0.isImage }
-            if !pictures.isEmpty { files.merge(try await port.fetch(pictures, into: folders.images)) { first, _ in first } }
-            var fresh = prepared[id]?.fresh ?? []
+            if !pictures.isEmpty {
+                let fetched = try await port.fetch(pictures, into: folders.images)
+                files.merge(fetched.files) { first, _ in first }
+                plan.unloaded += fetched.skipped
+            }
             if !papers.isEmpty {
-                let had = Set(papers.map(\.name).filter { FileManager.default.fileExists(atPath: folders.attachments.appendingPathComponent($0).path) })
-                let fetched = try await port.fetch(papers, into: folders.attachments)
-                fresh.formUnion(fetched.filter { !had.contains($0.key) }.map(\.value.lastPathComponent))
-                files.merge(fetched) { first, _ in first }
+                let fetched = try await fetch(papers, for: id, port: port, into: folders.attachments)
+                files.merge(fetched.files) { first, _ in first }
+                plan.unloaded += fetched.skipped
             }
             guard !Task.isCancelled else {
                 status[id] = previous
@@ -117,7 +120,7 @@ extension StashShelf {
                 status[id] = .idle(last: pulled.fetched)
                 return
             }
-            prepared[id] = PreparedSync(plan: plan, files: files, link: link, fresh: fresh)
+            prepared[id] = PreparedSync(plan: plan, files: files, link: link, fresh: downloaded[id] ?? [])
             status[id] = .ready(plan.summary)
             if !manual, link.autoApply, plan.isSafe { apply(id) }
         } catch {
@@ -131,6 +134,15 @@ extension StashShelf {
             default: status[id] = .failed(AppState.message(for: error), at: Date())
             }
         }
+    }
+
+    private func fetch(_ papers: [SourceFile], for id: String, port: any DatasetSourcePort, into folder: URL) async throws -> SourceFetch {
+        let absent = papers.map(\.name).filter { !FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path) }
+        defer {
+            let arrived = absent.filter { FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path) }
+            if !arrived.isEmpty { downloaded[id, default: []].formUnion(arrived) }
+        }
+        return try await port.fetch(papers, into: folder)
     }
 
     public func recheck(_ id: String) {
@@ -163,6 +175,7 @@ extension StashShelf {
         host.app.profile = ready.plan.mapping
         equip(host)
         prepared[id] = nil
+        downloaded[id]?.subtract(ready.fresh)
         if id == currentID, Self.active === self {
             status[id] = .idle(last: ready.plan.fetched)
             host.app.notify("Abgeglichen: " + receipt.summary.text) { [weak self] in self?.undo(id) }
@@ -244,10 +257,12 @@ extension StashShelf {
         }
         let files = names.sorted().compactMap { pulled.files[$0] }
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
-        let fetched = files.isEmpty ? [:] : try await port.fetch(files, into: scratch)
-        let images = files.filter(\.isImage).compactMap { fetched[$0.name] }
-        let documents = files.filter { !$0.isImage }.compactMap { fetched[$0.name] }
-        return SourceInventory(name: link.tableName.isEmpty ? link.kindTitle : link.tableName, tables: [pulled.table],
-                               images: images, documents: documents)
+        let fetched = files.isEmpty ? SourceFetch() : try await port.fetch(files, into: scratch)
+        let images = files.filter(\.isImage).compactMap { fetched.files[$0.name] }
+        let documents = files.filter { !$0.isImage }.compactMap { fetched.files[$0.name] }
+        var inventory = SourceInventory(name: link.tableName.isEmpty ? link.kindTitle : link.tableName, tables: [pulled.table],
+                                        images: images, documents: documents)
+        inventory.unloaded = fetched.skipped
+        return inventory
     }
 }

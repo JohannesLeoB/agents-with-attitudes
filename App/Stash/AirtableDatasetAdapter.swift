@@ -56,9 +56,11 @@ struct AirtableDatasetAdapter: DatasetSourcePort {
         }
     }
 
-    func fetch(_ files: [SourceFile], into folder: URL) async throws -> [String: URL] {
+    func fetch(_ files: [SourceFile], into folder: URL) async throws -> SourceFetch {
         try await translated {
-            try await client.download(files.map { AttachmentRef(id: $0.id, url: $0.remote, filename: $0.name, type: $0.type) }, into: folder)
+            let fetched = try await client.download(files.map { AttachmentRef(id: $0.id, url: $0.remote, filename: $0.name, type: $0.type) },
+                                                    into: folder)
+            return SourceFetch(files: fetched.found, skipped: fetched.skipped)
         }
     }
 

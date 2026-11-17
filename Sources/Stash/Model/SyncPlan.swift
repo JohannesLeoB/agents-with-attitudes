@@ -29,14 +29,19 @@ public struct SyncSummary: Codable, Equatable, Sendable {
     public var gone: Int
     public var columns: Int
     public var back: Int
+    public var unloaded: [String]
 
-    public init(added: Int = 0, changed: Int = 0, conflicts: Int = 0, gone: Int = 0, columns: Int = 0, back: Int = 0) {
+    static let named = 3
+
+    public init(added: Int = 0, changed: Int = 0, conflicts: Int = 0, gone: Int = 0, columns: Int = 0, back: Int = 0,
+                unloaded: [String] = []) {
         self.added = added
         self.changed = changed
         self.conflicts = conflicts
         self.gone = gone
         self.columns = columns
         self.back = back
+        self.unloaded = unloaded
     }
 
     public init(from decoder: Decoder) throws {
@@ -47,6 +52,7 @@ public struct SyncSummary: Codable, Equatable, Sendable {
         gone = try values.decodeIfPresent(Int.self, forKey: .gone) ?? 0
         columns = try values.decodeIfPresent(Int.self, forKey: .columns) ?? 0
         back = try values.decodeIfPresent(Int.self, forKey: .back) ?? 0
+        unloaded = try values.decodeIfPresent([String].self, forKey: .unloaded) ?? []
     }
 
     public var isEmpty: Bool { added == 0 && changed == 0 && conflicts == 0 && gone == 0 && columns == 0 && back == 0 }
@@ -59,7 +65,15 @@ public struct SyncSummary: Codable, Equatable, Sendable {
         if gone > 0 { parts.append("\(gone) entfernt") }
         if back > 0 { parts.append("\(back) wieder da") }
         if columns > 0 { parts.append(columns == 1 ? "1 Spalte" : "\(columns) Spalten") }
-        return parts.isEmpty ? "keine Änderungen" : parts.joined(separator: ", ")
+        if parts.isEmpty { parts.append("keine Änderungen") }
+        if let missing = Self.unloadedText(unloaded) { parts.append(missing) }
+        return parts.joined(separator: ", ")
+    }
+
+    public static func unloadedText(_ names: [String]) -> String? {
+        guard !names.isEmpty else { return nil }
+        let shown = names.prefix(named).joined(separator: ", ") + (names.count > named ? " \u{2026}" : "")
+        return (names.count == 1 ? "1 Anhang" : "\(names.count) Anhänge") + " nicht geladen: " + shown
     }
 }
 
@@ -105,6 +119,7 @@ public struct SyncPlan: Equatable, Sendable {
     public var newColumns: [String] = []
     public var missingColumns: [String] = []
     public var files: [SourceFile] = []
+    public var unloaded: [String] = []
     public var fetched: Date
     public var complete: Bool
     public var rows: Int
@@ -120,7 +135,7 @@ public struct SyncPlan: Equatable, Sendable {
         let conflicted = Set(conflicts.map(\.position))
         let changed = Set(changes.map(\.position)).subtracting(conflicted)
         return SyncSummary(added: added.count, changed: changed.count, conflicts: conflicts.count, gone: gone.count,
-                           columns: renamed.count + newColumns.count + missingColumns.count, back: back.count)
+                           columns: renamed.count + newColumns.count + missingColumns.count, back: back.count, unloaded: unloaded)
     }
 
     func agrees(with other: SyncPlan) -> Bool {

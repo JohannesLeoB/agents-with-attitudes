@@ -1465,6 +1465,10 @@
    "de": "Während des Nachsehens wurde der Datensatz gewechselt. Bitte im jetzt offenen Datensatz noch einmal nachsehen.",
    "en": "The dataset changed while looking it up. Please look again in the dataset that is open now."
   },
+  "assistant.stock.change.elsewhere": {
+   "de": "Diese Pos stammt aus einem anderen Datensatz als dem jetzt offenen. Bitte im jetzt offenen Datensatz erst nachsehen.",
+   "en": "This position comes from a different dataset than the one open now. Please look it up in the open dataset first."
+  },
   "assistant.stock.file.failed": {
    "de": "Die Datei konnte nicht gespeichert werden.",
    "en": "The file could not be saved."

@@ -16,6 +16,7 @@ public final class StashShelf {
     }
     @ObservationIgnored var clocks: [String: Task<Void, Never>] = [:]
     @ObservationIgnored var fullPulled: Set<String> = []
+    @ObservationIgnored var downloaded: [String: Set<String>] = [:]
     @ObservationIgnored var hosts: [String: StashHost] = [:]
     @ObservationIgnored var packCache: [Pack]?
     @ObservationIgnored var packsRoot: URL?
@@ -151,6 +152,7 @@ public final class StashShelf {
         stopClock(id)
         status[id] = nil
         prepared[id] = nil
+        downloaded[id] = nil
         hosts[id] = nil
         datasets.removeAll { $0.id == id }
         store.save(datasets)

@@ -115,6 +115,14 @@ public struct SyncSheet: View {
                     ForEach(plan.missingColumns, id: \.self) { name in line(name, detail: "fehlt in der Quelle") }
                 }
             }
+            if !plan.unloaded.isEmpty {
+                block("Anhänge nicht geladen", count: plan.unloaded.count) {
+                    ForEach(plan.unloaded.prefix(limit), id: \.self) { name in
+                        line(name, detail: "ließ sich nicht laden, die Zeile wird trotzdem übernommen")
+                    }
+                    more(plan.unloaded.count)
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

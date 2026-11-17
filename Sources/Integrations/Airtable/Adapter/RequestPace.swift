@@ -45,7 +45,7 @@ public actor RequestPace {
         if delay > 0 { try await sleep(delay) }
     }
 
-    private static func retryAfter(_ reply: HTTPURLResponse) -> TimeInterval? {
+    static func retryAfter(_ reply: HTTPURLResponse) -> TimeInterval? {
         guard let text = reply.value(forHTTPHeaderField: "Retry-After"), let seconds = TimeInterval(text), seconds > 0 else { return nil }
         return seconds
     }

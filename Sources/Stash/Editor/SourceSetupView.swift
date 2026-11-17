@@ -20,6 +20,8 @@ public struct SourceSetupView: View {
     @State private var mapping: SourceMapping?
     @State private var name = ""
     @State private var problem: String?
+    @State private var attempt = 0
+    @State private var retry = false
 
     public init(title: String, load: @escaping @Sendable () async throws -> SourceInventory,
                 commit: @escaping Commit, close: @escaping () -> Void) {
@@ -74,6 +76,13 @@ public struct SourceSetupView: View {
             head
             if let problem {
                 Text(problem).foregroundStyle(Tok.C.ink2)
+                if retry {
+                    Button("Erneut versuchen") {
+                        self.problem = nil
+                        retry = false
+                        attempt += 1
+                    }
+                }
             } else if let inventory {
                 settings(inventory)
                 if let pack = mapping?.pack {
@@ -98,7 +107,7 @@ public struct SourceSetupView: View {
         .foregroundStyle(Tok.C.ink)
         .padding(Tok.Space.step20)
         .frame(minWidth: 820, minHeight: 640)
-        .task { await load() }
+        .task(id: attempt) { await load() }
     }
 
     private var head: some View {
@@ -117,6 +126,7 @@ public struct SourceSetupView: View {
         if !inventory.documents.isEmpty { parts.append("\(inventory.documents.count) PDFs") }
         if inventory.skipped > 0 { parts.append("\(inventory.skipped) übersprungen") }
         if !inventory.unreadable.isEmpty { parts.append("unlesbar: " + inventory.unreadable.joined(separator: ", ")) }
+        if let missing = SyncSummary.unloadedText(inventory.unloaded) { parts.append(missing) }
         for twin in inventory.duplicates.keys.sorted() {
             parts.append("\(twin) ist dieselbe Tabelle")
         }
@@ -249,7 +259,12 @@ public struct SourceSetupView: View {
                 try? FileManager.default.removeItem(at: scratch)
                 return
             }
-            problem = "Die Quelle lässt sich nicht lesen: \(error.localizedDescription)"
+            retry = true
+            if case .missingFiles(let count) = error as? SourceFailure {
+                problem = (count == 1 ? "1 Anhang kam" : "\(count) Anhänge kamen") + " nicht an. Erneut versuchen lädt nur, was noch fehlt."
+            } else {
+                problem = "Die Quelle lässt sich nicht lesen: \(error.localizedDescription)"
+            }
         }
     }
 

@@ -4678,6 +4678,22 @@
         }
       }
     },
+    "assistant.stock.change.elsewhere" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Pos stammt aus einem anderen Datensatz als dem jetzt offenen. Bitte im jetzt offenen Datensatz erst nachsehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This position comes from a different dataset than the one open now. Please look it up in the open dataset first."
+          }
+        }
+      }
+    },
     "assistant.stock.change.moved" : {
       "localizations" : {
         "de" : {

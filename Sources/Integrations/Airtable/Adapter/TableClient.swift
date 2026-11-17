@@ -99,30 +99,36 @@ public struct TableClient: Sendable {
         return names
     }
 
-    public func download(_ refs: [AttachmentRef], into folder: URL) async throws -> [String: URL] {
-        var found: [String: URL] = [:]
+    public func download(_ refs: [AttachmentRef], into folder: URL) async throws -> FetchedFiles {
+        var fetched = FetchedFiles()
         var tried: Set<String> = []
         var missing = 0
         let home = folder.standardizedFileURL
         for ref in refs where tried.insert(ref.filename).inserted {
             let target = home.appendingPathComponent(ref.filename).standardizedFileURL
-            guard target.deletingLastPathComponent().path == home.path else { continue }
+            guard target.deletingLastPathComponent().path == home.path else {
+                fetched.skipped.append(ref.filename)
+                continue
+            }
             if FileManager.default.fileExists(atPath: target.path) {
-                found[ref.filename] = target
+                fetched.found[ref.filename] = target
                 continue
             }
             let data: Data
             do {
                 data = try await content(of: ref)
             } catch let failure as TableFailure where !Self.stopsBatch(failure) {
-                if Self.fleeting(failure) { missing += 1 }
+                if Self.fleeting(failure) { missing += 1 } else { fetched.skipped.append(ref.filename) }
                 continue
             }
-            guard (try? Self.write(data, to: target)) != nil else { continue }
-            found[ref.filename] = target
+            guard (try? Self.write(data, to: target)) != nil else {
+                fetched.skipped.append(ref.filename)
+                continue
+            }
+            fetched.found[ref.filename] = target
         }
         guard missing == 0 else { throw TableFailure.missingFiles(missing) }
-        return found
+        return fetched
     }
 
     static func stopsBatch(_ failure: TableFailure) -> Bool {
@@ -134,7 +140,7 @@ public struct TableClient: Sendable {
 
     static func fleeting(_ failure: TableFailure) -> Bool {
         switch failure {
-        case .http(let status): !(400...499).contains(status) || status == 408
+        case .http(let status): !(400...499).contains(status) || status == 408 || status == 429
         case .denied, .notFound, .scopeMissing: false
         default: true
         }
@@ -158,6 +164,9 @@ public struct TableClient: Sendable {
             throw Self.translate(error)
         }
         guard let reply = response as? HTTPURLResponse else { throw TableFailure.unreadable("response") }
+        if reply.statusCode == 429 {
+            throw TableFailure.rateLimited(seconds: Int((RequestPace.retryAfter(reply) ?? RequestPace.lockout).rounded(.up)))
+        }
         guard (200...299).contains(reply.statusCode) else { throw Self.failure(status: reply.statusCode, body: data, meta: false) }
         return data
     }
