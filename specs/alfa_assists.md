@@ -42,6 +42,7 @@ Wie der Assistent aus einer Mailsignatur einen Kontakt macht, steht in [alfa_mai
 
 - Wort und Code-Name: Zeile im Glossar und Name des Werkzeugs im Assistenten.
 - Wie macOS einer App Passwörter aus „Passwörter“ und Schlüsselbund herausgibt, muss der Bau in Apples aktueller Dokumentation nachlesen. Möglich ist, dass macOS ein Passwort nur für eine Domain herausgibt, die mit der App verknüpft ist.
+- Nutzbarkeit des Panels: Vorschläge stehen als rohe Zeilen „>> …“ statt als antippbare Chips; Ändern und Abbrechen an der Vorschlagskarte wirken ausgegraut; lange Textblöcke; das Panel überdeckt unten den Stapel.
 - Vorschläge, noch nicht entschieden:
   - Ein Passwort kommt über macOS ins Feld, ohne dass das Sprachmodell den Wert sieht.
   - Ins Netz geht nur, was die Suche braucht, bei Mail etwa die Domain statt der ganzen Adresse.
