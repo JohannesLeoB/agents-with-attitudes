@@ -14,6 +14,9 @@
  ],
  "elevation": {"worktop": 40, "carcass": 720, "plinth": 100, "depth": 600},
  "look": {"azimuth": 30, "tilt": 30},
+ "carcass": {"frontThickness": 18, "gap": 2, "plinthSetback": 50, "overhang": 20,
+  "drawers": {"2": [0.4, 0.6], "3": [0.2, 0.3, 0.5], "4": [0.2, 0.2, 0.3, 0.5]},
+  "sink": {"width": 500, "depth": 400, "fromFront": 80}},
  "fileName": "<JJMMTT>_<Projekt>_Entwurf<Variante>_<Stufe>.pdf",
  "sheet": {
   "name": "A3 quer mit Spalte",

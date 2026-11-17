@@ -1,11 +1,12 @@
 import Chrome
 import Design
+import Draws
 import Shell
 import SwiftUI
 
 extension PartsSheet {
     var drawingParts: [Part] {
-        [segmentTile, planFront, dimensionChain, titleBlock, sheetPaper, priceBand, variantPanel, dotCanvas, factGrid, stackGlyph]
+        [segmentTile, planFront, isoFigure, dimensionChain, titleBlock, sheetPaper, priceBand, variantPanel, dotCanvas, factGrid, stackGlyph]
     }
 
     private var faces: [SegmentFace] {
@@ -58,6 +59,20 @@ extension PartsSheet {
         Part(name: "PlanFront", group: "drawing", variants: [
             variant("rest", planValues, ground: \.sheet) { front() },
             variant("marked", planValues.merging(["marked": "1"]) { $1 }, ground: \.sheet) { front(marked: [1]) }
+        ])
+    }
+
+    private var isoFigure: Part {
+        let iso = sample.iso
+        let setup = DrawingSetupStore.load(Bundle.main.url(forResource: "draws_setup", withExtension: "json"))
+        let scene = SceneEngine.drawing(Zone(segments: iso.segments), setup: setup) ?? SceneDrawing()
+        let marks = scene.marks.map { mark in
+            IsoMark(points: mark.points.map { CGPoint(x: $0.x * iso.scale, y: $0.y * iso.scale) }, tone: PlanSheet.tone(mark.kind))
+        }
+        return Part(name: "IsoFigure", group: "drawing", variants: [
+            variant("rest", ["segments": iso.segments, "scale": PartsSheet.points(iso.scale)], ground: \.sheet) {
+                IsoFigure(marks: marks, width: scene.width * iso.scale, height: scene.height * iso.scale, stroke: iso.stroke, fine: iso.stroke)
+            }
         ])
     }
 

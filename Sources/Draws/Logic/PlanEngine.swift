@@ -63,7 +63,7 @@ public enum PlanEngine {
         let drawn = variant.zones.filter { !$0.parsed.isEmpty }
         let height = Double(setup.elevation.height)
         let rows = drawn.map { zone in
-            let scene = SceneEngine.drawing(zone, elevation: setup.elevation, look: setup.look)
+            let scene = SceneEngine.drawing(zone, setup: setup)
             return (width: Double(zone.total) + (scene?.width ?? 0), height: max(height, scene?.height ?? 0), gap: scene == nil ? 0.0 : 1.0)
         }
         return sheet.scales.filter { $0 > 0 }.sorted().first { scale in

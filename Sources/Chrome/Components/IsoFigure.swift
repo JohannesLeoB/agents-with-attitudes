@@ -5,7 +5,7 @@ public enum IsoTone: Hashable, Sendable {
     case top
     case front
     case side
-    case line
+    case inlay
 }
 
 public struct IsoMark: Sendable {
@@ -37,7 +37,7 @@ public struct IsoFigure: View {
     public var body: some View {
         let ink = appearance.color(\.sheetInk)
         let fills: [IsoTone: Color] = [.top: appearance.color(\.sheet), .front: appearance.color(\.sheetWell),
-                                       .side: appearance.color(\.sheetLine)]
+                                       .side: appearance.color(\.sheetLine), .inlay: appearance.color(\.sheetLineStrong)]
         Canvas { context, _ in
             for mark in marks where mark.points.count > 1 {
                 var path = Path()

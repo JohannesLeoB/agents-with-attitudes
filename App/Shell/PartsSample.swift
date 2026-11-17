@@ -13,6 +13,12 @@ struct PartsSample: Decodable {
         let wide: Bool
     }
 
+    struct Iso: Decodable {
+        let segments: String
+        let scale: Double
+        let stroke: Double
+    }
+
     struct Plan: Decodable {
         let widths: [Double]
         let labels: [String]
@@ -105,6 +111,7 @@ struct PartsSample: Decodable {
     let segmentWidth: Double
     let drawers: Int
     let plan: Plan
+    let iso: Iso
     let titleCells: [Cell]
     let stamp: String
     let paper: Paper

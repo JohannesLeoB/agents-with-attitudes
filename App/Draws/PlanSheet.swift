@@ -63,9 +63,8 @@ struct PlanSheet: View {
         let gap = sheet.gap * unit
         let factor = unit / Double(scale)
         let widths = zone.parsed.map { Double($0.width) * factor }
-        let elevation = draws.setup.elevation
         let title = DrawsText.zone(zone, at: index, appearance) + " · " + appearance.format("draws.plan.scale", PlanEngine.scaleLabel(scale))
-        let scene = SceneEngine.drawing(zone, elevation: elevation, look: draws.setup.look)
+        let scene = SceneEngine.drawing(zone, setup: draws.setup)
         return HStack(alignment: .top, spacing: CGFloat(gap)) {
             front(zone, title: title, widths: widths, factor: factor)
             if let scene {
@@ -79,12 +78,12 @@ struct PlanSheet: View {
         }
     }
 
-    private static func tone(_ kind: SceneMarkKind) -> IsoTone {
+    static func tone(_ kind: SceneMarkKind) -> IsoTone {
         switch kind {
         case .top: .top
         case .front: .front
         case .side: .side
-        case .line: .line
+        case .inlay: .inlay
         }
     }
 
