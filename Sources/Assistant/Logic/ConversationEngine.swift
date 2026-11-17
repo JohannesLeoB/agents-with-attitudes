@@ -220,7 +220,8 @@ public final class ConversationEngine {
                 continue
             }
             if reply.toolUses.isEmpty {
-                return Outcome(answer: finish(reply.text, stop: reply.stopReason), activities: activities, sources: found,
+                let answer = CitationEngine.cited(reply.content, sources: found) ?? reply.text
+                return Outcome(answer: finish(answer, stop: reply.stopReason), activities: activities, sources: found,
                                compaction: compaction, files: files)
             }
 
@@ -232,7 +233,9 @@ public final class ConversationEngine {
                 chat.updateStreamingActivities(
                     id: turn.placeholderID, activities: activities + [.toolRunning(label: runningLabel(name: use.name))],
                     in: turn.conversation)
+                let started = ContinuousClock.now
                 let result = await runWithTimeout(use, turn: turn)
+                let seconds = started.duration(to: .now) / .seconds(1)
                 let rendered = result.render(text)
                 audit(use.name, actor: turn.actor, result: result, rendered: rendered)
                 files = AnswerFileEngine.merged(files, AnswerFileEngine.files(name: use.name, input: ToolInput(json: use.inputJSON),
@@ -255,7 +258,7 @@ public final class ConversationEngine {
                     withheld.append(index)
                 }
                 resultBlocks.append(.toolResult(toolUseID: use.id, summary: summary, isError: result.isError))
-                activities.append(.toolActivity(label: label, isError: result.isError))
+                activities.append(.toolStep(label: label, isError: result.isError, seconds: seconds))
                 for (index, card) in result.cards.enumerated() where withheld.contains(index) == false {
                     activities.append(card)
                     if let subject = Self.subject(of: card),
@@ -309,10 +312,11 @@ public final class ConversationEngine {
     private func streamingAnswer(_ turn: Turn) async throws -> Outcome {
         var convo = turn.convo
         var container: String?
-        var trail = WebTrail()
+        var trail = WebTrail(timed: true)
         var activities: [ContentBlock] = []
         var found: [WebSource] = []
         var compaction: ContentBlock?
+        var answered: [ContentBlock] = []
         var accumulated = ""
         var paragraph = false
         while true {
@@ -343,8 +347,10 @@ public final class ConversationEngine {
             try Task.checkCancellation()
             found = ContentEngine.merge(found, ContentEngine.sources(in: blocks))
             compaction = blocks.last(where: ContentEngine.isCompaction) ?? compaction
+            answered += blocks
             guard stop == Self.pauseStop else {
-                return Outcome(answer: finish(accumulated, stop: stop), activities: activities, sources: found, compaction: compaction)
+                let answer = CitationEngine.cited(answered, sources: found) ?? accumulated
+                return Outcome(answer: finish(answer, stop: stop), activities: activities, sources: found, compaction: compaction)
             }
             convo.append(Message(role: .assistant, blocks: blocks))
         }
@@ -358,7 +364,7 @@ public final class ConversationEngine {
         case (.fetch, true): "assistant.activity.webFetchFailed"
         }
         let detail = step.kind == .fetch ? WebSource.host(of: step.detail) : step.detail
-        return .toolActivity(label: say(key, detail), isError: step.failed)
+        return .toolStep(label: say(key, detail), isError: step.failed, seconds: step.seconds)
     }
 
     func finish(_ answer: String, stop: String?) -> String {
@@ -515,7 +521,8 @@ enum ThreadEngine {
         switch block {
         case .text(let value): [.text(value)]
         case .toolUse, .toolResult: []
-        case .toolActivity(let label, let isError): [.activity(label: label, failed: isError)]
+        case .toolActivity(let label, let isError): [.activity(label: label, failed: isError, seconds: nil)]
+        case .toolStep(let label, let isError, let seconds): [.activity(label: label, failed: isError, seconds: seconds)]
         case .calendarLink(let url): [.draft(DraftSummary(kind: .calendar, title: url))]
         case .contactDraft(let draft): [.draft(DraftSummary(kind: .contact, title: draft.displayName, line: draft.organization ?? draft.email))]
         case .mailDraft(let draft): [.draft(DraftSummary(kind: .mail, title: draft.subject, line: draft.to))]

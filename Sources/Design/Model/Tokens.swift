@@ -219,6 +219,11 @@ public enum Tokens {
         public static let exportColumnGap = 12.0
         public static let exportMakerWidth = 140.0
         public static let exportStockWidth = 72.0
+        public static let stepDot = 7.0
+        public static let stepDotHalo = 3.0
+        public static let sourceMark = 18.0
+        public static let wordInBlur = 3.0
+        public static let wordInLift = 2.0
     }
     public enum Spacing {
         public static let step2 = 2.0
@@ -500,6 +505,7 @@ public enum Tokens {
         public static let agentPillSwell = 1.2
         public static let textShimmerBand = 0.3
         public static let spreadLane = 0.5
+        public static let caretOn = 0.5
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)

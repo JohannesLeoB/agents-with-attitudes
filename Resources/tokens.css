@@ -220,6 +220,11 @@
     --size-exportColumnGap: 12px;
     --size-exportMakerWidth: 140px;
     --size-exportStockWidth: 72px;
+    --size-stepDot: 7px;
+    --size-stepDotHalo: 3px;
+    --size-sourceMark: 18px;
+    --size-wordInBlur: 3px;
+    --size-wordInLift: 2px;
     --radius-lane: 20px;
     --radius-blob: 20px;
     --radius-contextMenu: 16px;
@@ -572,6 +577,7 @@
     --ratio-agentPillSwell: 1.2;
     --ratio-textShimmerBand: 0.3;
     --ratio-spreadLane: 0.5;
+    --ratio-caretOn: 0.5;
     --color-ground: #ffffff;
     --color-line: #e8e8e8;
     --color-lineStrong: #d9d9d9;

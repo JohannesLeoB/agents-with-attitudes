@@ -64,6 +64,7 @@ public enum ContentBlock: Codable, Sendable, Equatable {
     case toolUse(id: String, name: String, inputJSON: Data)
     case toolResult(toolUseID: String, summary: String, isError: Bool)
     case toolActivity(label: String, isError: Bool)
+    case toolStep(label: String, isError: Bool, seconds: Double?)
     case calendarLink(url: String)
     case contactDraft(ContactDraft)
     case mailDraft(MailDraft)
@@ -142,7 +143,7 @@ public struct ChatTurn: Identifiable, Equatable, Sendable {
 }
 
 public enum TurnBlock: Equatable, Sendable {
-    case activity(label: String, failed: Bool)
+    case activity(label: String, failed: Bool, seconds: Double?)
     case text(String)
     case draft(DraftSummary)
     case estimate(minNet: Double, maxNet: Double, midNet: Double, confidence: Double, evidenceCount: Int)

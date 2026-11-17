@@ -4,6 +4,21 @@ public enum ProseEngine {
     static let proposalMark = ">>"
     static let fence = "```"
     static let bulletMarks = ["- ", "* ", "\u{2022} "]
+    static let citeOpen = "[^"
+    static let citeClose = "]"
+    static var citePattern: Regex<(Substring, Substring)> { /\[\^(\d+)\]/ }
+
+    public static func citation(_ number: Int) -> String {
+        citeOpen + String(number) + citeClose
+    }
+
+    public static func citations(in text: String) -> [(range: Range<String.Index>, number: Int)] {
+        text.matches(of: citePattern).compactMap { match in Int(match.output.1).map { (match.range, $0) } }
+    }
+
+    public static func uncited(_ text: String) -> String {
+        text.replacing(citePattern, with: "")
+    }
 
     public static func read(_ text: String) -> ProseText {
         var proposals: [String] = []
@@ -21,7 +36,7 @@ public enum ProseEngine {
     }
 
     public static func plain(_ text: String) -> String {
-        read(text).pieces.map(plain).joined(separator: " ")
+        read(uncited(text)).pieces.map(plain).joined(separator: " ")
     }
 
     static func plain(_ piece: ProsePiece) -> String {

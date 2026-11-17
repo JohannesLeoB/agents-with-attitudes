@@ -1,0 +1,87 @@
+import AppKit
+import Assistant
+import Chrome
+import Core
+import Design
+import Shell
+import SwiftUI
+
+struct AssistantSteps: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
+    let steps: [TurnStep]
+
+    private var summary: String {
+        var parts = [appearance.count("shell.assistantSteps.running", steps.count)]
+        if let seconds = StepEngine.seconds(steps) { parts.append(time(seconds)) }
+        let failed = steps.filter(\.failed).count
+        if failed > 0 { parts.append(appearance.count("shell.assistantSteps.failed", failed)) }
+        let topics = StepEngine.topics(steps)
+        if !topics.isEmpty {
+            let shown = topics.prefix(Tokens.Count.stepTopics).joined(separator: ", ")
+            parts.append(topics.count > Tokens.Count.stepTopics ? shown + " \u{2026}" : shown)
+        }
+        return parts.joined(separator: " \u{00B7} ")
+    }
+
+    private var rows: [StepTimeline.Step] {
+        steps.enumerated().map { index, step in
+            let state: StepTimeline.State = switch step.state {
+            case .done: .done
+            case .running: .running
+            case .failed: .failed
+            }
+            return StepTimeline.Step(id: index, name: step.name, detail: step.detail, state: state, time: step.seconds.map(time))
+        }
+    }
+
+    var body: some View {
+        StepTimeline(steps: rows, summary: summary, showHelp: appearance.string("shell.assistantSteps.show"),
+                     hideHelp: appearance.string("shell.assistantSteps.hide"), ink: surface.ink, field: surface.field, hot: surface.hot)
+    }
+
+    private func time(_ seconds: Double) -> String {
+        appearance.format("shell.assistantSteps.seconds", seconds.formatted(.number.precision(.fractionLength(1)).locale(appearance.locale)))
+    }
+}
+
+struct AssistantCitations: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
+    @Environment(\.session) private var session
+    let sources: [CitedSource]
+    @Binding var open: Bool
+    @Binding var lit: Int?
+
+    var body: some View {
+        CitedSources(sources: sources.map { CitedSources.Source(number: $0.number, title: $0.title, short: $0.short, detail: $0.detail) },
+                     title: appearance.count("shell.assistantSources.count", sources.count),
+                     showHelp: appearance.string("shell.assistantSources.show"), hideHelp: appearance.string("shell.assistantSources.hide"),
+                     ink: surface.ink, field: surface.field, hot: surface.hot, open: $open, lit: $lit, pick: pick)
+    }
+
+    private func pick(_ number: Int) {
+        guard let source = sources.first(where: { $0.number == number }) else { return }
+        switch source.place {
+        case .web(let address):
+            if let url = URL(string: address) { NSWorkspace.shared.open(url) }
+        case .file(let file):
+            session?.preview(file)
+        }
+    }
+}
+
+struct AssistantSuggestions: View {
+    @Environment(\.assistantSurface) private var surface
+    let suggestions: [String]
+    let ask: (String) -> Void
+
+    var body: some View {
+        ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step6)) {
+            ForEach(Array(suggestions.enumerated()), id: \.offset) { _, suggestion in
+                SuggestionChip(label: suggestion, ink: surface.ink) { ask(suggestion) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

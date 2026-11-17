@@ -9,12 +9,16 @@ public struct AnswerFile: Codable, Sendable, Equatable, Hashable, Identifiable {
     public let name: String
     public let place: Place
     public let lines: ClosedRange<Int>?
+    private let reading: Bool?
 
-    init(name: String, place: Place, lines: ClosedRange<Int>? = nil) {
+    init(name: String, place: Place, lines: ClosedRange<Int>? = nil, consulted: Bool = false) {
         self.name = name
         self.place = place
         self.lines = lines
+        self.reading = consulted ? true : nil
     }
+
+    public var consulted: Bool { reading ?? false }
 
     public var id: String {
         switch place {
@@ -33,7 +37,7 @@ enum AnswerFileEngine {
             let path = input.text("path")
             let first = max(1, input.integer("offset") ?? 1)
             let lines = input.integer("limit").map { first...(first + max(1, $0) - 1) } ?? (input.integer("offset") == nil ? nil : first...Int.max)
-            found.append(AnswerFile(name: (path as NSString).lastPathComponent, place: .earth(path), lines: lines))
+            found.append(AnswerFile(name: (path as NSString).lastPathComponent, place: .earth(path), lines: lines, consulted: true))
         case "write_file", "edit_file":
             let path = input.text("path")
             found.append(AnswerFile(name: (path as NSString).lastPathComponent, place: .earth(path)))
@@ -51,7 +55,7 @@ enum AnswerFileEngine {
         var result = files
         for file in more {
             if let index = result.firstIndex(where: { $0.id == file.id }) {
-                result[index] = file.lines == nil ? result[index] : file
+                result[index] = file.lines == nil && file.consulted ? result[index] : file
             } else {
                 result.append(file)
             }

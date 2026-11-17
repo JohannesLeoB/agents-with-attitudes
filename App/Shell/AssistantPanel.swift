@@ -85,27 +85,6 @@ struct AssistantPanel: View {
     }
 }
 
-struct AssistantActivity: View {
-    @Environment(\.appearance) private var appearance
-    @Environment(\.assistantSurface) private var surface
-    let label: String
-    let failed: Bool
-
-    var body: some View {
-        let dot = CGFloat(Tokens.Spacing.step4)
-        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Circle()
-                .fill(.foreground)
-                .frame(width: dot, height: dot)
-                .accessibilityHidden(true)
-            Text(verbatim: label)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .typeStyle(Tokens.TextStyle.caption)
-        .foregroundStyle(appearance.color(failed ? surface.ink.primary : surface.ink.tertiary))
-    }
-}
-
 struct AssistantFeedback: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.assistantSurface) private var surface
@@ -170,73 +149,6 @@ struct AssistantCritique: PreferenceKey {
 
     static func reduce(value: inout Bool, nextValue: () -> Bool) {
         value = value || nextValue()
-    }
-}
-
-struct AssistantSteps: View {
-    @Environment(\.appearance) private var appearance
-    @Environment(\.assistantSurface) private var surface
-    let steps: [TurnStep]
-    let running: Bool
-    @State private var open = false
-
-    private var summary: String {
-        let failed = steps.filter(\.failed).count
-        var parts = [appearance.count(running ? "shell.assistantSteps.running" : "shell.assistantSteps.done", steps.count)]
-        if failed > 0 { parts.append(appearance.count("shell.assistantSteps.failed", failed)) }
-        let topics = StepEngine.topics(steps)
-        if !topics.isEmpty {
-            let shown = topics.prefix(Tokens.Count.stepTopics).joined(separator: ", ")
-            parts.append(topics.count > Tokens.Count.stepTopics ? shown + " \u{2026}" : shown)
-        }
-        return parts.joined(separator: " \u{00B7} ")
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
-            Disclosure(open: open, help: appearance.string(open ? "shell.assistantSteps.hide" : "shell.assistantSteps.show")) {
-                Text(verbatim: summary)
-                    .typeStyle(Tokens.TextStyle.caption)
-                    .foregroundStyle(appearance.color(steps.contains(where: \.failed) ? surface.ink.primary : surface.ink.tertiary))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-            } action: {
-                open.toggle()
-            }
-            if open {
-                VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
-                    ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
-                        AssistantActivity(label: step.label, failed: step.failed)
-                    }
-                }
-            }
-        }
-        .animation(appearance.ease(Tokens.Duration.chevron), value: open)
-    }
-}
-
-struct AssistantSources: View {
-    @Environment(\.appearance) private var appearance
-    @Environment(\.assistantSurface) private var surface
-    let sources: [WebSource]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
-            appearance.text("shell.assistantSources.title")
-            ForEach(sources, id: \.url) { source in
-                if let url = URL(string: source.url) {
-                    Link(destination: url) {
-                        Text(verbatim: source.title.isEmpty ? source.host : "\(source.title) \u{00B7} \(source.host)")
-                            .underline()
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
-                    .help(source.url)
-                }
-            }
-        }
-        .typeStyle(Tokens.TextStyle.caption)
-        .foregroundStyle(appearance.color(surface.ink.tertiary))
     }
 }
 
@@ -397,8 +309,12 @@ struct AssistantMessage: View {
     let decide: (StockChange, ProposalDecision) -> Void
     let settle: (Proposal, ProposalDecision) -> Void
     var ask: (String) -> Void = { _ in }
+    @State private var lit: Int?
+    @State private var sourcesOpen = false
 
     private var user: Bool { turn.kind == .user }
+
+    private var sources: [CitedSource] { CitationEngine.sources(turn.blocks) }
 
     var body: some View {
         VStack(alignment: user ? .trailing : .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -406,21 +322,12 @@ struct AssistantMessage: View {
                 blocks
             }
             if last && turn.kind == .assistant && !proposals.isEmpty {
-                ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {
-                    ForEach(proposals, id: \.self) { proposal in
-                        TextButton(label: Text(verbatim: proposal), kind: surface.button, truncates: true) { ask(proposal) }
-                            .help(Text(verbatim: proposal))
-                    }
-                }
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
-                .frame(maxWidth: .infinity, alignment: .leading)
+                AssistantSuggestions(suggestions: proposals, ask: ask)
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
             }
-            if turn.kind == .streaming {
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    if let running { AgentPill(label: Text(verbatim: running)) }
-                    TextShimmer(text: running.map { Text(verbatim: $0) } ?? appearance.text("shell.assistantMessage.thinking"), ink: surface.ink)
-                }
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
+            if turn.kind == .streaming && running == nil && turn.text.isEmpty {
+                TextShimmer(text: appearance.text("shell.assistantMessage.thinking"), ink: surface.ink)
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
             }
             if turn.kind == .assistant {
                 AssistantFeedback(turn: turn, last: last)
@@ -468,11 +375,14 @@ struct AssistantMessage: View {
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
             ForEach(Array(StepEngine.pieces(turn.blocks).enumerated()), id: \.offset) { _, part in
                 switch part {
-                case .steps(let steps): AssistantSteps(steps: steps, running: turn.kind == .streaming)
+                case .steps(let steps): AssistantSteps(steps: steps)
                 case .block(let block): piece(block)
                 }
             }
-            let files = turn.blocks.compactMap { block -> AnswerFile? in if case .answerFile(let file) = block { file } else { nil } }
+            if turn.kind == .assistant && !sources.isEmpty {
+                AssistantCitations(sources: sources, open: $sourcesOpen, lit: $lit)
+            }
+            let files = CitationEngine.outputs(turn.blocks)
             if !files.isEmpty { AssistantFiles(files: files) }
         }
         .padding(.vertical, user ? CGFloat(Tokens.Spacing.step8) : 0)
@@ -483,14 +393,19 @@ struct AssistantMessage: View {
     @ViewBuilder
     private func piece(_ block: TurnBlock) -> some View {
         switch block {
-        case .activity(let label, let failed):
-            AssistantActivity(label: label, failed: failed)
+        case .activity:
+            EmptyView()
         case .text(let value):
             if user {
                 Text(verbatim: value)
                     .fixedSize(horizontal: false, vertical: true)
+            } else if turn.kind == .streaming {
+                StreamProse(text: value, ink: surface.ink, field: surface.field)
             } else {
-                ProseColumn(prose: ProseEngine.read(value), ink: surface.ink, field: surface.field)
+                ProseColumn(prose: ProseEngine.read(value), ink: surface.ink, field: surface.field, citations: sources.count, lit: lit) { number in
+                    lit = number
+                    sourcesOpen = true
+                }
             }
         case .draft(let draft):
             AssistantCard(draft: draft)
@@ -516,8 +431,8 @@ struct AssistantMessage: View {
         case .unreadable:
             appearance.text("shell.assistantCard.unreadable")
                 .foregroundStyle(appearance.color(surface.ink.tertiary))
-        case .sources(let sources):
-            AssistantSources(sources: sources)
+        case .sources:
+            EmptyView()
         case .answerFile:
             EmptyView()
         }

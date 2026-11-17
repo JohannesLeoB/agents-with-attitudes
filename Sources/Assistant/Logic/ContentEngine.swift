@@ -58,6 +58,12 @@ enum ContentEngine {
 
 struct WebTrail {
     private var calls: [String: WebStep] = [:]
+    private var started: [String: ContinuousClock.Instant] = [:]
+    private let timed: Bool
+
+    init(timed: Bool = false) {
+        self.timed = timed
+    }
 
     mutating func read(_ blocks: [ContentBlock]) -> [WebStep] {
         var steps: [WebStep] = []
@@ -74,9 +80,11 @@ struct WebTrail {
                 default:
                     continue
                 }
+                if timed { started[id] = .now }
             case "web_search_tool_result", "web_fetch_tool_result":
                 guard let id = object["tool_use_id"] as? String, let call = calls.removeValue(forKey: id) else { continue }
-                steps.append(WebStep(kind: call.kind, detail: call.detail, failed: Self.failed(object["content"])))
+                let seconds = started.removeValue(forKey: id).map { $0.duration(to: .now) / .seconds(1) }
+                steps.append(WebStep(kind: call.kind, detail: call.detail, failed: Self.failed(object["content"]), seconds: seconds))
             default:
                 continue
             }

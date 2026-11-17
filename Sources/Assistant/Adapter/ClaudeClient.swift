@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Hub
 
@@ -194,7 +195,7 @@ public struct ClaudeClient: ConversationPort {
         for block in message.blocks {
             switch block {
             case .text(let text):
-                blocks.append(.text(text))
+                blocks.append(.text(ProseEngine.uncited(text)))
             case .toolUse(let id, let name, let inputJSON):
                 let input = (try? JSONDecoder().decode(JSONValue.self, from: inputJSON)) ?? .object([:])
                 blocks.append(.toolUse(id: id, name: name, input: input))
@@ -204,7 +205,7 @@ public struct ClaudeClient: ConversationPort {
                 blocks.insert(attachmentBlock(ref, withData: withAttachmentData), at: 0)
             case .verbatim(let data):
                 if let value = try? JSONDecoder().decode(JSONValue.self, from: data) { blocks.append(.raw(value)) }
-            case .toolActivity, .calendarLink, .contactDraft, .mailDraft, .driveFiles, .estimate, .estimateBreakdown,
+            case .toolActivity, .toolStep, .calendarLink, .contactDraft, .mailDraft, .driveFiles, .estimate, .estimateBreakdown,
                  .airtableContactDraft, .taskChangeDraft, .appointmentDraft, .cartDraft, .fileDraft, .stockChange, .proposal,
                  .toolRunning, .handout, .unreadable, .sources, .answerFile:
                 break

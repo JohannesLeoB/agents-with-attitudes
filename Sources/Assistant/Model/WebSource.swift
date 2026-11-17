@@ -26,4 +26,5 @@ struct WebStep: Sendable, Equatable {
     let kind: Kind
     let detail: String
     let failed: Bool
+    var seconds: Double?
 }

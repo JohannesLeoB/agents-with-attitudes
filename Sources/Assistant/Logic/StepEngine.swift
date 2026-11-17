@@ -1,8 +1,21 @@
 import Foundation
 
 public struct TurnStep: Equatable, Sendable {
+    public enum State: Equatable, Sendable {
+        case done
+        case running
+        case failed
+    }
+
     public let label: String
-    public let failed: Bool
+    public let state: State
+    public let seconds: Double?
+
+    public var failed: Bool { state == .failed }
+
+    public var name: String { StepEngine.split(label).name }
+
+    public var detail: String? { StepEngine.split(label).detail }
 }
 
 public enum TurnPiece: Equatable, Sendable {
@@ -17,11 +30,16 @@ public enum StepEngine {
     public static func pieces(_ blocks: [TurnBlock]) -> [TurnPiece] {
         var pieces: [TurnPiece] = []
         for block in blocks {
-            guard case .activity(let label, let failed) = block else {
+            let step: TurnStep
+            switch block {
+            case .activity(let label, let failed, let seconds):
+                step = TurnStep(label: label, state: failed ? .failed : .done, seconds: seconds)
+            case .running(let label):
+                step = TurnStep(label: label, state: .running, seconds: nil)
+            default:
                 pieces.append(.block(block))
                 continue
             }
-            let step = TurnStep(label: label, failed: failed)
             if case .steps(let steps) = pieces.last {
                 pieces[pieces.count - 1] = .steps(steps + [step])
             } else {
@@ -31,9 +49,20 @@ public enum StepEngine {
         return pieces
     }
 
+    public static func seconds(_ steps: [TurnStep]) -> Double? {
+        let known = steps.compactMap(\.seconds)
+        return known.isEmpty ? nil : known.reduce(0, +)
+    }
+
     public static func topics(_ steps: [TurnStep]) -> [String] {
         var seen = Set<String>()
-        return steps.map(topic).filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+        return steps.filter { $0.state == .done }.map(topic).filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+    }
+
+    static func split(_ label: String) -> (name: String, detail: String?) {
+        guard let range = label.range(of: detailMark) else { return (label, nil) }
+        let detail = String(label[range.upperBound...]).trimmingCharacters(in: .whitespaces)
+        return (String(label[..<range.lowerBound]), detail.isEmpty ? nil : detail)
     }
 
     static func topic(_ step: TurnStep) -> String {

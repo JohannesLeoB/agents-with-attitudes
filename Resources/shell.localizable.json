@@ -177,16 +177,6 @@
    "de": "Denkt nach …",
    "en": "Thinking …"
   },
-  "shell.assistantSteps.done": {
-   "de": {
-    "one": "%lld Schritt erledigt",
-    "other": "%lld Schritte erledigt"
-   },
-   "en": {
-    "one": "%lld step done",
-    "other": "%lld steps done"
-   }
-  },
   "shell.assistantSteps.running": {
    "de": {
     "one": "%lld Schritt",
@@ -2365,9 +2355,27 @@
    "de": "{1} – {2} € · Konfidenz {3} · {4} Preisbelege · netto",
    "en": "{1} – {2} € · confidence {3} · {4} price evidences · net"
   },
-  "shell.assistantSources.title": {
-   "de": "Quellen",
-   "en": "Sources"
+  "shell.assistantSteps.seconds": {
+   "de": "{1} s",
+   "en": "{1} s"
+  },
+  "shell.assistantSources.count": {
+   "de": {
+    "one": "%lld Quelle",
+    "other": "%lld Quellen"
+   },
+   "en": {
+    "one": "%lld source",
+    "other": "%lld sources"
+   }
+  },
+  "shell.assistantSources.show": {
+   "de": "Quellen zeigen",
+   "en": "Show sources"
+  },
+  "shell.assistantSources.hide": {
+   "de": "Quellen ausblenden",
+   "en": "Hide sources"
   }
  }
 }

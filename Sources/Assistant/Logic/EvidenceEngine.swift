@@ -13,7 +13,7 @@ public enum EvidenceEngine {
         for (index, turn) in turns.enumerated() {
             for block in turn.blocks {
                 switch block {
-                case .activity(let label, _):
+                case .activity(let label, _, _):
                     if turn.kind != .user { add(.sources, at: index) { $0.reads.append(label) } }
                 case .sources(let sources):
                     add(.sources, at: index) { evidence in
