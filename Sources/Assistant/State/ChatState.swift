@@ -26,7 +26,7 @@ public final class ChatState {
     public var query = ""
     public private(set) var currentID: UUID?
     public private(set) var mentions: [Mention] = []
-    public var suggestions: [Mention] = []
+    private var hits: (query: String, mentions: [Mention])?
     public var preview: AnswerFile?
     public private(set) var pending: [Pending] = []
     public private(set) var busy = false
@@ -105,9 +105,18 @@ public final class ChatState {
         return String(word)
     }
 
+    public var suggestions: [Mention] {
+        guard let hits, hits.query == mentioning else { return [] }
+        return hits.mentions
+    }
+
+    public func suggest(_ mentions: [Mention], for query: String) {
+        hits = (query, mentions)
+    }
+
     public func mention(_ mention: Mention) {
         if let query = mentioning { draft.removeLast(query.count + 1) }
-        suggestions = []
+        hits = nil
         guard !mentions.contains(where: { $0.id == mention.id }) else { return }
         mentions.append(mention)
     }
@@ -260,11 +269,15 @@ public final class ChatState {
     }
 
     public func retry(choices: PrivacyChoices, profile: UserProfile? = nil, brief: AreaBrief? = nil) async -> Bool {
-        await rerun(choices: choices, profile: profile, brief: brief) { if case .failed = $0.status { true } else { false } }
+        await rerun(choices: choices, profile: profile, brief: brief) { messages in
+            messages.lastIndex { if case .failed = $0.status { true } else { false } }
+        }
     }
 
     public func rephrase(choices: PrivacyChoices, profile: UserProfile? = nil, brief: AreaBrief? = nil) async -> Bool {
-        await rerun(choices: choices, profile: profile, brief: brief) { $0.role == .assistant && $0.status == .complete }
+        await rerun(choices: choices, profile: profile, brief: brief) { messages in
+            messages.indices.last.flatMap { messages[$0].role == .assistant && messages[$0].status == .complete ? $0 : nil }
+        }
     }
 
     public func rate(_ turn: ChatTurn.ID, _ feedback: Feedback) {
@@ -279,10 +292,10 @@ public final class ChatState {
         }
     }
 
-    private func rerun(choices: PrivacyChoices, profile: UserProfile?, brief: AreaBrief?, last: (Message) -> Bool) async -> Bool {
+    private func rerun(choices: PrivacyChoices, profile: UserProfile?, brief: AreaBrief?, pick: ([Message]) -> Int?) async -> Bool {
         load()
         let messages = chat.messages(for: scope)
-        guard busy == false, let index = messages.indices.last, last(messages[index]),
+        guard busy == false, let index = pick(messages),
               index > 0, messages[index - 1].role == .user else { return false }
         let question = messages[index - 1]
         do {

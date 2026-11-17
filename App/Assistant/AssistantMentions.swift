@@ -50,11 +50,10 @@ struct AssistantMentions: View {
             }
         }
         .task(id: query) {
-            guard let query else {
-                chat.suggestions = []
-                return
-            }
-            chat.suggestions = await session.mentionHits(query)
+            guard let query else { return }
+            let hits = await session.mentionHits(query)
+            guard !Task.isCancelled else { return }
+            chat.suggest(hits, for: query)
         }
     }
 }
