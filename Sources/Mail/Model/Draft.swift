@@ -309,17 +309,19 @@ public struct Participant: Identifiable, Equatable, Sendable, Codable {
 
     public var initials: String { PersonName.initials(name) }
 
-    public var label: String { name.isEmpty ? PersonName.middle(address, limit: NameLimit.person) : name }
+    public var label: String { name.isEmpty ? address : name }
 
-    public var chipLabel: String { name.isEmpty ? PersonName.middle(address, limit: NameLimit.chip) : name }
-
-    public var detail: String { name.isEmpty ? "" : PersonName.middle(address, limit: NameLimit.personAddress) }
+    public var detail: String { name.isEmpty ? "" : address }
 
     public var full: String { name.isEmpty ? address : name + " \u{00B7} " + address }
 
     public var first: String {
-        name.isEmpty ? PersonName.middle(address, limit: NameLimit.firstName)
-            : String(name.split(whereSeparator: { $0.isWhitespace }).first ?? "")
+        guard !name.isEmpty else { return address }
+        let plain = name.replacingOccurrences(of: #"\([^)]*\)?"#, with: " ", options: .regularExpression)
+        let parts = plain.split(separator: ",", maxSplits: 1)
+        let given = parts.count == 2 ? parts[1] : parts.first ?? ""
+        let words = given.split(whereSeparator: { $0.isWhitespace })
+        return String(words.first { !$0.hasSuffix(".") } ?? words.first ?? Substring(name))
     }
 }
 
@@ -336,6 +338,8 @@ public struct Recipients: Equatable, Sendable {
     public var all: [Participant] { to + cc }
 
     public var summary: String { RecipientEngine.summary(all) }
+
+    public var unnamed: Bool { all.count == 1 && all[0].name.isEmpty }
 
     public var more: Int? { all.count > NameLimit.recipientsInline ? all.count - 1 : nil }
 
@@ -359,7 +363,6 @@ public struct Suggestion: Identifiable, Equatable, Sendable {
 
     public var initials: String { PersonName.initials(name) }
 
-    public var shown: String { PersonName.middle(address, limit: NameLimit.suggestionAddress) }
 }
 
 public enum SuggestionTag: Equatable, Sendable {

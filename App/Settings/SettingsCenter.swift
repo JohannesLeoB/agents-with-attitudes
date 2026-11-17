@@ -149,8 +149,8 @@ struct SettingsCenter: View {
     }
 
     private func entry(_ face: SettingsFace) -> OverviewEntry {
-        OverviewEntry(id: face.id, mark: .text(face.mark), headline: Text(verbatim: face.title), meta: face.meta.isEmpty ? nil : Text(verbatim: face.meta),
-                      highlighted: face.bad, body: face.line, preview: "", current: state.front == face.id) {
+        OverviewEntry(id: face.id, mark: .text(face.mark), headline: Text(verbatim: face.title), headlineTruncation: face.titleTruncation, meta: face.meta.isEmpty ? nil : Text(verbatim: face.meta),
+                      highlighted: face.bad, signal: face.bad, body: face.line, preview: "", current: state.front == face.id) {
             state.open(face.id)
         }
     }
@@ -173,6 +173,7 @@ struct SettingsEntryRow: View {
         } title: {
             Text(verbatim: face.title)
                 .lineLimit(1)
+                .truncationMode(face.titleTruncation)
                 .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
                 .foregroundStyle(appearance.color(ink.primary))
         } meta: {

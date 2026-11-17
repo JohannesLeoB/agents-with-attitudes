@@ -182,9 +182,7 @@ struct SettingsContext {
         }
     }
 
-    var packs: [PackInfo] {
-        areas.ids.lazy.compactMap { areas.shelves[$0]?.installedPacks }.first ?? []
-    }
+    var packs: [PackInfo] { areas.packs }
 
     var groupTitle: PaneTitle {
         guard case .stashArea(let area) = state.group else { return .key(state.group.key) }

@@ -175,13 +175,13 @@ public enum HTMLEngine {
 
     public static func document(_ body: String, theme: HTMLTheme) -> String {
         let head = """
-        <!doctype html><html><head><meta charset="utf-8">
+        <!doctype html><html lang="\(Bundle.main.preferredLocalizations.first ?? "de")"><head><meta charset="utf-8">
         <style>
         :root { color-scheme: light; }
         html, body { margin: 0; padding: 0; background: \(css(theme.background)); overflow: hidden; }
         html, body { height: auto !important; min-height: 0 !important; }
         body { font: \(theme.fontSize)px/\(theme.lineHeight) \(family); color: \(css(theme.text));
-               overflow-wrap: break-word; display: flow-root; -webkit-text-size-adjust: 100%; }
+               overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; display: flow-root; -webkit-text-size-adjust: 100%; }
         img { max-width: 100%; height: auto; }
         table { max-width: 100%; }
         a { color: \(css(theme.text)); text-decoration: underline; }

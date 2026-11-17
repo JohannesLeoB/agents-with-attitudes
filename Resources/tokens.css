@@ -29,6 +29,8 @@
     --size-blobEyeGap: 4px;
     --size-suggestionRowHeight: 44px;
     --size-chipHeight: 24px;
+    --size-chipMinWidth: 72px;
+    --size-cardMetaMinWidth: 80px;
     --size-overviewTileHeightSmall: 144px;
     --size-overviewTileHeightMedium: 176px;
     --size-overviewTileHeightLarge: 248px;
@@ -417,6 +419,9 @@
     --count-attachmentsNarrow: 2;
     --count-attachmentsWide: 3;
     --count-stackHeads: 3;
+    --count-deckScrollAfter: 5;
+    --count-fileSuffixMax: 6;
+    --count-treeIndentMax: 3;
     --count-menuStaggerMax: 14;
     --count-projectFilesMax: 8;
     --count-chatDocumentByteLimit: 20000000;

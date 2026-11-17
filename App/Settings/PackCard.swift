@@ -16,7 +16,7 @@ struct PackCard: View {
                 FactGrid(items: items(pack))
             }
         }
-        .onAppear { for shelf in context.areas.shelves.values { shelf.refreshPacks() } }
+        .onAppear { context.areas.refreshPacks() }
     }
 
     private func items(_ pack: PackInfo) -> [FactGridItem] {

@@ -578,8 +578,14 @@
    "en": "Hide quote"
   },
   "mail.quote.show": {
-   "de": "Zitat zeigen · {1} Zeilen",
-   "en": "Show quote · {1} lines"
+   "de": {
+    "one": "Zitat zeigen · %lld Zeile",
+    "other": "Zitat zeigen · %lld Zeilen"
+   },
+   "en": {
+    "one": "Show quote · %lld line",
+    "other": "Show quote · %lld lines"
+   }
   },
   "mail.read.all": {
    "de": "Alle Empfänger zeigen",
@@ -594,8 +600,14 @@
    "en": "{1} messages in this conversation"
   },
   "mail.read.count": {
-   "de": "{1} Empfänger",
-   "en": "{1} recipients"
+   "de": {
+    "one": "%lld Empfänger",
+    "other": "%lld Empfänger"
+   },
+   "en": {
+    "one": "%lld recipient",
+    "other": "%lld recipients"
+   }
   },
   "mail.read.images.title": {
    "de": "Externe Bilder blockiert",
@@ -606,8 +618,14 @@
    "en": "Show less"
   },
   "mail.read.more": {
-   "de": "und {1} weitere",
-   "en": "and {1} more"
+   "de": {
+    "one": "und %lld weiterer",
+    "other": "und %lld weitere"
+   },
+   "en": {
+    "one": "and %lld more",
+    "other": "and %lld more"
+   }
   },
   "mail.read.to": {
    "de": "An",
@@ -698,8 +716,14 @@
    "en": "Search in {1}"
   },
   "mail.search.results": {
-   "de": "{1} Treffer in allen Ordnern",
-   "en": "{1} results in all folders"
+   "de": {
+    "one": "%lld Treffer in allen Ordnern",
+    "other": "%lld Treffer in allen Ordnern"
+   },
+   "en": {
+    "one": "%lld result in all folders",
+    "other": "%lld results in all folders"
+   }
   },
   "mail.search.scope.all": {
    "de": "Überall",
@@ -950,8 +974,14 @@
    "en": "Outbox not saved"
   },
   "mail.notice.outboxUnsaved.text": {
-   "de": "{1} Mails liegen nur im Arbeitsspeicher und gehen beim Beenden verloren.",
-   "en": "{1} messages exist only in memory and will be lost when you quit."
+   "de": {
+    "one": "%lld Mail liegt nur im Arbeitsspeicher und geht beim Beenden verloren.",
+    "other": "%lld Mails liegen nur im Arbeitsspeicher und gehen beim Beenden verloren."
+   },
+   "en": {
+    "one": "%lld message exists only in memory and will be lost when you quit.",
+    "other": "%lld messages exist only in memory and will be lost when you quit."
+   }
   },
   "mail.failure.archive": {
    "de": "Archivieren fehlgeschlagen",

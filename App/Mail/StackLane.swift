@@ -137,9 +137,10 @@ struct OverviewList: View {
             case .message(let id):
                 guard let card = inbox.card(id) else { return nil }
                 let party = inbox.party(card.summary)
-                let name = party.name.isEmpty ? PersonName.middle(party.address, limit: SheetValues.cardTitleLimit) : party.name
+                let name = party.name.isEmpty ? party.address : party.name
                 let initials = PersonName.initials(party.name)
                 let entry = OverviewEntry(id: ref.id, mark: initials.isEmpty ? .icon(.person) : .text(initials), headline: Text(verbatim: name),
+                                          headlineTruncation: party.name.isEmpty ? .middle : .tail,
                                           meta: MessageDate.text(DateLabel.of(card.summary.receivedAt, now: inbox.now), draft: false, appearance: appearance),
                                           highlighted: !card.summary.flags.contains(.seen), body: card.summary.subject,
                                           preview: inbox.preview(card.summary), current: inbox.frontRef == ref, close: { inbox.close(id) },
@@ -192,9 +193,9 @@ struct MessageTiles: View {
     private func entries(of rows: ArraySlice<RowPresentation>) -> [OverviewEntry] {
         rows.map { row in
             OverviewEntry(id: row.id, mark: row.initials.isEmpty ? .icon(.person) : .text(row.initials),
-                          headline: row.title(appearance),
+                          headline: row.title(appearance), headlineTruncation: row.unnamed ? .middle : .tail,
                           meta: MessageDate.text(row.date, draft: row.draft, appearance: appearance), highlighted: row.unread,
-                          body: row.tileSubject(appearance), preview: row.preview ?? "",
+                          body: row.tileSubject(appearance), preview: row.preview ?? (row.outbox == nil ? appearance.string("mail.row.noText") : ""),
                           current: row.selected, commands: row.draft ? [] : session.overviewCommands(row.id, appearance: appearance),
                           choose: { if row.draft { Task { await inbox.editDraft(row.id) } } else { Task { await inbox.open(row.id) } } })
         }
@@ -213,6 +214,50 @@ private struct MessageTileGrid: View {
     }
 }
 
+struct SheetHead: View {
+    @Environment(\.appearance) private var appearance
+    let card: OpenMessage
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: card.summary.subject.isEmpty ? appearance.string("mail.row.noSubject") : card.summary.subject)
+                .font(.face(Tokens.TextStyle.title.size, weight: Tokens.Weight.medium))
+                .tracking(CGFloat(Tokens.TextStyle.title.tracking * Tokens.TextStyle.title.size))
+                .lineHeight(Tokens.TextStyle.title.lineHeight, size: Tokens.TextStyle.title.size)
+                .lineLimit(SheetValues.overviewTitleLines)
+                .fixedSize(horizontal: false, vertical: true)
+            if card.hasConversation {
+                Text(verbatim: appearance.format("mail.read.conversation", Format.number(card.conversation.count)))
+                    .font(.face(Tokens.TextSize.small))
+                    .foregroundStyle(appearance.color(\.sheetInkTertiary))
+                    .padding(.top, CGFloat(Tokens.Spacing.step4))
+            }
+        }
+        .padding(.top, CGFloat(Tokens.Spacing.step16))
+        .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+        .modifier(SheetPaper(top: true))
+    }
+}
+
+private struct SheetPaper: ViewModifier {
+    @Environment(\.appearance) private var appearance
+    let top: Bool
+
+    func body(content: Content) -> some View {
+        let radius = CGFloat(Tokens.Radius.row)
+        content
+            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(appearance.color(\.sheetInk))
+            .background(UnevenRoundedRectangle(topLeadingRadius: top ? radius : 0, bottomLeadingRadius: top ? 0 : radius,
+                                               bottomTrailingRadius: top ? 0 : radius, topTrailingRadius: top ? radius : 0)
+                .fill(appearance.color(\.sheet)))
+            .environment(\.colorScheme, .light)
+            .textSelection(.enabled)
+            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+    }
+}
+
 struct SheetDetail: View {
     @Environment(\.appearance) private var appearance
     let session: AppSession
@@ -223,17 +268,6 @@ struct SheetDetail: View {
     var body: some View {
         let items = session.inbox.thread(card.id)
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: card.summary.subject.isEmpty ? appearance.string("mail.row.noSubject") : card.summary.subject)
-                .font(.face(Tokens.TextStyle.title.size, weight: Tokens.Weight.medium))
-                .tracking(CGFloat(Tokens.TextStyle.title.tracking * Tokens.TextStyle.title.size))
-                .lineHeight(Tokens.TextStyle.title.lineHeight, size: Tokens.TextStyle.title.size)
-                .fixedSize(horizontal: false, vertical: true)
-            if card.hasConversation {
-                Text(verbatim: appearance.format("mail.read.conversation", String(card.conversation.count)))
-                    .font(.face(Tokens.TextSize.small))
-                    .foregroundStyle(appearance.color(\.sheetInkTertiary))
-                    .padding(.top, CGFloat(Tokens.Spacing.step4))
-            }
             if let list = card.listNotice {
                 Notice(kind: .warning, title: appearance.text("mail.list.banner"), text: nil, onSheet: true,
                        glyph: { Glyph(.envelope) },
@@ -259,15 +293,8 @@ struct SheetDetail: View {
                 ThreadItemRow(session: session, card: card, item: item, first: index == 0, last: index == items.count - 1)
             }
         }
-        .padding(.top, CGFloat(Tokens.Spacing.step16))
         .padding(.bottom, CGFloat(Tokens.Spacing.step24))
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(appearance.color(\.sheetInk))
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(\.sheet)))
-        .environment(\.colorScheme, .light)
-        .textSelection(.enabled)
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+        .modifier(SheetPaper(top: false))
         .padding(.bottom, CGFloat(Tokens.Spacing.step8))
     }
 

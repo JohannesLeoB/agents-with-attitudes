@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Foundation
 
 public enum SyncStatus: Equatable, Sendable {
@@ -35,8 +36,9 @@ public enum SyncStatus: Equatable, Sendable {
     }
 
     public static func clock(_ date: Date) -> String {
-        Calendar.current.isDateInToday(date)
-            ? date.formatted(date: .omitted, time: .shortened)
-            : date.formatted(.dateTime.day().month(.twoDigits).hour().minute())
+        let locale = Format.locale(of: .main)
+        return Calendar.current.isDateInToday(date)
+            ? date.formatted(.dateTime.hour().minute().locale(locale))
+            : Format.day(date, locale: locale, time: true)
     }
 }

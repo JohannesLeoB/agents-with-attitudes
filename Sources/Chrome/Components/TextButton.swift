@@ -291,12 +291,14 @@ public struct PressScaleButtonStyle: ButtonStyle {
 public struct ChoiceButton: View {
     @Environment(\.appearance) private var appearance
     let label: Text
+    let truncation: Text.TruncationMode
     let entries: () -> [MenuEntry]
     let anchor: AnchorBox?
     @State private var own = AnchorBox()
 
-    public init(label: Text, entries: @escaping () -> [MenuEntry], anchor: AnchorBox? = nil) {
+    public init(label: Text, truncation: Text.TruncationMode = .tail, entries: @escaping () -> [MenuEntry], anchor: AnchorBox? = nil) {
         self.label = label
+        self.truncation = truncation
         self.entries = entries
         self.anchor = anchor
     }
@@ -304,7 +306,7 @@ public struct ChoiceButton: View {
     public var body: some View {
         Button(action: open) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                label.lineLimit(1).truncationMode(.tail)
+                label.lineLimit(1).truncationMode(truncation)
                 Glyph(.chevron, size: Tokens.Spacing.step12, stroke: SheetValues.smallIconStroke)
             }
             .font(.face(Tokens.TextSize.body))

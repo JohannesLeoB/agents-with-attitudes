@@ -143,13 +143,15 @@ extension InboxState {
             let addressed = outgoing ? Self.addressed(item, card: writing[item.id]) : ""
             let party = outgoing ? Self.firstParty(addressed) : Self.sender(item)
             let name = draftsFolder ? Self.recipients(addressed) : (party.name.isEmpty ? party.address : party.name)
+            let sender = Self.senderLine(thread: row.threadCount > 1 ? people[item.threadID] : nil, name: name)
             var preview = draftsFolder ? PreviewEngine.draft(item.snippet, signature: signature) : PreviewEngine.text(item.snippet)
             if preview.isEmpty, let card = writing[item.id] { preview = PreviewEngine.text(card.draft.unsignedBody) }
             return RowPresentation(
                 id: item.id,
                 initials: PersonName.initials(party.name),
-                sender: Self.senderLine(thread: row.threadCount > 1 ? people[item.threadID] : nil, name: name, unnamed: party.name.isEmpty),
+                sender: sender,
                 address: party.address,
+                unnamed: party.name.isEmpty && !draftsFolder && sender == name,
                 outgoing: outgoing,
                 draft: draftsFolder,
                 unread: !item.flags.contains(.seen),
@@ -158,9 +160,9 @@ extension InboxState {
                 selected: row.selected && stack.contains(.message(item.id)),
                 picked: picked.contains(item.id),
                 thread: row.threadCount > 1 && !draftsFolder ? row.threadCount : nil,
-                attachments: item.attachments.map { AttachmentEntry(id: $0.id, name: $0.filename, size: Format.bytes($0.sizeBytes)) },
+                attachments: item.attachments.map { AttachmentEntry(id: $0.id, name: $0.filename, size: $0.sizeBytes > 0 ? Format.bytes($0.sizeBytes) : "") },
                 attachmentTotal: max(item.attachmentCount, item.attachments.count),
-                date: DateLabel.of(item.receivedAt, now: now),
+                date: DateLabel.of(item.receivedAt, now: now, ahead: outgoing),
                 subject: item.subject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : item.subject,
                 preview: preview.isEmpty ? nil : preview,
                 outbox: queued[item.id]
@@ -180,9 +182,10 @@ extension InboxState {
         return result
     }
 
-    static func senderLine(thread: [String]?, name: String, unnamed: Bool) -> String {
-        if let thread, thread.count > 1 { return thread.joined(separator: ", ") }
-        return unnamed ? PersonName.middle(name, limit: NameLimit.sender) : name
+    static func senderLine(thread: [String]?, name: String) -> String {
+        guard let thread, thread.count > 1 else { return name }
+        let own = thread.first { $0.caseInsensitiveCompare(name) == .orderedSame } ?? name
+        return ([own] + thread.filter { $0.caseInsensitiveCompare(name) != .orderedSame }).joined(separator: ", ")
     }
 
     public func preview(_ item: MessageSummary) -> String {

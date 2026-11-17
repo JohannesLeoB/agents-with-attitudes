@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
@@ -55,8 +56,7 @@ public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
     public static let first = StashDataset(id: "main", name: "DIY Stash", mark: "DS", store: "DIYStash.store")
 
     static func mark(of name: String) -> String {
-        let words = name.split(whereSeparator: { $0 == " " || $0 == "-" }).prefix(2)
-        let letters = words.compactMap(\.first).map(String.init).joined().uppercased()
+        let letters = Initials.from(name)
         return letters.isEmpty ? "?" : letters
     }
 }

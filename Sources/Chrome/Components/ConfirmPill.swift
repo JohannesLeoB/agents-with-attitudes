@@ -360,6 +360,7 @@ public struct ConnectionStatus: View {
         }
         .font(.face(Tokens.TextSize.small))
         .foregroundStyle(appearance.color(foreground))
+        .fixedSize()
     }
 }
 

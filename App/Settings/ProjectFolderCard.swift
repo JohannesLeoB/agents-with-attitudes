@@ -26,7 +26,8 @@ struct ProjectFolderCard: View {
             FieldRow(label: appearance.text("settings.row.state")) {
                 ConnectionStatus(state: folders.status, label: appearance.text(folders.statusKey))
             }
-            FieldRow(label: appearance.text("settings.projectFolder.mac"), sub: folders.root.map { Text(verbatim: $0.path) }, line: false) {
+            FieldRow(label: appearance.text("settings.projectFolder.mac"),
+                     sub: folders.root.map { Text(verbatim: ($0.path as NSString).abbreviatingWithTildeInPath) }, line: false, subFit: .middle) {
                 ProjectRootValue(folders: folders)
             }
             BlockHead(key: "settings.projectFolder.drive")

@@ -7,6 +7,10 @@ extension StashShelf {
         return loadedPacks.map(\.info)
     }
 
+    public static func installed() -> [PackInfo] {
+        PackStore.packs(root: AppPaths.packsDir).map(\.info)
+    }
+
     public func refreshPacks() {
         packCache = packsRoot.map { PackStore.packs(root: $0) } ?? []
         packStamp += 1

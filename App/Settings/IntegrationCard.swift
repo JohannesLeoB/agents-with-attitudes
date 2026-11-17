@@ -153,7 +153,7 @@ struct IntegrationCard: View {
             BlockNotice(
                 kind: .failure,
                 title: Text(verbatim: appearance.format("settings.failed.title", reason(reading.hint))),
-                text: appearance.text("settings.failed.body")
+                text: info.id == "claude" ? appearance.text("settings.failed.body") : nil
             ) {
                 TextButton(label: appearance.text("settings.action.reconnect"), kind: .accent, disabled: flow.busy) { perform(reading.step) }
             }
@@ -195,7 +195,8 @@ struct SyncBlock: View {
         if !areas.isEmpty {
             BlockHead(key: "settings.sync.head")
             ForEach(areas) { area in
-                FieldRow(label: areaLabel(area, shared: Set(areas.map(\.inlet)).count > 1), sub: sync(area)) {
+                let shared = Set(areas.map(\.inlet)).count > 1
+                FieldRow(label: areaLabel(area, shared: shared), sub: sync(area), labelFit: shared && !area.account.isEmpty ? .middle : .wrap) {
                     ChoiceButton(label: appearance.text(area.choice.key)) {
                         var entries: [MenuEntry] = CadenceChoice.offered(for: area.capability).map { choice in
                             .row(MenuItem(id: choice.rawValue, label: appearance.text(choice.key),
@@ -259,17 +260,15 @@ enum SettingsDates {
         if Calendar.current.dateComponents([.minute], from: span.start, to: span.end).minute == 0 {
             return appearance.string("settings.date.justNow")
         }
+        if date > now { return day(date, appearance: appearance, now: now) }
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = appearance.locale
         formatter.unitsStyle = .full
         return formatter.localizedString(for: date, relativeTo: now)
     }
 
-    static func day(_ date: Date, appearance: Appearance) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = appearance.locale
-        formatter.setLocalizedDateFormatFromTemplate("dMMM")
-        return formatter.string(from: date)
+    static func day(_ date: Date, appearance: Appearance, now: Date = Date()) -> String {
+        Format.day(date, locale: appearance.locale, now: now)
     }
 }
 
@@ -290,15 +289,17 @@ struct UsageBlock: View {
             if usage.totals.calls > 0 {
                 SettingsValue(text: Text(verbatim: appearance.format(
                     "settings.usage.tokens.value", scaled(usage.totals.input), scaled(usage.totals.output))))
+            } else {
+                SettingsValue(text: appearance.text("settings.usage.tokens.empty"), tone: \.inkTertiary)
             }
         }
         FieldRow(label: appearance.text("settings.usage.price.input")) {
             ValueField(text: Binding(get: { usage.inputPrice }, set: { usage.setPrice($0, for: .input) }),
-                       labelKey: "settings.usage.price.input", prompt: appearance.text(SettingsKeys.valueEmpty))
+                       labelKey: "settings.usage.price.input", prompt: appearance.text(SettingsKeys.valueEmpty), fit: .whole)
         }
         FieldRow(label: appearance.text("settings.usage.price.output")) {
             ValueField(text: Binding(get: { usage.outputPrice }, set: { usage.setPrice($0, for: .output) }),
-                       labelKey: "settings.usage.price.output", prompt: appearance.text(SettingsKeys.valueEmpty))
+                       labelKey: "settings.usage.price.output", prompt: appearance.text(SettingsKeys.valueEmpty), fit: .whole)
         }
         if let estimate = usage.estimate {
             FieldRow(label: appearance.text("settings.usage.estimate"), line: false) {

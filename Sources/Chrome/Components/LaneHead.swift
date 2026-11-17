@@ -73,7 +73,10 @@ public struct HeadSlots<Title: View, Actions: View>: View {
     public var body: some View {
         let tools = self.tools
         let plan = plan(tools)
-        let hidden = plan.overflow.compactMap { slot in tools.first { $0.slot == slot.action } }
+        let spilled = plan.overflow.compactMap { slot in tools.first { $0.slot == slot.action } }
+        let lone = spilled.count == 1 && (toolWidths[spilled[0].slot] ?? ShellValues.commandIconCost) <= ShellValues.commandIconCost
+        let shown = plan.main.compactMap { slot in tools.first { $0.slot == slot.action } } + (lone ? spilled : [])
+        let hidden = lone ? [] : spilled
         HStack(spacing: Raster.gap) {
             if let search, search.active {
                 LaneSearch(search: search)
@@ -84,7 +87,7 @@ public struct HeadSlots<Title: View, Actions: View>: View {
                 .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { actionsWidth = $0 }
             Spacer(minLength: 0)
             HeadTools {
-                ForEach(plan.main.compactMap { slot in tools.first { $0.slot == slot.action } }, id: \.slot) { tool in
+                ForEach(shown, id: \.slot) { tool in
                     HeadToolButton(tool: tool.tool)
                         .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { toolWidths[tool.slot] = $0 }
                 }

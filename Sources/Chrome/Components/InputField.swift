@@ -162,6 +162,12 @@ public struct SegmentedControl<ID: Hashable>: View {
     }
 }
 
+public enum TextFit: Sendable {
+    case wrap
+    case whole
+    case middle
+}
+
 public struct FieldRow<Trailing: View>: View {
     @Environment(\.appearance) private var appearance
     let label: Text
@@ -169,16 +175,20 @@ public struct FieldRow<Trailing: View>: View {
     let line: Bool
     let labelWidth: Double?
     let labelGap: Double
+    let labelFit: TextFit
+    let subFit: TextFit
     let trailing: Trailing
     @State private var width: CGFloat?
 
     public init(label: Text, sub: Text? = nil, line: Bool = true, labelWidth: Double? = nil, labelGap: Double = Tokens.Spacing.step8,
-                @ViewBuilder trailing: () -> Trailing) {
+                labelFit: TextFit = .wrap, subFit: TextFit = .wrap, @ViewBuilder trailing: () -> Trailing) {
         self.label = label
         self.sub = sub
         self.line = line
         self.labelWidth = labelWidth
         self.labelGap = labelGap
+        self.labelFit = labelFit
+        self.subFit = subFit
         self.trailing = trailing()
     }
 
@@ -197,17 +207,22 @@ public struct FieldRow<Trailing: View>: View {
                 FieldRowLayout(gap: CGFloat(Tokens.Spacing.step12), rise: CGFloat(Tokens.Spacing.step4), minimum: CGFloat(Tokens.Size.fieldLabelMinWidth)) {
                     VStack(alignment: .leading, spacing: 0) {
                         label
-                            .lineLimit(1)
+                            .lineLimit(labelFit == .wrap ? 2 : 1)
+                            .truncationMode(labelFit == .middle ? .middle : .tail)
+                            .fixedSize(horizontal: labelFit == .whole, vertical: true)
                             .help(label)
                             .typeStyle(Tokens.TextStyle.body)
                             .foregroundStyle(appearance.color(\.ink))
                         if let sub {
                             sub
+                                .lineLimit(subFit == .middle ? 2 : nil)
+                                .truncationMode(subFit == .middle ? .middle : .tail)
+                                .help(subFit == .middle ? sub : Text(verbatim: ""))
                                 .typeStyle(Tokens.TextStyle.caption)
                                 .monospacedDigit()
                                 .foregroundStyle(appearance.color(\.inkTertiary))
                                 .lineHeight(Tokens.TextStyle.caption.lineHeight, size: Tokens.TextStyle.caption.size)
-                                .fixedSize(horizontal: false, vertical: true)
+                                .fixedSize(horizontal: subFit == .whole, vertical: true)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -240,17 +255,22 @@ struct FieldRowLayout: Layout {
     }
 
     private func plan(_ width: CGFloat, _ subviews: Subviews) -> Plan {
+        let label = subviews[0].sizeThatFits(.unspecified).width
         let ideal = subviews[1].sizeThatFits(.unspecified).width
         let least = subviews[1].sizeThatFits(ProposedViewSize(width: 0, height: nil)).width
-        if subviews[0].sizeThatFits(.unspecified).width == 0 {
-            return Plan(trailing: min(ideal, max(least, width)), label: 0, stacked: false)
+        if label == 0 {
+            return Plan(trailing: min(ideal, width), label: 0, stacked: false)
         }
-        if least > width - gap - minimum {
-            return Plan(trailing: min(ideal, max(least, width)), label: width, stacked: true)
+        let room = max(0, width - gap)
+        if label + ideal <= room {
+            return Plan(trailing: ideal, label: room - ideal, stacked: false)
         }
-        let share = CGFloat(Tokens.Ratio.fieldValueMax) * width
-        let trailing = min(ideal, max(least, min(share, width - gap - minimum)))
-        return Plan(trailing: trailing, label: max(0, width - gap - trailing), stacked: false)
+        if least > room - min(label, minimum) {
+            return Plan(trailing: min(ideal, width), label: width, stacked: true)
+        }
+        let floor = min(label, max(minimum, room * (1 - CGFloat(Tokens.Ratio.fieldValueMax))))
+        let trailing = min(ideal, max(least, room - floor))
+        return Plan(trailing: trailing, label: room - trailing, stacked: false)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -271,7 +291,7 @@ struct FieldRowLayout: Layout {
         if plan.stacked {
             subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading,
                               proposal: ProposedViewSize(width: plan.label, height: label.height))
-            subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.maxY), anchor: .bottomTrailing,
+            subviews[1].place(at: CGPoint(x: max(bounds.minX, bounds.maxX - trailing.width), y: bounds.maxY), anchor: .bottomLeading,
                               proposal: ProposedViewSize(width: plan.trailing, height: trailing.height))
             return
         }
@@ -287,18 +307,58 @@ public struct ValueField: View {
     @Binding var text: String
     let labelKey: String
     let prompt: Text?
+    let fit: TextFit
     let onEnd: (() -> Void)?
     @FocusState private var focused: Bool
 
-    public init(text: Binding<String>, labelKey: String, prompt: Text? = nil, onEnd: (() -> Void)? = nil) {
+    public init(text: Binding<String>, labelKey: String, prompt: Text? = nil, fit: TextFit = .wrap, onEnd: (() -> Void)? = nil) {
         self._text = text
         self.labelKey = labelKey
         self.prompt = prompt
+        self.fit = fit
         self.onEnd = onEnd
     }
 
     public var body: some View {
-        TextField(text: $text, prompt: prompt?.foregroundStyle(appearance.color(\.inkTertiary))) { appearance.text(labelKey) }
+        Group {
+            if fit == .wrap {
+                field(.vertical).lineLimit(1...2)
+            } else {
+                line
+            }
+        }
+        .frame(minHeight: CGFloat(Tokens.Spacing.step28))
+    }
+
+    private var resting: Bool { !focused && !text.isEmpty }
+
+    private var line: some View {
+        ZStack(alignment: .trailing) {
+            if fit == .whole {
+                shown.hidden()
+            }
+            field(.horizontal).opacity(resting ? 0 : 1)
+            if resting {
+                shown
+                    .truncationMode(.middle)
+                    .help(text)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .contentShape(Rectangle())
+                    .onTapGesture { focused = true }
+            }
+        }
+        .fixedSize(horizontal: fit == .whole, vertical: false)
+    }
+
+    private var shown: some View {
+        Text(verbatim: text)
+            .lineLimit(1)
+            .font(.face(Tokens.TextSize.body))
+            .foregroundStyle(appearance.color(\.ink))
+    }
+
+    private func field(_ axis: Axis) -> some View {
+        TextField(text: $text, prompt: prompt?.foregroundStyle(appearance.color(\.inkTertiary)), axis: axis) { appearance.text(labelKey) }
             .textFieldStyle(.plain)
             .focused($focused)
             .onSubmit { onEnd?() }
@@ -307,7 +367,6 @@ public struct ValueField: View {
             .font(.face(Tokens.TextSize.body))
             .foregroundStyle(appearance.color(\.ink))
             .autocorrectionDisabled()
-            .frame(maxWidth: .infinity)
-            .frame(height: CGFloat(Tokens.Spacing.step28))
+            .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }

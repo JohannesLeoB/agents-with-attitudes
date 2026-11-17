@@ -35,16 +35,27 @@ public struct CardDeck<Head: View, Glyph: View>: View {
 
     public var body: some View {
         let count = entries.count
+        let shown = min(count, Tokens.Count.deckScrollAfter)
+        let scrolls = open && count > shown
         ZStack(alignment: .top) {
-            ForEach(Array(entries.enumerated()), id: \.element.id) { level, entry in
-                DeckLeaf(entry: entry, level: level, last: level == count - 1, named: arrived,
-                         menu: menu.map { build in { build(entry) } }) {
-                    choose(entry, level: level)
+            ScrollView(.vertical) {
+                ZStack(alignment: .top) {
+                    ForEach(Array(entries.enumerated()), id: \.element.id) { level, entry in
+                        DeckLeaf(entry: entry, level: level, last: level == count - 1, named: arrived,
+                                 menu: menu.map { build in { build(entry) } }) {
+                            choose(entry, level: level)
+                        }
+                        .frame(height: Deck.height(open ? level + 1 : 0))
+                        .animation(cardMotion(level, count: count), value: open)
+                        .zIndex(Double(count - level))
+                    }
                 }
-                .frame(height: Deck.height(open ? level + 1 : 0))
-                .animation(cardMotion(level, count: count), value: open)
-                .zIndex(Double(count - level))
+                .frame(height: Deck.height(open ? count : 0), alignment: .top)
             }
+            .scrollDisabled(!scrolls)
+            .scrollIndicators(scrolls ? .automatic : .hidden)
+            .scrollClipDisabled(!scrolls)
+            .frame(height: Deck.height(open ? shown : 0), alignment: .top)
             head(arrived)
                 .background(appearance.color(\.lane))
                 .lacquer(Deck.bottomRounded(open ? Tokens.Radius.card : 0), gloss: \.stackGlossFront, seam: \.stackSeamFront, drop: true, shown: open)
@@ -64,7 +75,7 @@ public struct CardDeck<Head: View, Glyph: View>: View {
                     .zIndex(Double(count + 2))
             }
         }
-        .frame(height: Deck.height(open ? count : 0), alignment: .top)
+        .frame(height: Deck.height(open ? shown : 0), alignment: .top)
         .frame(maxWidth: .infinity)
         .animation(appearance.ease(open ? Tokens.Transition.deckOpen : Tokens.Transition.deckClose), value: open)
         .onDisappear(perform: land)

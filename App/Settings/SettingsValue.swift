@@ -9,11 +9,12 @@ struct SettingsValue: View {
     let text: Text
     var tone: KeyPath<Colors, ColorValue> = \.inkSecondary
     var compact = false
+    var truncation: Text.TruncationMode = .tail
 
     var body: some View {
         text
             .lineLimit(1)
-            .truncationMode(.tail)
+            .truncationMode(truncation)
             .help(text)
             .font(.face(compact ? SheetValues.compactValueSize : Tokens.TextSize.body))
             .foregroundStyle(appearance.color(tone))
@@ -25,18 +26,22 @@ struct BlockHead: View {
     private let key: String?
     private let text: Text?
 
+    private let truncation: Text.TruncationMode
+
     init(key: String) {
         self.key = key
         text = nil
+        truncation = .tail
     }
 
-    init(text: Text) {
+    init(text: Text, truncation: Text.TruncationMode = .tail) {
         key = nil
         self.text = text
+        self.truncation = truncation
     }
 
     var body: some View {
-        SectionHead(text: text ?? appearance.text(key ?? ""))
+        SectionHead(text: text ?? appearance.text(key ?? ""), truncation: truncation)
             .padding(.horizontal, Raster.listInset)
     }
 }
@@ -60,7 +65,7 @@ struct BlockNote: View {
 private struct RowPill: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .frame(width: CGFloat(Tokens.Size.confirmPillWidth), alignment: .trailing)
+            .frame(minWidth: CGFloat(Tokens.Size.confirmPillWidth), alignment: .trailing)
             .padding(.trailing, -CGFloat(Tokens.Size.confirmPillOffset))
     }
 }

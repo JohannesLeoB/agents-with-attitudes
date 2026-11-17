@@ -1,22 +1,47 @@
 import Foundation
 
 public enum Format {
+    public static func locale(of bundle: Bundle) -> Locale {
+        guard let language = bundle.preferredLocalizations.first else { return .current }
+        let chosen = Locale(identifier: language)
+        return Locale.current.language.languageCode == chosen.language.languageCode ? .current : chosen
+    }
+
     public static func number(_ value: Int) -> String {
-        value.formatted(.number.locale(Locale(identifier: "de_DE")))
+        value.formatted(.number.locale(locale(of: .main)))
+    }
+
+    public static func day(_ date: Date, locale: Locale, now: Date = Date(), time: Bool = false) -> String {
+        let calendar = Calendar.current
+        var style = Date.FormatStyle.dateTime.day().month(.abbreviated).locale(locale)
+        if calendar.component(.year, from: date) != calendar.component(.year, from: now) { style = style.year() }
+        if time { style = style.hour().minute() }
+        return date.formatted(style)
     }
 
     public static func bytes(_ count: Int) -> String {
         let formatter = ByteCountFormatter()
         formatter.countStyle = .file
-        formatter.allowedUnits = [.useKB, .useMB, .useGB]
+        formatter.allowedUnits = [.useBytes, .useKB, .useMB, .useGB]
         formatter.zeroPadsFractionDigits = false
         return formatter.string(fromByteCount: Int64(count))
     }
 }
 
 public enum Initials {
+    public static let codeLength = 3
+
     private static let particles: Set<String> = [
         "ii", "iii", "iv", "jr", "jr.", "sr", "sr.", "de", "la", "del", "y", "von", "van", "der", "den", "da", "di", "du"
+    ]
+
+    private static let titles: Set<String> = [
+        "prof", "prof.", "dr", "dr.", "dr.-ing.", "dr.-ing", "dipl.-ing.", "dipl.-ing", "dipl.", "ing.", "mag.", "mag", "med.", "rer.", "nat.",
+        "herr", "frau", "mr", "mr.", "mrs", "mrs.", "ms", "ms.", "mme", "mme."
+    ]
+
+    private static let companyForms: Set<String> = [
+        "gmbh", "mbh", "ag", "kg", "co", "co.", "ohg", "gbr", "ug", "e.k.", "e.v.", "se", "ltd", "ltd.", "inc", "inc.", "llc", "plc", "sa", "s.a."
     ]
 
     private static func isLetter(_ scalar: Unicode.Scalar) -> Bool {
@@ -27,26 +52,43 @@ public enum Initials {
     }
 
     private static func face(_ word: Substring) -> String {
-        let letters = word.unicodeScalars.drop { !isLetter($0) }
-        let text = String(String.UnicodeScalarView(letters))
-        return text.first.map { String($0).uppercased() } ?? ""
+        guard let letter = word.first(where: { $0.unicodeScalars.first.map(isLetter) ?? false }) else { return "" }
+        return String(letter).uppercased()
+    }
+
+    private static func cased(_ letter: String) -> Bool {
+        letter.lowercased() != letter.uppercased()
+    }
+
+    private static func cleaned(_ name: String) -> String {
+        var text = name.replacingOccurrences(of: #"\([^)]*\)?|\[[^\]]*\]?"#, with: " ", options: .regularExpression)
+        text = text.filter { !"\"'\u{201C}\u{201D}\u{201E}\u{00AB}\u{00BB}".contains($0) }
+        let parts = text.split(separator: ",", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+        if parts.count == 2, !parts[1].isEmpty, parts[0].split(separator: " ").count <= 2, !companyForms.contains(parts[1].lowercased()) {
+            text = parts[1] + " " + parts[0]
+        }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     public static func from(_ name: String) -> String {
-        var text = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        var text = cleaned(name)
         if let range = text.range(of: #"^An\s+(?=\S+\s+\S)"#, options: .regularExpression) {
             text.removeSubrange(range)
         }
-        let words = text.split(whereSeparator: \.isWhitespace).filter {
-            $0.unicodeScalars.contains(where: isLetter) && !particles.contains($0.lowercased())
+        let words = text.split(whereSeparator: \.isWhitespace).filter { word in
+            let lower = word.lowercased()
+            return word.unicodeScalars.contains(where: isLetter) && !particles.contains(lower) && !titles.contains(lower)
+                && !companyForms.contains(lower) && !companyForms.contains(lower.trimmingCharacters(in: CharacterSet(charactersIn: ",.")))
         }
         guard let first = words.first, let last = words.last else { return "" }
-        return words.count == 1 ? face(first) : face(first) + face(last)
+        let lead = face(first)
+        guard words.count > 1, cased(lead) else { return lead }
+        return lead + face(last)
     }
 
     public static func avatar(code: String, name: String) -> String {
         let own = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        return own.isEmpty ? from(name) : own
+        return own.isEmpty ? from(name) : String(own.prefix(codeLength))
     }
 }
 

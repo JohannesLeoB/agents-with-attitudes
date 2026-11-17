@@ -25,7 +25,7 @@ struct SettingsFace: Identifiable {
             let reading = readings.first { $0.info.id == service }
             let failure = Self.failure(acted: service, hint: reading?.state.isBad == true ? reading?.hint : nil, context: context, appearance: appearance)
             title = reading.map { appearance.string($0.info.nameKey) } ?? service
-            meta = reading.map { appearance.string($0.state.key) } ?? ""
+            meta = reading.map { Self.state($0, appearance: appearance) } ?? ""
             line = failure ?? reading.map { appearance.string($0.info.useKey) } ?? ""
             logo = reading?.info.logo
         case .mailAccount(let id):
@@ -83,7 +83,16 @@ struct SettingsFace: Identifiable {
             logo = nil
         }
         bad = context.alerts(id, readings)
-        self.mark = mark ?? String(title.prefix(1))
+        self.mark = mark ?? String(Initials.from(title).prefix(1))
+    }
+
+    var titleTruncation: Text.TruncationMode { title.contains("@") ? .middle : .tail }
+
+    private static func state(_ reading: IntegrationReading, appearance: Appearance) -> String {
+        let state = appearance.string(reading.state.key)
+        guard case .working(_, let done, let total) = reading.note, total > 0 else { return state }
+        let share = (Double(done) / Double(total)).formatted(.percent.precision(.fractionLength(0)).locale(appearance.locale))
+        return state + " \u{00B7} " + share
     }
 
     @MainActor

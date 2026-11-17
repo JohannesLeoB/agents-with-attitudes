@@ -50,8 +50,8 @@ struct DatasetCard: View {
             }
             if !dataset.isFolder {
                 FieldRow(label: appearance.text("settings.datasets.images"), line: false) {
-                    SettingsValue(text: Text(verbatim: shelf.imagesFolder(of: dataset.id).lastPathComponent))
-                    TextButton(label: appearance.text("settings.finder"), kind: .neutral) { reveal(shelf.imagesFolder(of: dataset.id)) }
+                    SettingsValue(text: Text(verbatim: shelf.imagesFolder(of: dataset.id).lastPathComponent), truncation: .middle)
+                    FinderButton { reveal(shelf.imagesFolder(of: dataset.id)) }
                 }
             }
             if !packs.isEmpty {
@@ -112,6 +112,18 @@ struct DatasetCard: View {
     }
 }
 
+struct FinderButton: View {
+    @Environment(\.appearance) private var appearance
+    let action: () -> Void
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            TextButton(label: appearance.text("settings.finder"), kind: .neutral, action: action)
+            SymbolButton(help: appearance.string("settings.finder"), glyph: .folder, action: action)
+        }
+    }
+}
+
 struct DatasetFolderRows: View {
     @Environment(\.appearance) private var appearance
     let shelf: StashShelf
@@ -123,8 +135,9 @@ struct DatasetFolderRows: View {
         let unreachable = shelf.openedMedia(of: id)?.unreachable ?? false
         FieldRow(label: appearance.text("settings.datasets.folder"),
                  sub: unreachable ? appearance.text("settings.datasets.folder.unreachable") : nil) {
-            SettingsValue(text: Text(verbatim: folder.path), tone: unreachable ? \.inkTertiary : \.inkSecondary)
-            TextButton(label: appearance.text("settings.finder"), kind: .neutral) {
+            SettingsValue(text: Text(verbatim: (folder.path as NSString).abbreviatingWithTildeInPath), tone: unreachable ? \.inkTertiary : \.inkSecondary,
+                          truncation: .middle)
+            FinderButton {
                 NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: folder.path)])
             }
             TextButton(label: appearance.text("settings.datasets.folder.change"), kind: .neutral) {
@@ -132,7 +145,7 @@ struct DatasetFolderRows: View {
             }
         }
         FieldRow(label: appearance.text("settings.datasets.sidecar"), sub: appearance.text("settings.datasets.sidecar.sub")) {
-            ValueField(text: $sidecar, labelKey: "settings.datasets.sidecar", prompt: Text(verbatim: DatasetFolder.sidecarDefault)) {
+            ValueField(text: $sidecar, labelKey: "settings.datasets.sidecar", prompt: Text(verbatim: DatasetFolder.sidecarDefault), fit: .middle) {
                 shelf.setSidecar(id, sidecar.isEmpty ? DatasetFolder.sidecarDefault : sidecar)
                 sidecar = shelf.datasets.first { $0.id == id }?.folder?.sidecar ?? sidecar
             }

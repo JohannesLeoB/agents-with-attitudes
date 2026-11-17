@@ -185,7 +185,7 @@ struct SignatureBlock: View {
     private var who: String { inlet.account.isEmpty ? appearance.string(inlet.title) : inlet.account }
 
     var body: some View {
-        BlockHead(text: Text(verbatim: appearance.format("settings.signature.head", who)))
+        BlockHead(text: Text(verbatim: appearance.format("settings.signature.head", who)), truncation: .middle)
         if let signature = state.signature(inlet.id) {
             editor(signature)
             FieldRow(label: appearance.text("settings.signature.new"), sub: appearance.text("settings.signature.new.sub")) {
