@@ -8,6 +8,10 @@ Ein Projekt ist ein Bündel aus verschiedenen Daten, die zu ihm gehören: Mails,
 
 Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine davon: ein ein- und ausgehendes Verzeichnis, angeschlossen über den Ordner-Stecker. Ordnerschema und Anschlüsse sind Einstellungen dieses Steckers; mit ihnen bildet er neue Projektordner, liest sie zurück und legt Dateien nach ihrer Rolle hinein.
 
+## Woraus es gebaut ist
+
+Projekte, Kunden und das, was dazugehört, sind kein eigenes Gebäude. Es sind dieselben Bausteine wie im Rest von alfa_os, anders zusammengesetzt: ein Knoten mit eigener Kennung, Stecker zu den Quellen (Ordner, Mail, Kontakte, Werkzeuge), Bahnen, Stapel und Karten wie im Stash, Fassungen aus [alfa_draws](alfa_draws.md), Packs und Musterseiten aus dem Kundensetup. Ein Kunde ist ein Kontakt aus einer Quelle, mit Verbindungen zu seinen Projekten.
+
 ## Woher die Angaben kommen
 
 - Phase, Art, Kontakte und ähnliche Angaben sind Parameter. Sie kommen aus einer Quelle: einem Team-Bereich mit Kalender, einem eigenen Tracker zu Projekten, einem Stash oder einem Werkzeug wie ClickUp, Asana, Slack oder Google Kontakte.
