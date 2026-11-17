@@ -43,7 +43,7 @@ struct ItemTableView: View {
         .width(min: 90, ideal: 150)
         .customizationID("name")
         TableColumn("Menge", value: \.quantity) { item in
-            Text((item.isQuantityConfirmed ? "" : "ca. ") + item.quantityText)
+            Text(item.countText(appearance))
                 .font(.face(Tokens.TextSize.small)).monospacedDigit()
                 .foregroundStyle(item.isBelowMinimum ? appearance.color(\.signal) : appearance.color(\.inkSecondary))
                 .lineLimit(1)
@@ -104,5 +104,11 @@ struct ItemTableView: View {
         .contextMenu(forSelectionType: PersistentIdentifier.self, menu: { _ in EmptyView() }, primaryAction: { _ in app.reveal(true) })
         .scrollContentBackground(.hidden)
         .font(.face(Tokens.TextSize.body))
+    }
+}
+
+extension Item {
+    func countText(_ appearance: Appearance) -> String {
+        isQuantityConfirmed ? quantityText : appearance.format("stash.quantity.estimated", quantityText)
     }
 }

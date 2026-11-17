@@ -200,7 +200,7 @@ struct ItemTile: View {
             HStack {
                 Text(StashText.join(["#\(item.position)", item.container])).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 2)
-                Text((item.isQuantityConfirmed ? "" : "ca. ") + item.quantityText).monospacedDigit()
+                Text(item.countText(appearance)).monospacedDigit()
                     .foregroundStyle(item.isBelowMinimum ? appearance.color(\.signal) : appearance.color(\.inkTertiary))
                     .lineLimit(1).fixedSize()
             }
