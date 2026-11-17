@@ -35,6 +35,7 @@ final class AppSession {
         self.assembly = assembly
         bundled = directory
         let areas = AreaBoard(store: AreaStore(folder: assembly.directory), diy: assembly.stash)
+        areas.configure = { [assembly] shelf in shelf.sourcePorts = { assembly.shelf.datasetPorts() } }
         self.areas = areas
         let store = ShellStore()
         let measure = Measure()

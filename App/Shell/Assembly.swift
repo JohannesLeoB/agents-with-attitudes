@@ -315,6 +315,11 @@ struct ToolShelf {
         inlet.map { Airtable.AirtableClient(credentials: Airtable.CredentialsStore(keychain: keychain, inlet: $0.id), http: http) }
     }
 
+    func datasetPorts() -> [any DatasetSourcePort] {
+        setup.inlets.filter { $0.provider == AirtableDatasetAdapter.kind && $0.state.isConnected }
+            .map { AirtableDatasetAdapter(inlet: $0, keychain: keychain, http: http) }
+    }
+
     private func airtable() -> [any ToolPort] {
         guard let client = airtableClient(inlet("airtable")) else { return [] }
         let articles = ArticleStore(fetch: client)

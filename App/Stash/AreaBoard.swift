@@ -121,6 +121,7 @@ final class AreaBoard {
     }
 
     private func discard(_ id: String) {
+        shelves[id]?.stopClocks()
         if let shelf = shelves[id], StashShelf.active === shelf { shelves[Self.diy]?.activate() }
         shelves[id] = nil
         store.save(retired: store.retired().filter { $0 != id } + [id])

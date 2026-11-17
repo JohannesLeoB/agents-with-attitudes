@@ -18670,6 +18670,22 @@
         }
       }
     },
+    "settings.cadence.hours6" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle 6 Stunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every 6 hours"
+          }
+        }
+      }
+    },
     "settings.cadence.manual" : {
       "localizations" : {
         "de" : {
@@ -19263,6 +19279,22 @@
         }
       }
     },
+    "settings.datasets.fromAirtable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Airtable …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From Airtable …"
+          }
+        }
+      }
+    },
     "settings.datasets.fromSource" : {
       "localizations" : {
         "de" : {
@@ -19275,6 +19307,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New dataset from source …"
+          }
+        }
+      }
+    },
+    "settings.datasets.link.autoApply" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichere Änderungen selbst übernehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply safe changes automatically"
+          }
+        }
+      }
+    },
+    "settings.datasets.link.autoApply.sub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Neues und Geändertes ohne Konflikte, nichts Entferntes; rückgängig möglich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only new and changed rows without conflicts, nothing removed; can be undone"
+          }
+        }
+      }
+    },
+    "settings.datasets.link.cadence" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgleich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync"
+          }
+        }
+      }
+    },
+    "settings.datasets.link.last" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zuletzt {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last {1}"
+          }
+        }
+      }
+    },
+    "settings.datasets.link.never" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch nicht abgeglichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not synced yet"
+          }
+        }
+      }
+    },
+    "settings.datasets.link.open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgleich ansehen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review sync …"
           }
         }
       }
@@ -24660,6 +24788,358 @@
         }
       }
     },
+    "stash.airtable.cadence" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgleich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync"
+          }
+        }
+      }
+    },
+    "stash.airtable.failure.denied" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Airtable hat den Zugang abgelehnt. Schlüssel unter Verbindungen prüfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Airtable refused access. Check the key under Connections."
+          }
+        }
+      }
+    },
+    "stash.airtable.failure.notConnected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Airtable-Verbindung ist nicht eingerichtet. Zugang unter Verbindungen eintragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Airtable connection isn’t set up. Add access under Connections."
+          }
+        }
+      }
+    },
+    "stash.airtable.failure.notFound" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis oder Tabelle wurde in Airtable nicht gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base or table wasn’t found in Airtable."
+          }
+        }
+      }
+    },
+    "stash.airtable.failure.offline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Verbindung zu Airtable."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection to Airtable."
+          }
+        }
+      }
+    },
+    "stash.airtable.failure.rateLimited" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Airtable bremst die Anfragen. Nächster Versuch in {1} s."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Airtable is slowing requests. Next try in {1} s."
+          }
+        }
+      }
+    },
+    "stash.airtable.failure.scopeMissing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dem Schlüssel fehlt das Recht schema.bases:read. Ohne es kennt alfa_os weder Basen noch Tabellen; das Recht im Airtable-Token ergänzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key lacks the schema.bases:read scope. Without it alfa_os can’t list bases or tables; add the scope to the Airtable token."
+          }
+        }
+      }
+    },
+    "stash.airtable.failure.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Antwort von Airtable war nicht lesbar: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Airtable’s reply couldn’t be read: {1}"
+          }
+        }
+      }
+    },
+    "stash.airtable.inlet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection"
+          }
+        }
+      }
+    },
+    "stash.airtable.loading" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lese aus Airtable …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading from Airtable …"
+          }
+        }
+      }
+    },
+    "stash.airtable.next" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "stash.airtable.readOnly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alfa_os liest nur. In Airtable wird nichts geändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alfa_os only reads. Nothing is changed in Airtable."
+          }
+        }
+      }
+    },
+    "stash.airtable.space" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base"
+          }
+        }
+      }
+    },
+    "stash.airtable.space.id" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis-ID"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base ID"
+          }
+        }
+      }
+    },
+    "stash.airtable.space.id.sub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginnt mit „app“ und steht in der Adresse der Basis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts with “app” and appears in the base’s address"
+          }
+        }
+      }
+    },
+    "stash.airtable.space.pick" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose base"
+          }
+        }
+      }
+    },
+    "stash.airtable.table" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Table"
+          }
+        }
+      }
+    },
+    "stash.airtable.table.fields" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Felder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} fields"
+          }
+        }
+      }
+    },
+    "stash.airtable.table.pick" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabelle wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose table"
+          }
+        }
+      }
+    },
+    "stash.airtable.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Datensatz aus Airtable"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New dataset from Airtable"
+          }
+        }
+      }
+    },
+    "stash.airtable.view" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "stash.airtable.view.all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Zeilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All rows"
+          }
+        }
+      }
+    },
     "stash.area.fromKassette" : {
       "localizations" : {
         "de" : {
@@ -24784,6 +25264,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove area? Its folder moves to “Entfernt” on the next start."
+          }
+        }
+      }
+    },
+    "stash.deck.fromAirtable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Datensatz aus Airtable …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New dataset from Airtable …"
           }
         }
       }

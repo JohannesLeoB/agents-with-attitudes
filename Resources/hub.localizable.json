@@ -545,6 +545,10 @@
    "de": "Jede Stunde",
    "en": "Every hour"
   },
+  "settings.cadence.hours6": {
+   "de": "Alle 6 Stunden",
+   "en": "Every 6 hours"
+  },
   "settings.cadence.manual": {
    "de": "Manuell",
    "en": "Manual"
@@ -953,9 +957,37 @@
    "de": "Neuer Datensatz aus Quelle …",
    "en": "New dataset from source …"
   },
+  "settings.datasets.fromAirtable": {
+   "de": "Aus Airtable …",
+   "en": "From Airtable …"
+  },
   "settings.datasets.current": {
    "de": "Geöffnet",
    "en": "Open"
+  },
+  "settings.datasets.link.autoApply": {
+   "de": "Sichere Änderungen selbst übernehmen",
+   "en": "Apply safe changes automatically"
+  },
+  "settings.datasets.link.autoApply.sub": {
+   "de": "Nur Neues und Geändertes ohne Konflikte, nichts Entferntes; rückgängig möglich",
+   "en": "Only new and changed rows without conflicts, nothing removed; can be undone"
+  },
+  "settings.datasets.link.cadence": {
+   "de": "Abgleich",
+   "en": "Sync"
+  },
+  "settings.datasets.link.last": {
+   "de": "zuletzt {1}",
+   "en": "last {1}"
+  },
+  "settings.datasets.link.never": {
+   "de": "noch nicht abgeglichen",
+   "en": "not synced yet"
+  },
+  "settings.datasets.link.open": {
+   "de": "Abgleich ansehen …",
+   "en": "Review sync …"
   },
   "settings.datasets.name": {
    "de": "Name",
