@@ -17,7 +17,7 @@ public enum EvidenceEngine {
                     if turn.kind != .user { add(.sources, at: index) { $0.reads.append(label) } }
                 case .sources(let sources):
                     add(.sources, at: index) { evidence in
-                        for source in sources where !evidence.links.contains(source) { evidence.links.append(source) }
+                        for source in sources where !evidence.links.contains(where: { $0.url == source.url }) { evidence.links.append(source) }
                     }
                 case .stockChange(let change):
                     add(.proposals, at: index) { evidence in

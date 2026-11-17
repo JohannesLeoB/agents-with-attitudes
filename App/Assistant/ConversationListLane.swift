@@ -46,7 +46,7 @@ struct ConversationListLane: View {
                               if !searching { chat.query = "" }
                           },
                           submit: {
-                              if let first = chat.found.first { open(first) }
+                              if let first = ConversationGroupEngine.groups(chat.found).first?.conversations.first { open(first) }
                           })
     }
 

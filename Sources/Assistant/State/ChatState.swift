@@ -27,6 +27,7 @@ public final class ChatState {
     public private(set) var availableCategories: Set<PrivacyCategory> = []
     @ObservationIgnored private var deleted: (conversation: Conversation, trashed: URL?)?
     @ObservationIgnored private var resumed = false
+    @ObservationIgnored private var running: ConversationScope?
     public let usage: UsageState?
     @ObservationIgnored private let stock: (any StockActPort)?
     @ObservationIgnored private let packs: (any PackPort)?
@@ -116,10 +117,8 @@ public final class ChatState {
         do {
             let trashed = try threads.discard(id)
             deleted = (conversation, trashed)
-            if currentID == id {
-                engine.cancel()
-                currentID = nil
-            }
+            if running == .thread(id) { engine.cancel() }
+            if currentID == id { currentID = nil }
             show(.deleted(conversation.title))
         } catch {
             Log.failure("ConversationUndeleted", detail: String(describing: error))
@@ -278,6 +277,7 @@ public final class ChatState {
         load()
         let scope = scope
         busy = true
+        running = scope
         let reading = privacy.current()
         if reading.readable == false { show(.privacyUnreadable) }
         var knowledge: ActiveKnowledge?
@@ -286,6 +286,7 @@ public final class ChatState {
         await engine.send(text, scope: scope, context: context,
                           privacy: PrivacySnapshot(choices: choices, settings: reading.settings), attachments: files)
         busy = false
+        running = nil
         guard let last = chat.messages(for: scope).last else { return false }
         return last.role == .assistant && last.status == .complete
     }

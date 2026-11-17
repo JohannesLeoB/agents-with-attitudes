@@ -115,7 +115,7 @@ struct EvidenceCard: View {
             SectionHead(text: appearance.text("assistant.evidence.links"), detail: Text(verbatim: Format.number(evidence.links.count)))
             ForEach(evidence.links, id: \.url) { source in
                 if let url = URL(string: source.url) {
-                    EvidenceLine(glyph: .link, title: source.title.isEmpty ? source.host : source.title, meta: source.host) {
+                    LinkLine(glyph: .link, title: source.title.isEmpty ? source.host : source.title, meta: source.host) {
                         NSWorkspace.shared.open(url)
                     }
                     .help(source.url)
@@ -125,7 +125,7 @@ struct EvidenceCard: View {
         if !evidence.reads.isEmpty {
             SectionHead(text: appearance.text("assistant.evidence.reads"), detail: Text(verbatim: Format.number(evidence.reads.count)))
             ForEach(Array(evidence.reads.enumerated()), id: \.offset) { _, read in
-                EvidenceLine(glyph: .eye, title: read, meta: nil, action: nil)
+                LinkLine(glyph: .eye, title: read)
             }
         }
     }
@@ -135,11 +135,16 @@ struct EvidenceCard: View {
         ForEach(evidence.changes) { change in
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                 StockChangeCard(change: change, decide: session.decideStock)
-                ForEach(change.fields.keys.sorted(), id: \.self) { key in
-                    EvidenceValue(label: key, value: change.fields[key] ?? "")
+                let keys = change.fields.keys.sorted()
+                ForEach(keys, id: \.self) { key in
+                    FieldRow(label: Text(verbatim: key), line: key != keys.last) {
+                        Text(verbatim: change.fields[key] ?? "")
+                            .designText(\.ink, size: Tokens.TextSize.body)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 if let host = change.sourceHost, let source = change.source, let url = URL(string: source) {
-                    EvidenceLine(glyph: .link, title: appearance.format("shell.assistantCard.stockSource", host), meta: nil) {
+                    LinkLine(glyph: .link, title: appearance.format("shell.assistantCard.stockSource", host)) {
                         NSWorkspace.shared.open(url)
                     }
                 }
@@ -153,7 +158,7 @@ struct EvidenceCard: View {
     @ViewBuilder
     private var files: some View {
         ForEach(evidence.files, id: \.self) { name in
-            EvidenceLine(glyph: .doc, title: name, meta: nil, action: nil)
+            LinkLine(glyph: .doc, title: name)
         }
         ForEach(Array(evidence.handouts.enumerated()), id: \.offset) { _, handout in
             HandoutCard(handout: handout)
@@ -187,57 +192,5 @@ struct EvidenceCard: View {
 
     static func amount(_ value: Double) -> String {
         value.formatted(.number.precision(.fractionLength(0)))
-    }
-}
-
-struct EvidenceLine: View {
-    @Environment(\.appearance) private var appearance
-    let glyph: Icon
-    let title: String
-    let meta: String?
-    let action: (() -> Void)?
-    @State private var hovering = false
-
-    var body: some View {
-        HStack(spacing: Raster.markGap) {
-            Mark(.icon(glyph))
-            Text(verbatim: title)
-                .designText(\.ink, size: Tokens.TextSize.body)
-                .underline(action != nil && hovering)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if let meta {
-                Text(verbatim: meta)
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-        }
-        .frame(height: Raster.row)
-        .contentShape(Rectangle())
-        .onHover { hovering = $0 }
-        .onTapGesture { action?() }
-        .pointerStyle(action == nil ? nil : .link)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(action == nil ? [] : .isLink)
-    }
-}
-
-struct EvidenceValue: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: CGFloat(Tokens.Spacing.step8)) {
-            Text(verbatim: label)
-                .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                .frame(width: CGFloat(Tokens.Size.mailLaneMinimumLeft) / 2, alignment: .leading)
-            Text(verbatim: value)
-                .designText(\.ink, size: Tokens.TextSize.body)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
     }
 }
