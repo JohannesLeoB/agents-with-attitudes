@@ -17,6 +17,8 @@ struct SyncSnapshot: Codable, Equatable, Sendable {
         let extraImages: String
         let quantity: Int
         let minQuantity: Int
+        var targetQuantity: Int?
+        var customRank: Int?
     }
 
     struct Attached: Codable, Equatable, Sendable {
@@ -36,6 +38,7 @@ struct SyncSnapshot: Codable, Equatable, Sendable {
 
 public struct SyncUndo: Equatable, Sendable {
     public let kept: [Int]
+    public var outdated = false
 }
 
 public struct SyncReceipt: Equatable, Sendable {

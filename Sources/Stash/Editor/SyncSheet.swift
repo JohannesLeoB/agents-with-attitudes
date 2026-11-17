@@ -152,6 +152,7 @@ public struct SyncSheet: View {
             Spacer()
             if shelf.canUndo(id) {
                 Button("Letzten Abgleich rückgängig") { shelf.undo(id) }
+                    .disabled(status?.isPulling ?? false)
             }
             Button("Neu abgleichen") { Task { await shelf.pull(id) } }
                 .disabled(status?.isPulling ?? false)

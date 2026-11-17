@@ -5,6 +5,7 @@ struct PreparedSync: Equatable {
     let plan: SyncPlan
     let files: [String: URL]
     let link: DatasetLink
+    var fresh: Set<String> = []
 }
 
 extension StashShelf {
@@ -95,7 +96,13 @@ extension StashShelf {
             let pictures = plan.files.filter(\.isImage)
             let papers = plan.files.filter { !$0.isImage }
             if !pictures.isEmpty { files.merge(try await port.fetch(pictures, into: folders.images)) { first, _ in first } }
-            if !papers.isEmpty { files.merge(try await port.fetch(papers, into: folders.attachments)) { first, _ in first } }
+            var fresh = prepared[id]?.fresh ?? []
+            if !papers.isEmpty {
+                let had = Set(papers.map(\.name).filter { FileManager.default.fileExists(atPath: folders.attachments.appendingPathComponent($0).path) })
+                let fetched = try await port.fetch(papers, into: folders.attachments)
+                fresh.formUnion(fetched.filter { !had.contains($0.key) }.map(\.value.lastPathComponent))
+                files.merge(fetched) { first, _ in first }
+            }
             guard !Task.isCancelled else {
                 status[id] = previous
                 return
@@ -110,7 +117,7 @@ extension StashShelf {
                 status[id] = .idle(last: pulled.fetched)
                 return
             }
-            prepared[id] = PreparedSync(plan: plan, files: files, link: link)
+            prepared[id] = PreparedSync(plan: plan, files: files, link: link, fresh: fresh)
             status[id] = .ready(plan.summary)
             if !manual, link.autoApply, plan.isSafe { apply(id) }
         } catch {
@@ -134,7 +141,7 @@ extension StashShelf {
             prepared[id] = nil
             status[id] = .idle(last: fresh.fetched)
         } else {
-            prepared[id] = PreparedSync(plan: fresh, files: ready.files, link: ready.link)
+            prepared[id] = PreparedSync(plan: fresh, files: ready.files, link: ready.link, fresh: ready.fresh)
             status[id] = .ready(fresh.summary)
         }
     }
@@ -148,7 +155,7 @@ extension StashShelf {
         let folders = folders(for: dataset)
         guard let receipt = SourceSyncStore.apply(ready.plan, choices: choices, link: ready.link, images: folders.images,
                                                   attachments: folders.attachments, folder: SourceSyncStore.folder(for: dataset, in: space.root),
-                                                  files: ready.files, context: host.context) else {
+                                                  files: ready.files, fresh: ready.fresh, context: host.context) else {
             status[id] = .failed("Abgleich fehlgeschlagen. Nichts wurde verändert.", at: Date())
             return false
         }
@@ -166,9 +173,17 @@ extension StashShelf {
 
     @discardableResult
     public func undo(_ id: String) -> Bool {
-        guard let dataset = datasets.first(where: { $0.id == id }), let host = try? host(for: id),
-              let last = SourceSyncStore.snapshots(in: SourceSyncStore.folder(for: dataset, in: space.root)).last,
+        guard let dataset = datasets.first(where: { $0.id == id }), let host = try? host(for: id) else { return false }
+        guard status[id]?.isPulling != true else {
+            host.app.notify("Gerade läuft ein Abgleich. Rückgängig geht, sobald er fertig ist.")
+            return false
+        }
+        guard let last = SourceSyncStore.snapshots(in: SourceSyncStore.folder(for: dataset, in: space.root)).last,
               let undone = SourceSyncStore.undo(last, attachments: folders(for: dataset).attachments, context: host.context) else { return false }
+        guard !undone.outdated else {
+            host.app.notify("Dieser ältere Abgleich lässt sich nicht mehr rückgängig machen.")
+            return false
+        }
         fullPulled.remove(id)
         if case .applied = status[id] { status[id] = .idle(last: nil) }
         switch undone.kept.count {

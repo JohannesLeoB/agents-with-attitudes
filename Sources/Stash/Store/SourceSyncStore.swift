@@ -36,7 +36,7 @@ enum SourceSyncStore {
     }
 
     static func apply(_ plan: SyncPlan, choices: SyncChoices, link: DatasetLink, images: URL, attachments: URL,
-                      folder: URL, files: [String: URL], context: ModelContext, at: Date = Date()) -> SyncReceipt? {
+                      folder: URL, files: [String: URL], fresh: Set<String> = [], context: ModelContext, at: Date = Date()) -> SyncReceipt? {
         let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         func held(_ position: Int, _ key: String) -> Item? {
@@ -127,7 +127,7 @@ enum SourceSyncStore {
             .sorted { $0.position < $1.position }.map(state)
         let known = Set(rows.map { Mark(pos: $0.itemPosition, file: $0.filename) })
         snapshot.attached = attachmentRows(context).filter { !known.contains(Mark(pos: $0.itemPosition, file: $0.filename)) }
-            .map { SyncSnapshot.Attached(pos: $0.itemPosition, file: $0.filename, fresh: !existing.contains($0.filename)) }
+            .map { SyncSnapshot.Attached(pos: $0.itemPosition, file: $0.filename, fresh: fresh.contains($0.filename) || !existing.contains($0.filename)) }
         write(snapshot, to: file)
         guard context.saveLogged("sync.apply") else {
             context.rollback()
@@ -142,6 +142,7 @@ enum SourceSyncStore {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let data = try? Data(contentsOf: file), let snapshot = try? decoder.decode(SyncSnapshot.self, from: data) else { return nil }
+        guard snapshot.after != nil else { return SyncUndo(kept: [], outdated: true) }
         let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         let after = Dictionary((snapshot.after ?? []).map { ($0.pos, $0) }, uniquingKeysWith: { first, _ in first })
@@ -216,7 +217,9 @@ enum SourceSyncStore {
         let parts = (try? context.fetchCount(FetchDescriptor<BomLine>(predicate: #Predicate { $0.parentPosition == position || $0.childPosition == position }))) ?? 0
         let baskets = (try? context.fetchCount(FetchDescriptor<BasketLine>(predicate: #Predicate { $0.position == position }))) ?? 0
         let stock = (try? context.fetchCount(FetchDescriptor<StockEntry>(predicate: #Predicate { $0.itemPosition == position }))) ?? 0
-        return relations + parts + baskets + stock > 0
+        let projects = (try? context.fetchCount(FetchDescriptor<ProjectLine>(predicate: #Predicate { $0.position == position || $0.assemblyPosition == position }))) ?? 0
+        let checkouts = (try? context.fetchCount(FetchDescriptor<CheckoutLine>(predicate: #Predicate { $0.position == position }))) ?? 0
+        return relations + parts + baskets + stock + projects + checkouts > 0
     }
 
     private static func mark(_ item: Item, gone: String?) {
@@ -228,7 +231,8 @@ enum SourceSyncStore {
     private static func state(_ item: Item) -> SyncSnapshot.Before {
         SyncSnapshot.Before(pos: item.position, values: Dictionary(zip(Item.columns, item.exportValues), uniquingKeysWith: { first, _ in first }),
                             extra: item.extraFields, origin: item.originJSON, sourceKey: item.sourceKey, status: item.statusRaw,
-                            imageFile: item.imageFile, extraImages: item.extraImages, quantity: item.quantity, minQuantity: item.minQuantity)
+                            imageFile: item.imageFile, extraImages: item.extraImages, quantity: item.quantity, minQuantity: item.minQuantity,
+                            targetQuantity: item.targetQuantity, customRank: item.customRank)
     }
 
     private static func fields(_ state: SyncSnapshot.Before) -> [String: String] {
@@ -240,6 +244,8 @@ enum SourceSyncStore {
         result["s:status"] = state.status
         result["s:extraImages"] = state.extraImages
         result["s:minQuantity"] = String(state.minQuantity)
+        result["s:targetQuantity"] = state.targetQuantity.map(String.init)
+        result["s:customRank"] = state.customRank.map(String.init)
         return result
     }
 
@@ -279,6 +285,8 @@ enum SourceSyncStore {
             case "status": item.statusRaw = value ?? item.statusRaw
             case "extraImages": item.extraImages = value ?? ""
             case "minQuantity": item.minQuantity = Int(value ?? "") ?? item.minQuantity
+            case "targetQuantity": item.targetQuantity = Int(value ?? "") ?? item.targetQuantity
+            case "customRank": item.customRank = Int(value ?? "") ?? item.customRank
             default: break
             }
         }
