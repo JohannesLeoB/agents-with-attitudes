@@ -29,3 +29,8 @@ xcodebuild -project "$NAME.xcodeproj" -scheme "$NAME" -configuration Debug \
 [ -e "$TARGET" ] && { echo "$TARGET exists" >&2; exit 1; }
 ditto "$WORK/Build/Products/Debug/$NAME.app" "$TARGET"
 echo "$TARGET ($VERSION, build $NUMBER)"
+
+KEEP=3
+(ls -1 "$OUT" 2>/dev/null || true) | sed -En "s/^$NAME ([0-9]+)\.(app|dmg)$/\1 &/p" | sort -n \
+  | awk -v keep="$KEEP" '{ line[NR] = $0 } END { for (i = 1; i <= NR - keep; i++) print line[i] }' \
+  | cut -d' ' -f2- | while read -r old; do rm -rf "$OUT/$old"; done
