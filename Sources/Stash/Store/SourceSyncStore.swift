@@ -221,7 +221,7 @@ public enum SourceSyncStore {
         return result
     }
 
-    private static let texts: [String: ReferenceWritableKeyPath<Item, String>] = [
+    static let texts: [String: ReferenceWritableKeyPath<Item, String>] = [
         "Container": \.container, "Hauptkategorie": \.mainCategory, "Unterkategorie": \.subcategory, "Artikelbezeichnung": \.name,
         "Menge_gesichert": \.quantityConfirmed, "Bauform_Masse": \.dimensionsNote, "Elektrische_Parameter": \.electricalParameters,
         "Hersteller": \.manufacturer, "Typ_Modell": \.modelType, "Hersteller_Artikelnr": \.manufacturerNumber, "EAN_Barcode": \.ean,
@@ -230,7 +230,7 @@ public enum SourceSyncStore {
         "Bilddatei": \.imageFile
     ]
 
-    private static let numbers: [String: ReferenceWritableKeyPath<Item, Double?>] = [
+    static let numbers: [String: ReferenceWritableKeyPath<Item, Double?>] = [
         "Breite_mm": \.widthMM, "Hoehe_mm": \.heightMM, "Tiefe_mm": \.depthMM, "Laenge_mm": \.lengthMM,
         "Spannung_V": \.voltageV, "Strom_A": \.currentA, "Rastermass_mm": \.pitchMM
     ]

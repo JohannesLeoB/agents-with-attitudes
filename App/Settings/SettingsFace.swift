@@ -122,6 +122,7 @@ struct SettingsFace: Identifiable {
         case .formPhases: return Format.number(context.form.form.phases.count)
         case .formKinds: return Format.number(context.form.form.kinds.count)
         case .places: return context.earth.folder.lastPathComponent
+        case .dataFlows: return DataFlowCard.summary(context.flows, appearance: appearance)
         default: return ""
         }
     }

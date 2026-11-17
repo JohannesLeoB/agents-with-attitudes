@@ -64,6 +64,7 @@ struct SettingsDetail: View {
         case .formPhases: ProjectFormCard(form: context.form, part: .phases)
         case .formKinds: ProjectFormCard(form: context.form, part: .kinds)
         case .places: PlacesCard(earth: context.earth)
+        case .dataFlows: DataFlowCard(feed: context.flows, areas: context.areas)
         case .assistant: AssistantSettingsCard(state: context.state, privacy: context.privacy, conversation: context.conversation)
         case .about: AboutCard()
         }

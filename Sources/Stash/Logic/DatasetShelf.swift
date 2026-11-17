@@ -19,6 +19,9 @@ public final class DatasetShelf {
     @ObservationIgnored public var fullPulled: Set<String> = []
     @ObservationIgnored public var hosts: [String: StashHost] = [:]
     @ObservationIgnored public var media: [String: MediaFolderState] = [:]
+    @ObservationIgnored var watches: [String: FolderEventStream] = [:]
+    @ObservationIgnored var writes: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var saves: [String: NSObjectProtocol] = [:]
     @ObservationIgnored public var packCache: [Pack]?
     @ObservationIgnored public var packsRoot: URL?
     @ObservationIgnored public var gait: Gait = .playful
@@ -104,6 +107,7 @@ public final class DatasetShelf {
         datasets.append(dataset)
         store.save(datasets)
         choose(dataset.id)
+        Task { @MainActor [weak self] in self?.adoptFolders() }
         return dataset
     }
 
@@ -152,6 +156,7 @@ public final class DatasetShelf {
         guard id != space.first.id, let dataset = datasets.first(where: { $0.id == id }) else { return }
         if currentID == id { choose(space.first.id) }
         clock.stop(id)
+        release(id, trashing: dataset.link)
         media.removeValue(forKey: id)?.close()
         status[id] = nil
         prepared[id] = nil
@@ -195,6 +200,7 @@ public final class DatasetShelf {
         host.app.profile = SourceImportStore.loadProfile(host.dataset, root: space.root)
         hosts[id] = host
         equip(host)
+        follow(host)
         if let active = Self.active, active !== self { active.attachDiagnostics() }
     }
 

@@ -458,8 +458,8 @@
    "en": "Remove area"
   },
   "stash.area.remove.question": {
-   "de": "Bereich entfernen? Sein Ordner wandert in den Papierkorb.",
-   "en": "Remove area? Its folder moves to the Trash."
+   "de": "Bereich entfernen? Seine Ordner wandern in den Papierkorb.",
+   "en": "Remove area? Its folders move to the Trash."
   },
   "stash.area.broken": {
    "de": "Der Ordner dieses Bereichs lässt sich nicht öffnen.",
@@ -672,6 +672,26 @@
   "stash.sync.done": {
    "de": "Abgeglichen: {1}",
    "en": "Synced: {1}"
+  },
+  "stash.folder.pulled": {
+   "de": "Aus dem Ordner übernommen: {1} Änderungen",
+   "en": "Taken from the folder: {1} changes"
+  },
+  "stash.source.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "stash.folder.unverified": {
+   "de": "Die Kopie im Ordner stimmt nicht mit dem Speicher überein",
+   "en": "The folder copy does not match the store"
+  },
+  "stash.folder.undone.kept": {
+   "de": "{1} Einträge wurden seitdem geändert und bleiben",
+   "en": "{1} entries changed since and stay"
+  },
+  "stash.dataset.reload": {
+   "de": "Aus dem Ordner neu einlesen",
+   "en": "Reload from folder"
   },
   "stash.sync.undone": {
    "de": "Abgleich rückgängig gemacht",

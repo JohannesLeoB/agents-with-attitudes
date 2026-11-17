@@ -27284,6 +27284,54 @@
         }
       }
     },
+    "settings.datasets.cache" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicher in der App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In-app store"
+          }
+        }
+      }
+    },
+    "settings.datasets.cache.rebuild" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu aufbauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rebuild"
+          }
+        }
+      }
+    },
+    "settings.datasets.cache.sub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnell und offline. Neu aufbauen liest alles aus dem Ordner."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast and offline. Rebuilding reads everything from the folder."
+          }
+        }
+      }
+    },
     "settings.datasets.cadence" : {
       "localizations" : {
         "de" : {
@@ -27364,6 +27412,38 @@
         }
       }
     },
+    "settings.datasets.fingerprint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fingerabdruck"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fingerprint"
+          }
+        }
+      }
+    },
+    "settings.datasets.fingerprint.sub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleibt er gleich, wird die Quelle nicht neu geladen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While it stays the same, the source is not reloaded."
+          }
+        }
+      }
+    },
     "settings.datasets.folder" : {
       "localizations" : {
         "de" : {
@@ -27408,6 +27488,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "not reachable"
+          }
+        }
+      }
+    },
+    "settings.datasets.folderSource.adopt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ordner überführen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to folder"
+          }
+        }
+      }
+    },
+    "settings.datasets.folderSource.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch keiner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "none yet"
+          }
+        }
+      }
+    },
+    "settings.datasets.folderSource.sub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner ist die Quelle. Änderungen in der App werden dorthin zurückgeschrieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder is the source. Changes in the app are written back to it."
           }
         }
       }
@@ -27545,13 +27673,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zuletzt {1}"
+            "value" : "gespiegelt am {1}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "last {1}"
+            "value" : "mirrored {1}"
           }
         }
       }
@@ -27561,13 +27689,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "noch nicht abgeglichen"
+            "value" : "noch nicht gespiegelt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "not synced yet"
+            "value" : "not mirrored yet"
           }
         }
       }
@@ -27673,13 +27801,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entfernen? Speicher und Bilder wandern in den Papierkorb."
+            "value" : "Entfernen? Speicher, Bilder und sein Ordner in alfa_earth wandern in den Papierkorb."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove? Store and images move to the Trash."
+            "value" : "Remove? Store, images and its folder in alfa_earth move to the Trash."
           }
         }
       }
@@ -28001,6 +28129,262 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "settings.flows.action.apply" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "übernommen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "applied"
+          }
+        }
+      }
+    },
+    "settings.flows.action.migrate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Ordner überführt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moved to folder"
+          }
+        }
+      }
+    },
+    "settings.flows.action.pull" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gelesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "read"
+          }
+        }
+      }
+    },
+    "settings.flows.action.undo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rückgängig gemacht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "undone"
+          }
+        }
+      }
+    },
+    "settings.flows.action.write" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zurückgeschrieben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "written back"
+          }
+        }
+      }
+    },
+    "settings.flows.connector" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stecker"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connector"
+          }
+        }
+      }
+    },
+    "settings.flows.connector.airtable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Airtable"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Airtable"
+          }
+        }
+      }
+    },
+    "settings.flows.connector.all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
+    "settings.flows.connector.folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
+          }
+        }
+      }
+    },
+    "settings.flows.counts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} gelesen, {2} geschrieben, {3} ms"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} read, {2} written, {3} ms"
+          }
+        }
+      }
+    },
+    "settings.flows.failures" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Fehler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} errors"
+          }
+        }
+      }
+    },
+    "settings.flows.hidden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} ältere"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} older"
+          }
+        }
+      }
+    },
+    "settings.flows.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show more"
+          }
+        }
+      }
+    },
+    "settings.flows.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Datenströme."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data flows yet."
+          }
+        }
+      }
+    },
+    "settings.flows.undo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückgängig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        }
+      }
+    },
+    "settings.flows.undone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zurückgenommen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "undone"
           }
         }
       }
@@ -30594,6 +30978,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contacts"
+          }
+        }
+      }
+    },
+    "settings.section.dataFlows" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenströme"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Flows"
+          }
+        }
+      }
+    },
+    "settings.section.dataFlows.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was die Stecker lesen und schreiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the connectors read and write"
           }
         }
       }
@@ -35086,13 +35502,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bereich entfernen? Sein Ordner wandert in den Papierkorb."
+            "value" : "Bereich entfernen? Seine Ordner wandern in den Papierkorb."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove area? Its folder moves to the Trash."
+            "value" : "Remove area? Its folders move to the Trash."
           }
         }
       }
@@ -35365,6 +35781,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Advisor proposals …"
+          }
+        }
+      }
+    },
+    "stash.dataset.reload" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Ordner neu einlesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload from folder"
           }
         }
       }
@@ -36189,6 +36621,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set stock to …"
+          }
+        }
+      }
+    },
+    "stash.folder.pulled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Ordner übernommen: {1} Änderungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken from the folder: {1} changes"
+          }
+        }
+      }
+    },
+    "stash.folder.undone.kept" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Einträge wurden seitdem geändert und bleiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} entries changed since and stay"
+          }
+        }
+      }
+    },
+    "stash.folder.unverified" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kopie im Ordner stimmt nicht mit dem Speicher überein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder copy does not match the store"
           }
         }
       }
@@ -39725,6 +40205,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The source’s reply couldn’t be read: {1}"
+          }
+        }
+      }
+    },
+    "stash.source.folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
           }
         }
       }

@@ -60,7 +60,9 @@ struct StashLeading: View {
 
     private var menu: [MenuEntry] {
         var rows: [MenuEntry] = [.row(MenuItem(id: "dataset.scan", label: appearance.text("stash.dataset.scan")) { scanning = true })]
-        if let link = app.link, app.shelf != nil {
+        if let shelf = app.shelf, shelf.isMirrored(app.datasetID) {
+            rows.append(.row(MenuItem(id: "dataset.reload", label: appearance.text("stash.dataset.reload")) { shelf.rebuild(app.datasetID) }))
+        } else if let link = app.link, app.shelf != nil {
             rows.append(.row(MenuItem(id: "dataset.sync", label: Text(verbatim: syncLabel(link))) { syncing = true }))
         }
         rows.append(.separator(id: "dataset.files"))
@@ -72,7 +74,7 @@ struct StashLeading: View {
         }
         rows.append(.row(MenuItem(id: "dataset.export", label: appearance.text("stash.dataset.export")) { runExport() }))
         rows.append(.row(MenuItem(id: "dataset.folder", label: appearance.text("stash.dataset.folder")) {
-            NSWorkspace.shared.activateFileViewerSelecting([app.folder ?? AppPaths.supportDir])
+            NSWorkspace.shared.activateFileViewerSelecting([app.shelf?.sourceFolder(of: app.datasetID) ?? app.folder ?? AppPaths.supportDir])
         }))
         return rows
     }

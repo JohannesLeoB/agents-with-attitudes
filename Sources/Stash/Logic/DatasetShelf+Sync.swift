@@ -62,10 +62,16 @@ extension DatasetShelf {
     }
 
     public func pull(_ id: String, manual: Bool = true) async {
+        if isMirrored(id) {
+            pullFolder(id, manual: manual)
+            return
+        }
         guard let dataset = datasets.first(where: { $0.id == id }), let link = dataset.link, clock.begin(id) else { return }
         defer { clock.end(id) }
+        let start = ContinuousClock.now
         guard let port = port(for: link) else {
             status[id] = .failed(.notConnected, at: Date())
+            if manual { record(id, .pull, connector: link.kind, start: start, error: texts.string(SourceFailure.notConnected.key)) }
             return
         }
         let folder = SourceSyncStore.folder(for: dataset, in: space.root)
@@ -84,6 +90,15 @@ extension DatasetShelf {
             guard let host = try? host(for: id) else { throw SourceFailure.notFound }
             guard let mapping = SourceImportStore.loadProfile(dataset, root: space.root) else { throw SourceFailure.notFound }
             let items = (try? host.context.fetch(FetchDescriptor<Item>())) ?? []
+            let fingerprint = full && pulled.complete ? Self.fingerprint(pulled.table) : nil
+            if !manual, let fingerprint, fingerprint == stand.fingerprint, prepared[id] == nil {
+                stand.lastPull = pulled.fetched
+                stand.cursor = pulled.fetched
+                SourceSyncStore.save(stand, in: folder)
+                fullPulled.insert(id)
+                status[id] = .idle(last: pulled.fetched)
+                return
+            }
             var plan = await SyncPlanEngine.plan(pulled, mapping: mapping, items: items)
             let folders = folders(for: dataset)
             var files: [String: URL] = [:]
@@ -97,7 +112,11 @@ extension DatasetShelf {
             stand.lastPull = pulled.fetched
             stand.cursor = pulled.fetched
             stand.rows = pulled.complete ? pulled.table.rows.count : max(stand.rows, pulled.table.rows.count)
+            if let fingerprint { stand.fingerprint = fingerprint }
             SourceSyncStore.save(stand, in: folder)
+            if manual || !pulled.table.rows.isEmpty {
+                record(id, .pull, connector: link.kind, start: start, read: pulled.table.rows.count, written: 0)
+            }
             guard !plan.isEmpty else {
                 prepared[id] = nil
                 status[id] = .idle(last: pulled.fetched)
@@ -111,6 +130,8 @@ extension DatasetShelf {
                 status[id] = previous
                 return
             }
+            let failure = error as? SourceFailure ?? .unreadable(error.localizedDescription)
+            record(id, .pull, connector: link.kind, start: start, error: texts.format(failure.key, arguments: failure.arguments))
             switch error as? SourceFailure {
             case .offline: status[id] = .offline(since: offline ?? Date())
             case .rateLimited(let seconds): status[id] = .waiting(until: Date().addingTimeInterval(TimeInterval(seconds)))
@@ -139,13 +160,18 @@ extension DatasetShelf {
               let host = try? host(for: id) else { return false }
         recheck(id)
         guard prepared[id]?.plan == ready.plan else { return false }
+        let start = ContinuousClock.now
         let folders = folders(for: dataset)
         guard let receipt = SourceSyncStore.apply(ready.plan, choices: choices, link: ready.link, images: folders.images,
                                                   attachments: folders.attachments, folder: SourceSyncStore.folder(for: dataset, in: space.root),
                                                   files: ready.files, context: host.context) else {
             status[id] = .failed(.unapplied, at: Date())
+            record(id, .apply, connector: ready.link.kind, start: start, error: texts.string(SourceFailure.unapplied.key))
             return false
         }
+        let summary = receipt.summary
+        record(id, .apply, connector: ready.link.kind, start: start, read: ready.plan.incoming.count,
+               written: summary.added + summary.changed + summary.conflicts + summary.gone + summary.back)
         SourceImportStore.saveProfile(ready.plan.mapping, dataset: dataset, root: space.root)
         host.app.profile = ready.plan.mapping
         equip(host)
@@ -164,6 +190,7 @@ extension DatasetShelf {
         guard let dataset = datasets.first(where: { $0.id == id }), let host = try? host(for: id),
               let last = snapshot ?? SourceSyncStore.snapshots(in: SourceSyncStore.folder(for: dataset, in: space.root)).last,
               let undone = SourceSyncStore.undo(last, context: host.context) else { return false }
+        record(id, .undo, connector: dataset.link?.kind ?? FolderSourceStore.kind, start: ContinuousClock.now)
         fullPulled.remove(id)
         if case .applied = status[id] { status[id] = .idle(last: nil) }
         switch undone.kept.count {
@@ -190,6 +217,14 @@ extension DatasetShelf {
         clock.plan(id, link(of: id)?.cadence ?? .off) { [weak self] in
             await self?.pull(id, manual: false)
         }
+    }
+
+    nonisolated static func fingerprint(_ table: SourceTable) -> String {
+        let rows = table.rows.enumerated().map { index, row in
+            let key = index < table.keys.count ? table.keys[index] : ""
+            return key + "\u{1E}" + row.keys.sorted().map { $0 + "=" + (row[$0] ?? "") }.joined(separator: "\u{1F}")
+        }
+        return Fingerprint.of(table.columns + rows.sorted())
     }
 
     public func port(for link: DatasetLink) -> (any DatasetSourcePort)? {

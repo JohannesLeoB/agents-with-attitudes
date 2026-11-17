@@ -6,5 +6,6 @@ extension AppSession {
         shelf.sourcePorts = { assembly.shelf.datasetPorts() }
         shelf.use(gait: assembly.settings.gait)
         shelf.refreshPacks()
+        shelf.mirrorSources()
     }
 }

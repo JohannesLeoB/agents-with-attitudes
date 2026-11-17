@@ -1,0 +1,293 @@
+import Core
+import Foundation
+import SwiftData
+
+public typealias DatasetRows = [String: [[String: String]]]
+
+@MainActor
+public enum DatasetFileEngine {
+    public static let schema = Schema([Item.self, Relation.self, StockEntry.self, Attachment.self, BomLine.self,
+                                       Basket.self, BasketLine.self, Checkout.self, CheckoutLine.self, Project.self, ProjectLine.self])
+
+    private static let clock = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+    private static let halfMillisecond = 0.0005
+
+    public static func tables(of context: ModelContext) -> DatasetRows {
+        func all<T: PersistentModel>(_ type: T.Type) -> [T] { (try? context.fetch(FetchDescriptor<T>())) ?? [] }
+        var tables: DatasetRows = [:]
+        tables[DatasetTable.items.rawValue] = all(Item.self).map(row)
+        tables[DatasetTable.relations.rawValue] = all(Relation.self).map {
+            ["pos_a": String($0.positionA), "kind": $0.kindRaw, "pos_b": String($0.positionB), "note": $0.note]
+        }
+        tables[DatasetTable.stock.rawValue] = all(StockEntry.self).map {
+            ["pos": String($0.itemPosition), "date": day($0.date), "who": $0.who, "text": $0.text, "delta": String($0.delta),
+             "after": String($0.after), "reverted": flag($0.reverted), "undo": flag($0.isUndo)]
+        }
+        tables[DatasetTable.attachments.rawValue] = all(Attachment.self).map {
+            ["pos": String($0.itemPosition), "file": $0.filename, "title": $0.title, "added": day($0.added)]
+        }
+        tables[DatasetTable.parts.rawValue] = all(BomLine.self).map {
+            ["parent": String($0.parentPosition), "child": String($0.childPosition), "qty": String($0.qty)]
+        }
+        tables[DatasetTable.baskets.rawValue] = all(Basket.self).map {
+            ["uid": $0.uid.uuidString, "name": $0.name, "created": day($0.created)]
+        }
+        tables[DatasetTable.basketLines.rawValue] = all(BasketLine.self).map {
+            ["basket": $0.basketUID.uuidString, "pos": String($0.position), "qty": String($0.qty)]
+        }
+        tables[DatasetTable.checkouts.rawValue] = all(Checkout.self).map {
+            ["uid": $0.uid.uuidString, "receipt": String($0.receiptNumber), "date": day($0.date), "recipient": $0.recipient, "note": $0.note,
+             "basket": $0.basketName, "reverted": flag($0.reverted), "reverted_date": $0.revertedDate.map(day) ?? ""]
+        }
+        tables[DatasetTable.checkoutLines.rawValue] = all(CheckoutLine.self).map {
+            ["checkout": $0.checkoutUID.uuidString, "pos": String($0.position), "qty": String($0.qty), "name": $0.name]
+        }
+        tables[DatasetTable.projects.rawValue] = all(Project.self).map {
+            ["uid": $0.uid.uuidString, "name": $0.name, "number": $0.number, "note": $0.note, "status": $0.statusRaw, "created": day($0.created)]
+        }
+        tables[DatasetTable.projectLines.rawValue] = all(ProjectLine.self).map {
+            ["project": $0.projectUID.uuidString, "pos": String($0.position), "qty": String($0.qty), "assembly": String($0.assemblyPosition),
+             "state": $0.stateRaw, "consumed": $0.consumedDate.map(day) ?? ""]
+        }
+        for table in DatasetTable.allCases {
+            tables[table.rawValue] = sorted(tables[table.rawValue] ?? [], table: table)
+        }
+        return tables
+    }
+
+    public static func row(_ item: Item) -> [String: String] {
+        var row = item.extraFields
+        for (column, value) in zip(Item.columns, item.exportValues) { row[column] = value }
+        row["Status"] = item.statusRaw
+        row["Mindestbestand"] = String(item.minQuantity)
+        row["Sollbestand"] = String(item.targetQuantity)
+        row["Weitere_Bilder"] = item.extraImages
+        row["_rank"] = String(item.customRank)
+        row["_source_key"] = item.sourceKey
+        row["_origin"] = item.originJSON
+        return row
+    }
+
+    public static func fill(_ item: Item, from row: [String: String]) {
+        for (column, path) in SourceSyncStore.texts { item[keyPath: path] = row[column] ?? "" }
+        for (column, path) in SourceSyncStore.numbers { item[keyPath: path] = NumberText.parse(row[column] ?? "") }
+        let quantity = row["Menge"] ?? ""
+        item.quantity = Int(quantity) ?? NumberText.parse(quantity).flatMap(NumberText.count) ?? 0
+        item.statusRaw = row["Status"] ?? ItemStatus.active.rawValue
+        item.minQuantity = Int(row["Mindestbestand"] ?? "") ?? 0
+        item.targetQuantity = Int(row["Sollbestand"] ?? "") ?? 0
+        item.extraImages = row["Weitere_Bilder"] ?? ""
+        item.customRank = Int(row["_rank"] ?? "") ?? 0
+        item.sourceKey = row["_source_key"] ?? ""
+        item.originJSON = row["_origin"] ?? ""
+        item.extraFields = row.filter { !Item.reservedColumns.contains($0.key) && !$0.key.hasPrefix("_") }
+    }
+
+    @discardableResult
+    public static func apply(_ file: DatasetFile, to context: ModelContext) -> Int {
+        var changed = file.isLoose ? applyLoose(file.rows(of: .items), to: context) : applyItems(file.rows(of: .items), to: context)
+        guard !file.isLoose else { return changed }
+        let present = tables(of: context)
+        for table in DatasetTable.allCases where table != .items {
+            let incoming = keyed(file.rows(of: table), table: table)
+            let current = keyed(present[table.rawValue] ?? [], table: table)
+            guard incoming != current else { continue }
+            changed += Set(incoming.keys).union(current.keys).filter { incoming[$0] != current[$0] }.count
+            replace(table, with: file.rows(of: table), in: context)
+        }
+        return changed
+    }
+
+    public static func shadow(from old: DatasetRows, to new: DatasetRows) -> [DataFlowShadow] {
+        var changes: [DataFlowShadow] = []
+        for table in DatasetTable.allCases {
+            let before = keyed(old[table.rawValue] ?? [], table: table)
+            let after = keyed(new[table.rawValue] ?? [], table: table)
+            for key in Set(before.keys).union(after.keys).sorted() where before[key] != after[key] {
+                changes.append(DataFlowShadow(table: table.rawValue, key: key, before: before[key], after: after[key]))
+            }
+        }
+        return changes
+    }
+
+    public static func undo(_ shadow: [DataFlowShadow], on tables: DatasetRows) -> (tables: DatasetRows, kept: Int) {
+        var result = tables
+        var kept = 0
+        for (name, changes) in Dictionary(grouping: shadow, by: \.table) {
+            guard let table = DatasetTable(rawValue: name) else { continue }
+            var rows = keyed(result[name] ?? [], table: table)
+            for change in changes {
+                guard rows[change.key] == change.after else {
+                    kept += 1
+                    continue
+                }
+                rows[change.key] = change.before
+            }
+            result[name] = sorted(Array(rows.values), table: table)
+        }
+        return (result, kept)
+    }
+
+    public static func agrees(_ file: DatasetFile, schema: Schema = schema) -> Bool {
+        guard let memory = try? ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]) else {
+            return false
+        }
+        let context = ModelContext(memory)
+        apply(file, to: context)
+        guard (try? context.save()) != nil else { return false }
+        return tables(of: context) == file.tables
+    }
+
+    public static func pictures(in rows: [[String: String]]) -> [String] {
+        rows.flatMap { row in
+            [row["Bilddatei"] ?? ""] + (row["Weitere_Bilder"] ?? "").split(separator: "|").map(String.init)
+        }.filter { !$0.isEmpty }
+    }
+
+    public static func keyed(_ rows: [[String: String]], table: DatasetTable) -> [String: [String: String]] {
+        var result: [String: [String: String]] = [:]
+        for row in sorted(rows, table: table) {
+            let key = table.key(of: row)
+            var free = key
+            var number = 2
+            while result[free] != nil {
+                free = key + "#" + String(number)
+                number += 1
+            }
+            result[free] = row
+        }
+        return result
+    }
+
+    private static func sorted(_ rows: [[String: String]], table: DatasetTable) -> [[String: String]] {
+        let ordered = rows.map { (table.key(of: $0), text($0), $0) }
+        return ordered.sorted { left, right in
+            if table == .items, let a = Int(left.0), let b = Int(right.0), a != b { return a < b }
+            return left.0 == right.0 ? left.1 < right.1 : left.0 < right.0
+        }.map { $0.2 }
+    }
+
+    private static func text(_ row: [String: String]) -> String {
+        row.keys.sorted().map { $0 + "=" + (row[$0] ?? "") }.joined(separator: "\u{1F}")
+    }
+
+    private static func applyItems(_ rows: [[String: String]], to context: ModelContext) -> Int {
+        let existing = (try? context.fetch(FetchDescriptor<Item>())) ?? []
+        var byPosition = Dictionary(existing.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
+        var seen = Set<Int>()
+        var changed = 0
+        for incoming in rows {
+            guard let position = Int(incoming["Pos"] ?? ""), seen.insert(position).inserted else { continue }
+            if let item = byPosition[position] {
+                guard row(item) != incoming else { continue }
+                fill(item, from: incoming)
+            } else {
+                let item = Item(position: position)
+                fill(item, from: incoming)
+                context.insert(item)
+                byPosition[position] = item
+            }
+            changed += 1
+        }
+        for item in existing where !seen.contains(item.position) {
+            context.delete(item)
+            changed += 1
+        }
+        return changed
+    }
+
+    private static func applyLoose(_ rows: [[String: String]], to context: ModelContext) -> Int {
+        var summary = InventoryStore.ImportSummary()
+        InventoryStore.importItems(rows, into: context, summary: &summary)
+        return summary.itemsAdded + summary.itemsUpdated
+    }
+
+    private static func replace(_ table: DatasetTable, with rows: [[String: String]], in context: ModelContext) {
+        func clear<T: PersistentModel>(_ type: T.Type) {
+            for model in (try? context.fetch(FetchDescriptor<T>())) ?? [] { context.delete(model) }
+        }
+        func int(_ row: [String: String], _ key: String) -> Int { Int(row[key] ?? "") ?? 0 }
+        func uid(_ row: [String: String], _ key: String) -> UUID { UUID(uuidString: row[key] ?? "") ?? UUID() }
+        func date(_ row: [String: String], _ key: String) -> Date { (try? clock.parse(row[key] ?? "")) ?? Date() }
+        func optionalDate(_ row: [String: String], _ key: String) -> Date? { try? clock.parse(row[key] ?? "") }
+        func bool(_ row: [String: String], _ key: String) -> Bool { row[key] == flag(true) }
+        switch table {
+        case .items: return
+        case .relations:
+            clear(Relation.self)
+            for row in rows {
+                let relation = Relation(positionA: int(row, "pos_a"), kind: .belongsTo, positionB: int(row, "pos_b"), note: row["note"] ?? "")
+                relation.kindRaw = row["kind"] ?? ""
+                context.insert(relation)
+            }
+        case .stock:
+            clear(StockEntry.self)
+            for row in rows {
+                let entry = StockEntry(itemPosition: int(row, "pos"), who: row["who"] ?? "", text: row["text"] ?? "", delta: int(row, "delta"),
+                                       after: int(row, "after"), isUndo: bool(row, "undo"))
+                entry.date = date(row, "date")
+                entry.reverted = bool(row, "reverted")
+                context.insert(entry)
+            }
+        case .attachments:
+            clear(Attachment.self)
+            for row in rows {
+                let attachment = Attachment(itemPosition: int(row, "pos"), filename: row["file"] ?? "", title: row["title"] ?? "")
+                attachment.added = date(row, "added")
+                context.insert(attachment)
+            }
+        case .parts:
+            clear(BomLine.self)
+            for row in rows { context.insert(BomLine(parentPosition: int(row, "parent"), childPosition: int(row, "child"), qty: int(row, "qty"))) }
+        case .baskets:
+            clear(Basket.self)
+            for row in rows {
+                let basket = Basket(name: row["name"] ?? "")
+                basket.uid = uid(row, "uid")
+                basket.created = date(row, "created")
+                context.insert(basket)
+            }
+        case .basketLines:
+            clear(BasketLine.self)
+            for row in rows { context.insert(BasketLine(basketUID: uid(row, "basket"), position: int(row, "pos"), qty: int(row, "qty"))) }
+        case .checkouts:
+            clear(Checkout.self)
+            for row in rows {
+                let checkout = Checkout(receiptNumber: int(row, "receipt"), recipient: row["recipient"] ?? "", note: row["note"] ?? "",
+                                        basketName: row["basket"] ?? "")
+                checkout.uid = uid(row, "uid")
+                checkout.date = date(row, "date")
+                checkout.reverted = bool(row, "reverted")
+                checkout.revertedDate = optionalDate(row, "reverted_date")
+                context.insert(checkout)
+            }
+        case .checkoutLines:
+            clear(CheckoutLine.self)
+            for row in rows {
+                context.insert(CheckoutLine(checkoutUID: uid(row, "checkout"), position: int(row, "pos"), qty: int(row, "qty"), name: row["name"] ?? ""))
+            }
+        case .projects:
+            clear(Project.self)
+            for row in rows {
+                let project = Project(name: row["name"] ?? "", number: row["number"] ?? "", note: row["note"] ?? "")
+                project.uid = uid(row, "uid")
+                project.statusRaw = row["status"] ?? project.statusRaw
+                project.created = date(row, "created")
+                context.insert(project)
+            }
+        case .projectLines:
+            clear(ProjectLine.self)
+            for row in rows {
+                let line = ProjectLine(projectUID: uid(row, "project"), position: int(row, "pos"), qty: int(row, "qty"),
+                                       assemblyPosition: int(row, "assembly"))
+                line.stateRaw = row["state"] ?? line.stateRaw
+                line.consumedDate = optionalDate(row, "consumed")
+                context.insert(line)
+            }
+        }
+    }
+
+    private static func day(_ date: Date) -> String { clock.format(date.addingTimeInterval(halfMillisecond)) }
+
+    private static func flag(_ on: Bool) -> String { on ? "true" : "false" }
+}

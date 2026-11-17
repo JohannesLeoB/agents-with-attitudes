@@ -75,6 +75,7 @@ final class AreaBoard {
     func create(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, name: String) -> (id: String, result: SourceResult)? {
         let opened = open(name)
         guard let result = opened.shelf.fill(from: inventory, table: table, mapping: mapping) else {
+            opened.shelf.releaseSources()
             discard(opened.record.id)
             try? FileManager.default.removeItem(at: opened.shelf.space.root)
             return nil
@@ -106,6 +107,7 @@ final class AreaBoard {
         guard let record = records.first(where: { $0.id == id }) else { return }
         records.removeAll { $0.id == id }
         store.save(records)
+        shelves[id]?.releaseSources()
         discard(id)
         try? FileManager.default.trashItem(at: Self.space(record, in: store).root, resultingItemURL: nil)
     }
