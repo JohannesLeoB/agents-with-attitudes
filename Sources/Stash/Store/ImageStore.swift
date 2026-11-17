@@ -6,7 +6,7 @@ public enum ImageStore {
     private static let cache = NSCache<NSString, NSImage>()
     public static var folder: URL = AppPaths.imagesDir
 
-    public static func use(_ dataset: StashDataset, root: URL) {
+    public static func use(_ dataset: Dataset, root: URL) {
         let url = StashSpace.folders(for: dataset, in: root).images
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         folder = url

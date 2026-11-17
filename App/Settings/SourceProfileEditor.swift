@@ -5,13 +5,13 @@ import SwiftUI
 
 struct SourceProfileEditor: View {
     @Environment(\.appearance) private var appearance
-    let shelf: StashShelf
+    let shelf: DatasetShelf
     let id: String
     let close: () -> Void
     private let original: SourceMapping?
     @State private var mapping: SourceMapping?
 
-    init(shelf: StashShelf, id: String, close: @escaping () -> Void) {
+    init(shelf: DatasetShelf, id: String, close: @escaping () -> Void) {
         self.shelf = shelf
         self.id = id
         self.close = close

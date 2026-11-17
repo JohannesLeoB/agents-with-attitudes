@@ -3,7 +3,7 @@ import Foundation
 import GRDB
 @testable import Storage
 import XCTest
-@testable import Calculation
+@testable import Estimate
 
 private func numeric(_ decimal: Decimal) -> Double {
     NSDecimalNumber(decimal: decimal).doubleValue
@@ -17,7 +17,7 @@ private struct FixedPrice: ArticlePricePort {
     }
 }
 
-final class CalculationTests: XCTestCase {
+final class EstimateTests: XCTestCase {
     private func engine(_ params: CarcassParameters = .seed()) -> CarcassEngine {
         CarcassEngine(params: params)
     }

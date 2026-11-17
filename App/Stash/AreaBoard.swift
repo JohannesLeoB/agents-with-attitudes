@@ -12,28 +12,28 @@ final class AreaBoard {
 
     @ObservationIgnored let store: AreaStore
     private(set) var records: [AreaRecord]
-    private(set) var shelves: [String: StashShelf]
+    private(set) var shelves: [String: DatasetShelf]
     private(set) var packs: [PackInfo]
     @ObservationIgnored var changed: () -> Void = {}
-    @ObservationIgnored var configure: (StashShelf) -> Void = { _ in } {
+    @ObservationIgnored var configure: (DatasetShelf) -> Void = { _ in } {
         didSet { for shelf in shelves.values { configure(shelf) } }
     }
 
-    init(store: AreaStore, diy: StashShelf?) {
+    init(store: AreaStore, diy: DatasetShelf?) {
         self.store = store
         let records = store.load()
-        var shelves: [String: StashShelf] = [:]
+        var shelves: [String: DatasetShelf] = [:]
         if let diy { shelves[Self.diy] = diy }
         for record in records where record.kind == Self.kind && record.id != Self.diy {
-            shelves[record.id] = try? StashShelf(space: Self.space(record, in: store))
+            shelves[record.id] = try? DatasetShelf(space: Self.space(record, in: store))
         }
         self.records = records
         self.shelves = shelves
-        packs = StashShelf.installed()
+        packs = DatasetShelf.installed()
     }
 
     func refreshPacks() {
-        packs = StashShelf.installed()
+        packs = DatasetShelf.installed()
         for shelf in shelves.values { shelf.refreshPacks() }
     }
 
@@ -110,9 +110,9 @@ final class AreaBoard {
         try? FileManager.default.trashItem(at: Self.space(record, in: store).root, resultingItemURL: nil)
     }
 
-    private func open(_ title: String) -> (record: AreaRecord, shelf: StashShelf) {
+    private func open(_ title: String) -> (record: AreaRecord, shelf: DatasetShelf) {
         let record = AreaRecord.make(kind: Self.kind, title: title.trimmingCharacters(in: .whitespaces), existing: records)
-        let shelf = try! StashShelf(space: Self.space(record, in: store))
+        let shelf = try! DatasetShelf(space: Self.space(record, in: store))
         configure(shelf)
         shelves[record.id] = shelf
         return (record, shelf)
@@ -127,7 +127,7 @@ final class AreaBoard {
     private func discard(_ id: String) {
         if let shelf = shelves.removeValue(forKey: id) {
             shelf.stopClocks()
-            if StashShelf.active === shelf { shelves[Self.diy]?.activate() }
+            if DatasetShelf.active === shelf { shelves[Self.diy]?.activate() }
         }
         changed()
     }

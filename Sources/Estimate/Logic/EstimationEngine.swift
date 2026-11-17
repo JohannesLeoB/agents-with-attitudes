@@ -156,7 +156,7 @@ public actor EstimationEngine: EstimationPort {
             String(factor.sampleCount),
         ])
         try await auditStore.append(AuditEntry(
-            actorUserID: actorUserID, projectID: "calculation", action: .calibrationPromoted, summary: summary.json))
+            actorUserID: actorUserID, projectID: AppIdentity.estimateStoredName, action: .calibrationPromoted, summary: summary.json))
     }
 
     func recordCarcassCorrection(estimateID: String, targetKey: String, observedNet: Double, reason: AdjustmentReason, note: String, learn: Bool) async throws {

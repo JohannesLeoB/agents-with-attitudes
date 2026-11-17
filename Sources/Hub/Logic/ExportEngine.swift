@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 enum ExportEngine {
@@ -13,7 +14,7 @@ enum ExportEngine {
     static let mailboxPrefix = "settings.mailbox."
     static let appExact: Set<String> = ["appearance", "settings.startView", "google.drive.projectsRoot"]
     static let appPrefixes = [
-        "settings.lock.", "settings.privacy.", "settings.contacts.source.", "cadence|", "lastsync|", "calculation.",
+        "settings.lock.", "settings.privacy.", "settings.contacts.source.", "cadence|", "lastsync|", AppIdentity.estimateStoredName + ".",
     ]
 
     static func isSecret(_ name: String) -> Bool {

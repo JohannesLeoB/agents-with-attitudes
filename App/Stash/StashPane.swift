@@ -6,7 +6,7 @@ import SwiftUI
 
 @MainActor
 struct StashPane: Pane {
-    let shelf: StashShelf
+    let shelf: DatasetShelf
     let areas: AreaBoard
     let openSettings: () -> Void
     let openDatasetSettings: (String) -> Void

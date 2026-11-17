@@ -1,7 +1,7 @@
 import Core
 import Foundation
 
-public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
+public struct Dataset: Codable, Identifiable, Equatable, Sendable {
     public let id: String
     public var name: String
     public var mark: String
@@ -53,7 +53,7 @@ public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
 
     public var attachments: String { id == Self.first.id ? "Attachments" : "Attachments-\(id)" }
 
-    public static let first = StashDataset(id: "main", name: "DIY Stash", mark: "DS", store: Core.AppIdentity.stashStore)
+    public static let first = Dataset(id: "main", name: "DIY Stash", mark: "DS", store: Core.AppIdentity.stashStore)
 
     public static func mark(of name: String) -> String {
         let letters = Initials.from(name)

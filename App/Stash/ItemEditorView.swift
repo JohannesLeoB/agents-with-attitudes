@@ -36,7 +36,7 @@ struct ItemEditorView: View {
                         if new.count > StashText.maxNameLength { item.name = StashText.clip(new, to: StashText.maxNameLength) }
                     }
                 TextField("Container", text: $item.container)
-                if app.datasetID == StashDataset.first.id {
+                if app.datasetID == Dataset.first.id {
                     Picker("Hauptkategorie", selection: $item.mainCategory) {
                         ForEach(options(MainCategory.allCases.map(\.rawValue), current: item.mainCategory), id: \.self) {
                             Text($0).tag($0)

@@ -5,7 +5,7 @@ import SwiftUI
 
 public struct SyncSheet: View {
     @Environment(\.appearance) private var appearance
-    let shelf: StashShelf
+    let shelf: DatasetShelf
     let id: String
     let close: () -> Void
     @State private var keepLocal: Set<FieldKey> = []
@@ -13,7 +13,7 @@ public struct SyncSheet: View {
     @State private var revive = true
     @State private var unfolded: Set<String> = []
 
-    public init(shelf: StashShelf, id: String, close: @escaping () -> Void) {
+    public init(shelf: DatasetShelf, id: String, close: @escaping () -> Void) {
         self.shelf = shelf
         self.id = id
         self.close = close

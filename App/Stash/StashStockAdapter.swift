@@ -3,13 +3,13 @@ import Assistant
 import Stash
 
 final class StashStockAdapter: StashStockPort, @unchecked Sendable {
-    let fallback: StashShelf
+    let fallback: DatasetShelf
 
-    init(fallback: StashShelf) {
+    init(fallback: DatasetShelf) {
         self.fallback = fallback
     }
 
-    @MainActor private var shelf: StashShelf { StashShelf.active ?? fallback }
+    @MainActor private var shelf: DatasetShelf { DatasetShelf.active ?? fallback }
 
     @MainActor private var here: String { shelf.space.id + "/" + shelf.dataset.id }
 

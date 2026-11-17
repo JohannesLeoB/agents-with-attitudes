@@ -1,5 +1,5 @@
-import Calculation
 import Core
+import Estimate
 import Foundation
 import Hub
 @testable import Storage
@@ -282,7 +282,7 @@ final class AssistantTests: XCTestCase {
             CreateNoteTool(notes: notes), ListNotesTool(notes: notes), UpdateNoteTool(notes: notes), DeleteNoteTool(notes: notes),
             CreateTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
             CompleteTodoTool(todos: todos, alarm: alarm), DeleteTodoTool(todos: todos, alarm: alarm),
-            JournalTool(journal: journal), CalculationTool(estimation: FakeEstimation()),
+            JournalTool(journal: journal), EstimateTool(estimation: FakeEstimation()),
             ListProjectsTool(projects: stub), ListTimeEntriesTool(time: stub),
             ListDocumentsTool(receipts: stub), TrackShipmentTool(shipments: stub),
             SearchStockTool(stock: StubStash()), LowStockTool(stock: StubStash()), StockItemTool(stock: StubStash()),
@@ -502,9 +502,9 @@ final class AssistantTests: XCTestCase {
         XCTAssertTrue(text.contains("Nenne nie einen Endkunden- oder Verkaufspreis"))
     }
 
-    func testCalculationToolPassesOverridesDeclaresWriteAndCards() async throws {
+    func testEstimateToolPassesOverridesDeclaresWriteAndCards() async throws {
         let estimation = FakeEstimation()
-        let tool = CalculationTool(estimation: estimation)
+        let tool = EstimateTool(estimation: estimation)
         let result = await tool.run(ToolInput(json: Data(#"{"description":"K\#u{FC}che","carcass_count":12,"distance_km":7.5,"front_finish":"lack"}"#.utf8)),
                                     scope: ToolScope(projectID: "P1"))
         XCTAssertFalse(result.isError)

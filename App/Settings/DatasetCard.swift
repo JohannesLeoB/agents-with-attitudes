@@ -7,8 +7,8 @@ import SwiftUI
 
 struct DatasetCard: View {
     @Environment(\.appearance) private var appearance
-    let shelf: StashShelf
-    let dataset: StashDataset
+    let shelf: DatasetShelf
+    let dataset: Dataset
     let packs: [PackInfo]
     @State private var draft = ""
     @State private var profiling = false
@@ -126,7 +126,7 @@ struct FinderButton: View {
 
 struct DatasetFolderRows: View {
     @Environment(\.appearance) private var appearance
-    let shelf: StashShelf
+    let shelf: DatasetShelf
     let id: String
     let folder: DatasetFolder
     @State private var sidecar = ""

@@ -27,7 +27,7 @@ struct SidebarView: View {
 
     private var groups: [String] {
         let found = DatasetShape.groups(of: items)
-        let base = app.datasetID == StashDataset.first.id
+        let base = app.datasetID == Dataset.first.id
             ? MainCategory.allCases.map(\.rawValue) + found.filter { MainCategory(rawValue: $0) == nil }
             : found
         return base + (DatasetShape.hasUngrouped(items) ? [""] : [])

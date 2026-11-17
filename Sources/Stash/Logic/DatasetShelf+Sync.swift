@@ -9,7 +9,7 @@ public struct PreparedSync: Equatable {
     public let link: DatasetLink
 }
 
-extension StashShelf {
+extension DatasetShelf {
     public func link(of id: String) -> DatasetLink? { datasets.first { $0.id == id }?.link }
 
     public func plan(of id: String) -> SyncPlan? { prepared[id]?.plan }

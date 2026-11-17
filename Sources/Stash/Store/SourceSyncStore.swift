@@ -5,7 +5,7 @@ import SwiftData
 public enum SourceSyncStore {
     public static let who = "Abgleich"
 
-    public static func folder(for dataset: StashDataset, in root: URL) -> URL { StashSpace.sync(for: dataset, in: root) }
+    public static func folder(for dataset: Dataset, in root: URL) -> URL { StashSpace.sync(for: dataset, in: root) }
 
     public static func stand(in folder: URL) -> SyncStand {
         let decoder = JSONDecoder()

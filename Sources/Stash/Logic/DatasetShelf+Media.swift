@@ -1,7 +1,7 @@
 import Core
 import Foundation
 
-extension StashShelf {
+extension DatasetShelf {
     public var currentMedia: MediaFolderState? { media(of: currentID) }
 
     public func media(of id: String) -> MediaFolderState? {
@@ -17,7 +17,7 @@ extension StashShelf {
     public func openedMedia(of id: String) -> MediaFolderState? { media[id] }
 
     @discardableResult
-    public func connect(folder url: URL) -> StashDataset? {
+    public func connect(folder url: URL) -> Dataset? {
         guard let bookmark = try? FolderBookmarkStore.bookmark(for: url) else { return nil }
         let base = url.lastPathComponent
         let taken = Set(datasets.map(\.name))

@@ -7,4 +7,7 @@ public enum AppIdentity {
     public static let folder = name
     public static let stashFolder = "DIYStash"
     public static let stashStore = "DIYStash.store"
+    public static let areaStore = "Stash.store"
+    public static let datasetChoiceKey = "stash.dataset.current"
+    public static let estimateStoredName = "calculation"
 }

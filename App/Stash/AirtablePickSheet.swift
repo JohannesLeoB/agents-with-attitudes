@@ -6,7 +6,7 @@ import SwiftUI
 
 struct AirtablePickSheet: View {
     @Environment(\.appearance) private var appearance
-    let shelf: StashShelf
+    let shelf: DatasetShelf
     let ports: [AirtableDatasetAdapter]
     let openConnections: () -> Void
     let close: () -> Void
@@ -30,7 +30,7 @@ struct AirtablePickSheet: View {
         let link: DatasetLink
     }
 
-    init(shelf: StashShelf, ports: [AirtableDatasetAdapter], openConnections: @escaping () -> Void, close: @escaping () -> Void) {
+    init(shelf: DatasetShelf, ports: [AirtableDatasetAdapter], openConnections: @escaping () -> Void, close: @escaping () -> Void) {
         self.shelf = shelf
         self.ports = ports
         self.openConnections = openConnections
@@ -39,7 +39,7 @@ struct AirtablePickSheet: View {
     }
 
     @MainActor
-    static func ports(_ shelf: StashShelf) -> [AirtableDatasetAdapter] {
+    static func ports(_ shelf: DatasetShelf) -> [AirtableDatasetAdapter] {
         (shelf.sourcePorts?() ?? []).compactMap { $0 as? AirtableDatasetAdapter }
     }
 

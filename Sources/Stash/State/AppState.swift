@@ -6,8 +6,8 @@ import Observation
 @MainActor
 @Observable
 public final class AppState {
-    public var datasetName = StashDataset.first.name
-    public var datasetID = StashDataset.first.id
+    public var datasetName = Dataset.first.name
+    public var datasetID = Dataset.first.id
     public var folder: URL?
     public var proposals = false
     @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
@@ -42,7 +42,7 @@ public final class AppState {
     public var link: DatasetLink?
     public var profile: SourceMapping?
     public var checks: [PackCheck] = []
-    @ObservationIgnored public weak var shelf: StashShelf?
+    @ObservationIgnored public weak var shelf: DatasetShelf?
     public var toast: String?
     public var toastSerial = 0
     public var toastUndo: (() -> Void)?

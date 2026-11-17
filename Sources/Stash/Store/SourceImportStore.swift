@@ -221,13 +221,13 @@ public enum SourceImportStore {
         }
     }
 
-    public static func loadProfile(_ dataset: StashDataset, root: URL) -> SourceMapping? {
+    public static func loadProfile(_ dataset: Dataset, root: URL) -> SourceMapping? {
         let file = StashSpace.folders(for: dataset, in: root).profile
         guard let data = try? Data(contentsOf: file) else { return nil }
         return try? JSONDecoder().decode(SourceMapping.self, from: data)
     }
 
-    public static func saveProfile(_ mapping: SourceMapping, dataset: StashDataset, root: URL) {
+    public static func saveProfile(_ mapping: SourceMapping, dataset: Dataset, root: URL) {
         let file = StashSpace.folders(for: dataset, in: root).profile
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         let encoder = JSONEncoder()

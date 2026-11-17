@@ -5,7 +5,7 @@ import AppKit
 public enum AttachmentStore {
     public static var dir: URL = prepared(AppPaths.supportDir.appendingPathComponent("Attachments", isDirectory: true))
 
-    public static func use(_ dataset: StashDataset, root: URL) { dir = prepared(StashSpace.folders(for: dataset, in: root).attachments) }
+    public static func use(_ dataset: Dataset, root: URL) { dir = prepared(StashSpace.folders(for: dataset, in: root).attachments) }
 
     private static func prepared(_ dir: URL) -> URL {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

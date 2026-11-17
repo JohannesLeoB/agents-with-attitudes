@@ -1,6 +1,6 @@
-import Calculation
+import Estimate
 
-public struct CalculationTool: ToolPort {
+public struct EstimateTool: ToolPort {
     private let estimation: any EstimationPort
 
     public init(estimation: any EstimationPort) {

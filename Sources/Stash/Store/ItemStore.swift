@@ -16,7 +16,7 @@ public enum ItemStore {
             item.subcategory = sub
         default: break
         }
-        if app.datasetID == StashDataset.first.id {
+        if app.datasetID == Dataset.first.id {
             if item.container.isEmpty { item.container = items.last?.container ?? "Container 1" }
         } else {
             if case .category = filter {} else if case .subcategory = filter {} else { item.mainCategory = "" }

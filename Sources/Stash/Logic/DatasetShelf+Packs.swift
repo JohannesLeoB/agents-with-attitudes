@@ -1,7 +1,7 @@
 import Core
 import Foundation
 
-extension StashShelf {
+extension DatasetShelf {
     public var installedPacks: [PackInfo] {
         _ = packStamp
         return loadedPacks.map(\.info)
@@ -119,13 +119,13 @@ extension StashShelf {
         return loaded
     }
 
-    public func active(in dataset: StashDataset) -> [Pack] {
+    public func active(in dataset: Dataset) -> [Pack] {
         guard !dataset.packs.isEmpty else { return [] }
         let installed = loadedPacks
         return dataset.packs.compactMap { name in installed.first { $0.id.caseInsensitiveCompare(name) == .orderedSame } }
     }
 
-    public func checks(for dataset: StashDataset) -> [PackCheck] {
+    public func checks(for dataset: Dataset) -> [PackCheck] {
         active(in: dataset).flatMap(\.checks)
     }
 
@@ -138,7 +138,7 @@ extension StashShelf {
         host.app.stage.tempo = DragTempo(gait)
     }
 
-    public func update(_ id: String, _ change: (inout StashDataset) -> Void) {
+    public func update(_ id: String, _ change: (inout Dataset) -> Void) {
         guard let index = datasets.firstIndex(where: { $0.id == id }) else { return }
         var next = datasets[index]
         change(&next)

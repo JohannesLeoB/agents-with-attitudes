@@ -5,9 +5,9 @@ import Observation
 import SwiftData
 
 @MainActor @Observable
-public final class StashShelf {
+public final class DatasetShelf {
     public let space: StashSpace
-    public internal(set) var datasets: [StashDataset]
+    public internal(set) var datasets: [Dataset]
     public private(set) var currentID: String
     public private(set) var signals: [String: DatasetSignal]
     public internal(set) var status: [String: SyncStatus] = [:]
@@ -29,7 +29,7 @@ public final class StashShelf {
     @ObservationIgnored private let signalStore: SignalStore
     @ObservationIgnored private let defaults: UserDefaults
 
-    public private(set) static weak var active: StashShelf?
+    public private(set) static weak var active: DatasetShelf?
 
     public convenience init() throws {
         try self.init(space: .diy, defaults: .standard, packs: AppPaths.packsDir)
@@ -56,15 +56,15 @@ public final class StashShelf {
         if currentID != space.first.id, !opens(currentID) { currentID = space.first.id }
     }
 
-    public var dataset: StashDataset { datasets.first { $0.id == currentID } ?? datasets[0] }
+    public var dataset: Dataset { datasets.first { $0.id == currentID } ?? datasets[0] }
 
     public var current: StashHost { (try? host(for: currentID)) ?? hosts[space.first.id]! }
 
     public var first: StashHost { hosts[space.first.id]! }
 
-    public var others: [StashDataset] { datasets.filter { $0.id != currentID } }
+    public var others: [Dataset] { datasets.filter { $0.id != currentID } }
 
-    public func folders(for dataset: StashDataset) -> (images: URL, attachments: URL, profile: URL) {
+    public func folders(for dataset: Dataset) -> (images: URL, attachments: URL, profile: URL) {
         space.folders(for: dataset)
     }
 
@@ -96,7 +96,7 @@ public final class StashShelf {
     }
 
     @discardableResult
-    public func create(name: String? = nil) -> StashDataset? {
+    public func create(name: String? = nil) -> Dataset? {
         let shown = name ?? DatasetStore.freeName("Datensatz", existing: datasets)
         let dataset = DatasetStore.next(name: shown, existing: datasets)
         guard let host = try? StashHost(dataset: dataset, root: space.root) else { return nil }
@@ -111,7 +111,7 @@ public final class StashShelf {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty, let index = datasets.firstIndex(where: { $0.id == id }) else { return }
         datasets[index].name = trimmed
-        datasets[index].mark = StashDataset.mark(of: trimmed)
+        datasets[index].mark = Dataset.mark(of: trimmed)
         store.save(datasets)
         hosts[id]?.rename(trimmed)
     }

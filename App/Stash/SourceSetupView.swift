@@ -38,14 +38,14 @@ public struct SourceSetupView: View {
         self.init(title: title, origin: .files(urls), commit: commit, close: close)
     }
 
-    public init(shelf: StashShelf, urls: [URL], close: @escaping () -> Void) {
+    public init(shelf: DatasetShelf, urls: [URL], close: @escaping () -> Void) {
         self.init(title: "Neuer Datensatz aus Quelle", urls: urls,
                   commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3) }, close: close)
     }
 
-    public init(title: String, shelf: StashShelf, port: any DatasetSourcePort, link: DatasetLink, close: @escaping () -> Void) {
+    public init(title: String, shelf: DatasetShelf, port: any DatasetSourcePort, link: DatasetLink, close: @escaping () -> Void) {
         self.init(title: title, origin: .reader { scratch, progress in
-                      try await StashShelf.load(port, link: link, scratch: scratch, progress: progress)
+                      try await DatasetShelf.load(port, link: link, scratch: scratch, progress: progress)
                   },
                   commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3, link: link) }, close: close)
     }
@@ -264,7 +264,7 @@ public struct SourceSetupView: View {
         case .files(let urls):
             reader = { scratch, _ in
                 try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
-                return try StashShelf.readSource(urls, scratch: scratch)
+                return try DatasetShelf.readSource(urls, scratch: scratch)
             }
         }
         let scratch = scratch
@@ -295,7 +295,7 @@ public struct SourceSetupView: View {
 
     private func suggest() {
         guard let inventory, let table else { return }
-        mapping = StashShelf.suggest(table, in: inventory)
+        mapping = DatasetShelf.suggest(table, in: inventory)
     }
 
     private func importNow() {

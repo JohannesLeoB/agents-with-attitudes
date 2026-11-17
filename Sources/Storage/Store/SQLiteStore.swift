@@ -232,7 +232,7 @@ extension SQLiteStore {
                 t.column("userID", .text).notNull().indexed()
             }
         }
-        registerCalculation(in: &migrator)
+        registerEstimate(in: &migrator)
         migrator.registerMigration("sevdesk") { db in
             try db.execute(sql: """
                 CREATE TABLE sevdeskReceipts (
@@ -298,8 +298,8 @@ extension SQLiteStore {
 }
 
 extension SQLiteStore {
-    static func registerCalculation(in migrator: inout DatabaseMigrator) {
-        migrator.registerMigration("calculation") { db in
+    static func registerEstimate(in migrator: inout DatabaseMigrator) {
+        migrator.registerMigration(AppIdentity.estimateStoredName) { db in
             try db.create(table: "estimate_sessions") { t in
                 t.autoIncrementedPrimaryKey("pk")
                 t.column("recordID", .text).notNull().indexed()

@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 @MainActor
 public final class StashHost {
     public let container: ModelContainer
-    public let dataset: StashDataset
+    public let dataset: Dataset
     public let root: URL
     public let app = AppState()
 
@@ -17,11 +17,11 @@ public final class StashHost {
         try self.init(dataset: .first)
     }
 
-    public convenience init(dataset: StashDataset) throws {
+    public convenience init(dataset: Dataset) throws {
         try self.init(dataset: dataset, root: AppPaths.supportDir)
     }
 
-    public init(dataset: StashDataset, root: URL) throws {
+    public init(dataset: Dataset, root: URL) throws {
         self.dataset = dataset
         self.root = root
         app.datasetName = dataset.name
@@ -38,7 +38,7 @@ public final class StashHost {
         let rescued = EntityRescueStore.read(storeURL: storeURL)
         container = try ModelContainer(for: schema, configurations: [configuration])
         EntityRescueStore.restore(rescued, into: container.mainContext)
-        if dataset.id == StashDataset.first.id { InventoryStore.seedIfNeeded(container.mainContext) }
+        if dataset.id == Dataset.first.id { InventoryStore.seedIfNeeded(container.mainContext) }
     }
 
     public var context: ModelContext { container.mainContext }
