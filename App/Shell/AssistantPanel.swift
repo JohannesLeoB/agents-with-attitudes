@@ -238,10 +238,16 @@ struct AssistantInput: View {
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
             .frame(maxWidth: .infinity)
-            SymbolButton(help: appearance.string("mail.action.send"), glyph: .send, disabled: !ready, dimmed: false,
-                         tone: ready ? surface.sendTone : surface.ink.tertiary, hoverTone: nil,
-                         ringed: false, plate: ready ? surface.ink.primary : nil, hover: .none,
-                         pressed: false, action: send)
+            if conversation.busy {
+                SymbolButton(help: appearance.string("shell.assistantInput.stop"), glyph: .stop, disabled: false, dimmed: false,
+                             tone: surface.sendTone, hoverTone: nil, ringed: false, plate: surface.ink.primary, hover: .none,
+                             pressed: false) { conversation.stop() }
+            } else {
+                SymbolButton(help: appearance.string("mail.action.send"), glyph: .send, disabled: !ready, dimmed: false,
+                             tone: ready ? surface.sendTone : surface.ink.tertiary, hoverTone: nil,
+                             ringed: false, plate: ready ? surface.ink.primary : nil, hover: .none,
+                             pressed: false, action: send)
+            }
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step4))
         .padding(.trailing, CGFloat(Tokens.Spacing.step8))

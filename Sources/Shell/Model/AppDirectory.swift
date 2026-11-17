@@ -126,7 +126,7 @@ public struct AppEntry: Sendable, Decodable, Equatable {
 
 public enum Icon: String, CaseIterable, Sendable {
     case search, filter, compose, inbox, flag, sent, allMail, archive, junk, trash
-    case reply, replyAll, forward, fan, send, close, pin, more, grid, print
+    case reply, replyAll, forward, fan, send, stop, close, pin, more, grid, print
     case export, attach, folder, person, personAdd, people, bold, italic, underline, list
     case numbered, link, unlink, textSize, save, expand, shrink, minus, check, docText, chevron
     case lock, envelope, doc, alert, tick, building, plug, system, contrast, key
@@ -151,6 +151,7 @@ public enum Icon: String, CaseIterable, Sendable {
         case .forward: "M9.5 4l4 4-4 4M13.5 8h-7a4 4 0 0 0-4 4v.5"
         case .fan: "M4.5 5.5h7v8h-7ZM5.5 3.5h5M6.5 1.5h3"
         case .send: "M8 13V3.5M4 7.5l4-4 4 4"
+        case .stop: "M5 5h6v6H5Z"
         case .close: "M4.5 4.5l7 7M11.5 4.5l-7 7"
         case .pin: "M8 10.5V14.5M5 10.5h6M5.75 10.5l.75-5h3l.75 5M6 2.5h4"
         case .more: "M5 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM13 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"

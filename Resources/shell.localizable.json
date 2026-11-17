@@ -129,6 +129,10 @@
    "de": "Frage stellen …",
    "en": "Ask a question …"
   },
+  "shell.assistantInput.stop": {
+   "de": "Anhalten",
+   "en": "Stop"
+  },
   "shell.assistantMessage.assistant": {
    "de": "Antwort des Assistenten",
    "en": "Assistant’s answer"
