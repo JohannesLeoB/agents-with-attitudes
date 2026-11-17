@@ -15,6 +15,8 @@ Material fehlt → Bauherrn fragen, wo es liegt. Neues hierher, eine Zeile; Erle
 - Werkplanung, die schon einmal lief (31.10., Matplotlib, Code nicht lokal): `~/Downloads/Werkplaene_A3_v3_3.pdf` (16 Blätter: Grundriss, Ansichten, Schnitte, Zuschnitt, Plattenaufteilung, Bedarf) · `~/Downloads/nischenkueche_fynn/` (STEP, Video, Perspektive, Geometrie-JSON, Zuschnitt-CSV) · build123d-Modell `~/Downloads/kuechenzeile_1_0.py`
 - Artifacts von heute: „alfa_os · Draws Werkstatt“ https://claude.ai/artifact/MJbFxKCbVe9nqeksLmjiJP · „IST · Draws“ https://claude.ai/artifact/FPFPga7hzHgmGKuDVYf6pV
 - Vorlagen-Muster: Drive `Geteilte Ablagen/MYKILOS Team/mykilOS/mykilOS Papers/Vorlagen/`
+- Küchenwissen: `ALFA_OS` Zweig `knowledge` (`b15386f`, spätere Commits verloren), Abzug `~/Downloads/ALFA_OS-knowledge.zip`; darin „creative claude“ (`legacy/creative_claude_2026-11-01`) und Modell v3.3 (`plaene/modell_export_v3_3.json`). Spiegel: Supabase `ALFA_OS` Schema `kb` (pausiert). Strang: `ALFA-Knowledge` Zweig `draws-strand` (`~/Downloads/xx/10/ALFA-Knowledge-draws-strand.zip`). Lebensläufe: INTENSO `90_analytics/awa_asks/`.
+- Korpusbibliothek 3D: Fusion-Cache `KORPUSBIBLIOTHEK v1 - Cabinet library.f3d` (kein Export) · Studio: `~/Desktop/Icloud desktop/vectorworks/00_mw_projekte/mustermöbel/mw_korpusbibliothek.vwx`
 
 ## Steht fest
 - Ziel: Präsentationen, die Kunden gewinnen (Perspektive, Iso, Ansicht, Material, CI). Fertigungsmaße, Schnitte, Zuschnitt macht der Tischler. Die Fusion-Kette (`nischenkueche_fynn`) zeigt das Mögliche; in der App die einfachere Form.
