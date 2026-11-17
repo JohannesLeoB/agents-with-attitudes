@@ -128,7 +128,7 @@ public enum Icon: String, CaseIterable, Sendable {
     case search, filter, compose, inbox, flag, sent, allMail, archive, junk, trash
     case reply, replyAll, forward, fan, send, close, pin, more, grid, print
     case export, attach, folder, person, personAdd, people, bold, italic, underline, list
-    case numbered, link, textSize, save, expand, shrink, minus, check, docText, chevron
+    case numbered, link, unlink, textSize, save, expand, shrink, minus, check, docText, chevron
     case lock, envelope, doc, alert, tick, building, plug, system, contrast, key
     case tag, plus, gridS, gridL, clock
     case survey, sketch, configurator, board, plan, compare, render, eye, eyeOff
@@ -168,6 +168,7 @@ public enum Icon: String, CaseIterable, Sendable {
         case .list: "M6 4.5h7.5M6 8h7.5M6 11.5h7.5M2.5 4.5h1M2.5 8h1M2.5 11.5h1"
         case .numbered: "M6.5 4.5h7M6.5 8h7M6.5 11.5h7M2.5 3.5l1-.5v3"
         case .link: "M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.7.7M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.7-.7"
+        case .unlink: "M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.7.7M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.7-.7M2.5 2.5l11 11"
         case .textSize: "M2 12.5l3-8 3 8M3 10h4M10.5 12.5V9.5a1.75 1.75 0 0 1 3.5 0v3M10.5 11h3.5"
         case .save: "M8 2.5v7M5 6.5l3 3 3-3M2.5 10.5v3h11v-3"
         case .expand: "M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9 7M2.5 13.5L7 9"

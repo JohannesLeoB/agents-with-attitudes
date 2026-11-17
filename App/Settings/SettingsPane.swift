@@ -16,19 +16,15 @@ struct SettingsPane: Pane {
 
     var badge: Int { IntegrationReadEngine.failedCount(context.readings) }
 
-    func ownsHead(_ lane: LaneKind) -> Bool { lane == .trailing }
+    func ownsHead(_ lane: LaneKind) -> Bool { lane != .leading }
 
     func title(_ lane: LaneKind) -> PaneTitle? {
-        guard lane == .center else { return nil }
-        let state = context.state
-        return .key(state.group == .connections ? (context.tiles.group ?? .integrations).key : state.group.key)
+        lane == .center ? .key(context.state.group.key) : nil
     }
 
     func name(_ lane: LaneKind) -> PaneTitle? {
         lane == .center ? .key(context.state.group.key) : nil
     }
-
-    func hidesTitle(_ lane: LaneKind) -> Bool { lane == .leading }
 
     func marks(_ lane: LaneKind, height: Double) -> AnyView? {
         AnyView(SettingsMarkList(context: context, lane: lane, height: height))
@@ -50,7 +46,7 @@ extension SettingsPane {
         return SettingsPane(context: SettingsContext(
             state: assembly.settings, catalog: assembly.catalog, setup: assembly.connections.setup, rules: assembly.connections.rules,
             keychain: assembly.keychain, flow: flow, privacy: AssistantPrivacy(store: assembly.privacyStore), inbox: inbox, desk: desk,
-            conversation: assembly.conversation, tiles: TileFocus(), access: assembly.connections.access,
+            conversation: assembly.conversation, center: CenterChoice(), access: assembly.connections.access,
             roots: assembly.roots, areas: areas, folders: assembly.folders, form: assembly.form,
             clearCache: { assembly.reshelve() }))
     }
@@ -64,8 +60,7 @@ struct SettingsLane: View {
         Group {
             switch lane {
             case .leading: GroupList(context: context)
-            case .center:
-                if context.state.group == .connections { IntegrationList(context: context) } else { SectionList(context: context) }
+            case .center: SettingsCenter(context: context)
             case .trailing: SettingsStack(context: context)
             }
         }
@@ -85,52 +80,15 @@ struct GroupList: View {
                     let selected = context.state.group == group
                     let count = group == .connections ? bad : 0
                     LaneRow(glyph: Icon(rawValue: group.symbol) ?? .system, label: appearance.text(group.key), selected: selected,
-                            count: count > 0 ? String(count) : nil, countTone: selected ? \.lane : \.signal) {
+                            count: count > 0 ? String(count) : nil, countTone: selected ? \.onInverseSecondary : \.signal) {
                         context.choose(group)
                     }
                 }
             }
-            .padding(CGFloat(Tokens.Spacing.step8))
+            .padding(Raster.listInset)
         }
         .scrollIndicators(.never)
         .scrollEdge()
-    }
-}
-
-struct SectionList: View {
-    @Environment(\.appearance) private var appearance
-    let context: SettingsContext
-
-    private var state: SettingsState { context.state }
-
-    var body: some View {
-        let sections = state.group.sections
-        ScrollView {
-            VStack(spacing: 0) {
-                ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
-                    let selected = state.front == section.rawValue
-                    let next = sections.indices.contains(index + 1) ? sections[index + 1] : nil
-                    SectionRow(
-                        section: section,
-                        value: value(of: section),
-                        detailKey: state.detailKey(of: section),
-                        selected: selected,
-                        separated: next != nil && !selected && state.front != next?.rawValue,
-                        action: { state.open(section.rawValue) })
-                }
-            }
-            .padding(CGFloat(Tokens.Spacing.step8))
-        }
-        .scrollIndicators(.never)
-        .scrollEdge()
-    }
-
-    private func value(of section: SettingsSection) -> String? {
-        switch section {
-        case .appearance: appearance.string(state.appearance.key)
-        case .datasets: Format.number(context.areas.ids.reduce(0) { $0 + (context.areas.shelves[$1]?.datasets.count ?? 0) })
-        default: nil
-        }
     }
 }
 
@@ -149,7 +107,7 @@ struct SettingsMarkList: View {
     }
 
     private func face(_ id: String, _ readings: [IntegrationReading]) -> SettingsFace {
-        SettingsFace(id: id, readings: readings, appearance: appearance, state: state)
+        SettingsFace(id: id, context: context, readings: readings, appearance: appearance)
     }
 
     private func items(readings: [IntegrationReading], failed: Set<String>) -> [RailMark] {
@@ -160,9 +118,7 @@ struct SettingsMarkList: View {
                               help: appearance.text(group.key), selected: state.group == group, dot: false) { context.choose(group) }
             }
         case .center:
-            let entries = state.group == .connections
-                ? readings.map(\.info.id) + [SettingsSection.projectFolder.rawValue, SettingsSection.keyInventory.rawValue]
-                : state.group.sections.map(\.rawValue)
+            let entries = context.entryIDs(readings)
             let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
             return entries.prefix(room).map { id in
                 let item = face(id, readings)
@@ -191,7 +147,7 @@ struct SettingsContext {
     let inbox: InboxState
     let desk: DeskState
     let conversation: ChatState
-    let tiles: TileFocus
+    let center: CenterChoice
     let access: any AccessPort
     let roots: DriveRootStore
     let areas: AreaBoard
@@ -200,6 +156,12 @@ struct SettingsContext {
     let clearCache: () -> Void
 
     var readings: [IntegrationReading] { IntegrationReadEngine.readAll(catalog, setup: setup, rules: rules) }
+
+    func entryIDs(_ readings: [IntegrationReading]) -> [String] {
+        state.group == .connections
+            ? readings.map(\.info.id) + [SettingsSection.projectFolder.rawValue, SettingsSection.keyInventory.rawValue]
+            : state.group.sections.map(\.rawValue)
+    }
 
     func choose(_ group: SettingsGroup) {
         let first = group == .connections
@@ -219,41 +181,6 @@ enum SettingsKeys {
     static let menuCheck = "mail.menu.check"
 }
 
-struct SettingsFace: Identifiable {
-    let id: String
-    let title: String
-    let meta: String
-    let mark: String
-    let detail: String
-    let preview: String
-
-    @MainActor
-    init(id: String, readings: [IntegrationReading], appearance: Appearance, state: SettingsState) {
-        self.id = id
-        if let reading = readings.first(where: { $0.info.id == id }) {
-            let name = appearance.string(reading.info.nameKey)
-            title = name
-            meta = appearance.string(reading.state.key)
-            mark = String(name.prefix(1))
-            detail = appearance.string(reading.info.useKey)
-            preview = meta
-        } else if let section = SettingsSection(rawValue: id) {
-            let name = appearance.string(section.key)
-            title = name
-            meta = state.detailKey(of: section).map { appearance.string($0) } ?? ""
-            mark = String(name.prefix(1))
-            detail = meta
-            preview = ""
-        } else {
-            title = id
-            meta = ""
-            mark = String(id.prefix(1))
-            detail = ""
-            preview = ""
-        }
-    }
-}
-
 struct SettingsToast: View {
     @Environment(\.appearance) private var appearance
     let state: SettingsState
@@ -267,49 +194,6 @@ struct SettingsToast: View {
                       onDismiss: { state.dismissToast() })
                 .id(state.toastSerial)
         }
-    }
-}
-
-struct SectionRow: View {
-    @Environment(\.appearance) private var appearance
-    let section: SettingsSection
-    let value: String?
-    let detailKey: String?
-    let selected: Bool
-    let separated: Bool
-    let action: () -> Void
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
-        let ink = InkSet.of(selected)
-        RichRow(selected: selected, separated: separated) {
-            Mark(inverted: selected) { Text(verbatim: String(appearance.string(section.key).prefix(1))) }
-        } title: {
-            appearance.text(section.key)
-                .lineLimit(1)
-                .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
-                .foregroundStyle(appearance.color(selected ? \.onInverse : \.ink))
-        } meta: {
-            if let value {
-                Text(verbatim: value)
-                    .font(.face(Tokens.TextSize.small))
-                    .monospacedDigit()
-                    .foregroundStyle(appearance.color(ink.tertiary))
-            }
-        } lines: {
-            if let detailKey {
-                appearance.text(detailKey)
-                    .lineLimit(1)
-                    .font(.face(Tokens.TextSize.body))
-                    .foregroundStyle(appearance.color(ink.tertiary))
-                    .frame(height: Raster.line, alignment: .leading)
-            }
-        }
-        .contentShape(shape)
-        .onTapGesture(perform: action)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction { action() }
     }
 }
 
@@ -332,8 +216,9 @@ struct SettingsCommandHead: View {
 
     var body: some View {
         let reading = reading
+        let asking = reading.map { disconnecting == $0.info.id } ?? false
         var main: [CommandSlot<SettingsCommand>] = []
-        if let reading {
+        if let reading, !asking {
             if !reading.info.listsAccounts {
                 main.append(CommandSlot(id: "connect", action: .connect, off: reading.state == .connecting))
             }
@@ -341,17 +226,35 @@ struct SettingsCommandHead: View {
                 main.append(CommandSlot(id: "disconnect", action: .disconnect, signal: true))
             }
         }
-        let fold = openLanes > 1 ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
-        let plan = CommandBarEngine.plan(main: main, tail: [], fan: [], fold: fold, staticMore: false, width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
+        let tail = asking ? [CommandSlot<SettingsCommand>(id: "disconnectPill", action: .disconnect, kind: .pill, cost: ShellValues.commandConfirmCost)] : []
+        let fold = openLanes > 1 && !asking ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
+        let plan = CommandBarEngine.plan(main: main, tail: tail, fan: [], fold: fold, staticMore: false,
+                                         width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
         return CommandHead(plan: plan, moreHelp: appearance.string("settings.action.more"), glyph: glyph, help: help, perform: perform, more: more) {
-            EmptyView()
+            if let reading { pill(reading) }
+        }
+    }
+
+    private func pill(_ reading: IntegrationReading) -> some View {
+        let target = reading.leadAddress ?? appearance.string(reading.info.nameKey)
+        let label = appearance.string("settings.action.disconnect")
+        return ConfirmPill(question: Text(verbatim: appearance.format("settings.disconnect.ask", target)), yes: Text(verbatim: label),
+                           no: appearance.text("text.common.cancel"), holdHint: Text(verbatim: appearance.format("settings.confirm.hold", label)),
+                           startsAsking: true, showsProgress: false,
+                           onYes: {
+                               let removed = reading.removedOnDisconnect
+                               disconnecting = nil
+                               context.flow.claim(reading.info.id)
+                               Task { await context.flow.remove(removed) }
+                           }, onNo: { disconnecting = nil }) {
+            Glyph(.unlink)
         }
     }
 
     private func glyph(_ command: SettingsCommand) -> Icon? {
         switch command {
         case .connect: .link
-        case .disconnect: .close
+        case .disconnect: .unlink
         case .fold: .minus
         }
     }
@@ -385,8 +288,13 @@ enum SettingsCommand: Equatable, Sendable {
     case fold
 }
 
+extension IntegrationReading {
+    var removedOnDisconnect: [Inlet.ID] {
+        leadAddress != nil ? lead.map { [$0.id] } ?? [] : inlets.map(\.id)
+    }
+}
+
 struct SettingsStack: View {
-    @Environment(\.appearance) private var appearance
     let context: SettingsContext
     @State private var disconnecting: String?
 
@@ -397,39 +305,14 @@ struct SettingsStack: View {
         GeometryReader { proxy in
             VStack(spacing: 0) {
                 SettingsCommandHead(context: context, readings: readings, width: proxy.size.width, disconnecting: $disconnecting)
-                if let front = state.front {
-                    ScrollView {
-                        SettingsDetail(context: context, id: front, disconnecting: disconnecting == front, endDisconnect: { disconnecting = nil })
-                            .padding(.top, CGFloat(Tokens.Spacing.step4))
-                            .padding(.bottom, CGFloat(Tokens.Spacing.step8))
-                    }
-                    .id(front)
-                    .mask { CardContentMask() }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .background(appearance.color(\.lane))
-                    .environment(\.narrowCard, proxy.size.width < Tokens.Size.breakpointNarrowCard)
-                } else {
-                    RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.card))
-                        .fill(appearance.color(\.lane))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.card))
-                                .strokeBorder(appearance.color(\.line), lineWidth: CGFloat(Tokens.Size.hairline))
-                        }
+                CardStack(order: state.front.map { [$0] } ?? [], overviewOpen: false) { id, depth in
+                    SettingsCard(context: context, id: id, depth: depth, disconnecting: disconnecting == id)
+                } overview: {
+                    EmptyView()
                 }
+                .environment(\.narrowCard, proxy.size.width < Tokens.Size.breakpointNarrowCard)
             }
         }
         .onChange(of: state.front) { disconnecting = nil }
-    }
-}
-
-private struct CardContentMask: View {
-    var body: some View {
-        let inset = CGFloat(Tokens.Spacing.step8)
-        let radius = CGFloat(Tokens.Radius.row)
-        HStack(spacing: 0) {
-            Rectangle().frame(width: inset)
-            UnevenRoundedRectangle(topLeadingRadius: radius, topTrailingRadius: radius)
-            Rectangle().frame(width: inset)
-        }
     }
 }

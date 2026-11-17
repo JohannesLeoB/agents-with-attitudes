@@ -291,7 +291,6 @@ public struct ValueField: View {
             .font(.face(Tokens.TextSize.body))
             .foregroundStyle(appearance.color(\.ink))
             .autocorrectionDisabled()
-            .padding(.trailing, CGFloat(Tokens.Size.trailingTextInset))
             .frame(maxWidth: .infinity)
             .frame(height: CGFloat(Tokens.Spacing.step28))
     }

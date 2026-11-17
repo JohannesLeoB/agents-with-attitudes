@@ -269,10 +269,6 @@
    "de": "Vorlage anlegen",
    "en": "Create template"
   },
-  "settings.templates.add": {
-   "de": "Anlegen",
-   "en": "Create"
-  },
   "settings.templates.remove.question": {
    "de": "Vorlage entfernen?",
    "en": "Remove template?"
@@ -604,10 +600,6 @@
   "settings.confirm.hold": {
    "de": "Halten zum {1}",
    "en": "Hold to {1}"
-  },
-  "settings.contacts.add": {
-   "de": "Hinzufügen",
-   "en": "Add"
   },
   "settings.contacts.address": {
    "de": "Adresse",
@@ -1377,13 +1369,17 @@
    "de": "Noch keine Vorlage.",
    "en": "No template yet."
   },
-  "settings.tiles.integrations": {
-   "de": "Integrationen",
-   "en": "Integrations"
-  },
   "settings.tiles.keys": {
    "de": "Schlüssel",
    "en": "Keys"
+  },
+  "settings.view.rows": {
+   "de": "Als Liste",
+   "en": "As list"
+  },
+  "settings.view.tiles": {
+   "de": "Als Kacheln",
+   "en": "As tiles"
   },
   "settings.toast.copied": {
    "de": "In die Zwischenablage kopiert",

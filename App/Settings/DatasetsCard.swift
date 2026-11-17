@@ -9,7 +9,6 @@ struct DatasetsCard: View {
     @Environment(\.appearance) private var appearance
     let areas: AreaBoard
     let state: SettingsState
-    @State private var cassetteURLs: [URL]?
 
     private var packs: [PackInfo] {
         areas.ids.lazy.compactMap { areas.shelves[$0]?.installedPacks }.first ?? []
@@ -25,7 +24,8 @@ struct DatasetsCard: View {
                             .id(id)
                     } else {
                         VStack(spacing: 0) {
-                            CardHero(title: areas.title(id) ?? "", sub: appearance.text("stash.area.broken"), mark: areas.mark(id))
+                            BlockHead(text: Text(verbatim: areas.title(id) ?? ""))
+                            BlockNote(text: appearance.text("stash.area.broken"))
                             FieldRow(label: Text(verbatim: areas.title(id) ?? "")) {
                                 AreaRemovePill(areas: areas, id: id)
                             }
@@ -34,21 +34,6 @@ struct DatasetsCard: View {
                     }
                 }
                 PackBlock(packs: packs)
-                HStack {
-                    Spacer(minLength: 0)
-                    TextButton(label: appearance.text("stash.area.fromKassette"), kind: .neutral) {
-                        cassetteURLs = SourceSetupView.pick(folder: EarthFolderStore.cassettes, title: appearance.string("stash.area.fromKassette.title"))
-                    }
-                    TextButton(label: appearance.text("stash.area.new"), kind: .neutral) {
-                        areas.create(title: areas.freeTitle(appearance.string("stash.area.newTitle")))
-                    }
-                }
-                .sheet(isPresented: Binding(get: { cassetteURLs != nil }, set: { if !$0 { cassetteURLs = nil } })) {
-                    SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: cassetteURLs ?? [],
-                                    commit: { areas.create(from: $0, table: $1, mapping: $2, name: $3)?.result }) { cassetteURLs = nil }
-                }
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                .padding(.vertical, CGFloat(Tokens.Spacing.step12))
             }
             .onAppear {
                 for shelf in areas.shelves.values { shelf.refreshPacks() }
@@ -77,7 +62,8 @@ struct AreaSection: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            CardHero(title: title, sub: Text(verbatim: summary), mark: areas.mark(id))
+            BlockHead(text: Text(verbatim: title))
+            BlockNote(text: Text(verbatim: summary))
             FieldRow(label: appearance.text("stash.area.name")) {
                 ValueField(text: $draft, labelKey: "stash.area.name", prompt: Text(verbatim: title)) {
                     if draft != title { areas.rename(id, to: draft) }

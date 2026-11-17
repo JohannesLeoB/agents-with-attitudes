@@ -15,11 +15,9 @@ struct FolderConnectorCard: View {
         @Bindable var folders = folders
         let dangling = folders.dangling
         VStack(spacing: 0) {
-            CardHero(title: appearance.string("settings.section.projectFolder"), sub: appearance.text("projects.folder.use"),
-                     mark: String(appearance.string("settings.section.projectFolder").prefix(1)))
-                .padding(CGFloat(Tokens.Spacing.step16))
+            BlockNote(text: appearance.text("projects.folder.use"))
             FieldRow(label: appearance.text("settings.row.state")) {
-                ConnectionStatus(state: status, label: appearance.text(statusKey))
+                ConnectionStatus(state: folders.status, label: appearance.text(folders.statusKey))
             }
             FieldRow(label: appearance.text("projects.folder.root"), sub: folders.root.map { Text(verbatim: $0.path) }) {
                 ProjectRootValue(folders: folders)
@@ -49,15 +47,6 @@ struct FolderConnectorCard: View {
             ForEach(folders.lines) { line in
                 SchemeFolderEditor(folders: folders, line: line, done: done)
             }
-            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                TextButton(label: appearance.text("projects.folder.add"), kind: .neutral, size: .compact) {
-                    done(folders.add(under: nil, name: appearance.string("projects.folder.newName")))
-                }
-                TextButton(label: appearance.text("projects.folder.adopt"), kind: .plain, size: .compact) { adopt() }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.vertical, CGFloat(Tokens.Spacing.step8))
             BlockHead(key: "projects.folder.preview")
             let paths = folders.paths
             BlockNote(text: Text(verbatim: appearance.format(
@@ -82,31 +71,7 @@ struct FolderConnectorCard: View {
             ForEach(ProjectRole.allCases) { role in
                 roleRow(role, dangling: dangling.contains(role), paths: paths)
             }
-            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                Spacer(minLength: 0)
-                ConfirmPill(
-                    label: appearance.text("projects.folder.reset"),
-                    question: appearance.text("projects.folder.reset.question"),
-                    yes: appearance.text("projects.folder.reset"),
-                    no: appearance.text("confirm.no"),
-                    holdHint: appearance.text("projects.folder.reset.hold"),
-                    showsProgress: false,
-                    onYes: { done(folders.reset()) }
-                )
-            }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.vertical, CGFloat(Tokens.Spacing.step12))
         }
-    }
-
-    private var status: ConnectionState {
-        if folders.unreachable { return .failed }
-        return folders.connected ? .connected : .notConnected
-    }
-
-    private var statusKey: String {
-        if folders.unreachable { return "projects.folder.state.unreachable" }
-        return folders.connected ? "projects.folder.state.connected" : "projects.folder.state.none"
     }
 
     private func roleRow(_ role: ProjectRole, dangling: Bool, paths: [String]) -> some View {
@@ -135,7 +100,7 @@ struct FolderConnectorCard: View {
     }
 
     private func chooseRoot() {
-        guard let url = pickFolder() else { return }
+        guard let url = Self.pickFolder() else { return }
         if folders.choose(url) {
             state.notify("projects.folder.chosen", name: url.lastPathComponent)
         } else {
@@ -143,12 +108,12 @@ struct FolderConnectorCard: View {
         }
     }
 
-    private func adopt() {
+    static func adopt(folders: FolderConnectorState, state: SettingsState) {
         guard let url = pickFolder(from: folders.root) else { return }
-        Task { done(await folders.adopt(url)) }
+        Task { report(await folders.adopt(url), state: state) }
     }
 
-    private func pickFolder(from start: URL? = nil) -> URL? {
+    private static func pickFolder(from start: URL? = nil) -> URL? {
         let panel = NSOpenPanel()
         panel.appearance = ForeignContent.panel
         panel.canChooseDirectories = true
@@ -165,6 +130,10 @@ struct FolderConnectorCard: View {
     }
 
     private func done(_ saved: Bool) {
+        Self.report(saved, state: state)
+    }
+
+    static func report(_ saved: Bool, state: SettingsState) {
         if !saved { state.notify(SettingsKeys.failedUnknown, failed: true) }
     }
 }
