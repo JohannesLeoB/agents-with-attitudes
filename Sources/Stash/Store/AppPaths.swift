@@ -1,9 +1,10 @@
+import Core
 import Foundation
 import AppKit
 
 enum AppPaths {
     static let supportURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("DIYStash", isDirectory: true)
+        .appendingPathComponent(Core.AppIdentity.stashFolder, isDirectory: true)
 
     static let supportDir: URL = {
         try? FileManager.default.createDirectory(at: supportURL, withIntermediateDirectories: true)
@@ -18,7 +19,7 @@ enum AppPaths {
         return dir
     }()
 
-    static var packsDir: URL { supportDir.deletingLastPathComponent().appendingPathComponent("alfa_os", isDirectory: true).appendingPathComponent("packs", isDirectory: true) }
+    static var packsDir: URL { supportDir.deletingLastPathComponent().appendingPathComponent(Core.AppIdentity.folder, isDirectory: true).appendingPathComponent("packs", isDirectory: true) }
 
     static var proposalsDir: URL { supportDir.appendingPathComponent("Vorschlaege", isDirectory: true) }
 

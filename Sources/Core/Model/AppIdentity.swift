@@ -10,4 +10,7 @@ public enum AppIdentity {
         return running
     }
     public static let keychainPrefix = "\(bundleID)."
+    public static let isProbe = bundleID.hasSuffix(".probe")
+    public static let folder = isProbe ? name + " Probe" : name
+    public static let stashFolder = isProbe ? "DIYStash Probe" : "DIYStash"
 }

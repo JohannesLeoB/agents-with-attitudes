@@ -40,7 +40,7 @@ public enum DatabaseStore {
     public static func directory() -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        return base.appendingPathComponent(AppIdentity.name, isDirectory: true)
+        return base.appendingPathComponent(AppIdentity.folder, isDirectory: true)
     }
 
     public static func size(in directory: URL? = nil) -> Int? {
