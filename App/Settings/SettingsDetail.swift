@@ -27,7 +27,7 @@ struct SettingsDetail: View {
             case .companyData: CompanyCard(state: context.state)
             case .folders: FoldersCard(context: context)
             case .templates: TemplatesCard(state: context.state)
-            case .datasets: DatasetsCard(areas: context.areas)
+            case .datasets: DatasetsCard(areas: context.areas, state: context.state)
             case .keyInventory: KeyCard(context: context)
             case .contacts: ContactCard(context: context)
             case .privacy: PrivacyCard(state: context.state, privacy: context.privacy, conversation: context.conversation)

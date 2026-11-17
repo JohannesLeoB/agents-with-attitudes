@@ -1,5 +1,6 @@
 import Assistant
 import Chrome
+import Core
 import Design
 import Google
 import Hub
@@ -129,7 +130,11 @@ struct SectionList: View {
     }
 
     private func value(of section: SettingsSection) -> String? {
-        section == .appearance ? appearance.string(state.appearance.key) : nil
+        switch section {
+        case .appearance: appearance.string(state.appearance.key)
+        case .datasets: Format.number(context.areas.ids.reduce(0) { $0 + (context.areas.shelves[$1]?.datasets.count ?? 0) })
+        default: nil
+        }
     }
 }
 

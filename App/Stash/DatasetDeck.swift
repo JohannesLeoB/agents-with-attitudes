@@ -8,6 +8,7 @@ import SwiftUI
 struct DatasetDeck: View {
     let shelf: StashShelf
     let areas: AreaBoard
+    let openSettings: () -> Void
     @Environment(\.appearance) private var appearance
     @Environment(\.desk) private var desk
     @State private var sourceURLs: [URL]?
@@ -54,6 +55,8 @@ struct DatasetDeck: View {
             .row(MenuItem(id: "area.fromKassette", label: appearance.text("stash.area.fromKassette")) {
                 kassetteURLs = SourceSetupView.pick(folder: "Kassetten", title: appearance.string("stash.area.fromKassette.title"))
             }),
+            .separator(id: "settings.separator"),
+            .row(MenuItem(id: "area.settings", label: appearance.text("stash.deck.settings")) { openSettings() }),
         ]
     }
 

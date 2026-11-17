@@ -469,6 +469,10 @@
    "de": "Neuer Datensatz",
    "en": "New dataset"
   },
+  "stash.deck.settings": {
+   "de": "Einstellungen …",
+   "en": "Settings …"
+  },
   "stash.deck.newItem": {
    "de": "Neuer Artikel",
    "en": "New item"

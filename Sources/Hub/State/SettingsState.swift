@@ -24,6 +24,7 @@ public final class SettingsState {
     public private(set) var imprint: [String: String] = [:]
     public private(set) var mailStore = MailStoreSettings()
     public private(set) var undoSend = UndoSend.standard
+    public private(set) var gaits: [String: Gait] = [:]
     private(set) var mailboxDisplays: [Inlet.ID: MailboxDisplay] = [:]
     private(set) var mailboxRanges: [Inlet.ID: MailboxRange] = [:]
     private(set) var serverCopies: [Inlet.ID: ServerCopy] = [:]
@@ -121,6 +122,11 @@ public final class SettingsState {
                 serverCopies[String(key.dropFirst(SettingsKey.mailboxServerCopyPrefix.count))] = copy
             }
         }
+        for key in stored.keys where key.hasPrefix(SettingsKey.gaitPrefix) {
+            if let gait = SettingEngine.decoded(stored[key], as: Gait.self) {
+                gaits[String(key.dropFirst(SettingsKey.gaitPrefix.count))] = gait
+            }
+        }
         for key in stored.keys where key.hasPrefix(SettingsKey.mailboxImagesPrefix) {
             if let value = flag(key) {
                 mailboxImages[String(key.dropFirst(SettingsKey.mailboxImagesPrefix.count))] = value
@@ -201,6 +207,15 @@ public final class SettingsState {
             return
         }
         save(SettingsKey.mailStoreFolder, value)
+    }
+
+    public func gait(_ area: String) -> Gait {
+        gaits[area] ?? .playful
+    }
+
+    public func setGait(_ gait: Gait, for area: String) {
+        gaits[area] = gait
+        save(SettingsKey.gait(area), gait)
     }
 
     public func setImprint(_ entry: ImprintEntry, _ text: String) {

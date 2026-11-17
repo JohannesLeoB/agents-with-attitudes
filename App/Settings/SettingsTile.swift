@@ -172,12 +172,24 @@ struct IntegrationHero: View {
     let info: IntegrationInfo
 
     var body: some View {
+        let name = appearance.string(info.nameKey)
+        CardHero(title: name, sub: appearance.text(info.useKey), mark: String(name.prefix(1)), logo: info.logo)
+    }
+}
+
+struct CardHero: View {
+    @Environment(\.appearance) private var appearance
+    let title: String
+    let sub: Text
+    let mark: String
+    var logo: IntegrationLogo?
+
+    var body: some View {
         let side = CGFloat(Tokens.Spacing.step56)
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.contextMenu))
-        let name = appearance.string(info.nameKey)
         HStack(spacing: CGFloat(Tokens.Spacing.step16)) {
             ZStack {
-                if let logo = info.logo, let image = logo.image {
+                if let logo, let image = logo.image {
                     shape.fill(appearance.color(logo.ground))
                     let logoSide = logo.side(field: Tokens.Spacing.step56, mark: Tokens.Spacing.step32)
                     Image(nsImage: image)
@@ -186,7 +198,7 @@ struct IntegrationHero: View {
                         .frame(width: logoSide, height: logoSide)
                 } else {
                     shape.fill(appearance.color(\.well))
-                    Text(verbatim: String(name.prefix(1)))
+                    Text(verbatim: mark)
                         .typeStyle(Tokens.TextStyle.title)
                         .foregroundStyle(appearance.color(\.ink))
                 }
@@ -194,12 +206,12 @@ struct IntegrationHero: View {
             .frame(width: side, height: side)
             .clipShape(shape)
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
-                Text(verbatim: name)
+                Text(verbatim: title)
                     .font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium))
                     .lineHeight(Tokens.LineHeight.heading, size: Tokens.TextSize.title)
                     .foregroundStyle(appearance.color(\.ink))
                     .lineLimit(1)
-                appearance.text(info.useKey)
+                sub
                     .typeStyle(Tokens.TextStyle.caption)
                     .foregroundStyle(appearance.color(\.inkTertiary))
                     .fixedSize(horizontal: false, vertical: true)

@@ -95,6 +95,9 @@ enum SettingsKey {
     static let mailStoreLimit = "settings.mailStore.limit"
     static let mailStoreFolder = "settings.mailStore.folder"
     static let undoSend = "settings.mail.undoSend"
+    static let gaitPrefix = "settings.gait."
+
+    static func gait(_ area: String) -> String { gaitPrefix + area }
 
     static func companyEntry(_ id: String) -> String { "settings.company." + id }
 

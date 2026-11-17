@@ -1113,7 +1113,16 @@ final class HubTests: XCTestCase {
         state.updateProfile { $0.name = "Anna Berg"; $0.role = "Lead"; $0.code = "AB"; $0.phone = "123"; $0.birthdays = true }
         state.setCompany(.address, "Street 1")
         state.setImprint(.signature, "Anna")
+        XCTAssertEqual(state.gait("stash"), .playful)
+        var own = Gait.sober
+        own.gallery = true
+        state.setGait(own, for: "stash")
+        state.setGait(.sober, for: "stash-1a2b3c4d")
         let again = try SettingsState(settings: SettingStore(database: database), templates: emptyTemplates())
+        XCTAssertEqual(again.gait("stash"), own)
+        XCTAssertEqual(again.gait("stash-1a2b3c4d"), .sober)
+        XCTAssertEqual(again.gait("stash-other"), .playful)
+        XCTAssertEqual(try SettingStore(database: database).value("settings.gait.stash", as: Gait.self), own)
         XCTAssertEqual(again.appearance, .dark)
         XCTAssertEqual(again.destination, .lastOpen)
         XCTAssertFalse(again.lockOn)

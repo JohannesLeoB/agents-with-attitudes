@@ -183,7 +183,8 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .identity, .appearance: .me
         case .companyData: .company
-        case .folders, .templates, .datasets: .folders
+        case .folders, .templates: .folders
+        case .datasets: .areas
         case .keyInventory, .contacts: .connections
         case .privacy, .system, .imprint: .protection
         }
@@ -203,6 +204,7 @@ public enum SettingsGroup: String, CaseIterable, Sendable {
     case me
     case company
     case folders
+    case areas
     case connections
     case protection
 
@@ -213,6 +215,7 @@ public enum SettingsGroup: String, CaseIterable, Sendable {
         case .me: "person"
         case .company: "building"
         case .folders: "folder"
+        case .areas: "grid"
         case .connections: "plug"
         case .protection: "system"
         }
@@ -223,6 +226,7 @@ public enum SettingsGroup: String, CaseIterable, Sendable {
         case .me: SettingsSection.identity.rawValue
         case .company: SettingsSection.companyData.rawValue
         case .folders: SettingsSection.folders.rawValue
+        case .areas: SettingsSection.datasets.rawValue
         case .connections: "google"
         case .protection: SettingsSection.privacy.rawValue
         }

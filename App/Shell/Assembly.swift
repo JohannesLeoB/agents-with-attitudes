@@ -107,13 +107,14 @@ final class Assembly {
         let claude = ClaudeClient(keys: claudeKeys, http: http, attachments: attachments, usage: usageStore, models: models)
         let stash = try? StashShelf()
         self.stash = stash
+        let packs = stash.map { StashPackAdapter(fallback: $0) }
         let chatStore = ChatStore(database: database, userID: person.id)
         let shelf = ToolShelf(
             access: connections.access, setup: connections.setup, keychain: keychain, http: http, text: text,
             notes: NoteStore(database: database, userID: person.id), todos: TodoStore(database: database, userID: person.id),
             journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text), receipts: receipts,
             learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
-            personID: person.id, stock: stash.map { StashStockAdapter(shelf: $0) },
+            personID: person.id, stock: stash.map { StashStockAdapter(shelf: $0) }, packs: packs,
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
             anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
@@ -137,7 +138,7 @@ final class Assembly {
         self.conversationEngine = conversationEngine
         conversation = ChatState(chat: chatStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
                                  usage: UsageState(store: usageStore), stock: stash.map { StashStockAdapter(shelf: $0) },
-                                 models: ModelChoiceState(port: models, keys: claudeKeys))
+                                 models: ModelChoiceState(port: models, keys: claudeKeys), packs: packs)
         refreshContacts()
     }
 
@@ -243,6 +244,7 @@ struct ToolShelf {
     let workshop: WorkshopFactors
     let personID: String
     let stock: (any StashStockPort)?
+    let packs: (any PackPort)?
     let stockFiles: any StockFilePort
     let anchorsFailed: @MainActor () -> Void
 
@@ -268,7 +270,7 @@ struct ToolShelf {
              StockCompareTool(stock: stock), StockReorderTool(stock: stock, files: stockFiles), StockProjectsTool(stock: stock),
              StockPlanTool(stock: stock, files: stockFiles), ProposeProjectTool(stock: stock, files: stockFiles),
              ShowStockTool(stock: stock), ChangeStockTool(stock: stock)]
-        } ?? [])
+        } ?? []) + (packs.map { [PackHandoutTool(packs: $0)] } ?? [])
     }
 
     private func google() -> [any ToolPort] {
