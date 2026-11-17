@@ -112,6 +112,7 @@ struct PartsSample: Decodable {
     let fileSize: String
     let address: String
     let stage: String
+    let mention: String
     let working: String
     let priceFrom: String
     let priceNote: String
