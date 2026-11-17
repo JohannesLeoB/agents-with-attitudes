@@ -74,13 +74,13 @@ extension PartsSheet {
             },
             settingsScene("Gruppen", .leading, .connections, nil),
             settingsScene("Verbindungen", .center, .connections, nil),
-            settingsScene("Ich", .trailing, .me, SettingsSection.identity.rawValue),
+            settingsScene("Ich", .trailing, .me, SettingsSection.profile.rawValue),
             settingsScene("Firma", .trailing, .company, SettingsSection.companyData.rawValue),
-            settingsScene("Bereiche", .trailing, .areas, SettingsSection.datasets.rawValue),
-            settingsScene("Mailkonten", .trailing, .connections, "mailaccounts"),
+            settingsScene("Bereiche", .trailing, .areas, nil),
+            settingsScene("Mailkonten", .trailing, .connections, "service.mailaccounts"),
             settingsScene("Claude", .trailing, .connections, ClaudeCredential.provider),
-            settingsScene("Schluessel", .trailing, .connections, SettingsSection.keyInventory.rawValue),
-            settingsScene("Ordner", .trailing, .connections, SettingsSection.projectFolder.rawValue),
+            settingsScene("Postfaecher", .trailing, .mail, SettingsSection.allMailboxes.rawValue),
+            settingsScene("Ordner", .trailing, .projects, SettingsSection.projectFolder.rawValue),
         ]
     }
 
