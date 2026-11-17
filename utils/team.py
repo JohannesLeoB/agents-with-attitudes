@@ -8,7 +8,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILLS = os.path.join(".claude", "skills")
 SHARED_SKILL = "awa-navi"
-SHARED_SKILLS = (SHARED_SKILL, "awa-papercuts")
+SHARED_SKILLS = (SHARED_SKILL, "awa-papercuts", "bauherr")
 OUTSIDE = ("README.md", "CLAUDE.md", "AGENTS.md", "GLOSSARY.md", "BAUWEISE.md")
 WATCHED = ("README.md", "CLAUDE.md", "AGENTS.md", "GLOSSARY.md", "BAUWEISE.md", "specs", ".claude", "utils")
 CHANGED_ROOTS = ("README.md", "CLAUDE.md", ".claude", "Sources", "App")

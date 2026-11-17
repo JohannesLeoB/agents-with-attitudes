@@ -3,7 +3,7 @@
 Dieses Repo baut alfa_os. Was gilt, steht im [README.md](README.md) und den Dateien, auf die es zeigt: Wörter im [GLOSSARY.md](GLOSSARY.md), Grundsätze und Namen in [BAUWEISE.md](BAUWEISE.md), Vorhaben in [specs/](specs/).
 
 - Der Bauherr nennt jeder Sitzung ihre Rolle: `awa_angel` (Skill aus Plugin), `awa_coder`, `awa_design`, `awa_oma` oder `awa_tutor`.
-- Jede Sitzung lädt den Skill `awa-navi` und den Skill ihrer Rolle aus `.claude/skills` oder ihrem Plugin.
+- Jede Sitzung lädt die Skills `awa-navi` und `bauherr` und den Skill ihrer Rolle aus `.claude/skills` oder ihrem Plugin.
 - Die Karte mit Rollen, Bereichen, jüngsten Änderungen und offenen Issues kommt beim Start vom Skript `utils/team.py`. Niemand schreibt sie von Hand.
 
 ## Zusammenspiel
