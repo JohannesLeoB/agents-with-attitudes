@@ -454,7 +454,6 @@ struct AddEditor: View {
                     submit()
                 }
             }
-            .padding(.trailing, CGFloat(Tokens.Size.trailingTextInset))
             .modifier(EntryWidth())
             .frame(height: CGFloat(Tokens.Spacing.step28))
         }

@@ -322,6 +322,10 @@ public final class SettingsState {
         opened += 1
     }
 
+    public func close() {
+        front = nil
+    }
+
     public func notify(_ key: String, name: String? = nil, failed: Bool = false, retry: (@MainActor () -> Void)? = nil) {
         toast = key
         toastName = name

@@ -653,9 +653,9 @@
    "de": "Noch keine Ordner.",
    "en": "No folders yet."
   },
-  "projects.folder.add": {
-   "de": "+ Ordner",
-   "en": "+ Folder"
+  "projects.folder.addTop": {
+   "de": "Ordner anlegen",
+   "en": "Add folder"
   },
   "projects.folder.adopt": {
    "de": "Aus Beispiel einlesen …",

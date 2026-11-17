@@ -14,7 +14,6 @@ struct IntegrationCard: View {
     let context: SettingsContext
     let info: IntegrationInfo
     var disconnecting = false
-    var endDisconnect: () -> Void = {}
     @State private var held = IntegrationValues.none
 
     private var flow: AccountFlow { context.flow }
@@ -30,7 +29,7 @@ struct IntegrationCard: View {
     var body: some View {
         let reading = reading
         VStack(spacing: 0) {
-            IntegrationHero(info: info)
+            BlockNote(text: appearance.text(info.useKey))
             progress
             FieldRow(label: appearance.text("settings.row.state"), sub: note(reading.note)) {
                 ConnectionStatus(state: reading.state.connection, label: appearance.text(reading.state.key))
@@ -161,15 +160,11 @@ struct IntegrationCard: View {
     private var progress: some View {
         if flow.actedOn == info.id, flow.form == nil {
             if flow.busy {
-                HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
-                    appearance.text("settings.link.connecting").designText(\.inkTertiary, size: Tokens.TextSize.small)
+                BlockNotice(kind: .warning, title: appearance.text("settings.link.connecting")) {
                     if flow.canCancel {
                         TextButton(label: appearance.text("text.common.cancel"), kind: .plain) { flow.cancel() }
                     }
                 }
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                .padding(.vertical, CGFloat(Tokens.Spacing.step8))
-                .frame(maxWidth: .infinity, alignment: .leading)
             } else if let failure = flow.failure {
                 BlockNotice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title", failure.line(appearance))))
                     .help(failure.detail ?? "")
@@ -201,20 +196,9 @@ struct IntegrationCard: View {
 
     private func disconnectNotice(_ reading: IntegrationReading) -> some View {
         let target = reading.leadAddress ?? name
-        let removed = reading.leadAddress != nil ? reading.lead.map { [$0.id] } ?? [] : reading.inlets.map(\.id)
-        return BlockNotice(
-            kind: .warning,
-            title: Text(verbatim: appearance.format("settings.disconnect.ask", target)),
-            text: Text(verbatim: AccountBlock.waiting(removed, context: context, appearance: appearance).map { appearance.format("settings.disconnect.text", target) + " " + $0 }
-                ?? appearance.format("settings.disconnect.text", target))
-        ) {
-            TextButton(label: appearance.text("settings.action.disconnect"), kind: .signal, disabled: flow.busy) {
-                endDisconnect()
-                flow.claim(info.id)
-                Task { await flow.remove(removed) }
-            }
-            TextButton(label: appearance.text("text.common.cancel"), kind: .plain) { endDisconnect() }
-        }
+        let text = appearance.format("settings.disconnect.text", target)
+        let waiting = AccountBlock.waiting(reading.removedOnDisconnect, context: context, appearance: appearance)
+        return BlockNotice(kind: .warning, title: Text(verbatim: waiting.map { text + " " + $0 } ?? text))
     }
 
     private func reason(_ hint: Hint?) -> String {

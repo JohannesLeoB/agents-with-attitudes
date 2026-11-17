@@ -22022,18 +22022,18 @@
         }
       }
     },
-    "projects.folder.add" : {
+    "projects.folder.addTop" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ Ordner"
+            "value" : "Ordner anlegen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ Folder"
+            "value" : "Add folder"
           }
         }
       }
@@ -29729,22 +29729,6 @@
         }
       }
     },
-    "settings.templates.add" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anlegen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create"
-          }
-        }
-      }
-    },
     "settings.templates.create" : {
       "localizations" : {
         "de" : {
@@ -29789,22 +29773,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove template?"
-          }
-        }
-      }
-    },
-    "settings.tiles.integrations" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Integrationen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Integrations"
           }
         }
       }
@@ -30301,6 +30269,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "••••••••••••"
+          }
+        }
+      }
+    },
+    "settings.view.rows" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Liste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As list"
+          }
+        }
+      }
+    },
+    "settings.view.tiles" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Kacheln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tiles"
           }
         }
       }

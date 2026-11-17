@@ -16,11 +16,10 @@ struct SettingsDetail: View {
     let context: SettingsContext
     let id: String
     var disconnecting = false
-    var endDisconnect: () -> Void = {}
 
     var body: some View {
         if let info = context.catalog.info(id) {
-            IntegrationCard(context: context, info: info, disconnecting: disconnecting, endDisconnect: endDisconnect)
+            IntegrationCard(context: context, info: info, disconnecting: disconnecting)
         } else if let section = SettingsSection(rawValue: id) {
             switch section {
             case .identity: IdentityCard(context: context)
@@ -44,13 +43,12 @@ struct SettingsDetail: View {
 struct TemplatesCard: View {
     @Environment(\.appearance) private var appearance
     let state: SettingsState
-    @State private var failed = false
 
     var body: some View {
         VStack(spacing: 0) {
             if state.templates.isEmpty { BlockNote(text: appearance.text("settings.templates.none")) }
             ForEach(state.templates) { template in
-                FieldRow(label: Text(verbatim: template.name)) {
+                FieldRow(label: Text(verbatim: template.name), line: template != state.templates.last) {
                     ConfirmPill(
                         label: appearance.text("settings.contacts.remove"),
                         question: appearance.text("settings.templates.remove.question"),
@@ -58,31 +56,21 @@ struct TemplatesCard: View {
                         no: appearance.text("confirm.no"),
                         holdHint: Text(verbatim: appearance.format("settings.confirm.hold", appearance.string("settings.contacts.remove"))),
                         showsProgress: false,
-                        onYes: { remove(template) }
+                        onYes: { if !state.removeTemplate(template) { state.notify(SettingsKeys.failedUnknown, failed: true) } }
                     )
                     .rowPill()
                 }
             }
-            if failed {
-                BlockNotice(kind: .failure, title: appearance.text(SettingsKeys.failedUnknown), text: nil)
-            }
-            FieldRow(label: appearance.text("settings.templates.create"), line: false) {
-                TextButton(label: appearance.text("settings.templates.add"), kind: .neutral) { add() }
-            }
         }
     }
 
-    private func add() {
+    static func add(state: SettingsState) {
         let panel = NSOpenPanel()
         panel.appearance = ForeignContent.panel
         panel.allowedContentTypes = TemplateStore.extensions.compactMap { UTType(filenameExtension: $0) }
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        failed = !state.addTemplate(from: url)
-    }
-
-    private func remove(_ template: TemplateFile) {
-        failed = !state.removeTemplate(template)
+        if !state.addTemplate(from: url) { state.notify(SettingsKeys.failedUnknown, failed: true) }
     }
 }
 

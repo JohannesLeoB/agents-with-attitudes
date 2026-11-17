@@ -228,12 +228,7 @@ struct SignatureBlock: View {
     }
 
     var body: some View {
-        Text(verbatim: appearance.format("settings.signature.head", who))
-            .font(.face(Tokens.TextSize.small))
-            .foregroundStyle(appearance.color(\.inkTertiary))
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.bottom, CGFloat(Tokens.Spacing.step8))
-            .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Spacing.step36), alignment: .bottomLeading)
+        BlockHead(text: Text(verbatim: appearance.format("settings.signature.head", who)))
         if let signature {
             editor(signature)
             FieldRow(label: appearance.text("settings.signature.new"), sub: appearance.text("settings.signature.new.sub")) {

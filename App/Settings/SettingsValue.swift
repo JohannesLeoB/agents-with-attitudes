@@ -17,7 +17,6 @@ struct SettingsValue: View {
             .help(text)
             .font(.face(compact ? SheetValues.compactValueSize : Tokens.TextSize.body))
             .foregroundStyle(appearance.color(tone))
-            .padding(.trailing, CGFloat(Tokens.Size.trailingTextInset))
     }
 }
 
@@ -37,12 +36,8 @@ struct BlockHead: View {
     }
 
     var body: some View {
-        (text ?? appearance.text(key ?? ""))
-            .font(.face(Tokens.TextSize.small))
-            .foregroundStyle(appearance.color(\.inkTertiary))
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.bottom, CGFloat(Tokens.Spacing.step8))
-            .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Spacing.step36), alignment: .bottomLeading)
+        SectionHead(text: text ?? appearance.text(key ?? ""))
+            .padding(.horizontal, Raster.listInset)
     }
 }
 
