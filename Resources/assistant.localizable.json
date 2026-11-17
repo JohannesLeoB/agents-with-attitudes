@@ -518,8 +518,8 @@
    "en": "Which file? Give (part of) the file name."
   },
   "assistant.gate.hint": {
-   "de": "[GROUNDING-GATE] Der Entwurf wurde NICHT als Karte angezeigt: folgende Werte sind durch kein Tool-Ergebnis und keine Nutzer-Angabe belegt und dürfen nicht erfunden werden: {1}. Nutze ein Lese-Werkzeug (z. B. search_contacts / lookup_kontakt / search_mail) für den echten Wert oder frag den Nutzer. Erfinde niemals eine Adresse oder Nummer.",
-   "en": "[GROUNDING-GATE] The draft was NOT shown as a card: the following values are backed by no tool result and no user statement and must not be invented: {1}. Use a read tool (e.g. search_contacts / lookup_kontakt / search_mail) for the real value or ask the user. Never invent an address or number."
+   "de": "[GROUNDING-GATE] Der Entwurf wurde NICHT als Karte angezeigt: folgende Werte sind durch kein Tool-Ergebnis und keine Nutzer-Angabe belegt und dürfen nicht erfunden werden: {1}. Nutze ein Lese-Werkzeug (z. B. search_contacts / search_mail) für den echten Wert oder frag den Nutzer. Erfinde niemals eine Adresse oder Nummer.",
+   "en": "[GROUNDING-GATE] The draft was NOT shown as a card: the following values are backed by no tool result and no user statement and must not be invented: {1}. Use a read tool (e.g. search_contacts / search_mail) for the real value or ask the user. Never invent an address or number."
   },
   "assistant.gate.hintValue": {
    "de": "{1} „{2}“ (Feld {3})",

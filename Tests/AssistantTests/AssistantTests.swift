@@ -307,7 +307,7 @@ final class AssistantTests: XCTestCase {
             "create_note": (.write, .notes), "list_notes": (.read, .notes), "update_note": (.write, .notes),
             "delete_note": (.write, .notes), "create_todo": (.write, .tasks), "list_todos": (.read, .tasks),
             "complete_todo": (.write, .tasks), "delete_todo": (.write, .tasks), "log_friction_point": (.write, .chat),
-            "estimate_project": (.write, .catalogCalculation), "list_projects": (.read, .studioKnowledge),
+            "estimate_project": (.write, .catalogCalculation), "list_projects": (.read, .projects),
             "list_time_entries": (.read, .time), "list_receipts": (.read, .drive),
             "track_shipment": (.read, .catalogCalculation),
             "search_stock": (.read, .catalogCalculation), "list_low_stock": (.read, .catalogCalculation),

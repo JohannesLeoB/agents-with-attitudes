@@ -2763,13 +2763,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "[GROUNDING-GATE] Der Entwurf wurde NICHT als Karte angezeigt: folgende Werte sind durch kein Tool-Ergebnis und keine Nutzer-Angabe belegt und dürfen nicht erfunden werden: {1}. Nutze ein Lese-Werkzeug (z. B. search_contacts / lookup_kontakt / search_mail) für den echten Wert oder frag den Nutzer. Erfinde niemals eine Adresse oder Nummer."
+            "value" : "[GROUNDING-GATE] Der Entwurf wurde NICHT als Karte angezeigt: folgende Werte sind durch kein Tool-Ergebnis und keine Nutzer-Angabe belegt und dürfen nicht erfunden werden: {1}. Nutze ein Lese-Werkzeug (z. B. search_contacts / search_mail) für den echten Wert oder frag den Nutzer. Erfinde niemals eine Adresse oder Nummer."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "[GROUNDING-GATE] The draft was NOT shown as a card: the following values are backed by no tool result and no user statement and must not be invented: {1}. Use a read tool (e.g. search_contacts / lookup_kontakt / search_mail) for the real value or ask the user. Never invent an address or number."
+            "value" : "[GROUNDING-GATE] The draft was NOT shown as a card: the following values are backed by no tool result and no user statement and must not be invented: {1}. Use a read tool (e.g. search_contacts / search_mail) for the real value or ask the user. Never invent an address or number."
           }
         }
       }
@@ -29590,6 +29590,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notes"
+          }
+        }
+      }
+    },
+    "settings.privacy.category.projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects"
           }
         }
       }

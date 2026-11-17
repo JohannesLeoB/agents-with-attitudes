@@ -214,7 +214,7 @@ public struct ListProjectsTool: ToolPort {
 
     public var name: String { "list_projects" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .studioKnowledge }
+    public var privacy: PrivacyCategory { .projects }
     public var kit: ToolKit { .projects }
     public var parameters: [ToolParameter] { [ToolParameter("query")] }
 

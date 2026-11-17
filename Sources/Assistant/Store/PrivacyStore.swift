@@ -23,7 +23,7 @@ public struct PrivacyStore: PrivacyPort {
         case .notes: "shareNotes"
         case .tasks: "shareTasks"
         case .catalogCalculation: "shareCatalogCalculation"
-        case .studioKnowledge: "shareStudioKnowledge"
+        case .projects: "shareStudioKnowledge"
         case .chat: "shareChat"
         case .time: "shareClockodo"
         }

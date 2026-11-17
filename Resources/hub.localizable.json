@@ -797,9 +797,9 @@
    "de": "Notizen",
    "en": "Notes"
   },
-  "settings.privacy.category.studioKnowledge": {
-   "de": "Studiowissen",
-   "en": "Studio knowledge"
+  "settings.privacy.category.projects": {
+   "de": "Projekte",
+   "en": "Projects"
   },
   "settings.privacy.category.tasks": {
    "de": "Aufgaben",
