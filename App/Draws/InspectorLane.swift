@@ -78,7 +78,7 @@ struct InspectorLane: View {
                     case .plan:
                         PlanPanel(draws: draws)
                     case .draw, .board, .render:
-                        SectionMark(label: appearance.text("draws.inspector"), detail: appearance.text("draws.inspector.none"))
+                        SectionHead(text: appearance.text("draws.inspector"), detail: appearance.text("draws.inspector.none"))
                             .padding(.horizontal, CGFloat(Tokens.Spacing.step20))
                     }
                 }
@@ -113,16 +113,16 @@ struct InspectorLane: View {
         @Bindable var draws = draws
         let start = EditionEngine.bandStart(total: draws.total)
         return VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {
-            SectionMark(label: appearance.text("draws.variants"))
+            SectionHead(text: appearance.text("draws.variants"))
             HStack(spacing: CGFloat(Tokens.Spacing.step6)) {
                 ForEach(["A", "B", "C"], id: \.self) { letter in
                     variant(letter)
                 }
             }
-            SectionMark(label: appearance.text("draws.priceband"))
+            SectionHead(text: appearance.text("draws.priceband"))
             PriceBand(from: appearance.text("draws.price.from"), note: appearance.text("draws.price.live"), to: appearance.text("draws.price.to"),
                       start: start, share: EditionEngine.bandShare(count: draws.segments.count, start: start))
-            SectionMark(label: appearance.text("draws.stage"))
+            SectionHead(text: appearance.text("draws.stage"))
             SegmentedControl(options: Stage.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) }, selection: $draws.stage)
             if draws.stage == .planning && draws.surveyChanged {
                 Notice(kind: .warning, title: appearance.text("draws.notice.survey"), text: nil) {

@@ -20,7 +20,7 @@ struct DatasetDeck: View {
 
     var body: some View {
         CardDeck(entries: shelf.others.map(entry), help: help, menu: { _ in menu }, pick: { shelf.choose($0.id) }) { named in
-            DeckHead(label: appearance.text("stash.deck.newItem"), meta: shelf.dataset.name, named: named, menu: menu,
+            DeckHead(glyph: .compose, label: appearance.text("stash.deck.newItem"), meta: shelf.dataset.name, named: named, menu: menu,
                      menuTitle: appearance.string("stash.deck.menu")) { shelf.current.addItem() }
         } glyph: { open in
             StackGlyph(open: open, flap: false)
@@ -69,7 +69,7 @@ struct DatasetDeck: View {
 
     private func entry(_ dataset: StashDataset) -> DeckEntry {
         let alert = shelf.alerting(dataset.id)
-        return DeckEntry(id: dataset.id, mark: dataset.mark, name: dataset.name, help: dataset.name, alert: alert,
+        return DeckEntry(id: dataset.id, mark: .text(dataset.mark), name: dataset.name, help: dataset.name, alert: alert,
                          alertHint: alert ? shelf.hint(dataset.id) ?? "" : "", menuTitle: appearance.string("stash.deck.menu"))
     }
 

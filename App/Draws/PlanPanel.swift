@@ -13,9 +13,9 @@ struct PlanPanel: View {
         @Bindable var draws = draws
         let sheet = draws.setup.sheet
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
-            SectionMark(label: appearance.text("draws.plan.mode"))
+            SectionHead(text: appearance.text("draws.plan.mode"))
             SegmentedControl(options: PlanMode.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) }, selection: $draws.planMode)
-            SectionMark(label: appearance.text("draws.plan.template"),
+            SectionHead(text: appearance.text("draws.plan.template"),
                         detail: sheet.name.isEmpty ? nil : Text(verbatim: sheet.name))
             FactGrid(items: [
                 FactGridItem(id: "format", label: appearance.text("draws.plan.format"), value: Text(verbatim: sheet.format)),
@@ -26,7 +26,7 @@ struct PlanPanel: View {
             if draws.planMode == .compare {
                 compare
             }
-            SectionMark(label: appearance.text("draws.plan.filing"))
+            SectionHead(text: appearance.text("draws.plan.filing"))
             Text(verbatim: draws.rolePath ?? appearance.string("draws.plan.noRole"))
                 .designText(draws.rolePath == nil ? \.inkTertiary : \.inkSecondary, size: Tokens.TextSize.small)
                 .lineLimit(1)
@@ -42,7 +42,7 @@ struct PlanPanel: View {
 
     @ViewBuilder
     private var compare: some View {
-        SectionMark(label: appearance.text("draws.compare"))
+        SectionHead(text: appearance.text("draws.compare"))
         if let other = draws.compared, let current = draws.current {
             ChoiceButton(label: Text(verbatim: appearance.format("draws.compare.pair", other.letter, current.letter)), entries: {
                 let check = appearance.text(SettingsKeys.menuCheck)

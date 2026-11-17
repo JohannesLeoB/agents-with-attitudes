@@ -18,10 +18,10 @@ struct FolderConnectorCard: View {
             CardHero(title: appearance.string("settings.section.projectFolder"), sub: appearance.text("projects.folder.use"),
                      mark: String(appearance.string("settings.section.projectFolder").prefix(1)))
                 .padding(CGFloat(Tokens.Spacing.step16))
-            SettingsRow(label: appearance.text("settings.row.state")) {
+            FieldRow(label: appearance.text("settings.row.state")) {
                 ConnectionStatus(state: status, label: appearance.text(statusKey))
             }
-            SettingsRow(label: appearance.text("projects.folder.root"), sub: folders.root.map { Text(verbatim: $0.path) }) {
+            FieldRow(label: appearance.text("projects.folder.root"), sub: folders.root.map { Text(verbatim: $0.path) }) {
                 ProjectRootValue(folders: folders)
                 TextButton(label: appearance.text("projects.folder.choose"), kind: .neutral) { chooseRoot() }
                 if folders.root != nil {
@@ -30,15 +30,15 @@ struct FolderConnectorCard: View {
             }
             BlockHead(key: "projects.folder.scheme")
             BlockNote(text: appearance.text("projects.folder.scheme.note"))
-            SettingsRow(label: appearance.text("projects.folder.pattern"), sub: appearance.text("projects.folder.pattern.sub")) {
+            FieldRow(label: appearance.text("projects.folder.pattern"), sub: appearance.text("projects.folder.pattern.sub")) {
                 ValueField(text: $folders.scheme.rootPattern, labelKey: "projects.folder.pattern",
                            prompt: appearance.text("projects.folder.pattern.prompt"), onEnd: save)
             }
-            SettingsRow(label: appearance.text("projects.folder.facts"), sub: appearance.text("projects.folder.facts.sub")) {
+            FieldRow(label: appearance.text("projects.folder.facts"), sub: appearance.text("projects.folder.facts.sub")) {
                 ValueField(text: $folders.scheme.factsFile, labelKey: "projects.folder.facts", prompt: Text(verbatim: FolderScheme.factsFileDefault),
                            onEnd: save)
             }
-            SettingsRow(label: appearance.text("projects.folder.leads"), sub: appearance.text("projects.folder.leads.sub")) {
+            FieldRow(label: appearance.text("projects.folder.leads"), sub: appearance.text("projects.folder.leads.sub")) {
                 ValueField(text: $folders.scheme.leadFolder, labelKey: "projects.folder.leads", prompt: Text(verbatim: FolderScheme.leadFolderDefault),
                            onEnd: save)
             }
@@ -117,7 +117,7 @@ struct FolderConnectorCard: View {
         case .some(let path): Text(verbatim: path)
         case .none: appearance.text("projects.role.none")
         }
-        return SettingsRow(label: appearance.text(role.key)) {
+        return FieldRow(label: appearance.text(role.key)) {
             if dangling {
                 Glyph(.alert).foregroundStyle(appearance.color(\.signal))
             }
@@ -194,7 +194,7 @@ struct SchemeFolderEditor: View {
 
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Color.clear.frame(width: CGFloat(Tokens.Size.treeIndent * Double(line.level)), height: 0)
+            Color.clear.frame(width: CGFloat(Tokens.Size.indentStep * Double(line.level)), height: 0)
             Glyph(.folder, size: Tokens.Spacing.step16)
                 .foregroundStyle(appearance.color(\.inkSecondary))
             TextField(text: $name) { appearance.text("projects.folder.name") }
