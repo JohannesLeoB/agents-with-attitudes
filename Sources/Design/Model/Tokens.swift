@@ -12,6 +12,7 @@ public enum Tokens {
         public static let headerHeight = 44.0
         public static let rowHeight = 36.0
         public static let symbolSize = 28.0
+        public static let treeIndent = 16.0
         public static let cardInset = 0.0
         public static let laneRestWidth = 280.0
         public static let laneMinimumRight = 280.0

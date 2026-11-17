@@ -933,6 +933,10 @@
    "de": "Schlüssel-Inventar",
    "en": "Key Inventory"
   },
+  "settings.section.projectFolder": {
+   "de": "Projektordner",
+   "en": "Project folder"
+  },
   "settings.section.privacy": {
    "de": "Datenschutz",
    "en": "Privacy"

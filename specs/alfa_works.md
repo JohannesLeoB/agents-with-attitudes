@@ -17,3 +17,5 @@ Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine da
 ## Offen
 
 - Welche weiteren Daten zum Bündel gehören und woher sie kommen; Auswahl des Bauherrn aus der Funktionsliste.
+- Was „Auf Standard zurücksetzen“ zurückholt, solange kein Standard-Schema feststeht; heute leert es den Entwurf.
+- „Zuletzt geändert“ durchläuft den ganzen Projektordner; ob das bei großen Ordnern in Google Drive trägt, zeigt der Gebrauch.

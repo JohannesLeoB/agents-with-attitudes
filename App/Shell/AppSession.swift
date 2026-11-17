@@ -5,6 +5,7 @@ import Foundation
 import Hub
 import Mail
 import Observation
+import Project
 import Shell
 import Stash
 import SwiftUI
@@ -51,6 +52,8 @@ final class AppSession {
         shelved = connectedInlets
         panes["mail"] = InboxPane(session: self)
         panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk, areas: areas)
+        panes["projects"] = ProjectsPane(projects: assembly.projects, folders: assembly.folders, reveal: { [desk] in desk.reveal(.trailing) },
+                                         openSettings: { [weak self] in self?.openSettingsCard(SettingsSection.projectFolder.rawValue) })
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         mountAreas()
         areas.changed = { [weak self] in self?.areasChanged() }

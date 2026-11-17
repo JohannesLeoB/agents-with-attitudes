@@ -5,6 +5,7 @@ import Design
 import Google
 import Hub
 import Mail
+import Project
 import Shell
 import Stash
 import SwiftUI
@@ -50,7 +51,8 @@ extension SettingsPane {
             state: assembly.settings, catalog: assembly.catalog, setup: assembly.connections.setup, rules: assembly.connections.rules,
             keychain: assembly.keychain, flow: flow, privacy: AssistantPrivacy(store: assembly.privacyStore), inbox: inbox, desk: desk,
             conversation: assembly.conversation, tiles: TileFocus(), access: assembly.connections.access,
-            roots: DriveRootStore(settings: assembly.settingStore), areas: areas, clearCache: { assembly.reshelve() }))
+            roots: DriveRootStore(settings: assembly.settingStore), areas: areas, folders: assembly.folders,
+            clearCache: { assembly.reshelve() }))
     }
 }
 
@@ -165,7 +167,7 @@ struct SettingsMarkList: View {
             }
         case .center:
             let entries = state.group == .connections
-                ? readings.map(\.info.id) + [SettingsSection.keyInventory.rawValue]
+                ? readings.map(\.info.id) + [SettingsSection.projectFolder.rawValue, SettingsSection.keyInventory.rawValue]
                 : state.group.sections.map(\.rawValue)
             let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
             return entries.prefix(room).map { id in
@@ -199,6 +201,7 @@ struct SettingsContext {
     let access: any AccessPort
     let roots: DriveRootStore
     let areas: AreaBoard
+    let folders: FolderConnectorState
     let clearCache: () -> Void
 
     var readings: [IntegrationReading] { IntegrationReadEngine.readAll(catalog, setup: setup, rules: rules) }
