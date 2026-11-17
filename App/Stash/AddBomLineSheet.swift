@@ -23,12 +23,12 @@ struct AddBomLineSheet: View {
             Stepper("Menge je Baugruppe: \(qty)", value: $qty, in: 1...10_000).font(.face(Tokens.TextSize.body))
             HStack {
                 Spacer()
-                TextButton(label: Text(verbatim: "Abbrechen"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
-                TextButton(label: Text(verbatim: "Hinzufügen"), kind: .accent) { add() }.keyboardShortcut(.defaultAction).disabled(selected == nil)
+                TextButton(label: appearance.text("text.common.cancel"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
+                TextButton(label: appearance.text("stash.sheet.add"), kind: .accent) { add() }.keyboardShortcut(.defaultAction).disabled(selected == nil)
             }
         }
         .padding(Tokens.Spacing.step20)
-        .frame(width: 460, height: 500)
+        .frame(width: CGFloat(Tokens.Size.sheetWidth), height: CGFloat(Tokens.Size.sheetHeight))
     }
 
     private func add() {

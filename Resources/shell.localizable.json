@@ -1259,6 +1259,46 @@
    "de": "Rückgängig: {1}",
    "en": "Undone: {1}"
   },
+  "stash.scrub.help": {
+   "de": "Nach links oder rechts ziehen, um den Bestand zu ändern",
+   "en": "Drag left or right to change the stock"
+  },
+  "stash.scrub.locked": {
+   "de": "Bestand ist gesperrt",
+   "en": "Stock is locked"
+  },
+  "stash.range.quantity": {
+   "de": "Bestand {1}",
+   "en": "Stock {1}"
+  },
+  "stash.range.noMinimum": {
+   "de": "Kein Mindestbestand",
+   "en": "No minimum"
+  },
+  "stash.range.warn": {
+   "de": "Warnen unter {1}",
+   "en": "Warn below {1}"
+  },
+  "stash.range.noTarget": {
+   "de": "Kein Sollbestand",
+   "en": "No target"
+  },
+  "stash.range.fill": {
+   "de": "Auffüllen auf {1}",
+   "en": "Refill to {1}"
+  },
+  "stash.range.minimum": {
+   "de": "Mindestbestand",
+   "en": "Minimum"
+  },
+  "stash.range.target": {
+   "de": "Sollbestand",
+   "en": "Target"
+  },
+  "stash.range.targetHelp": {
+   "de": "Sollbestand setzen: Griff nach links ziehen",
+   "en": "Set target: drag the handle left"
+  },
   "stash.stock.undoFailed": {
    "de": "Rückgängig nicht möglich",
    "en": "Can’t undo"
@@ -1594,6 +1634,66 @@
   "stash.sheet.close": {
    "de": "Schließen",
    "en": "Close"
+  },
+  "stash.sheet.add": {
+   "de": "Hinzufügen",
+   "en": "Add"
+  },
+  "stash.sheet.done": {
+   "de": "Fertig",
+   "en": "Done"
+  },
+  "stash.project.takeParts": {
+   "de": "Teile übernehmen",
+   "en": "Take parts"
+  },
+  "stash.basket.put": {
+   "de": "In den Korb",
+   "en": "Into basket"
+  },
+  "stash.checkout.run": {
+   "de": "Ausgeben",
+   "en": "Hand out"
+  },
+  "stash.scan.lookup": {
+   "de": "Suchen",
+   "en": "Look up"
+  },
+  "stash.scan.openImage": {
+   "de": "Bild öffnen …",
+   "en": "Open image …"
+  },
+  "stash.scan.recognize": {
+   "de": "Foto auswerten …",
+   "en": "Read photo …"
+  },
+  "stash.scan.settings": {
+   "de": "Einstellungen öffnen",
+   "en": "Open Settings"
+  },
+  "stash.scan.create": {
+   "de": "Neuer Artikel mit diesem Code",
+   "en": "New item with this code"
+  },
+  "stash.scan.web": {
+   "de": "Im Web suchen",
+   "en": "Search the web"
+  },
+  "stash.scan.again": {
+   "de": "Weiter scannen",
+   "en": "Keep scanning"
+  },
+  "stash.scan.open": {
+   "de": "Pos {1} öffnen",
+   "en": "Open pos {1}"
+  },
+  "stash.scan.pick": {
+   "de": "Pos {1} · {2}",
+   "en": "Pos {1} · {2}"
+  },
+  "stash.reorder.help": {
+   "de": "Bestand {1} · {2}",
+   "en": "Stock {1} · {2}"
   },
   "stash.field.code": {
    "de": "Code eingeben",

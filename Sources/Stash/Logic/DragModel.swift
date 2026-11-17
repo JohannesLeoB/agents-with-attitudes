@@ -183,6 +183,10 @@ public struct RangeTrack: Equatable {
         return CGFloat(min(max(value, 0), maximum)) / CGFloat(maximum) * width
     }
 
+    public static func step(for scale: Int) -> Int {
+        scale > Tokens.Count.rangeFineLimit ? Tokens.Count.rangeCoarseStep : 1
+    }
+
     public static func scale(minimum: Int, target: Int, quantity: Int) -> Int {
         let top = max(minimum, target, quantity)
         let padded = Int((Double(top) * 1.25).rounded(.up))

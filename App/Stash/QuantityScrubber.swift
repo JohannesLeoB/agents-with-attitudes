@@ -17,17 +17,15 @@ struct QuantityScrubber: View {
     private var shown: Int { item.quantity + preview }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step8) {
-            Text(StashText.grouped(shown))
-                .font(.face(34, weight: Tokens.Weight.light)).monospacedDigit()
-                .foregroundStyle(preview == 0 ? appearance.color(\.ink) : (preview > 0 ? appearance.color(\.ink) : appearance.color(\.signal)))
-                .scaleEffect(dragging ? 1.06 : settle, anchor: .leading)
+        HStack(alignment: .firstTextBaseline, spacing: CGFloat(Tokens.Spacing.step8)) {
+            Text(verbatim: StashText.grouped(shown))
+                .font(.face(Tokens.TextSize.display, weight: Tokens.Weight.light)).monospacedDigit()
+                .foregroundStyle(appearance.color(preview < 0 ? \.signal : \.ink))
+                .scaleEffect(dragging ? CGFloat(Tokens.Scale.scrubDrag) : settle, anchor: .leading)
                 .contentTransition(.numericText(value: Double(shown)))
-            Text(item.unit).font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary))
+            Text(verbatim: item.unit).designText(\.inkTertiary, size: Tokens.TextSize.body)
             if preview != 0 {
-                Text(preview > 0 ? "+\(preview)" : "\(preview)").font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium)).monospacedDigit()
-                    .foregroundStyle(appearance.color(\.onInverse)).padding(.horizontal, 6).frame(height: 18)
-                    .background(preview > 0 ? appearance.color(\.inverse) : appearance.color(\.signal), in: Capsule())
+                StageChip(label: Text(verbatim: StockSteps.signed(preview)), inverted: preview > 0, signal: preview < 0)
                     .transition(.scale.combined(with: .opacity))
             }
         }
@@ -37,28 +35,28 @@ struct QuantityScrubber: View {
             if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
         }
         .gesture(
-            DragGesture(minimumDistance: 4)
+            DragGesture(minimumDistance: CGFloat(Tokens.Size.dragStart))
                 .onChanged { value in
                     guard !disabled else { return }
                     dragging = true
                     let raw = ScrubModel.delta(dx: value.translation.width)
                     let next = ScrubModel.constrained(raw, current: item.quantity)
-                    if next != preview { withAnimation(.snappy(duration: 0.12)) { preview = next } }
+                    if next != preview { withAnimation(.snappy(duration: Tokens.Duration.short)) { preview = next } }
                 }
                 .onEnded { _ in
                     let delta = preview
                     dragging = false
-                    settle = 1.12
-                    withAnimation(.spring(response: 0.5, dampingFraction: 0.45)) { settle = 1 }
-                    withAnimation(.snappy(duration: 0.2)) { preview = 0 }
+                    settle = CGFloat(Tokens.Scale.scrubSettle)
+                    withAnimation(.spring(Tokens.Spring.settle)) { settle = 1 }
+                    withAnimation(.snappy(duration: Tokens.Duration.toggle)) { preview = 0 }
                     if delta != 0 { commit(delta) }
                 }
         )
-        .animation(.snappy(duration: 0.2), value: preview)
-        .help(disabled ? "Bestand ist gesperrt" : "Nach links oder rechts ziehen, um den Bestand zu ändern")
+        .animation(.snappy(duration: Tokens.Duration.toggle), value: preview)
+        .help(appearance.text(disabled ? "stash.scrub.locked" : "stash.scrub.help"))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Bestand")
-        .accessibilityValue("\(item.quantity) \(item.unit)")
+        .accessibilityLabel(appearance.text("stash.stock.title"))
+        .accessibilityValue(Text(verbatim: item.quantityText))
         .accessibilityAdjustableAction { direction in
             guard !disabled else { return }
             switch direction {

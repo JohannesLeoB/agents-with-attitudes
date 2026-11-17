@@ -44,7 +44,7 @@ struct ItemStacksView: View {
                         .frame(height: Tokens.Size.headerHeight)
                         .padding(.horizontal, CGFloat(index + 1) * Tokens.Size.stackDropOffset)
                         .offset(y: CGFloat(index + 1) * Tokens.Size.stackDropOffset)
-                        .opacity(1 - Double(index) * 0.25)
+                        .opacity(1 - Double(index) * Tokens.Opacity.stackFade)
                 }
                 header(title, symbol: symbol(for: title, list), count: list.count, isOpen: isOpen)
             }

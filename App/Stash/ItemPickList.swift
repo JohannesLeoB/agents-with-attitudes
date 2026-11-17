@@ -29,7 +29,7 @@ struct ItemPickList: View {
                     }
                 }
             }
-            .frame(minHeight: 200)
+            .frame(minHeight: CGFloat(Tokens.Size.listMinHeight))
         }
     }
 }

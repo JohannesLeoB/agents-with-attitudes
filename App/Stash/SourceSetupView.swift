@@ -117,13 +117,13 @@ public struct SourceSetupView: View {
         .font(.face(Tokens.TextSize.body))
         .foregroundStyle(appearance.color(\.ink))
         .padding(Tokens.Spacing.step20)
-        .frame(minWidth: 820, minHeight: 640)
+        .frame(minWidth: CGFloat(Tokens.Size.sheetSetupWidth), minHeight: CGFloat(Tokens.Size.sheetSetupHeight))
         .task(id: attempt) { await load() }
     }
 
     private var head: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
-            Text(title).font(.face(18, weight: Tokens.Weight.medium))
+            Text(title).font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium))
             Text(summary).foregroundStyle(appearance.color(\.inkTertiary))
         }
     }
@@ -157,7 +157,7 @@ public struct SourceSetupView: View {
         Grid(alignment: .leading, horizontalSpacing: Tokens.Spacing.step12, verticalSpacing: Tokens.Spacing.step8) {
             GridRow {
                 Text("Name").foregroundStyle(appearance.color(\.inkTertiary))
-                TextField("Name des Datensatzes", text: $name).textFieldStyle(.roundedBorder).frame(maxWidth: 320)
+                TextField("Name des Datensatzes", text: $name).textFieldStyle(.roundedBorder).frame(maxWidth: CGFloat(Tokens.Size.fieldMaxWidth))
             }
             if tables.count > 1 {
                 GridRow {
@@ -166,7 +166,7 @@ public struct SourceSetupView: View {
                         ForEach(tables) { table in Text("\(table.name) · \(table.rows.count) Zeilen").tag(table.name) }
                     }
                     .labelsHidden()
-                    .frame(maxWidth: 320)
+                    .frame(maxWidth: CGFloat(Tokens.Size.fieldMaxWidth))
                     .onChange(of: tableName) { suggest() }
                 }
             }
@@ -187,8 +187,8 @@ public struct SourceSetupView: View {
                         Circle()
                             .strokeBorder(appearance.color(\.inkTertiary), lineWidth: 1)
                             .background(Circle().fill(column.certainty == .sure ? appearance.color(\.ink) : (column.certainty == .likely ? appearance.color(\.inkTertiary) : Color.clear)))
-                            .frame(width: 8, height: 8)
-                            .padding(.top, 6)
+                            .frame(width: CGFloat(Tokens.Spacing.statusDot), height: CGFloat(Tokens.Spacing.statusDot))
+                            .padding(.top, CGFloat(Tokens.Spacing.step6))
                             .help(certaintyText(column.certainty))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(column.name).fontWeight(.medium)
@@ -205,25 +205,25 @@ public struct SourceSetupView: View {
                             }
                         }
                         .labelsHidden()
-                        .frame(width: 200)
+                        .frame(width: CGFloat(Tokens.Size.columnLabel))
                     }
                     .padding(.vertical, Tokens.Spacing.step8)
                     Divider()
                 }
             }
         }
-        .frame(maxHeight: 300)
+        .frame(maxHeight: CGFloat(Tokens.Size.previewMaxHeight))
     }
 
     private var preview: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
             Text("Vorschau").foregroundStyle(appearance.color(\.inkTertiary))
-            ForEach(Array((table?.rows.prefix(5) ?? []).enumerated()), id: \.offset) { _, row in
+            ForEach(Array((table?.rows.prefix(Tokens.Count.previewRows) ?? []).enumerated()), id: \.offset) { _, row in
                 HStack(spacing: Tokens.Spacing.step12) {
                     Text(value(.title, row) ?? "–").lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                    Text(value(.quantity, row) ?? "").frame(width: 70, alignment: .trailing)
-                    Text(value(.group, row) ?? "").lineLimit(1).frame(width: 140, alignment: .leading)
-                    Text(value(.place, row) ?? "").lineLimit(1).frame(width: 120, alignment: .leading)
+                    Text(value(.quantity, row) ?? "").frame(width: CGFloat(Tokens.Size.columnNumber), alignment: .trailing)
+                    Text(value(.group, row) ?? "").lineLimit(1).frame(width: CGFloat(Tokens.Size.columnName), alignment: .leading)
+                    Text(value(.place, row) ?? "").lineLimit(1).frame(width: CGFloat(Tokens.Size.columnName), alignment: .leading)
                 }
                 .foregroundStyle(appearance.color(\.inkSecondary))
             }

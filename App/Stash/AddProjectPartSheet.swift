@@ -25,8 +25,8 @@ struct AddProjectPartSheet: View {
             Stepper("Menge: \(qty)", value: $qty, in: 1...100_000).font(.face(Tokens.TextSize.body))
             HStack {
                 Spacer()
-                TextButton(label: Text(verbatim: "Fertig"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
-                TextButton(label: Text(verbatim: "Hinzufügen"), kind: .accent) {
+                TextButton(label: appearance.text("stash.sheet.done"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
+                TextButton(label: appearance.text("stash.sheet.add"), kind: .accent) {
                     guard let selected else { return }
                     app.trace("project.addpart")
                     do { try ProjectEngine.addItem(to: project, position: selected, qty: qty, lines: allLines, context: context); context.saveLogged() }
@@ -36,6 +36,6 @@ struct AddProjectPartSheet: View {
             }
         }
         .padding(Tokens.Spacing.step20)
-        .frame(width: 460, height: 520)
+        .frame(width: CGFloat(Tokens.Size.sheetWidth), height: CGFloat(Tokens.Size.sheetHeight))
     }
 }

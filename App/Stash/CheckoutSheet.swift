@@ -28,11 +28,11 @@ struct CheckoutSheet: View {
             InputField(text: $recipient, placeholder: appearance.text("stash.field.recipient"), labelKey: "stash.field.recipient")
             InputField(text: $note, placeholder: appearance.text("stash.field.note"), labelKey: "stash.field.note")
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                 ForEach(lines) { line in
                     let item = items.first { $0.position == line.position }
                     HStack {
-                        Text("\(line.qty) \(item?.unit ?? "")").font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium)).monospacedDigit().frame(width: 70, alignment: .trailing)
+                        Text("\(line.qty) \(item?.unit ?? "")").font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium)).monospacedDigit().frame(width: CGFloat(Tokens.Size.columnNumber), alignment: .trailing)
                         Text("#\(line.position) \(item?.name ?? "")").font(.face(Tokens.TextSize.body)).lineLimit(1)
                     }
                 }
@@ -43,14 +43,14 @@ struct CheckoutSheet: View {
 
             HStack {
                 Spacer()
-                TextButton(label: Text(verbatim: "Abbrechen"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
-                TextButton(label: Text(verbatim: "Ausgeben"), kind: .accent) { run() }
+                TextButton(label: appearance.text("text.common.cancel"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
+                TextButton(label: appearance.text("stash.checkout.run"), kind: .accent) { run() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(recipient.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
         .padding(Tokens.Spacing.step20)
-        .frame(width: 460)
+        .frame(width: CGFloat(Tokens.Size.sheetWidth))
     }
 
     private func run() {

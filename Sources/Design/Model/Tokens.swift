@@ -93,6 +93,27 @@ public enum Tokens {
         public static let mediaPreviewHeight = 360.0
         public static let pictureRow = 48.0
         public static let pictureGridMinimum = 120.0
+        public static let sheetWidth = 460.0
+        public static let sheetHeight = 520.0
+        public static let sheetWideWidth = 720.0
+        public static let sheetWideHeight = 560.0
+        public static let sheetSetupWidth = 820.0
+        public static let sheetSetupHeight = 640.0
+        public static let listMinHeight = 200.0
+        public static let emptyMinHeight = 120.0
+        public static let previewMaxHeight = 300.0
+        public static let cameraHeight = 240.0
+        public static let fieldMaxWidth = 320.0
+        public static let columnNumber = 70.0
+        public static let columnName = 140.0
+        public static let columnWide = 180.0
+        public static let columnLabel = 200.0
+        public static let rangeKnob = 18.0
+        public static let rangeHeight = 26.0
+        public static let knobShadowActive = 6.0
+        public static let knobShadowOffset = 3.0
+        public static let dashLine = 1.5
+        public static let dashStep = 3.0
         public static let itemRowEstimate = 60.0
         public static let stripReserveTop = 24.0
         public static let stripReserveBottom = 96.0
@@ -299,6 +320,7 @@ public enum Tokens {
         public static let body = 13.0
         public static let title = 18.0
         public static let blobFace = 9.0
+        public static let display = 34.0
     }
     public enum Weight {
         public static let light = 300
@@ -324,6 +346,10 @@ public enum Tokens {
         public static let stockStepLarge = 10
         public static let stockMaximum = 100000
         public static let lineQuantityMaximum = 10000
+        public static let previewRows = 5
+        public static let twinsShown = 3
+        public static let rangeFineLimit = 200
+        public static let rangeCoarseStep = 5
         public static let overviewLinesSmall = 3
         public static let overviewLinesMedium = 4
         public static let overviewLinesLarge = 8
@@ -355,6 +381,10 @@ public enum Tokens {
         public static let canvasHidden = 0.12
         public static let segmentShelf = 0.5
         public static let canvasUnderlay = 0.35
+        public static let stackFade = 0.25
+        public static let rangeFloor = 0.35
+        public static let rangeBand = 0.18
+        public static let ghostKnob = 0.5
     }
     public enum Confirm {
         public static let eraseEdge = 0.2
@@ -400,6 +430,9 @@ public enum Tokens {
         public static let dragLift = 1.02
         public static let dragOverTarget = 0.42
         public static let dropTarget = 1.02
+        public static let scrubDrag = 1.06
+        public static let scrubSettle = 1.12
+        public static let knobActive = 1.18
     }
     public enum Ratio {
         public static let imageTile = 1.3333
@@ -443,6 +476,8 @@ public enum Tokens {
         public static let drop = SpringMotion(response: 0.4, dampingFraction: 1.0)
         public static let target = SpringMotion(response: 0.26, dampingFraction: 1.0)
         public static let lift = SpringMotion(response: 0.26, dampingFraction: 1.0)
+        public static let settle = SpringMotion(response: 0.5, dampingFraction: 0.45)
+        public static let knob = SpringMotion(response: 0.25, dampingFraction: 0.6)
     }
     public enum Component {
         public static let laneRadius = Radius.lane

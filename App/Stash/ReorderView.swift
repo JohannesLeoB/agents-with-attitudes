@@ -58,7 +58,7 @@ struct ReorderView: View {
                 }
             }
         }
-        .help(Text(verbatim: "Bestand \(StashText.grouped(line.quantity)) \u{00B7} \(ReorderEngine.reasonText(line.reason))"))
+        .help(Text(verbatim: appearance.format("stash.reorder.help", StashText.grouped(line.quantity), ReorderEngine.reasonText(line.reason))))
     }
 
     private func copy() {

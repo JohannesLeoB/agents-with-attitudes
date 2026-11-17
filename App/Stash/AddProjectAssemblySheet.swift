@@ -29,15 +29,15 @@ struct AddProjectAssemblySheet: View {
             Text("Baugruppe für „\(project.name)“").font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink))
             if assemblies.isEmpty {
                 Text("Noch keine Baugruppe").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary))
-                    .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
+                    .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Size.emptyMinHeight), alignment: .center)
             } else {
                 ItemPickList(items: assemblies, excluded: [], selected: $selected)
                 Stepper("Anzahl: \(count)", value: $count, in: 1...10_000).font(.face(Tokens.TextSize.body))
             }
             HStack {
                 Spacer()
-                TextButton(label: Text(verbatim: "Fertig"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
-                TextButton(label: Text(verbatim: "Teile übernehmen"), kind: .accent) {
+                TextButton(label: appearance.text("stash.sheet.done"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
+                TextButton(label: appearance.text("stash.project.takeParts"), kind: .accent) {
                     guard let selected, let parent = items.first(where: { $0.position == selected }) else { return }
                     app.trace("project.addassembly")
                     do { try ProjectEngine.addAssembly(to: project, parent: parent, count: count, bom: bom, items: items, lines: allLines, context: context); context.saveLogged() }
@@ -47,6 +47,6 @@ struct AddProjectAssemblySheet: View {
             }
         }
         .padding(Tokens.Spacing.step20)
-        .frame(width: 460, height: 520)
+        .frame(width: CGFloat(Tokens.Size.sheetWidth), height: CGFloat(Tokens.Size.sheetHeight))
     }
 }

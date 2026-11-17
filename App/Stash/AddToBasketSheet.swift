@@ -22,8 +22,8 @@ struct AddToBasketSheet: View {
             Stepper("Menge: \(qty)", value: $qty, in: 1...100_000).font(.face(Tokens.TextSize.body))
             HStack {
                 Spacer()
-                TextButton(label: Text(verbatim: "Fertig"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
-                TextButton(label: Text(verbatim: "In den Korb"), kind: .accent) {
+                TextButton(label: appearance.text("stash.sheet.done"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
+                TextButton(label: appearance.text("stash.basket.put"), kind: .accent) {
                     if let selected, let item = items.first(where: { $0.position == selected }) {
                         BasketStore.add(item, to: basket, qty: qty, context: context)
                     }
@@ -32,6 +32,6 @@ struct AddToBasketSheet: View {
             }
         }
         .padding(Tokens.Spacing.step20)
-        .frame(width: 460, height: 520)
+        .frame(width: CGFloat(Tokens.Size.sheetWidth), height: CGFloat(Tokens.Size.sheetHeight))
     }
 }

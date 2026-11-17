@@ -37,7 +37,7 @@ public struct SyncSheet: View {
         .font(.face(Tokens.TextSize.body))
         .foregroundStyle(appearance.color(\.ink))
         .padding(Tokens.Spacing.step20)
-        .frame(minWidth: 720, minHeight: 560)
+        .frame(minWidth: CGFloat(Tokens.Size.sheetWideWidth), minHeight: CGFloat(Tokens.Size.sheetWideHeight))
         .onAppear { start() }
         .onDisappear { shelf.dismiss(id) }
     }
@@ -45,7 +45,7 @@ public struct SyncSheet: View {
     private var head: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
             Text(appearance.format("stash.syncSheet.title", link?.tableName.isEmpty == false ? link?.tableName ?? "" : sourceName))
-                .font(.face(18, weight: Tokens.Weight.medium))
+                .font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium))
             Text(StashText.join([link?.title ?? "", appearance.string("stash.syncSheet.lead")]))
                 .foregroundStyle(appearance.color(\.inkTertiary))
         }
@@ -164,7 +164,7 @@ public struct SyncSheet: View {
 
     private func line(_ title: String, detail: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step12) {
-            Text(title).lineLimit(1).frame(minWidth: 180, alignment: .leading)
+            Text(title).lineLimit(1).frame(minWidth: CGFloat(Tokens.Size.columnWide), alignment: .leading)
             Text(detail).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
         }
     }

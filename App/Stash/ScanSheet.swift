@@ -32,12 +32,12 @@ struct ScanSheet: View {
             HStack(spacing: Tokens.Spacing.step8) {
                 InputField(text: $manual, placeholder: appearance.text("stash.field.code"), labelKey: "stash.field.code")
                     .onSubmit(lookupManual)
-                TextButton(label: Text(verbatim: "Suchen"), kind: .neutral, action: lookupManual).disabled(manual.trimmingCharacters(in: .whitespaces).isEmpty)
-                TextButton(label: Text(verbatim: "Bild öffnen …"), kind: .neutral, action: openImage)
+                TextButton(label: appearance.text("stash.scan.lookup"), kind: .neutral, action: lookupManual).disabled(manual.trimmingCharacters(in: .whitespaces).isEmpty)
+                TextButton(label: appearance.text("stash.scan.openImage"), kind: .neutral, action: openImage)
             }
             if app.recognizer != nil {
                 HStack(spacing: Tokens.Spacing.step8) {
-                    TextButton(label: Text(verbatim: "Foto auswerten …"), kind: .neutral) { recognize(code: payload) }
+                    TextButton(label: appearance.text("stash.scan.recognize"), kind: .neutral) { recognize(code: payload) }
                         .disabled(recognizing)
                     if recognizing { ProgressView().controlSize(.small) }
                 }
@@ -45,7 +45,7 @@ struct ScanSheet: View {
             result
         }
         .padding(Tokens.Spacing.step16)
-        .frame(width: 440)
+        .frame(width: CGFloat(Tokens.Size.glassSheetWidth))
         .background(appearance.color(\.lane))
         .task { await model.begin() }
         .onDisappear { model.end() }
@@ -66,7 +66,7 @@ struct ScanSheet: View {
             case .denied:
                 VStack(spacing: Tokens.Spacing.step8) {
                     Text("Kein Zugriff auf die Kamera.").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink))
-                    TextButton(label: Text(verbatim: "Einstellungen öffnen"), kind: .neutral) {
+                    TextButton(label: appearance.text("stash.scan.settings"), kind: .neutral) {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
                             NSWorkspace.shared.open(url)
                         }
@@ -77,7 +77,7 @@ struct ScanSheet: View {
                     .multilineTextAlignment(.center).padding(Tokens.Spacing.step16)
             }
         }
-        .frame(height: 240)
+        .frame(height: CGFloat(Tokens.Size.cameraHeight))
         .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.card))
     }
 
@@ -88,23 +88,24 @@ struct ScanSheet: View {
                 Text(payload).font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.inkTertiary)).textSelection(.enabled).lineLimit(2)
                 switch match {
                 case .item(let position):
-                    TextButton(label: Text(verbatim: "Pos \(position) öffnen"), kind: .accent) { open(position) }
+                    TextButton(label: Text(verbatim: appearance.format("stash.scan.open", String(position))), kind: .accent) { open(position) }
                 case .ambiguous(let positions):
                     Text("Mehrere Artikel passen:").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink))
                     ForEach(positions, id: \.self) { position in
-                        TextButton(label: Text(verbatim: "Pos \(position) · \(items.first { $0.position == position }?.name ?? "")"), kind: .neutral) { open(position) }
+                        TextButton(label: Text(verbatim: appearance.format("stash.scan.pick", String(position), items.first { $0.position == position }?.name ?? "")),
+                                   kind: .neutral) { open(position) }
                     }
                 case .unknown:
                     Text("Kein Artikel mit diesem Code.").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink))
                     HStack(spacing: Tokens.Spacing.step8) {
-                        TextButton(label: Text(verbatim: "Neuer Artikel mit diesem Code"), kind: .accent) { create(payload) }
-                        TextButton(label: Text(verbatim: "Im Web suchen"), kind: .neutral) { webSearch(payload) }
+                        TextButton(label: appearance.text("stash.scan.create"), kind: .accent) { create(payload) }
+                        TextButton(label: appearance.text("stash.scan.web"), kind: .neutral) { webSearch(payload) }
                         if app.recognizer != nil {
-                            TextButton(label: Text(verbatim: "Foto auswerten …"), kind: .neutral) { recognize(code: payload) }.disabled(recognizing)
+                            TextButton(label: appearance.text("stash.scan.recognize"), kind: .neutral) { recognize(code: payload) }.disabled(recognizing)
                         }
                     }
                 }
-                TextButton(label: Text(verbatim: "Weiter scannen"), kind: .quiet) { clear() }
+                TextButton(label: appearance.text("stash.scan.again"), kind: .quiet) { clear() }
             }
         }
     }

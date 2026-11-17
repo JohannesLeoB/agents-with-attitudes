@@ -186,7 +186,7 @@ struct ItemDetailView: View {
             context.saveLogged()
             let twins = DuplicateEngine.matches(for: item, in: allItems)
             if !twins.isEmpty {
-                let list = twins.prefix(3).map { "#\($0.position) \($0.name)" }.joined(separator: "\n")
+                let list = twins.prefix(Tokens.Count.twinsShown).map { "#\($0.position) \($0.name)" }.joined(separator: "\n")
                 app.alert = AlertMessage(title: appearance.string("stash.item.twin.title"), text: appearance.format("stash.item.twin.text", list))
             }
         }
