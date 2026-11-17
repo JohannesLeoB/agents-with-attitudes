@@ -31,9 +31,10 @@ extension PlanEngine {
     }
 
     public static func heights(_ zone: Zone, packs: DrawingPacks, library: [LibraryCabinet] = []) -> (plinth: Double, carcass: Double, worktop: Double) {
-        let floor = boxes(zone, packs: packs, library: library).filter { $0.mount == floorMount }
+        let floor = boxes(zone, packs: packs, library: library).filter(\.floor)
         guard let pack = packs.kitchen, !floor.isEmpty else { return (0, 0, 0) }
-        return (pack.heights.plinth, floor.map(\.height).max() ?? 0, floor.contains(where: \.worktop) ? pack.heights.worktop : 0)
+        let topped = floor.filter(\.worktop)
+        return (pack.heights.plinth, (topped.isEmpty ? floor : topped).map(\.height).max() ?? 0, topped.isEmpty ? 0 : pack.heights.worktop)
     }
 
     public static func hinge(of cabinet: Cabinet, pack: KitchenPack) -> HingeSide? {
