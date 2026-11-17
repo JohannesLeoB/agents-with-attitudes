@@ -8,8 +8,6 @@ public struct SyncSheet: View {
     @State private var archiveGone = false
     @State private var revive = true
 
-    private let limit = 300
-
     public init(shelf: StashShelf, id: String, close: @escaping () -> Void) {
         self.shelf = shelf
         self.id = id
@@ -70,42 +68,37 @@ public struct SyncSheet: View {
         return VStack(alignment: .leading, spacing: Tok.Space.step16) {
             if !plan.added.isEmpty {
                 block("Neu", count: plan.added.count) {
-                    ForEach(plan.added.prefix(limit)) { row in line(row.title, detail: row.key) }
-                    more(plan.added.count)
+                    ForEach(plan.added) { row in line(row.title, detail: row.key) }
                 }
             }
             if !plain.isEmpty {
                 block("Geändert", count: Set(plain.map(\.position)).count) {
-                    ForEach(plain.prefix(limit)) { change in
+                    ForEach(plain) { change in
                         line("Pos \(change.position) \(change.name)", detail: "\(change.column): \(shown(change.local)) \u{2192} \(shown(change.incoming))")
                     }
-                    more(plain.count)
                 }
             }
             if !conflicts.isEmpty {
                 block("Lokal geändert \u{2013} Quelle überschreibt", count: conflicts.count) {
-                    ForEach(conflicts.prefix(limit)) { change in
+                    ForEach(conflicts) { change in
                         HStack(alignment: .firstTextBaseline, spacing: Tok.Space.step12) {
                             line("Pos \(change.position) \(change.name)",
                                  detail: "\(change.column): lokal \(shown(change.local)) \u{00B7} \(sourceName) \(shown(change.incoming))")
                             Toggle("lokal behalten", isOn: kept(change.id)).toggleStyle(.checkbox).fixedSize()
                         }
                     }
-                    more(conflicts.count)
                 }
             }
             if !plan.gone.isEmpty {
                 block("In \(sourceName) entfernt", count: plan.gone.count) {
                     Toggle("archivieren", isOn: $archiveGone).toggleStyle(.checkbox)
-                    ForEach(plan.gone.prefix(limit)) { row in line("Pos \(row.position) \(row.name)", detail: row.key) }
-                    more(plan.gone.count)
+                    ForEach(plan.gone) { row in line("Pos \(row.position) \(row.name)", detail: row.key) }
                 }
             }
             if !plan.back.isEmpty {
                 block("Wieder in \(sourceName)", count: plan.back.count) {
                     Toggle("wieder aktivieren", isOn: $revive).toggleStyle(.checkbox)
-                    ForEach(plan.back.prefix(limit)) { row in line("Pos \(row.position) \(row.name)", detail: row.key) }
-                    more(plan.back.count)
+                    ForEach(plan.back) { row in line("Pos \(row.position) \(row.name)", detail: row.key) }
                 }
             }
             if !plan.renamed.isEmpty || !plan.newColumns.isEmpty || !plan.missingColumns.isEmpty {
@@ -117,10 +110,9 @@ public struct SyncSheet: View {
             }
             if !plan.unloaded.isEmpty {
                 block("Anhänge nicht geladen", count: plan.unloaded.count) {
-                    ForEach(plan.unloaded.prefix(limit), id: \.self) { name in
+                    ForEach(plan.unloaded, id: \.self) { name in
                         line(name, detail: "ließ sich nicht laden, die Zeile wird trotzdem übernommen")
                     }
-                    more(plan.unloaded.count)
                 }
             }
         }
@@ -141,11 +133,6 @@ public struct SyncSheet: View {
         }
     }
 
-    @ViewBuilder
-    private func more(_ count: Int) -> some View {
-        if count > limit { Text("\u{2026} und \(StashText.grouped(count - limit)) weitere").foregroundStyle(Tok.C.ink3) }
-    }
-
     private func shown(_ value: String) -> String { value.isEmpty ? "leer" : "\u{201E}\(value)\u{201C}" }
 
     private func kept(_ key: FieldKey) -> Binding<Bool> {
@@ -160,17 +147,15 @@ public struct SyncSheet: View {
             Spacer()
             if shelf.canUndo(id) {
                 Button("Letzten Abgleich rückgängig") { shelf.undo(id) }
-                    .disabled(status?.isPulling ?? false)
             }
             Button("Neu abgleichen") { Task { await shelf.pull(id) } }
-                .disabled(status?.isPulling ?? false)
             Button("Abbrechen") { close() }
                 .keyboardShortcut(.cancelAction)
             Button("Übernehmen") {
                 if shelf.apply(id, choices: SyncChoices(keepLocal: keepLocal, archiveGone: archiveGone, revive: revive)) { close() }
             }
             .keyboardShortcut(.defaultAction)
-            .disabled((plan?.isEmpty ?? true) || (status?.isPulling ?? false))
+            .disabled(plan?.isEmpty ?? true)
         }
     }
 
@@ -184,13 +169,6 @@ public struct SyncSheet: View {
     }
 
     private func start() {
-        guard plan == nil else {
-            shelf.recheck(id)
-            return
-        }
-        switch status {
-        case .none, .idle: Task { await shelf.pull(id) }
-        default: break
-        }
+        if plan == nil { Task { await shelf.pull(id) } } else { shelf.recheck(id) }
     }
 }

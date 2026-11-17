@@ -72,10 +72,7 @@ enum SyncPlanEngine {
         for (index, row) in table.rows.enumerated() {
             if index > 0, index % step == 0 { await Task.yield() }
             let key = table.key(at: index)
-            guard !key.isEmpty, seen.insert(key).inserted else {
-                plan.skipped += 1
-                continue
-            }
+            seen.insert(key)
             guard let item = byKey[key] else {
                 plan.added.append(SyncPlan.AddedRow(key: key, title: titleColumn.flatMap { row[$0] } ?? key, row: row))
                 referenced += row.values.flatMap(SourceImportStore.fileNames)

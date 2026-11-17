@@ -245,20 +245,13 @@ public struct SourceSetupView: View {
         let running = Task.detached { try await reader(scratch) }
         do {
             let read = try await withTaskCancellationHandler { try await running.value } onCancel: { running.cancel() }
-            guard !Task.isCancelled else {
-                try? FileManager.default.removeItem(at: scratch)
-                return
-            }
             inventory = read
             name = read.name
             tableName = read.main?.name ?? ""
             if read.main == nil { problem = "In dieser Quelle steckt keine lesbare Tabelle (CSV, TSV oder JSON)." }
             suggest()
         } catch {
-            if Task.isCancelled {
-                try? FileManager.default.removeItem(at: scratch)
-                return
-            }
+            if Task.isCancelled { return }
             retry = true
             if case .missingFiles(let count) = error as? SourceFailure {
                 problem = (count == 1 ? "1 Anhang kam" : "\(count) Anhänge kamen") + " nicht an. Erneut versuchen lädt nur, was noch fehlt."

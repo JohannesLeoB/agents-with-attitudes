@@ -26,19 +26,6 @@ public struct DatasetLink: Codable, Equatable, Sendable {
         self.autoApply = autoApply
     }
 
-    public init(from decoder: Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        kind = try values.decode(String.self, forKey: .kind)
-        inlet = try values.decodeIfPresent(String.self, forKey: .inlet) ?? ""
-        space = try values.decode(String.self, forKey: .space)
-        spaceName = try values.decodeIfPresent(String.self, forKey: .spaceName) ?? ""
-        table = try values.decode(String.self, forKey: .table)
-        tableName = try values.decodeIfPresent(String.self, forKey: .tableName) ?? ""
-        view = try values.decodeIfPresent(String.self, forKey: .view)
-        cadence = try values.decodeIfPresent(Int.self, forKey: .cadence) ?? 0
-        autoApply = try values.decodeIfPresent(Bool.self, forKey: .autoApply) ?? false
-    }
-
     public var source: String { kind + "/" + space + "/" + table }
 
     public var kindTitle: String { kind.prefix(1).uppercased() + kind.dropFirst() }

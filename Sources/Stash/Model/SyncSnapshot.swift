@@ -24,7 +24,6 @@ struct SyncSnapshot: Codable, Equatable, Sendable {
     struct Attached: Codable, Equatable, Sendable {
         let pos: Int
         let file: String
-        let fresh: Bool
     }
 
     let at: Date
@@ -32,13 +31,12 @@ struct SyncSnapshot: Codable, Equatable, Sendable {
     var created: [Int]
     let before: [Before]
     var summary: SyncSummary
-    var after: [Before]?
-    var attached: [Attached]?
+    var after: [Before]
+    var attached: [Attached]
 }
 
 public struct SyncUndo: Equatable, Sendable {
     public let kept: [Int]
-    public var outdated = false
 }
 
 public struct SyncReceipt: Equatable, Sendable {

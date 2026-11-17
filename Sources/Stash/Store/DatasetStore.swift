@@ -12,30 +12,18 @@ struct DatasetStore {
     static func live(_ space: StashSpace) -> DatasetStore { DatasetStore(url: space.datasetsFile, first: space.first) }
 
     func load() -> [StashDataset] {
-        let saved = ((try? Data(contentsOf: url)).flatMap(entries) ?? []).compactMap { $0 }
+        let saved = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([StashDataset].self, from: $0) } ?? []
         let rest = saved.filter { $0.id != first.id && $0.store != first.store }
-        let anchor = saved.first { $0.id == first.id } ?? first
+        let anchor = saved.first { $0.id == first.id }
+            .map { StashDataset(id: first.id, name: $0.name, mark: $0.mark, store: first.store, link: $0.link, packs: $0.packs) } ?? first
         return [anchor] + rest
     }
 
     func save(_ datasets: [StashDataset]) {
-        guard BackupStore.protect(url, intact: { entries($0)?.allSatisfy { $0 != nil } ?? false }) else { return }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         guard let data = try? encoder.encode(datasets) else { return }
         try? data.write(to: url, options: .atomic)
-    }
-
-    func entries(_ data: Data) -> [StashDataset?]? {
-        guard let list = try? JSONSerialization.jsonObject(with: data) as? [Any] else { return nil }
-        return list.map { element in
-            guard var fields = element as? [String: Any] else { return nil }
-            if fields["id"] as? String == first.id {
-                fields["store"] = first.store
-            }
-            guard let one = try? JSONSerialization.data(withJSONObject: fields) else { return nil }
-            return try? JSONDecoder().decode(StashDataset.self, from: one)
-        }
     }
 
     static func next(name: String, existing: [StashDataset]) -> StashDataset {

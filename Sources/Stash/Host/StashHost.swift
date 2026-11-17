@@ -32,7 +32,6 @@ public final class StashHost {
                               Basket.self, BasketLine.self, Checkout.self, CheckoutLine.self,
                          Project.self, ProjectLine.self])
         let configuration = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
-        try BackupStore.secure(store: storeURL, in: root)
         let rescued = EntityRescueStore.read(storeURL: storeURL)
         container = try ModelContainer(for: schema, configurations: [configuration])
         EntityRescueStore.restore(rescued, into: container.mainContext)

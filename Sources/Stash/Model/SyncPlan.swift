@@ -44,17 +44,6 @@ public struct SyncSummary: Codable, Equatable, Sendable {
         self.unloaded = unloaded
     }
 
-    public init(from decoder: Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        added = try values.decodeIfPresent(Int.self, forKey: .added) ?? 0
-        changed = try values.decodeIfPresent(Int.self, forKey: .changed) ?? 0
-        conflicts = try values.decodeIfPresent(Int.self, forKey: .conflicts) ?? 0
-        gone = try values.decodeIfPresent(Int.self, forKey: .gone) ?? 0
-        columns = try values.decodeIfPresent(Int.self, forKey: .columns) ?? 0
-        back = try values.decodeIfPresent(Int.self, forKey: .back) ?? 0
-        unloaded = try values.decodeIfPresent([String].self, forKey: .unloaded) ?? []
-    }
-
     public var isEmpty: Bool { added == 0 && changed == 0 && conflicts == 0 && gone == 0 && columns == 0 && back == 0 }
 
     public var text: String {
@@ -114,7 +103,6 @@ public struct SyncPlan: Equatable, Sendable {
     public var gone: [GoneRow] = []
     public var back: [GoneRow] = []
     public var unchanged = 0
-    public var skipped = 0
     public var renamed: [ColumnRename] = []
     public var newColumns: [String] = []
     public var missingColumns: [String] = []
@@ -129,7 +117,7 @@ public struct SyncPlan: Equatable, Sendable {
 
     public var conflicts: [FieldChange] { changes.filter(\.conflict) }
 
-    public var isSafe: Bool { conflicts.isEmpty && gone.isEmpty && back.isEmpty && renamed.isEmpty && missingColumns.isEmpty }
+    public var isSafe: Bool { conflicts.isEmpty }
 
     public var summary: SyncSummary {
         let conflicted = Set(conflicts.map(\.position))

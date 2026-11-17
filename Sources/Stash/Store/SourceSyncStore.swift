@@ -3,7 +3,6 @@ import SwiftData
 
 @MainActor
 enum SourceSyncStore {
-    static let keep = 20
     static let who = "Abgleich"
 
     static func folder(for dataset: StashDataset, in root: URL) -> URL { StashSpace.sync(for: dataset, in: root) }
@@ -16,17 +15,10 @@ enum SourceSyncStore {
         return stand
     }
 
-    @discardableResult
-    static func save(_ stand: SyncStand, in folder: URL) -> Bool {
-        let url = folder.appendingPathComponent("stand.json")
-        guard BackupStore.protect(url, intact: { data in
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            return (try? decoder.decode(SyncStand.self, from: data)) != nil
-        }) else { return false }
-        guard let data = try? encoder().encode(stand) else { return false }
+    static func save(_ stand: SyncStand, in folder: URL) {
+        guard let data = try? encoder().encode(stand) else { return }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return (try? data.write(to: url, options: .atomic)) != nil
+        try? data.write(to: folder.appendingPathComponent("stand.json"), options: .atomic)
     }
 
     static func snapshots(in folder: URL) -> [URL] {
@@ -36,16 +28,12 @@ enum SourceSyncStore {
     }
 
     static func apply(_ plan: SyncPlan, choices: SyncChoices, link: DatasetLink, images: URL, attachments: URL,
-                      folder: URL, files: [String: URL], fresh: Set<String> = [], context: ModelContext, at: Date = Date()) -> SyncReceipt? {
+                      folder: URL, files: [String: URL], context: ModelContext, at: Date = Date()) -> SyncReceipt? {
         let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
-        func held(_ position: Int, _ key: String) -> Item? {
-            guard let item = byPosition[position], !key.isEmpty, item.sourceKey == key else { return nil }
-            return item
-        }
-        let grouped = Dictionary(grouping: plan.changes.filter { held($0.position, $0.key) != nil }, by: \.position)
-        let gone = choices.archiveGone ? plan.gone.compactMap { held($0.position, $0.key) }.filter { $0.status != .archived } : []
-        let back = plan.back.compactMap { held($0.position, $0.key) }
+        let grouped = Dictionary(grouping: plan.changes, by: \.position)
+        let gone = choices.archiveGone ? plan.gone.compactMap { byPosition[$0.position] } : []
+        let back = plan.back.compactMap { byPosition[$0.position] }
         if !plan.renamed.isEmpty {
             for item in items {
                 guard let origin = OriginEngine.decode(item.originJSON), origin.src == link.source else { continue }
@@ -54,15 +42,8 @@ enum SourceSyncStore {
         }
         let touched = Set(grouped.keys).union(gone.map(\.position)).union(back.map(\.position)).sorted().compactMap { byPosition[$0] }
         var snapshot = SyncSnapshot(at: at, link: SyncSnapshot.Place(space: link.space, table: link.table), created: [],
-                                    before: touched.map(state), summary: plan.summary)
-        let name = stampName(at, in: folder)
-        let file = folder.appendingPathComponent(name)
-        guard write(snapshot, to: file) else {
-            context.rollback()
-            return nil
-        }
+                                    before: touched.map(state), summary: plan.summary, after: [], attached: [])
         let rows = attachmentRows(context)
-        let existing = Set((try? FileManager.default.contentsOfDirectory(atPath: attachments.path)) ?? [])
         let documents = Dictionary(files.values.filter { !isImage($0) }.map { ($0.lastPathComponent.lowercased(), $0) },
                                    uniquingKeysWith: { first, _ in first })
         let stamp = OriginStamp(src: link.source, at: at)
@@ -112,7 +93,6 @@ enum SourceSyncStore {
             guard let result = SourceImportStore.write(inventory, table: ordered, mapping: plan.mapping, into: context,
                                                        images: images, attachments: attachments, origin: stamp) else {
                 context.rollback()
-                rename(file)
                 return nil
             }
             snapshot.created = result.positions
@@ -127,26 +107,24 @@ enum SourceSyncStore {
             .sorted { $0.position < $1.position }.map(state)
         let known = Set(rows.map { Mark(pos: $0.itemPosition, file: $0.filename) })
         snapshot.attached = attachmentRows(context).filter { !known.contains(Mark(pos: $0.itemPosition, file: $0.filename)) }
-            .map { SyncSnapshot.Attached(pos: $0.itemPosition, file: $0.filename, fresh: fresh.contains($0.filename) || !existing.contains($0.filename)) }
-        write(snapshot, to: file)
+            .map { SyncSnapshot.Attached(pos: $0.itemPosition, file: $0.filename) }
         guard context.saveLogged("sync.apply") else {
             context.rollback()
-            rename(file)
             return nil
         }
-        prune(folder)
+        let file = folder.appendingPathComponent(stampName(at))
+        write(snapshot, to: file)
         return SyncReceipt(file: file, summary: snapshot.summary, at: at)
     }
 
-    static func undo(_ file: URL, attachments: URL? = nil, context: ModelContext) -> SyncUndo? {
+    static func undo(_ file: URL, context: ModelContext) -> SyncUndo? {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let data = try? Data(contentsOf: file), let snapshot = try? decoder.decode(SyncSnapshot.self, from: data) else { return nil }
-        guard snapshot.after != nil else { return SyncUndo(kept: [], outdated: true) }
         let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
-        let after = Dictionary((snapshot.after ?? []).map { ($0.pos, $0) }, uniquingKeysWith: { first, _ in first })
-        let attached = snapshot.attached ?? []
+        let after = Dictionary(snapshot.after.map { ($0.pos, $0) }, uniquingKeysWith: { first, _ in first })
+        let attached = snapshot.attached
         let created = Set(snapshot.created)
         let rows = attachmentRows(context)
         var dropped: [Attachment] = []
@@ -186,18 +164,10 @@ enum SourceSyncStore {
             let made = Set(attached.filter { $0.pos == entry.pos }.map(\.file))
             dropped += rows.filter { $0.itemPosition == entry.pos && made.contains($0.filename) }
         }
-        let removed = Set(dropped.map(\.persistentModelID))
         for row in dropped { context.delete(row) }
         guard context.saveLogged("sync.undo") else {
             context.rollback()
             return nil
-        }
-        if let attachments {
-            let used = Set(rows.filter { !removed.contains($0.persistentModelID) }.map(\.filename))
-            let freed = Set(dropped.map(\.filename))
-            for record in attached where record.fresh && freed.contains(record.file) && !used.contains(record.file) {
-                try? FileManager.default.removeItem(at: attachments.appendingPathComponent(record.file))
-            }
         }
         rename(file)
         return SyncUndo(kept: kept.sorted())
@@ -312,45 +282,22 @@ enum SourceSyncStore {
         return encoder
     }
 
-    @discardableResult
-    private static func write(_ snapshot: SyncSnapshot, to file: URL) -> Bool {
-        guard let data = try? encoder().encode(snapshot) else { return false }
-        do {
-            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try data.write(to: file, options: .atomic)
-            return true
-        } catch {
-            return false
-        }
+    private static func write(_ snapshot: SyncSnapshot, to file: URL) {
+        guard let data = try? encoder().encode(snapshot) else { return }
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: file, options: .atomic)
     }
 
-    private static func stampName(_ date: Date, in folder: URL) -> String {
+    private static func stampName(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "UTC")
         formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
-        let stem = formatter.string(from: date)
-        var name = stem + ".json"
-        var number = 2
-        while FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path) {
-            name = stem + "-\(number).json"
-            number += 1
-        }
-        return name
+        return formatter.string(from: date) + ".json"
     }
 
     private static func rename(_ file: URL) {
         let named = file.deletingLastPathComponent().appendingPathComponent(file.deletingPathExtension().lastPathComponent + "-zurueck.json")
         try? FileManager.default.moveItem(at: file, to: named)
-    }
-
-    private static func prune(_ folder: URL) {
-        let all = snapshots(in: folder)
-        guard all.count > keep else { return }
-        let aside = folder.appendingPathComponent("Aeltere", isDirectory: true)
-        try? FileManager.default.createDirectory(at: aside, withIntermediateDirectories: true)
-        for file in all.prefix(all.count - keep) {
-            try? FileManager.default.moveItem(at: file, to: aside.appendingPathComponent(file.lastPathComponent))
-        }
     }
 }

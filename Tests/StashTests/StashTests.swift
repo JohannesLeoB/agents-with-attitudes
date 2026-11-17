@@ -85,36 +85,6 @@ final class StashTests: XCTestCase {
         XCTAssertTrue(space.isDIY)
     }
 
-    func testABrokenEntryKeepsTheOthersAndTheFileIsBackedUpBeforeTheNextWrite() throws {
-        let store = temporaryStore()
-        let text = #"[{"id":"main","name":"Werkstatt","mark":"WS","store":"anders.store"},{"id":"a1","name":"Muster","mark":"M","store":"Datensatz-a1.store"},{"id":"b2","name":"Kaputt"},7]"#
-        try Data(text.utf8).write(to: store.url)
-        let loaded = store.load()
-        XCTAssertEqual(loaded.map(\.id), ["main", "a1"])
-        XCTAssertEqual(loaded.first?.name, "Werkstatt")
-        XCTAssertEqual(loaded.first?.mark, "WS")
-        XCTAssertEqual(loaded.first?.store, StashDataset.first.store)
-        store.save(loaded)
-        let folder = store.url.deletingLastPathComponent()
-        let aside = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("datasets.json.kaputt-") }
-        XCTAssertEqual(aside.count, 1)
-        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(aside[0])), Data(text.utf8))
-        XCTAssertEqual(store.load(), loaded)
-        store.save(loaded)
-        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("datasets.json.kaputt-") }.count, 1)
-    }
-
-    func testAnUnreadableFileIsBackedUpAndNeverSilentlyReplaced() throws {
-        let store = temporaryStore()
-        try Data("{ kaputt".utf8).write(to: store.url)
-        XCTAssertEqual(store.load(), [StashDataset.first])
-        store.save([StashDataset.first])
-        let folder = store.url.deletingLastPathComponent()
-        let aside = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("datasets.json.kaputt-") }
-        XCTAssertEqual(aside.count, 1)
-        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(aside[0])), Data("{ kaputt".utf8))
-    }
-
     func testReviewCountsOnlyUnsecuredQuantitiesAndLowConfidence() {
         let imported = Item(position: 1)
         imported.clearDefaults()
@@ -142,8 +112,6 @@ final class StashTests: XCTestCase {
         XCTAssertFalse(DatasetSignal().alert)
         let text = try String(contentsOf: store.url, encoding: .utf8)
         XCTAssertFalse(text.contains("alert"))
-        try Data(#"{"main":{"review":2},"x":"kaputt"}"#.utf8).write(to: store.url)
-        XCTAssertEqual(store.load(), ["main": DatasetSignal(review: 2)])
     }
 
     @MainActor
@@ -798,8 +766,7 @@ final class StashTests: XCTestCase {
         XCTAssertTrue(plan.conflicts.isEmpty, "\(plan.conflicts)")
         let receipt = try XCTUnwrap(SourceSyncStore.apply(plan, choices: SyncChoices(), link: link, images: folder.appendingPathComponent("Images"),
                                                           attachments: attachments, folder: folder.appendingPathComponent("Abgleich"),
-                                                          files: [paper.lastPathComponent: paper], fresh: [paper.lastPathComponent],
-                                                          context: context))
+                                                          files: [paper.lastPathComponent: paper], context: context))
         let screw = try item("rec1", in: context)
         XCTAssertEqual(screw.electricalParameters, "6V\n")
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Attachment>()), 1)
@@ -813,7 +780,7 @@ final class StashTests: XCTestCase {
         own.name = "Eigenes Teil"
         context.insert(own)
         try context.save()
-        let undone = try XCTUnwrap(SourceSyncStore.undo(receipt.file, attachments: attachments, context: context))
+        let undone = try XCTUnwrap(SourceSyncStore.undo(receipt.file, context: context))
         XCTAssertEqual(undone.kept, [try item("rec2", in: context).position, reused].sorted())
         XCTAssertEqual(screw.quantity, 10)
         XCTAssertEqual(screw.electricalParameters, "5V\n")
@@ -822,11 +789,10 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(try item("rec2", in: context).quantity, 4)
         XCTAssertEqual(try context.fetch(FetchDescriptor<Item>()).first { $0.position == reused }?.name, "Eigenes Teil")
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Attachment>()), 0)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: attachments.appendingPathComponent(paper.lastPathComponent).path))
     }
 
     @MainActor
-    func testUndoKeepsSyncedItemsTheUserTiedToAProjectOrGaveATargetAndLeavesAnOlderSnapshotAlone() async throws {
+    func testUndoKeepsSyncedItemsTheUserTiedToAProjectOrGaveATarget() async throws {
         let container = try memoryContainer()
         let context = container.mainContext
         let folder = try scratchFolder()
@@ -856,103 +822,6 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(undone.kept, [planned, targeted.position, part].sorted())
         XCTAssertEqual(Set(try context.fetch(FetchDescriptor<Item>()).map(\.sourceKey)), ["rec1", "rec2", "rec3", "rec5"])
         XCTAssertEqual(try item("rec3", in: context).targetQuantity, 50)
-        let older = try await apply()
-        _ = try item("rec4", in: context)
-        var json = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: older.file)) as? [String: Any])
-        json["after"] = nil
-        json["attached"] = nil
-        try JSONSerialization.data(withJSONObject: json).write(to: older.file)
-        XCTAssertEqual(SourceSyncStore.undo(older.file, context: context)?.outdated, true)
-        _ = try item("rec4", in: context)
-        XCTAssertEqual(SourceSyncStore.snapshots(in: folder.appendingPathComponent("Abgleich")).last?.lastPathComponent, older.file.lastPathComponent)
-    }
-
-    @MainActor
-    func testUndoTakesBackADownloadedDatasheetAndWaitsWhileAPullRuns() async throws {
-        let folder = try scratchFolder()
-        let suite = "alfa.test." + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let space = StashSpace.area(id: "stash-55667788", title: "Lager", mark: "L", in: folder)
-        let shelf = try StashShelf(space: space, defaults: defaults)
-        let link = DatasetLink(kind: "fake", inlet: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
-        let keys = ["Name": "fldA", "Datei": "fldB"]
-        let first = sheet(["Name", "Datei"], keys: keys, rows: [("rec1", ["Schraube", ""])])
-        let inventory = SourceInventory(name: "Lagerliste", tables: [first])
-        _ = try XCTUnwrap(shelf.create(from: inventory, table: first, mapping: StashShelf.suggest(first, in: inventory, packs: []),
-                                       name: "Lagerliste", link: link))
-        let dataset = try XCTUnwrap(shelf.datasets.last)
-        let file = SourceFile(id: "att9", name: "at_att9_blatt.pdf", remote: try XCTUnwrap(URL(string: "https://example.org/blatt.pdf")),
-                              type: "application/pdf")
-        let second = sheet(["Name", "Datei"], keys: keys, rows: [("rec1", ["Schraube", ""]), ("rec2", ["Mutter", file.name])])
-        var port = FakePort(pull: SourcePull(table: second, files: [file.name: file], complete: true))
-        let quick = port
-        shelf.sourcePorts = { [quick] }
-        await shelf.pull(dataset.id)
-        XCTAssertTrue(shelf.apply(dataset.id))
-        let context = try shelf.host(for: dataset.id).context
-        let paper = shelf.folders(for: dataset).attachments.appendingPathComponent(file.name)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: paper.path))
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Attachment>()), 1)
-        XCTAssertTrue(shelf.undo(dataset.id))
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Item>()), 1)
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Attachment>()), 0)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: paper.path))
-        await shelf.pull(dataset.id)
-        XCTAssertTrue(shelf.apply(dataset.id))
-        port.pause = .seconds(30)
-        let slow = port
-        shelf.sourcePorts = { [slow] }
-        let running = Task { await shelf.pull(dataset.id) }
-        while shelf.status[dataset.id]?.isPulling != true { await Task.yield() }
-        XCTAssertFalse(shelf.undo(dataset.id))
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Item>()), 2)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: paper.path))
-        running.cancel()
-        await running.value
-        XCTAssertTrue(shelf.undo(dataset.id))
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Item>()), 1)
-    }
-
-    @MainActor
-    func testADatasheetFromAFailedPullStaysFreshSoUndoTakesItBack() async throws {
-        let folder = try scratchFolder()
-        let suite = "alfa.test." + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let shelf = try StashShelf(space: .area(id: "stash-44556677", title: "Lager", mark: "L", in: folder), defaults: defaults)
-        let link = DatasetLink(kind: "fake", inlet: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
-        let keys = ["Name": "fldA", "Datei": "fldB"]
-        let first = sheet(["Name", "Datei"], keys: keys, rows: [("rec1", ["Schraube", ""])])
-        let inventory = SourceInventory(name: "Lagerliste", tables: [first])
-        _ = try XCTUnwrap(shelf.create(from: inventory, table: first, mapping: StashShelf.suggest(first, in: inventory, packs: []),
-                                       name: "Lagerliste", link: link))
-        let dataset = try XCTUnwrap(shelf.datasets.last)
-        let papers = try ["x", "y"].map {
-            SourceFile(id: "att" + $0, name: "at_att\($0)_blatt.pdf", remote: try XCTUnwrap(URL(string: "https://example.org/\($0).pdf")),
-                       type: "application/pdf")
-        }
-        let second = sheet(["Name", "Datei"], keys: keys, rows: [("rec1", ["Schraube", ""]), ("rec2", ["Mutter", papers.map(\.name).joined(separator: "|")])])
-        let pull = SourcePull(table: second, files: Dictionary(uniqueKeysWithValues: papers.map { ($0.name, $0) }), complete: true)
-        var failing = FakePort(pull: pull)
-        failing.lost = [papers[1].name]
-        shelf.sourcePorts = { [failing] }
-        await shelf.pull(dataset.id)
-        guard case .failed = shelf.status[dataset.id] else { return XCTFail("\(String(describing: shelf.status[dataset.id]))") }
-        XCTAssertNil(shelf.plan(of: dataset.id))
-        let attachments = shelf.folders(for: dataset).attachments
-        let early = attachments.appendingPathComponent(papers[0].name)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: early.path))
-        shelf.sourcePorts = { [FakePort(pull: pull)] }
-        await shelf.pull(dataset.id)
-        XCTAssertEqual(shelf.prepared[dataset.id]?.fresh, Set(papers.map(\.name)))
-        XCTAssertTrue(shelf.apply(dataset.id))
-        let context = try shelf.host(for: dataset.id).context
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Attachment>()), 2)
-        XCTAssertTrue(shelf.undo(dataset.id))
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Attachment>()), 0)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: early.path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: attachments.appendingPathComponent(papers[1].name).path))
     }
 
     @MainActor
@@ -996,8 +865,6 @@ final class StashTests: XCTestCase {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         XCTAssertEqual(try decoder.decode(SyncSnapshot.self, from: Data(contentsOf: receipt)).summary.unloaded, [photos[1].name])
-        let legacy = try decoder.decode(SyncSummary.self, from: Data(#"{"added":1}"#.utf8))
-        XCTAssertEqual(legacy, SyncSummary(added: 1))
         await shelf.pull(dataset.id)
         XCTAssertNil(shelf.plan(of: dataset.id))
         guard case .idle = shelf.status[dataset.id] else { return XCTFail("\(String(describing: shelf.status[dataset.id]))") }
@@ -1037,7 +904,6 @@ final class StashTests: XCTestCase {
                                                items: try context.fetch(FetchDescriptor<Item>()))
         XCTAssertEqual(fourth.back.map(\.key), ["rec3"])
         XCTAssertTrue(fourth.added.isEmpty)
-        XCTAssertFalse(fourth.isSafe)
         XCTAssertEqual(try apply(fourth, SyncChoices()).summary, SyncSummary(back: 1))
         XCTAssertEqual(try item("rec3", in: context).status, .active)
         let fifth = await SyncPlanEngine.plan(SourcePull(table: returned, complete: true), mapping: fourth.mapping,
@@ -1135,7 +1001,7 @@ final class StashTests: XCTestCase {
     }
 
     @MainActor
-    func testClocksRunOnlyWithPortsAndStopOnRequestAndOnRemove() throws {
+    func testClocksStopOnRequestAndOnRemove() throws {
         let folder = try scratchFolder()
         let suite = "alfa.test." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -1144,8 +1010,6 @@ final class StashTests: XCTestCase {
         let made = try XCTUnwrap(shelf.create(name: "Lagerliste"))
         shelf.setLink(made.id, DatasetLink(kind: "fake", inlet: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste",
                                            cadence: 900))
-        XCTAssertEqual(shelf.ticking, [])
-        shelf.sourcePorts = { [] }
         XCTAssertEqual(shelf.ticking, [made.id])
         shelf.stopClocks()
         XCTAssertEqual(shelf.ticking, [])
@@ -1159,7 +1023,7 @@ final class StashTests: XCTestCase {
     }
 
     @MainActor
-    func testAStoreIsCopiedOnceBeforeItFirstOpensWithTheSourceAttributes() throws {
+    func testAStoreFromBeforeTheSourceAttributesOpensWithThem() throws {
         let root = try scratchFolder()
         let dataset = StashDataset(id: "a1", name: "Alt", mark: "A", store: "Datensatz-a1.store")
         let url = root.appendingPathComponent(dataset.store)
@@ -1177,14 +1041,6 @@ final class StashTests: XCTestCase {
         XCTAssertEqual(items.map(\.name), ["Alt 7"])
         XCTAssertEqual(items.map(\.sourceKey), [""])
         XCTAssertTrue(try columns(of: url).contains("ZSOURCEKEY"))
-        let safe = BackupStore.folder(in: root)
-        let copies = try FileManager.default.contentsOfDirectory(atPath: safe.path).filter { $0.hasPrefix(dataset.store + "-") }
-        XCTAssertEqual(copies.count, 1)
-        let copy = safe.appendingPathComponent(copies[0]).appendingPathComponent(dataset.store)
-        XCTAssertFalse(try columns(of: copy).contains("ZSOURCEKEY"))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: BackupStore.marker(for: url, in: root).path))
-        try BackupStore.secure(store: url, in: root, at: Date().addingTimeInterval(60))
-        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: safe.path).filter { $0.hasPrefix(dataset.store + "-") }.count, 1)
     }
 
     private func columns(of store: URL) throws -> [String] {
@@ -1667,6 +1523,8 @@ final class PackTests: XCTestCase {
         let columns = ["Name", "Foto"]
         let table = SourceTable(name: "Lagerliste", columns: columns, rows: [["Name": "Breadboard", "Foto": "pos_3.png"]], keys: ["rec1"],
                                 columnKeys: ["Name": "fldA", "Foto": "fldB"], hints: ["Foto": .image])
+        SourceImportStore.saveProfile(StashShelf.suggest(table, in: SourceInventory(name: "Lagerliste", tables: [table]), packs: []),
+                                      dataset: made, root: space.root)
         shelf.sourcePorts = { [FakePort(pull: SourcePull(table: table, files: [:], complete: true))] }
         await shelf.pull(made.id)
         XCTAssertTrue(shelf.apply(made.id))
