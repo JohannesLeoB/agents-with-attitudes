@@ -29,4 +29,10 @@ public struct DatasetFile: Codable, Equatable, Sendable {
     public var rows: Int { tables.values.reduce(0) { $0 + $1.count } }
 
     public func rows(of table: DatasetTable) -> [[String: String]] { tables[table.rawValue] ?? [] }
+
+    public func encoded() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        return try encoder.encode(self)
+    }
 }

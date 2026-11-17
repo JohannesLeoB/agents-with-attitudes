@@ -63,10 +63,8 @@ public enum FolderSourceStore {
     }
 
     public static func write(_ file: DatasetFile, to folder: URL) throws {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try encoder.encode(file).write(to: folder.appendingPathComponent(DatasetFile.name), options: .atomic)
+        try file.encoded().write(to: folder.appendingPathComponent(DatasetFile.name), options: .atomic)
     }
 
     @discardableResult
