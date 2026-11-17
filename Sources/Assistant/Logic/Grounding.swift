@@ -63,6 +63,7 @@ enum Grounding {
         intro += say("assistant.prompt.style")
         fixed.append(intro)
         changing.append(say("assistant.prompt.today", dateString(input.now)))
+        if let brief = input.brief, !brief.focus.isEmpty { changing.append(text.text(brief.focus, brief.details)) }
         fixed.append(say("assistant.prompt.history"))
         if let summary = input.conversationSummary,
            summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {

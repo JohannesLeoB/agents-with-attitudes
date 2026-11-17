@@ -3958,6 +3958,22 @@
         }
       }
     },
+    "assistant.focus.draws" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Draws offen: Projekt {1}, Variante {2}, Stufe {3}, Editor {4}, Zone {5} von {6}, gewählter Korpus {7} (Position, Breite, Typ, Kürzel)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Draws: project {1}, variant {2}, stage {3}, editor {4}, zone {5} of {6}, selected cabinet {7} (position, width, type, code)."
+          }
+        }
+      }
+    },
     "assistant.folder.badRole" : {
       "localizations" : {
         "de" : {
@@ -6146,6 +6162,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The receipt register is still empty."
+          }
+        }
+      }
+    },
+    "assistant.role.draws" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Nutzer arbeitet gerade im Bereich Draws: Entwürfe aus Korpussen in Zonen und Varianten, gesetzt im Konfigurator und gezeichnet auf dem Planblatt. Du liest und änderst Konfigurator und Plan mit den Werkzeugen von Draws; jede Änderung nimmt der Nutzer mit ⌘Z zurück. Hängt er ein Foto, ein PDF oder eine Skizze an und sagt nichts anderes, baust du daraus die Korpusse im Konfigurator. "
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The user is working in the Draws area: designs made of cabinets in zones and variants, set in the configurator and drawn on the plan sheet. You read and change configurator and plan with the Draws tools; the user undoes each change with ⌘Z. If they attach a photo, a PDF or a sketch and say nothing else, you build the cabinets from it in the configurator. "
           }
         }
       }

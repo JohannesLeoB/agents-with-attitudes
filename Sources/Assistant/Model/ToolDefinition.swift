@@ -193,6 +193,7 @@ public enum ToolKit: String, CaseIterable, Sendable, Equatable {
     case time
     case estimate
     case stock
+    case draws
     case workbench
 }
 

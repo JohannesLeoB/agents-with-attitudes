@@ -1,3 +1,4 @@
+import Assistant
 import Chrome
 import Core
 import Design
@@ -16,6 +17,24 @@ struct DrawsPane: Pane {
     let drag: DrawsDrag
 
     var toast: AnyView? { AnyView(DrawsToast(draws: draws, drag: drag)) }
+
+    var brief: AreaBrief? {
+        let zones = draws.zones
+        let zone = zones.indices.contains(draws.selectedZone) ? zones[draws.selectedZone] : nil
+        let segments = draws.segments
+        let index = draws.selectedSegment
+        let cabinet = segments.indices.contains(index)
+            ? [String(index + 1), String(segments[index].width), draws.cabinet(at: index)?.kind.rawValue ?? "", segments[index].code]
+                .filter { !$0.isEmpty }.joined(separator: " ")
+            : Self.dash
+        let zoneName = zone.map { $0.name.isEmpty ? String(draws.selectedZone + 1) : $0.name } ?? Self.dash
+        return AreaBrief(role: "assistant.role.draws", name: draws.project?.title ?? "", kits: [.notes, .files, .projects, .workbench, .draws],
+                         focus: "assistant.focus.draws",
+                         details: [draws.project?.title ?? Self.dash, draws.current?.letter ?? Self.dash, draws.stage.rawValue, draws.editor.rawValue,
+                                   zoneName, String(zones.count), cabinet])
+    }
+
+    private static let dash = "\u{2013}"
 
     func floating() -> AnyView? {
         AnyView(DrawsGhost(draws: draws, drag: drag))
