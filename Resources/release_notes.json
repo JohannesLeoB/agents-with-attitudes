@@ -1,5 +1,41 @@
 [
  {
+  "build": 1043,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Konfigurator mit Zonen und Fächern",
+    "text": "Zonen anlegen, Segmente tippen, Breite über Schnellwerte, Fächer je Segment, Material je Teil (Sockel „analog zu Front“). Raum-Quelle: Kundenfoto als Unterlage, freie Maße oder kein Raum.",
+    "where": "Draws › Konfigurator"
+   },
+   {
+    "title": "Plan auf A3",
+    "text": "Ansicht je Zone mit Maßketten, rechts Geräte, Zubehör und Materialien, unten der Plankopf mit dem Stempel der Stufe. Passt der Plan auf kein Blatt, steht das dort, statt abgeschnitten zu drucken.",
+    "where": "Draws › Plan"
+   },
+   {
+    "title": "Kompilieren",
+    "text": "„Plansatz als PDF“ legt das Blatt im Projektordner ab. „Anfrage Tischler als Mail-Entwurf“ öffnet in Mail einen Entwurf mit genau dieser Datei im Anhang. Text und Preisband rechnen aus denselben Zonen.",
+    "where": "Draws, Kopf"
+   },
+   {
+    "title": "Airtable sagt, was fehlt",
+    "text": "Statt eines Schlüssels steht „Airtable“ im Titel. Fehlt die Verbindung oder die Basis, sagt das Blatt das und führt zu den Verbindungen. Beim Einlesen steht unter dem Kreis, wie weit es ist.",
+    "where": "Einstellungen › Bereiche, Stash"
+   },
+   {
+    "title": "Eine Wurzel für Projekte",
+    "text": "Dateiordner zeigt den Ordner, aus dem Projekte wirklich liest. Das Ordnerschema gilt sofort, Akte und Karte zeigen dasselbe; der Ordnerbaum steht in der Akte nur noch einmal.",
+    "where": "Projekte, Einstellungen › Dateiordner"
+   },
+   {
+    "title": "Ich wie Firma",
+    "text": "Identität und Darstellung sind zwei Zeilen wie unter Firma. „Fremde Inhalte“ ohne Schalter ist weg.",
+    "where": "Einstellungen › Ich"
+   }
+  ]
+ },
+ {
   "build": 1042,
   "date": "2026-11-17",
   "items": [
