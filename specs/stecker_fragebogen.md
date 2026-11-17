@@ -16,12 +16,12 @@ Jeder neue Stecker und jedes neue Pack beginnt mit denselben Fragen an den, der 
 - Stolpersteine: was oft schiefgeht.
 - Kassette: ob sie als Kassette ausgeben kann; das Format liegt der Frage bei ([kassette.md](kassette.md)).
 - Antworten sind Material, kein Beleg.
-- Sie werden im Probe-Bau gegen die echte Verbindung ausprobiert, nicht gegen einen Schiedsrichter.
+- Sie werden im Bau gegen die echte Verbindung ausprobiert, nicht gegen einen Schiedsrichter.
 
 ## Fertig wenn
 
 - Der Fragebogen steht als feste Vorlage, die für jeden Anbieter gleich ist.
-- Zu einem Stecker liegen die Antworten vor und sind im Probe-Bau gegen die echte Verbindung geprüft.
+- Zu einem Stecker liegen die Antworten vor und sind im Bau gegen die echte Verbindung geprüft.
 - Aus den Antworten entsteht ein Quellprofil oder ein Pack.
 
 ## Nicht

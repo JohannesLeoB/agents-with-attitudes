@@ -16,7 +16,7 @@ public enum ContainerMoveStore {
 
     @discardableResult
     public static func run() -> ContainerMoveReport {
-        guard !sandboxed, !AppIdentity.isProbe, let bundleID = Bundle.main.bundleIdentifier else { return ContainerMoveReport() }
+        guard !sandboxed, let bundleID = Bundle.main.bundleIdentifier else { return ContainerMoveReport() }
         return run(bundleID: bundleID, home: FileManager.default.homeDirectoryForCurrentUser, defaults: .standard)
     }
 

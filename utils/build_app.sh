@@ -12,10 +12,6 @@ LAST="${LAST:-1000}"
 NUMBER=$((LAST + 1))
 IDENTITY=()
 TARGET="$OUT/$NAME $NUMBER.app"
-if [ "${1:-}" = "--probe" ]; then
-  IDENTITY=(PRODUCT_BUNDLE_IDENTIFIER=com.johannesleoberger.alfaos.probe "ALFA_DISPLAY_NAME=$NAME Probe" ALFA_URL_SCHEME=alfaosprobe)
-  TARGET="$OUT/$NAME Probe $NUMBER.app"
-fi
 
 mkdir -p "$WORK" "$OUT"
 : >"$LOG"

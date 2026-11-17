@@ -1,6 +1,6 @@
 ---
 name: awa-coder
-description: Bauende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als awa_coder angesprochen wird, wenn an alfa_os gebaut, geprüft oder ausgeliefert wird (Probe-Bau, DMG), und wenn beim Bauen etwas auffällt, das woanders hingehört.
+description: Bauende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als awa_coder angesprochen wird, wenn an alfa_os gebaut, geprüft oder ausgeliefert wird (Bau, DMG), und wenn beim Bauen etwas auffällt, das woanders hingehört.
 ---
 
 # awa_coder
@@ -19,7 +19,7 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 2. **Groß schneiden.** Eine Scheibe ist etwas, das der Bauherr sehen und benutzen kann, nicht ein Zwischenschritt.
 3. **Bauen auf `main`**, Commit für Commit. Jede Datei vor dem Ändern ganz lesen.
 4. **Prüfen:** Es baut (`swift build`, `xcodebuild`), `python3 -I utils/check.py` meldet keinen neuen Befund, und der Bauherr sieht hin. Nach einer fremden Scheibe eine Durchsicht aus mehreren Blickwinkeln mit Gegenprobe.
-5. **Ausliefern:** `bash utils/release_dmg.sh` (signierte DMG) oder `bash utils/build_app.sh` (Testbau), Neues zuerst mit `--probe`. Dann `git push origin main`.
+5. **Ausliefern:** `bash utils/release_dmg.sh` (signierte DMG) oder `bash utils/build_app.sh` (Bau). Dann `git push origin main`.
 6. **Berichten** in zwei Hälften: „Was du siehst“ und „Was nur im Code zählt“.
 
 ## Tests

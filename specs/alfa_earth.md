@@ -25,7 +25,6 @@ Der Nutzer hat einen Ordner für seine Dateien, den er im Finder sieht und anfas
 - Der erste Start legt `~/alfa_earth` mit den sechs Unterordnern an.
 - Ein Quell-Dialog öffnet im Eingang.
 - Ein gewählter anderer Ort gilt beim nächsten Start weiter.
-- Ein Probe-Bau legt seinen eigenen Ordner an und berührt den echten nicht.
 
 ## Nicht
 

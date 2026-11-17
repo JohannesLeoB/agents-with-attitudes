@@ -11,7 +11,7 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - Ein Pack ist ein Ordner. Pflicht ist `pack.json`; was sie nennt, liegt daneben: `wissen.md`, die Anleitung für fremde KIs, die Vehikel.
 - `pack.json` ist für die App: Name, Version, Anzeige, Felder, Rollen, Regeln für „Prüfen“, gebrauchte Fähigkeiten, für welche Bauart, Auftrag, Vehikel.
 - `wissen.md` ist für den Assistenten: Ablauf, Ton, Beispiele, Grenzen, in Sätzen.
-- Installiert liegt ein Pack in Application Support unter `alfa_os/packs/<pack>/` (im Probe-Bau `alfa_os Probe/packs/`). Die App liest diese Ordner nur, sie schreibt nie hinein. Es reist in Kassetten mit ([kassette.md](kassette.md)).
+- Installiert liegt ein Pack in Application Support unter `alfa_os/packs/<pack>/`. Die App liest diese Ordner nur, sie schreibt nie hinein. Es reist in Kassetten mit ([kassette.md](kassette.md)).
 - Kennung eines Packs ist `name` aus `pack.json`, sonst der Ordnername; dieselbe Kennung trägt das Quellprofil des Packs. Angezeigt wird `anzeige`.
 - Ein Pack wird je Datensatz eingeschaltet. Die Liste steht am Datensatz im Feld `packs` der Datei `datasets.json`; fehlt das Feld, ist kein Pack an. Der erste Datensatz behält seine Packs wie jedes andere Feld.
 - Liest ein Import eine Quelle, deren Zuordnung ein installiertes Pack nennt (Groß- und Kleinschreibung egal), wird dieses Pack im neuen Datensatz eingeschaltet, und die Meldung sagt es. Ein Pack, das während des Laufs dazukam, zählt dabei schon. Ein Beipackzettel ohne installiertes Pack schaltet nichts ein.

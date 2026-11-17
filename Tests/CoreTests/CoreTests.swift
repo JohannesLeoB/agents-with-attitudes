@@ -20,13 +20,6 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(Log.subsystem, AppIdentity.bundleID)
     }
 
-    func testAProbeBuildKeepsItsOwnIdentityAndOthersFallBack() {
-        XCTAssertEqual(AppIdentity.identity("com.johannesleoberger.alfaos.probe"), "com.johannesleoberger.alfaos.probe")
-        XCTAssertEqual(AppIdentity.identity("com.johannesleoberger.alfaos"), "com.johannesleoberger.alfaos")
-        XCTAssertEqual(AppIdentity.identity("com.apple.dt.xctest.tool"), "com.johannesleoberger.alfaos")
-        XCTAssertEqual(AppIdentity.identity(nil), "com.johannesleoberger.alfaos")
-    }
-
     func testPlaceholdersAreFilledInOnePassOverTheTemplate() {
         XCTAssertEqual(PlaceholderEngine.fill("{1} / {2}", ["{2}", "b"]), "{2} / b")
         XCTAssertEqual(PlaceholderEngine.fill("{2}{1}{2}", ["a", "{1}"]), "{1}a{1}")

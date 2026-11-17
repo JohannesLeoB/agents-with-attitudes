@@ -21,7 +21,6 @@ alfa_os ist eine Mac-App für Firmen, die mit Mails, Tabellen, Projekten und Ent
 swift test                                  Tests
 python3 -I utils/check.py                   Prüfregeln
 bash utils/build_app.sh                     App nach dist/, Nummer = höchste + 1
-bash utils/build_app.sh --probe             Probe-App mit eigener Kennung und leerem Start
 python3 -I utils/generate_tokens.py         nach Änderungen an Resources/tokens.json
 python3 -I utils/merge_strings.py           nach neuen Texten in Resources/*.localizable.json
 ```
