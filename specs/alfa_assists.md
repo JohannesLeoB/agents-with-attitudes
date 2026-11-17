@@ -34,6 +34,18 @@ Ohne Assistent hätte der Nutzer die Werte im Browser gesucht und Feld für Feld
 - Das Beispiel oben läuft in der App: Der Assistent füllt das Mail-Konto aus, und der Nutzer muss nur noch das Passwort bestätigen und „Anmelden“ drücken.
 - Jedes so gefüllte Feld zeigt auf Wunsch, woher der Wert kommt.
 
+## Kleiner Kollege
+
+Der Assistent arbeitet eine Aufgabe ab wie ein Kollege am Nachbartisch, nach dem Vorbild von Claude Code, nur kleiner.
+
+- Er arbeitet, bis die Aufgabe erledigt ist. Es gibt keine Höchstzahl an Schritten und keine Zeitgrenze. Der Nutzer hält ihn mit dem Knopf im Eingabefeld an; was bis dahin gelesen wurde, bleibt im Gespräch.
+- alfa_earth ist der Dateiordner des Nutzers: Dort liest, schreibt und ändert der Assistent Dateien ohne Rückfrage und ohne Karte. Außerhalb von alfa_earth nicht.
+- Aufgaben mit mehreren Schritten plant er sichtbar. Der Plan gehört zum Gespräch und steht mit Haken rechts unter Belege.
+- Skills sind Anleitungen in alfa_earth unter Assistent/Skills. Er kennt Name und Beschreibung jedes Skills und lädt den Text, wenn einer passt.
+- Was über ein Gespräch hinaus gilt, merkt er sich im Gedächtnis unter Assistent/Gedächtnis, ein Fakt je Datei, mit einem Index. Überholtes vergisst er.
+- Lange Gespräche werden zusammengefasst, nicht abgeschnitten. Kann das Modell das selbst, fasst es zusammen und sucht sich seine Werkzeuge bei Bedarf; ältere Modelle bekommen alle Werkzeuge und eine Zusammenfassung der App.
+- Werkbank, Plan, Skills und Gedächtnis hängen an der Freigabe „alfa_earth“ in den Einstellungen.
+
 ## Kontakt aus Mailsignatur
 
 Wie der Assistent aus einer Mailsignatur einen Kontakt macht, steht in [alfa_mails.md](alfa_mails.md).

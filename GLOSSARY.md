@@ -87,9 +87,13 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Assistent, Claus | – | „Assistent“ | `Assistant` | läuft |
 | Werkzeug des Assistenten | was der Assistent selbst aufrufen kann, englisch Verb und Gegenstand, etwa `list_events`, `propose_stock_change` | Zeile in seinem Verlauf, etwa „Kalender gelesen“ | `ToolPort`, angemeldet in `ToolShelf` | läuft |
 | Rolle und Werkzeugauswahl | was ein Bereich dem Gespräch mitgibt: eine Zeile Rolle und die Werkzeug-Gruppen, die dort gelten; ohne sie gilt der allgemeine Assistent mit allen Werkzeugen | – | `AreaBrief`, `ToolKit`, `Pane.brief` | läuft |
-| Gespräch | eine Unterhaltung mit dem Assistenten, je eine Datei in alfa_earth unter Assistent; anheftbar, gruppiert nach Heute, Gestern und Bereich | „Gespräch“ | `Conversation`, `ConversationStore`, `ChatState` | läuft |
+| Gespräch | eine Unterhaltung mit dem Assistenten, je eine Datei in alfa_earth unter Assistent, mit ihrem Plan; anheftbar, gruppiert nach Heute, Gestern und Bereich. Wird es lang, fasst das Modell Älteres zusammen, statt es abzuschneiden | „Gespräch“ | `Conversation`, `ConversationStore`, `ChatState`; Zusammenfassung `SummaryEngine`, `SummaryStore` | läuft |
 | Für wen | wem ein Gespräch gilt: allgemein, einem Projekt oder einem Datensatz; gibt Rolle und Werkzeugauswahl mit | „Für wen“ | `ConversationAudience`, `AudienceDeck` | läuft |
-| Belege | was der Assistent in einem Gespräch gelesen, vorgeschlagen, benutzt und geschätzt hat, als Stapel rechts | „Belege“ | `Evidence`, `EvidenceEngine`, `EvidenceLane` | läuft |
+| Belege | was der Assistent in einem Gespräch gelesen, vorgeschlagen, benutzt und geschätzt hat, dazu sein Plan, als Stapel rechts | „Belege“ | `Evidence`, `EvidenceEngine`, `EvidenceLane` | läuft |
+| Werkbank | Werkzeuge, die in jedem Bereich gelten: Dateien in alfa_earth lesen, schreiben, ändern, auflisten, durchsuchen, ohne Karte; dazu Plan, Skills und Gedächtnis. Hängt an der Freigabe „alfa_earth“ | Freigabe „alfa_earth“ | `ToolKit.workbench`, `EarthFileStore`; `read_file`, `write_file`, `edit_file`, `list_files`, `grep_files` | läuft |
+| Plan des Assistenten | Schritte, die sich der Assistent für eine Aufgabe in einem Gespräch vornimmt und abhakt | Karte „Plan“ unter Belege | `PlanStep`, `PlanPort`; `create_plan`, `update_plan` | läuft |
+| Skill | Anleitung als md-Datei in alfa_earth unter Assistent/Skills, mit `name` und `description` im Kopf; Name und Beschreibung stehen im Systemtext, den Text lädt der Assistent bei Bedarf | – | `SkillStore`, `load_skill` | läuft |
+| Gedächtnis | was der Assistent über Gespräche hinweg behält: ein Fakt je Datei in alfa_earth unter Assistent/Gedächtnis, Index MEMORY.md im Systemtext | – | `MemoryStore`; `remember`, `forget` | läuft |
 | gesetzte Antwort | Antwort mit Absätzen, Listen und Tabellen; nächste Schritte am Ende als Knöpfe | – | `ProseEngine`, `ProseColumn` | läuft |
 | Blob, Blobmenü | Knopf mit zwei Augen oben links | – | `Blob` (Menü-Zustand) | läuft |
 | umdrehen, Blobassistent | – | – | `Blob` (Assistenten-Zustand), Ansicht `AssistantPanel` | läuft |
@@ -164,3 +168,4 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Phasen | Phasen eines Projekts (Projektformular) und „Phasen“ beim Abgleich mit ClickUp | „Phasen“ nur fürs Projektformular; beim ClickUp-Abgleich ein eigenes Wort, sobald klar ist, ob ClickUp Phasen liefert |
 | alfa_os | App, Bereich, Projektname | App: alfa_os; Bereich: „Hülle“ |
 | Musterseite | Vorlage unter einem Entwurf und die Seite aller Bauteile (`PartsSheet`) | „Musterseite“ nur für die Vorlage; die Seite aller Bauteile heißt Bauteilbogen |
+| Plan | A3-Blatt in Draws und Schrittliste des Assistenten (Karte „Plan“ unter Belege) | offen: eigenes Wort für die Schrittliste des Assistenten, etwa „Vorhaben“ oder „Aufgabenliste“ |
