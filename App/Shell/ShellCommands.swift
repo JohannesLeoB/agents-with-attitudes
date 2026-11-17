@@ -6,6 +6,9 @@ struct ShellCommands: Commands {
     let session: AppSession?
 
     var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            item(titleKey: "shell.menu.releaseNotes", shortcut: nil, enabled: session != nil) { session?.releaseNotes.show() }
+        }
         CommandGroup(replacing: .appSettings) {
             item(titleKey: "shell.menu.settings", shortcut: KeyboardShortcut(",", modifiers: .command), enabled: session != nil) { session?.desk.select("settings") }
         }

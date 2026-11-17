@@ -13,6 +13,12 @@ LAST="${LAST:-1000}"
 NUMBER=$((LAST + 1))
 DMG="$OUT/$NAME $NUMBER.dmg"
 STAGE="$WORK/stage"
+NOTES="$ROOT/Resources/release_notes.json"
+
+python3 -I -c 'import json, sys; sys.exit(0 if any(e["build"] == int(sys.argv[2]) for e in json.load(open(sys.argv[1]))) else 1)' "$NOTES" "$NUMBER" || {
+  echo "Resources/release_notes.json hat keinen Eintrag für Bau $NUMBER. Erst oben eintragen: was der Bauherr sieht und wo." >&2
+  exit 1
+}
 IDENTITY="$(security find-identity -v -p codesigning | awk -v team="($TEAM)" '/Developer ID Application/ && index($0, team) { print $2; exit }')"
 [ -n "$IDENTITY" ] || { echo "Kein Zertifikat „Developer ID Application“ für $TEAM im Schlüsselbund" >&2; exit 1; }
 

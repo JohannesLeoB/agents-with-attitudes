@@ -1,0 +1,18 @@
+[
+ {
+  "build": 1039,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Neu in diesem Bau",
+    "text": "Nach jedem neuen Bau zeigt alfa_os einmal, was sich geändert hat und wo du es findest. Danach liegt die Übersicht im App-Menü und in den Einstellungen unter System.",
+    "where": "alfa_os-Menü › Neu in diesem Bau …"
+   },
+   {
+    "title": "Kein Probe-Bau mehr",
+    "text": "Es gibt nur noch einen Bau, mit den echten Ordnern und dem echten Schlüsselbund.",
+    "where": "Überall"
+   }
+  ]
+ }
+]

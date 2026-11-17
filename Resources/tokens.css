@@ -103,6 +103,8 @@
     --size-accountFanWidth: 220px;
     --size-accountClosedWidth: 260px;
     --size-cardStateTextMaxWidth: 320px;
+    --size-glassSheetWidth: 440px;
+    --size-glassSheetMaxHeight: 560px;
     --size-confirmPillWidth: 96px;
     --size-confirmPillOffset: 3px;
     --size-fieldLabelMinWidth: 96px;
@@ -145,6 +147,7 @@
     --radius-blob: 20px;
     --radius-contextMenu: 16px;
     --radius-card: 20px;
+    --radius-glassSheet: 24px;
     --radius-row: 12px;
     --radius-notice: 8px;
     --radius-field: 4px;
@@ -407,6 +410,7 @@
     --layer-inLane-overview: 2;
     --layer-inLane-toast: 3;
     --layer-switchGlass: 30;
+    --layer-glassSheet: 35;
     --layer-hint: 40;
     --layer-lockScreen: 40;
     --layer-drag: 8;

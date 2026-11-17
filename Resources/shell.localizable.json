@@ -249,6 +249,22 @@
    "de": "Abzug sichern …",
    "en": "Save Snapshot…"
   },
+  "shell.menu.releaseNotes": {
+   "de": "Neu in diesem Bau …",
+   "en": "New in This Build…"
+  },
+  "shell.releaseNotes.mark": {
+   "de": "{1} · Neu in diesem Bau",
+   "en": "{1} · New in this build"
+  },
+  "shell.releaseNotes.title": {
+   "de": "Bau {1} · {2}",
+   "en": "Build {1} · {2}"
+  },
+  "shell.releaseNotes.done": {
+   "de": "Verstanden",
+   "en": "Got it"
+  },
   "app.mail": {
    "de": "Mail",
    "en": "Mail"

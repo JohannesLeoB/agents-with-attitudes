@@ -31,6 +31,8 @@ targets:
         buildPhase: resources
       - path: Resources/apps.json
         buildPhase: resources
+      - path: Resources/release_notes.json
+        buildPhase: resources
       - path: Resources/Fonts/Geist-VariableFont_wght.ttf
         buildPhase: resources
     dependencies:

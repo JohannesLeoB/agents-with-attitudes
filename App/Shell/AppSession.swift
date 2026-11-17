@@ -29,6 +29,7 @@ final class AppSession {
     let lock: LockState
     let shield: WindowShield
     let redo = RedoWatch()
+    let releaseNotes = ReleaseNoteState(store: ReleaseNoteStore())
     @ObservationIgnored private var shelved: Set<Inlet.ID> = []
 
     init(assembly: Assembly, directory: AppDirectory) {
@@ -55,6 +56,7 @@ final class AppSession {
         mountAreas()
         areas.changed = { [weak self] in self?.areasChanged() }
         lock.launch()
+        releaseNotes.launch()
     }
 
     static func live() throws -> AppSession {
