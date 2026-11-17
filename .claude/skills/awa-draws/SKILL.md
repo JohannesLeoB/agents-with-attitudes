@@ -21,7 +21,14 @@ Material fehlt → Bauherrn fragen, wo es liegt. Neues hierher, eine Zeile; Erle
 - Werte nur `Resources/tokens.json`, Bauteile nur `Sources/Chrome`, Mail ist Messlatte. Keine Tests.
 - Hub (Vorlagen-Arten, PDF/SVG-Import) baut awa_coder auf `main`.
 
+## Namen, Werte, Bauteile
+- Namen (Gespräch · App · Code): `GLOSSARY.md`, Abschnitt Kreativbereiche; neue Namen dort zuerst.
+- Werte: `Resources/tokens.json` → `python3 -I utils/generate_tokens.py`. Texte: `Resources/*.localizable.json` → `utils/merge_strings.py`.
+- Musterbauteile aus Mail und Einstellungen wiederverwenden (`Sources/Chrome/Components`): Spalte `LaneHead`, `LaneRail`, `SectionHead`; Wechsel unten links `CardDeck`; Zeilen `RichRow`, `RowsOrTiles`, `FieldRow`; Menü `CommandHead`/`CommandFoot`; Aktionen `FoldingActions`; Zahl `StatTile`. Alle Zustände: Bauteilbogen https://claude.ai/artifact/FNX3jdkMzPoRgmma5pndVj
+- Draws-Teile schon da: `SheetPaper`, `TitleBlock`, `PlanFront`, `DimensionChain`, `SegmentTile`, `StageChip`, `VariantPanel`.
+
 ## Papercuts
+- `BlockNote` liegt in `App/Settings`, nicht in Chrome → vor Nutzung in Draws erst nach `Sources/Chrome` holen (awa_coder).
 - DrawingDudeApp „Packs fehlen“ → Pfad eingebrannt; Verknüpfung `~/Developer/agents_allstars/10_apps/ROOKIES/draws_drawingdude/alfaos/Draws` → INTENSO, Platte dran.
 - Vorlagen um PDF/SVG erweitern → Mail nimmt die erste Vorlage als Mail-Vorlage; erst Arten.
 - Scheibe fertig → `main` hereinholen, awa_coder sagt Bescheid und führt zusammen.
