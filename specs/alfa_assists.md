@@ -34,6 +34,10 @@ Ohne Assistent hätte der Nutzer die Werte im Browser gesucht und Feld für Feld
 - Das Beispiel oben läuft in der App: Der Assistent füllt das Mail-Konto aus, und der Nutzer muss nur noch das Passwort bestätigen und „Anmelden“ drücken.
 - Jedes so gefüllte Feld zeigt auf Wunsch, woher der Wert kommt.
 
+## Kontakt aus Mailsignatur
+
+Steht in einer Mail eine Signatur mit Name, Firma, Adresse, Telefon oder Webseite und gibt es den Absender in keiner Kontaktquelle, legt der Assistent ihn als Kontakt an: aus den Angaben der Signatur, in der Kontaktquelle über ihren Stecker (etwa Google Kontakte). Gibt es ihn schon, ergänzt er nur, was fehlt. Jede Angabe trägt ihre [Herkunft](herkunft.md): aus der Signatur der Mail vom Datum.
+
 ## Offen
 
 - Wort und Code-Name: Zeile im Glossar und Name des Werkzeugs im Assistenten.
