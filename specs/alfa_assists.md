@@ -1,12 +1,14 @@
-# Formular ausfüllen
+# alfa_assists
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: fehlt noch, siehe Offen.
+Der Assistent in der App. Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: Assistent läuft, Formular ausfüllen fehlt noch, siehe Offen.
 
 ## Ziel
 
-Was der Nutzer sonst im Browser nachschlagen und herüberkopieren würde, holt der Assistent selbst und trägt es in der App ein. Der Nutzer sieht jeden Wert mit seiner Herkunft und schickt selbst ab.
+Der Assistent erledigt, wofür der Nutzer sonst im Browser nachschlagen und herüberkopieren würde: Er holt die Angaben selbst und trägt sie in die Formulare der App ein. Der Nutzer sieht jeden Wert mit seiner Herkunft und schickt selbst ab.
 
-## Was gilt
+## Formular ausfüllen
+
+### Was gilt
 
 - Gilt für jedes Feld und jedes Formular von alfa_os: Konten, Kontakte, Lieferanten, Datensätze, Einstellungen.
 - Der Assistent liest das offene Formular: welche Felder es gibt, welche schon gefüllt sind und was die App selbst schon versucht hat (etwa die Serversuche bei Mail-Konten).
@@ -18,13 +20,13 @@ Was der Nutzer sonst im Browser nachschlagen und herüberkopieren würde, holt d
 - Ein Rückgängig stellt das Formular wieder her, wie es vor dem Ausfüllen war.
 - Ist in der [Gangart](gangart.md) „Vorschläge des Assistenten“ an, bietet er das Ausfüllen an, wenn ein Formular hängen bleibt (etwa „Keine Server gefunden“). Sonst füllt er auf Bitte.
 
-## Was der Mac weiß
+### Was der Mac weiß
 
 - Was der Nutzer auf dem Mac mit automatischem Ausfüllen bekommt, darf die App auch nutzen: die eigene Karte in Kontakte (Name, Adresse, Telefon, Mail), Passwörter und Zugangscodes aus der App „Passwörter“ und dem Schlüsselbund, Einträge in [alfa_alcatraz](alfa_alcatraz.md).
 - Geheimnisse (Passwörter, App-Passwörter, Zugangscodes, Schlüssel) kommen über den Weg von macOS ins Feld: Das System fragt wie beim automatischen Ausfüllen nach Touch ID oder Passwort und setzt den Wert ein. Der Assistent sieht den Wert nicht, gibt ihn an kein Sprachmodell und schickt ihn nicht ins Netz.
 - Gibt es auf dem Mac kein passendes Geheimnis, sagt der Assistent, wo der Nutzer es bekommt, etwa im Kundenbereich des Anbieters.
 
-## Erstes Formular: Mail-Konto
+### Erstes Formular: Mail-Konto
 
 - Aus der Adresse die Domain, aus ihren MX-Einträgen der Anbieter, aus der Hilfe des Anbieters Server, Port und Sicherheit für Ein- und Ausgang. Benutzername ist meist die ganze Adresse.
 - Das Passwort kommt über das automatische Ausfüllen von macOS, wenn der Mac eines für den Anbieter kennt.
