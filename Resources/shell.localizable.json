@@ -82,8 +82,8 @@
    "en": "Change"
   },
   "shell.assistantCard.reviseAsk": {
-   "de": "{1} \u2013 bitte so ändern: ",
-   "en": "{1} \u2013 please change it like this: "
+   "de": "{1} – bitte so ändern: ",
+   "en": "{1} – please change it like this: "
   },
   "shell.assistantCard.cancel": {
    "de": "Abbrechen",
@@ -518,8 +518,8 @@
    "en": "Mail"
   },
   "assistant.evidence.plan": {
-   "de": "Plan",
-   "en": "Plan"
+   "de": "Schritte",
+   "en": "Steps"
   },
   "app.settings": {
    "de": "Einstellungen",

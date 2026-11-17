@@ -395,13 +395,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan angelegt"
+            "value" : "Schritte angelegt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Created plan"
+            "value" : "Steps created"
           }
         }
       }
@@ -1355,13 +1355,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan abgehakt"
+            "value" : "Schritt abgehakt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updated plan"
+            "value" : "Step ticked off"
           }
         }
       }
@@ -3563,13 +3563,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan"
+            "value" : "Schritte"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan"
+            "value" : "Steps"
           }
         }
       }
@@ -8891,13 +8891,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legt für dieses Gespräch einen sichtbaren Plan an, eine Zeile je Schritt. Ersetzt einen bestehenden Plan. Der Nutzer sieht ihn rechts unter Belege."
+            "value" : "Legt für dieses Gespräch sichtbare Schritte an, eine Zeile je Schritt. Ersetzt bestehende Schritte. Der Nutzer sieht sie rechts unter Belege als „Schritte“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Creates a visible plan for this conversation, one line per step. Replaces an existing plan. The user sees it on the right under Belege."
+            "value" : "Creates visible steps for this conversation, one line per step. Replaces existing steps. The user sees them on the right under Belege as “Schritte”."
           }
         }
       }

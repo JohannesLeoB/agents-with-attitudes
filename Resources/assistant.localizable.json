@@ -90,12 +90,12 @@
    "en": "Searched files"
   },
   "assistant.activity.create_plan": {
-   "de": "Plan angelegt",
-   "en": "Created plan"
+   "de": "Schritte angelegt",
+   "en": "Steps created"
   },
   "assistant.activity.update_plan": {
-   "de": "Plan abgehakt",
-   "en": "Updated plan"
+   "de": "Schritt abgehakt",
+   "en": "Step ticked off"
   },
   "assistant.activity.load_skill": {
    "de": "Skill geladen",
@@ -206,8 +206,8 @@
    "en": "Only files whose name matches, e.g. '*.md'"
   },
   "assistant.tool.create_plan.description": {
-   "de": "Legt für dieses Gespräch einen sichtbaren Plan an, eine Zeile je Schritt. Ersetzt einen bestehenden Plan. Der Nutzer sieht ihn rechts unter Belege.",
-   "en": "Creates a visible plan for this conversation, one line per step. Replaces an existing plan. The user sees it on the right under Belege."
+   "de": "Legt für dieses Gespräch sichtbare Schritte an, eine Zeile je Schritt. Ersetzt bestehende Schritte. Der Nutzer sieht sie rechts unter Belege als „Schritte“.",
+   "en": "Creates visible steps for this conversation, one line per step. Replaces existing steps. The user sees them on the right under Belege as “Schritte”."
   },
   "assistant.tool.create_plan.param.steps": {
    "de": "Schritte, einer je Zeile",
