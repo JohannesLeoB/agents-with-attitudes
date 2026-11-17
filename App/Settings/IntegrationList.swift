@@ -70,6 +70,7 @@ struct IntegrationList: View {
             .coordinateSpace(name: Self.space)
         }
         .scrollIndicators(.never)
+        .scrollEdge()
         .scrollTargetBehavior(TileScrollTargetBehavior(rows: rows(counts)))
         .onScrollGeometryChange(for: ScrollReading.self) { geometry in
             ScrollReading(offset: Double(geometry.contentOffset.y + geometry.contentInsets.top),

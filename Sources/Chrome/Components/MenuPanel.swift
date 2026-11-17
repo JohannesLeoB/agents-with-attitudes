@@ -323,6 +323,7 @@ struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
             Spacer(minLength: 0)
             group(plan.end)
         }
+        .environment(\.headTool, !foot)
         .padding(.leading, CGFloat(LaneKind.trailing.headLeading))
         .padding(.trailing, CGFloat(LaneKind.trailing.headTrailing))
         .frame(height: Raster.head)

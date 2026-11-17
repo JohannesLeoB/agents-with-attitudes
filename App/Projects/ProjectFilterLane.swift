@@ -40,6 +40,7 @@ struct ProjectFilterLane: View {
                 .padding(CGFloat(Tokens.Spacing.step8))
             }
             .scrollIndicators(.never)
+            .scrollEdge()
             Hairline()
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
                 Text(verbatim: count)
