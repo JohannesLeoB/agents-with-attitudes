@@ -1,6 +1,6 @@
 # Herkunft
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut sind die Herkunft am Eintrag (`OriginEngine`) und der Sicherheitspunkt.
+Wörter: [GLOSSARY.md](../GLOSSARY.md).
 
 ## Ziel
 

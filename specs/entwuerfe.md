@@ -27,7 +27,7 @@ Welcher Entwurf für welchen Bereich gilt, und was noch keinen hat. Bauteile ohn
 - **Älter:** Hüllen-Baukasten (09.11.), ALFA Interface (05.11.), Bausteine ArcBars bis ThinkingOrb (31.10.), awa_bogen · Vorlagenbögen (13.11., nur Umrisse). „ALFA Designsystem“, „Design System“ und „Design System (2)“ sind leer.
 
 ## alfa_os: Tokens
-- **Aktuell:** [Hüllen-Baukasten](https://claude.ai/artifact/BDFD2nj8tbWXXUjfeAhCWX), 09.11. Gleicht Code a43623f gegen den Bogen ab und findet 8 Abweichungen im Dunkel. Was für den Stash fehlt, steht im [Stash · Token-Nachzug](https://claude.ai/artifact/KLYtjeoduQspgt5goQkJ5Y), 16.11.
+- **Aktuell:** [Hüllen-Baukasten](https://claude.ai/artifact/BDFD2nj8tbWXXUjfeAhCWX), 09.11. Was für den Stash fehlt, steht im [Stash · Token-Nachzug](https://claude.ai/artifact/KLYtjeoduQspgt5goQkJ5Y), 16.11.
 - **Älter:** ALFA Interface (tokens.json, Stand 11.10.), ALFAcolor (09.10., Farbstudien ARGENT, CORSA, SALVIA), Tokenbogen in CHEF 2810 und DATAN.
 
 ## alfa_mails
@@ -44,7 +44,7 @@ Welcher Entwurf für welchen Bereich gilt, und was noch keinen hat. Bauteile ohn
 
 ## alfa_stash
 - **Aktuell:** [DIY Stash · Ansichtsbereich 1:1](https://claude.ai/artifact/F2XGd2kghfbMrRTsv6FdPc), 17.11. Dazu [alfa_os · DIY Stash 1:1](https://claude.ai/artifact/YXPU6H68QHSL3TEiV1JkEL), 16.11., mit Fenster, Ziehwerk, Ansichtsbereich, Lesebogen, Baum und Token-Nachzug. Außerdem [Stash Entwurf](https://claude.ai/artifact/K7p7cwYJFveKU1Azz7Ae1t), 16.11., ein klickbarer Gesamtbildschirm mit drei Bahnen.
-- **Älter:** Stash · Ansichtsbereich und Stash · Ziehwerk als Einzel-Canvases (16.11., im 1:1 enthalten), UI/UX Explorationen (08.11.), DIY Stash Oberfläche (07.11., Bilder aus dem Code), Sitzungsbericht (08.11.). Der Docs-Abgleich vom 16.11. ist nicht lesbar.
+- **Älter:** Stash · Ansichtsbereich und Stash · Ziehwerk als Einzel-Canvases (16.11., im 1:1 enthalten), UI/UX Explorationen (08.11.), DIY Stash Oberfläche (07.11., Bilder aus dem Code), Sitzungsbericht (08.11.).
 
 ## alfa_assists
 - **Aktuell:** [ALFA Assistent](https://claude.ai/artifact/NwyMBkyVo2irHn61X21HoG), 11.11., ein klickbarer Prototyp mit Verläufen, Chat, Kontext-Stapel, Dateien, Quellen, Regeln und Verbrauch. Dazu CHEF 2910 Editoren, 17.11., Seite „Assistent v2“.
