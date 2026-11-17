@@ -12,6 +12,8 @@ Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine da
 
 Projekte, Kunden und das, was dazugehört, sind kein eigenes Gebäude. Es sind dieselben Bausteine wie im Rest von alfa_os, anders zusammengesetzt: ein Knoten mit eigener Kennung, Stecker zu den Quellen (Ordner, Mail, Kontakte, Werkzeuge), Bahnen, Stapel und Karten wie im Stash, Fassungen aus [alfa_draws](alfa_draws.md), Packs und Musterseiten aus dem Kundensetup. Ein Kunde ist ein Kontakt aus einer Quelle, mit Verbindungen zu seinen Projekten.
 
+Die Arbeitskraft kommt genauso dazu: Menschen und Teams, Aufgaben, Termine und Stunden sind weitere Knoten und Stecker (Kalender, ClickUp, Asana, Clockodo, ein Team-Bereich). Ein Mensch hängt an Teams, Aufgaben und Stunden; eine Stunde an Mensch, Projekt und Aufgabe.
+
 ## Woher die Angaben kommen
 
 - Phase, Art, Kontakte und ähnliche Angaben sind Parameter. Sie kommen aus einer Quelle: einem Team-Bereich mit Kalender, einem eigenen Tracker zu Projekten, einem Stash oder einem Werkzeug wie ClickUp, Asana, Slack oder Google Kontakte.
