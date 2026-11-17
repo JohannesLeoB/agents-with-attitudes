@@ -27,11 +27,10 @@ extension DrawsState {
     }
 
     public func moveSegment(from source: Int, to target: Int) {
-        reshape { groups, fits in
-            guard groups.indices.contains(source), source != target else { return nil }
-            let destination = min(max(target, 0), groups.count - 1)
-            groups.insert(groups.remove(at: source), at: destination)
-            fits.insert(fits.remove(at: source), at: destination)
+        reshape { pieces in
+            guard pieces.indices.contains(source), source != target else { return nil }
+            let destination = min(max(target, 0), pieces.count - 1)
+            pieces.insert(pieces.remove(at: source), at: destination)
             return destination
         }
     }
@@ -55,13 +54,13 @@ extension DrawsState {
         let zones = zones
         guard zones.indices.contains(source), zones.indices.contains(target) else { return }
         let fits = zones[source].compartments(at: position)
+        let override = zones[source].override(at: position)
         guard let token = token(zone: source, at: position) else { return }
         remove(zone: source, at: position)
         selectZone(target)
-        reshape { groups, compartments in
-            let at = min(max(gap, 0), groups.count)
-            groups.insert(token, at: at)
-            compartments.insert(fits, at: at)
+        reshape { pieces in
+            let at = min(max(gap, 0), pieces.count)
+            pieces.insert(Piece(token: token, fits: fits, override: override), at: at)
             return at
         }
     }
@@ -82,45 +81,124 @@ extension DrawsState {
         segment.code.isEmpty ? nil : library().first { $0.code == segment.code }
     }
 
-    public func insertSegment(width: Int, code: String, at index: Int) {
+    public func insertSegment(width: Int, code: String, at index: Int, override: CabinetOverride = CabinetOverride()) {
         guard width > 0 else { return }
-        reshape { groups, fits in
-            let target = min(max(index, 0), groups.count)
-            groups.insert(String(width) + CabinetWords.code(code), at: target)
-            fits.insert([], at: target)
+        reshape { pieces in
+            let target = min(max(index, 0), pieces.count)
+            pieces.insert(Piece(token: String(width) + CabinetWords.code(code), fits: [], override: override), at: target)
             return target
         }
     }
 
+    public func insertCabinet(beside index: Int, after: Bool) {
+        guard let zone, zone.parsed.indices.contains(index) else { return }
+        let segment = zone.parsed[index]
+        let override = zone.override(at: index)
+        let kind = PlanEngine.cabinet(zone, at: index, packs: packs, library: library())?.kind
+        let start = kind.flatMap { packs.kitchen?.kinds[$0.rawValue]?.width }.map { Int($0.rounded()) }
+        let width = cabinet(segment).flatMap { PlanEngine.width($0, packs: packs) } ?? start ?? segment.width
+        insertSegment(width: width, code: segment.code, at: index + (after ? 1 : 0), override: CabinetOverride(kind: override.kind))
+    }
+
     public func duplicateSegment(at index: Int) {
-        reshape { groups, fits in
-            guard groups.indices.contains(index) else { return nil }
-            groups.insert(groups[index], at: index + 1)
-            fits.insert(fits[index], at: index + 1)
+        reshape { pieces in
+            guard pieces.indices.contains(index) else { return nil }
+            pieces.insert(pieces[index], at: index + 1)
             return index + 1
         }
     }
 
     public func removeSegment(at index: Int) {
-        reshape { groups, fits in
-            guard groups.indices.contains(index) else { return nil }
-            groups.remove(at: index)
-            fits.remove(at: index)
-            return max(0, min(index, groups.count - 1))
+        reshape { pieces in
+            guard pieces.indices.contains(index) else { return nil }
+            pieces.remove(at: index)
+            return max(0, min(index, pieces.count - 1))
         }
     }
 
-    private func reshape(_ edit: (inout [String], inout [[Compartment]]) -> Int?) {
+    private struct Piece {
+        var token: String
+        var fits: [Compartment]
+        var override: CabinetOverride
+    }
+
+    private func reshape(_ edit: (inout [Piece]) -> Int?) {
         guard let zone else { return }
         let parts = SegmentParser.groups(zone.segments)
-        var groups = parts.groups
-        var fits = groups.indices.map { zone.compartments(at: $0) }
-        guard let chosen = edit(&groups, &fits) else { return }
+        var pieces = parts.groups.enumerated().map { Piece(token: $1, fits: zone.compartments(at: $0), override: zone.override(at: $0)) }
+        guard let chosen = edit(&pieces) else { return }
         changeZone {
-            $0.segments = SegmentParser.joined(lead: parts.lead, groups: groups)
-            $0.compartments = fits
+            $0.segments = SegmentParser.joined(lead: parts.lead, groups: pieces.map(\.token))
+            $0.compartments = Self.trimmed(pieces.map(\.fits)) { $0.isEmpty }
+            $0.overrides = Self.trimmed(pieces.map(\.override)) { $0.isEmpty }
         }
         selectSegment(chosen)
+    }
+
+    private static func trimmed<Value>(_ values: [Value], empty: (Value) -> Bool) -> [Value] {
+        var values = values
+        while let last = values.last, empty(last) { values.removeLast() }
+        return values
+    }
+
+    public var override: CabinetOverride { zone?.override(at: selectedSegment) ?? CabinetOverride() }
+
+    public func cabinet(at index: Int) -> Cabinet? {
+        zone.flatMap { PlanEngine.cabinet($0, at: index, packs: packs, library: library()) }
+    }
+
+    public func box(at index: Int) -> Kitchen.Box? {
+        guard let zone else { return nil }
+        let boxes = PlanEngine.boxes(zone, packs: packs, library: library())
+        return boxes.indices.contains(index) ? boxes[index] : nil
+    }
+
+    public func hinge(at index: Int) -> HingeSide? {
+        guard let pack = packs.kitchen, let cabinet = cabinet(at: index) else { return nil }
+        return PlanEngine.hinge(of: cabinet, pack: pack)
+    }
+
+    public func setType(_ kind: CabinetKind, at index: Int) {
+        guard let zone, zone.parsed.indices.contains(index) else { return }
+        let stock = PlanEngine.stock(zone.parsed[index], fits: [], height: nil, library: library(), pack: packs.kitchen).kind
+        tailor(at: index, clearsFits: true) { $0 = CabinetOverride(kind: stock == kind ? nil : kind) }
+    }
+
+    public func setSplit(_ split: Split, at index: Int) {
+        tailor(at: index, clearsFits: true) { override in
+            override.split = split.name
+            override.hinge = nil
+        }
+    }
+
+    public func setHinge(_ side: HingeSide, at index: Int) {
+        tailor(at: index) { $0.hinge = side }
+    }
+
+    public func setHeight(_ height: Int?, at index: Int) {
+        tailor(at: index, key: "height") { $0.height = height.flatMap { $0 > 0 ? $0 : nil } }
+    }
+
+    public func setDepth(_ depth: Int?, at index: Int) {
+        tailor(at: index, key: "depth") { $0.depth = depth.flatMap { $0 > 0 ? $0 : nil } }
+    }
+
+    public func resetCabinet(at index: Int) {
+        tailor(at: index, clearsFits: true) { $0 = CabinetOverride() }
+    }
+
+    private func tailor(at index: Int, key: String? = nil, clearsFits: Bool = false, _ edit: (inout CabinetOverride) -> Void) {
+        guard zone?.parsed.indices.contains(index) == true else { return }
+        changeZone(key: key.map { $0 + "." + String(index) }) { zone in
+            while zone.overrides.count <= index { zone.overrides.append(CabinetOverride()) }
+            edit(&zone.overrides[index])
+            zone.overrides = Self.trimmed(zone.overrides) { $0.isEmpty }
+            if clearsFits, zone.compartments.indices.contains(index) {
+                zone.compartments[index] = []
+                zone.compartments = Self.trimmed(zone.compartments) { $0.isEmpty }
+            }
+        }
+        selectSegment(index)
     }
 
     public func addCompartment(_ kind: CompartmentKind) {
@@ -200,7 +278,11 @@ extension DrawsState {
         changeZone { zone in
             while zone.compartments.count <= index { zone.compartments.append([]) }
             edit(&zone.compartments[index])
-            while zone.compartments.last?.isEmpty == true { zone.compartments.removeLast() }
+            zone.compartments = Self.trimmed(zone.compartments) { $0.isEmpty }
+            if zone.overrides.indices.contains(index) {
+                zone.overrides[index].split = nil
+                zone.overrides = Self.trimmed(zone.overrides) { $0.isEmpty }
+            }
         }
     }
 }

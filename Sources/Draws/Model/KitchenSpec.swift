@@ -123,7 +123,7 @@ public enum KitchenError: Error, Equatable, Sendable {
 
 public struct KitchenPack: Codable, Sendable, Equatable {
     public struct Heights: Codable, Sendable, Equatable { public var plinth: Double, carcass: Double, worktop: Double }
-    public struct FrontPack: Codable, Sendable, Equatable { public var thickness: Double, gap: Double }
+    public struct FrontPack: Codable, Sendable, Equatable { public var thickness: Double, edge: Double, gap: Double }
     public struct DoorPack: Codable, Sendable, Equatable {
         public var pairFrom: Double, angle: Double, flap: Double, side: HingeSide
     }

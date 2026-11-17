@@ -8,28 +8,45 @@ extension PlanEngine {
         let segments = zone.parsed
         guard !segments.isEmpty else { return nil }
         let items = segments.enumerated().map { index, segment in
-            cabinet(segment, fits: zone.compartments(at: index), library: library, pack: pack)
+            cabinet(segment, fits: zone.compartments(at: index), override: zone.override(at: index), library: library, pack: pack)
         }
         return KitchenSpec(runs: [KitchenRun(origin: KitchenPoint(x: 0, y: 0), turn: 0, items: items)], prefix: prefix.isEmpty ? nil : prefix)
     }
 
-    public static func pack(_ base: KitchenPack, elevation: Elevation) -> KitchenPack {
-        var pack = base
-        if elevation.plinth > 0 { pack.heights.plinth = Double(elevation.plinth) }
-        if elevation.carcass > 0 { pack.heights.carcass = Double(elevation.carcass) }
-        for (key, kind) in pack.kinds where elevation.carcass > 0 && kind.mount == floorMount && kind.worktop == true {
-            pack.kinds[key]?.height = Double(elevation.carcass)
-        }
-        if elevation.worktop > 0 { pack.heights.worktop = Double(elevation.worktop) }
-        return pack
-    }
-
     public static func parts(_ zone: Zone, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = [],
                              prefix: String = "") throws -> Kitchen? {
-        guard let base = packs.kitchen else { return nil }
-        let own = pack(base, elevation: setup.elevation)
-        guard let spec = kitchen(zone, library: library, prefix: prefix, pack: own) else { return nil }
-        return try Kitchen.generate(spec, pack: own)
+        guard let pack = packs.kitchen, let spec = kitchen(zone, library: library, prefix: prefix, pack: pack) else { return nil }
+        return try Kitchen.generate(spec, pack: pack)
+    }
+
+    public static func boxes(_ zone: Zone, packs: DrawingPacks, library: [LibraryCabinet] = []) -> [Kitchen.Box] {
+        guard let pack = packs.kitchen, let spec = kitchen(zone, library: library, pack: pack) else { return [] }
+        return ((try? Kitchen.boxes(spec, pack: pack)) ?? []).first ?? []
+    }
+
+    public static func cabinet(_ zone: Zone, at index: Int, packs: DrawingPacks, library: [LibraryCabinet] = []) -> Cabinet? {
+        let segments = zone.parsed
+        guard segments.indices.contains(index) else { return nil }
+        return cabinet(segments[index], fits: zone.compartments(at: index), override: zone.override(at: index), library: library, pack: packs.kitchen)
+    }
+
+    public static func heights(_ zone: Zone, packs: DrawingPacks, library: [LibraryCabinet] = []) -> (plinth: Double, carcass: Double, worktop: Double) {
+        let floor = boxes(zone, packs: packs, library: library).filter { $0.mount == floorMount }
+        guard let pack = packs.kitchen, !floor.isEmpty else { return (0, 0, 0) }
+        return (pack.heights.plinth, floor.map(\.height).max() ?? 0, floor.contains(where: \.worktop) ? pack.heights.worktop : 0)
+    }
+
+    public static func hinge(of cabinet: Cabinet, pack: KitchenPack) -> HingeSide? {
+        let width = cabinet.width ?? pack.kinds[cabinet.kind.rawValue]?.width ?? 0
+        let stack = cabinet.fronts ?? Kitchen.make(pack.kinds[cabinet.kind.rawValue]?.front ?? "").map { [$0] } ?? []
+        return stack.lazy.filter { $0.type == .door || $0.type == .glass }
+            .map { $0.side ?? (width >= pack.door.pairFrom ? .pair : pack.door.side) }
+            .first { $0 != .pair }
+    }
+
+    public static func splits(_ pack: KitchenPack) -> [Split] {
+        let counts = pack.drawer.counts.keys.compactMap(Int.init).filter { $0 > 1 }.sorted()
+        return [.door, .pair, .glass, .drawerDoor] + counts.map { Split.drawers($0) }
     }
 
     static let toneScale = 255.0
@@ -99,6 +116,8 @@ extension PlanEngine {
         request.units = built.units
         request.widthRoles = roles(packs.widthChain, packs: packs)
         request.heightRoles = roles(packs.heightChain, packs: packs)
+        request.joint = packs.kitchen.map { max($0.front.edge, $0.front.gap) } ?? 0
+        request.loose = roles([frontRole], packs: packs)
         let cells = (packs.layout(layout)?.cells ?? []).enumerated().map { index, cell in
             let flat = cell.view != .iso && cell.view != .perspective
             return Cell(id: "c" + String(index), view: cell.view,
@@ -127,11 +146,36 @@ extension PlanEngine {
         return found.isEmpty ? nil : found
     }
 
-    static func cabinet(_ segment: Segment, fits: [Compartment], library: [LibraryCabinet], pack: KitchenPack? = nil) -> Cabinet {
+    static func cabinet(_ segment: Segment, fits: [Compartment], override: CabinetOverride = CabinetOverride(), library: [LibraryCabinet],
+                        pack: KitchenPack? = nil) -> Cabinet {
+        var made = stock(segment, fits: fits, height: override.height.map(Double.init), library: library, pack: pack)
+        if let kind = override.kind, kind != made.kind {
+            made.kind = kind
+            made.fronts = nil
+            made.height = nil
+            made.depth = nil
+        }
+        if let height = override.height { made.height = Double(height) }
+        if let depth = override.depth { made.depth = Double(depth) }
+        guard let pack else { return made }
+        if let split = override.division, let fronts = try? split.fronts(pack) { made.fronts = fronts }
+        if let hinge = override.hinge {
+            let width = made.width ?? pack.kinds[made.kind.rawValue]?.width ?? 0
+            var stack = made.fronts ?? Kitchen.make(pack.kinds[made.kind.rawValue]?.front ?? "").map { [$0] } ?? []
+            for index in stack.indices where stack[index].type == .door || stack[index].type == .glass {
+                let now = stack[index].side ?? (width >= pack.door.pairFrom ? .pair : pack.door.side)
+                if now != .pair { stack[index].side = hinge }
+            }
+            made.fronts = stack
+        }
+        return made
+    }
+
+    static func stock(_ segment: Segment, fits: [Compartment], height wanted: Double?, library: [LibraryCabinet], pack: KitchenPack?) -> Cabinet {
         let width = Double(segment.width)
         if !segment.code.isEmpty, let own = library.first(where: { $0.code == segment.code }) {
             let height = own.height.map(Double.init)
-            let room = height ?? pack?.kinds[own.form.rawValue]?.height
+            let room = wanted ?? height ?? pack?.kinds[own.form.rawValue]?.height
             let device = pack.flatMap { appliance(own.appliance, in: $0) }
             var fronts = own.fronts.enumerated().map { index, band in
                 front(band.kind, height: index < own.fronts.count - 1 ? room.map { $0 * band.share } : nil, device: device)

@@ -67,7 +67,8 @@ public enum PlanEngine {
             if let zone {
                 for (position, segment) in ours.enumerated()
                 where !theirs.indices.contains(position) || theirs[position] != segment
-                    || zone.compartments(at: position) != (other?.compartments(at: position) ?? []) {
+                    || zone.compartments(at: position) != (other?.compartments(at: position) ?? [])
+                    || zone.override(at: position) != (other?.override(at: position) ?? CabinetOverride()) {
                     change.segments.insert(position)
                 }
             }

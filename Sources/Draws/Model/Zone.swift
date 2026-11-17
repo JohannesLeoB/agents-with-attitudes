@@ -5,12 +5,15 @@ public struct Zone: Codable, Identifiable, Hashable, Sendable {
     public var name: String
     public var segments: String
     public var compartments: [[Compartment]]
+    public var overrides: [CabinetOverride]
 
-    public init(id: String = UUID().uuidString, name: String = "", segments: String = "", compartments: [[Compartment]] = []) {
+    public init(id: String = UUID().uuidString, name: String = "", segments: String = "", compartments: [[Compartment]] = [],
+                overrides: [CabinetOverride] = []) {
         self.id = id
         self.name = name
         self.segments = segments
         self.compartments = compartments
+        self.overrides = overrides
     }
 
     public init(from decoder: any Decoder) throws {
@@ -19,6 +22,7 @@ public struct Zone: Codable, Identifiable, Hashable, Sendable {
         name = try values.decodeIfPresent(String.self, forKey: .name) ?? ""
         segments = try values.decodeIfPresent(String.self, forKey: .segments) ?? ""
         compartments = try values.decodeIfPresent([[Compartment]].self, forKey: .compartments) ?? []
+        overrides = try values.decodeIfPresent([CabinetOverride].self, forKey: .overrides) ?? []
     }
 
     public var parsed: [Segment] { SegmentParser.parse(segments) }
@@ -29,7 +33,11 @@ public struct Zone: Codable, Identifiable, Hashable, Sendable {
         compartments.indices.contains(index) ? compartments[index] : []
     }
 
+    public func override(at index: Int) -> CabinetOverride {
+        overrides.indices.contains(index) ? overrides[index] : CabinetOverride()
+    }
+
     public func duplicate() -> Zone {
-        Zone(name: name, segments: segments, compartments: compartments)
+        Zone(name: name, segments: segments, compartments: compartments, overrides: overrides)
     }
 }

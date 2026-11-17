@@ -39,4 +39,37 @@ extension PlanEngine {
         built.units = built.units.filter { owned($0.id) }
         return built
     }
+
+    public static func leaves(_ zone: Zone, at index: Int, packs: DrawingPacks, library: [LibraryCabinet]) -> [FrontLeaf] {
+        let boxes = boxes(zone, packs: packs, library: library)
+        guard let pack = packs.kitchen, boxes.indices.contains(index),
+              let built = pieces(zone, at: index, in: 0, setup: .empty, packs: packs, library: library) else { return [] }
+        let box = boxes[index]
+        guard box.width > 0, box.height > 0 else { return [] }
+        let owner = Locus(run: 0, item: index).id(prefix: prefix(0))
+        var sides: [String: HingeSide] = [:]
+        var drawers = Set<String>()
+        for unit in built.units {
+            switch unit.motion {
+            case .hinge(_, .z, let degrees): for id in unit.front { sides[id] = degrees < 0 ? .left : .right }
+            case .slide: drawers.formUnion(unit.front)
+            case .hinge: break
+            }
+        }
+        let devices = Set(pack.appliance.values.map(\.material))
+        let glass = pack.materials["glass"]
+        return built.parts.filter { part in
+            guard part.role == pack.roles[frontRole], part.id.hasPrefix(owner) else { return false }
+            let rest = part.id.dropFirst(owner.count)
+            guard rest.first == "f" else { return false }
+            let tail = rest.dropFirst().drop { $0.isNumber }
+            return rest.count > 1 && (tail.isEmpty || tail == "a" || tail == "b")
+        }.map { part in
+            let type: FrontType = drawers.contains(part.id) ? .drawers
+                : part.material == glass ? .glass : devices.contains(part.material) ? .appliance : .door
+            let frame = CGRect(x: (part.x - box.x) / box.width, y: (box.z + box.height - part.z - part.h) / box.height,
+                               width: part.w / box.width, height: part.h / box.height)
+            return FrontLeaf(id: part.id, frame: frame, type: type, hinge: sides[part.id], width: part.w, height: part.h)
+        }
+    }
 }

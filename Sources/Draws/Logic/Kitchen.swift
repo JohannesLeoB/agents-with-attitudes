@@ -37,6 +37,24 @@ public struct Kitchen: Sendable {
         }
     }
 
+    public struct Box: Sendable, Equatable {
+        public var x: Double
+        public var z: Double
+        public var width: Double
+        public var height: Double
+        public var depth: Double
+        public var mount: String
+        public var worktop: Bool
+    }
+
+    public static func boxes(_ spec: KitchenSpec, pack: KitchenPack) throws -> [[Box]] {
+        try spec.all.enumerated().map { i, run in
+            try layout(run, index: i, pack: pack).map {
+                Box(x: $0.u0, z: $0.z0, width: $0.w, height: $0.h, depth: $0.d, mount: $0.kind.mount, worktop: $0.kind.worktop == true)
+            }
+        }
+    }
+
     public static func owns(_ id: String, prefix: String) -> Bool { slot(id, prefix: prefix) != nil }
 
     struct Frame {
@@ -53,7 +71,6 @@ public struct Kitchen: Sendable {
         var u0: Double, u1: Double, h: Double, d: Double, z0: Double
         var w: Double { u1 - u0 }
         var corner: Bool { kind.cornerDepths != nil }
-        var stacked: Bool { kind.mount == "stack" }
     }
 
     struct Leaf {
@@ -95,8 +112,8 @@ public struct Kitchen: Sendable {
         for (i, slots) in layouts.enumerated() {
             try emit(slots, run: i, joined: runs[i].origin == nil, frame: frames[i], spec: spec, pack: pack, prefix: prefix,
                      wallLine: wallLine, into: &out, used: &used)
-            let main = slots.filter { !$0.stacked }
-            out.runs.append(Info(run: i, length: main.reduce(0) { $0 + $1.w }, cabinets: slots.count))
+            let start = slots.map(\.u0).min() ?? 0
+            out.runs.append(Info(run: i, length: (slots.map(\.u1).max() ?? start) - start, cabinets: slots.count))
         }
         out.materials = used.sorted()
         try overlaps(out.parts, prefix: prefix)
@@ -111,7 +128,8 @@ public struct Kitchen: Sendable {
 
     static func layout(_ run: KitchenRun, index: Int, pack: KitchenPack) throws -> [Slot] {
         var slots: [Slot] = []
-        var cursor = 0.0
+        var floor = 0.0, wall = 0.0
+        let hang = pack.heights.plinth + pack.heights.carcass + pack.heights.worktop + pack.wallGap
         for (n, cab) in run.items.enumerated() {
             let id = "r\(index)c\(n)"
             guard let kind = pack.kinds[cab.kind.rawValue] else { throw KitchenError.unknown(id, cab.kind.rawValue) }
@@ -126,13 +144,25 @@ public struct Kitchen: Sendable {
             let d = try size(cab.depth, table ?? kind.depth, id, "depth")
             let z0: Double
             switch kind.mount {
-            case "wall": z0 = pack.heights.plinth + pack.heights.carcass + pack.heights.worktop + pack.wallGap
+            case "wall": z0 = hang
             case "stack": z0 = (host?.z0 ?? 0) + (host?.h ?? 0)
             default: z0 = pack.heights.plinth
             }
-            let u0 = host?.u0 ?? cursor
+            let u0: Double
+            if let host {
+                u0 = host.u0
+            } else if kind.mount == "wall" {
+                var start = wall
+                while let block = slots.first(where: { $0.kind.mount != "wall" && $0.z0 + $0.h > z0 && $0.u0 < start + w && $0.u1 > start }) {
+                    start = block.u1
+                }
+                u0 = start
+                wall = start + w
+            } else {
+                u0 = floor
+                floor += w
+            }
             slots.append(Slot(index: n, cab: cab, kind: kind, u0: u0, u1: u0 + w, h: h, d: d, z0: z0))
-            if host == nil { cursor += w }
         }
         return slots
     }
@@ -158,7 +188,7 @@ public struct Kitchen: Sendable {
 
     static func leaves(_ slot: Slot, id: String, stack: [Front], pack: KitchenPack) throws -> [Leaf] {
         struct Block { var front: Front; var weights: [Double]; var span: Double? }
-        let gap = pack.front.gap
+        let edge = pack.front.edge, gap = pack.front.gap
         var blocks: [Block] = []
         for f in stack {
             var weights = [1.0]
@@ -182,20 +212,23 @@ public struct Kitchen: Sendable {
         guard fixed <= slot.h + 0.5 else { throw KitchenError.split(id, "fronts add up to \(fixed) in a cabinet \(slot.h) high") }
         let share = flex == 0 ? 0 : (slot.h - fixed) / Double(flex)
         guard flex == 0 || share > 0 else { throw KitchenError.split(id, "no height left for the other fronts") }
+        let count = blocks.reduce(0) { $0 + $1.weights.count }
         var cursor = slot.z0 + slot.h
         var index = 0
         var out: [Leaf] = []
         for block in blocks {
             let span = block.span ?? share
-            let usable = span - Double(block.weights.count) * gap
             let total = block.weights.reduce(0, +)
             for weight in block.weights {
-                let height = usable * weight / total
+                let nominal = span * weight / total
+                let top = cursor - (index == 0 ? edge : gap / 2)
+                let bottom = cursor - nominal + (index == count - 1 ? edge : gap / 2)
+                let height = top - bottom
                 let least = block.front.type == .drawers ? pack.drawer.min : 0
                 guard height > least else { throw KitchenError.split(id, "front \(index) is \(height) high") }
                 let side = block.front.side ?? (slot.w >= pack.door.pairFrom ? .pair : pack.door.side)
-                out.append(Leaf(front: block.front, side: side, height: height, top: cursor - gap / 2, index: index))
-                cursor -= height + gap
+                out.append(Leaf(front: block.front, side: side, height: height, top: top, index: index))
+                cursor -= nominal
                 index += 1
             }
         }
@@ -252,7 +285,7 @@ public struct Kitchen: Sendable {
                 out.parts.append(box(id, title, carcass, pack.roles["carcass"] ?? "", group, slot.u0, slot.u1, vb, V, slot.z0, z1))
             }
             for leaf in try leaves(slot, id: id, stack: stack, pack: pack) where leaf.front.type != .open {
-                try front(leaf, slot: slot, id: id, material: leaf.front.material ?? frontMaterial, group: group, vf: vf,
+                try front(leaf, slot: slot, id: id, prefix: prefix, material: leaf.front.material ?? frontMaterial, group: group, vf: vf,
                           frame: f, pack: pack, res: res, box: box, into: &out)
             }
             for (k, inlay) in inlays.enumerated() {
@@ -269,8 +302,8 @@ public struct Kitchen: Sendable {
         func close() {
             defer { group = [] }
             guard let first = group.first, let last = group.last else { return }
-            let base = first.index == slots.first?.index
-            let end = last.index == slots.last(where: { !$0.stacked })?.index
+            let base = first.index == slots.first(where: { $0.kind.mount == "floor" })?.index
+            let end = last.index == slots.last(where: { $0.kind.mount == "floor" })?.index
             let name = tag(first.kind.mount)
             let vf = V - first.d - ft
             let res = spec.resolve(first.cab, pack: pack)
@@ -310,8 +343,7 @@ public struct Kitchen: Sendable {
                 plinths += 1
             }
         }
-        for slot in slots where !slot.stacked && (spec.wall || slot.kind.mount == "floor") {
-            if slot.kind.mount != "floor" { close(); continue }
+        for slot in slots where slot.kind.mount == "floor" {
             if let last = group.last {
                 let a = spec.resolve(last.cab, pack: pack), b = spec.resolve(slot.cab, pack: pack)
                 if last.d != slot.d || (last.kind.worktop == true) != (slot.kind.worktop == true)
@@ -323,11 +355,11 @@ public struct Kitchen: Sendable {
         close()
     }
 
-    static func front(_ leaf: Leaf, slot: Slot, id: String, material: String, group: String, vf: Double, frame f: Frame,
+    static func front(_ leaf: Leaf, slot: Slot, id: String, prefix: String, material: String, group: String, vf: Double, frame f: Frame,
                       pack: KitchenPack, res: Resolved,
                       box: (String, String, String, String, String, Double, Double, Double, Double, Double, Double) -> Part,
                       into out: inout Kitchen) throws {
-        let gap = pack.front.gap, ft = pack.front.thickness
+        let edge = pack.front.edge, gap = pack.front.gap, ft = pack.front.thickness
         let kind = leaf.front.type
         let own = leaf.front.appliance.flatMap { pack.appliance[$0.rawValue] }
         let role = pack.roles["front"] ?? ""
@@ -376,7 +408,7 @@ public struct Kitchen: Sendable {
             return made.map(\.id)
         }
         func unit(_ suffix: String, _ type: UnitKind, _ motion: Motion, _ body: [String]) {
-            out.units.append(Unit(id: id + "u\(mid)" + suffix, kind: type, front: [id + "f\(mid)" + suffix], body: body, motion: motion))
+            out.units.append(Unit(id: prefix + id + "u\(mid)" + suffix, kind: type, front: [prefix + id + "f\(mid)" + suffix], body: body, motion: motion))
         }
         func hinged(_ suffix: String, _ edge: Double, _ side: HingeSide, _ body: [String]) {
             let p = f.point(edge, vf)
@@ -384,7 +416,7 @@ public struct Kitchen: Sendable {
             unit(suffix, .door, .hinge(pivot: SpacePoint(x: p.x, y: p.y, z: lo), axis: .z, degrees: angle), body)
         }
         let name = own?.name ?? pack.words[word] ?? ""
-        let u0 = slot.u0 + gap / 2, u1 = slot.u1 - gap / 2
+        let u0 = slot.u0 + edge, u1 = slot.u1 - edge
         if kind == .drawers {
             out.parts.append(leafBox("", u0, u1, name))
             let extra = dress("", u0, u1, nil)
@@ -404,7 +436,7 @@ public struct Kitchen: Sendable {
         }
         let swing = motion == "none" ? false : true
         if leaf.side == .pair {
-            let leafW = (slot.w - 2 * gap) / 2
+            let leafW = (u1 - u0 - gap) / 2
             let parts = [("a", u0, u0 + leafW, HingeSide.left), ("b", u1 - leafW, u1, HingeSide.right)]
             for (suffix, a, b, hinge) in parts {
                 out.parts.append(leafBox(suffix, a, b, name))
