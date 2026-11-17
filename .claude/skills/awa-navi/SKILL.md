@@ -30,7 +30,7 @@ Wie man sich im Repo bewegt, für alle Rollen gleich. Was gilt, steht in `AGENTS
 
 - Wie Namen gebildet werden: Abschnitt „Namen“ in BAUWEISE.md. Ein Name gilt, wenn er im Glossar steht.
 - `awa_…` sind Akteure; der Name ist Sitzungsname und Label. `alfa_…` sind die App, ihre Bereiche und Fähigkeiten.
-- Code ist englisch und benennt nach Funktion. Vom Etikett zum Ordner führt die Spalte „heißt im Code“ im Glossar.
+- Code ist englisch und benennt nach Funktion. Vom Etikett zum Ordner führt die Spalte „im Code“ im Glossar.
 - Namen und Bedeutungen entscheidet der Bauherr. Offene Fragen gehen ins Glossar unter „Doppelt oder strittig“ oder in die Ansagen.
 
 ## Issues

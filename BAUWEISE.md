@@ -34,6 +34,6 @@ Die Vorsilbe sagt, wovon die Rede ist: `alfa_` ist die App, `awa_` sind die Akte
 - Höchstens drei Wörter.
 - Eine Tätigkeit, die kein Bereich ist, ist immer ein `alfa_can_…`, auch Finden.
 - Ein Name gilt, wenn er im [Glossar](GLOSSARY.md) steht.
-- Diese Namen sind Etiketten für Bereiche, Akteure, Issues und Labels. Im Code kommen sie nicht vor. Dort heißen Module und Typen englisch, ohne Vorsilbe, nach dem, was sie tun; die Spalte „heißt im Code“ im Glossar unter „App und Bereiche“ führt vom Etikett zum Ordner.
+- Diese Namen sind Etiketten für Bereiche, Akteure, Issues und Labels. Im Code kommen sie nicht vor. Dort heißen Module und Typen englisch, ohne Vorsilbe, nach dem, was sie tun; die Spalte „im Code“ im Glossar unter „App und Bereiche“ führt vom Etikett zum Ordner.
 
 Wer an welcher Stelle baut und was er liest: [AGENTS.md](AGENTS.md).
