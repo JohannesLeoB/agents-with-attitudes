@@ -72,6 +72,7 @@ final class AppState {
     }
     var workspace: Workspace = .items(.all)
     var selectedPosition: Int?
+    var open: [Int] = []
     var search = ""
     var picked: [Int] = []
     var openCategories: Set<String> = []
@@ -119,6 +120,17 @@ final class AppState {
     func select(_ position: Int?) {
         if selectedPosition != position { isEditing = false }
         selectedPosition = position
+        guard let position else { return }
+        open.removeAll { $0 == position }
+        open.append(position)
+    }
+
+    func close(_ position: Int) {
+        open.removeAll { $0 == position }
+        if selectedPosition == position {
+            isEditing = false
+            selectedPosition = open.last
+        }
     }
 
     func notify(_ text: String, undo: (() -> Void)? = nil) {

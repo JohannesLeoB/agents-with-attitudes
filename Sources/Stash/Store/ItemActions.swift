@@ -92,7 +92,7 @@ enum ItemActions {
             AttachmentStore.remove(attachment.filename)
             context.delete(attachment)
         }
-        app.select(nil)
+        app.close(position)
         context.delete(item)
         context.saveLogged()
     }

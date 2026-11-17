@@ -84,8 +84,9 @@ struct StashRail: View {
     }
 
     private var front: [RailMark] {
-        guard let item = items.first(where: { $0.position == app.selectedPosition }) else { return [newItem] }
-        return [itemMark(item)]
+        let open = app.open.reversed().compactMap { position in items.first { $0.position == position } }
+        guard !open.isEmpty else { return [newItem] }
+        return open.prefix(room).map(itemMark)
     }
 
     private func itemMark(_ item: Item) -> RailMark {
