@@ -1,6 +1,6 @@
 # Gangart
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: im Bau.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut ist der Schalter unter „Darstellung“.
 
 ## Ziel
 
@@ -16,4 +16,4 @@ Die App bedient sich so verspielt oder nüchtern, wie es zum Menschen davor pass
 
 ## Offen
 
-- Was Nüchtern im Einzelnen ändert, entscheidet sich mit der Kampagne zum Ziehen und Federn.
+- Heute ändert Nüchtern nur das Tempo beim Ziehen. Was es sonst ändert (Tabelle zuerst, Tastatur, knappe Bewegung), ist offen.

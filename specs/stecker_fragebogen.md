@@ -1,6 +1,6 @@
 # Stecker-Fragebogen
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: Idee.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut ist davon noch nichts.
 
 ## Ziel
 
@@ -16,7 +16,7 @@ Jeder neue Stecker und jedes neue Pack beginnt mit denselben Fragen an den, der 
 - Stolpersteine: was oft schiefgeht.
 - Kassette: ob sie als Kassette ausgeben kann; das Format liegt der Frage bei ([kassette.md](kassette.md)).
 - Antworten sind Material, kein Beleg.
-- Sie werden im Bau gegen die echte Verbindung ausprobiert, nicht gegen einen Schiedsrichter.
+- Sie werden beim Bauen an der echten Verbindung ausprobiert.
 
 ## Fertig wenn
 

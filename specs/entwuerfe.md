@@ -51,7 +51,7 @@ Welcher Entwurf für welchen Bereich gilt, und was noch keinen hat. Bauteile ohn
 - **Älter:** Assistent Stufen (07.11.), Assistent Richtungen (03.11.), awa_bogen · Hüllen-Baukasten und Assist (13.11., Notiz).
 
 ## alfa_earth und alfa_alcatraz
-Brauchen keine eigene Ansicht: alfa_earth sind Dateiordner wie die Projektordner, alfa_alcatraz ist eine Datei `.lic`.
+alfa_earth braucht keine eigene Ansicht, es sind Dateiordner wie die Projektordner. alfa_alcatraz ist eine Karte in den Einstellungen unter Verbindungen, heute „Schlüssel-Inventar“ ([alfa_alcatraz.md](alfa_alcatraz.md)); sie steht unten bei den Ansichten ohne aktuelles Artifact.
 
 ## Anderes (nicht alfa_os)
 Hier liegen eigene Werkzeuge und Material ohne alfa_os-Ansicht:
@@ -72,4 +72,5 @@ Zu Möbeln oder Leuchten gibt es kein Artifact.
 - **Einstellungen · Daten**: nur das Konzept im Datenwerk, kein Bildschirm.
 - **Dunkelfassungen** von Mail, Projekten und Stash: Mail dunkel soll weg. Für Projekte gibt es keine. Für den Stash gibt es nur Bilder aus dem Code.
 - **Erster Start und Intro**: nur in CHEF 2810 (02.11.).
+- **Karte alfa_alcatraz** unter Verbindungen: kein Entwurf.
 

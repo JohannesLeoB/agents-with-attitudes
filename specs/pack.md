@@ -1,6 +1,6 @@
 # Pack
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: im Bau.
+Wörter: [GLOSSARY.md](../GLOSSARY.md).
 
 ## Ziel
 
@@ -38,10 +38,6 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - Die App setzt voraus, was andere können: Sehen von Claude, Texterkennung von macOS, angeschlossene Modelle.
 - Das Pack sagt, welche Werkzeuge in Frage kommen, und gibt den Ton vor.
 
-## Beide Richtungen
-
-- Dieselbe `wissen.md` ist eine Anleitung, die alfa_os an fremde KIs ausgeben kann.
-
 ## Beispiele
 
 - Pack „Elektrik“: Felder Spannung, Strom, Rastermaß.
@@ -66,12 +62,12 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - Jede ausgegebene Anleitung bekommt eine Auftragskennung `A-JJJJMMTT-XXXX`. Die App setzt einen Block „Auftragskennung (von alfa_os)“ mit Auftrag, Pack, Version, Format des Beipackzettels, Ziel-Datensatz und Werkzeug hinter die erste Trennlinie `---` der Anleitung, sonst an den Anfang.
 - In der Anleitung füllt die App `{{auftrag}}`, `{{pack}}`, `{{version}}`, `{{beipackzettel_format}}`, `{{ziel_datensatz}}`, `{{werkzeug}}` und Listenzeilen der Form „- ziel_datensatz: <…>“. Sie setzt nur Werte ein, die sie kennt; sonst bleibt die Zeile, wie sie ist.
 - Wird ein Werkzeug genannt, hängt die App dessen Vehikel unter „Werkzeug: <name>“ an. Ohne Nennung kommt kein Vehikel dazu. Ein Werkzeug, dessen Vehikel-Datei die App nicht lesen kann, gilt als nicht vorhanden und wird nicht angeboten.
-- Der Auftrag wird im Bereichsordner unter `Auftraege/<A-…>.json` festgehalten, einmal je Ausgabe, nie überschrieben. Damit lässt sich eine gelieferte Kassette später mit ihrem Auftrag vergleichen. Lässt er sich nicht festhalten, gibt die App keine Anleitung aus und sagt es.
+- Der Auftrag wird im Ordner des Bereichs in Application Support unter `Auftraege/<A-…>.json` festgehalten, einmal je Ausgabe, nie überschrieben. Damit lässt sich eine gelieferte Kassette später mit ihrem Auftrag vergleichen. Lässt er sich nicht festhalten, gibt die App keine Anleitung aus und sagt es.
 - Dateien eines Packs werden nur innerhalb seines Ordners gelesen; auch ein Verweis (Symlink) führt nicht hinaus.
 
 ## Kundensetup
 
-Planvorlagen, CI, Briefpapier, Bilder, Moodboard-Vorlagen und Canvases einer Firma sind Packs: Unterlagen, die [alfa_draws](alfa_draws.md) benutzt. Aus Seeds, dem Material einer Firma, macht der Assistent ein Kundensetup als [Kassette](kassette.md).
+Planvorlagen, CI, Briefpapier, Bilder und Moodboard-Vorlagen einer Firma sind Packs, die [alfa_draws](alfa_draws.md) benutzt. Aus dem Material einer Firma macht der Assistent diese Packs und gibt sie als [Kassette](kassette.md) weiter.
 
 ## Offen
 

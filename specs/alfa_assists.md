@@ -1,6 +1,6 @@
 # alfa_assists
 
-Der Assistent in der App. Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: Assistent läuft, Formular ausfüllen fehlt noch, siehe Offen.
+Der Assistent in der App. Wörter: [GLOSSARY.md](../GLOSSARY.md). Der Assistent läuft; Formular ausfüllen fehlt noch, siehe Offen.
 
 ## Ziel
 
@@ -47,4 +47,4 @@ Wie der Assistent aus einer Mailsignatur einen Kontakt macht, steht in [alfa_mai
   - Ins Netz geht nur, was die Suche braucht, bei Mail etwa die Domain statt der ganzen Adresse.
   - Abschicken drückt der Nutzer selbst; ein Rückgängig stellt das Formular wieder her.
   - Schon gefüllte Felder überschreibt der Assistent nicht ungefragt.
-  - Bleibt ein Formular hängen und sind „Vorschläge des Assistenten“ in der [Gangart](gangart.md) an, bietet er das Ausfüllen von sich aus an.
+  - Bleibt ein Formular hängen, bietet der Assistent das Ausfüllen von sich aus an. Ob man das abschalten kann und wo, ist offen.

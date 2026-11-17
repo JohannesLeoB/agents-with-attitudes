@@ -1,6 +1,6 @@
 # alfa_earth
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: Idee. Angelegt beim ersten Start und Dialoge für Quellen auf den Eingang sind gebaut.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut sind der Ordner mit wählbarem Ort und sechs Räumen, das Anlegen beim Start und die Dialoge für Quellen, die im Eingang öffnen.
 
 ## Ziel
 

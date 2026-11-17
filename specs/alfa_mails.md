@@ -2,9 +2,9 @@
 
 Mail mit mehreren Konten. Wörter: [GLOSSARY.md](../GLOSSARY.md).
 
-## Aus einer Mail einen Knoten machen
+## Aus einer Mail einen Lead oder ein Projekt machen
 
-Eine Anfrage per Mail wird zum Lead, zur Anfrage oder zum Projekt ([alfa_works.md](alfa_works.md)). An der Mail ruft man den Assistenten: Rechtsklick oder Knopf an der Mail, oder im Chat „mach aus dieser Mail einen Lead“. Der Assistent nimmt den Kontext der Mail, also Absender, Signatur, Text und Anhänge, als Vorbelegung des Fragebogens; der Nutzer prüft und legt an. Die Mail bleibt mit dem neuen Knoten verbunden, der Absender wird Kontakt (unten, Kontakt aus Mailsignatur).
+Aus einer Mail wird ein Lead oder ein Projekt ([alfa_works.md](alfa_works.md)). An der Mail ruft man den Assistenten: Rechtsklick oder Knopf an der Mail, oder im Chat „mach aus dieser Mail einen Lead“. Der Assistent nimmt den Kontext der Mail, also Absender, Signatur, Text und Anhänge, als Vorbelegung des Fragebogens; der Nutzer prüft und legt an. Die Mail bleibt mit dem neuen Lead oder Projekt verbunden, der Absender wird Kontakt (unten, Kontakt aus Mailsignatur).
 
 ## Kontakt aus Mailsignatur
 
@@ -21,4 +21,4 @@ Mail-Entwürfe, die die App schreibt (etwa eine Anfrage an den Tischler aus dem 
 
 ## Offen
 
-- Weitere Wege, eine Mail zum Knoten zu machen.
+- Weitere Wege, aus einer Mail einen Lead oder ein Projekt zu machen.

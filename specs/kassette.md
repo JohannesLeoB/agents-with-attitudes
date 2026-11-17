@@ -1,6 +1,6 @@
 # Kassette
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: Idee. Zuordnungs-Assistent gebaut („Neuer Datensatz aus Quelle“).
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut ist das Einlesen mit und ohne Beipackzettel („Neuer Datensatz aus Quelle“, „Neuer Datensatz aus Kassette“). Es fehlen das Schreiben des Beipackzettels und das Ausgeben als Kassette.
 
 ## Ziel
 
@@ -17,7 +17,7 @@ Daten, Bilder und Dokumente wandern als ein Paket zwischen Menschen, KIs und alf
 
 - Ohne Beipackzettel führt der Zuordnungs-Assistent: Quelle lesen, Spalten den Rollen zuordnen, Vorschau, Einlesen in einen neuen Datensatz.
 - Jede Zuordnung trägt einen Sicherheitspunkt: sicher, wahrscheinlich oder geraten.
-- Der Assistent schreibt am Ende den Beipackzettel; das Quellprofil wird gespeichert.
+- Der Zuordnungs-Assistent schreibt am Ende den Beipackzettel; das Quellprofil wird gespeichert.
 - Mit Beipackzettel liest die App ohne Fragen ein.
 
 ## Ausgeben
@@ -33,7 +33,7 @@ Daten, Bilder und Dokumente wandern als ein Paket zwischen Menschen, KIs und alf
 - Gibt der Assistent eine Anleitung für eine fremde KI aus, trägt sie eine Auftragskennung: Pack, Version, Format des Beipackzettels, Ziel-Datensatz.
 - Die gelieferte Kassette nennt diese Kennung im Beipackzettel.
 - Beim Einlesen vergleicht die App Lieferung und Auftrag und zeigt „passt“ oder „passt nicht, weil …“ (fehlende Spalte, Regel nicht eingehalten, Bilder fehlen). Das ist eine Rückmeldung, kein Fehler.
-- Wiederholt sich ein „passt nicht“, wird die `wissen.md` des Packs an dieser Stelle deutlicher.
+- Wiederholt sich ein „passt nicht“, zeigt die App die Stelle. Wer das Pack pflegt, macht die `wissen.md` dort deutlicher.
 - Herkunft eines Werts nennt damit auch den Auftrag, auf den er geliefert wurde.
 
 ## Fertig wenn
