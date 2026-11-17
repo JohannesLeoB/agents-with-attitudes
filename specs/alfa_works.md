@@ -16,7 +16,7 @@ Die Arbeitskraft kommt genauso dazu: Menschen und Teams, Aufgaben, Termine und S
 
 Geld und Sales ebenso: Angebot, Auftrag, Rechnung, Warenkorb, Katalogpreis und Budget sind Knoten an denselben Projekten und Kunden; ihre Quellen sind Stecker (sevDesk, Katalog, Preiswissen). Das Rechnen bis auf den Cent bleibt beim Werkzeug vor dem Stecker ([umbau.md](umbau.md)); alfa_os verbindet und zeigt: was angeboten, beauftragt, berechnet und an Stunden verbraucht ist.
 
-Ein Preis kommt aus vielen Quellen zugleich: Stashes, Preise von Tischlern und anderen Gewerken, Fahrt- und Reisekosten, Schätzpreise ([alfa_can_estimate](../GLOSSARY.md)), Stundensätze, Zeichnungen und Angebote in den Dateien der Projekte. Jeder trägt seine [Herkunft](herkunft.md); das Preisband zeigt, woraus es sich zusammensetzt.
+Jeder Preis kommt aus seiner Quelle: Stashes, Preise von Tischlern und anderen Gewerken, Fahrt- und Reisekosten, Schätzpreise ([alfa_can_estimate](../GLOSSARY.md)), Stundensätze, Zeichnungen und Angebote in den Dateien der Projekte. Er trägt seine [Herkunft](herkunft.md) mit; ein Preisband zeigt, aus welchen Preisen welcher Quellen es sich zusammensetzt.
 
 ## Woher die Angaben kommen
 
