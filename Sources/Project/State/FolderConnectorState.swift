@@ -58,7 +58,7 @@ public final class FolderConnectorState {
     }
 
     @discardableResult
-    public func reset() -> Bool {
+    public func clear() -> Bool {
         scheme = .empty
         return save()
     }

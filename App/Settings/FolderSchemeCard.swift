@@ -70,6 +70,15 @@ struct FolderSchemeCard: View {
         Task { report(await folders.adopt(url), state: state) }
     }
 
+    static func clear(folders: FolderConnectorState, state: SettingsState) {
+        let before = folders.scheme
+        guard folders.clear() else { return report(false, state: state) }
+        state.notify("projects.folder.cleared", undo: {
+            folders.scheme = before
+            report(folders.save(), state: state)
+        })
+    }
+
     static func pickFolder(from start: URL? = nil) -> URL? {
         let panel = NSOpenPanel()
         panel.appearance = ForeignContent.panel
