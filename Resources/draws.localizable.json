@@ -13,17 +13,13 @@
    "de": "Ohne Projekt",
    "en": "Without project"
   },
+  "draws.editor.draw": {
+   "de": "Zeichnen",
+   "en": "Draw"
+  },
   "draws.subtitle": {
    "de": "Draws · Entwurf {1}",
    "en": "Draws · Design {1}"
-  },
-  "draws.editor.survey": {
-   "de": "Aufmaß",
-   "en": "Survey"
-  },
-  "draws.editor.sketch": {
-   "de": "Skizze",
-   "en": "Sketch"
   },
   "draws.editor.configurator": {
    "de": "Konfigurator",
@@ -37,37 +33,25 @@
    "de": "Plan",
    "en": "Plan"
   },
-  "draws.editor.compare": {
-   "de": "Planvergleich",
-   "en": "Plan comparison"
-  },
   "draws.editor.render": {
    "de": "Rendern",
    "en": "Render"
   },
-  "draws.editor.sub.survey": {
-   "de": "Foto oder Plan, Maße, Symbole",
-   "en": "Photo or plan, dimensions, symbols"
-  },
-  "draws.editor.sub.sketch": {
-   "de": "Bestand, Neu, Entfernen, Notiz",
-   "en": "Existing, new, remove, note"
+  "draws.editor.sub.draw": {
+   "de": "Aufmaß und Skizze",
+   "en": "Survey and sketch"
   },
   "draws.editor.sub.configurator": {
-   "de": "Zonen, Segmente, Varianten",
-   "en": "Zones, segments, variants"
+   "de": "Zonen, Segmente, Fächer, Material",
+   "en": "Zones, segments, compartments, material"
   },
   "draws.editor.sub.board": {
    "de": "Material-Slots, Vergleich",
    "en": "Material slots, comparison"
   },
   "draws.editor.sub.plan": {
-   "de": "Blatt mit Plankopf",
-   "en": "Sheet with title block"
-  },
-  "draws.editor.sub.compare": {
-   "de": "Fassungen nebeneinander",
-   "en": "Editions side by side"
+   "de": "Blatt mit Plankopf, Planvergleich",
+   "en": "Sheet with title block, plan comparison"
   },
   "draws.editor.sub.render": {
    "de": "Geometrie als Auftrag",
@@ -104,6 +88,34 @@
   "draws.edition.cloud": {
    "de": "in der Cloud, wird geladen",
    "en": "in the cloud, loading"
+  },
+  "draws.zone": {
+   "de": "Zone",
+   "en": "Zone"
+  },
+  "draws.zones": {
+   "de": "ZONEN",
+   "en": "ZONES"
+  },
+  "draws.zone.default": {
+   "de": "Zone {1}",
+   "en": "Zone {1}"
+  },
+  "draws.zone.meta": {
+   "de": "{1} K · {2}",
+   "en": "{1} U · {2}"
+  },
+  "draws.zone.add": {
+   "de": "Zone ergänzen",
+   "en": "Add zone"
+  },
+  "draws.zone.remove": {
+   "de": "Entfernen",
+   "en": "Remove"
+  },
+  "draws.zone.remove.help": {
+   "de": "Gewählte Zone entfernen",
+   "en": "Remove the selected zone"
   },
   "draws.deck.menu": {
    "de": "Fassungen",
@@ -197,6 +209,66 @@
    "de": "1 Auszug",
    "en": "1 drawer"
   },
+  "draws.fits": {
+   "de": "FÄCHER",
+   "en": "COMPARTMENTS"
+  },
+  "draws.fit.drawer.one": {
+   "de": "1 × Schub",
+   "en": "1 × drawer"
+  },
+  "draws.fit.drawer.many": {
+   "de": "{1} × Schub",
+   "en": "{1} × drawer"
+  },
+  "draws.fit.drawer.name": {
+   "de": "Schubkästen",
+   "en": "Drawers"
+  },
+  "draws.fit.open": {
+   "de": "Offenes Regal",
+   "en": "Open shelf"
+  },
+  "draws.fit.open.name": {
+   "de": "Offenes Regal",
+   "en": "Open shelf"
+  },
+  "draws.fit.shelves.one": {
+   "de": "1 Fachboden",
+   "en": "1 shelf"
+  },
+  "draws.fit.shelves.many": {
+   "de": "{1} Fachböden",
+   "en": "{1} shelves"
+  },
+  "draws.fit.shelves.name": {
+   "de": "Fachböden",
+   "en": "Shelves"
+  },
+  "draws.fit.appliance": {
+   "de": "Geräteplatz",
+   "en": "Appliance slot"
+  },
+  "draws.fit.appliance.name": {
+   "de": "Geräteplatz",
+   "en": "Appliance slot"
+  },
+  "draws.fit.add": {
+   "de": "Fach ergänzen",
+   "en": "Add compartment"
+  },
+  "draws.fit.remove": {
+   "de": "Fach entfernen",
+   "en": "Remove compartment"
+  },
+  "draws.fit.more": {
+   "de": "Eins mehr",
+   "en": "One more"
+  },
+  "draws.fit.less": {
+   "de": "Eins weniger",
+   "en": "One fewer"
+  },
   "draws.segment.label": {
    "de": "Segment {1}: {2} mm, {3}",
    "en": "Segment {1}: {2} mm, {3}"
@@ -212,34 +284,6 @@
   "draws.layer.show": {
    "de": "Einblenden: {1}",
    "en": "Show: {1}"
-  },
-  "draws.layer.survey.total": {
-   "de": "Gesamtmaße",
-   "en": "Overall dimensions"
-  },
-  "draws.layer.survey.water": {
-   "de": "Wasser/Installation",
-   "en": "Water/installation"
-  },
-  "draws.layer.survey.details": {
-   "de": "Details",
-   "en": "Details"
-  },
-  "draws.layer.sketch.existing": {
-   "de": "Bestand",
-   "en": "Existing"
-  },
-  "draws.layer.sketch.new": {
-   "de": "Neu",
-   "en": "New"
-  },
-  "draws.layer.sketch.remove": {
-   "de": "Entfernen",
-   "en": "Remove"
-  },
-  "draws.layer.sketch.note": {
-   "de": "Notiz",
-   "en": "Note"
   },
   "draws.layer.configurator.base": {
    "de": "Unterschränke",
@@ -273,18 +317,6 @@
    "de": "Plankopf",
    "en": "Title block"
   },
-  "draws.layer.compare.base": {
-   "de": "Basis",
-   "en": "Base"
-  },
-  "draws.layer.compare.against": {
-   "de": "Vergleichsfassung",
-   "en": "Compared edition"
-  },
-  "draws.layer.compare.differences": {
-   "de": "Unterschiede",
-   "en": "Differences"
-  },
   "draws.layer.render.geometry": {
    "de": "Geometrie",
    "en": "Geometry"
@@ -292,6 +324,34 @@
   "draws.layer.render.slots": {
    "de": "Material-Slots",
    "en": "Material slots"
+  },
+  "draws.layer.draw.total": {
+   "de": "Gesamtmaße",
+   "en": "Overall dimensions"
+  },
+  "draws.layer.draw.water": {
+   "de": "Wasser/Installation",
+   "en": "Water/installation"
+  },
+  "draws.layer.draw.existing": {
+   "de": "Bestand",
+   "en": "Existing"
+  },
+  "draws.layer.draw.new": {
+   "de": "Neu",
+   "en": "New"
+  },
+  "draws.layer.draw.note": {
+   "de": "Notiz",
+   "en": "Note"
+  },
+  "draws.layer.plan.legend": {
+   "de": "Spalte",
+   "en": "Column"
+  },
+  "draws.layer.plan.differences": {
+   "de": "Unterschiede",
+   "en": "Differences"
   },
   "draws.inspector": {
    "de": "INSPEKTOR",
@@ -317,21 +377,21 @@
    "de": "Front",
    "en": "Front"
   },
-  "draws.field.height": {
-   "de": "Höhe",
-   "en": "Height"
-  },
   "draws.value.mm": {
    "de": "{1} mm",
    "en": "{1} mm"
   },
-  "draws.value.front": {
-   "de": "[Material-Slot]",
-   "en": "[Material slot]"
+  "draws.value.empty": {
+   "de": "leer",
+   "en": "empty"
   },
-  "draws.value.height": {
-   "de": "aus Aufmaß",
-   "en": "from survey"
+  "draws.unit.mm": {
+   "de": "mm",
+   "en": "mm"
+  },
+  "draws.widths": {
+   "de": "BREITE",
+   "en": "WIDTH"
   },
   "draws.certainty.measured": {
    "de": "gemessen",
@@ -344,6 +404,90 @@
   "draws.certainty.estimated": {
    "de": "geschätzt",
    "en": "estimated"
+  },
+  "draws.materials": {
+   "de": "MATERIAL",
+   "en": "MATERIAL"
+  },
+  "draws.part.front": {
+   "de": "Front",
+   "en": "Front"
+  },
+  "draws.part.carcass": {
+   "de": "Korpus",
+   "en": "Carcass"
+  },
+  "draws.part.plinth": {
+   "de": "Sockel",
+   "en": "Plinth"
+  },
+  "draws.part.drawers": {
+   "de": "Schubkästen",
+   "en": "Drawers"
+  },
+  "draws.part.handle": {
+   "de": "Griff",
+   "en": "Handle"
+  },
+  "draws.part.worktop": {
+   "de": "Arbeitsplatte",
+   "en": "Worktop"
+  },
+  "draws.material.none": {
+   "de": "Nicht gewählt",
+   "en": "Not chosen"
+  },
+  "draws.material.likeFront": {
+   "de": "Analog zu Front",
+   "en": "Same as front"
+  },
+  "draws.material.likeFront.named": {
+   "de": "{1} (wie Front)",
+   "en": "{1} (as front)"
+  },
+  "draws.room": {
+   "de": "RAUM-QUELLE",
+   "en": "ROOM SOURCE"
+  },
+  "draws.room.none": {
+   "de": "Kein Raum",
+   "en": "No room"
+  },
+  "draws.room.photo": {
+   "de": "Kundenfoto",
+   "en": "Customer photo"
+  },
+  "draws.room.free": {
+   "de": "Freie Maße",
+   "en": "Free dimensions"
+  },
+  "draws.room.choose": {
+   "de": "Kundenfoto wählen …",
+   "en": "Choose customer photo …"
+  },
+  "draws.room.measure.width": {
+   "de": "Breite",
+   "en": "Width"
+  },
+  "draws.room.measure.depth": {
+   "de": "Tiefe",
+   "en": "Depth"
+  },
+  "draws.room.measure.height": {
+   "de": "Höhe",
+   "en": "Height"
+  },
+  "draws.room.open": {
+   "de": "?",
+   "en": "?"
+  },
+  "draws.room.caption": {
+   "de": "Raum {1} × {2} × {3} mm",
+   "en": "Room {1} × {2} × {3} mm"
+  },
+  "draws.room.survey": {
+   "de": "Aufmaß als Quelle kommt mit dem Editor Zeichnen.",
+   "en": "Survey as a source comes with the Draw editor."
   },
   "draws.variants": {
    "de": "VARIANTEN",
@@ -381,25 +525,197 @@
    "de": "Aufmaß nach dieser Fassung geändert. Vor Vorabzug neu prüfen.",
    "en": "Survey changed after this edition. Check again before the proof."
   },
-  "draws.mail": {
-   "de": "Tischler-Anfrage als Mail-Entwurf",
+  "draws.compile": {
+   "de": "Kompilieren",
+   "en": "Compile"
+  },
+  "draws.compile.pdf": {
+   "de": "Plansatz als PDF",
+   "en": "Plan set as PDF"
+  },
+  "draws.compile.mail": {
+   "de": "Anfrage Tischler als Mail-Entwurf",
    "en": "Joiner request as mail draft"
+  },
+  "draws.compile.noProject": {
+   "de": "Erst ein Projekt wählen",
+   "en": "Choose a project first"
+  },
+  "draws.compile.filed": {
+   "de": "Im Projektordner abgelegt: {1}",
+   "en": "Filed in the project folder: {1}"
+  },
+  "draws.plan.mode": {
+   "de": "ANSICHT",
+   "en": "VIEW"
+  },
+  "draws.plan.mode.sheet": {
+   "de": "Blatt",
+   "en": "Sheet"
+  },
+  "draws.plan.mode.compare": {
+   "de": "Planvergleich",
+   "en": "Plan comparison"
+  },
+  "draws.plan.template": {
+   "de": "MUSTERSEITE",
+   "en": "MASTER PAGE"
+  },
+  "draws.plan.format": {
+   "de": "Format",
+   "en": "Format"
+  },
+  "draws.plan.scaleLabel": {
+   "de": "Maßstab",
+   "en": "Scale"
+  },
+  "draws.plan.fields": {
+   "de": "Plankopf-Felder",
+   "en": "Title block fields"
+  },
+  "draws.plan.filing": {
+   "de": "ABLAGE",
+   "en": "FILING"
+  },
+  "draws.plan.noRole": {
+   "de": "Rolle „Präsentation PDF“ im Ordnerschema nicht gesetzt",
+   "en": "Role “Presentation PDF” not set in the folder scheme"
+  },
+  "draws.plan.noSheet": {
+   "de": "Keine Musterseite im Kundensetup",
+   "en": "No master page in the customer setup"
+  },
+  "draws.plan.tooLarge": {
+   "de": "Passt in keinem Maßstab der Musterseite aufs Blatt",
+   "en": "Fits the sheet at none of the master page scales"
+  },
+  "draws.plan.scale": {
+   "de": "M {1}",
+   "en": "Scale {1}"
+  },
+  "draws.plan.devices": {
+   "de": "Geräte",
+   "en": "Appliances"
+  },
+  "draws.plan.accessories": {
+   "de": "Zubehör",
+   "en": "Fittings"
+  },
+  "draws.plan.materials": {
+   "de": "Materialien",
+   "en": "Materials"
+  },
+  "draws.plan.carcasses.one": {
+   "de": "1 Korpus",
+   "en": "1 carcass"
+  },
+  "draws.plan.carcasses.many": {
+   "de": "{1} Korpusse",
+   "en": "{1} carcasses"
+  },
+  "draws.plan.device.sink": {
+   "de": "{1} × Spüle",
+   "en": "{1} × sink"
+  },
+  "draws.plan.device.dishwasher": {
+   "de": "{1} × Geschirrspüler",
+   "en": "{1} × dishwasher"
+  },
+  "draws.plan.device.appliance": {
+   "de": "{1} × Geräteplatz",
+   "en": "{1} × appliance slot"
+  },
+  "draws.plan.accessory.drawer": {
+   "de": "{1} × Schubkasten",
+   "en": "{1} × drawer"
+  },
+  "draws.plan.accessory.open": {
+   "de": "{1} × offenes Regal",
+   "en": "{1} × open shelf"
+  },
+  "draws.plan.accessory.shelves": {
+   "de": "{1} × Fachboden",
+   "en": "{1} × shelf"
+  },
+  "draws.compare": {
+   "de": "VERGLEICH",
+   "en": "COMPARISON"
+  },
+  "draws.compare.pair": {
+   "de": "Entwurf {1} → {2}",
+   "en": "Design {1} → {2}"
+  },
+  "draws.compare.none": {
+   "de": "Für den Planvergleich braucht es eine zweite Fassung",
+   "en": "Plan comparison needs a second edition"
+  },
+  "draws.compare.same": {
+   "de": "Keine Änderungen",
+   "en": "No changes"
+  },
+  "draws.compare.change": {
+   "de": "{1}: {2}",
+   "en": "{1}: {2}"
+  },
+  "draws.compare.segments": {
+   "de": "Segment {1}",
+   "en": "segment {1}"
+  },
+  "draws.compare.removed.one": {
+   "de": "1 Segment entfernt",
+   "en": "1 segment removed"
+  },
+  "draws.compare.removed.many": {
+   "de": "{1} Segmente entfernt",
+   "en": "{1} segments removed"
+  },
+  "draws.compare.dropped": {
+   "de": "{1} entfällt",
+   "en": "{1} removed"
   },
   "draws.mail.none": {
    "de": "Kein Mail-Konto verbunden",
    "en": "No mail account connected"
   },
   "draws.mail.subject": {
-   "de": "Tischler-Anfrage · {1} · Entwurf {2}",
+   "de": "Anfrage Tischler · {1} · Entwurf {2}",
    "en": "Joiner request · {1} · Design {2}"
   },
   "draws.mail.head": {
-   "de": "Küchenzeile, Gesamtbreite {1} mm, Stufe {2}.",
-   "en": "Kitchen run, total width {1} mm, stage {2}."
+   "de": "Anfrage zu Entwurf {1}, Stufe {2}.",
+   "en": "Request for design {1}, stage {2}."
   },
   "draws.mail.line": {
-   "de": "Segment {1}: {2} mm, {3}",
-   "en": "Segment {1}: {2} mm, {3}"
+   "de": "  Segment {1}: {2} mm, {3}",
+   "en": "  Segment {1}: {2} mm, {3}"
+  },
+  "draws.mail.zones": {
+   "de": "Zonen:",
+   "en": "Zones:"
+  },
+  "draws.mail.zone": {
+   "de": "- {1}: {2} Segmente, {3} mm",
+   "en": "- {1}: {2} segments, {3} mm"
+  },
+  "draws.mail.zone.one": {
+   "de": "- {1}: 1 Segment, {2} mm",
+   "en": "- {1}: 1 segment, {2} mm"
+  },
+  "draws.mail.carcasses": {
+   "de": "Korpusse gesamt: {1}",
+   "en": "Carcasses in total: {1}"
+  },
+  "draws.mail.materials": {
+   "de": "Material:",
+   "en": "Material:"
+  },
+  "draws.mail.devices": {
+   "de": "Geräte:",
+   "en": "Appliances:"
+  },
+  "draws.mail.attached": {
+   "de": "Plansatz im Anhang: {1}",
+   "en": "Plan set attached: {1}"
   },
   "draws.failure.unwritable": {
    "de": "Fassung konnte nicht im Projektordner gespeichert werden",

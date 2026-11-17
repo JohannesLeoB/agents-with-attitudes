@@ -17,7 +17,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY-Lager | „DIY Stash“ | `Sources/Stash`, `App/Stash` (soll `Dataset`) | im Bau |
 | alfa_assists | Assistent in der App | „Assistent“ | `Sources/Assistant` | läuft |
 | alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Calculation` | läuft |
-| alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: Aufmaß, Konfigurator, Moodboard, Plan, Atelier und weitere Editoren, Planvergleich, Rendering über eine Bild-KI | „Draws“ | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Edition` | im Bau · [Spec](specs/alfa_draws.md) |
+| alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: fünf Editoren Zeichnen (Aufmaß und Skizze), Konfigurator, Plan (mit Planvergleich), Moodboard, Rendern; Rendering über eine Bild-KI | „Draws“ | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Edition`, `PlanEngine`, `DrawingSetup` | im Bau · [Spec](specs/alfa_draws.md) |
 | alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist ein Bündel; Stecker tragen bei, was zu ihm gehört | „Projekte“ | `Sources/Project`, `App/Projects`; `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` | im Bau · [Spec](specs/alfa_works.md) |
 | alfa_data | Lieferantenkataloge und Artikeldaten | – | – | Idee |
 | alfa_sells | Shop, Showroom, eigene Produkte | – | – | Idee |
@@ -78,9 +78,9 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Auftrag, Auftragskennung | eine ausgegebene Anleitung mit Kennung `A-JJJJMMTT-XXXX`, festgehalten im Ordner Auftraege des Bereichs, damit eine gelieferte Kassette mit ihrem Auftrag verglichen werden kann | „Auftrag A-…“ | `PackOrder`, `PackOrderStore` | im Bau · [Spec](specs/pack.md) |
 | Anleitung für fremde KI | Anleitung eines Packs, ergänzt um Auftragskennung und auf Wunsch das Vehikel eines Werkzeugs, als Text zum Kopieren | „Anleitung für fremde KI“ | `PackHandoutEngine`, `StashShelf.handout`; Werkzeug `pack_instruction` des Assistenten | im Bau · [Spec](specs/pack.md) |
 | Vehikel | wie sich ein bestimmtes Werkzeug beim Erfassen verhalten hat; austauschbarer Teil eines Packs, getrennt von Daten und allgemeinen Regeln | Werkzeug, etwa „gemini“ | Eintrag `vehikel` in pack.json, Datei `vehikel/<werkzeug>.md` im Pack | im Bau · [Spec](specs/pack.md) |
-| Vorbelegung, Setup-Pack, Kundensetup | Startwerte und Unterlagen einer Firma: Planvorlagen, CI, Briefpapier, Bilder, Moodboard-Vorlagen als Packs; der Assistent macht sie aus Seeds zur Kassette | – | `Preset` | im Bau · [Spec](specs/pack.md) |
+| Vorbelegung, Setup-Pack, Kundensetup | Startwerte und Unterlagen einer Firma: Planvorlagen, CI, Briefpapier, Bilder, Moodboard-Vorlagen als Packs; der Assistent macht sie aus Seeds zur Kassette. Für Draws: Materialliste, Schnellbreiten, Ansichtshöhen, Musterseite, Dateinamen-Muster | – | `Preset`; für Draws `DrawingSetup`, `DrawingSetupStore`, Beispiel `Resources/draws_setup.json` | im Bau · [Spec](specs/pack.md) |
 | Herauslösen, Clippen | aus einem Dokument Positionen, Texte oder Werte herausnehmen und weiterverwenden, mit Herkunft; Textbausteine in beide Richtungen | – | – | Idee · [Spec](specs/herausloesen.md) |
-| Vorlage, Musterseite | Blatt, Plankopf, Briefpapier, Moodboard-Layout als Musterseite unter dem Entwurf, wie in InDesign; kommt als Pack aus dem Kundensetup. Für Ordner: das Ordnerschema | „Vorlage“ | `Template` | im Bau · [Spec](specs/alfa_draws.md) |
+| Vorlage, Musterseite | Blatt, Plankopf, Briefpapier, Moodboard-Layout als Musterseite unter dem Entwurf, wie in InDesign; kommt als Pack aus dem Kundensetup. Für Ordner: das Ordnerschema. Die Musterseite eines Plans ist Daten: Blattgröße, Ränder, Spalte, Maßstäbe, Strichstärken, Schriftgrößen, Logo-Platz, Plankopf-Felder | „Vorlage“, „Musterseite“ | `Template`; Plan: `SheetTemplate`, Felder `TitleField`; Bauteile `SheetPaper`, `TitleBlock` | im Bau · [Spec](specs/alfa_draws.md) |
 | rausschicken, feuern, Entnahme | Ausgabe | „Exportieren“ | `Export` | läuft |
 | Lizenz | signierter Ausweis: wer, welche Firma, welche Bereiche, wie lange. Offen lesbar, die App prüft die Unterschrift | – | – | Idee · [Spec](specs/alfa_alcatraz.md) |
 | Assistent, Claus | – | „Assistent“ | `Assistant` | läuft |
@@ -103,15 +103,20 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 
 | Wort | was es ist | in der App | im Code | Stand |
 |---|---|---|---|---|
-| Aufmaß | Foto wird zum Aufmaß | – | `survey` | Idee |
-| Skizze, Atelier | Zeichnen auf dem Foto | – | `sketch` | Idee |
+| Zeichnen, Aufmaß, Skizze, Atelier | ein Editor: Foto oder Plan als Unterlage, darauf Maße, Symbole, Linien, Ebenen; Ergebnis ein Aufmaß-Plan | „Zeichnen“ | `EditorKind.draw` | Idee |
 | Moodboard | Seiten aus Bild, Material, Text | – | `board` | Idee |
-| Konfigurator | Möbel aus Zonen und Fächern | „Konfigurator“ | `EditorKind.configurator`, `ConfiguratorCanvas` | im Bau |
-| Fassung | ein Stand eines Entwurfs im Projekt: Buchstabe, Stufe, Segmente, Variante; liegt als Datei im Projektordner unter `entwuerfe/`, ohne Projekt nur für die Sitzung | „Entwurf A“, „Fassungen“ (Stapel unten links) | `Edition`, `EditionEngine`, Dateien `entwuerfe/<Buchstabe>.json` über `FolderBundlePort.read`/`write` | im Bau |
+| Konfigurator | Möbel aus Zonen, Segmenten und Fächern, Material je Teil, Raum-Quelle | „Konfigurator“ | `EditorKind.configurator`, `ConfiguratorCanvas`, `SegmentPanel` | im Bau |
+| Zone | benannte Zeile einer Fassung mit eigener Segment-Kurzschrift, etwa „Hochschränke“, „Spülenzeile“ | „Zonen“ (rechte Bahn), „Zone“ (Leinwand) | `Zone`, `ZoneList` | im Bau |
+| Fach | Einteilung eines Segments: Schubkästen („2 × Schub“), offenes Regal, Fachböden, Geräteplatz; überdeckt das Typkürzel der Kurzschrift | „Fächer“ | `Compartment`, `CompartmentKind`; Bauteil `SegmentTile` mit `SegmentFill` | im Bau |
+| Material je Teil | Front, Korpus, Sockel (analog zu Front), Schubkästen, Griff, Arbeitsplatte, gewählt aus der Materialliste des Kundensetups | „Material“ | `MaterialPart`, `MaterialOption`, `MaterialList` | im Bau |
+| Raum-Quelle | woher der Raum kommt: Kundenfoto als Unterlage, Freie Maße B × T × H, kein Raum; Aufmaß folgt | „Raum-Quelle“ | `Room`, `RoomKind`, `RoomChoice` | im Bau |
+| Plan, Plansatz | A3-Blatt auf einer Musterseite: Ansicht der Zonen mit Maßketten, rechts Geräte, Zubehör, Materialien, unten Plankopf mit Stempel der Stufe | „Plan“, „Plansatz als PDF“ | `EditorKind.plan`, `PlanSheet`, `PlanEngine`; Bauteile `PlanFront`, `DimensionChain`, `EditionPanel` | im Bau |
+| Kompilieren | Ausgabe aus Konfigurator oder Plan: Plansatz als PDF in den Projektordner (Rolle Präsentation PDF), Anfrage Tischler als Mail-Entwurf mit PDF | „Kompilieren“ | `PlanExport`, `DrawsState.file`, `AppSession.draftMail` | im Bau |
+| Fassung | ein Stand eines Entwurfs im Projekt: Buchstabe, Stufe, Zonen, Material, Raum-Quelle, Variante; liegt als Datei im Projektordner unter `entwuerfe/`, ohne Projekt nur für die Sitzung | „Entwurf A“, „Fassungen“ (Stapel unten links) | `Edition`, `EditionEngine`, Dateien `entwuerfe/<Buchstabe>.json` über `FolderBundlePort.read`/`write` | im Bau |
 | Segment-Kurzschrift | Segmente einer Zeile als Text: Breite in mm plus Typkürzel t Tür, sp Spüle, gs Geschirrspüler, s Auszüge; ohne Kürzel glatt; eine nachgestellte Zahl mit s wie „3s“ gibt dem Segment davor drei Auszüge | „Segmente“, etwa „600t 600sp 600gs 800 3s“ | `SegmentParser`, `Segment`, `SegmentKind`; Bauteil `SegmentTile` | im Bau |
 | Stufe | Stand einer Fassung: Vorplanung, Vorabzug, Final; als Chip an Fassung und Leinwand | „Stufe“ | `Stage`; Bauteil `StageChip` | im Bau |
 | Draws, Blätter | Ansichten auf Blätter setzen | – | `sheets`, DrawingDude | Idee |
-| Planvergleich | zwei Stände übereinander | – | `compare` | Idee |
+| Planvergleich | Modus des Plans: zwei Fassungen nebeneinander, geänderte Segmente umrandet | „Planvergleich“ | `PlanMode.compare`, `PlanEngine.changes` | im Bau |
 | ELT | Elektroplanung als Fach | – | `disciplines/electrical` | Idee |
 
 ## Akteure und Ablauf

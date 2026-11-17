@@ -1,0 +1,36 @@
+import AppKit
+import Chrome
+import Draws
+import SwiftUI
+
+@MainActor
+enum PlanExport {
+    static let folder = "alfa_draws"
+
+    static func render(_ draws: DrawsState, date: Date = Date()) -> URL? {
+        guard let edition = draws.current, let scale = PlanEngine.scale(edition, setup: draws.setup) else { return nil }
+        let appearance = Appearance(dark: false, still: true)
+        let unit = PlanEngine.pointsPerMillimetre
+        let sheet = draws.setup.sheet
+        let facts = DrawsText.facts(draws, edition, scale: scale, date: date, appearance)
+        let name = PlanEngine.fileName(draws.setup.fileName, facts: facts, date: date)
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent(folder, isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        guard (try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)) != nil else { return nil }
+        let url = base.appendingPathComponent(name)
+        let content = PlanSheet(draws: draws, edition: edition, unit: unit, date: date, printed: true)
+            .environment(\.appearance, appearance)
+        let renderer = ImageRenderer(content: content)
+        var box = CGRect(x: 0, y: 0, width: sheet.width * unit, height: sheet.height * unit)
+        var written = false
+        renderer.render { _, draw in
+            guard let context = CGContext(url as CFURL, mediaBox: &box, nil) else { return }
+            context.beginPDFPage(nil)
+            draw(context)
+            context.endPDFPage()
+            context.closePDF()
+            written = true
+        }
+        return written ? url : nil
+    }
+}

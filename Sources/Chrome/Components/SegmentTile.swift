@@ -6,6 +6,14 @@ public enum SegmentFace: Hashable, Sendable {
     case sink
     case appliance
     case drawers(Int)
+    case fitted([SegmentFill])
+}
+
+public enum SegmentFill: Hashable, Sendable {
+    case drawers(Int)
+    case open
+    case shelves(Int)
+    case appliance
 }
 
 public struct SegmentTile: View {
@@ -67,7 +75,46 @@ public struct SegmentTile: View {
                 ForEach(0..<max(count, 1), id: \.self) { index in
                     drawer(ink, stroke: stroke, last: index == count - 1)
                 }
+            case .fitted(let fills):
+                ForEach(Array(fills.enumerated()), id: \.offset) { index, fill in
+                    band(fill, ink: ink, stroke: stroke)
+                        .overlay(alignment: .bottom) {
+                            if index < fills.count - 1 { Rectangle().fill(ink).frame(height: stroke) }
+                        }
+                }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func band(_ fill: SegmentFill, ink: Color, stroke: CGFloat) -> some View {
+        switch fill {
+        case .drawers(let count):
+            VStack(spacing: 0) {
+                ForEach(0..<max(count, 1), id: \.self) { index in
+                    drawer(ink, stroke: stroke, last: index == max(count, 1) - 1)
+                }
+            }
+            .frame(maxHeight: .infinity)
+        case .open:
+            Color.clear.frame(maxHeight: .infinity)
+        case .shelves(let count):
+            VStack(spacing: 0) {
+                ForEach(0..<max(count, 1) + 1, id: \.self) { index in
+                    Color.clear
+                        .frame(maxHeight: .infinity)
+                        .overlay(alignment: .bottom) {
+                            if index < max(count, 1) {
+                                Rectangle().fill(ink.opacity(Tokens.Opacity.segmentShelf)).frame(height: CGFloat(Tokens.Size.hairline))
+                            }
+                        }
+                }
+            }
+            .frame(maxHeight: .infinity)
+        case .appliance:
+            Cross()
+                .stroke(ink.opacity(Tokens.Opacity.segmentShelf), lineWidth: CGFloat(Tokens.Size.hairline))
+                .frame(maxHeight: .infinity)
         }
     }
 
@@ -107,5 +154,16 @@ public struct SegmentTile: View {
         .overlay(alignment: .bottom) {
             if !last { Rectangle().fill(ink).frame(height: stroke) }
         }
+    }
+}
+
+struct Cross: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        return path
     }
 }

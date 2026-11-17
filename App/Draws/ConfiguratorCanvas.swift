@@ -1,3 +1,4 @@
+import AppKit
 import Chrome
 import Core
 import Design
@@ -14,23 +15,62 @@ struct ConfiguratorCanvas: View {
         let segments = draws.segments
         let total = draws.total
         let column = VStack(spacing: CGFloat(Tokens.Spacing.step24)) {
-            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                Text(verbatim: appearance.string("draws.segments"))
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                    .lineLimit(1)
-                InputField(text: $draws.shorthand, placeholder: appearance.text("draws.segments.prompt"), labelKey: "draws.segments")
-                    .monospacedDigit()
+            VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                line("draws.zone") {
+                    InputField(text: $draws.zoneName, placeholder: Text(verbatim: zonePrompt), labelKey: "draws.zone")
+                }
+                line("draws.segments") {
+                    InputField(text: $draws.shorthand, placeholder: appearance.text("draws.segments.prompt"), labelKey: "draws.segments")
+                        .monospacedDigit()
+                }
             }
             .frame(maxWidth: CGFloat(Tokens.Size.segmentFieldWidth))
             if !segments.isEmpty, total > 0 {
                 elevation(segments, total: total)
             }
+            if let caption = roomCaption {
+                Text(verbatim: caption)
+                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .monospacedDigit()
+            }
         }
         .padding(CGFloat(Tokens.Spacing.step32))
         .frame(maxWidth: .infinity)
-        ViewThatFits(in: .vertical) {
-            column.frame(maxHeight: .infinity)
-            ScrollView { column }.scrollIndicators(.never)
+        ZStack {
+            if draws.underlay, draws.room.kind == .photo, let data = draws.photo, let image = NSImage(data: data) {
+                Image(nsImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .opacity(Tokens.Opacity.canvasUnderlay)
+                    .padding(CGFloat(Tokens.Spacing.step16))
+                    .allowsHitTesting(false)
+                    .accessibilityLabel(appearance.text("draws.room.photo"))
+            }
+            ViewThatFits(in: .vertical) {
+                column.frame(maxHeight: .infinity)
+                ScrollView { column }.scrollIndicators(.never)
+            }
+        }
+    }
+
+    private var zonePrompt: String {
+        appearance.format("draws.zone.default", String(draws.selectedZone + 1))
+    }
+
+    private var roomCaption: String? {
+        let room = draws.room
+        guard room.kind == .free, room.measured else { return nil }
+        let values = RoomMeasure.allCases.map { room[$0].map(Format.number) ?? appearance.string("draws.room.open") }
+        return appearance.format("draws.room.caption", arguments: values)
+    }
+
+    private func line<Field: View>(_ key: String, @ViewBuilder field: () -> Field) -> some View {
+        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+            Text(verbatim: appearance.string(key))
+                .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                .lineLimit(1)
+                .frame(width: CGFloat(Tokens.Size.inspectorLabelWidth), alignment: .leading)
+            field()
         }
     }
 
@@ -38,15 +78,17 @@ struct ConfiguratorCanvas: View {
         let width = CGFloat(min(Tokens.Size.elevationMaxWidth, max(Tokens.Size.elevationMinWidth, Double(total) * Tokens.Ratio.elevationScale)))
         let stroke = CGFloat(Tokens.Size.segmentStroke)
         let radius = CGFloat(Tokens.Radius.stroke)
+        let zone = draws.zone
         return VStack(spacing: 0) {
             UnevenRoundedRectangle(topLeadingRadius: radius, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: radius)
                 .fill(appearance.color(\.ink))
                 .frame(height: CGFloat(Tokens.Size.segmentTopHeight))
-                .opacity(draws.isHidden(EditorKind.configurator.layers[1]) ? Tokens.Opacity.canvasHidden : 1)
+                .opacity(draws.isHidden(.top) ? Tokens.Opacity.canvasHidden : 1)
             HStack(spacing: -stroke) {
                 ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
-                    let kind = DrawsText.kind(segment, appearance)
-                    SegmentTile(face: face(segment), label: Text(verbatim: kind),
+                    let fits = zone?.compartments(at: index) ?? []
+                    let kind = fits.isEmpty ? DrawsText.kind(segment, appearance) : fits.map { DrawsText.fit($0, appearance) }.joined(separator: ", ")
+                    SegmentTile(face: DrawsText.face(segment, fits: fits), label: Text(verbatim: kind),
                                 help: Text(verbatim: appearance.format("draws.segment.label", String(index + 1), Format.number(segment.width), kind)),
                                 selected: index == draws.selectedSegment) {
                         draws.selectSegment(index)
@@ -55,12 +97,12 @@ struct ConfiguratorCanvas: View {
                 }
             }
             .frame(height: CGFloat(Tokens.Size.segmentHeight))
-            .opacity(draws.isHidden(EditorKind.configurator.layers[0]) ? Tokens.Opacity.canvasHidden : 1)
+            .opacity(draws.isHidden(.base) ? Tokens.Opacity.canvasHidden : 1)
             Rectangle()
                 .fill(appearance.color(\.inkSecondary))
                 .frame(height: CGFloat(Tokens.Size.segmentPlinthHeight))
                 .padding(.horizontal, CGFloat(Tokens.Size.segmentPlinthInset))
-                .opacity(draws.isHidden(EditorKind.configurator.layers[2]) ? Tokens.Opacity.canvasHidden : 1)
+                .opacity(draws.isHidden(.plinth) ? Tokens.Opacity.canvasHidden : 1)
             HStack(spacing: 0) {
                 ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
                     Text(verbatim: Format.number(segment.width))
@@ -87,14 +129,5 @@ struct ConfiguratorCanvas: View {
 
     private func share(_ width: CGFloat, _ segment: Segment, total: Int) -> CGFloat {
         width * CGFloat(segment.width) / CGFloat(total)
-    }
-
-    private func face(_ segment: Segment) -> SegmentFace {
-        switch segment.kind {
-        case .plain, .door: .door
-        case .sink: .sink
-        case .dishwasher: .appliance
-        case .drawers: .drawers(segment.count)
-        }
     }
 }

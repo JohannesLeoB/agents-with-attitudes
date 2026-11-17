@@ -7,13 +7,18 @@ import SwiftUI
 enum DrawsIcon {
     static func editor(_ kind: EditorKind) -> Icon {
         switch kind {
-        case .survey: .survey
-        case .sketch: .sketch
+        case .draw: .sketch
         case .configurator: .configurator
-        case .board: .board
         case .plan: .plan
-        case .compare: .compare
+        case .board: .board
         case .render: .render
+        }
+    }
+
+    static func mode(_ mode: PlanMode) -> Icon {
+        switch mode {
+        case .sheet: .plan
+        case .compare: .compare
         }
     }
 

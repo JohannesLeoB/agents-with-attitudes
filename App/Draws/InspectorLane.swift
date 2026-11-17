@@ -9,15 +9,38 @@ struct InspectorField: Identifiable {
     let id: String
     let label: Text
     let value: Text
-    let level: CertaintyDot.Level
+    let level: CertaintyDot.Level?
+}
+
+struct InspectorRow: View {
+    @Environment(\.appearance) private var appearance
+    let field: InspectorField
+
+    var body: some View {
+        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+            field.label
+                .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                .lineLimit(1)
+                .frame(width: CGFloat(Tokens.Size.inspectorLabelWidth), alignment: .leading)
+            field.value
+                .designText(field.level == nil ? \.inkTertiary : \.ink, size: Tokens.TextSize.body)
+                .monospacedDigit()
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let level = field.level {
+                CertaintyDot(level: level, label: appearance.text(InspectorLane.certaintyKey(level)))
+            }
+        }
+        .frame(height: CGFloat(Tokens.Size.inspectorRowHeight))
+        .overlay(alignment: .bottom) { Hairline() }
+    }
 }
 
 struct InspectorLane: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let desk: DeskState
-    let mail: (String, String) -> Bool
-    let canMail: () -> Bool
 
     var body: some View {
         let layers = draws.editor.layers
@@ -45,10 +68,18 @@ struct InspectorLane: View {
                     .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
                     .padding(.bottom, CGFloat(Tokens.Spacing.step8))
                     Hairline().padding(.horizontal, CGFloat(Tokens.Spacing.step20))
-                    inspector
-                    if draws.editor == .configurator {
-                        Hairline().padding(.horizontal, CGFloat(Tokens.Spacing.step20))
-                        configurator
+                    switch draws.editor {
+                    case .configurator:
+                        SegmentPanel(draws: draws)
+                        section { ZoneList(draws: draws) }
+                        section { MaterialList(draws: draws) }
+                        section { RoomChoice(draws: draws) }
+                        section { configurator }
+                    case .plan:
+                        PlanPanel(draws: draws)
+                    case .draw, .board, .render:
+                        SectionMark(label: appearance.text("draws.inspector"), detail: appearance.text("draws.inspector.none"))
+                            .padding(.horizontal, CGFloat(Tokens.Spacing.step20))
                     }
                 }
                 .padding(.bottom, CGFloat(Tokens.Spacing.step16))
@@ -58,60 +89,24 @@ struct InspectorLane: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    private func count(_ layer: EditorLayer) -> String? {
-        guard draws.editor == .configurator else { return nil }
-        return Format.number(layer == EditorKind.configurator.layers[0] ? draws.segments.count : 1)
-    }
-
-    private var fields: [InspectorField] {
-        guard let segment = draws.selected else { return [] }
-        return [
-            InspectorField(id: "width", label: appearance.text("draws.field.width"),
-                           value: Text(verbatim: appearance.format("draws.value.mm", Format.number(segment.width))), level: .sure),
-            InspectorField(id: "type", label: appearance.text("draws.field.type"), value: Text(verbatim: DrawsText.kind(segment, appearance)),
-                           level: .sure),
-            InspectorField(id: "front", label: appearance.text("draws.field.front"), value: appearance.text("draws.value.front"), level: .guess),
-            InspectorField(id: "height", label: appearance.text("draws.field.height"), value: appearance.text("draws.value.height"), level: .likely),
-        ]
-    }
-
-    private var inspector: some View {
-        let title = draws.editor == .configurator && draws.selected != nil
-            ? appearance.format("draws.inspector.segment", String(draws.selectedSegment + 1)) : appearance.string("draws.inspector.none")
-        return VStack(alignment: .leading, spacing: 0) {
-            SectionMark(label: appearance.text("draws.inspector"), detail: Text(verbatim: title))
-            VStack(spacing: 0) {
-                ForEach(draws.editor == .configurator ? fields : []) { field in
-                    HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                        field.label
-                            .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                            .lineLimit(1)
-                            .frame(width: CGFloat(Tokens.Size.inspectorLabelWidth), alignment: .leading)
-                        field.value
-                            .designText(\.ink, size: Tokens.TextSize.body)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        CertaintyDot(level: field.level, label: appearance.text(Self.certaintyKey(field.level)))
-                    }
-                    .frame(height: CGFloat(Tokens.Size.inspectorRowHeight))
-                    .overlay(alignment: .bottom) { Hairline() }
-                }
-            }
-            HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
-                ForEach([CertaintyDot.Level.sure, .likely, .guess], id: \.self) { level in
-                    HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-                        CertaintyDot(level: level, label: appearance.text(Self.certaintyKey(level)))
-                        appearance.text(Self.certaintyKey(level))
-                            .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                    }
-                }
-            }
-            .padding(.top, CGFloat(Tokens.Spacing.step8))
+    private func section<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Hairline()
+            content()
         }
         .padding(.horizontal, CGFloat(Tokens.Spacing.step20))
-        .padding(.bottom, CGFloat(Tokens.Spacing.step12))
+        .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+    }
+
+    private func count(_ layer: EditorLayer) -> String? {
+        let count: Int? = switch layer {
+        case .base: draws.segments.count
+        case .top, .plinth: 1
+        case .view, .dimensions: draws.zones.count
+        case .differences: draws.changes.values.map(\.count).reduce(0, +)
+        default: nil
+        }
+        return count.flatMap { $0 > 0 ? Format.number($0) : nil }
     }
 
     private var configurator: some View {
@@ -136,13 +131,7 @@ struct InspectorLane: View {
                     EmptyView()
                 }
             }
-            TextButton(label: appearance.text("draws.mail"), kind: .accent, disabled: !canMail(), action: draftMail) {
-                Glyph(.envelope)
-            }
-            .help(appearance.text(canMail() ? "draws.mail" : "draws.mail.none"))
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step20))
-        .padding(.bottom, CGFloat(Tokens.Spacing.step8))
     }
 
     private func variant(_ letter: String) -> some View {
@@ -164,17 +153,6 @@ struct InspectorLane: View {
         .buttonStyle(PressScaleButtonStyle(scale: Tokens.Scale.pressButton))
         .accessibilityAddTraits(on ? .isSelected : [])
         .animation(appearance.ease(Tokens.Duration.hover), value: on)
-    }
-
-    private func draftMail() {
-        let project = DrawsText.project(draws, appearance)
-        let letter = draws.current?.letter ?? ""
-        let subject = appearance.format("draws.mail.subject", project, letter)
-        var lines = [appearance.format("draws.mail.head", Format.number(draws.total), appearance.string(draws.stage.key)), ""]
-        for (index, segment) in draws.segments.enumerated() {
-            lines.append(appearance.format("draws.mail.line", String(index + 1), Format.number(segment.width), DrawsText.kind(segment, appearance)))
-        }
-        _ = mail(subject, lines.joined(separator: "\n"))
     }
 
     static func certaintyKey(_ level: CertaintyDot.Level) -> String {

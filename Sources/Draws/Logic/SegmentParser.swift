@@ -6,7 +6,7 @@ public enum SegmentParser {
 
     public static func parse(_ text: String) -> [Segment] {
         var segments: [Segment] = []
-        for token in text.lowercased().split(whereSeparator: { $0 == " " || $0.isNewline || $0 == "\t" || $0 == "," || $0 == ";" }) {
+        for token in text.lowercased().split(whereSeparator: separates) {
             let run = token.prefix { $0.isNumber || grouping.contains($0) }
             let letters = String(token.dropFirst(run.count).filter(\.isLetter))
             guard let number = Int(run.filter(\.isNumber)) else { continue }
@@ -22,6 +22,28 @@ public enum SegmentParser {
 
     public static func total(_ segments: [Segment]) -> Int {
         segments.reduce(0) { $0 + $1.width }
+    }
+
+    public static func replacingWidth(in text: String, at index: Int, with width: Int) -> String {
+        var found = -1
+        var cursor = text.startIndex
+        while cursor < text.endIndex {
+            guard !separates(text[cursor]) else {
+                cursor = text.index(after: cursor)
+                continue
+            }
+            let start = cursor
+            while cursor < text.endIndex, !separates(text[cursor]) { cursor = text.index(after: cursor) }
+            let run = text[start..<cursor].prefix { $0.isNumber || grouping.contains($0) }
+            guard let number = Int(run.filter(\.isNumber)), number >= segmentMinimum else { continue }
+            found += 1
+            if found == index { return text.replacingCharacters(in: start..<run.endIndex, with: String(width)) }
+        }
+        return text
+    }
+
+    static func separates(_ character: Character) -> Bool {
+        character == " " || character.isNewline || character == "\t" || character == "," || character == ";"
     }
 
     static func kind(_ letters: String) -> SegmentKind {

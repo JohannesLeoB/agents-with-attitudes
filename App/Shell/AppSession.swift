@@ -57,7 +57,7 @@ final class AppSession {
                                          reveal: { [desk] in desk.reveal(.trailing) },
                                          openSettings: { [weak self] in self?.openSettingsCard(SettingsSection.projectFolder.rawValue) })
         panes["draws"] = DrawsPane(draws: assembly.draws, folders: assembly.folders, desk: desk,
-                                   mail: { [weak self] subject, body in self?.draftMail(subject: subject, body: body) ?? false },
+                                   mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? false },
                                    canMail: { [weak self] in self?.inbox.selectedInlet != nil })
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         mountAreas()

@@ -1,0 +1,35 @@
+import Foundation
+
+public struct Zone: Codable, Identifiable, Hashable, Sendable {
+    public let id: String
+    public var name: String
+    public var segments: String
+    public var compartments: [[Compartment]]
+
+    public init(id: String = UUID().uuidString, name: String = "", segments: String = "", compartments: [[Compartment]] = []) {
+        self.id = id
+        self.name = name
+        self.segments = segments
+        self.compartments = compartments
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        name = try values.decodeIfPresent(String.self, forKey: .name) ?? ""
+        segments = try values.decodeIfPresent(String.self, forKey: .segments) ?? ""
+        compartments = try values.decodeIfPresent([[Compartment]].self, forKey: .compartments) ?? []
+    }
+
+    public var parsed: [Segment] { SegmentParser.parse(segments) }
+
+    public var total: Int { SegmentParser.total(parsed) }
+
+    public func compartments(at index: Int) -> [Compartment] {
+        compartments.indices.contains(index) ? compartments[index] : []
+    }
+
+    public func duplicate() -> Zone {
+        Zone(name: name, segments: segments, compartments: compartments)
+    }
+}

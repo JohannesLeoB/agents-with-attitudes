@@ -20,16 +20,23 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
         self.tone = tone
     }
 
+    public static let base = EditorLayer(.configurator, "base", .ink)
+    public static let top = EditorLayer(.configurator, "top", .inkSecondary)
+    public static let plinth = EditorLayer(.configurator, "plinth", .inkTertiary)
+    public static let view = EditorLayer(.plan, "view", .ink)
+    public static let dimensions = EditorLayer(.plan, "dimensions", .inkSecondary)
+    public static let legend = EditorLayer(.plan, "legend", .inkTertiary)
+    public static let titleBlock = EditorLayer(.plan, "titleBlock", .inkTertiary)
+    public static let differences = EditorLayer(.plan, "differences", .coral)
+
     static func layers(of editor: EditorKind) -> [EditorLayer] {
         switch editor {
-        case .survey: [EditorLayer(editor, "total", .ink), EditorLayer(editor, "water", .coral), EditorLayer(editor, "details", .apricot)]
-        case .sketch:
-            [EditorLayer(editor, "existing", .inkTertiary), EditorLayer(editor, "new", .ink), EditorLayer(editor, "remove", .coral),
-             EditorLayer(editor, "note", .apricot)]
-        case .configurator: [EditorLayer(editor, "base", .ink), EditorLayer(editor, "top", .inkSecondary), EditorLayer(editor, "plinth", .inkTertiary)]
+        case .draw:
+            [EditorLayer(editor, "total", .ink), EditorLayer(editor, "water", .coral), EditorLayer(editor, "existing", .inkTertiary),
+             EditorLayer(editor, "new", .ink), EditorLayer(editor, "note", .apricot)]
+        case .configurator: [base, top, plinth]
+        case .plan: [view, dimensions, legend, titleBlock, differences]
         case .board: [EditorLayer(editor, "material", .apricot), EditorLayer(editor, "references", .rose)]
-        case .plan: [EditorLayer(editor, "view", .ink), EditorLayer(editor, "dimensions", .inkSecondary), EditorLayer(editor, "titleBlock", .inkTertiary)]
-        case .compare: [EditorLayer(editor, "base", .inkTertiary), EditorLayer(editor, "against", .ink), EditorLayer(editor, "differences", .coral)]
         case .render: [EditorLayer(editor, "geometry", .ink), EditorLayer(editor, "slots", .apricot)]
         }
     }

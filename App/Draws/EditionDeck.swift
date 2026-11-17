@@ -25,7 +25,10 @@ struct EditionDeck: View {
     }
 
     private var current: String? {
-        draws.current.map { appearance.format("draws.edition.name", $0.letter) + " · " + DrawsText.meta(count: draws.segments.count, total: draws.total, appearance) }
+        draws.current.map {
+            appearance.format("draws.edition.name", $0.letter) + " · "
+                + DrawsText.meta(count: draws.segmentCount(of: $0), total: draws.total(of: $0), appearance)
+        }
     }
 
     private func menu(for id: String) -> [MenuEntry] {
