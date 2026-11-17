@@ -22,5 +22,7 @@ public struct Project: Identifiable, Hashable, Sendable {
         self.connectors = connectors
     }
 
-    public var numbered: Bool { year != nil && serial != nil }
+    public func identified(by id: String) -> Project {
+        Project(id: id, year: year, serial: serial, customer: customer, code: code, name: name, modified: modified, connectors: connectors)
+    }
 }

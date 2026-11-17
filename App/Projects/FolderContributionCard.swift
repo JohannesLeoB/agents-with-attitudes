@@ -9,18 +9,18 @@ import SwiftUI
 struct FolderContributionCard: View {
     @Environment(\.appearance) private var appearance
     let projects: ProjectsState
-    let contribution: ProjectContribution
+    let contribution: FolderContribution
     @Binding var preview: URL?
     @State private var trade = ""
     @State private var addingTrade = false
 
-    private var connector: String { contribution.connector }
+    private var connector: String { contribution.inlet }
 
     private var tradesPath: String? { contribution.roles[.trades] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            BlockHead(key: projects.port(connector)?.titleKey ?? "projects.connector.folder")
+            BlockHead(key: "projects.connector.folder")
             SettingsRow(label: Text(verbatim: contribution.root.name)) {
                 TextButton(label: appearance.text("projects.file.finder"), kind: .neutral) { reveal(contribution.root.url) }
             }

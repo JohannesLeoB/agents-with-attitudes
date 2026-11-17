@@ -1,14 +1,12 @@
 import Foundation
 
-public struct FolderProjectAdapter: ProjectConnectorPort {
+public struct FolderProjectAdapter: FolderBundlePort {
     public static let kind = "folder"
 
     static let keys: [URLResourceKey] = [
         .isDirectoryKey, .isPackageKey, .fileSizeKey, .contentModificationDateKey, .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey,
     ]
 
-    public let id = FolderProjectAdapter.kind
-    public let titleKey = "projects.connector.folder"
     let root: URL
     let scheme: FolderScheme
 
@@ -17,8 +15,14 @@ public struct FolderProjectAdapter: ProjectConnectorPort {
         self.scheme = scheme
     }
 
+    public var kind: String { Self.kind }
+
+    public var inlet: String { Self.kind }
+
     public func projects() async throws -> [Project] {
-        try Self.entries(of: root, path: "").filter(\.folder).map(project)
+        let found = try Self.entries(of: root, path: "").filter(\.folder).map(project)
+        let repeated = Set(Dictionary(grouping: found, by: \.id).filter { $0.value.count > 1 }.keys)
+        return found.map { repeated.contains($0.id) ? $0.identified(by: $0.name) : $0 }
     }
 
     public func contribution(to project: Project) async throws -> ProjectContribution {
@@ -34,7 +38,7 @@ public struct FolderProjectAdapter: ProjectConnectorPort {
             if let path = scheme.path(for: role) { roles[role] = path }
         }
         let root = Self.node(folder, path: "")
-        return ProjectContribution(connector: id, root: root, missing: missing, roles: roles)
+        return .folder(FolderContribution(inlet: inlet, root: root, missing: missing, roles: roles))
     }
 
     public func children(of node: ProjectNode) async throws -> [ProjectNode] {
@@ -43,7 +47,8 @@ public struct FolderProjectAdapter: ProjectConnectorPort {
 
     public func recent(in project: Project, limit: Int) async throws -> [ProjectNode] {
         let folder = try await self.folder(of: project)
-        return Self.newest(below: folder, limit: limit)
+        let walk = Task.detached(priority: .utility) { Self.newest(below: folder, limit: limit) }
+        return await withTaskCancellationHandler { await walk.value } onCancel: { walk.cancel() }
     }
 
     public func proposal(for draft: ProjectDraft, among projects: [Project]) throws -> ProjectProposal {
@@ -95,18 +100,17 @@ public struct FolderProjectAdapter: ProjectConnectorPort {
     }
 
     func project(_ node: ProjectNode) -> Project {
-        let parsed = RootNameParser.parse(node.name, pattern: scheme.rootPattern)
+        let parsed = RootNameParser.read(node.name, pattern: scheme.rootPattern)
         let id = parsed.flatMap { name in name.year.flatMap { year in name.serial.map { RootNameParser.id(year: year, serial: $0) } } }
         return Project(id: id ?? node.name, year: id == nil ? nil : parsed?.year, serial: id == nil ? nil : parsed?.serial,
                        customer: parsed?.customer ?? "", code: parsed?.code ?? "", name: node.name, modified: node.modified,
-                       connectors: [self.id])
+                       connectors: [inlet])
     }
 
     func folder(of project: Project) async throws -> URL {
         let direct = root.appendingPathComponent(project.name, isDirectory: true)
         var directory: ObjCBool = false
-        if FileManager.default.fileExists(atPath: direct.path, isDirectory: &directory), directory.boolValue,
-           self.project(Self.node(direct, path: "")).id == project.id {
+        if FileManager.default.fileExists(atPath: direct.path, isDirectory: &directory), directory.boolValue {
             return direct
         }
         guard let found = try await projects().first(where: { $0.id == project.id }) else { throw ProjectFailure.unknownProject }
@@ -138,7 +142,7 @@ public struct FolderProjectAdapter: ProjectConnectorPort {
             at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return [] }
         var found: [ProjectNode] = []
         let base = folder.standardizedFileURL.path
-        while let url = walk.nextObject() as? URL {
+        while !Task.isCancelled, let url = walk.nextObject() as? URL {
             let path = String(url.standardizedFileURL.path.dropFirst(base.count + 1))
             let node = node(url, path: path)
             guard !node.folder, node.modified != nil else { continue }

@@ -81,6 +81,10 @@
    "de": "Der Projektordner ließ sich nicht lesen.",
    "en": "The project folder could not be read."
   },
+  "projects.unreachable": {
+   "de": "Der Ordner der Projekte ist gerade nicht erreichbar, etwa weil Google Drive nicht läuft oder das Laufwerk nicht verbunden ist.",
+   "en": "The projects folder cannot be reached right now, for example because Google Drive is not running or the drive is not connected."
+  },
   "projects.retry": {
    "de": "Erneut versuchen",
    "en": "Try again"
@@ -100,6 +104,10 @@
   "projects.detail.loading": {
    "de": "Wird gelesen …",
    "en": "Reading …"
+  },
+  "projects.detail.failed": {
+   "de": "Das Projekt ließ sich nicht lesen. Vielleicht wurde sein Ordner umbenannt oder entfernt.",
+   "en": "The project could not be read. Its folder may have been renamed or removed."
   },
   "projects.detail.sub": {
    "de": "{1} · {2}",

@@ -46,6 +46,11 @@ public final class FolderConnectorState {
         return root != nil
     }
 
+    public func reconnect() {
+        guard root == nil, let bookmark = store.bookmark() else { return }
+        attach(bookmark)
+    }
+
     @discardableResult
     public func forget() -> Bool {
         guard (try? store.forget()) != nil else { return false }

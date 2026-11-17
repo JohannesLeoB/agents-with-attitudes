@@ -16,6 +16,7 @@ public final class ProjectsState {
     public private(set) var expanded: Set<String> = []
     public private(set) var loading = false
     public private(set) var unreadable = false
+    public private(set) var detailFailed = false
     public private(set) var failure: ProjectFailure?
     @ObservationIgnored private let connectors: @MainActor () -> [any ProjectConnectorPort]
     @ObservationIgnored private var detail: Task<Void, Never>?
@@ -25,18 +26,16 @@ public final class ProjectsState {
         self.connectors = connectors
     }
 
-    public var connected: Bool { !connectors().isEmpty }
-
     public var visible: [Project] { ProjectListEngine.filter(projects, query: query, year: year) }
 
     public var years: [ProjectYear] { ProjectListEngine.years(projects) }
 
     public var selected: Project? { selectedID.flatMap { id in projects.first { $0.id == id } } }
 
-    public var creator: (any ProjectConnectorPort)? { connectors().first }
+    public var creator: (any FolderBundlePort)? { connectors().lazy.compactMap { $0 as? any FolderBundlePort }.first }
 
-    public func port(_ id: String) -> (any ProjectConnectorPort)? {
-        connectors().first { $0.id == id }
+    public func folderPort(_ inlet: String) -> (any FolderBundlePort)? {
+        connectors().first { $0.inlet == inlet } as? any FolderBundlePort
     }
 
     public func reload() async {
@@ -82,7 +81,7 @@ public final class ProjectsState {
             return
         }
         expanded.insert(node.id)
-        guard children[node.id] == nil, let port = port(connector) else { return }
+        guard children[node.id] == nil, let port = folderPort(connector) else { return }
         Task { await load(node, from: port) }
     }
 
@@ -112,7 +111,7 @@ public final class ProjectsState {
     }
 
     public func add(folder path: String, connector: String) async -> Bool {
-        guard let project = selected, let port = port(connector) else { return false }
+        guard let project = selected, let port = folderPort(connector) else { return false }
         do {
             try await port.add(folder: path, in: project)
         } catch {
@@ -124,7 +123,7 @@ public final class ProjectsState {
     }
 
     public func place(_ files: [URL], as role: ProjectRole, connector: String) async -> Int {
-        guard let project = selected, let port = port(connector) else { return 0 }
+        guard let project = selected, let port = folderPort(connector) else { return 0 }
         var placed = 0
         for file in files {
             do {
@@ -144,27 +143,37 @@ public final class ProjectsState {
         contributions = []
         recent = [:]
         children = [:]
+        detailFailed = false
         guard let project = selected else { return }
-        let ports = connectors().filter { project.connectors.contains($0.id) }
+        let ports = connectors().filter { project.connectors.contains($0.inlet) }
         detail = Task { [weak self] in
             for port in ports {
-                guard let contribution = try? await port.contribution(to: project) else { continue }
+                let contribution: ProjectContribution
+                do {
+                    contribution = try await port.contribution(to: project)
+                } catch {
+                    guard let self, !Task.isCancelled, self.selectedID == project.id else { return }
+                    self.detailFailed = true
+                    continue
+                }
                 guard let self, !Task.isCancelled, self.selectedID == project.id else { return }
                 self.contributions.append(contribution)
-                await self.load(contribution.root, from: port)
+                guard case .folder(let folder) = contribution, let port = port as? any FolderBundlePort else { continue }
+                await self.load(folder.root, from: port)
                 for node in open where !node.path.isEmpty {
                     await self.load(node, from: port)
                 }
             }
             for port in ports {
+                guard let port = port as? any FolderBundlePort else { continue }
                 let found = (try? await port.recent(in: project, limit: Self.recentLimit)) ?? []
                 guard let self, !Task.isCancelled, self.selectedID == project.id else { return }
-                self.recent[port.id] = found
+                self.recent[port.inlet] = found
             }
         }
     }
 
-    private func load(_ node: ProjectNode, from port: any ProjectConnectorPort) async {
+    private func load(_ node: ProjectNode, from port: any FolderBundlePort) async {
         let project = selectedID
         let found = (try? await port.children(of: node)) ?? []
         guard selectedID == project else { return }

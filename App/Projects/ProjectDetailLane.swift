@@ -20,10 +20,21 @@ struct ProjectDetailLane: View {
                                  mark: String((project.customer.isEmpty ? project.name : project.customer).prefix(1)))
                             .padding(CGFloat(Tokens.Spacing.step16))
                         if projects.contributions.isEmpty {
-                            BlockNote(text: appearance.text("projects.detail.loading"))
+                            if projects.detailFailed {
+                                ContentPlaceholder(kind: .failed, text: appearance.text("projects.detail.failed")) {
+                                    Glyph(.alert)
+                                } action: {
+                                    TextButton(label: appearance.text("projects.retry"), kind: .neutral) { Task { await projects.reload() } }
+                                }
+                            } else {
+                                BlockNote(text: appearance.text("projects.detail.loading"))
+                            }
                         }
                         ForEach(projects.contributions) { contribution in
-                            FolderContributionCard(projects: projects, contribution: contribution, preview: $preview)
+                            switch contribution {
+                            case .folder(let folder):
+                                FolderContributionCard(projects: projects, contribution: folder, preview: $preview)
+                            }
                         }
                     }
                     .padding(.bottom, CGFloat(Tokens.Spacing.step16))

@@ -46,6 +46,19 @@ public enum RootNameParser {
         return parts.contains(.part(.year)) && parts.contains(.part(.serial))
     }
 
+    static let leadingNumber = "^(\\d{4})[\\s_.-]+(\\d+)"
+
+    public static func read(_ name: String, pattern: String) -> RootName? {
+        let parsed = parse(name, pattern: pattern)
+        if parsed?.year != nil, parsed?.serial != nil { return parsed }
+        guard let regex = try? NSRegularExpression(pattern: leadingNumber),
+              let match = regex.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)),
+              let yearRange = Range(match.range(at: 1), in: name), let serialRange = Range(match.range(at: 2), in: name)
+        else { return parsed }
+        return RootName(year: Int(name[yearRange]), serial: Int(name[serialRange]),
+                        customer: parsed?.customer ?? "", code: parsed?.code ?? "")
+    }
+
     public static func parse(_ name: String, pattern: String) -> RootName? {
         let parts = pieces(pattern)
         guard parts.contains(where: { if case .part = $0 { true } else { false } }) else { return nil }

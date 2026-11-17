@@ -70,10 +70,3 @@ public struct TreeLine<Trailing: View>: View {
         .accessibilityAction { action() }
     }
 }
-
-extension TreeLine where Trailing == EmptyView {
-    public init(level: Int, glyph: Icon, label: Text, meta: Text? = nil, open: Bool? = nil, faint: Bool = false,
-                action: @escaping () -> Void = {}) {
-        self.init(level: level, glyph: glyph, label: label, meta: meta, open: open, faint: faint, action: action) { EmptyView() }
-    }
-}

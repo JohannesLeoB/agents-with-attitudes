@@ -1,17 +1,13 @@
 import Foundation
 
-public struct ProjectContribution: Identifiable, Sendable, Equatable {
-    public let connector: String
-    public let root: ProjectNode
-    public let missing: [String]
-    public let roles: [ProjectRole: String]
+public enum ProjectContribution: Identifiable, Sendable, Equatable {
+    case folder(FolderContribution)
 
-    public init(connector: String, root: ProjectNode, missing: [String], roles: [ProjectRole: String]) {
-        self.connector = connector
-        self.root = root
-        self.missing = missing
-        self.roles = roles
+    public var inlet: String {
+        switch self {
+        case .folder(let folder): folder.inlet
+        }
     }
 
-    public var id: String { connector }
+    public var id: String { inlet }
 }

@@ -30,16 +30,29 @@ public enum FolderSchemeEngine {
     public static func dangling(_ scheme: FolderScheme) -> [ProjectRole] {
         let known = Set(paths(scheme.folders))
         return ProjectRole.allCases.filter { role in
-            guard let path = scheme.path(for: role) else { return true }
+            guard let path = scheme.path(for: role) else { return false }
             return !known.contains(path)
         }
     }
 
+    public static func unique(_ name: String, among siblings: [SchemeFolder]) -> String {
+        let taken = Set(siblings.map(\.name))
+        guard taken.contains(name) else { return name }
+        var index = 2
+        while taken.contains(name + " " + String(index)) { index += 1 }
+        return name + " " + String(index)
+    }
+
     public static func adding(_ folder: SchemeFolder, under parent: String?, to folders: [SchemeFolder]) -> [SchemeFolder] {
-        guard let parent else { return folders + [folder] }
+        var folder = folder
+        guard let parent else {
+            folder.name = unique(folder.name, among: folders)
+            return folders + [folder]
+        }
         return folders.map { item in
             var item = item
             if item.id == parent {
+                folder.name = unique(folder.name, among: item.children)
                 item.children.append(folder)
             } else {
                 item.children = adding(folder, under: parent, to: item.children)
@@ -51,7 +64,7 @@ public enum FolderSchemeEngine {
     public static func renaming(_ id: String, to name: String, in folders: [SchemeFolder]) -> [SchemeFolder] {
         folders.map { item in
             var item = item
-            if item.id == id { item.name = name }
+            if item.id == id { item.name = unique(name, among: folders.filter { $0.id != id }) }
             item.children = renaming(id, to: name, in: item.children)
             return item
         }
@@ -69,7 +82,8 @@ public enum FolderSchemeEngine {
         if let index = folders.firstIndex(where: { $0.id == id }) {
             guard index > 0 else { return folders }
             var result = folders
-            let moved = result.remove(at: index)
+            var moved = result.remove(at: index)
+            moved.name = unique(moved.name, among: result[index - 1].children)
             result[index - 1].children.append(moved)
             return result
         }
@@ -85,7 +99,8 @@ public enum FolderSchemeEngine {
         for item in folders {
             var item = item
             if let index = item.children.firstIndex(where: { $0.id == id }) {
-                let moved = item.children.remove(at: index)
+                var moved = item.children.remove(at: index)
+                moved.name = unique(moved.name, among: folders)
                 result.append(item)
                 result.append(moved)
             } else {
@@ -102,9 +117,5 @@ public enum FolderSchemeEngine {
             if path.hasPrefix(old + separator) { return new + path.dropFirst(old.count) }
             return path
         }
-    }
-
-    public static func components(_ path: String) -> [String] {
-        path.components(separatedBy: separator).filter { !$0.isEmpty }
     }
 }

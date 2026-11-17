@@ -17977,6 +17977,22 @@
         }
       }
     },
+    "projects.detail.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt ließ sich nicht lesen. Vielleicht wurde sein Ordner umbenannt oder entfernt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project could not be read. Its folder may have been renamed or removed."
+          }
+        }
+      }
+    },
     "projects.detail.loading" : {
       "localizations" : {
         "de" : {
@@ -19301,6 +19317,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Folders"
+          }
+        }
+      }
+    },
+    "projects.unreachable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner der Projekte ist gerade nicht erreichbar, etwa weil Google Drive nicht läuft oder das Laufwerk nicht verbunden ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The projects folder cannot be reached right now, for example because Google Drive is not running or the drive is not connected."
           }
         }
       }
@@ -21525,13 +21557,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Projektordner"
+            "value" : "Projekte in Google Drive"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Project folder"
+            "value" : "Projects in Google Drive"
           }
         }
       }

@@ -14,7 +14,14 @@ struct ProjectGridLane: View {
 
     var body: some View {
         Group {
-            if !folders.connected {
+            if folders.unreachable {
+                ContentPlaceholder(kind: .failed, title: appearance.text("projects.folder.state.unreachable"),
+                                   text: appearance.text("projects.unreachable")) {
+                    Glyph(.alert)
+                } action: {
+                    TextButton(label: appearance.text("projects.retry"), kind: .neutral) { folders.reconnect() }
+                }
+            } else if !folders.connected {
                 ContentPlaceholder(kind: .permissionRequired, title: appearance.text("projects.none.title"),
                                    text: appearance.text("projects.none.text")) {
                     Glyph(.folder)
@@ -41,6 +48,7 @@ struct ProjectGridLane: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onAppear { folders.reconnect() }
         .task(id: folders.connected) { await projects.reload() }
     }
 
