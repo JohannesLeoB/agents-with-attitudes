@@ -1,5 +1,21 @@
 [
  {
+  "build": 1055,
+  "date": "2026-11-18",
+  "items": [
+   {
+    "title": "Assistent plaudert mit",
+    "text": "Er zieht nicht mehr bei jeder Antwort zurück zum Projekt. Das Projekt bleibt im Hintergrund und kommt dran, wenn deine Frage dazu passt. Fragst du nach seinem Eindruck, sagt er seine Meinung.",
+    "where": "Assistent"
+   },
+   {
+    "title": "In Projekt geht sofort",
+    "text": "Die Projektliste lädt jetzt auch im Assistenten, ohne dass du vorher in Projekte warst. „In Projekt“ an einer Datei ist damit nicht mehr ausgegraut.",
+    "where": "Assistent › Dateikarte"
+   }
+  ]
+ },
+ {
   "build": 1054,
   "date": "2026-11-17",
   "items": [

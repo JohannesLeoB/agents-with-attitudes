@@ -73,6 +73,9 @@ struct ConversationLane: View {
             content
             composer
         }
+        .task(id: session.assembly.folders.connected) {
+            if session.assembly.projects.projects.isEmpty { await session.assembly.projects.reload() }
+        }
         .typeStyle(Tokens.TextStyle.body)
         .foregroundStyle(appearance.color(\.ink))
         .environment(\.assistantSurface, .lane)
