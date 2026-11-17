@@ -86,6 +86,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Rolle und Werkzeugauswahl | was ein Bereich dem Gespräch mitgibt: eine Zeile Rolle und die Werkzeug-Gruppen, die dort gelten; ohne sie gilt der allgemeine Assistent mit allen Werkzeugen | – | `AreaBrief`, `ToolKit`, `Pane.brief` | läuft |
 | Blob, Blobmenü | Knopf mit zwei Augen oben links | – | `Blob` (Menü-Zustand) | läuft |
 | umdrehen, Blobassistent | – | – | `Blob` (Assistenten-Zustand), Ansicht `AssistantPanel` | läuft |
+| Suche über alles | ein Feld über allen Bereichen: findet Bereiche, Projekte, Kunden, Kontakte, Artikel, Medien, Mails, Notizen und Einstellungen in dem, was die App schon hat; Pfeile und Return springen hin | „Überall suchen“ (⌘K, Menü „Gehe zu“, Suchfeld im Blobmenü) | `GlobalSearch`, Ansicht `GlobalSearchCard`, Bauteil `GlassSearch` | läuft |
 | mitnehmen, andocken | – | – | `BlobPlacement` | läuft |
 | Avatar mit den zwei Punkten | – | – | `AssistantFace` | läuft |
 | schätzen, Schätzmodus | Fähigkeit aus einem Pack | – | Rolle und `Tool` für den `Assistant`, `CalculationTool` | läuft |

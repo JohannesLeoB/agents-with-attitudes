@@ -69,6 +69,11 @@ struct Frame: View {
                     .underLock(shut)
                     .zIndex(Double(Tokens.Layer.glassSheet))
             }
+            if session.search.open {
+                GlobalSearchCard(search: session.search)
+                    .underLock(shut)
+                    .zIndex(Double(Tokens.Layer.glassSheet))
+            }
             if shut {
                 LockScreen(lock: session.lock, name: session.settings.profile.name, initials: session.lockInitials)
                     .zIndex(Double(Tokens.Layer.lockScreen))
@@ -80,11 +85,23 @@ struct Frame: View {
         }
         .onChange(of: session.settings.lockOn) { session.followLockSettings() }
         .onChange(of: session.settings.lockDelay) { session.followLockSettings() }
-        .onChange(of: shut) { _, now in if now { desk.close() } }
+        .onChange(of: shut) { _, now in
+            if now {
+                desk.close()
+                session.search.dismiss()
+            }
+        }
         .onExitCommand {
-            if session.releaseNotes.open { session.releaseNotes.dismiss() } else { desk.close() }
+            if session.search.open {
+                session.search.dismiss()
+            } else if session.releaseNotes.open {
+                session.releaseNotes.dismiss()
+            } else {
+                desk.close()
+            }
         }
         .animation(appearance.ease(Tokens.Duration.hover), value: session.releaseNotes.open)
+        .animation(appearance.ease(Tokens.Duration.hover), value: session.search.open)
         .focusedSceneValue(\.openArea, desk.currentID)
         .onChange(of: desk.currentID, initial: true) {
             measureLabel(appearance)

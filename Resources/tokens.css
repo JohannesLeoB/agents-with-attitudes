@@ -114,6 +114,8 @@
     --size-cardStateTextMaxWidth: 320px;
     --size-glassSheetWidth: 440px;
     --size-glassSheetMaxHeight: 560px;
+    --size-glassSearchWidth: 600px;
+    --size-glassSearchTop: 96px;
     --size-confirmPillWidth: 96px;
     --size-confirmPillOffset: 3px;
     --size-fieldLabelMinWidth: 96px;
@@ -422,6 +424,7 @@
     --count-fileSuffixMax: 6;
     --count-treeIndentMax: 3;
     --count-menuStaggerMax: 14;
+    --count-findPerKind: 6;
     --count-projectFilesMax: 8;
     --count-chatDocumentByteLimit: 20000000;
     --count-chatTextCharacterLimit: 120000;

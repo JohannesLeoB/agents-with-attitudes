@@ -114,7 +114,7 @@ struct Blob: View {
                 .animation(appearance.ease(Tokens.Duration.blobWidth), value: label)
                 .padding(.leading, label ? CGFloat(Tokens.Size.menuRowGap) : 0)
             if desk.menuOpen {
-                BlobSearch(desk: desk)
+                BlobSearch(desk: desk) { session.findEverywhere($0) }
             }
         }
         .padding(.horizontal, CGFloat(Tokens.Spacing.blobInset))
@@ -308,6 +308,7 @@ struct BlobMenu: View {
     @State private var reel = false
     @State private var height = CGFloat.zero
     @State private var aim: Task<Void, Never>?
+    @State private var hoveringEverywhere = false
 
     private var desk: DeskState { session.desk }
 
@@ -327,7 +328,12 @@ struct BlobMenu: View {
                         }
                     }
                 }
-                if lines.isEmpty {
+                if !desk.query.isEmpty {
+                    if !lines.isEmpty {
+                        line.padding(.horizontal, CGFloat(Tokens.Size.menuSeparatorInset)).padding(.vertical, CGFloat(Tokens.Size.menuSeparatorSpace))
+                    }
+                    everywhere
+                } else if lines.isEmpty {
                     appearance.text("menu.empty")
                         .opacity(SheetValues.mutedOpacity)
                         .padding(.horizontal, CGFloat(Tokens.Size.menuRowPadding))
@@ -365,6 +371,27 @@ struct BlobMenu: View {
             .animation(appearance.ease(Tokens.Duration.menuReelTransform, delay: delay), value: shown)
             .opacity(shown ? 1 : 0)
             .animation(appearance.ease(Tokens.Duration.rowSequence, delay: delay), value: shown)
+    }
+
+    private var everywhere: some View {
+        Button { session.findEverywhere(desk.query) } label: {
+            HStack(spacing: CGFloat(Tokens.Size.menuRowGap)) {
+                Glyph.small(.search)
+                Text(verbatim: appearance.format("menu.findEverywhere", desk.query))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, CGFloat(Tokens.Size.menuRowPadding))
+            .frame(height: CGFloat(Tokens.Size.menuRowHeight))
+            .background(
+                RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
+                    .fill(hoveringEverywhere ? appearance.color(\.inverseHot) : Color.clear)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hoveringEverywhere = $0 }
     }
 
     private func row(_ entry: AppEntry, hit: Int) -> some View {
@@ -411,6 +438,7 @@ struct BlobMenu: View {
 
 struct BlobSearch: View {
     @Bindable var desk: DeskState
+    let everywhere: (String) -> Void
     @Environment(\.appearance) private var appearance
     @FocusState private var focused: Bool
     @State private var open = false
@@ -434,7 +462,13 @@ struct BlobSearch: View {
                             desk.close()
                             return .handled
                         }
-                        .onSubmit { desk.chooseHot(entries) }
+                        .onSubmit {
+                            if entries.isEmpty, !desk.query.isEmpty {
+                                everywhere(desk.query)
+                            } else {
+                                desk.chooseHot(entries)
+                            }
+                        }
                         .accessibilityLabel(appearance.text("menu.search"))
                 }
             }

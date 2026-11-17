@@ -7,7 +7,13 @@ extension InboxState {
     }
 
     public func open(_ id: String, pin: Bool = false) async {
-        guard let inlet = selectedInlet, let summary = summary(id) else { return }
+        guard let summary = summary(id) else { return }
+        await open(summary, pin: pin)
+    }
+
+    public func open(_ summary: MessageSummary, pin: Bool = false) async {
+        guard let inlet = selectedInlet else { return }
+        let id = summary.id
         selectedMessage = id
         if let index = cardIndex(id, in: inlet) {
             if pin { cards[index].pinned = true }
