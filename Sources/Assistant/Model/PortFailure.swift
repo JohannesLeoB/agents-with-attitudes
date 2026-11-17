@@ -36,4 +36,5 @@ public enum EarthFileFailure: Error, Equatable, Sendable {
     case ambiguous(String, Int)
     case badPattern(String)
     case failed(String)
+    case closed(String)
 }

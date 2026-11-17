@@ -3014,6 +3014,22 @@
         }
       }
     },
+    "assistant.earth.closed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} liegt in alfa_earth, und alfa_earth ist für den Assistenten nicht freigegeben. Der Nutzer kann die Freigabe in Einstellungen › Assistent einschalten oder die Datei ins Gespräch ziehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} is in alfa_earth, and alfa_earth is not shared with the assistant. The user can turn sharing on in Settings › Assistant or drag the file into the conversation."
+          }
+        }
+      }
+    },
     "assistant.earth.created" : {
       "localizations" : {
         "de" : {
@@ -35173,13 +35189,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "alfa_earth (Dateien, Plan, Skills, Gedächtnis)"
+            "value" : "alfa_earth (Dateien, Schritte, Skills, Gedächtnis)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "alfa_earth (files, plan, skills, memory)"
+            "value" : "alfa_earth (files, steps, skills, memory)"
           }
         }
       }

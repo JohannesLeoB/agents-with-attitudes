@@ -30,7 +30,7 @@ public struct FillFormTool: ToolPort {
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         let path = input.text("file")
         let picked: ChatFileStore.Picked
-        switch await files.pick(path, in: scope.conversation) {
+        switch await files.pick(path, in: scope.conversation, earth: scope.earth) {
         case .picked(let found): picked = found
         case .failed(let failure): return EarthFileText.failure(failure)
         }
@@ -65,6 +65,7 @@ public struct FillFormTool: ToolPort {
             guard roles.contains(role) else { return .failure("assistant.folder.badRole", role, roles.joined(separator: ", ")) }
             target = (entry.id, role, nil, "\(entry.title) \u{00B7} \(role)")
         } else {
+            guard scope.earth else { return EarthFileText.failure(.closed(fileName)) }
             let folder = (path as NSString).deletingLastPathComponent
             let earth = path.contains("/") ? (folder as NSString).appendingPathComponent(fileName) : fileName
             target = (nil, nil, earth, earth)

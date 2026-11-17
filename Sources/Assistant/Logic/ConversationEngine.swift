@@ -114,6 +114,7 @@ public final class ConversationEngine {
         let conversation: ConversationScope
         let disabled: Set<PrivacyCategory>
         let sharesFiles: Bool
+        let sharesEarth: Bool
     }
 
     struct Outcome {
@@ -155,7 +156,7 @@ public final class ConversationEngine {
             convo: prepared.convo, system: system, definitions: definitions, web: toolsEnabled ? ToolDefinition.web : [],
             allowed: Set(allowedTools.map(\.name)),
             scope: context.scope, actor: context.actorUserID, placeholderID: placeholder,
-            conversation: scope, disabled: privacy.settings.disabled, sharesFiles: privacy.chatFiles)
+            conversation: scope, disabled: privacy.settings.disabled, sharesFiles: privacy.chatFiles, sharesEarth: earth)
     }
 
     private func prepareSummary(_ windowed: [Message], scope: ConversationScope) async -> (convo: [Message], summary: String?) {
@@ -285,6 +286,7 @@ public final class ConversationEngine {
         let timeout = toolTimeout
         var scoped = turn.scope
         scoped.conversation = turn.conversation.thread
+        scoped.earth = turn.sharesEarth
         let scope = scoped
         let allowed = turn.allowed
         do {

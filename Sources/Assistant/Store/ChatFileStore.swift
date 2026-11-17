@@ -22,7 +22,7 @@ public struct ChatFileStore: Sendable {
         self.cards = cards
     }
 
-    func pick(_ name: String, in conversation: UUID?) async -> Found {
+    func pick(_ name: String, in conversation: UUID?, earth: Bool) async -> Found {
         if let conversation {
             let refs = await cards.blocks(in: conversation).compactMap { block -> AttachmentRef? in
                 switch block {
@@ -35,6 +35,7 @@ public struct ChatFileStore: Sendable {
                 return .picked(Picked(name: ref.fileName, data: data))
             }
         }
+        guard earth else { return .failed(.closed(name)) }
         do {
             return .picked(Picked(name: (name as NSString).lastPathComponent, data: try files.data(name)))
         } catch {

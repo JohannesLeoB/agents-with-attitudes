@@ -301,6 +301,10 @@
    "de": "Datei nicht geschrieben: {1}",
    "en": "File not written: {1}"
   },
+  "assistant.earth.closed": {
+   "de": "{1} liegt in alfa_earth, und alfa_earth ist für den Assistenten nicht freigegeben. Der Nutzer kann die Freigabe in Einstellungen › Assistent einschalten oder die Datei ins Gespräch ziehen.",
+   "en": "{1} is in alfa_earth, and alfa_earth is not shared with the assistant. The user can turn sharing on in Settings › Assistant or drag the file into the conversation."
+  },
   "assistant.earth.read": {
    "de": "{1}, ab Zeile {2}, {3} Zeilen insgesamt:",
    "en": "{1}, from line {2}, {3} lines in total:"

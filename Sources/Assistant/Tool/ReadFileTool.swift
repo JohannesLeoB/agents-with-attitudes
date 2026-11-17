@@ -11,6 +11,7 @@ enum EarthFileText {
         case .ambiguous(let path, let count): .failure("assistant.earth.ambiguous", path, String(count))
         case .badPattern(let pattern): .failure("assistant.earth.badPattern", pattern)
         case .failed(let detail): .failure("assistant.earth.failed", detail)
+        case .closed(let path): .failure("assistant.earth.closed", path)
         }
     }
 }
