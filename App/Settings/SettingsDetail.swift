@@ -539,6 +539,7 @@ enum AppRelaunch {
 
 struct SystemCard: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.session) private var session
     let state: SettingsState
 
     private var version: String {
@@ -563,6 +564,11 @@ struct SystemCard: View {
     var body: some View {
         VStack(spacing: 0) {
             SettingsRow(label: appearance.text(SettingsLabel.version.key)) { SettingsValue(text: Text(verbatim: version), compact: true) }
+            if let session {
+                SettingsRow(label: appearance.text("settings.system.releaseNotes")) {
+                    TextButton(label: appearance.text("settings.system.releaseNotes.show")) { session.releaseNotes.show() }
+                }
+            }
             if let branch {
                 SettingsRow(label: appearance.text(SettingsLabel.branch.key)) { SettingsValue(text: Text(verbatim: branch), compact: true) }
             }

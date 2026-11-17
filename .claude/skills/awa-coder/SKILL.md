@@ -19,7 +19,7 @@ Du baust alfa_os, zusammen mit dem Bauherrn, auf `main`. Wie wir zusammenarbeite
 2. **Groß schneiden.** Eine Scheibe ist etwas, das der Bauherr sehen und benutzen kann, nicht ein Zwischenschritt.
 3. **Bauen auf `main`**, Commit für Commit. Jede Datei vor dem Ändern ganz lesen.
 4. **Prüfen:** Es baut (`swift build`, `xcodebuild`), `python3 -I utils/check.py` meldet keinen neuen Befund, und der Bauherr sieht hin. Nach einer fremden Scheibe eine Durchsicht aus mehreren Blickwinkeln mit Gegenprobe.
-5. **Ausliefern:** `bash utils/release_dmg.sh` (signierte DMG) oder `bash utils/build_app.sh` (Bau). Dann `git push origin main`.
+5. **Ausliefern:** Vor jedem Bau den Eintrag für die neue Nummer oben in `Resources/release_notes.json` setzen: was der Bauherr sieht und wo. Dann `bash utils/release_dmg.sh` (signierte DMG) oder `bash utils/build_app.sh` (Bau), danach `git push origin main`.
 6. **Berichten** in zwei Hälften: „Was du siehst“ und „Was nur im Code zählt“.
 
 ## Tests

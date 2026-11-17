@@ -102,6 +102,8 @@ public enum Tokens {
         public static let accountFanWidth = 220.0
         public static let accountClosedWidth = 260.0
         public static let cardStateTextMaxWidth = 320.0
+        public static let glassSheetWidth = 440.0
+        public static let glassSheetMaxHeight = 560.0
         public static let confirmPillWidth = 96.0
         public static let confirmPillOffset = 3.0
         public static let fieldLabelMinWidth = 96.0
@@ -163,6 +165,7 @@ public enum Tokens {
         public static let blob = 20.0
         public static let contextMenu = 16.0
         public static let card = 20.0
+        public static let glassSheet = 24.0
         public static let row = 12.0
         public static let notice = 8.0
         public static let field = 4.0
@@ -331,6 +334,7 @@ public enum Tokens {
         public static let inLaneOverview = 2
         public static let inLaneToast = 3
         public static let switchGlass = 30
+        public static let glassSheet = 35
         public static let hint = 40
         public static let lockScreen = 40
         public static let drag = 8

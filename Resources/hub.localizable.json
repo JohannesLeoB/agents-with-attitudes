@@ -1429,6 +1429,14 @@
    "de": "Kopieren",
    "en": "Copy"
   },
+  "settings.system.releaseNotes": {
+   "de": "Neu in diesem Bau",
+   "en": "New in this build"
+  },
+  "settings.system.releaseNotes.show": {
+   "de": "Ansehen",
+   "en": "Show"
+  },
   "settings.system.version.format": {
    "de": "{1} ({2})",
    "en": "{1} ({2})"

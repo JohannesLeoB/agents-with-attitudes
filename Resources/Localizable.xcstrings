@@ -23780,6 +23780,38 @@
         }
       }
     },
+    "settings.system.releaseNotes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu in diesem Bau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New in this build"
+          }
+        }
+      }
+    },
+    "settings.system.releaseNotes.show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        }
+      }
+    },
     "settings.system.version.format" : {
       "localizations" : {
         "de" : {
@@ -25444,6 +25476,22 @@
         }
       }
     },
+    "shell.menu.releaseNotes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu in diesem Bau …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New in This Build…"
+          }
+        }
+      }
+    },
     "shell.menu.settings" : {
       "localizations" : {
         "de" : {
@@ -25472,6 +25520,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save Snapshot…"
+          }
+        }
+      }
+    },
+    "shell.releaseNotes.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verstanden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it"
+          }
+        }
+      }
+    },
+    "shell.releaseNotes.mark" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · Neu in diesem Bau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · New in this build"
+          }
+        }
+      }
+    },
+    "shell.releaseNotes.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bau {1} · {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build {1} · {2}"
           }
         }
       }
