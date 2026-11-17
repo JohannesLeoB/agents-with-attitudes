@@ -33,6 +33,12 @@ extension StashShelf {
         return found.isEmpty ? nil : (current.name, found)
     }
 
+    public func knowledge(of names: [String]) -> [PackKnowledgeText] {
+        loadedPacks.filter { pack in names.contains { pack.named($0) } }.compactMap { pack in
+            pack.text(pack.knowledgeFile).map { PackKnowledgeText(pack: pack.id, title: pack.title, version: pack.version, text: $0) }
+        }
+    }
+
     public func handout(pack name: String?, vehicle wanted: String?) -> PackHandoutResult {
         let installed = loadedPacks
         let chosen: Pack

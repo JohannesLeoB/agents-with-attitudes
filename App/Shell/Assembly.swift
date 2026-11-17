@@ -45,6 +45,7 @@ final class Assembly {
     let conversation: ChatState
     let shelf: ToolShelf
     let stash: StashShelf?
+    let packAdapter: StashPackAdapter?
     let roots: DriveRootStore
     let folders: FolderConnectorState
     let projects: ProjectsState
@@ -117,6 +118,7 @@ final class Assembly {
         let stash = try? StashShelf()
         self.stash = stash
         let packs = stash.map { StashPackAdapter(fallback: $0) }
+        packAdapter = packs
         let stock = stash.map { StashStockAdapter(fallback: $0) }
         let chatStore = ChatStore(database: database, userID: person.id)
         let shelf = ToolShelf(
