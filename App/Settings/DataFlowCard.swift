@@ -85,7 +85,7 @@ struct DataFlowCard: View {
 
     @MainActor
     static func summary(_ feed: DataFlowFeed, appearance: Appearance) -> String {
-        let failures = feed.entries.filter(\.failed).count
+        let failures = feed.open
         return failures > 0 ? appearance.format("settings.flows.failures", Format.number(failures)) : ""
     }
 }
@@ -113,6 +113,11 @@ final class DataFlowFeed {
     }
 
     var undone: Set<String> { Set(entries.compactMap(\.undoes)) }
+
+    var open: Int {
+        var seen = Set<String>()
+        return entries.filter { seen.insert($0.connector + "|" + $0.thing).inserted && $0.failed }.count
+    }
 
     func load() {
         loading?.cancel()

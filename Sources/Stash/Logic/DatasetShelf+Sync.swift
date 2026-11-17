@@ -80,6 +80,7 @@ extension DatasetShelf {
         let since = full ? nil : stand.cursor?.addingTimeInterval(-60)
         let previous = status[id]
         let offline: Date? = if case .offline(let since) = previous { since } else { nil }
+        let recovering = previous?.failing == true
         status[id] = .pulling(rows: 0)
         do {
             let pulled = try await port.pull(link, since: since) { [weak self] count in
@@ -97,6 +98,7 @@ extension DatasetShelf {
                 SourceSyncStore.save(stand, in: folder)
                 fullPulled.insert(id)
                 status[id] = .idle(last: pulled.fetched)
+                if recovering { record(id, .pull, connector: link.kind, start: start, read: pulled.table.rows.count) }
                 return
             }
             var plan = await SyncPlanEngine.plan(pulled, mapping: mapping, items: items)
@@ -114,7 +116,7 @@ extension DatasetShelf {
             stand.rows = pulled.complete ? pulled.table.rows.count : max(stand.rows, pulled.table.rows.count)
             if let fingerprint { stand.fingerprint = fingerprint }
             SourceSyncStore.save(stand, in: folder)
-            if manual || !pulled.table.rows.isEmpty {
+            if manual || recovering || !pulled.table.rows.isEmpty {
                 record(id, .pull, connector: link.kind, start: start, read: pulled.table.rows.count, written: 0)
             }
             guard !plan.isEmpty else {

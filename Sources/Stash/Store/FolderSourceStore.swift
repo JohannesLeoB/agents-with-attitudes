@@ -85,7 +85,7 @@ public enum FolderSourceStore {
 
     public static func missing(_ names: [String], in folder: URL, present source: URL) -> [String] {
         Set(names).filter { name in
-            !name.isEmpty && size(source.appendingPathComponent(name)) != nil && size(folder.appendingPathComponent(name)) == nil
+            !name.isEmpty && !name.contains("/") && size(source.appendingPathComponent(name)) != nil && size(folder.appendingPathComponent(name)) == nil
         }.sorted()
     }
 

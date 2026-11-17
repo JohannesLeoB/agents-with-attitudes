@@ -21,7 +21,6 @@ extension DatasetShelf {
         adoptFolders()
         for dataset in datasets where isMirrored(dataset.id) {
             watchFolder(dataset.id)
-            guard let folder = sourceFolder(of: dataset.id), FolderSourceStore.fingerprint(folder) != stand(of: dataset.id).fingerprint else { continue }
             pullFolder(dataset.id, manual: false)
         }
     }
@@ -69,7 +68,7 @@ extension DatasetShelf {
             fail(id, .pull, SourceFailure.notFound, start: start)
             return
         }
-        guard manual || fingerprint != stand(of: id).fingerprint else { return }
+        guard manual || fingerprint != stand(of: id).fingerprint || status[id]?.failing == true else { return }
         do {
             let file = try FolderSourceStore.read(folder)
             let host = try host(for: id)
@@ -92,7 +91,7 @@ extension DatasetShelf {
     }
 
     public func writeBack(_ id: String) {
-        writes[id] = nil
+        writes.removeValue(forKey: id)?.cancel()
         guard let dataset = datasets.first(where: { $0.id == id }), let folder = sourceFolder(of: id), let host = hosts[id] else { return }
         let start = ContinuousClock.now
         let file = DatasetFile(id: thing(id), area: space.id, title: dataset.name, tables: DatasetFileEngine.tables(of: host.context))
@@ -159,7 +158,7 @@ extension DatasetShelf {
             guard sender == nil || sender == identity else { return }
             MainActor.assumeIsolated { self?.scheduleWriteBack(id) }
         }
-        guard isMirrored(id), (try? host.context.fetchCount(FetchDescriptor<Item>())) == 0 else { return }
+        guard isMirrored(id), stand(of: id).rows > 0, (try? host.context.fetchCount(FetchDescriptor<Item>())) == 0 else { return }
         Task { @MainActor [weak self] in self?.pullFolder(id, manual: true) }
     }
 

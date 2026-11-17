@@ -11,6 +11,9 @@ public enum DatasetFileEngine {
 
     private static let clock = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
     private static let halfMillisecond = 0.0005
+    private static let rank = "_rank"
+    private static let sourceKey = "_source_key"
+    private static let origin = "_origin"
 
     public static func tables(of context: ModelContext) -> DatasetRows {
         func all<T: PersistentModel>(_ type: T.Type) -> [T] { (try? context.fetch(FetchDescriptor<T>())) ?? [] }
@@ -62,9 +65,9 @@ public enum DatasetFileEngine {
         row["Mindestbestand"] = String(item.minQuantity)
         row["Sollbestand"] = String(item.targetQuantity)
         row["Weitere_Bilder"] = item.extraImages
-        row["_rank"] = String(item.customRank)
-        row["_source_key"] = item.sourceKey
-        row["_origin"] = item.originJSON
+        row[rank] = String(item.customRank)
+        row[sourceKey] = item.sourceKey
+        row[origin] = item.originJSON
         return row
     }
 
@@ -77,10 +80,10 @@ public enum DatasetFileEngine {
         item.minQuantity = Int(row["Mindestbestand"] ?? "") ?? 0
         item.targetQuantity = Int(row["Sollbestand"] ?? "") ?? 0
         item.extraImages = row["Weitere_Bilder"] ?? ""
-        item.customRank = Int(row["_rank"] ?? "") ?? 0
-        item.sourceKey = row["_source_key"] ?? ""
-        item.originJSON = row["_origin"] ?? ""
-        item.extraFields = row.filter { !Item.reservedColumns.contains($0.key) && !$0.key.hasPrefix("_") }
+        item.customRank = Int(row[rank] ?? "") ?? 0
+        item.sourceKey = row[sourceKey] ?? ""
+        item.originJSON = row[origin] ?? ""
+        item.extraFields = row.filter { !Item.reservedColumns.contains($0.key) && ![rank, sourceKey, origin].contains($0.key) }
     }
 
     @discardableResult
