@@ -13,6 +13,10 @@ extension DrawsState {
         selectZone(min(index, zones.count - 1))
     }
 
+    public func replaceSegments(_ text: String) {
+        changeZone { $0.segments = text }
+    }
+
     public func setWidth(_ width: Int) {
         let index = selectedSegment
         changeZone { $0.segments = SegmentParser.replacingWidth(in: $0.segments, at: index, with: width) }
@@ -30,6 +34,52 @@ extension DrawsState {
             fits.insert(fits.remove(at: source), at: destination)
             return destination
         }
+    }
+
+    public func width(of cabinet: LibraryCabinet) -> Int {
+        PlanEngine.width(cabinet, packs: packs) ?? selected?.width ?? setup.widths.first ?? 0
+    }
+
+    public func place(_ cabinet: LibraryCabinet, zone index: Int, at gap: Int) {
+        if index != selectedZone { selectZone(index) }
+        insertSegment(width: width(of: cabinet), code: cabinet.code, at: gap)
+    }
+
+    public func move(zone index: Int, from source: Int, to gap: Int) {
+        if index != selectedZone { selectZone(index) }
+        moveSegment(from: source, to: gap > source ? gap - 1 : gap)
+    }
+
+    public func transfer(zone source: Int, at position: Int, to target: Int, gap: Int) {
+        guard source != target else { return move(zone: source, from: position, to: gap) }
+        let zones = zones
+        guard zones.indices.contains(source), zones.indices.contains(target) else { return }
+        let fits = zones[source].compartments(at: position)
+        guard let token = token(zone: source, at: position) else { return }
+        remove(zone: source, at: position)
+        selectZone(target)
+        reshape { groups, compartments in
+            let at = min(max(gap, 0), groups.count)
+            groups.insert(token, at: at)
+            compartments.insert(fits, at: at)
+            return at
+        }
+    }
+
+    public func token(zone index: Int, at position: Int) -> String? {
+        let zones = zones
+        guard zones.indices.contains(index) else { return nil }
+        let groups = SegmentParser.groups(zones[index].segments).groups
+        return groups.indices.contains(position) ? groups[position] : nil
+    }
+
+    public func remove(zone index: Int, at position: Int) {
+        if index != selectedZone { selectZone(index) }
+        removeSegment(at: position)
+    }
+
+    public func cabinet(_ segment: Segment) -> LibraryCabinet? {
+        segment.code.isEmpty ? nil : library().first { $0.code == segment.code }
     }
 
     public func insertSegment(width: Int, code: String, at index: Int) {
@@ -116,7 +166,7 @@ extension DrawsState {
     }
 
     public func set(_ measure: RoomMeasure, _ value: Int?) {
-        change { $0.room[measure] = value }
+        change(key: "room." + measure.rawValue) { $0.room[measure] = value }
     }
 
     public func usePhoto(_ url: URL) {

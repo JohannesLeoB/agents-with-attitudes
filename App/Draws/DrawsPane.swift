@@ -13,8 +13,17 @@ struct DrawsPane: Pane {
     let desk: DeskState
     let mail: (String, String, URL?) -> Bool
     let canMail: () -> Bool
+    let drag: DrawsDrag
 
-    var toast: AnyView? { AnyView(DrawsToast(draws: draws)) }
+    var toast: AnyView? { AnyView(DrawsToast(draws: draws, drag: drag)) }
+
+    func floating() -> AnyView? {
+        AnyView(DrawsGhost(draws: draws, drag: drag))
+    }
+
+    func undo() -> Bool {
+        draws.undo()
+    }
 
     func ownsHead(_ lane: LaneKind) -> Bool { true }
 
@@ -32,8 +41,8 @@ struct DrawsPane: Pane {
 
     func content(_ lane: LaneKind) -> AnyView {
         switch lane {
-        case .leading: AnyView(EditorLane(draws: draws, folders: folders, desk: desk))
-        case .center: AnyView(CanvasLane(draws: draws, desk: desk, mail: mail, canMail: canMail))
+        case .leading: AnyView(EditorLane(draws: draws, folders: folders, desk: desk, drag: drag))
+        case .center: AnyView(CanvasLane(draws: draws, desk: desk, drag: drag, mail: mail, canMail: canMail))
         case .trailing: AnyView(InspectorLane(draws: draws, desk: desk))
         }
     }
@@ -107,12 +116,20 @@ struct DrawsRail: View {
 struct DrawsToast: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    let drag: DrawsDrag
 
     var body: some View {
         if let failure = draws.failure {
             ToastView(message: appearance.text(failure == .unwritable ? "draws.failure.unwritable" : failure.key), failed: true) {
                 draws.dismissFailure()
             }
+        } else if let removed = drag.removed {
+            ToastView(message: Text(verbatim: appearance.format("draws.library.removed", removed)), undoLabel: appearance.text("mail.toast.undo"),
+                      onUndo: {
+                          draws.undo()
+                          drag.removed = nil
+                      }, onDismiss: { drag.removed = nil })
+                .id(removed)
         }
     }
 }

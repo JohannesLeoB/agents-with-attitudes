@@ -18631,6 +18631,118 @@
         }
       }
     },
+    "draws.fold.hide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuklappen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse"
+          }
+        }
+      }
+    },
+    "draws.fold.show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufklappen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand"
+          }
+        }
+      }
+    },
+    "draws.group.appliance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliances"
+          }
+        }
+      }
+    },
+    "draws.group.base" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterschränke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base cabinets"
+          }
+        }
+      }
+    },
+    "draws.group.finish" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschlüsse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finishing pieces"
+          }
+        }
+      }
+    },
+    "draws.group.tall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochschränke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tall cabinets"
+          }
+        }
+      }
+    },
+    "draws.group.wall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oberschränke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wall cabinets"
+          }
+        }
+      }
+    },
     "draws.inspector.segment" : {
       "localizations" : {
         "de" : {
@@ -19351,18 +19463,82 @@
         }
       }
     },
-    "draws.library.meta" : {
+    "draws.library.none" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1} · {2} mm · {3}"
+            "value" : "Kein Korpus passt zur Suche"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1} · {2} mm · {3}"
+            "value" : "No cabinet matches the search"
+          }
+        }
+      }
+    },
+    "draws.library.removed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} removed"
+          }
+        }
+      }
+    },
+    "draws.library.search" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpus suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search cabinets"
+          }
+        }
+      }
+    },
+    "draws.library.search.close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche schließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close search"
+          }
+        }
+      }
+    },
+    "draws.library.search.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, Art oder Kürzel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, kind or code"
           }
         }
       }
@@ -19703,6 +19879,22 @@
         }
       }
     },
+    "draws.part.size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} × {2} × {3} mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} × {2} × {3} mm"
+          }
+        }
+      }
+    },
     "draws.part.worktop" : {
       "localizations" : {
         "de" : {
@@ -19715,6 +19907,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Worktop"
+          }
+        }
+      }
+    },
+    "draws.parts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parts"
           }
         }
       }
@@ -20403,6 +20611,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Customer photo"
+          }
+        }
+      }
+    },
+    "draws.room.source" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source"
           }
         }
       }
@@ -21127,6 +21351,86 @@
         }
       }
     },
+    "draws.unit.kind.door" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Door"
+          }
+        }
+      }
+    },
+    "draws.unit.kind.drawer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schublade"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawer"
+          }
+        }
+      }
+    },
+    "draws.unit.kind.fixed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fest"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed"
+          }
+        }
+      }
+    },
+    "draws.unit.kind.flap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klappe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flap"
+          }
+        }
+      }
+    },
+    "draws.unit.kind.pullout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auszug"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull-out"
+          }
+        }
+      }
+    },
     "draws.unit.mm" : {
       "localizations" : {
         "de" : {
@@ -21139,6 +21443,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mm"
+          }
+        }
+      }
+    },
+    "draws.units" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einheiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units"
           }
         }
       }
@@ -21267,6 +21587,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Variants"
+          }
+        }
+      }
+    },
+    "draws.width.add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite ansetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add width"
           }
         }
       }

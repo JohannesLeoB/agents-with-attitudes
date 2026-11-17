@@ -9,14 +9,17 @@ import SwiftUI
 
 struct CanvasLane: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.undoManager) private var undoManager
     let draws: DrawsState
     let desk: DeskState
+    let drag: DrawsDrag
     let mail: (String, String, URL?) -> Bool
     let canMail: () -> Bool
     @State private var projectAnchor = AnchorBox()
     @State private var compileAnchor = AnchorBox()
     @State private var variantAnchor = AnchorBox()
     @State private var layoutAnchor = AnchorBox()
+    @State private var layerAnchor = AnchorBox()
     @State private var notProject = false
 
     var body: some View {
@@ -32,20 +35,22 @@ struct CanvasLane: View {
         .onChange(of: draws.linksProjects()) { _, linked in
             if !linked { draws.choose(project: nil) }
         }
+        .onChange(of: undoManager.map(ObjectIdentifier.init), initial: true) { draws.undoManager = undoManager }
     }
 
     private var canvas: some View {
         VStack(spacing: 0) {
             DotCanvas {
                 switch draws.editor {
-                case .configurator: ConfiguratorCanvas(draws: draws)
-                case .plan: PlanCanvas(draws: draws)
+                case .configurator: ConfiguratorCanvas(draws: draws, drag: drag)
+                case .plan: PlanCanvas(draws: draws, drag: drag)
                 case .draw, .board, .render:
                     Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key)))
                         .designText(\.inkTertiary, size: Tokens.TextSize.body)
                 }
             }
             .padding(Raster.listInset)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { drag.canvas = $0 }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
@@ -72,6 +77,10 @@ struct CanvasLane: View {
                     })
                 }
             case .configurator, .plan:
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.layers"), glyph: draws.editor.layers.contains(where: draws.isHidden) ? .eyeOff : .eye,
+                                              anchor: layerAnchor) {
+                    layerAnchor.showMenu(layerEntries)
+                })
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
                     compileAnchor.showMenu(compileEntries)
                 })
@@ -93,6 +102,13 @@ struct CanvasLane: View {
                             anchor: layoutAnchor) { layoutAnchor.showMenu(layoutEntries) }
         case .draw, .board, .render:
             return nil
+        }
+    }
+
+    private var layerEntries: [MenuEntry] {
+        let check = appearance.text(SettingsKeys.menuCheck)
+        return draws.editor.layers.map { layer in
+            .row(MenuItem(id: layer.id, label: appearance.text(layer.key), check: draws.isHidden(layer) ? nil : check) { draws.toggle(layer) })
         }
     }
 

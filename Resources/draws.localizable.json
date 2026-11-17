@@ -209,6 +209,46 @@
    "de": "Eins weniger",
    "en": "One fewer"
   },
+  "draws.parts": {
+   "de": "Teile",
+   "en": "Parts"
+  },
+  "draws.part.size": {
+   "de": "{1} × {2} × {3} mm",
+   "en": "{1} × {2} × {3} mm"
+  },
+  "draws.units": {
+   "de": "Einheiten",
+   "en": "Units"
+  },
+  "draws.unit.kind.drawer": {
+   "de": "Schublade",
+   "en": "Drawer"
+  },
+  "draws.unit.kind.pullout": {
+   "de": "Auszug",
+   "en": "Pull-out"
+  },
+  "draws.unit.kind.door": {
+   "de": "Tür",
+   "en": "Door"
+  },
+  "draws.unit.kind.flap": {
+   "de": "Klappe",
+   "en": "Flap"
+  },
+  "draws.unit.kind.fixed": {
+   "de": "Fest",
+   "en": "Fixed"
+  },
+  "draws.fold.show": {
+   "de": "Aufklappen",
+   "en": "Expand"
+  },
+  "draws.fold.hide": {
+   "de": "Zuklappen",
+   "en": "Collapse"
+  },
   "draws.segment.label": {
    "de": "Segment {1}: {2} mm, {3}",
    "en": "Segment {1}: {2} mm, {3}"
@@ -376,6 +416,10 @@
   "draws.room": {
    "de": "Raum-Quelle",
    "en": "Room source"
+  },
+  "draws.room.source": {
+   "de": "Quelle",
+   "en": "Source"
   },
   "draws.room.none": {
    "de": "Kein Raum",
@@ -701,13 +745,53 @@
    "de": "Korpus ansetzen",
    "en": "Add cabinet"
   },
-  "draws.library.meta": {
-   "de": "{1} · {2} mm · {3}",
-   "en": "{1} · {2} mm · {3}"
-  },
   "draws.library.empty": {
    "de": "Noch keine Korpusbibliothek: im Stash einen Datensatz mit dem Pack „Küche · Korpusbibliothek“ anlegen",
    "en": "No cabinet library yet: create a Stash dataset with the pack “Küche · Korpusbibliothek”"
+  },
+  "draws.library.none": {
+   "de": "Kein Korpus passt zur Suche",
+   "en": "No cabinet matches the search"
+  },
+  "draws.library.search": {
+   "de": "Korpus suchen",
+   "en": "Search cabinets"
+  },
+  "draws.library.search.prompt": {
+   "de": "Name, Art oder Kürzel",
+   "en": "Name, kind or code"
+  },
+  "draws.library.search.close": {
+   "de": "Suche schließen",
+   "en": "Close search"
+  },
+  "draws.library.removed": {
+   "de": "{1} entfernt",
+   "en": "{1} removed"
+  },
+  "draws.group.base": {
+   "de": "Unterschränke",
+   "en": "Base cabinets"
+  },
+  "draws.group.tall": {
+   "de": "Hochschränke",
+   "en": "Tall cabinets"
+  },
+  "draws.group.wall": {
+   "de": "Oberschränke",
+   "en": "Wall cabinets"
+  },
+  "draws.group.appliance": {
+   "de": "Geräte",
+   "en": "Appliances"
+  },
+  "draws.group.finish": {
+   "de": "Abschlüsse",
+   "en": "Finishing pieces"
+  },
+  "draws.width.add": {
+   "de": "Breite ansetzen",
+   "en": "Add width"
   },
   "draws.plan.drawingFailed": {
    "de": "Diese Zone lässt sich nicht zeichnen: {1}",

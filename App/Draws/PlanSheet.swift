@@ -12,6 +12,7 @@ struct PlanSheet: View {
     let unit: Double
     let date: Date
     let printed: Bool
+    var drag: DrawsDrag?
 
     private var sheet: SheetTemplate { draws.setup.sheet }
 
@@ -70,12 +71,26 @@ struct PlanSheet: View {
             try PlanEngine.drawing(zone, setup: draws.setup, packs: draws.packs, library: draws.library(), prefix: PlanEngine.prefix(index),
                                    layout: draws.layout, size: size, scale: scale.map(Double.init),
                                    look: style?.view ?? ViewSpec(kind: .iso), style: style.flatMap { own in draws.packs.ci.map { own.iso($0.iso) } },
-                                   dimensions: printed || !draws.isHidden(.dimensions), fonts: SheetDrawing.fonts)
+                                   dimensions: printed || !draws.isHidden(.dimensions), fonts: SheetDrawing.fonts, hidden: draws.hiddenParts)
         }
         switch made {
         case .success(let drawn?):
-            SheetDrawing(sheet: drawn, unit: unit, pick: printed ? nil : { id in accent(id) })
+            if let drag, !printed {
+                let cells = (draws.packs.layout(draws.layout)?.cells ?? []).map { cell in
+                    CGRect(x: cell.x * drawn.width, y: cell.y * drawn.height, width: cell.width * drawn.width, height: cell.height * drawn.height)
+                }
+                PlanZone(draws: draws, drag: drag, sheet: drawn, cells: cells, unit: unit, zone: index) { id in
+                    if let item = Kitchen.slot(id, prefix: PlanEngine.prefix(index))?.item {
+                        if index != draws.selectedZone { draws.selectZone(index) }
+                        draws.selectSegment(item)
+                    }
+                    accent(id)
+                }
                 .opacity(shown(.view))
+            } else {
+                SheetDrawing(sheet: drawn, unit: unit)
+                    .opacity(shown(.view))
+            }
         case .success(nil):
             Color.clear
         case .failure(let error):
@@ -89,7 +104,7 @@ struct PlanSheet: View {
               PlanEngine.fronts(variant, setup: draws.setup, packs: draws.packs, library: draws.library()).contains(where: { $0.id == id }),
               var style = SheetDrawing.current(draws) else { return }
         style.accent = style.accent == id ? nil : id
-        draws.style = style
+        draws.restyle(style)
     }
 
     private func note(_ text: String, size: Double, weight: Int, tone: KeyPath<Colors, ColorValue>) -> some View {
@@ -138,5 +153,86 @@ struct PlanSheet: View {
         } else {
             Color.clear
         }
+    }
+}
+
+struct PlanZone: View {
+    @Environment(\.appearance) private var appearance
+    let draws: DrawsState
+    let drag: DrawsDrag
+    let sheet: Sheet
+    let cells: [CGRect]
+    let unit: Double
+    let zone: Int
+    let pick: (String) -> Void
+    @State private var spot = Spot()
+
+    @MainActor
+    final class Spot {
+        var frame: CGRect = .null
+        var picks: [Pick] = []
+        var cells: [CGRect] = []
+        var unit = 0.0
+        var zone = 0
+
+        func local(_ pointer: CGPoint) -> CGPoint? {
+            guard !frame.isNull, unit > 0 else { return nil }
+            return CGPoint(x: Double(pointer.x - frame.minX) / unit, y: Double(pointer.y - frame.minY) / unit)
+        }
+
+        func item(at pointer: CGPoint) -> Int? {
+            guard let point = local(pointer) else { return nil }
+            return picks.last { $0.contains(point) }.flatMap { Kitchen.slot($0.id, prefix: PlanEngine.prefix(zone))?.item }
+        }
+
+        func aim(_ pointer: CGPoint) -> DrawsAim? {
+            guard let point = local(pointer) else { return nil }
+            let cell = cells.first { $0.contains(point) }
+            var bands: [Int: CGRect] = [:]
+            for pick in picks {
+                guard let item = Kitchen.slot(pick.id, prefix: PlanEngine.prefix(zone))?.item else { continue }
+                let box = pick.polygon.reduce(CGRect.null) { $0.union(CGRect(origin: $1, size: .zero)) }
+                if let cell, !cell.contains(CGPoint(x: box.midX, y: box.midY)) { continue }
+                bands[item] = (bands[item] ?? .null).union(box)
+            }
+            guard let near = bands.min(by: { abs($0.value.midX - point.x) < abs($1.value.midX - point.x) }) else {
+                return DrawsAim(spot: DrawsSpot(zone: zone, gap: 0), line: CGRect(x: frame.minX, y: frame.minY, width: 0, height: frame.height))
+            }
+            let after = point.x > near.value.midX
+            let x = after ? near.value.maxX : near.value.minX
+            return DrawsAim(spot: DrawsSpot(zone: zone, gap: near.key + (after ? 1 : 0)),
+                            line: CGRect(x: frame.minX + x * unit, y: frame.minY + near.value.minY * unit, width: 0, height: near.value.height * unit))
+        }
+    }
+
+    private var key: String { "plan." + String(zone) }
+
+    var body: some View {
+        SheetDrawing(sheet: sheet, unit: unit, pick: pick)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                spot.frame = frame
+                drag.landings[key] = DrawsLanding(frame: frame) { [spot] pointer in spot.aim(pointer) }
+            }
+            .onChange(of: sheet.picks, initial: true) { _, picks in spot.picks = picks }
+            .onChange(of: cells, initial: true) { _, cells in spot.cells = cells }
+            .onChange(of: unit, initial: true) { _, unit in spot.unit = unit }
+            .onChange(of: zone, initial: true) { _, zone in spot.zone = zone }
+            .onDisappear { drag.landings[key] = nil }
+            .simultaneousGesture(DragGesture(minimumDistance: CGFloat(Tokens.Size.dragStart), coordinateSpace: .global)
+                .onChanged { value in
+                    if drag.phase == .idle {
+                        drag.still = appearance.still
+                        guard let item = spot.item(at: value.startLocation), let token = draws.token(zone: zone, at: item) else { return }
+                        let segments = draws.zones.indices.contains(zone) ? draws.zones[zone].parsed : []
+                        let name = segments.indices.contains(item) ? draws.cabinet(segments[item])?.name ?? token : token
+                        guard drag.lift(.placed(zone: zone, index: item, token: token, name: name), at: value.startLocation) else { return }
+                    }
+                    guard drag.phase == .floating, case .placed(let from, _, _, _)? = drag.load, from == zone else { return }
+                    drag.follow(value.location)
+                }
+                .onEnded { _ in
+                    guard case .placed(let from, _, _, _)? = drag.load, from == zone else { return }
+                    drag.drop(into: draws)
+                })
     }
 }

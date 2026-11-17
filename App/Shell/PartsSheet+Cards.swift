@@ -32,6 +32,9 @@ extension PartsSheet {
             },
             variant("faint", ["faint": "true", "badge": sample.badge], width: width) {
                 PictureTile(image: nil, glyph: .render, title: text(sample.file), meta: text(sample.fileSize), badge: text(sample.badge), faint: true)
+            },
+            variant("figure", ["figure": "IsoFigure"], width: width) {
+                PictureTile(figure: IsoFigure(faces: PartsSheet.figure("base")), title: text(sample.file), meta: text(sample.fileSize))
             }
         ])
     }

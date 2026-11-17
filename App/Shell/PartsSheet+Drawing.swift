@@ -6,7 +6,25 @@ import SwiftUI
 
 extension PartsSheet {
     var drawingParts: [Part] {
-        [segmentTile, planFront, sheetDrawing, dimensionChain, titleBlock, sheetPaper, priceBand, variantPanel, dotCanvas, factGrid, stackGlyph]
+        [segmentTile, planFront, sheetDrawing, isoFigure, dimensionChain, titleBlock, sheetPaper, priceBand, variantPanel, dotCanvas, factGrid,
+         stackGlyph]
+    }
+
+    static func figure(_ code: String) -> [IsoFace] {
+        let file = Bundle.main.url(forResource: "draws_setup", withExtension: "json")
+        let setup = DrawingSetupStore.load(file)
+        let packs = DrawingSetupStore.packs(file)
+        let shelf = PlanEngine.shelf(packs.kitchen)
+        guard let cabinet = shelf.first(where: { $0.code == code }), let width = PlanEngine.width(cabinet, packs: packs) else { return [] }
+        return CabinetFigure.faces(PlanEngine.figure(String(width) + cabinet.code, setup: setup, packs: packs, library: shelf))
+    }
+
+    private var isoFigure: Part {
+        let side = Tokens.Size.pictureGridMinimum
+        return Part(name: "IsoFigure", group: "drawing", variants: ["base", "tall", "wall", "dishwasher"].map { code in
+            let faces = PartsSheet.figure(code)
+            return variant(code, ["cabinet": code, "faces": String(faces.count)], width: side, height: side) { IsoFigure(faces: faces) }
+        } + [variant("empty", ["faces": "0"], width: side, height: side) { IsoFigure(faces: []) }])
     }
 
     private var faces: [SegmentFace] {

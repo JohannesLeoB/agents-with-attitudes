@@ -15,7 +15,7 @@ final class DrawsToolAdapter: DrawsPort {
     func apply(_ edit: DrawsEdit) async -> DrawsView? {
         guard let draws else { return nil }
         switch edit {
-        case .shorthand(let text): draws.shorthand = text
+        case .shorthand(let text): draws.replaceSegments(text)
         case .insert(let width, let code, let place): draws.insertSegment(width: width, code: code, at: place)
         case .width(let index, let width): draws.setWidth(width, at: index)
         case .move(let source, let target): draws.moveSegment(from: source, to: target)

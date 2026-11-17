@@ -67,11 +67,16 @@ struct InspectorLane: View {
                     stage
                     switch draws.editor {
                     case .configurator:
+                        zoneChoice
                         price
                         SegmentPanel(draws: draws)
+                        MaterialList(draws: draws)
+                        RoomChoice(draws: draws)
                     case .plan:
                         PlanPanel(draws: draws)
                         if !draws.comparing {
+                            zoneChoice
+                            SegmentPanel(draws: draws)
                             StylePanel(draws: draws)
                         }
                     case .draw, .board, .render:
@@ -92,6 +97,29 @@ struct InspectorLane: View {
         return FieldRow(label: appearance.text("draws.stage")) {
             SegmentedControl(options: Stage.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) }, selection: $draws.stage)
                 .fixedSize()
+        }
+    }
+
+    private var zoneChoice: some View {
+        let zones = draws.zones
+        let name = draws.zone.map { DrawsText.zone($0, at: draws.selectedZone, appearance) } ?? ""
+        return FieldRow(label: appearance.text("draws.zone")) {
+            ChoiceButton(label: Text(verbatim: name), truncation: .middle, entries: {
+                let check = appearance.text(SettingsKeys.menuCheck)
+                var entries: [MenuEntry] = zones.enumerated().map { index, zone in
+                    .row(MenuItem(id: zone.id, label: Text(verbatim: DrawsText.zone(zone, at: index, appearance)),
+                                  meta: Text(verbatim: appearance.format("draws.value.mm", Format.number(zone.total))),
+                                  check: index == draws.selectedZone ? check : nil) { draws.selectZone(index) })
+                }
+                entries.append(.separator(id: "zone.edit"))
+                entries.append(.row(MenuItem(id: "zone.add", label: appearance.text("draws.zone.add")) { draws.addZone() }))
+                if zones.count > 1 {
+                    entries.append(.row(MenuItem(id: "zone.remove", label: appearance.text("draws.zone.remove"), danger: true) {
+                        draws.removeZone(draws.selectedZone)
+                    }))
+                }
+                return entries
+            })
         }
     }
 

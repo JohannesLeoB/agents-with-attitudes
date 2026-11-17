@@ -10,7 +10,7 @@ public final class DrawsState {
     public let projects: ProjectsState
     public let setup: DrawingSetup
     @ObservationIgnored public var packs = DrawingPacks.empty
-    public var style: DrawingStyle?
+    public private(set) var style: DrawingStyle?
     public var layout: String?
     public private(set) var projectID: String?
     public private(set) var variants: [Variant] = []
@@ -23,6 +23,7 @@ public final class DrawsState {
     public internal(set) var selectedZone = 0
     public internal(set) var selectedSegment = 0
     public private(set) var hidden: Set<String> = []
+    public private(set) var hiddenParts: Set<String> = []
     public private(set) var surveyChanged = false
     public internal(set) var failure: ProjectFailure?
     public private(set) var projectFolder: URL?
@@ -35,7 +36,10 @@ public final class DrawsState {
     @ObservationIgnored public var recentProjectIDs: @MainActor () -> [String] = { [] }
     @ObservationIgnored public var notedProject: @MainActor (String) -> Void = { _ in }
     @ObservationIgnored public var library: @MainActor () -> [LibraryCabinet] = { [] }
+    @ObservationIgnored public weak var undoManager: UndoManager?
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
+    @ObservationIgnored private var lastEdit: String?
+    @ObservationIgnored private var figures: [FigureKey: [Face2D]] = [:]
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var fetching: Task<Void, Never>?
@@ -79,12 +83,12 @@ public final class DrawsState {
 
     public var shorthand: String {
         get { zone?.segments ?? "" }
-        set { changeZone { $0.segments = newValue } }
+        set { changeZone(key: "segments") { $0.segments = newValue } }
     }
 
     public var zoneName: String {
         get { zone?.name ?? "" }
-        set { changeZone { $0.name = newValue } }
+        set { changeZone(key: "name") { $0.name = newValue } }
     }
 
     public var stage: Stage {
@@ -147,6 +151,8 @@ public final class DrawsState {
     public func load() {
         loading?.cancel()
         fetching?.cancel()
+        undoManager?.removeAllActions(withTarget: self)
+        lastEdit = nil
         selectedZone = 0
         selectedSegment = 0
         compareID = nil
@@ -257,6 +263,45 @@ public final class DrawsState {
         if hidden.contains(layer.id) { hidden.remove(layer.id) } else { hidden.insert(layer.id) }
     }
 
+    public func isHidden(part id: String) -> Bool {
+        hiddenParts.contains(id)
+    }
+
+    public func toggle(part id: String) {
+        if hiddenParts.contains(id) { hiddenParts.remove(id) } else { hiddenParts.insert(id) }
+    }
+
+    public func figure(_ cabinet: LibraryCabinet) -> [Face2D] {
+        figure(String(width(of: cabinet)) + cabinet.code, library: [cabinet])
+    }
+
+    public func figure(token: String) -> [Face2D] {
+        figure(token, library: library())
+    }
+
+    private func figure(_ token: String, library: [LibraryCabinet]) -> [Face2D] {
+        let code = SegmentParser.parse(token).first?.code ?? ""
+        let key = FigureKey(token: token, cabinet: library.first { $0.code == code })
+        if let known = figures[key] { return known }
+        let made = PlanEngine.figure(token, setup: setup, packs: packs, library: key.cabinet.map { [$0] } ?? [])
+        figures[key] = made
+        return made
+    }
+
+    public func restyle(_ next: DrawingStyle?, key: String? = nil) {
+        let before = style
+        guard next != before else { return }
+        style = next
+        remember(key.map { "style." + $0 }) { state in state.restyle(before) }
+    }
+
+    @discardableResult
+    public func undo() -> Bool {
+        guard let undoManager, undoManager.canUndo else { return false }
+        undoManager.undo()
+        return true
+    }
+
     public func dismissFailure() {
         failure = nil
     }
@@ -284,11 +329,27 @@ public final class DrawsState {
         picture()
     }
 
-    func change(_ edit: (inout Variant) -> Void) {
+    func change(key: String? = nil, _ edit: (inout Variant) -> Void) {
         guard let index = variants.firstIndex(where: { $0.id == currentID }) else { return }
         var variant = variants[index]
         edit(&variant)
         guard variant != variants[index] else { return }
+        let before = variants[index]
+        let spot = (zone: selectedZone, segment: selectedSegment)
+        put(variant)
+        remember(key) { state in state.restore(before, zone: spot.zone, segment: spot.segment) }
+    }
+
+    func changeZone(key: String? = nil, _ edit: (inout Zone) -> Void) {
+        let index = selectedZone
+        change(key: key.map { $0 + "." + (zone?.id ?? "") }) { variant in
+            guard variant.zones.indices.contains(index) else { return }
+            edit(&variant.zones[index])
+        }
+    }
+
+    private func put(_ variant: Variant) {
+        guard let index = variants.firstIndex(where: { $0.id == variant.id }) else { return }
         let photo = variants[index].room.photo
         variants[index] = variant
         if selectedZone >= variant.zones.count { selectedZone = max(0, variant.zones.count - 1) }
@@ -297,11 +358,26 @@ public final class DrawsState {
         if variant.room.photo != photo { picture() }
     }
 
-    func changeZone(_ edit: (inout Zone) -> Void) {
-        let index = selectedZone
-        change { variant in
-            guard variant.zones.indices.contains(index) else { return }
-            edit(&variant.zones[index])
+    private func restore(_ variant: Variant, zone: Int, segment: Int) {
+        guard let now = variants.first(where: { $0.id == variant.id }) else { return }
+        let spot = (zone: selectedZone, segment: selectedSegment)
+        if currentID != variant.id {
+            currentID = variant.id
+            picture()
+        }
+        selectedZone = zone
+        selectedSegment = segment
+        put(variant)
+        remember(nil) { state in state.restore(now, zone: spot.zone, segment: spot.segment) }
+    }
+
+    private func remember(_ key: String?, _ back: @escaping @MainActor (DrawsState) -> Void) {
+        guard let undoManager else { return }
+        let replaying = undoManager.isUndoing || undoManager.isRedoing
+        if let key, !replaying, key == lastEdit, undoManager.canUndo { return }
+        lastEdit = replaying ? nil : key
+        undoManager.registerUndo(withTarget: self) { state in
+            MainActor.assumeIsolated { back(state) }
         }
     }
 
@@ -345,4 +421,9 @@ public final class DrawsState {
             }
         }
     }
+}
+
+struct FigureKey: Hashable {
+    let token: String
+    let cabinet: LibraryCabinet?
 }

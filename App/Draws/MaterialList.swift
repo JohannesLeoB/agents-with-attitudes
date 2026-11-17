@@ -11,8 +11,12 @@ struct MaterialList: View {
 
     var body: some View {
         SectionHead(text: appearance.text("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name))
+            .padding(.horizontal, Raster.listInset)
         ForEach(MaterialPart.allCases) { part in
-            MaterialRow(name: appearance.text(part.key), value: label(part), chosen: draws.material(part) != nil) { entries(part) }
+            FieldRow(label: appearance.text(part.key)) {
+                ChoiceButton(label: Text(verbatim: label(part)), truncation: .middle, entries: { entries(part) })
+                    .opacity(draws.material(part) == nil ? Tokens.Opacity.disabled : 1)
+            }
         }
     }
 
@@ -44,26 +48,5 @@ struct MaterialList: View {
             })
         }
         return entries
-    }
-}
-
-struct MaterialRow: View {
-    @Environment(\.appearance) private var appearance
-    let name: Text
-    let value: String
-    let chosen: Bool
-    let entries: () -> [MenuEntry]
-    @State private var anchor = AnchorBox()
-
-    var body: some View {
-        LaneRow(path: Icon.tag.path, label: name, selected: false, menu: entries, action: { anchor.showMenu(entries()) }) {
-            Text(verbatim: value)
-                .designText(chosen ? \.inkSecondary : \.inkTertiary, size: Tokens.TextSize.small)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .help(Text(verbatim: value))
-        }
-        .background(AnchorMarker(box: anchor))
-        .accessibilityValue(Text(verbatim: value))
     }
 }

@@ -9,19 +9,40 @@ import SwiftUI
 struct ConfiguratorCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    let drag: DrawsDrag
     @State private var resizing: Resize?
-    @State private var moving: Move?
     @FocusState private var focused: Bool
     @State private var addAnchor = AnchorBox()
+    @State private var row = Row()
 
     struct Resize: Equatable {
         let index: Int
         let width: Int
     }
 
-    struct Move: Equatable {
-        let index: Int
-        let offset: Double
+    @MainActor
+    final class Row {
+        var frame: CGRect = .null
+        var widths: [Int] = []
+        var zone = 0
+
+        func aim(_ pointer: CGPoint, in canvas: CGRect) -> DrawsAim? {
+            let total = widths.reduce(0, +)
+            guard total > 0, !frame.isNull, frame.width > 0 else {
+                let height = CGFloat(Tokens.Size.segmentHeight)
+                return DrawsAim(spot: DrawsSpot(zone: zone, gap: 0), line: CGRect(x: canvas.midX, y: canvas.midY - height / 2, width: 0, height: height))
+            }
+            let reach = Double(pointer.x - frame.minX) / Double(frame.width) * Double(total)
+            var start = 0
+            var gap = 0
+            for width in widths {
+                if Double(start) + Double(width) / 2 < reach { gap += 1 }
+                start += width
+            }
+            let edge = widths.prefix(gap).reduce(0, +)
+            let x = frame.minX + frame.width * CGFloat(edge) / CGFloat(total)
+            return DrawsAim(spot: DrawsSpot(zone: zone, gap: gap), line: CGRect(x: x, y: frame.minY, width: 0, height: frame.height))
+        }
     }
 
     var body: some View {
@@ -65,7 +86,15 @@ struct ConfiguratorCanvas: View {
                 ScrollView { column }.scrollIndicators(.never)
             }
         }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            drag.landings[Self.landing] = DrawsLanding(frame: frame) { [row] pointer in row.aim(pointer, in: frame) }
+        }
+        .onChange(of: draws.selectedZone, initial: true) { _, zone in row.zone = zone }
+        .onChange(of: segments.map(\.width), initial: true) { _, widths in row.widths = widths }
+        .onDisappear { drag.landings[Self.landing] = nil }
     }
+
+    private static let landing = "configurator"
 
     private var zonePrompt: String {
         appearance.format("draws.zone.default", String(draws.selectedZone + 1))
@@ -101,7 +130,8 @@ struct ConfiguratorCanvas: View {
             HStack(spacing: -stroke) {
                 ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
                     let fits = zone?.compartments(at: index) ?? []
-                    let kind = fits.isEmpty ? DrawsText.kind(segment, appearance) : fits.map { DrawsText.fit($0, appearance) }.joined(separator: ", ")
+                    let kind = fits.isEmpty ? draws.cabinet(segment)?.name ?? DrawsText.kind(segment, appearance)
+                        : fits.map { DrawsText.fit($0, appearance) }.joined(separator: ", ")
                     SegmentTile(face: DrawsText.face(segment, fits: fits), label: Text(verbatim: kind),
                                 help: Text(verbatim: appearance.format("draws.segment.label", String(index + 1), Format.number(segment.width), kind)),
                                 selected: index == draws.selectedSegment) {
@@ -109,16 +139,16 @@ struct ConfiguratorCanvas: View {
                         focused = true
                     }
                     .frame(width: share(width, segment, total: total))
-                    .offset(x: CGFloat(moving?.index == index ? moving?.offset ?? 0 : 0))
-                    .zIndex(moving?.index == index ? 1 : 0)
-                    .simultaneousGesture(move(index, segments: segments, scale: Double(width) / Double(total)))
+                    .opacity(lifted(index) ? Tokens.Opacity.dragGhost : 1)
+                    .simultaneousGesture(lift(index, name: kind))
                     .overlay(alignment: .trailing) { handle(index, base: draws.segments.indices.contains(index) ? draws.segments[index].width : segment.width, scale: Double(width) / Double(total)) }
                 }
             }
             .frame(height: CGFloat(Tokens.Size.segmentHeight))
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [row] frame in row.frame = frame }
             .opacity(draws.isHidden(.base) ? Tokens.Opacity.canvasHidden : 1)
             .overlay(alignment: .trailing) {
-                SymbolButton(help: appearance.string("draws.library.add"), glyph: .plus) { addAnchor.showMenu(addEntries) }
+                SymbolButton(help: appearance.string("draws.width.add"), glyph: .plus) { addAnchor.showMenu(addEntries) }
                     .background(AnchorMarker(box: addAnchor))
                     .offset(x: CGFloat(Tokens.Size.symbolSize + Tokens.Spacing.step8))
             }
@@ -148,7 +178,7 @@ struct ConfiguratorCanvas: View {
                 .padding(.top, CGFloat(Tokens.Spacing.step8))
         }
         .frame(width: width)
-        .animation(resizing == nil && moving == nil ? appearance.ease(Tokens.Duration.toggle) : nil, value: segments)
+        .animation(resizing == nil ? appearance.ease(Tokens.Duration.toggle) : nil, value: segments)
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
@@ -165,27 +195,12 @@ struct ConfiguratorCanvas: View {
 
     private var addEntries: [MenuEntry] {
         let place = draws.segments.isEmpty ? 0 : draws.selectedSegment + 1
-        let fallback = draws.selected?.width ?? draws.setup.widths.first ?? 0
-        let cabinets = draws.library()
-        var entries: [MenuEntry] = cabinets.map { cabinet in
-            let width = cabinet.width ?? fallback
-            return .row(MenuItem(id: cabinet.id, label: Text(verbatim: cabinet.name),
-                                 meta: Text(verbatim: appearance.format("draws.library.meta", cabinet.code, Format.number(width), cabinet.library))) {
-                draws.insertSegment(width: width, code: cabinet.code, at: place)
-                focused = true
-            })
-        }
-        if cabinets.isEmpty {
-            entries.append(.row(MenuItem(id: "library.empty", label: appearance.text("draws.library.empty")) {}))
-        }
-        entries.append(.separator(id: "widths"))
-        entries += draws.setup.widths.map { width in
+        return draws.setup.widths.map { width in
             .row(MenuItem(id: "width." + String(width), label: Text(verbatim: appearance.format("draws.value.mm", Format.number(width)))) {
                 draws.insertSegment(width: width, code: "", at: place)
                 focused = true
             })
         }
-        return entries
     }
 
     private func shown(_ segments: [Segment]) -> [Segment] {
@@ -218,21 +233,27 @@ struct ConfiguratorCanvas: View {
         return draws.setup.widths.min { abs($0 - width) < abs($1 - width) }.flatMap { abs(Double($0 - width)) <= reach ? $0 : nil } ?? width
     }
 
-    private func move(_ index: Int, segments: [Segment], scale: Double) -> some Gesture {
-        DragGesture(minimumDistance: Tokens.Spacing.step8)
-            .onChanged { value in moving = Move(index: index, offset: Double(value.translation.width)) }
-            .onEnded { value in
-                defer { moving = nil }
-                guard scale > 0 else { return }
-                var start = 0.0
-                let starts = segments.map { segment in
-                    defer { start += Double(segment.width) }
-                    return start
+    private func lifted(_ index: Int) -> Bool {
+        guard drag.phase != .idle, case .placed(let zone, let at, _, _)? = drag.load else { return false }
+        return zone == draws.selectedZone && at == index
+    }
+
+    private func lift(_ index: Int, name: String) -> some Gesture {
+        DragGesture(minimumDistance: CGFloat(Tokens.Size.dragStart), coordinateSpace: .global)
+            .onChanged { value in
+                if drag.phase == .idle {
+                    drag.still = appearance.still
+                    let zone = draws.selectedZone
+                    guard let token = draws.token(zone: zone, at: index),
+                          drag.lift(.placed(zone: zone, index: index, token: token, name: name), at: value.startLocation) else { return }
+                    draws.selectSegment(index)
                 }
-                guard starts.indices.contains(index) else { return }
-                let center = starts[index] + Double(segments[index].width) / 2 + Double(value.translation.width) / scale
-                let target = starts.lastIndex { $0 <= center } ?? 0
-                draws.moveSegment(from: index, to: target)
+                guard drag.phase == .floating, lifted(index) else { return }
+                drag.follow(value.location)
+            }
+            .onEnded { _ in
+                guard lifted(index) else { return }
+                drag.drop(into: draws)
                 focused = true
             }
     }

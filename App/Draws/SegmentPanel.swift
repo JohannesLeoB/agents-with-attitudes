@@ -8,6 +8,8 @@ import SwiftUI
 struct SegmentPanel: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    @State private var partsOpen = false
+    @State private var unitsOpen = false
 
     var body: some View {
         if let segment = draws.selected {
@@ -19,7 +21,7 @@ struct SegmentPanel: View {
                 dot(.sure)
             }
             FieldRow(label: appearance.text("draws.field.type")) {
-                value(Text(verbatim: DrawsText.kind(segment, appearance)))
+                value(Text(verbatim: draws.cabinet(segment)?.name ?? DrawsText.kind(segment, appearance)))
                 dot(.sure)
             }
             FieldRow(label: appearance.text("draws.field.front")) {
@@ -32,6 +34,49 @@ struct SegmentPanel: View {
                 }
             }
             compartments
+            pieces
+        }
+    }
+
+    @ViewBuilder
+    private var pieces: some View {
+        if let zone = draws.zone,
+           let built = PlanEngine.pieces(zone, at: draws.selectedSegment, in: draws.selectedZone, setup: draws.setup, packs: draws.packs,
+                                         library: draws.library()) {
+            fold("draws.parts", count: built.parts.count, open: partsOpen) { partsOpen.toggle() }
+            if partsOpen {
+                ForEach(built.parts, id: \.id) { part in
+                    let off = draws.isHidden(part: part.id)
+                    FieldRow(label: Text(verbatim: part.name),
+                             sub: Text(verbatim: appearance.format("draws.part.size", Format.number(Int(part.w.rounded())),
+                                                                   Format.number(Int(part.d.rounded())), Format.number(Int(part.h.rounded()))))) {
+                        SymbolButton(help: appearance.format(off ? "draws.layer.show" : "draws.layer.hide", part.name), glyph: off ? .eyeOff : .eye) {
+                            draws.toggle(part: part.id)
+                        }
+                    }
+                    .opacity(off ? Tokens.Opacity.layerHidden : 1)
+                    .animation(appearance.ease(Tokens.Duration.toggle), value: off)
+                }
+            }
+            fold("draws.units", count: built.units.count, open: unitsOpen) { unitsOpen.toggle() }
+            if unitsOpen {
+                ForEach(built.units, id: \.id) { unit in
+                    FieldRow(label: appearance.text("draws.unit.kind." + unit.kind.rawValue),
+                             sub: Text(verbatim: unit.front.compactMap { id in built.parts.first { $0.id == id }?.name }.joined(separator: ", "))) {
+                        EmptyView()
+                    }
+                }
+            }
+        }
+    }
+
+    private func fold(_ key: String, count: Int, open: Bool, toggle: @escaping () -> Void) -> some View {
+        FieldRow(label: appearance.text(key)) {
+            Disclosure(open: open, help: appearance.string(open ? "draws.fold.hide" : "draws.fold.show"), content: {
+                Text(verbatim: Format.number(count))
+                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .monospacedDigit()
+            }, action: toggle)
         }
     }
 

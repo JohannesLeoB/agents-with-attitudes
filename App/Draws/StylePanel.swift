@@ -51,16 +51,16 @@ struct StylePanel: View {
     static let toneKeys = ["draws.tone.sheet", "draws.tone.well", "draws.tone.line", "draws.tone.lineStrong", "draws.tone.handle"]
     static let accentKeys = ["draws.tone.signal", "draws.tone.apricot", "draws.tone.coral", "draws.tone.ink"]
 
-    private func change(_ edit: (inout DrawingStyle) -> Void) {
+    private func change(_ key: String? = nil, _ edit: (inout DrawingStyle) -> Void) {
         guard var style = SheetDrawing.current(draws) else { return }
         edit(&style)
-        draws.style = style
+        draws.restyle(style, key: key)
     }
 
     private func slider(_ key: String, _ value: Double, _ range: DrawingRange, _ shown: String, enabled: Bool = true,
                         set: @escaping (inout DrawingStyle, Double) -> Void) -> some View {
         SliderField(label: appearance.text(key), value: Text(verbatim: shown),
-                    amount: Binding(get: { value }, set: { amount in change { set(&$0, amount) } }),
+                    amount: Binding(get: { value }, set: { amount in change(key) { set(&$0, amount) } }),
                     range: range.bounds, step: range.step, enabled: enabled)
     }
 

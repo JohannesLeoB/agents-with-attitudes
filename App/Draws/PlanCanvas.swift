@@ -7,6 +7,7 @@ import SwiftUI
 struct PlanCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    let drag: DrawsDrag
 
     var body: some View {
         let inset = Tokens.Spacing.step24
@@ -17,7 +18,7 @@ struct PlanCanvas: View {
                 } else if let variant = draws.current, draws.setup.sheet.drawable {
                     let sheet = draws.setup.sheet
                     let unit = min((proxy.size.width - inset * 2) / sheet.width, (proxy.size.height - inset * 2) / sheet.height)
-                    PlanSheet(draws: draws, variant: variant, unit: max(unit, 0), date: Date(), printed: false)
+                    PlanSheet(draws: draws, variant: variant, unit: max(unit, 0), date: Date(), printed: false, drag: drag)
                 } else {
                     empty("draws.plan.noSheet")
                 }

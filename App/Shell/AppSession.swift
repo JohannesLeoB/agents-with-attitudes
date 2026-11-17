@@ -61,7 +61,7 @@ final class AppSession {
                                          openSettings: { [weak self] in self?.openSettingsCard(.section(.projectFolder)) })
         panes["draws"] = DrawsPane(draws: assembly.draws, folders: assembly.folders, desk: desk,
                                    mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? false },
-                                   canMail: { [weak self] in self?.inbox.selectedInlet != nil })
+                                   canMail: { [weak self] in self?.inbox.selectedInlet != nil }, drag: DrawsDrag())
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         let drawsPack = assembly.draws.setup.words.pack
         assembly.packAdapter?.alsoPacks = { [weak self] in
