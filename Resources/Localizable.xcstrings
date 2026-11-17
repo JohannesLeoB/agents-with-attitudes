@@ -310,6 +310,38 @@
         }
       }
     },
+    "assistant.activity.draws_change" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed Draws"
+          }
+        }
+      }
+    },
+    "assistant.activity.draws_read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws gelesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Draws"
+          }
+        }
+      }
+    },
     "assistant.activity.erzeuge_datei" : {
       "localizations" : {
         "de" : {
@@ -1970,6 +2002,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Draft prepared: {1} · to {2}. Show the user the confirmation card — the draft is only saved in Gmail after confirmation, not by you."
+          }
+        }
+      }
+    },
+    "assistant.draws.changed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorher: {1}. Jetzt: {2}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before: {1}. Now: {2}."
+          }
+        }
+      }
+    },
+    "assistant.draws.library" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothek: {1}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Library: {1}."
+          }
+        }
+      }
+    },
+    "assistant.draws.library.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Korpusbibliothek ist leer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cabinet library is empty."
+          }
+        }
+      }
+    },
+    "assistant.draws.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Aktion fehlt {1}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action needs {1}."
+          }
+        }
+      }
+    },
+    "assistant.draws.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws ist nicht bereit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws is not ready."
+          }
+        }
+      }
+    },
+    "assistant.draws.unknownAction" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannte Aktion „{1}“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown action “{1}”."
+          }
+        }
+      }
+    },
+    "assistant.draws.zone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone {1} (alle: {2}). Kurzschrift: {3}. Summe {4} mm. Korpusse: {5}. Gewählt: {6}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone {1} (all: {2}). Shorthand: {3}. Total {4} mm. Cabinets: {5}. Selected: {6}."
           }
         }
       }
@@ -6914,6 +7058,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- delete_task: remove a task."
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändert in Draws die offene Zone: setzen (ganze Kurzschrift), einfuegen (Breite oder Kürzel aus der Bibliothek, an Position), breite, verschieben (nach Ziel), duplizieren, loeschen, zone (wechseln), zone_neu. Positionen zählen ab 1."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes the open zone in Draws: setzen (whole shorthand), einfuegen (width or library code, at position), breite, verschieben (to target), duplizieren, loeschen, zone (switch), zone_neu. Positions count from 1."
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.aktion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "setzen, einfuegen, breite, verschieben, duplizieren, loeschen, zone oder zone_neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "setzen, einfuegen, breite, verschieben, duplizieren, loeschen, zone or zone_neu"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.breite" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite in mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Width in mm"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.kuerzel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürzel eines Korpus aus der Bibliothek"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code of a cabinet from the library"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.position" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpus, ab 1; leer nimmt den gewählten, beim Einfügen das Ende"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabinet, from 1; empty takes the selected one, for insert the end"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.segmente" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganze Kurzschrift der Zone, etwa „600 3s 600t 600sp“ (nur bei setzen)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whole shorthand of the zone, e.g. “600 3s 600t 600sp” (setzen only)"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.ziel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Position beim Verschieben, ab 1"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New position when moving, from 1"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.zone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone, ab 1 (nur bei zone)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone, from 1 (zone only)"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- draws_change: Wenn der Nutzer in Draws Korpusse ansetzen, ändern, umstellen oder löschen will. Maße des Nutzers unverändert übernehmen; Korpusse aus seiner Bibliothek über ihr Kürzel setzen. Danach kurz sagen, was sich geändert hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- draws_change: When the user wants to add, change, reorder or remove cabinets in Draws. Take the user's sizes unchanged; place library cabinets by their code. Then say briefly what changed."
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_read.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest in Draws die offene Zone: Kurzschrift, Korpusse mit Breite und Kürzel, gewählten Korpus, alle Zonen und die Korpusbibliothek des Nutzers."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads the open zone in Draws: shorthand, cabinets with width and code, the selected cabinet, all zones and the user's cabinet library."
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_read.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- draws_read: Bevor du in Draws etwas änderst oder etwas über die Zeile sagst. Zeigt Zone, Korpusse und Bibliothek."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- draws_read: Before you change anything in Draws or say anything about the run. Shows zone, cabinets and library."
           }
         }
       }

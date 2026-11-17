@@ -2332,6 +2332,86 @@
   "settings.usage.reset.ask": {
    "de": "Zurücksetzen?",
    "en": "Reset?"
+  },
+  "assistant.tool.draws_read.description": {
+   "de": "Liest in Draws die offene Zone: Kurzschrift, Korpusse mit Breite und Kürzel, gewählten Korpus, alle Zonen und die Korpusbibliothek des Nutzers.",
+   "en": "Reads the open zone in Draws: shorthand, cabinets with width and code, the selected cabinet, all zones and the user's cabinet library."
+  },
+  "assistant.tool.draws_read.prompt": {
+   "de": "- draws_read: Bevor du in Draws etwas änderst oder etwas über die Zeile sagst. Zeigt Zone, Korpusse und Bibliothek.",
+   "en": "- draws_read: Before you change anything in Draws or say anything about the run. Shows zone, cabinets and library."
+  },
+  "assistant.tool.draws_change.description": {
+   "de": "Ändert in Draws die offene Zone: setzen (ganze Kurzschrift), einfuegen (Breite oder Kürzel aus der Bibliothek, an Position), breite, verschieben (nach Ziel), duplizieren, loeschen, zone (wechseln), zone_neu. Positionen zählen ab 1.",
+   "en": "Changes the open zone in Draws: setzen (whole shorthand), einfuegen (width or library code, at position), breite, verschieben (to target), duplizieren, loeschen, zone (switch), zone_neu. Positions count from 1."
+  },
+  "assistant.tool.draws_change.prompt": {
+   "de": "- draws_change: Wenn der Nutzer in Draws Korpusse ansetzen, ändern, umstellen oder löschen will. Maße des Nutzers unverändert übernehmen; Korpusse aus seiner Bibliothek über ihr Kürzel setzen. Danach kurz sagen, was sich geändert hat.",
+   "en": "- draws_change: When the user wants to add, change, reorder or remove cabinets in Draws. Take the user's sizes unchanged; place library cabinets by their code. Then say briefly what changed."
+  },
+  "assistant.tool.draws_change.param.aktion": {
+   "de": "setzen, einfuegen, breite, verschieben, duplizieren, loeschen, zone oder zone_neu",
+   "en": "setzen, einfuegen, breite, verschieben, duplizieren, loeschen, zone or zone_neu"
+  },
+  "assistant.tool.draws_change.param.segmente": {
+   "de": "Ganze Kurzschrift der Zone, etwa „600 3s 600t 600sp“ (nur bei setzen)",
+   "en": "Whole shorthand of the zone, e.g. “600 3s 600t 600sp” (setzen only)"
+  },
+  "assistant.tool.draws_change.param.position": {
+   "de": "Korpus, ab 1; leer nimmt den gewählten, beim Einfügen das Ende",
+   "en": "Cabinet, from 1; empty takes the selected one, for insert the end"
+  },
+  "assistant.tool.draws_change.param.breite": {
+   "de": "Breite in mm",
+   "en": "Width in mm"
+  },
+  "assistant.tool.draws_change.param.kuerzel": {
+   "de": "Kürzel eines Korpus aus der Bibliothek",
+   "en": "Code of a cabinet from the library"
+  },
+  "assistant.tool.draws_change.param.ziel": {
+   "de": "Neue Position beim Verschieben, ab 1",
+   "en": "New position when moving, from 1"
+  },
+  "assistant.tool.draws_change.param.zone": {
+   "de": "Zone, ab 1 (nur bei zone)",
+   "en": "Zone, from 1 (zone only)"
+  },
+  "assistant.activity.draws_read": {
+   "de": "Draws gelesen",
+   "en": "Read Draws"
+  },
+  "assistant.activity.draws_change": {
+   "de": "Draws geändert",
+   "en": "Changed Draws"
+  },
+  "assistant.draws.none": {
+   "de": "Draws ist nicht bereit.",
+   "en": "Draws is not ready."
+  },
+  "assistant.draws.missing": {
+   "de": "Für diese Aktion fehlt {1}.",
+   "en": "This action needs {1}."
+  },
+  "assistant.draws.unknownAction": {
+   "de": "Unbekannte Aktion „{1}“.",
+   "en": "Unknown action “{1}”."
+  },
+  "assistant.draws.changed": {
+   "de": "Vorher: {1}. Jetzt: {2}.",
+   "en": "Before: {1}. Now: {2}."
+  },
+  "assistant.draws.zone": {
+   "de": "Zone {1} (alle: {2}). Kurzschrift: {3}. Summe {4} mm. Korpusse: {5}. Gewählt: {6}.",
+   "en": "Zone {1} (all: {2}). Shorthand: {3}. Total {4} mm. Cabinets: {5}. Selected: {6}."
+  },
+  "assistant.draws.library": {
+   "de": "Bibliothek: {1}.",
+   "en": "Library: {1}."
+  },
+  "assistant.draws.library.empty": {
+   "de": "Die Korpusbibliothek ist leer.",
+   "en": "The cabinet library is empty."
   }
  }
 }

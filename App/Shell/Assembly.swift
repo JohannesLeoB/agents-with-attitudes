@@ -120,13 +120,14 @@ final class Assembly {
         let packs = stash.map { StashPackAdapter(fallback: $0) }
         packAdapter = packs
         let stock = stash.map { StashStockAdapter(fallback: $0) }
+        let drawsTools = DrawsToolAdapter()
         let chatStore = ChatStore(database: database, userID: person.id)
         let shelf = ToolShelf(
             access: connections.access, setup: connections.setup, keychain: keychain, http: http, text: text,
             notes: NoteStore(database: database, userID: person.id), todos: TodoStore(database: database, userID: person.id),
             journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text), receipts: receipts,
             learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
-            personID: person.id, stock: stock, packs: packs,
+            personID: person.id, stock: stock, packs: packs, draws: drawsTools,
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
             anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
@@ -143,6 +144,7 @@ final class Assembly {
         let words = draws.setup.words
         draws.library = { [stash] in DrawsLibrary.cabinets(StashShelf.active ?? stash, words: words) }
         self.draws = draws
+        drawsTools.draws = draws
         form = ProjectFormState(store: ProjectFormStore(settings: settingStore, preset: Bundle.main.url(forResource: "project_form", withExtension: "json")))
         self.directory = directory
         self.database = database
@@ -271,6 +273,7 @@ struct ToolShelf {
     let personID: String
     let stock: (any StashStockPort)?
     let packs: (any PackPort)?
+    let draws: (any DrawsPort)?
     let stockFiles: any StockFilePort
     let anchorsFailed: @MainActor () -> Void
 
@@ -297,6 +300,7 @@ struct ToolShelf {
              StockPlanTool(stock: stock, files: stockFiles), ProposeProjectTool(stock: stock, files: stockFiles),
              ShowStockTool(stock: stock), ChangeStockTool(stock: stock)]
         } ?? []) + (packs.map { [PackHandoutTool(packs: $0)] } ?? [])
+            + (draws.map { [DrawsReadTool(draws: $0), DrawsChangeTool(draws: $0)] } ?? [])
     }
 
     private func google() -> [any ToolPort] {
