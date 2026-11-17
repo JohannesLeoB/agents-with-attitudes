@@ -1,5 +1,26 @@
 [
  {
+  "build": 1046,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Ordner als Datensatz",
+    "text": "Unter Bereiche und im Stapel im Stash: „Ordner anschließen …“. Jeder Ordner – lokal, Google Drive auf dem Mac, iCloud – wird ein Datensatz mit einer Zeile je Datei, live, ohne Kopie. Links der Ordnerbaum, in der Mitte Zeilen oder Kacheln mit echten Vorschaubildern.",
+    "where": "Stash"
+   },
+   {
+    "title": "Bilder, PDFs, Videos",
+    "text": "Je Datei: Art, Größe, Datum, Bildmaße, Aufnahmedatum und Ort, Seiten, Länge – was fehlt, bleibt leer. Leertaste für Quick Look, herausziehen in Mail oder Finder, „Im Finder zeigen“.",
+    "where": "Stash, Detail"
+   },
+   {
+    "title": "Eigene Angaben im Ordner",
+    "text": "Schlagworte, Kunde, Projekt, Bewertung und Notiz liegen in medien.json im Ordner selbst, nicht in der App. Dateien in der Cloud erscheinen blass und laden erst beim Öffnen.",
+    "where": "Stash, Detail"
+   }
+  ]
+ },
+ {
   "build": 1045,
   "date": "2026-11-17",
   "items": [
