@@ -2,11 +2,6 @@ import Design
 import Shell
 import SwiftUI
 
-public enum OverviewMark {
-    case text(String)
-    case icon(Icon)
-}
-
 public struct OverviewCommand: Identifiable {
     public let id: String
     let help: String
@@ -25,28 +20,28 @@ public struct OverviewCommand: Identifiable {
 
 public struct OverviewEntry: Identifiable {
     public let id: String
-    let mark: OverviewMark
-    let title: Text
-    let date: Text
-    let unread: Bool
-    let subject: String
+    let mark: MarkFace
+    let headline: Text
+    let meta: Text
+    let highlighted: Bool
+    let body: String
     let preview: String
-    let tag: Text?
+    let badge: Text?
     let current: Bool
     let close: (() -> Void)?
     let commands: [OverviewCommand]
     let choose: () -> Void
 
-    public init(id: String, mark: OverviewMark, title: Text, date: Text, unread: Bool, subject: String, preview: String, tag: Text? = nil,
+    public init(id: String, mark: MarkFace, headline: Text, meta: Text, highlighted: Bool, body: String, preview: String, badge: Text? = nil,
                 current: Bool, close: (() -> Void)? = nil, commands: [OverviewCommand] = [], choose: @escaping () -> Void) {
         self.id = id
         self.mark = mark
-        self.title = title
-        self.date = date
-        self.unread = unread
-        self.subject = subject
+        self.headline = headline
+        self.meta = meta
+        self.highlighted = highlighted
+        self.body = body
         self.preview = preview
-        self.tag = tag
+        self.badge = badge
         self.current = current
         self.close = close
         self.commands = commands
@@ -100,31 +95,15 @@ public struct OverviewGrid: View {
                                          dimmed: hot != nil && hot != entry.id, still: still, aim: aim)
                         }
                     } header: {
-                        if let label = group.label { OverviewGroupHead(label: label) }
+                        if let label = group.label { SectionHead(text: label) }
                     }
                 }
             }
-            .padding(CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.listInset)
+            .padding(.top, Raster.onFirstLine(Raster.head))
+            .padding(.bottom, Raster.listInset)
         }
         .loadsAhead { more?() }
-    }
-}
-
-public struct OverviewGroupHead: View {
-    @Environment(\.appearance) private var appearance
-    let label: Text
-
-    public init(label: Text) {
-        self.label = label
-    }
-
-    public var body: some View {
-        label
-            .designText(\.inkTertiary, size: Tokens.TextSize.small)
-            .lineLimit(1)
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .padding(.bottom, CGFloat(Tokens.Spacing.step4))
-            .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Spacing.step24), alignment: .bottomLeading)
     }
 }
 
@@ -160,7 +139,7 @@ public struct OverviewTile: View {
         VStack(alignment: .leading, spacing: 0) {
             head
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
-                Text(verbatim: entry.subject)
+                Text(verbatim: entry.body)
                     .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
                     .lineLimit(SheetValues.overviewTitleLines)
                     .lineHeight(Tokens.LineHeight.body * Tokens.TextSize.body, size: Tokens.TextSize.body)
@@ -170,16 +149,16 @@ public struct OverviewTile: View {
                     .lineHeight(SheetValues.overviewTileTextLine * Tokens.TextSize.body, size: Tokens.TextSize.body)
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            .help(Text(verbatim: entry.subject))
+            .help(Text(verbatim: entry.body))
             .padding(.horizontal, CGFloat(Tokens.Size.edge))
             .padding(.top, CGFloat(Tokens.Spacing.step4))
-            .padding(.bottom, CGFloat(Tokens.Spacing.step44))
+            .padding(.bottom, Raster.head)
             Spacer(minLength: 0)
         }
         .frame(height: CGFloat(size.tileHeight))
         .background(shape.fill(appearance.color(\.well)))
         .ring(shape, entry.current ? appearance.color(\.inkTertiary) : appearance.color(\.line))
-        .overlay(alignment: .bottomLeading) { tag }
+        .overlay(alignment: .bottomLeading) { badge }
         .overlay(alignment: .bottomTrailing) { commands }
         .clipShape(shape)
         .contentShape(shape)
@@ -209,40 +188,24 @@ public struct OverviewTile: View {
     }
 
     private var head: some View {
-        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Group {
-                switch entry.mark {
-                case .text(let text): Text(verbatim: text)
-                case .icon(let icon): Glyph(icon)
-                }
-            }
-            .typeStyle(Tokens.TextStyle.mark)
-            .foregroundStyle(appearance.color(\.ink))
-            .frame(width: CGFloat(Tokens.Size.symbolSize), height: CGFloat(Tokens.Size.symbolSize))
-            .overlay(Circle().strokeBorder(appearance.color(\.ink).opacity(Tokens.Opacity.ringOnMark), lineWidth: CGFloat(Tokens.Size.hairline)))
-            .overlay(alignment: .topTrailing) {
-                if entry.unread {
-                    Circle().fill(appearance.color(\.ink))
-                        .frame(width: CGFloat(Tokens.Spacing.step8), height: CGFloat(Tokens.Spacing.step8))
-                        .background(Circle().fill(appearance.color(\.well)).padding(-CGFloat(Tokens.Size.markSeparatorRing)))
-                        .offset(x: CGFloat(Tokens.Spacing.step2), y: -CGFloat(Tokens.Spacing.step2))
-                }
-            }
-            .padding(.trailing, CGFloat(Tokens.Spacing.step4))
-            entry.title.designText(size: Tokens.TextSize.body, weight: .medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-            entry.date.designText(\.inkTertiary, size: Tokens.TextSize.small).monospacedDigit().lineLimit(1).fixedSize()
+        let ink = appearance.color(\.ink)
+        return CardHeader(front: false, ink: ink, inset: Raster.rowInset, dot: entry.highlighted ? AlertDot(tone: \.ink, backdrop: \.well) : nil) {
+            MarkFaceView(face: entry.mark)
+        } title: {
+            entry.headline.designText(size: Tokens.TextSize.body, weight: .medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+        } meta: {
+            entry.meta.designText(\.inkTertiary, size: Tokens.TextSize.small).monospacedDigit().lineLimit(1).fixedSize()
+        } trailing: {
             if let close = entry.close {
-                CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: appearance.color(\.ink), pressed: false, action: close)
+                CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, pressed: false, action: close)
             }
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .frame(height: CGFloat(Tokens.Size.headerHeight))
     }
 
     @ViewBuilder
-    private var tag: some View {
-        if let tag = entry.tag {
-            tag
+    private var badge: some View {
+        if let badge = entry.badge {
+            badge
                 .designText(\.inkTertiary, size: Tokens.TextSize.small)
                 .lineLimit(1)
                 .padding(.horizontal, CGFloat(Tokens.Size.edge))

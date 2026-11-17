@@ -92,59 +92,16 @@ struct IntegrationHero: View {
 
     var body: some View {
         let name = appearance.string(info.nameKey)
-        CardHero(title: name, sub: appearance.text(info.useKey), mark: String(name.prefix(1)), logo: info.logo)
-    }
-}
-
-struct CardHero: View {
-    @Environment(\.appearance) private var appearance
-    let title: String
-    let sub: Text
-    let mark: String
-    var logo: IntegrationLogo?
-
-    var body: some View {
-        let side = CGFloat(Tokens.Spacing.step56)
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.contextMenu))
-        HStack(spacing: CGFloat(Tokens.Spacing.step16)) {
-            ZStack {
-                if let logo, let image = logo.image {
-                    shape.fill(appearance.color(logo.ground))
-                    let logoSide = logo.side(field: Tokens.Spacing.step56, mark: Tokens.Spacing.step32)
-                    Image(nsImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: logoSide, height: logoSide)
-                } else {
-                    shape.fill(appearance.color(\.well))
-                    Text(verbatim: mark)
-                        .typeStyle(Tokens.TextStyle.title)
-                        .foregroundStyle(appearance.color(\.ink))
-                }
-            }
-            .frame(width: side, height: side)
-            .clipShape(shape)
-            VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
-                Text(verbatim: title)
-                    .font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium))
-                    .lineHeight(Tokens.LineHeight.heading, size: Tokens.TextSize.title)
-                    .foregroundStyle(appearance.color(\.ink))
-                    .lineLimit(1)
-                sub
-                    .typeStyle(Tokens.TextStyle.caption)
-                    .foregroundStyle(appearance.color(\.inkTertiary))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.top, CGFloat(Tokens.Spacing.step4))
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-        .padding(.bottom, CGFloat(Tokens.Spacing.step12))
+        CardHero(title: name, sub: appearance.text(info.useKey), mark: String(name.prefix(1)), logo: info.logo?.card)
     }
 }
 
 extension IntegrationLogo {
     var image: NSImage? { NSImage(named: resource) }
+
+    var card: CardLogo? {
+        image.map { CardLogo(image: $0, ground: ground, side: side(field: Tokens.Spacing.step56, mark: Tokens.Spacing.step32)) }
+    }
 
     var ground: KeyPath<Colors, ColorValue> {
         switch resource {

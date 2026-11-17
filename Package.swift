@@ -111,7 +111,7 @@ let package = Package(
         ),
         .target(
             name: "Chrome",
-            dependencies: ["Core", "Design", "Shell", "Mail"],
+            dependencies: ["Core", "Design", "Shell"],
             path: "Sources/Chrome",
             swiftSettings: strict
         ),

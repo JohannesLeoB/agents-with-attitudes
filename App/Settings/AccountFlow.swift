@@ -330,7 +330,7 @@ struct AddEditor: View {
             if flow.needsAddress {
                 BlockNotice(kind: .failure, title: appearance.text("settings.add.check"), text: appearance.text("settings.account.needAddress"))
             }
-            SettingsRow(label: Text(verbatim: ""), line: false) {
+            FieldRow(label: Text(verbatim: ""), line: false) {
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     TextButton(label: appearance.text("settings.account.continue"), kind: .accent) { flow.proceed() }
                     cancelButton
@@ -338,7 +338,7 @@ struct AddEditor: View {
             }
         case .searching:
             BlockNotice(kind: .warning, title: appearance.text("settings.account.searching"), text: Text(verbatim: value(ProviderPresets.addressField)))
-            SettingsRow(label: Text(verbatim: ""), line: false) { cancelButton }
+            FieldRow(label: Text(verbatim: ""), line: false) { cancelButton }
         case .found(let domain):
             BlockNotice(kind: .success, title: appearance.text("settings.account.found"),
                         text: Text(verbatim: appearance.format("settings.account.foundText", domain)))
@@ -360,7 +360,7 @@ struct AddEditor: View {
     @ViewBuilder
     private var providerPicker: some View {
         if offers.count > 1 {
-            SettingsRow(label: appearance.text("settings.account.provider")) {
+            FieldRow(label: appearance.text("settings.account.provider")) {
                 ChoiceButton(label: appearance.text(offer.title)) {
                     offers.map { choice in
                         .row(MenuItem(id: choice.id, label: appearance.text(choice.title),
@@ -388,7 +388,7 @@ struct AddEditor: View {
     }
 
     private func actions(primary: String, back: Bool) -> some View {
-        SettingsRow(label: Text(verbatim: ""), sub: flow.busy ? appearance.text("settings.link.connecting") : nil, line: false) {
+        FieldRow(label: Text(verbatim: ""), sub: flow.busy ? appearance.text("settings.link.connecting") : nil, line: false) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 TextButton(label: appearance.text(primary), kind: .accent, disabled: flow.busy) { submit() }
                 if back {
@@ -406,7 +406,7 @@ struct AddEditor: View {
     }
 
     private func row(_ field: Field) -> some View {
-        SettingsRow(label: appearance.text(title(field))) { entry(field) }
+        FieldRow(label: appearance.text(title(field))) { entry(field) }
     }
 
     private func title(_ field: Field) -> String {
@@ -522,7 +522,7 @@ struct AccountBlock: View {
             }
         } else {
             ForEach(reading.inlets) { inlet in
-                SettingsRow(label: inlet.account.isEmpty ? appearance.text(inlet.title) : Text(verbatim: inlet.account),
+                FieldRow(label: inlet.account.isEmpty ? appearance.text(inlet.title) : Text(verbatim: inlet.account),
                             sub: inlet.account.isEmpty ? nil : appearance.text(inlet.title),
                             line: !Self.hasMailbox(inlet)) {
                     ConnectionStatus(state: LinkState(inlet.state).connection, label: appearance.text(LinkState(inlet.state).key))
@@ -538,7 +538,7 @@ struct AccountBlock: View {
                     MailboxServerCopyRow(state: context.state, inbox: context.inbox, inlet: inlet)
                     SignatureBlock(state: context.state, inlet: inlet)
                 }
-                SettingsRow(label: appearance.text("settings.account.remove")) {
+                FieldRow(label: appearance.text("settings.account.remove")) {
                     ConfirmPill(
                         label: appearance.text("settings.contacts.remove"),
                         question: Text(verbatim: [appearance.string("settings.account.remove.ask"),
@@ -556,7 +556,7 @@ struct AccountBlock: View {
                     .rowPill()
                 }
             }
-            SettingsRow(label: Text(verbatim: ""), line: false) {
+            FieldRow(label: Text(verbatim: ""), line: false) {
                 addAccount(kind: .neutral)
             }
         }
@@ -577,7 +577,7 @@ struct AccountBlock: View {
 
     private var undoSend: some View {
         let current = context.state.undoSend
-        return SettingsRow(label: appearance.text("settings.mail.undoSend")) {
+        return FieldRow(label: appearance.text("settings.mail.undoSend")) {
             ChoiceButton(label: Text(verbatim: label(current))) {
                 UndoSend.allCases.map { option in
                     .row(MenuItem(id: option.rawValue, label: Text(verbatim: label(option)),

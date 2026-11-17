@@ -1,9 +1,10 @@
+import AppKit
+import Core
 import Design
-import Mail
 import Shell
 import SwiftUI
 
-public struct LaneRow: View {
+public struct LaneRow<Trailing: View>: View {
     @Environment(\.appearance) private var appearance
     let path: IconPath?
     let label: Text
@@ -11,95 +12,80 @@ public struct LaneRow: View {
     let count: String?
     let countTone: KeyPath<Colors, ColorValue>
     let level: Int
+    let menu: (() -> [MenuEntry])?
     let action: () -> Void
+    let trailing: Trailing
     @State private var hovering = false
+    @State private var menuOpen = false
 
-    public init(glyph: Icon, label: Text, selected: Bool, count: String? = nil,
-                countTone: KeyPath<Colors, ColorValue> = \.inkTertiary, action: @escaping () -> Void) {
-        self.init(path: glyph.path, label: label, selected: selected, count: count, countTone: countTone, action: action)
-    }
-
-    public init(path: IconPath?, label: Text, selected: Bool, count: String? = nil,
-                countTone: KeyPath<Colors, ColorValue> = \.inkTertiary, level: Int = 0, action: @escaping () -> Void) {
+    public init(path: IconPath?, label: Text, selected: Bool, count: String? = nil, countTone: KeyPath<Colors, ColorValue> = \.inkTertiary,
+                level: Int = 0, menu: (() -> [MenuEntry])? = nil, action: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
         self.path = path
         self.label = label
         self.selected = selected
         self.count = count
         self.countTone = countTone
         self.level = level
+        self.menu = menu
         self.action = action
+        self.trailing = trailing()
     }
 
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
-        Button(action: action) {
-            HStack(spacing: CGFloat(Tokens.Spacing.step20)) {
-                if level > 0 { Color.clear.frame(width: CGFloat(Tokens.Size.symbolSize) * CGFloat(level) * 0.6) }
-                if let path {
-                    Mark(inverted: selected, tone: selected ? \.onInverse : \.inkTertiary) { Glyph(path: path) }
-                }
-                label
-                    .designText(selected ? \.onInverse : \.ink, size: Tokens.TextSize.body, weight: selected ? .medium : .regular)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .help(label)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(spacing: Raster.markGap) {
+            if let path {
+                Mark(inverted: selected, tone: selected ? \.onInverse : \.inkTertiary) { Glyph(path: path) }
+            }
+            label
+                .designText(selected ? \.onInverse : \.ink, size: Tokens.TextSize.body, weight: selected ? .medium : .regular)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .help(label)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: Raster.gap) {
                 if let count {
                     Counter(value: count, tone: countTone)
                 }
+                trailing
             }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .frame(height: CGFloat(Tokens.Size.rowHeight))
-            .background(shape.fill(selected ? appearance.color(\.inverse) : Color.clear))
-            .ring(shape, hovering && !selected ? appearance.color(\.lineStrong) : nil)
-            .contentShape(shape)
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
-public struct LaneHead<Content: View>: View {
-    @Environment(\.appearance) private var appearance
-    let scrolled: Bool
-    let lane: LaneKind
-    let content: Content
-
-    public init(scrolled: Bool = false, lane: LaneKind = .leading, @ViewBuilder content: () -> Content) {
-        self.scrolled = scrolled
-        self.lane = lane
-        self.content = content()
-    }
-
-    public var body: some View {
-        HStack(spacing: CGFloat(lane.headGap)) { content }
-            .padding(.leading, CGFloat(lane.headLeading))
-            .padding(.trailing, CGFloat(lane.headTrailing))
-            .frame(height: CGFloat(Tokens.Size.headerHeight))
-            .frame(maxWidth: .infinity)
-            .background(appearance.color(\.lane))
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(scrolled ? appearance.color(\.line) : Color.clear).frame(height: CGFloat(Tokens.Size.hairline))
+        .padding(.leading, Raster.rowInset + Raster.indent(level))
+        .padding(.trailing, Raster.rowInset)
+        .frame(height: Raster.row)
+        .background(shape.fill(selected ? appearance.color(\.inverse) : Color.clear))
+        .ring(shape, (hovering || menuOpen) && !selected ? appearance.color(\.lineStrong) : nil)
+        .contentShape(shape)
+        .onTapGesture(perform: action)
+        .overlay {
+            if let menu {
+                RightClickOverlay { point in
+                    menuOpen = true
+                    MenuPanel.shared.show(entries: menu(), anchor: .point(point), window: NSApp.keyWindow) { menuOpen = false }
+                }
             }
-            .animation(appearance.ease(scrolled ? Tokens.Duration.scrollLineIn : Tokens.Duration.scrollLineOut), value: scrolled)
+        }
+        .environment(\.rowSelected, selected)
+        .onHover { hovering = $0 }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { action() }
     }
 }
 
-public struct HeaderTitle: View {
-    let text: Text
-
-    public init(text: Text) {
-        self.text = text
+extension LaneRow where Trailing == EmptyView {
+    public init(glyph: Icon, label: Text, selected: Bool, count: String? = nil, countTone: KeyPath<Colors, ColorValue> = \.inkTertiary,
+                menu: (() -> [MenuEntry])? = nil, action: @escaping () -> Void) {
+        self.init(path: glyph.path, label: label, selected: selected, count: count, countTone: countTone, menu: menu, action: action) {
+            EmptyView()
+        }
     }
 
-    public var body: some View {
-        text
-            .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
-            .lineLimit(1)
-            .truncationMode(.middle)
-            .help(text)
-            .layoutPriority(1)
+    public init(path: IconPath?, label: Text, selected: Bool, count: String? = nil, countTone: KeyPath<Colors, ColorValue> = \.inkTertiary,
+                level: Int = 0, menu: (() -> [MenuEntry])? = nil, action: @escaping () -> Void) {
+        self.init(path: path, label: label, selected: selected, count: count, countTone: countTone, level: level, menu: menu,
+                  action: action) { EmptyView() }
     }
 }
 
@@ -116,100 +102,119 @@ public struct Hairline: View {
     }
 }
 
-public struct MessageRow<Mark: View, Content: View>: View {
-    let fill: Color
-    let ring: Color?
+public struct RichRow<Face: View, Title: View, Meta: View, Lines: View, Actions: View>: View {
+    @Environment(\.appearance) private var appearance
+    let selected: Bool
+    let marked: Bool
+    let menuOpen: Bool
     let separated: Bool
-    let mark: Mark
-    let content: Content
+    let face: Face
+    let title: Title
+    let meta: Meta
+    let lines: Lines
+    let actions: Actions
+    @State private var hovering = false
 
-    public init(fill: Color, ring: Color?, separated: Bool, @ViewBuilder mark: () -> Mark, @ViewBuilder content: () -> Content) {
-        self.fill = fill
-        self.ring = ring
+    public init(selected: Bool, marked: Bool = false, menuOpen: Bool = false, separated: Bool = false, @ViewBuilder mark: () -> Face,
+                @ViewBuilder title: () -> Title, @ViewBuilder meta: () -> Meta, @ViewBuilder lines: () -> Lines,
+                @ViewBuilder actions: () -> Actions) {
+        self.selected = selected
+        self.marked = marked
+        self.menuOpen = menuOpen
         self.separated = separated
-        self.mark = mark()
-        self.content = content()
+        face = mark()
+        self.title = title()
+        self.meta = meta()
+        self.lines = lines()
+        self.actions = actions()
+    }
+
+    private var ring: Color? {
+        if marked { return appearance.color(\.ink) }
+        if (hovering || menuOpen) && !selected { return appearance.color(\.lineStrong) }
+        return nil
     }
 
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
-        HStack(alignment: .top, spacing: CGFloat(Tokens.Spacing.step20)) {
-            mark
+        HStack(alignment: .top, spacing: Raster.markGap) {
+            face.frame(height: Raster.row)
             VStack(alignment: .leading, spacing: 0) {
-                content
+                HStack(spacing: Raster.gap) {
+                    title
+                    Spacer(minLength: 0)
+                    meta.opacity(hovering ? 0 : 1)
+                }
+                .frame(height: Raster.line)
+                lines
             }
-            .padding(.top, CGFloat(Tokens.Spacing.step4))
+            .padding(.top, Raster.lineTop)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, CGFloat(Tokens.Spacing.step12))
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .background(shape.fill(fill))
+        .padding(.horizontal, Raster.rowInset)
+        .padding(.bottom, Raster.lineTop)
+        .background(shape.fill(selected ? appearance.color(\.inverse) : Color.clear))
         .ring(shape, ring)
         .overlay(alignment: .bottom) {
             if separated {
                 Hairline()
-                    .padding(.leading, CGFloat(Tokens.Spacing.step56))
-                    .padding(.trailing, CGFloat(Tokens.Spacing.step8))
+                    .padding(.leading, Raster.textEdge - Raster.listInset)
+                    .padding(.trailing, Raster.rowInset)
             }
         }
+        .overlay(alignment: .topTrailing) {
+            if hovering {
+                actions
+                    .frame(height: Raster.row)
+                    .padding(.trailing, Raster.rowInset)
+            }
+        }
+        .environment(\.rowSelected, selected)
+        .contentShape(shape)
+        .onHover { hovering = $0 }
+        .animation(appearance.ease(Tokens.Duration.hover), value: hovering)
     }
 }
 
-public enum MarkSize {
-    case regular
-    case small
+extension RichRow where Actions == EmptyView {
+    public init(selected: Bool, marked: Bool = false, menuOpen: Bool = false, separated: Bool = false, @ViewBuilder mark: () -> Face,
+                @ViewBuilder title: () -> Title, @ViewBuilder meta: () -> Meta, @ViewBuilder lines: () -> Lines) {
+        self.init(selected: selected, marked: marked, menuOpen: menuOpen, separated: separated, mark: mark, title: title, meta: meta,
+                  lines: lines) { EmptyView() }
+    }
 }
 
-public enum MarkFill {
-    case rest
-    case filled
-    case signal
-}
-
-public struct Mark<Content: View>: View {
+public struct RowActions<Content: View>: View {
     @Environment(\.appearance) private var appearance
-    let size: MarkSize
-    let fill: MarkFill
-    let inverted: Bool
-    let tone: KeyPath<Colors, ColorValue>?
+    @Environment(\.rowSelected) private var selected
     let content: Content
 
-    public init(size: MarkSize = .regular, fill: MarkFill = .rest, inverted: Bool = false,
-                tone: KeyPath<Colors, ColorValue>? = nil, @ViewBuilder content: () -> Content) {
-        self.size = size
-        self.fill = fill
-        self.inverted = inverted
-        self.tone = tone
+    public init(@ViewBuilder content: () -> Content) {
         self.content = content()
     }
 
-    private var ink: InkSet { .of(inverted) }
-
-    private var background: Color {
-        switch fill {
-        case .rest: size == .small ? appearance.color(\.lane) : Color.clear
-        case .filled: appearance.color(ink.primary)
-        case .signal: appearance.color(\.signal)
-        }
+    public var body: some View {
+        HStack(spacing: CGFloat(Tokens.Spacing.step4)) { content }
+            .padding(.leading, Raster.rowInset)
+            .background(appearance.color(selected ? \.inverse : \.lane))
     }
+}
 
-    private var foreground: Color {
-        switch fill {
-        case .rest: appearance.color(tone ?? ink.secondary)
-        case .filled: appearance.color(inverted ? \.ink : \.lane)
-        case .signal: appearance.color(\.onSignal)
-        }
+public struct RowAction: View {
+    @Environment(\.rowSelected) private var selected
+    let help: String
+    let glyph: Icon
+    let action: () -> Void
+
+    public init(help: String, glyph: Icon, action: @escaping () -> Void) {
+        self.help = help
+        self.glyph = glyph
+        self.action = action
     }
 
     public var body: some View {
-        let side = CGFloat(size == .regular ? Tokens.Size.symbolSize : Tokens.Size.chipHeight)
-        content
-            .typeStyle(Tokens.TextStyle.mark)
-            .lineLimit(1)
-            .foregroundStyle(foreground)
-            .frame(width: side, height: side)
-            .background(Circle().fill(background))
-            .ring(Circle(), fill == .rest ? appearance.color(ink.line) : nil)
+        SymbolButton(help: help, glyph: glyph, tone: InkSet.of(selected).secondary, hoverTone: selected ? \.onInverse : \.ink,
+                     plate: selected ? \.inverse : \.lane, ringTone: selected ? \.onInverseLine : \.lineStrong, hover: .tint, action: action)
     }
 }
 
@@ -238,86 +243,6 @@ public struct Counter: View {
             .padding(.horizontal, CGFloat(ringed ? Tokens.Spacing.step8 : Tokens.Spacing.step4))
             .frame(minWidth: side, minHeight: side, maxHeight: side)
             .ring(Pill(), ringTone.map { appearance.color($0) })
-    }
-}
-
-public struct StripMarkItem: Identifiable {
-    public let id: String
-    let face: StripFace
-    let help: Text
-    let selected: Bool
-    let dot: Bool
-    let accent: Bool
-    let action: () -> Void
-
-    public init(id: String, face: StripFace, help: Text, selected: Bool, dot: Bool, accent: Bool = false, action: @escaping () -> Void) {
-        self.id = id
-        self.face = face
-        self.help = help
-        self.selected = selected
-        self.dot = dot
-        self.accent = accent
-        self.action = action
-    }
-}
-
-public struct StripMarks: View {
-    let items: [StripMarkItem]
-
-    public init(items: [StripMarkItem]) {
-        self.items = items
-    }
-
-    public var body: some View {
-        VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            ForEach(items.filter { !$0.accent }) { item in
-                StripMarkView(item: item)
-            }
-            Spacer(minLength: 0)
-            ForEach(items.filter(\.accent)) { item in
-                StripMarkView(item: item)
-            }
-        }
-        .padding(.vertical, CGFloat(Tokens.Spacing.step8))
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    }
-}
-
-public struct StripMarkView: View {
-    @Environment(\.appearance) private var appearance
-    let item: StripMarkItem
-
-    public init(item: StripMarkItem) {
-        self.item = item
-    }
-
-    public var body: some View {
-        let side = CGFloat(Tokens.Size.symbolSize)
-        let line = CGFloat(Tokens.Size.hairline)
-        Button(action: item.action) {
-            Group {
-                switch item.face {
-                case .glyph(let icon): Glyph(icon)
-                case .text(let value): Text(verbatim: value).lineLimit(1)
-                }
-            }
-            .designText(item.accent || item.selected ? \.lane : \.inkSecondary, size: Tokens.TextSize.small, weight: .medium)
-            .frame(width: side, height: side)
-            .background(Circle().fill(item.accent || item.selected ? appearance.color(\.ink) : Color.clear))
-            .overlay(Circle().strokeBorder(item.accent || item.selected ? Color.clear : appearance.color(\.lineStrong), lineWidth: line))
-            .overlay(alignment: .topTrailing) {
-                if item.dot {
-                    Circle().fill(appearance.color(\.ink))
-                        .frame(width: CGFloat(Tokens.Spacing.statusDot), height: CGFloat(Tokens.Spacing.statusDot))
-                        .background(Circle().fill(appearance.color(\.lane)).padding(-CGFloat(Tokens.Size.markSeparatorRing)))
-                        .offset(x: line, y: -line)
-                }
-            }
-            .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .help(item.help)
-        .accessibilityLabel(item.help)
     }
 }
 

@@ -11,13 +11,18 @@ public enum Tokens {
         public static let middleMinimumWidth = 280.0
         public static let headerHeight = 44.0
         public static let rowHeight = 36.0
+        public static let textLine = 20.0
+        public static let sectionHead = 32.0
+        public static let markEdge = 16.0
+        public static let textEdge = 64.0
+        public static let contentTop = 8.0
+        public static let headGap = 8.0
         public static let symbolSize = 28.0
-        public static let treeIndent = 16.0
+        public static let indentStep = 16.0
         public static let cardInset = 0.0
         public static let laneRestWidth = 280.0
         public static let laneMinimumRight = 280.0
         public static let blobPopupFallbackWidth = 280.0
-        public static let footerHeight = 44.0
         public static let blobEyeWidth = 4.0
         public static let blobEyeHeight = 8.0
         public static let blobEyeGap = 4.0
@@ -30,10 +35,6 @@ public enum Tokens {
         public static let overviewTileMinWidthMedium = 232.0
         public static let overviewTileMinWidthLarge = 320.0
         public static let headPadRight = 8.0
-        public static let headPadLeftList = 16.0
-        public static let headPadLeftStack = 8.0
-        public static let headGapList = 8.0
-        public static let headGapStack = 4.0
         public static let menuEdge = 8.0
         public static let menuRowHeight = 28.0
         public static let menuRowPadding = 12.0
@@ -81,7 +82,7 @@ public enum Tokens {
         public static let breakpointAttachments = 560.0
         public static let breakpointNarrowCard = 480.0
         public static let breakpointSendLabel = 300.0
-        public static let mailRowEstimate = 88.0
+        public static let mailRowEstimate = 76.0
         public static let stripReserveTop = 24.0
         public static let stripReserveBottom = 96.0
         public static let stackFanStep = 52.0
@@ -300,7 +301,6 @@ public enum Tokens {
     }
     public enum LineHeight {
         public static let small = 16.0
-        public static let notice = 20.0
         public static let body = 1.35
         public static let title = 1.25
         public static let mailBody = 1.6
@@ -454,7 +454,7 @@ public enum Tokens {
         public static let laneRestWidth = Size.laneRestWidth
         public static let laneMinimumRightWidth = Size.laneMinimumRight
         public static let blobPopupFallbackWidth = Size.blobPopupFallbackWidth
-        public static let cardFooterHeight = Size.footerHeight
+        public static let cardFooterHeight = Size.headerHeight
         public static let cardRadiusBottom = Radius.cardBottom
         public static let blobEyeWidth = Size.blobEyeWidth
         public static let blobEyeHeight = Size.blobEyeHeight

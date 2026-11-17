@@ -140,7 +140,7 @@ struct Frame: View {
         return ZStack(alignment: .topLeading) {
             session.toast
                 .frame(maxWidth: max(0, width - CGFloat(Tokens.Spacing.step16)))
-                .padding(.bottom, CGFloat(Tokens.Size.footerHeight + Tokens.Spacing.step8))
+                .padding(.bottom, CGFloat(Tokens.Size.headerHeight + Tokens.Spacing.step8))
                 .frame(width: width, height: CGFloat(measure.laneHeight(desk.window)), alignment: .bottom)
                 .offset(x: CGFloat(measure.lefts(widths)[lane.index]), y: CGFloat(measure.strip))
         }
@@ -168,6 +168,7 @@ struct DeskLane: View {
     let titleKey: String
     let size: CGSize
     @Environment(\.appearance) private var appearance
+    @State private var scrolled = false
 
     private var desk: DeskState { session.desk }
 
@@ -202,6 +203,7 @@ struct DeskLane: View {
                 if !ownsHead { header }
                 content
             }
+            .readsScrollEdge($scrolled)
             .frame(width: inner, height: size.height, alignment: .topLeading)
             .environment(\.laneVisibleWidth, strip ? 0 : size.width)
             .opacity(strip ? 0 : 1)
@@ -228,10 +230,8 @@ struct DeskLane: View {
     }
 
     private var header: some View {
-        LaneHead(lane: lane) {
+        LaneHead(scrolled: scrolled, lane: lane, fold: LaneFold(desk: desk, lane: lane, name: name.string(appearance))) {
             if !(pane?.hidesTitle(lane) ?? false) { HeaderTitle(text: title.text(appearance)) }
-            Spacer(minLength: 0)
-            LaneTools(desk: desk, lane: lane, name: name.string(appearance))
         }
     }
 }

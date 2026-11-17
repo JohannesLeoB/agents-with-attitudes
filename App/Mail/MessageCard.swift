@@ -205,18 +205,18 @@ extension MessageCard {
         private var inbox: InboxState { session.inbox }
 
         var body: some View {
-            HStack(spacing: CGFloat(Tokens.Size.headGapList)) {
+            HStack(spacing: CGFloat(Tokens.Size.headGap)) {
                 group(commands.footLeft)
                 Spacer(minLength: 0)
                 group(commands.footRight)
             }
             .padding(.horizontal, CGFloat(Tokens.Size.headPadRight))
-            .frame(height: CGFloat(Tokens.Size.footerHeight))
+            .frame(height: CGFloat(Tokens.Size.headerHeight))
             .overlay(alignment: .top) { Hairline() }
         }
 
         private func group(_ slots: [Slot]) -> some View {
-            HStack(spacing: CGFloat(Tokens.Size.headGapStack)) {
+            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
                 ForEach(slots) { slot in
                     slotView(slot).background { if slot.action == .send { sendKey } }
                 }

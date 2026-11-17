@@ -14,7 +14,7 @@ struct RoomChoice: View {
     var body: some View {
         let room = draws.room
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
-            SectionMark(label: appearance.text("draws.room"))
+            SectionHead(text: appearance.text("draws.room"))
             SegmentedControl(options: RoomKind.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) },
                              selection: Binding(get: { draws.room.kind }, set: { draws.setRoom($0) }))
             switch room.kind {

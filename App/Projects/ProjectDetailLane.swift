@@ -122,7 +122,7 @@ struct ProjectCommandHead: View {
         }
         let open = desk.widths.all.filter { $0 > desk.measure.laneFolded }.count
         let fold = open > 1 ? [CommandSlot<ProjectCommand>(id: "fold", action: .fold)] : []
-        let plan = CommandBarEngine.plan(main: main, tail: [], fan: [], fold: fold, staticMore: false, width: width - Tokens.Size.edge)
+        let plan = CommandBarEngine.plan(main: main, tail: [], fan: [], fold: fold, staticMore: false, width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
         return CommandHead(plan: plan, moreHelp: appearance.string("projects.action.more"), glyph: glyph, help: help, perform: perform,
                            more: more) {
             TextButton(label: appearance.text("projects.action.promote"), kind: .neutral) { perform(.promote) } glyph: {
