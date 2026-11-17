@@ -40,6 +40,8 @@ public enum OverviewSize: Equatable, Sendable, CaseIterable {
         }
     }
 
+    public var fitsContent: Bool { self == .small }
+
     public var tileMinWidth: Double {
         switch self {
         case .small: Tokens.Size.overviewTileMinWidthSmall

@@ -221,6 +221,10 @@
    "de": "Alle Postfächer abfragen",
    "en": "Check All Mailboxes"
   },
+  "shell.menu.goTo": {
+   "de": "Gehe zu",
+   "en": "Go"
+  },
   "shell.menu.message": {
    "de": "E-Mail",
    "en": "Message"

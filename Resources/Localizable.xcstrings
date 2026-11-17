@@ -31297,6 +31297,22 @@
         }
       }
     },
+    "shell.menu.goTo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehe zu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go"
+          }
+        }
+      }
+    },
     "shell.menu.message" : {
       "localizations" : {
         "de" : {
