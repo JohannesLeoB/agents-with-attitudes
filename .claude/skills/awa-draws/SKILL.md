@@ -16,6 +16,7 @@ Material fehlt → Bauherrn fragen, wo es liegt. Was Agenten geschrieben oder zu
 - Artifacts von heute: „alfa_os · Draws Werkstatt“ https://claude.ai/artifact/MJbFxKCbVe9nqeksLmjiJP · „IST · Draws“ https://claude.ai/artifact/FPFPga7hzHgmGKuDVYf6pV
 - Vorlagen-Muster: Drive `Geteilte Ablagen/MYKILOS Team/mykilOS/mykilOS Papers/Vorlagen/`
 - Küchenwissen: `ALFA_OS` Zweig `knowledge` (`b15386f`, spätere Commits verloren), Abzug `~/Downloads/ALFA_OS-knowledge.zip`; darin „creative claude“ (`legacy/creative_claude_2026-11-01`) und Modell v3.3 (`plaene/modell_export_v3_3.json`). Spiegel: Supabase `ALFA_OS` Schema `kb` (pausiert). Strang: `ALFA-Knowledge` Zweig `draws-strand` (`~/Downloads/xx/10/ALFA-Knowledge-draws-strand.zip`). Lebensläufe: INTENSO `90_analytics/awa_asks/`.
+- Korpusbibliothek als Quelle zum Einlesen: `~/alfa_earth/Eingang/draws/korpusbibliothek_kuechenwissen.csv` (42 Typen aus `katalog_korpus_v2`, Spalten des Packs „kueche“, Kürzel nur Buchstaben: Ziffer wiederholt den Buchstaben davor, `US-T2` → `ustt`).
 - Korpusbibliothek 3D: Fusion-Cache `KORPUSBIBLIOTHEK v1 - Cabinet library.f3d` (kein Export) · Studio: `~/Desktop/Icloud desktop/vectorworks/00_mw_projekte/mustermöbel/mw_korpusbibliothek.vwx`
 
 ## Steht fest

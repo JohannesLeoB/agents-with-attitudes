@@ -4,11 +4,11 @@ import Foundation
 extension PlanEngine {
     public static func prefix(_ index: Int) -> String { zonePrefix + String(index) }
 
-    public static func kitchen(_ zone: Zone, library: [LibraryCabinet] = [], prefix: String = "") -> KitchenSpec? {
+    public static func kitchen(_ zone: Zone, library: [LibraryCabinet] = [], prefix: String = "", pack: KitchenPack? = nil) -> KitchenSpec? {
         let segments = zone.parsed
         guard !segments.isEmpty else { return nil }
         let items = segments.enumerated().map { index, segment in
-            cabinet(segment, fits: zone.compartments(at: index), library: library)
+            cabinet(segment, fits: zone.compartments(at: index), library: library, pack: pack)
         }
         return KitchenSpec(runs: [KitchenRun(origin: KitchenPoint(x: 0, y: 0), turn: 0, items: items)], prefix: prefix.isEmpty ? nil : prefix)
     }
@@ -26,8 +26,10 @@ extension PlanEngine {
 
     public static func parts(_ zone: Zone, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = [],
                              prefix: String = "") throws -> Kitchen? {
-        guard let base = packs.kitchen, let spec = kitchen(zone, library: library, prefix: prefix) else { return nil }
-        return try Kitchen.generate(spec, pack: pack(base, elevation: setup.elevation))
+        guard let base = packs.kitchen else { return nil }
+        let own = pack(base, elevation: setup.elevation)
+        guard let spec = kitchen(zone, library: library, prefix: prefix, pack: own) else { return nil }
+        return try Kitchen.generate(spec, pack: own)
     }
 
     static let toneScale = 255.0
@@ -120,7 +122,7 @@ extension PlanEngine {
         return found.isEmpty ? nil : found
     }
 
-    static func cabinet(_ segment: Segment, fits: [Compartment], library: [LibraryCabinet]) -> Cabinet {
+    static func cabinet(_ segment: Segment, fits: [Compartment], library: [LibraryCabinet], pack: KitchenPack? = nil) -> Cabinet {
         let width = Double(segment.width)
         if !segment.code.isEmpty, let own = library.first(where: { $0.code == segment.code }) {
             let kind: CabinetKind = switch own.mount {
@@ -129,8 +131,9 @@ extension PlanEngine {
             case .wall: .wall
             }
             let height = own.height.map(Double.init)
+            let room = height ?? pack?.kinds[kind.rawValue]?.height
             let fronts = own.fronts.enumerated().map { index, band in
-                front(band.kind, height: index < own.fronts.count - 1 ? height.map { $0 * band.share } : nil)
+                front(band.kind, height: index < own.fronts.count - 1 ? room.map { $0 * band.share } : nil)
             }
             return Cabinet(kind: kind, width: width, height: height, depth: own.depth.map(Double.init), fronts: fronts.isEmpty ? nil : fronts,
                            name: own.name)

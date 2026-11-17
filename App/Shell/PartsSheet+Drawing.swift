@@ -89,7 +89,21 @@ extension PartsSheet {
                 SheetDrawing(sheet: sheet, unit: iso.scale)
             }
         }
-        return Part(name: "SheetDrawing", group: "drawing", variants: variants + [accent])
+        let words = setup.words
+        let library = sample.library.cabinets.map { own in
+            Draws.LibraryCabinet(id: own.code, name: own.name, code: own.code, kind: own.art, mount: words.mount(own.art), width: own.width, height: nil,
+                                 depth: nil, fronts: words.fronts(own.fronts), appliance: "", library: words.pack)
+        }
+        let shelf = try? PlanEngine.drawing(Zone(segments: sample.library.segments), setup: setup, packs: packs, library: library,
+                                            prefix: PlanEngine.prefix(0), size: PlanEngine.rowSize(setup.sheet, rows: 1), scale: nil,
+                                            look: style?.view ?? ViewSpec(kind: .iso), style: style.flatMap { own in packs.ci.map { own.iso($0.iso) } },
+                                            dimensions: true, fonts: SheetDrawing.fonts)
+        let libraryVariant = variant("library", ["segments": sample.library.segments], ground: \.sheet) {
+            if let sheet = shelf ?? nil {
+                SheetDrawing(sheet: sheet, unit: iso.scale)
+            }
+        }
+        return Part(name: "SheetDrawing", group: "drawing", variants: variants + [accent, libraryVariant])
     }
 
     private var dimensionChain: Part {
