@@ -6,6 +6,7 @@ public struct ClaudeClient: ConversationPort {
     static let apiVersion = "2023-06-01"
     static let plainTimeout: TimeInterval = 30
     static let attachmentTimeout: TimeInterval = 90
+    static let webTimeout: TimeInterval = 180
 
     private let keys: any KeyPort
     private let http: any HttpPort
@@ -55,8 +56,13 @@ public struct ClaudeClient: ConversationPort {
                     let urlRequest = try build(request, key: key, target: target, stream: true)
                     let lines = try await openStream(urlRequest)
                     var counted: TokenUsage?
+                    var assembly = StreamAssembly()
                     for try await line in lines {
                         if let delta = try Self.delta(from: line) { continuation.yield(.text(delta)) }
+                        if let event = Self.event(from: line) {
+                            if let block = assembly.take(event) { continuation.yield(.block(block)) }
+                            if let container = Self.container(in: event) { continuation.yield(.container(container)) }
+                        }
                         if let reason = Self.stopReason(from: line) { continuation.yield(.stop(reason)) }
                         counted = Self.streamUsage(from: line, merging: counted)
                     }
@@ -108,7 +114,8 @@ public struct ClaudeClient: ConversationPort {
             system: system.isEmpty ? nil : system,
             messages: Self.sanitize(wire(request.messages, sharesFiles: request.sharesFiles)),
             tools: tools.isEmpty ? nil : tools,
-            stream: stream ? true : nil)
+            stream: stream ? true : nil,
+            container: request.container)
         var urlRequest = URLRequest(url: baseURL)
         urlRequest.httpMethod = "POST"
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -118,7 +125,8 @@ public struct ClaudeClient: ConversationPort {
         encoder.outputFormatting = [.sortedKeys]
         urlRequest.httpBody = try encoder.encode(payload)
         let carrier = Self.attachmentCarrier(in: request.messages, sharesFiles: request.sharesFiles)
-        urlRequest.timeoutInterval = carrier == nil ? Self.plainTimeout : Self.attachmentTimeout
+        let searches = request.tools.contains { $0.type != nil }
+        urlRequest.timeoutInterval = searches ? Self.webTimeout : carrier == nil ? Self.plainTimeout : Self.attachmentTimeout
         return urlRequest
     }
 
@@ -174,9 +182,11 @@ public struct ClaudeClient: ConversationPort {
                 blocks.append(.toolResult(toolUseID: toolUseID, content: summary, isError: isError))
             case .image(let ref), .document(let ref):
                 blocks.insert(attachmentBlock(ref, withData: withAttachmentData), at: 0)
+            case .verbatim(let data):
+                if let value = try? JSONDecoder().decode(JSONValue.self, from: data) { blocks.append(.raw(value)) }
             case .toolActivity, .calendarLink, .contactDraft, .mailDraft, .driveFiles, .estimate, .estimateBreakdown,
                  .airtableContactDraft, .taskChangeDraft, .appointmentDraft, .cartDraft, .fileDraft, .stockChange, .handout,
-                 .unreadable:
+                 .unreadable, .sources:
                 break
             }
         }
@@ -259,7 +269,9 @@ public struct ClaudeClient: ConversationPort {
         }
         var texts: [String] = []
         var toolUses: [ToolUse] = []
+        var content: [ContentBlock] = []
         for block in object["content"] as? [[String: Any]] ?? [] {
+            if let piece = ContentEngine.block(block) { content.append(piece) }
             switch block["type"] as? String {
             case "text":
                 if let text = (block["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), text.isEmpty == false {
@@ -274,7 +286,26 @@ public struct ClaudeClient: ConversationPort {
             }
         }
         return Reply(text: texts.joined(separator: "\n\n"), toolUses: toolUses,
-                     stopReason: object["stop_reason"] as? String, usage: usage(object), model: object["model"] as? String)
+                     stopReason: object["stop_reason"] as? String, usage: usage(object), model: object["model"] as? String,
+                     content: content, container: containerID(object["container"]))
+    }
+
+    static func event(from line: String) -> [String: Any]? {
+        guard line.hasPrefix("data: "), let data = String(line.dropFirst(6)).data(using: .utf8) else { return nil }
+        return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+    }
+
+    static func container(in event: [String: Any]) -> String? {
+        switch event["type"] as? String {
+        case "message_start": containerID((event["message"] as? [String: Any])?["container"])
+        case "message_delta": containerID((event["delta"] as? [String: Any])?["container"])
+        default: nil
+        }
+    }
+
+    private static func containerID(_ value: Any?) -> String? {
+        guard let id = (value as? [String: Any])?["id"] as? String, id.isEmpty == false else { return nil }
+        return id
     }
 
     static func stopReason(from line: String) -> String? {

@@ -40,7 +40,8 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
     private static func request(_ change: StockChange) -> StashChange? {
         let amount = change.amount ?? 1
         if change.kind == .create {
-            return .create(fields: change.fields, quantity: change.amount ?? change.fields["menge"].flatMap { Int($0) })
+            return .create(fields: change.fields, quantity: change.amount ?? change.fields["menge"].flatMap { Int($0) },
+                           source: change.source)
         }
         guard let position = change.position else { return nil }
         return switch change.kind {
@@ -48,7 +49,7 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
         case .setStock: .setStock(position: position, to: amount)
         case .basket: .basket(position: position, quantity: amount, name: change.target)
         case .project: .project(position: position, quantity: amount, name: change.target)
-        case .update: .update(position: position, fields: change.fields)
+        case .update: .update(position: position, fields: change.fields, source: change.source)
         case .status: .status(position: position, to: change.target)
         case .delete: .delete(position: position)
         case .create: nil

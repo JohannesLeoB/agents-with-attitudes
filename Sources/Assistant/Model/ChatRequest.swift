@@ -6,12 +6,14 @@ public struct ChatRequest: Sendable {
     var system: String
     var tools: [ToolDefinition]
     var sharesFiles: Bool
+    var container: String?
 
-    init(messages: [Message], system: String, tools: [ToolDefinition] = [], sharesFiles: Bool = false) {
+    init(messages: [Message], system: String, tools: [ToolDefinition] = [], sharesFiles: Bool = false, container: String? = nil) {
         self.messages = messages
         self.system = system
         self.tools = tools
         self.sharesFiles = sharesFiles
+        self.container = container
     }
 }
 
@@ -21,13 +23,19 @@ public struct Reply: Sendable, Equatable {
     let stopReason: String?
     public let usage: TokenUsage?
     let model: String?
+    let content: [ContentBlock]
+    let container: String?
 
-    init(text: String, toolUses: [ToolUse], stopReason: String?, usage: TokenUsage? = nil, model: String? = nil) {
+    init(text: String, toolUses: [ToolUse], stopReason: String?, usage: TokenUsage? = nil, model: String? = nil,
+         content: [ContentBlock]? = nil, container: String? = nil) {
         self.text = text
         self.toolUses = toolUses
         self.stopReason = stopReason
         self.usage = usage
         self.model = model
+        self.content = content ?? (text.isEmpty ? [] : [.text(text)])
+            + toolUses.map { .toolUse(id: $0.id, name: $0.name, inputJSON: $0.inputJSON) }
+        self.container = container
     }
 }
 
@@ -69,6 +77,7 @@ enum WireBlock: Encodable, Equatable {
     case image(mediaType: String, base64: String)
     case document(mediaType: String, base64: String, title: String)
     case textDocument(text: String, title: String)
+    case raw(JSONValue)
 
     enum CodingKeys: String, CodingKey {
         case type, text, id, name, input
@@ -81,8 +90,14 @@ enum WireBlock: Encodable, Equatable {
     }
 
     func encode(to encoder: any Encoder) throws {
+        if case .raw(let value) = self {
+            try value.encode(to: encoder)
+            return
+        }
         var container = encoder.container(keyedBy: CodingKeys.self)
         switch self {
+        case .raw:
+            break
         case .text(let text):
             try container.encode("text", forKey: .type)
             try container.encode(text, forKey: .text)
@@ -140,9 +155,10 @@ struct WirePayload: Encodable {
     var messages: [WireMessage]
     var tools: [ToolDefinition]?
     var stream: Bool?
+    var container: String?
 
     enum CodingKeys: String, CodingKey {
-        case model, maxTokens = "max_tokens", system, messages, tools, stream
+        case model, maxTokens = "max_tokens", system, messages, tools, stream, container
     }
 }
 

@@ -1434,8 +1434,8 @@
    "en": "korb: basket name; projekt: project name or number; status: entwurf, aktiv, gesperrt or archiviert"
   },
   "assistant.tool.change_stock.param.felder": {
-   "de": "anlegen, aendern: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, tags, ean, produktlink, nachbestelllink, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge",
-   "en": "anlegen, aendern: field=value; field=value. Fields: name, container, kategorie, unterkategorie, einheit, hersteller, typ, tags, ean, produktlink, nachbestelllink, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
+   "de": "anlegen, aendern: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge",
+   "en": "anlegen, aendern: field=value; field=value. Fields: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
   },
   "assistant.tool.change_stock.prompt": {
    "de": "- change_stock: Für jede Änderung im Stash, die der Nutzer will, eine Karte vorschlagen. Er bestätigt mit Ja, ändert oder bricht ab. Mehrere Änderungen = mehrere Aufrufe. Nichts ist ausgeführt, bevor er Ja klickt.",
@@ -2332,6 +2332,30 @@
   "settings.usage.reset.ask": {
    "de": "Zurücksetzen?",
    "en": "Reset?"
+  },
+  "assistant.activity.webSearch": {
+   "de": "Im Web gesucht: {1}",
+   "en": "Searched the web: {1}"
+  },
+  "assistant.activity.webSearchFailed": {
+   "de": "Websuche fehlgeschlagen: {1}",
+   "en": "Web search failed: {1}"
+  },
+  "assistant.activity.webFetch": {
+   "de": "Seite gelesen: {1}",
+   "en": "Read page: {1}"
+  },
+  "assistant.activity.webFetchFailed": {
+   "de": "Seite nicht lesbar: {1}",
+   "en": "Could not read page: {1}"
+  },
+  "assistant.prompt.tools.web": {
+   "de": "- Web (web_search, web_fetch): Du kannst im Web suchen und Seiten lesen, auch Datenblätter als PDF. Nutze das, wenn der Nutzer Angaben zu einem Artikel, Hersteller oder Produkt sucht oder ergänzen will. Bevorzuge Seiten des Herstellers und seine Datenblätter, danach Shops und Händler. Lässt sich eine Seite nicht lesen (manche Shops sperren das), nimm die Suchergebnisse oder einen anderen Shop. Jeder Wert, den du aus dem Web nennst oder vorschlägst, nennt seine Quelle: in der Antwort die Seite, bei change_stock deren URL im Feld quelle. Stammen Werte von verschiedenen Seiten, mach je Seite einen eigenen Vorschlag. Was keine Seite eindeutig sagt, lässt du leer statt zu raten.",
+   "en": "- Web (web_search, web_fetch): You can search the web and read pages, including PDF datasheets. Use this when the user looks for or wants to complete details about an item, maker or product. Prefer the maker's pages and datasheets, then shops and dealers. If a page cannot be read (some shops block it), use the search results or another shop. Every value you name or propose from the web names its source: the page in your answer, and its URL in the quelle field for change_stock. If values come from different pages, make one proposal per page. Leave empty what no page states clearly instead of guessing."
+  },
+  "assistant.tool.change_stock.param.quelle": {
+   "de": "Nur wenn die Werte aus dem Web stammen: URL der Seite, von der sie übernommen sind",
+   "en": "Only when the values come from the web: URL of the page they were taken from"
   }
  }
 }

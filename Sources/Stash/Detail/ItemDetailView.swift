@@ -154,7 +154,7 @@ private struct MasterTab: View {
     private var origins: [String: ValueOrigin] { OriginEngine.origins(of: item, mapping: app.profile, source: source) }
 
     private func origin(_ role: SourceRole, in origins: [String: ValueOrigin]) -> ValueOrigin? {
-        app.profile?.column(for: role).flatMap { origins[$0] }
+        app.profile?.column(for: role).flatMap { origins[$0] } ?? OriginEngine.takenOrigins(of: item)[role]
     }
 
     private var showsElectrical: Bool {

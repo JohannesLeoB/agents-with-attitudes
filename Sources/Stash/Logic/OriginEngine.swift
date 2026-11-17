@@ -11,7 +11,7 @@ enum OriginEngine {
         return try? JSONDecoder().decode(ItemOrigin.self, from: data)
     }
 
-    static func encode(_ origin: ItemOrigin) -> String {
+    static func encode(_ origin: some Encodable) -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         guard let data = try? encoder.encode(origin) else { return "" }
@@ -34,6 +34,35 @@ enum OriginEngine {
         }
         return ItemOrigin(src: stamp.src, rec: key.isEmpty ? nil : key, at: at, values: values, since: since,
                           kept: kept.isEmpty ? nil : kept.sorted())
+    }
+
+    static func taken(in json: String) -> [String: TakenValue] {
+        guard !json.isEmpty, let data = json.data(using: .utf8) else { return [:] }
+        return (try? JSONDecoder().decode(TakenOrigin.self, from: data))?.taken ?? [:]
+    }
+
+    static func take(_ keys: some Sequence<String>, from source: String, into item: Item, at date: Date = Date()) {
+        var taken = taken(in: item.originJSON)
+        for key in keys {
+            guard let value = StashFieldEngine.read(key, of: item) else { continue }
+            taken[StashFieldEngine.roles[key]?.rawValue ?? key] = TakenValue(url: source, at: iso(date), value: value)
+        }
+        if var origin = decode(item.originJSON) {
+            origin.taken = taken
+            item.originJSON = encode(origin)
+        } else {
+            item.originJSON = encode(TakenOrigin(taken: taken))
+        }
+    }
+
+    static func takenOrigins(of item: Item) -> [SourceRole: ValueOrigin] {
+        var result: [SourceRole: ValueOrigin] = [:]
+        for (key, entry) in taken(in: item.originJSON) {
+            guard let role = SourceRole(rawValue: key), let field = StashFieldEngine.roles.first(where: { $0.value == role })?.key else { continue }
+            result[role] = ValueOrigin(source: entry.url, field: role.label, since: date(entry.at),
+                                       locallyChanged: StashFieldEngine.read(field, of: item) != entry.value, link: entry.url)
+        }
+        return result
     }
 
     static func renamed(_ origin: ItemOrigin, _ renamed: [SyncPlan.ColumnRename]) -> ItemOrigin {

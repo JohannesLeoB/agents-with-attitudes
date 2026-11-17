@@ -14,7 +14,7 @@ public struct ChangeStockTool: ToolPort {
     public var activityKey: String { "assistant.activity.stock" }
     public var parameters: [ToolParameter] {
         [ToolParameter("aktion", required: true), ToolParameter("position", kind: .integer), ToolParameter("menge", kind: .integer),
-         ToolParameter("ziel"), ToolParameter("felder")]
+         ToolParameter("ziel"), ToolParameter("felder"), ToolParameter("quelle")]
     }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
@@ -46,7 +46,7 @@ public struct ChangeStockTool: ToolPort {
         }
         let change = StockChange(kind: kind, position: position, amount: amount, target: target, fields: fields,
                                  title: Self.title(kind: kind, position: position, name: name, amount: amount, target: target, fields: fields),
-                                 place: place)
+                                 place: place, source: input.optionalText("quelle"))
         return ToolResult(.make("assistant.stock.change.waiting", change.title), cards: [.stockChange(change)])
     }
 

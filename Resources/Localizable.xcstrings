@@ -790,6 +790,70 @@
         }
       }
     },
+    "assistant.activity.webFetch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite gelesen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read page: {1}"
+          }
+        }
+      }
+    },
+    "assistant.activity.webFetchFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite nicht lesbar: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read page: {1}"
+          }
+        }
+      }
+    },
+    "assistant.activity.webSearch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Web gesucht: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searched the web: {1}"
+          }
+        }
+      }
+    },
+    "assistant.activity.webSearchFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websuche fehlgeschlagen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web search failed: {1}"
+          }
+        }
+      }
+    },
     "assistant.alarm.title" : {
       "localizations" : {
         "de" : {
@@ -4438,6 +4502,22 @@
         }
       }
     },
+    "assistant.prompt.tools.web" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Web (web_search, web_fetch): Du kannst im Web suchen und Seiten lesen, auch Datenblätter als PDF. Nutze das, wenn der Nutzer Angaben zu einem Artikel, Hersteller oder Produkt sucht oder ergänzen will. Bevorzuge Seiten des Herstellers und seine Datenblätter, danach Shops und Händler. Lässt sich eine Seite nicht lesen (manche Shops sperren das), nimm die Suchergebnisse oder einen anderen Shop. Jeder Wert, den du aus dem Web nennst oder vorschlägst, nennt seine Quelle: in der Antwort die Seite, bei change_stock deren URL im Feld quelle. Stammen Werte von verschiedenen Seiten, mach je Seite einen eigenen Vorschlag. Was keine Seite eindeutig sagt, lässt du leer statt zu raten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Web (web_search, web_fetch): You can search the web and read pages, including PDF datasheets. Use this when the user looks for or wants to complete details about an item, maker or product. Prefer the maker's pages and datasheets, then shops and dealers. If a page cannot be read (some shops block it), use the search results or another shop. Every value you name or propose from the web names its source: the page in your answer, and its URL in the quelle field for change_stock. If values come from different pages, make one proposal per page. Leave empty what no page states clearly instead of guessing."
+          }
+        }
+      }
+    },
     "assistant.prompt.tools.withFiles" : {
       "localizations" : {
         "de" : {
@@ -6235,13 +6315,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "anlegen, aendern: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, tags, ean, produktlink, nachbestelllink, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
+            "value" : "anlegen, aendern: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "anlegen, aendern: field=value; field=value. Fields: name, container, kategorie, unterkategorie, einheit, hersteller, typ, tags, ean, produktlink, nachbestelllink, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
+            "value" : "anlegen, aendern: field=value; field=value. Fields: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
           }
         }
       }
@@ -6274,6 +6354,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Position number of the item (not for anlegen)"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_stock.param.quelle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur wenn die Werte aus dem Web stammen: URL der Seite, von der sie übernommen sind"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only when the values come from the web: URL of the page they were taken from"
           }
         }
       }
@@ -31169,6 +31265,22 @@
         }
       }
     },
+    "shell.assistantCard.stockSource" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkunft: übernommen von {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Origin: taken from {1}"
+          }
+        }
+      }
+    },
     "shell.assistantCard.unreadable" : {
       "localizations" : {
         "de" : {
@@ -31309,6 +31421,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No message open."
+          }
+        }
+      }
+    },
+    "shell.assistantSources.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources"
           }
         }
       }

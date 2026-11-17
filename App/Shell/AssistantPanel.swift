@@ -99,6 +99,30 @@ struct AssistantActivity: View {
     }
 }
 
+struct AssistantSources: View {
+    @Environment(\.appearance) private var appearance
+    let sources: [WebSource]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
+            appearance.text("shell.assistantSources.title")
+            ForEach(sources, id: \.url) { source in
+                if let url = URL(string: source.url) {
+                    Link(destination: url) {
+                        Text(verbatim: source.title.isEmpty ? source.host : "\(source.title) \u{00B7} \(source.host)")
+                            .underline()
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                    .help(source.url)
+                }
+            }
+        }
+        .typeStyle(Tokens.TextStyle.caption)
+        .foregroundStyle(appearance.color(\.onInverseTertiary))
+    }
+}
+
 struct AssistantAttachment: View {
     @Environment(\.appearance) private var appearance
     let name: String
@@ -305,6 +329,8 @@ struct AssistantMessage: View {
         case .unreadable:
             appearance.text("shell.assistantCard.unreadable")
                 .foregroundStyle(appearance.color(\.onInverseTertiary))
+        case .sources(let sources):
+            AssistantSources(sources: sources)
         }
     }
 
@@ -458,7 +484,7 @@ struct StockChangeCard: View {
 
     private var outcome: String? {
         switch change.state {
-        case .pending: nil
+        case .pending: change.sourceHost.map { appearance.format("shell.assistantCard.stockSource", $0) }
         case .done: appearance.format("shell.assistantCard.done", change.outcome ?? "")
         case .cancelled: appearance.string("shell.assistantCard.cancelled")
         case .failed: appearance.format("shell.assistantCard.failed", change.outcome ?? "")

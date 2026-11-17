@@ -8,6 +8,7 @@ public final class ConversationEngine {
     static let maxToolRounds = 40
     static let cutOffStop = "max_tokens"
     static let refusalStop = "refusal"
+    static let pauseStop = "pause_turn"
     static let usageLog = Logger(subsystem: Log.subsystem, category: "assistant.usage")
 
     private let chat: any ChatPort
@@ -91,7 +92,8 @@ public final class ConversationEngine {
             text: text)
         let definitions = allowedTools.map { ToolDefinition(tool: $0, text: text) }
         let turn = Turn(
-            convo: prepared.convo, system: system, definitions: definitions, allowed: Set(allowedTools.map(\.name)),
+            convo: prepared.convo, system: system, definitions: definitions, web: toolsEnabled ? ToolDefinition.web : [],
+            allowed: Set(allowedTools.map(\.name)),
             scope: context.scope, actor: context.actorUserID, placeholderID: placeholder.id,
             conversation: scope, disabled: privacy.settings.disabled, sharesFiles: privacy.chatFiles)
 
@@ -99,7 +101,8 @@ public final class ConversationEngine {
             guard let self else { return }
             do {
                 let outcome = try await self.run(turn)
-                try self.chat.updateAssistantTurn(id: placeholder.id, blocks: outcome.activities + [.text(outcome.answer)],
+                let sources: [ContentBlock] = outcome.sources.isEmpty ? [] : [.sources(outcome.sources)]
+                try self.chat.updateAssistantTurn(id: placeholder.id, blocks: outcome.activities + [.text(outcome.answer)] + sources,
                                                   status: .complete, in: scope)
             } catch is CancellationError {
                 self.settle(placeholder.id, blocks: [.text(self.say("assistant.engine.cancelled"))], status: .complete, in: scope)
@@ -117,6 +120,7 @@ public final class ConversationEngine {
         var convo: [Message]
         let system: String
         let definitions: [ToolDefinition]
+        let web: [ToolDefinition]
         let allowed: Set<String>
         let scope: ToolScope
         let actor: String
@@ -129,6 +133,7 @@ public final class ConversationEngine {
     struct Outcome {
         let answer: String
         let activities: [ContentBlock]
+        var sources: [WebSource] = []
     }
 
     func say(_ key: String, _ arguments: String...) -> String {
@@ -164,12 +169,12 @@ public final class ConversationEngine {
     }
 
     private func run(_ turn: Turn) async throws -> Outcome {
-        if turn.definitions.isEmpty {
-            let answer = try await streamingAnswer(turn)
-            return Outcome(answer: answer, activities: [])
-        }
+        if turn.definitions.isEmpty { return try await streamingAnswer(turn) }
         var convo = turn.convo
         var activities: [ContentBlock] = []
+        var container: String?
+        var trail = WebTrail()
+        var found: [WebSource] = []
         let deadline = Date().addingTimeInterval(turnDeadline)
         var rounds = 0
         var seen: Set<String> = []
@@ -179,25 +184,32 @@ public final class ConversationEngine {
         }
         while true {
             rounds += 1
-            if Date() >= deadline { return Outcome(answer: say("assistant.engine.deadline"), activities: activities) }
+            if Date() >= deadline { return Outcome(answer: say("assistant.engine.deadline"), activities: activities, sources: found) }
             let reply = try await provider.respond(ChatRequest(
-                messages: convo, system: turn.system, tools: turn.definitions, sharesFiles: turn.sharesFiles))
+                messages: convo, system: turn.system, tools: turn.web + turn.definitions, sharesFiles: turn.sharesFiles,
+                container: container))
             report(reply.usage, model: reply.model ?? "", toolCount: turn.definitions.count)
+            container = reply.container ?? container
+            activities += trail.read(reply.content).map(webActivity)
+            found = ContentEngine.merge(found, ContentEngine.sources(in: reply.content))
 
+            if reply.stopReason == Self.pauseStop {
+                convo.append(Message(role: .assistant, blocks: reply.content))
+                chat.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
+                continue
+            }
             if reply.toolUses.isEmpty {
-                return Outcome(answer: finish(reply.text, stop: reply.stopReason), activities: activities)
+                return Outcome(answer: finish(reply.text, stop: reply.stopReason), activities: activities, sources: found)
             }
             if rounds >= Self.maxToolRounds {
                 let trimmed = reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 let answer = trimmed.isEmpty
                     ? say("assistant.engine.tooManySteps")
                     : reply.text + say("assistant.engine.roundCut", String(Self.maxToolRounds))
-                return Outcome(answer: answer, activities: activities)
+                return Outcome(answer: answer, activities: activities, sources: found)
             }
 
-            var assistantBlocks: [ContentBlock] = reply.text.isEmpty ? [] : [.text(reply.text)]
-            assistantBlocks += reply.toolUses.map { .toolUse(id: $0.id, name: $0.name, inputJSON: $0.inputJSON) }
-            convo.append(Message(role: .assistant, blocks: assistantBlocks))
+            convo.append(Message(role: .assistant, blocks: reply.content))
 
             var resultBlocks: [ContentBlock] = []
             var repeated = false
@@ -247,7 +259,7 @@ public final class ConversationEngine {
             }
             convo.append(Message(role: .user, blocks: resultBlocks))
             chat.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
-            if repeated { return Outcome(answer: say("assistant.engine.noNewData"), activities: activities) }
+            if repeated { return Outcome(answer: say("assistant.engine.noNewData"), activities: activities, sources: found) }
         }
     }
 
@@ -275,22 +287,53 @@ public final class ConversationEngine {
         }
     }
 
-    private func streamingAnswer(_ turn: Turn) async throws -> String {
-        let stream = provider.stream(ChatRequest(
-            messages: turn.convo, system: turn.system, tools: [], sharesFiles: turn.sharesFiles))
+    private func streamingAnswer(_ turn: Turn) async throws -> Outcome {
+        var convo = turn.convo
+        var container: String?
+        var trail = WebTrail()
+        var activities: [ContentBlock] = []
+        var found: [WebSource] = []
         var accumulated = ""
-        var stop: String?
-        for try await part in stream {
-            switch part {
-            case .text(let delta):
-                accumulated += delta
-                chat.updateStreamingText(id: turn.placeholderID, text: accumulated, in: turn.conversation)
-            case .stop(let reason):
-                stop = reason
+        while true {
+            let stream = provider.stream(ChatRequest(
+                messages: convo, system: turn.system, tools: turn.web, sharesFiles: turn.sharesFiles, container: container))
+            var blocks: [ContentBlock] = []
+            var stop: String?
+            for try await part in stream {
+                switch part {
+                case .text(let delta):
+                    accumulated += delta
+                    chat.updateStreamingText(id: turn.placeholderID, text: accumulated, in: turn.conversation)
+                case .block(let block):
+                    blocks.append(block)
+                    let steps = trail.read([block])
+                    guard steps.isEmpty == false else { continue }
+                    activities += steps.map(webActivity)
+                    chat.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
+                case .container(let id):
+                    container = id
+                case .stop(let reason):
+                    stop = reason
+                }
             }
+            try Task.checkCancellation()
+            found = ContentEngine.merge(found, ContentEngine.sources(in: blocks))
+            guard stop == Self.pauseStop else {
+                return Outcome(answer: finish(accumulated, stop: stop), activities: activities, sources: found)
+            }
+            convo.append(Message(role: .assistant, blocks: blocks))
         }
-        try Task.checkCancellation()
-        return finish(accumulated, stop: stop)
+    }
+
+    func webActivity(_ step: WebStep) -> ContentBlock {
+        let key = switch (step.kind, step.failed) {
+        case (.search, false): "assistant.activity.webSearch"
+        case (.search, true): "assistant.activity.webSearchFailed"
+        case (.fetch, false): "assistant.activity.webFetch"
+        case (.fetch, true): "assistant.activity.webFetchFailed"
+        }
+        let detail = step.kind == .fetch ? WebSource.host(of: step.detail) : step.detail
+        return .toolActivity(label: say(key, detail), isError: step.failed)
     }
 
     func finish(_ answer: String, stop: String?) -> String {
@@ -462,6 +505,8 @@ enum ThreadEngine {
         case .handout(let handout): [.handout(handout)]
         case .image(let ref), .document(let ref): [.file(ref.fileName)]
         case .unreadable: [.unreadable]
+        case .verbatim: []
+        case .sources(let sources): [.sources(sources)]
         }
     }
 
