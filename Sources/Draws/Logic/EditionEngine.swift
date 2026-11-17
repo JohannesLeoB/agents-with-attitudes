@@ -31,10 +31,12 @@ public enum EditionEngine {
     }
 
     public static func sorted(_ editions: [Edition]) -> [Edition] {
-        editions.sorted { left, right in
-            if left.letter.count != right.letter.count { return left.letter.count < right.letter.count }
-            return left.letter < right.letter
-        }
+        editions.sorted(by: precedes)
+    }
+
+    public static func precedes(_ left: Edition, _ right: Edition) -> Bool {
+        if left.letter.count != right.letter.count { return left.letter.count < right.letter.count }
+        return left.letter < right.letter
     }
 
     public static func bandStart(total: Int) -> Double {

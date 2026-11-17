@@ -429,6 +429,8 @@
     --opacity-dragGhost: 0.3;
     --opacity-layerHidden: 0.45;
     --opacity-canvasHidden: 0.12;
+    --opacity-segmentShelf: 0.5;
+    --opacity-canvasUnderlay: 0.35;
     --layer-lane: 1;
     --layer-handle: 2;
     --layer-syncButton: 3;
@@ -459,6 +461,15 @@
     --ratio-segmentSinkWidth: 0.6;
     --ratio-segmentDrawerHandle: 0.36;
     --ratio-elevationScale: 0.2;
+    --ratio-planMarkStroke: 2;
+    --ratio-planSinkDepth: 0.08;
+    --ratio-planApplianceBand: 0.12;
+    --ratio-planDrawerGrip: 0.18;
+    --ratio-planInset: 0.06;
+    --ratio-planHandle: 0.18;
+    --ratio-planChainLine: 0.62;
+    --ratio-planTick: 0.22;
+    --ratio-planStampTracking: 0.08;
     --color-ground: #ffffff;
     --color-line: #e8e8e8;
     --color-lineStrong: #d9d9d9;

@@ -1,0 +1,49 @@
+{
+ "name": "Kundensetup Beispiel",
+ "widths": [300, 400, 450, 600, 800, 1200],
+ "materials": [
+  {"id": "linoleum", "name": "Linoleum", "note": "auf Trägerplatte, matt"},
+  {"id": "walnut-veneer", "name": "Nussbaum Furnierspan", "note": "geölt"},
+  {"id": "oak-veneer", "name": "Eiche Furnierspan", "note": "geölt"},
+  {"id": "mdf-lacquer", "name": "MDF lackiert", "note": "Farbton nach NCS oder RAL"},
+  {"id": "coloured-mdf", "name": "Durchgefärbte MDF", "note": "Kanten sichtbar"},
+  {"id": "melamine", "name": "Melamin weiß", "note": "Korpus Standard"},
+  {"id": "stainless", "name": "Edelstahl", "note": "gebürstet"},
+  {"id": "solid-wood", "name": "Massivholz", "note": "Holzart nach Wahl"},
+  {"id": "stone", "name": "Naturstein", "note": "Stärke nach Steinmetz"}
+ ],
+ "elevation": {"worktop": 40, "carcass": 720, "plinth": 100},
+ "fileName": "<JJMMTT>_<Projekt>_Entwurf<Fassung>_<Stufe>.pdf",
+ "sheet": {
+  "name": "A3 quer mit Spalte",
+  "format": "A3 quer",
+  "width": 420,
+  "height": 297,
+  "margin": 10,
+  "column": 82,
+  "gap": 6,
+  "logoHeight": 16,
+  "scales": [10, 20, 25, 50],
+  "thin": 0.18,
+  "thick": 0.5,
+  "labelSize": 5.5,
+  "textSize": 7.5,
+  "titleSize": 10,
+  "stampSize": 14,
+  "dateFormat": "dd.MM.yyyy",
+  "logo": "",
+  "fields": [
+   {"id": "title", "label": "Projekt", "source": "titel", "wide": true},
+   {"id": "number", "label": "Projektnummer", "source": "nummer"},
+   {"id": "customer", "label": "Kunde", "source": "kunde"},
+   {"id": "content", "label": "Planinhalt", "text": "Ansichten", "wide": true},
+   {"id": "date", "label": "Datum", "source": "datum"},
+   {"id": "scale", "label": "Maßstab", "source": "massstab"},
+   {"id": "format", "label": "Format", "source": "format"},
+   {"id": "edition", "label": "Fassung", "source": "fassung"},
+   {"id": "stage", "label": "Stufe", "source": "stufe"},
+   {"id": "revision", "label": "Revision", "source": "revision"},
+   {"id": "drafter", "label": "Zeichner", "source": "zeichner"}
+  ]
+ }
+}

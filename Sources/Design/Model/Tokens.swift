@@ -338,6 +338,8 @@ public enum Tokens {
         public static let dragGhost = 0.3
         public static let layerHidden = 0.45
         public static let canvasHidden = 0.12
+        public static let segmentShelf = 0.5
+        public static let canvasUnderlay = 0.35
     }
     public enum Confirm {
         public static let eraseEdge = 0.2
@@ -392,6 +394,15 @@ public enum Tokens {
         public static let segmentSinkWidth = 0.6
         public static let segmentDrawerHandle = 0.36
         public static let elevationScale = 0.2
+        public static let planMarkStroke = 2.0
+        public static let planSinkDepth = 0.08
+        public static let planApplianceBand = 0.12
+        public static let planDrawerGrip = 0.18
+        public static let planInset = 0.06
+        public static let planHandle = 0.18
+        public static let planChainLine = 0.62
+        public static let planTick = 0.22
+        public static let planStampTracking = 0.08
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)
