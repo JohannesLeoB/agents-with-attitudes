@@ -46,7 +46,8 @@ public enum DatasetFileEngine {
             ["checkout": $0.checkoutUID.uuidString, "pos": String($0.position), "qty": String($0.qty), "name": $0.name]
         }
         tables[DatasetTable.projects.rawValue] = all(Project.self).map {
-            ["uid": $0.uid.uuidString, "name": $0.name, "number": $0.number, "note": $0.note, "status": $0.statusRaw, "created": day($0.created)]
+            ["uid": $0.uid.uuidString, "name": $0.name, "number": $0.number, "note": $0.note, "status": $0.statusRaw, "created": day($0.created),
+             "reference": $0.reference]
         }
         tables[DatasetTable.projectLines.rawValue] = all(ProjectLine.self).map {
             ["project": $0.projectUID.uuidString, "pos": String($0.position), "qty": String($0.qty), "assembly": String($0.assemblyPosition),
@@ -277,6 +278,7 @@ public enum DatasetFileEngine {
                 project.uid = uid(row, "uid")
                 project.statusRaw = row["status"] ?? project.statusRaw
                 project.created = date(row, "created")
+                project.reference = row["reference"] ?? ""
                 context.insert(project)
             }
         case .projectLines:

@@ -134,7 +134,7 @@ struct SidebarView: View {
 
                 group("Projekte", add: ("stash.project.new", addProject)) {
                     ForEach(projects) { project in
-                        row(.project(project.uid), symbol: "hammer", title: project.title,
+                        row(.project(project.uid), symbol: "hammer", title: project.title(app.shelf?.projectReferences() ?? []),
                             count: ProjectEngine.lines(of: project, in: projectLines).count, drop: .project(project.uid))
                     }
                 }

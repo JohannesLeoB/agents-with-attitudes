@@ -43,7 +43,7 @@ struct StashRail: View {
             marks.append(place("basket." + basket.uid.uuidString, "basket", basket.name, .basket(basket.uid)))
         }
         for project in projects {
-            marks.append(place("project." + project.uid.uuidString, "hammer", project.title, .project(project.uid)))
+            marks.append(place("project." + project.uid.uuidString, "hammer", project.title(app.shelf?.projectReferences() ?? []), .project(project.uid)))
         }
         marks.append(place("reorder", "cart", appearance.string("stash.reorder.title"), .reorder))
         marks.append(place("receipts", "tray.full", appearance.string("stash.receipts.title"), .receipts))

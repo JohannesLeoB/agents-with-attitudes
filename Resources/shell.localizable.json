@@ -1927,6 +1927,14 @@
    "de": "Nummer ändern",
    "en": "Change number"
   },
+  "stash.project.reference": {
+   "de": "Gehört zu Projekt",
+   "en": "Belongs to project"
+  },
+  "stash.project.referenceNone": {
+   "de": "Keinem Projekt zuordnen",
+   "en": "No project"
+  },
   "stash.project.copy": {
    "de": "Liste kopieren",
    "en": "Copy list"
