@@ -12,7 +12,8 @@
   {"id": "solid-wood", "name": "Massivholz", "note": "Holzart nach Wahl"},
   {"id": "stone", "name": "Naturstein", "note": "Stärke nach Steinmetz"}
  ],
- "elevation": {"worktop": 40, "carcass": 720, "plinth": 100},
+ "elevation": {"worktop": 40, "carcass": 720, "plinth": 100, "depth": 600},
+ "look": {"azimuth": 30, "tilt": 30},
  "fileName": "<JJMMTT>_<Projekt>_Entwurf<Variante>_<Stufe>.pdf",
  "sheet": {
   "name": "A3 quer mit Spalte",

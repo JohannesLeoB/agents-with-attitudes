@@ -65,6 +65,32 @@ struct PlanSheet: View {
         let widths = zone.parsed.map { Double($0.width) * factor }
         let elevation = draws.setup.elevation
         let title = DrawsText.zone(zone, at: index, appearance) + " · " + appearance.format("draws.plan.scale", PlanEngine.scaleLabel(scale))
+        let scene = SceneEngine.drawing(zone, elevation: elevation, look: draws.setup.look)
+        return HStack(alignment: .top, spacing: CGFloat(gap)) {
+            front(zone, title: title, widths: widths, factor: factor)
+            if let scene {
+                IsoFigure(marks: scene.marks.map { mark in
+                              IsoMark(points: mark.points.map { CGPoint(x: $0.x * factor, y: $0.y * factor) }, tone: Self.tone(mark.kind))
+                          },
+                          width: scene.width * factor, height: scene.height * factor, stroke: sheet.thin * unit, fine: sheet.thin * unit)
+                    .padding(.top, CGFloat(gap))
+                    .opacity(shown(.view))
+            }
+        }
+    }
+
+    private static func tone(_ kind: SceneMarkKind) -> IsoTone {
+        switch kind {
+        case .top: .top
+        case .front: .front
+        case .side: .side
+        case .line: .line
+        }
+    }
+
+    private func front(_ zone: Zone, title: String, widths: [Double], factor: Double) -> some View {
+        let gap = sheet.gap * unit
+        let elevation = draws.setup.elevation
         return VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: title)
                 .font(.face(sheet.titleSize * type, weight: Tokens.Weight.medium))

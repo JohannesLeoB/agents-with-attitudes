@@ -61,11 +61,15 @@ public enum PlanEngine {
         let sheet = setup.sheet
         guard sheet.drawable else { return nil }
         let drawn = variant.zones.filter { !$0.parsed.isEmpty }
-        let widest = Double(drawn.map(\.total).max() ?? 0)
-        let rows = Double(drawn.count)
         let height = Double(setup.elevation.height)
+        let rows = drawn.map { zone in
+            let scene = SceneEngine.drawing(zone, elevation: setup.elevation, look: setup.look)
+            return (width: Double(zone.total) + (scene?.width ?? 0), height: max(height, scene?.height ?? 0), gap: scene == nil ? 0.0 : 1.0)
+        }
         return sheet.scales.filter { $0 > 0 }.sorted().first { scale in
-            widest / Double(scale) <= sheet.drawingWidth && rows * (height / Double(scale) + sheet.gap * zoneRows) <= sheet.drawingHeight
+            let size = Double(scale)
+            return rows.allSatisfy { $0.width / size + $0.gap * sheet.gap <= sheet.drawingWidth }
+                && rows.reduce(0) { $0 + $1.height / size + sheet.gap * zoneRows } <= sheet.drawingHeight
         }
     }
 
