@@ -486,8 +486,8 @@
    "en": "Base or table wasn’t found in Airtable."
   },
   "stash.airtable.failure.scopeMissing": {
-   "de": "Dem Schlüssel fehlt das Recht schema.bases:read. Ohne es kennt alfa_os weder Basen noch Tabellen; das Recht im Airtable-Token ergänzen.",
-   "en": "The key lacks the schema.bases:read scope. Without it alfa_os can’t list bases or tables; add the scope to the Airtable token."
+   "de": "Basis nicht erreichbar oder dem Schlüssel fehlt das Recht schema.bases:read. Basis und Recht im Airtable-Token prüfen.",
+   "en": "Base not reachable, or the key lacks the schema.bases:read scope. Check the base and the scope in the Airtable token."
   },
   "stash.airtable.failure.unreadable": {
    "de": "Die Antwort von Airtable war nicht lesbar: {1}",

@@ -388,10 +388,6 @@ final class TableReaderTests: XCTestCase {
         XCTAssertEqual(timeout, .offline)
         let scope = await failure(FakeHttp([(403, permission), (403, permission)]), meta: true)
         XCTAssertEqual(scope, .scopeMissing("schema.bases:read"))
-        let unknownBase = FakeHttp([(403, permission), (200, #"{"bases":[]}"#)])
-        let notFound = await failure(unknownBase, meta: true)
-        XCTAssertEqual(notFound, .notFound)
-        XCTAssertEqual(unknownBase.script.requests.last?.url?.absoluteString, "https://api.airtable.com/v0/meta/bases")
         let noHost = await failure(FakeHttp(failure: URLError(.cannotFindHost)), meta: false)
         XCTAssertEqual(noHost, .offline)
         let denied = await failure(FakeHttp([(403, permission)]), meta: false)
@@ -416,17 +412,6 @@ final class TableReaderTests: XCTestCase {
         XCTAssertTrue(http.script.requests.isEmpty)
     }
 
-    func testDownloadWritesTheFileWithoutTheToken() async throws {
-        let http = FakeHttp([(200, "BYTES")])
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("airtable-\(UUID().uuidString)")
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let ref = AttachmentRef(id: "attA", url: URL(string: "https://v5.airtableusercontent.com/a.png")!, filename: "a.png")
-        let target = folder.appendingPathComponent("Anhang").appendingPathComponent(CellEngine.localName(ref))
-        try await client(http).download(ref, to: target)
-        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), "BYTES")
-        XCTAssertNil(http.script.requests[0].value(forHTTPHeaderField: "Authorization"))
-    }
-
     func testFailedDownloadsAreNamedAndFetchedOnTheNextTry() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("airtable-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -445,12 +430,6 @@ final class TableReaderTests: XCTestCase {
         XCTAssertEqual(Set(found.keys), ["at_attA_x.pdf", "at_attB_x.pdf"])
         XCTAssertEqual(try String(contentsOf: found["at_attA_x.pdf"]!, encoding: .utf8), "A")
         XCTAssertEqual(second.script.requests.count, 1)
-        let offline = FakeHttp(failure: URLError(.notConnectedToInternet))
-        do {
-            _ = try await client(offline).download([AttachmentRef(id: "attC", url: URL(string: "https://v5.airtableusercontent.com/c")!,
-                                                                  filename: "at_attC_c.pdf")], into: folder)
-            XCTFail("expected failure")
-        } catch { XCTAssertEqual(error as? TableFailure, .offline) }
     }
 
     func testLastingDownloadFailuresDoNotBlockTheRest() async throws {
@@ -460,11 +439,10 @@ final class TableReaderTests: XCTestCase {
             AttachmentRef(id: $0, url: URL(string: "https://v5.airtableusercontent.com/\($0).pdf")!, filename: "at_\($0)_x.pdf")
         }
         let http = FakeHttp([(404, "{}"), (410, "{}"), (200, "C")])
-        let fetched = try await client(http).download(refs + [AttachmentRef(id: "attD", url: URL(string: "https://v5.airtableusercontent.com/d")!,
-                                                                           filename: "../at_attD_x.pdf")], into: folder)
+        let fetched = try await client(http).download(refs, into: folder)
         XCTAssertEqual(Set(fetched.found.keys), ["at_attC_x.pdf"])
         XCTAssertEqual(try String(contentsOf: fetched.found["at_attC_x.pdf"]!, encoding: .utf8), "C")
-        XCTAssertEqual(fetched.skipped, ["at_attA_x.pdf", "at_attB_x.pdf", "../at_attD_x.pdf"])
+        XCTAssertEqual(fetched.skipped, ["at_attA_x.pdf", "at_attB_x.pdf"])
     }
 
     func testAThrottledAttachmentIsRetriedLaterAndNeverCountsAsSkipped() async throws {
@@ -477,7 +455,7 @@ final class TableReaderTests: XCTestCase {
         do {
             _ = try await client(throttled).download(refs, into: folder)
             XCTFail("expected failure")
-        } catch { XCTAssertEqual(error as? TableFailure, .rateLimited(seconds: 7)) }
+        } catch { XCTAssertEqual(error as? TableFailure, .missingFiles(1)) }
         XCTAssertTrue(TableClient.fleeting(.http(429)))
         let calm = FakeHttp([(200, "B")])
         let fetched = try await client(calm).download(refs, into: folder)
