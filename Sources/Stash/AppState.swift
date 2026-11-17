@@ -87,7 +87,9 @@ final class AppState {
     var detailTab: DetailTab = .master
     var selectedCheckoutUID: UUID?
     var recognizer: ItemRecognizer?
-    var sources: [any StashSource] = []
+    var link: DatasetLink?
+    var profile: SourceMapping?
+    @ObservationIgnored weak var shelf: StashShelf?
     var toast: String?
     var toastUndo: (() -> Void)?
     var alert: AlertMessage?
@@ -148,8 +150,8 @@ final class AppState {
     }
 
     static func message(for error: Error) -> String {
+        if let failure = error as? SourceFailure { return message(for: failure) }
         let text = "\(error)"
-        if text.contains("notConfigured") { return "Basis und Tabelle der Quelle sind nicht eingetragen. Sie stehen in den Firmenwerten (airtable.base.stash, airtable.table.stock_list)." }
         if text.contains("notConnected") { return "Die Quelle ist nicht verbunden. Zugang im Hub eintragen." }
         if text.contains("notAnArchive") { return "Die Datei ist kein lesbares ZIP-Archiv." }
         if text.contains("encrypted") || text.contains("zip64") || text.contains("unsupported(") { return "Dieses ZIP-Format wird nicht unterstützt (verschlüsselt, zip64 oder unbekannte Komprimierung)." }
@@ -163,5 +165,17 @@ final class AppState {
         if text.contains("http(404)") || text.contains("rejected(404") { return "Basis oder Tabelle der Quelle wurde nicht gefunden. Firmenwerte prüfen." }
         if text.contains("http(429)") { return "Die Quelle begrenzt gerade die Anfragen. Später erneut versuchen." }
         return error.localizedDescription
+    }
+
+    static func message(for failure: SourceFailure) -> String {
+        switch failure {
+        case .notConnected: "Die Quelle ist nicht verbunden. Zugang im Hub eintragen."
+        case .offline: "Keine Verbindung zur Quelle. Der Datensatz bleibt lokal benutzbar."
+        case .rateLimited(let seconds): "Die Quelle bremst die Anfragen. Nächster Versuch in \(seconds) s."
+        case .denied: "Die Quelle hat den Zugang abgelehnt. Schlüssel im Hub prüfen."
+        case .notFound: "Basis oder Tabelle der Quelle wurde nicht gefunden."
+        case .scopeMissing: "Dem Zugang fehlt das Recht, Basen und Tabellen aufzulisten. Basis von Hand eintragen."
+        case .unreadable(let detail): "Die Antwort der Quelle war nicht lesbar: \(detail)"
+        }
     }
 }

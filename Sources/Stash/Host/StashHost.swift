@@ -32,6 +32,7 @@ public final class StashHost {
                               Basket.self, BasketLine.self, Checkout.self, CheckoutLine.self,
                          Project.self, ProjectLine.self])
         let configuration = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
+        try BackupStore.secure(store: storeURL, in: root)
         let rescued = EntityRescueStore.read(storeURL: storeURL)
         container = try ModelContainer(for: schema, configurations: [configuration])
         EntityRescueStore.restore(rescued, into: container.mainContext)
@@ -77,11 +78,6 @@ public final class StashHost {
 
     public var proposalsDirectory: URL { AppPaths.proposalsDir }
 
-    public var sources: [any StashSource] {
-        get { app.sources }
-        set { app.sources = newValue }
-    }
-
     public var recognizer: ItemRecognizer? {
         get { app.recognizer }
         set { app.recognizer = newValue }
@@ -101,19 +97,11 @@ struct StashLeading: View {
     @State private var pending: PendingImport?
     @State private var scanning = false
     @State private var syncing = false
-    @State private var sourcePending: PendingSource?
 
     private struct PendingImport: Identifiable {
         let id = UUID()
         let urls: [URL]
         let summary: InventoryStore.ImportSummary
-    }
-
-    private struct PendingSource: Identifiable {
-        let id = UUID()
-        let title: String
-        let rows: [[String: String]]
-        let diff: SourceDiff
     }
 
     private var currentFilter: SidebarFilter {
@@ -131,11 +119,9 @@ struct StashLeading: View {
                     ItemActions.add(items: items, filter: currentFilter, context: context, app: app)
                 }
                 AlfaIconButton(symbol: "barcode.viewfinder", help: "Scannen …") { scanning = true }
-                ForEach(Array(app.sources.enumerated()), id: \.offset) { _, source in
-                    AlfaIconButton(symbol: "arrow.triangle.2.circlepath", help: syncing ? "Gleiche ab …" : "Abgleich mit \(source.title) …") {
-                        if !syncing { runSync(source) }
-                    }
-                    .opacity(syncing ? 0.4 : 1)
+                if let link = app.link, app.shelf != nil {
+                    AlfaIconButton(symbol: "arrow.triangle.2.circlepath", help: syncHelp(link)) { syncing = true }
+                        .opacity(pulling ? 0.4 : 1)
                 }
                 AlfaIconButton(symbol: "square.and.arrow.down", help: "Importieren …") { runImport() }
                 if app.proposals && hasProposals {
@@ -150,16 +136,16 @@ struct StashLeading: View {
             .padding(.horizontal, Tok.Space.step8)
             .padding(.vertical, Tok.Space.step4)
         }
-        .onChange(of: SignalEngine.review(items), initial: true) { _, count in app.review = count }
+        .onChange(of: items.count, initial: true) { app.review = SignalEngine.review(in: context) }
+        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in app.review = SignalEngine.review(in: context) }
         .sheet(isPresented: $scanning) {
             ScanSheet(items: items) { scanning = false }
                 .environment(app)
         }
-        .confirmationDialog("Abgleich prüfen", isPresented: Binding(get: { sourcePending != nil }, set: { if !$0 { sourcePending = nil } }),
-                            presenting: sourcePending) { shown in
-            if !shown.diff.isEmpty { Button("Übernehmen") { applySync(shown) } }
-        } message: { shown in
-            Text(shown.diff.text + (shown.diff.isEmpty ? "" : "\nWerte aus der Quelle ersetzen die lokalen Angaben der gelieferten Spalten."))
+        .sheet(isPresented: $syncing) {
+            if let shelf = app.shelf {
+                SyncSheet(shelf: shelf, id: app.datasetID) { syncing = false }
+            }
         }
         .confirmationDialog("Import prüfen", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
                             presenting: pending) { shown in
@@ -167,6 +153,13 @@ struct StashLeading: View {
         } message: { shown in
             Text(shown.summary.text)
         }
+    }
+
+    private var pulling: Bool { app.shelf?.status[app.datasetID]?.isPulling ?? false }
+
+    private func syncHelp(_ link: DatasetLink) -> String {
+        if let hint = app.shelf?.status[app.datasetID]?.hint, pulling { return hint }
+        return "Abgleich mit \(link.tableName.isEmpty ? link.kindTitle : link.tableName) \u{2026}"
     }
 
     private var hasProposals: Bool {
@@ -188,30 +181,6 @@ struct StashLeading: View {
             pending = PendingImport(urls: panel.urls, summary: summary)
         } catch {
             app.fail(error, title: "Import fehlgeschlagen")
-        }
-    }
-
-    private func runSync(_ source: any StashSource) {
-        app.trace("source.fetch")
-        syncing = true
-        Task {
-            do {
-                let rows = try await source.rows()
-                sourcePending = PendingSource(title: source.title, rows: rows, diff: SourceRows.diff(rows, items: items))
-            } catch {
-                app.fail(error, title: "Abgleich nicht möglich")
-            }
-            syncing = false
-        }
-    }
-
-    private func applySync(_ shown: PendingSource) {
-        app.trace("source.apply")
-        do {
-            let summary = try InventoryStore.importRows(shown.rows, into: context)
-            app.alert = AlertMessage(title: "Abgleich abgeschlossen", text: summary.text)
-        } catch {
-            app.fail(error, title: "Abgleich fehlgeschlagen")
         }
     }
 

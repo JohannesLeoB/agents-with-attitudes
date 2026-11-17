@@ -1,0 +1,172 @@
+import Foundation
+
+@MainActor
+enum OriginEngine {
+    static func iso(_ date: Date) -> String { date.formatted(.iso8601) }
+
+    static func date(_ text: String) -> Date? { try? Date(text, strategy: .iso8601) }
+
+    static func decode(_ json: String) -> ItemOrigin? {
+        guard !json.isEmpty, let data = json.data(using: .utf8) else { return nil }
+        return try? JSONDecoder().decode(ItemOrigin.self, from: data)
+    }
+
+    static func encode(_ origin: ItemOrigin) -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        guard let data = try? encoder.encode(origin) else { return "" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    static func stamp(_ stamp: OriginStamp, key: String, row: [String: String], mapping: SourceMapping,
+                      previous: ItemOrigin?, kept: Set<String> = []) -> ItemOrigin {
+        let at = iso(stamp.at)
+        var values: [String: String] = [:]
+        var since: [String: String] = [:]
+        for column in mapping.columns where column.role != .skip {
+            guard let value = row[column.name] else { continue }
+            values[column.name] = value
+            if let previous, previous.values[column.name] == value, let earlier = previous.since[column.name] {
+                since[column.name] = earlier
+            } else {
+                since[column.name] = at
+            }
+        }
+        return ItemOrigin(src: stamp.src, rec: key.isEmpty ? nil : key, at: at, values: values, since: since,
+                          kept: kept.isEmpty ? nil : kept.sorted())
+    }
+
+    static func probe(_ row: [String: String], mapping: SourceMapping, position: Int) -> Item {
+        let item = Item(position: position)
+        item.status = .active
+        item.clearDefaults()
+        SourceImportStore.fill(item, row: row, mapping: mapping)
+        if let column = mapping.column(for: .image), let value = row[column], !value.isEmpty {
+            let names = SourceImportStore.fileNames(value)
+            item.imageFile = names.first ?? ""
+            item.extraImages = names.dropFirst().joined(separator: "|")
+        }
+        return item
+    }
+
+    static func compared(_ mapping: SourceMapping) -> [SourceColumn] {
+        mapping.columns.filter { $0.role != .skip && $0.role != .number }
+    }
+
+    static func text(_ role: SourceRole, column: String, of item: Item, mapping: SourceMapping) -> String {
+        let base: String
+        switch role {
+        case .number, .skip: return ""
+        case .extra: return item.extraFields[column] ?? ""
+        case .title: base = item.name
+        case .quantity:
+            let marked = mapping.column(for: .counted) == nil && item.quantityConfirmed.hasPrefix("Nein (")
+            base = String(item.quantity) + (marked ? " " + item.quantityConfirmed : "")
+        case .unit: base = item.unit
+        case .group: base = item.mainCategory
+        case .subgroup: base = item.subcategory
+        case .place: base = item.container
+        case .maker: base = item.manufacturer
+        case .model: base = item.modelType
+        case .makerNumber: base = item.manufacturerNumber
+        case .barcode: base = item.ean
+        case .link: base = item.productLink
+        case .datasheet: base = item.datasheetLink
+        case .image: base = ([item.imageFile] + item.extraImageList).filter { !$0.isEmpty }.joined(separator: "|")
+        case .photoSource: base = item.photoSource
+        case .symbol: base = item.sfSymbol
+        case .referenceLink: base = item.referenceLink
+        case .minimum: base = String(item.minQuantity)
+        case .tags: base = item.tags
+        case .condition: base = item.condition
+        case .confidence: base = item.confidence
+        case .counted: base = item.quantityConfirmed
+        case .voltage: base = NumberText.format(item.voltageV)
+        case .current: base = NumberText.format(item.currentA)
+        case .pitch: base = NumberText.format(item.pitchMM)
+        case .width: base = NumberText.format(item.widthMM)
+        case .height: base = NumberText.format(item.heightMM)
+        case .depth: base = NumberText.format(item.depthMM)
+        case .length: base = NumberText.format(item.lengthMM)
+        case .electrical: base = item.electricalParameters
+        case .dimensions: base = item.dimensionsNote
+        }
+        guard let extra = item.extraFields[column] else { return base }
+        return base.isEmpty ? extra : base + " \u{00B7} " + extra
+    }
+
+    static func adopt(_ role: SourceRole, column: String, from probe: Item, into item: Item, mapping: SourceMapping) {
+        switch role {
+        case .number, .skip, .extra: break
+        case .title: item.name = probe.name
+        case .quantity:
+            item.quantity = probe.quantity
+            if mapping.column(for: .counted) == nil, probe.quantityConfirmed.hasPrefix("Nein (") || item.quantityConfirmed.hasPrefix("Nein (") {
+                item.quantityConfirmed = probe.quantityConfirmed
+            }
+        case .unit: item.unit = probe.unit
+        case .group: item.mainCategory = probe.mainCategory
+        case .subgroup: item.subcategory = probe.subcategory
+        case .place: item.container = probe.container
+        case .maker: item.manufacturer = probe.manufacturer
+        case .model: item.modelType = probe.modelType
+        case .makerNumber: item.manufacturerNumber = probe.manufacturerNumber
+        case .barcode: item.ean = probe.ean
+        case .link: item.productLink = probe.productLink
+        case .datasheet: item.datasheetLink = probe.datasheetLink
+        case .image:
+            item.imageFile = probe.imageFile
+            item.extraImages = probe.extraImages
+        case .photoSource: item.photoSource = probe.photoSource
+        case .symbol: item.sfSymbol = probe.sfSymbol
+        case .referenceLink: item.referenceLink = probe.referenceLink
+        case .minimum: item.minQuantity = probe.minQuantity
+        case .tags: item.tags = probe.tags
+        case .condition: item.condition = probe.condition
+        case .confidence: item.confidence = probe.confidence
+        case .counted: item.quantityConfirmed = probe.quantityConfirmed
+        case .voltage: item.voltageV = probe.voltageV
+        case .current: item.currentA = probe.currentA
+        case .pitch: item.pitchMM = probe.pitchMM
+        case .width: item.widthMM = probe.widthMM
+        case .height: item.heightMM = probe.heightMM
+        case .depth: item.depthMM = probe.depthMM
+        case .length: item.lengthMM = probe.lengthMM
+        case .electrical: item.electricalParameters = probe.electricalParameters
+        case .dimensions: item.dimensionsNote = probe.dimensionsNote
+        }
+        var fields = item.extraFields
+        if let value = probe.extraFields[column] { fields[column] = value } else { fields.removeValue(forKey: column) }
+        if fields != item.extraFields { item.extraFields = fields }
+    }
+
+    static func changedLocally(_ item: Item, mapping: SourceMapping) -> Set<String> {
+        guard let origin = decode(item.originJSON), !origin.values.isEmpty else { return [] }
+        let last = probe(origin.values, mapping: mapping, position: item.position)
+        var changed = Set<String>()
+        for column in compared(mapping) where origin.values[column.name] != nil || item.extraFields[column.name] != nil {
+            if text(column.role, column: column.name, of: item, mapping: mapping) != text(column.role, column: column.name, of: last, mapping: mapping) {
+                changed.insert(column.name)
+            }
+        }
+        return changed
+    }
+
+    static func title(_ src: String) -> String {
+        if src.hasPrefix("datei/") { return "Datei \u{201E}\(src.dropFirst(6))\u{201C}" }
+        let kind = src.split(separator: "/").first.map(String.init) ?? src
+        return kind.prefix(1).uppercased() + kind.dropFirst()
+    }
+
+    static func origins(of item: Item, mapping: SourceMapping?, source: String?) -> [String: ValueOrigin] {
+        guard let origin = decode(item.originJSON) else { return [:] }
+        let shown = source ?? title(origin.src)
+        let changed = mapping.map { changedLocally(item, mapping: $0) } ?? []
+        var result: [String: ValueOrigin] = [:]
+        for column in origin.values.keys {
+            result[column] = ValueOrigin(source: shown, field: column, since: origin.since[column].flatMap(date),
+                                         locallyChanged: changed.contains(column))
+        }
+        return result
+    }
+}

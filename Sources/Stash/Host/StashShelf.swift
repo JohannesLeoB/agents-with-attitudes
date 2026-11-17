@@ -5,12 +5,19 @@ import SwiftData
 @MainActor @Observable
 public final class StashShelf {
     public let space: StashSpace
-    public private(set) var datasets: [StashDataset]
+    public internal(set) var datasets: [StashDataset]
     public private(set) var currentID: String
     public private(set) var signals: [String: DatasetSignal]
-    @ObservationIgnored private var hosts: [String: StashHost] = [:]
+    public internal(set) var status: [String: SyncStatus] = [:]
+    var prepared: [String: PreparedSync] = [:]
+    @ObservationIgnored public var sourcePorts: (@MainActor () -> [any DatasetSourcePort])? {
+        didSet { startClocks() }
+    }
+    @ObservationIgnored var clocks: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var fullPulled: Set<String> = []
+    @ObservationIgnored var hosts: [String: StashHost] = [:]
     @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
-    @ObservationIgnored private let store: DatasetStore
+    @ObservationIgnored let store: DatasetStore
     @ObservationIgnored private let signalStore: SignalStore
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -66,9 +73,12 @@ public final class StashShelf {
         if Self.active === self { aim() }
     }
 
-    public func alerting(_ id: String) -> Bool { signals[id]?.alert ?? false }
+    public func alerting(_ id: String) -> Bool { (signals[id]?.alert ?? false) || (status[id]?.alert ?? false) }
 
-    public func hint(_ id: String) -> String? { signals[id]?.hint }
+    public func hint(_ id: String) -> String? {
+        let parts = [status[id]?.hint, signals[id]?.hint].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
+    }
 
     public var alerts: Int { datasets.filter { alerting($0.id) }.count }
 
@@ -132,6 +142,9 @@ public final class StashShelf {
     public func remove(_ id: String) {
         guard id != space.first.id, let dataset = datasets.first(where: { $0.id == id }) else { return }
         if currentID == id { choose(space.first.id) }
+        stopClock(id)
+        status[id] = nil
+        prepared[id] = nil
         hosts[id] = nil
         datasets.removeAll { $0.id == id }
         store.save(datasets)
@@ -156,10 +169,13 @@ public final class StashShelf {
         }
     }
 
-    private func read(_ inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, into host: StashHost) -> SourceResult? {
+    func read(_ inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, into host: StashHost,
+              origin: OriginStamp? = nil) -> SourceResult? {
         let folders = folders(for: host.dataset)
-        guard let result = SourceImportStore.write(inventory, table: table, mapping: mapping, into: host.context, images: folders.images) else { return nil }
+        guard let result = SourceImportStore.write(inventory, table: table, mapping: mapping, into: host.context, images: folders.images,
+                                                   attachments: folders.attachments, origin: origin ?? .file(inventory.name)) else { return nil }
         SourceImportStore.saveProfile(mapping, dataset: host.dataset, root: space.root)
+        host.app.profile = mapping
         host.reportSource(result)
         return result
     }
@@ -178,6 +194,9 @@ public final class StashShelf {
         host.app.failure = known.failure
         host.app.reveal = { [weak self] in self?.reveal($0) }
         host.app.signal = { [weak self] in self?.record($0, for: id) }
+        host.app.shelf = self
+        host.app.link = datasets.first { $0.id == id }?.link ?? host.dataset.link
+        host.app.profile = SourceImportStore.loadProfile(host.dataset, root: space.root)
         hosts[id] = host
         if let active = Self.active, active !== self { active.attachDiagnostics() }
     }
@@ -194,7 +213,7 @@ public final class StashShelf {
         }
     }
 
-    private func host(for id: String) throws -> StashHost {
+    func host(for id: String) throws -> StashHost {
         if let host = hosts[id] { return host }
         guard let dataset = datasets.first(where: { $0.id == id }) else { throw CocoaError(.fileNoSuchFile) }
         let host = try StashHost(dataset: dataset, root: space.root)

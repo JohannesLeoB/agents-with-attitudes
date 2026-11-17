@@ -204,6 +204,7 @@ enum SourceEngine {
     static func suggest(_ table: SourceTable, images: [URL]) -> [SourceColumn] {
         let imageNames = Set(images.map { $0.lastPathComponent.lowercased() })
         var guesses: [(name: String, role: SourceRole, certainty: SourceCertainty)] = table.columns.map { column in
+            if let hint = table.hints[column] { return (column, hint, .sure) }
             let values = table.rows.prefix(200).compactMap { $0[column] }.filter { !$0.isEmpty }
             if let guess = byName(column) { return (column, guess.0, guess.1) }
             return (column, byValues(values, imageNames: imageNames) ?? .extra, .guess)
@@ -225,7 +226,8 @@ enum SourceEngine {
         }
         return guesses.map { guess in
             let samples = Array(table.rows.compactMap { $0[guess.name] }.filter { !$0.isEmpty }.prefix(3))
-            return SourceColumn(name: guess.name, role: guess.role, certainty: guess.role == .extra ? .guess : guess.certainty, samples: samples)
+            return SourceColumn(name: guess.name, role: guess.role, certainty: guess.role == .extra ? .guess : guess.certainty, samples: samples,
+                                key: table.columnKeys[guess.name])
         }
     }
 

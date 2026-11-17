@@ -5,12 +5,14 @@ public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
     public var name: String
     public var mark: String
     public let store: String
+    public var link: DatasetLink?
 
-    public init(id: String, name: String, mark: String, store: String) {
+    public init(id: String, name: String, mark: String, store: String, link: DatasetLink? = nil) {
         self.id = id
         self.name = name
         self.mark = mark
         self.store = store
+        self.link = link
     }
 
     public var images: String { id == Self.first.id ? "Images" : "Images-\(id)" }
