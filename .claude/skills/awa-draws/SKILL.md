@@ -38,5 +38,6 @@ Material fehlt → Bauherrn fragen, wo es liegt. Neues hierher, eine Zeile; Erle
 - Zweig-Bau starten → er liest dieselben Daten wie die echte App (`AppIdentity.folder`). Erst laufende `/Applications/alfa_os.app` beenden, mit Bauherr abgestimmt. Bauen: `xcodebuild … -derivedDataPath .build/tries`, ohne `build_app.sh` (Nummern gehören `main`).
 - `BlockNote` liegt in `App/Settings`, nicht in Chrome → vor Nutzung in Draws erst nach `Sources/Chrome` holen (awa_coder).
 - DrawingDudeApp „Packs fehlen“ → Pfad eingebrannt; Verknüpfung `~/Developer/agents_allstars/10_apps/ROOKIES/draws_drawingdude/alfaos/Draws` → INTENSO, Platte dran.
+- Pack anlegen → nicht ins Repo (`utils/check.py`: nur erlaubte md, Ordner in README-Karte), sondern installiert in `~/Library/Application Support/alfa_os/packs/<name>/`. Dort liegt „kueche“ (Korpusbibliothek: Felder, Prüfregeln, `wissen.md` ohne Zahlen). Regel-Namen wie im Parser: `gruppe`, `breite`, `hoehe`, `tiefe`.
 - Vorlagen um PDF/SVG erweitern → Mail nimmt die erste Vorlage als Mail-Vorlage; erst Arten.
 - Scheibe fertig → `main` hereinholen, awa_coder sagt Bescheid und führt zusammen.
