@@ -378,7 +378,7 @@ struct ToolShelf {
              ShowStockTool(stock: stock), ChangeStockTool(stock: stock), VerifyCompatibilityTool(stock: stock),
              ProposeCartItemTool(projects: projects, stock: stock)]
         } ?? []) + (packs.map { [PackHandoutTool(packs: $0)] } ?? [])
-            + (draws.map { [ReadConfiguratorTool(draws: $0), ChangeConfiguratorTool(draws: $0)] } ?? [])
+            + (draws.map { [ReadConfiguratorTool(draws: $0), ChangeConfiguratorTool(draws: $0), ReadPlanTool(draws: $0), ChangePlanTool(draws: $0)] } ?? [])
     }
 
     private func google() -> [any ToolPort] {

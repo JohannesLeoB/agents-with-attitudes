@@ -11,7 +11,7 @@ public final class DrawsState {
     public let setup: DrawingSetup
     @ObservationIgnored public var packs = DrawingPacks.empty
     public private(set) var style: DrawingStyle?
-    public var layout: String?
+    public private(set) var layout: String?
     public private(set) var projectID: String?
     public private(set) var variants: [Variant] = []
     public private(set) var currentID: String?
@@ -294,6 +294,18 @@ public final class DrawsState {
         guard next != before else { return }
         style = next
         remember(key.map { "style." + $0 }) { state in state.restyle(before) }
+    }
+
+    public func choose(layout id: String) {
+        comparing = false
+        relayout(id)
+    }
+
+    private func relayout(_ next: String?) {
+        let before = layout
+        guard packs.layout(next)?.id != packs.layout(before)?.id else { return }
+        layout = next
+        remember(nil) { state in state.relayout(before) }
     }
 
     @discardableResult

@@ -66,13 +66,7 @@ struct PlanSheet: View {
 
     @ViewBuilder
     private func zoneDrawing(_ zone: Zone, at index: Int, size: CGSize, scale: Int?) -> some View {
-        let style = SheetDrawing.current(draws)
-        let made = Result {
-            try PlanEngine.drawing(zone, setup: draws.setup, packs: draws.packs, library: draws.library(), prefix: PlanEngine.prefix(index),
-                                   layout: draws.layout, size: size, scale: scale.map(Double.init),
-                                   look: style?.view ?? ViewSpec(kind: .iso), style: style.flatMap { own in draws.packs.ci.map { own.iso($0.iso) } },
-                                   dimensions: printed || !draws.isHidden(.dimensions), fonts: SheetDrawing.fonts, hidden: printed ? [] : draws.hiddenParts)
-        }
+        let made = Result { try Self.drawing(draws, zone: zone, at: index, size: size, scale: scale, printed: printed) }
         switch made {
         case .success(let drawn?):
             if let drag, !printed {
@@ -97,6 +91,15 @@ struct PlanSheet: View {
             note(appearance.format("draws.plan.drawingFailed", String(describing: error)), size: sheet.textSize, weight: Tokens.Weight.regular,
                  tone: \.sheetInkTertiary)
         }
+    }
+
+    static func drawing(_ draws: DrawsState, zone: Zone, at index: Int, size: CGSize, scale: Int?, printed: Bool) throws -> Sheet? {
+        let style = SheetDrawing.current(draws)
+        return try PlanEngine.drawing(zone, setup: draws.setup, packs: draws.packs, library: draws.library(), prefix: PlanEngine.prefix(index),
+                                      layout: draws.layout, size: size, scale: scale.map(Double.init),
+                                      look: style?.view ?? ViewSpec(kind: .iso), style: style.flatMap { own in draws.packs.ci.map { own.iso($0.iso) } },
+                                      dimensions: printed || !draws.isHidden(.dimensions), fonts: SheetDrawing.fonts,
+                                      hidden: printed ? [] : draws.hiddenParts)
     }
 
     private func accent(_ id: String) {

@@ -10,13 +10,14 @@ public struct ChangeConfiguratorTool: ToolPort {
     public var name: String { "change_configurator" }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .projects }
-    public var kit: ToolKit { .projects }
+    public var kit: ToolKit { .draws }
     public var parameters: [ToolParameter] {
         [ToolParameter("action", required: true), ToolParameter("segments"), ToolParameter("position", kind: .integer),
          ToolParameter("width", kind: .integer), ToolParameter("code"), ToolParameter("target", kind: .integer),
          ToolParameter("zone", kind: .integer), ToolParameter("type"), ToolParameter("split"), ToolParameter("hinge"),
-         ToolParameter("height", kind: .integer), ToolParameter("depth", kind: .integer)]
+         ToolParameter("height", kind: .integer), ToolParameter("depth", kind: .integer), ToolParameter("part"), ToolParameter("option")]
     }
+
 
     static let hinges = ["left", "right"]
 
@@ -29,13 +30,13 @@ public struct ChangeConfiguratorTool: ToolPort {
         case "set_segments":
             guard let text = input.optionalText("segments") else { return .failure("assistant.draws.missing", "segments") }
             edit = .shorthand(text)
-        case "insert_segment":
-            let code = input.optionalText("code") ?? ""
-            guard let width = input.integer("width") ?? before.library.first(where: { $0.code == code })?.width else {
-                return .failure("assistant.draws.missing", "width")
+        case "place_cabinet":
+            let code = input.text("code").lowercased()
+            if !code.isEmpty, !before.library.contains(where: { $0.code == code }) {
+                return .failure("assistant.draws.unknownValue", code, before.library.map(\.code).joined(separator: ", "))
             }
-            let at = input.integer("position").map { $0 - 1 } ?? before.segments.count
-            edit = .insert(width: width, code: code, at: at)
+            guard !code.isEmpty || input.integer("width") != nil else { return .failure("assistant.draws.missing", "code") }
+            edit = .place(code: code, width: input.integer("width"), at: input.integer("position").map { $0 - 1 } ?? before.segments.count)
         case "set_width":
             guard let width = input.integer("width") else { return .failure("assistant.draws.missing", "width") }
             edit = .width(index: position, width: width)
@@ -51,28 +52,37 @@ public struct ChangeConfiguratorTool: ToolPort {
             edit = .zone(zone - 1)
         case "add_zone":
             edit = .addZone
-        case "set_type":
-            guard let type = input.optionalText("type")?.lowercased() else { return .failure("assistant.draws.missing", "type") }
-            guard let known = before.types.keys.first(where: { $0.lowercased() == type }) else {
-                return .failure("assistant.draws.unknownValue", type, before.types.keys.sorted().joined(separator: ", "))
+        case "set_cabinet":
+            var change = DrawsCabinetChange(height: input.integer("height"), depth: input.integer("depth"))
+            if let type = input.optionalText("type")?.lowercased() {
+                guard let known = before.types.first(where: { $0.type.lowercased() == type }) else {
+                    return .failure("assistant.draws.unknownValue", type, before.types.map(\.type).joined(separator: ", "))
+                }
+                change.type = known.type
             }
-            edit = .type(index: position, type: known)
-        case "set_split":
-            guard let split = input.optionalText("split")?.lowercased() else { return .failure("assistant.draws.missing", "split") }
-            guard before.splits.contains(split) else {
-                return .failure("assistant.draws.unknownValue", split, before.splits.joined(separator: ", "))
+            if let split = input.optionalText("split")?.lowercased() {
+                guard before.splits.contains(split) else { return .failure("assistant.draws.unknownValue", split, before.splits.joined(separator: ", ")) }
+                change.split = split
             }
-            edit = .split(index: position, split: split)
-        case "set_hinge":
-            guard let hinge = input.optionalText("hinge")?.lowercased() else { return .failure("assistant.draws.missing", "hinge") }
-            guard Self.hinges.contains(hinge) else { return .failure("assistant.draws.unknownValue", hinge, Self.hinges.joined(separator: ", ")) }
-            edit = .hinge(index: position, hinge: hinge)
-        case "set_height":
-            edit = .height(index: position, height: input.integer("height"))
-        case "set_depth":
-            edit = .depth(index: position, depth: input.integer("depth"))
+            if let hinge = input.optionalText("hinge")?.lowercased() {
+                guard Self.hinges.contains(hinge) else { return .failure("assistant.draws.unknownValue", hinge, Self.hinges.joined(separator: ", ")) }
+                change.hinge = hinge
+            }
+            guard !change.isEmpty else { return .failure("assistant.draws.missing", "type, split, hinge, height, depth") }
+            edit = .cabinet(index: position, change: change)
         case "reset_cabinet":
             edit = .reset(position)
+        case "set_material":
+            guard let part = input.optionalText("part")?.lowercased() else { return .failure("assistant.draws.missing", "part") }
+            guard before.materials.contains(where: { $0.part == part }) else {
+                return .failure("assistant.draws.unknownValue", part, before.materials.map(\.part).joined(separator: ", "))
+            }
+            guard let option = input.optionalText("option") else { return .failure("assistant.draws.missing", "option") }
+            let allowed = before.options.map(\.id) + [DrawsMaterialInfo.none] + (part == DrawsMaterialInfo.plinth ? [DrawsMaterialInfo.followFront] : [])
+            guard let known = allowed.first(where: { $0.lowercased() == option.lowercased() }) else {
+                return .failure("assistant.draws.unknownValue", option, allowed.joined(separator: ", "))
+            }
+            edit = .material(part: part, option: known)
         default:
             return .failure("assistant.draws.unknownAction", action)
         }

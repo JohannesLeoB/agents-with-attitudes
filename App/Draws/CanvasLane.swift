@@ -127,8 +127,7 @@ struct CanvasLane: View {
         let layouts: [MenuEntry] = draws.packs.layouts.map { layout in
             .row(MenuItem(id: "layout." + layout.id, label: appearance.text(layoutKey(layout.id)),
                           check: !draws.comparing && layout.id == chosen ? check : nil) {
-                draws.comparing = false
-                draws.layout = layout.id
+                draws.choose(layout: layout.id)
             })
         }
         return layouts + [.separator(id: "layout.compare.line"),

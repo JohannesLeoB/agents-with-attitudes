@@ -326,6 +326,22 @@
         }
       }
     },
+    "assistant.activity.change_plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed plan"
+          }
+        }
+      }
+    },
     "assistant.activity.create_airtable_kontakt" : {
       "localizations" : {
         "de" : {
@@ -1122,6 +1138,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Read mail"
+          }
+        }
+      }
+    },
+    "assistant.activity.read_plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan gelesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read plan"
           }
         }
       }
@@ -2731,13 +2763,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Korpusse mit Typ, Breite × Höhe × Tiefe, Teilung und Anschlag: {1}. Typen: {2}. Teilungen: {3}."
+            "value" : "Korpusse mit Typ, Breite × Höhe × Tiefe, Teilung, Anschlag und Fronten (Art, Anschlag, Breite × Höhe): {1}."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cabinets with type, width × height × depth, split and hinge: {1}. Types: {2}. Splits: {3}."
+            "value" : "Cabinets with type, width × height × depth, split, hinge and fronts (kind, hinge, width × height): {1}."
           }
         }
       }
@@ -2790,6 +2822,22 @@
         }
       }
     },
+    "assistant.draws.materials" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material je Teil: {1}. Materialliste: {2}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material per part: {1}. Material list: {2}."
+          }
+        }
+      }
+    },
     "assistant.draws.missing" : {
       "localizations" : {
         "de" : {
@@ -2822,6 +2870,22 @@
         }
       }
     },
+    "assistant.draws.types" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typen aus dem Küchen-Pack mit Breite × Höhe × Tiefe: {1}. Teilungen: {2}. Höhen: {3}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Types from the kitchen pack with width × height × depth: {1}. Splits: {2}. Heights: {3}."
+          }
+        }
+      }
+    },
     "assistant.draws.unknownAction" : {
       "localizations" : {
         "de" : {
@@ -2850,6 +2914,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“{1}” does not exist here. Possible: {2}."
+          }
+        }
+      }
+    },
+    "assistant.draws.unsettled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht freigegebene Werte des Küchen-Packs (Wert, Status, Ebene und Quelle): {1}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kitchen pack values not yet approved (value, status, layer and source): {1}."
           }
         }
       }
@@ -5254,6 +5334,22 @@
         }
       }
     },
+    "assistant.plan.comparing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planvergleich ist an; gewählte Ansicht: {1}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan comparison is on; chosen view: {1}."
+          }
+        }
+      }
+    },
     "assistant.plan.created" : {
       "localizations" : {
         "de" : {
@@ -5270,6 +5366,166 @@
         }
       }
     },
+    "assistant.plan.defect.cycle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone {1}: Zeichenfolge im Kreis bei {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zone {1}: drawing order cycles through {2}"
+          }
+        }
+      }
+    },
+    "assistant.plan.defect.drawing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone {1}: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zone {1}: {2}"
+          }
+        }
+      }
+    },
+    "assistant.plan.defect.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "keine Zone hat Korpusse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no zone has cabinets"
+          }
+        }
+      }
+    },
+    "assistant.plan.defect.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone {1} lässt sich nicht zeichnen: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zone {1} cannot be drawn: {2}"
+          }
+        }
+      }
+    },
+    "assistant.plan.defect.misfit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone {1}: Sicht {2} passt nicht in ihr Feld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zone {1}: projection {2} does not fit its cell"
+          }
+        }
+      }
+    },
+    "assistant.plan.defect.noSheet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "keine Musterseite oder kein Zeichen-Pack im Kundensetup"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no sheet template or drawing pack in the customer setup"
+          }
+        }
+      }
+    },
+    "assistant.plan.defect.overlap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone {1}: Teile {2} überlappen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zone {1}: parts {2} overlap"
+          }
+        }
+      }
+    },
+    "assistant.plan.defect.pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pack {1} fehlt oder ist unvollständig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pack {1} is missing or incomplete"
+          }
+        }
+      }
+    },
+    "assistant.plan.defects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mängel:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defects:"
+          }
+        }
+      }
+    },
+    "assistant.plan.defects.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Mängel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No defects."
+          }
+        }
+      }
+    },
     "assistant.plan.empty" : {
       "localizations" : {
         "de" : {
@@ -5282,6 +5538,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The plan has no steps."
+          }
+        }
+      }
+    },
+    "assistant.plan.fronts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fronten (ID = Zone, Korpus, Name): {1}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fronts (id = zone, cabinet, name): {1}."
+          }
+        }
+      }
+    },
+    "assistant.plan.layout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht: {1}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View: {1}."
+          }
+        }
+      }
+    },
+    "assistant.plan.layouts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansichten:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Views:"
+          }
+        }
+      }
+    },
+    "assistant.plan.look" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blick: Azimut {1}°, Höhe {2}°. Hervorgehoben: {3}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look: azimuth {1}°, elevation {2}°. Highlighted: {3}."
           }
         }
       }
@@ -5314,6 +5634,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Step \"{1}\" does not exist; the plan has {2} steps."
+          }
+        }
+      }
+    },
+    "assistant.plan.sheet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante {1}, Stufe {2} (möglich: {3}). Musterseite {4}, Format {5}, {6}, Maßstab {7}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variant {1}, stage {2} (possible: {3}). Sheet template {4}, format {5}, {6}, scale {7}."
           }
         }
       }
@@ -8027,13 +8363,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ändert in Draws die offene Zone: set_segments (ganze Kurzschrift), insert_segment (Breite oder Kürzel aus der Bibliothek, an Position), set_width, move_segment (nach target), duplicate_segment, delete_segment, select_zone (wechseln), add_zone. Je Korpus: set_type (Typ aus dem Küchen-Pack), set_split (Teilung), set_hinge (Anschlag left oder right), set_height, set_depth (leer heißt: Wert des Typs), reset_cabinet (zurück auf den Typ). Positionen zählen ab 1."
+            "value" : "Ändert in Draws die offene Zone: set_segments (ganze Kurzschrift), place_cabinet (Korpus aus der Bibliothek über code oder nur mit width, an position), set_width, move_segment (nach target), duplicate_segment, delete_segment, select_zone (wechseln), add_zone. Je Korpus set_cabinet (type, split, hinge, height, depth; es ändert sich nur, was du angibst; 0 bei Höhe oder Tiefe nimmt den Wert des Typs) und reset_cabinet (zurück auf den Typ). set_material setzt part auf option. Positionen zählen ab 1. Jede Änderung nimmt der Nutzer mit ⌘Z zurück."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changes the open zone in Draws: set_segments (whole shorthand), insert_segment (width or library code, at position), set_width, move_segment (to target), duplicate_segment, delete_segment, select_zone (switch), add_zone. Per cabinet: set_type (type from the kitchen pack), set_split, set_hinge (left or right), set_height, set_depth (empty means the type's value), reset_cabinet (back to the type). Positions count from 1."
+            "value" : "Changes the open zone in Draws: set_segments (whole shorthand), place_cabinet (library cabinet by code, or width only, at position), set_width, move_segment (to target), duplicate_segment, delete_segment, select_zone (switch), add_zone. Per cabinet set_cabinet (type, split, hinge, height, depth; only what you pass changes; 0 for height or depth takes the type's value) and reset_cabinet (back to the type). set_material sets part to option. Positions count from 1. The user undoes each change with ⌘Z."
           }
         }
       }
@@ -8043,13 +8379,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone, add_zone, set_type, set_split, set_hinge, set_height, set_depth oder reset_cabinet"
+            "value" : "set_segments, place_cabinet, set_width, move_segment, duplicate_segment, delete_segment, select_zone, add_zone, set_cabinet, reset_cabinet oder set_material"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone, add_zone, set_type, set_split, set_hinge, set_height, set_depth or reset_cabinet"
+            "value" : "set_segments, place_cabinet, set_width, move_segment, duplicate_segment, delete_segment, select_zone, add_zone, set_cabinet, reset_cabinet or set_material"
           }
         }
       }
@@ -8059,13 +8395,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kürzel eines Korpus aus der Bibliothek"
+            "value" : "Kürzel eines Korpus aus der Bibliothek (nur bei place_cabinet)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Code of a cabinet from the library"
+            "value" : "Code of a cabinet from the library (place_cabinet only)"
           }
         }
       }
@@ -8075,13 +8411,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiefe in mm; leer nimmt die Tiefe des Typs (nur bei set_depth)"
+            "value" : "Tiefe in mm; 0 nimmt die Tiefe des Typs (set_cabinet)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depth in mm; empty takes the type's depth (set_depth only)"
+            "value" : "Depth in mm; 0 takes the type's depth (set_cabinet)"
           }
         }
       }
@@ -8107,13 +8443,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Höhe in mm; leer nimmt die Höhe des Typs (nur bei set_height)"
+            "value" : "Höhe in mm; 0 nimmt die Höhe des Typs (set_cabinet)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Height in mm; empty takes the type's height (set_height only)"
+            "value" : "Height in mm; 0 takes the type's height (set_cabinet)"
           }
         }
       }
@@ -8123,13 +8459,45 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anschlag der Tür: left oder right (nur bei set_hinge)"
+            "value" : "Anschlag der Tür: left oder right (set_cabinet)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Door hinge side: left or right (set_hinge only)"
+            "value" : "Door hinge side: left or right (set_cabinet)"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.option" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material-ID aus der Materialliste von read_configurator, none für keins, beim Sockel front für „wie Front“ (set_material)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material id from the read_configurator material list, none for no material, for the plinth front for “like front” (set_material)"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.part" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teil für set_material: front, carcass, plinth, drawers, handle oder worktop"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part for set_material: front, carcass, plinth, drawers, handle or worktop"
           }
         }
       }
@@ -8139,13 +8507,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Korpus, ab 1; leer nimmt den gewählten, beim Einfügen das Ende"
+            "value" : "Korpus, ab 1; leer nimmt den gewählten, bei place_cabinet das Ende"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cabinet, from 1; empty takes the selected one, for insert the end"
+            "value" : "Cabinet, from 1; empty takes the selected one, for place_cabinet the end"
           }
         }
       }
@@ -8187,13 +8555,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teilung aus read_configurator, etwa door, pair, glass, drawerdoor oder drawers3 (nur bei set_split)"
+            "value" : "Teilung aus read_configurator, etwa door, pair, glass, drawerdoor oder drawers3 (set_cabinet)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Split from read_configurator, e.g. door, pair, glass, drawerdoor or drawers3 (set_split only)"
+            "value" : "Split from read_configurator, e.g. door, pair, glass, drawerdoor or drawers3 (set_cabinet)"
           }
         }
       }
@@ -8219,13 +8587,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Typ des Korpus aus read_configurator, etwa base, wall oder tall (nur bei set_type)"
+            "value" : "Typ des Korpus aus read_configurator, etwa base, wall, tall oder top (set_cabinet)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cabinet type from read_configurator, e.g. base, wall or tall (set_type only)"
+            "value" : "Cabinet type from read_configurator, e.g. base, wall, tall or top (set_cabinet)"
           }
         }
       }
@@ -8235,13 +8603,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breite in mm"
+            "value" : "Breite in mm; bei place_cabinet ohne code ein Korpus ohne Bibliothek, mit code statt der Breite aus der Bibliothek"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Width in mm"
+            "value" : "Width in mm; for place_cabinet without code a cabinet outside the library, with code instead of the library width"
           }
         }
       }
@@ -8267,13 +8635,125 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- change_configurator: Wenn der Nutzer in Draws Korpusse ansetzen, ändern, umstellen oder löschen will. Maße des Nutzers unverändert übernehmen; Korpusse aus seiner Bibliothek über ihr Kürzel setzen. Danach kurz sagen, was sich geändert hat."
+            "value" : "- change_configurator: Wenn der Nutzer in Draws Korpusse ansetzen, ändern, umstellen oder löschen oder Material wählen will. Maße des Nutzers unverändert übernehmen; Korpusse aus seiner Bibliothek über ihr Kürzel setzen. Danach kurz sagen, was sich geändert hat."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- change_configurator: When the user wants to add, change, reorder or remove cabinets in Draws. Take the user's sizes unchanged; place library cabinets by their code. Then say briefly what changed."
+            "value" : "- change_configurator: When the user wants to add, change, reorder or remove cabinets in Draws or choose material. Take the user's sizes unchanged; place library cabinets by their code. Then say briefly what changed."
+          }
+        }
+      }
+    },
+    "assistant.tool.change_plan.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändert in Draws den Plan der offenen Variante und zeigt ihn: layout (Ansicht aus read_plan, etwa plan für Drei Ansichten, customer für die Kundenansicht, perspective), azimuth und elevation in Grad, accent (Front-ID aus read_plan oder none), stage (planning, proof oder final). Es ändert sich nur, was du angibst; jede Änderung nimmt der Nutzer mit ⌘Z zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes the plan of the open variant in Draws and shows it: layout (view from read_plan, e.g. plan for three views, customer for the customer view, perspective), azimuth and elevation in degrees, accent (front id from read_plan or none), stage (planning, proof or final). Only what you pass changes; the user undoes each change with ⌘Z."
+          }
+        }
+      }
+    },
+    "assistant.tool.change_plan.param.accent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front-ID aus read_plan, die hervorgehoben wird; none nimmt die Hervorhebung weg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front id from read_plan to highlight; none removes the highlight"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_plan.param.azimuth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehung des Blicks in Grad, 0 bis 355"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rotation of the look in degrees, 0 to 355"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_plan.param.elevation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe des Blicks in Grad, 0 bis 90"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation of the look in degrees, 0 to 90"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_plan.param.layout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID der Ansicht aus read_plan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View id from read_plan"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_plan.param.stage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stufe: planning, proof oder final"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage: planning, proof or final"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_plan.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- change_plan: Wenn der Nutzer das Blatt anders haben will: Ansicht, Blick, hervorgehobene Front oder Stufe. Präsentation heißt die Kundenansicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- change_plan: When the user wants the sheet differently: view, look, highlighted front or stage. Presentation means the customer view."
           }
         }
       }
@@ -13019,13 +13499,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liest in Draws die offene Zone: Kurzschrift, Korpusse mit Breite und Kürzel, gewählten Korpus, alle Zonen und die Korpusbibliothek des Nutzers."
+            "value" : "Liest in Draws die offene Zone: Kurzschrift, je Korpus Typ, Breite × Höhe × Tiefe, Teilung, Anschlag und Fronten, den gewählten Korpus und alle Zonen; dazu die Typen mit ihren Maßen und die Höhen aus dem Küchen-Pack, Werte des Packs, die noch nicht freigegeben sind, Material je Teil mit der Materialliste und die Korpusbibliothek des Nutzers."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reads the open zone in Draws: shorthand, cabinets with width and code, the selected cabinet, all zones and the user's cabinet library."
+            "value" : "Reads the open zone in Draws: shorthand, per cabinet type, width × height × depth, split, hinge and fronts, the selected cabinet and all zones; plus the types with their sizes and the heights from the kitchen pack, pack values not yet approved, material per part with the material list and the user's cabinet library."
           }
         }
       }
@@ -13035,13 +13515,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- read_configurator: Bevor du in Draws etwas änderst oder etwas über die Zeile sagst. Zeigt Zone, Korpusse und Bibliothek."
+            "value" : "- read_configurator: Bevor du in Draws etwas änderst oder etwas über die Zeile sagst. Zeigt Zone, Korpusse mit Fronten, Typen, Material und Bibliothek."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- read_configurator: Before you change anything in Draws or say anything about the run. Shows zone, cabinets and library."
+            "value" : "- read_configurator: Before you change anything in Draws or say anything about the run. Shows zone, cabinets with fronts, types, material and library."
           }
         }
       }
@@ -13346,6 +13826,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- read_mail: read the FULL content of a found mail (not just the preview)."
+          }
+        }
+      }
+    },
+    "assistant.tool.read_plan.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest in Draws das Planblatt der offenen Variante: Stufe, Musterseite mit Format, Größe und Maßstab, gewählte Ansicht und alle Ansichten mit ihren Sichten, Blick (Azimut und Höhe), hervorgehobene Front mit allen Fronten und die Mängel: fehlende Packs, Zonen, die sich nicht zeichnen lassen, Sichten, die nicht in ihr Feld passen, überlappende Teile und Zeichenfolgen im Kreis."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads the plan sheet of the open variant in Draws: stage, sheet template with format, size and scale, chosen view and all views with their projections, look (azimuth and elevation), highlighted front with all fronts, and the defects: missing packs, zones that cannot be drawn, projections that do not fit their cell, overlapping parts and drawing-order cycles."
+          }
+        }
+      }
+    },
+    "assistant.tool.read_plan.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- read_plan: Bevor du am Plan etwas änderst oder etwas über das Blatt und seine Mängel sagst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- read_plan: Before you change the plan or say anything about the sheet and its defects."
           }
         }
       }
