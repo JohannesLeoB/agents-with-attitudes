@@ -159,6 +159,18 @@ struct SettingsContext {
 
     var entry: SettingsEntry? { state.front.flatMap(SettingsEntry.init(id:)) }
 
+    var landing: SettingsEntry? {
+        switch entry {
+        case .area(let area):
+            return areas.ids.contains(area) ? nil : areas.ids.first.map(SettingsEntry.area)
+        case .dataset(let area, let dataset):
+            guard let shelf = areas.shelves[area] else { return areas.ids.first.map(SettingsEntry.area) }
+            return shelf.datasets.contains { $0.id == dataset } ? nil : shelf.datasets.first.map { .dataset(area: area, dataset: $0.id) }
+        default:
+            return nil
+        }
+    }
+
     var packs: [PackInfo] {
         areas.ids.lazy.compactMap { areas.shelves[$0]?.installedPacks }.first ?? []
     }

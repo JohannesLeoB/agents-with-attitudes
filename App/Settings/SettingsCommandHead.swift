@@ -134,7 +134,7 @@ struct SettingsCommandHead: View {
         switch asking {
         case .disconnect: if let reading { disconnectPill(reading) }
         case .resetFolders:
-            confirm(.resetFolders, question: appearance.text("projects.folder.reset.question")) {
+            confirm(.resetFolders, question: appearance.text("projects.folder.reset.question"), hold: appearance.text("projects.folder.reset.hold")) {
                 FolderConnectorCard.report(context.folders.reset(), state: state)
             }
         case .removeArea:
@@ -148,10 +148,10 @@ struct SettingsCommandHead: View {
         }
     }
 
-    private func confirm(_ command: SettingsCommand, question: Text, onYes: @escaping () -> Void) -> some View {
+    private func confirm(_ command: SettingsCommand, question: Text, hold: Text? = nil, onYes: @escaping () -> Void) -> some View {
         let label = appearance.string(command.key)
         return ConfirmPill(question: question, yes: Text(verbatim: label), no: appearance.text("confirm.no"),
-                           holdHint: Text(verbatim: appearance.format("settings.confirm.hold", label)), startsAsking: true, showsProgress: false,
+                           holdHint: hold ?? Text(verbatim: appearance.format("settings.confirm.hold", label)), startsAsking: true, showsProgress: false,
                            onYes: {
                                asking = nil
                                onYes()
@@ -240,6 +240,9 @@ struct SettingsStack: View {
             }
         }
         .onChange(of: state.front) { asking = nil }
+        .onChange(of: context.landing, initial: true) { _, landing in
+            if let landing { state.show(landing) }
+        }
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .airtable(let area):

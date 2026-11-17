@@ -31,6 +31,7 @@ struct SettingsDetail: View {
                 VStack(spacing: 0) {
                     DatasetBlock(shelf: shelf, dataset: item, packs: context.packs)
                 }
+                .onAppear { shelf.refreshPacks() }
             }
         case nil: EmptyView()
         }
