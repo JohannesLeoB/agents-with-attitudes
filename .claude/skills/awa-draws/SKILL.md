@@ -33,6 +33,7 @@ Material fehlt → Bauherrn fragen, wo es liegt. Neues hierher, eine Zeile; Erle
 - Draws-Teile schon da: `SheetPaper`, `TitleBlock`, `PlanFront`, `DimensionChain`, `SegmentTile`, `StageChip`, `VariantPanel`.
 
 ## Papercuts
+- Ergebnis ansehen → Bauteilbogen: `bash utils/bauteilbogen.sh .build/tries/Build/Products/Debug/alfa_os.app`, Bild in `.build/bauteilbogen/parts/`. Nie per Klick-Koordinaten in die App tippen: sie läuft auf echten Daten.
 - Zweig-Bau starten → er liest dieselben Daten wie die echte App (`AppIdentity.folder`). Erst laufende `/Applications/alfa_os.app` beenden, mit Bauherr abgestimmt. Bauen: `xcodebuild … -derivedDataPath .build/tries`, ohne `build_app.sh` (Nummern gehören `main`).
 - `BlockNote` liegt in `App/Settings`, nicht in Chrome → vor Nutzung in Draws erst nach `Sources/Chrome` holen (awa_coder).
 - DrawingDudeApp „Packs fehlen“ → Pfad eingebrannt; Verknüpfung `~/Developer/agents_allstars/10_apps/ROOKIES/draws_drawingdude/alfaos/Draws` → INTENSO, Platte dran.
