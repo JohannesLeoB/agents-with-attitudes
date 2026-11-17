@@ -95,12 +95,12 @@ struct ProjectGridLane: View {
         case .loaded: facts.favorite ? "projects.card.favorite" : nil
         }
         return OverviewEntry(
-            id: project.id, mark: .text(Initials.from(title)), title: Text(verbatim: title),
-            date: project.lead ? appearance.text("projects.card.lead") : Text(verbatim: project.number),
+            id: project.id, mark: .text(Initials.from(title)), headline: Text(verbatim: title),
+            meta: project.lead ? appearance.text("projects.card.lead") : Text(verbatim: project.number),
             unread: false,
-            subject: facts.title.isEmpty ? "" : project.customer,
+            body: facts.title.isEmpty ? "" : project.customer,
             preview: [facts.phase, facts.kind].filter { !$0.isEmpty }.joined(separator: " · "),
-            tag: tagKey.map { appearance.text($0) },
+            badge: tagKey.map { appearance.text($0) },
             current: project.id == projects.selectedID && projects.creating == nil) {
                 projects.select(project.id)
                 reveal()

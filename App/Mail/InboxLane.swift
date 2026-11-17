@@ -76,8 +76,8 @@ struct MarkList: View {
 
     var body: some View {
         let inbox = session.inbox
-        StripMarks(items: inbox.stripMarks(lane, height: height).map { mark in
-            StripMarkItem(id: mark.id, face: mark.face, help: Text(verbatim: FolderTitle.text(mark.help, localized: appearance.string)),
+        LaneRail(marks: inbox.stripMarks(lane, height: height).map { mark in
+            RailMark(id: mark.id, face: mark.face, help: Text(verbatim: FolderTitle.text(mark.help, localized: appearance.string)),
                           selected: mark.selected, dot: mark.dot, accent: mark.accent) {
                 session.desk.unfold(Self.revealed(mark.run))
                 Task { await inbox.run(mark.run) }
@@ -116,13 +116,17 @@ struct FolderLane: View {
     private var head: some View {
         LaneHead(scrolled: scrolled, lane: .leading) {
             if let current {
-                AccountTitle(account: current, display: session.settings.display(current.id)) {
-                    session.settings.setDisplay($0, for: current.id)
+                let display = session.settings.display(current.id)
+                HeaderTitle(text: Text(verbatim: current.shownName(display, appearance: appearance)), help: Text(verbatim: current.account),
+                            menuTitle: appearance.text("settings.account.show")) {
+                    MailboxMenu.entries(for: current, current: display, appearance: appearance) {
+                        session.settings.setDisplay($0, for: current.id)
+                    }
                 }
             } else {
                 HeaderTitle(text: appearance.text("mail.lane.title"))
-                Spacer(minLength: 0)
             }
+            Spacer(minLength: 0)
             LaneTools(desk: desk, lane: .leading, name: appearance.string("mail.lane.title"))
         }
     }
@@ -143,10 +147,11 @@ struct FolderLane: View {
                 }
                 labels
             }
-            .padding(CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.listInset)
+            .padding(.vertical, Raster.contentTop)
         }
         .scrollIndicators(.hidden)
-        .scrolledSignal($scrolled)
+        .scrollEdge($scrolled)
     }
 
     @ViewBuilder
@@ -154,11 +159,7 @@ struct FolderLane: View {
         let rows = inbox.labelRows
         if !rows.isEmpty {
             if inbox.showsLabelHeading {
-                appearance.text("mail.lane.labels")
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                    .padding(.bottom, CGFloat(Tokens.Spacing.step8))
-                    .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Spacing.step32), alignment: .bottomLeading)
+                SectionHead(text: appearance.text("mail.lane.labels"))
             }
             ForEach(rows) { row in
                 LaneRow(glyph: row.glyph, label: Text(verbatim: row.folder.name), selected: row.selected, count: nil) {
@@ -218,34 +219,6 @@ private struct SwitchGlass: ViewModifier {
 extension View {
     func switchGlass() -> some View {
         modifier(SwitchGlass())
-    }
-}
-
-private struct ScrolledSignal: ViewModifier {
-    @Binding var scrolled: Bool
-    @State private var rest: Task<Void, Never>?
-
-    func body(content: Content) -> some View {
-        content
-            .onScrollGeometryChange(for: Double.self) { Double($0.contentOffset.y) } action: { _, now in
-                rest?.cancel()
-                guard now > 0 else {
-                    scrolled = false
-                    return
-                }
-                scrolled = true
-                rest = Task { @MainActor in
-                    try? await Task.sleep(for: .seconds(Tokens.Duration.scrollLineRest))
-                    if !Task.isCancelled { scrolled = false }
-                }
-            }
-            .onDisappear { rest?.cancel() }
-    }
-}
-
-extension View {
-    func scrolledSignal(_ scrolled: Binding<Bool>) -> some View {
-        modifier(ScrolledSignal(scrolled: scrolled))
     }
 }
 

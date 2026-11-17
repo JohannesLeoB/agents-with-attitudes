@@ -60,7 +60,7 @@ public enum OverviewSize: Equatable, Sendable, CaseIterable {
 public enum CardStackEngine {
     public static func tops(count: Int) -> [Double] {
         var result: [Double] = []
-        var next = Tokens.Spacing.step8
+        var next = Tokens.Size.contentTop + (Tokens.Size.rowHeight - Tokens.Size.headerHeight) / 2
         for index in 0..<count {
             result.append(next)
             next += (count - 1 - index) > Tokens.Count.stackHeads ? Tokens.Spacing.step8 : Tokens.Size.headerHeight

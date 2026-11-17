@@ -143,18 +143,18 @@ struct SettingsMarkList: View {
     var body: some View {
         let readings = context.readings
         let failed = Set(readings.filter { $0.state == .failed }.map(\.info.id))
-        StripMarks(items: items(readings: readings, failed: failed))
+        LaneRail(marks: items(readings: readings, failed: failed))
     }
 
     private func face(_ id: String, _ readings: [IntegrationReading]) -> SettingsFace {
         SettingsFace(id: id, readings: readings, appearance: appearance, state: state)
     }
 
-    private func items(readings: [IntegrationReading], failed: Set<String>) -> [StripMarkItem] {
+    private func items(readings: [IntegrationReading], failed: Set<String>) -> [RailMark] {
         switch lane {
         case .leading:
             return SettingsGroup.allCases.map { group in
-                StripMarkItem(id: "group." + group.rawValue, face: .glyph(Icon(rawValue: group.symbol) ?? .system),
+                RailMark(id: "group." + group.rawValue, face: .icon(Icon(rawValue: group.symbol) ?? .system),
                               help: appearance.text(group.key), selected: state.group == group, dot: false) { context.choose(group) }
             }
         case .center:
@@ -164,13 +164,13 @@ struct SettingsMarkList: View {
             let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
             return entries.prefix(room).map { id in
                 let item = face(id, readings)
-                return StripMarkItem(id: "entry." + id, face: .text(item.mark), help: Text(verbatim: item.title), selected: state.front == id,
+                return RailMark(id: "entry." + id, face: .text(item.mark), help: Text(verbatim: item.title), selected: state.front == id,
                                      dot: failed.contains(id)) { state.open(id) }
             }
         case .trailing:
             return state.front.map { id in
                 let item = face(id, readings)
-                return [StripMarkItem(id: "card." + id, face: .text(item.mark), help: Text(verbatim: item.title), selected: false,
+                return [RailMark(id: "card." + id, face: .text(item.mark), help: Text(verbatim: item.title), selected: false,
                                       dot: false) { state.open(id) }]
             } ?? []
         }
@@ -276,43 +276,38 @@ struct SectionRow: View {
     let selected: Bool
     let separated: Bool
     let action: () -> Void
-    @State private var hovering = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
         let ink = InkSet.of(selected)
-        Button(action: action) {
-            MessageRow(fill: selected ? appearance.color(\.inverse) : (hovering ? appearance.color(\.lane) : Color.clear),
-                       ring: hovering && !selected ? appearance.color(\.lineStrong) : nil, separated: separated) {
-                Mark(inverted: selected) { Text(verbatim: String(appearance.string(section.key).prefix(1))) }
-            } content: {
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    appearance.text(section.key)
-                        .lineLimit(1)
-                        .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
-                        .foregroundStyle(appearance.color(selected ? \.onInverse : \.ink))
-                    Spacer(minLength: 0)
-                    if let value {
-                        Text(verbatim: value)
-                            .font(.face(Tokens.TextSize.small))
-                            .monospacedDigit()
-                            .foregroundStyle(appearance.color(ink.tertiary))
-                    }
-                }
-                .frame(height: CGFloat(Tokens.LineHeight.notice))
-                if let detailKey {
-                    appearance.text(detailKey)
-                        .lineLimit(1)
-                        .font(.face(Tokens.TextSize.body))
-                        .foregroundStyle(appearance.color(ink.tertiary))
-                        .frame(height: CGFloat(Tokens.LineHeight.notice), alignment: .leading)
-                }
+        RichRow(selected: selected, separated: separated) {
+            Mark(inverted: selected) { Text(verbatim: String(appearance.string(section.key).prefix(1))) }
+        } title: {
+            appearance.text(section.key)
+                .lineLimit(1)
+                .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
+                .foregroundStyle(appearance.color(selected ? \.onInverse : \.ink))
+        } meta: {
+            if let value {
+                Text(verbatim: value)
+                    .font(.face(Tokens.TextSize.small))
+                    .monospacedDigit()
+                    .foregroundStyle(appearance.color(ink.tertiary))
             }
-            .contentShape(shape)
+        } lines: {
+            if let detailKey {
+                appearance.text(detailKey)
+                    .lineLimit(1)
+                    .font(.face(Tokens.TextSize.body))
+                    .foregroundStyle(appearance.color(ink.tertiary))
+                    .frame(height: Raster.line, alignment: .leading)
+            }
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .contentShape(shape)
+        .onTapGesture(perform: action)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { action() }
     }
 }
 
@@ -345,7 +340,7 @@ struct SettingsCommandHead: View {
             }
         }
         let fold = openLanes > 1 ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
-        let plan = CommandBarEngine.plan(main: main, tail: [], fan: [], fold: fold, staticMore: false, width: width - Tokens.Size.edge)
+        let plan = CommandBarEngine.plan(main: main, tail: [], fan: [], fold: fold, staticMore: false, width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
         return CommandHead(plan: plan, moreHelp: appearance.string("settings.action.more"), glyph: glyph, help: help, perform: perform, more: more) {
             EmptyView()
         }

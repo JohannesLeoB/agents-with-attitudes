@@ -26,7 +26,7 @@ public struct DeckToggle<Glyph: View>: View {
                 .frame(width: side, height: side)
                 .foregroundStyle(appearance.color(hovering ? \.ink : \.inkTertiary))
                 .ring(Capsule(), appearance.color(hovering ? \.inkTertiary : \.lineStrong))
-                .overlay(alignment: .topTrailing) { if alert { DeckAlert() } }
+                .overlay(alignment: .topTrailing) { if alert { AlertDot() } }
                 .contentShape(Capsule())
         }
         .buttonStyle(PressScaleButtonStyle(scale: Tokens.Scale.pressButton))

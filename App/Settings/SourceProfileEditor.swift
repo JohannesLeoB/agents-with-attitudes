@@ -38,7 +38,7 @@ struct SourceProfileEditor: View {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(Array((mapping?.columns ?? []).enumerated()), id: \.element.id) { index, column in
-                        SettingsRow(label: Text(verbatim: column.name),
+                        FieldRow(label: Text(verbatim: column.name),
                                     sub: column.samples.isEmpty ? nil : Text(verbatim: column.samples.joined(separator: " \u{00B7} "))) {
                             CertaintyDot(level: Self.level(column.certainty), label: appearance.text(Self.key(column.certainty)))
                             ChoiceButton(label: Text(verbatim: column.role.label)) {

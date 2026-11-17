@@ -12,13 +12,18 @@
     --size-middleMinimumWidth: 280px;
     --size-headerHeight: 44px;
     --size-rowHeight: 36px;
+    --size-textLine: 20px;
+    --size-sectionHead: 32px;
+    --size-markEdge: 16px;
+    --size-textEdge: 64px;
+    --size-contentTop: 8px;
+    --size-headGap: 8px;
     --size-symbolSize: 28px;
-    --size-treeIndent: 16px;
+    --size-indentStep: 16px;
     --size-cardInset: 0px;
     --size-laneRestWidth: 280px;
     --size-laneMinimumRight: 280px;
     --size-blobPopupFallbackWidth: 280px;
-    --size-footerHeight: 44px;
     --size-blobEyeWidth: 4px;
     --size-blobEyeHeight: 8px;
     --size-blobEyeGap: 4px;
@@ -31,10 +36,6 @@
     --size-overviewTileMinWidthMedium: 232px;
     --size-overviewTileMinWidthLarge: 320px;
     --size-headPadRight: 8px;
-    --size-headPadLeftList: 16px;
-    --size-headPadLeftStack: 8px;
-    --size-headGapList: 8px;
-    --size-headGapStack: 4px;
     --size-menuEdge: 8px;
     --size-menuRowHeight: 28px;
     --size-menuRowPadding: 12px;
@@ -82,7 +83,7 @@
     --size-breakpointAttachments: 560px;
     --size-breakpointNarrowCard: 480px;
     --size-breakpointSendLabel: 300px;
-    --size-mailRowEstimate: 88px;
+    --size-mailRowEstimate: 76px;
     --size-stripReserveTop: 24px;
     --size-stripReserveBottom: 96px;
     --size-stackFanStep: 52px;
@@ -205,7 +206,6 @@
     --typography-weight-medium: 500;
     --typography-weight-semibold: 600;
     --typography-lineHeight-small: 16px;
-    --typography-lineHeight-notice: 20px;
     --typography-lineHeight-body: 1.35;
     --typography-lineHeight-title: 1.25;
     --typography-lineHeight-mailBody: 1.6;
@@ -390,7 +390,7 @@
     --component-laneRestWidth: var(--size-laneRestWidth);
     --component-laneMinimumRightWidth: var(--size-laneMinimumRight);
     --component-blobPopupFallbackWidth: var(--size-blobPopupFallbackWidth);
-    --component-cardFooterHeight: var(--size-footerHeight);
+    --component-cardFooterHeight: var(--size-headerHeight);
     --component-cardRadiusBottom: var(--radius-cardBottom);
     --component-blobEyeWidth: var(--size-blobEyeWidth);
     --component-blobEyeHeight: var(--size-blobEyeHeight);

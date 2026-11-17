@@ -47,12 +47,12 @@ public struct Notice<Glyph: View, Actions: View>: View {
                 title
                     .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
                     .foregroundStyle(appearance.color(onSheet ? \.sheetInk : \.ink))
-                    .lineHeight(Tokens.LineHeight.notice, size: Tokens.TextSize.body)
+                    .lineHeight(Tokens.Size.textLine, size: Tokens.TextSize.body)
                 if let text {
                     text
                         .font(.face(Tokens.TextSize.body))
                         .foregroundStyle(appearance.color(onSheet ? \.sheetInkTertiary : \.inkTertiary))
-                        .lineHeight(Tokens.LineHeight.notice, size: Tokens.TextSize.body)
+                        .lineHeight(Tokens.Size.textLine, size: Tokens.TextSize.body)
                 }
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) { actions }
                     .padding(.top, CGFloat(Tokens.Spacing.step8))
@@ -185,5 +185,35 @@ public struct ContentPlaceholder<Glyph: View, Action: View>: View {
 extension ContentPlaceholder where Glyph == EmptyView, Action == EmptyView {
     public init(loading text: Text) {
         self.init(kind: .loading, text: text, glyph: { EmptyView() }, action: { EmptyView() })
+    }
+}
+
+public struct BlockNotice<Actions: View>: View {
+    let kind: NoticeKind
+    let title: Text
+    let text: Text?
+    let actions: Actions
+
+    public init(kind: NoticeKind, title: Text, text: Text? = nil, @ViewBuilder actions: () -> Actions) {
+        self.kind = kind
+        self.title = title
+        self.text = text
+        self.actions = actions()
+    }
+
+    public var body: some View {
+        Notice(kind: kind, title: title, text: text) {
+            Glyph(kind == .success ? .check : .alert)
+        } actions: {
+            actions
+        }
+        .padding(.horizontal, Raster.listInset)
+        .padding(.vertical, CGFloat(Tokens.Spacing.step4))
+    }
+}
+
+extension BlockNotice where Actions == EmptyView {
+    public init(kind: NoticeKind, title: Text, text: Text? = nil) {
+        self.init(kind: kind, title: title, text: text) { EmptyView() }
     }
 }

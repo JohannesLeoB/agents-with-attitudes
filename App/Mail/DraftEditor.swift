@@ -105,7 +105,7 @@ struct DraftEditor: View {
                     .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
                     .padding(.top, CGFloat(Tokens.Spacing.step8))
             }
-            FieldRow(label: appearance.text("mail.compose.from"), width: Tokens.Size.fieldLabelWidth, gap: 0) {
+            FieldRow(label: appearance.text("mail.compose.from"), labelWidth: Tokens.Size.fieldLabelWidth, labelGap: 0) {
                 FromButton(session: session, card: card)
                 Spacer(minLength: 0)
             }
@@ -122,7 +122,7 @@ struct DraftEditor: View {
 
     private var subjectRow: some View {
         let binding = Binding(get: { card.draft.subject }, set: { value in inbox.edit(card.id) { $0.subject = value } })
-        return FieldRow(label: appearance.text("mail.compose.subject"), width: Tokens.Size.recipientLabelColumn) {
+        return FieldRow(label: appearance.text("mail.compose.subject"), labelWidth: Tokens.Size.recipientLabelColumn) {
             TextField(text: binding, prompt: appearance.text("mail.compose.subject")) { appearance.text("mail.compose.subject") }
                 .textFieldStyle(.plain)
                 .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
@@ -164,26 +164,6 @@ struct DraftEditor: View {
     private func saveFailureText(_ reason: SaveFailureReason) -> Text {
         if case .rejected(let reply?) = reason, !reply.isEmpty { return Text(verbatim: appearance.format(reason.key, reply)) }
         return appearance.text(reason.key)
-    }
-}
-
-struct FieldRow<Content: View>: View {
-    let label: Text
-    let width: Double
-    var gap = Tokens.Spacing.step8
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        HStack(spacing: CGFloat(gap)) {
-            label.designText(\.inkTertiary, size: Tokens.TextSize.small).frame(width: CGFloat(width), alignment: .leading)
-            content
-        }
-        .padding(.leading, CGFloat(Tokens.Size.edge))
-        .padding(.trailing, CGFloat(Tokens.Spacing.step8))
-        .frame(height: CGFloat(Tokens.Spacing.step44))
-        .overlay(alignment: .bottom) {
-            Hairline().padding(.horizontal, CGFloat(Tokens.Size.edge))
-        }
     }
 }
 

@@ -236,9 +236,9 @@ public final class AnchorBox {
     }
 
     @discardableResult
-    public func showMenu(_ entries: [MenuEntry]) -> Int? {
+    public func showMenu(_ entries: [MenuEntry], onClose: @escaping () -> Void = {}) -> Int? {
         guard let rect = screenRect() else { return nil }
-        return MenuPanel.shared.show(entries: entries, anchor: .rect(rect), window: view?.window ?? NSApp.keyWindow, desk: desk)
+        return MenuPanel.shared.show(entries: entries, anchor: .rect(rect), window: view?.window ?? NSApp.keyWindow, desk: desk, onClose: onClose)
     }
 }
 
@@ -268,45 +268,61 @@ private final class MarkerView: NSView {
 }
 
 public struct CommandHead<Action: Equatable & Sendable, Slot: View>: View {
+    let strip: CommandStrip<Action, Slot>
+
+    public init(plan: CommandPlan<Action>, moreHelp: String, glyph: @escaping (Action) -> Icon?, help: @escaping (Action) -> String,
+                shortcut: @escaping (Action) -> KeyboardShortcut? = { _ in nil }, perform: @escaping (Action) -> Void,
+                more: @escaping ([Action]) -> [MenuEntry], @ViewBuilder pill: @escaping () -> Slot) {
+        strip = CommandStrip(plan: plan, moreHelp: moreHelp, glyph: glyph, help: help, label: { _ in nil }, shortcut: shortcut, perform: perform,
+                             more: more, pill: pill, foot: false)
+    }
+
+    public var body: some View { strip }
+}
+
+public struct CommandFoot<Action: Equatable & Sendable, Slot: View>: View {
+    let strip: CommandStrip<Action, Slot>
+
+    public init(plan: CommandPlan<Action>, moreHelp: String, glyph: @escaping (Action) -> Icon?, help: @escaping (Action) -> String,
+                label: @escaping (Action) -> Text? = { _ in nil }, shortcut: @escaping (Action) -> KeyboardShortcut? = { _ in nil },
+                perform: @escaping (Action) -> Void, more: @escaping ([Action]) -> [MenuEntry], @ViewBuilder pill: @escaping () -> Slot) {
+        strip = CommandStrip(plan: plan, moreHelp: moreHelp, glyph: glyph, help: help, label: label, shortcut: shortcut, perform: perform,
+                             more: more, pill: pill, foot: true)
+    }
+
+    public var body: some View { strip }
+}
+
+struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
     @Environment(\.appearance) private var appearance
     let plan: CommandPlan<Action>
     let moreHelp: String
     let glyph: (Action) -> Icon?
     let help: (Action) -> String
+    let label: (Action) -> Text?
     let shortcut: (Action) -> KeyboardShortcut?
     let perform: (Action) -> Void
     let more: ([Action]) -> [MenuEntry]
     let pill: () -> Slot
+    let foot: Bool
     @State private var moreAnchor = AnchorBox()
 
-    public init(plan: CommandPlan<Action>, moreHelp: String, glyph: @escaping (Action) -> Icon?, help: @escaping (Action) -> String,
-                shortcut: @escaping (Action) -> KeyboardShortcut? = { _ in nil }, perform: @escaping (Action) -> Void,
-                more: @escaping ([Action]) -> [MenuEntry], @ViewBuilder pill: @escaping () -> Slot) {
-        self.plan = plan
-        self.moreHelp = moreHelp
-        self.glyph = glyph
-        self.help = help
-        self.shortcut = shortcut
-        self.perform = perform
-        self.more = more
-        self.pill = pill
-    }
-
-    public var body: some View {
-        HStack(spacing: CGFloat(LaneKind.trailing.headGap)) {
+    var body: some View {
+        HStack(spacing: Raster.gap) {
             group(plan.main)
             Spacer(minLength: 0)
             group(plan.end)
         }
         .padding(.leading, CGFloat(LaneKind.trailing.headLeading))
         .padding(.trailing, CGFloat(LaneKind.trailing.headTrailing))
-        .frame(height: CGFloat(Tokens.Size.headerHeight))
+        .frame(height: Raster.head)
         .frame(maxWidth: .infinity)
         .background(appearance.color(\.lane))
+        .overlay(alignment: .top) { if foot { Hairline() } }
     }
 
     private func group(_ slots: [CommandSlot<Action>]) -> some View {
-        HStack(spacing: CGFloat(LaneKind.trailing.headGap)) {
+        HStack(spacing: Raster.gap) {
             ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
                 view(slot)
             }
@@ -318,7 +334,6 @@ public struct CommandHead<Action: Equatable & Sendable, Slot: View>: View {
         switch slot.kind {
         case .separator:
             Rectangle().fill(appearance.color(\.line)).frame(width: CGFloat(Tokens.Size.hairline), height: CGFloat(Tokens.Spacing.step20))
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
         case .pill:
             pill()
         case .more:
@@ -326,11 +341,16 @@ public struct CommandHead<Action: Equatable & Sendable, Slot: View>: View {
                 .background(AnchorMarker(box: moreAnchor))
         case .button:
             if let action = slot.action, let icon = glyph(action) {
-                SymbolButton(help: help(action), glyph: icon, selected: slot.accent, disabled: slot.off,
-                             tone: slot.signal ? \.signal : \.inkSecondary, hoverTone: slot.signal ? \.signal : \.ink, hover: .fill) {
-                    perform(action)
+                if let text = label(action), slot.cost > ShellValues.commandIconCost {
+                    TextButton(label: text, kind: .accent, disabled: slot.off) { perform(action) } glyph: { Glyph(icon) }
+                        .keyboardShortcut(shortcut(action))
+                } else {
+                    SymbolButton(help: help(action), glyph: icon, selected: slot.accent, disabled: slot.off,
+                                 tone: slot.signal ? \.signal : \.inkSecondary, hoverTone: slot.signal ? \.signal : \.ink, hover: .fill) {
+                        perform(action)
+                    }
+                    .keyboardShortcut(shortcut(action))
                 }
-                .keyboardShortcut(shortcut(action))
             }
         }
     }
