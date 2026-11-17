@@ -12,6 +12,7 @@ Was Alpha kann und der Bauherr behalten will, läuft in alfa_os: erwachsen, im n
 - **Zuordnung:** Was mitkommt, bekommt seinen Bereich, etwa [alfa_draws](alfa_draws.md), alfa_stash, alfa_mails.
 - **Konzentration:** Was in Alpha an mehreren Stellen halb da ist, wird an einer Stelle ganz gebaut.
 - **Über Bord:** Was nicht mitkommt, bleibt in Alpha.
+- **Andere machen lassen:** Was andere viel besser können, etwa Aufgaben und Geschäftszahlen bis auf den Cent, baut alfa_os nicht selbst. Das macht ein Werkzeug vor einem Stecker.
 - **Straffen und optimieren:** weniger Schritte, weniger Ballast.
 - **Gliedern:** Module, Fachbereiche und Powercores.
 
