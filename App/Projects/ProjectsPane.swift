@@ -18,7 +18,7 @@ struct ProjectsPane: Pane {
     var toast: AnyView? { AnyView(ProjectsToast(projects: projects)) }
 
     var brief: AreaBrief? {
-        AreaBrief(role: "assistant.role.projects", kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate])
+        AreaBrief(role: "assistant.role.projects", kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate, .workbench])
     }
 
     func ownsHead(_ lane: LaneKind) -> Bool { true }

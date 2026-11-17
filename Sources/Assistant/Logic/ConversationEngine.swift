@@ -5,7 +5,6 @@ import os
 
 @MainActor
 public final class ConversationEngine {
-    static let maxToolRounds = 40
     static let cutOffStop = "max_tokens"
     static let refusalStop = "refusal"
     static let pauseStop = "pause_turn"
@@ -14,10 +13,11 @@ public final class ConversationEngine {
     private let chat: any ChatPort
     private let provider: any ConversationPort
     private let text: any TextPort
-    private let memory: (any MemoryPort)?
+    private let summaries: (any SummaryPort)?
+    private let skills: SkillStore?
+    private let memory: MemoryStore?
     private let log: (any ToolAuditPort)?
     private let toolTimeout: Duration
-    private let turnDeadline: TimeInterval
     private var registry: ToolRegistry
     private var categoryObserver: (@MainActor (Set<PrivacyCategory>) -> Void)?
     private var activeTask: Task<Void, Never>?
@@ -25,16 +25,17 @@ public final class ConversationEngine {
     private(set) var isResponding = false
 
     public init(chat: any ChatPort, provider: any ConversationPort, registry: ToolRegistry, text: any TextPort,
-                memory: (any MemoryPort)? = nil, log: (any ToolAuditPort)? = nil,
-                toolTimeout: Duration = .seconds(15), turnDeadline: TimeInterval = 240) {
+                summaries: (any SummaryPort)? = nil, log: (any ToolAuditPort)? = nil,
+                skills: SkillStore? = nil, memory: MemoryStore? = nil, toolTimeout: Duration = .seconds(15)) {
         self.chat = chat
         self.provider = provider
         self.registry = registry
         self.text = text
+        self.summaries = summaries
+        self.skills = skills
         self.memory = memory
         self.log = log
         self.toolTimeout = toolTimeout
-        self.turnDeadline = turnDeadline
     }
 
     public func update(registry: ToolRegistry) {
@@ -76,9 +77,15 @@ public final class ConversationEngine {
         }
 
         let persisted = chat.messages(for: scope).filter { $0.id != placeholder.id }
-        let shareChat = privacy.shares(.chat)
-        let windowed = shareChat ? MemoryEngine.window(persisted, now: now) : Array(persisted.suffix(1))
-        let prepared = shareChat ? await prepareMemory(windowed, scope: scope) : (convo: windowed, summary: nil as String?)
+        let prepared: (convo: [Message], summary: String?)
+        if privacy.shares(.chat) == false {
+            prepared = (Array(persisted.suffix(1)), nil)
+        } else if await provider.compacts() {
+            prepared = (SummaryEngine.sinceCompaction(persisted), nil)
+        } else {
+            prepared = await prepareSummary(SummaryEngine.trimToUserStart(persisted), scope: scope)
+        }
+        let earth = privacy.shares(.earth)
 
         let allowedTools = toolsEnabled ? ToolAccessEngine.allowed(registry.tools, privacy: privacy, kits: context.brief?.kits) : []
         let system = Grounding.systemPrompt(
@@ -86,7 +93,8 @@ public final class ConversationEngine {
                 profile: context.profile, brief: context.brief, focusedProjectID: context.focusedProjectID,
                 conversationSummary: prepared.summary, signals: context.signals, projects: context.projects, now: now,
                 tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
-                knowledge: privacy.shares(.catalogCalculation) ? context.knowledge : nil),
+                knowledge: privacy.shares(.catalogCalculation) ? context.knowledge : nil,
+                skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil),
             text: text)
         let definitions = allowedTools.map { ToolDefinition(tool: $0, text: text) }
         let turn = Turn(
@@ -100,11 +108,16 @@ public final class ConversationEngine {
             do {
                 let outcome = try await self.run(turn)
                 let sources: [ContentBlock] = outcome.sources.isEmpty ? [] : [.sources(outcome.sources)]
-                try self.chat.updateAssistantTurn(id: placeholder.id, blocks: outcome.activities + [.text(outcome.answer)] + sources,
+                let compaction: [ContentBlock] = outcome.compaction.map { [$0] } ?? []
+                try self.chat.updateAssistantTurn(id: placeholder.id,
+                                                  blocks: compaction + outcome.activities + [.text(outcome.answer)] + sources,
                                                   status: .complete, in: scope)
-            } catch is CancellationError {
-                self.settle(placeholder.id, blocks: [.text(self.say("assistant.engine.cancelled"))], status: .complete, in: scope)
             } catch {
+                guard Task.isCancelled == false, error is CancellationError == false else {
+                    self.settle(placeholder.id, blocks: self.shown(placeholder.id, in: scope) + [.text(self.say("assistant.engine.cancelled"))],
+                                status: .complete, in: scope)
+                    return
+                }
                 let failure = self.describe(error)
                 self.settle(placeholder.id, blocks: [.text(failure)], status: .failed(failure), in: scope)
             }
@@ -132,24 +145,25 @@ public final class ConversationEngine {
         let answer: String
         let activities: [ContentBlock]
         var sources: [WebSource] = []
+        var compaction: ContentBlock?
     }
 
     func say(_ key: String, _ arguments: String...) -> String {
         text.text(key, arguments)
     }
 
-    private func prepareMemory(_ windowed: [Message], scope: ConversationScope) async -> (convo: [Message], summary: String?) {
-        guard let memory else { return (windowed, nil) }
+    private func prepareSummary(_ windowed: [Message], scope: ConversationScope) async -> (convo: [Message], summary: String?) {
+        guard let summaries else { return (windowed, nil) }
         do {
-            let existing = try memory.summary(for: scope)
-            switch MemoryEngine.plan(windowed: windowed, existing: existing) {
+            let existing = try summaries.summary(for: scope)
+            switch SummaryEngine.plan(windowed: windowed, existing: existing) {
             case .passthrough:
                 return (windowed, nil)
             case .reuse(let tail, let summary):
                 return (tail, summary)
             case .distill(let tail, let batch, let previous, let covered):
                 let merged = try await distill(previous: previous, batch: batch)
-                try memory.save(MemorySummary(scopeKey: scope.rawKey, summaryText: merged,
+                try summaries.save(ConversationSummary(scopeKey: scope.rawKey, summaryText: merged,
                                               coveredThroughMessageID: covered, updatedAt: Date()))
                 return (tail, merged)
             }
@@ -159,10 +173,10 @@ public final class ConversationEngine {
     }
 
     private func distill(previous: String?, batch: [Message]) async throws -> String {
-        let transcript = MemoryEngine.transcript(batch, text: text)
-        let existing = previous.flatMap { $0.isEmpty ? nil : $0 } ?? say("assistant.memory.none")
-        let turn = Message.text(say("assistant.memory.turn", existing, transcript), role: .user)
-        let reply = try await provider.respond(ChatRequest(messages: [turn], system: say("assistant.memory.system")))
+        let transcript = SummaryEngine.transcript(batch, text: text)
+        let existing = previous.flatMap { $0.isEmpty ? nil : $0 } ?? say("assistant.summary.none")
+        let turn = Message.text(say("assistant.summary.turn", existing, transcript), role: .user)
+        let reply = try await provider.respond(ChatRequest(messages: [turn], system: say("assistant.summary.system")))
         return reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -173,21 +187,19 @@ public final class ConversationEngine {
         var container: String?
         var trail = WebTrail()
         var found: [WebSource] = []
-        let deadline = Date().addingTimeInterval(turnDeadline)
-        var rounds = 0
-        var seen: Set<String> = []
+        var compaction: ContentBlock?
         var proofs: [String] = convo.compactMap { $0.role == .user ? $0.text : nil }
         var sources: [ProvenanceEngine.Source] = convo.compactMap {
             $0.role == .user ? ProvenanceEngine.Source(label: say("assistant.source.userMessage"), text: $0.text) : nil
         }
         while true {
-            rounds += 1
-            if Date() >= deadline { return Outcome(answer: say("assistant.engine.deadline"), activities: activities, sources: found) }
+            try Task.checkCancellation()
             let reply = try await provider.respond(ChatRequest(
                 messages: convo, system: turn.system, tools: turn.web + turn.definitions, sharesFiles: turn.sharesFiles,
                 container: container))
             report(reply.usage, model: reply.model ?? "", toolCount: turn.definitions.count)
             container = reply.container ?? container
+            compaction = reply.content.last(where: ContentEngine.isCompaction) ?? compaction
             activities += trail.read(reply.content).map(webActivity)
             found = ContentEngine.merge(found, ContentEngine.sources(in: reply.content))
 
@@ -197,35 +209,19 @@ public final class ConversationEngine {
                 continue
             }
             if reply.toolUses.isEmpty {
-                return Outcome(answer: finish(reply.text, stop: reply.stopReason), activities: activities, sources: found)
-            }
-            if rounds >= Self.maxToolRounds {
-                let trimmed = reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                let answer = trimmed.isEmpty
-                    ? say("assistant.engine.tooManySteps")
-                    : reply.text + say("assistant.engine.roundCut", String(Self.maxToolRounds))
-                return Outcome(answer: answer, activities: activities, sources: found)
+                return Outcome(answer: finish(reply.text, stop: reply.stopReason), activities: activities, sources: found,
+                               compaction: compaction)
             }
 
             convo.append(Message(role: .assistant, blocks: reply.content))
 
             var resultBlocks: [ContentBlock] = []
-            var repeated = false
             for use in reply.toolUses {
-                let key = Self.callKey(name: use.name, inputJSON: use.inputJSON)
-                let isRepeat = seen.contains(key)
-                seen.insert(key)
                 let label = blockedLabel(name: use.name, turn: turn) ?? activityLabel(name: use.name, inputJSON: use.inputJSON)
-                let result: ToolResult
-                if isRepeat {
-                    repeated = true
-                    result = .failure("assistant.engine.repeated")
-                } else {
-                    chat.updateStreamingActivities(
-                        id: turn.placeholderID, activities: activities + [.toolActivity(label: label + " \u{2026}", isError: false)],
-                        in: turn.conversation)
-                    result = await runWithTimeout(use, turn: turn)
-                }
+                chat.updateStreamingActivities(
+                    id: turn.placeholderID, activities: activities + [.toolActivity(label: label + " \u{2026}", isError: false)],
+                    in: turn.conversation)
+                let result = await runWithTimeout(use, turn: turn)
                 let rendered = result.render(text)
                 audit(use.name, actor: turn.actor, result: result, rendered: rendered)
 
@@ -257,8 +253,12 @@ public final class ConversationEngine {
             }
             convo.append(Message(role: .user, blocks: resultBlocks))
             chat.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
-            if repeated { return Outcome(answer: say("assistant.engine.noNewData"), activities: activities, sources: found) }
         }
+    }
+
+    private func shown(_ id: UUID, in scope: ConversationScope) -> [ContentBlock] {
+        let blocks = chat.messages(for: scope).first { $0.id == id }?.blocks ?? []
+        return blocks.filter { if case .text = $0 { false } else { true } }
     }
 
     private func settle(_ id: UUID, blocks: [ContentBlock], status: TurnStatus, in scope: ConversationScope) {
@@ -272,7 +272,9 @@ public final class ConversationEngine {
     private func runWithTimeout(_ use: ToolUse, turn: Turn) async -> ToolResult {
         let registry = registry
         let timeout = toolTimeout
-        let scope = turn.scope
+        var scoped = turn.scope
+        scoped.conversation = turn.conversation.thread
+        let scope = scoped
         let allowed = turn.allowed
         do {
             return try await Deadline.run(timeout) {
@@ -291,6 +293,7 @@ public final class ConversationEngine {
         var trail = WebTrail()
         var activities: [ContentBlock] = []
         var found: [WebSource] = []
+        var compaction: ContentBlock?
         var accumulated = ""
         var paragraph = false
         while true {
@@ -320,8 +323,9 @@ public final class ConversationEngine {
             }
             try Task.checkCancellation()
             found = ContentEngine.merge(found, ContentEngine.sources(in: blocks))
+            compaction = blocks.last(where: ContentEngine.isCompaction) ?? compaction
             guard stop == Self.pauseStop else {
-                return Outcome(answer: finish(accumulated, stop: stop), activities: activities, sources: found)
+                return Outcome(answer: finish(accumulated, stop: stop), activities: activities, sources: found, compaction: compaction)
             }
             convo.append(Message(role: .assistant, blocks: blocks))
         }
@@ -360,10 +364,6 @@ public final class ConversationEngine {
         Self.usageLog.info("usage model=\(model, privacy: .public) input=\(usage.input, privacy: .public) cacheRead=\(usage.cacheRead, privacy: .public) cacheWrite=\(usage.cacheWrite, privacy: .public) output=\(usage.output, privacy: .public) cachePercent=\(Int(usage.cacheShare * 100), privacy: .public) tools=\(toolCount, privacy: .public)")
     }
 
-    static func callKey(name: String, inputJSON: Data) -> String {
-        "\(name)|\(String(data: inputJSON, encoding: .utf8) ?? "")"
-    }
-
     static func isGatedDraft(_ card: ContentBlock) -> Bool {
         switch card {
         case .mailDraft, .contactDraft, .airtableContactDraft: true
@@ -381,9 +381,10 @@ public final class ConversationEngine {
     }
 
     func activityLabel(name: String, inputJSON: Data) -> String {
-        let query = ToolInput(json: inputJSON).text("query")
+        let input = ToolInput(json: inputJSON)
+        let detail = input.text("query").isEmpty ? input.text("path") : input.text("query")
         let base = registry.tool(named: name).map { text.text($0.activityKey, []) } ?? name
-        return query.isEmpty ? base : "\(base) \u{00B7} \(query)"
+        return detail.isEmpty ? base : "\(base) \u{00B7} \(detail)"
     }
 
     func blockedLabel(name: String, turn: Turn) -> String? {
@@ -416,9 +417,7 @@ enum ToolAccessEngine {
     }
 }
 
-enum MemoryEngine {
-    static let windowDays = 28
-    static let maxMessages = 120
+enum SummaryEngine {
     static let tailSize = 8
     static let minBatch = 12
 
@@ -428,11 +427,11 @@ enum MemoryEngine {
         case distill(tail: [Message], batch: [Message], existing: String?, coveredThrough: String)
     }
 
-    static func window(_ messages: [Message], now: Date) -> [Message] {
-        let cutoff = now.addingTimeInterval(-Double(windowDays) * 24 * 3600)
-        var windowed = messages.filter { $0.createdAt >= cutoff }
-        if windowed.count > maxMessages { windowed = Array(windowed.suffix(maxMessages)) }
-        return trimToUserStart(windowed)
+    static func sinceCompaction(_ messages: [Message]) -> [Message] {
+        guard let start = messages.lastIndex(where: { $0.blocks.contains(where: ContentEngine.isCompaction) }) else {
+            return trimToUserStart(messages)
+        }
+        return Array(messages[start...])
     }
 
     static func trimToUserStart(_ messages: [Message]) -> [Message] {
@@ -441,7 +440,7 @@ enum MemoryEngine {
         return trimmed
     }
 
-    static func plan(windowed: [Message], existing: MemorySummary?) -> Plan {
+    static func plan(windowed: [Message], existing: ConversationSummary?) -> Plan {
         guard windowed.count > tailSize else { return .passthrough }
         let tailStart = windowed.count - tailSize
         let coveredIndex = existing.flatMap { summary in
@@ -458,7 +457,7 @@ enum MemoryEngine {
 
     static func transcript(_ batch: [Message], text: any TextPort) -> String {
         batch.map { message in
-            let role = text.text(message.role == .user ? "assistant.memory.roleUser" : "assistant.memory.roleAssistant", [])
+            let role = text.text(message.role == .user ? "assistant.summary.roleUser" : "assistant.summary.roleAssistant", [])
             return "\(role): \(message.text)"
         }.joined(separator: "\n")
     }

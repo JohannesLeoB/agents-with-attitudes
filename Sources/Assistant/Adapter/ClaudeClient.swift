@@ -48,6 +48,11 @@ public struct ClaudeClient: ConversationPort {
         }
     }
 
+    public func compacts() async -> Bool {
+        guard let (_, target) = try? await prepare() else { return false }
+        return target.current
+    }
+
     public func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
@@ -103,24 +108,22 @@ public struct ClaudeClient: ConversationPort {
     }
 
     func build(_ request: ChatRequest, key: ClaudeKey, target: ModelTarget, stream: Bool) throws -> URLRequest {
-        var tools = request.tools
-        if var last = tools.popLast() {
-            last.cacheControl = CacheControl()
-            tools.append(last)
-        }
+        let tools = Self.arrange(request.tools, searches: target.current)
         let system = Self.systemBlocks(from: request.system)
         let payload = WirePayload(
             model: target.id, maxTokens: target.maxTokens,
             system: system.isEmpty ? nil : system,
-            messages: Self.sanitize(wire(request.messages, sharesFiles: request.sharesFiles)),
+            messages: Self.sanitize(wire(request.messages, sharesFiles: request.sharesFiles, compacts: target.current)),
             tools: tools.isEmpty ? nil : tools,
             stream: stream ? true : nil,
-            container: request.container)
+            container: request.container,
+            contextManagement: target.current ? .compaction : nil)
         var urlRequest = URLRequest(url: baseURL)
         urlRequest.httpMethod = "POST"
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.setValue(key.apiKey, forHTTPHeaderField: "x-api-key")
         urlRequest.setValue(Self.apiVersion, forHTTPHeaderField: "anthropic-version")
+        if target.current { urlRequest.setValue(ContextManagement.compactionBeta, forHTTPHeaderField: "anthropic-beta") }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         urlRequest.httpBody = try encoder.encode(payload)
@@ -128,6 +131,17 @@ public struct ClaudeClient: ConversationPort {
         let searches = request.tools.contains { $0.type != nil }
         urlRequest.timeoutInterval = searches ? Self.webTimeout : carrier == nil ? Self.plainTimeout : Self.attachmentTimeout
         return urlRequest
+    }
+
+    static func arrange(_ tools: [ToolDefinition], searches: Bool) -> [ToolDefinition] {
+        var arranged = tools
+        if searches, tools.contains(where: { $0.deferLoading == true }) {
+            arranged.insert(ToolDefinition.toolSearch, at: 0)
+        } else {
+            for index in arranged.indices { arranged[index].deferLoading = nil }
+        }
+        if let last = arranged.lastIndex(where: { $0.deferLoading != true }) { arranged[last].cacheControl = CacheControl() }
+        return arranged
     }
 
     static func hasAttachment(_ message: Message) -> Bool {
@@ -149,9 +163,13 @@ public struct ClaudeClient: ConversationPort {
         return question.id
     }
 
-    func wire(_ messages: [Message], sharesFiles: Bool) -> [WireMessage] {
+    func wire(_ messages: [Message], sharesFiles: Bool, compacts: Bool = true) -> [WireMessage] {
         let carrier = Self.attachmentCarrier(in: messages, sharesFiles: sharesFiles)
-        return messages.map { wire($0, withAttachmentData: $0.id == carrier) }
+        return messages.map { message in
+            var kept = message
+            if compacts == false { kept.blocks.removeAll(where: ContentEngine.isCompaction) }
+            return wire(kept, withAttachmentData: message.id == carrier)
+        }
     }
 
     func attachmentBlock(_ ref: AttachmentRef, withData: Bool) -> WireBlock {
@@ -243,7 +261,11 @@ public struct ClaudeClient: ConversationPort {
     static func usage(_ object: [String: Any]) -> TokenUsage? {
         guard let usage = object["usage"] as? [String: Any] else { return nil }
         func number(_ key: String) -> Int { usage[key] as? Int ?? 0 }
-        return TokenUsage(input: number("input_tokens"), output: number("output_tokens"),
+        let iterations = usage["iterations"] as? [[String: Any]] ?? []
+        func total(_ key: String) -> Int {
+            iterations.isEmpty ? number(key) : iterations.reduce(0) { $0 + ($1[key] as? Int ?? 0) }
+        }
+        return TokenUsage(input: total("input_tokens"), output: total("output_tokens"),
                           cacheRead: number("cache_read_input_tokens"), cacheWrite: number("cache_creation_input_tokens"))
     }
 

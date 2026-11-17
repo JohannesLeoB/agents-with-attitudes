@@ -11,7 +11,7 @@ struct AssistantPane: Pane {
 
     private var chat: ChatState { session.conversation }
 
-    var stackEmpty: Bool { EvidenceEngine.gather(chat.turns).isEmpty }
+    var stackEmpty: Bool { EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? []).isEmpty }
 
     var limits: AreaLimits {
         AreaLimits(minimum: [.leading: Tokens.Size.mailLaneMinimumLeft], maximum: [.leading: Tokens.Size.mailLaneMaximumLeft])
@@ -76,7 +76,7 @@ struct AssistantRail: View {
                 }
             } + [fresh]
         case .trailing:
-            return EvidenceEngine.gather(chat.turns).reversed().map { evidence in
+            return EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? []).reversed().map { evidence in
                 RailMark(id: evidence.id, face: .icon(EvidenceLane.glyph(evidence.kind)), help: appearance.text(EvidenceLane.titleKey(evidence.kind)),
                          selected: false) { session.desk.unfold(.trailing) }
             }

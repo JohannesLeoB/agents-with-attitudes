@@ -16,6 +16,11 @@ enum ContentEngine {
         return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
     }
 
+    static func isCompaction(_ block: ContentBlock) -> Bool {
+        guard let object = object(block), object["type"] as? String == "compaction" else { return false }
+        return (object["content"] as? String)?.isEmpty == false
+    }
+
     static func isText(_ block: ContentBlock) -> Bool {
         if case .text = block { return true }
         return object(block)?["type"] as? String == "text"
@@ -108,6 +113,8 @@ struct StreamAssembly {
                 block["thinking"] = (block["thinking"] as? String ?? "") + (delta["thinking"] as? String ?? "")
             case "signature_delta":
                 block["signature"] = delta["signature"]
+            case "compaction_delta":
+                block["content"] = delta["content"]
             default:
                 break
             }

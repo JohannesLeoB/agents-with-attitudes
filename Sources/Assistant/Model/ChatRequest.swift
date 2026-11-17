@@ -156,10 +156,24 @@ struct WirePayload: Encodable {
     var tools: [ToolDefinition]?
     var stream: Bool?
     var container: String?
+    var contextManagement: ContextManagement?
+    var cacheControl = CacheControl()
 
     enum CodingKeys: String, CodingKey {
         case model, maxTokens = "max_tokens", system, messages, tools, stream, container
+        case contextManagement = "context_management", cacheControl = "cache_control"
     }
+}
+
+struct ContextManagement: Encodable, Equatable {
+    struct Edit: Encodable, Equatable {
+        let type: String
+    }
+
+    static let compactionBeta = "compact-2026-01-12"
+    static let compaction = ContextManagement(edits: [Edit(type: "compact_20260112")])
+
+    let edits: [Edit]
 }
 
 enum JSONValue: Codable, Sendable, Equatable {

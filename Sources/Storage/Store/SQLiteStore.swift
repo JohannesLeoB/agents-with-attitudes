@@ -293,6 +293,9 @@ extension SQLiteStore {
         migrator.registerMigration("mailList") { db in
             try db.execute(sql: "ALTER TABLE mail_body ADD COLUMN unsubscribe BLOB")
         }
+        migrator.registerMigration("privacyEarth") { db in
+            try db.execute(sql: "ALTER TABLE privacyPreferences ADD COLUMN shareEarth BOOLEAN NOT NULL DEFAULT 1")
+        }
         return migrator
     }
 }

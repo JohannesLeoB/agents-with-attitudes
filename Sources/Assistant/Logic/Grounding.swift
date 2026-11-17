@@ -16,11 +16,13 @@ enum Grounding {
         var toolsEnabled: Bool
         var chatFilesEnabled: Bool
         var knowledge: ActiveKnowledge?
+        var skills: [Skill]
+        var memory: String?
 
         init(profile: UserProfile? = nil, brief: AreaBrief? = nil, focusedProjectID: String? = nil, conversationSummary: String? = nil,
              signals: [Signal] = [], projects: [ProjectEntry] = [], now: Date = Date(),
              tools: [any ToolPort] = [], toolsEnabled: Bool = false, chatFilesEnabled: Bool = false,
-             knowledge: ActiveKnowledge? = nil) {
+             knowledge: ActiveKnowledge? = nil, skills: [Skill] = [], memory: String? = nil) {
             self.profile = profile
             self.brief = brief
             self.focusedProjectID = focusedProjectID
@@ -32,6 +34,8 @@ enum Grounding {
             self.toolsEnabled = toolsEnabled
             self.chatFilesEnabled = chatFilesEnabled
             self.knowledge = knowledge
+            self.skills = skills
+            self.memory = memory
         }
     }
 
@@ -57,7 +61,7 @@ enum Grounding {
         intro += say("assistant.prompt.style")
         fixed.append(intro)
         changing.append(say("assistant.prompt.today", dateString(input.now)))
-        fixed.append(say("assistant.prompt.memory"))
+        fixed.append(say("assistant.prompt.history"))
         if let summary = input.conversationSummary,
            summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
             changing.append("")
@@ -84,6 +88,7 @@ enum Grounding {
         }
 
         fixed += knowledgeBlock(input.knowledge, text: text)
+        fixed += workbenchBlock(input, text: text)
         fixed.append("")
         if input.toolsEnabled {
             fixed.append(toolsBlock(input, text: text))
@@ -110,6 +115,21 @@ enum Grounding {
         return lines
     }
 
+    static func workbenchBlock(_ input: Input, text: any TextPort) -> [String] {
+        var lines: [String] = []
+        if input.skills.isEmpty == false {
+            lines.append("")
+            lines.append(text.text("assistant.prompt.skills", []))
+            lines += input.skills.map { $0.description.isEmpty ? "- \($0.name)" : "- \($0.name): \($0.description)" }
+        }
+        if let memory = input.memory {
+            lines.append("")
+            lines.append(text.text("assistant.prompt.memory", []))
+            lines.append(memory.isEmpty ? text.text("assistant.prompt.memoryEmpty", []) : memory)
+        }
+        return lines
+    }
+
     static func toolsBlock(_ input: Input, text: any TextPort) -> String {
         var lines = [
             text.text("assistant.prompt.tools.header", [])
@@ -120,6 +140,7 @@ enum Grounding {
             for key in tool.promptKeys(available: available) { lines.append(text.text(key, [])) }
         }
         lines.append(text.text("assistant.prompt.tools.web", []))
+        lines.append(text.text("assistant.prompt.tools.search", []))
         var block = lines.joined(separator: "\n")
         block += "\n" + text.text("assistant.prompt.tools.noMatch", [])
         block += text.text("assistant.prompt.tools.draftRule", [])

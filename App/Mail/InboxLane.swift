@@ -44,7 +44,7 @@ struct InboxPane: Pane {
 
     var toast: AnyView? { AnyView(MailToast(inbox: inbox)) }
 
-    var brief: AreaBrief? { AreaBrief(role: "assistant.role.mail", kits: [.notes, .mail, .calendar, .contacts, .files, .projects]) }
+    var brief: AreaBrief? { AreaBrief(role: "assistant.role.mail", kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .workbench]) }
 
     func undo() -> Bool {
         guard inbox.toast?.undoable == true, inbox.toast?.kind.failed == false else { return false }

@@ -7,6 +7,7 @@ public struct Evidence: Equatable, Sendable, Identifiable {
         case files
         case estimate
         case mail
+        case plan
     }
 
     public let kind: Kind
@@ -18,11 +19,12 @@ public struct Evidence: Equatable, Sendable, Identifiable {
     public var handouts: [Handout] = []
     public var ranges: [EstimateRange] = []
     public var lines = 0
+    public var steps: [PlanStep] = []
 
     public var id: String { kind.rawValue }
 
     public var count: Int {
-        reads.count + links.count + changes.count + drafts.count + files.count + handouts.count + ranges.count
+        reads.count + links.count + changes.count + drafts.count + files.count + handouts.count + ranges.count + steps.count
     }
 
     init(kind: Kind) {

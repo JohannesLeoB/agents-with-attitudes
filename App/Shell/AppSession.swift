@@ -291,8 +291,8 @@ extension AppSession {
         case .general: nil
         case .project:
             AreaBrief(role: "assistant.role.project", name: audience.name,
-                      kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate])
-        case .dataset: AreaBrief(role: "assistant.role.stash", name: audience.name, kits: [.notes, .stock])
+                      kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate, .workbench])
+        case .dataset: AreaBrief(role: "assistant.role.stash", name: audience.name, kits: [.notes, .stock, .workbench])
         }
     }
 

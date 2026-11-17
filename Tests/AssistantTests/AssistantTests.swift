@@ -799,23 +799,6 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(reloaded.messages(for: .home).map(\.text), ["neu", "Antwort"])
     }
 
-    func testEngineStopsAtTheToolRoundLimit() async throws {
-        let database = try SQLiteStore.inMemory()
-        let tools: [any ToolPort] = [SearchMailTool(mail: Stub())]
-        let limit = await MainActor.run { ConversationEngine.maxToolRounds }
-        let replies = (0...limit).map { round in
-            Reply(text: "", toolUses: [ToolUse(id: "u\(round)", name: "search_mail", inputJSON: Data(#"{"query":"q\#(round)"}"#.utf8))],
-                  stopReason: "tool_use")
-        }
-        let provider = ScriptedProvider(replies)
-        let chat = await MainActor.run { ChatStore(database: database, userID: "u") }
-        let engine = await MainActor.run { ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: tools), text: KeyText()) }
-        await engine.send("hallo", scope: .home)
-        XCTAssertEqual(provider.count, limit)
-        let last = await MainActor.run { chat.messages(for: .home).last?.text }
-        XCTAssertEqual(last, "assistant.engine.tooManySteps")
-    }
-
     func testAnEmptySystemPromptSendsNoSystemBlockAtAll() throws {
         XCTAssertTrue(ClaudeClient.systemBlocks(from: "").isEmpty)
         XCTAssertTrue(ClaudeClient.systemBlocks(from: " \n").isEmpty)

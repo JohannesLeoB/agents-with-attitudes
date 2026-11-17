@@ -20,6 +20,7 @@ struct ToolDefinition: Encodable, Equatable, Sendable {
 
     static let webSearchName = "web_search"
     static let webFetchName = "web_fetch"
+    static let toolSearch = ToolDefinition(server: "tool_search_tool_bm25_20251119", name: "tool_search_tool_bm25")
     static let web = [
         ToolDefinition(server: "web_search_20260209", name: webSearchName),
         ToolDefinition(server: "web_fetch_20260209", name: webFetchName, citations: Citations(enabled: true)),
@@ -30,6 +31,7 @@ struct ToolDefinition: Encodable, Equatable, Sendable {
     let description: String?
     let inputSchema: InputSchema?
     let citations: Citations?
+    var deferLoading: Bool?
     var cacheControl: CacheControl?
 
     init(server type: String, name: String, citations: Citations? = nil) {
@@ -54,10 +56,12 @@ struct ToolDefinition: Encodable, Equatable, Sendable {
         self.description = text.text(tool.descriptionKey, [])
         self.inputSchema = InputSchema(properties: properties, required: required)
         self.citations = nil
+        self.deferLoading = tool.kit == .workbench ? nil : true
     }
 
     enum CodingKeys: String, CodingKey {
-        case type, name, description, inputSchema = "input_schema", citations, cacheControl = "cache_control"
+        case type, name, description, inputSchema = "input_schema", citations, deferLoading = "defer_loading"
+        case cacheControl = "cache_control"
     }
 }
 
@@ -164,11 +168,13 @@ public struct ToolScope: Sendable, Equatable {
     var projectID: String?
     var driveFolderID: String?
     var taskListID: String?
+    var conversation: UUID?
 
-    init(projectID: String? = nil, driveFolderID: String? = nil, taskListID: String? = nil) {
+    init(projectID: String? = nil, driveFolderID: String? = nil, taskListID: String? = nil, conversation: UUID? = nil) {
         self.projectID = Self.clean(projectID)
         self.driveFolderID = Self.clean(driveFolderID)
         self.taskListID = Self.clean(taskListID)
+        self.conversation = conversation
     }
 
     private static func clean(_ value: String?) -> String? {
@@ -187,6 +193,7 @@ public enum ToolKit: String, CaseIterable, Sendable, Equatable {
     case time
     case estimate
     case stock
+    case workbench
 }
 
 public enum ToolAccess: String, Sendable, Equatable {
@@ -227,6 +234,7 @@ public enum PrivacyCategory: String, CaseIterable, Codable, Sendable, Equatable 
     case projects = "studioKnowledge"
     case chat
     case time
+    case earth
 
     public var key: String {
         switch self {
@@ -241,6 +249,7 @@ public enum PrivacyCategory: String, CaseIterable, Codable, Sendable, Equatable 
         case .projects: "settings.privacy.category.projects"
         case .chat: "settings.privacy.category.chat"
         case .time: "settings.privacy.category.time"
+        case .earth: "settings.privacy.category.earth"
         }
     }
 }

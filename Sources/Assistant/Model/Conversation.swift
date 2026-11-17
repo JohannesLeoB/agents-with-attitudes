@@ -10,9 +10,10 @@ public struct Conversation: Codable, Sendable, Equatable, Identifiable {
     public var area: String
     public var audience: ConversationAudience
     var messages: [Message]
+    public var plan: [PlanStep]
 
     init(id: UUID = UUID(), title: String, created: Date = Date(), pinned: Bool = false, area: String,
-         audience: ConversationAudience, messages: [Message] = []) {
+         audience: ConversationAudience, messages: [Message] = [], plan: [PlanStep] = []) {
         self.id = id
         self.title = title
         self.created = created
@@ -21,6 +22,24 @@ public struct Conversation: Codable, Sendable, Equatable, Identifiable {
         self.area = area
         self.audience = audience
         self.messages = messages
+        self.plan = plan
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, created, updated, pinned, area, audience, messages, plan
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        created = try container.decode(Date.self, forKey: .created)
+        updated = try container.decode(Date.self, forKey: .updated)
+        pinned = try container.decode(Bool.self, forKey: .pinned)
+        area = try container.decode(String.self, forKey: .area)
+        audience = try container.decode(ConversationAudience.self, forKey: .audience)
+        messages = try container.decode([Message].self, forKey: .messages)
+        plan = try container.decodeIfPresent([PlanStep].self, forKey: .plan) ?? []
     }
 
     static let titleLength = 60

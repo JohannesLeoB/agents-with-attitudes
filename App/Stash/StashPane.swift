@@ -14,7 +14,7 @@ struct StashPane: Pane {
 
     var badge: Int { shelf.alerts }
 
-    var brief: AreaBrief? { AreaBrief(role: "assistant.role.stash", name: shelf.dataset.name, kits: [.notes, .stock]) }
+    var brief: AreaBrief? { AreaBrief(role: "assistant.role.stash", name: shelf.dataset.name, kits: [.notes, .stock, .workbench]) }
 
     var toast: AnyView? {
         guard let media = shelf.currentMedia else { return shelf.current.toast() }

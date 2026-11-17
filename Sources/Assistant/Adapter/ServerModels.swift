@@ -7,18 +7,21 @@ public struct ClaudeModel: Equatable, Sendable, Identifiable {
     public let name: String
     public let maxTokens: Int?
     public let active: Bool
+    public let current: Bool
 
-    public init(id: String, name: String, maxTokens: Int?, active: Bool = true) {
+    public init(id: String, name: String, maxTokens: Int?, active: Bool = true, current: Bool = false) {
         self.id = id
         self.name = name
         self.maxTokens = maxTokens
         self.active = active
+        self.current = current
     }
 }
 
 struct ModelTarget: Equatable, Sendable {
     let id: String
     let maxTokens: Int
+    var current = false
 }
 
 public protocol ModelPort: Sendable {
@@ -69,8 +72,15 @@ enum ModelRule {
             let name = (entry["display_name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? id
             let lifecycle = entry["lifecycle"] as? String
             return ClaudeModel(id: id, name: name, maxTokens: entry["max_tokens"] as? Int,
-                               active: lifecycle == nil || lifecycle == activeLifecycle)
+                               active: lifecycle == nil || lifecycle == activeLifecycle, current: compacts(entry))
         }
+    }
+
+    static func compacts(_ entry: [String: Any]) -> Bool {
+        let capabilities = entry["capabilities"] as? [String: Any]
+        let management = capabilities?["context_management"] as? [String: Any]
+        let edit = management?["compact_20260112"] as? [String: Any]
+        return edit?["supported"] as? Bool ?? false
     }
 
     static func standard(in list: [ClaudeModel]) -> ClaudeModel? {
@@ -80,7 +90,7 @@ enum ModelRule {
     static func target(chosen: String?, in list: [ClaudeModel]) -> ModelTarget? {
         guard let model = list.first(where: { $0.id == chosen }) ?? standard(in: list),
               let cap = model.maxTokens ?? list.compactMap(\.maxTokens).min() else { return nil }
-        return ModelTarget(id: model.id, maxTokens: cap)
+        return ModelTarget(id: model.id, maxTokens: cap, current: model.current)
     }
 
     static func reason(in data: Data) -> String? {

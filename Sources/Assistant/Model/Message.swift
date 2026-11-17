@@ -162,7 +162,7 @@ public struct DraftSummary: Equatable, Sendable {
     }
 }
 
-public struct MemorySummary: Sendable, Equatable {
+public struct ConversationSummary: Sendable, Equatable {
     let scopeKey: String
     let summaryText: String
     let coveredThroughMessageID: String

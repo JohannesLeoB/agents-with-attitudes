@@ -150,6 +150,10 @@ final class Assembly {
         chatStore.adopt(ChatStore(database: database, userID: person.id), area: Self.assistantArea)
         let folders = FolderConnectorState(store: FolderConnectorStore(settings: settingStore))
         let projects = ProjectsState(connectors: { [folders] in folders.port.map { [$0] } ?? [] })
+        let skills = SkillStore()
+        let memory = MemoryStore()
+        skills.prepare()
+        memory.prepare()
         folders.changed = { [projects] in Task { await projects.reload() } }
         let shelf = ToolShelf(
             access: connections.access, setup: connections.setup, keychain: keychain, http: http, text: text,
@@ -159,6 +163,7 @@ final class Assembly {
             personID: person.id, stock: stock, packs: packs, projects: ProjectListAdapter(state: projects),
             driveRoot: { [roots] in roots.current()?.id },
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
+            files: EarthFileStore(), plans: chatStore, skills: skills, memory: memory,
             anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
         self.folders = folders
@@ -182,7 +187,8 @@ final class Assembly {
         self.shelf = shelf
         let conversationEngine = ConversationEngine(
             chat: chatStore, provider: claude, registry: shelf.registry(), text: text,
-            memory: MemoryStore(database: database, userID: person.id), log: IntegrationLogStore(database: database))
+            summaries: SummaryStore(database: database, userID: person.id), log: IntegrationLogStore(database: database),
+            skills: skills, memory: memory)
         self.conversationEngine = conversationEngine
         conversation = ChatState(chat: chatStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
                                  usage: UsageState(store: usageStore), stock: stock,
@@ -302,16 +308,28 @@ struct ToolShelf {
     let projects: any ProjectListPort
     let driveRoot: @Sendable () -> String?
     let stockFiles: any StockFilePort
+    let files: EarthFileStore
+    let plans: any PlanPort
+    let skills: SkillStore
+    let memory: MemoryStore
     let anchorsFailed: @MainActor () -> Void
 
     func registry() -> ToolRegistry {
-        ToolRegistry(tools: local() + google() + clickUp() + clockodo() + sevdesk() + shipping() + airtable())
+        ToolRegistry(tools: workbench() + local() + google() + clickUp() + clockodo() + sevdesk() + shipping() + airtable())
     }
 
     func inlet(_ provider: String, _ capability: Capability? = nil) -> Inlet? {
         setup.inlets.first { inlet in
             inlet.provider == provider && inlet.state.isConnected && (capability.map { inlet.capabilities.contains($0) } ?? true)
         }
+    }
+
+    private func workbench() -> [any ToolPort] {
+        [
+            ReadFileTool(files: files), WriteFileTool(files: files), EditFileTool(files: files), ListFilesTool(files: files),
+            GrepFilesTool(files: files), CreatePlanTool(plans: plans), UpdatePlanTool(plans: plans), LoadSkillTool(skills: skills),
+            RememberTool(memory: memory), ForgetTool(memory: memory),
+        ]
     }
 
     private func local() -> [any ToolPort] {

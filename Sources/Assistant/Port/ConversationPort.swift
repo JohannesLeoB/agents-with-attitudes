@@ -5,6 +5,11 @@ import Storage
 public protocol ConversationPort: Sendable {
     func respond(_ request: ChatRequest) async throws -> Reply
     func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error>
+    func compacts() async -> Bool
+}
+
+extension ConversationPort {
+    public func compacts() async -> Bool { false }
 }
 
 public enum StreamPart: Sendable, Equatable {
@@ -28,9 +33,9 @@ public protocol ChatPort: AnyObject {
 }
 
 @MainActor
-public protocol MemoryPort: AnyObject {
-    func summary(for scope: ConversationScope) throws -> MemorySummary?
-    func save(_ summary: MemorySummary) throws
+public protocol SummaryPort: AnyObject {
+    func summary(for scope: ConversationScope) throws -> ConversationSummary?
+    func save(_ summary: ConversationSummary) throws
 }
 
 @MainActor

@@ -374,6 +374,38 @@
         }
       }
     },
+    "assistant.activity.create_plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan angelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created plan"
+          }
+        }
+      }
+    },
+    "assistant.activity.edit_file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edited file"
+          }
+        }
+      }
+    },
     "assistant.activity.erzeuge_datei" : {
       "localizations" : {
         "de" : {
@@ -418,6 +450,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Searched Drive for offers"
+          }
+        }
+      }
+    },
+    "assistant.activity.forget" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergessen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgot"
+          }
+        }
+      }
+    },
+    "assistant.activity.grep_files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Dateien gesucht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searched files"
           }
         }
       }
@@ -518,6 +582,22 @@
         }
       }
     },
+    "assistant.activity.list_files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner gelesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listed folder"
+          }
+        }
+      }
+    },
     "assistant.activity.list_lager" : {
       "localizations" : {
         "de" : {
@@ -610,6 +690,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Read times"
+          }
+        }
+      }
+    },
+    "assistant.activity.load_skill" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skill geladen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loaded skill"
           }
         }
       }
@@ -854,6 +950,22 @@
         }
       }
     },
+    "assistant.activity.read_file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei gelesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read file"
+          }
+        }
+      }
+    },
     "assistant.activity.read_mail" : {
       "localizations" : {
         "de" : {
@@ -866,6 +978,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Read mail"
+          }
+        }
+      }
+    },
+    "assistant.activity.remember" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemerkt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remembered"
           }
         }
       }
@@ -1062,6 +1190,22 @@
         }
       }
     },
+    "assistant.activity.update_plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan abgehakt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated plan"
+          }
+        }
+      }
+    },
     "assistant.activity.verfolge_sendung" : {
       "localizations" : {
         "de" : {
@@ -1138,6 +1282,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Web search failed: {1}"
+          }
+        }
+      }
+    },
+    "assistant.activity.write_file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei geschrieben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrote file"
           }
         }
       }
@@ -2534,6 +2694,262 @@
         }
       }
     },
+    "assistant.earth.ambiguous" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "old_text kommt in „{1}“ {2}-mal vor. Mehr Kontext nehmen oder replace_all=true."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "old_text occurs {2} times in \"{1}\". Take more context or replace_all=true."
+          }
+        }
+      }
+    },
+    "assistant.earth.badPattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ ist kein gültiger regulärer Ausdruck."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"{1}\" is not a valid regular expression."
+          }
+        }
+      }
+    },
+    "assistant.earth.created" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} angelegt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created {1}."
+          }
+        }
+      }
+    },
+    "assistant.earth.edited" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} geändert, {2} Stelle(n)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edited {1}, {2} place(s)."
+          }
+        }
+      }
+    },
+    "assistant.earth.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} ist leer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} is empty."
+          }
+        }
+      }
+    },
+    "assistant.earth.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei nicht geschrieben: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File not written: {1}"
+          }
+        }
+      }
+    },
+    "assistant.earth.folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ ist ein Ordner."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"{1}\" is a folder."
+          }
+        }
+      }
+    },
+    "assistant.earth.hits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{2} Treffer für „{1}“:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{2} hits for \"{1}\":"
+          }
+        }
+      }
+    },
+    "assistant.earth.listed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}, {2} Einträge:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}, {2} entries:"
+          }
+        }
+      }
+    },
+    "assistant.earth.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ gibt es nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"{1}\" does not exist."
+          }
+        }
+      }
+    },
+    "assistant.earth.noHits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Treffer für „{1}“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hit for \"{1}\"."
+          }
+        }
+      }
+    },
+    "assistant.earth.outside" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ liegt außerhalb von alfa_earth."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"{1}\" lies outside alfa_earth."
+          }
+        }
+      }
+    },
+    "assistant.earth.read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}, ab Zeile {2}, {3} Zeilen insgesamt:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}, from line {2}, {3} lines in total:"
+          }
+        }
+      }
+    },
+    "assistant.earth.unmatched" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "old_text kommt in „{1}“ nicht vor. Datei erneut lesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "old_text does not occur in \"{1}\". Read the file again."
+          }
+        }
+      }
+    },
+    "assistant.earth.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ ist keine Textdatei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"{1}\" is not a text file."
+          }
+        }
+      }
+    },
+    "assistant.earth.written" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} überschrieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overwrote {1}."
+          }
+        }
+      }
+    },
     "assistant.engine.assistantOff" : {
       "localizations" : {
         "de" : {
@@ -2582,22 +2998,6 @@
         }
       }
     },
-    "assistant.engine.deadline" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das dauert gerade zu lange — bitte versuche es erneut oder formuliere die Frage einfacher."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is taking too long — please try again or phrase the question more simply."
-          }
-        }
-      }
-    },
     "assistant.engine.noAnswer" : {
       "localizations" : {
         "de" : {
@@ -2614,22 +3014,6 @@
         }
       }
     },
-    "assistant.engine.noNewData" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ich konnte dazu keine neuen Daten finden — magst du die Frage anders stellen oder mir mehr Kontext geben?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I could not find any new data on this — would you like to ask differently or give me more context?"
-          }
-        }
-      }
-    },
     "assistant.engine.refused" : {
       "localizations" : {
         "de" : {
@@ -2642,54 +3026,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The model declined this request."
-          }
-        }
-      }
-    },
-    "assistant.engine.repeated" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Anfrage wurde in diesem Gespräch bereits identisch gestellt — wird nicht wiederholt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This request was already made identically in this conversation — it is not repeated."
-          }
-        }
-      }
-    },
-    "assistant.engine.roundCut" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\n\n_(Antwort nach {1} Suchschritten abgebrochen — bitte mit \"weiter\" oder einer präziseren Anfrage nachfassen.)_"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\n\n_(Answer stopped after {1} search steps — please follow up with \"continue\" or a more precise request.)_"
-          }
-        }
-      }
-    },
-    "assistant.engine.tooManySteps" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das dauert gerade zu viele Schritte — bitte formuliere die Frage präziser."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is taking too many steps — please phrase the question more precisely."
           }
         }
       }
@@ -2930,6 +3266,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mail"
+          }
+        }
+      }
+    },
+    "assistant.evidence.plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
           }
         }
       }
@@ -3718,82 +4070,82 @@
         }
       }
     },
-    "assistant.memory.none" : {
+    "assistant.memory.empty" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "(noch keine)"
+            "value" : "Name und Fakt fehlen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "(none yet)"
+            "value" : "Name and fact are missing."
           }
         }
       }
     },
-    "assistant.memory.roleAssistant" : {
+    "assistant.memory.forgotten" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assistent"
+            "value" : "Vergessen: {1}."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assistant"
+            "value" : "Forgot: {1}."
           }
         }
       }
     },
-    "assistant.memory.roleUser" : {
+    "assistant.memory.remembered" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nutzer"
+            "value" : "Gemerkt: {1} ({2})."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "User"
+            "value" : "Remembered: {1} ({2})."
           }
         }
       }
     },
-    "assistant.memory.system" : {
+    "assistant.memory.unknown" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du fasst einen Chatverlauf kompakt für ein Assistenten-Gedächtnis zusammen. Du bekommst eine bisherige Zusammenfassung (kann leer sein) und neue Nachrichten seit der letzten Zusammenfassung. Verschmelze beides zu EINER neuen, aktuellen Fassung — häufe nicht an. Widersprüche löst du zugunsten der neueren Information auf. Halte Entscheidungen, offene Punkte, Nutzer-Präferenzen/-Korrekturen und projektrelevante Fakten fest. Antworte NUR mit der neuen Zusammenfassung als Fließtext, maximal 400 Wörter, keine Meta-Kommentare, keine Überschriften."
+            "value" : "Zu „{1}“ ist nichts gemerkt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You summarise a chat history compactly for an assistant memory. You receive an existing summary (may be empty) and new messages since the last summary. Merge both into ONE new, current version — do not accumulate. Resolve contradictions in favour of the newer information. Keep decisions, open points, user preferences and corrections, and project-relevant facts. Answer ONLY with the new summary as running text, at most 400 words, no meta comments, no headings."
+            "value" : "Nothing is remembered about \"{1}\"."
           }
         }
       }
     },
-    "assistant.memory.turn" : {
+    "assistant.memory.unsaved" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BISHERIGE ZUSAMMENFASSUNG:\n{1}\n\nNEUE NACHRICHTEN SEIT DER LETZTEN ZUSAMMENFASSUNG:\n{2}"
+            "value" : "Gedächtnis nicht gespeichert: {1}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EXISTING SUMMARY:\n{1}\n\nNEW MESSAGES SINCE THE LAST SUMMARY:\n{2}"
+            "value" : "Memory not saved: {1}"
           }
         }
       }
@@ -4310,6 +4662,118 @@
         }
       }
     },
+    "assistant.plan.badStatus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannter Stand „{1}“. Erlaubt: pending, active, done."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown status \"{1}\". Allowed: pending, active, done."
+          }
+        }
+      }
+    },
+    "assistant.plan.created" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan mit {1} Schritten angelegt:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created plan with {1} steps:"
+          }
+        }
+      }
+    },
+    "assistant.plan.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Plan hat keine Schritte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The plan has no steps."
+          }
+        }
+      }
+    },
+    "assistant.plan.noConversation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Plan braucht ein Gespräch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A plan needs a conversation."
+          }
+        }
+      }
+    },
+    "assistant.plan.noStep" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt „{1}“ gibt es nicht; der Plan hat {2} Schritte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step \"{1}\" does not exist; the plan has {2} steps."
+          }
+        }
+      }
+    },
+    "assistant.plan.unsaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan nicht gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan not saved."
+          }
+        }
+      }
+    },
+    "assistant.plan.updated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt {1} ist jetzt {2}:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step {1} is now {2}:"
+          }
+        }
+      }
+    },
     "assistant.projects.budget" : {
       "localizations" : {
         "de" : {
@@ -4422,6 +4886,22 @@
         }
       }
     },
+    "assistant.prompt.history" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf: Du siehst dieses Gespräch. Wird es lang, steht Älteres als Zusammenfassung davor. Alles ist lokal gespeichert und überlebt App-Neustarts. Knüpfe daran an. Steht etwas weder im Verlauf noch in der Zusammenfassung, sag das schlicht — rekonstruiere es nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History: you see this conversation. When it grows long, older parts come first as a summary. Everything is stored locally and survives app restarts. Build on it. If something is in neither the history nor the summary, simply say so — do not reconstruct it."
+          }
+        }
+      }
+    },
     "assistant.prompt.identity" : {
       "localizations" : {
         "de" : {
@@ -4443,13 +4923,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gedächtnis: Du siehst die letzten Nachrichten dieses Gesprächs wörtlich; Älteres aus den letzten ~4 Wochen steht, falls vorhanden, unten als Zusammenfassung. Beides ist lokal gespeichert und überlebt App-Neustarts. Knüpfe daran an. Behaupte nicht, du hättest kein Gedächtnis. Steht etwas weder im Verlauf noch in der Zusammenfassung, sag das schlicht — rekonstruiere es nicht."
+            "value" : "Gedächtnis: was du dir über Gespräche hinweg gemerkt hast, ein Fakt je Datei in alfa_earth unter Assistent/Gedächtnis. Hier der Index MEMORY.md. Hält der Nutzer etwas Dauerhaftes fest (Vorlieben, Abläufe, Namen), merk es dir mit remember; ist es überholt, lösch es mit forget."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memory: you see the most recent messages of this conversation verbatim; older content from the last ~4 weeks is, if present, below as a summary. Both are stored locally and survive app restarts. Build on them. Do not claim you have no memory. If something is in neither the history nor the summary, simply say so — do not reconstruct it."
+            "value" : "Memory: what you have remembered across conversations, one fact per file in alfa_earth under Assistent/Gedächtnis. Here is the index MEMORY.md. When the user states something lasting (preferences, routines, names), keep it with remember; when it is outdated, delete it with forget."
+          }
+        }
+      }
+    },
+    "assistant.prompt.memoryEmpty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(noch leer)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(still empty)"
           }
         }
       }
@@ -4578,6 +5074,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open signals:"
+          }
+        }
+      }
+    },
+    "assistant.prompt.skills" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skills: Anleitungen in alfa_earth unter Assistent/Skills. Passt einer zur Aufgabe, lade ihn zuerst mit load_skill und folge ihm."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skills: instructions in alfa_earth under Assistent/Skills. If one fits the task, load it first with load_skill and follow it."
           }
         }
       }
@@ -4722,6 +5234,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If no tool above fits a question (e.g. invoices), say openly that you lack live access. "
+          }
+        }
+      }
+    },
+    "assistant.prompt.tools.search" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Werkzeugsuche: Nicht jedes Werkzeug ist sofort geladen. Brauchst du eins aus dieser Liste, das du nicht direkt aufrufen kannst, such es mit der Werkzeugsuche."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Tool search: not every tool is loaded right away. If you need one from this list that you cannot call directly, find it with the tool search."
           }
         }
       }
@@ -5042,6 +5570,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- Own task in {1}: {2} ({3} days)"
+          }
+        }
+      }
+    },
+    "assistant.skill.loaded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skill {1}:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skill {1}:"
+          }
+        }
+      }
+    },
+    "assistant.skill.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skill „{1}“ gibt es nicht. Vorhanden: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skill \"{1}\" does not exist. Available: {2}"
           }
         }
       }
@@ -5762,6 +6322,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "None of these positions exist in the Stash."
+          }
+        }
+      }
+    },
+    "assistant.summary.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(noch keine)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(none yet)"
+          }
+        }
+      }
+    },
+    "assistant.summary.roleAssistant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistent"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
+          }
+        }
+      }
+    },
+    "assistant.summary.roleUser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutzer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User"
+          }
+        }
+      }
+    },
+    "assistant.summary.system" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du fasst einen Chatverlauf kompakt für ein Assistenten-Gedächtnis zusammen. Du bekommst eine bisherige Zusammenfassung (kann leer sein) und neue Nachrichten seit der letzten Zusammenfassung. Verschmelze beides zu EINER neuen, aktuellen Fassung — häufe nicht an. Widersprüche löst du zugunsten der neueren Information auf. Halte Entscheidungen, offene Punkte, Nutzer-Präferenzen/-Korrekturen und projektrelevante Fakten fest. Antworte NUR mit der neuen Zusammenfassung als Fließtext, maximal 400 Wörter, keine Meta-Kommentare, keine Überschriften."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You summarise a chat history compactly for an assistant memory. You receive an existing summary (may be empty) and new messages since the last summary. Merge both into ONE new, current version — do not accumulate. Resolve contradictions in favour of the newer information. Keep decisions, open points, user preferences and corrections, and project-relevant facts. Answer ONLY with the new summary as running text, at most 400 words, no meta comments, no headings."
+          }
+        }
+      }
+    },
+    "assistant.summary.turn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BISHERIGE ZUSAMMENFASSUNG:\n{1}\n\nNEUE NACHRICHTEN SEIT DER LETZTEN ZUSAMMENFASSUNG:\n{2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EXISTING SUMMARY:\n{1}\n\nNEW MESSAGES SINCE THE LAST SUMMARY:\n{2}"
           }
         }
       }
@@ -7030,6 +7670,54 @@
         }
       }
     },
+    "assistant.tool.create_plan.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legt für dieses Gespräch einen sichtbaren Plan an, eine Zeile je Schritt. Ersetzt einen bestehenden Plan. Der Nutzer sieht ihn rechts unter Belege."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creates a visible plan for this conversation, one line per step. Replaces an existing plan. The user sees it on the right under Belege."
+          }
+        }
+      }
+    },
+    "assistant.tool.create_plan.param.steps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte, einer je Zeile"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps, one per line"
+          }
+        }
+      }
+    },
+    "assistant.tool.create_plan.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Plan (create_plan, update_plan): Bei Aufgaben mit mehreren Schritten legst du zuerst mit create_plan einen kurzen Plan an. Setz den Schritt, an dem du arbeitest, mit update_plan auf active und hak ihn mit done ab, sobald er erledigt ist. Arbeite weiter, bis alle Schritte erledigt sind oder du den Nutzer brauchst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Plan (create_plan, update_plan): For tasks with several steps, first create a short plan with create_plan. Set the step you are working on to active with update_plan and tick it off with done as soon as it is finished. Keep working until all steps are done or you need the user."
+          }
+        }
+      }
+    },
     "assistant.tool.create_task.description" : {
       "localizations" : {
         "de" : {
@@ -7298,6 +7986,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- delete_todo: remove a task."
+          }
+        }
+      }
+    },
+    "assistant.tool.edit_file.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersetzt in einer Textdatei in alfa_earth genau den Text old_text durch new_text. old_text muss genau einmal vorkommen, außer mit replace_all=true."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaces exactly the text old_text with new_text in a text file in alfa_earth. old_text must occur exactly once, unless replace_all=true."
+          }
+        }
+      }
+    },
+    "assistant.tool.edit_file.param.new_text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Text"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New text"
+          }
+        }
+      }
+    },
+    "assistant.tool.edit_file.param.old_text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisheriger Text, Zeichen für Zeichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current text, character for character"
+          }
+        }
+      }
+    },
+    "assistant.tool.edit_file.param.path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfad relativ zu alfa_earth"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path relative to alfa_earth"
+          }
+        }
+      }
+    },
+    "assistant.tool.edit_file.param.replace_all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "true = jedes Vorkommen ersetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "true = replace every occurrence"
           }
         }
       }
@@ -7618,6 +8386,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- find_offers: find offers & invoices in Drive (incoming/outgoing, also nested in '01 INFOS'). Name the project via 'project'. Use THIS tool for offer/invoice questions instead of saying Drive is out of reach."
+          }
+        }
+      }
+    },
+    "assistant.tool.forget.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergisst einen gemerkten Fakt: legt seine Datei in den Papierkorb und streicht die Zeile im Index."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgets a remembered fact: moves its file to the trash and removes the line from the index."
+          }
+        }
+      }
+    },
+    "assistant.tool.forget.param.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Fakts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name of the fact"
+          }
+        }
+      }
+    },
+    "assistant.tool.grep_files.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sucht mit einem regulären Ausdruck in den Textdateien von alfa_earth und liefert Datei, Zeile und Text jedes Treffers. (?i) am Anfang ignoriert Groß- und Kleinschreibung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searches the text files of alfa_earth with a regular expression and returns file, line and text of every hit. (?i) at the start ignores case."
+          }
+        }
+      }
+    },
+    "assistant.tool.grep_files.param.glob" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Dateien, deren Name passt, etwa '*.md'"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only files whose name matches, e.g. '*.md'"
+          }
+        }
+      }
+    },
+    "assistant.tool.grep_files.param.path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner oder Datei relativ zu alfa_earth, leer = alles"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder or file relative to alfa_earth, empty = everything"
+          }
+        }
+      }
+    },
+    "assistant.tool.grep_files.param.pattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regulärer Ausdruck"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regular expression"
           }
         }
       }
@@ -7970,6 +8834,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- list_events: appointments from Google Calendar."
+          }
+        }
+      }
+    },
+    "assistant.tool.list_files.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listet Dateien und Ordner in alfa_earth. Ordner enden auf '/'. Ohne path die oberste Ebene, mit recursive=true auch alles darunter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lists files and folders in alfa_earth. Folders end with '/'. Without path the top level, with recursive=true everything below as well."
+          }
+        }
+      }
+    },
+    "assistant.tool.list_files.param.path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner relativ zu alfa_earth, leer = oberste Ebene"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder relative to alfa_earth, empty = top level"
+          }
+        }
+      }
+    },
+    "assistant.tool.list_files.param.recursive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "true = auch Unterordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "true = include subfolders"
           }
         }
       }
@@ -8546,6 +9458,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "heute, woche or monat — default: woche"
+          }
+        }
+      }
+    },
+    "assistant.tool.load_skill.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lädt den vollen Text eines Skills aus alfa_earth unter Assistent/Skills."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loads the full text of a skill from alfa_earth under Assistent/Skills."
+          }
+        }
+      }
+    },
+    "assistant.tool.load_skill.param.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Skills"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name of the skill"
+          }
+        }
+      }
+    },
+    "assistant.tool.load_skill.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- load_skill: lädt einen Skill aus der Liste der Skills."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- load_skill: loads a skill from the list of skills."
           }
         }
       }
@@ -10022,6 +10982,86 @@
         }
       }
     },
+    "assistant.tool.read_file.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest eine Textdatei in alfa_earth, dem Dateiordner des Nutzers. path relativ zu alfa_earth, etwa 'Eingang/notiz.md'. Mit offset (erste Zeile, ab 1) und limit (Zeilenzahl) nur einen Ausschnitt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads a text file in alfa_earth, the user's file folder. path relative to alfa_earth, e.g. 'Eingang/notiz.md'. With offset (first line, from 1) and limit (number of lines) only a section."
+          }
+        }
+      }
+    },
+    "assistant.tool.read_file.param.limit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzahl Zeilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of lines"
+          }
+        }
+      }
+    },
+    "assistant.tool.read_file.param.offset" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Zeile, ab 1"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First line, from 1"
+          }
+        }
+      }
+    },
+    "assistant.tool.read_file.param.path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfad relativ zu alfa_earth"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path relative to alfa_earth"
+          }
+        }
+      }
+    },
+    "assistant.tool.read_file.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Dateien in alfa_earth (read_file, write_file, edit_file, list_files, grep_files): Ordner des Nutzers mit Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Pfade relativ zu alfa_earth. Lesen, schreiben und ändern darfst du dort ohne Rückfrage. Vor edit_file die Datei lesen; old_text muss genau einmal vorkommen, sonst mehr Kontext nehmen oder replace_all=true."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Files in alfa_earth (read_file, write_file, edit_file, list_files, grep_files): the user's folder with Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Paths relative to alfa_earth. You may read, write and change there without asking. Read the file before edit_file; old_text must occur exactly once, otherwise take more context or replace_all=true."
+          }
+        }
+      }
+    },
     "assistant.tool.read_mail.description" : {
       "localizations" : {
         "de" : {
@@ -10178,6 +11218,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- read_stock_plan: need and shortage of a project."
+          }
+        }
+      }
+    },
+    "assistant.tool.remember.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merkt sich einen Fakt über Gespräche hinweg: eine Datei in alfa_earth unter Assistent/Gedächtnis und eine Zeile im Index MEMORY.md. Gleicher Name ersetzt den Fakt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remembers a fact across conversations: one file in alfa_earth under Assistent/Gedächtnis and one line in the index MEMORY.md. The same name replaces the fact."
+          }
+        }
+      }
+    },
+    "assistant.tool.remember.param.fact" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Fakt in einem Satz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The fact in one sentence"
+          }
+        }
+      }
+    },
+    "assistant.tool.remember.param.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurzer Name des Fakts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short name of the fact"
+          }
+        }
+      }
+    },
+    "assistant.tool.remember.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Gedächtnis (remember, forget): festhalten und löschen, was über dieses Gespräch hinaus gilt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Memory (remember, forget): keep and delete what holds beyond this conversation."
           }
         }
       }
@@ -11446,6 +12550,54 @@
         }
       }
     },
+    "assistant.tool.update_plan.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setzt den Stand eines Schritts im Plan dieses Gesprächs: pending, active oder done."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets the state of a step in this conversation's plan: pending, active or done."
+          }
+        }
+      }
+    },
+    "assistant.tool.update_plan.param.status" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pending | active | done"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pending | active | done"
+          }
+        }
+      }
+    },
+    "assistant.tool.update_plan.param.step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nummer des Schritts, ab 1"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of the step, from 1"
+          }
+        }
+      }
+    },
     "assistant.tool.verfolge_sendung.description" : {
       "localizations" : {
         "de" : {
@@ -11474,6 +12626,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The shipment or tracking number"
+          }
+        }
+      }
+    },
+    "assistant.tool.write_file.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibt eine Textdatei in alfa_earth; legt fehlende Ordner an und ersetzt eine bestehende Datei ganz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writes a text file in alfa_earth; creates missing folders and replaces an existing file entirely."
+          }
+        }
+      }
+    },
+    "assistant.tool.write_file.param.content" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganzer neuer Inhalt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entire new content"
+          }
+        }
+      }
+    },
+    "assistant.tool.write_file.param.path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfad relativ zu alfa_earth"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path relative to alfa_earth"
           }
         }
       }
@@ -30656,6 +31856,22 @@
         }
       }
     },
+    "settings.privacy.category.earth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alfa_earth (Dateien, Plan, Skills, Gedächtnis)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alfa_earth (files, plan, skills, memory)"
+          }
+        }
+      }
+    },
     "settings.privacy.category.mail" : {
       "comment" : "roh",
       "localizations" : {
@@ -34645,6 +35861,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask a question …"
+          }
+        }
+      }
+    },
+    "shell.assistantInput.stop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
           }
         }
       }

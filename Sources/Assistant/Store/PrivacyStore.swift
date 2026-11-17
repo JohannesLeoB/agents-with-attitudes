@@ -26,6 +26,7 @@ public struct PrivacyStore: PrivacyPort {
         case .projects: "shareStudioKnowledge"
         case .chat: "shareChat"
         case .time: "shareClockodo"
+        case .earth: "shareEarth"
         }
     }
 

@@ -14,7 +14,7 @@ struct EvidenceLane: View {
     private var chat: ChatState { session.conversation }
 
     var body: some View {
-        let gathered = EvidenceEngine.gather(chat.turns)
+        let gathered = EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? [])
         let order = Self.order(gathered.map(\.kind), front: front)
         VStack(spacing: 0) {
             LaneHead(lane: .trailing, fold: LaneFold(desk: session.desk, lane: .trailing, name: appearance.string("app.assistant.lane.trailing"))) {
@@ -45,6 +45,7 @@ struct EvidenceLane: View {
         case .files: .doc
         case .estimate: .tag
         case .mail: .envelope
+        case .plan: .list
         }
     }
 
@@ -55,6 +56,7 @@ struct EvidenceLane: View {
         case .files: "assistant.evidence.files"
         case .estimate: "assistant.evidence.estimate"
         case .mail: "assistant.evidence.mail"
+        case .plan: "assistant.evidence.plan"
         }
     }
 }
@@ -106,6 +108,7 @@ struct EvidenceCard: View {
         case .files: files
         case .estimate: estimate
         case .mail: mail
+        case .plan: plan
         }
     }
 
@@ -187,6 +190,23 @@ struct EvidenceCard: View {
     private var mail: some View {
         ForEach(Array(evidence.drafts.enumerated()), id: \.offset) { _, draft in
             AssistantCard(draft: draft)
+        }
+    }
+
+    @ViewBuilder
+    private var plan: some View {
+        ForEach(Array(evidence.steps.enumerated()), id: \.offset) { _, step in
+            LinkLine(glyph: Self.glyph(step.state), title: step.text)
+                .opacity(step.state == .done ? Tokens.Opacity.disabled : 1)
+                .help(Text(verbatim: step.text))
+        }
+    }
+
+    static func glyph(_ state: PlanStep.State) -> Icon {
+        switch state {
+        case .pending: .minus
+        case .active: .clock
+        case .done: .tick
         }
     }
 
