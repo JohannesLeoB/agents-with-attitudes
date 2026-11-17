@@ -21,8 +21,8 @@ Wie man sich im Repo bewegt, für alle Rollen gleich. Was gilt, steht in `AGENTS
 - .build/festgestellt.md im Hauptordner ~/Developer/awa: geprüfte Tatsachen, eine Zeile je Tatsache. Was dort steht, wird nicht nochmal geprüft. Was nicht mehr gilt, wird gestrichen. Nicht im Git.
 - .build/ansagen.md im Hauptordner: was der Bauherr entscheiden muss. `awa_oma` schreibt sie, alle lesen sie beim Start. Nicht im Git.
 - `~/alfa_earth/Eingang/`: Material von außen, je Thema ein Ordner, auch die Lieferungen des Krans. Material, kein Auftrag.
-- `~/alfa_earth/Ausgang/`: Übergaben an Arbeit außerhalb dieses Ordners, etwa an den Zweig `alfa_tries_drawing`.
-- `.claude/skills`: je Rolle ein Skill, dazu dieser und `awa-papercuts`. Kein Skill liegt zusätzlich in einem Claude-Konto.
+- `~/alfa_earth/Ausgang/`: Übergaben an Arbeit außerhalb dieses Repos, etwa an den Zweig `alfa_tries_drawing`.
+- `.claude/skills`: die Skills der Rollen außer `awa-angel`, dazu dieser und `awa-papercuts`. Kein Skill liegt zusätzlich in einem Claude-Konto.
 - `utils`: Skripte zum Prüfen, Bauen und Erzeugen. Die Befehle stehen im README.
 - Zweig `alfa_anything`: Ablage des Bauherrn, mit älteren Ständen im Ordner `fundus`. Zweig `alfa_tries_drawing`: dort wird Draws gebaut. Beides steht im README.
 
@@ -35,11 +35,11 @@ Wie man sich im Repo bewegt, für alle Rollen gleich. Was gilt, steht in `AGENTS
 
 ## Issues
 
-- Der Typ nennt, an wen es geht: `coder`, `angel`, `design`, `tutor`; `alert` für Dringendes an alle.
+- Der Typ nennt, an wen es geht: `coder`, `angel`, `design`, `tutor`, `legal`, `johannes` für den Bauherrn; `alert` für Dringendes an alle.
 - Labels: `awa_…` zeigt, bei wem es liegt; `alfa_…` den Bereich; dazu die Art, etwa `bereich`, `bauauftrag`, `befund`, `gespräch`, `nachhilfe`.
 - Haustür: das Issue eines Bereichs, Label `bereich`, verlinkt im README.
 - Bauauftrag: Label `bauauftrag`, Abschnitte Ziel, Wo, Fertig wenn, Nicht. `awa_angel` entwirft ihn als Plan; er gilt, wenn der Bauherr ihn freigibt.
-- Befund: Label `befund`, nur Feststellungen, mit Datei und Fundstelle.
+- Befund: eigenes Issue mit Label `befund` oder Kommentar am Bereichs-Issue. Nur Feststellungen, mit Datei und Fundstelle.
 - Ein Kommentar beginnt mit `awa_x → awa_y`.
 - Im Gespräch mit dem Bauherrn heißt ein Issue nach seinem Titel, mit Link; die Nummer steht dahinter.
 
