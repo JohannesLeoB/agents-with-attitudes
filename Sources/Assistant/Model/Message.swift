@@ -158,7 +158,11 @@ public enum TurnBlock: Equatable, Sendable {
     case answerFile(AnswerFile)
 
     var isFile: Bool {
-        if case .file = self { true } else { false }
+        switch self {
+        case .file: true
+        case .answerFile(let file): !file.consulted
+        default: false
+        }
     }
 }
 

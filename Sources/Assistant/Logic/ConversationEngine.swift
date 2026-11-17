@@ -539,7 +539,7 @@ enum ThreadEngine {
         case .proposal(let proposal): [.proposal(proposal)]
         case .toolRunning(let label): [.running(label)]
         case .handout(let handout): [.handout(handout)]
-        case .image(let ref), .document(let ref): [.file(ref.fileName)]
+        case .image(let ref), .document(let ref): [.answerFile(AnswerFile(name: ref.fileName, place: .attachment(ref)))]
         case .unreadable: [.unreadable]
         case .verbatim: []
         case .sources(let sources): [.sources(sources)]

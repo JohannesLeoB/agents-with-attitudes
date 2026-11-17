@@ -4,6 +4,7 @@ import Chrome
 import Core
 import Design
 import PDFKit
+import QuickLookThumbnailing
 import Shell
 import SwiftUI
 import UniformTypeIdentifiers
@@ -32,6 +33,17 @@ enum AnswerFileFacts {
         return size
     }
 
+    static func tag(_ name: String) -> String {
+        (name as NSString).pathExtension.uppercased()
+    }
+
+    static func picture(_ url: URL) async -> NSImage? {
+        let side = CGSize(width: Tokens.Size.fileThumbWidth, height: Tokens.Size.filePaperHeight)
+        let request = QLThumbnailGenerator.Request(fileAt: url, size: side, scale: NSScreen.main?.backingScaleFactor ?? 2,
+                                                   representationTypes: .thumbnail)
+        return try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).nsImage
+    }
+
     static func lines(_ url: URL) -> [String]? {
         if let text = try? String(contentsOf: url, encoding: .utf8) { return text.components(separatedBy: "\n") }
         guard type(url)?.conforms(to: .text) == true, let text = try? String(contentsOf: url, encoding: .windowsCP1252) else { return nil }
@@ -43,42 +55,135 @@ struct AssistantFiles: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.assistantSurface) private var surface
     let files: [AnswerFile]
+    var caption = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
-            Text(verbatim: appearance.count("shell.answerFile.ready", files.count))
-                .typeStyle(Tokens.TextStyle.caption)
-                .foregroundStyle(appearance.color(surface.ink.tertiary))
-            ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {
-                ForEach(files) { file in
-                    AnswerFileChip(file: file)
-                }
+        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
+            if caption {
+                Text(verbatim: appearance.count("shell.answerFile.ready", files.count))
+                    .typeStyle(Tokens.TextStyle.caption)
+                    .foregroundStyle(appearance.color(surface.ink.tertiary))
+            }
+            ForEach(files) { file in
+                AnswerFileTile(file: file, framed: caption)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-private struct AnswerFileChip: View {
+private struct AnswerFileTile: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.assistantSurface) private var surface
     @Environment(\.session) private var session
     let file: AnswerFile
+    let framed: Bool
     @State private var detail = ""
+    @State private var picture: NSImage?
 
     var body: some View {
-        AttachmentChip(name: file.name, size: detail, detail: appearance.string("shell.answerFile.open"), inverted: surface == .panel) {
-            Glyph.small(.doc)
+        HStack(alignment: .top, spacing: CGFloat(Tokens.Spacing.step12)) {
+            Button { session?.preview(file) } label: {
+                FilePaper(tag: AnswerFileFacts.tag(file.name), picture: picture)
+                    .frame(width: CGFloat(Tokens.Size.fileThumbWidth))
+            }
+            .buttonStyle(PressScaleButtonStyle(scale: Tokens.Scale.pressTile))
+            .pointerStyle(.link)
+            .help(appearance.text("shell.answerFile.preview"))
+            VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
+                Text(verbatim: file.name)
+                    .designText(surface.ink.primary, size: Tokens.TextSize.body, weight: .medium)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                if !detail.isEmpty {
+                    Text(verbatim: detail)
+                        .designText(surface.ink.tertiary, size: Tokens.TextSize.small)
+                        .lineLimit(1)
+                }
+                AnswerFileActions(file: file)
+                    .padding(.top, CGFloat(Tokens.Spacing.step4))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .contentShape(Capsule())
-        .onTapGesture { session?.preview(file) }
-        .pointerStyle(.link)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { session?.preview(file) }
+        .padding(framed ? CGFloat(Tokens.Spacing.step8) : 0)
+        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(framed ? appearance.color(surface.field) : Color.clear))
         .task(id: file.id) {
             guard let url = session?.answerURL(file) else { return }
             detail = AnswerFileFacts.detail(url, appearance: appearance)
+            picture = await AnswerFileFacts.picture(url)
         }
+    }
+}
+
+struct AnswerFileActions: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
+    @Environment(\.session) private var session
+    let file: AnswerFile
+    var symbols = false
+    @State private var saved = FileHandover.idle
+    @State private var filed = FileHandover.idle
+    @State private var mailed = FileHandover.idle
+
+    private var project: Bool { session?.answerProject != nil }
+
+    var body: some View {
+        if symbols {
+            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+                SymbolButton(help: help(saved, rest: "shell.answerFile.save", done: "shell.answerFile.saved"), glyph: saved == .done ? .tick : .save,
+                             action: save)
+                SymbolButton(help: projectHelp, glyph: filed == .done ? .tick : .folder, disabled: !project, action: place)
+                SymbolButton(help: help(mailed, rest: "shell.answerFile.toMail", done: "shell.answerFile.toMail"), glyph: .envelope, action: mail)
+            }
+        } else {
+            ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
+                TextButton(label: label(saved, rest: "shell.answerFile.save", done: "shell.answerFile.saved"), kind: surface.primary, size: .compact,
+                           plate: surface.primaryPlate, action: save) { Glyph.small(saved == .done ? .tick : .save) }
+                    .help(help(saved, rest: "shell.answerFile.save", done: "shell.answerFile.saved"))
+                TextButton(label: label(filed, rest: "shell.answerFile.toProject", done: "shell.answerFile.inProject"), kind: surface.button,
+                           size: .compact, disabled: !project, action: place) { Glyph.small(filed == .done ? .tick : .folder) }
+                    .help(projectHelp)
+                TextButton(label: label(mailed, rest: "shell.answerFile.toMail", done: "shell.answerFile.toMail"), kind: surface.button,
+                           size: .compact, action: mail) { Glyph.small(.envelope) }
+                    .help(help(mailed, rest: "shell.answerFile.toMail", done: "shell.answerFile.toMail"))
+            }
+        }
+    }
+
+    private var projectHelp: String {
+        project ? help(filed, rest: "shell.answerFile.toProject", done: "shell.answerFile.inProject") : appearance.string("shell.answerFile.noProject")
+    }
+
+    private func label(_ state: FileHandover, rest: String, done: String) -> Text {
+        switch state {
+        case .idle: appearance.text(rest)
+        case .done: appearance.text(done)
+        case .failed: appearance.text("shell.answerFile.failed")
+        }
+    }
+
+    private func help(_ state: FileHandover, rest: String, done: String) -> String {
+        switch state {
+        case .idle: appearance.string(rest)
+        case .done: appearance.string(done)
+        case .failed(let reason): reason
+        }
+    }
+
+    private func save() {
+        guard let session else { return }
+        let outcome = session.saveAnswer(file)
+        if outcome != .idle { saved = outcome }
+    }
+
+    private func place() {
+        guard let session else { return }
+        Task { filed = await session.fileAnswer(file) }
+    }
+
+    private func mail() {
+        guard let session else { return }
+        mailed = session.mailAnswer(file)
     }
 }
 
@@ -86,6 +191,7 @@ struct AnswerFileCard: View {
     @Environment(\.appearance) private var appearance
     let session: AppSession
     let file: AnswerFile
+    @State private var facts = ""
 
     private var line: String {
         guard let lines = file.lines else { return "" }
@@ -93,11 +199,17 @@ struct AnswerFileCard: View {
         return appearance.format("shell.answerFile.marked", String(lines.lowerBound), String(lines.upperBound))
     }
 
+    private var detail: String {
+        if facts.isEmpty || line.isEmpty { return facts.isEmpty ? line : facts }
+        return appearance.format("shell.answerFile.detail", facts, line)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             LaneHead(lane: .trailing, fold: LaneFold(desk: session.desk, lane: .trailing, name: file.name)) {
-                HeaderTitle(text: Text(verbatim: file.name), detail: line.isEmpty ? nil : Text(verbatim: line), help: Text(verbatim: file.name))
+                HeaderTitle(text: Text(verbatim: file.name), detail: detail.isEmpty ? nil : Text(verbatim: detail), help: Text(verbatim: file.name))
             } actions: {
+                AnswerFileActions(file: file, symbols: true)
                 TextButton(label: appearance.text(session.desk.spreading ? "shell.answerFile.small" : "shell.answerFile.large"), kind: .neutral,
                            size: .compact) {
                     session.desk.spreading ? session.desk.unspread() : session.desk.spread(.trailing)
@@ -121,6 +233,81 @@ struct AnswerFileCard: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .task(id: file.id) {
+            guard let url = session.answerURL(file) else { return }
+            facts = AnswerFileFacts.detail(url, appearance: appearance)
+        }
+    }
+}
+
+struct ConversationFileStrip: View {
+    @Environment(\.appearance) private var appearance
+    let session: AppSession
+
+    var body: some View {
+        let files = session.conversationFiles
+        let current = session.conversation.preview?.id
+        let index = files.firstIndex { $0.id == current }
+        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
+            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+                appearance.text("shell.answerFile.strip")
+                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: index.map { appearance.format("shell.answerFile.position", Format.number($0 + 1), Format.number(files.count)) }
+                    ?? Format.number(files.count))
+                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .monospacedDigit()
+                if files.count > 1 {
+                    SymbolButton(help: appearance.string("shell.answerFile.previous"), glyph: .previous, ringed: false, hover: .fill) {
+                        session.stepPreview(-1)
+                    }
+                    SymbolButton(help: appearance.string("shell.answerFile.next"), glyph: .next, ringed: false, hover: .fill) {
+                        session.stepPreview(1)
+                    }
+                }
+            }
+            .padding(.leading, CGFloat(Tokens.Spacing.step8))
+            .frame(height: Raster.row)
+            ScrollViewReader { reader in
+                ScrollView(.horizontal) {
+                    HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                        ForEach(files) { file in
+                            AnswerFileThumb(file: file, selected: file.id == current) { session.preview(file) }
+                                .id(file.id)
+                        }
+                    }
+                    .padding(CGFloat(Tokens.Spacing.step2))
+                }
+                .scrollIndicators(.never)
+                .onChange(of: current) { _, next in
+                    guard let next else { return }
+                    withAnimation(appearance.ease(Tokens.Duration.toggle)) { reader.scrollTo(next, anchor: .center) }
+                }
+            }
+        }
+        .padding([.horizontal, .bottom], CGFloat(Tokens.Spacing.step8))
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(appearance.color(\.line))
+                .frame(height: CGFloat(Tokens.Size.hairline))
+        }
+    }
+}
+
+private struct AnswerFileThumb: View {
+    @Environment(\.session) private var session
+    let file: AnswerFile
+    let selected: Bool
+    let action: () -> Void
+    @State private var picture: NSImage?
+
+    var body: some View {
+        FileThumb(name: file.name, tag: AnswerFileFacts.tag(file.name), picture: picture, size: .compact, selected: selected, action: action)
+            .task(id: file.id) {
+                guard let url = session?.answerURL(file) else { return }
+                picture = await AnswerFileFacts.picture(url)
+            }
     }
 }
 

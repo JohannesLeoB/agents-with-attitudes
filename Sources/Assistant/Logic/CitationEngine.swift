@@ -72,6 +72,13 @@ public enum CitationEngine {
         return found
     }
 
+    public static func located(_ blocks: [TurnBlock]) -> AnswerFile? {
+        blocks.reversed().lazy.compactMap { block -> AnswerFile? in
+            guard case .answerFile(let file) = block, file.consulted, file.lines != nil else { return nil }
+            return file
+        }.first
+    }
+
     public static func outputs(_ blocks: [TurnBlock]) -> [AnswerFile] {
         blocks.compactMap { block in
             guard case .answerFile(let file) = block, file.consulted == false else { return nil }

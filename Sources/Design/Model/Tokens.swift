@@ -224,6 +224,10 @@ public enum Tokens {
         public static let sourceMark = 18.0
         public static let wordInBlur = 3.0
         public static let wordInLift = 2.0
+        public static let fileThumbWidth = 84.0
+        public static let filePaperHeight = 56.0
+        public static let filePaperCompactHeight = 40.0
+        public static let fileTagHeight = 16.0
     }
     public enum Spacing {
         public static let step2 = 2.0

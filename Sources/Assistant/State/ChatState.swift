@@ -438,7 +438,9 @@ public final class ChatState {
         busy = false
         running = nil
         guard let last = chat.messages(for: scope).last else { return false }
-        return last.role == .assistant && last.status == .complete
+        let complete = last.role == .assistant && last.status == .complete
+        if complete, self.scope == scope, let turn = turns.last, let located = CitationEngine.located(turn.blocks) { preview = located }
+        return complete
     }
 
     static func settled(_ message: Message) -> Message {

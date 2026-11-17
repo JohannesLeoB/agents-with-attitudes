@@ -372,7 +372,9 @@ struct AssistantMessage: View {
     }
 
     private var blocks: some View {
-        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
+        let files = CitationEngine.outputs(turn.blocks)
+        return VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
+            if user && !files.isEmpty { AssistantFiles(files: files, caption: false) }
             ForEach(Array(StepEngine.pieces(turn.blocks).enumerated()), id: \.offset) { _, part in
                 switch part {
                 case .steps(let steps): AssistantSteps(steps: steps)
@@ -382,8 +384,7 @@ struct AssistantMessage: View {
             if turn.kind == .assistant && !sources.isEmpty {
                 AssistantCitations(sources: sources, open: $sourcesOpen, lit: $lit)
             }
-            let files = CitationEngine.outputs(turn.blocks)
-            if !files.isEmpty { AssistantFiles(files: files) }
+            if !user && !files.isEmpty { AssistantFiles(files: files) }
         }
         .padding(.vertical, user ? CGFloat(Tokens.Spacing.step8) : 0)
         .padding(.horizontal, CGFloat(Tokens.Spacing.step12))

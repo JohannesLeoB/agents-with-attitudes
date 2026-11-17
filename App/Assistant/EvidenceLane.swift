@@ -19,7 +19,7 @@ struct EvidenceLane: View {
         VStack(spacing: 0) {
             if let file = chat.preview {
                 AnswerFileCard(session: session, file: file)
-                    .id(file.id)
+                    .id(file)
             } else {
                 LaneHead(lane: .trailing, fold: LaneFold(desk: session.desk, lane: .trailing, name: appearance.string("app.assistant.lane.trailing"))) {
                     HeaderTitle(text: appearance.text("app.assistant.lane.trailing"))
@@ -31,6 +31,9 @@ struct EvidenceLane: View {
                 } overview: {
                     EmptyView()
                 }
+            }
+            if !session.conversationFiles.isEmpty {
+                ConversationFileStrip(session: session)
             }
         }
         .environment(\.assistantSurface, .lane)

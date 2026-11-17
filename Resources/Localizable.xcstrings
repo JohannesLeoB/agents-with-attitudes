@@ -40705,6 +40705,38 @@
         }
       }
     },
+    "shell.answerFile.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2}"
+          }
+        }
+      }
+    },
+    "shell.answerFile.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ging nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed"
+          }
+        }
+      }
+    },
     "shell.answerFile.image" : {
       "localizations" : {
         "de" : {
@@ -40717,6 +40749,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Image · {1}"
+          }
+        }
+      }
+    },
+    "shell.answerFile.inProject" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In project"
           }
         }
       }
@@ -40785,6 +40833,54 @@
         }
       }
     },
+    "shell.answerFile.next" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next file"
+          }
+        }
+      }
+    },
+    "shell.answerFile.noMailbox" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es ist kein Postfach eingerichtet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mailbox is set up."
+          }
+        }
+      }
+    },
+    "shell.answerFile.noProject" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Gespräch gehört zu keinem Projekt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This conversation belongs to no project."
+          }
+        }
+      }
+    },
     "shell.answerFile.open" : {
       "localizations" : {
         "de" : {
@@ -40813,6 +40909,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF · {1} pages"
+          }
+        }
+      }
+    },
+    "shell.answerFile.position" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} / {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} / {2}"
+          }
+        }
+      }
+    },
+    "shell.answerFile.preview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        }
+      }
+    },
+    "shell.answerFile.previous" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorige Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous file"
           }
         }
       }
@@ -40873,6 +41017,38 @@
         }
       }
     },
+    "shell.answerFile.save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "shell.answerFile.saved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        }
+      }
+    },
     "shell.answerFile.small" : {
       "localizations" : {
         "de" : {
@@ -40889,6 +41065,22 @@
         }
       }
     },
+    "shell.answerFile.strip" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien des Gesprächs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversation files"
+          }
+        }
+      }
+    },
     "shell.answerFile.text" : {
       "localizations" : {
         "de" : {
@@ -40901,6 +41093,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Text · {1} lines"
+          }
+        }
+      }
+    },
+    "shell.answerFile.toMail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Mail"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To mail"
+          }
+        }
+      }
+    },
+    "shell.answerFile.toProject" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To project"
           }
         }
       }

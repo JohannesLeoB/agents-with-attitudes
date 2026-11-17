@@ -9,15 +9,18 @@ public struct RailMark: Identifiable {
     let selected: Bool
     let dot: Bool
     let accent: Bool
+    let count: String?
     let action: () -> Void
 
-    public init(id: String, face: MarkFace, help: Text, selected: Bool, dot: Bool = false, accent: Bool = false, action: @escaping () -> Void) {
+    public init(id: String, face: MarkFace, help: Text, selected: Bool, dot: Bool = false, accent: Bool = false, count: String? = nil,
+                action: @escaping () -> Void) {
         self.id = id
         self.face = face
         self.help = help
         self.selected = selected
         self.dot = dot
         self.accent = accent
+        self.count = count
         self.action = action
     }
 }
@@ -50,14 +53,19 @@ private struct RailButton: View {
     var body: some View {
         let lit = mark.accent || mark.selected
         Button(action: mark.action) {
-            Mark(mark.face, fill: lit ? .filled : .rest, tone: \.inkSecondary)
-                .overlay(alignment: .topTrailing) {
-                    if mark.dot { AlertDot(tone: \.ink, backdrop: \.lane) }
+            VStack(spacing: 0) {
+                Mark(mark.face, fill: lit ? .filled : .rest, tone: \.inkSecondary)
+                    .overlay(alignment: .topTrailing) {
+                        if mark.dot { AlertDot(tone: \.ink, backdrop: \.lane) }
+                    }
+                    .frame(height: Raster.row)
+                if let count = mark.count {
+                    Counter(value: count, tone: \.inkSecondary)
                 }
-                .contentShape(Circle())
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .frame(height: Raster.row)
         .help(mark.help)
         .accessibilityLabel(mark.help)
         .accessibilityAddTraits(mark.selected ? .isSelected : [])

@@ -53,4 +53,15 @@ public enum EvidenceEngine {
         if plan.isEmpty == false { add(.plan, at: turns.count) { $0.steps = plan } }
         return Evidence.Kind.allCases.compactMap { found[$0] }.sorted { (latest[$0.kind] ?? 0) < (latest[$1.kind] ?? 0) }
     }
+
+    public static func files(_ turns: [ChatTurn]) -> [AnswerFile] {
+        var found: [AnswerFile] = []
+        for turn in turns {
+            for block in turn.blocks {
+                guard case .answerFile(let file) = block, found.contains(where: { $0.id == file.id }) == false else { continue }
+                found.append(file)
+            }
+        }
+        return found
+    }
 }

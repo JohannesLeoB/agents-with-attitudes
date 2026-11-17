@@ -225,6 +225,10 @@
     --size-sourceMark: 18px;
     --size-wordInBlur: 3px;
     --size-wordInLift: 2px;
+    --size-fileThumbWidth: 84px;
+    --size-filePaperHeight: 56px;
+    --size-filePaperCompactHeight: 40px;
+    --size-fileTagHeight: 16px;
     --radius-lane: 20px;
     --radius-blob: 20px;
     --radius-contextMenu: 16px;

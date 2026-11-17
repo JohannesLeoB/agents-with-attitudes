@@ -2376,6 +2376,62 @@
   "shell.assistantSources.hide": {
    "de": "Quellen ausblenden",
    "en": "Hide sources"
+  },
+  "shell.answerFile.preview": {
+   "de": "Vorschau",
+   "en": "Preview"
+  },
+  "shell.answerFile.save": {
+   "de": "Sichern",
+   "en": "Save"
+  },
+  "shell.answerFile.saved": {
+   "de": "Gesichert",
+   "en": "Saved"
+  },
+  "shell.answerFile.toProject": {
+   "de": "In Projekt",
+   "en": "To project"
+  },
+  "shell.answerFile.inProject": {
+   "de": "Im Projekt",
+   "en": "In project"
+  },
+  "shell.answerFile.toMail": {
+   "de": "In Mail",
+   "en": "To mail"
+  },
+  "shell.answerFile.failed": {
+   "de": "Ging nicht",
+   "en": "Failed"
+  },
+  "shell.answerFile.noProject": {
+   "de": "Das Gespräch gehört zu keinem Projekt.",
+   "en": "This conversation belongs to no project."
+  },
+  "shell.answerFile.noMailbox": {
+   "de": "Es ist kein Postfach eingerichtet.",
+   "en": "No mailbox is set up."
+  },
+  "shell.answerFile.strip": {
+   "de": "Dateien des Gesprächs",
+   "en": "Conversation files"
+  },
+  "shell.answerFile.position": {
+   "de": "{1} / {2}",
+   "en": "{1} / {2}"
+  },
+  "shell.answerFile.previous": {
+   "de": "Vorige Datei",
+   "en": "Previous file"
+  },
+  "shell.answerFile.next": {
+   "de": "Nächste Datei",
+   "en": "Next file"
+  },
+  "shell.answerFile.detail": {
+   "de": "{1} · {2}",
+   "en": "{1} · {2}"
   }
  }
 }

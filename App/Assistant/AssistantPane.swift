@@ -76,7 +76,12 @@ struct AssistantRail: View {
                 }
             } + [fresh]
         case .trailing:
-            return EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? []).reversed().map { evidence in
+            let files = session.conversationFiles
+            let filed = files.isEmpty ? [] : [RailMark(id: "files", face: .icon(.doc), help: appearance.text("shell.answerFile.strip"),
+                                                       selected: chat.preview != nil, count: Format.number(files.count)) {
+                session.openConversationFiles()
+            }]
+            return filed + EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? []).reversed().filter { $0.kind != .files }.map { evidence in
                 RailMark(id: evidence.id, face: .icon(EvidenceLane.glyph(evidence.kind)), help: appearance.text(EvidenceLane.titleKey(evidence.kind)),
                          selected: false) { session.desk.unfold(.trailing) }
             }
