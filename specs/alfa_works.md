@@ -21,11 +21,11 @@ Jeder Preis kommt aus seiner Quelle: Stashes, Preise von Tischlern und anderen G
 ## Woher die Angaben kommen
 
 - Phase, Art, Kontakte und ähnliche Angaben sind Parameter. Sie kommen aus einer Quelle: einem Team-Bereich mit Kalender, einem eigenen Tracker zu Projekten, einem Stash oder einem Werkzeug wie ClickUp, Asana, Slack oder Google Kontakte.
-- Ein Warenkorb ist nichts weiter als eine gehashte Zusammenschlüsselung außen liegender Einträge und Dateien: ein zeitweiliger Zusammenhang, kein eigener Datenbestand. In alfa_os ist er nur ein Knoten mit eigener Kennung, siehe [umbau.md](umbau.md).
+- Ein Warenkorb ist eine Liste von Verweisen auf Einträge und Dateien, die anderswo liegen: ein zeitweiliger Zusammenhang mit eigener Kennung, ohne eigenen Datenbestand ([umbau.md](umbau.md)).
 
 ## Aus einer Mail
 
-Leads, Anfragen und Projekte können aus einer Mail entstehen; wie, steht in [alfa_mails.md](alfa_mails.md).
+Leads und Projekte können aus einer Mail entstehen; wie, steht in [alfa_mails.md](alfa_mails.md).
 
 ## Ordner-Stecker
 
@@ -54,4 +54,4 @@ Leads, Anfragen und Projekte können aus einer Mail entstehen; wie, steht in [al
 - Anlegen eines Kontakts aus Projekte wartet auf einen Kontakt-Stecker, der schreiben kann.
 - Werte der freien Formularfelder lassen sich noch nicht in der Akte eintragen; heute kommen sie nur aus der Datei für Angaben.
 - Phase und Art aus anderen Quellen (Tracker, ClickUp, Stash) braucht Stecker, die Angaben liefern; welcher führt, wenn zwei liefern.
-- Zwei Wurzeln für Projekte: der Ordner-Stecker liest einen lokalen Ordner, Mail und Assistent arbeiten mit der Drive-Wurzel unter Einstellungen › Ordner. Welche führt und ob die andere ihr folgt.
+- Zwei Wurzeln für Projekte: der Ordner-Stecker liest einen lokalen Ordner, Mail und Assistent arbeiten mit der Drive-Wurzel (Einstellungen › Dateiordner, „Projekte in Google Drive“). Welche führt und ob die andere ihr folgt.

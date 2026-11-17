@@ -1,6 +1,6 @@
 # alfa_alcatraz
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Stand im Glossar: Schlüsselbund läuft, Karte und Lizenz Idee.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut ist der Bereich der App im Schlüsselbund. Die Karte „alfa_alcatraz“ und die Lizenz fehlen noch.
 
 ## Ziel
 
