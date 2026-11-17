@@ -47,30 +47,121 @@ extension LaneHead {
 }
 
 public struct HeadSlots<Title: View, Actions: View>: View {
+    @Environment(\.appearance) private var appearance
     let search: HeadSearch?
     let filter: HeadTool?
     let view: HeadTool?
     let fold: LaneFold?
     let title: Title
     let actions: Actions
+    @State private var room: Double?
+    @State private var titleWidth: Double?
+    @State private var actionsWidth = 0.0
+    @State private var foldWidth = 0.0
+    @State private var toolWidths: [HeadSlot: Double] = [:]
+    @State private var moreAnchor = AnchorBox()
+
+    init(search: HeadSearch?, filter: HeadTool?, view: HeadTool?, fold: LaneFold?, title: Title, actions: Actions) {
+        self.search = search
+        self.filter = filter
+        self.view = view
+        self.fold = fold
+        self.title = title
+        self.actions = actions
+    }
 
     public var body: some View {
-        if let search, search.active {
-            LaneSearch(search: search)
-        } else {
-            title
-        }
-        HeadTools { actions }
-        Spacer(minLength: 0)
-        HeadTools {
-            if let search {
-                HeadToolButton(tool: HeadTool(help: search.active ? search.closeHelp : search.openHelp, glyph: .search, selected: search.active,
-                                              action: search.toggle))
+        let tools = self.tools
+        let plan = plan(tools)
+        let hidden = plan.overflow.compactMap { slot in tools.first { $0.slot == slot.action } }
+        HStack(spacing: Raster.gap) {
+            if let search, search.active {
+                LaneSearch(search: search)
+            } else {
+                title
             }
-            if let filter { HeadToolButton(tool: filter) }
-            if let view { HeadToolButton(tool: view) }
-            if let fold { LaneTools(desk: fold.desk, lane: fold.lane, name: fold.name, grows: fold.grows) }
+            HeadTools { actions }
+                .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { actionsWidth = $0 }
+            Spacer(minLength: 0)
+            HeadTools {
+                ForEach(plan.main.compactMap { slot in tools.first { $0.slot == slot.action } }, id: \.slot) { tool in
+                    HeadToolButton(tool: tool.tool)
+                        .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { toolWidths[tool.slot] = $0 }
+                }
+                if !hidden.isEmpty { more(hidden) }
+                if let fold {
+                    LaneTools(desk: fold.desk, lane: fold.lane, name: fold.name, grows: fold.grows)
+                        .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { foldWidth = $0 }
+                }
+            }
         }
+        .onPreferenceChange(HeadTitleWidth.self) { [titleWidth = $titleWidth] value in titleWidth.wrappedValue = value }
+        .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { room = $0 }
+    }
+
+    private var tools: [HeadSlotTool] {
+        var result: [HeadSlotTool] = []
+        if let search {
+            result.append(HeadSlotTool(slot: .search, tool: HeadTool(help: search.active ? search.closeHelp : search.openHelp, glyph: .search,
+                                                                     selected: search.active, action: search.toggle)))
+        }
+        if let filter { result.append(HeadSlotTool(slot: .filter, tool: filter)) }
+        if let view { result.append(HeadSlotTool(slot: .view, tool: view)) }
+        return result
+    }
+
+    private func plan(_ tools: [HeadSlotTool]) -> CommandPlan<HeadSlot> {
+        let slots = tools.map { tool in
+            CommandSlot(id: tool.slot.rawValue, action: tool.slot, priority: tool.slot.priority,
+                        cost: toolWidths[tool.slot] ?? ShellValues.commandIconCost)
+        }
+        let gap = Tokens.Size.headGap
+        let need = ((search?.active ?? false) ? nil : titleWidth) ?? Tokens.Size.headTitleMinWidth
+        let width = room.map { $0 - need - actionsWidth - (foldWidth > 0 ? foldWidth + gap : 0) - 3 * gap } ?? .infinity
+        return CommandBarEngine.plan(main: slots, tail: [], fan: [], fold: [], staticMore: false, width: width)
+    }
+
+    private func more(_ hidden: [HeadSlotTool]) -> some View {
+        let check = appearance.text("lane.check")
+        return SymbolButton(help: appearance.string("lane.more"), glyph: .more) {
+            moreAnchor.showMenu(hidden.map { tool in
+                .row(MenuItem(id: "head." + tool.slot.rawValue, label: Text(verbatim: tool.tool.help), check: tool.tool.selected ? check : nil,
+                              action: tool.tool.action))
+            })
+        }
+        .background {
+            AnchorMarker(box: moreAnchor)
+            ForEach(hidden.filter { $0.tool.anchor != nil }, id: \.slot) { tool in
+                if let anchor = tool.tool.anchor { AnchorMarker(box: anchor) }
+            }
+        }
+    }
+}
+
+enum HeadSlot: String, Equatable, Sendable {
+    case search
+    case filter
+    case view
+
+    var priority: Int {
+        switch self {
+        case .search: 0
+        case .filter: 1
+        case .view: 2
+        }
+    }
+}
+
+struct HeadSlotTool {
+    let slot: HeadSlot
+    let tool: HeadTool
+}
+
+struct HeadTitleWidth: PreferenceKey {
+    static let defaultValue: Double? = nil
+
+    static func reduce(value: inout Double?, nextValue: () -> Double?) {
+        value = nextValue() ?? value
     }
 }
 
@@ -218,6 +309,7 @@ public struct HeaderTitle: View {
     @State private var hovering = false
     @State private var open = false
     @State private var anchor = AnchorBox()
+    @State private var natural: Double?
 
     public init(text: Text, count: String? = nil, help: Text? = nil, menuTitle: Text? = nil, menu: (() -> [MenuEntry])? = nil) {
         self.text = text
@@ -244,7 +336,21 @@ public struct HeaderTitle: View {
         }
         .help(help ?? text)
         .layoutPriority(1)
+        .background(alignment: .leading) { probe }
+        .preference(key: HeadTitleWidth.self, value: natural)
         .animation(appearance.ease(Tokens.Duration.hover), value: hovering || open)
+    }
+
+    private var probe: some View {
+        HStack(spacing: Raster.gap) {
+            text.designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
+            if let count { Counter(value: count) }
+        }
+        .fixedSize()
+        .hidden()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { natural = $0 }
     }
 
     private var label: some View {

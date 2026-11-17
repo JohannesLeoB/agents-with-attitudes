@@ -30,8 +30,7 @@ struct OverviewView: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: Raster.listInset) {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.settingsTileMinWidth)), spacing: Raster.listInset)],
-                              spacing: Raster.listInset) {
+                    ChipWrapLayout(gap: Raster.listInset) {
                         stat("Positionen", items.count, "doc")
                         stat("Container", containerCount, "shippingbox")
                         stat("Beziehungen", relationCount, "link")
@@ -67,16 +66,8 @@ struct OverviewView: View {
     }
 
     private func stat(_ title: String, _ value: Int, _ symbol: String) -> some View {
-        HStack(spacing: Raster.markGap) {
-            Mark(tone: \.inkTertiary) { Glyph(path: StashGlyph.path(symbol) ?? Icon.doc.path) }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: Format.number(value)).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).monospacedDigit()
-                Text(verbatim: title).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
-            }
-            Spacer(minLength: 0)
+        StatTile(value: Text(verbatim: Format.number(value)), label: Text(verbatim: title)) {
+            Glyph(path: StashGlyph.path(symbol) ?? Icon.doc.path)
         }
-        .padding(.horizontal, Raster.rowInset)
-        .frame(height: Raster.head)
-        .background(appearance.color(\.well), in: RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous))
     }
 }

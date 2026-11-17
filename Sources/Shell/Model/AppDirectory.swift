@@ -236,4 +236,5 @@ public struct IconPath: Equatable, Sendable {
 public enum MarkFace: Equatable, Sendable {
     case text(String)
     case icon(Icon)
+    case path(IconPath)
 }

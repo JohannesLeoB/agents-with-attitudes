@@ -58,6 +58,7 @@ public enum Tokens {
         public static let composeColumnMinWidth = 96.0
         public static let settingsTileHeight = 112.0
         public static let settingsTileMinWidth = 112.0
+        public static let headTitleMinWidth = 120.0
         public static let toggleKnobOffsetOn = 14.0
         public static let toggleKnobOffsetOff = 2.0
         public static let selectionRingWidth = 2.0
