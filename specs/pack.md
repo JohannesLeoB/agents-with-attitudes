@@ -12,12 +12,12 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - `pack.json` ist für die App: Name, Version, Anzeige, Felder, Rollen, Regeln für „Prüfen“, gebrauchte Fähigkeiten, für welche Bauart, Auftrag, Vehikel.
 - `wissen.md` ist für den Assistenten: Ablauf, Ton, Beispiele, Grenzen, in Sätzen.
 - Installiert liegt ein Pack in Application Support unter `alfa_os/packs/<pack>/` (im Probe-Bau `alfa_os Probe/packs/`). Die App liest diese Ordner nur, sie schreibt nie hinein. Es reist in Kassetten mit ([kassette.md](kassette.md)).
-- Kennung eines Packs ist `name` aus `pack.json`, sonst der Ordnername. Angezeigt wird `anzeige`.
+- Kennung eines Packs ist `name` aus `pack.json`, sonst der Ordnername; dieselbe Kennung trägt das Quellprofil des Packs. Angezeigt wird `anzeige`.
 - Ein Pack wird je Datensatz eingeschaltet. Die Liste steht am Datensatz im Feld `packs` der Datei `datasets.json`; fehlt das Feld, ist kein Pack an. Der erste Datensatz behält seine Packs wie jedes andere Feld.
-- Liest ein Import eine Quelle, deren Zuordnung ein installiertes Pack nennt, wird dieses Pack im neuen Datensatz eingeschaltet, und die Meldung sagt es. Ein Beipackzettel ohne installiertes Pack schaltet nichts ein.
+- Liest ein Import eine Quelle, deren Zuordnung ein installiertes Pack nennt (Groß- und Kleinschreibung egal), wird dieses Pack im neuen Datensatz eingeschaltet, und die Meldung sagt es. Ein Pack, das während des Laufs dazukam, zählt dabei schon. Ein Beipackzettel ohne installiertes Pack schaltet nichts ein.
 - Wissen ist nur aktiv, wenn das Pack im Datensatz aktiv ist.
 - Felder eines Packs erscheinen nur in Datensätzen mit diesem Pack.
-- Drei Klassen werden nie vermischt. Daten: Aussagen über Teile, sie gehören in den Datensatz und die Kassette. Pack: Regeln, die für jedes Werkzeug gelten. Vehikel: wie sich ein bestimmtes Werkzeug verhalten hat (etwa dass eine Umgebung zwischen Antworten geleert wird); das steht im Pack unter `vehikel/<werkzeug>/` und ist austauschbar.
+- Drei Klassen werden nie vermischt. Daten: Aussagen über Teile, sie gehören in den Datensatz und die Kassette. Pack: Regeln, die für jedes Werkzeug gelten. Vehikel: wie sich ein bestimmtes Werkzeug verhalten hat (etwa dass eine Umgebung zwischen Antworten geleert wird); das steht im Pack als Datei, die `pack.json` unter `vehikel` je Werkzeug nennt (etwa `vehikel/<werkzeug>.md`), und ist austauschbar.
 - Aus einem Vehikel gehen nur Anforderungen an die Umgebung ins Pack über (etwa: Ausschnitte nach jedem Durchgang dauerhaft speichern, mit Herkunfts-Foto und Schnittrahmen), nie die Eigenheiten des Werkzeugs.
 - Ein Vehikel ist zugleich der Handschlag mit einem Werkzeug: was es kann, in welchen Schritten, mit welchen Grenzen. Die Anleitung an ein Werkzeug setzt sich aus dem Pack (was gilt) und dem Vehikel dieses Werkzeugs (wie es dort geht) zusammen. Für ein neues Werkzeug kommt ein neues Vehikel dazu, das Pack bleibt.
 - Was ein Export verloren hat, ist ein Vehikel-Befund, kein Datenfehler; im Datensatz ist es eine offene Lücke.
@@ -26,7 +26,9 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 
 - Regeln mit `"fuer": "Prüfen"` stehen in `pack.json` als Ausdruck unter `wenn` und als Satz unter `text`.
 - Ein Ausdruck kennt `==`, `!=`, `<`, `<=`, `>`, `>=`, `and`, `or`, Klammern, `beginnt(x, s)`, `enthält(x, s)` und `x nicht_in [..]`, über Namen der Angaben in Kleinbuchstaben (etwa `menge_gesichert`, `konfidenz`, `bild`, `bild_vorhanden`, `spannung`, `elektrische`, `einheit`, `gruppe`, `ort`, `titel`). Ein anderer Name meint ein weiteres Feld gleichen Namens, sonst leer.
-- `bild_vorhanden` heißt: Der Eintrag hat eine Bilddatei. Eine genannte, aber nicht gelieferte Datei bleibt als weiteres Feld stehen und zählt als `bild`.
+- Steht auf einer Seite eine Zahl, vergleichen `==`, `!=` und `nicht_in` als Zahl: „2,0“ und „5 V“ gleichen 2 und 5.
+- Jede Regel hat eine eigene Kennung (`id`, sonst ihre Stelle). Kommt eine Kennung doppelt vor, bekommt die spätere ein „-2“ angehängt.
+- `bild_vorhanden` heißt: Der Eintrag hat eine Bilddatei. Eine genannte, aber nicht gelieferte Datei bleibt als weiteres Feld stehen und zählt als `bild`; gelesen wird die Bildspalte aus der Zuordnung des Datensatzes, ohne Zuordnung die des Packs.
 - Ausdrücke werden gelesen und ausgewertet, nie ausgeführt. Eine Regel, die die App nicht lesen kann, wird beim Pack als „nicht lesbar“ genannt und nie ausgewertet.
 - In einem Datensatz mit eingeschaltetem Pack erscheint links die Gruppe „Prüfen“ mit jeder Regel, die mindestens einen Eintrag trifft; ein Klick filtert die Liste.
 - Regeln urteilen nie über die Herkunft einer Angabe ([herkunft.md](herkunft.md)).
@@ -63,9 +65,9 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - Der Nutzer holt sie sich beim Assistenten in der App: Er fragt danach, der Assistent gibt ihm den Text als fertigen Prompt zum Kopieren. Damit gibt der Nutzer sie selbst frei, indem er sie weitergibt.
 - Jede ausgegebene Anleitung bekommt eine Auftragskennung `A-JJJJMMTT-XXXX`. Die App setzt einen Block „Auftragskennung (von alfa_os)“ mit Auftrag, Pack, Version, Format des Beipackzettels, Ziel-Datensatz und Werkzeug hinter die erste Trennlinie `---` der Anleitung, sonst an den Anfang.
 - In der Anleitung füllt die App `{{auftrag}}`, `{{pack}}`, `{{version}}`, `{{beipackzettel_format}}`, `{{ziel_datensatz}}`, `{{werkzeug}}` und Listenzeilen der Form „- ziel_datensatz: <…>“. Sie setzt nur Werte ein, die sie kennt; sonst bleibt die Zeile, wie sie ist.
-- Wird ein Werkzeug genannt, hängt die App dessen Vehikel unter „Werkzeug: <name>“ an. Ohne Nennung kommt kein Vehikel dazu.
-- Der Auftrag wird im Bereichsordner unter `Auftraege/<A-…>.json` festgehalten, einmal je Ausgabe, nie überschrieben. Damit lässt sich eine gelieferte Kassette später mit ihrem Auftrag vergleichen.
-- Dateien eines Packs werden nur innerhalb seines Ordners gelesen.
+- Wird ein Werkzeug genannt, hängt die App dessen Vehikel unter „Werkzeug: <name>“ an. Ohne Nennung kommt kein Vehikel dazu. Ein Werkzeug, dessen Vehikel-Datei die App nicht lesen kann, gilt als nicht vorhanden und wird nicht angeboten.
+- Der Auftrag wird im Bereichsordner unter `Auftraege/<A-…>.json` festgehalten, einmal je Ausgabe, nie überschrieben. Damit lässt sich eine gelieferte Kassette später mit ihrem Auftrag vergleichen. Lässt er sich nicht festhalten, gibt die App keine Anleitung aus und sagt es.
+- Dateien eines Packs werden nur innerhalb seines Ordners gelesen; auch ein Verweis (Symlink) führt nicht hinaus.
 
 ## Offen
 

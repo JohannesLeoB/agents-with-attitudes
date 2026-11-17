@@ -26,7 +26,7 @@ enum PackHandoutEngine {
 
     static func fill(_ base: String, order: PackOrder) -> String {
         var text = base
-        for (key, value) in order.values {
+        for (key, value) in order.values where !value.isEmpty {
             text = text.replacingOccurrences(of: "{{" + key + "}}", with: value)
         }
         let known = Dictionary(order.values.filter { !$0.value.isEmpty }.map { ($0.key, $0.value) }, uniquingKeysWith: { first, _ in first })

@@ -3894,6 +3894,22 @@
         }
       }
     },
+    "assistant.pack.handout.unrecorded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anleitung „{1}“ wurde nicht ausgegeben: Der Auftrag ließ sich im Bereichsordner nicht festhalten, ohne ihn gäbe es keine gültige Auftragskennung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The instruction “{1}” was not issued: the order could not be recorded in the area folder, and without it there is no valid order ID."
+          }
+        }
+      }
+    },
     "assistant.pack.handout.vehicles" : {
       "localizations" : {
         "de" : {

@@ -36,6 +36,8 @@ public struct PackHandoutTool: ToolPort {
             return ToolResult(.make("assistant.pack.handout.unknownPack", asked, Self.list(installed)))
         case .unknownVehicle(let asked, let vehicles):
             return ToolResult(.make("assistant.pack.handout.unknownVehicle", asked, Self.list(vehicles)))
+        case .unrecorded(let title):
+            return .failure("assistant.pack.handout.unrecorded", title)
         }
     }
 

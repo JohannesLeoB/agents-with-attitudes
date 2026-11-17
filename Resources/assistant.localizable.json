@@ -1393,6 +1393,10 @@
    "de": "Das Pack „{1}“ bringt keinen Anleitungstext mit.",
    "en": "The pack “{1}” has no instruction text."
   },
+  "assistant.pack.handout.unrecorded": {
+   "de": "Die Anleitung „{1}“ wurde nicht ausgegeben: Der Auftrag ließ sich im Bereichsordner nicht festhalten, ohne ihn gäbe es keine gültige Auftragskennung.",
+   "en": "The instruction “{1}” was not issued: the order could not be recorded in the area folder, and without it there is no valid order ID."
+  },
   "assistant.pack.handout.noPack": {
    "de": "Im offenen Datensatz ist kein Pack aktiv. Installierte Packs: {1}. Frag, welches gemeint ist.",
    "en": "No pack is active in the open dataset. Installed packs: {1}. Ask which one is meant."
