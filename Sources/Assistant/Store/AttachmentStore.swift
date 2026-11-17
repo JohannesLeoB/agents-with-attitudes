@@ -68,7 +68,7 @@ public struct AttachmentStore: AttachmentPort {
             }
         }
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-        let ext = mime == file.mimeType ? (file.filename as NSString).pathExtension : "jpg"
+        let ext = kind == .link ? "" : mime == file.mimeType ? (file.filename as NSString).pathExtension : "jpg"
         let name = ext.isEmpty ? digest : digest + "." + ext
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent(name)
