@@ -78,7 +78,7 @@ extension PartsSheet {
             settingsScene("Firma", .trailing, .company, SettingsSection.companyData.rawValue),
             settingsScene("Bereiche", .trailing, .areas, nil),
             settingsScene("Mailkonten", .trailing, .connections, "service.mailaccounts"),
-            settingsScene("Claude", .trailing, .connections, ClaudeCredential.provider),
+            settingsScene("Claude", .trailing, .connections, SettingsEntry.service(ClaudeCredential.provider).id),
             settingsScene("Postfaecher", .trailing, .mail, SettingsSection.allMailboxes.rawValue),
             settingsScene("Ordner", .trailing, .projects, SettingsSection.projectFolder.rawValue),
         ]
@@ -95,8 +95,8 @@ extension PartsSheet {
     private func settingsScene(_ name: String, _ lane: LaneKind, _ group: SettingsGroup, _ card: String?) -> Scene {
         Scene(area: Self.settingsArea, view: name, lane: lane, prepare: { world in
             guard let context = world.settingsContext else { return }
-            let first = context.entryIDs(context.readings).first
-            context.state.select(group, showing: card ?? (group == .connections ? first : group.sections.first?.rawValue))
+            let first = context.entryIDs(of: group, context.readings).first
+            context.state.select(group, showing: card ?? ([.connections, .areas].contains(group) ? first : group.sections.first?.rawValue))
         }) { world in
             world.settingsContext.map { context in
                 AnyView(SettingsLane(context: context, lane: lane)
