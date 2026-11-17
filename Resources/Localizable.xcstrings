@@ -16121,6 +16121,22 @@
         }
       }
     },
+    "lane.check" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓"
+          }
+        }
+      }
+    },
     "lane.fold.named" : {
       "localizations" : {
         "de" : {
@@ -16200,6 +16216,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} pt"
+          }
+        }
+      }
+    },
+    "lane.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
           }
         }
       }
@@ -31421,6 +31453,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check All Mailboxes"
+          }
+        }
+      }
+    },
+    "shell.menu.goTo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehe zu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go"
           }
         }
       }

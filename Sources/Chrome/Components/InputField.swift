@@ -194,7 +194,7 @@ public struct FieldRow<Trailing: View>: View {
                     trailing
                 }
             } else {
-                FieldRowLayout(gap: CGFloat(Tokens.Spacing.step12), minimum: CGFloat(Tokens.Size.fieldLabelMinWidth)) {
+                FieldRowLayout(gap: CGFloat(Tokens.Spacing.step12), rise: CGFloat(Tokens.Spacing.step4), minimum: CGFloat(Tokens.Size.fieldLabelMinWidth)) {
                     VStack(alignment: .leading, spacing: 0) {
                         label
                             .lineLimit(1)
@@ -230,19 +230,27 @@ public struct FieldRow<Trailing: View>: View {
 
 struct FieldRowLayout: Layout {
     let gap: CGFloat
+    let rise: CGFloat
     let minimum: CGFloat
 
     private struct Plan {
         let trailing: CGFloat
         let label: CGFloat
+        let stacked: Bool
     }
 
     private func plan(_ width: CGFloat, _ subviews: Subviews) -> Plan {
         let ideal = subviews[1].sizeThatFits(.unspecified).width
         let least = subviews[1].sizeThatFits(ProposedViewSize(width: 0, height: nil)).width
+        if subviews[0].sizeThatFits(.unspecified).width == 0 {
+            return Plan(trailing: min(ideal, max(least, width)), label: 0, stacked: false)
+        }
+        if least > width - gap - minimum {
+            return Plan(trailing: min(ideal, max(least, width)), label: width, stacked: true)
+        }
         let share = CGFloat(Tokens.Ratio.fieldValueMax) * width
         let trailing = min(ideal, max(least, min(share, width - gap - minimum)))
-        return Plan(trailing: trailing, label: max(0, width - gap - trailing))
+        return Plan(trailing: trailing, label: max(0, width - gap - trailing), stacked: false)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -251,7 +259,8 @@ struct FieldRowLayout: Layout {
         let plan = plan(width, subviews)
         let label = subviews[0].sizeThatFits(ProposedViewSize(width: plan.label, height: nil))
         let trailing = subviews[1].sizeThatFits(ProposedViewSize(width: plan.trailing, height: nil))
-        return CGSize(width: width, height: max(label.height, trailing.height))
+        let height = plan.stacked ? label.height + rise + trailing.height : max(label.height, trailing.height)
+        return CGSize(width: width, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -259,6 +268,13 @@ struct FieldRowLayout: Layout {
         let plan = plan(bounds.width, subviews)
         let label = subviews[0].sizeThatFits(ProposedViewSize(width: plan.label, height: nil))
         let trailing = subviews[1].sizeThatFits(ProposedViewSize(width: plan.trailing, height: nil))
+        if plan.stacked {
+            subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading,
+                              proposal: ProposedViewSize(width: plan.label, height: label.height))
+            subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.maxY), anchor: .bottomTrailing,
+                              proposal: ProposedViewSize(width: plan.trailing, height: trailing.height))
+            return
+        }
         subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
                           proposal: ProposedViewSize(width: plan.label, height: label.height))
         subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing,

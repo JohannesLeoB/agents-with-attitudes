@@ -133,14 +133,34 @@ struct Blob: View {
         .blobPress(desk: desk, held: $held, stretch: $stretch, squeezed: $squeezed, pressing: $pressing, tap: tap)
         .pointerStyle(held != nil ? .grabActive : open ? .default : .grabIdle)
         .onKeyPress(keys: [.return, .space]) { _ in
-            tap(count: 1)
+            if desk.menuOpen, desk.hot >= 0 {
+                desk.chooseHot(menuEntries)
+            } else {
+                tap(count: 1)
+            }
             return .handled
         }
+        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+            let entries = menuEntries
+            guard desk.menuOpen, !entries.isEmpty else { return .ignored }
+            desk.moveHot(down: press.key == .downArrow, count: entries.count)
+            return .handled
+        }
+        .onKeyPress(.escape) {
+            guard desk.mode != nil else { return .ignored }
+            desk.close()
+            return .handled
+        }
+        .onChange(of: desk.menuOpen) { _, now in if now { faceFocused = true } }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: desk.current?.label(appearance.string) ?? ""))
         .accessibilityAction { tap(count: 1) }
         .accessibilityAction(named: appearance.text("shell.blobFace.assistant")) { tap(count: 2) }
+    }
+
+    private var menuEntries: [AppEntry] {
+        desk.menuLines(title: { appearance.string($0) }).compactMap(\.entry)
     }
 
     @ViewBuilder
@@ -350,25 +370,27 @@ struct BlobMenu: View {
     private func row(_ entry: AppEntry, hit: Int) -> some View {
         let current = entry.id == desk.currentID
         let count = session.panes[entry.id]?.badge ?? 0
-        return HStack(spacing: CGFloat(Tokens.Size.menuRowGap)) {
-            Text(verbatim: entry.label(appearance.string))
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if count > 0 {
-                Counter(value: Format.number(count), tone: \.onInverseSecondary)
+        return Button { desk.select(entry.id) } label: {
+            HStack(spacing: CGFloat(Tokens.Size.menuRowGap)) {
+                Text(verbatim: entry.label(appearance.string))
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if count > 0 {
+                    Counter(value: Format.number(count), tone: \.onInverseSecondary)
+                }
             }
+            .font(.face(Tokens.TextSize.body, weight: current ? Tokens.Weight.semibold : Tokens.Weight.regular))
+            .padding(.horizontal, CGFloat(Tokens.Size.menuRowPadding))
+            .frame(height: CGFloat(Tokens.Size.menuRowHeight))
+            .background(
+                RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
+                    .fill(desk.hot == hit ? appearance.color(\.inverseHot) : Color.clear)
+            )
+            .contentShape(Rectangle())
         }
-        .font(.face(Tokens.TextSize.body, weight: current ? Tokens.Weight.semibold : Tokens.Weight.regular))
-        .padding(.horizontal, CGFloat(Tokens.Size.menuRowPadding))
-        .frame(height: CGFloat(Tokens.Size.menuRowHeight))
-        .background(
-            RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
-                .fill(desk.hot == hit ? appearance.color(\.inverseHot) : Color.clear)
-        )
-        .contentShape(Rectangle())
+        .buttonStyle(.plain)
         .onHover { inside in if inside { target(hit) } }
-        .onTapGesture { desk.select(entry.id) }
-        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(current ? .isSelected : [])
     }
 
     private func target(_ hit: Int) {

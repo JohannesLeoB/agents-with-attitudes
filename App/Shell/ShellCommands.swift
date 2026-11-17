@@ -19,7 +19,20 @@ struct ShellCommands: Commands {
         CommandGroup(replacing: .printItem) {
             item(titleKey: "shell.menu.snapshot", shortcut: KeyboardShortcut("p", modifiers: [.command, .option, .shift]), enabled: session != nil) { WindowSnapshot.save() }
         }
+        CommandMenu(LocalizedStringKey("shell.menu.goTo")) {
+            if let session {
+                ForEach(Array(session.desk.directory.apps.enumerated()), id: \.element.id) { index, entry in
+                    Button { session.desk.select(entry.id) } label: {
+                        entry.title.map { Text(verbatim: $0) } ?? Text(LocalizedStringKey(entry.titleKey))
+                    }
+                    .keyboardShortcut(Self.digits.indices.contains(index) ? KeyboardShortcut(KeyEquivalent(Self.digits[index]), modifiers: .command) : nil)
+                    .disabled(session.lock.phase.shut)
+                }
+            }
+        }
     }
+
+    private static let digits = Array("123456789")
 
     private func item(titleKey: String, shortcut: KeyboardShortcut?, enabled: Bool, action: @escaping () -> Void) -> some View {
         CommandItem(titleKey: titleKey, shortcut: shortcut, enabled: enabled && session?.lock.phase.shut != true, action: action)

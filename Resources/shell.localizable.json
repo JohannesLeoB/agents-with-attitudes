@@ -221,6 +221,10 @@
    "de": "Alle Postfächer abfragen",
    "en": "Check All Mailboxes"
   },
+  "shell.menu.goTo": {
+   "de": "Gehe zu",
+   "en": "Go"
+  },
   "shell.menu.message": {
    "de": "E-Mail",
    "en": "Message"
@@ -328,6 +332,14 @@
   "lane.fold.named": {
    "de": "{1} falten",
    "en": "Fold {1}"
+  },
+  "lane.more": {
+   "de": "Mehr",
+   "en": "More"
+  },
+  "lane.check": {
+   "de": "✓",
+   "en": "✓"
   },
   "menu.empty": {
    "de": "Nichts gefunden",

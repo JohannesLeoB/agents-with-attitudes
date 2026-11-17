@@ -32,21 +32,37 @@ struct StashRail: View {
     }
 
     private var places: [RailMark] {
-        var marks = [place("all", .grid, SidebarFilter.all.title, .items(.all))]
+        var marks = [place("all", "square.grid.2x2", SidebarFilter.all.title, .items(.all))]
         for name in DatasetShape.groups(of: items) {
-            marks.append(place("group." + name, .folder, name, .items(.category(name))))
+            let known = MainCategory(rawValue: name) != nil
+            marks.append(place("group." + name, known ? .path(symbol(MainCategory.symbol(for: name))) : .text(initials(name)), name,
+                               .items(.category(name))))
         }
         for basket in baskets {
-            marks.append(place("basket." + basket.uid.uuidString, .inbox, basket.name, .basket(basket.uid)))
+            marks.append(place("basket." + basket.uid.uuidString, "basket", basket.name, .basket(basket.uid)))
         }
         for project in projects {
-            marks.append(place("project." + project.uid.uuidString, .board, project.title, .project(project.uid)))
+            marks.append(place("project." + project.uid.uuidString, "hammer", project.title, .project(project.uid)))
         }
+        marks.append(place("reorder", "cart", appearance.string("stash.reorder.title"), .reorder))
+        marks.append(place("receipts", "tray.full", appearance.string("stash.receipts.title"), .receipts))
         return Array(marks.prefix(room - 1))
     }
 
-    private func place(_ id: String, _ glyph: Icon, _ help: String, _ target: Workspace) -> RailMark {
-        RailMark(id: id, face: .icon(glyph), help: Text(verbatim: help), selected: app.workspace == target) {
+    private func symbol(_ name: String) -> IconPath {
+        StashGlyph.path(name) ?? Icon.folder.path
+    }
+
+    private func initials(_ name: String) -> String {
+        String(name.split(separator: " ").prefix(2).compactMap(\.first)).uppercased()
+    }
+
+    private func place(_ id: String, _ name: String, _ help: String, _ target: Workspace) -> RailMark {
+        place(id, .path(symbol(name)), help, target)
+    }
+
+    private func place(_ id: String, _ face: MarkFace, _ help: String, _ target: Workspace) -> RailMark {
+        RailMark(id: id, face: face, help: Text(verbatim: help), selected: app.workspace == target) {
             app.workspace = target
             desk?.unfold(.center)
         }
@@ -74,8 +90,7 @@ struct StashRail: View {
 
     private func itemMark(_ item: Item) -> RailMark {
         let name = item.name.isEmpty ? String(item.position) : item.name
-        let initials = String(name.split(separator: " ").prefix(2).compactMap(\.first))
-        return RailMark(id: "item." + String(item.position), face: .text(initials.uppercased()), help: Text(verbatim: name),
+        return RailMark(id: "item." + String(item.position), face: .text(initials(name)), help: Text(verbatim: name),
                         selected: app.selectedPosition == item.position, dot: item.isBelowMinimum) {
             app.select(item.position)
             desk?.unfold(.trailing)

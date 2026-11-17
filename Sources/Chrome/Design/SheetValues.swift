@@ -46,6 +46,7 @@ public enum SheetValues {
     public static let overviewTileStagger = 0.024
     public static let overviewTileTextLine = 1.5
     public static let overviewTitleLines = 2
+    public static let statLabelLines = 2
     public static let spinnerArc = 0.22
     public static let confirmSpinnerArc = 0.25
     public static let statusArcBox = 12.0

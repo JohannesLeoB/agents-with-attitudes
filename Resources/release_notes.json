@@ -1,5 +1,36 @@
 [
  {
+  "build": 1045,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Titel vor Knöpfen",
+    "text": "Wird eine Spalte schmal, bleibt der Titel ganz. Die Kopfknöpfe wandern einzeln in „Mehr“, zuerst die Ansicht, dann Filter, dann Suche.",
+    "where": "überall"
+   },
+   {
+    "title": "Gehe zu",
+    "text": "Neues Menü „Gehe zu“ mit allen Bereichen, ⌘1 bis ⌘9 in der Reihenfolge des Blob-Menüs. Im Blob-Menü gehen Pfeiltasten, Return und VoiceOver.",
+    "where": "Menüleiste, Blob"
+   },
+   {
+    "title": "Karten passen in ihre Spalte",
+    "text": "Passt eine Zeile nicht neben ihr Etikett, rutscht die Bedienung darunter. Knöpfe, die nicht passen, wandern in „…“.",
+    "where": "Einstellungen"
+   },
+   {
+    "title": "Verbindungen lesbar",
+    "text": "Namen und Beschreibung brechen um statt abzuschneiden, Kacheln sind so hoch wie ihr Inhalt.",
+    "where": "Einstellungen › Verbindungen"
+   },
+   {
+    "title": "Stash-Übersicht und Leiste",
+    "text": "Die Kennzahlen sind lesbar, die eingeklappte Leiste zeigt je Zeile ihr eigenes Zeichen.",
+    "where": "Stash"
+   }
+  ]
+ },
+ {
   "build": 1044,
   "date": "2026-11-17",
   "items": [

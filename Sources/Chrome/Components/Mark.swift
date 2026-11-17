@@ -107,6 +107,7 @@ public struct MarkFaceView: View {
         switch face {
         case .text(let value): Text(verbatim: value)
         case .icon(let icon): Glyph(icon)
+        case .path(let path): Glyph(path: path)
         }
     }
 }

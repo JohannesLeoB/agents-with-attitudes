@@ -22,7 +22,7 @@ public struct OverviewEntry: Identifiable {
     public let id: String
     let mark: MarkFace
     let headline: Text
-    let meta: Text
+    let meta: Text?
     let highlighted: Bool
     let body: String
     let preview: String
@@ -32,7 +32,7 @@ public struct OverviewEntry: Identifiable {
     let commands: [OverviewCommand]
     let choose: () -> Void
 
-    public init(id: String, mark: MarkFace, headline: Text, meta: Text, highlighted: Bool, body: String, preview: String, badge: Text? = nil,
+    public init(id: String, mark: MarkFace, headline: Text, meta: Text?, highlighted: Bool, body: String, preview: String, badge: Text? = nil,
                 current: Bool, close: (() -> Void)? = nil, commands: [OverviewCommand] = [], choose: @escaping () -> Void) {
         self.id = id
         self.mark = mark
@@ -135,27 +135,36 @@ public struct OverviewTile: View {
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)) }
 
+    private var fits: Bool { size.fitsContent }
+
+    private var bottom: CGFloat {
+        fits && entry.badge == nil && entry.commands.isEmpty ? CGFloat(Tokens.Size.edge) : Raster.head
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            head
+            if fits { stackedHead } else { head }
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                 Text(verbatim: entry.body)
                     .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
-                    .lineLimit(SheetValues.overviewTitleLines)
+                    .lineLimit(SheetValues.overviewTitleLines, reservesSpace: fits)
                     .lineHeight(Tokens.LineHeight.body * Tokens.TextSize.body, size: Tokens.TextSize.body)
-                Text(verbatim: entry.preview)
-                    .designText(\.inkSecondary, size: Tokens.TextSize.body)
-                    .lineLimit(size.lines)
-                    .lineHeight(SheetValues.overviewTileTextLine * Tokens.TextSize.body, size: Tokens.TextSize.body)
+                    .fixedSize(horizontal: false, vertical: fits)
+                if !entry.preview.isEmpty {
+                    Text(verbatim: entry.preview)
+                        .designText(\.inkSecondary, size: Tokens.TextSize.body)
+                        .lineLimit(size.lines)
+                        .lineHeight(SheetValues.overviewTileTextLine * Tokens.TextSize.body, size: Tokens.TextSize.body)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .help(Text(verbatim: entry.body))
             .padding(.horizontal, CGFloat(Tokens.Size.edge))
             .padding(.top, CGFloat(Tokens.Spacing.step4))
-            .padding(.bottom, Raster.head)
-            Spacer(minLength: 0)
+            .padding(.bottom, bottom)
+            if !fits { Spacer(minLength: 0) }
         }
-        .frame(height: CGFloat(size.tileHeight))
+        .frame(height: fits ? nil : CGFloat(size.tileHeight))
         .background(shape.fill(appearance.color(\.well)))
         .ring(shape, entry.current ? appearance.color(\.inkTertiary) : appearance.color(\.line))
         .overlay(alignment: .bottomLeading) { badge }
@@ -194,12 +203,39 @@ public struct OverviewTile: View {
         } title: {
             entry.headline.designText(size: Tokens.TextSize.body, weight: .medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
         } meta: {
-            entry.meta.designText(\.inkTertiary, size: Tokens.TextSize.small).monospacedDigit().lineLimit(1).fixedSize()
+            entry.meta?.designText(\.inkTertiary, size: Tokens.TextSize.small).monospacedDigit().lineLimit(1).fixedSize()
         } trailing: {
             if let close = entry.close {
                 CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, pressed: false, action: close)
             }
         }
+    }
+
+    private var stackedHead: some View {
+        let ink = appearance.color(\.ink)
+        return HStack(spacing: Raster.gap) {
+            Mark(ink: ink) { MarkFaceView(face: entry.mark) }
+                .overlay(alignment: .topTrailing) { if entry.highlighted { AlertDot(tone: \.ink, backdrop: \.well) } }
+                .padding(.trailing, Raster.markGap - Raster.gap)
+            VStack(alignment: .leading, spacing: 0) {
+                entry.headline
+                    .designText(size: Tokens.TextSize.body, weight: .medium)
+                    .lineLimit(SheetValues.overviewTitleLines)
+                    .fixedSize(horizontal: false, vertical: true)
+                entry.meta?
+                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let close = entry.close {
+                CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, pressed: false, action: close)
+            }
+        }
+        .padding(.leading, Raster.rowInset)
+        .padding(.trailing, CGFloat(Tokens.Size.headPadRight))
+        .padding(.vertical, CGFloat(Tokens.Spacing.step8))
+        .frame(minHeight: Raster.head)
     }
 
     @ViewBuilder
