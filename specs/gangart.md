@@ -29,6 +29,7 @@ Jeder Bereich und jeder Datensatz arbeitet so verspielt oder nüchtern, wie es z
 - Vorlagen:
   - Verspielt: Tempo natürlich, Bewegung voll, alle Schalter an.
   - Nüchtern: Tempo flink, Bewegung knapp; Ziehen und Vorschläge des Assistenten an; Bahn automatisch aufklappen, Doppelklick einen Schritt nach rechts, Blob schütteln, Galerie und Covers aus.
+- Die Gangart gilt je Bereich. Sie wird in den Einstellungen gespeichert, steht auf der Karte des Bereichs im Abschnitt „Bedienung“ und wird beim Start auf den Bereich angewandt.
 - Ohne gespeicherte Wahl gilt Verspielt. Fehlt einer gespeicherten Gangart ein Schalter, gilt dafür der Wert aus Verspielt.
 - Heute wirkt das Tempo auf das Ziehen im Stash; die übrigen Schalter werden gespeichert und gezeigt, bevor sie wirken.
 
@@ -49,4 +50,4 @@ Jeder Bereich und jeder Datensatz arbeitet so verspielt oder nüchtern, wie es z
 
 - Der Schalter „Ziehen“ steht in der Liste, aber keine Gangart streicht eine Geste. Bis der Bauherr entscheidet, ist er in jeder Vorlage an und lässt sich nicht ausschalten.
 - Die Werte beider Vorlagen sind ein Vorschlag; der Bauherr entscheidet sie, besonders, ob „Vorschläge des Assistenten“ in Nüchtern an bleiben.
-- Gilt eine Gangart je Bereich oder je Datensatz?
+- Braucht ein Datensatz eine eigene Gangart neben der seines Bereichs?

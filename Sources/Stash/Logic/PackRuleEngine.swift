@@ -15,7 +15,7 @@ enum PackRuleEngine {
             return wanted.isEmpty || read(subject).contains(wanted)
         case .notIn(let subject, let values):
             let value = read(subject)
-            return !values.map(read).contains(value)
+            return !values.contains { compare(value, .equal, read($0), numeric: subject.isNumber || $0.isNumber) }
         case .compare(let left, let comparison, let right):
             return compare(read(left), comparison, read(right), numeric: left.isNumber || right.isNumber)
         }

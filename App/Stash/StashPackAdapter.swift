@@ -32,6 +32,7 @@ final class StashPackAdapter: PackPort, @unchecked Sendable {
         case .noPack(let installed): .noPack(installed: installed)
         case .unknownPack(let name, let installed): .unknownPack(name, installed: installed)
         case .unknownVehicle(let name, let vehicles): .unknownVehicle(name, vehicles: vehicles)
+        case .unrecorded(let title): .unrecorded(title)
         }
     }
 }

@@ -1254,7 +1254,7 @@ final class PackTests: XCTestCase {
         ]
         try JSONSerialization.data(withJSONObject: object).write(to: folder.appendingPathComponent("pack.json"))
         try Data("# Wissen\nErfinde nichts.".utf8).write(to: folder.appendingPathComponent("wissen.md"))
-        let handout = "# Auftrag\n\nKopiere alles ab der nächsten Zeile.\n\n---\n\nZiel: {{ziel_datensatz}}\n\n## Auftragskennung\n\n"
+        let handout = "# Auftrag\n\nKopiere alles ab der nächsten Zeile.\n\n---\n\nZiel: {{ziel_datensatz}}\nWerkzeug: {{werkzeug}}\n\n## Auftragskennung\n\n"
             + "- pack: einlesen-aus-fotos\n- ziel_datensatz: <hier trägt alfa_os den Namen des Datensatzes ein>\n- werkzeug: <Werkzeug>\n"
         try Data(handout.utf8).write(to: folder.appendingPathComponent("anleitung.md"))
         try Data("# Vehikel: Gemini\nZuschnitte sofort sichern.".utf8).write(to: folder.appendingPathComponent("vehikel/gemini.md"))
@@ -1336,7 +1336,7 @@ final class PackTests: XCTestCase {
         XCTAssertEqual(pack.checks.map(\.rule), Self.shippedRules.map(\.id))
         XCTAssertEqual(pack.info.rules, Self.shippedRules.count)
         XCTAssertEqual(pack.info.version, "2")
-        XCTAssertEqual(pack.info.vehicles, ["flucht", "gemini"])
+        XCTAssertEqual(pack.info.vehicles, ["gemini"])
         XCTAssertTrue(pack.info.hasKnowledge)
         XCTAssertNil(pack.text(pack.vehicles["flucht"]))
     }
@@ -1364,11 +1364,12 @@ final class PackTests: XCTestCase {
         guard case .ready(let plain) = shelf.handout(pack: nil, vehicle: nil) else { return XCTFail("kein Text") }
         XCTAssertEqual(plain.target, "Fotokiste")
         XCTAssertTrue(plain.order.hasPrefix("A-"))
-        XCTAssertEqual(plain.vehicles, ["flucht", "gemini"])
+        XCTAssertEqual(plain.vehicles, ["gemini"])
         XCTAssertTrue(plain.text.contains("## Auftragskennung (von alfa_os)\n\n- auftrag: " + plain.order))
         XCTAssertTrue(plain.text.contains("Ziel: Fotokiste"))
         XCTAssertTrue(plain.text.contains("- ziel_datensatz: Fotokiste\n- werkzeug: <Werkzeug>"))
-        XCTAssertFalse(plain.text.contains("{{"))
+        XCTAssertFalse(plain.text.contains("{{ziel_datensatz}}"))
+        XCTAssertTrue(plain.text.contains("Werkzeug: {{werkzeug}}"))
         XCTAssertFalse(plain.text.contains("## Werkzeug"))
         let rule = try XCTUnwrap(plain.text.range(of: "---"))
         let block = try XCTUnwrap(plain.text.range(of: "## Auftragskennung (von"))
@@ -1383,9 +1384,11 @@ final class PackTests: XCTestCase {
 
         guard case .ready(let tooled) = shelf.handout(pack: "einlesen-aus-fotos", vehicle: "Gemini") else { return XCTFail("kein Text") }
         XCTAssertTrue(tooled.text.contains("- werkzeug: gemini"))
+        XCTAssertTrue(tooled.text.contains("Werkzeug: gemini\n"))
         XCTAssertTrue(tooled.text.hasSuffix("## Werkzeug: gemini\n\n# Vehikel: Gemini\nZuschnitte sofort sichern.\n"))
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: orders.path).count, 2)
-        XCTAssertEqual(shelf.handout(pack: nil, vehicle: "chatgpt"), .unknownVehicle("chatgpt", vehicles: ["flucht", "gemini"]))
+        XCTAssertEqual(shelf.handout(pack: nil, vehicle: "chatgpt"), .unknownVehicle("chatgpt", vehicles: ["gemini"]))
+        XCTAssertEqual(shelf.handout(pack: nil, vehicle: "flucht"), .unknownVehicle("flucht", vehicles: ["gemini"]))
         XCTAssertEqual(shelf.handout(pack: "elektrik", vehicle: nil), .unknownPack("elektrik", installed: ["einlesen-aus-fotos"]))
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: orders.path).count, 2)
 
@@ -1430,5 +1433,183 @@ final class PackTests: XCTestCase {
         mapping.pack = "Beipackzettel"
         _ = try XCTUnwrap(shelf.create(from: inventory, table: table, mapping: mapping, name: "Kassette"))
         XCTAssertEqual(shelf.packs(of: try XCTUnwrap(shelf.datasets.last).id), [])
+    }
+
+    @MainActor
+    func testNichtInComparesNumbersTheWayEqualsDoes() throws {
+        let outside = try XCTUnwrap(PackRuleParser.parse("pins nicht_in [2, 5]"))
+        let same = try XCTUnwrap(PackRuleParser.parse("pins == 2"))
+        for (value, expected) in [("2,0", false), ("5 V", false), ("2", false), ("3", true), ("", true)] {
+            let entry = item { $0.extraFields = ["Pins": value] }
+            XCTAssertEqual(PackRuleEngine.holds(outside, for: entry), expected, value)
+        }
+        XCTAssertTrue(PackRuleEngine.holds(same, for: item { $0.extraFields = ["pins": "2,0"] }))
+        XCTAssertFalse(PackRuleEngine.holds(try XCTUnwrap(PackRuleParser.parse("einheit nicht_in [\"Stk\"]")), for: item()))
+    }
+
+    func testPackFilesNeverLeaveTheFolderThroughALink() throws {
+        let packs = try scratchFolder()
+        try installPack(in: packs)
+        let folder = packs.appendingPathComponent("einlesen-aus-fotos", isDirectory: true)
+        try Data("geheim".utf8).write(to: packs.appendingPathComponent("geheim.md"))
+        let manager = FileManager.default
+        try manager.createSymbolicLink(atPath: folder.appendingPathComponent("verweis.md").path, withDestinationPath: "../geheim.md")
+        try manager.createSymbolicLink(atPath: folder.appendingPathComponent("vehikel/aussen").path, withDestinationPath: "../..")
+        try manager.createSymbolicLink(atPath: folder.appendingPathComponent("innen.md").path, withDestinationPath: "wissen.md")
+        let pack = try XCTUnwrap(PackStore.packs(root: packs).first)
+        XCTAssertNil(pack.text("verweis.md"))
+        XCTAssertNil(pack.text("vehikel/aussen/geheim.md"))
+        XCTAssertNil(pack.text("../geheim.md"))
+        XCTAssertEqual(pack.text("innen.md"), "# Wissen\nErfinde nichts.")
+        XCTAssertEqual(pack.text("vehikel/gemini.md"), "# Vehikel: Gemini\nZuschnitte sofort sichern.")
+    }
+
+    func testRuleIdsStayDistinctAndProfileNamesMatchThePackId() throws {
+        let packs = try scratchFolder()
+        let rule = { (id: Any?) -> [String: Any] in
+            var entry: [String: Any] = ["fuer": "Prüfen", "wenn": "titel == \"\"", "text": "Keine Bezeichnung."]
+            if let id { entry["id"] = id }
+            return entry
+        }
+        let profile: [String: Any] = ["spalten": ["Pos": "number", "Titel": "title", "Menge": "quantity"]]
+        let folders: [(String, [String: Any])] = [
+            ("fotos-2", ["pack": "fotos", "quellprofil": profile, "regeln": [rule("x"), rule("x"), rule(nil), rule(3), rule("x-2")]]),
+            ("leer", ["name": "", "quellprofil": profile]),
+        ]
+        for (name, object) in folders {
+            let folder = packs.appendingPathComponent(name, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try JSONSerialization.data(withJSONObject: object).write(to: folder.appendingPathComponent("pack.json"))
+        }
+        let installed = PackStore.packs(root: packs)
+        XCTAssertEqual(installed.map(\.id), ["fotos-2", "leer"])
+        XCTAssertEqual(PackStore.load(root: packs).map(\.name), ["fotos-2", "leer"])
+        let checks = try XCTUnwrap(installed.first).checks
+        XCTAssertEqual(checks.count, 5)
+        XCTAssertEqual(Set(checks.map(\.id)).count, 5)
+        XCTAssertEqual(checks.first?.rule, "x")
+        XCTAssertTrue(checks.contains { $0.rule == "3" })
+    }
+
+    @MainActor
+    func testBildReadsTheImageColumnOfTheDatasetImport() throws {
+        let folder = try scratchFolder()
+        let packs = try scratchFolder()
+        try installPack(in: packs)
+        let suite = "alfa.test." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let space = StashSpace.area(id: "stash-c9d0e1f2", title: "Lager", mark: "L", in: folder)
+        let shelf = try StashShelf(space: space, defaults: defaults, packs: packs)
+        let file = folder.appendingPathComponent("quelle.csv")
+        try Data("Pos;Artikelbezeichnung;Einheit;Foto\n1;Breadboard;Stk;pos_3.png\n".utf8).write(to: file)
+        let table = try XCTUnwrap(SourceEngine.table(file))
+        let inventory = SourceInventory(name: "Fotokiste", tables: [table])
+        var mapping = StashShelf.suggest(table, in: inventory, packs: [])
+        mapping.columns = mapping.columns.map { column in
+            var next = column
+            if column.name == "Foto" { next.role = .image }
+            return next
+        }
+        _ = try XCTUnwrap(shelf.create(from: inventory, table: table, mapping: mapping, name: "Fotokiste"))
+        let made = try XCTUnwrap(shelf.datasets.last)
+        shelf.setPack("einlesen-aus-fotos", active: true, in: made.id)
+        let entry = try XCTUnwrap(shelf.current.context.fetch(FetchDescriptor<Item>()).first)
+        XCTAssertEqual(entry.imageFile, "")
+        XCTAssertEqual(entry.extraFields["Foto"], "pos_3.png")
+        let fired = shelf.current.app.checks.filter { PackRuleEngine.holds($0.condition, for: entry, image: $0.image) }.map(\.rule)
+        XCTAssertTrue(fired.contains("bild_ohne_datei"))
+        XCTAssertFalse(fired.contains("bild_fehlt"))
+    }
+
+    @MainActor
+    func testBildFollowsTheImageColumnWhenTheFirstDatasetIsFilledWithItsPackAlreadyOn() throws {
+        let folder = try scratchFolder()
+        let packs = try scratchFolder()
+        try installPack(in: packs)
+        let suite = "alfa.test." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let space = StashSpace.area(id: "stash-d1e2f3a4", title: "Lager", mark: "L", in: folder)
+        let shelf = try StashShelf(space: space, defaults: defaults, packs: packs)
+        let first = try XCTUnwrap(shelf.datasets.first)
+        shelf.setPack("einlesen-aus-fotos", active: true, in: first.id)
+        XCTAssertEqual(shelf.current.app.checks.first?.image, "Bilddatei")
+        let file = folder.appendingPathComponent("quelle.csv")
+        try Data("Pos;Artikelbezeichnung;Einheit;Foto\n1;Breadboard;Stk;pos_3.png\n".utf8).write(to: file)
+        let table = try XCTUnwrap(SourceEngine.table(file))
+        let inventory = SourceInventory(name: "Fotokiste", tables: [table])
+        var mapping = StashShelf.suggest(table, in: inventory, packs: [])
+        mapping.pack = nil
+        mapping.columns = mapping.columns.map { column in
+            var next = column
+            if column.name == "Foto" { next.role = .image }
+            return next
+        }
+        _ = try XCTUnwrap(shelf.fill(from: inventory, table: table, mapping: mapping))
+        XCTAssertEqual(shelf.datasets.count, 1)
+        let entry = try XCTUnwrap(shelf.current.context.fetch(FetchDescriptor<Item>()).first)
+        XCTAssertEqual(entry.extraFields["Foto"], "pos_3.png")
+        let fired = shelf.current.app.checks.filter { PackRuleEngine.holds($0.condition, for: entry, image: $0.image) }.map(\.rule)
+        XCTAssertTrue(fired.contains("bild_ohne_datei"))
+        XCTAssertFalse(fired.contains("bild_fehlt"))
+    }
+
+    @MainActor
+    func testBildFollowsTheImageColumnASyncBrings() async throws {
+        let folder = try scratchFolder()
+        let packs = try scratchFolder()
+        try installPack(in: packs)
+        let suite = "alfa.test." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let space = StashSpace.area(id: "stash-b5c6d7e8", title: "Lager", mark: "L", in: folder)
+        let shelf = try StashShelf(space: space, defaults: defaults, packs: packs)
+        let made = try XCTUnwrap(shelf.create(name: "Lagerliste"))
+        shelf.setPack("einlesen-aus-fotos", active: true, in: made.id)
+        let host = try shelf.host(for: made.id)
+        XCTAssertEqual(host.app.checks.first?.image, "Bilddatei")
+        let link = DatasetLink(kind: "fake", inlet: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
+        shelf.setLink(made.id, link)
+        let columns = ["Name", "Foto"]
+        let table = SourceTable(name: "Lagerliste", columns: columns, rows: [["Name": "Breadboard", "Foto": "pos_3.png"]], keys: ["rec1"],
+                                columnKeys: ["Name": "fldA", "Foto": "fldB"], hints: ["Foto": .image])
+        shelf.sourcePorts = { [FakePort(pull: SourcePull(table: table, files: [:], complete: true))] }
+        await shelf.pull(made.id)
+        XCTAssertTrue(shelf.apply(made.id))
+        XCTAssertEqual(host.app.profile?.column(for: .image), "Foto")
+        XCTAssertFalse(host.app.checks.isEmpty)
+        XCTAssertTrue(host.app.checks.allSatisfy { $0.image == "Foto" })
+    }
+
+    @MainActor
+    func testAPackInstalledWhileRunningIsAdoptedAndAnUnrecordedOrderIssuesNothing() throws {
+        let folder = try scratchFolder()
+        let packs = try scratchFolder()
+        let suite = "alfa.test." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let space = StashSpace.area(id: "stash-a3b4c5d6", title: "Lager", mark: "L", in: folder)
+        let shelf = try StashShelf(space: space, defaults: defaults, packs: packs)
+        XCTAssertEqual(shelf.installedPacks, [])
+        try installPack(in: packs)
+        let file = folder.appendingPathComponent("quelle.csv")
+        try Data("Pos;Artikelbezeichnung;Einheit\n1;Breadboard;Stk\n".utf8).write(to: file)
+        let table = try XCTUnwrap(SourceEngine.table(file))
+        let inventory = SourceInventory(name: "Fotokiste", tables: [table])
+        var mapping = StashShelf.suggest(table, in: inventory, packs: [])
+        mapping.pack = "Einlesen-aus-Fotos"
+        _ = try XCTUnwrap(shelf.create(from: inventory, table: table, mapping: mapping, name: "Fotokiste"))
+        let made = try XCTUnwrap(shelf.datasets.last)
+        XCTAssertEqual(shelf.packs(of: made.id), ["einlesen-aus-fotos"])
+        XCTAssertEqual(shelf.current.app.checks.count, Self.shippedRules.count)
+        XCTAssertTrue(shelf.current.app.toast?.contains("Einlesen aus Fotos") ?? false)
+
+        let orders = PackOrderStore.folder(in: space.root)
+        try Data().write(to: orders)
+        XCTAssertEqual(shelf.handout(pack: nil, vehicle: "gemini"), .unrecorded("Einlesen aus Fotos"))
+        try FileManager.default.removeItem(at: orders)
+        guard case .ready(let issued) = shelf.handout(pack: nil, vehicle: nil) else { return XCTFail("kein Text") }
+        XCTAssertNotNil(PackOrderStore.load(issued.order, in: space.root))
     }
 }

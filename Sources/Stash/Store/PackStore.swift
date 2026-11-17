@@ -11,10 +11,7 @@ enum PackStore {
     static let majorityFloor = 3
 
     static func load(root: URL = AppPaths.packsDir) -> [PackProfile] {
-        let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
-        return folders.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap { folder in
-            profile(data: try? Data(contentsOf: folder.appendingPathComponent("pack.json")), fallback: folder.lastPathComponent)
-        }
+        packs(root: root).compactMap(\.profile)
     }
 
     static func packs(root: URL = AppPaths.packsDir) -> [Pack] {
@@ -30,7 +27,7 @@ enum PackStore {
     static func pack(data: Data?, folder: URL) -> Pack? {
         guard let data, let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
         let fallback = folder.lastPathComponent
-        let id = (object["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? fallback
+        let id = filled(object["name"]) ?? fallback
         var fields: [String: String] = [:]
         for entry in (object["felder"] as? [[String: Any]]) ?? [] {
             if let column = entry["spalte"] as? String, let role = entry["rolle"] as? String { fields[column] = role }
@@ -38,10 +35,11 @@ enum PackStore {
         let image = fields.filter { $0.value == SourceRole.image.rawValue }.keys.sorted().first
         var checks: [PackCheck] = []
         var unreadable: [String] = []
+        var named = Set<String>()
         for (index, entry) in ((object["regeln"] as? [Any]) ?? []).enumerated() {
             let rule = entry as? [String: Any]
             guard (rule?["fuer"] as? String) == "Prüfen" else { continue }
-            let name = (rule?["id"] as? String) ?? String(index + 1)
+            let name = unique(filled(text(rule?["id"])) ?? String(index + 1), among: &named)
             guard let source = rule?["wenn"] as? String, let condition = PackRuleParser.parse(source) else {
                 unreadable.append(name)
                 continue
@@ -56,7 +54,8 @@ enum PackStore {
         let example = (object["auftrag"] as? [String: Any])?["beispiel"] as? [String: Any]
         return Pack(id: id, title: (object["anzeige"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? id,
                     version: text(object["version"]) ?? "", folder: folder,
-                    profile: profile(data: data, fallback: fallback), fields: fields, checks: checks, unreadable: unreadable,
+                    profile: profile(data: data, fallback: fallback).map { PackProfile(name: id, version: $0.version, roles: $0.roles) },
+                    fields: fields, checks: checks, unreadable: unreadable,
                     knowledgeFile: object["wissen"] as? String, handoutFile: object["anleitung"] as? String,
                     vehicles: vehicles, orderFormat: text(example?["beipackzettel_format"]) ?? "1")
     }
@@ -65,6 +64,20 @@ enum PackStore {
         if let string = value as? String { return string }
         if let number = value as? NSNumber { return number.stringValue }
         return nil
+    }
+
+    static func filled(_ value: Any?) -> String? {
+        (value as? String).flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    static func unique(_ name: String, among taken: inout Set<String>) -> String {
+        var candidate = name
+        var count = 1
+        while !taken.insert(candidate).inserted {
+            count += 1
+            candidate = name + "-" + String(count)
+        }
+        return candidate
     }
 
     static func profile(data: Data?, fallback: String) -> PackProfile? {
@@ -77,7 +90,7 @@ enum PackStore {
             if let text = value as? String { roles[column] = SourceRole(rawValue: text) }
         }
         guard !roles.isEmpty else { return nil }
-        let name = (object["name"] as? String) ?? (object["pack"] as? String) ?? fallback
+        let name = filled(object["name"]) ?? filled(object["pack"]) ?? fallback
         let version = (object["version"] as? String) ?? (object["version"] as? Int).map(String.init) ?? ""
         return PackProfile(name: name, version: version, roles: roles)
     }

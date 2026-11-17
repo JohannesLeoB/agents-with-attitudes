@@ -51,26 +51,28 @@ extension StashShelf {
                 return .noPack(installed: (candidates.isEmpty ? installed : candidates).map(\.id))
             }
         }
-        let vehicles = chosen.vehicles.keys.sorted()
+        let vehicles = chosen.usableVehicles
         var vehicle: String?
+        var vehicleText: String?
         if let wanted, !wanted.trimmingCharacters(in: .whitespaces).isEmpty {
-            guard let match = chosen.vehicle(named: wanted.trimmingCharacters(in: .whitespaces)) else {
+            guard let match = chosen.vehicle(named: wanted.trimmingCharacters(in: .whitespaces)),
+                  let text = chosen.text(chosen.vehicles[match]) else {
                 return .unknownVehicle(wanted, vehicles: vehicles)
             }
             vehicle = match
+            vehicleText = text
         }
         let target = dataset
         guard let base = chosen.text(chosen.handoutFile) ?? chosen.text(chosen.knowledgeFile) else {
             return .ready(PackHandoutText(pack: chosen.id, title: chosen.title, version: chosen.version, vehicle: vehicle, order: "",
                                           target: target.name, text: "", vehicles: vehicles))
         }
-        let vehicleText = vehicle.flatMap { chosen.text(chosen.vehicles[$0]) }
         let issued = Date()
         let made: (String) -> PackOrder = { id in
             PackOrder(order: id, pack: chosen.id, version: chosen.version, format: chosen.orderFormat, target: target.name,
                       dataset: target.id, vehicle: vehicle, issued: issued)
         }
-        let order = PackOrderStore.record(made, in: space.root) ?? made(PackOrderStore.makeID(at: issued))
+        guard let order = PackOrderStore.record(made, in: space.root) else { return .unrecorded(chosen.title) }
         return .ready(PackHandoutText(pack: chosen.id, title: chosen.title, version: chosen.version, vehicle: vehicle,
                                       order: order.order, target: target.name,
                                       text: PackHandoutEngine.compose(base: base, order: order, vehicle: vehicleText), vehicles: vehicles))
@@ -92,7 +94,9 @@ extension StashShelf {
     public func saveProfile(_ mapping: SourceMapping, for id: String) {
         guard let dataset = datasets.first(where: { $0.id == id }) else { return }
         SourceImportStore.saveProfile(mapping, dataset: dataset, root: space.root)
-        hosts[id]?.app.profile = mapping
+        guard let host = hosts[id] else { return }
+        host.app.profile = mapping
+        equip(host)
     }
 
     public func imagesFolder(of id: String) -> URL {
@@ -124,7 +128,8 @@ extension StashShelf {
     func equip(_ host: StashHost) {
         let id = host.dataset.id
         let current = datasets.first { $0.id == id } ?? host.dataset
-        let checks = checks(for: current)
+        let image = host.app.profile?.column(for: .image)
+        let checks = checks(for: current).map { $0.reading(image: image) }
         if host.app.checks != checks { host.app.checks = checks }
         if host.app.gait != gait { host.app.gait = gait }
         host.app.stage.tempo = DragTempo(gait.tempo)
@@ -141,7 +146,9 @@ extension StashShelf {
     }
 
     func adopt(_ pack: String?, in id: String) -> String? {
-        guard let pack, let found = loadedPacks.first(where: { $0.id == pack }) else { return nil }
+        guard let pack, !pack.isEmpty else { return nil }
+        if !loadedPacks.contains(where: { $0.named(pack) }) { refreshPacks() }
+        guard let found = loadedPacks.first(where: { $0.named(pack) }) else { return nil }
         if !packs(of: id).contains(where: { $0.caseInsensitiveCompare(found.id) == .orderedSame }) {
             setPack(found.id, active: true, in: id)
         }

@@ -16,16 +16,24 @@ struct Pack: Equatable, Sendable {
 
     var info: PackInfo {
         PackInfo(id: id, title: title, version: version, fields: fields.count, rules: checks.count, unreadable: unreadable,
-                 vehicles: vehicles.keys.sorted(), hasKnowledge: file(knowledgeFile).map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
+                 vehicles: usableVehicles, hasKnowledge: file(knowledgeFile).map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
                  folder: folder)
     }
 
+    var usableVehicles: [String] {
+        vehicles.keys.sorted().filter { text(vehicles[$0]) != nil }
+    }
+
     func file(_ relative: String?) -> URL? {
-        guard let relative, !relative.isEmpty else { return nil }
-        let base = folder.standardizedFileURL
-        let url = base.appendingPathComponent(relative).standardizedFileURL
-        guard url.path.hasPrefix(base.path + "/") else { return nil }
-        return url
+        guard let relative, !relative.isEmpty, let base = Self.real(folder),
+              let real = Self.real(folder.appendingPathComponent(relative)), real.hasPrefix(base + "/") else { return nil }
+        return URL(fileURLWithPath: real)
+    }
+
+    static func real(_ url: URL) -> String? {
+        guard let resolved = realpath(url.path, nil) else { return nil }
+        defer { free(resolved) }
+        return String(cString: resolved)
     }
 
     func text(_ relative: String?) -> String? {
@@ -51,6 +59,11 @@ struct PackCheck: Hashable, Identifiable, Sendable {
     let image: String?
 
     var id: String { pack + "/" + rule }
+
+    func reading(image column: String?) -> PackCheck {
+        guard let column, column != image else { return self }
+        return PackCheck(pack: pack, rule: rule, text: text, condition: condition, image: column)
+    }
 }
 
 public struct PackInfo: Identifiable, Equatable, Sendable {
@@ -96,4 +109,5 @@ public enum PackHandoutResult: Equatable, Sendable {
     case noPack(installed: [String])
     case unknownPack(String, installed: [String])
     case unknownVehicle(String, vehicles: [String])
+    case unrecorded(String)
 }
