@@ -36,6 +36,11 @@ struct IntegrationCard: View {
             FieldRow(label: appearance.text("settings.row.access")) {
                 SettingsValue(text: Text(verbatim: access))
             }
+            if !info.hosts.isEmpty {
+                FieldRow(label: appearance.text("settings.row.hosts"), sub: Text(verbatim: info.hosts.joined(separator: " \u{00B7} "))) {
+                    EmptyView()
+                }
+            }
             if let offer = flow.form, !info.listsAccounts, info.providers.contains(offer.provider) {
                 AddEditor(flow: flow, offers: reading.offers, offer: offer)
             } else {

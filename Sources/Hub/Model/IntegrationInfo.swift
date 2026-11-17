@@ -11,10 +11,11 @@ public struct IntegrationInfo: Identifiable, Equatable, Sendable {
     public let listsAccounts: Bool
     public let providers: [String]
     public let logo: IntegrationLogo?
+    public let hosts: [String]
 
     init(id: String, access: IntegrationAccess, companyOwned: Bool, fields: [IntegrationField],
                 areas: [IntegrationArea], extras: [IntegrationExtra], listsAccounts: Bool, providers: [String],
-                logo: IntegrationLogo?) {
+                logo: IntegrationLogo?, hosts: [String] = []) {
         self.id = id
         self.access = access
         self.companyOwned = companyOwned
@@ -24,6 +25,7 @@ public struct IntegrationInfo: Identifiable, Equatable, Sendable {
         self.listsAccounts = listsAccounts
         self.providers = providers
         self.logo = logo
+        self.hosts = hosts
     }
 
     public var nameKey: String { "settings.service." + id + ".name" }
@@ -180,6 +182,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     case formStarts
     case formPhases
     case formKinds
+    case places
     case assistant
     case about
 
@@ -192,7 +195,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
         case .contacts, .newMailAccount: .connections
         case .allMailboxes, .templates: .mail
         case .projectFolder, .folderScheme, .folderRoles, .formStarts, .formPhases, .formKinds: .projects
-        case .assistant, .about: .system
+        case .places, .assistant, .about: .system
         }
     }
 

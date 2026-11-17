@@ -27905,6 +27905,38 @@
         }
       }
     },
+    "settings.places.earth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alfa_earth"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alfa_earth"
+          }
+        }
+      }
+    },
+    "settings.places.note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In alfa_earth liegen deine Dateien zum Anfassen: Eingang, Kassetten, Projekte, Vorlagen, Ausgang und Wissen. Wählst du einen anderen Ort, legt die App dort diese Ordner an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alfa_earth holds the files you handle yourself: Inbox, Cassettes, Projects, Templates, Outbox and Knowledge. If you choose another place, the app creates these folders there."
+          }
+        }
+      }
+    },
     "settings.privacy.assistantOff" : {
       "localizations" : {
         "de" : {
@@ -28589,6 +28621,22 @@
         }
       }
     },
+    "settings.row.hosts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spricht mit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talks to"
+          }
+        }
+      }
+    },
     "settings.row.state" : {
       "localizations" : {
         "de" : {
@@ -29215,6 +29263,38 @@
         }
       }
     },
+    "settings.section.places" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicherorte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage Locations"
+          }
+        }
+      }
+    },
+    "settings.section.places.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo alfa_earth liegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where alfa_earth lives"
+          }
+        }
+      }
+    },
     "settings.section.privacy" : {
       "localizations" : {
         "de" : {
@@ -29541,13 +29621,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phasen"
+            "value" : "Status"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phases"
+            "value" : "Statuses"
           }
         }
       }
@@ -30765,6 +30845,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copied to clipboard"
+          }
+        }
+      }
+    },
+    "settings.toast.earthChosen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alfa_earth · {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alfa_earth · {1}"
           }
         }
       }

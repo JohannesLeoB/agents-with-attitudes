@@ -33,6 +33,8 @@ enum SettingsCommand: Equatable, Sendable {
     case toConnection
     case chooseRoot
     case forgetRoot
+    case chooseEarth
+    case revealEarth
     case resetForm
     case openDataset
     case removeDataset
@@ -65,6 +67,8 @@ enum SettingsCommand: Equatable, Sendable {
         case .toConnection: .plug
         case .chooseRoot: .folder
         case .forgetRoot: .unlink
+        case .chooseEarth: .folder
+        case .revealEarth: .eye
         case .resetForm: .minus
         case .openDataset: .forward
         case .removeDataset: .trash
@@ -99,6 +103,8 @@ enum SettingsCommand: Equatable, Sendable {
         case .toConnection: "settings.mailbox.connection"
         case .chooseRoot: "settings.projectFolder.choose"
         case .forgetRoot: "settings.projectFolder.forget"
+        case .chooseEarth: "settings.projectFolder.choose"
+        case .revealEarth: "settings.finder"
         case .resetForm: "settings.form.reset"
         case .openDataset: "settings.dataset.open"
         case .removeDataset: "settings.datasets.removeRow"
@@ -158,6 +164,7 @@ struct SettingsCommandHead: View {
         case .mailAccount: return mailAccount == nil ? [] : [.check, .renew, .disconnect]
         case .section(.account): return (context.account.exporter.canRun ? [.export] : []) + [.signOut]
         case .section(.about): return [.copyDiagnosis]
+        case .section(.places): return [.chooseEarth, .revealEarth]
         case .pack: return [.revealPack]
         case .mailbox(let id): return [context.state.signature(id) == nil ? .addSignature : .removeSignature]
         case .section(.templates): return [.addTemplate]
@@ -318,6 +325,8 @@ struct SettingsCommandHead: View {
         case .adoptFolders: FolderSchemeCard.adopt(folders: context.folders, state: state)
         case .chooseRoot: ProjectFolderCard.choose(folders: context.folders, state: state)
         case .forgetRoot: ProjectFolderCard.forget(folders: context.folders, state: state)
+        case .chooseEarth: context.earth.choose(state: state)
+        case .revealEarth: context.earth.reveal()
         case .openDataset:
             if case .dataset(let area, let id) = entry, let shelf = context.areas.shelves[area] {
                 shelf.choose(id)

@@ -197,6 +197,10 @@
    "de": "Projektordner · {1}",
    "en": "Project folder · {1}"
   },
+  "settings.toast.earthChosen": {
+   "de": "alfa_earth · {1}",
+   "en": "alfa_earth · {1}"
+  },
   "settings.action.clear": {
    "de": "Leeren",
    "en": "Clear"
@@ -821,6 +825,10 @@
    "de": "Anmeldung",
    "en": "Sign-in"
   },
+  "settings.row.hosts": {
+   "de": "Spricht mit",
+   "en": "Talks to"
+  },
   "settings.row.state": {
    "de": "Zustand",
    "en": "Status"
@@ -888,6 +896,14 @@
   "settings.projectFolder.mac": {
    "de": "Ordner auf diesem Mac",
    "en": "Folder on this Mac"
+  },
+  "settings.places.note": {
+   "de": "In alfa_earth liegen deine Dateien zum Anfassen: Eingang, Kassetten, Projekte, Vorlagen, Ausgang und Wissen. Wählst du einen anderen Ort, legt die App dort diese Ordner an.",
+   "en": "alfa_earth holds the files you handle yourself: Inbox, Cassettes, Projects, Templates, Outbox and Knowledge. If you choose another place, the app creates these folders there."
+  },
+  "settings.places.earth": {
+   "de": "alfa_earth",
+   "en": "alfa_earth"
   },
   "settings.projectFolder.drive": {
    "de": "In Google Drive",
@@ -1138,8 +1154,8 @@
    "en": "Assistant"
   },
   "settings.service.clickup.area.phases": {
-   "de": "Phasen",
-   "en": "Phases"
+   "de": "Status",
+   "en": "Statuses"
   },
   "settings.service.clickup.area.taskFields": {
    "de": "Aufgabenfelder",
@@ -1468,6 +1484,14 @@
   "settings.section.allMailboxes.detail": {
    "de": "Bilder, Senden widerrufen, lokale Ablage",
    "en": "Images, undo send, local storage"
+  },
+  "settings.section.places": {
+   "de": "Speicherorte",
+   "en": "Storage Locations"
+  },
+  "settings.section.places.detail": {
+   "de": "Wo alfa_earth liegt",
+   "en": "Where alfa_earth lives"
   },
   "settings.section.assistant": {
    "de": "Assistent",

@@ -112,6 +112,7 @@ struct SettingsFace: Identifiable {
             return ProjectFormCard.on(context.form.form.starts.count, of: ProjectStart.allCases.count, appearance: appearance)
         case .formPhases: return Format.number(context.form.form.phases.count)
         case .formKinds: return Format.number(context.form.form.kinds.count)
+        case .places: return context.earth.folder.lastPathComponent
         default: return ""
         }
     }
