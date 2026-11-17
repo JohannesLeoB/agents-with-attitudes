@@ -13,6 +13,7 @@ Material fehlt → Bauherrn fragen, wo es liegt. Neues hierher, eine Zeile; Erle
 - Wortlaut Bauherr: Issue #11 · Drive `…/draws anatomy/07-VORGABEN-JOHANNES-WOERTLICH.md`
 - Kran-Lieferungen: `~/alfa_earth/Eingang/draws/`, `…/mykilos/FUNKTIONEN_live.md` · awa_coder: `~/alfa_earth/Ausgang/draws_fuer_alfa_tries_drawing.md`
 - Werkplanung, die schon einmal lief (31.10., Matplotlib, Code nicht lokal): `~/Downloads/Werkplaene_A3_v3_3.pdf` (16 Blätter: Grundriss, Ansichten, Schnitte, Zuschnitt, Plattenaufteilung, Bedarf) · `~/Downloads/nischenkueche_fynn/` (STEP, Video, Perspektive, Geometrie-JSON, Zuschnitt-CSV) · build123d-Modell `~/Downloads/kuechenzeile_1_0.py`
+- Artifacts von heute: „alfa_os · Draws Werkstatt“ https://claude.ai/artifact/MJbFxKCbVe9nqeksLmjiJP · „IST · Draws“ https://claude.ai/artifact/FPFPga7hzHgmGKuDVYf6pV
 - Vorlagen-Muster: Drive `Geteilte Ablagen/MYKILOS Team/mykilOS/mykilOS Papers/Vorlagen/`
 
 ## Steht fest
@@ -32,6 +33,7 @@ Material fehlt → Bauherrn fragen, wo es liegt. Neues hierher, eine Zeile; Erle
 - Draws-Teile schon da: `SheetPaper`, `TitleBlock`, `PlanFront`, `DimensionChain`, `SegmentTile`, `StageChip`, `VariantPanel`.
 
 ## Papercuts
+- Zweig-Bau starten → er liest dieselben Daten wie die echte App (`AppIdentity.folder`). Erst laufende `/Applications/alfa_os.app` beenden, mit Bauherr abgestimmt. Bauen: `xcodebuild … -derivedDataPath .build/tries`, ohne `build_app.sh` (Nummern gehören `main`).
 - `BlockNote` liegt in `App/Settings`, nicht in Chrome → vor Nutzung in Draws erst nach `Sources/Chrome` holen (awa_coder).
 - DrawingDudeApp „Packs fehlen“ → Pfad eingebrannt; Verknüpfung `~/Developer/agents_allstars/10_apps/ROOKIES/draws_drawingdude/alfaos/Draws` → INTENSO, Platte dran.
 - Vorlagen um PDF/SVG erweitern → Mail nimmt die erste Vorlage als Mail-Vorlage; erst Arten.
