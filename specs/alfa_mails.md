@@ -15,6 +15,10 @@ Auslösen auf drei Wegen:
 - Im Chat: „Such mir aus dieser Mail oder den letzten fünf Mails die Kontakte raus.“
 - Der Assistent gleicht dabei mit den Kontaktquellen ab und zeigt, was neu ist und was er ergänzen würde, bevor er schreibt.
 
+## Entwürfe im eigenen Stil
+
+Mail-Entwürfe, die die App schreibt (etwa eine Anfrage an den Tischler aus dem Konfigurator), klingen wie der Nutzer: Der Assistent lernt aus gesendeten Mails, wie er anfragt, beschreibt und grüßt. Der Entwurf liegt danach in Mail zum Prüfen und Senden.
+
 ## Offen
 
 - Weitere Wege, eine Mail zum Knoten zu machen.
