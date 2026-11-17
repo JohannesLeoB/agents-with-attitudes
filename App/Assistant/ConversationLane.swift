@@ -9,13 +9,63 @@ struct ConversationLane: View {
     @Environment(\.appearance) private var appearance
     let session: AppSession
     @State private var scrolled = false
+    @State private var flash: OrbMood?
+    @State private var flashing: Task<Void, Never>?
+    @State private var sleeping = false
+    @State private var peeking = false
+    @State private var critiquing = false
 
     private var chat: ChatState { session.conversation }
 
     private var desk: DeskState { session.desk }
 
     private var title: String {
-        chat.current?.title ?? appearance.string("assistant.area.new")
+        guard let current = chat.current else { return appearance.string("assistant.area.new") }
+        return current.title.split(whereSeparator: \.isNewline).first.map(String.init) ?? current.title
+    }
+
+    private var phase: ChatPhase { chat.phase }
+
+    private var files: Int {
+        guard let found = EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? []).first(where: { $0.kind == .files }) else { return 0 }
+        return found.files.count + found.answers.count + found.handouts.count
+    }
+
+    private var rating: Feedback? {
+        chat.turns.last { $0.kind == .assistant }?.feedback
+    }
+
+    private var stateLine: String {
+        switch phase {
+        case .ready: files > 0 ? appearance.count("assistant.state.readyFiles", files) : appearance.string("assistant.area.ready")
+        case .listening: appearance.string("assistant.state.listening")
+        case .thinking(let step): step.map { appearance.format("assistant.state.thinkingStep", $0) } ?? appearance.string("assistant.state.thinking")
+        case .answering: appearance.string("assistant.state.answering")
+        case .filing: appearance.string("assistant.state.filing")
+        case .failed: appearance.string("assistant.state.failed")
+        }
+    }
+
+    private var orbMood: OrbMood {
+        if let flash { return flash }
+        if critiquing { return .listen }
+        switch phase {
+        case .ready: return sleeping ? .sleep : .open
+        case .listening, .thinking: return .curious
+        case .answering: return .listen
+        case .filing: return .joy
+        case .failed: return .low
+        }
+    }
+
+    private var orbLook: CGSize {
+        if peeking { return SheetValues.orbLookFile }
+        switch phase {
+        case .listening: return SheetValues.orbLookTyping
+        case .thinking: return SheetValues.orbLookThink
+        case .filing: return SheetValues.orbLookFiles
+        case .ready, .answering, .failed: return .zero
+        }
     }
 
     var body: some View {
@@ -30,13 +80,47 @@ struct ConversationLane: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .assistantDrop(session)
         .onAppear { chat.load() }
+        .onPreferenceChange(AssistantCritique.self) { [critiquing = $critiquing] value in critiquing.wrappedValue = value }
+        .onChange(of: rating) { _, next in react(to: next) }
+        .onChange(of: chat.preview) { _, next in if next != nil { peek() } }
+        .task(id: phase) { await doze() }
+    }
+
+    private func react(to feedback: Feedback?) {
+        guard let feedback else { return }
+        flashing?.cancel()
+        flash = feedback == .helpful ? .joy : .low
+        flashing = Task {
+            try? await Task.sleep(for: .seconds(Tokens.Duration.blobMoodHold))
+            guard !Task.isCancelled else { return }
+            flash = nil
+        }
+    }
+
+    private func peek() {
+        peeking = true
+        Task {
+            try? await Task.sleep(for: .seconds(Tokens.Duration.orbPeek))
+            peeking = false
+        }
+    }
+
+    private func doze() async {
+        sleeping = false
+        guard phase == .ready else { return }
+        try? await Task.sleep(for: .seconds(Tokens.Duration.orbSleep))
+        guard !Task.isCancelled else { return }
+        sleeping = true
     }
 
     private var head: some View {
         LaneHead(scrolled: scrolled, lane: .center, fold: LaneFold(desk: desk, lane: .center, name: title)) {
-            HeaderTitle(text: appearance.text("assistant.area.claude"),
-                        detail: appearance.text(chat.busy ? "assistant.area.working" : "assistant.area.ready"),
-                        help: Text(verbatim: title))
+            HStack(spacing: Raster.gap) {
+                OrbFace(mood: orbMood, look: orbLook)
+                HeaderTitle(text: Text(verbatim: title), detail: Text(verbatim: stateLine),
+                            detailTone: phase == .failed ? \.signal : \.inkTertiary, help: Text(verbatim: chat.current?.title ?? title))
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
         } actions: {
             if let current = chat.current {
                 SymbolButton(help: appearance.string(current.pinned ? "assistant.area.unpin" : "assistant.area.pin"), glyph: .pin,
@@ -69,8 +153,9 @@ struct ConversationLane: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollIndicators(.never)
-            .defaultScrollAnchor(.bottom)
+            .defaultScrollAnchor(.bottom, for: .initialOffset)
             .defaultScrollAnchor(.bottom, for: .sizeChanges)
+            .defaultScrollAnchor(.top, for: .alignment)
             .scrollEdge($scrolled)
             .id(chat.currentID)
         }

@@ -392,6 +392,8 @@
     --motion-duration-edgeScrollTick: 16ms;
     --motion-duration-agentPillLoop: 3200ms;
     --motion-duration-textShimmer: 2000ms;
+    --motion-duration-orbSleep: 60000ms;
+    --motion-duration-orbPeek: 1800ms;
     --motion-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1.0);
     --motion-easing-blobFlight: cubic-bezier(0.2, 1.15, 0.3, 1.0);
     --motion-easing-stack: cubic-bezier(0.22, 1.08, 0.36, 1.0);
@@ -519,6 +521,7 @@
     --opacity-rangeFloor: 0.35;
     --opacity-rangeBand: 0.18;
     --opacity-ghostKnob: 0.5;
+    --opacity-orbSleep: 0.55;
     --layer-lane: 1;
     --layer-handle: 2;
     --layer-syncButton: 3;
@@ -604,6 +607,7 @@
     --color-orb: #0d0d0d;
     --color-orbRim: rgba(255, 255, 255, 0.12);
     --color-orbGloss: rgba(255, 255, 255, 0.28);
+    --color-orbEye: #fafafa;
     --color-lane: #ffffff;
     --color-stackGlossFront: rgba(255, 255, 255, 1.0);
     --color-stackGlossLight: rgba(255, 255, 255, 0.9);
@@ -685,6 +689,7 @@
     --color-orb: #0d0d0d;
     --color-orbRim: rgba(255, 255, 255, 0.12);
     --color-orbGloss: rgba(255, 255, 255, 0.28);
+    --color-orbEye: #fafafa;
     --color-lane: #141414;
     --color-stackGlossFront: rgba(255, 255, 255, 0.14);
     --color-stackGlossLight: rgba(255, 255, 255, 0.9);
@@ -759,6 +764,7 @@
     --color-orb: #0d0d0d;
     --color-orbRim: rgba(255, 255, 255, 0.12);
     --color-orbGloss: rgba(255, 255, 255, 0.28);
+    --color-orbEye: #fafafa;
     --color-lane: #141414;
     --color-stackGlossFront: rgba(255, 255, 255, 0.14);
     --color-stackGlossLight: rgba(255, 255, 255, 0.9);

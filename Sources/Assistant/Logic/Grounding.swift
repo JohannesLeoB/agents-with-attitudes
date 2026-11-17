@@ -21,12 +21,13 @@ enum Grounding {
         var toolSearch: Bool
         var waiting: [WaitingTools]
         var mentions: [Mention]
+        var areas: [String]
 
         init(profile: UserProfile? = nil, brief: AreaBrief? = nil, focusedProjectID: String? = nil, conversationSummary: String? = nil,
              signals: [Signal] = [], projects: [ProjectEntry] = [], now: Date = Date(),
              tools: [any ToolPort] = [], toolsEnabled: Bool = false, chatFilesEnabled: Bool = false,
              knowledge: ActiveKnowledge? = nil, skills: [Skill] = [], memory: String? = nil, toolSearch: Bool = false,
-             waiting: [WaitingTools] = [], mentions: [Mention] = []) {
+             waiting: [WaitingTools] = [], mentions: [Mention] = [], areas: [String] = []) {
             self.profile = profile
             self.brief = brief
             self.focusedProjectID = focusedProjectID
@@ -43,6 +44,7 @@ enum Grounding {
             self.toolSearch = toolSearch
             self.waiting = waiting
             self.mentions = mentions
+            self.areas = areas
         }
     }
 
@@ -55,6 +57,7 @@ enum Grounding {
         var changing: [String] = []
 
         var intro = say("assistant.prompt.identity")
+        if input.areas.isEmpty == false { intro += say("assistant.prompt.place", input.areas.joined(separator: ", ")) }
         if let profile = input.profile, profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
             intro += say("assistant.prompt.talkingTo", profile.name)
             if profile.role.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {

@@ -581,17 +581,43 @@
    "de": "Löschen",
    "en": "Delete"
   },
-  "assistant.area.claude": {
-   "de": "Claude",
-   "en": "Claude"
-  },
   "assistant.area.ready": {
    "de": "Bereit",
    "en": "Ready"
   },
-  "assistant.area.working": {
-   "de": "Arbeitet …",
-   "en": "Working …"
+  "assistant.state.readyFiles": {
+   "de": {
+    "one": "Bereit · %lld Datei",
+    "other": "Bereit · %lld Dateien"
+   },
+   "en": {
+    "one": "Ready · %lld file",
+    "other": "Ready · %lld files"
+   }
+  },
+  "assistant.state.listening": {
+   "de": "Hört zu …",
+   "en": "Listening …"
+  },
+  "assistant.state.thinking": {
+   "de": "Denkt nach …",
+   "en": "Thinking …"
+  },
+  "assistant.state.thinkingStep": {
+   "de": "Denkt nach · {1}",
+   "en": "Thinking · {1}"
+  },
+  "assistant.state.answering": {
+   "de": "Antwortet …",
+   "en": "Answering …"
+  },
+  "assistant.state.filing": {
+   "de": "Legt ab …",
+   "en": "Filing …"
+  },
+  "assistant.state.failed": {
+   "de": "Fehler · Antwort abgebrochen",
+   "en": "Error · answer stopped"
   },
   "assistant.evidence.sources": {
    "de": "Gelesen",

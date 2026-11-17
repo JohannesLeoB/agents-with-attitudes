@@ -332,6 +332,8 @@ public enum Tokens {
         public static let edgeScrollTick = 0.016
         public static let agentPillLoop = 3.2
         public static let textShimmer = 2.0
+        public static let orbSleep = 60.0
+        public static let orbPeek = 1.8
     }
     public enum Easing {
         public static let standard = CubicBezier(x1: 0.2, y1: 0.8, x2: 0.2, y2: 1.0)
@@ -423,6 +425,7 @@ public enum Tokens {
         public static let rangeFloor = 0.35
         public static let rangeBand = 0.18
         public static let ghostKnob = 0.5
+        public static let orbSleep = 0.55
     }
     public enum Confirm {
         public static let eraseEdge = 0.2

@@ -28,6 +28,7 @@ public final class ChatState {
     public private(set) var mentions: [Mention] = []
     private var hits: (query: String, mentions: [Mention])?
     public var preview: AnswerFile?
+    public var areas: [String] = []
     public private(set) var pending: [Pending] = []
     public private(set) var busy = false
     public private(set) var note: Note?
@@ -91,6 +92,22 @@ public final class ChatState {
     public var runningLabel: String? {
         guard busy, case .running(let label) = turns.last?.blocks.last else { return nil }
         return label
+    }
+
+    public var phase: ChatPhase {
+        let last = turns.last
+        if busy {
+            guard let last, last.kind == .streaming else { return .thinking(nil) }
+            switch last.blocks.last {
+            case .running(let label): return .thinking(label)
+            case .answerFile: return .filing
+            case .text: return .answering
+            default: return .thinking(nil)
+            }
+        }
+        if last?.kind == .failed { return .failed }
+        if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false { return .listening }
+        return .ready
     }
 
     public var touched: [Mention] {
@@ -415,7 +432,7 @@ public final class ChatState {
         if choices.assistantOff == false, reading.settings.shares(.catalogCalculation) { knowledge = await packs?.knowledge() }
         let touched = current?.mentions ?? []
         let context = ConversationContext(focusedProjectID: touched.first { $0.kind == .project }?.key, profile: profile, knowledge: knowledge,
-                                          brief: brief, mentions: touched)
+                                          brief: brief, mentions: touched, areas: areas)
         await engine.send(text, scope: scope, context: context,
                           privacy: PrivacySnapshot(choices: choices, settings: reading.settings), attachments: files)
         busy = false

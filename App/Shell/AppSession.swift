@@ -23,6 +23,7 @@ final class AppSession {
     private(set) var syncing = false
     private(set) var booted = false
     var assistantUnseen = false
+    private(set) var assistantGrowth = 0
     var mailboxSwitching = false
     private(set) var toastLane = LaneKind.trailing
     @ObservationIgnored private var actionLane = LaneKind.trailing
@@ -305,6 +306,7 @@ extension AppSession {
     }
 
     func openAssistantArea() {
+        if desk.assistantOpen { assistantGrowth += 1 }
         desk.select(Assembly.assistantArea)
     }
 
@@ -353,7 +355,10 @@ extension AppSession {
 
     func preview(_ file: AnswerFile) {
         conversation.preview = file
-        if desk.currentID != Assembly.assistantArea { desk.select(Assembly.assistantArea) }
+        if desk.currentID != Assembly.assistantArea {
+            if desk.assistantOpen { assistantGrowth += 1 }
+            desk.select(Assembly.assistantArea)
+        }
         desk.unfold(.trailing)
     }
 

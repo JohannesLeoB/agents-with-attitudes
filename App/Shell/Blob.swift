@@ -178,7 +178,7 @@ struct Blob: View {
         let dot = (!open && !docked && session.assistantUnseen) || failed
         return HStack(spacing: 0) {
             if orbFace {
-                ThinkingOrb(size: Tokens.Size.symbolSize)
+                OrbFace(mood: pressing ? .open : mood.orb, look: mood.orbLook)
             } else {
                 BlobEyes(ring: !docked, mood: pressing ? .open : mood.eyes, follow: look, lid: lid)
             }
@@ -307,6 +307,20 @@ enum BlobMood: Equatable {
     case done
     case failed
     case notice
+
+    var orb: OrbMood {
+        switch self {
+        case .rest: .sleep
+        case .awake, .listening: .curious
+        case .working, .notice: .open
+        case .done: .joy
+        case .failed: .low
+        }
+    }
+
+    var orbLook: CGSize {
+        self == .working ? SheetValues.orbLookWork : .zero
+    }
 
     var eyes: EyeMood {
         switch self {

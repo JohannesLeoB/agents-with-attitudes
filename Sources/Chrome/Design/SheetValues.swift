@@ -1,3 +1,4 @@
+import CoreGraphics
 import Design
 
 public enum SheetValues {
@@ -81,4 +82,18 @@ public enum SheetValues {
     public static let envelopeFlapInset = 1.0
     public static let envelopeFlapTop = 1.4
     public static let envelopeFlapDepth = 4.2
+    public static let orbEyeBox = 28.0
+    public static let orbEyeGap = 8.0
+    public static let orbEyeOpen = [10.0, 12.0, 10.0, 14.0, 10.0, 16.0, 3.6]
+    public static let orbEyeCurious = [10.0, 11.2, 10.0, 14.0, 10.0, 16.8, 3.6]
+    public static let orbEyeSleep = [8.0, 16.2, 10.0, 16.2, 12.0, 16.2, 1.5]
+    public static let orbEyeClosed = [8.0, 14.5, 10.0, 14.5, 12.0, 14.5, 1.5]
+    public static let orbEyeListen = [8.0, 12.8, 10.0, 16.6, 12.0, 12.8, 1.5]
+    public static let orbEyeJoy = [8.0, 15.6, 10.0, 11.6, 12.0, 15.6, 1.5]
+    public static let orbEyeLow = [10.0, 15.0, 10.0, 16.1, 10.0, 17.2, 3.6]
+    public static let orbLookFile = CGSize(width: 2.0, height: -1.2)
+    public static let orbLookTyping = CGSize(width: 0.6, height: 0.2)
+    public static let orbLookWork = CGSize(width: 0.4, height: 1.5)
+    public static let orbLookThink = CGSize(width: -1.4, height: -1.5)
+    public static let orbLookFiles = CGSize(width: 0.8, height: 1.5)
 }

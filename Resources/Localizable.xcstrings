@@ -1574,22 +1574,6 @@
         }
       }
     },
-    "assistant.area.claude" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude"
-          }
-        }
-      }
-    },
     "assistant.area.delete" : {
       "localizations" : {
         "de" : {
@@ -1842,22 +1826,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unpin"
-          }
-        }
-      }
-    },
-    "assistant.area.working" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arbeitet …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Working …"
           }
         }
       }
@@ -6134,6 +6102,22 @@
         }
       }
     },
+    "assistant.prompt.place" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alfa_os ist die Arbeitsumgebung eines Gestaltungsbüros für Innenarchitektur, Küchen und Möbel. Du sitzt mittendrin und kennst seine Bereiche: {1}. Fragt jemand, was du kannst, erkläre knapp an diesen Bereichen und an deinen Werkzeugen, wobei du konkret hilfst: nachschlagen, zusammenfassen, Entwürfe vorbereiten, Dateien ablegen. "
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alfa_os is the workspace of a design studio for interiors, kitchens and furniture. You sit right inside it and know its areas: {1}. When someone asks what you can do, explain briefly along these areas and your tools where you concretely help: looking things up, summarising, preparing drafts, filing documents. "
+          }
+        }
+      }
+    },
     "assistant.prompt.projectsHeader" : {
       "localizations" : {
         "de" : {
@@ -7026,6 +7010,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your message"
+          }
+        }
+      }
+    },
+    "assistant.state.answering" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwortet …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answering …"
+          }
+        }
+      }
+    },
+    "assistant.state.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehler · Antwort abgebrochen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error · answer stopped"
+          }
+        }
+      }
+    },
+    "assistant.state.filing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legt ab …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filing …"
+          }
+        }
+      }
+    },
+    "assistant.state.listening" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hört zu …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening …"
+          }
+        }
+      }
+    },
+    "assistant.state.readyFiles" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bereit · %lld Datei"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bereit · %lld Dateien"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ready · %lld file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ready · %lld files"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "assistant.state.thinking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denkt nach …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thinking …"
+          }
+        }
+      }
+    },
+    "assistant.state.thinkingStep" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denkt nach · {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thinking · {1}"
           }
         }
       }

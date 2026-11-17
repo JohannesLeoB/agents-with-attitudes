@@ -306,6 +306,7 @@ public struct HeaderTitle: View {
     @Environment(\.appearance) private var appearance
     let text: Text
     let detail: Text?
+    let detailTone: KeyPath<Colors, ColorValue>
     let count: String?
     let help: Text?
     let menuTitle: Text?
@@ -315,10 +316,11 @@ public struct HeaderTitle: View {
     @State private var anchor = AnchorBox()
     @State private var natural: Double?
 
-    public init(text: Text, detail: Text? = nil, count: String? = nil, help: Text? = nil, menuTitle: Text? = nil,
-                menu: (() -> [MenuEntry])? = nil) {
+    public init(text: Text, detail: Text? = nil, detailTone: KeyPath<Colors, ColorValue> = \.inkTertiary, count: String? = nil, help: Text? = nil,
+                menuTitle: Text? = nil, menu: (() -> [MenuEntry])? = nil) {
         self.text = text
         self.detail = detail
+        self.detailTone = detailTone
         self.count = count
         self.help = help
         self.menuTitle = menuTitle
@@ -351,7 +353,7 @@ public struct HeaderTitle: View {
         HStack(spacing: Raster.gap) {
             VStack(alignment: .leading, spacing: 0) {
                 text.designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
-                if let detail { detail.designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1) }
+                if let detail { detail.designText(detailTone, size: Tokens.TextSize.small).lineLimit(1) }
             }
             if let count { Counter(value: count) }
         }
@@ -371,7 +373,7 @@ public struct HeaderTitle: View {
                 .truncationMode(.middle)
             if let detail {
                 detail
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(detailTone, size: Tokens.TextSize.small)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }

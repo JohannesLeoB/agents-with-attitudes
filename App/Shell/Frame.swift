@@ -13,6 +13,8 @@ struct Frame: View {
     @Environment(\.locale) private var locale
     @State private var pointer: CGPoint?
     @State private var blobFrame = CGRect.zero
+    @State private var growthStart: CGRect?
+    @State private var growth = 1.0
 
     private var desk: DeskState { session.desk }
 
@@ -29,6 +31,14 @@ struct Frame: View {
                 ZStack(alignment: .topLeading) {
                     appearance.color(\.ground)
                     lanes(appearance)
+                        .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                        .mask {
+                            if let growthStart {
+                                GrowingSurface(progress: growth, start: growthStart)
+                            } else {
+                                Rectangle()
+                            }
+                        }
                         .zIndex(Double(Tokens.Layer.lane))
                     handles(appearance)
                         .zIndex(Double(Tokens.Layer.handle))
@@ -107,7 +117,12 @@ struct Frame: View {
             measureLabel(appearance)
             session.areaShown()
         }
-        .onChange(of: locale) { measureLabel(appearance) }
+        .onChange(of: session.assistantGrowth) { grow(appearance) }
+        .onChange(of: desk.directory, initial: true) { nameAreas(appearance) }
+        .onChange(of: locale) {
+            measureLabel(appearance)
+            nameAreas(appearance)
+        }
         .onChange(of: desk.current?.title) { measureLabel(appearance) }
         .onChange(of: desk.telling) { measureLabel(appearance) }
         .onChange(of: session.stackReport, initial: true) { _, report in desk.stack(empty: report, still: appearance.still) }
@@ -129,6 +144,23 @@ struct Frame: View {
     private func measureLabel(_ appearance: Appearance) {
         desk.labelWidth = Typeface.width(desk.telling ?? desk.current?.label(appearance.string) ?? "", size: Tokens.TextSize.body,
                                          weight: Tokens.Weight.medium)
+    }
+
+    private func nameAreas(_ appearance: Appearance) {
+        session.conversation.areas = desk.directory.apps.map { $0.label(appearance.string) }
+    }
+
+    private func grow(_ appearance: Appearance) {
+        guard let motion = appearance.ease(Tokens.Transition.stack), !blobFrame.isEmpty else { return }
+        growthStart = blobFrame
+        growth = 0
+        Task { @MainActor in
+            withAnimation(motion) {
+                growth = 1
+            } completion: {
+                growthStart = nil
+            }
+        }
     }
 
     private func laneAnimation(_ appearance: Appearance) -> Animation? {
