@@ -1,5 +1,41 @@
 [
  {
+  "build": 1051,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Assistent arbeitet, bis er fertig ist",
+    "text": "Keine Grenze mehr bei 40 Schritten oder 4 Minuten. Solange er arbeitet, wird Senden zu Anhalten. Er kann Dateien in alfa_earth lesen, schreiben und durchsuchen, legt bei größeren Aufgaben einen Plan an, lädt Anleitungen aus Assistent/Skills und merkt sich Dinge in Assistent/Gedächtnis. Lange Gespräche fasst er zusammen, statt sie abzuschneiden.",
+    "where": "Assistent, rechts unter Belege › Plan"
+   },
+   {
+    "title": "Assistent schreibt mit Bestätigung",
+    "text": "Projekt ändern, Artikel in den Warenkorb eines Projekts, Zeit in Clockodo buchen, Angebotsentwurf in sevDesk, Mail-Entwurf direkt ins Postfach, PDF-Formular ausfüllen, Datei in den Projektordner. Jedes Mal mit Karte und Ja. Ein DHL-Etikett schlägt er nur vor, kaufen tust du selbst. Er prüft auch, ob eine Stromquelle zur Last passt, und rät nie eine Spannung.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Assistent zeigt, was er tut",
+    "text": "Im Kopf „Claude · Bereit“ oder „Arbeitet …“, eine Pille mit schimmerndem Text wie „Schätzt …“. Schätzungen zeigen Mitte, Spanne, Konfidenz und Preisbelege. Dateien, Bilder, Links und HTML lassen sich hineinziehen oder mit ⌘V einfügen.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Stash: mehrere Artikel auf einmal",
+    "text": "⌘-Klick und ⇧-Klick wählen aus, unten erscheint eine Leiste mit In Korb, Status, Export und Abwählen. ± in der Zeile und die Tasten + und − buchen. Neu: Filter „Ohne Bild“, Sortierung nach Hersteller, Buchungsgrund als Wahl (Zugang, Abgang, Korrektur, Projekt).",
+    "where": "Stash"
+   },
+   {
+    "title": "Export als CSV, JSON und PDF",
+    "text": "Ansicht, Auswahl oder alles als CSV, alles als JSON, Ansicht oder Auswahl als PDF-Liste mit Fotos über mehrere A4-Seiten. Belege lassen sich als Text kopieren oder als PDF sichern.",
+    "where": "Stash › Menü am Titel, Beleg"
+   },
+   {
+    "title": "Firmenlogos und Kleinigkeiten",
+    "text": "Die Verbindungen tragen ihr Logo statt eines Buchstabens. DIY Stash ist als Startziel wählbar, jede Datensatz-Karte zeigt den Kamera-Zugriff.",
+    "where": "Einstellungen"
+   }
+  ]
+ },
+ {
   "build": 1050,
   "date": "2026-11-17",
   "items": [
