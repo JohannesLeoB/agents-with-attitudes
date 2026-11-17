@@ -102,7 +102,7 @@ struct Blob: View {
             } else {
                 BlobEyes(ring: !docked, open: desk.awake || open || pressing, follow: eyes, lid: lid)
             }
-            appearance.text(orbFace ? "shell.blobFace.assistant" : desk.current?.titleKey ?? "")
+            Text(verbatim: orbFace ? appearance.string("shell.blobFace.assistant") : desk.current?.label(appearance.string) ?? "")
                 .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
                 .lineLimit(1)
                 .fixedSize()
@@ -137,7 +137,7 @@ struct Blob: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(appearance.text(desk.current?.titleKey ?? ""))
+        .accessibilityLabel(Text(verbatim: desk.current?.label(appearance.string) ?? ""))
         .accessibilityAction { tap(count: 1) }
         .accessibilityAction(named: appearance.text("shell.blobFace.assistant")) { tap(count: 2) }
     }
@@ -350,7 +350,7 @@ struct BlobMenu: View {
         let current = entry.id == desk.currentID
         let count = session.panes[entry.id]?.badge ?? 0
         return HStack(spacing: CGFloat(Tokens.Size.menuRowGap)) {
-            appearance.text(entry.titleKey)
+            Text(verbatim: entry.label(appearance.string))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if count > 0 {

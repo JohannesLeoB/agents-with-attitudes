@@ -42,14 +42,14 @@ struct SettingsPane: Pane {
 }
 
 extension SettingsPane {
-    static func make(assembly: Assembly, desk: DeskState) -> SettingsPane {
+    static func make(assembly: Assembly, desk: DeskState, areas: AreaBoard) -> SettingsPane {
         let inbox = assembly.inbox
         let flow = AccountFlow(setup: assembly.connections.setup, added: { await inbox.selectAccount($0) })
         return SettingsPane(context: SettingsContext(
             state: assembly.settings, catalog: assembly.catalog, setup: assembly.connections.setup, rules: assembly.connections.rules,
             keychain: assembly.keychain, flow: flow, privacy: AssistantPrivacy(store: assembly.privacyStore), inbox: inbox, desk: desk,
             conversation: assembly.conversation, tiles: TileFocus(), access: assembly.connections.access,
-            roots: DriveRootStore(settings: assembly.settingStore), stash: assembly.stash, clearCache: { assembly.reshelve() }))
+            roots: DriveRootStore(settings: assembly.settingStore), areas: areas, clearCache: { assembly.reshelve() }))
     }
 }
 
@@ -193,7 +193,7 @@ struct SettingsContext {
     let tiles: TileFocus
     let access: any AccessPort
     let roots: DriveRootStore
-    let stash: StashShelf?
+    let areas: AreaBoard
     let clearCache: () -> Void
 
     var readings: [IntegrationReading] { IntegrationReadEngine.readAll(catalog, setup: setup, rules: rules) }

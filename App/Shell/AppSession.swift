@@ -14,6 +14,8 @@ import SwiftUI
 final class AppSession {
     let assembly: Assembly
     let desk: DeskState
+    let areas: AreaBoard
+    @ObservationIgnored private let bundled: AppDirectory
     var panes: [String: any Pane] = [:]
     private(set) var syncing = false
     private(set) var booted = false
@@ -31,10 +33,13 @@ final class AppSession {
 
     init(assembly: Assembly, directory: AppDirectory) {
         self.assembly = assembly
+        bundled = directory
+        let areas = AreaBoard(store: AreaStore(folder: assembly.directory), diy: assembly.stash)
+        self.areas = areas
         let store = ShellStore()
         let measure = Measure()
         let desk = DeskState(
-            directory: directory, measure: measure, window: measure.windowMin, snapshot: store.load(),
+            directory: areas.directory(directory), measure: measure, window: measure.windowMin, snapshot: store.load(),
             startID: assembly.settings.destination.appID)
         desk.onChange = { store.save($0) }
         self.desk = desk
@@ -44,12 +49,10 @@ final class AppSession {
         shield = WindowShield(lock: lock)
         shelved = connectedInlets
         panes["mail"] = InboxPane(session: self)
-        panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk)
-        if let shelf = assembly.stash {
-            panes["stash"] = StashPane(shelf: shelf)
-            shelf.reveal = { [desk] strong in strong ? desk.unfold(.trailing) : desk.reveal(.trailing) }
-        }
+        panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk, areas: areas)
         for (id, pane) in panes { desk.limit(id, pane.limits) }
+        mountAreas()
+        areas.changed = { [weak self] in self?.areasChanged() }
         lock.launch()
     }
 
@@ -88,7 +91,32 @@ final class AppSession {
     }
 
     func assistantClosed() {
-        (panes["stash"] as? StashPane)?.shelf.clearPicked()
+        for case let pane as StashPane in panes.values { pane.shelf.clearPicked() }
+    }
+
+    func areaShown() {
+        (panes[desk.currentID] as? StashPane)?.shelf.activate()
+    }
+
+    func areasChanged() {
+        let next = areas.directory(bundled)
+        if let current = desk.current, current.kind == AreaBoard.kind, !next.entries(kind: AreaBoard.kind).contains(where: { $0.id == current.id }) {
+            desk.select(AreaBoard.diy)
+        }
+        mountAreas()
+        desk.adopt(next)
+    }
+
+    private func mountAreas() {
+        for (id, shelf) in areas.shelves where (panes[id] as? StashPane)?.shelf !== shelf {
+            let pane = StashPane(shelf: shelf, areas: areas)
+            panes[id] = pane
+            shelf.reveal = { [desk] strong in strong ? desk.unfold(.trailing) : desk.reveal(.trailing) }
+            desk.limit(id, pane.limits)
+        }
+        for id in panes.keys where panes[id] is StashPane && areas.shelves[id] == nil {
+            panes[id] = nil
+        }
     }
 
     func toastArrived(_ source: ToastSource) {

@@ -6,6 +6,9 @@ import SwiftUI
 @MainActor
 struct StashPane: Pane {
     let shelf: StashShelf
+    let areas: AreaBoard
+
+    var badge: Int { shelf.alerts }
 
     func title(_ lane: LaneKind) -> PaneTitle? {
         switch lane {
@@ -22,7 +25,7 @@ struct StashPane: Pane {
         case .leading:
             return AnyView(VStack(spacing: 0) {
                 host.leading().id(id)
-                DatasetDeck(shelf: shelf)
+                DatasetDeck(shelf: shelf, areas: areas)
             })
         case .center: return AnyView(host.center().id(id))
         case .trailing: return AnyView(host.trailing().id(id))
