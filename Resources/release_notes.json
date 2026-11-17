@@ -1,5 +1,21 @@
 [
  {
+  "build": 1041,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Draws, erste Scheibe",
+    "text": "Neuer Bereich mit drei Bahnen: links Projekt, sieben Editoren und die Fassungen als Stapel; in der Mitte der Konfigurator mit Segment-Kurzschrift wie „600t 600sp 600gs 800 3s“, Küchenzeile, Maßleiste und Σ mm; rechts Ebenen, Inspektor mit Sicherheitspunkten, Varianten, Preisband, Stufe und „Tischler-Anfrage als Mail-Entwurf“. Die anderen Editoren sind noch leer.",
+    "where": "Blobmenü › Draws"
+   },
+   {
+    "title": "Fassungen im Projektordner",
+    "text": "Fassungen liegen als Dateien unter entwuerfe/ im Projektordner, neben projekt.json. Ohne Projekt leben sie nur in der Sitzung.",
+    "where": "Draws › Fassungen"
+   }
+  ]
+ },
+ {
   "build": 1040,
   "date": "2026-11-17",
   "items": [
