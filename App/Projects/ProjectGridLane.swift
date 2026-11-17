@@ -97,7 +97,7 @@ struct ProjectGridLane: View {
         return OverviewEntry(
             id: project.id, mark: .text(Initials.from(title)), headline: Text(verbatim: title),
             meta: project.lead ? appearance.text("projects.card.lead") : Text(verbatim: project.number),
-            unread: false,
+            highlighted: false,
             body: facts.title.isEmpty ? "" : project.customer,
             preview: [facts.phase, facts.kind].filter { !$0.isEmpty }.joined(separator: " · "),
             badge: tagKey.map { appearance.text($0) },

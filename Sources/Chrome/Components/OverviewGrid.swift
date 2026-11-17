@@ -23,7 +23,7 @@ public struct OverviewEntry: Identifiable {
     let mark: MarkFace
     let headline: Text
     let meta: Text
-    let unread: Bool
+    let highlighted: Bool
     let body: String
     let preview: String
     let badge: Text?
@@ -32,13 +32,13 @@ public struct OverviewEntry: Identifiable {
     let commands: [OverviewCommand]
     let choose: () -> Void
 
-    public init(id: String, mark: MarkFace, headline: Text, meta: Text, unread: Bool, body: String, preview: String, badge: Text? = nil,
+    public init(id: String, mark: MarkFace, headline: Text, meta: Text, highlighted: Bool, body: String, preview: String, badge: Text? = nil,
                 current: Bool, close: (() -> Void)? = nil, commands: [OverviewCommand] = [], choose: @escaping () -> Void) {
         self.id = id
         self.mark = mark
         self.headline = headline
         self.meta = meta
-        self.unread = unread
+        self.highlighted = highlighted
         self.body = body
         self.preview = preview
         self.badge = badge
@@ -189,7 +189,7 @@ public struct OverviewTile: View {
 
     private var head: some View {
         let ink = appearance.color(\.ink)
-        return CardHeader(front: false, ink: ink, inset: Raster.rowInset, dot: entry.unread ? AlertDot(tone: \.ink, backdrop: \.well) : nil) {
+        return CardHeader(front: false, ink: ink, inset: Raster.rowInset, dot: entry.highlighted ? AlertDot(tone: \.ink, backdrop: \.well) : nil) {
             MarkFaceView(face: entry.mark)
         } title: {
             entry.headline.designText(size: Tokens.TextSize.body, weight: .medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)

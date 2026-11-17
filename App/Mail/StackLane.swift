@@ -141,7 +141,7 @@ struct OverviewList: View {
                 let initials = PersonName.initials(party.name)
                 let entry = OverviewEntry(id: ref.id, mark: initials.isEmpty ? .icon(.person) : .text(initials), headline: Text(verbatim: name),
                                           meta: MessageDate.text(DateLabel.of(card.summary.receivedAt, now: inbox.now), draft: false, appearance: appearance),
-                                          unread: !card.summary.flags.contains(.seen), body: card.summary.subject,
+                                          highlighted: !card.summary.flags.contains(.seen), body: card.summary.subject,
                                           preview: inbox.preview(card.summary), current: inbox.frontRef == ref, close: { inbox.close(id) },
                                           commands: session.overviewCommands(id, appearance: appearance), choose: { choose(ref) })
                 return (entry, ref)
@@ -150,7 +150,7 @@ struct OverviewList: View {
                 let first = card.addressees.first
                 let entry = OverviewEntry(id: ref.id, mark: .icon(.compose),
                                           headline: first.map { Text(verbatim: appearance.format("mail.row.to", $0.label)) } ?? appearance.text("mail.row.newMessage"),
-                                          meta: appearance.text("mail.date.draft"), unread: false,
+                                          meta: appearance.text("mail.date.draft"), highlighted: false,
                                           body: card.draft.subject.isEmpty ? appearance.string("mail.draft.noSubject") : card.draft.subject,
                                           preview: card.draft.body, current: inbox.frontRef == ref,
                                           close: { Task { await inbox.closeDraft(id) } }, choose: { choose(ref) })
@@ -193,7 +193,7 @@ struct MessageTiles: View {
         rows.map { row in
             OverviewEntry(id: row.id, mark: row.initials.isEmpty ? .icon(.person) : .text(row.initials),
                           headline: row.title(appearance),
-                          meta: MessageDate.text(row.date, draft: row.draft, appearance: appearance), unread: row.unread,
+                          meta: MessageDate.text(row.date, draft: row.draft, appearance: appearance), highlighted: row.unread,
                           body: row.tileSubject(appearance), preview: row.preview ?? "",
                           current: row.selected, commands: row.draft ? [] : session.overviewCommands(row.id, appearance: appearance),
                           choose: { if row.draft { Task { await inbox.editDraft(row.id) } } else { Task { await inbox.open(row.id) } } })

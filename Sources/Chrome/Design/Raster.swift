@@ -28,8 +28,6 @@ public enum Raster {
 
     public static var lineTop: CGFloat { (row - line) / 2 }
 
-    public static var firstLine: CGFloat { head + contentTop + row / 2 }
-
     public static func onFirstLine(_ height: CGFloat) -> CGFloat { contentTop + (row - height) / 2 }
 
     public static func indent(_ level: Int) -> CGFloat { CGFloat(Tokens.Size.indentStep) * CGFloat(max(0, level)) }
