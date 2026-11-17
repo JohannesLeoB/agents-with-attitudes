@@ -1,5 +1,26 @@
 [
  {
+  "build": 1052,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Draws zeichnet mit dem DrawingDude-Kern",
+    "text": "Der Editor Plan zeichnet jetzt wie DrawingDude: Drei Ansichten mit Maßketten, Seitenansicht, Draufsicht und Isometrie, Plankopf aus dem Projekt, Mängel statt Abbruch. Rechts die Spalten Ansicht, Stil, Render und Export; ein Klick auf eine Front setzt das Akzentteil.",
+    "where": "Draws › Plan"
+   },
+   {
+    "title": "Korpusbibliothek aus dem Küchenwissen",
+    "text": "Korpusse aus der Bibliothek tragen ihre Frontanteile in Millimetern. Die Bibliothek kommt aus dem Pack Küche.",
+    "where": "Draws › Konfigurator, Einstellungen › Firma › Packs"
+   },
+   {
+    "title": "Assistent in Draws",
+    "text": "Der Assistent liest und ändert den Konfigurator: Segmente setzen, einfügen, Breite, verschieben, doppeln, löschen, Zonen wechseln und ergänzen.",
+    "where": "Draws, Assistent"
+   }
+  ]
+ },
+ {
   "build": 1051,
   "date": "2026-11-17",
   "items": [
