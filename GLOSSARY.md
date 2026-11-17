@@ -14,7 +14,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_os | die ganze App; zugleich Bereich Hülle, Hub, Einstellungen | „alfa_os“ | `AppIdentity`; Bereich: `Shell`, `Hub`, `Chrome` | läuft |
 | alfa_mails | Mail mit mehreren Konten | „Mail“ | `Sources/Mail`, `App/Mail` | läuft · [Spec](specs/alfa_mails.md) |
 | alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY-Lager | „DIY Stash“ | `Sources/Stash`, `App/Stash` (soll `Dataset`) | im Bau |
-| alfa_assists | Assistent in der App | „Assistent“ | `Sources/Assistant` | läuft |
+| alfa_assists | Assistent in der App, eigener Bereich im Blobmenü nach Mail und Seitenpanel für schnelle Fragen | „Assistent“ | `Sources/Assistant`, `App/Assistant` | läuft |
 | alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Calculation` (soll `Estimate`) | läuft |
 | alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: fünf Editoren Zeichnen (Aufmaß und Skizze), Konfigurator, Plan (mit Planvergleich), Moodboard, Rendern; Rendering über eine Bild-KI | „Draws“ | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Variant`, `PlanEngine`, `DrawingSetup` | im Bau · [Spec](specs/alfa_draws.md) |
 | alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist ein Bündel; Stecker tragen bei, was zu ihm gehört | „Projekte“ | `Sources/Project`, `App/Projects`; `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` | im Bau · [Spec](specs/alfa_works.md) |
@@ -84,6 +84,10 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Assistent, Claus | – | „Assistent“ | `Assistant` | läuft |
 | Werkzeug des Assistenten | was der Assistent selbst aufrufen kann, englisch Verb und Gegenstand, etwa `list_events`, `propose_stock_change` | Zeile in seinem Verlauf, etwa „Kalender gelesen“ | `ToolPort`, angemeldet in `ToolShelf` | läuft |
 | Rolle und Werkzeugauswahl | was ein Bereich dem Gespräch mitgibt: eine Zeile Rolle und die Werkzeug-Gruppen, die dort gelten; ohne sie gilt der allgemeine Assistent mit allen Werkzeugen | – | `AreaBrief`, `ToolKit`, `Pane.brief` | läuft |
+| Gespräch | eine Unterhaltung mit dem Assistenten, je eine Datei in alfa_earth unter Assistent; anheftbar, gruppiert nach Heute, Gestern und Bereich | „Gespräch“ | `Conversation`, `ConversationStore`, `ChatState` | läuft |
+| Für wen | wem ein Gespräch gilt: allgemein, einem Projekt oder einem Datensatz; gibt Rolle und Werkzeugauswahl mit | „Für wen“ | `ConversationAudience`, `AudienceDeck` | läuft |
+| Belege | was der Assistent in einem Gespräch gelesen, vorgeschlagen, benutzt und geschätzt hat, als Stapel rechts | „Belege“ | `Evidence`, `EvidenceEngine`, `EvidenceLane` | läuft |
+| gesetzte Antwort | Antwort mit Absätzen, Listen und Tabellen; nächste Schritte am Ende als Knöpfe | – | `ProseEngine`, `ProseColumn` | läuft |
 | Blob, Blobmenü | Knopf mit zwei Augen oben links | – | `Blob` (Menü-Zustand) | läuft |
 | umdrehen, Blobassistent | – | – | `Blob` (Assistenten-Zustand), Ansicht `AssistantPanel` | läuft |
 | mitnehmen, andocken | – | – | `BlobPlacement` | läuft |

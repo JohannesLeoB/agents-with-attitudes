@@ -1,6 +1,6 @@
 # alfa_earth
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut sind der Ordner mit sechs Räumen, das Anlegen beim Start und die Dialoge für Quellen, die im Eingang öffnen. Den Ort wählen kann man in der App noch nicht.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut sind der Ordner mit sieben Räumen, das Anlegen beim Start und die Dialoge für Quellen, die im Eingang öffnen. Den Ort wählen kann man in der App noch nicht.
 
 ## Ziel
 
@@ -9,7 +9,7 @@ Der Nutzer hat einen Ordner für seine Dateien, den er im Finder sieht und anfas
 ## Was gilt
 
 - alfa_earth ist ein Ordner des Nutzers. Standard ist `~/alfa_earth`; der Ort wird unter Einstellungen › System › Speicherorte gewählt, dort zeigt ihn auch der Finder.
-- Darin liegen: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen.
+- Darin liegen: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Assistent. Im Assistent liegt jedes Gespräch als eigene Datei.
 - Er ist im Finder sichtbar und liegt in keiner Cloud, außer der Nutzer legt ihn selbst dorthin.
 - Die App legt ihn beim ersten Start an, ohne Sandbox.
 - Dialoge für Quellen öffnen den Eingang.
@@ -22,7 +22,7 @@ Der Nutzer hat einen Ordner für seine Dateien, den er im Finder sieht und anfas
 
 ## Fertig wenn
 
-- Der erste Start legt `~/alfa_earth` mit den sechs Unterordnern an.
+- Der erste Start legt `~/alfa_earth` mit den sieben Unterordnern an.
 - Ein Quell-Dialog öffnet im Eingang.
 - Ein gewählter anderer Ort gilt beim nächsten Start weiter.
 
