@@ -85,7 +85,8 @@ public final class ConversationEngine {
                 let sources: [ContentBlock] = outcome.sources.isEmpty ? [] : [.sources(outcome.sources)]
                 let compaction: [ContentBlock] = outcome.compaction.map { [$0] } ?? []
                 try self.chat.updateAssistantTurn(id: placeholder.id,
-                                                  blocks: compaction + outcome.activities + [.text(outcome.answer)] + sources,
+                                                  blocks: compaction + outcome.activities + [.text(outcome.answer)]
+                                                      + outcome.files.map(ContentBlock.answerFile) + sources,
                                                   status: .complete, in: scope)
             } catch {
                 guard Task.isCancelled == false, error is CancellationError == false else {
@@ -122,6 +123,7 @@ public final class ConversationEngine {
         let activities: [ContentBlock]
         var sources: [WebSource] = []
         var compaction: ContentBlock?
+        var files: [AnswerFile] = []
     }
 
     func say(_ key: String, _ arguments: String...) -> String {
@@ -196,6 +198,7 @@ public final class ConversationEngine {
         var trail = WebTrail()
         var found: [WebSource] = []
         var compaction: ContentBlock?
+        var files: [AnswerFile] = []
         var proofs: [String] = convo.compactMap { $0.role == .user ? $0.text : nil }
         var sources: [ProvenanceEngine.Source] = convo.compactMap {
             $0.role == .user ? ProvenanceEngine.Source(label: say("assistant.source.userMessage"), text: $0.text) : nil
@@ -218,7 +221,7 @@ public final class ConversationEngine {
             }
             if reply.toolUses.isEmpty {
                 return Outcome(answer: finish(reply.text, stop: reply.stopReason), activities: activities, sources: found,
-                               compaction: compaction)
+                               compaction: compaction, files: files)
             }
 
             convo.append(Message(role: .assistant, blocks: reply.content))
@@ -232,6 +235,8 @@ public final class ConversationEngine {
                 let result = await runWithTimeout(use, turn: turn)
                 let rendered = result.render(text)
                 audit(use.name, actor: turn.actor, result: result, rendered: rendered)
+                files = AnswerFileEngine.merged(files, AnswerFileEngine.files(name: use.name, input: ToolInput(json: use.inputJSON),
+                                                                             cards: result.cards, isError: result.isError))
 
                 let isDraftPreview = result.cards.contains(where: Self.isGatedDraft)
                 if result.isError == false && isDraftPreview == false {
@@ -531,6 +536,7 @@ enum ThreadEngine {
         case .unreadable: [.unreadable]
         case .verbatim: []
         case .sources(let sources): [.sources(sources)]
+        case .answerFile(let file): [.answerFile(file)]
         }
     }
 

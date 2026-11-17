@@ -461,6 +461,8 @@ struct AssistantMessage: View {
                 case .block(let block): piece(block)
                 }
             }
+            let files = turn.blocks.compactMap { block -> AnswerFile? in if case .answerFile(let file) = block { file } else { nil } }
+            if !files.isEmpty { AssistantFiles(files: files) }
         }
         .padding(.vertical, user ? CGFloat(Tokens.Spacing.step8) : 0)
         .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
@@ -505,6 +507,8 @@ struct AssistantMessage: View {
                 .foregroundStyle(appearance.color(surface.ink.tertiary))
         case .sources(let sources):
             AssistantSources(sources: sources)
+        case .answerFile:
+            EmptyView()
         }
     }
 

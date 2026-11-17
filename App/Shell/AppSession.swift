@@ -344,6 +344,30 @@ extension AppSession {
         Task { answered(await conversation.retry(choices: choices, profile: profile, brief: brief)) }
     }
 
+    func answerURL(_ file: AnswerFile) -> URL? {
+        switch file.place {
+        case .earth(let path): try? assembly.shelf.files.url(path)
+        case .attachment(let ref): assembly.attachments.url(for: ref)
+        }
+    }
+
+    func preview(_ file: AnswerFile) {
+        conversation.preview = file
+        if desk.currentID != Assembly.assistantArea { desk.select(Assembly.assistantArea) }
+        desk.unfold(.trailing)
+    }
+
+    var answerProject: String? {
+        guard let key = conversation.touched.first(where: { $0.kind == .project })?.key else { return nil }
+        return assembly.projects.projects.first { $0.number == key || $0.id == key }?.id
+    }
+
+    func openInProjects() {
+        guard let id = answerProject else { return }
+        desk.select("projects")
+        assembly.projects.select(id)
+    }
+
     func rephraseAssistant() {
         let conversation = conversation
         let choices = settings.privacy

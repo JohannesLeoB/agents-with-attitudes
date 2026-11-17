@@ -37,6 +37,8 @@ public enum EvidenceEngine {
                     }
                 case .file(let name):
                     add(.files, at: index) { evidence in if !evidence.files.contains(name) { evidence.files.append(name) } }
+                case .answerFile(let file):
+                    add(.files, at: index) { evidence in if !evidence.answers.contains(file) { evidence.answers.append(file) } }
                 case .handout(let handout):
                     add(.files, at: index) { $0.handouts.append(handout) }
                 case .estimate(let low, let high, _, _, _):

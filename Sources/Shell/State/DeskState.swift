@@ -296,6 +296,16 @@ public final class DeskState {
         changed()
     }
 
+    public func spread(_ lane: LaneKind) {
+        var state = laneMode(currentID)
+        state.maximized = nil
+        state.folded[LaneKind.leading.index] = lane != .leading
+        state.folded[lane.index] = false
+        state.preferred[lane.index] = max(measure.laneRest, window.width * Tokens.Ratio.spreadLane)
+        lanes[currentID] = state
+        changed()
+    }
+
     public func toggleMaximize(_ lane: LaneKind) {
         lanes[currentID] = LaneLayoutEngine.toggleMaximize(lane: lane, mode: laneMode(currentID))
         changed()

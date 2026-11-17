@@ -23,7 +23,7 @@ public struct EarthFileStore: Sendable {
 
     var base: URL { root().standardizedFileURL.resolvingSymlinksInPath() }
 
-    func url(_ path: String) throws(EarthFileFailure) -> URL {
+    public func url(_ path: String) throws(EarthFileFailure) -> URL {
         let base = base
         let expanded = (path.trimmingCharacters(in: .whitespacesAndNewlines) as NSString).expandingTildeInPath
         let target = URL(fileURLWithPath: expanded, relativeTo: base).standardizedFileURL.resolvingSymlinksInPath()

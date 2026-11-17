@@ -496,6 +496,7 @@ public enum Tokens {
         public static let agentPillTravel = 0.35
         public static let agentPillSwell = 1.2
         public static let textShimmerBand = 0.3
+        public static let spreadLane = 0.5
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)

@@ -206,7 +206,7 @@ public struct ClaudeClient: ConversationPort {
                 if let value = try? JSONDecoder().decode(JSONValue.self, from: data) { blocks.append(.raw(value)) }
             case .toolActivity, .calendarLink, .contactDraft, .mailDraft, .driveFiles, .estimate, .estimateBreakdown,
                  .airtableContactDraft, .taskChangeDraft, .appointmentDraft, .cartDraft, .fileDraft, .stockChange, .proposal,
-                 .toolRunning, .handout, .unreadable, .sources:
+                 .toolRunning, .handout, .unreadable, .sources, .answerFile:
                 break
             }
         }

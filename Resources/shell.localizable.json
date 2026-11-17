@@ -259,6 +259,56 @@
    "de": "Der Nutzer hat eine Antwort so bewertet: {1}. Gespräch „{2}“, {3}. Anfang der Antwort: {4}",
    "en": "The user rated an answer: {1}. Conversation “{2}”, {3}. Start of the answer: {4}"
   },
+  "shell.answerFile.ready": {
+   "de": {
+    "one": "Bereit · %lld Datei",
+    "other": "Bereit · %lld Dateien"
+   },
+   "en": {
+    "one": "Ready · %lld file",
+    "other": "Ready · %lld files"
+   }
+  },
+  "shell.answerFile.open": {
+   "de": "Ansehen",
+   "en": "View"
+  },
+  "shell.answerFile.pdf": {
+   "de": "PDF · {1} Seiten",
+   "en": "PDF · {1} pages"
+  },
+  "shell.answerFile.image": {
+   "de": "Bild · {1}",
+   "en": "Image · {1}"
+  },
+  "shell.answerFile.text": {
+   "de": "Text · {1} Zeilen",
+   "en": "Text · {1} lines"
+  },
+  "shell.answerFile.marked": {
+   "de": "Zeilen {1}–{2} · Quelle markiert",
+   "en": "Lines {1}–{2} · source marked"
+  },
+  "shell.answerFile.large": {
+   "de": "Groß ansehen",
+   "en": "View large"
+  },
+  "shell.answerFile.small": {
+   "de": "Klein ansehen",
+   "en": "View small"
+  },
+  "shell.answerFile.projects": {
+   "de": "In Projekte öffnen",
+   "en": "Open in Projects"
+  },
+  "shell.answerFile.close": {
+   "de": "Vorschau schließen",
+   "en": "Close preview"
+  },
+  "shell.answerFile.missing": {
+   "de": "Die Datei ist nicht mehr da.",
+   "en": "The file is gone."
+  },
   "shell.assistantMessage.user": {
    "de": "Deine Nachricht",
    "en": "Your message"

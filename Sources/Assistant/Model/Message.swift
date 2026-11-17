@@ -43,7 +43,7 @@ public enum ConversationScope: Codable, Sendable, Equatable, Hashable {
     }
 }
 
-public struct AttachmentRef: Codable, Sendable, Equatable {
+public struct AttachmentRef: Codable, Sendable, Equatable, Hashable {
     public var fileName: String
     public var mimeType: String
     var byteCount: Int
@@ -85,6 +85,7 @@ public enum ContentBlock: Codable, Sendable, Equatable {
     case unreadable
     case verbatim(Data)
     case sources([WebSource])
+    case answerFile(AnswerFile)
 }
 
 public enum Feedback: String, Codable, Sendable, CaseIterable {
@@ -153,6 +154,7 @@ public enum TurnBlock: Equatable, Sendable {
     case handout(Handout)
     case unreadable
     case sources([WebSource])
+    case answerFile(AnswerFile)
 
     var isFile: Bool {
         if case .file = self { true } else { false }

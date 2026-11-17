@@ -27,6 +27,7 @@ public final class ChatState {
     public private(set) var currentID: UUID?
     public private(set) var mentions: [Mention] = []
     public var suggestions: [Mention] = []
+    public var preview: AnswerFile?
     public private(set) var pending: [Pending] = []
     public private(set) var busy = false
     public private(set) var note: Note?
@@ -140,11 +141,13 @@ public final class ChatState {
         guard conversations.contains(where: { $0.id == id }) else { return }
         currentID = id
         mentions = []
+        preview = nil
     }
 
     public func startNew() {
         currentID = nil
         mentions = []
+        preview = nil
     }
 
     public func pin(_ id: UUID) {
