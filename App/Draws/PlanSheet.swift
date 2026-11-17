@@ -74,7 +74,7 @@ struct PlanSheet: View {
         }
         switch made {
         case .success(let drawn?):
-            SheetDrawing(sheet: drawn, unit: unit)
+            SheetDrawing(sheet: drawn, unit: unit, pick: printed ? nil : { id in accent(id) })
                 .opacity(shown(.view))
         case .success(nil):
             Color.clear
@@ -82,6 +82,14 @@ struct PlanSheet: View {
             note(appearance.format("draws.plan.drawingFailed", String(describing: error)), size: sheet.textSize, weight: Tokens.Weight.regular,
                  tone: \.sheetInkTertiary)
         }
+    }
+
+    private func accent(_ id: String) {
+        guard let variant = draws.current,
+              PlanEngine.fronts(variant, setup: draws.setup, packs: draws.packs, library: draws.library()).contains(where: { $0.id == id }),
+              var style = SheetDrawing.current(draws) else { return }
+        style.accent = style.accent == id ? nil : id
+        draws.style = style
     }
 
     private func note(_ text: String, size: Double, weight: Int, tone: KeyPath<Colors, ColorValue>) -> some View {

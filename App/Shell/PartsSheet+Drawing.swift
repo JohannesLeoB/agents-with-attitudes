@@ -78,7 +78,18 @@ extension PartsSheet {
                 }
             }
         }
-        return Part(name: "SheetDrawing", group: "drawing", variants: variants)
+        var lit = style
+        let zone = Zone(segments: iso.segments)
+        lit?.accent = PlanEngine.fronts(Draws.Variant(letter: "", zones: [zone]), setup: setup, packs: packs).first?.id
+        let accented = try? PlanEngine.drawing(zone, setup: setup, packs: packs, prefix: PlanEngine.prefix(0), size: PlanEngine.rowSize(setup.sheet, rows: 1),
+                                               scale: nil, look: lit?.view ?? ViewSpec(kind: .iso),
+                                               style: lit.flatMap { own in packs.ci.map { own.iso($0.iso) } }, dimensions: true, fonts: SheetDrawing.fonts)
+        let accent = variant("accent", ["segments": iso.segments, "accent": lit?.accent ?? ""], ground: \.sheet) {
+            if let sheet = accented ?? nil {
+                SheetDrawing(sheet: sheet, unit: iso.scale)
+            }
+        }
+        return Part(name: "SheetDrawing", group: "drawing", variants: variants + [accent])
     }
 
     private var dimensionChain: Part {

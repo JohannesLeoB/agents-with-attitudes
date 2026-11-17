@@ -6,6 +6,7 @@ import SwiftUI
 struct SheetDrawing: View {
     let sheet: Sheet
     let unit: Double
+    var pick: ((String) -> Void)?
 
     var body: some View {
         Canvas { context, _ in
@@ -15,6 +16,11 @@ struct SheetDrawing: View {
             }
         }
         .frame(width: CGFloat(sheet.width * unit), height: CGFloat(sheet.height * unit))
+        .contentShape(Rectangle())
+        .onTapGesture { location in
+            guard let pick, unit > 0, let id = sheet.pick(at: CGPoint(x: Double(location.x) / unit, y: Double(location.y) / unit)) else { return }
+            pick(id)
+        }
     }
 
     static func tone(_ value: ColorValue) -> String {
