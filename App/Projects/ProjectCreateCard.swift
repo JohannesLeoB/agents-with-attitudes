@@ -1,7 +1,12 @@
 import Chrome
 import Design
 import Project
+import Shell
 import SwiftUI
+
+enum ProjectCreateCommand: Equatable, Sendable {
+    case create
+}
 
 struct ProjectCreateCard: View {
     @Environment(\.appearance) private var appearance
@@ -26,13 +31,36 @@ struct ProjectCreateCard: View {
 
     var body: some View {
         let proposal = projects.proposal(draft)
+        let possible = !working && ready && (try? proposal.get()) != nil
+        VStack(spacing: 0) {
+            ScrollView {
+                fields(proposal)
+                    .padding(.bottom, CGFloat(Tokens.Spacing.step16))
+            }
+            .scrollIndicators(.never)
+            GeometryReader { proxy in
+                foot(possible: possible, width: Double(proxy.size.width))
+            }
+            .frame(height: Raster.head)
+        }
+        .onAppear { choose(projects.parentID ?? "") }
+    }
+
+    private func foot(possible: Bool, width: Double) -> some View {
+        let create = CommandSlot<ProjectCreateCommand>(id: "create", action: .create, cost: ShellValues.commandSendCost, off: !possible,
+                                                       accent: true)
+        let plan = CommandBarEngine.plan(main: [], tail: [create], fan: [], fold: [], staticMore: false, width: width)
+        return CommandFoot(plan: plan, moreHelp: appearance.string("projects.action.more"), glyph: { _ in .check },
+                           help: { _ in appearance.string("projects.new.create") }, label: { _ in appearance.text("projects.new.create") },
+                           shortcut: { _ in KeyboardShortcut(.return, modifiers: .command) }, perform: { _ in self.create() },
+                           more: { _ in [] }) {
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func fields(_ proposal: Result<ProjectProposal, ProjectFailure>) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            appearance.text(start.key)
-                .typeStyle(Tokens.TextStyle.title)
-                .foregroundStyle(appearance.color(\.ink))
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                .padding(.top, CGFloat(Tokens.Spacing.step16))
-                .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             if start == .supplement {
                 FieldRow(label: appearance.text("projects.new.parent")) {
                     ChoiceButton(label: parentLabel) { parents }
@@ -49,7 +77,7 @@ struct ProjectCreateCard: View {
             }
             switch proposal {
             case .success(let next):
-                BlockHead(key: "projects.new.create")
+                SectionHead(text: appearance.text("projects.new.create")).padding(.horizontal, Raster.listInset)
                 FieldRow(label: appearance.text("projects.new.number")) {
                     SettingsValue(text: next.id.map { Text(verbatim: $0) } ?? appearance.text("projects.new.number.none"))
                 }
@@ -57,9 +85,16 @@ struct ProjectCreateCard: View {
                     SettingsValue(text: Text(verbatim: next.name))
                         .monospaced()
                 }
-                FieldRow(label: appearance.text("projects.new.tree"), line: false) {
-                    SettingsValue(text: next.folders.isEmpty ? appearance.text("projects.new.tree.none")
-                                  : Text(verbatim: next.folders.joined(separator: " · ")))
+                if next.folders.isEmpty {
+                    FieldRow(label: appearance.text("projects.new.tree"), line: false) {
+                        SettingsValue(text: appearance.text("projects.new.tree.none"))
+                    }
+                } else {
+                    SectionHead(text: appearance.text("projects.new.tree")).padding(.horizontal, Raster.listInset)
+                    ForEach(next.folders, id: \.self) { folder in
+                        TreeLine(level: 0, glyph: .folder, label: Text(verbatim: folder)) { EmptyView() }
+                    }
+                    .padding(.horizontal, Raster.listInset)
                 }
                 BlockNote(text: appearance.text(note))
             case .failure(let failure):
@@ -68,16 +103,7 @@ struct ProjectCreateCard: View {
             if let failure = projects.failure {
                 BlockNotice(kind: .failure, title: appearance.text(failure.key))
             }
-            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                Spacer(minLength: 0)
-                TextButton(label: appearance.text("projects.new.cancel"), kind: .plain) { projects.endCreating() }
-                TextButton(label: appearance.text("projects.new.create"), kind: .accent,
-                           disabled: working || !ready || (try? proposal.get()) == nil) { create() }
-            }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.top, CGFloat(Tokens.Spacing.step12))
         }
-        .onAppear { choose(projects.parentID ?? "") }
     }
 
     private var note: String {
@@ -109,6 +135,7 @@ struct ProjectCreateCard: View {
     }
 
     private func create() {
+        guard !working, ready, (try? projects.proposal(draft).get()) != nil else { return }
         working = true
         projects.dismissFailure()
         Task {

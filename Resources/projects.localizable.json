@@ -249,22 +249,6 @@
    "de": "Neuer Nachtrag",
    "en": "New supplement"
   },
-  "projects.start.choose": {
-   "de": "Was anlegen",
-   "en": "What to create"
-  },
-  "projects.count.one": {
-   "de": "1 Projekt",
-   "en": "1 project"
-  },
-  "projects.count.other": {
-   "de": "{1} Projekte",
-   "en": "{1} projects"
-  },
-  "projects.count.filtered": {
-   "de": "{1} von {2} Projekten",
-   "en": "{1} of {2} projects"
-  },
   "projects.new.customer": {
    "de": "Kunde",
    "en": "Customer"
@@ -312,10 +296,6 @@
   "projects.new.note.supplement": {
    "de": "Ein Nachtrag ist ein eigenes Projekt mit Nummer und Ordner. Es merkt sich, zu welchem Projekt es gehört.",
    "en": "A supplement is a project of its own with number and folder. It remembers which project it belongs to."
-  },
-  "projects.new.cancel": {
-   "de": "Abbrechen",
-   "en": "Cancel"
   },
   "projects.new.number": {
    "de": "Nummer",
@@ -728,6 +708,62 @@
   "projects.folder.reset.hold": {
    "de": "Halten zum Zurücksetzen",
    "en": "Hold to reset"
+  },
+  "projects.folder.settings": {
+   "de": "Projektordner einstellen …",
+   "en": "Set up project folder …"
+  },
+  "projects.deck.show": {
+   "de": "Anlagearten zeigen",
+   "en": "Show what to create"
+  },
+  "projects.deck.hide": {
+   "de": "Anlagearten ausblenden",
+   "en": "Hide what to create"
+  },
+  "projects.search.placeholder": {
+   "de": "Projekte durchsuchen",
+   "en": "Search projects"
+  },
+  "projects.search.open": {
+   "de": "Suchen",
+   "en": "Search"
+  },
+  "projects.search.close": {
+   "de": "Suche schließen",
+   "en": "Close search"
+  },
+  "projects.layout.rows": {
+   "de": "Als Liste zeigen",
+   "en": "Show as list"
+  },
+  "projects.layout.tiles": {
+   "de": "Als Karten zeigen",
+   "en": "Show as cards"
+  },
+  "projects.card.latest": {
+   "de": "Zuletzt: {1}",
+   "en": "Latest: {1}"
+  },
+  "projects.card.noDetails": {
+   "de": "Phase und Art fehlen",
+   "en": "No phase or type yet"
+  },
+  "projects.action.edit": {
+   "de": "Bearbeiten",
+   "en": "Edit"
+  },
+  "projects.action.editDone": {
+   "de": "Bearbeiten beenden",
+   "en": "Done editing"
+  },
+  "projects.action.overview": {
+   "de": "Offene Projekte als Karten",
+   "en": "Open projects as cards"
+  },
+  "projects.action.backToStack": {
+   "de": "Zurück zum Stapel",
+   "en": "Back to the stack"
   }
  }
 }

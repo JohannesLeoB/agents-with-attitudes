@@ -1,6 +1,18 @@
 import Foundation
 import Observation
 
+public enum ProjectCard: Hashable, Sendable {
+    case project(String)
+    case create
+
+    public var id: String {
+        switch self {
+        case .project(let id): id
+        case .create: "create"
+        }
+    }
+}
+
 @MainActor
 @Observable
 public final class ProjectsState {
@@ -14,6 +26,12 @@ public final class ProjectsState {
     public private(set) var parentID: String?
     public private(set) var archivedID: String?
     public private(set) var selectedID: String?
+    public private(set) var open: [ProjectCard] = []
+    public var overview = false
+    public var tiles = false
+    public var searching = false
+    public var editing = false
+    public private(set) var latest: [String: ProjectNode] = [:]
     public private(set) var contributions: [ProjectContribution] = []
     public private(set) var recent: [String: [ProjectNode]] = [:]
     public private(set) var children: [String: [ProjectNode]] = [:]
@@ -25,12 +43,19 @@ public final class ProjectsState {
     @ObservationIgnored private let connectors: @MainActor () -> [any ProjectConnectorPort]
     @ObservationIgnored private var detail: Task<Void, Never>?
     @ObservationIgnored private var nodes: [String: ProjectNode] = [:]
+    @ObservationIgnored private var asked: [String: Date?] = [:]
 
     public init(connectors: @escaping @MainActor () -> [any ProjectConnectorPort]) {
         self.connectors = connectors
     }
 
     public var visible: [Project] { ProjectListEngine.filter(projects, query: query, category: category) }
+
+    public func count(_ category: ProjectCategory) -> Int {
+        ProjectListEngine.filter(projects, query: query, category: category).count
+    }
+
+    public var front: ProjectCard? { open.last }
 
     public func groups(_ fallback: ProjectOrder) -> [ProjectGroup] {
         ProjectListEngine.arranged(visible, order: order ?? fallback)
@@ -63,18 +88,66 @@ public final class ProjectsState {
         projects = ProjectListEngine.merge(lists)
         unreadable = failed
         loading = false
-        if let selectedID, !projects.contains(where: { $0.id == selectedID }) {
-            select(nil)
-        } else {
-            refreshDetail()
+        let known = Set(projects.map(\.id))
+        open.removeAll { card in
+            if case .project(let id) = card { return !known.contains(id) }
+            return false
         }
+        if open.isEmpty { overview = false }
+        let before = selectedID
+        settle()
+        if selectedID == before { refreshDetail() }
     }
 
-    public func select(_ id: String?) {
-        creating = nil
-        guard id != selectedID || id == nil else { return }
+    public func select(_ id: String) {
+        bring(.project(id))
+    }
+
+    public func bring(_ card: ProjectCard) {
+        open.removeAll { $0 == card }
+        open.append(card)
+        settle()
+    }
+
+    public func close(_ card: ProjectCard) {
+        open.removeAll { $0 == card }
+        if card == .create {
+            creating = nil
+            parentID = nil
+        }
+        if open.isEmpty { overview = false }
+        settle()
+    }
+
+    public func loadLatest(_ id: String) async {
+        guard let project = project(id) else { return }
+        if let stamp = asked[id], stamp == project.modified { return }
+        asked[id] = project.modified
+        for port in connectors() where project.connectors.contains(port.inlet) {
+            guard let port = port as? any FolderBundlePort else { continue }
+            guard let node = (try? await port.recent(in: project, limit: 1))?.first else { continue }
+            latest[id] = node
+            return
+        }
+        latest[id] = nil
+    }
+
+    public func folder(of id: String) async -> URL? {
+        guard let project = project(id) else { return nil }
+        for port in connectors() where project.connectors.contains(port.inlet) {
+            guard let port = port as? any FolderBundlePort, let url = try? await port.folder(of: project) else { continue }
+            return url
+        }
+        failure = .unknownProject
+        return nil
+    }
+
+    private func settle() {
+        let id: String? = if case .project(let id) = open.last { id } else { nil }
+        guard id != selectedID else { return }
         selectedID = id
         expanded = []
+        editing = false
         refreshDetail()
     }
 
@@ -86,11 +159,12 @@ public final class ProjectsState {
         failure = nil
         parentID = parent
         creating = start
+        overview = false
+        bring(.create)
     }
 
     public func endCreating() {
-        creating = nil
-        parentID = nil
+        close(.create)
     }
 
     @discardableResult

@@ -1,4 +1,6 @@
 import Chrome
+import Core
+import Design
 import Project
 import Shell
 import SwiftUI
@@ -14,7 +16,7 @@ struct ProjectsPane: Pane {
 
     var toast: AnyView? { AnyView(ProjectsToast(projects: projects)) }
 
-    func ownsHead(_ lane: LaneKind) -> Bool { lane != .leading }
+    func ownsHead(_ lane: LaneKind) -> Bool { true }
 
     func undo() -> Bool {
         guard projects.archivedID != nil else { return false }
@@ -30,12 +32,87 @@ struct ProjectsPane: Pane {
         }
     }
 
+    func marks(_ lane: LaneKind, height: Double) -> AnyView? {
+        AnyView(ProjectRail(projects: projects, folders: folders, form: form, desk: desk, lane: lane, height: height, openSettings: openSettings))
+    }
+
     func content(_ lane: LaneKind) -> AnyView {
         switch lane {
-        case .leading: AnyView(ProjectFilterLane(projects: projects, folders: folders, form: form, reveal: reveal, openSettings: openSettings))
+        case .leading: AnyView(ProjectFilterLane(projects: projects, folders: folders, form: form, desk: desk, reveal: reveal,
+                                                 openSettings: openSettings))
         case .center: AnyView(ProjectGridLane(projects: projects, folders: folders, form: form, desk: desk, reveal: reveal,
                                               openSettings: openSettings))
         case .trailing: AnyView(ProjectDetailLane(projects: projects, form: form, desk: desk))
+        }
+    }
+}
+
+struct ProjectRail: View {
+    @Environment(\.appearance) private var appearance
+    let projects: ProjectsState
+    let folders: FolderConnectorState
+    let form: ProjectFormState
+    let desk: DeskState
+    let lane: LaneKind
+    let height: Double
+    let openSettings: () -> Void
+
+    var body: some View {
+        LaneRail(marks: marks)
+    }
+
+    private var marks: [RailMark] {
+        switch lane {
+        case .leading:
+            return ProjectCategory.allCases.map { category in
+                RailMark(id: category.rawValue, face: .icon(ProjectFilterLane.glyph(category)), help: appearance.text(category.key),
+                         selected: projects.category == category) {
+                    projects.category = category
+                    desk.unfold(.center)
+                }
+            } + [start]
+        case .center:
+            let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
+            return projects.visible.prefix(room).map { project in
+                RailMark(id: project.id, face: .text(Initials.from(project.title)), help: Text(verbatim: project.title),
+                         selected: project.id == projects.selectedID) {
+                    projects.select(project.id)
+                    desk.unfold(.trailing)
+                }
+            }
+        case .trailing:
+            let open = projects.open.reversed().compactMap(mark)
+            return open.isEmpty ? [start] : open
+        }
+    }
+
+    private var start: RailMark {
+        guard folders.connected, let first = form.form.starts.first else {
+            return RailMark(id: "connect", face: .icon(.folder), help: appearance.text("projects.connect"), selected: false, accent: true) {
+                openSettings()
+            }
+        }
+        return RailMark(id: "start", face: .icon(ProjectDeck.glyph(first)), help: appearance.text(first.key), selected: false, accent: true) {
+            projects.start(first)
+            desk.unfold(.trailing)
+        }
+    }
+
+    private func mark(_ card: ProjectCard) -> RailMark? {
+        switch card {
+        case .create:
+            guard let start = projects.creating else { return nil }
+            return RailMark(id: card.id, face: .icon(ProjectDeck.glyph(start)), help: appearance.text(start.key), selected: projects.front == card) {
+                projects.bring(card)
+                desk.unfold(.trailing)
+            }
+        case .project(let id):
+            guard let project = projects.project(id) else { return nil }
+            return RailMark(id: card.id, face: .text(Initials.from(project.title)), help: Text(verbatim: project.title),
+                            selected: projects.front == card) {
+                projects.bring(card)
+                desk.unfold(.trailing)
+            }
         }
     }
 }

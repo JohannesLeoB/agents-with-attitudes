@@ -21,12 +21,8 @@ struct FolderContributionCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            BlockHead(key: "projects.connector.folder")
-            FieldRow(label: Text(verbatim: contribution.root.name)) {
-                TextButton(label: appearance.text("projects.file.finder"), kind: .neutral) { reveal(contribution.root.url) }
-            }
             if let recent = projects.recent[connector], !recent.isEmpty {
-                BlockHead(key: "projects.recent")
+                SectionHead(text: appearance.text("projects.recent")).padding(.horizontal, Raster.listInset)
                 ForEach(recent) { node in
                     TreeLine(level: 0, glyph: .doc, label: Text(verbatim: node.name), meta: Text(verbatim: when(node.modified)),
                              faint: node.cloud, action: { preview = node.url }) {
@@ -37,7 +33,7 @@ struct FolderContributionCard: View {
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
             }
             if showsTree {
-                BlockHead(key: "projects.tree")
+                SectionHead(text: appearance.text("projects.tree")).padding(.horizontal, Raster.listInset)
                 VStack(spacing: 0) {
                     ForEach(lines) { entry in
                         line(entry)
@@ -49,7 +45,7 @@ struct FolderContributionCard: View {
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
             }
             if !contribution.missing.isEmpty {
-                BlockHead(key: "projects.missing")
+                SectionHead(text: appearance.text("projects.missing")).padding(.horizontal, Raster.listInset)
                 ForEach(Array(contribution.missing.enumerated()), id: \.element) { index, path in
                     FieldRow(label: Text(verbatim: path), line: index < contribution.missing.count - 1) {
                         TextButton(label: appearance.text("projects.missing.create"), kind: .neutral) {
@@ -58,7 +54,7 @@ struct FolderContributionCard: View {
                     }
                 }
             }
-            BlockHead(key: "projects.roles")
+            SectionHead(text: appearance.text("projects.roles")).padding(.horizontal, Raster.listInset)
             BlockNote(text: appearance.text("projects.roles.note"))
             ForEach(Array(ProjectRole.allCases.enumerated()), id: \.element) { index, role in
                 roleRow(role, line: index < ProjectRole.allCases.count - 1)
@@ -103,7 +99,7 @@ struct FolderContributionCard: View {
     }
 
     private func small(_ key: String, _ glyph: Icon, action: @escaping () -> Void) -> some View {
-        SymbolButton(help: appearance.string(key), glyph: glyph, side: Tokens.Spacing.step24, ringed: false, hover: .fill, action: action)
+        RowAction(help: appearance.string(key), glyph: glyph, action: action)
     }
 
     private func tradeField(level: Int) -> some View {

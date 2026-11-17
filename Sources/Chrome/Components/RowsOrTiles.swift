@@ -17,8 +17,20 @@ extension HeadTool {
     }
 }
 
-public struct RowsOrTiles<Item: Identifiable, Row: View, Tile: View>: View {
+public struct RowsGroup<Item: Identifiable>: Identifiable {
+    public let id: String
+    let label: Text?
     let items: [Item]
+
+    public init(id: String, label: Text?, items: [Item]) {
+        self.id = id
+        self.label = label
+        self.items = items
+    }
+}
+
+public struct RowsOrTiles<Item: Identifiable, Row: View, Tile: View>: View {
+    let groups: [RowsGroup<Item>]
     let layout: RowsLayout
     let size: OverviewSize
     let row: (Item) -> Row
@@ -26,7 +38,12 @@ public struct RowsOrTiles<Item: Identifiable, Row: View, Tile: View>: View {
 
     public init(items: [Item], layout: RowsLayout, size: OverviewSize = .medium, @ViewBuilder row: @escaping (Item) -> Row,
                 @ViewBuilder tile: @escaping (Item) -> Tile) {
-        self.items = items
+        self.init(groups: [RowsGroup(id: "", label: nil, items: items)], layout: layout, size: size, row: row, tile: tile)
+    }
+
+    public init(groups: [RowsGroup<Item>], layout: RowsLayout, size: OverviewSize = .medium, @ViewBuilder row: @escaping (Item) -> Row,
+                @ViewBuilder tile: @escaping (Item) -> Tile) {
+        self.groups = groups
         self.layout = layout
         self.size = size
         self.row = row
@@ -38,14 +55,23 @@ public struct RowsOrTiles<Item: Identifiable, Row: View, Tile: View>: View {
             switch layout {
             case .rows:
                 LazyVStack(spacing: 0) {
-                    ForEach(items) { row($0) }
+                    ForEach(groups) { group in
+                        if let label = group.label { SectionHead(text: label) }
+                        ForEach(group.items) { row($0) }
+                    }
                 }
                 .padding(.horizontal, Raster.listInset)
                 .padding(.vertical, Raster.contentTop)
             case .tiles:
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(size.tileMinWidth)), spacing: Raster.listInset, alignment: .top)],
                           spacing: Raster.listInset) {
-                    ForEach(items) { tile($0) }
+                    ForEach(groups) { group in
+                        Section {
+                            ForEach(group.items) { tile($0) }
+                        } header: {
+                            if let label = group.label { SectionHead(text: label) }
+                        }
+                    }
                 }
                 .padding(.horizontal, Raster.listInset)
                 .padding(.top, Raster.onFirstLine(Raster.head))

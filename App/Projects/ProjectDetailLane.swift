@@ -1,5 +1,6 @@
 import AppKit
 import Chrome
+import Core
 import Design
 import Project
 import QuickLook
@@ -12,45 +13,130 @@ struct ProjectDetailLane: View {
     let form: ProjectFormState
     let desk: DeskState
     @State private var preview: URL?
+    @State private var hot: String?
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.card))
         GeometryReader { proxy in
             VStack(spacing: 0) {
                 ProjectCommandHead(projects: projects, form: form, desk: desk, width: Double(proxy.size.width))
-                Group {
-                    if let start = projects.creating {
-                        ScrollView {
-                            ProjectCreateCard(projects: projects, start: start)
-                                .padding(.bottom, CGFloat(Tokens.Spacing.step16))
-                        }
-                        .scrollIndicators(.never)
-                        .id(start)
-                    } else if let project = projects.selected {
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: 0) {
-                                ProjectFactsCard(projects: projects, form: form, project: project)
-                                contributions
-                            }
-                            .padding(.bottom, CGFloat(Tokens.Spacing.step16))
-                        }
-                        .scrollIndicators(.never)
-                        .id(project.id)
-                    } else {
-                        ContentPlaceholder(kind: .empty, text: appearance.text("projects.detail.none")) {
-                            Glyph(.folder)
-                        } action: {
-                            EmptyView()
-                        }
-                    }
+                CardStack(order: projects.open, overviewOpen: projects.overview) { card, depth in
+                    ProjectStackCard(projects: projects, form: form, card: card, depth: depth, preview: $preview)
+                } overview: {
+                    overview
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .background(shape.fill(appearance.color(\.lane)))
-                .overlay(shape.strokeBorder(appearance.color(\.line), lineWidth: CGFloat(Tokens.Size.hairline)))
-                .clipShape(shape)
             }
         }
         .quickLookPreview($preview)
+    }
+
+    private var overview: some View {
+        let entries = projects.open.reversed().compactMap(entry)
+        return OverviewGrid(entries: entries, size: .medium, hot: hot, aim: { hot = $0 })
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(appearance.color(\.lane))
+    }
+
+    private func entry(_ card: ProjectCard) -> OverviewEntry? {
+        let choose = {
+            projects.bring(card)
+            projects.overview = false
+        }
+        switch card {
+        case .create:
+            guard let start = projects.creating else { return nil }
+            return OverviewEntry(id: card.id, mark: .icon(ProjectDeck.glyph(start)), headline: appearance.text(start.key), meta: Text(verbatim: ""),
+                                 highlighted: false, body: "", preview: "", current: projects.front == card,
+                                 close: { projects.close(card) }, choose: choose)
+        case .project(let id):
+            guard let project = projects.project(id) else { return nil }
+            return OverviewEntry(id: card.id, mark: .text(Initials.from(project.title)), headline: Text(verbatim: project.title),
+                                 meta: Text(verbatim: ProjectText.date(project.modified, appearance: appearance)),
+                                 highlighted: project.facts.favorite, body: ProjectText.subject(project), preview: ProjectText.details(project),
+                                 badge: Text(verbatim: ProjectText.badge(project, appearance: appearance)), current: projects.front == card,
+                                 close: { projects.close(card) },
+                                 commands: ProjectActions.commands(project, projects: projects, appearance: appearance), choose: choose)
+        }
+    }
+}
+
+struct ProjectStackCard: View {
+    @Environment(\.appearance) private var appearance
+    let projects: ProjectsState
+    let form: ProjectFormState
+    let card: ProjectCard
+    let depth: Int
+    @Binding var preview: URL?
+
+    private var project: Project? {
+        if case .project(let id) = card { return projects.project(id) }
+        return nil
+    }
+
+    var body: some View {
+        CardFace(depth: depth, lacquered: true, last: depth == projects.open.count - 1, bring: { projects.bring(card) }) { ink in
+            head(ink)
+        } content: {
+            content
+        }
+    }
+
+    private func head(_ ink: Color) -> some View {
+        CardHeader(front: depth == 0, ink: ink) {
+            if let project {
+                Text(verbatim: Initials.from(project.title))
+            } else {
+                Glyph(ProjectDeck.glyph(projects.creating ?? .project))
+            }
+        } title: {
+            title
+                .designText(size: Tokens.TextSize.body, weight: .medium)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } meta: {
+            Text(verbatim: meta)
+                .font(.face(Tokens.TextSize.small))
+                .foregroundStyle(ink)
+                .lineLimit(1)
+                .opacity(CardStackEngine.metaOpacity(depth: depth))
+        } trailing: {
+            CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, fills: false) { projects.close(card) }
+        }
+    }
+
+    private var title: Text {
+        if let project { return Text(verbatim: project.title) }
+        return appearance.text((projects.creating ?? .project).key)
+    }
+
+    private var meta: String {
+        guard let project else { return "" }
+        if depth > 0 { return ProjectText.date(project.modified, appearance: appearance) }
+        let first = project.lead ? appearance.string("projects.card.lead") : project.number
+        return [first, ProjectText.subject(project)].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch card {
+        case .create:
+            if let start = projects.creating {
+                ProjectCreateCard(projects: projects, start: start)
+                    .id(start)
+            }
+        case .project:
+            if let project {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ProjectFactsCard(projects: projects, form: form, project: project)
+                        contributions
+                    }
+                    .padding(.bottom, CGFloat(Tokens.Spacing.step16))
+                }
+                .scrollIndicators(.never)
+                .id(project.id)
+            }
+        }
     }
 
     private var showsTree: Bool {
@@ -82,10 +168,13 @@ struct ProjectDetailLane: View {
 enum ProjectCommand: Equatable, Sendable {
     case favorite
     case folder
+    case edit
     case promote
     case supplement
     case archive
     case unarchive
+    case overview
+    case backToStack
     case fold
 }
 
@@ -96,14 +185,9 @@ struct ProjectCommandHead: View {
     let desk: DeskState
     let width: Double
 
-    private var project: Project? { projects.creating == nil ? projects.selected : nil }
-
-    private var folder: URL? {
-        projects.contributions.lazy.compactMap { contribution -> URL? in
-            switch contribution {
-            case .folder(let folder): folder.root.url
-            }
-        }.first
+    private var project: Project? {
+        guard !projects.overview, case .project(let id) = projects.front else { return nil }
+        return projects.project(id)
     }
 
     var body: some View {
@@ -111,18 +195,22 @@ struct ProjectCommandHead: View {
         if let project {
             let facts = project.facts
             main.append(CommandSlot(id: "favorite", action: .favorite, accent: facts.favorite))
-            main.append(CommandSlot(id: "folder", action: .folder, priority: 1, off: folder == nil))
+            main.append(CommandSlot(id: "folder", action: .folder, priority: 1))
+            main.append(CommandSlot(id: "edit", action: .edit, priority: 1, off: !project.factsLoaded, accent: projects.editing))
+            main.append(CommandSlot(id: "archive", action: facts.archived ? .unarchive : .archive, priority: 1))
             if facts.lead && !facts.archived {
                 main.append(CommandSlot(id: "promote", action: .promote, kind: .pill, cost: ShellValues.commandLabelCost))
             }
             if !facts.lead && !facts.archived && form.form.starts.contains(.supplement) {
                 main.append(CommandSlot(id: "supplement", action: .supplement, priority: 2))
             }
-            main.append(CommandSlot(id: "archive", action: facts.archived ? .unarchive : .archive, priority: 1))
         }
+        let fan = !projects.open.isEmpty || projects.overview
+            ? [CommandSlot<ProjectCommand>(id: "overview", action: projects.overview ? .backToStack : .overview)] : []
         let open = desk.widths.all.filter { $0 > desk.measure.laneFolded }.count
         let fold = open > 1 ? [CommandSlot<ProjectCommand>(id: "fold", action: .fold)] : []
-        let plan = CommandBarEngine.plan(main: main, tail: [], fan: [], fold: fold, staticMore: false, width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
+        let plan = CommandBarEngine.plan(main: main, tail: [], fan: fan, fold: fold, staticMore: false,
+                                         width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
         return CommandHead(plan: plan, moreHelp: appearance.string("projects.action.more"), glyph: glyph, help: help, perform: perform,
                            more: more) {
             TextButton(label: appearance.text("projects.action.promote"), kind: .neutral) { perform(.promote) } glyph: {
@@ -135,9 +223,12 @@ struct ProjectCommandHead: View {
         switch command {
         case .favorite: .flag
         case .folder: .folder
+        case .edit: .compose
         case .promote: .personAdd
-        case .supplement: .compose
+        case .supplement: .plus
         case .archive, .unarchive: .archive
+        case .overview: .grid
+        case .backToStack: .close
         case .fold: .minus
         }
     }
@@ -146,28 +237,42 @@ struct ProjectCommandHead: View {
         switch command {
         case .favorite: appearance.string(project?.facts.favorite == true ? "projects.action.unfavorite" : "projects.action.favorite")
         case .folder: appearance.string("projects.action.folder")
+        case .edit: appearance.string(projects.editing ? "projects.action.editDone" : "projects.action.edit")
         case .promote: appearance.string("projects.action.promote")
         case .supplement: appearance.string("projects.action.supplement")
         case .archive: appearance.string("projects.action.archive")
         case .unarchive: appearance.string("projects.action.unarchive")
+        case .overview: appearance.string("projects.action.overview")
+        case .backToStack: appearance.string("projects.action.backToStack")
         case .fold: appearance.string("projects.action.fold")
         }
     }
 
     private func perform(_ command: ProjectCommand) {
-        guard let project else {
-            if command == .fold { desk.toggleFold(.trailing) }
+        switch command {
+        case .overview:
+            projects.overview = true
             return
+        case .backToStack:
+            projects.overview = false
+            return
+        case .fold:
+            desk.toggleFold(.trailing)
+            return
+        default:
+            break
         }
+        guard let project else { return }
         let id = project.id
         switch command {
-        case .favorite: Task { await projects.change(id) { $0.favorite.toggle() } }
-        case .folder: if let folder { NSWorkspace.shared.open(folder) }
+        case .favorite: ProjectActions.toggleFavorite(id, projects: projects)
+        case .folder: ProjectActions.openFolder(id, projects: projects)
+        case .edit: projects.editing.toggle()
         case .promote: Task { await projects.promote(id) }
         case .supplement: projects.start(.supplement, parent: id)
         case .archive: Task { await projects.archive(id) }
         case .unarchive: Task { await projects.change(id) { $0.archived = false } }
-        case .fold: desk.toggleFold(.trailing)
+        case .overview, .backToStack, .fold: break
         }
     }
 

@@ -10,12 +10,11 @@ struct ProjectFactsCard: View {
     let projects: ProjectsState
     let form: ProjectFormState
     let project: Project
+    @State private var drafts: [String: String] = [:]
 
     var body: some View {
         let facts = project.facts
         VStack(alignment: .leading, spacing: 0) {
-            CardHero(title: project.title, sub: Text(verbatim: use), mark: Initials.from(project.title))
-                .padding(.top, CGFloat(Tokens.Spacing.step8))
             if !project.factsLoaded {
                 BlockNote(text: appearance.text(project.factsStatus == .cloud ? "projects.facts.cloud" : ProjectFailure.factsUnreadable.key))
                 HStack {
@@ -33,22 +32,80 @@ struct ProjectFactsCard: View {
             }
             ForEach(form.form.sections) { section in
                 let fields = section.fields.filter { $0.on && $0.builtin != .folders }
-                if !fields.isEmpty { block(section, fields) }
+                if !fields.isEmpty {
+                    if projects.editing { editBlock(section, fields) } else { block(section, fields) }
+                }
+            }
+        }
+        .onChange(of: projects.editing, initial: true) { _, on in if on { fill() } }
+    }
+
+    @ViewBuilder
+    private func editBlock(_ section: ProjectFormSection, _ fields: [ProjectFormField]) -> some View {
+        SectionHead(text: section.name.map { Text(verbatim: $0) } ?? appearance.text(section.key)).padding(.horizontal, Raster.listInset)
+        ForEach(Array(fields.enumerated()), id: \.element.id) { index, field in
+            FieldRow(label: label(field), line: index < fields.count - 1) {
+                if editable(field) {
+                    ValueField(text: binding(field), labelKey: field.key) { save(field) }
+                } else {
+                    SettingsValue(text: Text(verbatim: value(field) ?? ""))
+                }
             }
         }
     }
 
-    private var use: String {
-        let facts = project.facts
-        let first = project.lead ? appearance.string("projects.card.lead") : project.number
-        return [first, facts.title.isEmpty ? "" : project.customer].filter { !$0.isEmpty }.joined(separator: " · ")
+    private func editable(_ field: ProjectFormField) -> Bool {
+        switch field.builtin {
+        case .title, nil: true
+        case .customer: project.lead
+        case .number, .supplementTo, .folders: false
+        }
+    }
+
+    private func binding(_ field: ProjectFormField) -> Binding<String> {
+        Binding(get: { drafts[field.id] ?? "" }, set: { drafts[field.id] = $0 })
+    }
+
+    private func fill() {
+        var next: [String: String] = [:]
+        for section in form.form.sections {
+            for field in section.fields where editable(field) {
+                next[field.id] = stored(field)
+            }
+        }
+        drafts = next
+    }
+
+    private func stored(_ field: ProjectFormField) -> String {
+        switch field.builtin {
+        case .title: project.facts.title
+        case .customer: project.facts.customer
+        case nil: project.facts.fields[field.id] ?? ""
+        case .number, .supplementTo, .folders: ""
+        }
+    }
+
+    private func save(_ field: ProjectFormField) {
+        let text = (drafts[field.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let builtin = field.builtin
+        let id = field.id
+        Task {
+            await projects.change(project.id) { facts in
+                switch builtin {
+                case .title: facts.title = text
+                case .customer: facts.customer = text
+                case nil: facts.fields[id] = text.isEmpty ? nil : text
+                case .number, .supplementTo, .folders: break
+                }
+            }
+        }
     }
 
     @ViewBuilder
     private func block(_ section: ProjectFormSection, _ fields: [ProjectFormField]) -> some View {
         let filled = fields.compactMap { field in value(field).map { (field, $0) } }
         let empty = fields.filter { value($0) == nil }
-        BlockHead(text: section.name.map { Text(verbatim: $0) } ?? appearance.text(section.key))
+        SectionHead(text: section.name.map { Text(verbatim: $0) } ?? appearance.text(section.key)).padding(.horizontal, Raster.listInset)
         if !filled.isEmpty {
             FactGrid(items: filled.map { FactGridItem(id: $0.0.id, label: label($0.0), value: Text(verbatim: $0.1)) })
         }
