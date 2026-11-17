@@ -14,6 +14,10 @@ Aus einem Raum wird ein Entwurf und aus dem Entwurf alles, was andere brauchen: 
 - **Plan und Atelier** sowie weitere Editoren, dazu der Planvergleich.
 - **Rendering:** Der Konfigurator liefert Szene und verbindliche Geometrie als Auftrag an eine Bild-KI; das Bild hält die Geometrie.
 
+## Dokumente
+
+Vorlagen und Dokumente lassen sich in der App selbst bearbeiten und bauen: Mustache, HTML, PDF. alfa_os erkennt den Input, macht ihn in der App nach und daraus etwas Editierbares. Die Dokumente kommen aus dem Kundensetup ([pack.md](pack.md)).
+
 ## Wie es zusammenhängt
 
 - Jeder Entwurf gehört zu einem Projekt und liegt in dessen Projektordner in [alfa_earth](alfa_earth.md).
