@@ -26,6 +26,7 @@ struct ItemKeys: ViewModifier {
         let at = items.firstIndex { $0.position == app.selectedPosition }
         let next = at.map { min(max($0 + delta, 0), items.count - 1) } ?? 0
         app.select(items[next].position)
+        app.reveal(false)
     }
 
     private func key(_ sample: EventSample) -> Bool {
