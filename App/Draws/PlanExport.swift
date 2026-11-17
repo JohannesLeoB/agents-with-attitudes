@@ -8,7 +8,7 @@ enum PlanExport {
     static let folder = "alfa_draws"
 
     static func render(_ draws: DrawsState, date: Date = Date()) -> URL? {
-        guard let variant = draws.current, let scale = PlanEngine.scale(variant, setup: draws.setup, library: draws.library()) else { return nil }
+        guard let variant = draws.current, let scale = draws.planScale else { return nil }
         let appearance = Appearance(dark: false, still: true)
         let unit = PlanEngine.pointsPerMillimetre
         let sheet = draws.setup.sheet

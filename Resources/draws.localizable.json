@@ -708,6 +708,10 @@
   "draws.library.empty": {
    "de": "Noch keine Korpusbibliothek: im Stash einen Datensatz mit dem Pack „Küche · Korpusbibliothek“ anlegen",
    "en": "No cabinet library yet: create a Stash dataset with the pack “Küche · Korpusbibliothek”"
+  },
+  "draws.plan.drawingFailed": {
+   "de": "Diese Zone lässt sich nicht zeichnen: {1}",
+   "en": "This zone cannot be drawn: {1}"
   }
  }
 }

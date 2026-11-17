@@ -22,10 +22,10 @@ Material fehlt → Bauherrn fragen, wo es liegt. Was Agenten geschrieben oder zu
 - Ziel: Präsentationen, die Kunden gewinnen (Perspektive, Iso, Ansicht, Material, CI). Fertigungsmaße, Schnitte, Zuschnitt macht der Tischler. Die Fusion-Kette (`nischenkueche_fynn`) zeigt das Mögliche; in der App die einfachere Form.
 - Quellen (Vorlagen, Stashes, Projekt) → Draws → Ablagen (Projektordner, Mail, Drucker). Stash baut seine Stecker selbst.
 - Vorlagen-Muster = Seitentypen eines beliebigen Anwenders; Werte ins Kundensetup.
-- Korpuswerte in `draws_setup.json` (`carcass`) stammen aus `carcass.json` von DrawingDude: Claude-Wahl, vom Bauherrn nicht freigegeben. Küchenwissen (`ALFA_OS/knowledge`, Setups in Schichten Default → Firma → Werkstatt → Nutzer → Projekt, je Wert Status und Beleg) liefert Draws Werte über einen Export.
+- Wissensquellen (Küchenwissen, ALFA-Knowledge, Packs) sind Quellen unter beliebig vielen: anschließen mit Herkunft, nie als Entscheidung an den Bauherrn. Ihre offenen Punkte sind Vorgänger-Notizen.
 - Korpusse und Bibliotheken legt der Nutzer an (Vorschlag: als Stash-Datensatz mit Pack „kueche“). Beispiel-Korpusse in Canvas und Mustern sind keine Vorgabe.
 - Maschine ist Code, jeder Wert ist Daten (Kundensetup, Bibliothek, tokens.json). Was real frei ist, bleibt frei: Maße, Strichstärken, Schriften, Maßstäbe, Plankopf sind Einstellung des Nutzers. Hinweisen statt sperren, nicht gegen Muster nachmessen. Offen: Deckel in DrawingDude `Proto.swift`/`Validate.limit`, kein PDF bei „zu groß“ in `PlanEngine.scale`.
-- Ein Blatt: DrawingDude erweitert `PlanEngine`/`PlanSheet`.
+- DrawingDude-Kern (DrawingKit + Pages, 37 Dateien) liegt im Modul `Draws` (Model/Logic/Adapter); Umbenennungen: Pages `Step`→`PathStep`, `Setting`→`LaidText`, Kit `Variant`→`MaterialVariant`, `Point3`→`SpacePoint`, mein Korpus `LibraryCabinet`. Plan-Blatt bleibt alfa_os (`PlanSheet`), Zeichenfläche je Zone = Board aus `PlanEngine.drawing`. Packs (ci, template, material, kitchen, cells, chain) im Kundensetup `draws_setup.json` unter `drawing`, Höhen nur aus `elevation`.
 - Werte nur `Resources/tokens.json`, Bauteile nur `Sources/Chrome`, Mail ist Messlatte. Keine Tests.
 - Hub (Vorlagen-Arten, PDF/SVG-Import) baut awa_coder auf `main`.
 - Keine PRs je Änderung: committen und pushen auf den Zweig; eine Scheibe geht als Ganzes nach `main`.
@@ -37,7 +37,7 @@ Material fehlt → Bauherrn fragen, wo es liegt. Was Agenten geschrieben oder zu
 - Draws-Teile schon da: `SheetPaper`, `TitleBlock`, `PlanFront`, `DimensionChain`, `SegmentTile`, `StageChip`, `VariantPanel`.
 
 ## Papercuts
-- Ergebnis ansehen → Bauteilbogen: `bash utils/bauteilbogen.sh .build/tries/Build/Products/Debug/alfa_os.app`, Bild in `.build/bauteilbogen/parts/`. Nie per Klick-Koordinaten in die App tippen: sie läuft auf echten Daten.
+- Ergebnis ansehen → Bauteilbogen, Teil `SheetDrawing` zeigt das Board der Glossar-Zeile: `bash utils/bauteilbogen.sh .build/tries/Build/Products/Debug/alfa_os.app`, Bild in `.build/bauteilbogen/parts/`. Nie per Klick-Koordinaten in die App tippen: sie läuft auf echten Daten.
 - Zweig-Bau starten → er liest dieselben Daten wie die echte App (`AppIdentity.folder`). Erst laufende `/Applications/alfa_os.app` beenden, mit Bauherr abgestimmt. Bauen: `xcodebuild … -derivedDataPath .build/tries`, ohne `build_app.sh` (Nummern gehören `main`).
 - `BlockNote` liegt in `App/Settings`, nicht in Chrome → vor Nutzung in Draws erst nach `Sources/Chrome` holen (awa_coder).
 - DrawingDudeApp „Packs fehlen“ → Pfad eingebrannt; Verknüpfung `~/Developer/agents_allstars/10_apps/ROOKIES/draws_drawingdude/alfaos/Draws` → INTENSO, Platte dran.

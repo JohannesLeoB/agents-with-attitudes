@@ -6,7 +6,7 @@ import SwiftUI
 
 extension PartsSheet {
     var drawingParts: [Part] {
-        [segmentTile, planFront, isoFigure, dimensionChain, titleBlock, sheetPaper, priceBand, variantPanel, dotCanvas, factGrid, stackGlyph]
+        [segmentTile, planFront, sheetDrawing, dimensionChain, titleBlock, sheetPaper, priceBand, variantPanel, dotCanvas, factGrid, stackGlyph]
     }
 
     private var faces: [SegmentFace] {
@@ -62,16 +62,20 @@ extension PartsSheet {
         ])
     }
 
-    private var isoFigure: Part {
+    private var sheetDrawing: Part {
         let iso = sample.iso
-        let setup = DrawingSetupStore.load(Bundle.main.url(forResource: "draws_setup", withExtension: "json"))
-        let scene = SceneEngine.drawing(Zone(segments: iso.segments), setup: setup) ?? SceneDrawing()
-        let marks = scene.marks.map { mark in
-            IsoMark(points: mark.points.map { CGPoint(x: $0.x * iso.scale, y: $0.y * iso.scale) }, tone: PlanSheet.tone(mark.kind))
-        }
-        return Part(name: "IsoFigure", group: "drawing", variants: [
-            variant("rest", ["segments": iso.segments, "scale": PartsSheet.points(iso.scale)], ground: \.sheet) {
-                IsoFigure(marks: marks, width: scene.width * iso.scale, height: scene.height * iso.scale, stroke: iso.stroke, fine: iso.stroke)
+        let file = Bundle.main.url(forResource: "draws_setup", withExtension: "json")
+        let setup = DrawingSetupStore.load(file)
+        let packs = DrawingSetupStore.packs(file)
+        let paper = Appearance(dark: false, still: true)
+        let drawn = try? PlanEngine.drawing(Zone(segments: iso.segments), setup: setup, packs: packs, size: PlanEngine.rowSize(setup.sheet, rows: 1),
+                                            scale: nil, look: SheetDrawing.look(setup), style: SheetDrawing.style(packs, paper), dimensions: true,
+                                            fonts: SheetDrawing.fonts)
+        return Part(name: "SheetDrawing", group: "drawing", variants: [
+            variant("rest", ["segments": iso.segments, "unit": PartsSheet.points(iso.scale), "defects": String(packs.defects.count)], ground: \.sheet) {
+                if let sheet = drawn ?? nil {
+                    SheetDrawing(sheet: sheet, unit: iso.scale)
+                }
             }
         ])
     }

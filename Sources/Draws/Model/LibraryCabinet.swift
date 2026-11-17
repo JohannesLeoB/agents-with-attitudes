@@ -18,7 +18,7 @@ public struct FrontBand: Hashable, Sendable {
     public let share: Double
 }
 
-public struct Cabinet: Identifiable, Hashable, Sendable {
+public struct LibraryCabinet: Identifiable, Hashable, Sendable {
     public let id: String
     public let name: String
     public let code: String

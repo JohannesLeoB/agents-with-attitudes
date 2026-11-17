@@ -22,7 +22,7 @@ struct PlanSheet: View {
     }
 
     var body: some View {
-        let scale = PlanEngine.scale(variant, setup: draws.setup, library: draws.library())
+        let scale = draws.planScale
         SheetPaper(width: sheet.width * unit, height: sheet.height * unit, margin: sheet.margin * unit, stroke: sheet.thick * unit,
                    lifted: !printed) {
             HStack(alignment: .top, spacing: 0) {
@@ -42,72 +42,51 @@ struct PlanSheet: View {
     @ViewBuilder
     private func drawing(scale: Int?) -> some View {
         let gap = sheet.gap * unit
-        if let scale {
+        let rows = Array(variant.zones.enumerated()).filter { !$0.element.parsed.isEmpty }
+        if let scale, !rows.isEmpty {
+            let size = PlanEngine.rowSize(sheet, rows: rows.count)
             VStack(alignment: .leading, spacing: CGFloat(gap)) {
-                ForEach(Array(variant.zones.enumerated()), id: \.element.id) { index, zone in
-                    if !zone.parsed.isEmpty {
-                        elevation(zone, at: index, scale: scale)
+                ForEach(rows, id: \.element.id) { index, zone in
+                    VStack(alignment: .leading, spacing: 0) {
+                        note(DrawsText.zone(zone, at: index, appearance), size: sheet.titleSize, weight: Tokens.Weight.medium, tone: \.sheetInk)
+                            .frame(height: CGFloat(gap), alignment: .topLeading)
+                        zoneDrawing(zone, size: size, scale: scale)
+                            .frame(width: CGFloat(Double(size.width) * unit), height: CGFloat(Double(size.height) * unit), alignment: .topLeading)
                     }
                 }
             }
             .padding(CGFloat(gap))
         } else {
-            Text(verbatim: appearance.string(sheet.drawable ? "draws.plan.tooLarge" : "draws.plan.noSheet"))
-                .font(.face(sheet.textSize * type))
-                .foregroundStyle(appearance.color(\.sheetInkTertiary))
+            note(appearance.string(sheet.drawable && draws.packs.drawable ? "draws.plan.tooLarge" : "draws.plan.noSheet"), size: sheet.textSize,
+                 weight: Tokens.Weight.regular, tone: \.sheetInkTertiary)
                 .padding(CGFloat(gap))
         }
     }
 
-    private func elevation(_ zone: Zone, at index: Int, scale: Int) -> some View {
-        let gap = sheet.gap * unit
-        let factor = unit / Double(scale)
-        let widths = zone.parsed.map { Double($0.width) * factor }
-        let title = DrawsText.zone(zone, at: index, appearance) + " · " + appearance.format("draws.plan.scale", PlanEngine.scaleLabel(scale))
-        let scene = SceneEngine.drawing(zone, setup: draws.setup, library: draws.library())
-        return HStack(alignment: .top, spacing: CGFloat(gap)) {
-            front(zone, title: title, widths: widths, factor: factor)
-            if let scene {
-                IsoFigure(marks: scene.marks.map { mark in
-                              IsoMark(points: mark.points.map { CGPoint(x: $0.x * factor, y: $0.y * factor) }, tone: Self.tone(mark.kind))
-                          },
-                          width: scene.width * factor, height: scene.height * factor, stroke: sheet.thin * unit, fine: sheet.thin * unit)
-                    .padding(.top, CGFloat(gap))
-                    .opacity(shown(.view))
-            }
+    @ViewBuilder
+    private func zoneDrawing(_ zone: Zone, size: CGSize, scale: Int) -> some View {
+        let made = Result {
+            try PlanEngine.drawing(zone, setup: draws.setup, packs: draws.packs, library: draws.library(), size: size, scale: Double(scale),
+                                   look: SheetDrawing.look(draws.setup), style: SheetDrawing.style(draws.packs, appearance),
+                                   dimensions: printed || !draws.isHidden(.dimensions), fonts: SheetDrawing.fonts)
         }
-    }
-
-    static func tone(_ kind: SceneMarkKind) -> IsoTone {
-        switch kind {
-        case .top: .top
-        case .front: .front
-        case .side: .side
-        case .inlay: .inlay
-        }
-    }
-
-    private func front(_ zone: Zone, title: String, widths: [Double], factor: Double) -> some View {
-        let gap = sheet.gap * unit
-        let elevation = draws.setup.elevation
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: title)
-                .font(.face(sheet.titleSize * type, weight: Tokens.Weight.medium))
-                .foregroundStyle(appearance.color(\.sheetInk))
-                .lineLimit(1)
-                .frame(height: CGFloat(gap), alignment: .topLeading)
-            PlanFront(widths: widths, faces: DrawsText.faces(zone), worktop: Double(elevation.worktop) * factor,
-                      carcass: Double(elevation.carcass) * factor, plinth: Double(elevation.plinth) * factor, stroke: sheet.thick * unit,
-                      fine: sheet.thin * unit)
+        switch made {
+        case .success(let drawn?):
+            SheetDrawing(sheet: drawn, unit: unit)
                 .opacity(shown(.view))
-            Group {
-                DimensionChain(widths: widths, labels: zone.parsed.map { Format.number($0.width) }, height: gap, stroke: sheet.thin * unit,
-                               textSize: sheet.labelSize * type)
-                DimensionChain(widths: [widths.reduce(0, +)], labels: [Format.number(zone.total)], height: gap, stroke: sheet.thin * unit,
-                               textSize: sheet.textSize * type, strong: true)
-            }
-            .opacity(shown(.dimensions))
+        case .success(nil):
+            Color.clear
+        case .failure(let error):
+            note(appearance.format("draws.plan.drawingFailed", String(describing: error)), size: sheet.textSize, weight: Tokens.Weight.regular,
+                 tone: \.sheetInkTertiary)
         }
+    }
+
+    private func note(_ text: String, size: Double, weight: Int, tone: KeyPath<Colors, ColorValue>) -> some View {
+        Text(verbatim: text)
+            .font(.face(size * type, weight: weight))
+            .foregroundStyle(appearance.color(tone))
+            .lineLimit(2)
     }
 
     private func column(scale: Int?) -> some View {

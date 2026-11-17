@@ -14423,6 +14423,22 @@
         }
       }
     },
+    "draws.plan.drawingFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Zone lässt sich nicht zeichnen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This zone cannot be drawn: {1}"
+          }
+        }
+      }
+    },
     "draws.plan.fields" : {
       "localizations" : {
         "de" : {
