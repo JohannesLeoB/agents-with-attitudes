@@ -43,7 +43,7 @@ struct PlanSheet: View {
     private func drawing(scale: Int?) -> some View {
         let gap = sheet.gap * unit
         let rows = Array(variant.zones.enumerated()).filter { !$0.element.parsed.isEmpty }
-        if let scale, !rows.isEmpty {
+        if draws.planReady, !rows.isEmpty {
             let size = PlanEngine.rowSize(sheet, rows: rows.count)
             VStack(alignment: .leading, spacing: CGFloat(gap)) {
                 ForEach(rows, id: \.element.id) { index, zone in
@@ -64,11 +64,11 @@ struct PlanSheet: View {
     }
 
     @ViewBuilder
-    private func zoneDrawing(_ zone: Zone, at index: Int, size: CGSize, scale: Int) -> some View {
+    private func zoneDrawing(_ zone: Zone, at index: Int, size: CGSize, scale: Int?) -> some View {
         let style = SheetDrawing.current(draws)
         let made = Result {
             try PlanEngine.drawing(zone, setup: draws.setup, packs: draws.packs, library: draws.library(), prefix: PlanEngine.prefix(index),
-                                   size: size, scale: Double(scale),
+                                   layout: draws.layout, size: size, scale: scale.map(Double.init),
                                    look: style?.view ?? ViewSpec(kind: .iso), style: style.flatMap { own in draws.packs.ci.map { own.iso($0.iso) } },
                                    dimensions: printed || !draws.isHidden(.dimensions), fonts: SheetDrawing.fonts)
         }

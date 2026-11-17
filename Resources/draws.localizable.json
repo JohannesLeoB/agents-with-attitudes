@@ -828,6 +828,30 @@
   "draws.tone.ink": {
    "de": "Tinte",
    "en": "Ink"
+  },
+  "draws.layout.choose": {
+   "de": "Ansicht wählen",
+   "en": "Choose view"
+  },
+  "draws.layout.elevation": {
+   "de": "Ansicht und Iso",
+   "en": "Elevation and iso"
+  },
+  "draws.layout.plan": {
+   "de": "Drei Ansichten",
+   "en": "Three views"
+  },
+  "draws.layout.iso": {
+   "de": "Isometrie",
+   "en": "Isometric"
+  },
+  "draws.layout.perspective": {
+   "de": "Perspektive",
+   "en": "Perspective"
+  },
+  "draws.layout.customer": {
+   "de": "Kundenansicht",
+   "en": "Customer view"
   }
  }
 }

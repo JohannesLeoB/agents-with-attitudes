@@ -41,9 +41,10 @@ public enum DrawingSetupStore {
         } else {
             packs.defects.append("drawing.kitchen")
         }
-        if let data = section("cells"), let cells = try? JSONDecoder().decode([DrawingCell].self, from: data) {
-            packs.cells = cells
+        if let data = section("layouts"), let layouts = try? JSONDecoder().decode([DrawingLayout].self, from: data) {
+            packs.layouts = layouts
         }
+        packs.perspective = drawing["perspective"] as? Double ?? 0
         let chain = drawing["chain"] as? [String: Any]
         packs.widthChain = chain?["width"] as? [String] ?? []
         packs.heightChain = chain?["height"] as? [String] ?? []

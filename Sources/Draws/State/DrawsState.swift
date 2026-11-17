@@ -11,6 +11,7 @@ public final class DrawsState {
     public let setup: DrawingSetup
     @ObservationIgnored public var packs = DrawingPacks.empty
     public var style: DrawingStyle?
+    public var layout: String?
     public private(set) var projectID: String?
     public private(set) var variants: [Variant] = []
     public private(set) var currentID: String?
@@ -105,7 +106,11 @@ public final class DrawsState {
         return PlanEngine.changes(from: compared, to: current)
     }
 
-    public var planScale: Int? { current.flatMap { PlanEngine.scale($0, setup: setup, packs: packs, library: library()) } }
+    public var planScale: Int? { current.flatMap { PlanEngine.scale($0, setup: setup, packs: packs, library: library(), layout: layout) } }
+
+    public var planReady: Bool {
+        setup.sheet.drawable && packs.drawable && current.map { !PlanEngine.drawnZones($0).isEmpty } == true
+    }
 
     public var filedNote: String? { filed?.variant.id == currentID ? filed?.label : nil }
 

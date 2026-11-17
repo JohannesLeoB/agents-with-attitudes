@@ -16,6 +16,7 @@ struct CanvasLane: View {
     @State private var projectAnchor = AnchorBox()
     @State private var compileAnchor = AnchorBox()
     @State private var variantAnchor = AnchorBox()
+    @State private var layoutAnchor = AnchorBox()
     @State private var notProject = false
 
     var body: some View {
@@ -87,11 +88,32 @@ struct CanvasLane: View {
             return HeadTool(help: appearance.string("draws.underlay"), glyph: .attach, selected: draws.underlay,
                             label: appearance.text("draws.underlay")) { draws.underlay.toggle() }
         case .plan:
-            return HeadTool(help: appearance.string("draws.compare.mode"), glyph: .compare, selected: draws.comparing,
-                            label: appearance.text("draws.compare.mode")) { draws.comparing.toggle() }
+            return HeadTool(help: appearance.string("draws.layout.choose"), glyph: .grid, selected: draws.comparing,
+                            label: appearance.text(draws.comparing ? "draws.compare.mode" : layoutKey(draws.packs.layout(draws.layout)?.id)),
+                            anchor: layoutAnchor) { layoutAnchor.showMenu(layoutEntries) }
         case .draw, .board, .render:
             return nil
         }
+    }
+
+    private func layoutKey(_ id: String?) -> String {
+        "draws.layout." + (id ?? "")
+    }
+
+    private var layoutEntries: [MenuEntry] {
+        let check = appearance.text(SettingsKeys.menuCheck)
+        let chosen = draws.packs.layout(draws.layout)?.id
+        let layouts: [MenuEntry] = draws.packs.layouts.map { layout in
+            .row(MenuItem(id: "layout." + layout.id, label: appearance.text(layoutKey(layout.id)),
+                          check: !draws.comparing && layout.id == chosen ? check : nil) {
+                draws.comparing = false
+                draws.layout = layout.id
+            })
+        }
+        return layouts + [.separator(id: "layout.compare.line"),
+                          .row(MenuItem(id: "layout.compare", label: appearance.text("draws.compare.mode"), check: draws.comparing ? check : nil) {
+                              draws.comparing.toggle()
+                          })]
     }
 
     private static let addition = "variant.add"
@@ -191,7 +213,7 @@ struct CanvasLane: View {
     }
 
     private var compileEntries: [MenuEntry] {
-        let tooLarge = draws.setup.sheet.drawable && draws.planScale == nil ? appearance.text("draws.plan.tooLarge") : nil
+        let tooLarge = draws.setup.sheet.drawable && !draws.planReady ? appearance.text("draws.plan.noSheet") : nil
         return [
             .row(MenuItem(id: "plan.pdf", label: appearance.text("draws.compile.pdf"),
                           meta: draws.canFile ? tooLarge : appearance.text("draws.compile.noProject")) { filePlan() }),

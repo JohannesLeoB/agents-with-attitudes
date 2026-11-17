@@ -68,16 +68,17 @@ extension PartsSheet {
         let setup = DrawingSetupStore.load(file)
         let packs = DrawingSetupStore.packs(file)
         let style = SheetDrawing.defaults(setup, packs)
-        let drawn = try? PlanEngine.drawing(Zone(segments: iso.segments), setup: setup, packs: packs, prefix: PlanEngine.prefix(0),
-                                            size: PlanEngine.rowSize(setup.sheet, rows: 1), scale: nil, look: style?.view ?? ViewSpec(kind: .iso),
-                                            style: style.flatMap { own in packs.ci.map { own.iso($0.iso) } }, dimensions: true, fonts: SheetDrawing.fonts)
-        return Part(name: "SheetDrawing", group: "drawing", variants: [
-            variant("rest", ["segments": iso.segments, "unit": PartsSheet.points(iso.scale), "defects": String(packs.defects.count)], ground: \.sheet) {
+        let variants = packs.layouts.map { layout in
+            let drawn = try? PlanEngine.drawing(Zone(segments: iso.segments), setup: setup, packs: packs, prefix: PlanEngine.prefix(0), layout: layout.id,
+                                                size: PlanEngine.rowSize(setup.sheet, rows: 1), scale: nil, look: style?.view ?? ViewSpec(kind: .iso),
+                                                style: style.flatMap { own in packs.ci.map { own.iso($0.iso) } }, dimensions: true, fonts: SheetDrawing.fonts)
+            return variant(layout.id, ["segments": iso.segments, "unit": PartsSheet.points(iso.scale), "layout": layout.id], ground: \.sheet) {
                 if let sheet = drawn ?? nil {
                     SheetDrawing(sheet: sheet, unit: iso.scale)
                 }
             }
-        ])
+        }
+        return Part(name: "SheetDrawing", group: "drawing", variants: variants)
     }
 
     private var dimensionChain: Part {

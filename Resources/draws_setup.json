@@ -548,20 +548,109 @@
     "glas": "#cfdde3"
    }
   },
-  "cells": [
+  "perspective": 4.5,
+  "layouts": [
    {
-    "view": "front",
-    "x": 0,
-    "y": 0,
-    "width": 0.62,
-    "height": 1
+    "id": "elevation",
+    "cells": [
+     {
+      "view": "front",
+      "x": 0,
+      "y": 0,
+      "width": 0.62,
+      "height": 1
+     },
+     {
+      "view": "iso",
+      "x": 0.62,
+      "y": 0,
+      "width": 0.38,
+      "height": 1
+     }
+    ]
    },
    {
-    "view": "iso",
-    "x": 0.62,
-    "y": 0,
-    "width": 0.38,
-    "height": 1
+    "id": "plan",
+    "cells": [
+     {
+      "view": "front",
+      "x": 0,
+      "y": 0,
+      "width": 0.5,
+      "height": 0.5
+     },
+     {
+      "view": "right",
+      "x": 0.5,
+      "y": 0,
+      "width": 0.5,
+      "height": 0.5
+     },
+     {
+      "view": "top",
+      "x": 0,
+      "y": 0.5,
+      "width": 0.5,
+      "height": 0.5
+     },
+     {
+      "view": "iso",
+      "x": 0.5,
+      "y": 0.5,
+      "width": 0.5,
+      "height": 0.5
+     }
+    ]
+   },
+   {
+    "id": "iso",
+    "cells": [
+     {
+      "view": "iso",
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+     }
+    ]
+   },
+   {
+    "id": "perspective",
+    "cells": [
+     {
+      "view": "perspective",
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+     }
+    ]
+   },
+   {
+    "id": "customer",
+    "cells": [
+     {
+      "view": "iso",
+      "x": 0,
+      "y": 0,
+      "width": 0.64,
+      "height": 1
+     },
+     {
+      "view": "front",
+      "x": 0.64,
+      "y": 0,
+      "width": 0.36,
+      "height": 0.5
+     },
+     {
+      "view": "perspective",
+      "x": 0.64,
+      "y": 0.5,
+      "width": 0.36,
+      "height": 0.5
+     }
+    ]
    }
   ]
  }

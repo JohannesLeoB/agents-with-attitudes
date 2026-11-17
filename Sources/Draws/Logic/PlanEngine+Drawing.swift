@@ -50,15 +50,16 @@ extension PlanEngine {
         return CGSize(width: max(sheet.drawingWidth, 0), height: max(height, 0))
     }
 
-    public static func scale(_ variant: Variant, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = []) -> Int? {
+    public static func scale(_ variant: Variant, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = [], layout: String? = nil) -> Int? {
         guard setup.sheet.drawable, packs.drawable else { return nil }
         let size = rowSize(setup.sheet, rows: drawnZones(variant).count)
-        return drawingScale(variant, setup: setup, packs: packs, library: library, size: size).map { Int($0) }
+        return drawingScale(variant, setup: setup, packs: packs, library: library, layout: layout, size: size).map { Int($0) }
     }
 
     public static func drawingScale(_ variant: Variant, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = [],
-                                    size: CGSize) -> Double? {
-        guard let template = packs.template, let front = packs.cells.first(where: { $0.view != .iso && $0.view != .perspective }) else {
+                                    layout: String? = nil, size: CGSize) -> Double? {
+        guard let template = packs.template,
+              let front = packs.layout(layout)?.cells.first(where: { $0.view != .iso && $0.view != .perspective }) else {
             return nil
         }
         let extents = variant.zones.compactMap { zone in
@@ -74,7 +75,8 @@ extension PlanEngine {
     }
 
     public static func drawing(_ zone: Zone, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = [], prefix: String = "",
-                               size: CGSize, scale: Double?, look: ViewSpec, style: IsoStyle?, dimensions: Bool, fonts: SheetFonts) throws -> Sheet? {
+                               layout: String? = nil, size: CGSize, scale: Double?, look: ViewSpec, style: IsoStyle?, dimensions: Bool,
+                               fonts: SheetFonts) throws -> Sheet? {
         guard var ci = packs.ci, var template = packs.template,
               let built = try parts(zone, setup: setup, packs: packs, library: library, prefix: prefix) else {
             return nil
@@ -83,12 +85,14 @@ extension PlanEngine {
         template.width = Double(size.width)
         template.height = Double(size.height)
         template.frame = TemplatePack.Insets(left: 0, top: 0, right: 0, bottom: 0)
-        var request = Request(parts: built.parts, ci: ci, template: template, project: [:], layout: .threeView, iso: look,
+        var view = look
+        view.distance = packs.perspective * built.parts.reduce(0) { max($0, $1.w, $1.d, $1.h) }
+        var request = Request(parts: built.parts, ci: ci, template: template, project: [:], layout: .threeView, iso: view,
                               dimensions: dimensions, style: style, fonts: fonts)
         request.units = built.units
         request.widthRoles = roles(packs.widthChain, packs: packs)
         request.heightRoles = roles(packs.heightChain, packs: packs)
-        let cells = packs.cells.enumerated().map { index, cell in
+        let cells = (packs.layout(layout)?.cells ?? []).enumerated().map { index, cell in
             let flat = cell.view != .iso && cell.view != .perspective
             return Cell(id: "c" + String(index), view: cell.view,
                         frame: CGRect(x: cell.x * Double(size.width), y: cell.y * Double(size.height),
