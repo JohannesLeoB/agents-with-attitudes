@@ -19,11 +19,23 @@ struct SyncSnapshot: Codable, Equatable, Sendable {
         let minQuantity: Int
     }
 
+    struct Attached: Codable, Equatable, Sendable {
+        let pos: Int
+        let file: String
+        let fresh: Bool
+    }
+
     let at: Date
     let link: Place
     var created: [Int]
     let before: [Before]
-    let summary: SyncSummary
+    var summary: SyncSummary
+    var after: [Before]?
+    var attached: [Attached]?
+}
+
+public struct SyncUndo: Equatable, Sendable {
+    public let kept: [Int]
 }
 
 public struct SyncReceipt: Equatable, Sendable {

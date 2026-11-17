@@ -7,6 +7,7 @@ struct ItemOrigin: Codable, Equatable, Sendable {
     var values: [String: String]
     var since: [String: String]
     var kept: [String]?
+    var gone: String?
 
     var keptColumns: Set<String> { Set(kept ?? []) }
 }

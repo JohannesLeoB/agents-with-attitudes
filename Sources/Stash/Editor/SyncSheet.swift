@@ -6,6 +6,7 @@ public struct SyncSheet: View {
     let close: () -> Void
     @State private var keepLocal: Set<FieldKey> = []
     @State private var archiveGone = false
+    @State private var revive = true
 
     private let limit = 300
 
@@ -34,7 +35,7 @@ public struct SyncSheet: View {
         .foregroundStyle(Tok.C.ink)
         .padding(Tok.Space.step20)
         .frame(minWidth: 720, minHeight: 560)
-        .task { await start() }
+        .onAppear { start() }
         .onDisappear { shelf.dismiss(id) }
     }
 
@@ -100,6 +101,13 @@ public struct SyncSheet: View {
                     more(plan.gone.count)
                 }
             }
+            if !plan.back.isEmpty {
+                block("Wieder in \(sourceName)", count: plan.back.count) {
+                    Toggle("wieder aktivieren", isOn: $revive).toggleStyle(.checkbox)
+                    ForEach(plan.back.prefix(limit)) { row in line("Pos \(row.position) \(row.name)", detail: row.key) }
+                    more(plan.back.count)
+                }
+            }
             if !plan.renamed.isEmpty || !plan.newColumns.isEmpty || !plan.missingColumns.isEmpty {
                 block("Spalten", count: plan.renamed.count + plan.newColumns.count + plan.missingColumns.count) {
                     ForEach(plan.renamed) { rename in line("\(rename.from) \u{2192} \(rename.to)", detail: "umbenannt, Zuordnung folgt") }
@@ -150,10 +158,10 @@ public struct SyncSheet: View {
             Button("Abbrechen") { close() }
                 .keyboardShortcut(.cancelAction)
             Button("Übernehmen") {
-                if shelf.apply(id, choices: SyncChoices(keepLocal: keepLocal, archiveGone: archiveGone)) { close() }
+                if shelf.apply(id, choices: SyncChoices(keepLocal: keepLocal, archiveGone: archiveGone, revive: revive)) { close() }
             }
             .keyboardShortcut(.defaultAction)
-            .disabled(plan?.isEmpty ?? true)
+            .disabled((plan?.isEmpty ?? true) || (status?.isPulling ?? false))
         }
     }
 
@@ -166,10 +174,13 @@ public struct SyncSheet: View {
         return "Stand \(sourceName) \(SyncStatus.clock(last)) \u{00B7} \(StashText.grouped(stand.rows)) Zeilen"
     }
 
-    private func start() async {
-        guard plan == nil else { return }
+    private func start() {
+        guard plan == nil else {
+            shelf.recheck(id)
+            return
+        }
         switch status {
-        case .none, .idle: await shelf.pull(id)
+        case .none, .idle: Task { await shelf.pull(id) }
         default: break
         }
     }

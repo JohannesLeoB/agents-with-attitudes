@@ -36,6 +36,14 @@ enum OriginEngine {
                           kept: kept.isEmpty ? nil : kept.sorted())
     }
 
+    static func renamed(_ origin: ItemOrigin, _ renamed: [SyncPlan.ColumnRename]) -> ItemOrigin {
+        var moved = origin
+        moved.values = SyncPlanEngine.renamedValues(origin.values, renamed)
+        moved.since = SyncPlanEngine.renamedValues(origin.since, renamed)
+        if let kept = origin.kept { moved.kept = SyncPlanEngine.renamedColumns(Set(kept), renamed).sorted() }
+        return moved
+    }
+
     static func probe(_ row: [String: String], mapping: SourceMapping, position: Int) -> Item {
         let item = Item(position: position)
         item.status = .active
@@ -72,7 +80,13 @@ enum OriginEngine {
         case .barcode: base = item.ean
         case .link: base = item.productLink
         case .datasheet: base = item.datasheetLink
-        case .image: base = ([item.imageFile] + item.extraImageList).filter { !$0.isEmpty }.joined(separator: "|")
+        case .image:
+            let stored = ([item.imageFile] + item.extraImageList).filter { !$0.isEmpty }
+            if let raw = item.extraFields[column] {
+                let named = SourceImportStore.fileNames(raw)
+                if Set(stored).isSubset(of: named) { return named.joined(separator: "|") }
+            }
+            base = stored.joined(separator: "|")
         case .photoSource: base = item.photoSource
         case .symbol: base = item.sfSymbol
         case .referenceLink: base = item.referenceLink

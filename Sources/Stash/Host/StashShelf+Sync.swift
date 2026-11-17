@@ -42,6 +42,7 @@ extension StashShelf {
 
     public func setLink(_ id: String, _ link: DatasetLink?) {
         guard let index = datasets.firstIndex(where: { $0.id == id }) else { return }
+        let previous = datasets[index].link
         datasets[index].link = link
         store.save(datasets)
         hosts[id]?.app.link = link
@@ -49,7 +50,7 @@ extension StashShelf {
             status[id] = nil
             prepared[id] = nil
         }
-        startClock(id)
+        if link == nil || previous?.cadence != link?.cadence || clocks[id] == nil { startClock(id) }
     }
 
     public func setCadence(_ id: String, seconds: Int) {
@@ -73,9 +74,10 @@ extension StashShelf {
         }
         let folder = SourceSyncStore.folder(for: dataset, in: space.root)
         var stand = SourceSyncStore.stand(in: folder)
-        let full = manual || !fullPulled.contains(id) || stand.cursor == nil
+        let full = manual || prepared[id] != nil || !fullPulled.contains(id) || stand.cursor == nil
         let since = full ? nil : stand.cursor?.addingTimeInterval(-60)
-        let offline: Date? = if case .offline(let since) = status[id] { since } else { nil }
+        let previous = status[id]
+        let offline: Date? = if case .offline(let since) = previous { since } else { nil }
         status[id] = .pulling(rows: 0)
         do {
             let pulled = try await port.pull(link, since: since) { [weak self] count in
@@ -94,6 +96,10 @@ extension StashShelf {
             let papers = plan.files.filter { !$0.isImage }
             if !pictures.isEmpty { files.merge(try await port.fetch(pictures, into: folders.images)) { first, _ in first } }
             if !papers.isEmpty { files.merge(try await port.fetch(papers, into: folders.attachments)) { first, _ in first } }
+            guard !Task.isCancelled else {
+                status[id] = previous
+                return
+            }
             if full { fullPulled.insert(id) }
             stand.lastPull = pulled.fetched
             stand.cursor = pulled.fetched
@@ -107,20 +113,38 @@ extension StashShelf {
             prepared[id] = PreparedSync(plan: plan, files: files, link: link)
             status[id] = .ready(plan.summary)
             if !manual, link.autoApply, plan.isSafe { apply(id) }
-        } catch let failure as SourceFailure {
-            switch failure {
+        } catch {
+            if Task.isCancelled || error is CancellationError {
+                status[id] = previous
+                return
+            }
+            switch error as? SourceFailure {
             case .offline: status[id] = .offline(since: offline ?? Date())
             case .rateLimited(let seconds): status[id] = .waiting(until: Date().addingTimeInterval(TimeInterval(seconds)))
-            default: status[id] = .failed(AppState.message(for: failure), at: Date())
+            default: status[id] = .failed(AppState.message(for: error), at: Date())
             }
-        } catch {
-            status[id] = .failed(AppState.message(for: error), at: Date())
+        }
+    }
+
+    public func recheck(_ id: String) {
+        guard let ready = prepared[id], status[id]?.isPulling != true, let host = try? host(for: id) else { return }
+        let fresh = SyncPlanEngine.recheck(ready.plan, items: (try? host.context.fetch(FetchDescriptor<Item>())) ?? [])
+        guard !fresh.agrees(with: ready.plan) else { return }
+        if fresh.isEmpty {
+            prepared[id] = nil
+            status[id] = .idle(last: fresh.fetched)
+        } else {
+            prepared[id] = PreparedSync(plan: fresh, files: ready.files, link: ready.link)
+            status[id] = .ready(fresh.summary)
         }
     }
 
     @discardableResult
     public func apply(_ id: String, choices: SyncChoices = SyncChoices()) -> Bool {
-        guard let ready = prepared[id], let dataset = datasets.first(where: { $0.id == id }), let host = try? host(for: id) else { return false }
+        guard status[id]?.isPulling != true, let ready = prepared[id], let dataset = datasets.first(where: { $0.id == id }),
+              let host = try? host(for: id) else { return false }
+        recheck(id)
+        guard prepared[id]?.plan == ready.plan else { return false }
         let folders = folders(for: dataset)
         guard let receipt = SourceSyncStore.apply(ready.plan, choices: choices, link: ready.link, images: folders.images,
                                                   attachments: folders.attachments, folder: SourceSyncStore.folder(for: dataset, in: space.root),
@@ -144,9 +168,14 @@ extension StashShelf {
     public func undo(_ id: String) -> Bool {
         guard let dataset = datasets.first(where: { $0.id == id }), let host = try? host(for: id),
               let last = SourceSyncStore.snapshots(in: SourceSyncStore.folder(for: dataset, in: space.root)).last,
-              SourceSyncStore.undo(last, context: host.context) else { return false }
+              let undone = SourceSyncStore.undo(last, attachments: folders(for: dataset).attachments, context: host.context) else { return false }
+        fullPulled.remove(id)
         if case .applied = status[id] { status[id] = .idle(last: nil) }
-        host.app.notify("Abgleich rückgängig gemacht")
+        switch undone.kept.count {
+        case 0: host.app.notify("Abgleich rückgängig gemacht")
+        case 1: host.app.notify("Abgleich rückgängig gemacht. Pos \(undone.kept[0]) wurde seither geändert und bleibt, wie sie ist.")
+        default: host.app.notify("Abgleich rückgängig gemacht. \(undone.kept.count) Einträge wurden seither geändert und bleiben, wie sie sind.")
+        }
         return true
     }
 

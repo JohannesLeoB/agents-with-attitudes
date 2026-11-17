@@ -7,7 +7,7 @@ public struct SourceSetupView: View {
 
     private enum Origin {
         case files([URL])
-        case reader(@Sendable () async throws -> SourceInventory)
+        case reader(@Sendable (URL) async throws -> SourceInventory)
     }
 
     let title: String
@@ -23,7 +23,7 @@ public struct SourceSetupView: View {
 
     public init(title: String, load: @escaping @Sendable () async throws -> SourceInventory,
                 commit: @escaping Commit, close: @escaping () -> Void) {
-        self.init(title: title, origin: .reader(load), commit: commit, close: close)
+        self.init(title: title, origin: .reader { _ in try await load() }, commit: commit, close: close)
     }
 
     public init(title: String, urls: [URL], commit: @escaping Commit, close: @escaping () -> Void) {
@@ -36,8 +36,7 @@ public struct SourceSetupView: View {
     }
 
     public init(shelf: StashShelf, port: any DatasetSourcePort, link: DatasetLink, close: @escaping () -> Void) {
-        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("alfa-quelle-" + UUID().uuidString, isDirectory: true)
-        self.init(title: "Neuer Datensatz aus \(port.title)", load: { try await StashShelf.load(port, link: link, scratch: scratch) },
+        self.init(title: "Neuer Datensatz aus \(port.title)", origin: .reader { scratch in try await StashShelf.load(port, link: link, scratch: scratch) },
                   commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3, link: link) }, close: close)
     }
 
@@ -223,24 +222,33 @@ public struct SourceSetupView: View {
     }
 
     private func load() async {
-        let reader: @Sendable () async throws -> SourceInventory
+        let reader: @Sendable (URL) async throws -> SourceInventory
         switch origin {
         case .reader(let given): reader = given
         case .files(let urls):
-            let scratch = scratch
-            reader = {
+            reader = { scratch in
                 try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
                 return try StashShelf.readSource(urls, scratch: scratch)
             }
         }
+        let scratch = scratch
+        let running = Task.detached { try await reader(scratch) }
         do {
-            let read = try await Task.detached { try await reader() }.value
+            let read = try await withTaskCancellationHandler { try await running.value } onCancel: { running.cancel() }
+            guard !Task.isCancelled else {
+                try? FileManager.default.removeItem(at: scratch)
+                return
+            }
             inventory = read
             name = read.name
             tableName = read.main?.name ?? ""
             if read.main == nil { problem = "In dieser Quelle steckt keine lesbare Tabelle (CSV, TSV oder JSON)." }
             suggest()
         } catch {
+            if Task.isCancelled {
+                try? FileManager.default.removeItem(at: scratch)
+                return
+            }
             problem = "Die Quelle lässt sich nicht lesen: \(error.localizedDescription)"
         }
     }
