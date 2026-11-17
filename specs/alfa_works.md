@@ -6,7 +6,7 @@ Der Bereich Projekte. Wörter: [GLOSSARY.md](../GLOSSARY.md). mykilOS Alpha ist 
 
 Ein Projekt ist ein Bündel aus verschiedenen Daten, die zu ihm gehören: Mails, Dateien, Kontakte, Warenkorb, Entwürfe aus [alfa_draws](alfa_draws.md), Angebote, Aufgaben. Die Daten liegen in ihren Quellen; das Projekt bündelt sie.
 
-Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine davon: ein ein- und ausgehendes Verzeichnis, angeschlossen über den Ordner-Stecker. Ordnerschema und Anschlüsse sind Einstellungen dieses Steckers; mit ihnen bildet er neue Projektordner, liest sie zurück und legt Dateien nach ihrer Rolle hinein. Sie stehen unter Einstellungen › Projekte, zusammen mit dem Projektordner, der den lokalen Ordner und die Drive-Wurzel in einer Karte zeigt. Projekte haben eine Wurzel: Der lokale Ordner führt, die Drive-Wurzel ist sein Spiegel.
+Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine davon: ein ein- und ausgehendes Verzeichnis, angeschlossen über den Ordner-Stecker. Ordnerschema und Anschlüsse sind Einstellungen dieses Steckers; mit ihnen bildet er neue Projektordner, liest sie zurück und legt Dateien nach ihrer Rolle hinein. Sie stehen unter Einstellungen › Projekte, zusammen mit dem Projektordner, der den lokalen Ordner und die Drive-Wurzel in einer Karte zeigt. Lokaler Ordner und Drive sind beide Quellen hinter Steckern; keine führt.
 
 ## Woraus es gebaut ist
 
