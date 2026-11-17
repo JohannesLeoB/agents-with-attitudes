@@ -34,6 +34,7 @@ public final class ChatState {
     @ObservationIgnored private var deleted: (conversation: Conversation, trashed: URL?)?
     @ObservationIgnored private var resumed = false
     @ObservationIgnored private var running: ConversationScope?
+    @ObservationIgnored private var performing: Set<UUID> = []
     public let usage: UsageState?
     @ObservationIgnored private let stock: (any StockActPort)?
     @ObservationIgnored private let proposals: (any ProposalPort)?
@@ -230,7 +231,8 @@ public final class ChatState {
     }
 
     public func confirm(_ change: StockChange) async {
-        guard change.state == .pending, let stock else { return }
+        guard change.state == .pending, let stock, performing.insert(change.id).inserted else { return }
+        defer { performing.remove(change.id) }
         var settled = change
         Self.settle(&settled.state, &settled.outcome, await stock.perform(change))
         replace(.stockChange(settled), id: change.id)
@@ -249,7 +251,8 @@ public final class ChatState {
     }
 
     public func confirm(_ proposal: Proposal) async {
-        guard proposal.state == .pending, proposal.confirmable, let proposals else { return }
+        guard proposal.state == .pending, proposal.confirmable, let proposals, performing.insert(proposal.id).inserted else { return }
+        defer { performing.remove(proposal.id) }
         var settled = proposal
         Self.settle(&settled.state, &settled.outcome, await proposals.perform(proposal))
         replace(.proposal(settled), id: proposal.id)
