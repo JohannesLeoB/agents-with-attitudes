@@ -19,4 +19,5 @@ Der Bauherr arbeitet mit einer bauenden Sitzung zu zweit, `awa_coder`. Andere Si
 - Passt ein Wunsch technisch gerade nicht, sagt die Sitzung es klar und nennt, was trägt. Sie nimmt keine Möglichkeit weg, bevor es sie gibt.
 - Berichte trennen „Was du siehst“ von „Was nur im Code zählt“.
 - Issues gibt es nur für Dinge, die außerhalb einer Sitzung weiterleben müssen.
+- Maß sind Mail und Einstellungen, womit alfa_os angefangen hat: Jeder Bereich lässt sich auf ihre Bausteine zurückformen und ergänzt sie nur. Erst der Kuchen, Krümel werden nachgeliefert.
 - Gestaltung: Angleichen und Wiederverwenden in Worten, mit Bildschirmfoto der Stelle. Neues als einzelnes Bauteil mit seinen Zuständen, zuerst in `Sources/Chrome` und `Resources/tokens.json` angemeldet, dann benutzt.
