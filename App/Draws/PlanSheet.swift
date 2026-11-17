@@ -52,7 +52,7 @@ struct PlanSheet: View {
             }
             .padding(CGFloat(gap))
         } else {
-            Text(verbatim: appearance.string("draws.plan.noSheet"))
+            Text(verbatim: appearance.string(sheet.drawable ? "draws.plan.tooLarge" : "draws.plan.noSheet"))
                 .font(.face(sheet.textSize * type))
                 .foregroundStyle(appearance.color(\.sheetInkTertiary))
                 .padding(CGFloat(gap))
@@ -67,7 +67,7 @@ struct PlanSheet: View {
         let title = DrawsText.zone(zone, at: index, appearance) + " · " + appearance.format("draws.plan.scale", PlanEngine.scaleLabel(scale))
         return VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: title)
-                .font(.face(sheet.textSize * type, weight: Tokens.Weight.medium))
+                .font(.face(sheet.titleSize * type, weight: Tokens.Weight.medium))
                 .foregroundStyle(appearance.color(\.sheetInk))
                 .lineLimit(1)
                 .frame(height: CGFloat(gap), alignment: .topLeading)
@@ -92,12 +92,12 @@ struct PlanSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: CGFloat(sheet.logoHeight * unit))
             VStack(alignment: .leading, spacing: CGFloat(gap)) {
-                ForEach(DrawsText.lists(edition, setup: draws.setup, appearance)) { list in
+                ForEach(DrawsText.lists(edition, setup: draws.setup, appearance).filter { !$0.lines.isEmpty }) { list in
                     VStack(alignment: .leading, spacing: CGFloat(gap / 2)) {
                         Text(verbatim: list.title.uppercased(with: appearance.locale))
                             .font(.face(sheet.labelSize * type, weight: Tokens.Weight.medium))
                             .foregroundStyle(appearance.color(\.sheetInkTertiary))
-                        ForEach(Array((list.lines.isEmpty ? [appearance.string("draws.plan.none")] : list.lines).enumerated()), id: \.offset) { _, line in
+                        ForEach(Array(list.lines.enumerated()), id: \.offset) { _, line in
                             Text(verbatim: line)
                                 .font(.face(sheet.textSize * type))
                                 .foregroundStyle(appearance.color(\.sheetInk))

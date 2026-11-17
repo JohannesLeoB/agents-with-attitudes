@@ -26,7 +26,7 @@ public final class DrawsState {
     public private(set) var projectFolder: URL?
     public private(set) var rolePath: String?
     public private(set) var photo: Data?
-    public internal(set) var filed: String?
+    public internal(set) var filed: FiledPlan?
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
@@ -98,10 +98,16 @@ public final class DrawsState {
         return others.last { EditionEngine.precedes($0, current) } ?? others.first
     }
 
-    public var changes: [Int: Set<Int>] {
+    public var changes: [Int: ZoneChange] {
         guard let current, let compared else { return [:] }
         return PlanEngine.changes(from: compared, to: current)
     }
+
+    public var planScale: Int? { current.flatMap { PlanEngine.scale($0, setup: setup) } }
+
+    public var filedNote: String? { filed?.edition.id == currentID ? filed?.label : nil }
+
+    public var filedFile: URL? { filed?.edition == current ? filed?.url : nil }
 
     public func segmentCount(of edition: Edition) -> Int {
         edition.segments.count

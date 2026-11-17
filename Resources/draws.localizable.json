@@ -585,13 +585,13 @@
    "de": "Keine Musterseite im Kundensetup",
    "en": "No master page in the customer setup"
   },
+  "draws.plan.tooLarge": {
+   "de": "Passt in keinem Maßstab der Musterseite aufs Blatt",
+   "en": "Fits the sheet at none of the master page scales"
+  },
   "draws.plan.scale": {
    "de": "M {1}",
    "en": "Scale {1}"
-  },
-  "draws.plan.none": {
-   "de": "–",
-   "en": "–"
   },
   "draws.plan.devices": {
    "de": "Geräte",
@@ -605,7 +605,11 @@
    "de": "Materialien",
    "en": "Materials"
   },
-  "draws.plan.carcasses": {
+  "draws.plan.carcasses.one": {
+   "de": "1 Korpus",
+   "en": "1 carcass"
+  },
+  "draws.plan.carcasses.many": {
    "de": "{1} Korpusse",
    "en": "{1} carcasses"
   },
@@ -646,12 +650,28 @@
    "en": "Plan comparison needs a second edition"
   },
   "draws.compare.same": {
-   "de": "Keine geänderten Segmente",
-   "en": "No changed segments"
+   "de": "Keine Änderungen",
+   "en": "No changes"
   },
   "draws.compare.change": {
-   "de": "{1}: Segment {2}",
-   "en": "{1}: segment {2}"
+   "de": "{1}: {2}",
+   "en": "{1}: {2}"
+  },
+  "draws.compare.segments": {
+   "de": "Segment {1}",
+   "en": "segment {1}"
+  },
+  "draws.compare.removed.one": {
+   "de": "1 Segment entfernt",
+   "en": "1 segment removed"
+  },
+  "draws.compare.removed.many": {
+   "de": "{1} Segmente entfernt",
+   "en": "{1} segments removed"
+  },
+  "draws.compare.dropped": {
+   "de": "{1} entfällt",
+   "en": "{1} removed"
   },
   "draws.mail.none": {
    "de": "Kein Mail-Konto verbunden",
@@ -676,6 +696,10 @@
   "draws.mail.zone": {
    "de": "- {1}: {2} Segmente, {3} mm",
    "en": "- {1}: {2} segments, {3} mm"
+  },
+  "draws.mail.zone.one": {
+   "de": "- {1}: 1 Segment, {2} mm",
+   "en": "- {1}: 1 segment, {2} mm"
   },
   "draws.mail.carcasses": {
    "de": "Korpusse gesamt: {1}",

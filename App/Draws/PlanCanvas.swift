@@ -51,20 +51,12 @@ struct PlanCanvas: View {
         }
     }
 
-    private func panel(_ edition: Edition, factor: Double, marks: [Int: Set<Int>], width: Double) -> some View {
+    private func panel(_ edition: Edition, factor: Double, marks: [Int: ZoneChange], width: Double) -> some View {
         let elevation = draws.setup.elevation
         let stroke = Tokens.Size.segmentStroke
         let fine = Tokens.Size.hairline
-        return VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step16)) {
-            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                Text(verbatim: appearance.format("draws.edition.name", edition.letter))
-                    .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
-                StageChip(label: appearance.text(edition.stage.key))
-                Spacer(minLength: 0)
-                Text(verbatim: appearance.format("draws.value.mm", Format.number(edition.total)))
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                    .monospacedDigit()
-            }
+        return EditionPanel(title: Text(verbatim: appearance.format("draws.edition.name", edition.letter)), stage: appearance.text(edition.stage.key),
+                            meta: Text(verbatim: appearance.format("draws.value.mm", Format.number(edition.total))), width: width) {
             ForEach(Array(edition.zones.enumerated()), id: \.element.id) { index, zone in
                 VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                     Text(verbatim: DrawsText.zone(zone, at: index, appearance))
@@ -73,7 +65,7 @@ struct PlanCanvas: View {
                         let widths = zone.parsed.map { Double($0.width) * factor }
                         PlanFront(widths: widths, faces: DrawsText.faces(zone), worktop: Double(elevation.worktop) * factor,
                                   carcass: Double(elevation.carcass) * factor, plinth: Double(elevation.plinth) * factor, stroke: stroke,
-                                  fine: fine, marked: marks[index] ?? [])
+                                  fine: fine, marked: marks[index]?.segments ?? [])
                             .opacity(draws.isHidden(.view) ? Tokens.Opacity.canvasHidden : 1)
                         DimensionChain(widths: widths, labels: zone.parsed.map { Format.number($0.width) }, height: Tokens.Spacing.step16,
                                        stroke: fine, textSize: Tokens.TextSize.small)
@@ -82,8 +74,5 @@ struct PlanCanvas: View {
                 }
             }
         }
-        .padding(CGFloat(Tokens.Spacing.step16))
-        .frame(width: CGFloat(width), alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(\.sheet)))
     }
 }

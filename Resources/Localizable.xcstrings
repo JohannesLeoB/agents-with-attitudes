@@ -11996,13 +11996,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1}: Segment {2}"
+            "value" : "{1}: {2}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1}: segment {2}"
+            "value" : "{1}: {2}"
+          }
+        }
+      }
+    },
+    "draws.compare.dropped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} entfällt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} removed"
           }
         }
       }
@@ -12039,18 +12055,66 @@
         }
       }
     },
-    "draws.compare.same" : {
+    "draws.compare.removed.many" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine geänderten Segmente"
+            "value" : "{1} Segmente entfernt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No changed segments"
+            "value" : "{1} segments removed"
+          }
+        }
+      }
+    },
+    "draws.compare.removed.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Segment entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 segment removed"
+          }
+        }
+      }
+    },
+    "draws.compare.same" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Änderungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No changes"
+          }
+        }
+      }
+    },
+    "draws.compare.segments" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segment {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "segment {1}"
           }
         }
       }
@@ -13639,6 +13703,22 @@
         }
       }
     },
+    "draws.mail.zone.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- {1}: 1 Segment, {2} mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- {1}: 1 segment, {2} mm"
+          }
+        }
+      }
+    },
     "draws.mail.zones" : {
       "localizations" : {
         "de" : {
@@ -13895,7 +13975,7 @@
         }
       }
     },
-    "draws.plan.carcasses" : {
+    "draws.plan.carcasses.many" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13907,6 +13987,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} carcasses"
+          }
+        }
+      }
+    },
+    "draws.plan.carcasses.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Korpus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 carcass"
           }
         }
       }
@@ -14119,22 +14215,6 @@
         }
       }
     },
-    "draws.plan.none" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "–"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "–"
-          }
-        }
-      }
-    },
     "draws.plan.scale" : {
       "localizations" : {
         "de" : {
@@ -14179,6 +14259,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MASTER PAGE"
+          }
+        }
+      }
+    },
+    "draws.plan.tooLarge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt in keinem Maßstab der Musterseite aufs Blatt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fits the sheet at none of the master page scales"
           }
         }
       }

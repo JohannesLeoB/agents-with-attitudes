@@ -59,28 +59,32 @@ public enum PlanEngine {
 
     public static func scale(_ edition: Edition, setup: DrawingSetup) -> Int? {
         let sheet = setup.sheet
-        let scales = sheet.scales.filter { $0 > 0 }.sorted()
-        guard sheet.drawable, let largest = scales.last else { return nil }
-        let widest = Double(edition.zones.map(\.total).max() ?? 0)
-        let rows = Double(edition.zones.count)
+        guard sheet.drawable else { return nil }
+        let drawn = edition.zones.filter { !$0.parsed.isEmpty }
+        let widest = Double(drawn.map(\.total).max() ?? 0)
+        let rows = Double(drawn.count)
         let height = Double(setup.elevation.height)
-        return scales.first { scale in
+        return sheet.scales.filter { $0 > 0 }.sorted().first { scale in
             widest / Double(scale) <= sheet.drawingWidth && rows * (height / Double(scale) + sheet.gap * zoneRows) <= sheet.drawingHeight
-        } ?? largest
+        }
     }
 
-    public static func changes(from base: Edition, to edition: Edition) -> [Int: Set<Int>] {
-        var found: [Int: Set<Int>] = [:]
-        for (index, zone) in edition.zones.enumerated() {
+    public static func changes(from base: Edition, to edition: Edition) -> [Int: ZoneChange] {
+        var found: [Int: ZoneChange] = [:]
+        for index in 0..<max(base.zones.count, edition.zones.count) {
+            let zone = edition.zones.indices.contains(index) ? edition.zones[index] : nil
             let other = base.zones.indices.contains(index) ? base.zones[index] : nil
+            let ours = zone?.parsed ?? []
             let theirs = other?.parsed ?? []
-            var changed = Set<Int>()
-            for (position, segment) in zone.parsed.enumerated()
-            where !theirs.indices.contains(position) || theirs[position] != segment
-                || zone.compartments(at: position) != (other?.compartments(at: position) ?? []) {
-                changed.insert(position)
+            var change = ZoneChange(removed: max(0, theirs.count - ours.count), dropped: zone == nil && !theirs.isEmpty)
+            if let zone {
+                for (position, segment) in ours.enumerated()
+                where !theirs.indices.contains(position) || theirs[position] != segment
+                    || zone.compartments(at: position) != (other?.compartments(at: position) ?? []) {
+                    change.segments.insert(position)
+                }
             }
-            if !changed.isEmpty { found[index] = changed }
+            if !change.isEmpty { found[index] = change }
         }
         return found
     }

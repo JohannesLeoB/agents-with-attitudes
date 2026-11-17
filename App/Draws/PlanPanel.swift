@@ -20,7 +20,7 @@ struct PlanPanel: View {
             FactGrid(items: [
                 FactGridItem(id: "format", label: appearance.text("draws.plan.format"), value: Text(verbatim: sheet.format)),
                 FactGridItem(id: "scale", label: appearance.text("draws.plan.scaleLabel"),
-                             value: Text(verbatim: draws.current.map { PlanEngine.scaleLabel(PlanEngine.scale($0, setup: draws.setup)) } ?? "")),
+                             value: Text(verbatim: draws.planScale.map { PlanEngine.scaleLabel($0) } ?? (sheet.drawable ? appearance.string("draws.plan.tooLarge") : ""))),
                 FactGridItem(id: "fields", label: appearance.text("draws.plan.fields"), value: Text(verbatim: Format.number(sheet.fields.count))),
             ])
             if draws.planMode == .compare {
@@ -31,7 +31,7 @@ struct PlanPanel: View {
                 .designText(draws.rolePath == nil ? \.inkTertiary : \.inkSecondary, size: Tokens.TextSize.small)
                 .lineLimit(1)
                 .truncationMode(.middle)
-            TextButton(label: appearance.text("draws.compile.pdf"), kind: .accent, disabled: !draws.canFile || !sheet.drawable, action: file) {
+            TextButton(label: appearance.text("draws.compile.pdf"), kind: .accent, disabled: !draws.canFile || draws.planScale == nil, action: file) {
                 Glyph(.doc)
             }
             .help(appearance.text(draws.canFile ? "draws.compile.pdf" : "draws.compile.noProject"))
@@ -58,9 +58,10 @@ struct PlanPanel: View {
                 appearance.text("draws.compare.same")
                     .designText(\.inkTertiary, size: Tokens.TextSize.small)
             }
-            ForEach(changes, id: \.key) { zone, segments in
-                let name = draws.zones.indices.contains(zone) ? DrawsText.zone(draws.zones[zone], at: zone, appearance) : ""
-                Text(verbatim: appearance.format("draws.compare.change", name, segments.sorted().map { String($0 + 1) }.joined(separator: ", ")))
+            ForEach(changes, id: \.key) { index, change in
+                let zones = draws.zones.indices.contains(index) ? draws.zones : other.zones
+                let name = zones.indices.contains(index) ? DrawsText.zone(zones[index], at: index, appearance) : ""
+                Text(verbatim: DrawsText.change(change, zone: name, appearance))
                     .designText(\.ink, size: Tokens.TextSize.small)
                     .lineLimit(2)
             }
@@ -71,7 +72,7 @@ struct PlanPanel: View {
     }
 
     private func file() {
-        guard let url = PlanExport.render(draws) else { return }
-        Task { await draws.file(url) }
+        guard let edition = draws.current, let url = PlanExport.render(draws) else { return }
+        Task { await draws.file(url, of: edition) }
     }
 }

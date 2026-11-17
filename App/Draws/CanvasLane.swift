@@ -85,26 +85,29 @@ struct CanvasLane: View {
     }
 
     private var compileEntries: [MenuEntry] {
-        [
+        let tooLarge = draws.setup.sheet.drawable && draws.planScale == nil ? appearance.text("draws.plan.tooLarge") : nil
+        return [
             .row(MenuItem(id: "plan.pdf", label: appearance.text("draws.compile.pdf"),
-                          meta: draws.canFile ? nil : appearance.text("draws.compile.noProject")) { filePlan() }),
+                          meta: draws.canFile ? tooLarge : appearance.text("draws.compile.noProject")) { filePlan() }),
             .row(MenuItem(id: "plan.mail", label: appearance.text("draws.compile.mail"),
-                          meta: canMail() ? nil : appearance.text("draws.mail.none")) { mailPlan() }),
+                          meta: canMail() ? tooLarge : appearance.text("draws.mail.none")) { mailPlan() }),
         ]
     }
 
     private func filePlan() {
-        guard draws.canFile, let url = PlanExport.render(draws) else { return }
-        Task { await draws.file(url) }
+        guard draws.canFile, let edition = draws.current, let url = PlanExport.render(draws) else { return }
+        Task { await draws.file(url, of: edition) }
     }
 
     private func mailPlan() {
         guard canMail(), let edition = draws.current else { return }
-        let url = PlanExport.render(draws)
-        let text = DrawsText.mail(draws, edition, file: url?.lastPathComponent, appearance)
+        let filed = draws.filedFile
+        let rendered = filed == nil ? PlanExport.render(draws) : nil
         Task {
-            if let url, draws.canFile { await draws.file(url) }
-            _ = mail(text.subject, text.body, url)
+            var attached = filed ?? rendered
+            if let rendered, draws.canFile, let placed = await draws.file(rendered, of: edition) { attached = placed }
+            let text = DrawsText.mail(draws, edition, file: attached?.lastPathComponent, appearance)
+            _ = mail(text.subject, text.body, attached)
         }
     }
 
@@ -118,7 +121,7 @@ struct CanvasLane: View {
                 .truncationMode(.middle)
                 .help(Text(verbatim: crumb))
             Spacer(minLength: 0)
-            if let filed = draws.filed {
+            if let filed = draws.filedNote {
                 let note = appearance.format("draws.compile.filed", filed)
                 Text(verbatim: note)
                     .designText(\.inkSecondary, size: Tokens.TextSize.small)

@@ -13,13 +13,6 @@ extension DrawsState {
         selectZone(min(index, zones.count - 1))
     }
 
-    public func rename(zone index: Int, to name: String) {
-        change { edition in
-            guard edition.zones.indices.contains(index) else { return }
-            edition.zones[index].name = name
-        }
-    }
-
     public func setWidth(_ width: Int) {
         let index = selectedSegment
         changeZone { $0.segments = SegmentParser.replacingWidth(in: $0.segments, at: index, with: width) }
@@ -84,15 +77,15 @@ extension DrawsState {
     public var canFile: Bool { project != nil && port() != nil }
 
     @discardableResult
-    public func file(_ url: URL) async -> Bool {
-        guard let project, let port = port() else { return false }
+    public func file(_ url: URL, of edition: Edition) async -> URL? {
+        guard let project, let port = port() else { return nil }
         do {
             let placed = try await port.place(url, as: .presentation, in: project)
-            filed = [rolePath, placed.lastPathComponent].compactMap { $0 }.joined(separator: "/")
-            return true
+            filed = FiledPlan(edition: edition, url: placed, label: [rolePath, placed.lastPathComponent].compactMap { $0 }.joined(separator: "/"))
+            return placed
         } catch {
             failure = error as? ProjectFailure ?? .unwritable
-            return false
+            return nil
         }
     }
 

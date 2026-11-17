@@ -72,7 +72,7 @@ struct SegmentPanel: View {
     private var compartments: some View {
         let fits = draws.compartments
         return VStack(alignment: .leading, spacing: 0) {
-            SectionMark(label: appearance.text("draws.fits"), detail: Text(verbatim: Format.number(fits.count)))
+            SectionMark(label: appearance.text("draws.fits"), detail: fits.isEmpty ? nil : Text(verbatim: Format.number(fits.count)))
             ForEach(Array(fits.enumerated()), id: \.offset) { position, fit in
                 HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
                     Text(verbatim: DrawsText.fit(fit, appearance))

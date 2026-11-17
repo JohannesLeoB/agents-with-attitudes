@@ -8,11 +8,11 @@ enum PlanExport {
     static let folder = "alfa_draws"
 
     static func render(_ draws: DrawsState, date: Date = Date()) -> URL? {
-        guard let edition = draws.current, draws.setup.sheet.drawable else { return nil }
+        guard let edition = draws.current, let scale = PlanEngine.scale(edition, setup: draws.setup) else { return nil }
         let appearance = Appearance(dark: false, still: true)
         let unit = PlanEngine.pointsPerMillimetre
         let sheet = draws.setup.sheet
-        let facts = DrawsText.facts(draws, edition, scale: PlanEngine.scale(edition, setup: draws.setup), date: date, appearance)
+        let facts = DrawsText.facts(draws, edition, scale: scale, date: date, appearance)
         let name = PlanEngine.fileName(draws.setup.fileName, facts: facts, date: date)
         let base = FileManager.default.temporaryDirectory.appendingPathComponent(folder, isDirectory: true)
             .appendingPathComponent(UUID().uuidString, isDirectory: true)

@@ -99,13 +99,14 @@ struct InspectorLane: View {
     }
 
     private func count(_ layer: EditorLayer) -> String? {
-        switch layer {
-        case .base: Format.number(draws.segments.count)
-        case .top, .plinth: Format.number(1)
-        case .view, .dimensions: Format.number(draws.zones.count)
-        case .differences: Format.number(draws.changes.values.map(\.count).reduce(0, +))
+        let count: Int? = switch layer {
+        case .base: draws.segments.count
+        case .top, .plinth: 1
+        case .view, .dimensions: draws.zones.count
+        case .differences: draws.changes.values.map(\.count).reduce(0, +)
         default: nil
         }
+        return count.flatMap { $0 > 0 ? Format.number($0) : nil }
     }
 
     private var configurator: some View {
