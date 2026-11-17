@@ -200,6 +200,15 @@
     --size-segmentFieldWidth: 460px;
     --size-inspectorLabelWidth: 96px;
     --size-priceBandHeight: 8px;
+    --size-selectionBarHeight: 40px;
+    --size-exportPageWidth: 595px;
+    --size-exportPageHeight: 842px;
+    --size-exportPageMargin: 40px;
+    --size-exportRowHeight: 36px;
+    --size-exportPhotoSide: 28px;
+    --size-exportColumnGap: 12px;
+    --size-exportMakerWidth: 140px;
+    --size-exportStockWidth: 72px;
     --radius-lane: 20px;
     --radius-blob: 20px;
     --radius-contextMenu: 16px;
@@ -435,6 +444,7 @@
     --component-chipHeight: var(--size-chipHeight);
     --component-overviewTileHeightMedium: var(--size-overviewTileHeightMedium);
     --component-overviewTileMinWidthMedium: var(--size-overviewTileMinWidthMedium);
+    --component-selectionBarHeight: var(--size-selectionBarHeight);
     --confirm-eraseEdge: 0.2;
     --confirm-eraseBlur: 0.6px;
     --confirm-shakeFrom: 0.7;

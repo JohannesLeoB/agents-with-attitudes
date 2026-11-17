@@ -76,6 +76,10 @@ struct PartsSample: Decodable {
     let placeholderText: String
     let toast: String
     let undo: String
+    let selection: String
+    let selectionOne: String
+    let selectionActions: [String]
+    let selectionClear: String
     let file: String
     let fileSize: String
     let address: String
