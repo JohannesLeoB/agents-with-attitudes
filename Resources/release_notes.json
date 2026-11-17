@@ -1,5 +1,36 @@
 [
  {
+  "build": 1050,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Assistent als eigener Bereich",
+    "text": "Gleich nach Mail im Blobmenü (⌘2). Links die Gespräche nach Angeheftet, Heute, Gestern und Bereich, unten „Neues Gespräch“ für Allgemein, ein Projekt oder einen Datensatz. In der Mitte gesetzte Antworten mit Tabellen und antippbaren Vorschlägen, rechts die Belege: Gelesen, Vorschläge, Dateien, Schätzung, Mail. Jedes Gespräch liegt als Datei in alfa_earth/Assistent.",
+    "where": "Blobmenü › Assistent"
+   },
+   {
+    "title": "Überall suchen",
+    "text": "⌘K öffnet ein Suchfeld über alles: Bereiche, Projekte, Kunden, Kontakte, Artikel, Medien, Mails, Notizen und Einstellungen. Pfeiltasten wählen, Return springt hin. Im Blobmenü führt „Überall suchen nach …“ dorthin.",
+    "where": "⌘K oder Gehe zu › Überall suchen …"
+   },
+   {
+    "title": "Stash mit großen Bildern",
+    "text": "Die Liste besteht aus Zeilen wie in Mail mit Bildern von 48 pt, die Kacheln zeigen große Fotos. Der Artikel beginnt mit dem Foto, Leertaste oder Klick öffnet Quick Look. Leere Werte und Gruppen wie „Parameter N/A“ sind ausgeblendet.",
+    "where": "Stash"
+   },
+   {
+    "title": "Datensätze haben einen Ordner",
+    "text": "Jeder von Hand angelegte Datensatz liegt jetzt als Ordner in alfa_earth/Datensätze und ist dort die Quelle; die App hält nur einen Zwischenspeicher. Änderungen gehen in beide Richtungen. Beim ersten Start wird der Bestand einmal überführt.",
+    "where": "Einstellungen › Bereiche › Datensatz"
+   },
+   {
+    "title": "Datenströme",
+    "text": "Jedes Lesen und Schreiben zwischen App und Quelle steht im Protokoll, Fehler oben, mit „Rückgängig“ bei jedem Zurückschreiben.",
+    "where": "Einstellungen › System › Datenströme"
+   }
+  ]
+ },
+ {
   "build": 1049,
   "date": "2026-11-17",
   "items": [
