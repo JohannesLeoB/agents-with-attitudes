@@ -32,6 +32,7 @@ public struct SourceInventory: Equatable, Sendable {
     public var documents: [URL] = []
     public var skipped = 0
     public var unreadable: [String] = []
+    public var unloaded: [String] = []
     public var duplicates: [String: String] = [:]
     public var kassette: PackProfile?
 

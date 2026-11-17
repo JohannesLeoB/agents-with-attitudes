@@ -441,7 +441,7 @@ final class TableReaderTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("at_attA_x.pdf").path))
         XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent("at_attB_x.pdf"), encoding: .utf8), "B")
         let second = FakeHttp([(200, "A")])
-        let found = try await client(second).download(refs, into: folder)
+        let found = try await client(second).download(refs, into: folder).found
         XCTAssertEqual(Set(found.keys), ["at_attA_x.pdf", "at_attB_x.pdf"])
         XCTAssertEqual(try String(contentsOf: found["at_attA_x.pdf"]!, encoding: .utf8), "A")
         XCTAssertEqual(second.script.requests.count, 1)
@@ -460,9 +460,30 @@ final class TableReaderTests: XCTestCase {
             AttachmentRef(id: $0, url: URL(string: "https://v5.airtableusercontent.com/\($0).pdf")!, filename: "at_\($0)_x.pdf")
         }
         let http = FakeHttp([(404, "{}"), (410, "{}"), (200, "C")])
-        let found = try await client(http).download(refs, into: folder)
-        XCTAssertEqual(Set(found.keys), ["at_attC_x.pdf"])
-        XCTAssertEqual(try String(contentsOf: found["at_attC_x.pdf"]!, encoding: .utf8), "C")
+        let fetched = try await client(http).download(refs + [AttachmentRef(id: "attD", url: URL(string: "https://v5.airtableusercontent.com/d")!,
+                                                                           filename: "../at_attD_x.pdf")], into: folder)
+        XCTAssertEqual(Set(fetched.found.keys), ["at_attC_x.pdf"])
+        XCTAssertEqual(try String(contentsOf: fetched.found["at_attC_x.pdf"]!, encoding: .utf8), "C")
+        XCTAssertEqual(fetched.skipped, ["at_attA_x.pdf", "at_attB_x.pdf", "../at_attD_x.pdf"])
+    }
+
+    func testAThrottledAttachmentIsRetriedLaterAndNeverCountsAsSkipped() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("airtable-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let refs = ["attA", "attB"].map {
+            AttachmentRef(id: $0, url: URL(string: "https://v5.airtableusercontent.com/\($0).jpg")!, filename: "at_\($0)_x.jpg")
+        }
+        let throttled = FakeHttp([(200, "A"), (429, "{}")], headers: ["Retry-After": "7"])
+        do {
+            _ = try await client(throttled).download(refs, into: folder)
+            XCTFail("expected failure")
+        } catch { XCTAssertEqual(error as? TableFailure, .rateLimited(seconds: 7)) }
+        XCTAssertTrue(TableClient.fleeting(.http(429)))
+        let calm = FakeHttp([(200, "B")])
+        let fetched = try await client(calm).download(refs, into: folder)
+        XCTAssertEqual(Set(fetched.found.keys), ["at_attA_x.jpg", "at_attB_x.jpg"])
+        XCTAssertTrue(fetched.skipped.isEmpty)
+        XCTAssertEqual(calm.script.requests.count, 1)
     }
 
     func testLongAttachmentNamesStillLand() async throws {
@@ -477,7 +498,7 @@ final class TableReaderTests: XCTestCase {
             XCTAssertTrue(name.hasPrefix("at_attLLLLLLLLLLLLLL_"))
             XCTAssertEqual(name, name.trimmingCharacters(in: .whitespaces))
             let found = try await client(FakeHttp([(200, "PDF")])).download([AttachmentRef(id: "attLLLLLLLLLLLLLL", url: url, filename: name)],
-                                                                            into: folder)
+                                                                            into: folder).found
             XCTAssertEqual(try String(contentsOf: found[name]!, encoding: .utf8), "PDF")
         }
         XCTAssertTrue(CellEngine.localName(AttachmentRef(id: "attLLLLLLLLLLLLLL", url: url, filename: long)).hasSuffix(".pdf"))

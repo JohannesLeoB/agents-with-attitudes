@@ -54,6 +54,7 @@ private struct StubStash: StashStockPort {
 private struct MovingStash: StockDetailPort {
     let open: Box<String>
     var flipOnDetail: String?
+    var read: Box<String?> = Box(nil)
 
     func detail(position: Int) async -> StockDetail? {
         if let flipOnDetail { open.value = flipOnDetail }
@@ -62,6 +63,7 @@ private struct MovingStash: StockDetailPort {
 
     func links(of position: Int, kind: String?, limit: Int) async -> [StockLink] { [] }
     func place() async -> String? { open.value }
+    func lastRead() async -> String? { read.value }
 }
 
 private let modelListBody = #"{"data":[{"id":"m","display_name":"Modell M","max_tokens":5,"lifecycle":"active"}],"has_more":false}"#
@@ -932,6 +934,14 @@ final class AssistantTests: XCTestCase {
             .run(ToolInput(["aktion": "buchen", "position": "1", "menge": "2"]), scope: scope)
         XCTAssertTrue(moved.isError && moved.cards.isEmpty)
         XCTAssertEqual(moved.render(KeyText()), "assistant.stock.change.moved")
+        let between = MovingStash(open: Box("werk/main"), read: Box("diy/main"))
+        let elsewhere = await ChangeStockTool(stock: between).run(ToolInput(["aktion": "buchen", "position": "1", "menge": "-10"]), scope: scope)
+        XCTAssertTrue(elsewhere.isError && elsewhere.cards.isEmpty)
+        XCTAssertEqual(elsewhere.render(KeyText()), "assistant.stock.change.elsewhere")
+        between.read.value = "werk/main"
+        let looked = await ChangeStockTool(stock: between).run(ToolInput(["aktion": "loeschen", "position": "1"]), scope: scope)
+        guard case .stockChange(let here)? = looked.cards.first else { return XCTFail("a change after looking again is a card") }
+        XCTAssertEqual(here.place, "werk/main")
         var legacy = try JSONSerialization.jsonObject(with: JSONEncoder().encode(change)) as? [String: Any] ?? [:]
         legacy["place"] = nil
         let old = try JSONDecoder().decode(StockChange.self, from: JSONSerialization.data(withJSONObject: legacy))

@@ -24,6 +24,10 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
         await MainActor.run { here }
     }
 
+    func lastRead() async -> String? {
+        await MainActor.run { readFrom }
+    }
+
     func search(_ query: String, limit: Int) async -> [StockLine] {
         await MainActor.run { host.snapshots(matching: query, limit: limit).map(Self.line) }
     }
