@@ -179,7 +179,7 @@ public struct ConnectionCheck: ConnectionCheckPort {
         case .notFound: StatusFailure(status: 404)
         case .rateLimited: StatusFailure(status: 429)
         case .http(let code): StatusFailure(status: code)
-        case .unreadable: ShapeFailure()
+        case .unreadable, .missingFiles: ShapeFailure()
         case .offline: URLError(.notConnectedToInternet)
         case .notConnected: failure
         }

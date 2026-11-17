@@ -386,8 +386,14 @@ final class TableReaderTests: XCTestCase {
         XCTAssertEqual(lost, .offline)
         let timeout = await failure(FakeHttp(failure: URLError(.timedOut)), meta: false)
         XCTAssertEqual(timeout, .offline)
-        let scope = await failure(FakeHttp([(403, permission)]), meta: true)
+        let scope = await failure(FakeHttp([(403, permission), (403, permission)]), meta: true)
         XCTAssertEqual(scope, .scopeMissing("schema.bases:read"))
+        let unknownBase = FakeHttp([(403, permission), (200, #"{"bases":[]}"#)])
+        let notFound = await failure(unknownBase, meta: true)
+        XCTAssertEqual(notFound, .notFound)
+        XCTAssertEqual(unknownBase.script.requests.last?.url?.absoluteString, "https://api.airtable.com/v0/meta/bases")
+        let noHost = await failure(FakeHttp(failure: URLError(.cannotFindHost)), meta: false)
+        XCTAssertEqual(noHost, .offline)
         let denied = await failure(FakeHttp([(403, permission)]), meta: false)
         XCTAssertEqual(denied, .denied)
         let unauthorized = await failure(FakeHttp([(401, "{}")]), meta: false)
@@ -419,6 +425,52 @@ final class TableReaderTests: XCTestCase {
         try await client(http).download(ref, to: target)
         XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), "BYTES")
         XCTAssertNil(http.script.requests[0].value(forHTTPHeaderField: "Authorization"))
+    }
+
+    func testFailedDownloadsAreNamedAndFetchedOnTheNextTry() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("airtable-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let refs = ["attA", "attB"].map {
+            AttachmentRef(id: $0, url: URL(string: "https://v5.airtableusercontent.com/\($0).pdf")!, filename: "at_\($0)_x.pdf")
+        }
+        let first = FakeHttp([(503, "{}"), (200, "B")])
+        do {
+            _ = try await client(first).download(refs, into: folder)
+            XCTFail("expected failure")
+        } catch { XCTAssertEqual(error as? TableFailure, .missingFiles(1)) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("at_attA_x.pdf").path))
+        XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent("at_attB_x.pdf"), encoding: .utf8), "B")
+        let second = FakeHttp([(200, "A")])
+        let found = try await client(second).download(refs, into: folder)
+        XCTAssertEqual(Set(found.keys), ["at_attA_x.pdf", "at_attB_x.pdf"])
+        XCTAssertEqual(try String(contentsOf: found["at_attA_x.pdf"]!, encoding: .utf8), "A")
+        XCTAssertEqual(second.script.requests.count, 1)
+        let offline = FakeHttp(failure: URLError(.notConnectedToInternet))
+        do {
+            _ = try await client(offline).download([AttachmentRef(id: "attC", url: URL(string: "https://v5.airtableusercontent.com/c")!,
+                                                                  filename: "at_attC_c.pdf")], into: folder)
+            XCTFail("expected failure")
+        } catch { XCTAssertEqual(error as? TableFailure, .offline) }
+    }
+
+    func testBarcodeWithoutSymbologyReadsAsText() throws {
+        let json = #"{"a":{"text":"4006381333931"},"b":{"text":"4006381333931","type":null},"c":{"text":"12","type":"upce"},"d":{"text":"x","k":1}}"#
+        let cells = try JSONDecoder().decode([String: Cell].self, from: Data(json.utf8))
+        XCTAssertEqual(cells["a"], .text("4006381333931"))
+        XCTAssertEqual(cells["b"], .text("4006381333931"))
+        XCTAssertEqual(cells["c"], .text("12"))
+        XCTAssertEqual(cells["d"], .unreadable(#"{"k":1,"text":"x"}"#))
+    }
+
+    func testLocalNamesSurviveTheFileSeparator() {
+        let url = URL(string: "https://v5.airtableusercontent.com/a")!
+        let piped = CellEngine.localName(AttachmentRef(id: "att1", url: url, filename: "Schaltplan A|B.pdf"))
+        XCTAssertEqual(piped, "at_att1_Schaltplan A_B.pdf")
+        let padded = CellEngine.localName(AttachmentRef(id: "att2", url: url, filename: "Blatt.pdf  "))
+        XCTAssertEqual(padded, "at_att2_Blatt.pdf")
+        let text = CellEngine.text(.files([AttachmentRef(id: "att1", url: url, filename: "Schaltplan A|B.pdf"),
+                                           AttachmentRef(id: "att3", url: url, filename: "a/b.png")]), field: nil)
+        XCTAssertEqual(text.split(separator: "|").map(String.init), ["at_att1_Schaltplan A_B.pdf", "at_att3_a_b.png"])
     }
 
     func testConnectionCheckWithoutCompanyTableAsksWhoami() async throws {

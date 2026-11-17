@@ -58,8 +58,22 @@ public struct TableClient: Sendable {
     }
 
     public func schema(space: String) async throws -> [TableSchema] {
-        let data = try await send(URL(string: "\(Self.endpoint)/meta/bases/\(space)/tables"), base: space, meta: true)
-        return try decode(SchemaPage.self, from: data).tables
+        do {
+            let data = try await send(URL(string: "\(Self.endpoint)/meta/bases/\(space)/tables"), base: space, meta: true)
+            return try decode(SchemaPage.self, from: data).tables
+        } catch TableFailure.scopeMissing(let scope) {
+            guard try await listsSpaces() else { throw TableFailure.scopeMissing(scope) }
+            throw TableFailure.notFound
+        }
+    }
+
+    private func listsSpaces() async throws -> Bool {
+        do {
+            _ = try await send(URL(string: "\(Self.endpoint)/meta/bases"), base: Self.metaKey, meta: true)
+            return true
+        } catch TableFailure.scopeMissing {
+            return false
+        }
     }
 
     public func rows(space: String, table: String, view: String? = nil, fieldIDs: [String] = [], since: Date? = nil,
@@ -83,6 +97,38 @@ public struct TableClient: Sendable {
             names[row.id] = CellEngine.text(cell, field: nil)
         }
         return names
+    }
+
+    public func download(_ refs: [AttachmentRef], into folder: URL) async throws -> [String: URL] {
+        var found: [String: URL] = [:]
+        var missing: Set<String> = []
+        let home = folder.standardizedFileURL
+        for ref in refs where found[ref.filename] == nil && !missing.contains(ref.filename) {
+            let target = home.appendingPathComponent(ref.filename).standardizedFileURL
+            guard target.deletingLastPathComponent().path == home.path else {
+                missing.insert(ref.filename)
+                continue
+            }
+            if FileManager.default.fileExists(atPath: target.path) {
+                found[ref.filename] = target
+                continue
+            }
+            do {
+                try await download(ref, to: target)
+                found[ref.filename] = target
+            } catch let failure as TableFailure where !Self.stopsBatch(failure) {
+                missing.insert(ref.filename)
+            }
+        }
+        guard missing.isEmpty else { throw TableFailure.missingFiles(missing.count) }
+        return found
+    }
+
+    static func stopsBatch(_ failure: TableFailure) -> Bool {
+        switch failure {
+        case .offline, .rateLimited, .notConnected: true
+        default: false
+        }
     }
 
     public func download(_ ref: AttachmentRef, to destination: URL) async throws {
@@ -169,7 +215,8 @@ public struct TableClient: Sendable {
         if error is CancellationError { return .offline }
         guard let url = error as? URLError else { return .unreadable(String(describing: error)) }
         switch url.code {
-        case .notConnectedToInternet, .networkConnectionLost, .timedOut: return .offline
+        case .notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
+            return .offline
         default: return .unreadable(url.localizedDescription)
         }
     }

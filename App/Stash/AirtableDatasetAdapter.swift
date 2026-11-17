@@ -1,5 +1,6 @@
 import Airtable
 import Assistant
+import Core
 import Foundation
 import Hub
 import Stash
@@ -58,23 +59,7 @@ struct AirtableDatasetAdapter: DatasetSourcePort {
 
     func fetch(_ files: [SourceFile], into folder: URL) async throws -> [String: URL] {
         try await translated {
-            var found: [String: URL] = [:]
-            let home = folder.standardizedFileURL
-            for file in files where found[file.name] == nil {
-                let target = home.appendingPathComponent(file.name).standardizedFileURL
-                guard target.deletingLastPathComponent() == home else { continue }
-                if FileManager.default.fileExists(atPath: target.path) {
-                    found[file.name] = target
-                    continue
-                }
-                do {
-                    try await client.download(AttachmentRef(id: file.id, url: file.remote, filename: file.name, type: file.type), to: target)
-                    found[file.name] = target
-                } catch let failure as TableFailure where !Self.passes(failure) {
-                    continue
-                }
-            }
-            return found
+            try await client.download(files.map { AttachmentRef(id: $0.id, url: $0.remote, filename: $0.name, type: $0.type) }, into: folder)
         }
     }
 
@@ -131,13 +116,6 @@ struct AirtableDatasetAdapter: DatasetSourcePort {
         }
     }
 
-    static func passes(_ failure: TableFailure) -> Bool {
-        switch failure {
-        case .offline, .rateLimited, .notConnected: true
-        default: false
-        }
-    }
-
     static func failure(_ error: any Error) -> SourceFailure {
         if let failure = error as? SourceFailure { return failure }
         guard let table = error as? TableFailure else {
@@ -153,6 +131,8 @@ struct AirtableDatasetAdapter: DatasetSourcePort {
         case .scopeMissing: return .scopeMissing
         case .unreadable(let detail): return .unreadable(detail)
         case .http(let status): return .unreadable("HTTP " + String(status))
+        case .missingFiles(let count):
+            return .unreadable(PlaceholderEngine.fill(String(localized: String.LocalizationValue("stash.airtable.failure.files")), [String(count)]))
         }
     }
 

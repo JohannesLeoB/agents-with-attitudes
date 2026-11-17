@@ -19,8 +19,8 @@ public enum CellEngine {
     }
 
     public static func localName(_ ref: AttachmentRef) -> String {
-        let safe = ref.filename.replacingOccurrences(of: "/", with: "_")
-        return "at_\(ref.id)_\(safe)"
+        let safe = ref.filename.replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: fileSeparator, with: "_")
+        return "at_\(ref.id)_\(safe.trimmingCharacters(in: .whitespacesAndNewlines))"
     }
 
     static func number(_ value: Decimal, field: FieldSchema?) -> String {

@@ -7,4 +7,5 @@ public enum TableFailure: Error, Equatable, Sendable {
     case scopeMissing(String)
     case unreadable(String)
     case http(Int)
+    case missingFiles(Int)
 }

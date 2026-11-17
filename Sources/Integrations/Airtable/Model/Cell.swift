@@ -38,7 +38,16 @@ public enum Cell: Equatable, Sendable, Decodable {
             if case .string(let name)? = fields["name"] { return .person(name: name, email: email) }
             return .person(name: "", email: email)
         }
-        if case .string(let text)? = fields["text"], case .string? = fields["type"], fields.count == 2 { return .text(text) }
+        if case .string(let text)? = fields["text"], fields.keys.allSatisfy({ $0 == "text" || $0 == "type" }), symbology(fields["type"]) {
+            return .text(text)
+        }
         return .unreadable(raw.text)
+    }
+
+    private static func symbology(_ value: JSONValue?) -> Bool {
+        switch value {
+        case nil, .null?, .string?: true
+        default: false
+        }
     }
 }
