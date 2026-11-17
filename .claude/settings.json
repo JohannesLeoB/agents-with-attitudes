@@ -1,59 +1,80 @@
 {
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/team.py\" ] || exit 0; python3 -I \"$d/utils/team.py\""
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/team.py\" ] || exit 0; python3 -I \"$d/utils/team.py\" --stop"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/kontext.py\" ] || exit 0; python3 -I \"$d/utils/kontext.py\" --prompt"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/team.py\" ] || exit 0; python3 -I \"$d/utils/team.py\" --nachziehen"
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/kontext.py\" ] || exit 0; python3 -I \"$d/utils/kontext.py\" --compact"
-          }
-        ]
-      }
+ "hooks": {
+  "SessionStart": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/team.py\" ] || exit 0; python3 -I \"$d/utils/team.py\""
+     }
     ]
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/kontext.py\" ] || exit 0; python3 -I \"$d/utils/kontext.py\" --status"
-  }
+   }
+  ],
+  "Stop": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/team.py\" ] || exit 0; python3 -I \"$d/utils/team.py\" --stop"
+     }
+    ]
+   }
+  ],
+  "UserPromptSubmit": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/kontext.py\" ] || exit 0; python3 -I \"$d/utils/kontext.py\" --prompt"
+     }
+    ]
+   }
+  ],
+  "PostToolUse": [
+   {
+    "matcher": "Bash",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/team.py\" ] || exit 0; python3 -I \"$d/utils/team.py\" --nachziehen"
+     }
+    ]
+   },
+   {
+    "matcher": "Edit|Write|MultiEdit",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "f=\"$(jq -r '.tool_input.file_path // empty')\"; case \"$f\" in *.swift) ;; *) exit 0 ;; esac; d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/check.py\" ] || exit 0; rel=\"${f#\"$d\"/}\"; out=\"$(cd \"$d\" && python3 -I utils/check.py 2>&1 | grep -F \"$rel\")\"; [ -z \"$out\" ] && exit 0; printf 'check.py meldet in %s:\\n%s\\n' \"$rel\" \"$out\" >&2; exit 2"
+     }
+    ]
+   }
+  ],
+  "PreCompact": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/kontext.py\" ] || exit 0; python3 -I \"$d/utils/kontext.py\" --compact"
+     }
+    ]
+   }
+  ],
+  "PreToolUse": [
+   {
+    "matcher": "Bash",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "c=\"$(jq -r '.tool_input.command // empty')\"; case \"$c\" in *\"git push\"*) ;; *) exit 0 ;; esac; d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/project.yml\" ] || exit 0; cd \"$d\" && xcodegen -q >/dev/null 2>&1; log=\"$d/.build/vor-push.log\"; mkdir -p \"$d/.build\"; if xcodebuild -project alfa_os.xcodeproj -scheme alfa_os -configuration Debug -derivedDataPath \"$d/.build/vor-push\" build >\"$log\" 2>&1; then exit 0; fi; printf 'Push angehalten: alfa_os baut nicht.\\n%s\\nGanzes Protokoll: %s\\n' \"$(grep -E 'error:' \"$log\" | sort -u | head -15)\" \"$log\" >&2; exit 2",
+      "timeout": 900
+     }
+    ]
+   }
+  ]
+ },
+ "statusLine": {
+  "type": "command",
+  "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/kontext.py\" ] || exit 0; python3 -I \"$d/utils/kontext.py\" --status"
+ }
 }
