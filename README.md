@@ -40,7 +40,7 @@ python3 -I utils/merge_strings.py           nach neuen Texten in Resources/*.loc
 | alfa_assists | Assistent in der App; `alfa_can_estimate` | [ALFA Assistent](https://claude.ai/artifact/NwyMBkyVo2irHn61X21HoG) · [Assistent v2, in CHEF 2910](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS) | [#19](https://github.com/JohannesLeoB/agents-with-attitudes/issues/19) · [#22](https://github.com/JohannesLeoB/agents-with-attitudes/issues/22) |
 | alfa_data, alfa_sells, alfa_team, alfa_plans | noch offen | – | – |
 
-Wo ein Bereich im Code liegt, steht im [Glossar](GLOSSARY.md#app-und-bereiche). Bereiche ohne eigene Ansicht (alfa_earth, alfa_alcatraz, alfa_pluto) stehen nur dort.
+Wo ein Bereich im Code liegt, steht im [Glossar](GLOSSARY.md#app-und-bereiche). Weitere Bereiche und Fähigkeiten stehen nur dort.
 
 ## alfa_anything
 
