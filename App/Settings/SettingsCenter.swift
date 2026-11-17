@@ -149,7 +149,7 @@ struct SettingsCenter: View {
     }
 
     private func entry(_ face: SettingsFace) -> OverviewEntry {
-        OverviewEntry(id: face.id, mark: .text(face.mark), headline: Text(verbatim: face.title), headlineTruncation: face.titleTruncation, meta: face.meta.isEmpty ? nil : Text(verbatim: face.meta),
+        OverviewEntry(id: face.id, mark: face.mark, headline: Text(verbatim: face.title), headlineTruncation: face.titleTruncation, meta: face.meta.isEmpty ? nil : Text(verbatim: face.meta),
                       highlighted: face.bad, signal: face.bad, body: face.line, preview: "", current: state.front == face.id) {
             state.open(face.id)
         }
@@ -166,7 +166,7 @@ struct SettingsEntryRow: View {
     var body: some View {
         let ink = InkSet.of(selected)
         RichRow(selected: selected, separated: separated) {
-            Mark(inverted: selected) { Text(verbatim: face.mark) }
+            Mark(face.mark, inverted: selected)
                 .overlay(alignment: .topTrailing) {
                     if face.bad { AlertDot(backdrop: selected ? \.inverse : \.lane) }
                 }

@@ -121,13 +121,13 @@ struct SettingsMarkList: View {
             let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
             return entries.prefix(room).map { id in
                 let item = face(id, readings)
-                return RailMark(id: "entry." + id, face: .text(item.mark), help: Text(verbatim: item.title), selected: state.front == id,
+                return RailMark(id: "entry." + id, face: item.mark, help: Text(verbatim: item.title), selected: state.front == id,
                                      dot: item.bad) { state.open(id) }
             }
         case .trailing:
             return state.front.map { id in
                 let item = face(id, readings)
-                return [RailMark(id: "card." + id, face: .text(item.mark), help: Text(verbatim: item.title), selected: false,
+                return [RailMark(id: "card." + id, face: item.mark, help: Text(verbatim: item.title), selected: false,
                                       dot: false) { state.open(id) }]
             } ?? []
         }

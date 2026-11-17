@@ -1,3 +1,4 @@
+import AppKit
 import Design
 import Shell
 import SwiftUI
@@ -103,11 +104,41 @@ extension Mark where Content == MarkFaceView {
 public struct MarkFaceView: View {
     let face: MarkFace
 
+    public init(face: MarkFace) {
+        self.face = face
+    }
+
     public var body: some View {
         switch face {
         case .text(let value): Text(verbatim: value)
         case .icon(let icon): Glyph(icon)
         case .path(let path): Glyph(path: path)
+        case .logo(let logo): LogoFace(logo: logo)
         }
+    }
+}
+
+struct LogoFace: View {
+    @Environment(\.appearance) private var appearance
+    let logo: IntegrationLogo
+
+    private var inset: CGFloat {
+        switch logo.kind {
+        case .full: 0
+        case .wide: CGFloat(Tokens.Spacing.step4)
+        case .mark: CGFloat(Tokens.Spacing.step6)
+        }
+    }
+
+    var body: some View {
+        Group {
+            if let image = NSImage(named: logo.resource) {
+                Image(nsImage: image).resizable().scaledToFit()
+            }
+        }
+        .padding(inset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(appearance.color(logo.ground))
+        .accessibilityHidden(true)
     }
 }
