@@ -124,7 +124,7 @@ public enum ProjectEngine {
             }
         }
         for (position, total) in totals.sorted(by: { $0.key < $1.key }) {
-            try StockEngine.apply(byPosition[position]!, delta: -total, text: "Projekt \(project.title)", context: context)
+            try StockEngine.apply(byPosition[position]!, delta: -total, reason: .project, text: project.title, context: context)
         }
         for line in open { line.state = .consumed; line.consumedDate = Date() }
         try context.save()
@@ -141,7 +141,7 @@ public enum ProjectEngine {
             try StockEngine.check(item)
         }
         for (position, total) in totals.sorted(by: { $0.key < $1.key }) {
-            try StockEngine.apply(byPosition[position]!, delta: total, text: "Rückbuchung Projekt \(project.title)", context: context)
+            try StockEngine.apply(byPosition[position]!, delta: total, reason: .project, text: "Rückbuchung \(project.title)", context: context)
         }
         for line in done { line.state = .need; line.consumedDate = nil }
         try context.save()

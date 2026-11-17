@@ -23,7 +23,7 @@ public enum StockEngine {
         }
     }
 
-    public static func apply(_ item: Item, delta: Int, text: String, who: String = defaultWho,
+    public static func apply(_ item: Item, delta: Int, reason: StockReason, text: String = "", who: String = defaultWho,
                       isUndo: Bool = false, context: ModelContext) throws {
         try check(item)
         guard delta != 0 else { throw StashError.invalid("Die Änderung ist 0.") }
@@ -32,17 +32,18 @@ public enum StockEngine {
             throw StashError.insufficient("Pos \(item.position) hat \(item.quantity) \(item.unit). Die Buchung würde den Bestand unter 0 senken.")
         }
         item.quantity = target
-        context.insert(StockEntry(itemPosition: item.position, who: who, text: text, delta: delta, after: target, isUndo: isUndo))
+        context.insert(StockEntry(itemPosition: item.position, who: who, reason: reason, text: text, delta: delta, after: target, isUndo: isUndo))
     }
 
-    public static func adjust(_ item: Item, by delta: Int, text: String, who: String = defaultWho, context: ModelContext) throws {
-        try apply(item, delta: delta, text: text, who: who, context: context)
+    public static func adjust(_ item: Item, by delta: Int, reason: StockReason? = nil, text: String = "", who: String = defaultWho,
+                              context: ModelContext) throws {
+        try apply(item, delta: delta, reason: reason ?? .of(delta), text: text, who: who, context: context)
         try context.save()
     }
 
-    public static func set(_ item: Item, to target: Int, text: String, context: ModelContext) throws {
+    public static func set(_ item: Item, to target: Int, reason: StockReason = .correction, text: String = "", context: ModelContext) throws {
         guard target >= 0 else { throw StashError.invalid("Der Zielbestand ist negativ.") }
-        try adjust(item, by: target - item.quantity, text: text, context: context)
+        try adjust(item, by: target - item.quantity, reason: reason, text: text, context: context)
     }
 
     public static func undoLast(_ item: Item, context: ModelContext) throws {
@@ -56,7 +57,8 @@ public enum StockEngine {
         guard let last = entries.first(where: { !$0.reverted && !$0.isUndo }) else {
             throw StashError.invalid("Es gibt keine Buchung, die sich rückgängig machen lässt.")
         }
-        try apply(item, delta: -last.delta, text: "Rückgängig: \(last.text)", isUndo: true, context: context)
+        try apply(item, delta: -last.delta, reason: .correction, text: last.text.isEmpty ? "Rückgängig" : "Rückgängig: \(last.text)",
+                  isUndo: true, context: context)
         last.reverted = true
         try context.save()
     }
@@ -91,9 +93,9 @@ public enum AssemblyEngine {
             needs.append((child, need))
         }
         for (child, need) in needs {
-            try StockEngine.apply(child, delta: -need, text: "Verbraucht für Fertigung von Pos \(parent.position)", context: context)
+            try StockEngine.apply(child, delta: -need, reason: .outgoing, text: "Verbraucht für Fertigung von Pos \(parent.position)", context: context)
         }
-        try StockEngine.apply(parent, delta: count, text: "Gefertigt aus Stückliste (\(count)×)", context: context)
+        try StockEngine.apply(parent, delta: count, reason: .incoming, text: "Gefertigt aus Stückliste (\(count)×)", context: context)
         try context.save()
     }
 }
@@ -123,7 +125,7 @@ public enum CheckoutEngine {
                               note: note.trimmingCharacters(in: .whitespacesAndNewlines), basketName: basket.name)
         context.insert(checkout)
         for (item, line) in resolved {
-            try StockEngine.apply(item, delta: -line.qty, text: "Ausgabe Beleg \(nextReceiptNumber) an \(recipient)", context: context)
+            try StockEngine.apply(item, delta: -line.qty, reason: .outgoing, text: "Ausgabe Beleg \(nextReceiptNumber) an \(recipient)", context: context)
             context.insert(CheckoutLine(checkoutUID: checkout.uid, position: item.position, qty: line.qty, name: item.name))
         }
         for line in lines { context.delete(line) }
@@ -142,7 +144,7 @@ public enum CheckoutEngine {
             resolved.append((item, line))
         }
         for (item, line) in resolved {
-            try StockEngine.apply(item, delta: line.qty, text: "Rückbuchung Beleg \(checkout.receiptNumber)", context: context)
+            try StockEngine.apply(item, delta: line.qty, reason: .incoming, text: "Rückbuchung Beleg \(checkout.receiptNumber)", context: context)
         }
         checkout.reverted = true
         checkout.revertedDate = Date()

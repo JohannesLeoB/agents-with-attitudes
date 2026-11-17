@@ -199,7 +199,7 @@ public enum InventoryStore {
                 let before = item.quantity
                 item.update(from: row)
                 if item.quantity != before {
-                    context.insert(StockEntry(itemPosition: position, who: "Import", text: "Menge durch Import geändert",
+                    context.insert(StockEntry(itemPosition: position, who: "Import", reason: .correction, text: "Menge durch Import geändert",
                                               delta: item.quantity - before, after: item.quantity))
                 }
                 summary.itemsUpdated += 1

@@ -10,7 +10,7 @@ struct StockTab: View {
 
     @Environment(AppState.self) private var app
     @Environment(\.modelContext) private var context
-    @State private var reason = ""
+    @State private var reason: StockReason = .incoming
     @State private var targetText = ""
 
     var body: some View {
@@ -39,7 +39,7 @@ struct StockTab: View {
         SectionHead(text: appearance.text("stash.stock.change"))
             .padding(.horizontal, Raster.listInset)
         VStack(alignment: .leading, spacing: Raster.listInset) {
-            InputField(text: $reason, placeholder: appearance.text("stash.field.reason"), labelKey: "stash.field.reason")
+            SegmentedControl(options: StockReason.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) }, selection: $reason)
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 ForEach(StockSteps.deltas, id: \.self) { delta in
                     TextButton(label: Text(verbatim: StockSteps.signed(delta)), kind: .neutral) { change(by: delta) }
@@ -96,15 +96,15 @@ struct StockTab: View {
         context.saveLogged()
     }
 
-    private var reasonText: String {
-        let text = reason.trimmingCharacters(in: .whitespacesAndNewlines)
-        return text.isEmpty ? appearance.string("stash.stock.manual") : text
+    private func reason(for delta: Int) -> StockReason {
+        reason == .incoming || reason == .outgoing ? .of(delta) : reason
     }
 
     private func change(by delta: Int) {
         app.trace("stock.change")
+        reason = reason(for: delta)
         do {
-            try StockEngine.adjust(item, by: delta, text: reasonText, context: context)
+            try StockEngine.adjust(item, by: delta, reason: reason, context: context)
             app.notify(appearance.format("stash.stock.now", item.quantityText))
         } catch { app.fail(error) }
     }
@@ -113,7 +113,7 @@ struct StockTab: View {
         app.trace("stock.set")
         guard let value = Int(targetText) else { return }
         do {
-            try StockEngine.set(item, to: value, text: reason.isEmpty ? appearance.string("stash.stock.setReason") : reasonText, context: context)
+            try StockEngine.set(item, to: value, reason: reason == .project ? .project : .correction, context: context)
             targetText = ""
             app.notify(appearance.format("stash.stock.now", item.quantityText))
         } catch { app.fail(error) }

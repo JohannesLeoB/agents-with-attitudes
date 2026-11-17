@@ -1459,13 +1459,21 @@
    "de": "Soll {1}",
    "en": "Target {1}"
   },
-  "stash.stock.manual": {
-   "de": "Manuelle Änderung",
-   "en": "Manual change"
+  "stash.stock.reason.incoming": {
+   "de": "Zugang",
+   "en": "Incoming"
   },
-  "stash.stock.setReason": {
-   "de": "Bestand gesetzt",
-   "en": "Stock set"
+  "stash.stock.reason.outgoing": {
+   "de": "Abgang",
+   "en": "Outgoing"
+  },
+  "stash.stock.reason.correction": {
+   "de": "Korrektur",
+   "en": "Correction"
+  },
+  "stash.stock.reason.project": {
+   "de": "Projekt",
+   "en": "Project"
   },
   "stash.stock.now": {
    "de": "Bestand: {1}",
@@ -1926,10 +1934,6 @@
   "stash.field.remark": {
    "de": "Anmerkung (optional)",
    "en": "Remark (optional)"
-  },
-  "stash.field.reason": {
-   "de": "Begründung (optional)",
-   "en": "Reason (optional)"
   },
   "stash.field.target": {
    "de": "Bestand setzen auf …",

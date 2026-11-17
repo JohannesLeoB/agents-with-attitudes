@@ -23,7 +23,7 @@ public enum DatasetFileEngine {
             ["pos_a": String($0.positionA), "kind": $0.kindRaw, "pos_b": String($0.positionB), "note": $0.note]
         }
         tables[DatasetTable.stock.rawValue] = all(StockEntry.self).map {
-            ["pos": String($0.itemPosition), "date": day($0.date), "who": $0.who, "text": $0.text, "delta": String($0.delta),
+            ["pos": String($0.itemPosition), "date": day($0.date), "who": $0.who, "reason": $0.reasonRaw, "text": $0.text, "delta": String($0.delta),
              "after": String($0.after), "reverted": flag($0.reverted), "undo": flag($0.isUndo)]
         }
         tables[DatasetTable.attachments.rawValue] = all(Attachment.self).map {
@@ -226,8 +226,9 @@ public enum DatasetFileEngine {
         case .stock:
             clear(StockEntry.self)
             for row in rows {
-                let entry = StockEntry(itemPosition: int(row, "pos"), who: row["who"] ?? "", text: row["text"] ?? "", delta: int(row, "delta"),
-                                       after: int(row, "after"), isUndo: bool(row, "undo"))
+                let entry = StockEntry(itemPosition: int(row, "pos"), who: row["who"] ?? "", reason: .correction, text: row["text"] ?? "",
+                                       delta: int(row, "delta"), after: int(row, "after"), isUndo: bool(row, "undo"))
+                entry.reasonRaw = row["reason"] ?? ""
                 entry.date = date(row, "date")
                 entry.reverted = bool(row, "reverted")
                 context.insert(entry)
