@@ -10,7 +10,7 @@ Alle Geheimnisse der App liegen an einem Ort, den macOS schützt, und der Nutzer
 
 - Geheimnisse sind API-Schlüssel, Zugänge zu Konten (Tokens), Firmenschlüssel. Sie liegen nur im Schlüsselbund von macOS, nie in einer Datei, nie in alfa_earth, nie in Application Support.
 - alfa_alcatraz ist kein eigener Tresor. Es ist der Bereich der App im Schlüsselbund (`KeychainStore`, Präfix aus `AppIdentity.keychainPrefix`) und die Karte, die ihn zeigt.
-- Die Karte steht in den Einstellungen unter „Verbindungen“ und heißt „alfa_alcatraz“. Sie zeigt je Eintrag: wofür (Verbindung, Firma, Lizenz), seit wann, zuletzt geprüft. Aktionen: prüfen, erneuern, entfernen. Werte zeigt sie nie.
+- Die Karte steht in den Einstellungen unter „Verbindungen“ und heißt „alfa_alcatraz“, als eigene Karte oder als Block je Dienstkarte (siehe Offen). Sie zeigt je Eintrag: wofür (Verbindung, Firma, Lizenz), seit wann, zuletzt geprüft. Aktionen: prüfen, erneuern, entfernen. Werte zeigt sie nie.
 - Auf Wunsch fragt die App vor dem Lesen eines Eintrags nach Touch ID.
 
 ## Lizenz
