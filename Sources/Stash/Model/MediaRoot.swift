@@ -15,7 +15,13 @@ public struct MediaRoot: Sendable, Equatable {
     public init(_ url: URL) {
         self.url = url
         plain = url.standardizedFileURL.path
-        real = url.resolvingSymlinksInPath().standardizedFileURL.path
+        real = Self.canonical(url.path) ?? url.resolvingSymlinksInPath().standardizedFileURL.path
+    }
+
+    static func canonical(_ path: String) -> String? {
+        guard let resolved = realpath(path, nil) else { return nil }
+        defer { free(resolved) }
+        return String(cString: resolved)
     }
 
     public func relative(_ path: String) -> String? {

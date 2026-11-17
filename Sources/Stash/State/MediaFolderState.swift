@@ -232,22 +232,24 @@ public final class MediaFolderState {
 
     nonisolated static func inspect(_ paths: Set<String>, root: MediaRoot, sidecar: String,
                                     known: Set<String>) -> (files: [MediaFile], gone: Set<String>) {
-        var files: [MediaFile] = []
+        var files: [String: MediaFile] = [:]
         var gone = Set<String>()
-        for path in paths {
+        let outermost = paths.filter { path in !MediaListEngine.ancestors(of: path).contains(where: paths.contains) }
+        for path in paths where !MediaFolderReader.insidePackage(path, root: root) {
             switch MediaFolderReader.entry(root.url(of: path), root: root, sidecar: sidecar) {
-            case .file(let file): files.append(file)
+            case .file(let file): files[file.id] = file
             case .folder:
+                guard outermost.contains(path) else { continue }
                 let below = MediaFolderReader.everything(root, below: path, sidecar: sidecar)
                 let present = Set(below.map(\.id))
-                files += below
+                for file in below { files[file.id] = file }
                 gone.formUnion(known.filter { $0.hasPrefix(path + MediaListEngine.separator) && !present.contains($0) })
             case .missing, .skipped:
                 gone.insert(path)
                 gone.formUnion(known.filter { $0.hasPrefix(path + MediaListEngine.separator) })
             }
         }
-        return (files, gone.intersection(known))
+        return (Array(files.values), gone.intersection(known))
     }
 
     private func upsert(_ incoming: [MediaFile], removing gone: Set<String>) {

@@ -76,6 +76,7 @@ struct MediaFileDetail: View {
                 .padding(.vertical, CGFloat(Tokens.Spacing.step8))
         }
         .onAppear(perform: reset)
+        .onDisappear(perform: commit)
         .onChange(of: stored) { reset() }
     }
 
@@ -89,7 +90,7 @@ struct MediaFileDetail: View {
                                 badge: appearance.text("stash.media.cloud"), faint: true)
                 }
             } else {
-                MediaPreview(url: file.url)
+                MediaPreview(url: file.url, stamp: file.stamp)
                     .frame(height: CGFloat(Tokens.Size.mediaPreviewHeight))
                     .background(shape.fill(appearance.color(\.well)))
                     .clipShape(shape)
@@ -222,9 +223,10 @@ struct MediaOverviewCard: View {
 
 struct MediaPreview: NSViewRepresentable {
     let url: URL
+    let stamp: String
 
     final class Coordinator {
-        var shown: URL?
+        var shown: String?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -240,10 +242,11 @@ struct MediaPreview: NSViewRepresentable {
     }
 
     func updateNSView(_ view: NSView, context: Context) {
-        guard context.coordinator.shown != url, let preview = view.subviews.first as? QLPreviewView else { return }
+        guard context.coordinator.shown != stamp, let preview = view.subviews.first as? QLPreviewView else { return }
         preview.frame = view.bounds
         preview.previewItem = url as NSURL
-        context.coordinator.shown = url
+        preview.refreshPreviewItem()
+        context.coordinator.shown = stamp
     }
 
     static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {

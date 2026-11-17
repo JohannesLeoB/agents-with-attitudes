@@ -60,6 +60,12 @@ public enum MediaFolderReader {
                                identity: values.fileIdentifier))
     }
 
+    public static func insidePackage(_ relative: String, root: MediaRoot) -> Bool {
+        MediaListEngine.ancestors(of: relative).contains { folder in
+            (try? root.url(of: folder).resourceValues(forKeys: [.isPackageKey]))?.isPackage == true
+        }
+    }
+
     public static func download(_ url: URL) {
         try? FileManager.default.startDownloadingUbiquitousItem(at: url)
     }
