@@ -470,6 +470,22 @@
         }
       }
     },
+    "assistant.activity.forget_fact" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergessen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgot"
+          }
+        }
+      }
+    },
     "assistant.activity.grep_files" : {
       "localizations" : {
         "de" : {
@@ -983,6 +999,22 @@
       }
     },
     "assistant.activity.remember" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemerkt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remembered"
+          }
+        }
+      }
+    },
+    "assistant.activity.remember_fact" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4923,13 +4955,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gedächtnis: was du dir über Gespräche hinweg gemerkt hast, ein Fakt je Datei in alfa_earth unter Assistent/Gedächtnis. Hier der Index MEMORY.md. Hält der Nutzer etwas Dauerhaftes fest (Vorlieben, Abläufe, Namen), merk es dir mit remember; ist es überholt, lösch es mit forget."
+            "value" : "Gedächtnis: was du dir über Gespräche hinweg gemerkt hast, ein Fakt je Datei in alfa_earth unter Assistent/Gedächtnis. Hier der Index MEMORY.md. Hält der Nutzer etwas Dauerhaftes fest (Vorlieben, Abläufe, Namen), merk es dir mit remember_fact; ist es überholt, lösch es mit forget_fact."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memory: what you have remembered across conversations, one fact per file in alfa_earth under Assistent/Gedächtnis. Here is the index MEMORY.md. When the user states something lasting (preferences, routines, names), keep it with remember; when it is outdated, delete it with forget."
+            "value" : "Memory: what you have remembered across conversations, one fact per file in alfa_earth under Assistent/Gedächtnis. Here is the index MEMORY.md. When the user states something lasting (preferences, routines, names), keep it with remember_fact; when it is outdated, delete it with forget_fact."
           }
         }
       }
@@ -8422,6 +8454,38 @@
         }
       }
     },
+    "assistant.tool.forget_fact.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergisst einen gemerkten Fakt: legt seine Datei in den Papierkorb und streicht die Zeile im Index."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgets a remembered fact: moves its file to the trash and removes the line from the index."
+          }
+        }
+      }
+    },
+    "assistant.tool.forget_fact.param.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Fakts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name of the fact"
+          }
+        }
+      }
+    },
     "assistant.tool.grep_files.description" : {
       "localizations" : {
         "de" : {
@@ -11282,6 +11346,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- Memory (remember, forget): keep and delete what holds beyond this conversation."
+          }
+        }
+      }
+    },
+    "assistant.tool.remember_fact.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merkt sich einen Fakt über Gespräche hinweg: eine Datei in alfa_earth unter Assistent/Gedächtnis und eine Zeile im Index MEMORY.md. Gleicher Name ersetzt den Fakt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remembers a fact across conversations: one file in alfa_earth under Assistent/Gedächtnis and one line in the index MEMORY.md. The same name replaces the fact."
+          }
+        }
+      }
+    },
+    "assistant.tool.remember_fact.param.fact" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Fakt in einem Satz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The fact in one sentence"
+          }
+        }
+      }
+    },
+    "assistant.tool.remember_fact.param.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurzer Name des Fakts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short name of the fact"
+          }
+        }
+      }
+    },
+    "assistant.tool.remember_fact.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Gedächtnis (remember_fact, forget_fact): festhalten und löschen, was über dieses Gespräch hinaus gilt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Memory (remember_fact, forget_fact): keep and delete what holds beyond this conversation."
           }
         }
       }

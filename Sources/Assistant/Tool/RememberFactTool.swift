@@ -1,13 +1,13 @@
 import Foundation
 
-public struct RememberTool: ToolPort {
+public struct RememberFactTool: ToolPort {
     private let memory: MemoryStore
 
     public init(memory: MemoryStore) {
         self.memory = memory
     }
 
-    public var name: String { "remember" }
+    public var name: String { "remember_fact" }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .earth }
     public var kit: ToolKit { .workbench }
@@ -26,14 +26,14 @@ public struct RememberTool: ToolPort {
     }
 }
 
-public struct ForgetTool: ToolPort {
+public struct ForgetFactTool: ToolPort {
     private let memory: MemoryStore
 
     public init(memory: MemoryStore) {
         self.memory = memory
     }
 
-    public var name: String { "forget" }
+    public var name: String { "forget_fact" }
     public var documented: Bool { false }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .earth }

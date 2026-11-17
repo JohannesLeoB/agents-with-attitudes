@@ -329,7 +329,7 @@ struct ToolShelf {
         [
             ReadFileTool(files: files), WriteFileTool(files: files), EditFileTool(files: files), ListFilesTool(files: files),
             GrepFilesTool(files: files), CreatePlanTool(plans: plans), UpdatePlanTool(plans: plans), LoadSkillTool(skills: skills),
-            RememberTool(memory: memory), ForgetTool(memory: memory),
+            RememberFactTool(memory: memory), ForgetFactTool(memory: memory),
         ]
     }
 

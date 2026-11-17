@@ -101,11 +101,11 @@
    "de": "Skill geladen",
    "en": "Loaded skill"
   },
-  "assistant.activity.remember": {
+  "assistant.activity.remember_fact": {
    "de": "Gemerkt",
    "en": "Remembered"
   },
-  "assistant.activity.forget": {
+  "assistant.activity.forget_fact": {
    "de": "Vergessen",
    "en": "Forgot"
   },
@@ -114,8 +114,8 @@
    "en": "History: you see this conversation. When it grows long, older parts come first as a summary. Everything is stored locally and survives app restarts. Build on it. If something is in neither the history nor the summary, simply say so — do not reconstruct it."
   },
   "assistant.prompt.memory": {
-   "de": "Gedächtnis: was du dir über Gespräche hinweg gemerkt hast, ein Fakt je Datei in alfa_earth unter Assistent/Gedächtnis. Hier der Index MEMORY.md. Hält der Nutzer etwas Dauerhaftes fest (Vorlieben, Abläufe, Namen), merk es dir mit remember; ist es überholt, lösch es mit forget.",
-   "en": "Memory: what you have remembered across conversations, one fact per file in alfa_earth under Assistent/Gedächtnis. Here is the index MEMORY.md. When the user states something lasting (preferences, routines, names), keep it with remember; when it is outdated, delete it with forget."
+   "de": "Gedächtnis: was du dir über Gespräche hinweg gemerkt hast, ein Fakt je Datei in alfa_earth unter Assistent/Gedächtnis. Hier der Index MEMORY.md. Hält der Nutzer etwas Dauerhaftes fest (Vorlieben, Abläufe, Namen), merk es dir mit remember_fact; ist es überholt, lösch es mit forget_fact.",
+   "en": "Memory: what you have remembered across conversations, one fact per file in alfa_earth under Assistent/Gedächtnis. Here is the index MEMORY.md. When the user states something lasting (preferences, routines, names), keep it with remember_fact; when it is outdated, delete it with forget_fact."
   },
   "assistant.prompt.memoryEmpty": {
    "de": "(noch leer)",
@@ -241,27 +241,27 @@
    "de": "- load_skill: lädt einen Skill aus der Liste der Skills.",
    "en": "- load_skill: loads a skill from the list of skills."
   },
-  "assistant.tool.remember.description": {
+  "assistant.tool.remember_fact.description": {
    "de": "Merkt sich einen Fakt über Gespräche hinweg: eine Datei in alfa_earth unter Assistent/Gedächtnis und eine Zeile im Index MEMORY.md. Gleicher Name ersetzt den Fakt.",
    "en": "Remembers a fact across conversations: one file in alfa_earth under Assistent/Gedächtnis and one line in the index MEMORY.md. The same name replaces the fact."
   },
-  "assistant.tool.remember.param.name": {
+  "assistant.tool.remember_fact.param.name": {
    "de": "Kurzer Name des Fakts",
    "en": "Short name of the fact"
   },
-  "assistant.tool.remember.param.fact": {
+  "assistant.tool.remember_fact.param.fact": {
    "de": "Der Fakt in einem Satz",
    "en": "The fact in one sentence"
   },
-  "assistant.tool.remember.prompt": {
-   "de": "- Gedächtnis (remember, forget): festhalten und löschen, was über dieses Gespräch hinaus gilt.",
-   "en": "- Memory (remember, forget): keep and delete what holds beyond this conversation."
+  "assistant.tool.remember_fact.prompt": {
+   "de": "- Gedächtnis (remember_fact, forget_fact): festhalten und löschen, was über dieses Gespräch hinaus gilt.",
+   "en": "- Memory (remember_fact, forget_fact): keep and delete what holds beyond this conversation."
   },
-  "assistant.tool.forget.description": {
+  "assistant.tool.forget_fact.description": {
    "de": "Vergisst einen gemerkten Fakt: legt seine Datei in den Papierkorb und streicht die Zeile im Index.",
    "en": "Forgets a remembered fact: moves its file to the trash and removes the line from the index."
   },
-  "assistant.tool.forget.param.name": {
+  "assistant.tool.forget_fact.param.name": {
    "de": "Name des Fakts",
    "en": "Name of the fact"
   },
