@@ -15,12 +15,16 @@ public struct ChangeStockTool: ToolPort {
     public var activityKey: String { "assistant.activity.stock" }
     public var parameters: [ToolParameter] {
         [ToolParameter("action", required: true), ToolParameter("position", kind: .integer), ToolParameter("quantity", kind: .integer),
-         ToolParameter("target"), ToolParameter("fields"), ToolParameter("source")]
+         ToolParameter("target"), ToolParameter("fields"), ToolParameter("source"), ToolParameter("reason")]
     }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        guard let kind = StockChange.Kind(rawValue: input.text("action").lowercased()) else {
+        guard let kind = StockChange.Kind(rawValue: input.text("action").lowercased()), kind != .project else {
             return .failure("assistant.stock.change.badAction", input.text("action"))
+        }
+        let reason = input.optionalText("reason")?.lowercased()
+        if let reason, !StockChange.reasons.contains(reason) {
+            return .failure("assistant.stock.change.badReason", reason, StockChange.reasons.joined(separator: ", "))
         }
         let position = input.integer("position")
         let amount = input.integer("quantity")
@@ -38,7 +42,7 @@ public struct ChangeStockTool: ToolPort {
         switch kind {
         case .book where amount == nil || amount == 0, .setStock where amount == nil:
             return .failure("assistant.stock.change.noAmount")
-        case .project where target.isEmpty, .status where target.isEmpty:
+        case .status where target.isEmpty:
             return .failure("assistant.stock.change.noTarget")
         case .create where (fields["name"] ?? "").isEmpty, .update where fields.isEmpty:
             return .failure("assistant.stock.change.noFields")
@@ -47,7 +51,7 @@ public struct ChangeStockTool: ToolPort {
         }
         let change = StockChange(kind: kind, position: position, amount: amount, target: target, fields: fields,
                                  title: Self.title(kind: kind, position: position, name: name, amount: amount, target: target, fields: fields),
-                                 place: place, source: input.optionalText("source"))
+                                 place: place, source: input.optionalText("source"), reason: reason)
         return ToolResult(.make("assistant.stock.change.waiting", change.title), cards: [.stockChange(change)])
     }
 

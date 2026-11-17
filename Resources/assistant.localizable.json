@@ -1526,24 +1526,24 @@
    "en": "The pack has no vehicle for the tool “{1}”. Available tools: {2}."
   },
   "assistant.tool.propose_stock_change.description": {
-   "de": "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt. action: book (buchen), set_stock (Bestand setzen), basket (in einen Korb), project (in ein Projekt), create (anlegen), update (ändern), status (Status setzen), delete (löschen).",
-   "en": "Proposes a change in the Stash that the user confirms with Yes. action: book, set_stock, basket, project, create, update, status, delete."
+   "de": "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt. action: book (buchen), set_stock (Bestand setzen), basket (in einen Korb), create (anlegen), update (ändern), status (Status setzen), delete (löschen). Material für ein Projekt kommt über propose_cart_item in dessen Warenkorb.",
+   "en": "Proposes a change in the Stash that the user confirms with Yes. action: book, set_stock, basket, create, update, status, delete. Material for a project goes into its cart through propose_cart_item."
   },
   "assistant.tool.propose_stock_change.param.action": {
-   "de": "book | set_stock | basket | project | create | update | status | delete",
-   "en": "book | set_stock | basket | project | create | update | status | delete"
+   "de": "book | set_stock | basket | create | update | status | delete",
+   "en": "book | set_stock | basket | create | update | status | delete"
   },
   "assistant.tool.propose_stock_change.param.position": {
    "de": "Positionsnummer des Artikels (nicht bei create)",
    "en": "Position number of the item (not for create)"
   },
   "assistant.tool.propose_stock_change.param.quantity": {
-   "de": "book: Änderung mit Vorzeichen, z. B. -2; set_stock: neuer Bestand; basket, project, create: Anzahl",
-   "en": "book: signed change, e.g. -2; set_stock: new stock; basket, project, create: count"
+   "de": "book: Änderung mit Vorzeichen, z. B. -2; set_stock: neuer Bestand; basket, create: Anzahl",
+   "en": "book: signed change, e.g. -2; set_stock: new stock; basket, create: count"
   },
   "assistant.tool.propose_stock_change.param.target": {
-   "de": "basket: Name des Korbs; project: Name oder Nummer des Projekts; status: entwurf, aktiv, gesperrt oder archiviert",
-   "en": "basket: basket name; project: project name or number; status: entwurf, aktiv, gesperrt or archiviert"
+   "de": "basket: Name des Korbs; status: draft, active, locked oder archived",
+   "en": "basket: basket name; status: draft, active, locked or archived"
   },
   "assistant.tool.propose_stock_change.param.fields": {
    "de": "create, update: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge",
@@ -1560,6 +1560,10 @@
   "assistant.stock.change.badAction": {
    "de": "Unbekannte Aktion „{1}“.",
    "en": "Unknown action \"{1}\"."
+  },
+  "assistant.stock.change.badReason": {
+   "de": "Unbekannter Buchungsgrund „{1}“. Erlaubt: {2}.",
+   "en": "Unknown booking reason \"{1}\". Allowed: {2}."
   },
   "assistant.stock.change.noAmount": {
    "de": "Für diese Aktion fehlt die Menge.",
@@ -2348,6 +2352,10 @@
   "assistant.tool.propose_stock_change.param.source": {
    "de": "Nur wenn die Werte aus dem Web stammen: URL der Seite, von der sie übernommen sind",
    "en": "Only when the values come from the web: URL of the page they were taken from"
+  },
+  "assistant.tool.propose_stock_change.param.reason": {
+   "de": "book, set_stock: Buchungsgrund incoming (Zugang), outgoing (Abgang), correction (Korrektur) oder project (für ein Projekt); ohne Angabe folgt er dem Vorzeichen",
+   "en": "book, set_stock: booking reason incoming, outgoing, correction or project; without it the sign decides"
   },
   "assistant.tool.propose_project_change.description": {
    "de": "Schlägt eine Änderung an einem Projekt vor: Phase, Felder des Projektformulars oder Notiz. Es entsteht eine Bestätigungskarte; erst der Klick des Nutzers schreibt.",

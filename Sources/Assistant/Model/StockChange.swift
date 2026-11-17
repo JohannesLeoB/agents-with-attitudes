@@ -27,6 +27,8 @@ public struct StockChange: Codable, Sendable, Equatable, Identifiable {
 
     public typealias State = ProposalState
 
+    public static let reasons = ["incoming", "outgoing", "correction", "project"]
+
     public var id: UUID
     public var kind: Kind
     public var position: Int?
@@ -38,9 +40,11 @@ public struct StockChange: Codable, Sendable, Equatable, Identifiable {
     public var outcome: String?
     public var place: String?
     public var source: String?
+    public var reason: String?
 
     public init(id: UUID = UUID(), kind: Kind, position: Int?, amount: Int?, target: String, fields: [String: String],
-                title: String, state: State = .pending, outcome: String? = nil, place: String? = nil, source: String? = nil) {
+                title: String, state: State = .pending, outcome: String? = nil, place: String? = nil, source: String? = nil,
+                reason: String? = nil) {
         self.id = id
         self.kind = kind
         self.position = position
@@ -52,6 +56,7 @@ public struct StockChange: Codable, Sendable, Equatable, Identifiable {
         self.outcome = outcome
         self.place = place
         self.source = source
+        self.reason = reason
     }
 
     public var sourceHost: String? { source.map(WebSource.host) }

@@ -6550,6 +6550,22 @@
         }
       }
     },
+    "assistant.stock.change.badReason" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannter Buchungsgrund „{1}“. Erlaubt: {2}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown booking reason \"{1}\". Allowed: {2}."
+          }
+        }
+      }
+    },
     "assistant.stock.change.noAmount" : {
       "localizations" : {
         "de" : {
@@ -12251,13 +12267,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt. action: book (buchen), set_stock (Bestand setzen), basket (in einen Korb), project (in ein Projekt), create (anlegen), update (ändern), status (Status setzen), delete (löschen)."
+            "value" : "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt. action: book (buchen), set_stock (Bestand setzen), basket (in einen Korb), create (anlegen), update (ändern), status (Status setzen), delete (löschen). Material für ein Projekt kommt über propose_cart_item in dessen Warenkorb."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proposes a change in the Stash that the user confirms with Yes. action: book, set_stock, basket, project, create, update, status, delete."
+            "value" : "Proposes a change in the Stash that the user confirms with Yes. action: book, set_stock, basket, create, update, status, delete. Material for a project goes into its cart through propose_cart_item."
           }
         }
       }
@@ -12267,13 +12283,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "book | set_stock | basket | project | create | update | status | delete"
+            "value" : "book | set_stock | basket | create | update | status | delete"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "book | set_stock | basket | project | create | update | status | delete"
+            "value" : "book | set_stock | basket | create | update | status | delete"
           }
         }
       }
@@ -12315,13 +12331,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "book: Änderung mit Vorzeichen, z. B. -2; set_stock: neuer Bestand; basket, project, create: Anzahl"
+            "value" : "book: Änderung mit Vorzeichen, z. B. -2; set_stock: neuer Bestand; basket, create: Anzahl"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "book: signed change, e.g. -2; set_stock: new stock; basket, project, create: count"
+            "value" : "book: signed change, e.g. -2; set_stock: new stock; basket, create: count"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_stock_change.param.reason" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "book, set_stock: Buchungsgrund incoming (Zugang), outgoing (Abgang), correction (Korrektur) oder project (für ein Projekt); ohne Angabe folgt er dem Vorzeichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "book, set_stock: booking reason incoming, outgoing, correction or project; without it the sign decides"
           }
         }
       }
@@ -12347,13 +12379,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "basket: Name des Korbs; project: Name oder Nummer des Projekts; status: entwurf, aktiv, gesperrt oder archiviert"
+            "value" : "basket: Name des Korbs; status: draft, active, locked oder archived"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "basket: basket name; project: project name or number; status: entwurf, aktiv, gesperrt or archiviert"
+            "value" : "basket: basket name; status: draft, active, locked or archived"
           }
         }
       }
@@ -41141,6 +41173,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove area? Its folders move to the Trash."
+          }
+        }
+      }
+    },
+    "stash.assistant.projectViaCart" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material ins Projekt geht jetzt über den Warenkorb des Projekts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material for a project now goes through the project's cart."
           }
         }
       }

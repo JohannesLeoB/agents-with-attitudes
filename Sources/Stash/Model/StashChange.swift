@@ -7,10 +7,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 public enum StashChange: Sendable, Equatable {
-    case book(position: Int, delta: Int)
-    case setStock(position: Int, to: Int)
+    case book(position: Int, delta: Int, reason: StockReason?)
+    case setStock(position: Int, to: Int, reason: StockReason?)
     case basket(position: Int, quantity: Int, name: String)
-    case project(position: Int, quantity: Int, name: String)
     case create(fields: [String: String], quantity: Int?, source: String?)
     case update(position: Int, fields: [String: String], source: String?)
     case status(position: Int, to: String)

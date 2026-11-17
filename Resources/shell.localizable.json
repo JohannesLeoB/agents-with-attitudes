@@ -1105,6 +1105,10 @@
    "de": "{1} Artikel auf „{2}“ gesetzt",
    "en": "{1} items set to “{2}”"
   },
+  "stash.assistant.projectViaCart": {
+   "de": "Material ins Projekt geht jetzt über den Warenkorb des Projekts.",
+   "en": "Material for a project now goes through the project's cart."
+  },
   "stash.picked.export": {
    "de": "Export",
    "en": "Export"
