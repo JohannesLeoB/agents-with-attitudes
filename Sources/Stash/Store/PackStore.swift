@@ -6,15 +6,15 @@ public struct PackProfile: Equatable, Sendable {
     public var roles: [String: SourceRole]
 }
 
-enum PackStore {
-    static let majorityShare = 0.8
-    static let majorityFloor = 3
+public enum PackStore {
+    public static let majorityShare = 0.8
+    public static let majorityFloor = 3
 
-    static func load(root: URL = AppPaths.packsDir) -> [PackProfile] {
+    public static func load(root: URL = AppPaths.packsDir) -> [PackProfile] {
         packs(root: root).compactMap(\.profile)
     }
 
-    static func packs(root: URL = AppPaths.packsDir) -> [Pack] {
+    public static func packs(root: URL = AppPaths.packsDir) -> [Pack] {
         let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
         var seen = Set<String>()
         return folders.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap { folder in
@@ -24,7 +24,7 @@ enum PackStore {
         }
     }
 
-    static func pack(data: Data?, folder: URL) -> Pack? {
+    public static func pack(data: Data?, folder: URL) -> Pack? {
         guard let data, let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
         let fallback = folder.lastPathComponent
         let id = filled(object["name"]) ?? fallback
@@ -60,17 +60,17 @@ enum PackStore {
                     vehicles: vehicles, orderFormat: text(example?["beipackzettel_format"]) ?? "1")
     }
 
-    static func text(_ value: Any?) -> String? {
+    public static func text(_ value: Any?) -> String? {
         if let string = value as? String { return string }
         if let number = value as? NSNumber { return number.stringValue }
         return nil
     }
 
-    static func filled(_ value: Any?) -> String? {
+    public static func filled(_ value: Any?) -> String? {
         (value as? String).flatMap { $0.isEmpty ? nil : $0 }
     }
 
-    static func unique(_ name: String, among taken: inout Set<String>) -> String {
+    public static func unique(_ name: String, among taken: inout Set<String>) -> String {
         var candidate = name
         var count = 1
         while !taken.insert(candidate).inserted {
@@ -80,7 +80,7 @@ enum PackStore {
         return candidate
     }
 
-    static func profile(data: Data?, fallback: String) -> PackProfile? {
+    public static func profile(data: Data?, fallback: String) -> PackProfile? {
         guard let data, let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
         let source = object["quellprofil"] as? [String: Any]
         let columns = (source?["spalten"] as? [String: Any]) ?? source
@@ -95,13 +95,13 @@ enum PackStore {
         return PackProfile(name: name, version: version, roles: roles)
     }
 
-    static func covers(_ profile: PackProfile, _ table: SourceTable) -> Bool {
+    public static func covers(_ profile: PackProfile, _ table: SourceTable) -> Bool {
         let known = table.columns.filter { profile.roles[$0] != nil }.count
         guard known >= majorityFloor, !table.columns.isEmpty else { return false }
         return Double(known) / Double(table.columns.count) >= majorityShare
     }
 
-    static func apply(_ profile: PackProfile, to suggested: [SourceColumn], table: SourceTable) -> [SourceColumn]? {
+    public static func apply(_ profile: PackProfile, to suggested: [SourceColumn], table: SourceTable) -> [SourceColumn]? {
         guard covers(profile, table) else { return nil }
         var columns = suggested
         var taken = Set<SourceRole>()

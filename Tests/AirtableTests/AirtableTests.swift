@@ -1,5 +1,5 @@
 import Assistant
-@testable import Calculation
+@testable import Estimate
 import Foundation
 import Hub
 import XCTest

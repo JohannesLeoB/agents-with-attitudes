@@ -1,6 +1,6 @@
 import Foundation
 
-enum SidebarFilter: Hashable {
+public enum SidebarFilter: Hashable {
     case all
     case category(String)
     case subcategory(String, String)
@@ -13,7 +13,7 @@ enum SidebarFilter: Hashable {
     case belowMinimum
     case check(PackCheck)
 
-    var title: String {
+    public var title: String {
         switch self {
         case .all: "Alle Artikel"
         case .category(let name), .container(let name): name
@@ -28,7 +28,7 @@ enum SidebarFilter: Hashable {
         }
     }
 
-    var symbol: String {
+    public var symbol: String {
         switch self {
         case .all: "square.grid.2x2"
         case .category(let name), .subcategory(let name, _): MainCategory.symbol(for: name)
@@ -43,14 +43,14 @@ enum SidebarFilter: Hashable {
         }
     }
 
-    var wantsAttention: Bool {
+    public var wantsAttention: Bool {
         switch self {
         case .belowMinimum, .defect, .check: true
         default: false
         }
     }
 
-    func matches(_ item: Item) -> Bool {
+    public func matches(_ item: Item) -> Bool {
         switch self {
         case .all: true
         case .category(let name): item.mainCategory == name
@@ -60,7 +60,7 @@ enum SidebarFilter: Hashable {
         case .withVoltage: item.voltageV != nil
         case .uncertainQuantity: !item.isQuantityConfirmed
         case .lowConfidence: item.confidence == "niedrig"
-        case .defect: item.condition == "defekt"
+        case .defect: item.isBroken
         case .belowMinimum: item.isBelowMinimum
         case .check(let check): PackRuleEngine.holds(check.condition, for: item, image: check.image)
         }

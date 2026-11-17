@@ -1,24 +1,24 @@
 import Foundation
 
 @MainActor
-enum OriginEngine {
-    static func iso(_ date: Date) -> String { date.formatted(.iso8601) }
+public enum OriginEngine {
+    public static func iso(_ date: Date) -> String { date.formatted(.iso8601) }
 
-    static func date(_ text: String) -> Date? { try? Date(text, strategy: .iso8601) }
+    public static func date(_ text: String) -> Date? { try? Date(text, strategy: .iso8601) }
 
-    static func decode(_ json: String) -> ItemOrigin? {
+    public static func decode(_ json: String) -> ItemOrigin? {
         guard !json.isEmpty, let data = json.data(using: .utf8) else { return nil }
         return try? JSONDecoder().decode(ItemOrigin.self, from: data)
     }
 
-    static func encode(_ origin: some Encodable) -> String {
+    public static func encode(_ origin: some Encodable) -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         guard let data = try? encoder.encode(origin) else { return "" }
         return String(decoding: data, as: UTF8.self)
     }
 
-    static func stamp(_ stamp: OriginStamp, key: String, row: [String: String], mapping: SourceMapping,
+    public static func stamp(_ stamp: OriginStamp, key: String, row: [String: String], mapping: SourceMapping,
                       previous: ItemOrigin?, kept: Set<String> = []) -> ItemOrigin {
         let at = iso(stamp.at)
         var values: [String: String] = [:]
@@ -36,12 +36,12 @@ enum OriginEngine {
                           kept: kept.isEmpty ? nil : kept.sorted())
     }
 
-    static func taken(in json: String) -> [String: TakenValue] {
+    public static func taken(in json: String) -> [String: TakenValue] {
         guard !json.isEmpty, let data = json.data(using: .utf8) else { return [:] }
         return (try? JSONDecoder().decode(TakenOrigin.self, from: data))?.taken ?? [:]
     }
 
-    static func take(_ keys: some Sequence<String>, from source: String, into item: Item, at date: Date = Date()) {
+    public static func take(_ keys: some Sequence<String>, from source: String, into item: Item, at date: Date = Date()) {
         var taken = taken(in: item.originJSON)
         for key in keys {
             guard let value = StashFieldEngine.read(key, of: item) else { continue }
@@ -55,7 +55,7 @@ enum OriginEngine {
         }
     }
 
-    static func takenOrigins(of item: Item) -> [SourceRole: ValueOrigin] {
+    public static func takenOrigins(of item: Item) -> [SourceRole: ValueOrigin] {
         var result: [SourceRole: ValueOrigin] = [:]
         for (key, entry) in taken(in: item.originJSON) {
             guard let role = SourceRole(rawValue: key), let field = StashFieldEngine.roles.first(where: { $0.value == role })?.key else { continue }
@@ -65,7 +65,7 @@ enum OriginEngine {
         return result
     }
 
-    static func renamed(_ origin: ItemOrigin, _ renamed: [SyncPlan.ColumnRename]) -> ItemOrigin {
+    public static func renamed(_ origin: ItemOrigin, _ renamed: [SyncPlan.ColumnRename]) -> ItemOrigin {
         var moved = origin
         moved.values = SyncPlanEngine.renamedValues(origin.values, renamed)
         moved.since = SyncPlanEngine.renamedValues(origin.since, renamed)
@@ -73,7 +73,7 @@ enum OriginEngine {
         return moved
     }
 
-    static func probe(_ row: [String: String], mapping: SourceMapping, position: Int) -> Item {
+    public static func probe(_ row: [String: String], mapping: SourceMapping, position: Int) -> Item {
         let item = Item(position: position)
         item.status = .active
         item.clearDefaults()
@@ -86,11 +86,11 @@ enum OriginEngine {
         return item
     }
 
-    static func compared(_ mapping: SourceMapping) -> [SourceColumn] {
+    public static func compared(_ mapping: SourceMapping) -> [SourceColumn] {
         mapping.columns.filter { $0.role != .skip && $0.role != .number }
     }
 
-    static func text(_ role: SourceRole, column: String, of item: Item, mapping: SourceMapping) -> String {
+    public static func text(_ role: SourceRole, column: String, of item: Item, mapping: SourceMapping) -> String {
         let base: String
         switch role {
         case .number, .skip: return ""
@@ -138,7 +138,7 @@ enum OriginEngine {
         return base.isEmpty ? extra : base + " \u{00B7} " + extra
     }
 
-    static func adopt(_ role: SourceRole, column: String, from probe: Item, into item: Item, mapping: SourceMapping) {
+    public static func adopt(_ role: SourceRole, column: String, from probe: Item, into item: Item, mapping: SourceMapping) {
         switch role {
         case .number, .skip, .extra: break
         case .title: item.name = probe.name
@@ -183,7 +183,7 @@ enum OriginEngine {
         if fields != item.extraFields { item.extraFields = fields }
     }
 
-    static func changedLocally(_ item: Item, mapping: SourceMapping) -> Set<String> {
+    public static func changedLocally(_ item: Item, mapping: SourceMapping) -> Set<String> {
         guard let origin = decode(item.originJSON), !origin.values.isEmpty else { return [] }
         let last = probe(origin.values, mapping: mapping, position: item.position)
         var changed = Set<String>()
@@ -195,13 +195,13 @@ enum OriginEngine {
         return changed
     }
 
-    static func title(_ src: String) -> String {
+    public static func title(_ src: String) -> String {
         if src.hasPrefix("datei/") { return "Datei \u{201E}\(src.dropFirst(6))\u{201C}" }
         let kind = src.split(separator: "/").first.map(String.init) ?? src
         return kind.prefix(1).uppercased() + kind.dropFirst()
     }
 
-    static func origins(of item: Item, mapping: SourceMapping?, source: String?) -> [String: ValueOrigin] {
+    public static func origins(of item: Item, mapping: SourceMapping?, source: String?) -> [String: ValueOrigin] {
         guard let origin = decode(item.originJSON) else { return [:] }
         let shown = source ?? title(origin.src)
         let changed = mapping.map { changedLocally(item, mapping: $0) } ?? []

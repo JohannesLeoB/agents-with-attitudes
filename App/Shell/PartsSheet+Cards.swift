@@ -42,7 +42,8 @@ extension PartsSheet {
             variant("picture", ["image": "app icon"]) { PictureMark(image: picture, glyph: .render) },
             variant("glyph", ["image": "none"]) { PictureMark(image: nil, glyph: .docText) },
             variant("faint", ["faint": "true"]) { PictureMark(image: picture, glyph: .render, faint: true) },
-            variant("inverted", ["inverted": "true"], ground: \.inverse) { PictureMark(image: nil, glyph: .docText, inverted: true) }
+            variant("inverted", ["inverted": "true"], ground: \.inverse) { PictureMark(image: nil, glyph: .docText, inverted: true) },
+            variant("row", ["side": "pictureRow"]) { PictureMark(image: picture, glyph: .render, side: Tokens.Size.pictureRow) }
         ])
     }
 

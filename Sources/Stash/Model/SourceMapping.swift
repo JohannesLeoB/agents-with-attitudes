@@ -47,7 +47,7 @@ public enum SourceRole: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
-    var once: Bool { self != .extra && self != .skip }
+    public var once: Bool { self != .extra && self != .skip }
 
     public var group: SourceRoleGroup {
         switch self {

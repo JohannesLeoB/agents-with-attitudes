@@ -1,16 +1,16 @@
 import Foundation
 
-struct PackOrder: Codable, Equatable, Sendable {
-    let order: String
-    let pack: String
-    let version: String
-    let format: String
-    let target: String
-    let dataset: String
-    let vehicle: String?
-    let issued: Date
+public struct PackOrder: Codable, Equatable, Sendable {
+    public let order: String
+    public let pack: String
+    public let version: String
+    public let format: String
+    public let target: String
+    public let dataset: String
+    public let vehicle: String?
+    public let issued: Date
 
-    enum CodingKeys: String, CodingKey {
+    public enum CodingKeys: String, CodingKey {
         case order = "auftrag"
         case pack
         case version
@@ -21,7 +21,7 @@ struct PackOrder: Codable, Equatable, Sendable {
         case issued = "ausgegeben"
     }
 
-    var values: [(key: String, value: String)] {
+    public var values: [(key: String, value: String)] {
         [("auftrag", order), ("pack", pack), ("version", version), ("beipackzettel_format", format),
          ("ziel_datensatz", target), ("werkzeug", vehicle ?? "")]
     }

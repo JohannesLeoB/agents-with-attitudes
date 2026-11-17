@@ -13,7 +13,7 @@ public struct DatasetFolder: Codable, Equatable, Sendable {
         self.sidecar = sidecar
     }
 
-    enum CodingKeys: String, CodingKey {
+    public enum CodingKeys: String, CodingKey {
         case bookmark, path, sidecar
     }
 

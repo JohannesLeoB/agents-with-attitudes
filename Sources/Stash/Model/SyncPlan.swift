@@ -32,7 +32,7 @@ public struct SyncSummary: Codable, Equatable, Sendable {
     public var back: Int
     public var unloaded: [String]
 
-    static let named = 3
+    public static let named = 3
 
     public init(added: Int = 0, changed: Int = 0, conflicts: Int = 0, gone: Int = 0, columns: Int = 0, back: Int = 0,
                 unloaded: [String] = []) {
@@ -114,8 +114,8 @@ public struct SyncPlan: Equatable, Sendable {
     public var complete: Bool
     public var rows: Int
     public var mapping: SourceMapping
-    var incoming: [String: [String: String]] = [:]
-    var columns: Set<String> = []
+    public var incoming: [String: [String: String]] = [:]
+    public var columns: Set<String> = []
 
     public var conflicts: [FieldChange] { changes.filter(\.conflict) }
 
@@ -130,7 +130,7 @@ public struct SyncPlan: Equatable, Sendable {
                            columns: renamed.count + newColumns.count + missingColumns.count, back: back.count, unloaded: unloaded)
     }
 
-    func agrees(with other: SyncPlan) -> Bool {
+    public func agrees(with other: SyncPlan) -> Bool {
         added == other.added && changes == other.changes && gone == other.gone && back == other.back
     }
 

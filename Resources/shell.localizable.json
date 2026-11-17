@@ -458,8 +458,8 @@
    "en": "Remove area"
   },
   "stash.area.remove.question": {
-   "de": "Bereich entfernen? Sein Ordner wandert in den Papierkorb.",
-   "en": "Remove area? Its folder moves to the Trash."
+   "de": "Bereich entfernen? Seine Ordner wandern in den Papierkorb.",
+   "en": "Remove area? Its folders move to the Trash."
   },
   "stash.area.broken": {
    "de": "Der Ordner dieses Bereichs lässt sich nicht öffnen.",
@@ -672,6 +672,26 @@
   "stash.sync.done": {
    "de": "Abgeglichen: {1}",
    "en": "Synced: {1}"
+  },
+  "stash.folder.pulled": {
+   "de": "Aus dem Ordner übernommen: {1} Änderungen",
+   "en": "Taken from the folder: {1} changes"
+  },
+  "stash.source.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "stash.folder.unverified": {
+   "de": "Die Kopie im Ordner stimmt nicht mit dem Speicher überein",
+   "en": "The folder copy does not match the store"
+  },
+  "stash.folder.undone.kept": {
+   "de": "{1} Einträge wurden seitdem geändert und bleiben",
+   "en": "{1} entries changed since and stay"
+  },
+  "stash.dataset.reload": {
+   "de": "Aus dem Ordner neu einlesen",
+   "en": "Reload from folder"
   },
   "stash.sync.undone": {
    "de": "Abgleich rückgängig gemacht",
@@ -993,6 +1013,492 @@
    "de": "Löschen nur aus Entwurf oder Archiv",
    "en": "Delete only from draft or archive"
   },
+  "stash.item.open": {
+   "de": "Öffnen",
+   "en": "Open"
+  },
+  "stash.item.photo.preview": {
+   "de": "Groß ansehen (Leertaste)",
+   "en": "Quick Look (Space)"
+  },
+  "stash.item.broken": {
+   "de": "defekt",
+   "en": "broken"
+  },
+  "stash.item.belowMinimum": {
+   "de": "unter Minimum",
+   "en": "below minimum"
+  },
+  "stash.item.basketed": {
+   "de": "In „{1}“ gelegt",
+   "en": "Added to “{1}”"
+  },
+  "stash.item.delete.question": {
+   "de": "Artikel löschen?",
+   "en": "Delete item?"
+  },
+  "stash.item.delete.named": {
+   "de": "„{1}“ löschen",
+   "en": "Delete “{1}”"
+  },
+  "stash.item.delete.text": {
+   "de": "Pos {1} mit Verlauf, Stückliste, Beziehungen und Anhängen wird entfernt.",
+   "en": "Pos {1} is removed with its history, parts list, relations and attachments."
+  },
+  "stash.item.nameRequired": {
+   "de": "Die Bezeichnung ist ein Pflichtfeld.",
+   "en": "The name is required."
+  },
+  "stash.item.notDone": {
+   "de": "Noch nicht fertig",
+   "en": "Not done yet"
+  },
+  "stash.item.twin.title": {
+   "de": "Mögliche Dublette",
+   "en": "Possible duplicate"
+  },
+  "stash.item.twin.text": {
+   "de": "Gleiche Bezeichnung, EAN oder Hersteller-Nr. wie:\n{1}\n\nGespeichert ist trotzdem.",
+   "en": "Same name, EAN or maker number as:\n{1}\n\nSaved anyway."
+  },
+  "stash.view.tabelle": {
+   "de": "Liste",
+   "en": "List"
+  },
+  "stash.view.kacheln": {
+   "de": "Kacheln",
+   "en": "Tiles"
+  },
+  "stash.view.stapel": {
+   "de": "Stapel",
+   "en": "Stacks"
+  },
+  "stash.tab.master": {
+   "de": "Stamm",
+   "en": "Details"
+  },
+  "stash.tab.stock": {
+   "de": "Bestand",
+   "en": "Stock"
+  },
+  "stash.tab.media": {
+   "de": "Medien",
+   "en": "Media"
+  },
+  "stash.tab.parts": {
+   "de": "Teile",
+   "en": "Parts"
+  },
+  "stash.tab.history": {
+   "de": "Verlauf",
+   "en": "History"
+  },
+  "stash.fact.group.electrical": {
+   "de": "Elektrik",
+   "en": "Electrical"
+  },
+  "stash.fact.group.measures": {
+   "de": "Maße und Bauform",
+   "en": "Size and form"
+  },
+  "stash.fact.group.identity": {
+   "de": "Identifikation",
+   "en": "Identification"
+  },
+  "stash.fact.group.extra": {
+   "de": "Weitere Felder",
+   "en": "More fields"
+  },
+  "stash.fact.group.tags": {
+   "de": "Tags",
+   "en": "Tags"
+  },
+  "stash.fact.group.origin": {
+   "de": "Herkunft",
+   "en": "Origin"
+  },
+  "stash.fact.voltage": {
+   "de": "Spannung",
+   "en": "Voltage"
+  },
+  "stash.fact.current": {
+   "de": "Nennstrom",
+   "en": "Rated current"
+  },
+  "stash.fact.parameters": {
+   "de": "Parameter",
+   "en": "Parameters"
+  },
+  "stash.fact.shape": {
+   "de": "Bauform",
+   "en": "Form"
+  },
+  "stash.fact.dimensions": {
+   "de": "Abmessungen",
+   "en": "Dimensions"
+  },
+  "stash.fact.pitch": {
+   "de": "Rastermaß",
+   "en": "Pitch"
+  },
+  "stash.fact.width": {
+   "de": "B",
+   "en": "W"
+  },
+  "stash.fact.height": {
+   "de": "H",
+   "en": "H"
+  },
+  "stash.fact.depth": {
+   "de": "T",
+   "en": "D"
+  },
+  "stash.fact.length": {
+   "de": "L",
+   "en": "L"
+  },
+  "stash.fact.sku": {
+   "de": "Artikelnummer",
+   "en": "Item number"
+  },
+  "stash.fact.category": {
+   "de": "Kategorie",
+   "en": "Category"
+  },
+  "stash.fact.maker": {
+   "de": "Hersteller",
+   "en": "Maker"
+  },
+  "stash.fact.model": {
+   "de": "Typ / Modell",
+   "en": "Type / model"
+  },
+  "stash.fact.makerNumber": {
+   "de": "Hersteller-Nr.",
+   "en": "Maker no."
+  },
+  "stash.fact.barcode": {
+   "de": "EAN",
+   "en": "EAN"
+  },
+  "stash.fact.condition": {
+   "de": "Zustand",
+   "en": "Condition"
+  },
+  "stash.fact.confidence": {
+   "de": "Konfidenz",
+   "en": "Confidence"
+  },
+  "stash.fact.photoSource": {
+   "de": "Quellfoto",
+   "en": "Source photo"
+  },
+  "stash.fact.source": {
+   "de": "Quelle",
+   "en": "Source"
+  },
+  "stash.fact.record": {
+   "de": "Datensatz-ID",
+   "en": "Record ID"
+  },
+  "stash.fact.synced": {
+   "de": "Letzter Abgleich",
+   "en": "Last sync"
+  },
+  "stash.fact.changed": {
+   "de": "Lokal geändert",
+   "en": "Changed here"
+  },
+  "stash.fact.changed.fields": {
+   "de": {
+    "one": "%lld Feld",
+    "other": "%lld Felder"
+   },
+   "en": {
+    "one": "%lld field",
+    "other": "%lld fields"
+   }
+  },
+  "stash.stock.title": {
+   "de": "Bestand",
+   "en": "Stock"
+  },
+  "stash.stock.estimated": {
+   "de": "geschätzt",
+   "en": "estimated"
+  },
+  "stash.stock.below": {
+   "de": "Unter dem Mindestbestand von {1}.",
+   "en": "Below the minimum of {1}."
+  },
+  "stash.stock.minimum": {
+   "de": "Mindestbestand {1}.",
+   "en": "Minimum {1}."
+  },
+  "stash.stock.locked": {
+   "de": "{1}: Bestand ist gesperrt.",
+   "en": "{1}: stock is locked."
+  },
+  "stash.stock.change": {
+   "de": "Ändern",
+   "en": "Change"
+  },
+  "stash.stock.set": {
+   "de": "Setzen",
+   "en": "Set"
+  },
+  "stash.stock.undo": {
+   "de": "Letzte Buchung rückgängig",
+   "en": "Undo last booking"
+  },
+  "stash.stock.range": {
+   "de": "Mindest- und Sollbestand",
+   "en": "Minimum and target"
+  },
+  "stash.stock.minimumStep": {
+   "de": "Mindest {1}",
+   "en": "Minimum {1}"
+  },
+  "stash.stock.targetStep": {
+   "de": "Soll {1}",
+   "en": "Target {1}"
+  },
+  "stash.stock.manual": {
+   "de": "Manuelle Änderung",
+   "en": "Manual change"
+  },
+  "stash.stock.setReason": {
+   "de": "Bestand gesetzt",
+   "en": "Stock set"
+  },
+  "stash.stock.now": {
+   "de": "Bestand: {1}",
+   "en": "Stock: {1}"
+  },
+  "stash.stock.undone": {
+   "de": "Rückgängig: {1}",
+   "en": "Undone: {1}"
+  },
+  "stash.scrub.help": {
+   "de": "Nach links oder rechts ziehen, um den Bestand zu ändern",
+   "en": "Drag left or right to change the stock"
+  },
+  "stash.scrub.locked": {
+   "de": "Bestand ist gesperrt",
+   "en": "Stock is locked"
+  },
+  "stash.range.quantity": {
+   "de": "Bestand {1}",
+   "en": "Stock {1}"
+  },
+  "stash.range.noMinimum": {
+   "de": "Kein Mindestbestand",
+   "en": "No minimum"
+  },
+  "stash.range.warn": {
+   "de": "Warnen unter {1}",
+   "en": "Warn below {1}"
+  },
+  "stash.range.noTarget": {
+   "de": "Kein Sollbestand",
+   "en": "No target"
+  },
+  "stash.range.fill": {
+   "de": "Auffüllen auf {1}",
+   "en": "Refill to {1}"
+  },
+  "stash.range.minimum": {
+   "de": "Mindestbestand",
+   "en": "Minimum"
+  },
+  "stash.range.target": {
+   "de": "Sollbestand",
+   "en": "Target"
+  },
+  "stash.range.targetHelp": {
+   "de": "Sollbestand setzen: Griff nach links ziehen",
+   "en": "Set target: drag the handle left"
+  },
+  "stash.stock.undoFailed": {
+   "de": "Rückgängig nicht möglich",
+   "en": "Can’t undo"
+  },
+  "stash.history.title": {
+   "de": "Verlauf",
+   "en": "History"
+  },
+  "stash.history.empty": {
+   "de": "Noch keine Bestandsänderung.",
+   "en": "No stock change yet."
+  },
+  "stash.history.after": {
+   "de": "danach {1}",
+   "en": "then {1}"
+  },
+  "stash.part.bom": {
+   "de": "Stückliste",
+   "en": "Parts list"
+  },
+  "stash.part.bom.empty": {
+   "de": "Keine Stückliste",
+   "en": "No parts list"
+  },
+  "stash.part.missing": {
+   "de": "(nicht vorhanden)",
+   "en": "(missing)"
+  },
+  "stash.part.has": {
+   "de": "hat {1}",
+   "en": "has {1}"
+  },
+  "stash.part.times": {
+   "de": "{1}×",
+   "en": "{1}×"
+  },
+  "stash.part.add": {
+   "de": "Teil hinzufügen",
+   "en": "Add part"
+  },
+  "stash.part.buildable": {
+   "de": "Baubar: {1}",
+   "en": "Buildable: {1}"
+  },
+  "stash.part.build": {
+   "de": "Fertigen",
+   "en": "Build"
+  },
+  "stash.part.built": {
+   "de": "{1}× gefertigt. Bestand {2}",
+   "en": "{1}× built. Stock {2}"
+  },
+  "stash.part.buildFailed": {
+   "de": "Fertigen nicht möglich",
+   "en": "Can’t build"
+  },
+  "stash.part.electrics": {
+   "de": "Elektrik der Baugruppe",
+   "en": "Assembly electrics"
+  },
+  "stash.part.usedIn": {
+   "de": "Verwendet in",
+   "en": "Used in"
+  },
+  "stash.part.perAssembly": {
+   "de": "{1}× je Baugruppe",
+   "en": "{1}× per assembly"
+  },
+  "stash.part.relations": {
+   "de": "Beziehungen",
+   "en": "Relations"
+  },
+  "stash.part.relations.empty": {
+   "de": "Keine Beziehungen.",
+   "en": "No relations."
+  },
+  "stash.relation.add": {
+   "de": "Beziehung hinzufügen",
+   "en": "Add relation"
+  },
+  "stash.media.pictures": {
+   "de": "Bilder",
+   "en": "Pictures"
+  },
+  "stash.media.chooseMain": {
+   "de": "Hauptbild wählen …",
+   "en": "Choose main picture …"
+  },
+  "stash.media.addPicture": {
+   "de": "Bild hinzufügen …",
+   "en": "Add picture …"
+  },
+  "stash.media.main": {
+   "de": "Hauptbild",
+   "en": "Main picture"
+  },
+  "stash.media.makeMain": {
+   "de": "Als Hauptbild setzen",
+   "en": "Make main picture"
+  },
+  "stash.media.removePicture": {
+   "de": "Entfernen",
+   "en": "Remove"
+  },
+  "stash.media.pick": {
+   "de": "Bild wählen",
+   "en": "Choose picture"
+  },
+  "stash.media.links": {
+   "de": "Links",
+   "en": "Links"
+  },
+  "stash.media.link.product": {
+   "de": "Produktseite",
+   "en": "Product page"
+  },
+  "stash.media.link.datasheet": {
+   "de": "Datenblatt",
+   "en": "Datasheet"
+  },
+  "stash.media.link.reorder": {
+   "de": "Nachbestellen / Suche",
+   "en": "Reorder / search"
+  },
+  "stash.media.attachments": {
+   "de": "Anhänge",
+   "en": "Attachments"
+  },
+  "stash.media.attachments.empty": {
+   "de": "Keine Anhänge",
+   "en": "No attachments"
+  },
+  "stash.media.attach": {
+   "de": "PDF anhängen …",
+   "en": "Attach PDF …"
+  },
+  "stash.media.attach.title": {
+   "de": "PDF anhängen",
+   "en": "Attach PDF"
+  },
+  "stash.media.attach.failed": {
+   "de": "Anhängen fehlgeschlagen",
+   "en": "Attaching failed"
+  },
+  "stash.overview.items": {
+   "de": "Positionen",
+   "en": "Items"
+  },
+  "stash.overview.containers": {
+   "de": "Container",
+   "en": "Containers"
+  },
+  "stash.overview.relations": {
+   "de": "Beziehungen",
+   "en": "Relations"
+  },
+  "stash.overview.voltage": {
+   "de": "Mit Spannung",
+   "en": "With voltage"
+  },
+  "stash.overview.belowMinimum": {
+   "de": "Unter Minimum",
+   "en": "Below minimum"
+  },
+  "stash.overview.baskets": {
+   "de": "Körbe",
+   "en": "Baskets"
+  },
+  "stash.overview.checkouts": {
+   "de": "Ausgaben",
+   "en": "Checkouts"
+  },
+  "stash.overview.distribution": {
+   "de": "Verteilung nach Hauptkategorie",
+   "en": "By main category"
+  },
+  "stash.overview.ungrouped": {
+   "de": "Ohne Gruppe",
+   "en": "Ungrouped"
+  },
   "stash.basket.name": {
    "de": "Korbname",
    "en": "Basket name"
@@ -1148,6 +1654,66 @@
   "stash.sheet.close": {
    "de": "Schließen",
    "en": "Close"
+  },
+  "stash.sheet.add": {
+   "de": "Hinzufügen",
+   "en": "Add"
+  },
+  "stash.sheet.done": {
+   "de": "Fertig",
+   "en": "Done"
+  },
+  "stash.project.takeParts": {
+   "de": "Teile übernehmen",
+   "en": "Take parts"
+  },
+  "stash.basket.put": {
+   "de": "In den Korb",
+   "en": "Into basket"
+  },
+  "stash.checkout.run": {
+   "de": "Ausgeben",
+   "en": "Hand out"
+  },
+  "stash.scan.lookup": {
+   "de": "Suchen",
+   "en": "Look up"
+  },
+  "stash.scan.openImage": {
+   "de": "Bild öffnen …",
+   "en": "Open image …"
+  },
+  "stash.scan.recognize": {
+   "de": "Foto auswerten …",
+   "en": "Read photo …"
+  },
+  "stash.scan.settings": {
+   "de": "Einstellungen öffnen",
+   "en": "Open Settings"
+  },
+  "stash.scan.create": {
+   "de": "Neuer Artikel mit diesem Code",
+   "en": "New item with this code"
+  },
+  "stash.scan.web": {
+   "de": "Im Web suchen",
+   "en": "Search the web"
+  },
+  "stash.scan.again": {
+   "de": "Weiter scannen",
+   "en": "Keep scanning"
+  },
+  "stash.scan.open": {
+   "de": "Pos {1} öffnen",
+   "en": "Open pos {1}"
+  },
+  "stash.scan.pick": {
+   "de": "Pos {1} · {2}",
+   "en": "Pos {1} · {2}"
+  },
+  "stash.reorder.help": {
+   "de": "Bestand {1} · {2}",
+   "en": "Stock {1} · {2}"
   },
   "stash.field.code": {
    "de": "Code eingeben",

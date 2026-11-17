@@ -1,14 +1,14 @@
 import Foundation
 
-enum ItemStatus: String, CaseIterable, Identifiable {
+public enum ItemStatus: String, CaseIterable, Identifiable {
     case draft = "entwurf"
     case active = "aktiv"
     case locked = "gesperrt"
     case archived = "archiviert"
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var title: String {
+    public var title: String {
         switch self {
         case .draft: "Entwurf"
         case .active: "Aktiv"
@@ -17,7 +17,7 @@ enum ItemStatus: String, CaseIterable, Identifiable {
         }
     }
 
-    var symbol: String {
+    public var symbol: String {
         switch self {
         case .draft: "pencil.line"
         case .active: "checkmark.circle"
@@ -26,6 +26,6 @@ enum ItemStatus: String, CaseIterable, Identifiable {
         }
     }
 
-    var blocksStock: Bool { self == .locked || self == .archived }
-    var allowsDelete: Bool { self == .draft || self == .archived }
+    public var blocksStock: Bool { self == .locked || self == .archived }
+    public var allowsDelete: Bool { self == .draft || self == .archived }
 }

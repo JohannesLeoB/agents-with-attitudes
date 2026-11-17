@@ -29,8 +29,8 @@ public struct StashLinkLine: Sendable, Equatable {
     public let outgoing: Bool
 }
 
-enum StashQuery {
-    static func detail(position: Int, items: [Item]) -> StashItemDetail? {
+public enum StashQuery {
+    public static func detail(position: Int, items: [Item]) -> StashItemDetail? {
         guard let item = items.first(where: { $0.position == position }) else { return nil }
         return StashItemDetail(
             position: item.position, name: item.name, quantity: item.quantity, unit: item.unit, minimum: item.minQuantity,
@@ -40,7 +40,7 @@ enum StashQuery {
             tags: item.tags, extras: item.extraFields)
     }
 
-    static func links(position: Int, kind: String?, items: [Item], relations: [Relation], limit: Int) -> [StashLinkLine] {
+    public static func links(position: Int, kind: String?, items: [Item], relations: [Relation], limit: Int) -> [StashLinkLine] {
         var wanted: RelationType?
         if let kind, !kind.isEmpty {
             guard let parsed = RelationType.parse(kind) else { return [] }

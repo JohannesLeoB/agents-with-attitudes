@@ -13,9 +13,9 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 |---|---|---|---|---|
 | alfa_os | die ganze App; zugleich Bereich Hülle, Hub, Einstellungen | „alfa_os“ | `AppIdentity`; Bereich: `Shell`, `Hub`, `Chrome` | läuft |
 | alfa_mails | Mail mit mehreren Konten | „Mail“ | `Sources/Mail`, `App/Mail` | läuft · [Spec](specs/alfa_mails.md) |
-| alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY-Lager | „DIY Stash“ | `Sources/Stash`, `App/Stash` (soll `Dataset`) | im Bau |
+| alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY-Lager | „DIY Stash“ | `Sources/Stash`, `App/Stash` | im Bau |
 | alfa_assists | Assistent in der App | „Assistent“ | `Sources/Assistant` | läuft |
-| alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Calculation` (soll `Estimate`) | läuft |
+| alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Estimate` | läuft |
 | alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: fünf Editoren Zeichnen (Aufmaß und Skizze), Konfigurator, Plan (mit Planvergleich), Moodboard, Rendern; Rendering über eine Bild-KI | „Draws“ | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Variant`, `PlanEngine`, `DrawingSetup` | im Bau · [Spec](specs/alfa_draws.md) |
 | alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist ein Bündel; Stecker tragen bei, was zu ihm gehört | „Projekte“ | `Sources/Project`, `App/Projects`; `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` | im Bau · [Spec](specs/alfa_works.md) |
 | alfa_data | Lieferantenkataloge und Artikeldaten | – | – | Idee |
@@ -23,7 +23,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_team | Team | – | – | Idee |
 | alfa_anything | Ablage für Material, kein Auftrag | – | Zweig `alfa_anything` | läuft |
 | alfa_pluto | iOS-Auskopplung | – | Pakete ohne AppKit; `Package.swift` nennt iOS | Idee |
-| alfa_earth | Dateiordner für die Dateien von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen. Im Finder sichtbar; keine eigene Ansicht | – | Räume in `EarthFolderStore`; Lesezeichen für Ordner über `FolderBookmarkStore` | läuft · [Spec](specs/alfa_earth.md) |
+| alfa_earth | Dateiordner für die Dateien von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll. Im Finder sichtbar; keine eigene Ansicht | – | Räume in `EarthFolderStore`; Lesezeichen für Ordner über `FolderBookmarkStore` | läuft · [Spec](specs/alfa_earth.md) |
 | alfa_can_inventory | Fähigkeit Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen. Kommt aus einem Pack | – | – | Idee · [Spec](specs/pack.md) |
 | alfa_alcatraz | eine Datei `.lic`: Schlüssel, Zugänge und Lizenz; die App legt sie in ihren Bereich im Schlüsselbund von macOS. Keine eigene Ansicht, kein eigener Tresor | – | `KeychainPort`, `KeychainStore` | läuft (Schlüsselbund), Idee (Karte) · [Spec](specs/alfa_alcatraz.md) |
 | alfa_os als Stecker | die App bietet ihre Datensätze, Kassetten und Packs als MCP-Server an, damit Claude-Werkzeuge mit ihnen arbeiten | – | – | Idee |
@@ -32,9 +32,12 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 
 | Wort | was es ist | in der App | im Code | Stand |
 |---|---|---|---|---|
-| Stash, Tabelle | angeschlossene Tabelle | „DIY Stash“ | `Dataset` (heute `Stash…`) | im Bau |
+| Stash, Tabelle | angeschlossene Tabelle | „DIY Stash“ | `Dataset` | im Bau |
 | Bauart | fertige Zusammenstellung aus Bausteinen, etwa „Stash“; Bereiche sind Instanzen davon. Bereiche, die der Nutzer anlegt, stehen hinter der Vorlage ihrer Bauart | Titel des Bereichs im Blobmenü | Feld `kind` in `Resources/apps.json`; Bereiche des Nutzers `AreaRecord`, `AreaStore` | läuft |
-| Datensatz | ganze Sammlung in einem Bereich, mit eigenem Speicher | Name im Stapel | `StashDataset`, `StashShelf` (soll `Dataset`) | läuft |
+| Datensatz | ganze Sammlung in einem Bereich. Die Quelle hinter seinem Stecker ist die Wahrheit, der Speicher in der App ist Cache | Name im Stapel | `Dataset`, `DatasetShelf` | läuft |
+| Ordner-Quelle | Quelle eines von Hand angelegten Datensatzes: ein Ordner unter alfa_earth › Datensätze mit „datensatz.json“ (alle Tabellen), Bildern und Anhängen; liegen dort nur CSV- oder JSON-Listen, werden sie als Artikel gelesen. Änderungen in der App werden zurückgeschrieben, Änderungen im Ordner sofort übernommen | Quelle „Ordner“ und „Neu aufbauen“ in der Datensatz-Karte | `FolderSourceStore`, `DatasetFile`, `DatasetFileEngine`, `DatasetShelf+Folder` | läuft |
+| Cache, gespiegelt am, Fingerabdruck | Speicher eines Datensatzes in der App: schnell, offline, wegwerfbar, aus der Quelle neu aufbaubar. „Gespiegelt am“ ist der letzte Stand, an dem Cache und Quelle übereinstimmten; bleibt der Fingerabdruck der Quelle gleich, wird sie nicht neu geladen | „gespiegelt am …“, „Fingerabdruck“, „Neu aufbauen“ | `SyncStand.lastPull`, `SyncStand.fingerprint`, `Fingerprint` | läuft |
+| Datenstrom-Protokoll, Schattenprotokoll | was die Stecker lesen und schreiben, je Monat eine Datei `Protokoll/datenstrom-JJJJ-MM.jsonl` in alfa_earth: Zeit, Stecker, Aktion, gelesen, geschrieben, Fehler, Dauer, Ding. Jedes Zurückschreiben trägt die Werte davor mit, damit es sich rückgängig machen lässt | Einstellungen › System › „Datenströme“ | `DataFlowStore`, `DataFlowEntry`, `DataFlowShadow`, `DataFlowCard` | läuft |
 | Stapel | Wechsel unten links, wie die Konten in Mail; der Kopf ist die Aktion („Neue Mail“, „Neuer Artikel“, in Draws die Hauptaktion des Editors), daneben steht, was gerade gilt | – | `CardDeck`, Kopf `DeckHead` in `Sources/Chrome` | läuft |
 | Prüfen, roter Punkt | ein Datensatz hat Einträge zu prüfen oder einen ungesehenen Fehler beim Speichern; der Punkt steht am Kürzel im Stapel und geht weg, wenn nichts mehr zu prüfen ist oder der Datensatz geöffnet wurde | roter Punkt, „… zu prüfen“ | `DatasetSignal` | läuft |
 | Artikel, Eintrag, Zeile | eine Zeile einer Tabelle | „Artikel“ | `Item` | läuft |
@@ -61,7 +64,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Nachtrag | eigenes Projekt mit Nummer und Ordner, das sich merkt, zu welchem Projekt es gehört | „Nachtrag anlegen“, „Nachtrag zu“ | `ProjectFacts.supplementTo`, `ProjectStart.supplement` | läuft |
 | Projektformular | Firmenvorgabe für die Akte: Abschnitte mit Feldern, die an- und ausgeschaltet werden, dazu Phasen, Arten und was angelegt werden kann. Die Ordnung der Projektliste gehört nicht dazu, sie ist der eigene Zustand jedes Nutzers | Einstellungen › Projekte › „Projektformular“ | `ProjectForm`, `ProjectFormState`, Vorbelegung `Resources/project_form.json` | läuft |
 | Verknüpfung | gespeicherte Einrichtung Datensatz ↔ Quelle: Verbindung, Basis, Tabelle, Ansicht, Takt; der Stand des letzten Abgleichs liegt daneben | Quelle und Takt in der Datensatz-Karte unter Einstellungen › Bereiche | `DatasetLink`; Takt `Cadence`, `CadenceChoice`, `CadenceClock` in `Sources/Core`, wie bei den Verbindungen; Stand `SyncStand` | läuft |
-| Abgleich, Abgleich-Plan | Vorschau, was ein Abgleich ändert (neu, geändert, entfernt), vor dem Übernehmen; Rückgängig möglich. Die Quelle führt, zurückgeschrieben wird nichts | „Abgleich mit … …“ im Datensatz-Menü des Stash | `SyncPlan`, `SyncPlanEngine`, `SourceSyncStore` | läuft |
+| Abgleich, Abgleich-Plan | Vorschau, was ein Abgleich ändert (neu, geändert, entfernt), vor dem Übernehmen; Rückgängig möglich. Die Quelle führt; nach Airtable wird nichts zurückgeschrieben | „Abgleich mit … …“ im Datensatz-Menü des Stash | `SyncPlan`, `SyncPlanEngine`, `SourceSyncStore` | läuft |
 | was ein Anschluss liefert | Mail, Kalender, Kontakte … | – | `Capability` | läuft |
 | Technik eines Anbieters | – | – | Ordner `Adapter` | läuft |
 | Schaltkasten, Wandler, Sicherung, Verteiler | Zuordnung Quelle → Rolle | – | `Mapping` | Idee |
@@ -71,10 +74,10 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Sicherheitspunkt | Zeichen an einer Zuordnung oder einem Wert: sicher, wahrscheinlich, geraten; am Wert aus einer Quelle: unverändert = sicher, hier geändert = wahrscheinlich | Punkt | `CertaintyDot` in `Sources/Chrome` | läuft · [Spec](specs/herkunft.md) |
 | Herkunft | woher ein Wert kommt, wie sicher er ist und mit welchem Spielraum | – | `originJSON` am Eintrag, `OriginEngine` | läuft · [Spec](specs/herkunft.md) |
 | Stecker-Fragebogen | feste Fragen an die Haus-KI eines Anbieters vor jedem neuen Stecker oder Pack | – | – | Idee · [Spec](specs/stecker_fragebogen.md) |
-| Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen; je Datensatz eingeschaltet | „Pack“ | `Pack`, `PackInfo`, `PackStore`; Feld `packs` am `StashDataset` | läuft · [Spec](specs/pack.md) |
+| Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen; je Datensatz eingeschaltet | „Pack“ | `Pack`, `PackInfo`, `PackStore`; Feld `packs` am `Dataset` | läuft · [Spec](specs/pack.md) |
 | Prüfen-Regel | Regel eines Packs für „Prüfen“: ein Ausdruck über Angaben eines Eintrags, wird gelesen und ausgewertet, nie ausgeführt; eine unlesbare Regel wird genannt, nicht ausgewertet | Gruppe „Prüfen“ in der linken Bahn | `PackRule`, `PackCheck`, `PackRuleParser`, `PackRuleEngine`, `SidebarFilter.check` | läuft · [Spec](specs/pack.md) |
 | Auftrag, Auftragskennung | eine ausgegebene Anleitung mit Kennung `A-JJJJMMTT-XXXX`, festgehalten im Ordner Auftraege des Bereichs, damit eine gelieferte Kassette mit ihrem Auftrag verglichen werden kann | „Auftrag A-…“ | `PackOrder`, `PackOrderStore` | läuft · [Spec](specs/pack.md) |
-| Anleitung für fremde KI | Anleitung eines Packs, ergänzt um Auftragskennung und auf Wunsch das Vehikel eines Werkzeugs, als Text zum Kopieren | „Anleitung für fremde KI“ | `PackHandoutEngine`, `StashShelf.handout`; Werkzeug `create_pack_handout` des Assistenten | läuft · [Spec](specs/pack.md) |
+| Anleitung für fremde KI | Anleitung eines Packs, ergänzt um Auftragskennung und auf Wunsch das Vehikel eines Werkzeugs, als Text zum Kopieren | „Anleitung für fremde KI“ | `PackHandoutEngine`, `DatasetShelf.handout`; Werkzeug `create_pack_handout` des Assistenten | läuft · [Spec](specs/pack.md) |
 | Vehikel | wie sich ein bestimmtes Werkzeug beim Erfassen verhalten hat; austauschbarer Teil eines Packs, getrennt von Daten und allgemeinen Regeln | Werkzeug, etwa „gemini“ | Eintrag `vehikel` in pack.json, Datei `vehikel/<werkzeug>.md` im Pack | läuft · [Spec](specs/pack.md) |
 | Vorbelegung, Setup-Pack, Kundensetup | Startwerte und Unterlagen einer Firma: Planvorlagen, CI, Briefpapier, Bilder, Moodboard-Vorlagen als Packs; der Assistent macht sie aus Seeds zur Kassette. Für Draws: Materialliste, Schnellbreiten, Ansichtshöhen, Musterseite, Dateinamen-Muster | – | `Preset`; für Draws `DrawingSetup`, `DrawingSetupStore`, Beispiel `Resources/draws_setup.json` | im Bau · [Spec](specs/pack.md) |
 | Herauslösen, Clippen | aus einem Dokument Positionen, Texte oder Werte herausnehmen und weiterverwenden, mit Herkunft; Textbausteine in beide Richtungen | – | – | Idee · [Spec](specs/herausloesen.md) |
@@ -88,8 +91,8 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | umdrehen, Blobassistent | – | – | `Blob` (Assistenten-Zustand), Ansicht `AssistantPanel` | läuft |
 | mitnehmen, andocken | – | – | `BlobPlacement` | läuft |
 | Avatar mit den zwei Punkten | – | – | `AssistantFace` | läuft |
-| schätzen, Schätzmodus | Fähigkeit aus einem Pack | – | Rolle und `Tool` für den `Assistant`, `CalculationTool` | läuft |
-| Werkstatt, Werkstatt-Faktor | Tischlerei, die ein Möbel baut; beim Schätzen trägt sie einen eigenen Faktor | – | `workshop`, `WorkshopFactors` in `Sources/Calculation` | läuft |
+| schätzen, Schätzmodus | Fähigkeit aus einem Pack | – | Rolle und `Tool` für den `Assistant`, `EstimateTool` | läuft |
+| Werkstatt, Werkstatt-Faktor | Tischlerei, die ein Möbel baut; beim Schätzen trägt sie einen eigenen Faktor | – | `workshop`, `WorkshopFactors` in `Sources/Estimate` | läuft |
 | Geist | Schrift der App | – | `font.family.text` in Tokens, `Typeface` in `Sources/Chrome` | läuft |
 | Ziehbild | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | – | `dragImage` (heute `ghost…`, `dragGhost` in Tokens) | läuft |
 | Ziehen, Ablegen | Kachel auf Ziel ziehen; in den Kacheln schwebt sie im Fenster, Nachbarn rücken nach, Zeilen links nehmen sie an | „… gelegt · Rückgängig“ | `DragModel`, `DragStage`, `DropEngine` | läuft |
@@ -150,7 +153,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 
 | Wörter | Problem | Vorschlag |
 |---|---|---|
-| Gespeicherte Namen (`DIYStash/`, `DIYStash.store`, Präfix im Schlüsselbund, App-Kennung) | weichen vom Glossar ab | bleiben, sind Hausnummern; Code nennt sie an genau einer Stelle |
+| Gespeicherte Namen (`DIYStash/`, `DIYStash.store`, `Stash.store`, Schlüssel `stash.dataset.current`, `calculation` für Migration und Schlüssel von `Estimate`, Präfix im Schlüsselbund, App-Kennung) | weichen vom Glossar ab | bleiben, sind Hausnummern; Code nennt sie an genau einer Stelle, `AppIdentity` |
 | `Offer` | Steckdose im Hub und Angebot an Kunden in `Sources/Assistant/Model/DriveEntry.swift` | Kundenangebot umbenennen |
 | Katalog | Lieferantenkatalog (alfa_data) und Gruppe mit Cover (Entwurf Galerie) | „Katalog“ nur für Lieferantenkataloge; das Cover gehört zur Gruppe |
 | Phasen | Phasen eines Projekts (Projektformular) und „Phasen“ beim Abgleich mit ClickUp | „Phasen“ nur fürs Projektformular; beim ClickUp-Abgleich ein eigenes Wort, sobald klar ist, ob ClickUp Phasen liefert |

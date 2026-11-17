@@ -2,13 +2,13 @@ import Assistant
 import Stash
 
 final class StashPackAdapter: PackPort, @unchecked Sendable {
-    let fallback: StashShelf
+    let fallback: DatasetShelf
 
-    init(fallback: StashShelf) {
+    init(fallback: DatasetShelf) {
         self.fallback = fallback
     }
 
-    @MainActor private var shelf: StashShelf { StashShelf.active ?? fallback }
+    @MainActor private var shelf: DatasetShelf { DatasetShelf.active ?? fallback }
 
     func knowledge() async -> ActiveKnowledge? {
         await MainActor.run {

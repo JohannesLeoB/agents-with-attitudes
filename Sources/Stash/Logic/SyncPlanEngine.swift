@@ -1,17 +1,17 @@
 import Foundation
 
 @MainActor
-enum SyncPlanEngine {
-    static let step = 500
+public enum SyncPlanEngine {
+    public static let step = 500
 
-    struct Followed: Equatable {
-        var mapping: SourceMapping
-        var renamed: [SyncPlan.ColumnRename] = []
-        var newColumns: [String] = []
-        var missing: [String] = []
+    public struct Followed: Equatable {
+        public var mapping: SourceMapping
+        public var renamed: [SyncPlan.ColumnRename] = []
+        public var newColumns: [String] = []
+        public var missing: [String] = []
     }
 
-    static func follow(_ mapping: SourceMapping, table: SourceTable) -> Followed {
+    public static func follow(_ mapping: SourceMapping, table: SourceTable) -> Followed {
         let names = Dictionary(table.columnKeys.map { ($0.value, $0.key) }, uniquingKeysWith: { first, _ in first })
         let present = Set(table.columns)
         var followed = Followed(mapping: mapping)
@@ -39,7 +39,7 @@ enum SyncPlanEngine {
         return followed
     }
 
-    static func renamedValues(_ values: [String: String], _ renamed: [SyncPlan.ColumnRename]) -> [String: String] {
+    public static func renamedValues(_ values: [String: String], _ renamed: [SyncPlan.ColumnRename]) -> [String: String] {
         guard !renamed.isEmpty else { return values }
         var result = values
         for rename in renamed {
@@ -50,13 +50,13 @@ enum SyncPlanEngine {
         return result
     }
 
-    static func renamedColumns(_ names: Set<String>, _ renamed: [SyncPlan.ColumnRename]) -> Set<String> {
+    public static func renamedColumns(_ names: Set<String>, _ renamed: [SyncPlan.ColumnRename]) -> Set<String> {
         guard !renamed.isEmpty else { return names }
         let moves = Dictionary(renamed.map { ($0.from, $0.to) }, uniquingKeysWith: { first, _ in first })
         return Set(names.map { moves[$0] ?? $0 })
     }
 
-    static func plan(_ pull: SourcePull, mapping: SourceMapping, items: [Item]) async -> SyncPlan {
+    public static func plan(_ pull: SourcePull, mapping: SourceMapping, items: [Item]) async -> SyncPlan {
         let table = pull.table
         let followed = follow(mapping, table: table)
         var plan = SyncPlan(fetched: pull.fetched, complete: pull.complete, rows: table.rows.count, mapping: followed.mapping)
@@ -98,7 +98,7 @@ enum SyncPlanEngine {
         return plan
     }
 
-    static func recheck(_ plan: SyncPlan, items: [Item]) -> SyncPlan {
+    public static func recheck(_ plan: SyncPlan, items: [Item]) -> SyncPlan {
         var fresh = plan
         fresh.changes = []
         fresh.added = []

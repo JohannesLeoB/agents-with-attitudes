@@ -1,12 +1,12 @@
 import Foundation
 
-enum PackTerm: Hashable, Sendable {
+public enum PackTerm: Hashable, Sendable {
     case field(String)
     case text(String)
     case number(Double)
 }
 
-enum PackComparison: String, Hashable, Sendable, CaseIterable {
+public enum PackComparison: String, Hashable, Sendable, CaseIterable {
     case equal = "=="
     case unequal = "!="
     case less = "<"
@@ -15,7 +15,7 @@ enum PackComparison: String, Hashable, Sendable, CaseIterable {
     case greaterOrEqual = ">="
 }
 
-indirect enum PackRule: Hashable, Sendable {
+public indirect enum PackRule: Hashable, Sendable {
     case compare(PackTerm, PackComparison, PackTerm)
     case begins(PackTerm, PackTerm)
     case contains(PackTerm, PackTerm)

@@ -53,7 +53,7 @@ targets:
       - package: ALFA
         product: Storage
       - package: ALFA
-        product: Calculation
+        product: Estimate
       - package: ALFA
         product: Hub
       - package: ALFA

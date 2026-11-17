@@ -5,8 +5,8 @@ import Observation
 @MainActor
 @Observable
 public final class MediaFolderState {
-    static let scanBreath: Duration = .milliseconds(250)
-    static let renameMemory: TimeInterval = 10
+    public static let scanBreath: Duration = .milliseconds(250)
+    public static let renameMemory: TimeInterval = 10
 
     public let id: String
     public private(set) var folder: DatasetFolder
@@ -230,7 +230,7 @@ public final class MediaFolderState {
         }
     }
 
-    nonisolated static func inspect(_ paths: Set<String>, root: MediaRoot, sidecar: String,
+    public nonisolated static func inspect(_ paths: Set<String>, root: MediaRoot, sidecar: String,
                                     known: Set<String>) -> (files: [MediaFile], gone: Set<String>) {
         var files: [String: MediaFile] = [:]
         var gone = Set<String>()

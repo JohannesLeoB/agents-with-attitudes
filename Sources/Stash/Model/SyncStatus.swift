@@ -18,6 +18,13 @@ public enum SyncStatus: Equatable, Sendable {
         }
     }
 
+    public var failing: Bool {
+        switch self {
+        case .failed, .offline, .waiting: true
+        default: false
+        }
+    }
+
     public var isPulling: Bool {
         if case .pulling = self { return true }
         return false

@@ -97,7 +97,7 @@ struct PartsWorld {
                     DatasetLink(kind: AirtableDatasetAdapter.kind, inlet: "airtable", space: link.spaceName, spaceName: link.spaceName, table: link.tableName,
                                 tableName: link.tableName, cadence: CadenceChoice(rawValue: link.cadence)?.cadence ?? .manual, autoApply: link.autoApply)
                 }
-                return StashDataset(id: id, name: entry.name, mark: entry.mark, store: store, link: link, packs: entry.packs)
+                return Dataset(id: id, name: entry.name, mark: entry.mark, store: store, link: link, packs: entry.packs)
             }
             try? FileManager.default.createDirectory(at: space.root, withIntermediateDirectories: true)
             try? encoder.encode(sets).write(to: space.datasetsFile)

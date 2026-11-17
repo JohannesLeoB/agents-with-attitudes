@@ -7,7 +7,7 @@ import Stash
 import SwiftUI
 
 struct DatasetDeck: View {
-    let shelf: StashShelf
+    let shelf: DatasetShelf
     let areas: AreaBoard
     let openSettings: () -> Void
     let openConnections: () -> Void
@@ -78,7 +78,7 @@ struct DatasetDeck: View {
         desk?.select(id)
     }
 
-    private func entry(_ dataset: StashDataset) -> DeckEntry {
+    private func entry(_ dataset: Dataset) -> DeckEntry {
         let alert = shelf.alerting(dataset.id)
         return DeckEntry(id: dataset.id, mark: .text(dataset.mark), name: dataset.name, help: dataset.name, alert: alert,
                          alertHint: alert ? shelf.hint(dataset.id) ?? "" : "", menuTitle: appearance.string("stash.deck.menu"))

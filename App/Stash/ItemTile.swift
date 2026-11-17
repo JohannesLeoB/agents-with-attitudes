@@ -1,0 +1,17 @@
+import Chrome
+import Design
+import Stash
+import SwiftUI
+
+struct ItemTile: View {
+    @Environment(\.appearance) private var appearance
+    let item: Item
+    let selected: Bool
+
+    var body: some View {
+        PictureTile(image: item.picture, path: item.glyph, title: Text(verbatim: item.title(appearance)),
+                    meta: Text(verbatim: StashText.join(["#" + String(item.position), item.container])),
+                    badge: Text(verbatim: item.countText(appearance)), selected: selected)
+            .help(Text(verbatim: item.title(appearance)))
+    }
+}

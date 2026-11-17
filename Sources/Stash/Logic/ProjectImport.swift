@@ -1,23 +1,23 @@
 import Foundation
 import SwiftData
 
-struct ProjectImportResult: Equatable {
-    var projectsAdded = 0
-    var linesAdded = 0
-    var linesMerged = 0
-    var skipped = 0
+public struct ProjectImportResult: Equatable {
+    public var projectsAdded = 0
+    public var linesAdded = 0
+    public var linesMerged = 0
+    public var skipped = 0
 }
 
 @MainActor
-enum ProjectImport {
-    static let header = ["Projekt", "Nummer", "Pos", "Menge", "Baugruppe"]
+public enum ProjectImport {
+    public static let header = ["Projekt", "Nummer", "Pos", "Menge", "Baugruppe"]
 
-    static func isProjectFile(_ rows: [[String: String]]) -> Bool {
+    public static func isProjectFile(_ rows: [[String: String]]) -> Bool {
         guard let first = rows.first else { return false }
         return first["Projekt"] != nil && first["Pos"] != nil && first["Menge"] != nil
     }
 
-    static func apply(_ rows: [[String: String]], into context: ModelContext) throws -> ProjectImportResult {
+    public static func apply(_ rows: [[String: String]], into context: ModelContext) throws -> ProjectImportResult {
         var result = ProjectImportResult()
         var projects = try context.fetch(FetchDescriptor<Project>())
         var lines = try context.fetch(FetchDescriptor<ProjectLine>())
@@ -48,7 +48,7 @@ enum ProjectImport {
         return result
     }
 
-    static func rows(projects: [Project], lines: [ProjectLine]) -> [[String]] {
+    public static func rows(projects: [Project], lines: [ProjectLine]) -> [[String]] {
         var result: [[String]] = []
         for project in projects.sorted(by: { ($0.created, $0.name) < ($1.created, $1.name) }) {
             for line in ProjectEngine.lines(of: project, in: lines) {
@@ -60,13 +60,13 @@ enum ProjectImport {
     }
 }
 
-enum ProjectProposalEngine {
-    struct Part: Equatable {
-        let position: Int
-        let qty: Int
+public enum ProjectProposalEngine {
+    public struct Part: Equatable {
+        public let position: Int
+        public let qty: Int
     }
 
-    static func parse(_ text: String) -> (parts: [Part], rejected: [String]) {
+    public static func parse(_ text: String) -> (parts: [Part], rejected: [String]) {
         var parts: [Part] = []
         var rejected: [String] = []
         let separators = CharacterSet(charactersIn: ",;\n")
@@ -89,8 +89,8 @@ enum ProjectProposalEngine {
     }
 }
 
-enum ProjectImportDetect {
-    static func matches(_ rows: [[String: String]]) -> Bool {
+public enum ProjectImportDetect {
+    public static func matches(_ rows: [[String: String]]) -> Bool {
         guard let first = rows.first else { return false }
         return first["Projekt"] != nil && first["Pos"] != nil && first["Menge"] != nil && first["Artikelbezeichnung"] == nil
     }

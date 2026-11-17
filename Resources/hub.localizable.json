@@ -982,12 +982,44 @@
    "en": "Interval"
   },
   "settings.datasets.link.last": {
-   "de": "zuletzt {1}",
-   "en": "last {1}"
+   "de": "gespiegelt am {1}",
+   "en": "mirrored {1}"
   },
   "settings.datasets.link.never": {
-   "de": "noch nicht abgeglichen",
-   "en": "not synced yet"
+   "de": "noch nicht gespiegelt",
+   "en": "not mirrored yet"
+  },
+  "settings.datasets.fingerprint": {
+   "de": "Fingerabdruck",
+   "en": "Fingerprint"
+  },
+  "settings.datasets.fingerprint.sub": {
+   "de": "Bleibt er gleich, wird die Quelle nicht neu geladen.",
+   "en": "While it stays the same, the source is not reloaded."
+  },
+  "settings.datasets.cache": {
+   "de": "Speicher in der App",
+   "en": "In-app store"
+  },
+  "settings.datasets.cache.sub": {
+   "de": "Schnell und offline. Neu aufbauen liest alles aus dem Ordner.",
+   "en": "Fast and offline. Rebuilding reads everything from the folder."
+  },
+  "settings.datasets.cache.rebuild": {
+   "de": "Neu aufbauen",
+   "en": "Rebuild"
+  },
+  "settings.datasets.folderSource.sub": {
+   "de": "Der Ordner ist die Quelle. Änderungen in der App werden dorthin zurückgeschrieben.",
+   "en": "The folder is the source. Changes in the app are written back to it."
+  },
+  "settings.datasets.folderSource.none": {
+   "de": "noch keiner",
+   "en": "none yet"
+  },
+  "settings.datasets.folderSource.adopt": {
+   "de": "In Ordner überführen",
+   "en": "Move to folder"
   },
   "settings.datasets.name": {
    "de": "Name",
@@ -998,8 +1030,8 @@
    "en": "View …"
   },
   "settings.datasets.remove.question": {
-   "de": "Entfernen? Speicher und Bilder wandern in den Papierkorb.",
-   "en": "Remove? Store and images move to the Trash."
+   "de": "Entfernen? Speicher, Bilder und sein Ordner in alfa_earth wandern in den Papierkorb.",
+   "en": "Remove? Store, images and its folder in alfa_earth move to the Trash."
   },
   "settings.datasets.removeRow": {
    "de": "Datensatz entfernen",
@@ -1492,6 +1524,78 @@
   "settings.section.places.detail": {
    "de": "Wo alfa_earth liegt",
    "en": "Where alfa_earth lives"
+  },
+  "settings.section.dataFlows": {
+   "de": "Datenströme",
+   "en": "Data Flows"
+  },
+  "settings.section.dataFlows.detail": {
+   "de": "Was die Stecker lesen und schreiben",
+   "en": "What the connectors read and write"
+  },
+  "settings.flows.connector": {
+   "de": "Stecker",
+   "en": "Connector"
+  },
+  "settings.flows.connector.all": {
+   "de": "Alle",
+   "en": "All"
+  },
+  "settings.flows.connector.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "settings.flows.connector.airtable": {
+   "de": "Airtable",
+   "en": "Airtable"
+  },
+  "settings.flows.none": {
+   "de": "Noch keine Datenströme.",
+   "en": "No data flows yet."
+  },
+  "settings.flows.action.pull": {
+   "de": "gelesen",
+   "en": "read"
+  },
+  "settings.flows.action.apply": {
+   "de": "übernommen",
+   "en": "applied"
+  },
+  "settings.flows.action.write": {
+   "de": "zurückgeschrieben",
+   "en": "written back"
+  },
+  "settings.flows.action.migrate": {
+   "de": "in Ordner überführt",
+   "en": "moved to folder"
+  },
+  "settings.flows.action.undo": {
+   "de": "rückgängig gemacht",
+   "en": "undone"
+  },
+  "settings.flows.counts": {
+   "de": "{1} gelesen, {2} geschrieben, {3} ms",
+   "en": "{1} read, {2} written, {3} ms"
+  },
+  "settings.flows.undo": {
+   "de": "Rückgängig",
+   "en": "Undo"
+  },
+  "settings.flows.undone": {
+   "de": "zurückgenommen",
+   "en": "undone"
+  },
+  "settings.flows.more": {
+   "de": "Weitere zeigen",
+   "en": "Show more"
+  },
+  "settings.flows.hidden": {
+   "de": "{1} ältere",
+   "en": "{1} older"
+  },
+  "settings.flows.failures": {
+   "de": "{1} Fehler",
+   "en": "{1} errors"
   },
   "settings.section.assistant": {
    "de": "Assistent",

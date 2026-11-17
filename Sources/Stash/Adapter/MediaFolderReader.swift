@@ -1,10 +1,10 @@
 import Foundation
 
 public enum MediaFolderReader {
-    static let firstBatch = 200
-    static let batch = 1000
+    public static let firstBatch = 200
+    public static let batch = 1000
 
-    static let keys: [URLResourceKey] = [
+    public static let keys: [URLResourceKey] = [
         .isDirectoryKey, .isPackageKey, .isHiddenKey, .fileSizeKey, .creationDateKey, .contentModificationDateKey, .contentTypeKey,
         .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey, .fileIdentifierKey,
     ]
@@ -25,7 +25,7 @@ public enum MediaFolderReader {
         return found
     }
 
-    static func walk(_ root: MediaRoot, below path: String, sidecar: String, deliver: ([MediaFile]) -> Void) {
+    public static func walk(_ root: MediaRoot, below path: String, sidecar: String, deliver: ([MediaFile]) -> Void) {
         let start = root.url(of: path)
         guard let walk = FileManager.default.enumerator(at: start, includingPropertiesForKeys: keys,
                                                         options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return }

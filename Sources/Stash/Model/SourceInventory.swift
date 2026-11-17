@@ -20,7 +20,7 @@ public struct SourceTable: Identifiable, Equatable, Sendable {
 
     public var id: String { name }
 
-    func key(at index: Int) -> String { index < keys.count ? keys[index] : "" }
+    public func key(at index: Int) -> String { index < keys.count ? keys[index] : "" }
 
     public var isRelations: Bool { columns.contains("Pos_A") && columns.contains("Pos_B") }
 }

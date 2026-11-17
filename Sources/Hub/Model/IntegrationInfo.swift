@@ -183,6 +183,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     case formPhases
     case formKinds
     case places
+    case dataFlows
     case assistant
     case about
 
@@ -195,7 +196,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
         case .contacts, .newMailAccount: .connections
         case .allMailboxes, .templates: .mail
         case .projectFolder, .folderScheme, .folderRoles, .formStarts, .formPhases, .formKinds: .projects
-        case .places, .assistant, .about: .system
+        case .places, .dataFlows, .assistant, .about: .system
         }
     }
 

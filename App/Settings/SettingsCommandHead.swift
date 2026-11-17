@@ -1,3 +1,4 @@
+import AppKit
 import Chrome
 import Core
 import Design
@@ -35,6 +36,8 @@ enum SettingsCommand: Equatable, Sendable {
     case forgetRoot
     case chooseEarth
     case revealEarth
+    case revealFlows
+    case revealSource
     case resetForm
     case openDataset
     case removeDataset
@@ -69,6 +72,7 @@ enum SettingsCommand: Equatable, Sendable {
         case .forgetRoot: .unlink
         case .chooseEarth: .folder
         case .revealEarth: .eye
+        case .revealFlows, .revealSource: .folder
         case .resetForm: .minus
         case .openDataset: .forward
         case .removeDataset: .trash
@@ -105,6 +109,7 @@ enum SettingsCommand: Equatable, Sendable {
         case .forgetRoot: "settings.projectFolder.forget"
         case .chooseEarth: "settings.projectFolder.choose"
         case .revealEarth: "settings.finder"
+        case .revealFlows, .revealSource: "settings.finder"
         case .resetForm: "settings.form.reset"
         case .openDataset: "settings.dataset.open"
         case .removeDataset: "settings.datasets.removeRow"
@@ -165,12 +170,15 @@ struct SettingsCommandHead: View {
         case .section(.account): return (context.account.exporter.canRun ? [.export] : []) + [.signOut]
         case .section(.about): return [.copyDiagnosis]
         case .section(.places): return [.chooseEarth, .revealEarth]
+        case .section(.dataFlows): return [.revealFlows]
         case .pack: return [.revealPack]
         case .mailbox(let id): return [context.state.signature(id) == nil ? .addSignature : .removeSignature]
         case .section(.templates): return [.addTemplate]
         case .section(.projectFolder): return [.chooseRoot] + (context.folders.root == nil ? [] : [.forgetRoot])
         case .section(.folderScheme): return [.addFolder, .adoptFolders]
-        case .dataset(let area, _): return context.areas.shelves[area] == nil ? [] : [.openDataset]
+        case .dataset(let area, let id):
+            guard let shelf = context.areas.shelves[area] else { return [] }
+            return [.openDataset] + (shelf.sourceFolder(of: id) == nil ? [] : [.revealSource])
         case .section(.contacts): return [.addContact]
         case .area(let id):
             let make: [SettingsCommand] = context.areas.shelves[id] == nil ? []
@@ -324,6 +332,11 @@ struct SettingsCommandHead: View {
         case .forgetRoot: ProjectFolderCard.forget(folders: context.folders, state: state)
         case .chooseEarth: context.earth.choose(state: state)
         case .revealEarth: context.earth.reveal()
+        case .revealFlows: context.flows.reveal()
+        case .revealSource:
+            if case .dataset(let area, let id) = entry, let folder = context.areas.shelves[area]?.sourceFolder(of: id) {
+                NSWorkspace.shared.activateFileViewerSelecting([folder])
+            }
         case .openDataset:
             if case .dataset(let area, let id) = entry, let shelf = context.areas.shelves[area] {
                 shelf.choose(id)

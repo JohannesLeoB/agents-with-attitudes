@@ -1,11 +1,11 @@
 import Foundation
 
-enum SourceEngine {
-    static let tableKinds: Set<String> = ["csv", "tsv", "txt", "json"]
-    static let imageKinds: Set<String> = ["png", "jpg", "jpeg", "heic", "gif", "webp", "tif", "tiff"]
-    static let documentKinds: Set<String> = ["pdf"]
+public enum SourceEngine {
+    public static let tableKinds: Set<String> = ["csv", "tsv", "txt", "json"]
+    public static let imageKinds: Set<String> = ["png", "jpg", "jpeg", "heic", "gif", "webp", "tif", "tiff"]
+    public static let documentKinds: Set<String> = ["pdf"]
 
-    static func read(_ urls: [URL], scratch: URL) throws -> SourceInventory {
+    public static func read(_ urls: [URL], scratch: URL) throws -> SourceInventory {
         let name = urls.first.map { $0.deletingPathExtension().lastPathComponent } ?? "Quelle"
         var inventory = SourceInventory(name: name)
         for file in try collect(urls, scratch: scratch, skipped: &inventory.skipped) {
@@ -26,7 +26,7 @@ enum SourceEngine {
         return inventory
     }
 
-    static func withoutTwins(_ tables: [SourceTable], duplicates: inout [String: String]) -> [SourceTable] {
+    public static func withoutTwins(_ tables: [SourceTable], duplicates: inout [String: String]) -> [SourceTable] {
         func rank(_ table: SourceTable) -> Int { table.name.lowercased().hasSuffix(".json") ? 1 : 0 }
         var kept: [SourceTable] = []
         for table in tables.sorted(by: { rank($0) < rank($1) }) {
@@ -39,7 +39,7 @@ enum SourceEngine {
         return tables.filter { table in kept.contains { $0.name == table.name } }
     }
 
-    static func collect(_ urls: [URL], scratch: URL, skipped: inout Int) throws -> [URL] {
+    public static func collect(_ urls: [URL], scratch: URL, skipped: inout Int) throws -> [URL] {
         let files = FileManager.default
         var found: [URL] = []
         var names = Set<String>()
@@ -93,7 +93,7 @@ enum SourceEngine {
         return found
     }
 
-    static func text(_ data: Data) -> String? {
+    public static func text(_ data: Data) -> String? {
         let bytes = [UInt8](data.prefix(2))
         if bytes == [0xFF, 0xFE] { return String(data: data.dropFirst(2), encoding: .utf16LittleEndian) }
         if bytes == [0xFE, 0xFF] { return String(data: data.dropFirst(2), encoding: .utf16BigEndian) }
@@ -101,7 +101,7 @@ enum SourceEngine {
         return String(data: data, encoding: .windowsCP1252) ?? String(data: data, encoding: .isoLatin1)
     }
 
-    static func table(_ url: URL) -> SourceTable? {
+    public static func table(_ url: URL) -> SourceTable? {
         guard let data = try? Data(contentsOf: url) else { return nil }
         if url.pathExtension.lowercased() == "json" { return jsonTable(data, name: url.lastPathComponent) }
         guard var text = text(data) else { return nil }
@@ -115,7 +115,7 @@ enum SourceEngine {
         return SourceTable(name: url.lastPathComponent, columns: columns, rows: rows)
     }
 
-    static func separated(_ text: String) -> [[String]] {
+    public static func separated(_ text: String) -> [[String]] {
         let first = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
         let tabs = first.filter { $0 == "\t" }.count
         if tabs > 0, tabs >= first.filter({ $0 == ";" || $0 == "," }).count {
@@ -124,7 +124,7 @@ enum SourceEngine {
         return CSV.parse(text)
     }
 
-    static func named(_ header: [String]) -> [String] {
+    public static func named(_ header: [String]) -> [String] {
         var seen: [String: Int] = [:]
         return header.enumerated().map { index, raw in
             let base = raw.isEmpty ? "Spalte \(index + 1)" : raw
@@ -134,7 +134,7 @@ enum SourceEngine {
         }
     }
 
-    static func jsonTable(_ data: Data, name: String) -> SourceTable? {
+    public static func jsonTable(_ data: Data, name: String) -> SourceTable? {
         guard let object = try? JSONSerialization.jsonObject(with: data) else { return nil }
         let records: [[String: Any]]
         if let list = object as? [[String: Any]] {
@@ -160,7 +160,7 @@ enum SourceEngine {
         return columns.isEmpty ? nil : SourceTable(name: name, columns: columns, rows: rows)
     }
 
-    static let words: [SourceRole: [String]] = [
+    public static let words: [SourceRole: [String]] = [
         .title: ["artikelbezeichnung", "bezeichnung", "name", "titel", "title", "artikel", "produkt", "product", "item", "beschreibung", "description", "muster", "lieferant"],
         .number: ["pos", "position", "nr", "nummer", "id", "number", "no", "#", "artikelnummer", "sku", "kennung"],
         .quantity: ["menge", "anzahl", "bestand", "stück", "stueck", "qty", "quantity", "count", "amount", "stock"],
@@ -194,14 +194,14 @@ enum SourceEngine {
         .dimensions: ["bauform masse", "bauform", "maße", "masse", "abmessungen", "dimensions"],
     ]
 
-    static func normalized(_ header: String) -> String {
+    public static func normalized(_ header: String) -> String {
         let lowered = header.lowercased()
         let cut = lowered.components(separatedBy: "(").first ?? lowered
         let spaced = cut.map { "_-./:".contains($0) ? " " : $0 }
         return String(spaced).split(separator: " ").joined(separator: " ")
     }
 
-    static func suggest(_ table: SourceTable, images: [URL]) -> [SourceColumn] {
+    public static func suggest(_ table: SourceTable, images: [URL]) -> [SourceColumn] {
         let imageNames = Set(images.map { $0.lastPathComponent.lowercased() })
         var guesses: [(name: String, role: SourceRole, certainty: SourceCertainty)] = table.columns.map { column in
             if let hint = table.hints[column] { return (column, hint, .sure) }
@@ -231,7 +231,7 @@ enum SourceEngine {
         }
     }
 
-    static func byName(_ column: String) -> (SourceRole, SourceCertainty)? {
+    public static func byName(_ column: String) -> (SourceRole, SourceCertainty)? {
         let key = normalized(column)
         guard !key.isEmpty else { return nil }
         for role in SourceRole.allCases {
@@ -245,7 +245,7 @@ enum SourceEngine {
         return nil
     }
 
-    static func byValues(_ values: [String], imageNames: Set<String>) -> SourceRole? {
+    public static func byValues(_ values: [String], imageNames: Set<String>) -> SourceRole? {
         guard !values.isEmpty else { return nil }
         let all = { (test: (String) -> Bool) in values.allSatisfy(test) }
         if all({ imageNames.contains(($0 as NSString).lastPathComponent.lowercased()) }) { return .image }
@@ -256,7 +256,7 @@ enum SourceEngine {
         return nil
     }
 
-    static func longestText(_ table: SourceTable, among guesses: [(name: String, role: SourceRole, certainty: SourceCertainty)]) -> Int? {
+    public static func longestText(_ table: SourceTable, among guesses: [(name: String, role: SourceRole, certainty: SourceCertainty)]) -> Int? {
         let candidates = guesses.indices.filter { guesses[$0].role == .extra }
         return candidates.max { left, right in
             average(table, guesses[left].name) < average(table, guesses[right].name)

@@ -2,8 +2,8 @@ import Foundation
 import SwiftData
 
 @MainActor
-enum SourceImportStore {
-    static func write(_ inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, into context: ModelContext,
+public enum SourceImportStore {
+    public static func write(_ inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, into context: ModelContext,
                       images folder: URL? = nil, attachments: URL? = nil, origin: OriginStamp? = nil) -> SourceResult? {
         var result = SourceResult()
         let existing = (try? context.fetch(FetchDescriptor<Item>())) ?? []
@@ -65,7 +65,7 @@ enum SourceImportStore {
     }
 
     @discardableResult
-    static func fill(_ item: Item, row: [String: String], mapping: SourceMapping, columns: [String]? = nil) -> [String: String] {
+    public static func fill(_ item: Item, row: [String: String], mapping: SourceMapping, columns: [String]? = nil) -> [String: String] {
         let roles = Dictionary(mapping.columns.map { ($0.name, $0.role) }, uniquingKeysWith: { first, _ in first })
         let names = columns ?? mapping.columns.map(\.name)
         let ordered = names.filter { roles[$0] != .counted } + names.filter { roles[$0] == .counted }
@@ -80,7 +80,7 @@ enum SourceImportStore {
         return fields
     }
 
-    static func store(picture: URL, into folder: URL, taken: inout Set<String>) throws -> String {
+    public static func store(picture: URL, into folder: URL, taken: inout Set<String>) throws -> String {
         if picture.deletingLastPathComponent().standardizedFileURL == folder.standardizedFileURL {
             taken.insert(picture.lastPathComponent.lowercased())
             return picture.lastPathComponent
@@ -88,7 +88,7 @@ enum SourceImportStore {
         return try ImageStore.importImage(from: picture, preferredName: freeImageName(picture.lastPathComponent, taken: &taken, in: folder), into: folder)
     }
 
-    static func attach(row: [String: String], to position: Int, documents: [String: URL], folder: URL?, context: ModelContext) {
+    public static func attach(row: [String: String], to position: Int, documents: [String: URL], folder: URL?, context: ModelContext) {
         guard !documents.isEmpty else { return }
         let names = row.values.flatMap(fileNames).filter { documents[$0.lowercased()] != nil }
         guard !names.isEmpty else { return }
@@ -100,17 +100,17 @@ enum SourceImportStore {
         }
     }
 
-    nonisolated static func fileNames(_ value: String) -> [String] {
+    public nonisolated static func fileNames(_ value: String) -> [String] {
         value.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
-    static func title(of name: String) -> String {
+    public static func title(of name: String) -> String {
         guard name.hasPrefix("at_") else { return name }
         let parts = name.split(separator: "_", maxSplits: 2, omittingEmptySubsequences: false)
         return parts.count == 3 && !parts[2].isEmpty ? String(parts[2]) : name
     }
 
-    static func store(document: URL, into folder: URL) throws -> String {
+    public static func store(document: URL, into folder: URL) throws -> String {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         if document.deletingLastPathComponent().standardizedFileURL == folder.standardizedFileURL { return document.lastPathComponent }
         let name = document.lastPathComponent
@@ -121,7 +121,7 @@ enum SourceImportStore {
         return free
     }
 
-    static func translated(_ rows: [[String: String]], _ assigned: [Int: Int]) -> [[String: String]] {
+    public static func translated(_ rows: [[String: String]], _ assigned: [Int: Int]) -> [[String: String]] {
         rows.compactMap { row in
             guard let a = Int((row["Pos_A"] ?? "").trimmingCharacters(in: .whitespaces)),
                   let b = Int((row["Pos_B"] ?? "").trimmingCharacters(in: .whitespaces)),
@@ -133,7 +133,7 @@ enum SourceImportStore {
         }
     }
 
-    static func freeImageName(_ original: String, taken: inout Set<String>, in folder: URL) -> String {
+    public static func freeImageName(_ original: String, taken: inout Set<String>, in folder: URL) -> String {
         let blocked = CharacterSet(charactersIn: "/\\:").union(.controlCharacters)
         var base = original.components(separatedBy: blocked).joined(separator: "_").trimmingCharacters(in: .whitespaces)
         while base.hasPrefix(".") { base.removeFirst() }
@@ -150,7 +150,7 @@ enum SourceImportStore {
         return candidate
     }
 
-    static func numberedImages(_ images: [String: URL]) -> [Int: URL] {
+    public static func numberedImages(_ images: [String: URL]) -> [Int: URL] {
         var found: [Int: URL] = [:]
         for name in images.keys.sorted() where name.hasPrefix("pos_") {
             let digits = name.dropFirst(4).prefix { $0.isASCII && $0.isNumber }
@@ -162,7 +162,7 @@ enum SourceImportStore {
         return found
     }
 
-    static func pictures(for item: Item, row: [String: String], mapping: SourceMapping, images: [String: URL], numbered: [Int: URL]) -> (found: [URL], asked: Int) {
+    public static func pictures(for item: Item, row: [String: String], mapping: SourceMapping, images: [String: URL], numbered: [Int: URL]) -> (found: [URL], asked: Int) {
         if let column = mapping.column(for: .image), let value = row[column], !value.isEmpty {
             let names = value.contains("|") ? fileNames(value) : [value]
             return (names.compactMap { images[($0 as NSString).lastPathComponent.lowercased()] }, names.count)
@@ -171,7 +171,7 @@ enum SourceImportStore {
     }
 
     @discardableResult
-    static func apply(_ role: SourceRole, _ value: String, to item: Item) -> Bool {
+    public static func apply(_ role: SourceRole, _ value: String, to item: Item) -> Bool {
         let measured = NumberText.leading(value)
         let number = measured?.value
         let estimate = measured?.estimate ?? false
@@ -221,13 +221,13 @@ enum SourceImportStore {
         }
     }
 
-    static func loadProfile(_ dataset: StashDataset, root: URL) -> SourceMapping? {
+    public static func loadProfile(_ dataset: Dataset, root: URL) -> SourceMapping? {
         let file = StashSpace.folders(for: dataset, in: root).profile
         guard let data = try? Data(contentsOf: file) else { return nil }
         return try? JSONDecoder().decode(SourceMapping.self, from: data)
     }
 
-    static func saveProfile(_ mapping: SourceMapping, dataset: StashDataset, root: URL) {
+    public static func saveProfile(_ mapping: SourceMapping, dataset: Dataset, root: URL) {
         let file = StashSpace.folders(for: dataset, in: root).profile
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         let encoder = JSONEncoder()

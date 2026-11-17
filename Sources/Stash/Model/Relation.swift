@@ -2,26 +2,26 @@ import Foundation
 import SwiftData
 
 @Model
-final class Relation {
-    @Attribute(originalName: "posA") var positionA: Int
-    @Attribute(originalName: "typRaw") var kindRaw: String
-    @Attribute(originalName: "posB") var positionB: Int
-    @Attribute(originalName: "anmerkung") var note: String
+public final class Relation {
+    @Attribute(originalName: "posA") public var positionA: Int
+    @Attribute(originalName: "typRaw") public var kindRaw: String
+    @Attribute(originalName: "posB") public var positionB: Int
+    @Attribute(originalName: "anmerkung") public var note: String
 
-    init(positionA: Int, kind: RelationType, positionB: Int, note: String = "") {
+    public init(positionA: Int, kind: RelationType, positionB: Int, note: String = "") {
         self.positionA = positionA
         self.kindRaw = kind.rawValue
         self.positionB = positionB
         self.note = note
     }
 
-    var kind: RelationType {
+    public var kind: RelationType {
         get { RelationType(rawValue: kindRaw) ?? .complements }
         set { kindRaw = newValue.rawValue }
     }
 }
 
-enum RelationType: String, CaseIterable, Identifiable {
+public enum RelationType: String, CaseIterable, Identifiable {
     case belongsTo = "gehoert_zu"
     case complements = "ergaenzt"
     case alternative
@@ -32,15 +32,15 @@ enum RelationType: String, CaseIterable, Identifiable {
     case drivesLoad = "drives_load"
     case mechanicallyHosts = "mechanically_hosts"
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    static func parse(_ text: String) -> RelationType? {
+    public static func parse(_ text: String) -> RelationType? {
         let key = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if key == "alternative_to" { return .alternative }
         return RelationType(rawValue: key)
     }
 
-    var label: String {
+    public var label: String {
         switch self {
         case .belongsTo: "gehört zu"
         case .complements: "ergänzt"
@@ -54,7 +54,7 @@ enum RelationType: String, CaseIterable, Identifiable {
         }
     }
 
-    var reverseLabel: String {
+    public var reverseLabel: String {
         switch self {
         case .belongsTo: "Zubehör"
         case .complements: "wird ergänzt durch"
@@ -68,7 +68,7 @@ enum RelationType: String, CaseIterable, Identifiable {
         }
     }
 
-    var symbol: String {
+    public var symbol: String {
         switch self {
         case .belongsTo: "link"
         case .complements: "plus.circle"

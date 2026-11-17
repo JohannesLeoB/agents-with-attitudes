@@ -14,7 +14,7 @@ let package = Package(
         .library(name: "Design", targets: ["Design"]),
         .library(name: "Shell", targets: ["Shell"]),
         .library(name: "Storage", targets: ["Storage"]),
-        .library(name: "Calculation", targets: ["Calculation"]),
+        .library(name: "Estimate", targets: ["Estimate"]),
         .library(name: "Hub", targets: ["Hub"]),
         .library(name: "Assistant", targets: ["Assistant"]),
         .library(name: "Mail", targets: ["Mail"]),
@@ -56,14 +56,14 @@ let package = Package(
             swiftSettings: strict
         ),
         .target(
-            name: "Calculation",
+            name: "Estimate",
             dependencies: ["Core", "Storage", .product(name: "GRDB", package: "GRDB.swift")],
-            path: "Sources/Calculation",
+            path: "Sources/Estimate",
             swiftSettings: strict
         ),
         .target(
             name: "Assistant",
-            dependencies: ["Core", "Design", "Storage", "Hub", "Calculation", .product(name: "GRDB", package: "GRDB.swift")],
+            dependencies: ["Core", "Design", "Storage", "Hub", "Estimate", .product(name: "GRDB", package: "GRDB.swift")],
             path: "Sources/Assistant",
             swiftSettings: strict
         ),
@@ -81,7 +81,7 @@ let package = Package(
         ),
         .target(
             name: "Airtable",
-            dependencies: ["Core", "Hub", "Assistant", "Calculation"],
+            dependencies: ["Core", "Hub", "Assistant", "Estimate"],
             path: "Sources/Integrations/Airtable",
             swiftSettings: strict
         ),
@@ -156,14 +156,14 @@ let package = Package(
             swiftSettings: strict
         ),
         .testTarget(
-            name: "CalculationTests",
-            dependencies: ["Calculation", "Core", "Storage", .product(name: "GRDB", package: "GRDB.swift")],
-            path: "Tests/CalculationTests",
+            name: "EstimateTests",
+            dependencies: ["Estimate", "Core", "Storage", .product(name: "GRDB", package: "GRDB.swift")],
+            path: "Tests/EstimateTests",
             swiftSettings: strict
         ),
         .testTarget(
             name: "AssistantTests",
-            dependencies: ["Assistant", "Core", "Hub", "Calculation", "Storage", .product(name: "GRDB", package: "GRDB.swift")],
+            dependencies: ["Assistant", "Core", "Hub", "Estimate", "Storage", .product(name: "GRDB", package: "GRDB.swift")],
             path: "Tests/AssistantTests",
             swiftSettings: strict
         ),
@@ -181,7 +181,7 @@ let package = Package(
         ),
         .testTarget(
             name: "AirtableTests",
-            dependencies: ["Airtable", "Core", "Hub", "Assistant", "Calculation", .product(name: "GRDB", package: "GRDB.swift")],
+            dependencies: ["Airtable", "Core", "Hub", "Assistant", "Estimate", .product(name: "GRDB", package: "GRDB.swift")],
             path: "Tests/AirtableTests",
             swiftSettings: strict
         ),

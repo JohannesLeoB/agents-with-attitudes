@@ -1,12 +1,12 @@
 import Airtable
 import Assistant
-import Calculation
 import Chrome
 import ClickUp
 import Clockodo
 import Core
 import Design
 import Draws
+import Estimate
 import Foundation
 import Google
 import Hub
@@ -22,7 +22,7 @@ import Storage
 final class Assembly {
     static let legacyHubFile = "hub.sqlite"
     static let attachmentsFolder = "attachments"
-    static let workshopFactorsKey = "calculation.workshopFactors"
+    static let workshopFactorsKey = AppIdentity.estimateStoredName + ".workshopFactors"
     static let localPerson = Person(id: "local", name: "local")
     static let cadences: [Capability: Cadence] = [.mail: .push]
     static let companySeeds: [(CompanyEntry, String)] = [
@@ -44,7 +44,7 @@ final class Assembly {
     let conversationEngine: ConversationEngine
     let conversation: ChatState
     let shelf: ToolShelf
-    let stash: StashShelf?
+    let stash: DatasetShelf?
     let roots: DriveRootStore
     let folders: FolderConnectorState
     let projects: ProjectsState
@@ -61,7 +61,7 @@ final class Assembly {
         let inbox: InboxState
         let events: Broadcast<MailboxEvent>
         let receipts: ReceiptStore
-        let stash: StashShelf?
+        let stash: DatasetShelf?
         let roots: DriveRootStore
         let http: URLSession
         let models: ServerModels
@@ -115,7 +115,7 @@ final class Assembly {
         let receipts = ReceiptStore(database: database)
         try receipts.adopt(legacy: defaults)
         try self.init(Seed(directory: directory, database: database, settingStore: settingStore, settings: settings, keychain: keychain,
-                           connections: connections, inbox: inbox, events: events, receipts: receipts, stash: try? StashShelf(),
+                           connections: connections, inbox: inbox, events: events, receipts: receipts, stash: try? DatasetShelf(),
                            roots: roots, http: http, models: models))
     }
 
@@ -317,7 +317,7 @@ struct ToolShelf {
             CreateTodoTool(todos: todos, alarm: alarm), CompleteTodoTool(todos: todos, alarm: alarm),
             DeleteTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
             JournalTool(journal: journal), ListProjectsTool(projects: projects),
-            CalculationTool(estimation: estimation(inlet("airtable"))),
+            EstimateTool(estimation: estimation(inlet("airtable"))),
         ] + (stock.map { stock in
             [SearchStockTool(stock: stock), LowStockTool(stock: stock), StockItemTool(stock: stock), StockLinksTool(stock: stock),
              StockCompareTool(stock: stock), StockReorderTool(stock: stock, files: stockFiles), StockProjectsTool(stock: stock),

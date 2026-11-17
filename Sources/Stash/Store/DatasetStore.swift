@@ -1,37 +1,37 @@
 import Foundation
 
-struct DatasetStore {
-    let url: URL
-    let first: StashDataset
+public struct DatasetStore {
+    public let url: URL
+    public let first: Dataset
 
-    init(url: URL, first: StashDataset = .first) {
+    public init(url: URL, first: Dataset = .first) {
         self.url = url
         self.first = first
     }
 
-    static func live(_ space: StashSpace) -> DatasetStore { DatasetStore(url: space.datasetsFile, first: space.first) }
+    public static func live(_ space: StashSpace) -> DatasetStore { DatasetStore(url: space.datasetsFile, first: space.first) }
 
-    func load() -> [StashDataset] {
-        let saved = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([StashDataset].self, from: $0) } ?? []
+    public func load() -> [Dataset] {
+        let saved = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([Dataset].self, from: $0) } ?? []
         let rest = saved.filter { $0.id != first.id && $0.store != first.store }
         let anchor = saved.first { $0.id == first.id }
-            .map { StashDataset(id: first.id, name: $0.name, mark: $0.mark, store: first.store, link: $0.link, packs: $0.packs) } ?? first
+            .map { Dataset(id: first.id, name: $0.name, mark: $0.mark, store: first.store, link: $0.link, packs: $0.packs) } ?? first
         return [anchor] + rest
     }
 
-    func save(_ datasets: [StashDataset]) {
+    public func save(_ datasets: [Dataset]) {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         guard let data = try? encoder.encode(datasets) else { return }
         try? data.write(to: url, options: .atomic)
     }
 
-    static func next(name: String, existing: [StashDataset]) -> StashDataset {
+    public static func next(name: String, existing: [Dataset]) -> Dataset {
         let id = UUID().uuidString.prefix(8).lowercased()
-        return StashDataset(id: String(id), name: name, mark: StashDataset.mark(of: name), store: "Datensatz-\(id).store")
+        return Dataset(id: String(id), name: name, mark: Dataset.mark(of: name), store: "Datensatz-\(id).store")
     }
 
-    static func trash(_ dataset: StashDataset, in root: URL = AppPaths.supportDir) {
+    public static func trash(_ dataset: Dataset, in root: URL = AppPaths.supportDir) {
         let folders = StashSpace.folders(for: dataset, in: root)
         let stores = [dataset.store, dataset.store + "-shm", dataset.store + "-wal"].map { root.appendingPathComponent($0) }
         for source in stores + [folders.images, folders.attachments, folders.profile, StashSpace.sync(for: dataset, in: root)]
@@ -40,7 +40,7 @@ struct DatasetStore {
         }
     }
 
-    static func freeName(_ base: String, existing: [StashDataset]) -> String {
+    public static func freeName(_ base: String, existing: [Dataset]) -> String {
         let names = Set(existing.map(\.name))
         var number = existing.count + 1
         while names.contains("\(base) \(number)") { number += 1 }

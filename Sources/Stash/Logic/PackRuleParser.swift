@@ -1,24 +1,24 @@
 import Foundation
 
-enum PackRuleParser {
-    enum Token: Equatable {
+public enum PackRuleParser {
+    public enum Token: Equatable {
         case word(String)
         case text(String)
         case number(Double)
         case symbol(String)
     }
 
-    static let functions = ["beginnt", "enthält"]
-    static let reserved: Set<String> = ["and", "or", "nicht_in"]
+    public static let functions = ["beginnt", "enthält"]
+    public static let reserved: Set<String> = ["and", "or", "nicht_in"]
 
-    static func parse(_ source: String) -> PackRule? {
+    public static func parse(_ source: String) -> PackRule? {
         guard let tokens = tokens(source), !tokens.isEmpty else { return nil }
         var reader = Reader(tokens: tokens)
         guard let rule = reader.either(), reader.done else { return nil }
         return rule
     }
 
-    static func tokens(_ source: String) -> [Token]? {
+    public static func tokens(_ source: String) -> [Token]? {
         let characters = Array(source)
         var found: [Token] = []
         var index = 0
@@ -78,21 +78,21 @@ enum PackRuleParser {
         return found
     }
 
-    struct Reader {
-        let tokens: [Token]
-        var index = 0
+    public struct Reader {
+        public let tokens: [Token]
+        public var index = 0
 
-        var done: Bool { index == tokens.count }
+        public var done: Bool { index == tokens.count }
 
-        var next: Token? { index < tokens.count ? tokens[index] : nil }
+        public var next: Token? { index < tokens.count ? tokens[index] : nil }
 
-        mutating func take(_ token: Token) -> Bool {
+        public mutating func take(_ token: Token) -> Bool {
             guard next == token else { return false }
             index += 1
             return true
         }
 
-        mutating func either() -> PackRule? {
+        public mutating func either() -> PackRule? {
             guard var rule = both() else { return nil }
             while take(.word("or")) {
                 guard let right = both() else { return nil }
@@ -101,7 +101,7 @@ enum PackRuleParser {
             return rule
         }
 
-        mutating func both() -> PackRule? {
+        public mutating func both() -> PackRule? {
             guard var rule = single() else { return nil }
             while take(.word("and")) {
                 guard let right = single() else { return nil }
@@ -110,7 +110,7 @@ enum PackRuleParser {
             return rule
         }
 
-        mutating func single() -> PackRule? {
+        public mutating func single() -> PackRule? {
             if take(.symbol("(")) {
                 guard let inner = either(), take(.symbol(")")) else { return nil }
                 return inner
@@ -139,7 +139,7 @@ enum PackRuleParser {
             return .compare(left, comparison, right)
         }
 
-        mutating func term() -> PackTerm? {
+        public mutating func term() -> PackTerm? {
             guard let token = next else { return nil }
             switch token {
             case .word(let name) where !PackRuleParser.reserved.contains(name):
@@ -159,7 +159,7 @@ enum PackRuleParser {
 }
 
 extension PackTerm {
-    var isLiteral: Bool {
+    public var isLiteral: Bool {
         if case .field = self { return false }
         return true
     }

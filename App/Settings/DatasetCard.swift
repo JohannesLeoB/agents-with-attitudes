@@ -7,8 +7,8 @@ import SwiftUI
 
 struct DatasetCard: View {
     @Environment(\.appearance) private var appearance
-    let shelf: StashShelf
-    let dataset: StashDataset
+    let shelf: DatasetShelf
+    let dataset: Dataset
     let packs: [PackInfo]
     @State private var draft = ""
     @State private var profiling = false
@@ -33,7 +33,10 @@ struct DatasetCard: View {
             BlockHead(key: "settings.datasets.source")
             if let folder = dataset.folder {
                 DatasetFolderRows(shelf: shelf, id: dataset.id, folder: folder)
-            } else {
+            } else if shelf.isMirrored(dataset.id) || shelf.needsFolder(dataset.id) {
+                DatasetSourceRows(shelf: shelf, id: dataset.id)
+            }
+            if !dataset.isFolder, !shelf.isMirrored(dataset.id) {
                 FieldRow(label: appearance.text("settings.datasets.source")) {
                     SettingsValue(text: Text(verbatim: source.map(line) ?? appearance.string("settings.datasets.source.none")),
                                   tone: source == nil ? \.inkTertiary : \.inkSecondary)
@@ -71,7 +74,17 @@ struct DatasetCard: View {
                 FieldRow(label: appearance.text("settings.row.state"), sub: Text(verbatim: link.title)) {
                     SettingsValue(text: Text(verbatim: state))
                 }
-                DatasetLinkRows(shelf: shelf, id: dataset.id, link: link)
+                FieldRow(label: appearance.text("settings.datasets.fingerprint"), sub: appearance.text("settings.datasets.fingerprint.sub")) {
+                    SettingsValue(text: Text(verbatim: shelf.stand(of: dataset.id).fingerprint ?? appearance.string(SettingsKeys.valueEmpty)),
+                                  tone: \.inkTertiary, compact: true)
+                }
+                if link.kind == FolderSourceStore.kind {
+                    FieldRow(label: appearance.text("settings.datasets.cache"), sub: appearance.text("settings.datasets.cache.sub"), line: false) {
+                        TextButton(label: appearance.text("settings.datasets.cache.rebuild"), kind: .neutral) { shelf.rebuild(dataset.id) }
+                    }
+                } else {
+                    DatasetLinkRows(shelf: shelf, id: dataset.id, link: link)
+                }
             } else if source != nil {
                 BlockHead(key: "settings.datasets.link.cadence")
                 FieldRow(label: appearance.text("settings.datasets.cadence"), line: false) {
@@ -112,6 +125,26 @@ struct DatasetCard: View {
     }
 }
 
+struct DatasetSourceRows: View {
+    @Environment(\.appearance) private var appearance
+    let shelf: DatasetShelf
+    let id: String
+
+    var body: some View {
+        if let folder = shelf.sourceFolder(of: id) {
+            FieldRow(label: appearance.text("settings.datasets.folder"), sub: appearance.text("settings.datasets.folderSource.sub")) {
+                SettingsValue(text: Text(verbatim: (folder.path as NSString).abbreviatingWithTildeInPath), truncation: .middle)
+                FinderButton { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+            }
+        } else {
+            FieldRow(label: appearance.text("settings.datasets.folder"), sub: shelf.hint(id).map { Text(verbatim: $0) }) {
+                SettingsValue(text: appearance.text("settings.datasets.folderSource.none"), tone: \.inkTertiary)
+                TextButton(label: appearance.text("settings.datasets.folderSource.adopt"), kind: .neutral) { shelf.migrate(id) }
+            }
+        }
+    }
+}
+
 struct FinderButton: View {
     @Environment(\.appearance) private var appearance
     let action: () -> Void
@@ -126,7 +159,7 @@ struct FinderButton: View {
 
 struct DatasetFolderRows: View {
     @Environment(\.appearance) private var appearance
-    let shelf: StashShelf
+    let shelf: DatasetShelf
     let id: String
     let folder: DatasetFolder
     @State private var sidecar = ""

@@ -1,38 +1,38 @@
 import Foundation
 
-struct SyncSnapshot: Codable, Equatable, Sendable {
-    struct Place: Codable, Equatable, Sendable {
-        let space: String
-        let table: String
+public struct SyncSnapshot: Codable, Equatable, Sendable {
+    public struct Place: Codable, Equatable, Sendable {
+        public let space: String
+        public let table: String
     }
 
-    struct Before: Codable, Equatable, Sendable {
-        let pos: Int
-        let values: [String: String]
-        let extra: [String: String]
-        let origin: String
-        let sourceKey: String
-        let status: String
-        let imageFile: String
-        let extraImages: String
-        let quantity: Int
-        let minQuantity: Int
-        var targetQuantity: Int?
-        var customRank: Int?
+    public struct Before: Codable, Equatable, Sendable {
+        public let pos: Int
+        public let values: [String: String]
+        public let extra: [String: String]
+        public let origin: String
+        public let sourceKey: String
+        public let status: String
+        public let imageFile: String
+        public let extraImages: String
+        public let quantity: Int
+        public let minQuantity: Int
+        public var targetQuantity: Int?
+        public var customRank: Int?
     }
 
-    struct Attached: Codable, Equatable, Sendable {
-        let pos: Int
-        let file: String
+    public struct Attached: Codable, Equatable, Sendable {
+        public let pos: Int
+        public let file: String
     }
 
-    let at: Date
-    let link: Place
-    var created: [Int]
-    let before: [Before]
-    var summary: SyncSummary
-    var after: [Before]
-    var attached: [Attached]
+    public let at: Date
+    public let link: Place
+    public var created: [Int]
+    public let before: [Before]
+    public var summary: SyncSummary
+    public var after: [Before]
+    public var attached: [Attached]
 }
 
 public struct SyncUndo: Equatable, Sendable {

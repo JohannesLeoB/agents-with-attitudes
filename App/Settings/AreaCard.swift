@@ -46,12 +46,12 @@ struct AreaCard: View {
         .onChange(of: title) { _, now in draft = now }
     }
 
-    private func sub(_ dataset: StashDataset, shelf: StashShelf) -> Text {
+    private func sub(_ dataset: Dataset, shelf: DatasetShelf) -> Text {
         let parts = [dataset.mark] + (dataset.id == shelf.currentID ? [appearance.string("settings.datasets.current")] : [])
         return Text(verbatim: parts.joined(separator: " \u{00B7} "))
     }
 
-    static func summary(_ shelf: StashShelf, packs: [PackInfo], appearance: Appearance) -> String {
+    static func summary(_ shelf: DatasetShelf, packs: [PackInfo], appearance: Appearance) -> String {
         let count = shelf.datasets.count
         let datasets = count == 1 ? appearance.string("settings.area.datasets.one")
             : appearance.format("settings.area.datasets.other", Format.number(count))
@@ -66,7 +66,7 @@ struct AreaCard: View {
 
 struct DatasetLinkRows: View {
     @Environment(\.appearance) private var appearance
-    let shelf: StashShelf
+    let shelf: DatasetShelf
     let id: String
     let link: DatasetLink
 
