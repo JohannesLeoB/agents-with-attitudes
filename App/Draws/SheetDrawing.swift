@@ -21,19 +21,26 @@ struct SheetDrawing: View {
         PlanEngine.tone(red: value.red, green: value.green, blue: value.blue)
     }
 
-    static func style(_ packs: DrawingPacks, _ appearance: Appearance) -> IsoStyle? {
-        guard var style = packs.ci?.iso else { return nil }
-        let colors = appearance.colors
-        style.faces = [colors.sheetWell, colors.sheetLineStrong, colors.sheetLine].map(tone)
-        style.accentColor = tone(colors.signal)
-        return style
+    static let ladder: [KeyPath<Colors, ColorValue>] = [\.sheet, \.sheetWell, \.sheetLine, \.sheetLineStrong, \.handle]
+
+    static let paper = Appearance(dark: false, still: true)
+
+    static var accents: [ColorValue] {
+        [paper.colors.signal, paper.moods.apricot, paper.moods.coral, paper.colors.sheetInk]
+    }
+
+    static func defaults(_ setup: DrawingSetup, _ packs: DrawingPacks) -> DrawingStyle? {
+        guard let iso = packs.ci?.iso else { return nil }
+        let colors = paper.colors
+        return DrawingStyle(look: setup.look, iso: iso, faces: [colors.sheetWell, colors.sheetLineStrong, colors.sheetLine].map(tone),
+                            accentColor: tone(colors.signal))
+    }
+
+    static func current(_ draws: DrawsState) -> DrawingStyle? {
+        draws.style ?? defaults(draws.setup, draws.packs)
     }
 
     static var fonts: SheetFonts {
         SheetFonts(sans: Tokens.Family.text.first ?? "")
-    }
-
-    static func look(_ setup: DrawingSetup) -> ViewSpec {
-        ViewSpec(kind: .iso, azimuth: setup.look.azimuth, elevation: setup.look.tilt)
     }
 }

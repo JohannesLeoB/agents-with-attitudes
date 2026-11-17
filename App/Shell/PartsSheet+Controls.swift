@@ -1,11 +1,12 @@
 import Chrome
+import Core
 import Design
 import Shell
 import SwiftUI
 
 extension PartsSheet {
     var controlParts: [Part] {
-        [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, foldingActions, choiceButton, inputField, valueField, toggleSwitch, segmentedControl,
+        [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, foldingActions, choiceButton, inputField, valueField, toggleSwitch, sliderField, swatches, segmentedControl,
          fieldRow, confirmPill, chip, statTile, attachmentChip, disclosure, stageChip, connectionStatus, spinner, toastView, blockNotice, notice,
          contentPlaceholder]
     }
@@ -133,6 +134,30 @@ extension PartsSheet {
         Part(name: "ToggleSwitch", group: "fields", variants: [
             variant("off", ["isOn": "false"]) { ToggleSwitch(isOn: .constant(false), labelKey: "mail.search.label") },
             variant("on", ["isOn": "true"]) { ToggleSwitch(isOn: .constant(true), labelKey: "mail.search.label") }
+        ])
+    }
+
+    private var sliderField: Part {
+        let slider = sample.slider
+        let value = text(Format.number(Int(slider.value)) + slider.unit)
+        return Part(name: "SliderField", group: "fields", variants: [
+            variant("rest", ["label": slider.label, "value": Format.number(Int(slider.value))], width: lane) {
+                SliderField(label: text(slider.label), value: value, amount: .constant(slider.value), range: slider.low...slider.high, step: slider.step)
+            },
+            variant("disabled", ["enabled": "false"], width: lane) {
+                SliderField(label: text(slider.label), value: value, amount: .constant(slider.value), range: slider.low...slider.high, step: slider.step,
+                            enabled: false)
+            }
+        ])
+    }
+
+    private var swatches: Part {
+        let ladder: [KeyPath<Colors, ColorValue>] = [\.sheet, \.sheetWell, \.sheetLine, \.sheetLineStrong, \.handle]
+        let names = sample.swatches.map { text($0) }
+        return Part(name: "Swatches", group: "fields", variants: [
+            variant("rest", ["selected": sample.swatches[1]]) {
+                SwatchSample(ladder: ladder, names: names, selected: 1)
+            }
         ])
     }
 
@@ -320,5 +345,16 @@ extension PartsSheet {
                 }
             }
         })
+    }
+}
+
+private struct SwatchSample: View {
+    @Environment(\.appearance) private var appearance
+    let ladder: [KeyPath<Colors, ColorValue>]
+    let names: [Text]
+    let selected: Int
+
+    var body: some View {
+        Swatches(colors: ladder.map { appearance.color($0) }, names: names, selected: selected, choose: { _ in })
     }
 }

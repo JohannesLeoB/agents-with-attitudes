@@ -2,13 +2,15 @@ import CoreGraphics
 import Foundation
 
 extension PlanEngine {
-    public static func kitchen(_ zone: Zone, library: [LibraryCabinet] = []) -> KitchenSpec? {
+    public static func prefix(_ index: Int) -> String { zonePrefix + String(index) }
+
+    public static func kitchen(_ zone: Zone, library: [LibraryCabinet] = [], prefix: String = "") -> KitchenSpec? {
         let segments = zone.parsed
         guard !segments.isEmpty else { return nil }
         let items = segments.enumerated().map { index, segment in
             cabinet(segment, fits: zone.compartments(at: index), library: library)
         }
-        return KitchenSpec(runs: [KitchenRun(origin: KitchenPoint(x: 0, y: 0), turn: 0, items: items)])
+        return KitchenSpec(runs: [KitchenRun(origin: KitchenPoint(x: 0, y: 0), turn: 0, items: items)], prefix: prefix.isEmpty ? nil : prefix)
     }
 
     public static func pack(_ base: KitchenPack, elevation: Elevation) -> KitchenPack {
@@ -22,13 +24,16 @@ extension PlanEngine {
         return pack
     }
 
-    public static func parts(_ zone: Zone, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = []) throws -> Kitchen? {
-        guard let base = packs.kitchen, let spec = kitchen(zone, library: library) else { return nil }
+    public static func parts(_ zone: Zone, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = [],
+                             prefix: String = "") throws -> Kitchen? {
+        guard let base = packs.kitchen, let spec = kitchen(zone, library: library, prefix: prefix) else { return nil }
         return try Kitchen.generate(spec, pack: pack(base, elevation: setup.elevation))
     }
 
     static let toneScale = 255.0
     static let floorMount = "floor"
+    static let zonePrefix = "z"
+    static let frontRole = "front"
 
     public static func tone(red: Double, green: Double, blue: Double) -> String {
         func byte(_ value: Double) -> Int { Int((min(1, max(0, value)) * toneScale).rounded()) }
@@ -68,9 +73,10 @@ extension PlanEngine {
         } ?? steps.last
     }
 
-    public static func drawing(_ zone: Zone, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = [], size: CGSize,
-                               scale: Double?, look: ViewSpec, style: IsoStyle?, dimensions: Bool, fonts: SheetFonts) throws -> Sheet? {
-        guard var ci = packs.ci, var template = packs.template, let built = try parts(zone, setup: setup, packs: packs, library: library) else {
+    public static func drawing(_ zone: Zone, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = [], prefix: String = "",
+                               size: CGSize, scale: Double?, look: ViewSpec, style: IsoStyle?, dimensions: Bool, fonts: SheetFonts) throws -> Sheet? {
+        guard var ci = packs.ci, var template = packs.template,
+              let built = try parts(zone, setup: setup, packs: packs, library: library, prefix: prefix) else {
             return nil
         }
         for (key, tone) in packs.kitchen?.tints ?? [:] where ci.tints[key] == nil { ci.tints[key] = tone }
@@ -92,6 +98,17 @@ extension PlanEngine {
         var composer = Composer(request, frame: false)
         try composer.board(cells)
         return composer.sheet
+    }
+
+    public static func fronts(_ variant: Variant, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet] = []) -> [DrawingFront] {
+        guard let role = packs.kitchen?.roles[frontRole] else { return [] }
+        return variant.zones.enumerated().flatMap { index, zone -> [DrawingFront] in
+            let prefix = prefix(index)
+            let built = (try? parts(zone, setup: setup, packs: packs, library: library, prefix: prefix)).flatMap { $0 }
+            return (built?.parts ?? []).filter { $0.role == role }.map { part in
+                DrawingFront(id: part.id, zone: index, cabinet: Kitchen.slot(part.id, prefix: prefix)?.item ?? 0, name: part.name)
+            }
+        }
     }
 
     static func roles(_ keys: [String], packs: DrawingPacks) -> Set<String>? {

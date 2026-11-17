@@ -10,6 +10,7 @@ public final class DrawsState {
     public let projects: ProjectsState
     public let setup: DrawingSetup
     @ObservationIgnored public var packs = DrawingPacks.empty
+    public var style: DrawingStyle?
     public private(set) var projectID: String?
     public private(set) var variants: [Variant] = []
     public private(set) var currentID: String?

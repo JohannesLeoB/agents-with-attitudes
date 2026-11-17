@@ -34,7 +34,7 @@ Material fehlt → Bauherrn fragen, wo es liegt. Was Agenten geschrieben oder zu
 - Namen (Gespräch · App · Code): `GLOSSARY.md`, Abschnitt Kreativbereiche; neue Namen dort zuerst.
 - Werte: `Resources/tokens.json` → `python3 -I utils/generate_tokens.py`. Texte: `Resources/*.localizable.json` → `utils/merge_strings.py`.
 - Musterbauteile aus Mail und Einstellungen wiederverwenden (`Sources/Chrome/Components`): Spalte `LaneHead`, `LaneRail`, `SectionHead`; Wechsel unten links `CardDeck`; Zeilen `RichRow`, `RowsOrTiles`, `FieldRow`; Menü `CommandHead`/`CommandFoot`; Aktionen `FoldingActions`; Zahl `StatTile`. Alle Zustände: Bauteilbogen https://claude.ai/artifact/FNX3jdkMzPoRgmma5pndVj
-- Draws-Teile schon da: `SheetPaper`, `TitleBlock`, `PlanFront`, `DimensionChain`, `SegmentTile`, `StageChip`, `VariantPanel`.
+- Draws-Teile schon da: `SheetPaper`, `TitleBlock`, `PlanFront`, `DimensionChain`, `SegmentTile`, `StageChip`, `VariantPanel`; aus DrawingDude nach Chrome: `SliderField` (dort SliderRow), `Swatches`. Blatt-Töne immer aus hellen Tokens (`SheetDrawing.paper`), wie DrawingDude `DesignColors.light`.
 
 ## Papercuts
 - Ergebnis ansehen → Bauteilbogen, Teil `SheetDrawing` zeigt das Board der Glossar-Zeile: `bash utils/bauteilbogen.sh .build/tries/Build/Products/Debug/alfa_os.app`, Bild in `.build/bauteilbogen/parts/`. Nie per Klick-Koordinaten in die App tippen: sie läuft auf echten Daten.

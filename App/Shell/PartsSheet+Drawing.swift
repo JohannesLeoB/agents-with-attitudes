@@ -67,10 +67,10 @@ extension PartsSheet {
         let file = Bundle.main.url(forResource: "draws_setup", withExtension: "json")
         let setup = DrawingSetupStore.load(file)
         let packs = DrawingSetupStore.packs(file)
-        let paper = Appearance(dark: false, still: true)
-        let drawn = try? PlanEngine.drawing(Zone(segments: iso.segments), setup: setup, packs: packs, size: PlanEngine.rowSize(setup.sheet, rows: 1),
-                                            scale: nil, look: SheetDrawing.look(setup), style: SheetDrawing.style(packs, paper), dimensions: true,
-                                            fonts: SheetDrawing.fonts)
+        let style = SheetDrawing.defaults(setup, packs)
+        let drawn = try? PlanEngine.drawing(Zone(segments: iso.segments), setup: setup, packs: packs, prefix: PlanEngine.prefix(0),
+                                            size: PlanEngine.rowSize(setup.sheet, rows: 1), scale: nil, look: style?.view ?? ViewSpec(kind: .iso),
+                                            style: style.flatMap { own in packs.ci.map { own.iso($0.iso) } }, dimensions: true, fonts: SheetDrawing.fonts)
         return Part(name: "SheetDrawing", group: "drawing", variants: [
             variant("rest", ["segments": iso.segments, "unit": PartsSheet.points(iso.scale), "defects": String(packs.defects.count)], ground: \.sheet) {
                 if let sheet = drawn ?? nil {

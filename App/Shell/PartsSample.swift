@@ -19,6 +19,15 @@ struct PartsSample: Decodable {
         let stroke: Double
     }
 
+    struct Slider: Decodable {
+        let label: String
+        let value: Double
+        let low: Double
+        let high: Double
+        let step: Double
+        let unit: String
+    }
+
     struct Plan: Decodable {
         let widths: [Double]
         let labels: [String]
@@ -113,6 +122,8 @@ struct PartsSample: Decodable {
     let drawers: Int
     let plan: Plan
     let iso: Iso
+    let slider: Slider
+    let swatches: [String]
     let titleCells: [Cell]
     let stamp: String
     let paper: Paper

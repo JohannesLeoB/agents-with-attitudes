@@ -50,7 +50,7 @@ struct PlanSheet: View {
                     VStack(alignment: .leading, spacing: 0) {
                         note(DrawsText.zone(zone, at: index, appearance), size: sheet.titleSize, weight: Tokens.Weight.medium, tone: \.sheetInk)
                             .frame(height: CGFloat(gap), alignment: .topLeading)
-                        zoneDrawing(zone, size: size, scale: scale)
+                        zoneDrawing(zone, at: index, size: size, scale: scale)
                             .frame(width: CGFloat(Double(size.width) * unit), height: CGFloat(Double(size.height) * unit), alignment: .topLeading)
                     }
                 }
@@ -64,10 +64,12 @@ struct PlanSheet: View {
     }
 
     @ViewBuilder
-    private func zoneDrawing(_ zone: Zone, size: CGSize, scale: Int) -> some View {
+    private func zoneDrawing(_ zone: Zone, at index: Int, size: CGSize, scale: Int) -> some View {
+        let style = SheetDrawing.current(draws)
         let made = Result {
-            try PlanEngine.drawing(zone, setup: draws.setup, packs: draws.packs, library: draws.library(), size: size, scale: Double(scale),
-                                   look: SheetDrawing.look(draws.setup), style: SheetDrawing.style(draws.packs, appearance),
+            try PlanEngine.drawing(zone, setup: draws.setup, packs: draws.packs, library: draws.library(), prefix: PlanEngine.prefix(index),
+                                   size: size, scale: Double(scale),
+                                   look: style?.view ?? ViewSpec(kind: .iso), style: style.flatMap { own in draws.packs.ci.map { own.iso($0.iso) } },
                                    dimensions: printed || !draws.isHidden(.dimensions), fonts: SheetDrawing.fonts)
         }
         switch made {

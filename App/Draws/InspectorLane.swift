@@ -71,6 +71,9 @@ struct InspectorLane: View {
                         SegmentPanel(draws: draws)
                     case .plan:
                         PlanPanel(draws: draws)
+                        if !draws.comparing {
+                            StylePanel(draws: draws)
+                        }
                     case .draw, .board, .render:
                         EmptyView()
                     }
