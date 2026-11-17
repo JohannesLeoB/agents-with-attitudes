@@ -17,6 +17,8 @@ Fünf Editoren, zusammengefasst nach dem, was sich ähnelt. Grobe Orientierung: 
 
 ## Dokumente
 
+Vorlagen sind Musterseiten, wie in InDesign: Blatt, Plankopf, Briefpapier, Moodboard-Layout liegen als Musterseite unter dem Entwurf, der Inhalt darüber. Sie kommen aus dem Kundensetup als Pack.
+
 Vorlagen und Dokumente lassen sich in der App selbst bearbeiten und bauen: Mustache, HTML, PDF. alfa_os erkennt den Input, macht ihn in der App nach und daraus etwas Editierbares. Die Dokumente kommen aus dem Kundensetup ([pack.md](pack.md)).
 
 ## Wie es zusammenhängt
