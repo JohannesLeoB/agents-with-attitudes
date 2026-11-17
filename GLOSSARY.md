@@ -70,7 +70,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY-Lager | „DIY Stash“ | `Sources/Stash`, `App/Stash` (soll `Dataset`) | im Bau |
 | alfa_assists | Assistent in der App | „Assistent“ | `Sources/Assistant` | läuft |
 | alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Calculation` | läuft |
-| alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: Aufmaß, Konfigurator, Moodboard, Plan, Atelier und weitere Editoren, Planvergleich, Rendering über eine Bild-KI | – | – | Idee |
+| alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: Aufmaß, Konfigurator, Moodboard, Plan, Atelier und weitere Editoren, Planvergleich, Rendering über eine Bild-KI | – | – | Idee · [Spec](specs/alfa_draws.md) |
 | alfa_works | Projekte, Aufgaben, Projektordner | „Projekte“ | – | Idee |
 | alfa_data | Lieferantenkataloge und Artikeldaten | – | – | Idee |
 | alfa_sells | Shop, Showroom, eigene Produkte | – | – | Idee |
