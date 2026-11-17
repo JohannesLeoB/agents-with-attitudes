@@ -2,6 +2,10 @@
 
 Welcher Entwurf für welchen Bereich gilt, und was noch keinen hat. Bauteile ohne Entwurf: [repertoire.md](repertoire.md). Stand 17.11.2026.
 
+## Leitentwurf
+
+[awa_design lead alfa_os 1.0](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS) ist der Leitentwurf für alle Bereiche (derselbe Canvas wie CHEF 2910 Editoren, Link für Code: `https://claude.ai/code/artifact/a5febe5a-3fe3-4e78-be21-7589915fb53b`). Seiten unter `project/`: ALFA Shell, ALFA Einstellungen, ALFA Mail, ALFA Projekte, ALFA Assistent, ALFA Assistent v2, ALFA Assist, ALFA Stash, ALFA Stash Anbindung, ALFA UI-Elemente, ALFA Widgets, ALFA Dienste, ALFA Icon, ALFA Tokenbogen, ALFA Designsystem; dazu `TOKENBOGEN.json`, `tokens/alfa-tokens.css`, `alfa-bausteine.js`, App-Icons und Dienst-Icons unter `material/`. Was dort steht, geht vor; die übrigen Canvases unten sind Ergänzung oder Vorstufe.
+
 ## alfa_os: Shell und Hülle
 - **Aktuell:** [CHEF 2910 Editoren](https://claude.ai/code/artifact/a5febe5a-3fe3-4e78-be21-7589915fb53b), 17.11. (dieselbe ID wie [awa_design lead alfa_os 1.0](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS), 15.11.). Enthält Shell als Bauteil, Mail, Einstellungen, Projekte, Assistent v2, UI-Elemente, Tokenbogen, Dienste, Icon und Widgets. Dazu [alfa_os live](https://claude.ai/artifact/DaYYzxuZNtddT3kNB3cti9), 13.11., mit der Hülle als klickbarem Bauteil.
 - **Älter:** UI Druckbögen (08.11., 47 A3-Bögen mit Bezel, Notch und Registern), Vorlagenbögen (08.11.), CHEF 2810 (02.11. und 30.10.), DATAN (15.10.).
