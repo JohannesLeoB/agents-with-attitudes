@@ -9,7 +9,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCUMENTS = ("README.md", "ARCHITECTURE.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md", "GLOSSARY.md", "BAUWEISE.md")
 SPEC_FOLDER = "specs"
-MODULES = {"Core", "Design", "Shell", "Storage", "Hub", "Assistant", "Mail", "Calculation", "Chrome", "Stash", "Catalog", "Project", "Today", "Survey"}
+MODULES = {"Core", "Design", "Shell", "Storage", "Hub", "Assistant", "Mail", "Calculation", "Chrome", "Stash", "Catalog", "Project", "Draws", "Today", "Survey"}
 INTEGRATIONS = {"Airtable", "ClickUp", "Sevdesk", "Clockodo", "Shipping", "Google", "Microsoft"}
 FOLDERS = {"Model", "Logic", "Port", "Adapter", "State", "Store", "Tool"}
 FORBIDDEN = {"Manager", "Helper", "Helpers", "Util", "Utils", "Utility", "Utilities", "Service", "Services", "Handler",

@@ -18,6 +18,12 @@ extension InboxState {
         return add(inlet: inlet, Draft(to: to, subject: "", body: ""), signing: true)
     }
 
+    @discardableResult
+    public func compose(subject: String, body: String) -> UUID? {
+        guard let inlet = selectedInlet else { return nil }
+        return add(inlet: inlet, Draft(subject: subject, body: body), signing: true)
+    }
+
     static func blank(_ draft: Draft) -> Bool {
         (draft.to ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && draft.subject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

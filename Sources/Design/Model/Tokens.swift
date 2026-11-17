@@ -143,6 +143,29 @@ public enum Tokens {
         public static let reorderStickiness = 28.0
         public static let edgeScrollBand = 56.0
         public static let edgeScrollSpeed = 1400.0
+        public static let dotGridStep = 16.0
+        public static let segmentHeight = 260.0
+        public static let segmentTopHeight = 10.0
+        public static let segmentPlinthHeight = 14.0
+        public static let segmentPlinthInset = 6.0
+        public static let segmentHandleWidth = 2.0
+        public static let segmentHandleHeight = 36.0
+        public static let segmentHandleTop = 14.0
+        public static let segmentHandleSide = 10.0
+        public static let segmentSinkHeight = 10.0
+        public static let segmentSinkTop = 8.0
+        public static let segmentApplianceBand = 22.0
+        public static let segmentDrawerHandleHeight = 2.0
+        public static let segmentDrawerHandleTop = 10.0
+        public static let segmentStroke = 1.5
+        public static let elevationMinWidth = 260.0
+        public static let elevationMaxWidth = 760.0
+        public static let segmentFieldWidth = 460.0
+        public static let inspectorRowHeight = 32.0
+        public static let inspectorLabelWidth = 96.0
+        public static let priceBandHeight = 8.0
+        public static let layerDot = 8.0
+        public static let variantHeight = 44.0
     }
     public enum Spacing {
         public static let step2 = 2.0
@@ -310,6 +333,8 @@ public enum Tokens {
         public static let hoverDim = 0.88
         public static let overviewOther = 0.55
         public static let dragGhost = 0.3
+        public static let layerHidden = 0.45
+        public static let canvasHidden = 0.12
     }
     public enum Confirm {
         public static let eraseEdge = 0.2
@@ -361,6 +386,9 @@ public enum Tokens {
         public static let fieldValueMax = 0.6
         public static let dragTether = 0.3
         public static let tempoBrisk = 0.75
+        public static let segmentSinkWidth = 0.6
+        public static let segmentDrawerHandle = 0.36
+        public static let elevationScale = 0.2
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)

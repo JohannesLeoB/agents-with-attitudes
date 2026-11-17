@@ -28,6 +28,7 @@ let package = Package(
         .library(name: "Chrome", targets: ["Chrome"]),
         .library(name: "Stash", targets: ["Stash"]),
         .library(name: "Project", targets: ["Project"]),
+        .library(name: "Draws", targets: ["Draws"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift", exact: "6.29.3"),
@@ -124,6 +125,12 @@ let package = Package(
             name: "Project",
             dependencies: ["Core", "Hub"],
             path: "Sources/Project",
+            swiftSettings: strict
+        ),
+        .target(
+            name: "Draws",
+            dependencies: ["Core", "Project"],
+            path: "Sources/Draws",
             swiftSettings: strict
         ),
         .testTarget(name: "CoreTests", dependencies: ["Core"], path: "Tests/CoreTests", swiftSettings: strict),

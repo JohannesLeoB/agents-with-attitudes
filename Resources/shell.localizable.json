@@ -393,6 +393,22 @@
    "de": "Detail",
    "en": "Detail"
   },
+  "app.draws": {
+   "de": "Draws",
+   "en": "Draws"
+  },
+  "app.draws.lane.leading": {
+   "de": "Editoren",
+   "en": "Editors"
+  },
+  "app.draws.lane.center": {
+   "de": "Leinwand",
+   "en": "Canvas"
+  },
+  "app.draws.lane.trailing": {
+   "de": "Ebenen",
+   "en": "Layers"
+  },
   "stash.area.fromKassette": {
    "de": "Neuer Bereich aus Kassette …",
    "en": "New area from cassette …"

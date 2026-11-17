@@ -74,6 +74,8 @@ targets:
         product: Stash
       - package: ALFA
         product: Project
+      - package: ALFA
+        product: Draws
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johannesleoberger.alfaos

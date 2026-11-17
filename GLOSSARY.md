@@ -32,7 +32,11 @@ stale-refs:
     changed_at: "2026-11-17T02:01:07"
     sections_changed: []
     summary: externally modified
+  - source: .claude/worktrees/wf_eb822c8d-266-1/specs/alfa_draws.md
+    changed_at: "2026-11-17T05:21:45"
+    sections_changed: [Offen, Stand]
 ---
+
 
 
 
@@ -70,7 +74,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY-Lager | „DIY Stash“ | `Sources/Stash`, `App/Stash` (soll `Dataset`) | im Bau |
 | alfa_assists | Assistent in der App | „Assistent“ | `Sources/Assistant` | läuft |
 | alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Calculation` | läuft |
-| alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: Aufmaß, Konfigurator, Moodboard, Plan, Atelier und weitere Editoren, Planvergleich, Rendering über eine Bild-KI | – | – | Idee · [Spec](specs/alfa_draws.md) |
+| alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: Aufmaß, Konfigurator, Moodboard, Plan, Atelier und weitere Editoren, Planvergleich, Rendering über eine Bild-KI | „Draws“ | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Edition` | im Bau · [Spec](specs/alfa_draws.md) |
 | alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist ein Bündel; Stecker tragen bei, was zu ihm gehört | „Projekte“ | `Sources/Project`, `App/Projects`; `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` | im Bau · [Spec](specs/alfa_works.md) |
 | alfa_data | Lieferantenkataloge und Artikeldaten | – | – | Idee |
 | alfa_sells | Shop, Showroom, eigene Produkte | – | – | Idee |
@@ -158,7 +162,10 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Aufmaß | Foto wird zum Aufmaß | – | `survey` | Idee |
 | Skizze, Atelier | Zeichnen auf dem Foto | – | `sketch` | Idee |
 | Moodboard | Seiten aus Bild, Material, Text | – | `board` | Idee |
-| Konfigurator | Möbel aus Zonen und Fächern | – | `configurator` | Idee |
+| Konfigurator | Möbel aus Zonen und Fächern | „Konfigurator“ | `EditorKind.configurator`, `ConfiguratorCanvas` | im Bau |
+| Fassung | ein Stand eines Entwurfs im Projekt: Buchstabe, Stufe, Segmente, Variante; liegt als Datei im Projektordner unter `entwuerfe/`, ohne Projekt nur für die Sitzung | „Entwurf A“, „Fassungen“ (Stapel unten links) | `Edition`, `EditionEngine`, Dateien `entwuerfe/<Buchstabe>.json` über `FolderBundlePort.read`/`write` | im Bau |
+| Segment-Kurzschrift | Segmente einer Zeile als Text: Breite in mm plus Typkürzel t Tür, sp Spüle, gs Geschirrspüler, s Auszüge; ohne Kürzel glatt; eine nachgestellte Zahl mit s wie „3s“ gibt dem Segment davor drei Auszüge | „Segmente“, etwa „600t 600sp 600gs 800 3s“ | `SegmentParser`, `Segment`, `SegmentKind`; Bauteil `SegmentTile` | im Bau |
+| Stufe | Stand einer Fassung: Vorplanung, Vorabzug, Final; als Chip an Fassung und Leinwand | „Stufe“ | `Stage`; Bauteil `StageChip` | im Bau |
 | Draws, Blätter | Ansichten auf Blätter setzen | – | `sheets`, DrawingDude | Idee |
 | Planvergleich | zwei Stände übereinander | – | `compare` | Idee |
 | ELT | Elektroplanung als Fach | – | `disciplines/electrical` | Idee |

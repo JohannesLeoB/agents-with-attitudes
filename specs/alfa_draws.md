@@ -34,7 +34,13 @@ Anschauungsmaterial, keine Vorgabe. Was gilt, entscheidet sich hier und heute.
 - CI: `mykilOS/Briefpapier/CI FONT LOGO` (Fonts, Logo).
 - Die laufende App Alpha: Aufmaß, Konfigurator, Moodboard, Plan, Atelier (Funktionsliste im Eingang von alfa_earth unter `mykilos/`).
 
+## Stand
+
+Erste Scheibe: Hülle und Konfigurator. Der Bereich „Draws“ im Blobmenü hat drei Bahnen. Links das Projekt (aus den aktiven Projekten des Bereichs Projekte, nur gelesen), die sieben Editorzeilen und unten die Fassungen als Stapel mit Stufen-Chip, neue Fassung, klonen. Mitte Leinwand mit Punktraster, Werkzeugleiste, Unterlage, Zoom, Brotkrume und Stufe; nur der Konfigurator ist lebendig: Feld „Segmente“ in Kurzschrift, Küchenzeile aus klickbaren Segmenten, Maßleiste, Summe. Rechts Ebenen mit Auge, Inspektor des gewählten Segments mit Sicherheitspunkten, Varianten, Preisband (Platzhalter bis es eine Preisquelle gibt), Stufe, Hinweis auf geändertes Aufmaß (erst, wenn ein Aufmaß das meldet), Tischler-Anfrage als Mail-Entwurf (Text aus den Segmenten, offen im Bereich Mail). Fassungen eines Projekts liegen als `entwuerfe/<Buchstabe>.json` neben `projekt.json`; ohne Projekt leben sie nur für die Sitzung.
+
 ## Offen
 
 - Welche Editoren aus Alpha mitkommen, wählt der Bauherr aus der Funktionsliste.
+- Preisquelle für das Preisband und die Varianten; Zonen und Material im Konfigurator; 3D-Ansicht.
+- Aufmaß meldet Änderungen an Fassungen (Flag `surveyChanged`), sobald es ihn gibt.
 - Reihenfolge der Editoren im Bau.

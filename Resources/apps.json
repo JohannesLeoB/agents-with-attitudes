@@ -26,6 +26,14 @@
           }
         },
         {
+          "id": "draws",
+          "titleKey": "app.draws",
+          "lanes": {
+            "leadingKey": "app.draws.lane.leading",
+            "trailingKey": "app.draws.lane.trailing"
+          }
+        },
+        {
           "id": "stash",
           "kind": "stash",
           "titleKey": "app.stash",

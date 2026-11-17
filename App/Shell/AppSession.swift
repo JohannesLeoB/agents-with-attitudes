@@ -56,6 +56,9 @@ final class AppSession {
         panes["projects"] = ProjectsPane(projects: assembly.projects, folders: assembly.folders, form: assembly.form, desk: desk,
                                          reveal: { [desk] in desk.reveal(.trailing) },
                                          openSettings: { [weak self] in self?.openSettingsCard(SettingsSection.projectFolder.rawValue) })
+        panes["draws"] = DrawsPane(draws: assembly.draws, folders: assembly.folders, desk: desk,
+                                   mail: { [weak self] subject, body in self?.draftMail(subject: subject, body: body) ?? false },
+                                   canMail: { [weak self] in self?.inbox.selectedInlet != nil })
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         mountAreas()
         areas.changed = { [weak self] in self?.areasChanged() }

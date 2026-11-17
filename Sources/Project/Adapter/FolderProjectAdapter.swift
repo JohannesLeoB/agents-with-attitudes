@@ -139,6 +139,28 @@ public struct FolderProjectAdapter: FolderBundlePort {
         }
     }
 
+    public func entries(at path: String, in project: Project) async throws -> [ProjectNode] {
+        let url = try await folder(of: project).appendingPathComponent(path, isDirectory: true)
+        guard Self.isFolder(url) else { return [] }
+        return try Self.entries(of: url, path: path)
+    }
+
+    public func read(_ path: String, in project: Project) async throws -> Data? {
+        let read = Self.content(of: try await folder(of: project).appendingPathComponent(path))
+        guard read.status != .unreadable else { throw ProjectFailure.factsUnreadable }
+        return read.data
+    }
+
+    public func write(_ data: Data, to path: String, in project: Project) async throws {
+        let url = try await folder(of: project).appendingPathComponent(path)
+        do {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: url, options: .atomic)
+        } catch {
+            throw ProjectFailure.unwritable
+        }
+    }
+
     private var leadsURL: URL? {
         scheme.leadName.map { root.appendingPathComponent($0, isDirectory: true) }
     }

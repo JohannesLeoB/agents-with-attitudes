@@ -131,6 +131,8 @@ public enum Icon: String, CaseIterable, Sendable {
     case numbered, link, textSize, save, expand, shrink, minus, check, docText, chevron
     case lock, envelope, doc, alert, tick, building, plug, system, contrast, key
     case tag, plus, gridS, gridL, clock
+    case survey, sketch, configurator, board, plan, compare, render, eye, eyeOff
+    case select, line, measure, symbol, text
 
     var data: String {
         switch self {
@@ -189,6 +191,20 @@ public enum Icon: String, CaseIterable, Sendable {
         case .gridS: "M2.5 2.5h3v3h-3ZM6.5 2.5h3v3h-3ZM10.5 2.5h3v3h-3ZM2.5 6.5h3v3h-3ZM6.5 6.5h3v3h-3ZM10.5 6.5h3v3h-3ZM2.5 10.5h3v3h-3ZM6.5 10.5h3v3h-3ZM10.5 10.5h3v3h-3Z"
         case .gridL: "M2.5 2.5h11v11h-11Z"
         case .clock: "M8 2.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11ZM8 5v3.2l2.2 1.3"
+        case .survey: "M2 11l9-9 3 3-9 9H2v-3ZM5 8l1.5 1.5M7 6l1.5 1.5M9 4l1.5 1.5"
+        case .sketch: "M11 2.5l2.5 2.5L5 13.5H2.5V11Z"
+        case .configurator: "M2 4h12v8H2ZM6 4v8M10 4v8"
+        case .board: "M2.5 2.5h5v5h-5ZM8.5 2.5h5v3h-5ZM8.5 6.5h5v7h-5ZM2.5 8.5h5v5h-5Z"
+        case .plan: "M3 2h10v12H3ZM3 11h10M9 11v3"
+        case .compare: "M2 3h5v10H2ZM9 3h5v10H9Z"
+        case .render: "M8 2l1.5 4.5L14 8l-4.5 1.5L8 14l-1.5-4.5L2 8l4.5-1.5Z"
+        case .eye: "M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8ZM8 6.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z"
+        case .eyeOff: "M2 2l12 12M6.5 4C7 3.8 7.5 3.5 8 3.5c4 0 6.5 4.5 6.5 4.5s-.7 1.3-2 2.5M4 5.5C2.4 6.7 1.5 8 1.5 8S4 12.5 8 12.5c1 0 2-.3 2.8-.7"
+        case .select: "M3 2l9 5-4 1.5L6.5 13Z"
+        case .line: "M3 13L13 3"
+        case .measure: "M2 8h12M2 5v6M14 5v6"
+        case .symbol: "M8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3ZM8 6v4M6 8h4"
+        case .text: "M3 3h10M8 3v10"
         }
     }
 
