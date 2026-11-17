@@ -1,0 +1,25 @@
+# Umbau
+
+alfa_os ist der Umbau von mykilOS Alpha, nicht ein Neubau. Wörter: [GLOSSARY.md](../GLOSSARY.md).
+
+## Ziel
+
+Was Alpha kann und der Bauherr behalten will, läuft in alfa_os: erwachsen, im neuen Design, in erweiterter Form. Die Ansichtsbereiche werden sauberer, die Wege ordentlicher, Überflüssiges fällt weg.
+
+## Vorgehen
+
+- **Triage:** Jede Funktion aus Alpha kommt auf die Auswahlliste; der Bauherr entscheidet, was mitkommt.
+- **Zuordnung:** Was mitkommt, bekommt seinen Bereich, etwa [alfa_draws](alfa_draws.md), alfa_stash, alfa_mails.
+- **Konzentration:** Was in Alpha an mehreren Stellen halb da ist, wird an einer Stelle ganz gebaut.
+- **Über Bord:** Was nicht mitkommt, bleibt in Alpha.
+- **Straffen und optimieren:** weniger Schritte, weniger Ballast.
+- **Gliedern:** Module, Fachbereiche und Powercores.
+
+## Material
+
+Die Funktionsliste der laufenden App und ihr Quellcode liegen im Eingang von [alfa_earth](alfa_earth.md) unter `mykilos/`.
+
+## Offen
+
+- Powercore: was es im Code ist; dann eine Zeile im Glossar.
+- Auswahl des Bauherrn aus der Funktionsliste.
