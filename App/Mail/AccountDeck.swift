@@ -19,7 +19,7 @@ struct AccountDeck: View {
 
     var body: some View {
         CardDeck(entries: others.map(entry), busy: session.mailboxSwitching, help: toggleHelp, menu: menu, pick: pick) { named in
-            DeckHead(label: appearance.text("mail.action.compose"), meta: current.map { $0.shownName(settings.display($0.id), appearance: appearance) },
+            DeckHead(glyph: .compose, label: appearance.text("mail.action.compose"), meta: current.map { $0.shownName(settings.display($0.id), appearance: appearance) },
                      named: named, shortcut: KeyboardShortcut("n", modifiers: .command)) { inbox.compose() }
                 .disabled(current == nil)
         } glyph: { open in
@@ -28,7 +28,7 @@ struct AccountDeck: View {
     }
 
     private func entry(_ account: Inlet) -> DeckEntry {
-        DeckEntry(id: account.id, mark: account.mailboxInitials, name: account.shownName(settings.display(account.id), appearance: appearance),
+        DeckEntry(id: account.id, mark: .text(account.mailboxInitials), name: account.shownName(settings.display(account.id), appearance: appearance),
                   help: account.account, alert: inbox.hasUnread(account.id), alertHint: appearance.string("mail.row.unread"),
                   menuTitle: appearance.string("settings.account.show"))
     }
@@ -51,33 +51,6 @@ struct AccountDeck: View {
     }
 }
 
-struct AccountTitle: View {
-    @Environment(\.appearance) private var appearance
-    let account: Inlet
-    let display: MailboxDisplay
-    let choose: (MailboxDisplay) -> Void
-    @State private var anchor = AnchorBox()
-
-    var body: some View {
-        Text(verbatim: account.shownName(display, appearance: appearance))
-            .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
-            .lineLimit(1)
-            .truncationMode(.tail)
-            .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Spacing.step28), alignment: .leading)
-            .contentShape(Rectangle())
-            .help(Text(verbatim: account.account))
-            .overlay {
-                RightClickOverlay { point in
-                    MailboxMenu.show(for: account, current: display, at: point, appearance: appearance, choose: choose)
-                }
-            }
-            .background(AnchorMarker(box: anchor))
-            .accessibilityAction(named: appearance.text("settings.account.show")) {
-                anchor.showMenu(MailboxMenu.entries(for: account, current: display, appearance: appearance, choose: choose))
-            }
-    }
-}
-
 @MainActor
 enum MailboxMenu {
     static func entries(for account: Inlet, current: MailboxDisplay, appearance: Appearance,
@@ -96,12 +69,6 @@ enum MailboxMenu {
             return .row(MenuItem(id: option.rawValue, label: label, meta: meta,
                                  check: option == current ? appearance.text("mail.menu.check") : nil) { choose(option) })
         }
-    }
-
-    static func show(for account: Inlet, current: MailboxDisplay, at point: NSPoint, appearance: Appearance,
-                     choose: @escaping (MailboxDisplay) -> Void) {
-        MenuPanel.shared.show(entries: entries(for: account, current: current, appearance: appearance, choose: choose),
-                              anchor: .point(point), window: NSApp.keyWindow)
     }
 }
 

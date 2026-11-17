@@ -12,7 +12,7 @@ struct ZoneList: View {
     var body: some View {
         let zones = draws.zones
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
-            SectionMark(label: appearance.text("draws.zones"), detail: Text(verbatim: Format.number(zones.count)))
+            SectionHead(text: appearance.text("draws.zones"), detail: Text(verbatim: Format.number(zones.count)))
             ForEach(Array(zones.enumerated()), id: \.element.id) { index, zone in
                 LaneRow(path: nil, label: Text(verbatim: DrawsText.zone(zone, at: index, appearance)), selected: index == draws.selectedZone,
                         count: DrawsText.zoneMeta(zone, appearance)) {

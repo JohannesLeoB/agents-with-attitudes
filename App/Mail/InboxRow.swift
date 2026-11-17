@@ -13,45 +13,45 @@ struct InboxRow: View {
     let separated: Bool
     let wide: Bool
     let picking: Bool
-    @State private var hovering = false
     @State private var menuOpen = false
 
     private var inbox: InboxState { session.inbox }
     private var selected: Bool { item.selected && !item.picked }
     private var tone: RowTone { .of(selected) }
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)) }
-    private var fill: Color { selected ? appearance.color(\.inverse) : Color.clear }
-
-    private var ringColor: Color? {
-        if item.picked { return appearance.color(\.ink) }
-        if (hovering || menuOpen) && !selected { return appearance.color(\.lineStrong) }
-        return nil
-    }
 
     var body: some View {
-        MessageRow(fill: fill, ring: ringColor, separated: separated) {
+        RichRow(selected: selected, marked: item.picked, menuOpen: menuOpen, separated: separated) {
             mark
-        } content: {
-            head
+        } title: {
+            sender
+            if let thread = item.thread {
+                Counter(value: Format.number(thread), tone: tone.tertiary)
+                    .help(appearance.text("mail.row.thread"))
+            }
+        } meta: {
+            if item.starred {
+                Glyph.small(.flag).foregroundStyle(appearance.color(tone.secondary))
+            }
+            MessageDate(label: item.date, draft: item.draft, tone: tone.tertiary)
+        } lines: {
             subject
             preview
             chips
             confirmation
+        } actions: {
+            rowActions
         }
         .contentShape(shape)
         .simultaneousGesture(SpatialTapGesture(count: 2).onEnded { if !onMark($0.location) && NSEvent.modifierFlags.intersection([.shift, .command]).isEmpty { open(pin: true) } })
         .simultaneousGesture(SpatialTapGesture().onEnded { tap(on: $0.location) })
-        .overlay(alignment: .topTrailing) { rowActions }
         .overlay { RightClickOverlay { point in contextMenu(at: point) } }
-        .onHover { hovering = $0 }
-        .animation(appearance.ease(Tokens.Duration.hover), value: hovering)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func onMark(_ point: CGPoint) -> Bool {
-        CGRect(x: Tokens.Spacing.step8, y: Tokens.Spacing.step12, width: Tokens.Size.symbolSize, height: Tokens.Size.symbolSize)
-            .contains(point)
+        CGRect(x: Raster.rowInset, y: (Raster.row - Raster.mark) / 2, width: Raster.mark, height: Raster.mark).contains(point)
     }
 
     private func tap(on point: CGPoint) {
@@ -96,22 +96,6 @@ struct InboxRow: View {
         .accessibilityAction { inbox.pick(item.id) }
     }
 
-    private var head: some View {
-        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            sender
-            if let thread = item.thread {
-                Counter(value: Format.number(thread), tone: tone.tertiary)
-                    .help(appearance.text("mail.row.thread"))
-            }
-            Spacer(minLength: 0)
-            if item.starred {
-                Glyph.small(.flag).foregroundStyle(appearance.color(tone.secondary)).opacity(hovering ? 0 : 1)
-            }
-            MessageDate(label: item.date, draft: item.draft, tone: tone.tertiary).opacity(hovering ? 0 : 1)
-        }
-        .frame(height: CGFloat(SheetValues.rowTextLine))
-    }
-
     private var sender: some View {
         item.title(appearance)
             .designText(tone.primary, size: Tokens.TextSize.body, weight: item.unread ? .semibold : .medium)
@@ -131,7 +115,7 @@ struct InboxRow: View {
             }
         }
         .lineLimit(1)
-        .frame(height: CGFloat(SheetValues.rowTextLine), alignment: .leading)
+        .frame(height: Raster.line, alignment: .leading)
     }
 
     private var preview: some View {
@@ -155,7 +139,7 @@ struct InboxRow: View {
             }
         }
         .lineLimit(SheetValues.previewLines)
-        .lineHeight(SheetValues.rowTextLine, size: Tokens.TextSize.body)
+        .lineHeight(Tokens.Size.textLine, size: Tokens.TextSize.body)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -196,27 +180,23 @@ struct InboxRow: View {
     @ViewBuilder
     private var queuedActions: some View {
         if let state = item.outbox, state.plannedAt != nil {
-            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+            RowActions {
                 if state.missed {
-                    rowAction("mail.later.sendNow", glyph: .send) {
+                    RowAction(help: appearance.string("mail.later.sendNow"), glyph: .send) {
                         Task { await inbox.sendPlannedNow(item.id) }
                     }
                 }
-                rowAction("mail.later.edit", glyph: .compose) {
+                RowAction(help: appearance.string("mail.later.edit"), glyph: .compose) {
                     Task { await inbox.editPlanned(item.id) }
                 }
-                rowAction("mail.later.unschedule", glyph: .close) {
+                RowAction(help: appearance.string("mail.later.unschedule"), glyph: .close) {
                     Task { await inbox.unplan(item.id) }
                 }
             }
-            .padding(.leading, CGFloat(Tokens.Spacing.step8))
-            .background(selected ? appearance.color(\.inverse) : appearance.color(\.lane))
-            .padding(.top, CGFloat(Tokens.Spacing.step12))
-            .padding(.trailing, CGFloat(Tokens.Spacing.step8))
         } else if let state = item.outbox, state.offersRowActions {
-            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+            RowActions {
                 if case .failed = state {
-                    rowAction("mail.draft.failed.act", glyph: .send) {
+                    RowAction(help: appearance.string("mail.draft.failed.act"), glyph: .send) {
                         Task { await inbox.resendQueued(item.id) }
                     }
                 }
@@ -225,27 +205,23 @@ struct InboxRow: View {
                     Glyph(.trash)
                 }
             }
-            .padding(.leading, CGFloat(Tokens.Spacing.step8))
-            .background(selected ? appearance.color(\.inverse) : appearance.color(\.lane))
-            .padding(.top, CGFloat(Tokens.Spacing.step12))
-            .padding(.trailing, CGFloat(Tokens.Spacing.step8))
         }
     }
 
     @ViewBuilder
     private var rowActions: some View {
-        if hovering && !picking && item.outbox != nil {
+        if !picking && item.outbox != nil {
             queuedActions
-        } else if hovering && !picking && !item.draft {
-            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-                rowAction(item.starred ? "mail.action.unstar" : "mail.action.star", glyph: .flag) {
+        } else if !picking && !item.draft {
+            RowActions {
+                RowAction(help: appearance.string(item.starred ? "mail.action.unstar" : "mail.action.star"), glyph: .flag) {
                     session.perform(item.starred ? .unstar : .star, message: item.id)
                 }
-                rowAction(item.unread ? "mail.action.markRead" : "mail.action.markUnread", glyph: .envelope) {
+                RowAction(help: appearance.string(item.unread ? "mail.action.markRead" : "mail.action.markUnread"), glyph: .envelope) {
                     session.perform(item.unread ? .markRead : .markUnread, message: item.id)
                 }
                 if inbox.offersArchive {
-                    rowAction("mail.action.archive", glyph: .archive) {
+                    RowAction(help: appearance.string("mail.action.archive"), glyph: .archive) {
                         session.perform(.archive, message: item.id)
                     }
                 }
@@ -255,21 +231,12 @@ struct InboxRow: View {
                         Glyph(.trash)
                     }
                 } else if !inbox.inTrash(item.id) {
-                    rowAction("mail.action.trash", glyph: .trash) {
+                    RowAction(help: appearance.string("mail.action.trash"), glyph: .trash) {
                         session.perform(.trash, message: item.id)
                     }
                 }
             }
-            .padding(.leading, CGFloat(Tokens.Spacing.step8))
-            .background(selected ? appearance.color(\.inverse) : appearance.color(\.lane))
-            .padding(.top, CGFloat(Tokens.Spacing.step12))
-            .padding(.trailing, CGFloat(Tokens.Spacing.step8))
         }
-    }
-
-    private func rowAction(_ key: String, glyph: Icon, action: @escaping () -> Void) -> some View {
-        SymbolButton(help: appearance.string(key), glyph: glyph, tone: tone.secondary, hoverTone: selected ? \.onInverse : \.ink, plate: selected ? \.inverse : \.lane,
-                     ringTone: selected ? \.onInverseLine : \.lineStrong, hover: .tint, action: action)
     }
 
     private func contextMenu(at point: NSPoint) {

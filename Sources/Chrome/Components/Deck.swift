@@ -2,9 +2,9 @@ import Design
 import SwiftUI
 
 public enum Deck {
-    public static var row: CGFloat { CGFloat(Tokens.Spacing.step44) }
+    public static var row: CGFloat { Raster.head }
 
-    public static var inset: CGFloat { CGFloat(Tokens.Radius.card - Tokens.Size.symbolSize / 2) }
+    public static var inset: CGFloat { Raster.markEdge }
 
     public static var toggleRoom: CGFloat { CGFloat(Tokens.Spacing.step28 + Tokens.Spacing.step20) }
 

@@ -5,6 +5,7 @@ import SwiftUI
 
 public struct DeckHead<Trailing: View>: View {
     @Environment(\.appearance) private var appearance
+    let glyph: Icon
     let label: Text
     let meta: String?
     let named: Bool
@@ -16,8 +17,9 @@ public struct DeckHead<Trailing: View>: View {
     @State private var hovering = false
     @State private var anchor = AnchorBox()
 
-    public init(label: Text, meta: String?, named: Bool, shortcut: KeyboardShortcut? = nil, menu: [MenuEntry] = [], menuTitle: String = "",
-                action: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
+    public init(glyph: Icon, label: Text, meta: String?, named: Bool, shortcut: KeyboardShortcut? = nil, menu: [MenuEntry] = [],
+                menuTitle: String = "", action: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
+        self.glyph = glyph
         self.label = label
         self.meta = meta
         self.named = named
@@ -29,15 +31,13 @@ public struct DeckHead<Trailing: View>: View {
     }
 
     public var body: some View {
-        let side = CGFloat(Tokens.Size.symbolSize)
         let ink = appearance.color(\.ink)
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             Button(action: action) {
                 DeckLine(trailing: 0) {
-                    Glyph(.compose)
-                        .frame(width: side, height: side)
+                    Mark(.icon(glyph), ink: ink)
                         .background(Circle().fill(hovering ? appearance.color(\.hover) : Color.clear))
-                        .ring(Circle(), hovering ? appearance.color(\.inkTertiary) : ink.opacity(Tokens.Opacity.ringOnMark))
+                        .ring(Circle(), hovering ? appearance.color(\.inkTertiary) : nil)
                 } label: {
                     label
                         .typeStyle(Tokens.TextStyle.bodyEmphasis)
@@ -87,8 +87,9 @@ public struct DeckHead<Trailing: View>: View {
 }
 
 extension DeckHead where Trailing == EmptyView {
-    public init(label: Text, meta: String?, named: Bool, shortcut: KeyboardShortcut? = nil, menu: [MenuEntry] = [], menuTitle: String = "",
-                action: @escaping () -> Void) {
-        self.init(label: label, meta: meta, named: named, shortcut: shortcut, menu: menu, menuTitle: menuTitle, action: action) { EmptyView() }
+    public init(glyph: Icon, label: Text, meta: String?, named: Bool, shortcut: KeyboardShortcut? = nil, menu: [MenuEntry] = [],
+                menuTitle: String = "", action: @escaping () -> Void) {
+        self.init(glyph: glyph, label: label, meta: meta, named: named, shortcut: shortcut, menu: menu, menuTitle: menuTitle,
+                  action: action) { EmptyView() }
     }
 }

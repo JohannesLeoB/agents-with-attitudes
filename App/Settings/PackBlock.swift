@@ -15,7 +15,7 @@ struct PackBlock: View {
             BlockNote(text: appearance.text("settings.packs.none"))
         } else {
             ForEach(packs) { pack in
-                SettingsRow(label: Text(verbatim: pack.title), sub: Text(verbatim: line(pack))) {
+                FieldRow(label: Text(verbatim: pack.title), sub: Text(verbatim: line(pack))) {
                     TextButton(label: appearance.text("settings.finder"), kind: .neutral) {
                         NSWorkspace.shared.activateFileViewerSelecting([pack.folder])
                     }

@@ -55,7 +55,6 @@ public enum SheetValues {
     public static let halfTurn = 180.0
     public static let quarterTurn = 90.0
     public static let orbCount = 3
-    public static let rowTextLine = 20.0
     public static let previewLines = 2
     public static let attachmentChipNameLimit = 26
     public static let attachmentNameLimit = 34

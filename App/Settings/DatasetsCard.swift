@@ -26,7 +26,7 @@ struct DatasetsCard: View {
                     } else {
                         VStack(spacing: 0) {
                             CardHero(title: areas.title(id) ?? "", sub: appearance.text("stash.area.broken"), mark: areas.mark(id))
-                            SettingsRow(label: Text(verbatim: areas.title(id) ?? "")) {
+                            FieldRow(label: Text(verbatim: areas.title(id) ?? "")) {
                                 AreaRemovePill(areas: areas, id: id)
                             }
                         }
@@ -78,7 +78,7 @@ struct AreaSection: View {
     var body: some View {
         VStack(spacing: 0) {
             CardHero(title: title, sub: Text(verbatim: summary), mark: areas.mark(id))
-            SettingsRow(label: appearance.text("stash.area.name")) {
+            FieldRow(label: appearance.text("stash.area.name")) {
                 ValueField(text: $draft, labelKey: "stash.area.name", prompt: Text(verbatim: title)) {
                     if draft != title { areas.rename(id, to: draft) }
                     draft = title
@@ -155,7 +155,7 @@ struct DatasetLinkRows: View {
     private var pulling: Bool { shelf.status[id]?.isPulling ?? false }
 
     var body: some View {
-        SettingsRow(label: appearance.text("settings.datasets.link.cadence")) {
+        FieldRow(label: appearance.text("settings.datasets.link.cadence")) {
             ChoiceButton(label: appearance.text((CadenceChoice(link.cadence) ?? .manual).key)) {
                 DatasetLink.choices.map { option in
                     .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
@@ -172,7 +172,7 @@ struct DatasetLinkRows: View {
         .sheet(isPresented: $reviewing) {
             SyncSheet(shelf: shelf, id: id) { reviewing = false }
         }
-        SettingsRow(label: appearance.text("settings.datasets.link.autoApply"), sub: appearance.text("settings.datasets.link.autoApply.sub")) {
+        FieldRow(label: appearance.text("settings.datasets.link.autoApply"), sub: appearance.text("settings.datasets.link.autoApply.sub")) {
             ToggleSwitch(isOn: Binding(get: { link.autoApply }, set: { shelf.setAutoApply(id, $0) }), labelKey: "settings.datasets.link.autoApply")
         }
     }

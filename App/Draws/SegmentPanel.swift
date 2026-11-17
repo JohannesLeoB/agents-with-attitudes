@@ -26,7 +26,7 @@ struct SegmentPanel: View {
         let title = draws.selected != nil
             ? appearance.format("draws.inspector.segment", String(draws.selectedSegment + 1)) : appearance.string("draws.inspector.none")
         VStack(alignment: .leading, spacing: 0) {
-            SectionMark(label: appearance.text("draws.inspector"), detail: Text(verbatim: title))
+            SectionHead(text: appearance.text("draws.inspector"), detail: Text(verbatim: title))
             VStack(spacing: 0) {
                 ForEach(fields) { InspectorRow(field: $0) }
             }
@@ -56,7 +56,7 @@ struct SegmentPanel: View {
     @ViewBuilder
     private func widths(_ segment: Segment) -> some View {
         if !draws.setup.widths.isEmpty {
-            SectionMark(label: appearance.text("draws.widths"))
+            SectionHead(text: appearance.text("draws.widths"))
             ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step6)) {
                 ForEach(draws.setup.widths, id: \.self) { width in
                     TextButton(label: Text(verbatim: Format.number(width)), kind: .quiet, size: .compact,
@@ -72,7 +72,7 @@ struct SegmentPanel: View {
     private var compartments: some View {
         let fits = draws.compartments
         return VStack(alignment: .leading, spacing: 0) {
-            SectionMark(label: appearance.text("draws.fits"), detail: fits.isEmpty ? nil : Text(verbatim: Format.number(fits.count)))
+            SectionHead(text: appearance.text("draws.fits"), detail: fits.isEmpty ? nil : Text(verbatim: Format.number(fits.count)))
             ForEach(Array(fits.enumerated()), id: \.offset) { position, fit in
                 HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
                     Text(verbatim: DrawsText.fit(fit, appearance))
