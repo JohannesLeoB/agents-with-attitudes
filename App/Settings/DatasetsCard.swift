@@ -93,9 +93,7 @@ struct AreaSection: View {
             }
             HStack {
                 Spacer(minLength: 0)
-                if !AirtablePickSheet.ports(shelf).isEmpty {
-                    TextButton(label: appearance.text("settings.datasets.fromAirtable"), kind: .neutral) { airtable = true }
-                }
+                TextButton(label: appearance.text("settings.datasets.fromAirtable"), kind: .neutral) { airtable = true }
                 TextButton(label: appearance.text("settings.datasets.fromSource"), kind: .neutral) { sourceURLs = SourceSetupView.pick() }
                 TextButton(label: appearance.text("settings.datasets.add"), kind: .neutral) { shelf.create() }
             }
@@ -103,7 +101,10 @@ struct AreaSection: View {
                 SourceSetupView(shelf: shelf, urls: sourceURLs ?? []) { sourceURLs = nil }
             }
             .sheet(isPresented: $airtable) {
-                AirtablePickSheet(shelf: shelf, ports: AirtablePickSheet.ports(shelf)) { airtable = false }
+                AirtablePickSheet(shelf: shelf, ports: AirtablePickSheet.ports(shelf), openConnections: {
+                    airtable = false
+                    state.select(.connections, showing: AirtableDatasetAdapter.kind)
+                }) { airtable = false }
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
             .padding(.vertical, CGFloat(Tokens.Spacing.step12))

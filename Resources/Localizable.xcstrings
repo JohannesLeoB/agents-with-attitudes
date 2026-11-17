@@ -31985,6 +31985,70 @@
         }
       }
     },
+    "stash.airtable.noBase.text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Zugriffsschlüssel sieht keine Basis. Basis-ID oben eintragen oder unter Verbindungen › Airtable hinterlegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The access key sees no base. Enter the base ID above or set it under Connections › Airtable."
+          }
+        }
+      }
+    },
+    "stash.airtable.noBase.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Basis gefunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No base found"
+          }
+        }
+      }
+    },
+    "stash.airtable.noConnection.text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter Verbindungen › Airtable Zugriffsschlüssel und Basis eintragen. Danach geht es hier weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the access key and base under Connections › Airtable. Then continue here."
+          }
+        }
+      }
+    },
+    "stash.airtable.noConnection.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Verbindung zu Airtable"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection to Airtable"
+          }
+        }
+      }
+    },
     "stash.airtable.readOnly" : {
       "localizations" : {
         "de" : {
@@ -32125,6 +32189,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New dataset from Airtable"
+          }
+        }
+      }
+    },
+    "stash.airtable.toConnections" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu den Verbindungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Connections"
           }
         }
       }
@@ -32589,6 +32669,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The source’s reply couldn’t be read: {1}"
+          }
+        }
+      }
+    },
+    "stash.source.loading" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lese aus der Quelle …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading from the source …"
+          }
+        }
+      }
+    },
+    "stash.source.loading.files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lade {1} Anhänge …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading {1} attachments …"
+          }
+        }
+      }
+    },
+    "stash.source.loading.rows" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lese aus der Quelle … {1} Zeilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading from the source … {1} rows"
+          }
+        }
+      }
+    },
+    "stash.source.title.named" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Datensatz aus {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New dataset from {1}"
           }
         }
       }

@@ -6,19 +6,19 @@ import Stash
 
 struct AirtableDatasetAdapter: DatasetSourcePort {
     static let kind = "airtable"
-    static let name = "Airtable"
+    static let nameKey = "settings.service.airtable.name"
     static let baseSlot = "base"
     static let attachmentType = "multipleAttachments"
     static let fieldHints: [String: SourceRole] = ["barcode": .barcode, "url": .link]
 
     let inlet: String
-    let title: String
+    let titleKey: String
     private let client: TableClient
     private let keychain: any KeychainPort
 
     init(inlet: Inlet, keychain: any KeychainPort, http: any Assistant.HttpPort) {
         self.inlet = inlet.id
-        title = inlet.title.isEmpty ? Self.name : inlet.title
+        titleKey = inlet.title.isEmpty ? Self.nameKey : inlet.title
         client = TableClient(credentials: Airtable.CredentialsStore(keychain: keychain, inlet: inlet.id), http: http)
         self.keychain = keychain
     }

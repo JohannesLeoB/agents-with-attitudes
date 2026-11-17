@@ -513,6 +513,26 @@
    "de": "alfa_os liest nur. In Airtable wird nichts geändert.",
    "en": "alfa_os only reads. Nothing is changed in Airtable."
   },
+  "stash.airtable.noConnection.title": {
+   "de": "Keine Verbindung zu Airtable",
+   "en": "No connection to Airtable"
+  },
+  "stash.airtable.noConnection.text": {
+   "de": "Unter Verbindungen › Airtable Zugriffsschlüssel und Basis eintragen. Danach geht es hier weiter.",
+   "en": "Enter the access key and base under Connections › Airtable. Then continue here."
+  },
+  "stash.airtable.noBase.title": {
+   "de": "Keine Basis gefunden",
+   "en": "No base found"
+  },
+  "stash.airtable.noBase.text": {
+   "de": "Der Zugriffsschlüssel sieht keine Basis. Basis-ID oben eintragen oder unter Verbindungen › Airtable hinterlegen.",
+   "en": "The access key sees no base. Enter the base ID above or set it under Connections › Airtable."
+  },
+  "stash.airtable.toConnections": {
+   "de": "Zu den Verbindungen",
+   "en": "Go to Connections"
+  },
   "stash.airtable.next": {
    "de": "Weiter",
    "en": "Continue"
@@ -552,6 +572,22 @@
   "stash.source.failure.unapplied": {
    "de": "Abgleich fehlgeschlagen. Nichts wurde verändert.",
    "en": "Sync failed. Nothing was changed."
+  },
+  "stash.source.title.named": {
+   "de": "Neuer Datensatz aus {1}",
+   "en": "New dataset from {1}"
+  },
+  "stash.source.loading": {
+   "de": "Lese aus der Quelle …",
+   "en": "Reading from the source …"
+  },
+  "stash.source.loading.rows": {
+   "de": "Lese aus der Quelle … {1} Zeilen",
+   "en": "Reading from the source … {1} rows"
+  },
+  "stash.source.loading.files": {
+   "de": "Lade {1} Anhänge …",
+   "en": "Loading {1} attachments …"
   },
   "stash.sync.pulling": {
    "de": "Gleiche ab …",

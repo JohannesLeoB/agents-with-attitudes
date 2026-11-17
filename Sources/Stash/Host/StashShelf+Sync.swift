@@ -196,8 +196,9 @@ extension StashShelf {
         sourcePorts?().first { $0.kind == link.kind && $0.inlet == link.inlet }
     }
 
-    nonisolated public static func load(_ port: any DatasetSourcePort, link: DatasetLink, scratch: URL) async throws -> SourceInventory {
-        let pulled = try await port.pull(link, since: nil) { _ in }
+    nonisolated public static func load(_ port: any DatasetSourcePort, link: DatasetLink, scratch: URL,
+                                        progress: @escaping @Sendable (SourceLoading) -> Void) async throws -> SourceInventory {
+        let pulled = try await port.pull(link, since: nil) { progress(.rows($0)) }
         let wanted = Set(pulled.table.hints.filter { $0.value == .image || $0.value == .datasheet }.map(\.key))
         var names = Set<String>()
         for row in pulled.table.rows {
@@ -205,6 +206,7 @@ extension StashShelf {
         }
         let files = names.sorted().compactMap { pulled.files[$0] }
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
+        if !files.isEmpty { progress(.files(files.count)) }
         let fetched = files.isEmpty ? SourceFetch() : try await port.fetch(files, into: scratch)
         let images = files.filter(\.isImage).compactMap { fetched.files[$0.name] }
         let documents = files.filter { !$0.isImage }.compactMap { fetched.files[$0.name] }

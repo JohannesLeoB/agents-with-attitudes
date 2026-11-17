@@ -9,7 +9,7 @@ public struct SourceSetupView: View {
 
     private enum Origin {
         case files([URL])
-        case reader(@Sendable (URL) async throws -> SourceInventory)
+        case reader(@Sendable (URL, @escaping @Sendable (SourceLoading) -> Void) async throws -> SourceInventory)
     }
 
     @Environment(\.appearance) private var appearance
@@ -23,12 +23,13 @@ public struct SourceSetupView: View {
     @State private var mapping: SourceMapping?
     @State private var name = ""
     @State private var problem: String?
+    @State private var loading: SourceLoading?
     @State private var attempt = 0
     @State private var retry = false
 
     public init(title: String, load: @escaping @Sendable () async throws -> SourceInventory,
                 commit: @escaping Commit, close: @escaping () -> Void) {
-        self.init(title: title, origin: .reader { _ in try await load() }, commit: commit, close: close)
+        self.init(title: title, origin: .reader { _, _ in try await load() }, commit: commit, close: close)
     }
 
     public init(title: String, urls: [URL], commit: @escaping Commit, close: @escaping () -> Void) {
@@ -40,8 +41,10 @@ public struct SourceSetupView: View {
                   commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3) }, close: close)
     }
 
-    public init(shelf: StashShelf, port: any DatasetSourcePort, link: DatasetLink, close: @escaping () -> Void) {
-        self.init(title: "Neuer Datensatz aus \(port.title)", origin: .reader { scratch in try await StashShelf.load(port, link: link, scratch: scratch) },
+    public init(title: String, shelf: StashShelf, port: any DatasetSourcePort, link: DatasetLink, close: @escaping () -> Void) {
+        self.init(title: title, origin: .reader { scratch, progress in
+                      try await StashShelf.load(port, link: link, scratch: scratch, progress: progress)
+                  },
                   commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3, link: link) }, close: close)
     }
 
@@ -93,7 +96,11 @@ public struct SourceSetupView: View {
                 if mapping != nil { columns }
                 preview
             } else {
-                ProgressView().frame(maxWidth: .infinity)
+                VStack(spacing: Tok.Space.step8) {
+                    ProgressView()
+                    if let reading { Text(reading).foregroundStyle(Tok.C.ink3) }
+                }
+                .frame(maxWidth: .infinity)
             }
             Spacer(minLength: 0)
             HStack {
@@ -116,6 +123,15 @@ public struct SourceSetupView: View {
         VStack(alignment: .leading, spacing: Tok.Space.step4) {
             Text(title).font(.alfa(18, weight: Tok.Weight.medium))
             Text(summary).foregroundStyle(Tok.C.ink3)
+        }
+    }
+
+    private var reading: String? {
+        guard case .reader = origin else { return nil }
+        switch loading {
+        case .rows(let count) where count > 0: return appearance.format("stash.source.loading.rows", StashText.grouped(count))
+        case .files(let count): return appearance.format("stash.source.loading.files", StashText.grouped(count))
+        default: return appearance.string("stash.source.loading")
         }
     }
 
@@ -234,17 +250,23 @@ public struct SourceSetupView: View {
     }
 
     private func load() async {
-        let reader: @Sendable (URL) async throws -> SourceInventory
+        let reader: @Sendable (URL, @escaping @Sendable (SourceLoading) -> Void) async throws -> SourceInventory
         switch origin {
         case .reader(let given): reader = given
         case .files(let urls):
-            reader = { scratch in
+            reader = { scratch, _ in
                 try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
                 return try StashShelf.readSource(urls, scratch: scratch)
             }
         }
         let scratch = scratch
-        let running = Task.detached { try await reader(scratch) }
+        loading = nil
+        let (steps, report) = AsyncStream<SourceLoading>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let running = Task.detached {
+            defer { report.finish() }
+            return try await reader(scratch) { report.yield($0) }
+        }
+        Task { for await step in steps { loading = step } }
         do {
             let read = try await withTaskCancellationHandler { try await running.value } onCancel: { running.cancel() }
             inventory = read
