@@ -82,6 +82,7 @@ struct CabinetLibrary: View {
                     drag.follow(value.location)
                 }
                 .onEnded { _ in
+                    drag.release()
                     guard drag.load == .cabinet(cabinet) else { return }
                     drag.drop(into: draws)
                 })

@@ -252,6 +252,7 @@ struct ConfiguratorCanvas: View {
                 drag.follow(value.location)
             }
             .onEnded { _ in
+                drag.release()
                 guard lifted(index) else { return }
                 drag.drop(into: draws)
                 focused = true

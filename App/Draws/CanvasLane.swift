@@ -36,6 +36,11 @@ struct CanvasLane: View {
             if !linked { draws.choose(project: nil) }
         }
         .onChange(of: undoManager.map(ObjectIdentifier.init), initial: true) { draws.undoManager = undoManager }
+        .eventMonitor(.keyDown, active: drag.phase == .floating) { sample in
+            guard sample.event.charactersIgnoringModifiers == "\u{1b}" else { return false }
+            drag.cancel()
+            return true
+        }
     }
 
     private var canvas: some View {

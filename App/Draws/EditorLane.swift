@@ -41,11 +41,6 @@ struct EditorLane: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onAppear { folders.reconnect() }
-        .eventMonitor(.keyDown, active: drag.phase == .floating) { sample in
-            guard sample.event.charactersIgnoringModifiers == "\u{1b}" else { return false }
-            drag.cancel()
-            return true
-        }
         .task(id: folders.connected) { await draws.projects.reload() }
     }
 }

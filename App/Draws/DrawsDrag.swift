@@ -54,13 +54,14 @@ final class DrawsDrag {
     @ObservationIgnored private var home: CGPoint = .zero
     @ObservationIgnored private var landing: String?
     @ObservationIgnored private var serial = 0
+    @ObservationIgnored private var held = false
 
     func lifted(_ load: DrawsLoad) -> Bool {
         phase != .idle && self.load == load
     }
 
     func lift(_ load: DrawsLoad, from frame: CGRect, pointer: CGPoint) -> Bool {
-        guard phase == .idle else { return false }
+        guard phase == .idle, !held else { return false }
         self.load = load
         self.pointer = pointer
         size = frame.size
@@ -118,7 +119,12 @@ final class DrawsDrag {
 
     func cancel() {
         guard phase == .floating else { return }
+        held = true
         returnHome()
+    }
+
+    func release() {
+        held = false
     }
 
     private func returnHome() {
