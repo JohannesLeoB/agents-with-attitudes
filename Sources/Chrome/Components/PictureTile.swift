@@ -6,7 +6,7 @@ import SwiftUI
 public struct PictureTile: View {
     @Environment(\.appearance) private var appearance
     let image: NSImage?
-    let glyph: Icon
+    let path: IconPath
     let title: Text
     let meta: Text?
     let badge: Text?
@@ -15,8 +15,12 @@ public struct PictureTile: View {
     @State private var hovering = false
 
     public init(image: NSImage?, glyph: Icon, title: Text, meta: Text? = nil, badge: Text? = nil, selected: Bool = false, faint: Bool = false) {
+        self.init(image: image, path: glyph.path, title: title, meta: meta, badge: badge, selected: selected, faint: faint)
+    }
+
+    public init(image: NSImage?, path: IconPath, title: Text, meta: Text? = nil, badge: Text? = nil, selected: Bool = false, faint: Bool = false) {
         self.image = image
-        self.glyph = glyph
+        self.path = path
         self.title = title
         self.meta = meta
         self.badge = badge
@@ -38,7 +42,7 @@ public struct PictureTile: View {
                             .scaledToFit()
                             .clipShape(well)
                     } else {
-                        Glyph(glyph).foregroundStyle(appearance.color(\.inkTertiary))
+                        Glyph(path: path).foregroundStyle(appearance.color(\.inkTertiary))
                     }
                 }
                 .background(well.fill(appearance.color(\.lane)))

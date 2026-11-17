@@ -109,6 +109,10 @@ extension Item {
 
     public var isBelowMinimum: Bool { minQuantity > 0 && quantity < minQuantity }
 
+    public static let brokenCondition = "defekt"
+
+    public var isBroken: Bool { condition == Self.brokenCondition }
+
     public var tagList: [String] {
         tags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }

@@ -91,6 +91,9 @@ public enum Tokens {
         public static let mediaTileEstimate = 228.0
         public static let mediaTileThumbnail = 320.0
         public static let mediaPreviewHeight = 360.0
+        public static let pictureRow = 48.0
+        public static let pictureGridMinimum = 120.0
+        public static let itemRowEstimate = 60.0
         public static let stripReserveTop = 24.0
         public static let stripReserveBottom = 96.0
         public static let stackFanStep = 52.0
@@ -317,6 +320,10 @@ public enum Tokens {
     }
     public enum Count {
         public static let stackMaxCards = 6
+        public static let stockStepSmall = 1
+        public static let stockStepLarge = 10
+        public static let stockMaximum = 100000
+        public static let lineQuantityMaximum = 10000
         public static let overviewLinesSmall = 3
         public static let overviewLinesMedium = 4
         public static let overviewLinesLarge = 8

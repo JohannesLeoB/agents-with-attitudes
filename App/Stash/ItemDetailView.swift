@@ -39,12 +39,12 @@ struct ItemDetailView: View {
                 EmptyView()
             }
         }
-        .confirmationDialog("Artikel löschen?", isPresented: $confirmDelete) {
-            Button("„\(item.name)“ löschen", role: .destructive) {
+        .confirmationDialog(appearance.string("stash.item.delete.question"), isPresented: $confirmDelete) {
+            Button(appearance.format("stash.item.delete.named", item.name), role: .destructive) {
                 ItemStore.delete(item, context: context, app: app)
             }
         } message: {
-            Text("Pos \(item.position) mit Verlauf, Stückliste, Beziehungen und Anhängen wird entfernt.")
+            Text(verbatim: appearance.format("stash.item.delete.text", String(item.position)))
         }
     }
 
@@ -54,18 +54,18 @@ struct ItemDetailView: View {
             ItemEditorView(item: item, groups: DatasetShape.groups(of: allItems))
         } else {
             ScrollView {
-                VStack(alignment: .leading, spacing: Raster.listInset) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ItemPhoto(item: item)
                     facts
                     switch app.detailTab {
-                    case .master: MasterTab(item: item, allItems: allItems, isMain: app.datasetID == StashDataset.first.id)
-                    case .stock: StockTab(item: item, allItems: allItems)
+                    case .master: MasterTab(item: item)
+                    case .stock: StockTab(item: item)
                     case .media: MediaTab(item: item)
                     case .parts: PartsTab(item: item, allItems: allItems, relations: relations)
                     case .history: HistoryTab(position: item.position)
                     }
                 }
-                .padding(.horizontal, Raster.listInset)
-                .padding(.vertical, Raster.contentTop)
+                .padding(.bottom, Raster.contentTop)
             }
             .scrollEdge($scrolled)
             .id(item.position)
@@ -116,10 +116,10 @@ struct ItemDetailView: View {
     private var tabTool: HeadTool? {
         guard !app.isEditing else { return nil }
         let tab = app.detailTab
-        return HeadTool(help: appearance.format("stash.view.named", tab.title), glyph: .docText, selected: tab != .master,
-                        label: Text(verbatim: tab.title), anchor: tabAnchor) {
+        return HeadTool(help: appearance.format("stash.view.named", appearance.string(tab.key)), glyph: .docText, selected: tab != .master,
+                        label: appearance.text(tab.key), anchor: tabAnchor) {
             tabAnchor.showMenu(DetailTab.allCases.map { option in
-                .row(MenuItem(id: "tab." + option.rawValue, label: Text(verbatim: option.title),
+                .row(MenuItem(id: "tab." + option.rawValue, label: appearance.text(option.key),
                               check: app.detailTab == option ? appearance.text("stash.menu.check") : nil) { app.detailTab = option })
             })
         }
@@ -142,50 +142,54 @@ struct ItemDetailView: View {
             .row(MenuItem(id: "basket." + basket.uid.uuidString,
                           label: Text(verbatim: basket.name.isEmpty ? appearance.string("stash.item.unnamed") : basket.name)) {
                 BasketStore.add(item, to: basket, context: context)
-                app.notify("In „\(basket.name)“ gelegt")
+                app.notify(appearance.format("stash.item.basketed", basket.name))
             })
         }
     }
 
     private var facts: some View {
         HStack(alignment: .top, spacing: Raster.markGap) {
-            ItemThumbnail(item: item, size: Raster.head)
+            if item.picture == nil {
+                PictureMark(image: nil, path: item.glyph, side: Tokens.Size.pictureRow)
+            }
             VStack(alignment: .leading, spacing: Raster.listInset) {
                 let line = StashText.join([item.sku, item.container])
                 if !line.isEmpty {
                     Text(verbatim: line).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(2).textSelection(.enabled)
                 }
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
-                    Badge(text: item.status.title, style: item.status == .active ? .quiet : .inverse, symbol: item.status.symbol)
-                    VoltageBadge(volts: item.voltageV)
-                    if item.condition == "defekt" { Badge(text: "defekt", style: .signal, symbol: "exclamationmark.triangle") }
-                    if item.isBelowMinimum { Badge(text: "unter Minimum", style: .signal, symbol: "arrow.down.to.line") }
+                    StageChip(label: Text(verbatim: item.status.title), inverted: item.status != .active)
+                    if let volts = item.voltageV {
+                        StageChip(label: Text(verbatim: NumberText.format(volts) + " V"), inverted: true)
+                    }
+                    if item.isBroken {
+                        StageChip(label: appearance.text("stash.item.broken"), signal: true)
+                    }
+                    if item.isBelowMinimum {
+                        StageChip(label: appearance.text("stash.item.belowMinimum"), signal: true)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, Raster.rowInset)
+        .padding(.horizontal, Raster.markEdge)
+        .padding(.top, Raster.contentTop)
     }
 
     private func toggleEdit() {
         if app.isEditing {
             let name = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
             if name.isEmpty {
-                app.fail(StashError.invalid("Die Bezeichnung ist ein Pflichtfeld."), title: "Noch nicht fertig")
+                app.fail(StashError.invalid(appearance.string("stash.item.nameRequired")), title: appearance.string("stash.item.notDone"))
                 return
             }
             context.saveLogged()
             let twins = DuplicateEngine.matches(for: item, in: allItems)
             if !twins.isEmpty {
                 let list = twins.prefix(3).map { "#\($0.position) \($0.name)" }.joined(separator: "\n")
-                app.alert = AlertMessage(title: "Mögliche Dublette",
-                                         text: "Gleiche Bezeichnung, EAN oder Hersteller-Nr. wie:\n\(list)\n\nGespeichert ist trotzdem.")
+                app.alert = AlertMessage(title: appearance.string("stash.item.twin.title"), text: appearance.format("stash.item.twin.text", list))
             }
         }
         app.isEditing.toggle()
     }
-}
-
-extension String {
-    var capitalizedFirst: String { String(self.prefix(1)).uppercased() + String(self.dropFirst()) }
 }

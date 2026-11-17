@@ -248,7 +248,8 @@ extension PartsSheet {
     private var stageChip: Part {
         Part(name: "StageChip", group: "marks", variants: [
             variant("rest", ["label": sample.stage]) { StageChip(label: text(sample.stage)) },
-            variant("inverted", ["inverted": "true"]) { StageChip(label: text(sample.stage), inverted: true) }
+            variant("inverted", ["inverted": "true"]) { StageChip(label: text(sample.stage), inverted: true) },
+            variant("signal", ["signal": "true"]) { StageChip(label: text(sample.stage), signal: true) }
         ])
     }
 

@@ -1,20 +1,15 @@
 import Chrome
-import Core
 import Design
 import Shell
 import Stash
-import SwiftData
 import SwiftUI
 
 struct MasterTab: View {
-    @Bindable var item: Item
-    let allItems: [Item]
-    let isMain: Bool
+    @Environment(\.appearance) private var appearance
     @Environment(AppState.self) private var app
+    @Bindable var item: Item
 
     private var source: String? { app.link.map { StashText.join([$0.kindTitle, $0.tableName]) } }
-
-    private var origins: [String: ValueOrigin] { OriginEngine.origins(of: item, mapping: app.profile, source: source) }
 
     private func origin(_ role: SourceRole, in origins: [String: ValueOrigin]) -> ValueOrigin? {
         let taken = OriginEngine.takenOrigins(of: item)[role]
@@ -22,71 +17,85 @@ struct MasterTab: View {
         return app.profile?.column(for: role).flatMap { origins[$0] } ?? taken
     }
 
-    private var showsElectrical: Bool {
-        isMain ? (item.voltageV != nil || item.currentA != nil || !item.electricalParameters.isEmpty)
-            : (item.hasElectrical || DatasetShape.hasElectrical(allItems))
-    }
-
-    private var showsDimensions: Bool {
-        isMain ? (!item.dimensionsNote.isEmpty || !dimensionText.isEmpty || item.pitchMM != nil)
-            : (item.hasDimensions || item.pitchMM != nil || DatasetShape.hasDimensions(allItems))
-    }
-
     var body: some View {
-        let origins = origins
-        if showsElectrical {
-            SectionCard(title: "Elektrik", symbol: "bolt") {
-                InfoRow(label: "Spannung", value: item.voltageV.map { "\(NumberText.format($0)) V" } ?? "", origin: origin(.voltage, in: origins))
-                InfoRow(label: "Nennstrom", value: item.currentA.map { "\(NumberText.format($0)) A" } ?? "", origin: origin(.current, in: origins))
-                InfoRow(label: "Parameter", value: item.electricalParameters, origin: origin(.electrical, in: origins))
-            }
-        }
-        if showsDimensions {
-            SectionCard(title: "Maße & Bauform", symbol: "ruler") {
-                InfoRow(label: "Bauform", value: item.dimensionsNote, origin: origin(.dimensions, in: origins))
-                InfoRow(label: "Abmessungen", value: dimensionText)
-                InfoRow(label: "Rastermaß", value: item.pitchMM.map { "\(NumberText.format($0)) mm" } ?? "", origin: origin(.pitch, in: origins))
-            }
-        }
-        SectionCard(title: "Identifikation", symbol: "barcode") {
-            InfoRow(label: "Artikelnummer", value: item.sku)
-            InfoRow(label: "Kategorie", value: [item.mainCategory, item.subcategory].filter { !$0.isEmpty }.joined(separator: " › "),
-                    origin: origin(.group, in: origins))
-            InfoRow(label: "Hersteller", value: item.manufacturer, origin: origin(.maker, in: origins))
-            InfoRow(label: "Typ / Modell", value: item.modelType, origin: origin(.model, in: origins))
-            InfoRow(label: "Hersteller-Nr.", value: item.manufacturerNumber, origin: origin(.makerNumber, in: origins))
-            InfoRow(label: "EAN", value: item.ean, origin: origin(.barcode, in: origins))
-            InfoRow(label: "Zustand", value: item.condition, origin: origin(.condition, in: origins))
-            InfoRow(label: "Konfidenz", value: item.confidence, origin: origin(.confidence, in: origins))
-            InfoRow(label: "Quellfoto", value: item.photoSource, origin: origin(.photoSource, in: origins))
-        }
-        if !item.extraFields.isEmpty {
-            SectionCard(title: "Weitere Felder", symbol: "list.bullet") {
-                ForEach(item.extraFields.sorted(by: { $0.key < $1.key }), id: \.key) { InfoRow(label: $0.key, value: $0.value, origin: origins[$0.key]) }
+        let origins = OriginEngine.origins(of: item, mapping: app.profile, source: source)
+        ForEach(groups(origins)) { group in
+            SectionHead(text: appearance.text(group.key))
+                .padding(.horizontal, Raster.listInset)
+            ForEach(group.facts) { fact in
+                FieldRow(label: fact.label) {
+                    Text(verbatim: fact.value)
+                        .designText(\.inkSecondary, size: Tokens.TextSize.body)
+                        .multilineTextAlignment(.trailing)
+                        .textSelection(.enabled)
+                    if let origin = fact.origin {
+                        CertaintyDot(level: origin.locallyChanged ? .likely : .sure, label: Text(verbatim: origin.text))
+                    }
+                }
             }
         }
         if !item.tagList.isEmpty {
-            SectionCard(title: "Tags", symbol: "tag") {
-                ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) { ForEach(item.tagList, id: \.self) { Badge(text: $0) } }
+            SectionHead(text: appearance.text("stash.fact.group.tags"))
+                .padding(.horizontal, Raster.listInset)
+            ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
+                ForEach(item.tagList, id: \.self) { StageChip(label: Text(verbatim: $0)) }
             }
+            .padding(.horizontal, Raster.markEdge)
         }
+    }
+
+    private func groups(_ origins: [String: ValueOrigin]) -> [FactGroup] {
+        let unit: (Double?, String) -> String = { value, unit in value.map { NumberText.format($0) + " " + unit } ?? "" }
+        var groups = [
+            FactGroup(key: "stash.fact.group.electrical", facts: [
+                fact("stash.fact.voltage", unit(item.voltageV, "V"), origin(.voltage, in: origins)),
+                fact("stash.fact.current", unit(item.currentA, "A"), origin(.current, in: origins)),
+                fact("stash.fact.parameters", item.electricalParameters, origin(.electrical, in: origins)),
+            ]),
+            FactGroup(key: "stash.fact.group.measures", facts: [
+                fact("stash.fact.shape", item.dimensionsNote, origin(.dimensions, in: origins)),
+                fact("stash.fact.dimensions", dimensionText, nil),
+                fact("stash.fact.pitch", unit(item.pitchMM, "mm"), origin(.pitch, in: origins)),
+            ]),
+            FactGroup(key: "stash.fact.group.identity", facts: [
+                fact("stash.fact.sku", item.sku, nil),
+                fact("stash.fact.category", StashText.join([item.mainCategory, item.subcategory], separator: " \u{203A} "), origin(.group, in: origins)),
+                fact("stash.fact.maker", item.manufacturer, origin(.maker, in: origins)),
+                fact("stash.fact.model", item.modelType, origin(.model, in: origins)),
+                fact("stash.fact.makerNumber", item.manufacturerNumber, origin(.makerNumber, in: origins)),
+                fact("stash.fact.barcode", item.ean, origin(.barcode, in: origins)),
+                fact("stash.fact.condition", item.condition, origin(.condition, in: origins)),
+                fact("stash.fact.confidence", item.confidence, origin(.confidence, in: origins)),
+                fact("stash.fact.photoSource", item.photoSource, origin(.photoSource, in: origins)),
+            ]),
+            FactGroup(key: "stash.fact.group.extra", facts: item.extraFields.sorted { $0.key < $1.key }.map { key, value in
+                Fact(id: key, label: Text(verbatim: key), value: value, origin: origins[key])
+            }),
+        ]
         if let stamp = OriginEngine.decode(item.originJSON) {
-            SectionCard(title: "Herkunft", symbol: "arrow.down.circle") {
-                InfoRow(label: "Quelle", value: source ?? OriginEngine.title(stamp.src))
-                InfoRow(label: "Datensatz-ID", value: stamp.rec ?? "")
-                InfoRow(label: "Letzter Abgleich", value: OriginEngine.date(stamp.at).map(SyncStatus.clock) ?? "")
-                InfoRow(label: "Lokal geändert", value: changedText(origins))
-            }
+            groups.append(FactGroup(key: "stash.fact.group.origin", facts: [
+                fact("stash.fact.source", source ?? OriginEngine.title(stamp.src), nil),
+                fact("stash.fact.record", stamp.rec ?? "", nil),
+                fact("stash.fact.synced", OriginEngine.date(stamp.at).map(SyncStatus.clock) ?? "", nil),
+                fact("stash.fact.changed", changedText(origins), nil),
+            ]))
         }
+        return groups.map { FactGroup(key: $0.key, facts: $0.facts.filter { !DatasetShape.blank($0.value) }) }.filter { !$0.facts.isEmpty }
+    }
+
+    private func fact(_ key: String, _ value: String, _ origin: ValueOrigin?) -> Fact {
+        Fact(id: key, label: appearance.text(key), value: value, origin: origin)
     }
 
     private func changedText(_ origins: [String: ValueOrigin]) -> String {
         let count = origins.values.filter(\.locallyChanged).count
-        return count == 0 ? "" : (count == 1 ? "1 Feld" : "\(count) Felder")
+        return count == 0 ? "" : appearance.count("stash.fact.changed.fields", count)
     }
 
     private var dimensionText: String {
-        let parts: [(String, Double?)] = [("B", item.widthMM), ("H", item.heightMM), ("T", item.depthMM), ("L", item.lengthMM)]
-        return parts.compactMap { part in part.1.map { "\(part.0) \(NumberText.format($0)) mm" } }.joined(separator: " · ")
+        let parts: [(String, Double?)] = [("stash.fact.width", item.widthMM), ("stash.fact.height", item.heightMM),
+                                          ("stash.fact.depth", item.depthMM), ("stash.fact.length", item.lengthMM)]
+        return parts.compactMap { part in part.1.map { appearance.string(part.0) + " " + NumberText.format($0) + " mm" } }
+            .joined(separator: " \u{00B7} ")
     }
 }

@@ -34,13 +34,14 @@ struct MiddleLane: View {
                                        glyph: { Glyph(.search) }, action: { EmptyView() })
                 } else {
                     switch app.viewMode {
-                    case .table: ItemTableView(items: shown)
+                    case .table: ItemList(items: shown)
                     case .tiles: ItemTilesView(items: shown, allItems: allItems)
                     case .stacks: ItemStacksView(items: shown)
                     }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .itemKeys(shown)
         }
         .readsScrollEdge($scrolled)
         .onChange(of: filter) { closeSearch() }
@@ -68,8 +69,7 @@ struct MiddleLane: View {
         app.search = ""
     }
 
-    private var sortTool: HeadTool? {
-        guard app.viewMode != .table else { return nil }
+    private var sortTool: HeadTool {
         let help = appearance.format("stash.sort.named", app.sortOption.title)
         return HeadTool(help: help, glyph: .filter, selected: app.sortOption != .position, anchor: sortAnchor) {
             sortAnchor.showMenu(sortEntries)
@@ -94,9 +94,9 @@ struct MiddleLane: View {
     }
 
     private var viewTool: HeadTool {
-        HeadTool(help: appearance.format("stash.view.named", app.viewMode.title), glyph: app.viewMode.glyph, anchor: viewAnchor) {
+        HeadTool(help: appearance.format("stash.view.named", appearance.string(app.viewMode.key)), glyph: app.viewMode.glyph, anchor: viewAnchor) {
             viewAnchor.showMenu(ViewMode.allCases.map { mode in
-                .row(MenuItem(id: "view." + mode.rawValue, label: Text(verbatim: mode.title),
+                .row(MenuItem(id: "view." + mode.rawValue, label: appearance.text(mode.key),
                               check: app.viewMode == mode ? appearance.text("stash.menu.check") : nil) { app.viewMode = mode })
             })
         }

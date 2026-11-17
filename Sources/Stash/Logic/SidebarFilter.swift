@@ -60,7 +60,7 @@ public enum SidebarFilter: Hashable {
         case .withVoltage: item.voltageV != nil
         case .uncertainQuantity: !item.isQuantityConfirmed
         case .lowConfidence: item.confidence == "niedrig"
-        case .defect: item.condition == "defekt"
+        case .defect: item.isBroken
         case .belowMinimum: item.isBelowMinimum
         case .check(let check): PackRuleEngine.holds(check.condition, for: item, image: check.image)
         }

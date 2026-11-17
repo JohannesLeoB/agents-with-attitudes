@@ -121,7 +121,7 @@ struct ItemEditorView: View {
 
             Section("Bild & Symbol") {
                 HStack {
-                    ItemThumbnail(item: item, size: 64)
+                    PictureMark(image: item.picture, path: item.glyph, side: Tokens.Size.pictureRow)
                     VStack(alignment: .leading) {
                         Button("Bild wählen …") { chooseImage() }
                         Button("Bild entfernen") { item.imageFile = "" }

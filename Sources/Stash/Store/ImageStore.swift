@@ -32,6 +32,11 @@ public enum ImageStore {
         return String(format: "pos_%03d_foto.%@", position, safe)
     }
 
+    public static func uniqueName(position: Int, tag: String, from url: URL) -> String {
+        let ext = url.pathExtension.isEmpty ? "png" : url.pathExtension.lowercased()
+        return "pos_\(position)_\(tag)_\(Int(Date().timeIntervalSince1970))_\(Int.random(in: 100...999)).\(ext)"
+    }
+
     public static func importImage(from url: URL, preferredName: String? = nil, into chosen: URL? = nil) throws -> String {
         let name = preferredName ?? url.lastPathComponent
         let base = chosen ?? folder

@@ -1,0 +1,57 @@
+import AppKit
+import Chrome
+import QuickLook
+import Stash
+import SwiftUI
+
+struct ItemKeys: ViewModifier {
+    let items: [Item]
+    @Environment(AppState.self) private var app
+    @State private var preview: URL?
+
+    func body(content: Content) -> some View {
+        content
+            .quickLookPreview($preview, in: items.compactMap(\.pictureURL))
+            .onChange(of: preview) { _, url in follow(url) }
+            .eventMonitor(.keyDown) { sample in key(sample) }
+    }
+
+    private func follow(_ url: URL?) {
+        guard let url, let item = items.first(where: { $0.pictureURL == url }), app.selectedPosition != item.position else { return }
+        app.select(item.position)
+    }
+
+    private func step(_ delta: Int) {
+        guard !items.isEmpty else { return }
+        let at = items.firstIndex { $0.position == app.selectedPosition }
+        let next = at.map { min(max($0 + delta, 0), items.count - 1) } ?? 0
+        app.select(items[next].position)
+    }
+
+    private func key(_ sample: EventSample) -> Bool {
+        let event = sample.event
+        guard sample.local != nil, event.modifierFlags.intersection([.command, .control, .option]).isEmpty,
+              !(event.window?.firstResponder is NSText) else { return false }
+        switch event.specialKey {
+        case .upArrow?:
+            step(-1)
+            return true
+        case .downArrow?:
+            step(1)
+            return true
+        default:
+            break
+        }
+        guard event.charactersIgnoringModifiers == MediaActions.previewKey,
+              let url = items.first(where: { $0.position == app.selectedPosition })?.pictureURL else { return false }
+        if event.isARepeat { return true }
+        preview = preview == nil ? url : nil
+        return true
+    }
+}
+
+extension View {
+    func itemKeys(_ items: [Item]) -> some View {
+        modifier(ItemKeys(items: items))
+    }
+}

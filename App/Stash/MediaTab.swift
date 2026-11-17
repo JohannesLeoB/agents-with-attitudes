@@ -1,6 +1,7 @@
 import AppKit
 import Chrome
 import Design
+import QuickLook
 import Shell
 import Stash
 import SwiftData
@@ -14,7 +15,7 @@ struct MediaTab: View {
 
     @Environment(AppState.self) private var app
     @Environment(\.modelContext) private var context
-    @State private var preview: PreviewImage?
+    @State private var preview: URL?
 
     init(item: Item) {
         self.item = item
@@ -23,33 +24,34 @@ struct MediaTab: View {
                              sort: [SortDescriptor(\.added)])
     }
 
+    private var pictures: [String] { ([item.imageFile] + item.extraImageList).filter { !$0.isEmpty } }
+
     var body: some View {
-        SectionCard(title: "Bilder", symbol: "photo") {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: Tokens.Spacing.step8)], spacing: Tokens.Spacing.step8) {
-                if !item.imageFile.isEmpty {
-                    tile(item.imageFile, isMain: true)
-                } else {
-                    ItemThumbnail(item: item, size: 84)
-                }
-                ForEach(item.extraImageList, id: \.self) { name in tile(name, isMain: false) }
+        head("stash.media.pictures")
+        VStack(alignment: .leading, spacing: Raster.listInset) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.pictureGridMinimum)), spacing: Raster.listInset, alignment: .top)],
+                      spacing: Raster.listInset) {
+                ForEach(pictures, id: \.self) { name in tile(name, isMain: name == item.imageFile) }
             }
-            HStack(spacing: Tokens.Spacing.step8) {
-                TextButton(label: Text(verbatim: "Hauptbild wählen …"), kind: .neutral) { chooseMain() }
-                TextButton(label: Text(verbatim: "Bild hinzufügen …"), kind: .neutral) { addExtra() }
+            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                TextButton(label: appearance.text("stash.media.chooseMain"), kind: .neutral) { chooseMain() }
+                TextButton(label: appearance.text("stash.media.addPicture"), kind: .neutral) { addExtra() }
                 Spacer(minLength: 0)
             }
         }
+        .padding(.horizontal, Raster.markEdge)
+        .quickLookPreview($preview, in: pictures.map { ImageStore.folder.appendingPathComponent($0) })
 
         linksSection
 
-        SectionCard(title: "Anhänge", symbol: "paperclip") {
+        head("stash.media.attachments")
+        VStack(alignment: .leading, spacing: Raster.listInset) {
             if attachments.isEmpty {
-                Text("Keine Anhänge").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary))
+                Text(verbatim: appearance.string("stash.media.attachments.empty")).designText(\.inkTertiary, size: Tokens.TextSize.body)
             }
             ForEach(attachments) { attachment in
-                HStack(spacing: Tokens.Spacing.step8) {
-                    Image(systemName: "doc.text").foregroundStyle(appearance.color(\.inkTertiary))
-                    Text(attachment.title).font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink)).lineLimit(1)
+                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                    AttachmentChip(name: attachment.title) { Glyph.small(.doc) }
                     Spacer(minLength: 0)
                     SymbolButton(help: appearance.string("stash.attachment.open"), glyph: .export, customPath: StashGlyph.path("arrow.up.forward.square")) {
                         AttachmentStore.open(attachment.filename)
@@ -57,70 +59,61 @@ struct MediaTab: View {
                     SymbolButton(help: appearance.string("stash.attachment.remove"), glyph: .minus, tone: \.signal) { remove(attachment) }
                 }
             }
-            TextButton(label: Text(verbatim: "PDF anhängen …"), kind: .neutral) { attach() }
+            TextButton(label: appearance.text("stash.media.attach"), kind: .neutral) { attach() }
         }
-        .sheet(item: $preview) { shown in
-            ImagePreviewSheet(name: shown.name)
-        }
+        .padding(.horizontal, Raster.markEdge)
+    }
+
+    private func head(_ key: String) -> some View {
+        SectionHead(text: appearance.text(key))
+            .padding(.horizontal, Raster.listInset)
     }
 
     @ViewBuilder
     private var linksSection: some View {
-        let candidates: [(String, String, String)] = [
-            ("Produktseite", "safari", item.productLink),
-            ("Datenblatt", "doc.text", item.datasheetLink),
-            ("Nachbestellen / Suche", "cart", item.referenceLink)
+        let candidates: [(String, String)] = [
+            ("stash.media.link.product", item.productLink),
+            ("stash.media.link.datasheet", item.datasheetLink),
+            ("stash.media.link.reorder", item.referenceLink),
         ]
-        let valid = candidates.compactMap { entry -> (String, String, URL)? in
-            guard !entry.2.isEmpty, let url = URL(string: entry.2) else { return nil }
-            return (entry.0, entry.1, url)
+        let valid = candidates.compactMap { entry -> (String, URL)? in
+            guard !DatasetShape.blank(entry.1), let url = URL(string: entry.1) else { return nil }
+            return (entry.0, url)
         }
         if !valid.isEmpty {
-            SectionCard(title: "Links", symbol: "link") {
-                ForEach(valid, id: \.0) { entry in
-                    Link(destination: entry.2) { Label(entry.0, systemImage: entry.1).font(.face(Tokens.TextSize.body)) }
-                        .foregroundStyle(appearance.color(\.ink))
+            head("stash.media.links")
+            ForEach(valid, id: \.0) { entry in
+                FieldRow(label: appearance.text(entry.0), labelFit: .whole) {
+                    Link(destination: entry.1) {
+                        Text(verbatim: entry.1.host() ?? entry.1.absoluteString).font(.face(Tokens.TextSize.body)).lineLimit(1).truncationMode(.middle)
+                    }
                 }
             }
         }
     }
 
     private func tile(_ name: String, isMain: Bool) -> some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous).fill(appearance.color(\.lane))
-            if let image = ImageStore.image(named: name) {
-                Image(nsImage: image).resizable().scaledToFit().padding(6)
-            } else {
-                Image(systemName: "photo").foregroundStyle(appearance.color(\.mark)).frame(maxWidth: .infinity, maxHeight: .infinity)
+        PictureTile(image: ImageStore.image(named: name), glyph: .attach, title: Text(verbatim: name),
+                    badge: isMain ? appearance.text("stash.media.main") : nil)
+            .help(Text(verbatim: name))
+            .onTapGesture { preview = ImageStore.folder.appendingPathComponent(name) }
+            .accessibilityAddTraits(.isButton)
+            .contextMenu {
+                if !isMain { Button(appearance.string("stash.media.makeMain")) { promote(name) } }
+                Button(appearance.string("stash.media.removePicture"), role: .destructive) { removeImage(name, isMain: isMain) }
             }
-            if isMain {
-                Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(appearance.color(\.inkTertiary)).padding(5)
-            }
-        }
-        .frame(width: 84, height: 84)
-        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
-            .strokeBorder(appearance.color(\.line), lineWidth: Tokens.Size.hairline))
-        .contentShape(Rectangle())
-        .onTapGesture { preview = PreviewImage(name: name) }
-        .accessibilityAddTraits(.isButton)
-        .contextMenu {
-            if !isMain { Button("Als Hauptbild setzen") { promote(name) } }
-            Button("Entfernen", role: .destructive) { removeImage(name, isMain: isMain) }
-        }
     }
 
     private func pickImages(multiple: Bool) -> [URL] {
         let panel = NSOpenPanel()
-        panel.title = "Bild wählen"
+        panel.title = appearance.string("stash.media.pick")
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = multiple
         return panel.runModal() == .OK ? panel.urls : []
     }
 
     private func store(_ url: URL, tag: String) -> String? {
-        let ext = url.pathExtension.isEmpty ? "png" : url.pathExtension.lowercased()
-        let name = "pos_\(item.position)_\(tag)_\(Int(Date().timeIntervalSince1970))_\(Int.random(in: 100...999)).\(ext)"
-        return try? ImageStore.importImage(from: url, preferredName: name)
+        try? ImageStore.importImage(from: url, preferredName: ImageStore.uniqueName(position: item.position, tag: tag, from: url))
     }
 
     private func chooseMain() {
@@ -155,7 +148,7 @@ struct MediaTab: View {
 
     private func attach() {
         let panel = NSOpenPanel()
-        panel.title = "PDF anhängen"
+        panel.title = appearance.string("stash.media.attach.title")
         panel.allowedContentTypes = [.pdf]
         panel.allowsMultipleSelection = true
         guard panel.runModal() == .OK else { return }
@@ -163,7 +156,7 @@ struct MediaTab: View {
             do {
                 let stored = try AttachmentStore.add(from: url, position: item.position)
                 context.insert(Attachment(itemPosition: item.position, filename: stored, title: url.lastPathComponent))
-            } catch { app.fail(error, title: "Anhängen fehlgeschlagen") }
+            } catch { app.fail(error, title: appearance.string("stash.media.attach.failed")) }
         }
         context.saveLogged()
     }

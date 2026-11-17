@@ -92,6 +92,9 @@
     --size-mediaTileEstimate: 228px;
     --size-mediaTileThumbnail: 320px;
     --size-mediaPreviewHeight: 360px;
+    --size-pictureRow: 48px;
+    --size-pictureGridMinimum: 120px;
+    --size-itemRowEstimate: 60px;
     --size-stripReserveTop: 24px;
     --size-stripReserveBottom: 96px;
     --size-stackFanStep: 52px;
@@ -410,6 +413,10 @@
     --confirm-shakeFrequency: 160;
     --confirm-originDefault: 40;
     --count-stackMaxCards: 6;
+    --count-stockStepSmall: 1;
+    --count-stockStepLarge: 10;
+    --count-stockMaximum: 100000;
+    --count-lineQuantityMaximum: 10000;
     --count-overviewLinesSmall: 3;
     --count-overviewLinesMedium: 4;
     --count-overviewLinesLarge: 8;

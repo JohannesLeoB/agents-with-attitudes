@@ -150,7 +150,7 @@ public struct RichRow<Face: View, Title: View, Meta: View, Lines: View, Actions:
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
         HStack(alignment: .top, spacing: Raster.markGap) {
-            face.frame(height: Raster.row)
+            face.frame(minHeight: Raster.row)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: Raster.gap) {
                     title
