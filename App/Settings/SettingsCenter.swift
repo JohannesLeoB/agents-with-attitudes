@@ -11,17 +11,17 @@ import SwiftUI
 final class CenterChoice {
     private var chosen: [SettingsGroup: RowsLayout] = [:]
 
-    func layout(_ group: SettingsGroup) -> RowsLayout {
-        chosen[group] ?? Self.standard(group)
+    func layout(_ group: SettingsGroup, gait: Gait) -> RowsLayout {
+        chosen[group] ?? Self.standard(group, gait: gait)
     }
 
-    func toggle(_ group: SettingsGroup) {
-        chosen[group] = layout(group).toggled
+    func toggle(_ group: SettingsGroup, gait: Gait) {
+        chosen[group] = layout(group, gait: gait).toggled
     }
 
-    private static func standard(_ group: SettingsGroup) -> RowsLayout {
-        switch group {
-        case .connections, .areas, .stashArea: .tiles
+    private static func standard(_ group: SettingsGroup, gait: Gait) -> RowsLayout {
+        switch (group, gait) {
+        case (.connections, .playful), (.areas, .playful), (.stashArea, .playful): .tiles
         default: .rows
         }
     }
@@ -56,7 +56,7 @@ struct SettingsCenter: View {
 
     var body: some View {
         let readings = context.readings
-        let layout = context.center.layout(state.group)
+        let layout = context.center.layout(state.group, gait: state.gait)
         GeometryReader { proxy in
             VStack(spacing: 0) {
                 head(shown: RowsLayout.offered(width: Double(proxy.size.width)) || layout == .tiles, layout: layout,
@@ -75,7 +75,7 @@ struct SettingsCenter: View {
 
     private func head(shown: Bool, layout: RowsLayout, bad: Int) -> some View {
         let view = HeadTool.layout(layout, help: appearance.string(layout == .tiles ? "settings.view.rows" : "settings.view.tiles")) {
-            context.center.toggle(state.group)
+            context.center.toggle(state.group, gait: state.gait)
         }
         return LaneHead(scrolled: scrolled, lane: .center, view: shown ? view : nil,
                         fold: LaneFold(desk: context.desk, lane: .center, name: name)) {

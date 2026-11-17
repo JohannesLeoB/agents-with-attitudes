@@ -16,4 +16,4 @@ Die App bedient sich so verspielt oder nüchtern, wie es zum Menschen davor pass
 
 ## Offen
 
-- Heute ändert Nüchtern nur das Tempo beim Ziehen. Was es sonst ändert (Tabelle zuerst, Tastatur, knappe Bewegung), ist offen.
+- Was „Tastatur“ bei Nüchtern heißt.
