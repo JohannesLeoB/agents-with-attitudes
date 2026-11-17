@@ -22,8 +22,9 @@ Aus einem Raum wird ein Entwurf und aus dem Entwurf alles, was andere brauchen: 
 
 ## Material
 
-- Paket „DrawingDude“ im Drive: `Meine Ablage/AGENTS ALLSTARS/agents allstars/10_apps /alfa_os os draws creative/draws anatomy`. Maßgeblich ist darin nur `07-VORGABEN-JOHANNES-WOERTLICH.md`; alles andere ist Vorschlag (geprüft in `06-PRUEFUNG-ERFUNDEN.md`). Brauchbar: die Originale in `inputs/` (Aufmaß-Vorlage A3, DWG-Layouts A0–A3, Moodboards, Präsentation, Grundriss), das Testobjekt mit Soll-Maßketten, die Prüfberichte. Der Swift-Kern dort ist nie kompiliert.
-- Kern der Vorgaben: auto-bemaßte, maßstäbliche Maß-, Drei-Seiten- und Kundenansichten, Isometrie in Schritten, Perspektive, Renderings im Stil der CI, gezeichnet auf den Vorlageblättern nach Auswahl und Theme; CI und Vorlagen nie fest im Code, sondern als austauschbare Packs.
+Ansichtsmaterial, keine Vorgabe. Was gilt, entscheidet sich hier und heute.
+
+- Paket „DrawingDude“ im Drive: `Meine Ablage/AGENTS ALLSTARS/agents allstars/10_apps /alfa_os os draws creative/draws anatomy`, mit Originalen in `inputs/` (Aufmaß-Vorlage A3, DWG-Layouts, Moodboards, Präsentation, Grundriss).
 - Die laufende App Alpha: Aufmaß, Konfigurator, Moodboard, Plan, Atelier (Funktionsliste im Eingang von alfa_earth unter `mykilos/`).
 
 ## Offen
