@@ -8,7 +8,11 @@ public final class ProjectsState {
 
     public private(set) var projects: [Project] = []
     public var query = ""
-    public var year: Int?
+    public var category: ProjectCategory = .active
+    public var order: ProjectOrder?
+    public private(set) var creating: ProjectStart?
+    public private(set) var parentID: String?
+    public private(set) var archivedID: String?
     public private(set) var selectedID: String?
     public private(set) var contributions: [ProjectContribution] = []
     public private(set) var recent: [String: [ProjectNode]] = [:]
@@ -26,9 +30,17 @@ public final class ProjectsState {
         self.connectors = connectors
     }
 
-    public var visible: [Project] { ProjectListEngine.filter(projects, query: query, year: year) }
+    public var visible: [Project] { ProjectListEngine.filter(projects, query: query, category: category) }
 
-    public var years: [ProjectYear] { ProjectListEngine.years(projects) }
+    public var counts: [ProjectCategory: Int] { ProjectListEngine.counts(projects) }
+
+    public func groups(_ fallback: ProjectOrder) -> [ProjectGroup] {
+        ProjectListEngine.arranged(visible, order: order ?? fallback)
+    }
+
+    public func project(_ id: String) -> Project? {
+        projects.first { $0.id == id }
+    }
 
     public var selected: Project? { selectedID.flatMap { id in projects.first { $0.id == id } } }
 
@@ -61,6 +73,7 @@ public final class ProjectsState {
     }
 
     public func select(_ id: String?) {
+        creating = nil
         guard id != selectedID || id == nil else { return }
         selectedID = id
         expanded = []
@@ -69,6 +82,68 @@ public final class ProjectsState {
 
     public func dismissFailure() {
         failure = nil
+    }
+
+    public func start(_ start: ProjectStart, parent: String? = nil) {
+        failure = nil
+        parentID = parent
+        creating = start
+    }
+
+    public func endCreating() {
+        creating = nil
+        parentID = nil
+    }
+
+    @discardableResult
+    public func change(_ id: String, _ edit: (inout ProjectFacts) -> Void) async -> Bool {
+        guard let index = projects.firstIndex(where: { $0.id == id }) else { return false }
+        let before = projects[index]
+        var after = before
+        edit(&after.facts)
+        guard after.facts != before.facts else { return true }
+        guard let port = connectors().first(where: { before.connectors.contains($0.inlet) }) else {
+            failure = .noRoot
+            return false
+        }
+        projects[index] = after
+        do {
+            try await port.write(after.facts, to: before)
+            return true
+        } catch {
+            if let current = projects.firstIndex(where: { $0.id == id }) { projects[current] = before }
+            failure = error as? ProjectFailure ?? .unwritable
+            return false
+        }
+    }
+
+    public func archive(_ id: String) async {
+        guard await change(id, { $0.archived = true }) else { return }
+        archivedID = id
+    }
+
+    public func undoArchive() async {
+        guard let id = archivedID else { return }
+        archivedID = nil
+        await change(id) { $0.archived = false }
+    }
+
+    public func dismissArchive() {
+        archivedID = nil
+    }
+
+    public func promote(_ id: String) async {
+        guard let lead = project(id), let port = lead.connectors.lazy.compactMap({ self.folderPort($0) }).first else {
+            failure = .noRoot
+            return
+        }
+        do {
+            let made = try await port.promote(lead, year: Calendar.current.component(.year, from: Date()), among: projects)
+            await reload()
+            select(made.id)
+        } catch {
+            failure = error as? ProjectFailure ?? .unwritable
+        }
     }
 
     public func expandedChildren(of node: ProjectNode) -> [ProjectNode]? {
@@ -102,6 +177,7 @@ public final class ProjectsState {
         do {
             let project = try await creator.create(draft, among: projects)
             await reload()
+            category = project.lead ? .leads : .active
             select(project.id)
             return project
         } catch {

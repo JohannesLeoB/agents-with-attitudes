@@ -46,6 +46,7 @@ final class Assembly {
     let stash: StashShelf?
     let folders: FolderConnectorState
     let projects: ProjectsState
+    let form: ProjectFormState
 
     init(openBrowser: @escaping @Sendable (URL) async -> Bool) throws {
         let directory = DatabaseStore.directory()
@@ -127,6 +128,7 @@ final class Assembly {
         folders.changed = { [projects] in Task { await projects.reload() } }
         self.folders = folders
         self.projects = projects
+        form = ProjectFormState(store: ProjectFormStore(settings: settingStore, preset: Bundle.main.url(forResource: "project_form", withExtension: "json")))
         self.directory = directory
         self.database = database
         self.settingStore = settingStore

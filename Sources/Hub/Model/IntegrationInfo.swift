@@ -168,6 +168,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     case identity
     case appearance
     case companyData
+    case companyProjects
     case folders
     case templates
     case datasets
@@ -183,7 +184,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     var group: SettingsGroup {
         switch self {
         case .identity, .appearance: .me
-        case .companyData: .company
+        case .companyData, .companyProjects: .company
         case .folders, .templates: .folders
         case .datasets: .areas
         case .keyInventory, .projectFolder, .contacts: .connections

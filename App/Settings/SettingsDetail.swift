@@ -26,6 +26,7 @@ struct SettingsDetail: View {
             case .identity: IdentityCard(context: context)
             case .appearance: AppearanceCard(state: context.state)
             case .companyData: CompanyCard(state: context.state)
+            case .companyProjects: ProjectFormCard(form: context.form)
             case .folders: FoldersCard(context: context)
             case .templates: TemplatesCard(state: context.state)
             case .datasets: DatasetsCard(areas: context.areas, state: context.state)

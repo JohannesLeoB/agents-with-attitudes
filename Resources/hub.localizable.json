@@ -921,6 +921,14 @@
    "de": "Firma, Anschrift, Kontakt",
    "en": "Company, address, contact"
   },
+  "settings.section.companyProjects": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
+  "settings.section.companyProjects.detail": {
+   "de": "Ordnung und Formular für alle",
+   "en": "Order and form for everyone"
+  },
   "settings.section.contacts": {
    "de": "Kontakte",
    "en": "Contacts"

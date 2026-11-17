@@ -13,6 +13,16 @@ Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine da
 - Ordnerschema: Muster für neue Projektordner, Name `<JJJJ_NNN_Kunde_STR-Nr>`, darunter der Ordnerbaum. Eine Änderung gilt nur für neue Projekte; bestehende Ordner liest der Stecker an Jahr und Nummer am Anfang des Namens.
 - Anschlüsse: je Rolle ein Ordner, etwa Eingang, Infos, Angebote raus und rein, Fragebogen, Präsentation-PDF, CAD, Gewerke, Fotos Mängel.
 - Neues Projekt: nächste freie Nummer im Jahr, Ordner samt Baum wird angelegt.
+- Angaben: eine kleine JSON-Datei in der Wurzel des Projektordners, Name als Einstellung (anfangs `projekt.json`). Der Stecker schreibt nur seine Schlüssel und lässt fremde stehen.
+- Leads: eigener Ordner unter dem Ordner der Projekte, Name als Einstellung (anfangs `_LEADS`); ein Lead heißt nach Kunde und Projektname. „Zum Projekt machen“ verschiebt ihn mit neuer Nummer nach oben und legt den Baum an.
+
+## Angaben und Formular
+
+- Ein Projekt trägt Angaben: Phase, Art, Titel neben dem Kunden, Favorit, Lead, Archiviert, „Nachtrag zu“ und Felder des Projektformulars. Sie liegen in der Quelle, nicht in der App; jeder Stecker liest und schreibt sie für sich.
+- Phasen, Arten, was angelegt werden kann, die Ordnung der Liste und das Projektformular sind Firmenvorgabe unter Einstellungen › Firma › Projekte. Das Formular hat Abschnitte mit Feldern, die an- und ausgeschaltet werden; die Akte zeigt die angeschalteten, leere Felder gesammelt als „Leer · …“. Die Vorbelegung steht in `Resources/project_form.json`.
+- Links stehen Aktiv, Favoriten, Leads, Unvollständig (Phase, Art oder Kunde fehlen) und Archiviert. „Ordnen“ in der Mitte sortiert nach Nummer, Name, Datum oder Art und gruppiert nach Art, Phase oder Kunde; ohne eigene Wahl gilt die Vorgabe der Firma.
+- Anlegen: Projekt, Lead oder Nachtrag, in der rechten Bahn. Kunde, Projektname, Straßenkürzel; der Stecker schlägt Nummer, Ordnername und Ordnerbaum vor. Ein Lead bekommt keine Nummer; „Zum Projekt machen“ holt sie nach. Ein Nachtrag ist ein eigenes Projekt mit Verweis auf sein Projekt.
+- Kopf der Akte: Favorit, Ordner öffnen, Zum Projekt machen, Nachtrag anlegen, Archivieren mit Widerrufen, Wieder aktiv.
 
 ## Offen
 
@@ -21,4 +31,8 @@ Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine da
 - Welche weiteren Daten zum Bündel gehören und woher sie kommen; Auswahl des Bauherrn aus der Funktionsliste.
 - Was „Auf Standard zurücksetzen“ zurückholt, solange kein Standard-Schema feststeht; heute leert es den Entwurf.
 - „Zuletzt geändert“ durchläuft den ganzen Projektordner; ob das bei großen Ordnern in Google Drive trägt, zeigt der Gebrauch.
+- Werkzeuge an der Akte („Werkzeug öffnen“, etwa Aufmaß oder Moodboard) kommen, sobald es die Werkzeuge gibt.
+- Anlegen eines Kontakts aus Projekte wartet auf einen Kontakt-Stecker, der schreiben kann.
+- Werte der freien Formularfelder lassen sich noch nicht in der Akte eintragen; heute kommen sie nur aus der Datei für Angaben.
+- Phase und Art aus anderen Quellen (Tracker, ClickUp, Stash) braucht Stecker, die Angaben liefern; welcher führt, wenn zwei liefern.
 - Zwei Wurzeln für Projekte: der Ordner-Stecker liest einen lokalen Ordner, Mail und Assistent arbeiten mit der Drive-Wurzel unter Einstellungen › Ordner. Welche führt und ob die andere ihr folgt.
