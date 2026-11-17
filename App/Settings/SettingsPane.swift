@@ -103,17 +103,9 @@ struct SectionList: View {
     private var state: SettingsState { context.state }
 
     var body: some View {
-        let sections = state.group == .me ? state.group.sections.filter { $0 != .identity } : state.group.sections
+        let sections = state.group.sections
         ScrollView {
             VStack(spacing: 0) {
-                if state.group == .me {
-                    ProfileTile(
-                        profile: state.profile,
-                        addresses: context.readings.flatMap(\.inlets).filter { $0.capabilities.contains(.mail) }.map(\.account).filter { !$0.isEmpty },
-                        selected: state.front == SettingsSection.identity.rawValue,
-                        action: { state.open(SettingsSection.identity.rawValue) })
-                        .padding(.bottom, CGFloat(Tokens.Spacing.step8))
-                }
                 ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
                     let selected = state.front == section.rawValue
                     let next = sections.indices.contains(index + 1) ? sections[index + 1] : nil

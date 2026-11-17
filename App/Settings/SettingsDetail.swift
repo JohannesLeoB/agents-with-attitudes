@@ -307,11 +307,8 @@ struct AppearanceCard: View {
                         selection: Binding(get: { state.gait }, set: use))
                 }
             }
-            SettingsRow(label: appearance.text("settings.appearance.foreign"), line: false) {
-                SettingsValue(text: appearance.text("settings.appearance.foreign.value"))
-            }
             ChoiceRow(
-                labelKey: "settings.start.label", line: false, current: state.destination, choices: StartDestination.allCases,
+                labelKey: "settings.start.label", line: session?.lock.available ?? true, current: state.destination, choices: StartDestination.allCases,
                 key: { $0.key }, pick: { state.setDestination($0) })
             if session?.lock.available ?? true {
                 SettingsRow(label: appearance.text("settings.lock.label")) {
