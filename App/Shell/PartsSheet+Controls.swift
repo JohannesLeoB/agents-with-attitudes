@@ -8,7 +8,7 @@ import SwiftUI
 extension PartsSheet {
     var controlParts: [Part] {
         [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, foldingActions, choiceButton, inputField, valueField, toggleSwitch, sliderField, swatches, segmentedControl,
-         fieldRow, confirmPill, chip, statTile, attachmentChip, disclosure, stageChip, connectionStatus, spinner, agentPill, textShimmer, toastView,
+         fieldRow, confirmPill, chip, statTile, attachmentChip, mentionChip, disclosure, stageChip, connectionStatus, spinner, agentPill, textShimmer, toastView,
          selectionBar, blockNotice, notice, contentPlaceholder]
     }
 
@@ -277,6 +277,18 @@ extension PartsSheet {
         Part(name: "Disclosure", group: "buttons", variants: [
             variant("closed", ["open": "false"]) { Disclosure(open: false, help: sample.section) { text(sample.section) } action: {} },
             variant("open", ["open": "true"]) { Disclosure(open: true, help: sample.section) { text(sample.section) } action: {} }
+        ])
+    }
+
+    private var mentionChip: Part {
+        Part(name: "MentionChip", group: "marks", variants: [
+            variant("rest", ["glyph": "folder"]) { MentionChip(glyph: .folder, name: sample.mention) },
+            variant("removable", ["remove": "true"]) {
+                MentionChip(glyph: .doc, name: sample.file, removeHelp: sample.selectionClear, onRemove: {})
+            },
+            variant("inverted", ["inverted": "true"], ground: \.inverse) {
+                MentionChip(glyph: .envelope, name: sample.mention, inverted: true, removeHelp: sample.selectionClear, onRemove: {})
+            }
         ])
     }
 

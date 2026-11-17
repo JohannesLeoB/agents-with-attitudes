@@ -24,7 +24,7 @@ public struct MemoryStore: Sendable {
         return String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
-    func remember(_ name: String, fact: String) throws -> String {
+    public func remember(_ name: String, fact: String) throws -> String {
         let file = Self.fileName(name)
         let folder = folder()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

@@ -90,12 +90,12 @@
    "en": "Searched files"
   },
   "assistant.activity.create_plan": {
-   "de": "Plan angelegt",
-   "en": "Created plan"
+   "de": "Schritte angelegt",
+   "en": "Steps created"
   },
   "assistant.activity.update_plan": {
-   "de": "Plan abgehakt",
-   "en": "Updated plan"
+   "de": "Schritt abgehakt",
+   "en": "Step ticked off"
   },
   "assistant.activity.load_skill": {
    "de": "Skill geladen",
@@ -206,8 +206,8 @@
    "en": "Only files whose name matches, e.g. '*.md'"
   },
   "assistant.tool.create_plan.description": {
-   "de": "Legt für dieses Gespräch einen sichtbaren Plan an, eine Zeile je Schritt. Ersetzt einen bestehenden Plan. Der Nutzer sieht ihn rechts unter Belege.",
-   "en": "Creates a visible plan for this conversation, one line per step. Replaces an existing plan. The user sees it on the right under Belege."
+   "de": "Legt für dieses Gespräch sichtbare Schritte an, eine Zeile je Schritt. Ersetzt bestehende Schritte. Der Nutzer sieht sie rechts unter Belege als „Schritte“.",
+   "en": "Creates visible steps for this conversation, one line per step. Replaces existing steps. The user sees them on the right under Belege as “Schritte”."
   },
   "assistant.tool.create_plan.param.steps": {
    "de": "Schritte, einer je Zeile",
@@ -1534,24 +1534,24 @@
    "en": "The pack has no vehicle for the tool “{1}”. Available tools: {2}."
   },
   "assistant.tool.propose_stock_change.description": {
-   "de": "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt. action: book (buchen), set_stock (Bestand setzen), basket (in einen Korb), project (in ein Projekt), create (anlegen), update (ändern), status (Status setzen), delete (löschen).",
-   "en": "Proposes a change in the Stash that the user confirms with Yes. action: book, set_stock, basket, project, create, update, status, delete."
+   "de": "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt. action: book (buchen), set_stock (Bestand setzen), basket (in einen Korb), create (anlegen), update (ändern), status (Status setzen), delete (löschen). Material für ein Projekt kommt über propose_cart_item in dessen Warenkorb.",
+   "en": "Proposes a change in the Stash that the user confirms with Yes. action: book, set_stock, basket, create, update, status, delete. Material for a project goes into its cart through propose_cart_item."
   },
   "assistant.tool.propose_stock_change.param.action": {
-   "de": "book | set_stock | basket | project | create | update | status | delete",
-   "en": "book | set_stock | basket | project | create | update | status | delete"
+   "de": "book | set_stock | basket | create | update | status | delete",
+   "en": "book | set_stock | basket | create | update | status | delete"
   },
   "assistant.tool.propose_stock_change.param.position": {
    "de": "Positionsnummer des Artikels (nicht bei create)",
    "en": "Position number of the item (not for create)"
   },
   "assistant.tool.propose_stock_change.param.quantity": {
-   "de": "book: Änderung mit Vorzeichen, z. B. -2; set_stock: neuer Bestand; basket, project, create: Anzahl",
-   "en": "book: signed change, e.g. -2; set_stock: new stock; basket, project, create: count"
+   "de": "book: Änderung mit Vorzeichen, z. B. -2; set_stock: neuer Bestand; basket, create: Anzahl",
+   "en": "book: signed change, e.g. -2; set_stock: new stock; basket, create: count"
   },
   "assistant.tool.propose_stock_change.param.target": {
-   "de": "basket: Name des Korbs; project: Name oder Nummer des Projekts; status: entwurf, aktiv, gesperrt oder archiviert",
-   "en": "basket: basket name; project: project name or number; status: entwurf, aktiv, gesperrt or archiviert"
+   "de": "basket: Name des Korbs; status: draft, active, locked oder archived",
+   "en": "basket: basket name; status: draft, active, locked or archived"
   },
   "assistant.tool.propose_stock_change.param.fields": {
    "de": "create, update: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge",
@@ -2996,6 +2996,66 @@
   "assistant.plan.defect.cycle": {
    "de": "Zone {1}: Zeichenfolge im Kreis bei {2}",
    "en": "zone {1}: drawing order cycles through {2}"
+  },
+  "assistant.earth.closed": {
+   "de": "{1} liegt in alfa_earth, und alfa_earth ist für den Assistenten nicht freigegeben. Der Nutzer kann die Freigabe in Einstellungen › Assistent einschalten oder die Datei ins Gespräch ziehen.",
+   "en": "{1} is in alfa_earth, and alfa_earth is not shared with the assistant. The user can turn sharing on in Settings › Assistant or drag the file into the conversation."
+  },
+  "assistant.prompt.tools.waiting": {
+   "de": "Diese Werkzeuge kommen dazu, sobald der Nutzer den Dienst verbindet. Fragt er nach etwas, das nur sie können, sag nicht, dass du es nicht kannst, sondern nenn den Weg: nach Verbinden von <Dienst> in Einstellungen › Verbindungen.",
+   "en": "These tools are added as soon as the user connects the service. If they ask for something only these tools can do, don't say you can't; name the way: after connecting <service> in Settings › Connections."
+  },
+  "assistant.prompt.tools.waitingLine": {
+   "de": "- nach Verbinden von {1} in Einstellungen › Verbindungen: {2}",
+   "en": "- after connecting {1} in Settings › Connections: {2}"
+  },
+  "assistant.stock.change.badReason": {
+   "de": "Unbekannter Buchungsgrund „{1}“. Erlaubt: {2}.",
+   "en": "Unknown booking reason \"{1}\". Allowed: {2}."
+  },
+  "assistant.tool.propose_stock_change.param.reason": {
+   "de": "book, set_stock: Buchungsgrund incoming (Zugang), outgoing (Abgang), correction (Korrektur) oder project (für ein Projekt); ohne Angabe folgt er dem Vorzeichen",
+   "en": "book, set_stock: booking reason incoming, outgoing, correction or project; without it the sign decides"
+  },
+  "assistant.mention.project": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "assistant.mention.customer": {
+   "de": "Kunde",
+   "en": "Customer"
+  },
+  "assistant.mention.contact": {
+   "de": "Kontakt",
+   "en": "Contact"
+  },
+  "assistant.mention.item": {
+   "de": "Artikel",
+   "en": "Item"
+  },
+  "assistant.mention.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "assistant.mention.file": {
+   "de": "Datei",
+   "en": "File"
+  },
+  "assistant.mention.dataset": {
+   "de": "Datensatz",
+   "en": "Dataset"
+  },
+  "assistant.mention.note": {
+   "de": "Notiz",
+   "en": "Note"
+  },
+  "assistant.mention.remove": {
+   "de": "Aus dem Gespräch nehmen",
+   "en": "Remove from the conversation"
+  },
+  "assistant.prompt.mentions": {
+   "de": "Der Nutzer hat in diesem Gespräch auf diese Dinge gezeigt; sie sind gemeint, wenn er „das“, „hier“ oder „dazu“ sagt. Lies sie mit den passenden Werkzeugen nach, statt zu raten:",
+   "en": "In this conversation the user has pointed at these things; they are meant when the user says \"this\", \"here\" or \"about it\". Look them up with the matching tools instead of guessing:"
   }
  }
 }

@@ -4,7 +4,6 @@ public enum SheetValues {
     public static let weightAxis = 0x7767_6874
     public static let releaseSamples = 6
     public static let releaseSpan = 0.016
-    public static let lidRestScale = 0.45
     public static let blinkScale = 0.1
     public static let winkScale = 0.08
     public static let winkCloseAt = 0.44

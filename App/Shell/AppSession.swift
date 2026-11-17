@@ -1,6 +1,8 @@
 import AppKit
 import Assistant
+import Chrome
 import Core
+import Design
 import Foundation
 import Hub
 import Mail
@@ -74,6 +76,7 @@ final class AppSession {
         releaseNotes.launch()
         search.quick = { [weak self] in self?.quickFind($0) ?? [] }
         search.slow = { [weak self] text in await self?.slowFind(text) ?? [] }
+        assembly.projects.cartLine = { [weak self] item in self?.cartLine(item) }
     }
 
     static func live() throws -> AppSession {
@@ -262,6 +265,7 @@ extension AppSession {
     func seeAssistant() {
         assistantUnseen = false
         conversation.load()
+        conversation.offer(panes[desk.currentID]?.mention)
     }
 
     func askAssistant() {
@@ -285,20 +289,19 @@ extension AppSession {
     }
 
     var assistantBrief: AreaBrief? {
-        if desk.currentID == Assembly.assistantArea || conversation.audience.kind != .general {
-            return Self.brief(for: conversation.audience)
+        let touched = conversation.touched
+        if desk.currentID == Assembly.assistantArea || touched.contains(where: { $0.kind == .project || $0.kind == .dataset }) {
+            return Self.brief(for: touched)
         }
         return panes[desk.currentID]?.brief
     }
 
-    static func brief(for audience: ConversationAudience) -> AreaBrief? {
-        switch audience.kind {
-        case .general: nil
-        case .project:
-            AreaBrief(role: "assistant.role.project", name: audience.name,
-                      kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate, .draws, .workbench])
-        case .dataset: AreaBrief(role: "assistant.role.stash", name: audience.name, kits: [.notes, .stock, .workbench])
-        }
+    static func brief(for mentions: [Mention]) -> AreaBrief? {
+        guard let first = mentions.first(where: { $0.kind == .project || $0.kind == .dataset }) else { return nil }
+        return first.kind == .project
+            ? AreaBrief(role: "assistant.role.project", name: first.name,
+                        kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate, .draws, .workbench])
+            : AreaBrief(role: "assistant.role.stash", name: first.name, kits: [.notes, .stock, .workbench])
     }
 
     func openAssistantArea() {
@@ -307,16 +310,6 @@ extension AppSession {
 
     func startConversation() {
         conversation.startNew()
-    }
-
-    var audiences: [ConversationAudience] {
-        let projects = assembly.projects.projects.filter { !$0.facts.archived }.map { project in
-            ConversationAudience(kind: .project, key: project.number.isEmpty ? project.id : project.number, name: project.title)
-        }
-        let datasets = areas.shelves.keys.sorted().compactMap { areas.shelves[$0] }.flatMap(\.datasets).map { dataset in
-            ConversationAudience(kind: .dataset, key: dataset.id, name: dataset.name)
-        }
-        return [.general] + projects + datasets
     }
 
     func decideStock(_ change: StockChange, _ decision: ProposalDecision) {
@@ -349,6 +342,55 @@ extension AppSession {
         let profile = settings.profile
         let brief = assistantBrief
         Task { answered(await conversation.retry(choices: choices, profile: profile, brief: brief)) }
+    }
+
+    func answerURL(_ file: AnswerFile) -> URL? {
+        switch file.place {
+        case .earth(let path): try? assembly.shelf.files.url(path)
+        case .attachment(let ref): assembly.attachments.url(for: ref)
+        }
+    }
+
+    func preview(_ file: AnswerFile) {
+        conversation.preview = file
+        if desk.currentID != Assembly.assistantArea { desk.select(Assembly.assistantArea) }
+        desk.unfold(.trailing)
+    }
+
+    var answerProject: String? {
+        guard let key = conversation.touched.first(where: { $0.kind == .project })?.key else { return nil }
+        return assembly.projects.projects.first { $0.number == key || $0.id == key }?.id
+    }
+
+    func openInProjects() {
+        guard let id = answerProject else { return }
+        desk.select("projects")
+        assembly.projects.select(id)
+    }
+
+    func rephraseAssistant() {
+        let conversation = conversation
+        let choices = settings.privacy
+        guard !choices.assistantOff else { return }
+        let profile = settings.profile
+        let brief = assistantBrief
+        Task { answered(await conversation.rephrase(choices: choices, profile: profile, brief: brief)) }
+    }
+
+    func rateAnswer(_ turn: ChatTurn, _ feedback: Feedback) {
+        conversation.rate(turn.id, feedback)
+        let texts = Appearance(dark: false, still: true)
+        let reason = texts.string(AssistantFeedback.key(feedback))
+        let excerpt = String(ProseEngine.plain(turn.text).prefix(Tokens.Count.feedbackExcerpt))
+        let now = Date()
+        let fact = texts.format("shell.assistantFeedback.memoryFact", reason, conversation.current?.title ?? "",
+                                Format.day(now, locale: texts.locale, time: false), excerpt)
+        let name = texts.format("shell.assistantFeedback.memoryName", reason, Format.day(now, locale: texts.locale, time: true))
+        do {
+            _ = try assembly.shelf.memory.remember(name, fact: fact)
+        } catch {
+            Log.failure("FeedbackUnsaved", detail: String(describing: error))
+        }
     }
 
     func attachToAssistant() {

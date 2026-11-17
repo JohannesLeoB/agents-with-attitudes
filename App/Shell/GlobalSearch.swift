@@ -1,3 +1,4 @@
+import Assistant
 import Foundation
 import Observation
 import Shell
@@ -28,6 +29,7 @@ struct FindHit: Identifiable {
     let title: String
     let meta: String
     let line: String
+    var mention: Mention?
     let go: @MainActor () -> Void
 }
 

@@ -1,10 +1,17 @@
 import Foundation
 
-public enum ItemStatus: String, CaseIterable, Identifiable {
-    case draft = "entwurf"
-    case active = "aktiv"
-    case locked = "gesperrt"
-    case archived = "archiviert"
+public enum ItemStatus: String, CaseIterable, Identifiable, Sendable {
+    case draft
+    case active
+    case locked
+    case archived
+
+    static let stored: [String: ItemStatus] = ["entwurf": .draft, "aktiv": .active, "gesperrt": .locked, "archiviert": .archived]
+
+    public init?(stored value: String) {
+        guard let status = ItemStatus(rawValue: value) ?? Self.stored[value] else { return nil }
+        self = status
+    }
 
     public var id: String { rawValue }
 

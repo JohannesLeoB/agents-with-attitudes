@@ -46,12 +46,12 @@ public enum DatasetFileEngine {
             ["checkout": $0.checkoutUID.uuidString, "pos": String($0.position), "qty": String($0.qty), "name": $0.name]
         }
         tables[DatasetTable.projects.rawValue] = all(Project.self).map {
-            ["uid": $0.uid.uuidString, "name": $0.name, "number": $0.number, "note": $0.note, "status": $0.statusRaw, "created": day($0.created),
+            ["uid": $0.uid.uuidString, "name": $0.name, "number": $0.number, "note": $0.note, "status": $0.status.rawValue, "created": day($0.created),
              "reference": $0.reference]
         }
         tables[DatasetTable.projectLines.rawValue] = all(ProjectLine.self).map {
             ["project": $0.projectUID.uuidString, "pos": String($0.position), "qty": String($0.qty), "assembly": String($0.assemblyPosition),
-             "state": $0.stateRaw, "consumed": $0.consumedDate.map(day) ?? ""]
+             "state": $0.state.rawValue, "consumed": $0.consumedDate.map(day) ?? ""]
         }
         for table in DatasetTable.allCases {
             tables[table.rawValue] = sorted(tables[table.rawValue] ?? [], table: table)
@@ -62,7 +62,7 @@ public enum DatasetFileEngine {
     public static func row(_ item: Item) -> [String: String] {
         var row = item.extraFields
         for (column, value) in zip(Item.columns, item.exportValues) { row[column] = value }
-        row["Status"] = item.statusRaw
+        row["Status"] = item.status.rawValue
         row["Mindestbestand"] = String(item.minQuantity)
         row["Sollbestand"] = String(item.targetQuantity)
         row["Weitere_Bilder"] = item.extraImages

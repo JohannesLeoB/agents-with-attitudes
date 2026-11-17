@@ -116,13 +116,13 @@ extension StashHost {
 
     private func apply(_ change: StashChange) throws -> String {
         switch change {
-        case .book(let position, let delta):
+        case .book(let position, let delta, let reason):
             let item = try item(position)
-            try StockEngine.adjust(item, by: delta, text: "Assistent", context: context)
+            try StockEngine.adjust(item, by: delta, reason: reason, text: "Assistent", context: context)
             return "Pos \(position) \(delta > 0 ? "+" : "")\(delta) \(item.unit), jetzt \(item.quantity)"
-        case .setStock(let position, let target):
+        case .setStock(let position, let target, let reason):
             let item = try item(position)
-            try StockEngine.set(item, to: target, text: "Assistent", context: context)
+            try StockEngine.set(item, to: target, reason: reason ?? .correction, text: "Assistent", context: context)
             return "Pos \(position) auf \(item.quantity) \(item.unit) gesetzt"
         case .basket(let position, let quantity, let name):
             let item = try item(position)
@@ -135,19 +135,6 @@ extension StashHost {
             }()
             BasketStore.add(item, to: basket, qty: max(1, quantity), context: context)
             return "Pos \(position) \(max(1, quantity))\u{00D7} in Korb \(basket.name)"
-        case .project(let position, let quantity, let name):
-            _ = try item(position)
-            let projects = (try? context.fetch(FetchDescriptor<Project>())) ?? []
-            let wanted = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            let project = projects.first { $0.name.localizedCaseInsensitiveCompare(wanted) == .orderedSame || $0.number == wanted } ?? {
-                let fresh = Project(name: wanted)
-                context.insert(fresh)
-                return fresh
-            }()
-            let lines = (try? context.fetch(FetchDescriptor<ProjectLine>())) ?? []
-            try ProjectEngine.addItem(to: project, position: position, qty: max(1, quantity), lines: lines, context: context)
-            try context.save()
-            return "Pos \(position) \(max(1, quantity))\u{00D7} ins Projekt \(project.name)"
         case .create(let fields, let quantity, let source):
             let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
             let item = Item(position: (items.map(\.position).max() ?? 0) + 1)
@@ -168,9 +155,8 @@ extension StashHost {
             return "Pos \(position) geändert: " + fields.keys.sorted().joined(separator: ", ")
         case .status(let position, let raw):
             let item = try item(position)
-            guard let status = ItemStatus.allCases.first(where: {
-                $0.rawValue == raw.lowercased() || $0.title.lowercased() == raw.lowercased()
-            }) else { throw StashError.invalid("Status \(raw) gibt es nicht.") }
+            guard let status = ItemStatus(stored: raw.lowercased()) ?? ItemStatus.allCases.first(where: { $0.title.lowercased() == raw.lowercased() })
+            else { throw StashError.invalid("Status \(raw) gibt es nicht.") }
             item.status = status
             try context.save()
             return "Pos \(position): \(status.title)"

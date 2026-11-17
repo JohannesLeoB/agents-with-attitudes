@@ -30,6 +30,7 @@
     --size-suggestionRowHeight: 44px;
     --size-chipHeight: 24px;
     --size-chipMinWidth: 72px;
+    --size-mentionChipHeight: 20px;
     --size-cardMetaMinWidth: 80px;
     --size-overviewTileHeightSmall: 144px;
     --size-overviewTileHeightMedium: 176px;
@@ -77,6 +78,12 @@
     --size-blobEyeFollowRamp: 40px;
     --size-blobEyeTravelX: 2px;
     --size-blobEyeTravelY: 1.6px;
+    --size-blobJoyWidth: 6px;
+    --size-blobJoyHeight: 3.5px;
+    --size-blobJoyStroke: 1.6px;
+    --size-blobEyeSink: 2px;
+    --size-blobHop: 3px;
+    --size-blobShake: 2px;
     --size-blobHomeRadius: 200px;
     --size-blobLabelPadding: 22px;
     --size-blobMenuMinHeight: 160px;
@@ -324,6 +331,10 @@
     --motion-duration-thinking: 1000ms;
     --motion-duration-pulse: 1800ms;
     --motion-duration-blink: 1700ms;
+    --motion-duration-blobMoodHold: 1400ms;
+    --motion-duration-blobBreath: 2600ms;
+    --motion-duration-blobHop: 420ms;
+    --motion-duration-blobShake: 480ms;
     --motion-duration-blobWidth: 240ms;
     --motion-duration-overviewDelay: 300ms;
     --motion-duration-overviewEnter: 640ms;
@@ -481,6 +492,12 @@
     --count-treeIndentMax: 3;
     --count-menuStaggerMax: 14;
     --count-findPerKind: 6;
+    --count-mentionChipCharacters: 24;
+    --count-mentionChipsInRow: 3;
+    --count-mentionSuggestions: 8;
+    --count-blobShakes: 3;
+    --count-stepTopics: 3;
+    --count-feedbackExcerpt: 160;
     --count-projectFilesMax: 8;
     --count-chatDocumentByteLimit: 20000000;
     --count-chatTextCharacterLimit: 120000;
@@ -528,6 +545,10 @@
     --scale-scrubDrag: 1.06;
     --scale-scrubSettle: 1.12;
     --scale-knobActive: 1.18;
+    --scale-blobBreath: 1.015;
+    --scale-blobEyeShut: 0.15;
+    --scale-blobEyeLow: 0.55;
+    --scale-blobEyeListen: 1.15;
     --ratio-imageTile: 1.3333;
     --ratio-fieldValueMax: 0.6;
     --ratio-dragTether: 0.3;
@@ -547,6 +568,7 @@
     --ratio-agentPillTravel: 0.35;
     --ratio-agentPillSwell: 1.2;
     --ratio-textShimmerBand: 0.3;
+    --ratio-spreadLane: 0.5;
     --color-ground: #ffffff;
     --color-line: #e8e8e8;
     --color-lineStrong: #d9d9d9;

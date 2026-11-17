@@ -17,7 +17,7 @@ struct AssistantPane: Pane {
         AreaLimits(minimum: [.leading: Tokens.Size.mailLaneMinimumLeft], maximum: [.leading: Tokens.Size.mailLaneMaximumLeft])
     }
 
-    var brief: AreaBrief? { AppSession.brief(for: chat.audience) }
+    var brief: AreaBrief? { AppSession.brief(for: chat.touched) }
 
     func ownsHead(_ lane: LaneKind) -> Bool { true }
 

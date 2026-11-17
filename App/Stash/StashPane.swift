@@ -16,6 +16,8 @@ struct StashPane: Pane {
 
     var brief: AreaBrief? { AreaBrief(role: "assistant.role.stash", name: shelf.dataset.name, kits: [.notes, .stock, .workbench]) }
 
+    var mention: Mention? { Mention(kind: .dataset, key: shelf.dataset.id, name: shelf.dataset.name) }
+
     var toast: AnyView? {
         guard let media = shelf.currentMedia else { return shelf.current.toast() }
         return AnyView(MediaToast(media: media))

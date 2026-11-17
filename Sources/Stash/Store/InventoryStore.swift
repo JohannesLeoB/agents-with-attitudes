@@ -179,7 +179,7 @@ public enum InventoryStore {
                 summary.skipped += 1
                 continue
             }
-            if let status = ItemStatus(rawValue: (row["Status"] ?? "").trimmingCharacters(in: .whitespaces)) { item.status = status }
+            if let status = ItemStatus(stored: (row["Status"] ?? "").trimmingCharacters(in: .whitespaces)) { item.status = status }
             if let minimum = Int((row["Mindestbestand"] ?? "").trimmingCharacters(in: .whitespaces)) { item.minQuantity = max(0, minimum) }
             if let target = Int((row["Sollbestand"] ?? "").trimmingCharacters(in: .whitespaces)) { item.targetQuantity = max(0, target) }
             item.extraImages = (row["Weitere_Bilder"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -242,7 +242,7 @@ public enum InventoryStore {
             .write(to: folder.appendingPathComponent("inventar_beziehungen.csv"))
 
         try CSV.serialize(header: ["Pos", "Status", "Mindestbestand", "Sollbestand", "Weitere_Bilder"],
-                          rows: sortedItems.map { [String($0.position), $0.statusRaw, String($0.minQuantity), String($0.targetQuantity), $0.extraImages] })
+                          rows: sortedItems.map { [String($0.position), $0.status.rawValue, String($0.minQuantity), String($0.targetQuantity), $0.extraImages] })
             .write(to: folder.appendingPathComponent("inventar_zusatz.csv"))
 
         if !projects.isEmpty {

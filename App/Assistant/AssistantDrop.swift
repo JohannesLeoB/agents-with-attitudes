@@ -6,7 +6,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum AssistantDrop {
-    static let types: [UTType] = [.fileURL, .url, .image, .html, .plainText]
+    static let types: [UTType] = [.fileURL, .url, .image, .html, .json, .plainText]
     static let webSchemes: Set<String> = ["http", "https"]
 
     static func link(_ text: String) -> URL? {
@@ -64,23 +64,37 @@ enum AssistantDrop {
 }
 
 struct AssistantDropModifier: ViewModifier {
-    let chat: ChatState
-    let open: Bool
+    let session: AppSession
     @State private var over = false
 
+    private var files: Bool { session.assistantFiles && !session.assistantOff }
+
     func body(content: Content) -> some View {
+        let chat = session.conversation
         content
             .onDrop(of: AssistantDrop.types, isTargeted: $over) { providers in
-                guard open else { return false }
-                for provider in providers { AssistantDrop.load(provider, into: chat) }
+                guard !session.assistantOff else { return false }
+                for provider in providers {
+                    if provider.hasItemConformingToTypeIdentifier(UTType.json.identifier),
+                       !provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+                        _ = provider.loadDataRepresentation(for: .json) { data, _ in
+                            guard let data else { return }
+                            Task { @MainActor in
+                                for mention in session.dropped(data) { chat.mention(mention) }
+                            }
+                        }
+                    } else if files {
+                        AssistantDrop.load(provider, into: chat)
+                    }
+                }
                 return true
             }
-            .dropMark(over && open ? .onto : nil, axis: .none)
+            .dropMark(over && !session.assistantOff ? .onto : nil, axis: .none)
     }
 }
 
 extension View {
-    func assistantDrop(_ chat: ChatState, open: Bool) -> some View {
-        modifier(AssistantDropModifier(chat: chat, open: open))
+    func assistantDrop(_ session: AppSession) -> some View {
+        modifier(AssistantDropModifier(session: session))
     }
 }

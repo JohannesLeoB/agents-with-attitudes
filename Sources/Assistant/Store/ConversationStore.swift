@@ -42,7 +42,7 @@ public final class ConversationStore: ChatPort, ThreadPort, PlanPort, Conversati
             try legacy.loadIfNeeded(.home)
             let messages = legacy.messages(for: .home).map(ChatState.settled)
             guard let first = messages.first else { return }
-            var conversation = Conversation(title: Conversation.title(from: first.text), created: first.createdAt, area: area, audience: .general,
+            var conversation = Conversation(title: Conversation.title(from: first.text), created: first.createdAt, area: area,
                                             messages: messages)
             conversation.updated = messages.last?.createdAt ?? first.createdAt
             try start(conversation)

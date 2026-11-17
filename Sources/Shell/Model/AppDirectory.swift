@@ -134,6 +134,7 @@ public enum Icon: String, CaseIterable, Sendable {
     case tag, plus, gridS, gridL, clock
     case survey, sketch, configurator, board, plan, compare, render, eye, eyeOff
     case select, line, measure, symbol, text
+    case copy, retry, thumbUp, thumbDown
 
     var data: String {
         switch self {
@@ -208,6 +209,10 @@ public enum Icon: String, CaseIterable, Sendable {
         case .measure: "M2 8h12M2 5v6M14 5v6"
         case .symbol: "M8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3ZM8 6v4M6 8h4"
         case .text: "M3 3h10M8 3v10"
+        case .copy: "M5.5 5.5h8v8h-8ZM10.5 5.5v-3h-8v8h3"
+        case .retry: "M13 8a5 5 0 1 1-1.46-3.54M13.5 2.5v3h-3"
+        case .thumbUp: "M5 7v6.5H2.5V7ZM5 7l2.5-4.5c1.1 0 1.8.8 1.6 1.9L8.75 6.5h3.6a1.3 1.3 0 0 1 1.25 1.6l-1.2 4.4a1.4 1.4 0 0 1-1.35 1H5"
+        case .thumbDown: "M5 9V2.5H2.5V9ZM5 9l2.5 4.5c1.1 0 1.8-.8 1.6-1.9L8.75 9.5h3.6a1.3 1.3 0 0 0 1.25-1.6l-1.2-4.4a1.4 1.4 0 0 0-1.35-1H5"
         }
     }
 

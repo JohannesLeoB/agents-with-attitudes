@@ -28,7 +28,7 @@ struct ConversationLane: View {
         .foregroundStyle(appearance.color(\.ink))
         .environment(\.assistantSurface, .lane)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .assistantDrop(chat, open: session.assistantFiles && !session.assistantOff)
+        .assistantDrop(session)
         .onAppear { chat.load() }
     }
 
@@ -36,7 +36,7 @@ struct ConversationLane: View {
         LaneHead(scrolled: scrolled, lane: .center, fold: LaneFold(desk: desk, lane: .center, name: title)) {
             HeaderTitle(text: appearance.text("assistant.area.claude"),
                         detail: appearance.text(chat.busy ? "assistant.area.working" : "assistant.area.ready"),
-                        help: Text(verbatim: "\(title) \u{00B7} \(AudienceDeck.help(chat.audience, appearance: appearance))"))
+                        help: Text(verbatim: title))
         } actions: {
             if let current = chat.current {
                 SymbolButton(help: appearance.string(current.pinned ? "assistant.area.unpin" : "assistant.area.pin"), glyph: .pin,
@@ -50,8 +50,7 @@ struct ConversationLane: View {
     private var content: some View {
         let turns = chat.turns
         if turns.isEmpty {
-            ContentPlaceholder(kind: .empty, title: appearance.text("assistant.area.new"),
-                               text: Text(verbatim: appearance.format("assistant.area.start", AudienceDeck.name(chat.audience, appearance: appearance)))) {
+            ContentPlaceholder(kind: .empty, title: appearance.text("assistant.area.new"), text: appearance.text("assistant.area.start")) {
                 Glyph(.compose)
             } action: {
                 EmptyView()
@@ -85,6 +84,9 @@ struct ConversationLane: View {
                         if session.assistantOff { session.openAssistantSettings() } else { session.openClaudeSettings() }
                     }
                 }
+            }
+            if !chat.mentions.isEmpty || chat.mentioning != nil {
+                AssistantMentions(session: session)
             }
             if !chat.pending.isEmpty {
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {

@@ -43,7 +43,7 @@ public enum ConversationScope: Codable, Sendable, Equatable, Hashable {
     }
 }
 
-public struct AttachmentRef: Codable, Sendable, Equatable {
+public struct AttachmentRef: Codable, Sendable, Equatable, Hashable {
     public var fileName: String
     public var mimeType: String
     var byteCount: Int
@@ -85,6 +85,16 @@ public enum ContentBlock: Codable, Sendable, Equatable {
     case unreadable
     case verbatim(Data)
     case sources([WebSource])
+    case answerFile(AnswerFile)
+}
+
+public enum Feedback: String, Codable, Sendable, CaseIterable {
+    case helpful
+    case tooLong = "too_long"
+    case inaccurate
+    case wrongFile = "wrong_file"
+
+    public static let reasons: [Feedback] = [.tooLong, .inaccurate, .wrongFile]
 }
 
 public struct Message: Codable, Sendable, Equatable, Identifiable {
@@ -93,6 +103,7 @@ public struct Message: Codable, Sendable, Equatable, Identifiable {
     var blocks: [ContentBlock]
     public var status: TurnStatus
     var createdAt: Date
+    var feedback: Feedback?
 
     init(id: UUID = UUID(), role: MessageRole, blocks: [ContentBlock], status: TurnStatus = .complete,
                 createdAt: Date = Date()) {
@@ -123,6 +134,11 @@ public struct ChatTurn: Identifiable, Equatable, Sendable {
     public let id: UUID
     public let kind: Kind
     public let blocks: [TurnBlock]
+    public var feedback: Feedback?
+
+    public var text: String {
+        blocks.compactMap { if case .text(let value) = $0 { value } else { nil } }.joined(separator: "\n\n")
+    }
 }
 
 public enum TurnBlock: Equatable, Sendable {
@@ -138,6 +154,7 @@ public enum TurnBlock: Equatable, Sendable {
     case handout(Handout)
     case unreadable
     case sources([WebSource])
+    case answerFile(AnswerFile)
 
     var isFile: Bool {
         if case .file = self { true } else { false }
@@ -189,11 +206,12 @@ struct ConversationContext: Sendable {
     var profile: UserProfile?
     var knowledge: ActiveKnowledge?
     var brief: AreaBrief?
+    var mentions: [Mention]
     var actorUserID: String
 
     init(focusedProjectID: String? = nil, focusedDriveFolderID: String? = nil, focusedTaskListID: String? = nil,
                 signals: [Signal] = [], projects: [ProjectEntry] = [], profile: UserProfile? = nil,
-                knowledge: ActiveKnowledge? = nil, brief: AreaBrief? = nil, actorUserID: String = "assistant") {
+                knowledge: ActiveKnowledge? = nil, brief: AreaBrief? = nil, mentions: [Mention] = [], actorUserID: String = "assistant") {
         self.focusedProjectID = focusedProjectID
         self.focusedDriveFolderID = focusedDriveFolderID
         self.focusedTaskListID = focusedTaskListID
@@ -202,6 +220,7 @@ struct ConversationContext: Sendable {
         self.profile = profile
         self.knowledge = knowledge
         self.brief = brief
+        self.mentions = mentions
         self.actorUserID = actorUserID
     }
 

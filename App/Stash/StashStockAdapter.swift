@@ -24,6 +24,7 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
     }
 
     func perform(_ change: StockChange) async -> ProposalOutcome {
+        if change.kind == .project { return .failed(String(localized: String.LocalizationValue("stash.assistant.projectViaCart"))) }
         guard let request = Self.request(change) else { return .failed("Pos fehlt") }
         return await MainActor.run {
             let name = shelf.dataset.name
@@ -45,14 +46,13 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
         }
         guard let position = change.position else { return nil }
         return switch change.kind {
-        case .book: .book(position: position, delta: amount)
-        case .setStock: .setStock(position: position, to: amount)
+        case .book: .book(position: position, delta: amount, reason: change.reason.flatMap(StockReason.init(rawValue:)))
+        case .setStock: .setStock(position: position, to: amount, reason: change.reason.flatMap(StockReason.init(rawValue:)))
         case .basket: .basket(position: position, quantity: amount, name: change.target)
-        case .project: .project(position: position, quantity: amount, name: change.target)
         case .update: .update(position: position, fields: change.fields, source: change.source)
         case .status: .status(position: position, to: change.target)
         case .delete: .delete(position: position)
-        case .create: nil
+        case .create, .project: nil
         }
     }
 

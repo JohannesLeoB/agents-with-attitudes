@@ -82,8 +82,8 @@
    "en": "Change"
   },
   "shell.assistantCard.reviseAsk": {
-   "de": "{1} \u2013 bitte so ändern: ",
-   "en": "{1} \u2013 please change it like this: "
+   "de": "{1} – bitte so ändern: ",
+   "en": "{1} – please change it like this: "
   },
   "shell.assistantCard.cancel": {
    "de": "Abbrechen",
@@ -158,8 +158,8 @@
    "en": "Not saved, the Ausgang folder can’t be reached"
   },
   "shell.assistantInput.field": {
-   "de": "Frage stellen …",
-   "en": "Ask a question …"
+   "de": "Frage stellen … @ holt Projekt, Kunde, Datei",
+   "en": "Ask a question … @ brings in project, customer, file"
   },
   "shell.assistantInput.stop": {
    "de": "Anhalten",
@@ -176,6 +176,142 @@
   "shell.assistantMessage.thinking": {
    "de": "Denkt nach …",
    "en": "Thinking …"
+  },
+  "shell.assistantSteps.done": {
+   "de": {
+    "one": "%lld Schritt erledigt",
+    "other": "%lld Schritte erledigt"
+   },
+   "en": {
+    "one": "%lld step done",
+    "other": "%lld steps done"
+   }
+  },
+  "shell.assistantSteps.running": {
+   "de": {
+    "one": "%lld Schritt",
+    "other": "%lld Schritte"
+   },
+   "en": {
+    "one": "%lld step",
+    "other": "%lld steps"
+   }
+  },
+  "shell.assistantSteps.failed": {
+   "de": {
+    "one": "%lld fehlgeschlagen",
+    "other": "%lld fehlgeschlagen"
+   },
+   "en": {
+    "one": "%lld failed",
+    "other": "%lld failed"
+   }
+  },
+  "shell.assistantSteps.show": {
+   "de": "Schritte zeigen",
+   "en": "Show steps"
+  },
+  "shell.assistantSteps.hide": {
+   "de": "Schritte ausblenden",
+   "en": "Hide steps"
+  },
+  "shell.assistantFeedback.helpful": {
+   "de": "Hilfreich",
+   "en": "Helpful"
+  },
+  "shell.assistantFeedback.notHelpful": {
+   "de": "Nicht hilfreich",
+   "en": "Not helpful"
+  },
+  "shell.assistantFeedback.tooLong": {
+   "de": "Zu lang",
+   "en": "Too long"
+  },
+  "shell.assistantFeedback.inaccurate": {
+   "de": "Ungenau",
+   "en": "Inaccurate"
+  },
+  "shell.assistantFeedback.wrongFile": {
+   "de": "Falsche Datei",
+   "en": "Wrong file"
+  },
+  "shell.assistantFeedback.thanks": {
+   "de": "Danke, gemerkt.",
+   "en": "Thanks, noted."
+  },
+  "shell.assistantFeedback.copy": {
+   "de": "Antwort kopieren",
+   "en": "Copy answer"
+  },
+  "shell.assistantFeedback.copied": {
+   "de": "Kopiert",
+   "en": "Copied"
+  },
+  "shell.assistantFeedback.rephrase": {
+   "de": "Neu formulieren",
+   "en": "Rephrase"
+  },
+  "shell.assistantFeedback.memoryName": {
+   "de": "Rückmeldung {1}, {2}",
+   "en": "Feedback {1}, {2}"
+  },
+  "shell.assistantFeedback.memoryFact": {
+   "de": "Der Nutzer hat eine Antwort so bewertet: {1}. Gespräch „{2}“, {3}. Anfang der Antwort: {4}",
+   "en": "The user rated an answer: {1}. Conversation “{2}”, {3}. Start of the answer: {4}"
+  },
+  "shell.answerFile.ready": {
+   "de": {
+    "one": "Bereit · %lld Datei",
+    "other": "Bereit · %lld Dateien"
+   },
+   "en": {
+    "one": "Ready · %lld file",
+    "other": "Ready · %lld files"
+   }
+  },
+  "shell.answerFile.open": {
+   "de": "Ansehen",
+   "en": "View"
+  },
+  "shell.answerFile.pdf": {
+   "de": "PDF · {1} Seiten",
+   "en": "PDF · {1} pages"
+  },
+  "shell.answerFile.image": {
+   "de": "Bild · {1}",
+   "en": "Image · {1}"
+  },
+  "shell.answerFile.text": {
+   "de": "Text · {1} Zeilen",
+   "en": "Text · {1} lines"
+  },
+  "shell.answerFile.marked": {
+   "de": "Zeilen {1}–{2} · Quelle markiert",
+   "en": "Lines {1}–{2} · source marked"
+  },
+  "shell.answerFile.markedFrom": {
+   "de": "Ab Zeile {1} · Quelle markiert",
+   "en": "From line {1} · source marked"
+  },
+  "shell.answerFile.large": {
+   "de": "Groß ansehen",
+   "en": "View large"
+  },
+  "shell.answerFile.small": {
+   "de": "Klein ansehen",
+   "en": "View small"
+  },
+  "shell.answerFile.projects": {
+   "de": "In Projekte öffnen",
+   "en": "Open in Projects"
+  },
+  "shell.answerFile.close": {
+   "de": "Vorschau schließen",
+   "en": "Close preview"
+  },
+  "shell.answerFile.missing": {
+   "de": "Die Datei ist nicht mehr da.",
+   "en": "The file is gone."
   },
   "shell.assistantMessage.user": {
    "de": "Deine Nachricht",
@@ -390,8 +526,8 @@
    "en": "New conversation"
   },
   "assistant.area.start": {
-   "de": "Für: {1}. Frag, was du sonst nachschlagen und herüberkopieren würdest.",
-   "en": "For: {1}. Ask what you would otherwise look up and copy over."
+   "de": "Frag, was du sonst nachschlagen und herüberkopieren würdest. Mit @ holst du ein Projekt, einen Kunden, einen Artikel, eine Mail oder eine Datei dazu, oder zieh es herein.",
+   "en": "Ask what you would otherwise look up and copy over. Type @ to bring in a project, customer, item, mail or file, or drag it in."
   },
   "assistant.area.search": {
    "de": "Gespräche durchsuchen",
@@ -429,13 +565,9 @@
    "de": "Gestern",
    "en": "Yesterday"
   },
-  "assistant.area.group.area": {
-   "de": "Früher · {1}",
-   "en": "Earlier · {1}"
-  },
-  "assistant.area.group.elsewhere": {
-   "de": "Anderswo",
-   "en": "Elsewhere"
+  "assistant.area.group.earlier": {
+   "de": "Früher",
+   "en": "Earlier"
   },
   "assistant.area.pin": {
    "de": "Anheften",
@@ -448,30 +580,6 @@
   "assistant.area.delete": {
    "de": "Löschen",
    "en": "Delete"
-  },
-  "assistant.area.deck.show": {
-   "de": "Für wen zeigen",
-   "en": "Show for whom"
-  },
-  "assistant.area.deck.hide": {
-   "de": "Für wen ausblenden",
-   "en": "Hide for whom"
-  },
-  "assistant.area.audience.general": {
-   "de": "Allgemein",
-   "en": "General"
-  },
-  "assistant.area.audience.general.help": {
-   "de": "Allgemein, für nichts Bestimmtes",
-   "en": "General, for nothing in particular"
-  },
-  "assistant.area.audience.project": {
-   "de": "Für das Projekt {1}",
-   "en": "For the project {1}"
-  },
-  "assistant.area.audience.dataset": {
-   "de": "Für den Datensatz {1}",
-   "en": "For the dataset {1}"
   },
   "assistant.area.claude": {
    "de": "Claude",
@@ -518,8 +626,8 @@
    "en": "Mail"
   },
   "assistant.evidence.plan": {
-   "de": "Plan",
-   "en": "Plan"
+   "de": "Schritte",
+   "en": "Steps"
   },
   "app.settings": {
    "de": "Einstellungen",
@@ -1089,6 +1197,22 @@
    "de": "{1} ausgewählt",
    "en": "{1} selected"
   },
+  "stash.picked.less": {
+   "de": "−1",
+   "en": "−1"
+  },
+  "stash.picked.more": {
+   "de": "+1",
+   "en": "+1"
+  },
+  "stash.picked.lessDone": {
+   "de": "{1} Artikel um 1 weniger gebucht",
+   "en": "{1} items booked down by 1"
+  },
+  "stash.picked.moreDone": {
+   "de": "{1} Artikel um 1 mehr gebucht",
+   "en": "{1} items booked up by 1"
+  },
   "stash.picked.basket": {
    "de": "In Korb",
    "en": "Into basket"
@@ -1104,6 +1228,10 @@
   "stash.picked.statusDone": {
    "de": "{1} Artikel auf „{2}“ gesetzt",
    "en": "{1} items set to “{2}”"
+  },
+  "stash.assistant.projectViaCart": {
+   "de": "Material ins Projekt geht jetzt über den Warenkorb des Projekts.",
+   "en": "Material for a project now goes through the project's cart."
   },
   "stash.picked.export": {
    "de": "Export",

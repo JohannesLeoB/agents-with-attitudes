@@ -45,6 +45,10 @@ struct AssistantPanel: View {
             }
             if !off {
                 AssistantScope(open: session.openAssistantArea, fresh: session.startConversation)
+                if !conversation.mentions.isEmpty || conversation.mentioning != nil {
+                    AssistantMentions(session: session)
+                        .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
+                }
             }
             if !conversation.pending.isEmpty {
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {
@@ -62,7 +66,7 @@ struct AssistantPanel: View {
         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
         .padding(.bottom, CGFloat(Tokens.Spacing.step8))
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { whole = $0 }
-        .assistantDrop(conversation, open: session.assistantFiles && !off)
+        .assistantDrop(session)
         .onAppear { session.seeAssistant() }
     }
 
@@ -99,6 +103,106 @@ struct AssistantActivity: View {
         }
         .typeStyle(Tokens.TextStyle.caption)
         .foregroundStyle(appearance.color(failed ? surface.ink.primary : surface.ink.tertiary))
+    }
+}
+
+struct AssistantFeedback: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
+    @Environment(\.session) private var session
+    let turn: ChatTurn
+    let last: Bool
+    @State private var asking = false
+    @State private var copied = false
+
+    static func key(_ feedback: Feedback) -> String {
+        switch feedback {
+        case .helpful: "shell.assistantFeedback.helpful"
+        case .tooLong: "shell.assistantFeedback.tooLong"
+        case .inaccurate: "shell.assistantFeedback.inaccurate"
+        case .wrongFile: "shell.assistantFeedback.wrongFile"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+            if turn.feedback != nil {
+                appearance.text("shell.assistantFeedback.thanks")
+                    .typeStyle(Tokens.TextStyle.caption)
+                    .foregroundStyle(appearance.color(surface.ink.tertiary))
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
+            } else if asking {
+                ForEach(Feedback.reasons, id: \.self) { reason in
+                    TextButton(label: appearance.text(Self.key(reason)), kind: surface.button, size: .compact) { rate(reason) }
+                }
+            } else {
+                symbol(.thumbUp, help: Self.key(.helpful)) { rate(.helpful) }
+                symbol(.thumbDown, help: "shell.assistantFeedback.notHelpful") { asking = true }
+            }
+            symbol(copied ? .tick : .copy, help: copied ? "shell.assistantFeedback.copied" : "shell.assistantFeedback.copy", action: copy)
+            if last {
+                symbol(.retry, help: "shell.assistantFeedback.rephrase") { session?.rephraseAssistant() }
+            }
+        }
+        .animation(appearance.ease(Tokens.Duration.toggle), value: asking)
+    }
+
+    private func symbol(_ glyph: Icon, help: String, action: @escaping () -> Void) -> some View {
+        SymbolButton(help: appearance.string(help), glyph: glyph, side: Tokens.Spacing.step24, glyphSize: SheetValues.smallIcon, tone: surface.ink.tertiary,
+                     hoverTone: surface.ink.primary, ringed: false, hover: .fill, hoverFill: surface.hot, pressed: false, action: action)
+    }
+
+    private func rate(_ feedback: Feedback) {
+        asking = false
+        session?.rateAnswer(turn, feedback)
+    }
+
+    private func copy() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(ProseEngine.plain(turn.text), forType: .string)
+        copied = true
+    }
+}
+
+struct AssistantSteps: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.assistantSurface) private var surface
+    let steps: [TurnStep]
+    let running: Bool
+    @State private var open = false
+
+    private var summary: String {
+        let failed = steps.filter(\.failed).count
+        var parts = [appearance.count(running ? "shell.assistantSteps.running" : "shell.assistantSteps.done", steps.count)]
+        if failed > 0 { parts.append(appearance.count("shell.assistantSteps.failed", failed)) }
+        let topics = StepEngine.topics(steps)
+        if !topics.isEmpty {
+            let shown = topics.prefix(Tokens.Count.stepTopics).joined(separator: ", ")
+            parts.append(topics.count > Tokens.Count.stepTopics ? shown + " \u{2026}" : shown)
+        }
+        return parts.joined(separator: " \u{00B7} ")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
+            Disclosure(open: open, help: appearance.string(open ? "shell.assistantSteps.hide" : "shell.assistantSteps.show")) {
+                Text(verbatim: summary)
+                    .typeStyle(Tokens.TextStyle.caption)
+                    .foregroundStyle(appearance.color(steps.contains(where: \.failed) ? surface.ink.primary : surface.ink.tertiary))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            } action: {
+                open.toggle()
+            }
+            if open {
+                VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
+                    ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
+                        AssistantActivity(label: step.label, failed: step.failed)
+                    }
+                }
+            }
+        }
+        .animation(appearance.ease(Tokens.Duration.chevron), value: open)
     }
 }
 
@@ -231,7 +335,13 @@ struct AssistantInput: View {
                     .textFieldStyle(.plain)
                     .focused($focused)
                     .disabled(off)
-                    .onSubmit { send() }
+                    .onSubmit {
+                        if conversation.mentioning != nil, let first = conversation.suggestions.first {
+                            conversation.mention(first)
+                        } else {
+                            send()
+                        }
+                    }
                     .onKeyPress(.escape) {
                         close()
                         return .handled
@@ -303,6 +413,10 @@ struct AssistantMessage: View {
                 }
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
             }
+            if turn.kind == .assistant {
+                AssistantFeedback(turn: turn, last: last)
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+            }
             if turn.kind == .failed {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -343,9 +457,14 @@ struct AssistantMessage: View {
 
     private var blocks: some View {
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
-            ForEach(Array(turn.blocks.enumerated()), id: \.offset) { _, block in
-                piece(block)
+            ForEach(Array(StepEngine.pieces(turn.blocks).enumerated()), id: \.offset) { _, part in
+                switch part {
+                case .steps(let steps): AssistantSteps(steps: steps, running: turn.kind == .streaming)
+                case .block(let block): piece(block)
+                }
             }
+            let files = turn.blocks.compactMap { block -> AnswerFile? in if case .answerFile(let file) = block { file } else { nil } }
+            if !files.isEmpty { AssistantFiles(files: files) }
         }
         .padding(.vertical, user ? CGFloat(Tokens.Spacing.step8) : 0)
         .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
@@ -390,6 +509,8 @@ struct AssistantMessage: View {
                 .foregroundStyle(appearance.color(surface.ink.tertiary))
         case .sources(let sources):
             AssistantSources(sources: sources)
+        case .answerFile:
+            EmptyView()
         }
     }
 

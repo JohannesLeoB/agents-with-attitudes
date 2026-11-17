@@ -97,7 +97,7 @@ extension Item {
     }
 
     public var status: ItemStatus {
-        get { ItemStatus(rawValue: statusRaw) ?? .active }
+        get { ItemStatus(stored: statusRaw) ?? .active }
         set { statusRaw = newValue.rawValue }
     }
 
@@ -191,7 +191,7 @@ extension Item {
         set("Bilddatei", &imageFile)
         if let minimum = Int(text("Mindestbestand")) { minQuantity = max(0, minimum) }
         if let target = Int(text("Sollbestand")) { targetQuantity = max(0, target) }
-        if let status = ItemStatus(rawValue: text("Status")) { statusRaw = status.rawValue }
+        if let status = ItemStatus(stored: text("Status")) { statusRaw = status.rawValue }
         absorbExtraColumns(from: row)
     }
 }

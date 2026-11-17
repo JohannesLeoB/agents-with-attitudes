@@ -343,7 +343,31 @@ struct ToolShelf {
     let anchorsFailed: @MainActor () -> Void
 
     func registry() -> ToolRegistry {
-        ToolRegistry(tools: workbench() + local() + google() + clickUp() + clockodo() + sevdesk() + shipping() + airtable())
+        ToolRegistry(tools: workbench() + local() + google() + clickUp() + clockodo() + sevdesk() + shipping() + airtable(), waiting: waiting())
+    }
+
+    private func waiting() -> [WaitingTools] {
+        let missing: [(provider: String, capability: Capability?, tools: [String])] = [
+            ("google", .mail, ["read_mail", "search_mail"]),
+            ("google", .calendar, ["list_events", "propose_event", "suggest_event_link"]),
+            ("google", .contacts, ["search_contacts", "propose_contact"]),
+            ("google", .files, ["list_drive_folder", "read_drive_file", "find_offers"]),
+            ("clickup", nil, ["list_clickup_tasks", "propose_clickup_change"]),
+            ("clockodo", nil, ["list_time_entries", "propose_time_entry"]),
+            ("sevdesk", nil, ["list_receipts", "propose_offer_draft"]),
+            ("dhl", nil, ["track_shipment"]),
+            ("airtable", nil, ["search_catalog", "list_warehouse"]),
+        ].filter { inlet($0.provider, $0.capability) == nil }
+        var found: [WaitingTools] = []
+        for entry in missing {
+            let name = text.text(IntegrationCatalogStore.standard.info(forProvider: entry.provider)?.nameKey ?? entry.provider, [])
+            if let index = found.firstIndex(where: { $0.connector == name }) {
+                found[index] = WaitingTools(connector: name, tools: found[index].tools + entry.tools)
+            } else {
+                found.append(WaitingTools(connector: name, tools: entry.tools))
+            }
+        }
+        return found
     }
 
     func inlet(_ provider: String, _ capability: Capability? = nil) -> Inlet? {

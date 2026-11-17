@@ -117,7 +117,7 @@ public struct SaveToProjectFolderTool: ToolPort {
         let roles = await folders.roles()
         guard roles.contains(role) else { return .failure("assistant.folder.badRole", role, roles.joined(separator: ", ")) }
         let picked: ChatFileStore.Picked
-        switch await files.pick(input.text("file"), in: scope.conversation) {
+        switch await files.pick(input.text("file"), in: scope.conversation, earth: scope.earth) {
         case .picked(let found): picked = found
         case .failed(let failure): return EarthFileText.failure(failure)
         }

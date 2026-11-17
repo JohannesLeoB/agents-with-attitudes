@@ -50,6 +50,7 @@ public final class ProjectsState {
     public private(set) var unreadable = false
     public private(set) var detailFailed = false
     public private(set) var failure: ProjectFailure?
+    @ObservationIgnored public var cartLine: @MainActor (CartItem) -> CartLine? = { _ in nil }
     @ObservationIgnored private let connectors: @MainActor () -> [any ProjectConnectorPort]
     @ObservationIgnored private var detail: Task<Void, Never>?
     @ObservationIgnored private var nodes: [String: ProjectNode] = [:]

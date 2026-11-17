@@ -17,15 +17,20 @@ struct EvidenceLane: View {
         let gathered = EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? [])
         let order = Self.order(gathered.map(\.kind), front: front)
         VStack(spacing: 0) {
-            LaneHead(lane: .trailing, fold: LaneFold(desk: session.desk, lane: .trailing, name: appearance.string("app.assistant.lane.trailing"))) {
-                HeaderTitle(text: appearance.text("app.assistant.lane.trailing"))
-            }
-            CardStack(order: order, overviewOpen: false) { kind, depth in
-                if let evidence = gathered.first(where: { $0.kind == kind }) {
-                    EvidenceCard(session: session, evidence: evidence, depth: depth, last: depth == order.count - 1) { front = kind }
+            if let file = chat.preview {
+                AnswerFileCard(session: session, file: file)
+                    .id(file.id)
+            } else {
+                LaneHead(lane: .trailing, fold: LaneFold(desk: session.desk, lane: .trailing, name: appearance.string("app.assistant.lane.trailing"))) {
+                    HeaderTitle(text: appearance.text("app.assistant.lane.trailing"))
                 }
-            } overview: {
-                EmptyView()
+                CardStack(order: order, overviewOpen: false) { kind, depth in
+                    if let evidence = gathered.first(where: { $0.kind == kind }) {
+                        EvidenceCard(session: session, evidence: evidence, depth: depth, last: depth == order.count - 1) { front = kind }
+                    }
+                } overview: {
+                    EmptyView()
+                }
             }
         }
         .environment(\.assistantSurface, .lane)
@@ -163,6 +168,9 @@ struct EvidenceCard: View {
 
     @ViewBuilder
     private var files: some View {
+        ForEach(evidence.answers) { file in
+            LinkLine(glyph: .doc, title: file.name, meta: appearance.string("shell.answerFile.open")) { session.preview(file) }
+        }
         ForEach(evidence.files, id: \.self) { name in
             LinkLine(glyph: .doc, title: name)
         }

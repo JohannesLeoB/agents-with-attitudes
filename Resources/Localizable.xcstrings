@@ -411,13 +411,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan angelegt"
+            "value" : "Schritte angelegt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Created plan"
+            "value" : "Steps created"
           }
         }
       }
@@ -1387,13 +1387,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan abgehakt"
+            "value" : "Schritt abgehakt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updated plan"
+            "value" : "Step ticked off"
           }
         }
       }
@@ -1574,70 +1574,6 @@
         }
       }
     },
-    "assistant.area.audience.dataset" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für den Datensatz {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For the dataset {1}"
-          }
-        }
-      }
-    },
-    "assistant.area.audience.general" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allgemein"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "General"
-          }
-        }
-      }
-    },
-    "assistant.area.audience.general.help" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allgemein, für nichts Bestimmtes"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "General, for nothing in particular"
-          }
-        }
-      }
-    },
-    "assistant.area.audience.project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für das Projekt {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For the project {1}"
-          }
-        }
-      }
-    },
     "assistant.area.claude" : {
       "localizations" : {
         "de" : {
@@ -1650,38 +1586,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude"
-          }
-        }
-      }
-    },
-    "assistant.area.deck.hide" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für wen ausblenden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide for whom"
-          }
-        }
-      }
-    },
-    "assistant.area.deck.show" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für wen zeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show for whom"
           }
         }
       }
@@ -1718,34 +1622,18 @@
         }
       }
     },
-    "assistant.area.group.area" : {
+    "assistant.area.group.earlier" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Früher · {1}"
+            "value" : "Früher"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Earlier · {1}"
-          }
-        }
-      }
-    },
-    "assistant.area.group.elsewhere" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anderswo"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elsewhere"
+            "value" : "Earlier"
           }
         }
       }
@@ -1931,13 +1819,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für: {1}. Frag, was du sonst nachschlagen und herüberkopieren würdest."
+            "value" : "Frag, was du sonst nachschlagen und herüberkopieren würdest. Mit @ holst du ein Projekt, einen Kunden, einen Artikel, eine Mail oder eine Datei dazu, oder zieh es herein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For: {1}. Ask what you would otherwise look up and copy over."
+            "value" : "Ask what you would otherwise look up and copy over. Type @ to bring in a project, customer, item, mail or file, or drag it in."
           }
         }
       }
@@ -3126,6 +3014,22 @@
         }
       }
     },
+    "assistant.earth.closed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} liegt in alfa_earth, und alfa_earth ist für den Assistenten nicht freigegeben. Der Nutzer kann die Freigabe in Einstellungen › Assistent einschalten oder die Datei ins Gespräch ziehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} is in alfa_earth, and alfa_earth is not shared with the assistant. The user can turn sharing on in Settings › Assistant or drag the file into the conversation."
+          }
+        }
+      }
+    },
     "assistant.earth.created" : {
       "localizations" : {
         "de" : {
@@ -3675,13 +3579,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan"
+            "value" : "Schritte"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan"
+            "value" : "Steps"
           }
         }
       }
@@ -4738,6 +4642,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Memory not saved: {1}"
+          }
+        }
+      }
+    },
+    "assistant.mention.contact" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact"
+          }
+        }
+      }
+    },
+    "assistant.mention.customer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customer"
+          }
+        }
+      }
+    },
+    "assistant.mention.dataset" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datensatz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dataset"
+          }
+        }
+      }
+    },
+    "assistant.mention.file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        }
+      }
+    },
+    "assistant.mention.item" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artikel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item"
+          }
+        }
+      }
+    },
+    "assistant.mention.mail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
+          }
+        }
+      }
+    },
+    "assistant.mention.note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "assistant.mention.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
+          }
+        }
+      }
+    },
+    "assistant.mention.remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Gespräch nehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from the conversation"
           }
         }
       }
@@ -5974,6 +6022,22 @@
         }
       }
     },
+    "assistant.prompt.mentions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Nutzer hat in diesem Gespräch auf diese Dinge gezeigt; sie sind gemeint, wenn er „das“, „hier“ oder „dazu“ sagt. Lies sie mit den passenden Werkzeugen nach, statt zu raten:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In this conversation the user has pointed at these things; they are meant when the user says \"this\", \"here\" or \"about it\". Look them up with the matching tools instead of guessing:"
+          }
+        }
+      }
+    },
     "assistant.prompt.noImpersonation" : {
       "localizations" : {
         "de" : {
@@ -6274,6 +6338,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- Tool search: not every tool is loaded right away. If you need one from this list that you cannot call directly, find it with the tool search."
+          }
+        }
+      }
+    },
+    "assistant.prompt.tools.waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Werkzeuge kommen dazu, sobald der Nutzer den Dienst verbindet. Fragt er nach etwas, das nur sie können, sag nicht, dass du es nicht kannst, sondern nenn den Weg: nach Verbinden von <Dienst> in Einstellungen › Verbindungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These tools are added as soon as the user connects the service. If they ask for something only these tools can do, don't say you can't; name the way: after connecting <service> in Settings › Connections."
+          }
+        }
+      }
+    },
+    "assistant.prompt.tools.waitingLine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- nach Verbinden von {1} in Einstellungen › Verbindungen: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- after connecting {1} in Settings › Connections: {2}"
           }
         }
       }
@@ -6946,6 +7042,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unknown action \"{1}\"."
+          }
+        }
+      }
+    },
+    "assistant.stock.change.badReason" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannter Buchungsgrund „{1}“. Erlaubt: {2}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown booking reason \"{1}\". Allowed: {2}."
           }
         }
       }
@@ -9563,13 +9675,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legt für dieses Gespräch einen sichtbaren Plan an, eine Zeile je Schritt. Ersetzt einen bestehenden Plan. Der Nutzer sieht ihn rechts unter Belege."
+            "value" : "Legt für dieses Gespräch sichtbare Schritte an, eine Zeile je Schritt. Ersetzt bestehende Schritte. Der Nutzer sieht sie rechts unter Belege als „Schritte“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Creates a visible plan for this conversation, one line per step. Replaces an existing plan. The user sees it on the right under Belege."
+            "value" : "Creates visible steps for this conversation, one line per step. Replaces existing steps. The user sees them on the right under Belege as “Schritte”."
           }
         }
       }
@@ -12923,13 +13035,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt. action: book (buchen), set_stock (Bestand setzen), basket (in einen Korb), project (in ein Projekt), create (anlegen), update (ändern), status (Status setzen), delete (löschen)."
+            "value" : "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt. action: book (buchen), set_stock (Bestand setzen), basket (in einen Korb), create (anlegen), update (ändern), status (Status setzen), delete (löschen). Material für ein Projekt kommt über propose_cart_item in dessen Warenkorb."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proposes a change in the Stash that the user confirms with Yes. action: book, set_stock, basket, project, create, update, status, delete."
+            "value" : "Proposes a change in the Stash that the user confirms with Yes. action: book, set_stock, basket, create, update, status, delete. Material for a project goes into its cart through propose_cart_item."
           }
         }
       }
@@ -12939,13 +13051,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "book | set_stock | basket | project | create | update | status | delete"
+            "value" : "book | set_stock | basket | create | update | status | delete"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "book | set_stock | basket | project | create | update | status | delete"
+            "value" : "book | set_stock | basket | create | update | status | delete"
           }
         }
       }
@@ -12987,13 +13099,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "book: Änderung mit Vorzeichen, z. B. -2; set_stock: neuer Bestand; basket, project, create: Anzahl"
+            "value" : "book: Änderung mit Vorzeichen, z. B. -2; set_stock: neuer Bestand; basket, create: Anzahl"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "book: signed change, e.g. -2; set_stock: new stock; basket, project, create: count"
+            "value" : "book: signed change, e.g. -2; set_stock: new stock; basket, create: count"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_stock_change.param.reason" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "book, set_stock: Buchungsgrund incoming (Zugang), outgoing (Abgang), correction (Korrektur) oder project (für ein Projekt); ohne Angabe folgt er dem Vorzeichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "book, set_stock: booking reason incoming, outgoing, correction or project; without it the sign decides"
           }
         }
       }
@@ -13019,13 +13147,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "basket: Name des Korbs; project: Name oder Nummer des Projekts; status: entwurf, aktiv, gesperrt oder archiviert"
+            "value" : "basket: Name des Korbs; status: draft, active, locked oder archived"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "basket: basket name; project: project name or number; status: entwurf, aktiv, gesperrt or archiviert"
+            "value" : "basket: basket name; status: draft, active, locked or archived"
           }
         }
       }
@@ -29678,6 +29806,38 @@
         }
       }
     },
+    "projects.cart" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warenkorb"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cart"
+          }
+        }
+      }
+    },
+    "projects.cart.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}× #{2} · Stash nicht gefunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}× #{2} · Stash not found"
+          }
+        }
+      }
+    },
     "projects.category.active" : {
       "localizations" : {
         "de" : {
@@ -36837,13 +36997,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "alfa_earth (Dateien, Plan, Skills, Gedächtnis)"
+            "value" : "alfa_earth (Dateien, Schritte, Skills, Gedächtnis)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "alfa_earth (files, plan, skills, memory)"
+            "value" : "alfa_earth (files, steps, skills, memory)"
           }
         }
       }
@@ -40409,6 +40569,222 @@
         }
       }
     },
+    "shell.answerFile.close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau schließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close preview"
+          }
+        }
+      }
+    },
+    "shell.answerFile.image" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild · {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image · {1}"
+          }
+        }
+      }
+    },
+    "shell.answerFile.large" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groß ansehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View large"
+          }
+        }
+      }
+    },
+    "shell.answerFile.marked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeilen {1}–{2} · Quelle markiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lines {1}–{2} · source marked"
+          }
+        }
+      }
+    },
+    "shell.answerFile.markedFrom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab Zeile {1} · Quelle markiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From line {1} · source marked"
+          }
+        }
+      }
+    },
+    "shell.answerFile.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist nicht mehr da."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is gone."
+          }
+        }
+      }
+    },
+    "shell.answerFile.open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "shell.answerFile.pdf" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF · {1} Seiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF · {1} pages"
+          }
+        }
+      }
+    },
+    "shell.answerFile.projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Projekte öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Projects"
+          }
+        }
+      }
+    },
+    "shell.answerFile.ready" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bereit · %lld Datei"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bereit · %lld Dateien"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ready · %lld file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ready · %lld files"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shell.answerFile.small" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klein ansehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View small"
+          }
+        }
+      }
+    },
+    "shell.answerFile.text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text · {1} Zeilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text · {1} lines"
+          }
+        }
+      }
+    },
     "shell.assistantAttachment.pasted" : {
       "localizations" : {
         "de" : {
@@ -41145,18 +41521,194 @@
         }
       }
     },
-    "shell.assistantInput.field" : {
+    "shell.assistantFeedback.copied" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frage stellen …"
+            "value" : "Kopiert"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask a question …"
+            "value" : "Copied"
+          }
+        }
+      }
+    },
+    "shell.assistantFeedback.copy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwort kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy answer"
+          }
+        }
+      }
+    },
+    "shell.assistantFeedback.helpful" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfreich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helpful"
+          }
+        }
+      }
+    },
+    "shell.assistantFeedback.inaccurate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungenau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inaccurate"
+          }
+        }
+      }
+    },
+    "shell.assistantFeedback.memoryFact" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Nutzer hat eine Antwort so bewertet: {1}. Gespräch „{2}“, {3}. Anfang der Antwort: {4}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The user rated an answer: {1}. Conversation “{2}”, {3}. Start of the answer: {4}"
+          }
+        }
+      }
+    },
+    "shell.assistantFeedback.memoryName" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückmeldung {1}, {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback {1}, {2}"
+          }
+        }
+      }
+    },
+    "shell.assistantFeedback.notHelpful" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht hilfreich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not helpful"
+          }
+        }
+      }
+    },
+    "shell.assistantFeedback.rephrase" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu formulieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rephrase"
+          }
+        }
+      }
+    },
+    "shell.assistantFeedback.thanks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danke, gemerkt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanks, noted."
+          }
+        }
+      }
+    },
+    "shell.assistantFeedback.tooLong" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu lang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too long"
+          }
+        }
+      }
+    },
+    "shell.assistantFeedback.wrongFile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falsche Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong file"
+          }
+        }
+      }
+    },
+    "shell.assistantInput.field" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frage stellen … @ holt Projekt, Kunde, Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask a question … @ brings in project, customer, file"
           }
         }
       }
@@ -41317,6 +41869,158 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sources"
+          }
+        }
+      }
+    },
+    "shell.assistantSteps.done" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Schritt erledigt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Schritte erledigt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld step done"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld steps done"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shell.assistantSteps.failed" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fehlgeschlagen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fehlgeschlagen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld failed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld failed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shell.assistantSteps.hide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide steps"
+          }
+        }
+      }
+    },
+    "shell.assistantSteps.running" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Schritt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Schritte"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld step"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld steps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shell.assistantSteps.show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show steps"
           }
         }
       }
@@ -42837,6 +43541,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove area? Its folders move to the Trash."
+          }
+        }
+      }
+    },
+    "stash.assistant.projectViaCart" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material ins Projekt geht jetzt über den Warenkorb des Projekts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material for a project now goes through the project's cart."
           }
         }
       }
@@ -46733,6 +47453,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Export"
+          }
+        }
+      }
+    },
+    "stash.picked.less" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "−1"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "−1"
+          }
+        }
+      }
+    },
+    "stash.picked.lessDone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Artikel um 1 weniger gebucht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} items booked down by 1"
+          }
+        }
+      }
+    },
+    "stash.picked.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+1"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+1"
+          }
+        }
+      }
+    },
+    "stash.picked.moreDone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Artikel um 1 mehr gebucht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} items booked up by 1"
           }
         }
       }

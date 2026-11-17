@@ -85,7 +85,8 @@ public final class ConversationEngine {
                 let sources: [ContentBlock] = outcome.sources.isEmpty ? [] : [.sources(outcome.sources)]
                 let compaction: [ContentBlock] = outcome.compaction.map { [$0] } ?? []
                 try self.chat.updateAssistantTurn(id: placeholder.id,
-                                                  blocks: compaction + outcome.activities + [.text(outcome.answer)] + sources,
+                                                  blocks: compaction + outcome.activities + [.text(outcome.answer)]
+                                                      + outcome.files.map(ContentBlock.answerFile) + sources,
                                                   status: .complete, in: scope)
             } catch {
                 guard Task.isCancelled == false, error is CancellationError == false else {
@@ -114,6 +115,7 @@ public final class ConversationEngine {
         let conversation: ConversationScope
         let disabled: Set<PrivacyCategory>
         let sharesFiles: Bool
+        let sharesEarth: Bool
     }
 
     struct Outcome {
@@ -121,6 +123,7 @@ public final class ConversationEngine {
         let activities: [ContentBlock]
         var sources: [WebSource] = []
         var compaction: ContentBlock?
+        var files: [AnswerFile] = []
     }
 
     func say(_ key: String, _ arguments: String...) -> String {
@@ -148,14 +151,15 @@ public final class ConversationEngine {
                 conversationSummary: prepared.summary, signals: context.signals, projects: context.projects, now: now,
                 tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
                 knowledge: privacy.shares(.catalogCalculation) ? context.knowledge : nil,
-                skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil, toolSearch: current),
+                skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil, toolSearch: current,
+                waiting: registry.waiting, mentions: context.mentions),
             text: text)
         let definitions = allowedTools.map { ToolDefinition(tool: $0, text: text) }
         return Turn(
             convo: prepared.convo, system: system, definitions: definitions, web: toolsEnabled ? ToolDefinition.web : [],
             allowed: Set(allowedTools.map(\.name)),
             scope: context.scope, actor: context.actorUserID, placeholderID: placeholder,
-            conversation: scope, disabled: privacy.settings.disabled, sharesFiles: privacy.chatFiles)
+            conversation: scope, disabled: privacy.settings.disabled, sharesFiles: privacy.chatFiles, sharesEarth: earth)
     }
 
     private func prepareSummary(_ windowed: [Message], scope: ConversationScope) async -> (convo: [Message], summary: String?) {
@@ -194,6 +198,7 @@ public final class ConversationEngine {
         var trail = WebTrail()
         var found: [WebSource] = []
         var compaction: ContentBlock?
+        var files: [AnswerFile] = []
         var proofs: [String] = convo.compactMap { $0.role == .user ? $0.text : nil }
         var sources: [ProvenanceEngine.Source] = convo.compactMap {
             $0.role == .user ? ProvenanceEngine.Source(label: say("assistant.source.userMessage"), text: $0.text) : nil
@@ -216,7 +221,7 @@ public final class ConversationEngine {
             }
             if reply.toolUses.isEmpty {
                 return Outcome(answer: finish(reply.text, stop: reply.stopReason), activities: activities, sources: found,
-                               compaction: compaction)
+                               compaction: compaction, files: files)
             }
 
             convo.append(Message(role: .assistant, blocks: reply.content))
@@ -230,6 +235,8 @@ public final class ConversationEngine {
                 let result = await runWithTimeout(use, turn: turn)
                 let rendered = result.render(text)
                 audit(use.name, actor: turn.actor, result: result, rendered: rendered)
+                files = AnswerFileEngine.merged(files, AnswerFileEngine.files(name: use.name, input: ToolInput(json: use.inputJSON),
+                                                                             cards: result.cards, isError: result.isError))
 
                 let isDraftPreview = result.cards.contains(where: Self.isGatedDraft)
                 if result.isError == false && isDraftPreview == false {
@@ -285,6 +292,7 @@ public final class ConversationEngine {
         let timeout = toolTimeout
         var scoped = turn.scope
         scoped.conversation = turn.conversation.thread
+        scoped.earth = turn.sharesEarth
         let scope = scoped
         let allowed = turn.allowed
         do {
@@ -494,7 +502,7 @@ enum ThreadEngine {
         if message.role == .user {
             blocks = blocks.filter(\.isFile) + blocks.filter { $0.isFile == false }
         }
-        return ChatTurn(id: message.id, kind: kind(message, failed: failure != nil), blocks: blocks)
+        return ChatTurn(id: message.id, kind: kind(message, failed: failure != nil), blocks: blocks, feedback: message.feedback)
     }
 
     static func kind(_ message: Message, failed: Bool) -> ChatTurn.Kind {
@@ -528,6 +536,7 @@ enum ThreadEngine {
         case .unreadable: [.unreadable]
         case .verbatim: []
         case .sources(let sources): [.sources(sources)]
+        case .answerFile(let file): [.answerFile(file)]
         }
     }
 

@@ -29,6 +29,7 @@ public enum Tokens {
         public static let suggestionRowHeight = 44.0
         public static let chipHeight = 24.0
         public static let chipMinWidth = 72.0
+        public static let mentionChipHeight = 20.0
         public static let cardMetaMinWidth = 80.0
         public static let overviewTileHeightSmall = 144.0
         public static let overviewTileHeightMedium = 176.0
@@ -76,6 +77,12 @@ public enum Tokens {
         public static let blobEyeFollowRamp = 40.0
         public static let blobEyeTravelX = 2.0
         public static let blobEyeTravelY = 1.6
+        public static let blobJoyWidth = 6.0
+        public static let blobJoyHeight = 3.5
+        public static let blobJoyStroke = 1.6
+        public static let blobEyeSink = 2.0
+        public static let blobHop = 3.0
+        public static let blobShake = 2.0
         public static let blobHomeRadius = 200.0
         public static let blobLabelPadding = 22.0
         public static let blobMenuMinHeight = 160.0
@@ -264,6 +271,10 @@ public enum Tokens {
         public static let thinking = 1.0
         public static let pulse = 1.8
         public static let blink = 1.7
+        public static let blobMoodHold = 1.4
+        public static let blobBreath = 2.6
+        public static let blobHop = 0.42
+        public static let blobShake = 0.48
         public static let blobWidth = 0.24
         public static let overviewDelay = 0.3
         public static let overviewEnter = 0.64
@@ -383,6 +394,12 @@ public enum Tokens {
         public static let treeIndentMax = 3
         public static let menuStaggerMax = 14
         public static let findPerKind = 6
+        public static let mentionChipCharacters = 24
+        public static let mentionChipsInRow = 3
+        public static let mentionSuggestions = 8
+        public static let blobShakes = 3
+        public static let stepTopics = 3
+        public static let feedbackExcerpt = 160
         public static let projectFilesMax = 8
         public static let chatDocumentByteLimit = 20000000
         public static let chatTextCharacterLimit = 120000
@@ -454,6 +471,10 @@ public enum Tokens {
         public static let scrubDrag = 1.06
         public static let scrubSettle = 1.12
         public static let knobActive = 1.18
+        public static let blobBreath = 1.015
+        public static let blobEyeShut = 0.15
+        public static let blobEyeLow = 0.55
+        public static let blobEyeListen = 1.15
     }
     public enum Ratio {
         public static let imageTile = 1.3333
@@ -475,6 +496,7 @@ public enum Tokens {
         public static let agentPillTravel = 0.35
         public static let agentPillSwell = 1.2
         public static let textShimmerBand = 0.3
+        public static let spreadLane = 0.5
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)

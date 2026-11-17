@@ -794,8 +794,8 @@
    "en": "Files (Drive)"
   },
   "settings.privacy.category.earth": {
-   "de": "alfa_earth (Dateien, Plan, Skills, Gedächtnis)",
-   "en": "alfa_earth (files, plan, skills, memory)"
+   "de": "alfa_earth (Dateien, Schritte, Skills, Gedächtnis)",
+   "en": "alfa_earth (files, steps, skills, memory)"
   },
   "settings.privacy.category.mail": {
    "de": "Mail",
