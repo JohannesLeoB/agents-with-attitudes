@@ -1,5 +1,41 @@
 [
  {
+  "build": 1053,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Draws: Bibliothek zum Ziehen",
+    "text": "Links stehen nur noch Korpusse als Bildkacheln (Unter-, Hoch-, Oberschränke, Geräte, Abschlüsse). Auf die Leinwand ziehen setzt sie, ziehen ordnet um, hinausziehen entfernt. Teile und Einheiten des gewählten Korpus stehen rechts. ⌘Z nimmt jede Änderung zurück.",
+    "where": "Draws › Konfigurator und Plan"
+   },
+   {
+    "title": "Draws: Küche in echten Proportionen",
+    "text": "Unterschränke auf dem Sockel, Oberschränke darüber, Hochschränke über beide, Geräte sichtbar. Rechtsklick: Typ, Teilung (Tür, Türpaar, Glas, Schübe), Anschlag, links oder rechts einfügen. Doppelklick ändert die Breite. Höhenkette ab Fertigfußboden im Plan.",
+    "where": "Draws"
+   },
+   {
+    "title": "Assistent in Draws",
+    "text": "Der Assistent kennt Projekt, Zone und gewählten Korpus, setzt Korpusse, ändert Typ, Teilung und Material, wählt Ansicht und Blick. Ein Foto oder eine Skizze im Gespräch wird zu Korpussen, mit Annahmen und Rückfragen.",
+    "where": "Draws, Blob"
+   },
+   {
+    "title": "Assistent: Gespräche nach Zeit, @ holt Kontext",
+    "text": "Links nur Angeheftet, Heute, Gestern, Früher. Mit @ holst du Projekt, Kunde, Artikel, Mail oder Datei ins Gespräch; aus einem Bereich geöffnet liegt dessen Ding schon drin.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Der Blob hat Launen",
+    "text": "Ruhe, wach, hört zu, arbeitet, erledigt, Fehler, Hinweis – mit Augen, Hüpfer und Kopfschütteln. Mit „Bewegung reduzieren“ bleibt er still.",
+    "where": "Blob"
+   },
+   {
+    "title": "Antworten mit Dateien und Rückmeldung",
+    "text": "Werkzeugschritte sind zu einer Zeile gefaltet. Dateien aus der Antwort öffnest du rechts, „Groß ansehen“ zeigt Chat und Datei nebeneinander, mit markierter Stelle. Unter jeder Antwort: Hilfreich, Nicht hilfreich mit Grund, Kopieren, Neu formulieren.",
+    "where": "Assistent"
+   }
+  ]
+ },
+ {
   "build": 1052,
   "date": "2026-11-17",
   "items": [
