@@ -11,6 +11,7 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - Ein Pack ist ein Ordner. Pflicht ist `pack.json`; was sie nennt, liegt daneben: `wissen.md`, die Anleitung für fremde KIs, die Vehikel.
 - `pack.json` ist für die App: Name, Version, Anzeige, Felder, Rollen, Regeln für „Prüfen“, gebrauchte Fähigkeiten, für welche Bauart, Auftrag, Vehikel.
 - `wissen.md` ist für den Assistenten: Ablauf, Ton, Beispiele, Grenzen, in Sätzen.
+- `ebenen` in `pack.json` nennt eine Datei oder einen Ordner mit Werten in Ebenen (Default, Firma, Werkstatt, Nutzer, Projekt), jeder Wert mit Status und Quelle. Draws legt sie über den Küchen-Pack des Kundensetups ([alfa_draws.md](alfa_draws.md)).
 - Installiert liegt ein Pack in Application Support unter `alfa_os/packs/<pack>/`. Die App liest diese Ordner nur, sie schreibt nie hinein. Es reist in Kassetten mit ([kassette.md](kassette.md)).
 - Kennung eines Packs ist `name` aus `pack.json`, sonst der Ordnername; dieselbe Kennung trägt das Quellprofil des Packs. Angezeigt wird `anzeige`.
 - Ein Pack wird je Datensatz eingeschaltet. Die Liste steht am Datensatz im Feld `packs` der Datei `datasets.json`; fehlt das Feld, ist kein Pack an. Der erste Datensatz behält seine Packs wie jedes andere Feld.
