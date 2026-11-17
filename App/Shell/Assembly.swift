@@ -22,6 +22,7 @@ import Storage
 final class Assembly {
     static let legacyHubFile = "hub.sqlite"
     static let attachmentsFolder = "attachments"
+    static let assistantArea = "assistant"
     static let workshopFactorsKey = AppIdentity.estimateStoredName + ".workshopFactors"
     static let localPerson = Person(id: "local", name: "local")
     static let cadences: [Capability: Cadence] = [.mail: .push]
@@ -39,7 +40,7 @@ final class Assembly {
     let inbox: InboxState
     let mailEvents: Broadcast<MailboxEvent>
     let receipts: ReceiptStore
-    let chatStore: ChatStore
+    let chatStore: ConversationStore
     let privacyStore: PrivacyStore
     let conversationEngine: ConversationEngine
     let conversation: ChatState
@@ -65,6 +66,7 @@ final class Assembly {
         let roots: DriveRootStore
         let http: URLSession
         let models: ServerModels
+        var conversations = EarthFolderStore.room(EarthFolderStore.assistant)
     }
 
     convenience init(openBrowser: @escaping @Sendable (URL) async -> Bool) throws {
@@ -144,7 +146,8 @@ final class Assembly {
         self.stash = stash
         let packs = stash.map { StashPackAdapter(fallback: $0) }
         let stock = stash.map { StashStockAdapter(fallback: $0) }
-        let chatStore = ChatStore(database: database, userID: person.id)
+        let chatStore = ConversationStore(folder: seed.conversations)
+        chatStore.adopt(ChatStore(database: database, userID: person.id), area: Self.assistantArea)
         let folders = FolderConnectorState(store: FolderConnectorStore(settings: settingStore))
         let projects = ProjectsState(connectors: { [folders] in folders.port.map { [$0] } ?? [] })
         folders.changed = { [projects] in Task { await projects.reload() } }
@@ -183,7 +186,7 @@ final class Assembly {
         self.conversationEngine = conversationEngine
         conversation = ChatState(chat: chatStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
                                  usage: UsageState(store: usageStore), stock: stock,
-                                 models: ModelChoiceState(port: seed.models, keys: claudeKeys), packs: packs)
+                                 models: ModelChoiceState(port: seed.models, keys: claudeKeys), packs: packs, threads: chatStore)
         refreshContacts()
     }
 

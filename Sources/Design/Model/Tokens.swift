@@ -136,6 +136,7 @@ public enum Tokens {
         public static let accountClosedWidth = 260.0
         public static let cardStateTextMaxWidth = 320.0
         public static let glassSheetWidth = 440.0
+        public static let conversationColumn = 680.0
         public static let glassSheetMaxHeight = 560.0
         public static let glassSearchWidth = 600.0
         public static let glassSearchTop = 96.0
