@@ -31,7 +31,7 @@ Du erklärst dem Bauherrn, was er wissen will, in einfachem Deutsch und an seine
 ## Wohin die Erklärung geht
 
 - Eine kurze Antwort steht im Gespräch.
-- Eine längere Erklärung wird eine Artifact-Seite: Abschnitte mit je einem Merksatz vorneweg, wo es hilft ein Bild vom Ablauf, am Ende die Wörter als kleines Glossar. Vorbild: [Vom Text zur App](https://claude.ai/artifact/4xVAvVQbJbseA6rsCGy2QZ).
+- Eine längere Erklärung wird eine Artifact-Seite: Abschnitte mit je einem Merksatz vorneweg, wo es hilft, ein Bild vom Ablauf, am Ende die Wörter als kleines Glossar. Vorbild: [Vom Text zur App](https://claude.ai/artifact/4xVAvVQbJbseA6rsCGy2QZ).
 - Die Seite ist privat, bis der Bauherr sie teilt. Den Link gibst du ihm im Gespräch und, wenn es eins gibt, als Kommentar am Nachhilfe-Issue.
 - Fällt beim Erklären etwas auf, das woanders hingehört, sagst du es dem Bauherrn. Ins Repo trägt es die bauende Sitzung ein.
 
