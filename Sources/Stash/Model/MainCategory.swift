@@ -11,8 +11,6 @@ enum MainCategory: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var color: Color { Tok.C.mark }
-
     var symbol: String {
         switch self {
         case .electronics: "cpu"
@@ -25,6 +23,5 @@ enum MainCategory: String, CaseIterable, Identifiable {
         }
     }
 
-    static func color(for raw: String) -> Color { Tok.C.mark }
     static func symbol(for raw: String) -> String { MainCategory(rawValue: raw)?.symbol ?? "questionmark.folder" }
 }

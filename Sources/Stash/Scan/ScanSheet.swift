@@ -1,3 +1,6 @@
+import Shell
+import Chrome
+import Design
 import AppKit
 @preconcurrency import AVFoundation
 import SwiftData
@@ -63,6 +66,7 @@ private final class ScanModel {
 }
 
 struct ScanSheet: View {
+    @Environment(\.appearance) private var appearance
     let items: [Item]
     let onClose: () -> Void
 
@@ -76,32 +80,31 @@ struct ScanSheet: View {
     private var match: ScanMatch? { payload.map { ScanResolver.resolve($0, items: items) } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step12) {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step12) {
             HStack {
-                Text("Scannen").font(.alfaTitle).foregroundStyle(Tok.C.ink)
+                Text("Scannen").font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink))
                 Spacer(minLength: 0)
-                AlfaIconButton(symbol: "xmark", help: "Schließen") { onClose() }
+                SymbolButton(help: appearance.string("stash.sheet.close"), glyph: .close) { onClose() }
             }
             camera
-            HStack(spacing: Tok.Space.step8) {
-                TextField("Code eingeben", text: $manual)
-                    .alfaField()
+            HStack(spacing: Tokens.Spacing.step8) {
+                InputField(text: $manual, placeholder: appearance.text("stash.field.code"), labelKey: "stash.field.code")
                     .onSubmit(lookupManual)
-                Button("Suchen", action: lookupManual).buttonStyle(.alfa(.secondary)).disabled(manual.trimmingCharacters(in: .whitespaces).isEmpty)
-                Button("Bild öffnen …", action: openImage).buttonStyle(.alfa(.secondary))
+                TextButton(label: Text(verbatim: "Suchen"), kind: .neutral, action: lookupManual).disabled(manual.trimmingCharacters(in: .whitespaces).isEmpty)
+                TextButton(label: Text(verbatim: "Bild öffnen …"), kind: .neutral, action: openImage)
             }
             if app.recognizer != nil {
-                HStack(spacing: Tok.Space.step8) {
-                    Button("Foto auswerten …") { recognize(code: payload) }
-                        .buttonStyle(.alfa(.secondary)).disabled(recognizing)
+                HStack(spacing: Tokens.Spacing.step8) {
+                    TextButton(label: Text(verbatim: "Foto auswerten …"), kind: .neutral) { recognize(code: payload) }
+                        .disabled(recognizing)
                     if recognizing { ProgressView().controlSize(.small) }
                 }
             }
             result
         }
-        .padding(Tok.Space.step16)
+        .padding(Tokens.Spacing.step16)
         .frame(width: 440)
-        .background(Tok.C.lane)
+        .background(appearance.color(\.lane))
         .task { await model.begin() }
         .onDisappear { model.end() }
         .onChange(of: model.code) { _, new in
@@ -112,55 +115,54 @@ struct ScanSheet: View {
     @ViewBuilder
     private var camera: some View {
         ZStack {
-            Tok.C.well
+            appearance.color(\.well)
             switch model.phase {
             case .checking:
                 ProgressView().controlSize(.small)
             case .running:
                 CameraPreview(session: model.camera.session)
             case .denied:
-                VStack(spacing: Tok.Space.step8) {
-                    Text("Kein Zugriff auf die Kamera.").font(.alfaBody).foregroundStyle(Tok.C.ink)
-                    Button("Einstellungen öffnen") {
+                VStack(spacing: Tokens.Spacing.step8) {
+                    Text("Kein Zugriff auf die Kamera.").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink))
+                    TextButton(label: Text(verbatim: "Einstellungen öffnen"), kind: .neutral) {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
                             NSWorkspace.shared.open(url)
                         }
-                    }.buttonStyle(.alfa(.secondary))
-                }.padding(Tok.Space.step16)
+                    }
+                }.padding(Tokens.Spacing.step16)
             case .unavailable:
-                Text("Keine Kamera gefunden").font(.alfaBody).foregroundStyle(Tok.C.ink3)
-                    .multilineTextAlignment(.center).padding(Tok.Space.step16)
+                Text("Keine Kamera gefunden").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary))
+                    .multilineTextAlignment(.center).padding(Tokens.Spacing.step16)
             }
         }
         .frame(height: 240)
-        .clipShape(RoundedRectangle(cornerRadius: Tok.Radius.card))
+        .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.card))
     }
 
     @ViewBuilder
     private var result: some View {
         if let payload, let match {
-            VStack(alignment: .leading, spacing: Tok.Space.step8) {
-                Text(payload).font(.alfaSmallMedium).foregroundStyle(Tok.C.ink3).textSelection(.enabled).lineLimit(2)
+            VStack(alignment: .leading, spacing: Tokens.Spacing.step8) {
+                Text(payload).font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.inkTertiary)).textSelection(.enabled).lineLimit(2)
                 switch match {
                 case .item(let position):
-                    Button("Pos \(position) öffnen") { open(position) }.buttonStyle(.alfa(.primary))
+                    TextButton(label: Text(verbatim: "Pos \(position) öffnen"), kind: .accent) { open(position) }
                 case .ambiguous(let positions):
-                    Text("Mehrere Artikel passen:").font(.alfaBody).foregroundStyle(Tok.C.ink)
+                    Text("Mehrere Artikel passen:").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink))
                     ForEach(positions, id: \.self) { position in
-                        Button("Pos \(position) · \(items.first { $0.position == position }?.name ?? "")") { open(position) }
-                            .buttonStyle(.alfa(.secondary))
+                        TextButton(label: Text(verbatim: "Pos \(position) · \(items.first { $0.position == position }?.name ?? "")"), kind: .neutral) { open(position) }
                     }
                 case .unknown:
-                    Text("Kein Artikel mit diesem Code.").font(.alfaBody).foregroundStyle(Tok.C.ink)
-                    HStack(spacing: Tok.Space.step8) {
-                        Button("Neuer Artikel mit diesem Code") { create(payload) }.buttonStyle(.alfa(.primary))
-                        Button("Im Web suchen") { webSearch(payload) }.buttonStyle(.alfa(.secondary))
+                    Text("Kein Artikel mit diesem Code.").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink))
+                    HStack(spacing: Tokens.Spacing.step8) {
+                        TextButton(label: Text(verbatim: "Neuer Artikel mit diesem Code"), kind: .accent) { create(payload) }
+                        TextButton(label: Text(verbatim: "Im Web suchen"), kind: .neutral) { webSearch(payload) }
                         if app.recognizer != nil {
-                            Button("Foto auswerten …") { recognize(code: payload) }.buttonStyle(.alfa(.secondary)).disabled(recognizing)
+                            TextButton(label: Text(verbatim: "Foto auswerten …"), kind: .neutral) { recognize(code: payload) }.disabled(recognizing)
                         }
                     }
                 }
-                Button("Weiter scannen") { clear() }.buttonStyle(.alfa(.quiet))
+                TextButton(label: Text(verbatim: "Weiter scannen"), kind: .quiet) { clear() }
             }
         }
     }

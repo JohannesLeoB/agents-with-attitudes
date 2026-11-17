@@ -1,7 +1,10 @@
+import Chrome
+import Design
 import SwiftUI
 import SwiftData
 
 struct StockTab: View {
+    @Environment(\.appearance) private var appearance
     @Bindable var item: Item
     let allItems: [Item]
 
@@ -17,39 +20,36 @@ struct StockTab: View {
                 if !item.isQuantityConfirmed { Badge(text: "geschätzt") }
                 Spacer()
             }
-            if let note = item.quantityNote { Text(note).font(.alfaSmall).foregroundStyle(Tok.C.ink3) }
+            if let note = item.quantityNote { Text(note).font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary)) }
             if item.minQuantity > 0 {
                 Text(item.isBelowMinimum ? "Unter dem Mindestbestand von \(item.minQuantity)." : "Mindestbestand \(item.minQuantity).")
-                    .font(.alfaSmall).foregroundStyle(item.isBelowMinimum ? Tok.C.signal : Tok.C.ink3)
+                    .font(.face(Tokens.TextSize.small)).foregroundStyle(item.isBelowMinimum ? appearance.color(\.signal) : appearance.color(\.inkTertiary))
             }
             if item.status.blocksStock {
                 Label("\(item.status.title): Bestand ist gesperrt.", systemImage: "lock")
-                    .font(.alfaSmall).foregroundStyle(Tok.C.signal)
+                    .font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.signal))
             }
         }
 
         SectionCard(title: "Ändern", symbol: "plusminus") {
-            TextField("Begründung (optional)", text: $reason).alfaField()
-            HStack(spacing: Tok.Space.step8) {
+            InputField(text: $reason, placeholder: appearance.text("stash.field.reason"), labelKey: "stash.field.reason")
+            HStack(spacing: Tokens.Spacing.step8) {
                 ForEach([-10, -1, 1, 10], id: \.self) { delta in
-                    Button(delta > 0 ? "+\(delta)" : "\(delta)") { change(by: delta) }
-                        .buttonStyle(.alfa(.secondary))
+                    TextButton(label: Text(verbatim: delta > 0 ? "+\(delta)" : "\(delta)"), kind: .neutral) { change(by: delta) }
                         .disabled(item.status.blocksStock)
                 }
                 Spacer(minLength: 0)
             }
-            HStack(spacing: Tok.Space.step8) {
-                TextField("Bestand setzen auf …", text: $targetText).alfaField().frame(maxWidth: .infinity)
+            HStack(spacing: Tokens.Spacing.step8) {
+                InputField(text: $targetText, placeholder: appearance.text("stash.field.target"), labelKey: "stash.field.target")
                     .onSubmit { setTarget() }
-                Button("Setzen") { setTarget() }
-                    .buttonStyle(.alfa(.secondary))
+                TextButton(label: Text(verbatim: "Setzen"), kind: .neutral) { setTarget() }
                     .disabled(Int(targetText) == nil || item.status.blocksStock)
                     .fixedSize()
             }
-            HStack(spacing: Tok.Space.step8) {
+            HStack(spacing: Tokens.Spacing.step8) {
                 Spacer(minLength: 0)
-                Button { undo() } label: { Label("Letzte Buchung rückgängig", systemImage: "arrow.uturn.backward") }
-                    .buttonStyle(.alfa(.quiet))
+                TextButton(label: Text(verbatim: "Letzte Buchung rückgängig"), kind: .quiet) { undo() }
                     .disabled(item.status.blocksStock)
             }
         }
@@ -59,11 +59,11 @@ struct StockTab: View {
                 app.trace("stock.range")
                 context.saveLogged()
             }
-            HStack(spacing: Tok.Space.step12) {
+            HStack(spacing: Tokens.Spacing.step12) {
                 Stepper("Mindest \(item.minQuantity)", value: Binding(get: { item.minQuantity }, set: { setMinimum($0) }), in: 0...100_000)
-                    .font(.alfaSmall).fixedSize()
+                    .font(.face(Tokens.TextSize.small)).fixedSize()
                 Stepper("Soll \(item.targetQuantity)", value: Binding(get: { item.targetQuantity }, set: { setTarget($0) }), in: 0...100_000)
-                    .font(.alfaSmall).fixedSize()
+                    .font(.face(Tokens.TextSize.small)).fixedSize()
                 Spacer(minLength: 0)
             }
         }
@@ -116,6 +116,7 @@ struct StockTab: View {
 }
 
 struct HistoryTab: View {
+    @Environment(\.appearance) private var appearance
     let position: Int
     @Query private var entries: [StockEntry]
 
@@ -128,19 +129,19 @@ struct HistoryTab: View {
     var body: some View {
         SectionCard(title: "Verlauf", symbol: "clock") {
             if entries.isEmpty {
-                Text("Noch keine Bestandsänderung.").font(.alfaBody).foregroundStyle(Tok.C.ink3)
+                Text("Noch keine Bestandsänderung.").font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.inkTertiary))
             }
             ForEach(entries) { entry in
-                HStack(alignment: .firstTextBaseline, spacing: Tok.Space.step8) {
+                HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step8) {
                     Text(entry.delta > 0 ? "+\(entry.delta)" : "\(entry.delta)")
-                        .font(.alfaBodyMedium).monospacedDigit()
-                        .foregroundStyle(entry.delta < 0 ? Tok.C.signal : Tok.C.ink)
-                        .frame(width: Tok.Space.step44, alignment: .trailing)
+                        .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium)).monospacedDigit()
+                        .foregroundStyle(entry.delta < 0 ? appearance.color(\.signal) : appearance.color(\.ink))
+                        .frame(width: Tokens.Spacing.step44, alignment: .trailing)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(entry.text).font(.alfaBody).foregroundStyle(Tok.C.ink)
+                        Text(entry.text).font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink))
                             .strikethrough(entry.reverted)
                         Text("\(entry.date.formatted(date: .abbreviated, time: .shortened)) · \(entry.who) · danach \(entry.after)")
-                            .font(.alfaSmall).foregroundStyle(Tok.C.ink3)
+                            .font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary))
                     }
                     Spacer(minLength: 0)
                 }

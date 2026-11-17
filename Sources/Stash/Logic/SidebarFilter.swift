@@ -43,6 +43,13 @@ enum SidebarFilter: Hashable {
         }
     }
 
+    var wantsAttention: Bool {
+        switch self {
+        case .belowMinimum, .defect, .check: true
+        default: false
+        }
+    }
+
     func matches(_ item: Item) -> Bool {
         switch self {
         case .all: true

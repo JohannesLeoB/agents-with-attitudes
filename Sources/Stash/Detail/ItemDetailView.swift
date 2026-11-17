@@ -1,7 +1,12 @@
+import Shell
+import Chrome
+import Design
 import SwiftUI
 import SwiftData
 
 struct ItemDetailView: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.desk) private var desk
     @Bindable var item: Item
     let allItems: [Item]
     let relations: [Relation]
@@ -10,19 +15,21 @@ struct ItemDetailView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Basket.created) private var baskets: [Basket]
     @State private var confirmDelete = false
+    @State private var scrolled = false
+    @State private var basketAnchor = AnchorBox()
+    @State private var tabAnchor = AnchorBox()
+
+    private var name: String { item.name.isEmpty ? appearance.string("stash.item.unnamed") : item.name }
 
     var body: some View {
-        @Bindable var app = app
         VStack(spacing: 0) {
-            header
+            head
             if app.isEditing {
                 ItemEditorView(item: item, groups: DatasetShape.groups(of: allItems))
             } else {
-                AlfaSegmented(options: DetailTab.allCases, selection: $app.detailTab, title: { $0.title })
-                    .padding(.horizontal, Tok.Space.step12)
-                    .padding(.vertical, Tok.Space.step8)
                 ScrollView {
-                    VStack(alignment: .leading, spacing: Tok.Space.step16) {
+                    VStack(alignment: .leading, spacing: Raster.listInset) {
+                        facts
                         switch app.detailTab {
                         case .master: MasterTab(item: item, allItems: allItems, isMain: app.datasetID == StashDataset.first.id)
                         case .stock: StockTab(item: item, allItems: allItems)
@@ -31,9 +38,10 @@ struct ItemDetailView: View {
                         case .history: HistoryTab(position: item.position)
                         }
                     }
-                    .padding(.horizontal, Tok.Space.step12)
-                    .padding(.bottom, Tok.Space.step16)
+                    .padding(.horizontal, Raster.listInset)
+                    .padding(.vertical, Raster.contentTop)
                 }
+                .scrollEdge($scrolled)
             }
         }
         .confirmationDialog("Artikel löschen?", isPresented: $confirmDelete) {
@@ -45,72 +53,75 @@ struct ItemDetailView: View {
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step8) {
-            HStack(alignment: .top, spacing: Tok.Space.step12) {
-                ItemThumbnail(item: item, size: 56)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name.isEmpty ? "Ohne Namen" : item.name)
-                        .font(.alfaTitle).foregroundStyle(Tok.C.ink).lineLimit(2).textSelection(.enabled)
-                    Text(StashText.join([item.sku, item.container])).font(.alfaSmall).foregroundStyle(Tok.C.ink3).lineLimit(2)
-                }
-                Spacer(minLength: 0)
+    private var head: some View {
+        LaneHead(scrolled: scrolled, lane: .trailing, view: tabTool, fold: StashFold.lane(desk, .trailing, name)) {
+            HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: StashText.join([name, item.status.title])),
+                        menuTitle: appearance.text("stash.item.status"), menu: { statusEntries })
+        } actions: {
+            SymbolButton(help: appearance.string("stash.item.basket"), glyph: .plus, customPath: StashGlyph.path("basket")) {
+                basketAnchor.showMenu(basketEntries)
             }
-            HStack(alignment: .top, spacing: Tok.Space.step8) {
-                FlowLayout {
-                    statusMenu
+            .background(AnchorMarker(box: basketAnchor))
+            SymbolButton(help: appearance.string(app.isEditing ? "stash.item.done" : "stash.item.edit"), glyph: app.isEditing ? .check : .compose,
+                         selected: app.isEditing) { toggleEdit() }
+                .keyboardShortcut("e")
+            SymbolButton(help: appearance.string(item.status.allowsDelete ? "stash.item.delete" : "stash.item.deleteLocked"), glyph: .trash,
+                         disabled: !item.status.allowsDelete, tone: \.signal, hoverTone: \.signal) { confirmDelete = true }
+        }
+    }
+
+    private var tabTool: HeadTool? {
+        guard !app.isEditing else { return nil }
+        let tab = app.detailTab
+        return HeadTool(help: appearance.format("stash.view.named", tab.title), glyph: .docText, selected: tab != .master,
+                        label: Text(verbatim: tab.title), anchor: tabAnchor) {
+            tabAnchor.showMenu(DetailTab.allCases.map { option in
+                .row(MenuItem(id: "tab." + option.rawValue, label: Text(verbatim: option.title),
+                              check: app.detailTab == option ? appearance.text("stash.menu.check") : nil) { app.detailTab = option })
+            })
+        }
+    }
+
+    private var statusEntries: [MenuEntry] {
+        [.head(id: "status.head", label: appearance.text("stash.item.status"))] + ItemStatus.allCases.map { status in
+            .row(MenuItem(id: "status." + status.rawValue, label: Text(verbatim: status.title),
+                          check: item.status == status ? appearance.text("stash.menu.check") : nil) {
+                ItemActions.setStatus(item, to: status, context: context, app: app)
+            })
+        }
+    }
+
+    private var basketEntries: [MenuEntry] {
+        guard !baskets.isEmpty else {
+            return [.head(id: "basket.none", label: appearance.text("stash.item.noBasket"))]
+        }
+        return baskets.map { basket in
+            .row(MenuItem(id: "basket." + basket.uid.uuidString,
+                          label: Text(verbatim: basket.name.isEmpty ? appearance.string("stash.item.unnamed") : basket.name)) {
+                BasketActions.add(item, to: basket, context: context)
+                app.notify("In „\(basket.name)“ gelegt")
+            })
+        }
+    }
+
+    private var facts: some View {
+        HStack(alignment: .top, spacing: Raster.markGap) {
+            ItemThumbnail(item: item, size: Raster.head)
+            VStack(alignment: .leading, spacing: Raster.listInset) {
+                let line = StashText.join([item.sku, item.container])
+                if !line.isEmpty {
+                    Text(verbatim: line).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(2).textSelection(.enabled)
+                }
+                ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
+                    Badge(text: item.status.title, style: item.status == .active ? .quiet : .inverse, symbol: item.status.symbol)
                     VoltageBadge(volts: item.voltageV)
                     if item.condition == "defekt" { Badge(text: "defekt", style: .signal, symbol: "exclamationmark.triangle") }
                     if item.isBelowMinimum { Badge(text: "unter Minimum", style: .signal, symbol: "arrow.down.to.line") }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                basketMenu
-                AlfaIconButton(symbol: app.isEditing ? "checkmark.circle.fill" : "pencil",
-                               help: app.isEditing ? "Fertig (⌘E)" : "Bearbeiten (⌘E)") { toggleEdit() }
-                    .keyboardShortcut("e")
-                AlfaIconButton(symbol: "trash", help: item.status.allowsDelete ? "Löschen" : "Löschen nur aus Entwurf oder Archiv",
-                               tint: item.status.allowsDelete ? Tok.C.signal : Tok.C.ink3) { confirmDelete = true }
-                    .disabled(!item.status.allowsDelete)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(Tok.Space.step12)
-        .overlay(alignment: .bottom) { Tok.C.line.frame(height: Tok.Size.hairline) }
-    }
-
-    private var statusMenu: some View {
-        Menu {
-            ForEach(ItemStatus.allCases) { status in
-                Button {
-                    ItemActions.setStatus(item, to: status, context: context, app: app)
-                } label: {
-                    Label(status.title, systemImage: item.status == status ? "checkmark" : status.symbol)
-                }
-            }
-        } label: {
-            Badge(text: item.status.title, style: item.status == .active ? .quiet : .inverse, symbol: item.status.symbol)
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help("Status ändern")
-    }
-
-    private var basketMenu: some View {
-        Menu {
-            if baskets.isEmpty { Text("Noch kein Korb") }
-            ForEach(baskets) { basket in
-                Button(basket.name.isEmpty ? "Ohne Namen" : basket.name) {
-                    BasketActions.add(item, to: basket, context: context)
-                    app.notify("In „\(basket.name)“ gelegt")
-                }
-            }
-        } label: {
-            Image(systemName: "basket").font(.system(size: 13)).foregroundStyle(Tok.C.ink2).frame(width: Tok.Space.step28, height: Tok.Space.step28)
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help("In Korb legen")
+        .padding(.horizontal, Raster.rowInset)
     }
 
     private func toggleEdit() {
@@ -191,7 +202,7 @@ private struct MasterTab: View {
         }
         if !item.tagList.isEmpty {
             SectionCard(title: "Tags", symbol: "tag") {
-                FlowLayout { ForEach(item.tagList, id: \.self) { Badge(text: $0) } }
+                ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) { ForEach(item.tagList, id: \.self) { Badge(text: $0) } }
             }
         }
         if let stamp = OriginEngine.decode(item.originJSON) {

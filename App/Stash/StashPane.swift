@@ -12,6 +12,16 @@ struct StashPane: Pane {
 
     var badge: Int { shelf.alerts }
 
+    var toast: AnyView? { shelf.current.toast() }
+
+    func undo() -> Bool { shelf.current.undo() }
+
+    func ownsHead(_ lane: LaneKind) -> Bool { true }
+
+    func marks(_ lane: LaneKind, height: Double) -> AnyView? {
+        AnyView(shelf.current.marks(lane, height: height).id(shelf.dataset.id))
+    }
+
     func title(_ lane: LaneKind) -> PaneTitle? {
         switch lane {
         case .leading: .verbatim(shelf.dataset.name)

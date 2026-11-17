@@ -1,3 +1,4 @@
+import Design
 import AppKit
 import Chrome
 import Core
@@ -77,10 +78,10 @@ public struct SourceSetupView: View {
     private var table: SourceTable? { tables.first { $0.name == tableName } }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step16) {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step16) {
             head
             if let problem {
-                Text(problem).foregroundStyle(Tok.C.ink2)
+                Text(problem).foregroundStyle(appearance.color(\.inkSecondary))
                 if retry {
                     Button("Erneut versuchen") {
                         self.problem = nil
@@ -91,14 +92,14 @@ public struct SourceSetupView: View {
             } else if let inventory {
                 settings(inventory)
                 if let pack = mapping?.pack {
-                    Text(pack == "Beipackzettel" ? "Zuordnung aus dem Beipackzettel der Quelle" : "Zuordnung aus Pack „\(pack)“").foregroundStyle(Tok.C.ink2)
+                    Text(pack == "Beipackzettel" ? "Zuordnung aus dem Beipackzettel der Quelle" : "Zuordnung aus Pack „\(pack)“").foregroundStyle(appearance.color(\.inkSecondary))
                 }
                 if mapping != nil { columns }
                 preview
             } else {
-                VStack(spacing: Tok.Space.step8) {
+                VStack(spacing: Tokens.Spacing.step8) {
                     ProgressView()
-                    if let reading { Text(reading).foregroundStyle(Tok.C.ink3) }
+                    if let reading { Text(reading).foregroundStyle(appearance.color(\.inkTertiary)) }
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -112,17 +113,17 @@ public struct SourceSetupView: View {
                     .disabled(table == nil || mapping == nil)
             }
         }
-        .font(.alfaBody)
-        .foregroundStyle(Tok.C.ink)
-        .padding(Tok.Space.step20)
+        .font(.face(Tokens.TextSize.body))
+        .foregroundStyle(appearance.color(\.ink))
+        .padding(Tokens.Spacing.step20)
         .frame(minWidth: 820, minHeight: 640)
         .task(id: attempt) { await load() }
     }
 
     private var head: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step4) {
-            Text(title).font(.alfa(18, weight: Tok.Weight.medium))
-            Text(summary).foregroundStyle(Tok.C.ink3)
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
+            Text(title).font(.face(18, weight: Tokens.Weight.medium))
+            Text(summary).foregroundStyle(appearance.color(\.inkTertiary))
         }
     }
 
@@ -152,14 +153,14 @@ public struct SourceSetupView: View {
     }
 
     private func settings(_ inventory: SourceInventory) -> some View {
-        Grid(alignment: .leading, horizontalSpacing: Tok.Space.step12, verticalSpacing: Tok.Space.step8) {
+        Grid(alignment: .leading, horizontalSpacing: Tokens.Spacing.step12, verticalSpacing: Tokens.Spacing.step8) {
             GridRow {
-                Text("Name").foregroundStyle(Tok.C.ink3)
+                Text("Name").foregroundStyle(appearance.color(\.inkTertiary))
                 TextField("Name des Datensatzes", text: $name).textFieldStyle(.roundedBorder).frame(maxWidth: 320)
             }
             if tables.count > 1 {
                 GridRow {
-                    Text("Tabelle").foregroundStyle(Tok.C.ink3)
+                    Text("Tabelle").foregroundStyle(appearance.color(\.inkTertiary))
                     Picker("", selection: $tableName) {
                         ForEach(tables) { table in Text("\(table.name) · \(table.rows.count) Zeilen").tag(table.name) }
                     }
@@ -170,8 +171,8 @@ public struct SourceSetupView: View {
             }
             if inventory.tables.contains(where: \.isRelations) {
                 GridRow {
-                    Text("Beziehungen").foregroundStyle(Tok.C.ink3)
-                    Text("werden mit übernommen").foregroundStyle(Tok.C.ink2)
+                    Text("Beziehungen").foregroundStyle(appearance.color(\.inkTertiary))
+                    Text("werden mit übernommen").foregroundStyle(appearance.color(\.inkSecondary))
                 }
             }
         }
@@ -181,16 +182,16 @@ public struct SourceSetupView: View {
         ScrollView {
             VStack(spacing: 0) {
                 ForEach(Array((mapping?.columns ?? []).enumerated()), id: \.element.id) { index, column in
-                    HStack(alignment: .top, spacing: Tok.Space.step12) {
+                    HStack(alignment: .top, spacing: Tokens.Spacing.step12) {
                         Circle()
-                            .strokeBorder(Tok.C.ink3, lineWidth: 1)
-                            .background(Circle().fill(column.certainty == .sure ? Tok.C.ink : (column.certainty == .likely ? Tok.C.ink3 : Color.clear)))
+                            .strokeBorder(appearance.color(\.inkTertiary), lineWidth: 1)
+                            .background(Circle().fill(column.certainty == .sure ? appearance.color(\.ink) : (column.certainty == .likely ? appearance.color(\.inkTertiary) : Color.clear)))
                             .frame(width: 8, height: 8)
                             .padding(.top, 6)
                             .help(certaintyText(column.certainty))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(column.name).fontWeight(.medium)
-                            Text(column.samples.joined(separator: " · ")).foregroundStyle(Tok.C.ink3).lineLimit(1)
+                            Text(column.samples.joined(separator: " · ")).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(1)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         Picker("", selection: role(index)) {
@@ -199,7 +200,7 @@ public struct SourceSetupView: View {
                         .labelsHidden()
                         .frame(width: 200)
                     }
-                    .padding(.vertical, Tok.Space.step8)
+                    .padding(.vertical, Tokens.Spacing.step8)
                     Divider()
                 }
             }
@@ -208,16 +209,16 @@ public struct SourceSetupView: View {
     }
 
     private var preview: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step4) {
-            Text("Vorschau").foregroundStyle(Tok.C.ink3)
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
+            Text("Vorschau").foregroundStyle(appearance.color(\.inkTertiary))
             ForEach(Array((table?.rows.prefix(5) ?? []).enumerated()), id: \.offset) { _, row in
-                HStack(spacing: Tok.Space.step12) {
+                HStack(spacing: Tokens.Spacing.step12) {
                     Text(value(.title, row) ?? "–").lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                     Text(value(.quantity, row) ?? "").frame(width: 70, alignment: .trailing)
                     Text(value(.group, row) ?? "").lineLimit(1).frame(width: 140, alignment: .leading)
                     Text(value(.place, row) ?? "").lineLimit(1).frame(width: 120, alignment: .leading)
                 }
-                .foregroundStyle(Tok.C.ink2)
+                .foregroundStyle(appearance.color(\.inkSecondary))
             }
         }
     }

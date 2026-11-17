@@ -20,7 +20,8 @@ struct DatasetDeck: View {
 
     var body: some View {
         CardDeck(entries: shelf.others.map(entry), help: help, menu: { _ in menu }, pick: { shelf.choose($0.id) }) { named in
-            DeckHead(glyph: .compose, label: appearance.text("stash.deck.newItem"), meta: shelf.dataset.name, named: named, menu: menu,
+            DeckHead(glyph: .compose, label: appearance.text("stash.deck.newItem"), meta: shelf.dataset.name, named: named,
+                     shortcut: KeyboardShortcut("n"), menu: menu,
                      menuTitle: appearance.string("stash.deck.menu")) { shelf.current.addItem() }
         } glyph: { open in
             StackGlyph(open: open, flap: false)

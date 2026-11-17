@@ -1,3 +1,7 @@
+import Shell
+import Core
+import Chrome
+import Design
 import SwiftUI
 import SwiftData
 
@@ -7,40 +11,54 @@ struct BasketView: View {
     let items: [Item]
     let checkouts: [Checkout]
 
+    @Environment(\.appearance) private var appearance
+    @Environment(\.desk) private var desk
     @Environment(AppState.self) private var app
     @Environment(\.modelContext) private var context
     @State private var showCheckout = false
     @State private var showAdd = false
+    @State private var renaming = false
+    @State private var scrolled = false
+    @FocusState private var nameFocus: Bool
 
     private var mine: [BasketLine] { lines.filter { $0.basketUID == basket.uid }.sorted { $0.position < $1.position } }
 
-    var body: some View {
-        VStack(spacing: 0) {
-            LaneHeader(title: basket.name.isEmpty ? "Ohne Namen" : basket.name, subtitle: "\(mine.count) Positionen") {
-                Button("Artikel hinzufügen") { showAdd = true }.buttonStyle(.alfa(.secondary))
-                Button("Ausgeben …") { showCheckout = true }
-                    .buttonStyle(.alfa(.primary))
-                    .disabled(mine.isEmpty)
-            }
-            HStack {
-                Text("Name").font(.alfaSmall).foregroundStyle(Tok.C.ink3)
-                TextField("Korbname", text: $basket.name).alfaField()
-            }
-            .padding(Tok.Space.step12)
+    private var title: String { basket.name.isEmpty ? appearance.string("stash.item.unnamed") : basket.name }
 
-            if mine.isEmpty {
-                VStack(spacing: Tok.Space.step8) {
-                    Image(systemName: "basket").font(.system(size: 24, weight: .light)).foregroundStyle(Tok.C.mark)
-                    Text("Der Korb ist leer").font(.alfaBodyMedium).foregroundStyle(Tok.C.ink)
+    var body: some View {
+        let shown = mine
+        VStack(spacing: 0) {
+            LaneHead(scrolled: scrolled, lane: .center, fold: StashFold.lane(desk, .center, title)) {
+                if renaming {
+                    InputField(text: $basket.name, placeholder: appearance.text("stash.basket.name"), labelKey: "stash.basket.name", focus: $nameFocus)
+                        .onSubmit { renaming = false }
+                        .onKeyPress(.escape) {
+                            renaming = false
+                            return .handled
+                        }
+                        .onAppear { nameFocus = true }
+                } else {
+                    HeaderTitle(text: Text(verbatim: title), count: Format.number(shown.count), menuTitle: appearance.text("stash.basket.menu"),
+                                menu: { menu })
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } actions: {
+                SymbolButton(help: appearance.string("stash.basket.add"), glyph: .plus) { showAdd = true }
+                TextButton(label: appearance.text("stash.basket.checkout"), kind: .accent, size: .compact, disabled: shown.isEmpty) {
+                    showCheckout = true
+                }
+            }
+            if shown.isEmpty {
+                ContentPlaceholder(kind: .empty, text: appearance.text("stash.basket.empty"),
+                                   glyph: { Glyph(path: StashGlyph.path("basket") ?? Icon.inbox.path) }, action: { EmptyView() })
             } else {
                 ScrollView {
-                    VStack(spacing: 2) {
-                        ForEach(mine) { line in row(line) }
+                    VStack(spacing: 0) {
+                        ForEach(shown) { line in row(line) }
                     }
-                    .padding(.horizontal, Tok.Space.step8)
+                    .padding(.horizontal, Raster.listInset)
+                    .padding(.vertical, Raster.contentTop)
                 }
+                .scrollEdge($scrolled)
             }
         }
         .itemDropTarget { positions in
@@ -48,6 +66,7 @@ struct BasketView: View {
                 .drop(positions, on: .basket(basket.uid))
         }
         .onChange(of: basket.name) { _, _ in context.saveLogged() }
+        .onChange(of: nameFocus) { _, now in if !now { renaming = false } }
         .sheet(isPresented: $showCheckout) {
             CheckoutSheet(basket: basket, lines: mine, items: items, nextReceiptNumber: (checkouts.map(\.receiptNumber).max() ?? 0) + 1)
         }
@@ -56,33 +75,40 @@ struct BasketView: View {
         }
     }
 
+    private var menu: [MenuEntry] {
+        [
+            .row(MenuItem(id: "basket.rename", label: appearance.text("stash.basket.rename")) { renaming = true }),
+            .row(MenuItem(id: "basket.delete", label: appearance.text("stash.basket.delete"), danger: true) { delete() }),
+        ]
+    }
+
+    private func delete() {
+        for line in lines where line.basketUID == basket.uid { context.delete(line) }
+        context.delete(basket)
+        context.saveLogged()
+        app.workspace = .items(.all)
+    }
+
     private func row(_ line: BasketLine) -> some View {
         let item = items.first { $0.position == line.position }
-        let short = (item?.quantity ?? 0) < line.qty
-        return HStack(spacing: Tok.Space.step8) {
-            if let item { ItemThumbnail(item: item, size: 28) }
-            VStack(alignment: .leading, spacing: 0) {
-                Text("#\(line.position) \(item?.name ?? "(nicht vorhanden)")").font(.alfaBody).foregroundStyle(Tok.C.ink).lineLimit(1)
-                Text(short ? "Nur \(item?.quantity ?? 0) vorhanden" : "vorhanden: \(item?.quantity ?? 0)")
-                    .font(.alfaSmall).foregroundStyle(short ? Tok.C.signal : Tok.C.ink3)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        let have = item?.quantity ?? 0
+        let short = have < line.qty
+        return LaneRow(path: StashGlyph.path(MainCategory.symbol(for: item?.mainCategory ?? "")),
+                       label: Text(verbatim: "#\(line.position) \(item?.name ?? "")"), selected: app.selectedPosition == line.position,
+                       count: Format.number(have),
+                       countTone: app.selectedPosition == line.position ? \.onInverseSecondary : short ? \.signal : \.inkTertiary,
+                       action: { app.select(line.position) }) {
             QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = max(1, $0); context.saveLogged() }))
-            AlfaIconButton(symbol: "minus.circle", help: "Aus dem Korb nehmen", tint: Tok.C.signal) {
+            SymbolButton(help: appearance.string("stash.basket.remove"), glyph: .minus, side: Tokens.Size.chipHeight, tone: \.signal) {
                 context.delete(line)
                 context.saveLogged()
             }
         }
-        .padding(.horizontal, Tok.Space.step8)
-        .frame(minHeight: Tok.Space.step40)
-        .contentShape(Rectangle())
-        .rowBackground(selected: app.selectedPosition == line.position)
-        .onTapGesture { app.select(line.position) }
-        .accessibilityAddTraits(.isButton)
     }
 }
 
 struct AddToBasketSheet: View {
+    @Environment(\.appearance) private var appearance
     let basket: Basket
     let items: [Item]
     @Environment(\.modelContext) private var context
@@ -91,27 +117,28 @@ struct AddToBasketSheet: View {
     @State private var qty = 1
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step12) {
-            Text("Artikel in „\(basket.name)“").font(.alfaTitle).foregroundStyle(Tok.C.ink)
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step12) {
+            Text("Artikel in „\(basket.name)“").font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink))
             ItemPickList(items: items, excluded: [], selected: $selected)
-            Stepper("Menge: \(qty)", value: $qty, in: 1...100_000).font(.alfaBody)
+            Stepper("Menge: \(qty)", value: $qty, in: 1...100_000).font(.face(Tokens.TextSize.body))
             HStack {
                 Spacer()
-                Button("Fertig") { dismiss() }.buttonStyle(.alfa(.quiet)).keyboardShortcut(.cancelAction)
-                Button("In den Korb") {
+                TextButton(label: Text(verbatim: "Fertig"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
+                TextButton(label: Text(verbatim: "In den Korb"), kind: .accent) {
                     if let selected, let item = items.first(where: { $0.position == selected }) {
                         BasketActions.add(item, to: basket, qty: qty, context: context)
                     }
                 }
-                .buttonStyle(.alfa(.primary)).keyboardShortcut(.defaultAction).disabled(selected == nil)
+                .keyboardShortcut(.defaultAction).disabled(selected == nil)
             }
         }
-        .padding(Tok.Space.step20)
+        .padding(Tokens.Spacing.step20)
         .frame(width: 460, height: 520)
     }
 }
 
 struct CheckoutSheet: View {
+    @Environment(\.appearance) private var appearance
     let basket: Basket
     let lines: [BasketLine]
     let items: [Item]
@@ -124,36 +151,36 @@ struct CheckoutSheet: View {
     @State private var note = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step12) {
-            Text("Ausgeben").font(.alfaTitle).foregroundStyle(Tok.C.ink)
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step12) {
+            Text("Ausgeben").font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink))
             Text("Beleg \(String(format: "%04d", nextReceiptNumber)) · \(lines.count) Positionen aus „\(basket.name)“")
-                .font(.alfaSmall).foregroundStyle(Tok.C.ink3)
+                .font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary))
 
-            TextField("Empfänger (Projekt, Kunde, Person)", text: $recipient).alfaField()
-            TextField("Notiz (optional)", text: $note).alfaField()
+            InputField(text: $recipient, placeholder: appearance.text("stash.field.recipient"), labelKey: "stash.field.recipient")
+            InputField(text: $note, placeholder: appearance.text("stash.field.note"), labelKey: "stash.field.note")
 
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(lines) { line in
                     let item = items.first { $0.position == line.position }
                     HStack {
-                        Text("\(line.qty) \(item?.unit ?? "")").font(.alfaBodyMedium).monospacedDigit().frame(width: 70, alignment: .trailing)
-                        Text("#\(line.position) \(item?.name ?? "")").font(.alfaBody).lineLimit(1)
+                        Text("\(line.qty) \(item?.unit ?? "")").font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium)).monospacedDigit().frame(width: 70, alignment: .trailing)
+                        Text("#\(line.position) \(item?.name ?? "")").font(.face(Tokens.TextSize.body)).lineLimit(1)
                     }
                 }
             }
-            .padding(Tok.Space.step12)
+            .padding(Tokens.Spacing.step12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Tok.C.well, in: RoundedRectangle(cornerRadius: Tok.Radius.row, style: .continuous))
+            .background(appearance.color(\.well), in: RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous))
 
             HStack {
                 Spacer()
-                Button("Abbrechen") { dismiss() }.buttonStyle(.alfa(.quiet)).keyboardShortcut(.cancelAction)
-                Button("Ausgeben") { run() }
-                    .buttonStyle(.alfa(.primary)).keyboardShortcut(.defaultAction)
+                TextButton(label: Text(verbatim: "Abbrechen"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
+                TextButton(label: Text(verbatim: "Ausgeben"), kind: .accent) { run() }
+                    .keyboardShortcut(.defaultAction)
                     .disabled(recipient.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
-        .padding(Tok.Space.step20)
+        .padding(Tokens.Spacing.step20)
         .frame(width: 460)
     }
 

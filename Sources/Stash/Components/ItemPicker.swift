@@ -1,6 +1,10 @@
+import Chrome
+import Design
+import SwiftData
 import SwiftUI
 
 struct ItemPickList: View {
+    @Environment(\.appearance) private var appearance
     let items: [Item]
     let excluded: Set<Int>
     @Binding var selected: Int?
@@ -12,29 +16,15 @@ struct ItemPickList: View {
     }
 
     var body: some View {
-        VStack(spacing: Tok.Space.step8) {
-            HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(Tok.C.ink3)
-                TextField("Artikel suchen", text: $query).textFieldStyle(.plain).font(.alfaBody)
-            }
-            .padding(.horizontal, Tok.Space.step8)
-            .frame(height: Tok.Space.step28)
-            .background(Tok.C.well, in: RoundedRectangle(cornerRadius: Tok.Radius.notice, style: .continuous))
-
+        VStack(spacing: Raster.listInset) {
+            InputField(text: $query, placeholder: appearance.text("stash.search.label"), labelKey: "stash.search.label")
             ScrollView {
-                LazyVStack(spacing: 2) {
+                LazyVStack(spacing: 0) {
                     ForEach(candidates) { item in
-                        HStack(spacing: Tok.Space.step8) {
-                            ItemThumbnail(item: item, size: 26)
-                            Text("#\(item.position) \(item.name)").font(.alfaBody).foregroundStyle(Tok.C.ink).lineLimit(1)
-                            Spacer(minLength: 0)
+                        LaneRow(path: StashGlyph.path(MainCategory.symbol(for: item.mainCategory)),
+                                label: Text(verbatim: "#\(item.position) \(item.name)"), selected: selected == item.position) {
+                            selected = item.position
                         }
-                        .padding(.horizontal, Tok.Space.step8)
-                        .frame(height: Tok.Size.rowHeight)
-                        .contentShape(Rectangle())
-                        .rowBackground(selected: selected == item.position)
-                        .onTapGesture { selected = item.position }
-                        .accessibilityAddTraits(.isButton)
                     }
                 }
             }
@@ -44,6 +34,7 @@ struct ItemPickList: View {
 }
 
 struct AddBomLineSheet: View {
+    @Environment(\.appearance) private var appearance
     let parent: Item
     let items: [Item]
     var existing: Set<Int>
@@ -54,18 +45,18 @@ struct AddBomLineSheet: View {
     @State private var qty = 1
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step12) {
-            Text("Teil zur Stückliste").font(.alfaTitle).foregroundStyle(Tok.C.ink)
-            Text("Baugruppe: #\(parent.position) \(parent.name)").font(.alfaSmall).foregroundStyle(Tok.C.ink3).lineLimit(1)
+        VStack(alignment: .leading, spacing: Tokens.Spacing.step12) {
+            Text("Teil zur Stückliste").font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink))
+            Text("Baugruppe: #\(parent.position) \(parent.name)").font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(1)
             ItemPickList(items: items, excluded: existing.union([parent.position]), selected: $selected)
-            Stepper("Menge je Baugruppe: \(qty)", value: $qty, in: 1...10_000).font(.alfaBody)
+            Stepper("Menge je Baugruppe: \(qty)", value: $qty, in: 1...10_000).font(.face(Tokens.TextSize.body))
             HStack {
                 Spacer()
-                Button("Abbrechen") { dismiss() }.buttonStyle(.alfa(.quiet)).keyboardShortcut(.cancelAction)
-                Button("Hinzufügen") { add() }.buttonStyle(.alfa(.primary)).keyboardShortcut(.defaultAction).disabled(selected == nil)
+                TextButton(label: Text(verbatim: "Abbrechen"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
+                TextButton(label: Text(verbatim: "Hinzufügen"), kind: .accent) { add() }.keyboardShortcut(.defaultAction).disabled(selected == nil)
             }
         }
-        .padding(Tok.Space.step20)
+        .padding(Tokens.Spacing.step20)
         .frame(width: 460, height: 500)
     }
 

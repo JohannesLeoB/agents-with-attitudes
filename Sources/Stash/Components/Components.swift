@@ -1,7 +1,9 @@
+import Design
 import Chrome
 import SwiftUI
 
 struct Badge: View {
+    @Environment(\.appearance) private var appearance
     enum Style { case quiet, inverse, signal }
 
     let text: String
@@ -14,30 +16,30 @@ struct Badge: View {
             Text(text).lineLimit(1)
         }
         .fixedSize()
-        .font(.alfaSmallMedium)
-        .padding(.horizontal, Tok.Space.step8)
-        .frame(height: Tok.Size.chipHeight)
+        .font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium))
+        .padding(.horizontal, Tokens.Spacing.step8)
+        .frame(height: Tokens.Size.chipHeight)
         .foregroundStyle(foreground)
         .background(background, in: Capsule())
-        .overlay { if style != .inverse { Capsule().strokeBorder(border, lineWidth: Tok.Size.hairline) } }
+        .overlay { if style != .inverse { Capsule().strokeBorder(border, lineWidth: Tokens.Size.hairline) } }
     }
 
     private var foreground: Color {
         switch style {
-        case .quiet: Tok.C.ink2
-        case .inverse: Tok.C.onInv
-        case .signal: Tok.C.signal
+        case .quiet: appearance.color(\.inkSecondary)
+        case .inverse: appearance.color(\.onInverse)
+        case .signal: appearance.color(\.signal)
         }
     }
 
     private var background: Color {
         switch style {
-        case .quiet, .signal: Tok.C.well
-        case .inverse: Tok.C.inv
+        case .quiet, .signal: appearance.color(\.well)
+        case .inverse: appearance.color(\.inverse)
         }
     }
 
-    private var border: Color { style == .signal ? Tok.C.signal.opacity(0.5) : Tok.C.line }
+    private var border: Color { style == .signal ? appearance.color(\.signal).opacity(0.5) : appearance.color(\.line) }
 }
 
 struct VoltageBadge: View {
@@ -50,14 +52,15 @@ struct VoltageBadge: View {
 }
 
 struct ItemThumbnail: View {
+    @Environment(\.appearance) private var appearance
     let item: Item
     var size: CGFloat = 40
 
     var body: some View {
         let image = ImageStore.image(named: item.imageFile)
         ZStack {
-            RoundedRectangle(cornerRadius: min(size * 0.25, Tok.Radius.row), style: .continuous)
-                .fill(Tok.C.well)
+            RoundedRectangle(cornerRadius: min(size * 0.25, Tokens.Radius.row), style: .continuous)
+                .fill(appearance.color(\.well))
             if let image {
                 Image(nsImage: image)
                     .resizable()
@@ -66,7 +69,7 @@ struct ItemThumbnail: View {
             } else {
                 Image(systemName: ImageStore.symbolName(item.sfSymbol, category: item.mainCategory))
                     .font(.system(size: size * 0.42, weight: .light))
-                    .foregroundStyle(Tok.C.mark)
+                    .foregroundStyle(appearance.color(\.mark))
             }
         }
         .frame(width: size, height: size)
@@ -74,86 +77,41 @@ struct ItemThumbnail: View {
 }
 
 struct SectionCard<Content: View>: View {
+    @Environment(\.appearance) private var appearance
     let title: String
     var symbol: String = ""
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tok.Space.step8) {
-            HStack(spacing: 6) {
-                if !symbol.isEmpty { Image(systemName: symbol).font(.system(size: 11)) }
-                Text(title.uppercased()).tracking(0.6)
-            }
-            .font(.alfaSmallMedium)
-            .foregroundStyle(Tok.C.ink3)
-            .padding(.leading, Tok.Space.step4)
-
-            VStack(alignment: .leading, spacing: Tok.Space.step8) {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionHead(text: Text(verbatim: title))
+            VStack(alignment: .leading, spacing: Raster.listInset) {
                 content
             }
-            .padding(Tok.Space.step12)
+            .padding(Raster.rowInset)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Tok.C.well, in: RoundedRectangle(cornerRadius: Tok.Radius.row + 4, style: .continuous))
+            .background(appearance.color(\.well), in: RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous))
         }
     }
 }
 
 struct InfoRow: View {
+    @Environment(\.appearance) private var appearance
     let label: String
     let value: String
     var origin: ValueOrigin? = nil
 
     var body: some View {
         if !value.isEmpty {
-            HStack(alignment: .firstTextBaseline, spacing: Tok.Space.step8) {
-                Text(label).font(.alfaSmall).foregroundStyle(Tok.C.ink3).frame(width: 118, alignment: .leading)
-                Text(value).font(.alfaBody).foregroundStyle(Tok.C.ink).textSelection(.enabled)
+            HStack(alignment: .firstTextBaseline, spacing: Raster.gap) {
+                Text(label).font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary))
+                    .frame(width: CGFloat(Tokens.Size.fieldLabelMinWidth), alignment: .leading)
+                Text(value).font(.face(Tokens.TextSize.body)).foregroundStyle(appearance.color(\.ink)).textSelection(.enabled)
                 Spacer(minLength: 0)
                 if let origin {
                     CertaintyDot(level: origin.locallyChanged ? .likely : .sure, label: Text(verbatim: origin.text))
                 }
             }
-        }
-    }
-}
-
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 6
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxWidth = proposal.width ?? .infinity
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowHeight: CGFloat = 0
-        var usedWidth: CGFloat = 0
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x > 0, x + size.width > maxWidth {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-            usedWidth = max(usedWidth, x - spacing)
-        }
-        return CGSize(width: usedWidth, height: y + rowHeight)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX
-        var y = bounds.minY
-        var rowHeight: CGFloat = 0
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x > bounds.minX, x + size.width > bounds.maxX {
-                x = bounds.minX
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
         }
     }
 }
@@ -181,7 +139,7 @@ struct QuantityStepper: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Text(StashText.grouped(value)).font(.alfaBody).monospacedDigit().lineLimit(1)
+            Text(StashText.grouped(value)).font(.face(Tokens.TextSize.body)).monospacedDigit().lineLimit(1)
                 .frame(minWidth: 36, alignment: .trailing)
             Stepper("Menge", value: $value, in: range).labelsHidden()
         }

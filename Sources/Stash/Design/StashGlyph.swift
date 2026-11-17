@@ -3,12 +3,6 @@ import Shell
 import SwiftUI
 
 enum StashGlyph {
-    static func known(_ name: String) -> IconPath? {
-        if let icon = icons[name] { return icon.path }
-        if let data = drawn[name] { return IconPath(data: data) }
-        return nil
-    }
-
     static func path(_ name: String) -> IconPath? {
         if name.isEmpty { return nil }
         if let icon = icons[name] { return icon.path }

@@ -1,6 +1,11 @@
+import Shell
+import Core
+import Chrome
+import Design
 import SwiftUI
 
 struct ItemStacksView: View {
+    @Environment(\.appearance) private var appearance
     let items: [Item]
     @Environment(AppState.self) private var app
     @State private var expanded: Set<String> = []
@@ -14,13 +19,15 @@ struct ItemStacksView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Tok.Space.step16) {
+            VStack(spacing: Raster.listInset) {
                 ForEach(groups, id: \.title) { group in
                     stack(group.title, group.items)
                 }
             }
-            .padding(Tok.Space.step12)
+            .padding(.horizontal, Raster.listInset)
+            .padding(.vertical, Raster.contentTop)
         }
+        .scrollEdge()
     }
 
     private func stack(_ title: String, _ list: [Item]) -> some View {
@@ -29,28 +36,28 @@ struct ItemStacksView: View {
         return VStack(spacing: 0) {
             ZStack(alignment: .top) {
                 ForEach((0..<backCount).reversed(), id: \.self) { index in
-                    RoundedRectangle(cornerRadius: Tok.Radius.card, style: .continuous)
-                        .fill(Tok.C.well)
-                        .overlay(RoundedRectangle(cornerRadius: Tok.Radius.card, style: .continuous)
-                            .strokeBorder(Tok.C.line, lineWidth: Tok.Size.hairline))
-                        .frame(height: Tok.Size.headerHeight)
-                        .padding(.horizontal, CGFloat(index + 1) * Tok.Size.stackDropOffset)
-                        .offset(y: CGFloat(index + 1) * Tok.Size.stackDropOffset)
+                    RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
+                        .fill(appearance.color(\.well))
+                        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
+                            .strokeBorder(appearance.color(\.line), lineWidth: Tokens.Size.hairline))
+                        .frame(height: Tokens.Size.headerHeight)
+                        .padding(.horizontal, CGFloat(index + 1) * Tokens.Size.stackDropOffset)
+                        .offset(y: CGFloat(index + 1) * Tokens.Size.stackDropOffset)
                         .opacity(1 - Double(index) * 0.25)
                 }
                 header(title, symbol: symbol(for: title, list), count: list.count, isOpen: isOpen)
             }
-            .padding(.bottom, CGFloat(backCount) * Tok.Size.stackDropOffset)
+            .padding(.bottom, CGFloat(backCount) * Tokens.Size.stackDropOffset)
 
             if isOpen {
-                VStack(spacing: 2) {
+                VStack(spacing: 0) {
                     ForEach(list) { item in StackRow(item: item, selected: app.selectedPosition == item.position) }
                 }
-                .padding(.top, Tok.Space.step8)
+                .padding(.top, Raster.listInset)
                 .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: Tok.Motion.stackLift), value: isOpen)
+        .animation(.easeInOut(duration: Tokens.Duration.stackLift), value: isOpen)
     }
 
     private func symbol(for title: String, _ list: [Item]) -> String {
@@ -62,20 +69,21 @@ struct ItemStacksView: View {
         Button {
             if isOpen { expanded.remove(title) } else { expanded.insert(title) }
         } label: {
-            HStack(spacing: Tok.Space.step8) {
-                Image(systemName: symbol).font(.system(size: 14, weight: .light)).foregroundStyle(Tok.C.ink2)
-                Text(title).font(.alfaBodyMedium).foregroundStyle(Tok.C.ink).lineLimit(1)
-                Spacer()
-                Text("\(count)").font(.alfaSmall).monospacedDigit().foregroundStyle(Tok.C.ink3)
-                Image(systemName: "chevron.down").font(.system(size: 10)).foregroundStyle(Tok.C.ink3)
-                    .rotationEffect(.degrees(isOpen ? 180 : 0))
+            HStack(spacing: Raster.markGap) {
+                Mark(tone: \.inkTertiary) { Glyph(path: StashGlyph.path(symbol) ?? Icon.folder.path) }
+                Text(verbatim: title).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
+                Spacer(minLength: 0)
+                Counter(value: Format.number(count))
+                Glyph.small(.chevron)
+                    .foregroundStyle(appearance.color(\.inkTertiary))
+                    .rotationEffect(.degrees(isOpen ? SheetValues.halfTurn : 0))
             }
-            .padding(.horizontal, Tok.Space.step16)
-            .frame(height: Tok.Size.headerHeight)
+            .padding(.horizontal, Raster.rowInset)
+            .frame(height: Raster.head)
             .frame(maxWidth: .infinity)
-            .background(Tok.C.well, in: RoundedRectangle(cornerRadius: Tok.Radius.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Tok.Radius.card, style: .continuous)
-                .strokeBorder(Tok.C.line, lineWidth: Tok.Size.hairline))
+            .background(appearance.color(\.well), in: RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
+                .strokeBorder(appearance.color(\.line), lineWidth: Tokens.Size.hairline))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -86,28 +94,16 @@ private struct StackRow: View {
     let item: Item
     let selected: Bool
     @Environment(AppState.self) private var app
-    @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: Tok.Space.step8) {
-            ItemThumbnail(item: item, size: 28)
-            Text(item.name.isEmpty ? "Ohne Namen" : item.name)
-                .font(.alfaBody).foregroundStyle(Tok.C.ink).lineLimit(1)
-            Spacer(minLength: 4)
-            Text((item.isQuantityConfirmed ? "" : "ca. ") + item.quantityText)
-                .font(.alfaSmall).monospacedDigit().foregroundStyle(Tok.C.ink3)
-        }
-        .padding(.horizontal, Tok.Space.step8)
-        .frame(height: Tok.Size.rowHeight)
-        .contentShape(Rectangle())
-        .rowBackground(selected: selected, hovering: hovering)
-        .onHover { hovering = $0 }
-        .onTapGesture {
+        LaneRow(path: StashGlyph.path(MainCategory.symbol(for: item.mainCategory)),
+                label: Text(verbatim: item.name.isEmpty ? String(item.position) : item.name), selected: selected,
+                count: (item.isQuantityConfirmed ? "" : "ca. ") + item.quantityText,
+                countTone: selected ? \.onInverseSecondary : item.isBelowMinimum ? \.signal : \.inkTertiary) {
             app.select(item.position)
             app.reveal(false)
         }
         .simultaneousGesture(TapGesture(count: 2).onEnded { app.reveal(true) })
-        .accessibilityAddTraits(.isButton)
         .itemDraggable(item)
     }
 }
