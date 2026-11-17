@@ -33,9 +33,13 @@ struct DatasetBlock: View {
         }
         .onAppear { draft = dataset.name }
         .onChange(of: dataset.name) { _, name in draft = name }
-        FieldRow(label: appearance.text("settings.datasets.source")) {
-            SettingsValue(text: Text(verbatim: source.map(line) ?? appearance.string("settings.datasets.source.none")),
-                          tone: source == nil ? \.inkTertiary : \.inkSecondary)
+        if let folder = dataset.folder {
+            DatasetFolderRows(shelf: shelf, id: dataset.id, folder: folder)
+        } else {
+            FieldRow(label: appearance.text("settings.datasets.source")) {
+                SettingsValue(text: Text(verbatim: source.map(line) ?? appearance.string("settings.datasets.source.none")),
+                              tone: source == nil ? \.inkTertiary : \.inkSecondary)
+            }
         }
         if let source {
             FieldRow(label: appearance.text("settings.datasets.profile"),
@@ -57,9 +61,11 @@ struct DatasetBlock: View {
                 SettingsValue(text: checks)
             }
         }
-        FieldRow(label: appearance.text("settings.datasets.images")) {
-            SettingsValue(text: Text(verbatim: shelf.imagesFolder(of: dataset.id).lastPathComponent))
-            TextButton(label: appearance.text("settings.finder"), kind: .neutral) { reveal(shelf.imagesFolder(of: dataset.id)) }
+        if !dataset.isFolder {
+            FieldRow(label: appearance.text("settings.datasets.images")) {
+                SettingsValue(text: Text(verbatim: shelf.imagesFolder(of: dataset.id).lastPathComponent))
+                TextButton(label: appearance.text("settings.finder"), kind: .neutral) { reveal(shelf.imagesFolder(of: dataset.id)) }
+            }
         }
         if let link {
             DatasetLinkRows(shelf: shelf, id: dataset.id, link: link)
@@ -72,7 +78,7 @@ struct DatasetBlock: View {
             FieldRow(label: appearance.text("settings.datasets.removeRow")) {
                 ConfirmPill(
                     label: appearance.text("settings.datasets.remove"),
-                    question: appearance.text("settings.datasets.remove.question"),
+                    question: appearance.text(dataset.isFolder ? "settings.datasets.remove.folderQuestion" : "settings.datasets.remove.question"),
                     yes: appearance.text("settings.datasets.remove"),
                     no: appearance.text("confirm.no"),
                     holdHint: Text(verbatim: appearance.format("settings.confirm.hold", appearance.string("settings.datasets.remove"))),
@@ -119,5 +125,35 @@ struct DatasetBlock: View {
     private func reveal(_ folder: URL) {
         let shown = FileManager.default.fileExists(atPath: folder.path) ? folder : folder.deletingLastPathComponent()
         NSWorkspace.shared.activateFileViewerSelecting([shown])
+    }
+}
+
+struct DatasetFolderRows: View {
+    @Environment(\.appearance) private var appearance
+    let shelf: StashShelf
+    let id: String
+    let folder: DatasetFolder
+    @State private var sidecar = ""
+
+    var body: some View {
+        let unreachable = shelf.openedMedia(of: id)?.unreachable ?? false
+        FieldRow(label: appearance.text("settings.datasets.folder"),
+                 sub: unreachable ? appearance.text("settings.datasets.folder.unreachable") : nil) {
+            SettingsValue(text: Text(verbatim: folder.path), tone: unreachable ? \.inkTertiary : \.inkSecondary)
+            TextButton(label: appearance.text("settings.finder"), kind: .neutral) {
+                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: folder.path)])
+            }
+            TextButton(label: appearance.text("settings.datasets.folder.change"), kind: .neutral) {
+                if let url = MediaFolderPicker.pick(appearance) { shelf.reconnect(id, folder: url) }
+            }
+        }
+        FieldRow(label: appearance.text("settings.datasets.sidecar"), sub: appearance.text("settings.datasets.sidecar.sub")) {
+            ValueField(text: $sidecar, labelKey: "settings.datasets.sidecar", prompt: Text(verbatim: DatasetFolder.sidecarDefault)) {
+                shelf.setSidecar(id, sidecar.isEmpty ? DatasetFolder.sidecarDefault : sidecar)
+                sidecar = shelf.datasets.first { $0.id == id }?.folder?.sidecar ?? sidecar
+            }
+        }
+        .onAppear { sidecar = folder.sidecar }
+        .onChange(of: folder.sidecar) { _, name in sidecar = name }
     }
 }

@@ -80,6 +80,9 @@ struct AreaSection: View {
             FoldingActions(actions: [
                 FoldingAction(id: "add", label: appearance.text("settings.datasets.add")) { shelf.create() },
                 FoldingAction(id: "airtable", label: appearance.text("settings.datasets.fromAirtable")) { airtable = true },
+                FoldingAction(id: "folder", label: appearance.text("settings.datasets.fromFolder")) {
+                    if let url = MediaFolderPicker.pick(appearance) { shelf.connect(folder: url) }
+                },
                 FoldingAction(id: "source", label: appearance.text("settings.datasets.fromSource")) { sourceURLs = SourceSetupView.pick() },
             ], moreHelp: appearance.string("settings.action.more"))
             .frame(maxWidth: .infinity, alignment: .trailing)
