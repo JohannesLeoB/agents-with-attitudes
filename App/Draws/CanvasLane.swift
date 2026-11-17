@@ -157,7 +157,7 @@ struct CanvasLane: View {
     }
 
     private var found: some View {
-        let projects = draws.foundProjects
+        let projects = Array(draws.foundProjects.prefix(Tokens.Count.drawsFoundProjects))
         return ScrollView {
             VStack(spacing: 0) {
                 ForEach(projects) { project in

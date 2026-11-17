@@ -123,7 +123,7 @@ public final class DrawsState {
     public var foundProjects: [Project] {
         let query = projectQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return recentProjects }
-        return Array(ProjectListEngine.filter(projects.projects, query: query, category: .active).prefix(Self.foundLimit))
+        return ProjectListEngine.filter(projects.projects, query: query, category: .active)
     }
 
     @discardableResult
@@ -135,7 +135,6 @@ public final class DrawsState {
         return true
     }
 
-    static let foundLimit = 8
 
     public func load() {
         loading?.cancel()

@@ -403,6 +403,8 @@
     --confirm-shakeAmplitude: 1.5px;
     --confirm-shakeFrequency: 160;
     --confirm-originDefault: 40;
+    --count-drawsFoundProjects: 8;
+    --count-drawsRecentProjects: 5;
     --count-stackMaxCards: 6;
     --count-overviewLinesSmall: 3;
     --count-overviewLinesMedium: 4;

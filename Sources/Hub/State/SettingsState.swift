@@ -155,7 +155,7 @@ public final class SettingsState {
     }
 
     public func noteDrawsProject(_ id: String) {
-        drawsRecent = Array(([id] + drawsRecent.filter { $0 != id }).prefix(Self.drawsRecentLimit))
+        drawsRecent = Array(([id] + drawsRecent.filter { $0 != id }).prefix(Tokens.Count.drawsRecentProjects))
         save(SettingsKey.drawsRecent, drawsRecent)
     }
 
@@ -376,7 +376,6 @@ public final class SettingsState {
     }
 
     private static let saveFailedKey = "settings.failed.unknown"
-    private static let drawsRecentLimit = 5
 }
 
 @MainActor @Observable
