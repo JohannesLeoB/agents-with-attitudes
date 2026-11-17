@@ -115,7 +115,7 @@ struct SettingsCardFoot: View {
                                                  fan: [], fold: [], staticMore: false,
                                                  width: Double(proxy.size.width) - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
                 CommandFoot(plan: plan, moreHelp: appearance.string("settings.action.more"), glyph: { $0.glyph }, help: { appearance.string($0.key) },
-                            label: { $0.labelled ? appearance.text($0.key) : nil }, perform: perform, more: more) {
+                            label: { $0.labelled ? appearance.text($0.key) : nil }, perform: { command, _ in perform(command) }, more: { commands, _ in more(commands) }) {
                     resetPill
                 }
             }

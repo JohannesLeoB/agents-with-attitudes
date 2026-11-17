@@ -52,8 +52,8 @@ struct ProjectCreateCard: View {
         let plan = CommandBarEngine.plan(main: [], tail: [create], fan: [], fold: [], staticMore: false, width: width)
         return CommandFoot(plan: plan, moreHelp: appearance.string("projects.action.more"), glyph: { _ in .check },
                            help: { _ in appearance.string("projects.new.create") }, label: { _ in appearance.text("projects.new.create") },
-                           shortcut: { _ in KeyboardShortcut(.return, modifiers: .command) }, perform: { _ in self.create() },
-                           more: { _ in [] }) {
+                           shortcut: { _ in KeyboardShortcut(.return, modifiers: .command) }, perform: { _, _ in self.create() },
+                           more: { _, _ in [] }) {
             EmptyView()
         }
     }
