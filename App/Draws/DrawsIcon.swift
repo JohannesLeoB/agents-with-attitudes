@@ -15,13 +15,6 @@ enum DrawsIcon {
         }
     }
 
-    static func mode(_ mode: PlanMode) -> Icon {
-        switch mode {
-        case .sheet: .plan
-        case .compare: .compare
-        }
-    }
-
     static func tool(_ tool: CanvasMode) -> Icon {
         switch tool {
         case .select: .select

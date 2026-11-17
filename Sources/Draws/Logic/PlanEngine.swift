@@ -17,7 +17,7 @@ public enum PlanEngine {
         let title = project?.title ?? ""
         let known = [
             "nummer": number, "kunde": project?.customer ?? "", "titel": title, "projekt": number.isEmpty ? title : number,
-            "datum": date, "massstab": scale, "format": format, "stufe": stage, "fassung": letter,
+            "datum": date, "massstab": scale, "format": format, "stufe": stage, "variante": letter,
         ]
         for (key, value) in known where !value.isEmpty { facts[key] = value }
         return facts
@@ -57,10 +57,10 @@ public enum PlanEngine {
         return name
     }
 
-    public static func scale(_ edition: Edition, setup: DrawingSetup) -> Int? {
+    public static func scale(_ variant: Variant, setup: DrawingSetup) -> Int? {
         let sheet = setup.sheet
         guard sheet.drawable else { return nil }
-        let drawn = edition.zones.filter { !$0.parsed.isEmpty }
+        let drawn = variant.zones.filter { !$0.parsed.isEmpty }
         let widest = Double(drawn.map(\.total).max() ?? 0)
         let rows = Double(drawn.count)
         let height = Double(setup.elevation.height)
@@ -69,10 +69,10 @@ public enum PlanEngine {
         }
     }
 
-    public static func changes(from base: Edition, to edition: Edition) -> [Int: ZoneChange] {
+    public static func changes(from base: Variant, to variant: Variant) -> [Int: ZoneChange] {
         var found: [Int: ZoneChange] = [:]
-        for index in 0..<max(base.zones.count, edition.zones.count) {
-            let zone = edition.zones.indices.contains(index) ? edition.zones[index] : nil
+        for index in 0..<max(base.zones.count, variant.zones.count) {
+            let zone = variant.zones.indices.contains(index) ? variant.zones[index] : nil
             let other = base.zones.indices.contains(index) ? base.zones[index] : nil
             let ours = zone?.parsed ?? []
             let theirs = other?.parsed ?? []
@@ -89,9 +89,9 @@ public enum PlanEngine {
         return found
     }
 
-    public static func inventory(_ edition: Edition) -> PlanInventory {
+    public static func inventory(_ variant: Variant) -> PlanInventory {
         var inventory = PlanInventory()
-        for zone in edition.zones {
+        for zone in variant.zones {
             for (index, segment) in zone.parsed.enumerated() {
                 switch segment.kind {
                 case .sink: inventory.sinks += 1

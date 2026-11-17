@@ -1,12 +1,12 @@
 import Foundation
 
 public struct FiledPlan: Equatable, Sendable {
-    public let edition: Edition
+    public let variant: Variant
     public let url: URL
     public let label: String
 
-    public init(edition: Edition, url: URL, label: String) {
-        self.edition = edition
+    public init(variant: Variant, url: URL, label: String) {
+        self.variant = variant
         self.url = url
         self.label = label
     }

@@ -163,11 +163,8 @@ public enum Tokens {
         public static let elevationMinWidth = 260.0
         public static let elevationMaxWidth = 760.0
         public static let segmentFieldWidth = 460.0
-        public static let inspectorRowHeight = 32.0
         public static let inspectorLabelWidth = 96.0
         public static let priceBandHeight = 8.0
-        public static let layerDot = 8.0
-        public static let variantHeight = 44.0
     }
     public enum Spacing {
         public static let step2 = 2.0

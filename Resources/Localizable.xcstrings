@@ -38,13 +38,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ebenen"
+            "value" : "Variante"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Layers"
+            "value" : "Variant"
           }
         }
       }
@@ -11980,13 +11980,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VERGLEICH"
+            "value" : "Vergleich"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "COMPARISON"
+            "value" : "Comparison"
           }
         }
       }
@@ -12023,18 +12023,34 @@
         }
       }
     },
-    "draws.compare.none" : {
+    "draws.compare.mode" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für den Planvergleich braucht es eine zweite Fassung"
+            "value" : "Planvergleich"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan comparison needs a second edition"
+            "value" : "Plan comparison"
+          }
+        }
+      }
+    },
+    "draws.compare.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für den Planvergleich braucht es eine zweite Variante"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan comparison needs a second variant"
           }
         }
       }
@@ -12044,13 +12060,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entwurf {1} → {2}"
+            "value" : "Variante {1} → {2}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Design {1} → {2}"
+            "value" : "Variant {1} → {2}"
           }
         }
       }
@@ -12119,6 +12135,22 @@
         }
       }
     },
+    "draws.compare.with" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleich mit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compared with"
+          }
+        }
+      }
+    },
     "draws.compile" : {
       "localizations" : {
         "de" : {
@@ -12135,18 +12167,18 @@
         }
       }
     },
-    "draws.compile.filed" : {
+    "draws.compile.filedLabel" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Im Projektordner abgelegt: {1}"
+            "value" : "Im Projektordner abgelegt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filed in the project folder: {1}"
+            "value" : "Filed in the project folder"
           }
         }
       }
@@ -12199,50 +12231,18 @@
         }
       }
     },
-    "draws.crumb" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} › Entwurf {2} › {3}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} › Design {2} › {3}"
-          }
-        }
-      }
-    },
     "draws.deck.hide" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fassungen verbergen"
+            "value" : "Editoren verbergen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hide editions"
-          }
-        }
-      }
-    },
-    "draws.deck.menu" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fassungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editions"
+            "value" : "Hide editors"
           }
         }
       }
@@ -12252,125 +12252,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fassungen zeigen"
+            "value" : "Editoren zeigen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show editions"
+            "value" : "Show editors"
           }
         }
       }
     },
-    "draws.edition.clone" : {
+    "draws.deck.showChanged" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fassung klonen"
+            "value" : "Editoren zeigen, geändert: {1}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clone edition"
-          }
-        }
-      }
-    },
-    "draws.edition.cloud" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in der Cloud, wird geladen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in the cloud, loading"
-          }
-        }
-      }
-    },
-    "draws.edition.meta" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Segmente · {2} mm"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} segments · {2} mm"
-          }
-        }
-      }
-    },
-    "draws.edition.meta.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Segment · {1} mm"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 segment · {1} mm"
-          }
-        }
-      }
-    },
-    "draws.edition.name" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entwurf {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Design {1}"
-          }
-        }
-      }
-    },
-    "draws.edition.new" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Fassung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New edition"
-          }
-        }
-      }
-    },
-    "draws.editions" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FASSUNGEN"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "EDITIONS"
+            "value" : "Show editors, changed: {1}"
           }
         }
       }
@@ -12631,18 +12535,34 @@
         }
       }
     },
-    "draws.failure.unwritable" : {
+    "draws.editors" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fassung konnte nicht im Projektordner gespeichert werden"
+            "value" : "Editoren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edition could not be saved in the project folder"
+            "value" : "Editors"
+          }
+        }
+      }
+    },
+    "draws.failure.unwritable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante konnte nicht im Projektordner gespeichert werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variant could not be saved in the project folder"
           }
         }
       }
@@ -12924,45 +12844,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FÄCHER"
+            "value" : "Fächer"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "COMPARTMENTS"
-          }
-        }
-      }
-    },
-    "draws.inspector" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "INSPEKTOR"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "INSPECTOR"
-          }
-        }
-      }
-    },
-    "draws.inspector.none" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nichts gewählt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing selected"
+            "value" : "Compartments"
           }
         }
       }
@@ -13612,13 +13500,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anfrage zu Entwurf {1}, Stufe {2}."
+            "value" : "Anfrage zu Variante {1}, Stufe {2}."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Request for design {1}, stage {2}."
+            "value" : "Request for variant {1}, stage {2}."
           }
         }
       }
@@ -13676,13 +13564,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anfrage Tischler · {1} · Entwurf {2}"
+            "value" : "Anfrage Tischler · {2} · Variante {1}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Joiner request · {1} · Design {2}"
+            "value" : "Joiner request · {2} · Variant {1}"
+          }
+        }
+      }
+    },
+    "draws.mail.subject.bare" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfrage Tischler · Variante {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joiner request · Variant {1}"
           }
         }
       }
@@ -13788,29 +13692,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MATERIAL"
+            "value" : "Material"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MATERIAL"
-          }
-        }
-      }
-    },
-    "draws.notice.survey" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufmaß nach dieser Fassung geändert. Vor Vorabzug neu prüfen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Survey changed after this edition. Check again before the proof."
+            "value" : "Material"
           }
         }
       }
@@ -14092,13 +13980,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ABLAGE"
+            "value" : "Ablage"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FILING"
+            "value" : "Filing"
           }
         }
       }
@@ -14131,54 +14019,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Materials"
-          }
-        }
-      }
-    },
-    "draws.plan.mode" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ANSICHT"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VIEW"
-          }
-        }
-      }
-    },
-    "draws.plan.mode.compare" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planvergleich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan comparison"
-          }
-        }
-      }
-    },
-    "draws.plan.mode.sheet" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blatt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sheet"
           }
         }
       }
@@ -14252,13 +14092,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MUSTERSEITE"
+            "value" : "Musterseite"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MASTER PAGE"
+            "value" : "Master page"
           }
         }
       }
@@ -14332,13 +14172,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PREISBAND"
+            "value" : "Preisband"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PRICE BAND"
+            "value" : "Price band"
           }
         }
       }
@@ -14355,22 +14195,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose project"
-          }
-        }
-      }
-    },
-    "draws.project.none" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "[Projekt]"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "[Project]"
           }
         }
       }
@@ -14396,13 +14220,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAUM-QUELLE"
+            "value" : "Raum-Quelle"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ROOM SOURCE"
+            "value" : "Room source"
           }
         }
       }
@@ -14620,13 +14444,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "STUFE"
+            "value" : "Stufe"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "STAGE"
+            "value" : "Stage"
           }
         }
       }
@@ -14679,22 +14503,6 @@
         }
       }
     },
-    "draws.subtitle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Draws · Entwurf {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Draws · Design {1}"
-          }
-        }
-      }
-    },
     "draws.sum" : {
       "localizations" : {
         "de" : {
@@ -14707,6 +14515,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Σ {1} mm"
+          }
+        }
+      }
+    },
+    "draws.survey.changed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufmaß geändert, Varianten vor dem Vorabzug neu prüfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Survey changed, check the variants again before the proof"
           }
         }
       }
@@ -14855,34 +14679,82 @@
         }
       }
     },
-    "draws.variant.base" : {
+    "draws.variant.clone" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basis"
+            "value" : "Variante {1} klonen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Base"
+            "value" : "Clone variant {1}"
           }
         }
       }
     },
-    "draws.variant.delta" : {
+    "draws.variant.meta" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "± [€]"
+            "value" : "{1} Segmente · {2} mm"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "± [€]"
+            "value" : "{1} segments · {2} mm"
+          }
+        }
+      }
+    },
+    "draws.variant.meta.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Segment · {1} mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 segment · {1} mm"
+          }
+        }
+      }
+    },
+    "draws.variant.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variant {1}"
+          }
+        }
+      }
+    },
+    "draws.variant.new" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Variante"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New variant"
           }
         }
       }
@@ -14892,29 +14764,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VARIANTEN"
+            "value" : "Varianten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VARIANTS"
-          }
-        }
-      }
-    },
-    "draws.widths" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BREITE"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WIDTH"
+            "value" : "Variants"
           }
         }
       }
@@ -14967,82 +14823,18 @@
         }
       }
     },
-    "draws.zone.meta" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} K · {2}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} U · {2}"
-          }
-        }
-      }
-    },
     "draws.zone.remove" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entfernen"
+            "value" : "Zone entfernen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove"
-          }
-        }
-      }
-    },
-    "draws.zone.remove.help" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gewählte Zone entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove the selected zone"
-          }
-        }
-      }
-    },
-    "draws.zones" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ZONEN"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ZONES"
-          }
-        }
-      }
-    },
-    "draws.zoom" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} %"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} %"
+            "value" : "Remove zone"
           }
         }
       }

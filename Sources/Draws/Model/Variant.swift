@@ -10,23 +10,21 @@ public enum Stage: String, Codable, CaseIterable, Sendable, Identifiable {
     public var key: String { "draws.stage." + rawValue }
 }
 
-public struct Edition: Codable, Identifiable, Hashable, Sendable {
+public struct Variant: Codable, Identifiable, Hashable, Sendable {
     public let id: String
     public var letter: String
     public var stage: Stage
     public var zones: [Zone]
-    public var variant: String
     public var materials: [String: String]
     public var plinthLikeFront: Bool
     public var room: Room
 
-    public init(id: String = UUID().uuidString, letter: String, stage: Stage = .planning, zones: [Zone] = [], variant: String = "A",
+    public init(id: String = UUID().uuidString, letter: String, stage: Stage = .planning, zones: [Zone] = [],
                 materials: [String: String] = [:], plinthLikeFront: Bool = true, room: Room = Room()) {
         self.id = id
         self.letter = letter
         self.stage = stage
         self.zones = zones.isEmpty ? [Zone()] : zones
-        self.variant = variant
         self.materials = materials
         self.plinthLikeFront = plinthLikeFront
         self.room = room
@@ -40,7 +38,6 @@ public struct Edition: Codable, Identifiable, Hashable, Sendable {
         stage = (try? values.decodeIfPresent(Stage.self, forKey: .stage)) ?? .planning
         let zones = try values.decodeIfPresent([Zone].self, forKey: .zones) ?? []
         self.zones = zones.isEmpty ? [Zone(segments: try earlier.decodeIfPresent(String.self, forKey: .segments) ?? "")] : zones
-        variant = try values.decodeIfPresent(String.self, forKey: .variant) ?? "A"
         materials = try values.decodeIfPresent([String: String].self, forKey: .materials) ?? [:]
         plinthLikeFront = try values.decodeIfPresent(Bool.self, forKey: .plinthLikeFront) ?? true
         room = try values.decodeIfPresent(Room.self, forKey: .room) ?? Room()
@@ -59,8 +56,8 @@ public struct Edition: Codable, Identifiable, Hashable, Sendable {
         return materials[source.rawValue].flatMap { $0.isEmpty ? nil : $0 }
     }
 
-    public func copy(as letter: String) -> Edition {
-        Edition(letter: letter, stage: stage, zones: zones.map { $0.duplicate() }, variant: variant, materials: materials,
+    public func copy(as letter: String) -> Variant {
+        Variant(letter: letter, stage: stage, zones: zones.map { $0.duplicate() }, materials: materials,
                 plinthLikeFront: plinthLikeFront, room: room)
     }
 }

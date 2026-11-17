@@ -10,13 +10,12 @@ public final class DrawsState {
     public let projects: ProjectsState
     public let setup: DrawingSetup
     public private(set) var projectID: String?
-    public private(set) var editions: [Edition] = []
-    public private(set) var clouded: [String] = []
+    public private(set) var variants: [Variant] = []
     public private(set) var currentID: String?
     public var editor: EditorKind = .configurator
     public var tool: CanvasMode = .select
     public var underlay = true
-    public var planMode: PlanMode = .sheet
+    public var comparing = false
     public private(set) var compareID: String?
     public internal(set) var selectedZone = 0
     public internal(set) var selectedSegment = 0
@@ -40,16 +39,16 @@ public final class DrawsState {
         self.projects = projects
         self.setup = setup
         self.port = port
-        let first = Edition(letter: EditionEngine.nextLetter(taken: []))
-        editions = [first]
+        let first = Variant(letter: VariantEngine.nextLetter(taken: []))
+        variants = [first]
         currentID = first.id
     }
 
     public var project: Project? { projectID.flatMap { projects.project($0) } ?? held }
 
-    public var current: Edition? { editions.first { $0.id == currentID } }
+    public var current: Variant? { variants.first { $0.id == currentID } }
 
-    public var others: [Edition] { editions.filter { $0.id != currentID } }
+    public var others: [Variant] { variants.filter { $0.id != currentID } }
 
     public var zones: [Zone] { current?.zones ?? [] }
 
@@ -84,18 +83,13 @@ public final class DrawsState {
         set { change { $0.stage = newValue } }
     }
 
-    public var variant: String {
-        get { current?.variant ?? "" }
-        set { change { $0.variant = newValue } }
-    }
-
     public var room: Room { current?.room ?? Room() }
 
-    public var compared: Edition? {
+    public var compared: Variant? {
         let others = others
         if let chosen = others.first(where: { $0.id == compareID }) { return chosen }
         guard let current else { return others.last }
-        return others.last { EditionEngine.precedes($0, current) } ?? others.first
+        return others.last { VariantEngine.precedes($0, current) } ?? others.first
     }
 
     public var changes: [Int: ZoneChange] {
@@ -105,17 +99,9 @@ public final class DrawsState {
 
     public var planScale: Int? { current.flatMap { PlanEngine.scale($0, setup: setup) } }
 
-    public var filedNote: String? { filed?.edition.id == currentID ? filed?.label : nil }
+    public var filedNote: String? { filed?.variant.id == currentID ? filed?.label : nil }
 
-    public var filedFile: URL? { filed?.edition == current ? filed?.url : nil }
-
-    public func segmentCount(of edition: Edition) -> Int {
-        edition.segments.count
-    }
-
-    public func total(of edition: Edition) -> Int {
-        edition.total
-    }
+    public var filedFile: URL? { filed?.variant == current ? filed?.url : nil }
 
     public func choose(project id: String?) {
         guard id != projectID else { return }
@@ -131,36 +117,35 @@ public final class DrawsState {
         selectedSegment = 0
         compareID = nil
         taken = []
-        clouded = []
         filed = nil
         projectFolder = nil
         rolePath = nil
         pictured = nil
         guard let project, let port = port() else {
-            let first = Edition(letter: EditionEngine.nextLetter(taken: []))
-            editions = [first]
+            let first = Variant(letter: VariantEngine.nextLetter(taken: []))
+            variants = [first]
             currentID = first.id
             picture()
             return
         }
-        editions = []
+        variants = []
         currentID = nil
         picture()
         loading = Task { [weak self] in
-            var found: [Edition] = []
+            var found: [Variant] = []
             var letters: Set<String> = []
             var cloud: [ProjectNode] = []
             let contribution = try? await port.contribution(to: project)
-            let files = (try? await port.entries(at: EditionEngine.folder, in: project)) ?? []
+            let files = (try? await port.entries(at: VariantEngine.folder, in: project)) ?? []
             for file in files where file.url.pathExtension == "json" && !file.folder {
-                letters.insert(EditionEngine.letter(file.path))
+                letters.insert(VariantEngine.letter(file.path))
                 if file.cloud {
                     cloud.append(file)
                     continue
                 }
                 guard let data = try? await port.read(file.path, in: project),
-                      let edition = try? JSONDecoder().decode(Edition.self, from: data) else { continue }
-                found.append(edition)
+                      let variant = try? JSONDecoder().decode(Variant.self, from: data) else { continue }
+                found.append(variant)
             }
             guard let self, !Task.isCancelled, self.projectID == project.id else { return }
             if case .folder(let folder) = contribution {
@@ -168,10 +153,9 @@ public final class DrawsState {
                 self.rolePath = folder.roles[.presentation]
             }
             self.taken = letters
-            self.clouded = cloud.map { EditionEngine.letter($0.path) }.sorted()
-            if found.isEmpty && cloud.isEmpty { found = [Edition(letter: EditionEngine.nextLetter(taken: letters))] }
-            self.editions = EditionEngine.sorted(found)
-            self.currentID = self.editions.last?.id
+            if found.isEmpty && cloud.isEmpty { found = [Variant(letter: VariantEngine.nextLetter(taken: letters))] }
+            self.variants = VariantEngine.sorted(found)
+            self.currentID = self.variants.last?.id
             self.picture()
             guard !cloud.isEmpty else { return }
             self.fetching = Task { [weak self] in
@@ -179,26 +163,25 @@ public final class DrawsState {
                     await port.download(file.path, in: project)
                     let data = try? await port.read(file.path, in: project)
                     guard let self, !Task.isCancelled, self.projectID == project.id else { return }
-                    self.arrive(EditionEngine.letter(file.path), data: data)
+                    self.arrive(data: data)
                 }
             }
         }
     }
 
-    private func arrive(_ letter: String, data: Data?) {
+    private func arrive(data: Data?) {
         guard let data else { return }
-        clouded.removeAll { $0 == letter }
-        guard let edition = try? JSONDecoder().decode(Edition.self, from: data),
-              !editions.contains(where: { $0.letter == edition.letter }) else { return }
-        editions = EditionEngine.sorted(editions + [edition])
+        guard let variant = try? JSONDecoder().decode(Variant.self, from: data),
+              !variants.contains(where: { $0.letter == variant.letter }) else { return }
+        variants = VariantEngine.sorted(variants + [variant])
         if current == nil {
-            currentID = editions.last?.id
+            currentID = variants.last?.id
             picture()
         }
     }
 
     public func select(_ id: String) {
-        guard editions.contains(where: { $0.id == id }) else { return }
+        guard variants.contains(where: { $0.id == id }) else { return }
         currentID = id
         selectedZone = 0
         selectedSegment = 0
@@ -208,13 +191,13 @@ public final class DrawsState {
 
     public func add() {
         afterLoading { state in
-            Edition(letter: state.nextLetter, stage: .planning, variant: state.current?.variant ?? "A")
+            Variant(letter: state.nextLetter, stage: .planning)
         }
     }
 
     public func clone(_ id: String) {
         afterLoading { state in
-            state.editions.first { $0.id == id }.map { $0.copy(as: state.nextLetter) }
+            state.variants.first { $0.id == id }.map { $0.copy(as: state.nextLetter) }
         }
     }
 
@@ -245,10 +228,10 @@ public final class DrawsState {
     }
 
     private var nextLetter: String {
-        EditionEngine.nextLetter(taken: taken.union(editions.map(\.letter)))
+        VariantEngine.nextLetter(taken: taken.union(variants.map(\.letter)))
     }
 
-    private func afterLoading(_ make: @escaping @MainActor (DrawsState) -> Edition?) {
+    private func afterLoading(_ make: @escaping @MainActor (DrawsState) -> Variant?) {
         let pending = loading
         let project = projectID
         Task { [weak self] in
@@ -258,33 +241,33 @@ public final class DrawsState {
         }
     }
 
-    private func insert(_ edition: Edition) {
-        editions = EditionEngine.sorted(editions + [edition])
-        currentID = edition.id
+    private func insert(_ variant: Variant) {
+        variants = VariantEngine.sorted(variants + [variant])
+        currentID = variant.id
         selectedZone = 0
         selectedSegment = 0
-        store(edition)
+        store(variant)
         picture()
     }
 
-    func change(_ edit: (inout Edition) -> Void) {
-        guard let index = editions.firstIndex(where: { $0.id == currentID }) else { return }
-        var edition = editions[index]
-        edit(&edition)
-        guard edition != editions[index] else { return }
-        let photo = editions[index].room.photo
-        editions[index] = edition
-        if selectedZone >= edition.zones.count { selectedZone = max(0, edition.zones.count - 1) }
+    func change(_ edit: (inout Variant) -> Void) {
+        guard let index = variants.firstIndex(where: { $0.id == currentID }) else { return }
+        var variant = variants[index]
+        edit(&variant)
+        guard variant != variants[index] else { return }
+        let photo = variants[index].room.photo
+        variants[index] = variant
+        if selectedZone >= variant.zones.count { selectedZone = max(0, variant.zones.count - 1) }
         if selectedSegment >= zone.map(\.parsed.count) ?? 0 { selectedSegment = 0 }
-        store(edition)
-        if edition.room.photo != photo { picture() }
+        store(variant)
+        if variant.room.photo != photo { picture() }
     }
 
     func changeZone(_ edit: (inout Zone) -> Void) {
         let index = selectedZone
-        change { edition in
-            guard edition.zones.indices.contains(index) else { return }
-            edit(&edition.zones[index])
+        change { variant in
+            guard variant.zones.indices.contains(index) else { return }
+            edit(&variant.zones[index])
         }
     }
 
@@ -311,18 +294,18 @@ public final class DrawsState {
         }
     }
 
-    private func store(_ edition: Edition) {
+    private func store(_ variant: Variant) {
         guard projectID != nil else { return }
         guard let project, let port = port() else {
             failure = .noRoot
             return
         }
-        guard let data = try? JSONEncoder().encode(edition) else { return }
-        let previous = writing[edition.letter]
-        writing[edition.letter] = Task { [weak self] in
+        guard let data = try? JSONEncoder().encode(variant) else { return }
+        let previous = writing[variant.letter]
+        writing[variant.letter] = Task { [weak self] in
             await previous?.value
             do {
-                try await port.write(data, to: EditionEngine.path(edition.letter), in: project)
+                try await port.write(data, to: VariantEngine.path(variant.letter), in: project)
             } catch {
                 self?.failure = error as? ProjectFailure ?? .unwritable
             }

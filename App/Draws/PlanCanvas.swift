@@ -12,12 +12,12 @@ struct PlanCanvas: View {
         let inset = Tokens.Spacing.step24
         GeometryReader { proxy in
             Group {
-                if draws.planMode == .compare {
+                if draws.comparing {
                     compare(width: proxy.size.width - inset * 2, height: proxy.size.height - inset * 2)
-                } else if let edition = draws.current, draws.setup.sheet.drawable {
+                } else if let variant = draws.current, draws.setup.sheet.drawable {
                     let sheet = draws.setup.sheet
                     let unit = min((proxy.size.width - inset * 2) / sheet.width, (proxy.size.height - inset * 2) / sheet.height)
-                    PlanSheet(draws: draws, edition: edition, unit: max(unit, 0), date: Date(), printed: false)
+                    PlanSheet(draws: draws, variant: variant, unit: max(unit, 0), date: Date(), printed: false)
                 } else {
                     empty("draws.plan.noSheet")
                 }
@@ -51,13 +51,13 @@ struct PlanCanvas: View {
         }
     }
 
-    private func panel(_ edition: Edition, factor: Double, marks: [Int: ZoneChange], width: Double) -> some View {
+    private func panel(_ variant: Variant, factor: Double, marks: [Int: ZoneChange], width: Double) -> some View {
         let elevation = draws.setup.elevation
         let stroke = Tokens.Size.segmentStroke
         let fine = Tokens.Size.hairline
-        return EditionPanel(title: Text(verbatim: appearance.format("draws.edition.name", edition.letter)), stage: appearance.text(edition.stage.key),
-                            meta: Text(verbatim: appearance.format("draws.value.mm", Format.number(edition.total))), width: width) {
-            ForEach(Array(edition.zones.enumerated()), id: \.element.id) { index, zone in
+        return VariantPanel(title: Text(verbatim: appearance.format("draws.variant.name", variant.letter)), stage: appearance.text(variant.stage.key),
+                            meta: Text(verbatim: appearance.format("draws.value.mm", Format.number(variant.total))), width: width) {
+            ForEach(Array(variant.zones.enumerated()), id: \.element.id) { index, zone in
                 VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                     Text(verbatim: DrawsText.zone(zone, at: index, appearance))
                         .designText(\.inkTertiary, size: Tokens.TextSize.small)

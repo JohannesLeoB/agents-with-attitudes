@@ -10,22 +10,9 @@ struct MaterialList: View {
     let draws: DrawsState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SectionHead(text: appearance.text("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name))
-            ForEach(MaterialPart.allCases) { part in
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    appearance.text(part.key)
-                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                        .lineLimit(1)
-                        .frame(width: CGFloat(Tokens.Size.inspectorLabelWidth), alignment: .leading)
-                    ChoiceButton(label: Text(verbatim: label(part)), entries: { entries(part) })
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if draws.material(part) != nil {
-                        CertaintyDot(level: .likely, label: appearance.text(InspectorLane.certaintyKey(.likely)))
-                    }
-                }
-                .frame(height: CGFloat(Tokens.Size.inspectorRowHeight))
-            }
+        SectionHead(text: appearance.text("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name))
+        ForEach(MaterialPart.allCases) { part in
+            MaterialRow(name: appearance.text(part.key), value: label(part), chosen: draws.material(part) != nil) { entries(part) }
         }
     }
 
@@ -57,5 +44,26 @@ struct MaterialList: View {
             })
         }
         return entries
+    }
+}
+
+struct MaterialRow: View {
+    @Environment(\.appearance) private var appearance
+    let name: Text
+    let value: String
+    let chosen: Bool
+    let entries: () -> [MenuEntry]
+    @State private var anchor = AnchorBox()
+
+    var body: some View {
+        LaneRow(path: Icon.tag.path, label: name, selected: false, menu: entries, action: { anchor.showMenu(entries()) }) {
+            Text(verbatim: value)
+                .designText(chosen ? \.inkSecondary : \.inkTertiary, size: Tokens.TextSize.small)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .help(Text(verbatim: value))
+        }
+        .background(AnchorMarker(box: anchor))
+        .accessibilityValue(Text(verbatim: value))
     }
 }

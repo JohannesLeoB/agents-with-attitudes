@@ -17,7 +17,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY-Lager | „DIY Stash“ | `Sources/Stash`, `App/Stash` (soll `Dataset`) | im Bau |
 | alfa_assists | Assistent in der App | „Assistent“ | `Sources/Assistant` | läuft |
 | alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Calculation` | läuft |
-| alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: fünf Editoren Zeichnen (Aufmaß und Skizze), Konfigurator, Plan (mit Planvergleich), Moodboard, Rendern; Rendering über eine Bild-KI | „Draws“ | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Edition`, `PlanEngine`, `DrawingSetup` | im Bau · [Spec](specs/alfa_draws.md) |
+| alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: fünf Editoren Zeichnen (Aufmaß und Skizze), Konfigurator, Plan (mit Planvergleich), Moodboard, Rendern; Rendering über eine Bild-KI | „Draws“ | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Variant`, `PlanEngine`, `DrawingSetup` | im Bau · [Spec](specs/alfa_draws.md) |
 | alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist ein Bündel; Stecker tragen bei, was zu ihm gehört | „Projekte“ | `Sources/Project`, `App/Projects`; `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` | im Bau · [Spec](specs/alfa_works.md) |
 | alfa_data | Lieferantenkataloge und Artikeldaten | – | – | Idee |
 | alfa_sells | Shop, Showroom, eigene Produkte | – | – | Idee |
@@ -37,7 +37,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Stash, Tabelle | angeschlossene Tabelle | „DIY Stash“ | `Dataset` (heute `Stash…`) | im Bau |
 | Bauart | fertige Zusammenstellung aus Bausteinen, etwa „Stash“; Bereiche sind Instanzen davon. Bereiche, die der Nutzer anlegt, stehen hinter der Vorlage ihrer Bauart | Titel des Bereichs im Blobmenü | Feld `kind` in `Resources/apps.json`; Bereiche des Nutzers `AreaRecord`, `AreaStore` (areas.json in Application Support/alfa_os) | im Bau |
 | Datensatz | ganze Sammlung in einem Bereich, mit eigenem Speicher | Name im Stapel | `StashDataset`, `StashShelf` (soll `Dataset`) | im Bau |
-| Stapel | Wechsel unten links, wie die Konten in Mail; der Kopf ist die Aktion („Neue Mail“, „Neuer Artikel“, „Neue Fassung“), daneben steht, was gerade gilt | – | `CardDeck`, Kopf `DeckHead` in `Sources/Chrome` | im Bau |
+| Stapel | Wechsel unten links, wie die Konten in Mail; der Kopf ist die Aktion („Neue Mail“, „Neuer Artikel“, in Draws die Hauptaktion des Editors), daneben steht, was gerade gilt | – | `CardDeck`, Kopf `DeckHead` in `Sources/Chrome` | im Bau |
 | Prüfen, roter Punkt | ein Datensatz hat Einträge zu prüfen oder einen ungesehenen Fehler beim Speichern; der Punkt steht am Kürzel im Stapel und geht weg, wenn nichts mehr zu prüfen ist oder der Datensatz geöffnet wurde | roter Punkt, „… zu prüfen“ | `DatasetSignal` | im Bau |
 | Artikel, Eintrag, Zeile | eine Zeile einer Tabelle | „Artikel“ | `Entry` (heute `Item`) | im Bau |
 | Spalte, Angabe | Feld einer Tabelle | Spaltenname | `Column` | im Bau |
@@ -106,17 +106,17 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Zeichnen, Aufmaß, Skizze, Atelier | ein Editor: Foto oder Plan als Unterlage, darauf Maße, Symbole, Linien, Ebenen; Ergebnis ein Aufmaß-Plan | „Zeichnen“ | `EditorKind.draw` | Idee |
 | Moodboard | Seiten aus Bild, Material, Text | – | `board` | Idee |
 | Konfigurator | Möbel aus Zonen, Segmenten und Fächern, Material je Teil, Raum-Quelle | „Konfigurator“ | `EditorKind.configurator`, `ConfiguratorCanvas`, `SegmentPanel` | im Bau |
-| Zone | benannte Zeile einer Fassung mit eigener Segment-Kurzschrift, etwa „Hochschränke“, „Spülenzeile“ | „Zonen“ (rechte Bahn), „Zone“ (Leinwand) | `Zone`, `ZoneList` | im Bau |
+| Zone | benannte Zeile einer Variante mit eigener Segment-Kurzschrift, etwa „Hochschränke“, „Spülenzeile“ | „Zone 1“ (Zeile links), „Zone“ (Leinwand) | `Zone`, `ZoneList` | im Bau |
 | Fach | Einteilung eines Segments: Schubkästen („2 × Schub“), offenes Regal, Fachböden, Geräteplatz; überdeckt das Typkürzel der Kurzschrift | „Fächer“ | `Compartment`, `CompartmentKind`; Bauteil `SegmentTile` mit `SegmentFill` | im Bau |
 | Material je Teil | Front, Korpus, Sockel (analog zu Front), Schubkästen, Griff, Arbeitsplatte, gewählt aus der Materialliste des Kundensetups | „Material“ | `MaterialPart`, `MaterialOption`, `MaterialList` | im Bau |
 | Raum-Quelle | woher der Raum kommt: Kundenfoto als Unterlage, Freie Maße B × T × H, kein Raum; Aufmaß folgt | „Raum-Quelle“ | `Room`, `RoomKind`, `RoomChoice` | im Bau |
-| Plan, Plansatz | A3-Blatt auf einer Musterseite: Ansicht der Zonen mit Maßketten, rechts Geräte, Zubehör, Materialien, unten Plankopf mit Stempel der Stufe | „Plan“, „Plansatz als PDF“ | `EditorKind.plan`, `PlanSheet`, `PlanEngine`; Bauteile `PlanFront`, `DimensionChain`, `EditionPanel` | im Bau |
+| Plan, Plansatz | A3-Blatt auf einer Musterseite: Ansicht der Zonen mit Maßketten, rechts Geräte, Zubehör, Materialien, unten Plankopf mit Stempel der Stufe | „Plan“, „Plansatz als PDF“ | `EditorKind.plan`, `PlanSheet`, `PlanEngine`; Bauteile `PlanFront`, `DimensionChain`, `VariantPanel` | im Bau |
 | Kompilieren | Ausgabe aus Konfigurator oder Plan: Plansatz als PDF in den Projektordner (Rolle Präsentation PDF), Anfrage Tischler als Mail-Entwurf mit PDF | „Kompilieren“ | `PlanExport`, `DrawsState.file`, `AppSession.draftMail` | im Bau |
-| Fassung | ein Stand eines Entwurfs im Projekt: Buchstabe, Stufe, Zonen, Material, Raum-Quelle, Variante; liegt als Datei im Projektordner unter `entwuerfe/`, ohne Projekt nur für die Sitzung | „Entwurf A“, „Fassungen“ (Stapel unten links) | `Edition`, `EditionEngine`, Dateien `entwuerfe/<Buchstabe>.json` über `FolderBundlePort.read`/`write` | im Bau |
+| Variante | ein Stand des Entwurfs im Projekt: Buchstabe, Stufe, Zonen, Material, Raum-Quelle; liegt als Datei im Projektordner unter `entwuerfe/`, ohne Projekt nur für die Sitzung; „+“ legt eine neue an oder klont die aktuelle | „Variante A“, Schalter „A B +“ | `Variant`, `VariantEngine`, Dateien `entwuerfe/<Buchstabe>.json` über `FolderBundlePort.read`/`write` | im Bau |
 | Segment-Kurzschrift | Segmente einer Zeile als Text: Breite in mm plus Typkürzel t Tür, sp Spüle, gs Geschirrspüler, s Auszüge; ohne Kürzel glatt; eine nachgestellte Zahl mit s wie „3s“ gibt dem Segment davor drei Auszüge | „Segmente“, etwa „600t 600sp 600gs 800 3s“ | `SegmentParser`, `Segment`, `SegmentKind`; Bauteil `SegmentTile` | im Bau |
-| Stufe | Stand einer Fassung: Vorplanung, Vorabzug, Final; als Chip an Fassung und Leinwand | „Stufe“ | `Stage`; Bauteil `StageChip` | im Bau |
+| Stufe | Stand einer Variante: Vorplanung, Vorabzug, Final; gewählt an der Variante, gestempelt im Plankopf | „Stufe“ | `Stage`; Bauteil `StageChip` | im Bau |
 | Draws, Blätter | Ansichten auf Blätter setzen | – | `sheets`, DrawingDude | Idee |
-| Planvergleich | Modus des Plans: zwei Fassungen nebeneinander, geänderte Segmente umrandet | „Planvergleich“ | `PlanMode.compare`, `PlanEngine.changes` | im Bau |
+| Planvergleich | Modus des Plans, kein eigener Editor: zwei Varianten nebeneinander, geänderte Segmente umrandet | „Planvergleich“ | `DrawsState.comparing`, `PlanEngine.changes` | im Bau |
 | ELT | Elektroplanung als Fach | – | `disciplines/electrical` | Idee |
 
 ## Akteure und Ablauf
@@ -159,6 +159,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Werkstatt | DIY-Lager und Studio-Werkstatt (Vollbild-Konzepte) | Studio: „Atelier“ oder Bereichsname |
 | Abgleichen | Sync-Knopf und Planvergleich | Sync: „Abgleichen“, Plan: „Vergleichen“ |
 | Planvergleich · Planabgleich · Planscanner · `scanner` | vier Namen | „Planvergleich“, Code `compare` |
+| Fassung · Variante · Entwurf A | ein Stand des Entwurfs, drei Namen | „Variante“, Code `Variant`; „Fassung“ entfällt; „Entwurf“ bleibt nur im Dateinamen des Plansatzes |
 | alfa_can_estimate · Schätzen · `Calculation` | drei Namen | bleibt, Brücke steht oben |
 | `Tok` · `Tokens` | zwei Baukästen | nur `Tokens` |
 | alfa_os | App, Bereich, Projektname | App: alfa_os; Bereich: „Hülle“ |

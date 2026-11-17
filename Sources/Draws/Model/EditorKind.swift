@@ -17,12 +17,3 @@ public enum EditorKind: String, CaseIterable, Identifiable, Sendable {
 
     public var live: Bool { self == .configurator || self == .plan }
 }
-
-public enum PlanMode: String, CaseIterable, Identifiable, Sendable {
-    case sheet
-    case compare
-
-    public var id: String { rawValue }
-
-    public var key: String { "draws.plan.mode." + rawValue }
-}

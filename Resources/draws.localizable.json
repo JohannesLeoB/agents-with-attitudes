@@ -1,10 +1,6 @@
 {
  "_rule": "Keys used by the Draws area in App/Draws; text is resolved by the app.",
  "keys": {
-  "draws.project.none": {
-   "de": "[Projekt]",
-   "en": "[Project]"
-  },
   "draws.project.choose": {
    "de": "Projekt wählen",
    "en": "Choose project"
@@ -16,10 +12,6 @@
   "draws.editor.draw": {
    "de": "Zeichnen",
    "en": "Draw"
-  },
-  "draws.subtitle": {
-   "de": "Draws · Entwurf {1}",
-   "en": "Draws · Design {1}"
   },
   "draws.editor.configurator": {
    "de": "Konfigurator",
@@ -61,73 +53,29 @@
    "de": "{1} · noch leer",
    "en": "{1} · still empty"
   },
-  "draws.editions": {
-   "de": "FASSUNGEN",
-   "en": "EDITIONS"
-  },
-  "draws.edition.name": {
-   "de": "Entwurf {1}",
-   "en": "Design {1}"
-  },
-  "draws.edition.meta": {
-   "de": "{1} Segmente · {2} mm",
-   "en": "{1} segments · {2} mm"
-  },
-  "draws.edition.meta.one": {
-   "de": "1 Segment · {1} mm",
-   "en": "1 segment · {1} mm"
-  },
-  "draws.edition.new": {
-   "de": "Neue Fassung",
-   "en": "New edition"
-  },
-  "draws.edition.clone": {
-   "de": "Fassung klonen",
-   "en": "Clone edition"
-  },
-  "draws.edition.cloud": {
-   "de": "in der Cloud, wird geladen",
-   "en": "in the cloud, loading"
-  },
   "draws.zone": {
    "de": "Zone",
    "en": "Zone"
   },
-  "draws.zones": {
-   "de": "ZONEN",
-   "en": "ZONES"
-  },
   "draws.zone.default": {
    "de": "Zone {1}",
    "en": "Zone {1}"
-  },
-  "draws.zone.meta": {
-   "de": "{1} K · {2}",
-   "en": "{1} U · {2}"
   },
   "draws.zone.add": {
    "de": "Zone ergänzen",
    "en": "Add zone"
   },
   "draws.zone.remove": {
-   "de": "Entfernen",
-   "en": "Remove"
-  },
-  "draws.zone.remove.help": {
-   "de": "Gewählte Zone entfernen",
-   "en": "Remove the selected zone"
-  },
-  "draws.deck.menu": {
-   "de": "Fassungen",
-   "en": "Editions"
+   "de": "Zone entfernen",
+   "en": "Remove zone"
   },
   "draws.deck.show": {
-   "de": "Fassungen zeigen",
-   "en": "Show editions"
+   "de": "Editoren zeigen",
+   "en": "Show editors"
   },
   "draws.deck.hide": {
-   "de": "Fassungen verbergen",
-   "en": "Hide editions"
+   "de": "Editoren verbergen",
+   "en": "Hide editors"
   },
   "draws.stage.planning": {
    "de": "Vorplanung",
@@ -164,14 +112,6 @@
   "draws.underlay": {
    "de": "Unterlage",
    "en": "Underlay"
-  },
-  "draws.zoom": {
-   "de": "{1} %",
-   "en": "{1} %"
-  },
-  "draws.crumb": {
-   "de": "{1} › Entwurf {2} › {3}",
-   "en": "{1} › Design {2} › {3}"
   },
   "draws.segments": {
    "de": "Segmente",
@@ -210,8 +150,8 @@
    "en": "1 drawer"
   },
   "draws.fits": {
-   "de": "FÄCHER",
-   "en": "COMPARTMENTS"
+   "de": "Fächer",
+   "en": "Compartments"
   },
   "draws.fit.drawer.one": {
    "de": "1 × Schub",
@@ -353,17 +293,9 @@
    "de": "Unterschiede",
    "en": "Differences"
   },
-  "draws.inspector": {
-   "de": "INSPEKTOR",
-   "en": "INSPECTOR"
-  },
   "draws.inspector.segment": {
    "de": "Segment {1}",
    "en": "Segment {1}"
-  },
-  "draws.inspector.none": {
-   "de": "Nichts gewählt",
-   "en": "Nothing selected"
   },
   "draws.field.width": {
    "de": "Breite",
@@ -389,10 +321,6 @@
    "de": "mm",
    "en": "mm"
   },
-  "draws.widths": {
-   "de": "BREITE",
-   "en": "WIDTH"
-  },
   "draws.certainty.measured": {
    "de": "gemessen",
    "en": "measured"
@@ -406,8 +334,8 @@
    "en": "estimated"
   },
   "draws.materials": {
-   "de": "MATERIAL",
-   "en": "MATERIAL"
+   "de": "Material",
+   "en": "Material"
   },
   "draws.part.front": {
    "de": "Front",
@@ -446,8 +374,8 @@
    "en": "{1} (as front)"
   },
   "draws.room": {
-   "de": "RAUM-QUELLE",
-   "en": "ROOM SOURCE"
+   "de": "Raum-Quelle",
+   "en": "Room source"
   },
   "draws.room.none": {
    "de": "Kein Raum",
@@ -485,25 +413,9 @@
    "de": "Raum {1} × {2} × {3} mm",
    "en": "Room {1} × {2} × {3} mm"
   },
-  "draws.room.survey": {
-   "de": "Aufmaß als Quelle kommt mit dem Editor Zeichnen.",
-   "en": "Survey as a source comes with the Draw editor."
-  },
-  "draws.variants": {
-   "de": "VARIANTEN",
-   "en": "VARIANTS"
-  },
-  "draws.variant.base": {
-   "de": "Basis",
-   "en": "Base"
-  },
-  "draws.variant.delta": {
-   "de": "± [€]",
-   "en": "± [€]"
-  },
   "draws.priceband": {
-   "de": "PREISBAND",
-   "en": "PRICE BAND"
+   "de": "Preisband",
+   "en": "Price band"
   },
   "draws.price.from": {
    "de": "[von] €",
@@ -518,12 +430,8 @@
    "en": "live from segments"
   },
   "draws.stage": {
-   "de": "STUFE",
-   "en": "STAGE"
-  },
-  "draws.notice.survey": {
-   "de": "Aufmaß nach dieser Fassung geändert. Vor Vorabzug neu prüfen.",
-   "en": "Survey changed after this edition. Check again before the proof."
+   "de": "Stufe",
+   "en": "Stage"
   },
   "draws.compile": {
    "de": "Kompilieren",
@@ -541,25 +449,9 @@
    "de": "Erst ein Projekt wählen",
    "en": "Choose a project first"
   },
-  "draws.compile.filed": {
-   "de": "Im Projektordner abgelegt: {1}",
-   "en": "Filed in the project folder: {1}"
-  },
-  "draws.plan.mode": {
-   "de": "ANSICHT",
-   "en": "VIEW"
-  },
-  "draws.plan.mode.sheet": {
-   "de": "Blatt",
-   "en": "Sheet"
-  },
-  "draws.plan.mode.compare": {
-   "de": "Planvergleich",
-   "en": "Plan comparison"
-  },
   "draws.plan.template": {
-   "de": "MUSTERSEITE",
-   "en": "MASTER PAGE"
+   "de": "Musterseite",
+   "en": "Master page"
   },
   "draws.plan.format": {
    "de": "Format",
@@ -574,8 +466,8 @@
    "en": "Title block fields"
   },
   "draws.plan.filing": {
-   "de": "ABLAGE",
-   "en": "FILING"
+   "de": "Ablage",
+   "en": "Filing"
   },
   "draws.plan.noRole": {
    "de": "Rolle „Präsentation PDF“ im Ordnerschema nicht gesetzt",
@@ -638,16 +530,16 @@
    "en": "{1} × shelf"
   },
   "draws.compare": {
-   "de": "VERGLEICH",
-   "en": "COMPARISON"
+   "de": "Vergleich",
+   "en": "Comparison"
   },
   "draws.compare.pair": {
-   "de": "Entwurf {1} → {2}",
-   "en": "Design {1} → {2}"
+   "de": "Variante {1} → {2}",
+   "en": "Variant {1} → {2}"
   },
   "draws.compare.none": {
-   "de": "Für den Planvergleich braucht es eine zweite Fassung",
-   "en": "Plan comparison needs a second edition"
+   "de": "Für den Planvergleich braucht es eine zweite Variante",
+   "en": "Plan comparison needs a second variant"
   },
   "draws.compare.same": {
    "de": "Keine Änderungen",
@@ -678,12 +570,12 @@
    "en": "No mail account connected"
   },
   "draws.mail.subject": {
-   "de": "Anfrage Tischler · {1} · Entwurf {2}",
-   "en": "Joiner request · {1} · Design {2}"
+   "de": "Anfrage Tischler · {2} · Variante {1}",
+   "en": "Joiner request · {2} · Variant {1}"
   },
   "draws.mail.head": {
-   "de": "Anfrage zu Entwurf {1}, Stufe {2}.",
-   "en": "Request for design {1}, stage {2}."
+   "de": "Anfrage zu Variante {1}, Stufe {2}.",
+   "en": "Request for variant {1}, stage {2}."
   },
   "draws.mail.line": {
    "de": "  Segment {1}: {2} mm, {3}",
@@ -718,8 +610,60 @@
    "en": "Plan set attached: {1}"
   },
   "draws.failure.unwritable": {
-   "de": "Fassung konnte nicht im Projektordner gespeichert werden",
-   "en": "Edition could not be saved in the project folder"
+   "de": "Variante konnte nicht im Projektordner gespeichert werden",
+   "en": "Variant could not be saved in the project folder"
+  },
+  "draws.variant.name": {
+   "de": "Variante {1}",
+   "en": "Variant {1}"
+  },
+  "draws.variant.meta": {
+   "de": "{1} Segmente · {2} mm",
+   "en": "{1} segments · {2} mm"
+  },
+  "draws.variant.meta.one": {
+   "de": "1 Segment · {1} mm",
+   "en": "1 segment · {1} mm"
+  },
+  "draws.variant.new": {
+   "de": "Neue Variante",
+   "en": "New variant"
+  },
+  "draws.variant.clone": {
+   "de": "Variante {1} klonen",
+   "en": "Clone variant {1}"
+  },
+  "draws.compare.mode": {
+   "de": "Planvergleich",
+   "en": "Plan comparison"
+  },
+  "draws.variants": {
+   "de": "Varianten",
+   "en": "Variants"
+  },
+  "draws.editors": {
+   "de": "Editoren",
+   "en": "Editors"
+  },
+  "draws.deck.showChanged": {
+   "de": "Editoren zeigen, geändert: {1}",
+   "en": "Show editors, changed: {1}"
+  },
+  "draws.survey.changed": {
+   "de": "Aufmaß geändert, Varianten vor dem Vorabzug neu prüfen",
+   "en": "Survey changed, check the variants again before the proof"
+  },
+  "draws.compile.filedLabel": {
+   "de": "Im Projektordner abgelegt",
+   "en": "Filed in the project folder"
+  },
+  "draws.compare.with": {
+   "de": "Vergleich mit",
+   "en": "Compared with"
+  },
+  "draws.mail.subject.bare": {
+   "de": "Anfrage Tischler · Variante {1}",
+   "en": "Joiner request · Variant {1}"
   }
  }
 }
