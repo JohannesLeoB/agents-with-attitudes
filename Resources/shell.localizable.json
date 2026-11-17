@@ -365,6 +365,98 @@
    "de": "Neuer Datensatz aus Quelle …",
    "en": "New dataset from source …"
   },
+  "stash.deck.fromAirtable": {
+   "de": "Neuer Datensatz aus Airtable …",
+   "en": "New dataset from Airtable …"
+  },
+  "stash.airtable.title": {
+   "de": "Neuer Datensatz aus Airtable",
+   "en": "New dataset from Airtable"
+  },
+  "stash.airtable.inlet": {
+   "de": "Verbindung",
+   "en": "Connection"
+  },
+  "stash.airtable.space": {
+   "de": "Basis",
+   "en": "Base"
+  },
+  "stash.airtable.space.pick": {
+   "de": "Basis wählen",
+   "en": "Choose base"
+  },
+  "stash.airtable.space.id": {
+   "de": "Basis-ID",
+   "en": "Base ID"
+  },
+  "stash.airtable.space.id.sub": {
+   "de": "Beginnt mit „app“ und steht in der Adresse der Basis",
+   "en": "Starts with “app” and appears in the base’s address"
+  },
+  "stash.airtable.table": {
+   "de": "Tabelle",
+   "en": "Table"
+  },
+  "stash.airtable.table.pick": {
+   "de": "Tabelle wählen",
+   "en": "Choose table"
+  },
+  "stash.airtable.table.fields": {
+   "de": "{1} Felder",
+   "en": "{1} fields"
+  },
+  "stash.airtable.view": {
+   "de": "Ansicht",
+   "en": "View"
+  },
+  "stash.airtable.view.all": {
+   "de": "Alle Zeilen",
+   "en": "All rows"
+  },
+  "stash.airtable.cadence": {
+   "de": "Abgleich",
+   "en": "Sync"
+  },
+  "stash.airtable.loading": {
+   "de": "Lese aus Airtable …",
+   "en": "Reading from Airtable …"
+  },
+  "stash.airtable.readOnly": {
+   "de": "alfa_os liest nur. In Airtable wird nichts geändert.",
+   "en": "alfa_os only reads. Nothing is changed in Airtable."
+  },
+  "stash.airtable.next": {
+   "de": "Weiter",
+   "en": "Continue"
+  },
+  "stash.airtable.failure.notConnected": {
+   "de": "Die Airtable-Verbindung ist nicht eingerichtet. Zugang unter Verbindungen eintragen.",
+   "en": "The Airtable connection isn’t set up. Add access under Connections."
+  },
+  "stash.airtable.failure.offline": {
+   "de": "Keine Verbindung zu Airtable.",
+   "en": "No connection to Airtable."
+  },
+  "stash.airtable.failure.rateLimited": {
+   "de": "Airtable bremst die Anfragen. Nächster Versuch in {1} s.",
+   "en": "Airtable is slowing requests. Next try in {1} s."
+  },
+  "stash.airtable.failure.denied": {
+   "de": "Airtable hat den Zugang abgelehnt. Schlüssel unter Verbindungen prüfen.",
+   "en": "Airtable refused access. Check the key under Connections."
+  },
+  "stash.airtable.failure.notFound": {
+   "de": "Basis oder Tabelle wurde in Airtable nicht gefunden.",
+   "en": "Base or table wasn’t found in Airtable."
+  },
+  "stash.airtable.failure.scopeMissing": {
+   "de": "Dem Schlüssel fehlt das Recht schema.bases:read. Ohne es kennt alfa_os weder Basen noch Tabellen; das Recht im Airtable-Token ergänzen.",
+   "en": "The key lacks the schema.bases:read scope. Without it alfa_os can’t list bases or tables; add the scope to the Airtable token."
+  },
+  "stash.airtable.failure.unreadable": {
+   "de": "Die Antwort von Airtable war nicht lesbar: {1}",
+   "en": "Airtable’s reply couldn’t be read: {1}"
+  },
   "stash.deck.hide": {
    "de": "Datensätze ausblenden",
    "en": "Hide datasets"

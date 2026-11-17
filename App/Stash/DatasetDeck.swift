@@ -13,6 +13,7 @@ struct DatasetDeck: View {
     @State private var sourceURLs: [URL]?
     @State private var kassetteURLs: [URL]?
     @State private var made: String?
+    @State private var airtable = false
 
     var body: some View {
         CardDeck(entries: shelf.others.map(entry), help: help, menu: { _ in menu }, pick: { shelf.choose($0.id) }) { named in
@@ -34,16 +35,26 @@ struct DatasetDeck: View {
                 made = nil
             })
         }
+        .sheet(isPresented: $airtable) {
+            AirtablePickSheet(shelf: shelf, ports: AirtablePickSheet.ports(shelf)) { airtable = false }
+        }
     }
 
     private var menu: [MenuEntry] {
-        [.row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) { shelf.create() }),
-         .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.deck.fromSource")) { sourceURLs = SourceSetupView.pick() }),
-         .separator(id: "area.separator"),
-         .row(MenuItem(id: "area.new", label: appearance.text("stash.area.new")) { createArea() }),
-         .row(MenuItem(id: "area.fromKassette", label: appearance.text("stash.area.fromKassette")) {
-             kassetteURLs = SourceSetupView.pick(folder: "Kassetten", title: appearance.string("stash.area.fromKassette.title"))
-         })]
+        var entries: [MenuEntry] = [
+            .row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) { shelf.create() }),
+            .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.deck.fromSource")) { sourceURLs = SourceSetupView.pick() }),
+        ]
+        if !AirtablePickSheet.ports(shelf).isEmpty {
+            entries.append(.row(MenuItem(id: "dataset.fromAirtable", label: appearance.text("stash.deck.fromAirtable")) { airtable = true }))
+        }
+        return entries + [
+            .separator(id: "area.separator"),
+            .row(MenuItem(id: "area.new", label: appearance.text("stash.area.new")) { createArea() }),
+            .row(MenuItem(id: "area.fromKassette", label: appearance.text("stash.area.fromKassette")) {
+                kassetteURLs = SourceSetupView.pick(folder: "Kassetten", title: appearance.string("stash.area.fromKassette.title"))
+            }),
+        ]
     }
 
     private func createArea() {
