@@ -97,10 +97,6 @@
    "de": "Liste der Modelle nicht geladen",
    "en": "Model list not loaded"
   },
-  "settings.profile.addresses": {
-   "de": "Adressen",
-   "en": "Addresses"
-  },
   "settings.service.mailaccounts.area.mail": {
    "de": "Mail",
    "en": "Mail"
@@ -524,14 +520,6 @@
   "settings.appearance.dark": {
    "de": "Dunkel",
    "en": "Dark"
-  },
-  "settings.appearance.foreign": {
-   "de": "Fremde Inhalte",
-   "en": "Remote content"
-  },
-  "settings.appearance.foreign.value": {
-   "de": "Immer hell",
-   "en": "Always light"
   },
   "settings.appearance.label": {
    "de": "Erscheinung",

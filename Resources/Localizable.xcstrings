@@ -27773,22 +27773,6 @@
         }
       }
     },
-    "settings.profile.addresses" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adressen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Addresses"
-          }
-        }
-      }
-    },
     "settings.profile.certainty.guess" : {
       "localizations" : {
         "de" : {
