@@ -341,7 +341,7 @@ struct ToolShelf {
             tools += [SearchGoogleContactsTool(contacts: port), ProposeGoogleContactTool()]
         }
         if let files = inlet("google", .files), let port = try? access.port((any Assistant.DrivePort).self, for: files.id) {
-            tools += [ListFolderTool(drive: port, root: driveRoot), ReadFileTool(drive: port, root: driveRoot),
+            tools += [ListFolderTool(drive: port, root: driveRoot), ReadDriveFileTool(drive: port, root: driveRoot),
                       FindOffersTool(drive: port, root: driveRoot)]
         }
         return tools

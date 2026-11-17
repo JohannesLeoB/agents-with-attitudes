@@ -275,7 +275,7 @@ final class AssistantTests: XCTestCase {
         return [
             SearchMailTool(mail: stub), ReadMailTool(mail: stub), ProposeMailDraftTool(),
             ListEventsTool(calendar: stub), SuggestEventLinkTool(), ProposeEventTool(),
-            ListFolderTool(drive: stub, root: { "f" }), FindOffersTool(drive: stub, root: { "f" }), ReadFileTool(drive: stub, root: { "f" }),
+            ListFolderTool(drive: stub, root: { "f" }), FindOffersTool(drive: stub, root: { "f" }), ReadDriveFileTool(drive: stub, root: { "f" }),
             SearchGoogleContactsTool(contacts: stub), ProposeGoogleContactTool(),
             ListTasksTool(board: stub, lists: lists), ProposeTaskChangeTool(board: stub, lists: lists),
             SearchCatalogTool(catalog: stub), ListStockTool(stock: stub), ProposeCartItemTool(catalog: stub, stock: stub),

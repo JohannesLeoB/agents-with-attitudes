@@ -101,7 +101,7 @@ public struct ListDocumentsTool: ToolPort {
     }
 }
 
-public struct ReadFileTool: ToolPort {
+public struct ReadDriveFileTool: ToolPort {
     private let drive: any DrivePort
     private let root: @Sendable () -> String?
 
