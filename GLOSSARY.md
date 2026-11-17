@@ -1,3 +1,56 @@
+---
+stale-refs:
+  - source: BAUWEISE.md
+    changed_at: "2026-11-17T02:01:07"
+    sections_changed: []
+    summary: externally modified
+  - source: specs/alfa_alcatraz.md
+    changed_at: "2026-11-17T02:01:07"
+    sections_changed: []
+    summary: externally modified
+  - source: specs/alfa_earth.md
+    changed_at: "2026-11-17T02:01:07"
+    sections_changed: []
+    summary: externally modified
+  - source: specs/gangart.md
+    changed_at: "2026-11-17T02:01:07"
+    sections_changed: []
+    summary: externally modified
+  - source: specs/herkunft.md
+    changed_at: "2026-11-17T02:01:07"
+    sections_changed: []
+    summary: externally modified
+  - source: specs/kassette.md
+    changed_at: "2026-11-17T02:01:07"
+    sections_changed: []
+    summary: externally modified
+  - source: specs/pack.md
+    changed_at: "2026-11-17T02:01:07"
+    sections_changed: []
+    summary: externally modified
+  - source: specs/stecker_fragebogen.md
+    changed_at: "2026-11-17T02:01:07"
+    sections_changed: []
+    summary: externally modified
+---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Glossar alfa_os
 
 Ein Ort für alle Wörter. Neu wird nur, was es hier noch nicht gibt; sonst wird ergänzt. Ein Name gilt, wenn er hier steht.
@@ -17,7 +70,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY-Lager | „DIY Stash“ | `Sources/Stash`, `App/Stash` (soll `Dataset`) | im Bau |
 | alfa_assists | Assistent in der App | „Assistent“ | `Sources/Assistant` | läuft |
 | alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Calculation` | läuft |
-| alfa_draws | Kreativbereiche: Aufmaß, Skizze, Moodboard, Konfigurator, Draws, Planvergleich | – | – | Idee |
+| alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: Aufmaß, Konfigurator, Moodboard, Plan, Atelier und weitere Editoren, Planvergleich, Rendering über eine Bild-KI | – | – | Idee |
 | alfa_works | Projekte, Aufgaben, Projektordner | „Projekte“ | – | Idee |
 | alfa_data | Lieferantenkataloge und Artikeldaten | – | – | Idee |
 | alfa_sells | Shop, Showroom, eigene Produkte | – | – | Idee |
