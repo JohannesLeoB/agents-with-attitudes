@@ -94,6 +94,9 @@ struct ConfiguratorCanvas: View {
             .frame(maxWidth: CGFloat(Tokens.Size.segmentFieldWidth))
             if let zone, let elevation {
                 drawing(zone, elevation)
+            } else if let zone, let failure = failure(zone) {
+                Text(verbatim: failure)
+                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
             }
             if let caption = roomCaption {
                 Text(verbatim: caption)
@@ -162,6 +165,16 @@ struct ConfiguratorCanvas: View {
         let wide = min(Tokens.Size.elevationMaxWidth, max(Tokens.Size.elevationMinWidth, extent * Tokens.Ratio.elevationScale))
         let scale = min(wide / extent, Tokens.Size.elevationMaxHeight / top)
         return Elevation(boxes: boxes, scale: scale, top: top, extent: extent, worktop: worktop)
+    }
+
+    private func failure(_ zone: Zone) -> String? {
+        guard !zone.parsed.isEmpty else { return nil }
+        do {
+            _ = try PlanEngine.parts(zone, setup: draws.setup, packs: draws.packs, library: draws.library())
+            return nil
+        } catch {
+            return appearance.format("draws.plan.drawingFailed", String(describing: error))
+        }
     }
 
     private func drawing(_ zone: Zone, _ elevation: Elevation) -> some View {
