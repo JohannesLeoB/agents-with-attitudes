@@ -1,5 +1,6 @@
 import Chrome
 import Design
+import Hub
 import Shell
 import SwiftUI
 
@@ -10,10 +11,18 @@ extension PartsSheet {
          contentPlaceholder]
     }
 
+    func logo(_ id: String) -> MarkFace {
+        IntegrationCatalogStore.standard.info(id)?.logo.map { .logo($0) } ?? .text(sample.initials)
+    }
+
     private var mark: Part {
         Part(name: "Mark", group: "marks", variants: [
             variant("regular", ["size": "regular", "shape": "circle", "fill": "rest"]) { Mark(.text(sample.initials)) },
             variant("regularIcon", ["face": "icon"]) { Mark(.icon(.inbox)) },
+            variant("logoFull", ["face": "logo", "kind": "full"]) { Mark(logo("clockodo")) },
+            variant("logoWide", ["face": "logo", "kind": "wide"]) { Mark(logo("dhl")) },
+            variant("logoMark", ["face": "logo", "kind": "mark"]) { Mark(logo("google")) },
+            variant("logoInverted", ["face": "logo", "inverted": "true"], ground: \.inverse) { Mark(logo("sevdesk"), inverted: true) },
             variant("filled", ["fill": "filled"]) { Mark(.text(sample.initials), fill: .filled) },
             variant("signal", ["fill": "signal"]) { Mark(.text(sample.initials), fill: .signal) },
             variant("inverted", ["inverted": "true"], ground: \.inverse) { Mark(.text(sample.initials), inverted: true) },
