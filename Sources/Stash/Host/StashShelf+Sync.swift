@@ -130,6 +130,7 @@ extension StashShelf {
         }
         SourceImportStore.saveProfile(ready.plan.mapping, dataset: dataset, root: space.root)
         host.app.profile = ready.plan.mapping
+        equip(host)
         prepared[id] = nil
         if id == currentID, Self.active === self {
             status[id] = .idle(last: ready.plan.fetched)

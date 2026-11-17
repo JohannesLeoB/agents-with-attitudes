@@ -1244,6 +1244,66 @@ final class PackTests: XCTestCase {
     }
 
     @MainActor
+    func testBildFollowsTheImageColumnWhenTheFirstDatasetIsFilledWithItsPackAlreadyOn() throws {
+        let folder = try scratchFolder()
+        let packs = try scratchFolder()
+        try installPack(in: packs)
+        let suite = "alfa.test." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let space = StashSpace.area(id: "stash-d1e2f3a4", title: "Lager", mark: "L", in: folder)
+        let shelf = try StashShelf(space: space, defaults: defaults, packs: packs)
+        let first = try XCTUnwrap(shelf.datasets.first)
+        shelf.setPack("einlesen-aus-fotos", active: true, in: first.id)
+        XCTAssertEqual(shelf.current.app.checks.first?.image, "Bilddatei")
+        let file = folder.appendingPathComponent("quelle.csv")
+        try Data("Pos;Artikelbezeichnung;Einheit;Foto\n1;Breadboard;Stk;pos_3.png\n".utf8).write(to: file)
+        let table = try XCTUnwrap(SourceEngine.table(file))
+        let inventory = SourceInventory(name: "Fotokiste", tables: [table])
+        var mapping = StashShelf.suggest(table, in: inventory, packs: [])
+        mapping.pack = nil
+        mapping.columns = mapping.columns.map { column in
+            var next = column
+            if column.name == "Foto" { next.role = .image }
+            return next
+        }
+        _ = try XCTUnwrap(shelf.fill(from: inventory, table: table, mapping: mapping))
+        XCTAssertEqual(shelf.datasets.count, 1)
+        let entry = try XCTUnwrap(shelf.current.context.fetch(FetchDescriptor<Item>()).first)
+        XCTAssertEqual(entry.extraFields["Foto"], "pos_3.png")
+        let fired = shelf.current.app.checks.filter { PackRuleEngine.holds($0.condition, for: entry, image: $0.image) }.map(\.rule)
+        XCTAssertTrue(fired.contains("bild_ohne_datei"))
+        XCTAssertFalse(fired.contains("bild_fehlt"))
+    }
+
+    @MainActor
+    func testBildFollowsTheImageColumnASyncBrings() async throws {
+        let folder = try scratchFolder()
+        let packs = try scratchFolder()
+        try installPack(in: packs)
+        let suite = "alfa.test." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let space = StashSpace.area(id: "stash-b5c6d7e8", title: "Lager", mark: "L", in: folder)
+        let shelf = try StashShelf(space: space, defaults: defaults, packs: packs)
+        let made = try XCTUnwrap(shelf.create(name: "Lagerliste"))
+        shelf.setPack("einlesen-aus-fotos", active: true, in: made.id)
+        let host = try shelf.host(for: made.id)
+        XCTAssertEqual(host.app.checks.first?.image, "Bilddatei")
+        let link = DatasetLink(kind: "fake", inlet: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
+        shelf.setLink(made.id, link)
+        let columns = ["Name", "Foto"]
+        let table = SourceTable(name: "Lagerliste", columns: columns, rows: [["Name": "Breadboard", "Foto": "pos_3.png"]], keys: ["rec1"],
+                                columnKeys: ["Name": "fldA", "Foto": "fldB"], hints: ["Foto": .image])
+        shelf.sourcePorts = { [FakePort(pull: SourcePull(table: table, files: [:], complete: true))] }
+        await shelf.pull(made.id)
+        XCTAssertTrue(shelf.apply(made.id))
+        XCTAssertEqual(host.app.profile?.column(for: .image), "Foto")
+        XCTAssertFalse(host.app.checks.isEmpty)
+        XCTAssertTrue(host.app.checks.allSatisfy { $0.image == "Foto" })
+    }
+
+    @MainActor
     func testAPackInstalledWhileRunningIsAdoptedAndAnUnrecordedOrderIssuesNothing() throws {
         let folder = try scratchFolder()
         let packs = try scratchFolder()

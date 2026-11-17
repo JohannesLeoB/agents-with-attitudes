@@ -182,7 +182,9 @@ public final class StashShelf {
                                                    attachments: folders.attachments, origin: origin ?? .file(inventory.name)) else { return nil }
         SourceImportStore.saveProfile(mapping, dataset: host.dataset, root: space.root)
         host.app.profile = mapping
-        host.reportSource(result, pack: adopt(mapping.pack, in: host.dataset.id))
+        let pack = adopt(mapping.pack, in: host.dataset.id)
+        equip(host)
+        host.reportSource(result, pack: pack)
         return result
     }
 
