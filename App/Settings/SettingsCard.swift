@@ -3,6 +3,7 @@ import Chrome
 import Core
 import Design
 import Hub
+import Mail
 import Shell
 import Stash
 import SwiftUI
@@ -53,6 +54,7 @@ enum SettingsFootCommand: Equatable, Sendable {
     case resetFolders
     case newArea
     case areaFromCassette
+    case addContact
 
     var key: String {
         switch self {
@@ -62,6 +64,7 @@ enum SettingsFootCommand: Equatable, Sendable {
         case .resetFolders: "projects.folder.reset"
         case .newArea: "stash.area.new"
         case .areaFromCassette: "stash.area.fromKassette"
+        case .addContact: "settings.contacts.new"
         }
     }
 
@@ -71,12 +74,13 @@ enum SettingsFootCommand: Equatable, Sendable {
         case .adoptFolders: .folder
         case .resetFolders: .minus
         case .areaFromCassette: .save
+        case .addContact: .personAdd
         }
     }
 
     var labelled: Bool {
         switch self {
-        case .addTemplate, .addFolder, .newArea: true
+        case .addTemplate, .addFolder, .newArea, .addContact: true
         case .adoptFolders, .resetFolders, .areaFromCassette: false
         }
     }
@@ -93,6 +97,7 @@ struct SettingsCardFoot: View {
         case .templates: [.addTemplate]
         case .projectFolder: [.addFolder, .adoptFolders]
         case .datasets: [.newArea, .areaFromCassette]
+        case .contacts: [.addContact]
         default: []
         }
     }
@@ -149,6 +154,7 @@ struct SettingsCardFoot: View {
         case .newArea: context.areas.create(title: context.areas.freeTitle(appearance.string("stash.area.newTitle")))
         case .areaFromCassette:
             cassetteURLs = SourceSetupView.pick(folder: EarthFolderStore.cassettes, title: appearance.string("stash.area.fromKassette.title"))
+        case .addContact: context.inbox.contacts.add()
         }
     }
 

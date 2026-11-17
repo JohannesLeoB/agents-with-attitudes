@@ -288,7 +288,6 @@ enum SettingsCommand: Equatable, Sendable {
     case fold
 }
 
-
 extension IntegrationReading {
     var removedOnDisconnect: [Inlet.ID] {
         leadAddress != nil ? lead.map { [$0.id] } ?? [] : inlets.map(\.id)

@@ -25212,22 +25212,6 @@
         }
       }
     },
-    "settings.contacts.add" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hinzufügen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add"
-          }
-        }
-      }
-    },
     "settings.contacts.address" : {
       "localizations" : {
         "de" : {

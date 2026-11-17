@@ -409,9 +409,6 @@ struct ContactCard: View {
                     }
                 }
             }
-            FieldRow(label: appearance.text("settings.contacts.new"), line: !suggested.isEmpty) {
-                TextButton(label: appearance.text("settings.contacts.add")) { contacts.add() }
-            }
             if !suggested.isEmpty {
                 BlockNote(text: appearance.text("settings.contacts.suggested"))
                 ForEach(Array(suggested.enumerated()), id: \.element.id) { index, item in
