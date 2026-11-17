@@ -24,8 +24,8 @@ final class DrawsToolAdapter: DrawsPort {
         case .zone(let index): draws.selectZone(index)
         case .addZone: draws.addZone()
         case .type(let index, let type): CabinetKind(rawValue: type).map { draws.setType($0, at: index) }
-        case .division(let index, let division): Split(name: division).map { draws.setSplit($0, at: index) }
-        case .hinge(let index, let side): HingeSide(rawValue: side).map { draws.setHinge($0, at: index) }
+        case .split(let index, let split): Split(name: split).map { draws.setSplit($0, at: index) }
+        case .hinge(let index, let hinge): HingeSide(rawValue: hinge).map { draws.setHinge($0, at: index) }
         case .height(let index, let height): draws.setHeight(height, at: index)
         case .depth(let index, let depth): draws.setDepth(depth, at: index)
         case .reset(let index): draws.resetCabinet(at: index)
@@ -42,7 +42,7 @@ final class DrawsToolAdapter: DrawsPort {
                              let box = draws.box(at: index)
                              return DrawsSegmentInfo(width: segment.width, code: segment.code, type: draws.cabinet(at: index)?.kind.rawValue ?? "",
                                                      height: box.map { Int($0.height.rounded()) }, depth: box.map { Int($0.depth.rounded()) },
-                                                     division: draws.zone?.override(at: index).split ?? "", hinge: draws.hinge(at: index)?.rawValue ?? "")
+                                                     split: draws.zone?.override(at: index).split?.name ?? "", hinge: draws.hinge(at: index)?.rawValue ?? "")
                          },
                          selected: draws.selectedSegment,
                          library: draws.library().map { cabinet in
@@ -51,6 +51,6 @@ final class DrawsToolAdapter: DrawsPort {
                                               library: cabinet.library)
                          },
                          types: Dictionary(uniqueKeysWithValues: DrawsText.kinds(draws).map { ($0.kind.rawValue, $0.name) }),
-                         divisions: draws.packs.kitchen.map { PlanEngine.splits($0).map(\.name) } ?? [])
+                         splits: draws.packs.kitchen.map { PlanEngine.splits($0).map(\.name) } ?? [])
     }
 }

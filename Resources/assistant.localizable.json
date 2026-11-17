@@ -2758,16 +2758,16 @@
    "en": "- read_configurator: Before you change anything in Draws or say anything about the run. Shows zone, cabinets and library."
   },
   "assistant.tool.change_configurator.description": {
-   "de": "Ändert in Draws die offene Zone: set_segments (ganze Kurzschrift), insert_segment (Breite oder Kürzel aus der Bibliothek, an Position), set_width, move_segment (nach target), duplicate_segment, delete_segment, select_zone (wechseln), add_zone. Je Korpus: set_type (Typ aus dem Küchen-Pack), set_division (Teilung), set_hinge (Anschlag left oder right), set_height, set_depth (leer heißt: Wert des Typs), reset_cabinet (zurück auf den Typ). Positionen zählen ab 1.",
-   "en": "Changes the open zone in Draws: set_segments (whole shorthand), insert_segment (width or library code, at position), set_width, move_segment (to target), duplicate_segment, delete_segment, select_zone (switch), add_zone. Per cabinet: set_type (type from the kitchen pack), set_division, set_hinge (left or right), set_height, set_depth (empty means the type's value), reset_cabinet (back to the type). Positions count from 1."
+   "de": "Ändert in Draws die offene Zone: set_segments (ganze Kurzschrift), insert_segment (Breite oder Kürzel aus der Bibliothek, an Position), set_width, move_segment (nach target), duplicate_segment, delete_segment, select_zone (wechseln), add_zone. Je Korpus: set_type (Typ aus dem Küchen-Pack), set_split (Teilung), set_hinge (Anschlag left oder right), set_height, set_depth (leer heißt: Wert des Typs), reset_cabinet (zurück auf den Typ). Positionen zählen ab 1.",
+   "en": "Changes the open zone in Draws: set_segments (whole shorthand), insert_segment (width or library code, at position), set_width, move_segment (to target), duplicate_segment, delete_segment, select_zone (switch), add_zone. Per cabinet: set_type (type from the kitchen pack), set_split, set_hinge (left or right), set_height, set_depth (empty means the type's value), reset_cabinet (back to the type). Positions count from 1."
   },
   "assistant.tool.change_configurator.prompt": {
    "de": "- change_configurator: Wenn der Nutzer in Draws Korpusse ansetzen, ändern, umstellen oder löschen will. Maße des Nutzers unverändert übernehmen; Korpusse aus seiner Bibliothek über ihr Kürzel setzen. Danach kurz sagen, was sich geändert hat.",
    "en": "- change_configurator: When the user wants to add, change, reorder or remove cabinets in Draws. Take the user's sizes unchanged; place library cabinets by their code. Then say briefly what changed."
   },
   "assistant.tool.change_configurator.param.action": {
-   "de": "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone, add_zone, set_type, set_division, set_hinge, set_height, set_depth oder reset_cabinet",
-   "en": "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone, add_zone, set_type, set_division, set_hinge, set_height, set_depth or reset_cabinet"
+   "de": "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone, add_zone, set_type, set_split, set_hinge, set_height, set_depth oder reset_cabinet",
+   "en": "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone, add_zone, set_type, set_split, set_hinge, set_height, set_depth or reset_cabinet"
   },
   "assistant.tool.change_configurator.param.segments": {
    "de": "Ganze Kurzschrift der Zone, etwa „600 3s 600t 600sp“ (nur bei set_segments)",
@@ -2797,11 +2797,11 @@
    "de": "Typ des Korpus aus read_configurator, etwa base, wall oder tall (nur bei set_type)",
    "en": "Cabinet type from read_configurator, e.g. base, wall or tall (set_type only)"
   },
-  "assistant.tool.change_configurator.param.division": {
-   "de": "Teilung aus read_configurator, etwa door, pair, glass, drawerdoor oder drawers3 (nur bei set_division)",
-   "en": "Division from read_configurator, e.g. door, pair, glass, drawerdoor or drawers3 (set_division only)"
+  "assistant.tool.change_configurator.param.split": {
+   "de": "Teilung aus read_configurator, etwa door, pair, glass, drawerdoor oder drawers3 (nur bei set_split)",
+   "en": "Split from read_configurator, e.g. door, pair, glass, drawerdoor or drawers3 (set_split only)"
   },
-  "assistant.tool.change_configurator.param.side": {
+  "assistant.tool.change_configurator.param.hinge": {
    "de": "Anschlag der Tür: left oder right (nur bei set_hinge)",
    "en": "Door hinge side: left or right (set_hinge only)"
   },
@@ -2847,7 +2847,7 @@
   },
   "assistant.draws.cabinets": {
    "de": "Korpusse mit Typ, Breite × Höhe × Tiefe, Teilung und Anschlag: {1}. Typen: {2}. Teilungen: {3}.",
-   "en": "Cabinets with type, width × height × depth, division and hinge: {1}. Types: {2}. Divisions: {3}."
+   "en": "Cabinets with type, width × height × depth, split and hinge: {1}. Types: {2}. Splits: {3}."
   },
   "assistant.draws.library": {
    "de": "Bibliothek: {1}.",

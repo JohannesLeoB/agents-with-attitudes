@@ -53,7 +53,7 @@ enum CabinetMenu {
 
     static func splits(_ draws: DrawsState, at index: Int, check: Text, appearance: Appearance) -> [MenuEntry] {
         guard let pack = draws.packs.kitchen else { return [] }
-        let now = draws.zone?.override(at: index).division
+        let now = draws.zone?.override(at: index).split
         return PlanEngine.splits(pack).map { split in
             .row(MenuItem(id: "split." + split.name, label: Text(verbatim: DrawsText.split(split, pack: pack, appearance)),
                           check: now == split ? check : nil) {

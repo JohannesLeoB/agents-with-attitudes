@@ -166,7 +166,7 @@ extension DrawsState {
 
     public func setSplit(_ split: Split, at index: Int) {
         tailor(at: index, clearsFits: true) { override in
-            override.split = split.name
+            override.split = split
             override.hinge = nil
         }
     }

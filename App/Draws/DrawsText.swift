@@ -123,7 +123,7 @@ enum DrawsText {
         guard segments.indices.contains(index) else { return "" }
         let override = zone.override(at: index)
         if override.kind != nil { return type(draws, at: index) }
-        if let split = override.division { return self.split(split, pack: draws.packs.kitchen, appearance) }
+        if let split = override.split { return self.split(split, pack: draws.packs.kitchen, appearance) }
         let fits = zone.compartments(at: index)
         guard fits.isEmpty else { return fits.map { fit($0, appearance) }.joined(separator: ", ") }
         return draws.cabinet(segments[index])?.name ?? kind(segments[index], appearance)
@@ -138,7 +138,7 @@ enum DrawsText {
     }
 
     static func split(_ draws: DrawsState, at index: Int, _ appearance: Appearance) -> String {
-        draws.zone?.override(at: index).division.map { split($0, pack: draws.packs.kitchen, appearance) } ?? appearance.string("draws.split.own")
+        draws.zone?.override(at: index).split.map { split($0, pack: draws.packs.kitchen, appearance) } ?? appearance.string("draws.split.own")
     }
 
     static func packRows(kind: CabinetKind, box: Kitchen.Box?) -> [(key: String, path: String)] {

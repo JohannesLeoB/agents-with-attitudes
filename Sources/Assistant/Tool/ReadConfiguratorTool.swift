@@ -31,13 +31,13 @@ enum DrawsLines {
         let cabinets = view.segments.enumerated().map { index, segment in
             let size = [segment.height, segment.depth].map { $0.map(String.init) ?? "\u{2013}" }
             var parts = [segment.type, String(segment.width) + " × " + size[0] + " × " + size[1] + " mm"]
-            if !segment.division.isEmpty { parts.append("division " + segment.division) }
+            if !segment.split.isEmpty { parts.append("split " + segment.split) }
             if !segment.hinge.isEmpty { parts.append("hinge " + segment.hinge) }
             return String(index + 1) + ": " + parts.joined(separator: ", ")
         }
         if !cabinets.isEmpty {
             let types = view.types.keys.sorted().map { $0 + " = " + (view.types[$0] ?? "") }
-            lines.append(.make("assistant.draws.cabinets", cabinets.joined(separator: "; "), types.joined(separator: ", "), view.divisions.joined(separator: ", ")))
+            lines.append(.make("assistant.draws.cabinets", cabinets.joined(separator: "; "), types.joined(separator: ", "), view.splits.joined(separator: ", ")))
         }
         if view.library.isEmpty {
             lines.append(.make("assistant.draws.library.empty"))

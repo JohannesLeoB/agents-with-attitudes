@@ -32,7 +32,7 @@ extension PartsSheet {
         let packs = DrawingSetupStore.packs(file)
         let library = PlanEngine.packLibrary(packs.kitchen)
         guard let cabinet = library.first(where: { $0.code == code }), let width = PlanEngine.width(cabinet, packs: packs) else { return .leaves([]) }
-        let zone = Zone(segments: String(width) + cabinet.code, overrides: [CabinetOverride(split: split.name)])
+        let zone = Zone(segments: String(width) + cabinet.code, overrides: [CabinetOverride(split: split)])
         return DrawsText.face(PlanEngine.leaves(zone, at: 0, packs: packs, library: library))
     }
 

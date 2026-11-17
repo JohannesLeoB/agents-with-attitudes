@@ -158,7 +158,7 @@ extension PlanEngine {
         if let height = override.height { made.height = Double(height) }
         if let depth = override.depth { made.depth = Double(depth) }
         guard let pack else { return made }
-        if let split = override.division, let fronts = try? split.fronts(pack) { made.fronts = fronts }
+        if let split = override.split, let fronts = try? split.fronts(pack) { made.fronts = fronts }
         if let hinge = override.hinge {
             let width = made.width ?? pack.kinds[made.kind.rawValue]?.width ?? 0
             var stack = made.fronts ?? Kitchen.make(pack.kinds[made.kind.rawValue]?.front ?? "").map { [$0] } ?? []

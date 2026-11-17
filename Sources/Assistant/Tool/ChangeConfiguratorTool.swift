@@ -14,11 +14,11 @@ public struct ChangeConfiguratorTool: ToolPort {
     public var parameters: [ToolParameter] {
         [ToolParameter("action", required: true), ToolParameter("segments"), ToolParameter("position", kind: .integer),
          ToolParameter("width", kind: .integer), ToolParameter("code"), ToolParameter("target", kind: .integer),
-         ToolParameter("zone", kind: .integer), ToolParameter("type"), ToolParameter("division"), ToolParameter("side"),
+         ToolParameter("zone", kind: .integer), ToolParameter("type"), ToolParameter("split"), ToolParameter("hinge"),
          ToolParameter("height", kind: .integer), ToolParameter("depth", kind: .integer)]
     }
 
-    static let sides = ["left", "right"]
+    static let hinges = ["left", "right"]
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         guard let before = await draws.view() else { return .failure("assistant.draws.none") }
@@ -57,16 +57,16 @@ public struct ChangeConfiguratorTool: ToolPort {
                 return .failure("assistant.draws.unknownValue", type, before.types.keys.sorted().joined(separator: ", "))
             }
             edit = .type(index: position, type: known)
-        case "set_division":
-            guard let division = input.optionalText("division")?.lowercased() else { return .failure("assistant.draws.missing", "division") }
-            guard before.divisions.contains(division) else {
-                return .failure("assistant.draws.unknownValue", division, before.divisions.joined(separator: ", "))
+        case "set_split":
+            guard let split = input.optionalText("split")?.lowercased() else { return .failure("assistant.draws.missing", "split") }
+            guard before.splits.contains(split) else {
+                return .failure("assistant.draws.unknownValue", split, before.splits.joined(separator: ", "))
             }
-            edit = .division(index: position, division: division)
+            edit = .split(index: position, split: split)
         case "set_hinge":
-            guard let side = input.optionalText("side")?.lowercased() else { return .failure("assistant.draws.missing", "side") }
-            guard Self.sides.contains(side) else { return .failure("assistant.draws.unknownValue", side, Self.sides.joined(separator: ", ")) }
-            edit = .hinge(index: position, side: side)
+            guard let hinge = input.optionalText("hinge")?.lowercased() else { return .failure("assistant.draws.missing", "hinge") }
+            guard Self.hinges.contains(hinge) else { return .failure("assistant.draws.unknownValue", hinge, Self.hinges.joined(separator: ", ")) }
+            edit = .hinge(index: position, hinge: hinge)
         case "set_height":
             edit = .height(index: position, height: input.integer("height"))
         case "set_depth":
