@@ -8,6 +8,11 @@ Ein Projekt ist ein Bündel aus verschiedenen Daten, die zu ihm gehören: Mails,
 
 Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine davon: ein ein- und ausgehendes Verzeichnis, angeschlossen über den Ordner-Stecker. Ordnerschema und Anschlüsse sind Einstellungen dieses Steckers; mit ihnen bildet er neue Projektordner, liest sie zurück und legt Dateien nach ihrer Rolle hinein.
 
+## Woher die Angaben kommen
+
+- Phase, Art, Kontakte und ähnliche Angaben sind Parameter. Sie kommen aus einer Quelle: einem Team-Bereich mit Kalender, einem eigenen Tracker zu Projekten, einem Stash oder einem Werkzeug wie ClickUp, Asana, Slack oder Google Kontakte.
+- Ein Warenkorb ist nichts weiter als eine gehashte Zusammenschlüsselung außen liegender Einträge und Dateien: ein zeitweiliger Zusammenhang, kein eigener Datenbestand.
+
 ## Ordner-Stecker
 
 - Ordnerschema: Muster für neue Projektordner, Name `<JJJJ_NNN_Kunde_STR-Nr>`, darunter der Ordnerbaum. Eine Änderung gilt nur für neue Projekte; bestehende Ordner liest der Stecker an Jahr und Nummer am Anfang des Namens.
