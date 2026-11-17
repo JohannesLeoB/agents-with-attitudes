@@ -254,13 +254,13 @@ struct ConfiguratorCanvas: View {
                 CabinetMenu.show(draws, at: index, point: point, appearance: appearance) { beginWidth(index) }
             }
         }
+        .simultaneousGesture(TapGesture(count: 2).onEnded { beginWidth(index) })
+        .opacity(lifted(index) ? Tokens.Opacity.dragGhost : 1)
+        .simultaneousGesture(lift(index, name: name))
         .overlay(alignment: .bottom) {
             if widthEdit == index { widthField(index, width: frame.width) }
         }
         .overlay(alignment: .trailing) { handle(index, base: base, scale: frame.width / CGFloat(max(width, 1))) }
-        .simultaneousGesture(TapGesture(count: 2).onEnded { beginWidth(index) })
-        .opacity(lifted(index) ? Tokens.Opacity.dragGhost : 1)
-        .simultaneousGesture(lift(index, name: name))
         .opacity(draws.isHidden(.base) ? Tokens.Opacity.canvasHidden : 1)
         .offset(x: frame.minX, y: frame.minY)
     }
