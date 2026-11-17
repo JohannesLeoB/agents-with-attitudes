@@ -25,9 +25,9 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | alfa_plans | unklar | – | – | Idee |
 | alfa_anything | Ablage für Material, kein Auftrag | – | Zweig `alfa_anything` | läuft |
 | alfa_pluto | iOS-Auskopplung | – | Pakete ohne AppKit; `Package.swift` nennt iOS | Idee |
-| alfa_earth | Dateiordner für die Dateien von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang. Im Finder sichtbar; keine eigene Ansicht | – | Räume in `EarthFolderStore`; Lesezeichen für Ordner über `FolderBookmarkStore` | Idee · [Spec](specs/alfa_earth.md) |
+| alfa_earth | Dateiordner für die Dateien von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen. Im Finder sichtbar; keine eigene Ansicht | – | Räume in `EarthFolderStore`; Lesezeichen für Ordner über `FolderBookmarkStore` | im Bau · [Spec](specs/alfa_earth.md) |
 | alfa_can_inventory | Fähigkeit Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen. Kommt aus einem Pack | – | – | Idee · [Spec](specs/pack.md) |
-| alfa_alcatraz | eine Datei `.lic`: Schlüssel, Zugänge und Lizenz; die App legt sie in ihren Bereich im Schlüsselbund von macOS. Keine eigene Ansicht, kein eigener Tresor | – (das Schlüssel-Inventar ist entfallen; Zustand und Fehler stehen an jeder Zeile unter Verbindungen, ein Block „Schlüssel“ je Dienstkarte ist offen) | `KeychainPort`, `KeychainStore` | läuft (Schlüsselbund), Idee (Karte) · [Spec](specs/alfa_alcatraz.md) |
+| alfa_alcatraz | eine Datei `.lic`: Schlüssel, Zugänge und Lizenz; die App legt sie in ihren Bereich im Schlüsselbund von macOS. Keine eigene Ansicht, kein eigener Tresor | – | `KeychainPort`, `KeychainStore` | läuft (Schlüsselbund), Idee (Karte) · [Spec](specs/alfa_alcatraz.md) |
 | alfa_os als Stecker | die App bietet ihre Datensätze, Kassetten und Packs als MCP-Server an, damit Claude-Werkzeuge mit ihnen arbeiten | – | – | Idee |
 
 ## Dinge in der App
@@ -35,7 +35,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Wort | was es ist | in der App | im Code | Stand |
 |---|---|---|---|---|
 | Stash, Tabelle | angeschlossene Tabelle | „DIY Stash“ | `Dataset` (heute `Stash…`) | im Bau |
-| Bauart | fertige Zusammenstellung aus Bausteinen, etwa „Stash“; Bereiche sind Instanzen davon. Bereiche, die der Nutzer anlegt, stehen hinter der Vorlage ihrer Bauart | Titel des Bereichs im Blobmenü | Feld `kind` in `Resources/apps.json`; Bereiche des Nutzers `AreaRecord`, `AreaStore` (areas.json in Application Support/alfa_os) | im Bau |
+| Bauart | fertige Zusammenstellung aus Bausteinen, etwa „Stash“; Bereiche sind Instanzen davon. Bereiche, die der Nutzer anlegt, stehen hinter der Vorlage ihrer Bauart | Titel des Bereichs im Blobmenü | Feld `kind` in `Resources/apps.json`; Bereiche des Nutzers `AreaRecord`, `AreaStore` | im Bau |
 | Datensatz | ganze Sammlung in einem Bereich, mit eigenem Speicher | Name im Stapel | `StashDataset`, `StashShelf` (soll `Dataset`) | im Bau |
 | Stapel | Wechsel unten links, wie die Konten in Mail; der Kopf ist die Aktion („Neue Mail“, „Neuer Artikel“, in Draws die Hauptaktion des Editors), daneben steht, was gerade gilt | – | `CardDeck`, Kopf `DeckHead` in `Sources/Chrome` | im Bau |
 | Prüfen, roter Punkt | ein Datensatz hat Einträge zu prüfen oder einen ungesehenen Fehler beim Speichern; der Punkt steht am Kürzel im Stapel und geht weg, wenn nichts mehr zu prüfen ist oder der Datensatz geöffnet wurde | roter Punkt, „… zu prüfen“ | `DatasetSignal` | im Bau |
@@ -43,7 +43,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Spalte, Angabe | Feld einer Tabelle | Spaltenname | `Column` | im Bau |
 | Gruppe, Box, Korb, Kategorie, Container, Projekt, Zusammenstellung | benannte Menge von Zeilen | „Korb“, „Kategorie“, „Container“, „Projekte“ | `Album` (heute `Basket`, `MainCategory`, `Project`) | im Bau |
 | smarte Liste | Gruppe nach Regel | – | `Album` nach Regel | Idee |
-| Bahn, Spalte im Fenster | Spalte im Fenster | Bahntitel, etwa „Bestand“, „Detail“ | `Lane` (`leading`, `center`, `trailing`) | läuft |
+| Bahn, Spalte im Fenster | Spalte im Fenster | Bahntitel, etwa „Bestand“, „Detail“ | `LaneKind` (`leading`, `center`, `trailing`) | läuft |
 | Ansichtsbereich, Vollansicht | ein Bereich im Fenster | Bereichsname, etwa „Mail“ | `Area`, Menüpunkt `AppEntry` | läuft |
 | Hülle | Fensterrahmen mit Blob und Bahnen | – | `Shell` | läuft |
 | Fensterrahmen, Knöpfe, Bedienteile | Bauteile der Oberfläche | – | `Chrome` | läuft |
@@ -62,13 +62,13 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Lead | Projekt vor dem Auftrag: ohne Nummer und Ordnerbaum, im Ordner für Leads (Einstellung des Ordner-Steckers). „Zum Projekt machen“ gibt ihm Nummer und Baum | „Leads“, „Neuer Lead“, „Zum Projekt machen“ | `ProjectFacts.lead`, `ProjectStart.lead`, `FolderBundlePort.promote` | im Bau |
 | Nachtrag | eigenes Projekt mit Nummer und Ordner, das sich merkt, zu welchem Projekt es gehört | „Nachtrag anlegen“, „Nachtrag zu“ | `ProjectFacts.supplementTo`, `ProjectStart.supplement` | im Bau |
 | Projektformular | Firmenvorgabe für die Akte: Abschnitte mit Feldern, die an- und ausgeschaltet werden, dazu Phasen, Arten und was angelegt werden kann. Die Ordnung der Projektliste gehört nicht dazu, sie ist der eigene Zustand jedes Nutzers | Einstellungen › Projekte › „Projektformular“ | `ProjectForm`, `ProjectFormState`, Vorbelegung `Resources/project_form.json` | im Bau |
-| Verknüpfung | gespeicherte Einrichtung Datensatz ↔ Quelle: Verbindung, Basis, Tabelle, Ansicht, Takt; der Stand des letzten Abgleichs liegt daneben | Quelle und Takt in der Datensatz-Karte unter Einstellungen › Bereiche | `DatasetLink`; Takt `Cadence`, `CadenceChoice`, `CadenceClock` in `Sources/Core`, wie bei den Verbindungen; Stand `SyncStand` in `Abgleich/<id>/stand.json` | im Bau |
+| Verknüpfung | gespeicherte Einrichtung Datensatz ↔ Quelle: Verbindung, Basis, Tabelle, Ansicht, Takt; der Stand des letzten Abgleichs liegt daneben | Quelle und Takt in der Datensatz-Karte unter Einstellungen › Bereiche | `DatasetLink`; Takt `Cadence`, `CadenceChoice`, `CadenceClock` in `Sources/Core`, wie bei den Verbindungen; Stand `SyncStand` | im Bau |
 | Abgleich, Abgleich-Plan | Vorschau, was ein Abgleich ändert (neu, geändert, entfernt), vor dem Übernehmen; Rückgängig möglich. Die Quelle führt, zurückgeschrieben wird nichts | „Abgleich mit … …“ im Datensatz-Menü des Stash | `SyncPlan`, `SyncPlanEngine`, `SourceSyncStore` | im Bau |
 | was ein Anschluss liefert | Mail, Kalender, Kontakte … | – | `Capability` | läuft |
 | Technik eines Anbieters | – | – | Ordner `Adapter` | läuft |
 | Schaltkasten, Wandler, Sicherung, Verteiler | Zuordnung Quelle → Rolle | – | `Mapping` | Idee |
-| Beipackzettel, Quellprofil | gespeicherte Zuordnung einer Quelle, als Daten | – | `Mapping` | Idee |
-| Kassette | ZIP aus Daten, Bildern und Beipackzettel | – | – | Idee · [Spec](specs/kassette.md) |
+| Beipackzettel, Quellprofil | gespeicherte Zuordnung einer Quelle, als Daten | – | `SourceMapping` | im Bau |
+| Kassette | ZIP aus Daten, Bildern und Beipackzettel | – | `SourceEngine` liest ein | im Bau · [Spec](specs/kassette.md) |
 | Zuordnungs-Assistent | führt eine Quelle ohne Beipackzettel Schritt für Schritt in einen neuen Datensatz und schreibt den Beipackzettel | „Neuer Datensatz aus Quelle“ | – | im Bau · [Spec](specs/kassette.md) |
 | Sicherheitspunkt | Zeichen an einer Zuordnung oder einem Wert: sicher, wahrscheinlich, geraten; am Wert aus einer Quelle: unverändert = sicher, hier geändert = wahrscheinlich | Punkt | `CertaintyDot` in `Sources/Chrome` | im Bau · [Spec](specs/herkunft.md) |
 | Herkunft | woher ein Wert kommt, wie sicher er ist und mit welchem Spielraum | – | `originJSON` am Eintrag, `OriginEngine` | im Bau · [Spec](specs/herkunft.md) |
@@ -97,7 +97,6 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | geschätzt ≈ | Menge ohne Zählung | „≈“ | – | im Bau |
 | Abzug | Bildschirmfoto mit Maßen | „Abzug sichern …“ | `WindowSnapshot` | läuft |
 | Erfindungs-Schranke | Adressen und Nummern nur aus Quellen | – | `Assistant` | läuft |
-| Probe-Bau | App mit eigener Kennung und leerem Start | „alfa_os Probe“ | `utils/build_app.sh --probe` | im Bau |
 
 ## Kreativbereiche
 
@@ -151,18 +150,17 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Korb · Kategorie · Projekt | drei Typen für eine Sache; `Group` ist schon ein Baustein von SwiftUI | Code `Album`, wie bei Fotos von Hand oder als intelligentes Album nach Regel |
 | Spalte · `Field` · `Column` | `Field` gibt es schon im Hub | Code `Column` |
 | Gespeicherte Namen (`DIYStash/`, `DIYStash.store`, Präfix im Schlüsselbund, App-Kennung) | weichen vom Glossar ab | bleiben, sind Hausnummern; Code nennt sie an genau einer Stelle |
-| `Offer` | Steckdose im Hub und Angebot an Kunden in `Sources/Integrations/Google` | Kundenangebot umbenennen |
+| `Offer` | Steckdose im Hub und Angebot an Kunden in `Sources/Assistant/Model/DriveEntry.swift` | Kundenangebot umbenennen |
 | Katalog | Lieferantenkatalog (alfa_data) und Gruppe mit Cover (Entwurf Galerie) | „Katalog“ nur für Lieferantenkataloge; das Cover gehört zur Gruppe |
 | Kassette · Kapsel | ein Ding, zwei Namen | „Kassette“ |
 | Pack · Branchenwissen | Pack ist mehr als Wissen | „Pack“ = Felder, Regeln und Wissen |
-| Projektordner · Projekte in Google Drive | zwei Wurzeln für Projekte: der lokale Ordner des Ordner-Steckers und die Drive-Wurzel, in die Mail sichert und aus der der Assistent liest. Beide stehen jetzt in einer Karte „Projektordner“ unter Einstellungen › Projekte | eine Wurzel; welche führt, steht offen in der [Spec alfa_works](specs/alfa_works.md) |
+| Projektordner · Projekte in Google Drive | zwei Wurzeln für Projekte: der lokale Ordner des Ordner-Steckers und die Drive-Wurzel, in die Mail sichert und aus der der Assistent liest. | eine Wurzel; welche führt, steht offen in der [Spec alfa_works](specs/alfa_works.md) |
 | Phasen | Phasen eines Projekts (Projektformular) und „Phasen“ beim Abgleich mit ClickUp | „Phasen“ nur fürs Projektformular; beim ClickUp-Abgleich ein eigenes Wort, sobald klar ist, ob ClickUp Phasen liefert |
 | Werkstatt | DIY-Lager und Studio-Werkstatt (Vollbild-Konzepte) | Studio: „Atelier“ oder Bereichsname |
 | Abgleichen | Sync-Knopf und Planvergleich | Sync: „Abgleichen“, Plan: „Vergleichen“ |
 | Planvergleich · Planabgleich · Planscanner · `scanner` | vier Namen | „Planvergleich“, Code `compare` |
 | Fassung · Variante · Entwurf A | ein Stand des Entwurfs, drei Namen | „Variante“, Code `Variant`; „Fassung“ entfällt; „Entwurf“ bleibt nur im Dateinamen des Plansatzes |
 | alfa_can_estimate · Schätzen · `Calculation` | drei Namen | bleibt, Brücke steht oben |
-| `Tok` · `Tokens` | zwei Baukästen | nur `Tokens` |
 | alfa_os | App, Bereich, Projektname | App: alfa_os; Bereich: „Hülle“ |
 | mykilOS · ALPHA · ALFA_OS · alfabet | frühere Namen derselben App | nur noch alfa_os |
 | angel · awa_angel · awa-angel | Typ, Label, Skill | Typ für „bei wem“, Label entfällt |
