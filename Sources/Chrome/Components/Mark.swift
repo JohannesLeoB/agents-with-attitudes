@@ -76,6 +76,16 @@ public struct Mark<Content: View>: View {
         }
     }
 
+    private var logo: Bool {
+        guard let face = (content as? MarkFaceView)?.face, case .logo = face else { return false }
+        return true
+    }
+
+    private var selectionRing: Color? {
+        guard fill == .filled, logo else { return nil }
+        return ink ?? appearance.color(set.primary)
+    }
+
     private var ring: Color? {
         guard fill == .rest, size != .large else { return nil }
         return ink.map { $0.opacity(Tokens.Opacity.ringOnMark) } ?? appearance.color(set.line)
@@ -91,6 +101,7 @@ public struct Mark<Content: View>: View {
             .background(outline.fill(background))
             .clipShape(outline)
             .ring(outline, ring)
+            .overlay(outline.strokeBorder(selectionRing ?? .clear, lineWidth: CGFloat(Tokens.Size.selectionRingWidth)))
     }
 }
 

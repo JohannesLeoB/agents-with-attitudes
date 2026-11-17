@@ -22,6 +22,7 @@ extension PartsSheet {
             variant("logoFull", ["face": "logo", "kind": "full"]) { Mark(logo("clockodo")) },
             variant("logoWide", ["face": "logo", "kind": "wide"]) { Mark(logo("dhl")) },
             variant("logoMark", ["face": "logo", "kind": "mark"]) { Mark(logo("google")) },
+            variant("logoFilled", ["face": "logo", "fill": "filled"]) { Mark(logo("clockodo"), fill: .filled) },
             variant("logoInverted", ["face": "logo", "inverted": "true"], ground: \.inverse) { Mark(logo("sevdesk"), inverted: true) },
             variant("filled", ["fill": "filled"]) { Mark(.text(sample.initials), fill: .filled) },
             variant("signal", ["fill": "signal"]) { Mark(.text(sample.initials), fill: .signal) },
