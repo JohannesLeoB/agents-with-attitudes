@@ -294,6 +294,7 @@ public final class ConversationEngine {
         var activities: [ContentBlock] = []
         var found: [WebSource] = []
         var accumulated = ""
+        var paragraph = false
         while true {
             let stream = provider.stream(ChatRequest(
                 messages: convo, system: turn.system, tools: turn.web, sharesFiles: turn.sharesFiles, container: container))
@@ -302,10 +303,13 @@ public final class ConversationEngine {
             for try await part in stream {
                 switch part {
                 case .text(let delta):
+                    if paragraph { accumulated += "\n\n" }
+                    paragraph = false
                     accumulated += delta
                     chat.updateStreamingText(id: turn.placeholderID, text: accumulated, in: turn.conversation)
                 case .block(let block):
                     blocks.append(block)
+                    if ContentEngine.isText(block) == false { paragraph = accumulated.isEmpty == false }
                     let steps = trail.read([block])
                     guard steps.isEmpty == false else { continue }
                     activities += steps.map(webActivity)

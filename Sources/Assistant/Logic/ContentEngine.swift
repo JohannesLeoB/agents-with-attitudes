@@ -16,6 +16,11 @@ enum ContentEngine {
         return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
     }
 
+    static func isText(_ block: ContentBlock) -> Bool {
+        if case .text = block { return true }
+        return object(block)?["type"] as? String == "text"
+    }
+
     static func sources(in blocks: [ContentBlock]) -> [WebSource] {
         var found: [WebSource] = []
         for object in blocks.compactMap(object) {

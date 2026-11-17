@@ -268,23 +268,24 @@ public struct ClaudeClient: ConversationPort {
             throw ClaudeFailure.decodingFailed
         }
         var texts: [String] = []
+        var paragraph = ""
         var toolUses: [ToolUse] = []
         var content: [ContentBlock] = []
         for block in object["content"] as? [[String: Any]] ?? [] {
             if let piece = ContentEngine.block(block) { content.append(piece) }
-            switch block["type"] as? String {
-            case "text":
-                if let text = (block["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), text.isEmpty == false {
-                    texts.append(text)
-                }
-            case "tool_use":
+            if block["type"] as? String == "text" {
+                paragraph += block["text"] as? String ?? ""
+                continue
+            }
+            texts.append(paragraph)
+            paragraph = ""
+            if block["type"] as? String == "tool_use" {
                 let input = block["input"] as? [String: Any] ?? [:]
                 let inputData = (try? JSONSerialization.data(withJSONObject: input)) ?? Data("{}".utf8)
                 toolUses.append(ToolUse(id: block["id"] as? String ?? "", name: block["name"] as? String ?? "", inputJSON: inputData))
-            default:
-                break
             }
         }
+        texts = (texts + [paragraph]).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { $0.isEmpty == false }
         return Reply(text: texts.joined(separator: "\n\n"), toolUses: toolUses,
                      stopReason: object["stop_reason"] as? String, usage: usage(object), model: object["model"] as? String,
                      content: content, container: containerID(object["container"]))
