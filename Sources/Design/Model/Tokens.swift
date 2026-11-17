@@ -359,6 +359,8 @@ public enum Tokens {
         public static let text = ["Geist", "SF Pro Text", "system-ui"]
     }
     public enum Count {
+        public static let drawsFoundProjects = 8
+        public static let drawsRecentProjects = 5
         public static let stackMaxCards = 6
         public static let stockStepSmall = 1
         public static let stockStepLarge = 10

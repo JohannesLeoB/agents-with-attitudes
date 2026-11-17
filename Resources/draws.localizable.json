@@ -664,6 +664,194 @@
   "draws.mail.subject.bare": {
    "de": "Anfrage Tischler · Variante {1}",
    "en": "Joiner request · Variant {1}"
+  },
+  "draws.project.search": {
+   "de": "Projekt suchen",
+   "en": "Search project"
+  },
+  "draws.project.search.prompt": {
+   "de": "Projekt, Kunde oder Nummer",
+   "en": "Project, customer or number"
+  },
+  "draws.project.search.close": {
+   "de": "Suche schließen",
+   "en": "Close search"
+  },
+  "draws.project.search.none": {
+   "de": "Kein Projekt gefunden",
+   "en": "No project found"
+  },
+  "draws.project.folder": {
+   "de": "Ordner wählen …",
+   "en": "Choose folder …"
+  },
+  "draws.project.folder.unknown": {
+   "de": "Dieser Ordner ist kein Projekt im Projektordner.",
+   "en": "This folder is not a project in the project folder."
+  },
+  "settings.draws.projects": {
+   "de": "Draws mit Projektordnern verbinden",
+   "en": "Connect Draws to project folders"
+  },
+  "settings.draws.projects.sub": {
+   "de": "Aus: Draws arbeitet ohne Projekt. An: In Draws ein Projekt suchen oder seinen Ordner wählen.",
+   "en": "Off: Draws works without a project. On: search a project in Draws or choose its folder."
+  },
+  "draws.library.add": {
+   "de": "Korpus ansetzen",
+   "en": "Add cabinet"
+  },
+  "draws.library.meta": {
+   "de": "{1} · {2} mm · {3}",
+   "en": "{1} · {2} mm · {3}"
+  },
+  "draws.library.empty": {
+   "de": "Noch keine Korpusbibliothek: im Stash einen Datensatz mit dem Pack „Küche · Korpusbibliothek“ anlegen",
+   "en": "No cabinet library yet: create a Stash dataset with the pack “Küche · Korpusbibliothek”"
+  },
+  "draws.plan.drawingFailed": {
+   "de": "Diese Zone lässt sich nicht zeichnen: {1}",
+   "en": "This zone cannot be drawn: {1}"
+  },
+  "draws.style.look": {
+   "de": "Blick",
+   "en": "View"
+  },
+  "draws.style.azimuth": {
+   "de": "Azimut",
+   "en": "Azimuth"
+  },
+  "draws.style.elevation": {
+   "de": "Elevation",
+   "en": "Elevation"
+  },
+  "draws.style.faces": {
+   "de": "Flächentöne",
+   "en": "Face tones"
+  },
+  "draws.style.top": {
+   "de": "Oben",
+   "en": "Top"
+  },
+  "draws.style.side": {
+   "de": "Seite",
+   "en": "Side"
+  },
+  "draws.style.front": {
+   "de": "Front",
+   "en": "Front"
+  },
+  "draws.style.edges": {
+   "de": "Kanten",
+   "en": "Edges"
+  },
+  "draws.style.edge": {
+   "de": "Innen",
+   "en": "Inner"
+  },
+  "draws.style.outline": {
+   "de": "Umriss",
+   "en": "Outline"
+  },
+  "draws.style.shadow": {
+   "de": "Schatten",
+   "en": "Shadow"
+  },
+  "draws.style.strength": {
+   "de": "Stärke",
+   "en": "Strength"
+  },
+  "draws.style.percent": {
+   "de": "{1} %",
+   "en": "{1} %"
+  },
+  "draws.style.accent": {
+   "de": "Akzent",
+   "en": "Accent"
+  },
+  "draws.style.accentPart": {
+   "de": "Akzentteil",
+   "en": "Accent part"
+  },
+  "draws.style.accentColor": {
+   "de": "Farbe",
+   "en": "Colour"
+  },
+  "draws.style.accentNone": {
+   "de": "Keines",
+   "en": "None"
+  },
+  "draws.style.frontName": {
+   "de": "{1} · Korpus {2} · {3}",
+   "en": "{1} · Cabinet {2} · {3}"
+  },
+  "draws.style.degrees": {
+   "de": "{1}°",
+   "en": "{1}°"
+  },
+  "draws.style.millimetres": {
+   "de": "{1} mm",
+   "en": "{1} mm"
+  },
+  "draws.tone.sheet": {
+   "de": "Papier",
+   "en": "Paper"
+  },
+  "draws.tone.well": {
+   "de": "Mulde",
+   "en": "Well"
+  },
+  "draws.tone.line": {
+   "de": "Linie",
+   "en": "Line"
+  },
+  "draws.tone.lineStrong": {
+   "de": "Linie kräftig",
+   "en": "Strong line"
+  },
+  "draws.tone.handle": {
+   "de": "Griff",
+   "en": "Handle"
+  },
+  "draws.tone.signal": {
+   "de": "Signal",
+   "en": "Signal"
+  },
+  "draws.tone.apricot": {
+   "de": "Apricot",
+   "en": "Apricot"
+  },
+  "draws.tone.coral": {
+   "de": "Koralle",
+   "en": "Coral"
+  },
+  "draws.tone.ink": {
+   "de": "Tinte",
+   "en": "Ink"
+  },
+  "draws.layout.choose": {
+   "de": "Ansicht wählen",
+   "en": "Choose view"
+  },
+  "draws.layout.elevation": {
+   "de": "Ansicht und Iso",
+   "en": "Elevation and iso"
+  },
+  "draws.layout.plan": {
+   "de": "Drei Ansichten",
+   "en": "Three views"
+  },
+  "draws.layout.iso": {
+   "de": "Isometrie",
+   "en": "Isometric"
+  },
+  "draws.layout.perspective": {
+   "de": "Perspektive",
+   "en": "Perspective"
+  },
+  "draws.layout.customer": {
+   "de": "Kundenansicht",
+   "en": "Customer view"
   }
  }
 }

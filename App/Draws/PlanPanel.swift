@@ -17,7 +17,7 @@ struct PlanPanel: View {
         SectionHead(text: appearance.text("draws.plan.template"), detail: sheet.name.isEmpty ? nil : Text(verbatim: sheet.name))
             .padding(.horizontal, Raster.listInset)
         fact("draws.plan.format", sheet.format)
-        fact("draws.plan.scaleLabel", draws.planScale.map { PlanEngine.scaleLabel($0) } ?? (sheet.drawable ? appearance.string("draws.plan.tooLarge") : ""))
+        fact("draws.plan.scaleLabel", draws.planScale.map { PlanEngine.scaleLabel($0) } ?? draws.packs.template?.noScale ?? "")
         fact("draws.plan.fields", Format.number(sheet.fields.count))
         SectionHead(text: appearance.text("draws.plan.filing"))
             .padding(.horizontal, Raster.listInset)

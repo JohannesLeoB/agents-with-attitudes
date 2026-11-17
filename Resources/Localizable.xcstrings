@@ -310,6 +310,22 @@
         }
       }
     },
+    "assistant.activity.change_configurator" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed Draws"
+          }
+        }
+      }
+    },
     "assistant.activity.create_airtable_kontakt" : {
       "localizations" : {
         "de" : {
@@ -386,6 +402,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Created plan"
+          }
+        }
+      }
+    },
+    "assistant.activity.draws_change" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed Draws"
+          }
+        }
+      }
+    },
+    "assistant.activity.draws_read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws gelesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Draws"
           }
         }
       }
@@ -994,6 +1042,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Searched knowledge base"
+          }
+        }
+      }
+    },
+    "assistant.activity.read_configurator" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws gelesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Draws"
           }
         }
       }
@@ -2658,6 +2722,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Draft prepared: {1} · to {2}. Show the user the confirmation card; the draft reaches the mailbox only after the user confirms, not through you."
+          }
+        }
+      }
+    },
+    "assistant.draws.changed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorher: {1}. Jetzt: {2}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before: {1}. Now: {2}."
+          }
+        }
+      }
+    },
+    "assistant.draws.library" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothek: {1}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Library: {1}."
+          }
+        }
+      }
+    },
+    "assistant.draws.library.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Korpusbibliothek ist leer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cabinet library is empty."
+          }
+        }
+      }
+    },
+    "assistant.draws.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Aktion fehlt {1}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action needs {1}."
+          }
+        }
+      }
+    },
+    "assistant.draws.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws ist nicht bereit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws is not ready."
+          }
+        }
+      }
+    },
+    "assistant.draws.unknownAction" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannte Aktion „{1}“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown action “{1}”."
+          }
+        }
+      }
+    },
+    "assistant.draws.zone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone {1} (alle: {2}). Kurzschrift: {3}. Summe {4} mm. Korpusse: {5}. Gewählt: {6}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone {1} (all: {2}). Shorthand: {3}. Total {4} mm. Cabinets: {5}. Selected: {6}."
           }
         }
       }
@@ -7782,6 +7958,150 @@
         }
       }
     },
+    "assistant.tool.change_configurator.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändert in Draws die offene Zone: set_segments (ganze Kurzschrift), insert_segment (Breite oder Kürzel aus der Bibliothek, an Position), set_width, move_segment (nach target), duplicate_segment, delete_segment, select_zone (wechseln), add_zone. Positionen zählen ab 1."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes the open zone in Draws: set_segments (whole shorthand), insert_segment (width or library code, at position), set_width, move_segment (to target), duplicate_segment, delete_segment, select_zone (switch), add_zone. Positions count from 1."
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.action" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone oder add_zone"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone or add_zone"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.code" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürzel eines Korpus aus der Bibliothek"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code of a cabinet from the library"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.position" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpus, ab 1; leer nimmt den gewählten, beim Einfügen das Ende"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabinet, from 1; empty takes the selected one, for insert the end"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.segments" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganze Kurzschrift der Zone, etwa „600 3s 600t 600sp“ (nur bei set_segments)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whole shorthand of the zone, e.g. “600 3s 600t 600sp” (set_segments only)"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.target" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Position beim Verschieben, ab 1"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New position when moving, from 1"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.width" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite in mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Width in mm"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.param.zone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone, ab 1 (nur bei select_zone)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone, from 1 (select_zone only)"
+          }
+        }
+      }
+    },
+    "assistant.tool.change_configurator.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- change_configurator: Wenn der Nutzer in Draws Korpusse ansetzen, ändern, umstellen oder löschen will. Maße des Nutzers unverändert übernehmen; Korpusse aus seiner Bibliothek über ihr Kürzel setzen. Danach kurz sagen, was sich geändert hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- change_configurator: When the user wants to add, change, reorder or remove cabinets in Draws. Take the user's sizes unchanged; place library cabinets by their code. Then say briefly what changed."
+          }
+        }
+      }
+    },
     "assistant.tool.change_stock.description" : {
       "localizations" : {
         "de" : {
@@ -8882,6 +9202,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- delete_todo: remove a task."
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändert in Draws die offene Zone: setzen (ganze Kurzschrift), einfuegen (Breite oder Kürzel aus der Bibliothek, an Position), breite, verschieben (nach Ziel), duplizieren, loeschen, zone (wechseln), zone_neu. Positionen zählen ab 1."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes the open zone in Draws: setzen (whole shorthand), einfuegen (width or library code, at position), breite, verschieben (to target), duplizieren, loeschen, zone (switch), zone_neu. Positions count from 1."
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.aktion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "setzen, einfuegen, breite, verschieben, duplizieren, loeschen, zone oder zone_neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "setzen, einfuegen, breite, verschieben, duplizieren, loeschen, zone or zone_neu"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.breite" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite in mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Width in mm"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.kuerzel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürzel eines Korpus aus der Bibliothek"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code of a cabinet from the library"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.position" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpus, ab 1; leer nimmt den gewählten, beim Einfügen das Ende"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabinet, from 1; empty takes the selected one, for insert the end"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.segmente" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganze Kurzschrift der Zone, etwa „600 3s 600t 600sp“ (nur bei setzen)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whole shorthand of the zone, e.g. “600 3s 600t 600sp” (setzen only)"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.ziel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Position beim Verschieben, ab 1"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New position when moving, from 1"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.param.zone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone, ab 1 (nur bei zone)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone, from 1 (zone only)"
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_change.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- draws_change: Wenn der Nutzer in Draws Korpusse ansetzen, ändern, umstellen oder löschen will. Maße des Nutzers unverändert übernehmen; Korpusse aus seiner Bibliothek über ihr Kürzel setzen. Danach kurz sagen, was sich geändert hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- draws_change: When the user wants to add, change, reorder or remove cabinets in Draws. Take the user's sizes unchanged; place library cabinets by their code. Then say briefly what changed."
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_read.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest in Draws die offene Zone: Kurzschrift, Korpusse mit Breite und Kürzel, gewählten Korpus, alle Zonen und die Korpusbibliothek des Nutzers."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads the open zone in Draws: shorthand, cabinets with width and code, the selected cabinet, all zones and the user's cabinet library."
+          }
+        }
+      }
+    },
+    "assistant.tool.draws_read.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- draws_read: Bevor du in Draws etwas änderst oder etwas über die Zeile sagst. Zeigt Zone, Korpusse und Bibliothek."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- draws_read: Before you change anything in Draws or say anything about the run. Shows zone, cabinets and library."
           }
         }
       }
@@ -12338,6 +12834,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- query_studio_knowledge: studio knowledge base from the project history (projects, suppliers, team, problem signals, price mentions). Use it for questions about past/ongoing projects and suppliers. It is a snapshot, not live: with every statement from it, name the as-of date from the tool output."
+          }
+        }
+      }
+    },
+    "assistant.tool.read_configurator.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest in Draws die offene Zone: Kurzschrift, Korpusse mit Breite und Kürzel, gewählten Korpus, alle Zonen und die Korpusbibliothek des Nutzers."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads the open zone in Draws: shorthand, cabinets with width and code, the selected cabinet, all zones and the user's cabinet library."
+          }
+        }
+      }
+    },
+    "assistant.tool.read_configurator.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- read_configurator: Bevor du in Draws etwas änderst oder etwas über die Zeile sagst. Zeigt Zone, Korpusse und Bibliothek."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- read_configurator: Before you change anything in Draws or say anything about the run. Shows zone, cabinets and library."
           }
         }
       }
@@ -18695,6 +19223,150 @@
         }
       }
     },
+    "draws.layout.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose view"
+          }
+        }
+      }
+    },
+    "draws.layout.customer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kundenansicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customer view"
+          }
+        }
+      }
+    },
+    "draws.layout.elevation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht und Iso"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation and iso"
+          }
+        }
+      }
+    },
+    "draws.layout.iso" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isometrie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isometric"
+          }
+        }
+      }
+    },
+    "draws.layout.perspective" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perspektive"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perspective"
+          }
+        }
+      }
+    },
+    "draws.layout.plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drei Ansichten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three views"
+          }
+        }
+      }
+    },
+    "draws.library.add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpus ansetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add cabinet"
+          }
+        }
+      }
+    },
+    "draws.library.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Korpusbibliothek: im Stash einen Datensatz mit dem Pack „Küche · Korpusbibliothek“ anlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cabinet library yet: create a Stash dataset with the pack “Küche · Korpusbibliothek”"
+          }
+        }
+      }
+    },
+    "draws.library.meta" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2} mm · {3}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2} mm · {3}"
+          }
+        }
+      }
+    },
     "draws.mail.attached" : {
       "localizations" : {
         "de" : {
@@ -19207,6 +19879,22 @@
         }
       }
     },
+    "draws.plan.drawingFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Zone lässt sich nicht zeichnen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This zone cannot be drawn: {1}"
+          }
+        }
+      }
+    },
     "draws.plan.fields" : {
       "localizations" : {
         "de" : {
@@ -19443,6 +20131,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose project"
+          }
+        }
+      }
+    },
+    "draws.project.folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner wählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose folder …"
+          }
+        }
+      }
+    },
+    "draws.project.folder.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner ist kein Projekt im Projektordner."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder is not a project in the project folder."
+          }
+        }
+      }
+    },
+    "draws.project.search" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search project"
+          }
+        }
+      }
+    },
+    "draws.project.search.close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche schließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close search"
+          }
+        }
+      }
+    },
+    "draws.project.search.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Projekt gefunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No project found"
+          }
+        }
+      }
+    },
+    "draws.project.search.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt, Kunde oder Nummer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project, customer or number"
           }
         }
       }
@@ -19751,6 +20535,326 @@
         }
       }
     },
+    "draws.style.accent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akzent"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accent"
+          }
+        }
+      }
+    },
+    "draws.style.accentColor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colour"
+          }
+        }
+      }
+    },
+    "draws.style.accentNone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keines"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "draws.style.accentPart" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akzentteil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accent part"
+          }
+        }
+      }
+    },
+    "draws.style.azimuth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azimut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azimuth"
+          }
+        }
+      }
+    },
+    "draws.style.degrees" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}°"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}°"
+          }
+        }
+      }
+    },
+    "draws.style.edge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inner"
+          }
+        }
+      }
+    },
+    "draws.style.edges" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edges"
+          }
+        }
+      }
+    },
+    "draws.style.elevation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation"
+          }
+        }
+      }
+    },
+    "draws.style.faces" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flächentöne"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face tones"
+          }
+        }
+      }
+    },
+    "draws.style.front" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front"
+          }
+        }
+      }
+    },
+    "draws.style.frontName" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · Korpus {2} · {3}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · Cabinet {2} · {3}"
+          }
+        }
+      }
+    },
+    "draws.style.look" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blick"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "draws.style.millimetres" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm"
+          }
+        }
+      }
+    },
+    "draws.style.outline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umriss"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outline"
+          }
+        }
+      }
+    },
+    "draws.style.percent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} %"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} %"
+          }
+        }
+      }
+    },
+    "draws.style.shadow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schatten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shadow"
+          }
+        }
+      }
+    },
+    "draws.style.side" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Side"
+          }
+        }
+      }
+    },
+    "draws.style.strength" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stärke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength"
+          }
+        }
+      }
+    },
+    "draws.style.top" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top"
+          }
+        }
+      }
+    },
     "draws.sum" : {
       "localizations" : {
         "de" : {
@@ -19779,6 +20883,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Survey changed, check the variants again before the proof"
+          }
+        }
+      }
+    },
+    "draws.tone.apricot" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apricot"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apricot"
+          }
+        }
+      }
+    },
+    "draws.tone.coral" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koralle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coral"
+          }
+        }
+      }
+    },
+    "draws.tone.handle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Griff"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handle"
+          }
+        }
+      }
+    },
+    "draws.tone.ink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ink"
+          }
+        }
+      }
+    },
+    "draws.tone.line" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line"
+          }
+        }
+      }
+    },
+    "draws.tone.lineStrong" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linie kräftig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strong line"
+          }
+        }
+      }
+    },
+    "draws.tone.sheet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paper"
+          }
+        }
+      }
+    },
+    "draws.tone.signal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signal"
+          }
+        }
+      }
+    },
+    "draws.tone.well" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulde"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Well"
           }
         }
       }
@@ -31761,6 +33009,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} unsent mails in the outbox will be lost."
+          }
+        }
+      }
+    },
+    "settings.draws.projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws mit Projektordnern verbinden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Draws to project folders"
+          }
+        }
+      }
+    },
+    "settings.draws.projects.sub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus: Draws arbeitet ohne Projekt. An: In Draws ein Projekt suchen oder seinen Ordner wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off: Draws works without a project. On: search a project in Draws or choose its folder."
           }
         }
       }
@@ -45345,22 +46625,6 @@
         }
       }
     },
-    "stash.stock.manual" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manuelle Änderung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manual change"
-          }
-        }
-      }
-    },
     "stash.stock.minimum" : {
       "localizations" : {
         "de" : {
@@ -45501,22 +46765,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set"
-          }
-        }
-      }
-    },
-    "stash.stock.setReason" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestand gesetzt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stock set"
           }
         }
       }

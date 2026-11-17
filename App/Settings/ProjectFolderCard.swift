@@ -30,6 +30,10 @@ struct ProjectFolderCard: View {
                      sub: folders.root.map { Text(verbatim: ($0.path as NSString).abbreviatingWithTildeInPath) }, line: false, subFit: .middle) {
                 ProjectRootValue(folders: folders)
             }
+            FieldRow(label: appearance.text("settings.draws.projects"), sub: appearance.text("settings.draws.projects.sub"), line: false) {
+                ToggleSwitch(isOn: Binding(get: { context.state.drawsProjects }, set: { context.state.setDrawsProjects($0) }),
+                             labelKey: "settings.draws.projects")
+            }
             BlockHead(key: "settings.projectFolder.drive")
             if let inlet = driveInlet {
                 DriveRootRow(context: context, inlet: inlet)

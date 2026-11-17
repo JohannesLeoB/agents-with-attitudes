@@ -9,14 +9,18 @@ final class StashPackAdapter: PackPort, @unchecked Sendable {
     }
 
     @MainActor private var shelf: DatasetShelf { DatasetShelf.active ?? fallback }
+    @MainActor var alsoPacks: () -> [String] = { [] }
 
     func knowledge() async -> ActiveKnowledge? {
         await MainActor.run {
-            shelf.knowledge().map { found in
-                ActiveKnowledge(dataset: found.dataset, packs: found.packs.map {
-                    PackKnowledge(pack: $0.pack, title: $0.title, version: $0.version, text: $0.text)
-                })
-            }
+            let found = shelf.knowledge()
+            let known = Set(found?.packs.map(\.pack) ?? [])
+            let extra = shelf.knowledge(of: alsoPacks()).filter { !known.contains($0.pack) }
+            let packs = (found?.packs ?? []) + extra
+            guard let label = found?.dataset ?? extra.first?.title, !packs.isEmpty else { return nil }
+            return ActiveKnowledge(dataset: label, packs: packs.map {
+                PackKnowledge(pack: $0.pack, title: $0.title, version: $0.version, text: $0.text)
+            })
         }
     }
 

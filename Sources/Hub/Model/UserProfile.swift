@@ -84,6 +84,8 @@ enum SettingsKey {
     static let startDestination = "settings.startView"
     static let lockOn = "settings.lock.on"
     static let lockDelay = "settings.lock.delay"
+    static let drawsProjects = "settings.draws.projects"
+    static let drawsRecent = "settings.draws.recent"
     static let loadImages = "settings.privacy.loadImages"
     static let assistantOff = "settings.privacy.assistantOff"
     static let chatFiles = "settings.privacy.chatFiles"

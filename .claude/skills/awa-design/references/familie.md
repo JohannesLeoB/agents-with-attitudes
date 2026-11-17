@@ -16,4 +16,3 @@ Mail und Einstellungen sind die Referenz. Jeder weitere Bereich zieht an ihnen n
 ## Zweite Familie
 
 - Die Kreativbereiche in Draws (Editoren, Konfigurator, Moodboard, Plan) teilen sich eine Arbeitsfläche. Ihre Teile werden gemeinsam gezeichnet. Die Hülle bleibt dieselbe.
-- Draws wird im Zweig `alfa_tries_drawing` gebaut (README).

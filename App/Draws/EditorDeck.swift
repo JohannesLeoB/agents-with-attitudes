@@ -54,7 +54,7 @@ struct EditorAction {
         case .configurator:
             EditorAction(key: "draws.zone.add", glyph: .plus, ready: { $0.current != nil }, run: { $0.addZone() })
         case .plan:
-            EditorAction(key: "draws.compile.pdf", glyph: .doc, ready: { $0.canFile && $0.planScale != nil }, run: { state in
+            EditorAction(key: "draws.compile.pdf", glyph: .doc, ready: { $0.canFile && $0.planReady }, run: { state in
                 guard let variant = state.current, let url = PlanExport.render(state) else { return }
                 Task { await state.file(url, of: variant) }
             })

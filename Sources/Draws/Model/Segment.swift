@@ -14,10 +14,12 @@ public struct Segment: Codable, Hashable, Sendable {
     public var width: Int
     public var kind: SegmentKind
     public var count: Int
+    public var code: String
 
-    public init(width: Int, kind: SegmentKind = .plain, count: Int = 0) {
+    public init(width: Int, kind: SegmentKind = .plain, count: Int = 0, code: String = "") {
         self.width = width
         self.kind = kind
         self.count = count
+        self.code = code
     }
 }

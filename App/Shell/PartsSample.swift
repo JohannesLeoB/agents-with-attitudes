@@ -13,6 +13,34 @@ struct PartsSample: Decodable {
         let wide: Bool
     }
 
+    struct Iso: Decodable {
+        let segments: String
+        let scale: Double
+        let stroke: Double
+    }
+
+    struct LibraryCabinet: Decodable {
+        let name: String
+        let art: String
+        let code: String
+        let width: Int
+        let fronts: String
+    }
+
+    struct Library: Decodable {
+        let segments: String
+        let cabinets: [LibraryCabinet]
+    }
+
+    struct Slider: Decodable {
+        let label: String
+        let value: Double
+        let low: Double
+        let high: Double
+        let step: Double
+        let unit: String
+    }
+
     struct Plan: Decodable {
         let widths: [Double]
         let labels: [String]
@@ -111,6 +139,10 @@ struct PartsSample: Decodable {
     let segmentWidth: Double
     let drawers: Int
     let plan: Plan
+    let iso: Iso
+    let library: Library
+    let slider: Slider
+    let swatches: [String]
     let titleCells: [Cell]
     let stamp: String
     let paper: Paper

@@ -22,7 +22,7 @@ struct PlanSheet: View {
     }
 
     var body: some View {
-        let scale = PlanEngine.scale(variant, setup: draws.setup)
+        let scale = draws.planScale
         SheetPaper(width: sheet.width * unit, height: sheet.height * unit, margin: sheet.margin * unit, stroke: sheet.thick * unit,
                    lifted: !printed) {
             HStack(alignment: .top, spacing: 0) {
@@ -42,47 +42,61 @@ struct PlanSheet: View {
     @ViewBuilder
     private func drawing(scale: Int?) -> some View {
         let gap = sheet.gap * unit
-        if let scale {
+        let rows = Array(variant.zones.enumerated()).filter { !$0.element.parsed.isEmpty }
+        if draws.planReady, !rows.isEmpty {
+            let size = PlanEngine.rowSize(sheet, rows: rows.count)
             VStack(alignment: .leading, spacing: CGFloat(gap)) {
-                ForEach(Array(variant.zones.enumerated()), id: \.element.id) { index, zone in
-                    if !zone.parsed.isEmpty {
-                        elevation(zone, at: index, scale: scale)
+                ForEach(rows, id: \.element.id) { index, zone in
+                    VStack(alignment: .leading, spacing: 0) {
+                        note(DrawsText.zone(zone, at: index, appearance), size: sheet.titleSize, weight: Tokens.Weight.medium, tone: \.sheetInk)
+                            .frame(height: CGFloat(gap), alignment: .topLeading)
+                        zoneDrawing(zone, at: index, size: size, scale: scale)
+                            .frame(width: CGFloat(Double(size.width) * unit), height: CGFloat(Double(size.height) * unit), alignment: .topLeading)
                     }
                 }
             }
             .padding(CGFloat(gap))
         } else {
-            Text(verbatim: appearance.string(sheet.drawable ? "draws.plan.tooLarge" : "draws.plan.noSheet"))
-                .font(.face(sheet.textSize * type))
-                .foregroundStyle(appearance.color(\.sheetInkTertiary))
+            note(appearance.string(sheet.drawable && draws.packs.drawable ? "draws.plan.tooLarge" : "draws.plan.noSheet"), size: sheet.textSize,
+                 weight: Tokens.Weight.regular, tone: \.sheetInkTertiary)
                 .padding(CGFloat(gap))
         }
     }
 
-    private func elevation(_ zone: Zone, at index: Int, scale: Int) -> some View {
-        let gap = sheet.gap * unit
-        let factor = unit / Double(scale)
-        let widths = zone.parsed.map { Double($0.width) * factor }
-        let elevation = draws.setup.elevation
-        let title = DrawsText.zone(zone, at: index, appearance) + " · " + appearance.format("draws.plan.scale", PlanEngine.scaleLabel(scale))
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: title)
-                .font(.face(sheet.titleSize * type, weight: Tokens.Weight.medium))
-                .foregroundStyle(appearance.color(\.sheetInk))
-                .lineLimit(1)
-                .frame(height: CGFloat(gap), alignment: .topLeading)
-            PlanFront(widths: widths, faces: DrawsText.faces(zone), worktop: Double(elevation.worktop) * factor,
-                      carcass: Double(elevation.carcass) * factor, plinth: Double(elevation.plinth) * factor, stroke: sheet.thick * unit,
-                      fine: sheet.thin * unit)
-                .opacity(shown(.view))
-            Group {
-                DimensionChain(widths: widths, labels: zone.parsed.map { Format.number($0.width) }, height: gap, stroke: sheet.thin * unit,
-                               textSize: sheet.labelSize * type)
-                DimensionChain(widths: [widths.reduce(0, +)], labels: [Format.number(zone.total)], height: gap, stroke: sheet.thin * unit,
-                               textSize: sheet.textSize * type, strong: true)
-            }
-            .opacity(shown(.dimensions))
+    @ViewBuilder
+    private func zoneDrawing(_ zone: Zone, at index: Int, size: CGSize, scale: Int?) -> some View {
+        let style = SheetDrawing.current(draws)
+        let made = Result {
+            try PlanEngine.drawing(zone, setup: draws.setup, packs: draws.packs, library: draws.library(), prefix: PlanEngine.prefix(index),
+                                   layout: draws.layout, size: size, scale: scale.map(Double.init),
+                                   look: style?.view ?? ViewSpec(kind: .iso), style: style.flatMap { own in draws.packs.ci.map { own.iso($0.iso) } },
+                                   dimensions: printed || !draws.isHidden(.dimensions), fonts: SheetDrawing.fonts)
         }
+        switch made {
+        case .success(let drawn?):
+            SheetDrawing(sheet: drawn, unit: unit, pick: printed ? nil : { id in accent(id) })
+                .opacity(shown(.view))
+        case .success(nil):
+            Color.clear
+        case .failure(let error):
+            note(appearance.format("draws.plan.drawingFailed", String(describing: error)), size: sheet.textSize, weight: Tokens.Weight.regular,
+                 tone: \.sheetInkTertiary)
+        }
+    }
+
+    private func accent(_ id: String) {
+        guard let variant = draws.current,
+              PlanEngine.fronts(variant, setup: draws.setup, packs: draws.packs, library: draws.library()).contains(where: { $0.id == id }),
+              var style = SheetDrawing.current(draws) else { return }
+        style.accent = style.accent == id ? nil : id
+        draws.style = style
+    }
+
+    private func note(_ text: String, size: Double, weight: Int, tone: KeyPath<Colors, ColorValue>) -> some View {
+        Text(verbatim: text)
+            .font(.face(size * type, weight: weight))
+            .foregroundStyle(appearance.color(tone))
+            .lineLimit(2)
     }
 
     private func column(scale: Int?) -> some View {

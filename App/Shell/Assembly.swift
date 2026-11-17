@@ -46,6 +46,7 @@ final class Assembly {
     let conversation: ChatState
     let shelf: ToolShelf
     let stash: DatasetShelf?
+    let packAdapter: StashPackAdapter?
     let roots: DriveRootStore
     let folders: FolderConnectorState
     let projects: ProjectsState
@@ -147,7 +148,9 @@ final class Assembly {
         let stash = seed.stash
         self.stash = stash
         let packs = stash.map { StashPackAdapter(fallback: $0) }
+        packAdapter = packs
         let stock = stash.map { StashStockAdapter(fallback: $0) }
+        let drawsTools = DrawsToolAdapter()
         let chatStore = ConversationStore(folder: seed.conversations)
         chatStore.adopt(ChatStore(database: database, userID: person.id), area: Self.assistantArea)
         let folders = FolderConnectorState(store: FolderConnectorStore(settings: settingStore))
@@ -166,7 +169,7 @@ final class Assembly {
             journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text), receipts: receipts,
             learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
             personID: person.id, stock: stock, packs: packs, projects: projectList, folders: projectList,
-            driveRoot: { [roots] in roots.current()?.id },
+            driveRoot: { [roots] in roots.current()?.id }, draws: drawsTools,
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
             files: files, chatFiles: ChatFileStore(attachments: attachments, files: files, cards: chatStore), cards: chatStore,
             plans: chatStore, skills: skills, memory: memory,
@@ -174,8 +177,16 @@ final class Assembly {
 
         self.folders = folders
         self.projects = projects
-        draws = DrawsState(projects: projects, setup: DrawingSetupStore.load(Bundle.main.url(forResource: "draws_setup", withExtension: "json")),
-                           port: { [folders] in folders.port })
+        let setupFile = Bundle.main.url(forResource: "draws_setup", withExtension: "json")
+        let draws = DrawsState(projects: projects, setup: DrawingSetupStore.load(setupFile), port: { [folders] in folders.port })
+        draws.packs = DrawingSetupStore.packs(setupFile)
+        draws.linksProjects = { [settings] in settings.drawsProjects }
+        draws.recentProjectIDs = { [settings] in settings.drawsRecent }
+        draws.notedProject = { [settings] id in settings.noteDrawsProject(id) }
+        let words = draws.setup.words
+        draws.library = { [stash] in DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) }
+        self.draws = draws
+        drawsTools.draws = draws
         self.form = form
         self.attachments = attachments
         self.directory = directory
@@ -319,6 +330,7 @@ struct ToolShelf {
     let projects: any ProjectListPort
     let folders: any ProjectFolderPort
     let driveRoot: @Sendable () -> String?
+    let draws: (any DrawsPort)?
     let stockFiles: any StockFilePort
     let files: EarthFileStore
     let chatFiles: ChatFileStore
@@ -364,6 +376,7 @@ struct ToolShelf {
              ShowStockTool(stock: stock), ChangeStockTool(stock: stock), VerifyCompatibilityTool(stock: stock),
              ProposeCartItemTool(projects: projects, stock: stock)]
         } ?? []) + (packs.map { [PackHandoutTool(packs: $0)] } ?? [])
+            + (draws.map { [ReadConfiguratorTool(draws: $0), ChangeConfiguratorTool(draws: $0)] } ?? [])
     }
 
     private func google() -> [any ToolPort] {

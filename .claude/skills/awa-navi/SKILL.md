@@ -21,10 +21,10 @@ Wie man sich im Repo bewegt, für alle Rollen gleich. Was gilt, steht in `AGENTS
 - .build/festgestellt.md im Hauptordner ~/Developer/awa: geprüfte Tatsachen, eine Zeile je Tatsache. Was dort steht, wird nicht nochmal geprüft. Was nicht mehr gilt, wird gestrichen. Nicht im Git.
 - .build/ansagen.md im Hauptordner: was der Bauherr entscheiden muss. `awa_oma` schreibt sie, alle lesen sie beim Start. Nicht im Git.
 - `~/alfa_earth/Eingang/`: Material von außen, je Thema ein Ordner, auch die Lieferungen des Krans. Material, kein Auftrag.
-- `~/alfa_earth/Ausgang/`: Übergaben an Arbeit außerhalb dieses Repos, etwa an den Zweig `alfa_tries_drawing`.
+- `~/alfa_earth/Ausgang/`: Übergaben an Arbeit außerhalb dieses Repos.
 - `.claude/skills`: die Skills der Rollen außer `awa-angel`, dazu dieser und `awa-papercuts`. Kein Skill liegt zusätzlich in einem Claude-Konto.
 - `utils`: Skripte zum Prüfen, Bauen und Erzeugen. Die Befehle stehen im README.
-- Zweig `alfa_anything`: Ablage des Bauherrn, mit älteren Ständen im Ordner `fundus`. Zweig `alfa_tries_drawing`: dort wird Draws gebaut. Beides steht im README.
+- Zweig `alfa_anything`: Ablage des Bauherrn, mit älteren Ständen im Ordner `fundus`. Steht im README.
 
 ## Namen
 

@@ -1,3 +1,4 @@
+import AppKit
 import Chrome
 import Core
 import Design
@@ -15,10 +16,26 @@ struct CanvasLane: View {
     @State private var projectAnchor = AnchorBox()
     @State private var compileAnchor = AnchorBox()
     @State private var variantAnchor = AnchorBox()
+    @State private var layoutAnchor = AnchorBox()
+    @State private var notProject = false
 
     var body: some View {
         VStack(spacing: 0) {
             head
+            if draws.searchingProjects {
+                found
+            } else {
+                canvas
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onChange(of: draws.linksProjects()) { _, linked in
+            if !linked { draws.choose(project: nil) }
+        }
+    }
+
+    private var canvas: some View {
+        VStack(spacing: 0) {
             DotCanvas {
                 switch draws.editor {
                 case .configurator: ConfiguratorCanvas(draws: draws)
@@ -34,14 +51,14 @@ struct CanvasLane: View {
     }
 
     private var head: some View {
-        LaneHead(lane: .center, view: viewTool,
+        LaneHead(lane: .center, search: draws.linksProjects() ? projectSearch : nil, view: viewTool,
                  fold: LaneFold(desk: desk, lane: .center, name: draws.project?.title ?? appearance.string(draws.editor.key))) {
-            if let project = draws.project {
+            if draws.linksProjects(), let project = draws.project {
                 HeaderTitle(text: Text(verbatim: project.title), help: appearance.text("draws.project.choose"),
                             menuTitle: appearance.text("draws.project.choose"), menu: projectEntries)
             }
         } actions: {
-            if draws.project == nil {
+            if draws.linksProjects(), draws.project == nil {
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.project.choose"), glyph: .folder, anchor: projectAnchor) {
                     projectAnchor.showMenu(projectEntries())
                 })
@@ -71,11 +88,32 @@ struct CanvasLane: View {
             return HeadTool(help: appearance.string("draws.underlay"), glyph: .attach, selected: draws.underlay,
                             label: appearance.text("draws.underlay")) { draws.underlay.toggle() }
         case .plan:
-            return HeadTool(help: appearance.string("draws.compare.mode"), glyph: .compare, selected: draws.comparing,
-                            label: appearance.text("draws.compare.mode")) { draws.comparing.toggle() }
+            return HeadTool(help: appearance.string("draws.layout.choose"), glyph: .grid, selected: draws.comparing,
+                            label: appearance.text(draws.comparing ? "draws.compare.mode" : layoutKey(draws.packs.layout(draws.layout)?.id)),
+                            anchor: layoutAnchor) { layoutAnchor.showMenu(layoutEntries) }
         case .draw, .board, .render:
             return nil
         }
+    }
+
+    private func layoutKey(_ id: String?) -> String {
+        "draws.layout." + (id ?? "")
+    }
+
+    private var layoutEntries: [MenuEntry] {
+        let check = appearance.text(SettingsKeys.menuCheck)
+        let chosen = draws.packs.layout(draws.layout)?.id
+        let layouts: [MenuEntry] = draws.packs.layouts.map { layout in
+            .row(MenuItem(id: "layout." + layout.id, label: appearance.text(layoutKey(layout.id)),
+                          check: !draws.comparing && layout.id == chosen ? check : nil) {
+                draws.comparing = false
+                draws.layout = layout.id
+            })
+        }
+        return layouts + [.separator(id: "layout.compare.line"),
+                          .row(MenuItem(id: "layout.compare", label: appearance.text("draws.compare.mode"), check: draws.comparing ? check : nil) {
+                              draws.comparing.toggle()
+                          })]
     }
 
     private static let addition = "variant.add"
@@ -114,19 +152,68 @@ struct CanvasLane: View {
                 draws.choose(project: nil)
             }),
         ]
-        let active = ProjectListEngine.filter(draws.projects.projects, query: "", category: .active)
-        if !active.isEmpty { entries.append(.separator(id: "projects")) }
-        entries += active.map { project in
+        let recent = draws.recentProjects
+        if !recent.isEmpty { entries.append(.separator(id: "recent")) }
+        entries += recent.map { project in
             .row(MenuItem(id: project.id, label: Text(verbatim: project.title), meta: project.number.isEmpty ? nil : Text(verbatim: project.number),
                           check: draws.projectID == project.id ? check : nil) {
                 draws.choose(project: project.id)
             })
         }
+        entries.append(.separator(id: "find"))
+        entries.append(.row(MenuItem(id: "search", label: appearance.text("draws.project.search")) { draws.searchingProjects = true }))
+        entries.append(.row(MenuItem(id: "folder", label: appearance.text("draws.project.folder")) { chooseFolder() }))
         return entries
     }
 
+    private var projectSearch: HeadSearch {
+        @Bindable var draws = draws
+        return HeadSearch(query: $draws.projectQuery, active: draws.searchingProjects, placeholder: appearance.text("draws.project.search.prompt"),
+                          labelKey: "draws.project.search", openHelp: appearance.string("draws.project.search"),
+                          closeHelp: appearance.string("draws.project.search.close"),
+                          toggle: {
+                              notProject = false
+                              draws.searchingProjects.toggle()
+                          },
+                          submit: { if let first = draws.foundProjects.first { draws.choose(project: first.id) } })
+    }
+
+    private var found: some View {
+        let projects = Array(draws.foundProjects.prefix(Tokens.Count.drawsFoundProjects))
+        return ScrollView {
+            VStack(spacing: 0) {
+                ForEach(projects) { project in
+                    LaneRow(glyph: .folder, label: Text(verbatim: project.title), selected: draws.projectID == project.id,
+                            count: project.number.isEmpty ? nil : project.number) {
+                        draws.choose(project: project.id)
+                    }
+                }
+                LaneRow(glyph: .folder, label: appearance.text("draws.project.folder"), selected: false) { chooseFolder() }
+                if projects.isEmpty || notProject {
+                    Text(verbatim: appearance.string(notProject ? "draws.project.folder.unknown" : "draws.project.search.none"))
+                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(Raster.listInset)
+                }
+            }
+            .padding(Raster.listInset)
+        }
+        .scrollIndicators(.never)
+    }
+
+    private func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.prompt = appearance.string("draws.project.choose")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        notProject = !draws.choose(folder: url)
+        if notProject { draws.searchingProjects = true }
+    }
+
     private var compileEntries: [MenuEntry] {
-        let tooLarge = draws.setup.sheet.drawable && draws.planScale == nil ? appearance.text("draws.plan.tooLarge") : nil
+        let tooLarge = draws.setup.sheet.drawable && !draws.planReady ? appearance.text("draws.plan.noSheet") : nil
         return [
             .row(MenuItem(id: "plan.pdf", label: appearance.text("draws.compile.pdf"),
                           meta: draws.canFile ? tooLarge : appearance.text("draws.compile.noProject")) { filePlan() }),

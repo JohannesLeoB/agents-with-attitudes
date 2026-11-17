@@ -2748,6 +2748,86 @@
   "assistant.proposal.formSaved": {
    "de": "gesichert als {1}",
    "en": "saved as {1}"
+  },
+  "assistant.tool.read_configurator.description": {
+   "de": "Liest in Draws die offene Zone: Kurzschrift, Korpusse mit Breite und Kürzel, gewählten Korpus, alle Zonen und die Korpusbibliothek des Nutzers.",
+   "en": "Reads the open zone in Draws: shorthand, cabinets with width and code, the selected cabinet, all zones and the user's cabinet library."
+  },
+  "assistant.tool.read_configurator.prompt": {
+   "de": "- read_configurator: Bevor du in Draws etwas änderst oder etwas über die Zeile sagst. Zeigt Zone, Korpusse und Bibliothek.",
+   "en": "- read_configurator: Before you change anything in Draws or say anything about the run. Shows zone, cabinets and library."
+  },
+  "assistant.tool.change_configurator.description": {
+   "de": "Ändert in Draws die offene Zone: set_segments (ganze Kurzschrift), insert_segment (Breite oder Kürzel aus der Bibliothek, an Position), set_width, move_segment (nach target), duplicate_segment, delete_segment, select_zone (wechseln), add_zone. Positionen zählen ab 1.",
+   "en": "Changes the open zone in Draws: set_segments (whole shorthand), insert_segment (width or library code, at position), set_width, move_segment (to target), duplicate_segment, delete_segment, select_zone (switch), add_zone. Positions count from 1."
+  },
+  "assistant.tool.change_configurator.prompt": {
+   "de": "- change_configurator: Wenn der Nutzer in Draws Korpusse ansetzen, ändern, umstellen oder löschen will. Maße des Nutzers unverändert übernehmen; Korpusse aus seiner Bibliothek über ihr Kürzel setzen. Danach kurz sagen, was sich geändert hat.",
+   "en": "- change_configurator: When the user wants to add, change, reorder or remove cabinets in Draws. Take the user's sizes unchanged; place library cabinets by their code. Then say briefly what changed."
+  },
+  "assistant.tool.change_configurator.param.action": {
+   "de": "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone oder add_zone",
+   "en": "set_segments, insert_segment, set_width, move_segment, duplicate_segment, delete_segment, select_zone or add_zone"
+  },
+  "assistant.tool.change_configurator.param.segments": {
+   "de": "Ganze Kurzschrift der Zone, etwa „600 3s 600t 600sp“ (nur bei set_segments)",
+   "en": "Whole shorthand of the zone, e.g. “600 3s 600t 600sp” (set_segments only)"
+  },
+  "assistant.tool.change_configurator.param.position": {
+   "de": "Korpus, ab 1; leer nimmt den gewählten, beim Einfügen das Ende",
+   "en": "Cabinet, from 1; empty takes the selected one, for insert the end"
+  },
+  "assistant.tool.change_configurator.param.width": {
+   "de": "Breite in mm",
+   "en": "Width in mm"
+  },
+  "assistant.tool.change_configurator.param.code": {
+   "de": "Kürzel eines Korpus aus der Bibliothek",
+   "en": "Code of a cabinet from the library"
+  },
+  "assistant.tool.change_configurator.param.target": {
+   "de": "Neue Position beim Verschieben, ab 1",
+   "en": "New position when moving, from 1"
+  },
+  "assistant.tool.change_configurator.param.zone": {
+   "de": "Zone, ab 1 (nur bei select_zone)",
+   "en": "Zone, from 1 (select_zone only)"
+  },
+  "assistant.activity.read_configurator": {
+   "de": "Draws gelesen",
+   "en": "Read Draws"
+  },
+  "assistant.activity.change_configurator": {
+   "de": "Draws geändert",
+   "en": "Changed Draws"
+  },
+  "assistant.draws.none": {
+   "de": "Draws ist nicht bereit.",
+   "en": "Draws is not ready."
+  },
+  "assistant.draws.missing": {
+   "de": "Für diese Aktion fehlt {1}.",
+   "en": "This action needs {1}."
+  },
+  "assistant.draws.unknownAction": {
+   "de": "Unbekannte Aktion „{1}“.",
+   "en": "Unknown action “{1}”."
+  },
+  "assistant.draws.changed": {
+   "de": "Vorher: {1}. Jetzt: {2}.",
+   "en": "Before: {1}. Now: {2}."
+  },
+  "assistant.draws.zone": {
+   "de": "Zone {1} (alle: {2}). Kurzschrift: {3}. Summe {4} mm. Korpusse: {5}. Gewählt: {6}.",
+   "en": "Zone {1} (all: {2}). Shorthand: {3}. Total {4} mm. Cabinets: {5}. Selected: {6}."
+  },
+  "assistant.draws.library": {
+   "de": "Bibliothek: {1}.",
+   "en": "Library: {1}."
+  },
+  "assistant.draws.library.empty": {
+   "de": "Die Korpusbibliothek ist leer.",
+   "en": "The cabinet library is empty."
   }
  }
 }

@@ -11,7 +11,7 @@ public enum SegmentParser {
             let letters = String(token.dropFirst(run.count).filter(\.isLetter))
             guard let number = Int(run.filter(\.isNumber)) else { continue }
             if number >= segmentMinimum {
-                segments.append(Segment(width: number, kind: kind(letters), count: letters == "s" ? 1 : 0))
+                segments.append(Segment(width: number, kind: kind(letters), count: letters == "s" ? 1 : 0, code: letters))
             } else if letters == "s", number > 0, let last = segments.indices.last {
                 segments[last].kind = .drawers
                 segments[last].count = number
@@ -40,6 +40,26 @@ public enum SegmentParser {
             if found == index { return text.replacingCharacters(in: start..<run.endIndex, with: String(width)) }
         }
         return text
+    }
+
+    public static func groups(_ text: String) -> (lead: String, groups: [String]) {
+        var lead: [Substring] = []
+        var groups: [[Substring]] = []
+        for token in text.split(whereSeparator: separates) {
+            let run = token.prefix { $0.isNumber || grouping.contains($0) }
+            if let number = Int(run.filter(\.isNumber)), number >= segmentMinimum {
+                groups.append([token])
+            } else if groups.isEmpty {
+                lead.append(token)
+            } else {
+                groups[groups.count - 1].append(token)
+            }
+        }
+        return (lead.joined(separator: " "), groups.map { $0.joined(separator: " ") })
+    }
+
+    public static func joined(lead: String, groups: [String]) -> String {
+        ([lead] + groups).filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     static func separates(_ character: Character) -> Bool {

@@ -37,7 +37,6 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 ## Nicht hier
 
 - Du schreibst keine Tests und lässt keine schreiben. Fragen zu Verhalten beantwortet ein Schmierzettel im Scratchpad, der danach weggeworfen wird.
-- `Sources/Draws` und `App/Draws` fasst du nicht an, solange Draws im Zweig `alfa_tries_drawing` gebaut wird. Was dorthin gehört, kommt nach `~/alfa_earth/Ausgang/draws_fuer_alfa_tries_drawing.md`.
 
 ## Offene Enden
 

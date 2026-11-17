@@ -3,7 +3,6 @@ import Project
 
 public enum PlanEngine {
     public static let pointsPerMillimetre = 72.0 / 25.4
-    public static let zoneRows = 4.0
     static let fileDateFormat = "yyMMdd"
     static let fileDateToken = "jjmmtt"
     static let fileExtension = "pdf"
@@ -55,18 +54,6 @@ public enum PlanEngine {
         while name.hasPrefix(joiner) { name.removeFirst() }
         if (name as NSString).pathExtension.lowercased() != fileExtension { name += "." + fileExtension }
         return name
-    }
-
-    public static func scale(_ variant: Variant, setup: DrawingSetup) -> Int? {
-        let sheet = setup.sheet
-        guard sheet.drawable else { return nil }
-        let drawn = variant.zones.filter { !$0.parsed.isEmpty }
-        let widest = Double(drawn.map(\.total).max() ?? 0)
-        let rows = Double(drawn.count)
-        let height = Double(setup.elevation.height)
-        return sheet.scales.filter { $0 > 0 }.sorted().first { scale in
-            widest / Double(scale) <= sheet.drawingWidth && rows * (height / Double(scale) + sheet.gap * zoneRows) <= sheet.drawingHeight
-        }
     }
 
     public static func changes(from base: Variant, to variant: Variant) -> [Int: ZoneChange] {

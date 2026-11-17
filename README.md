@@ -45,7 +45,3 @@ Wo ein Bereich im Code liegt, steht im [Glossar](GLOSSARY.md#app-und-bereiche). 
 ## alfa_anything
 
 Zweig `alfa_anything`: Ablage des Bauherrn zum Herantragen von eigenem Material. Was dort liegt, ist Material, kein Auftrag. Im Ordner `fundus` liegen ältere Stände als Fundstelle: `alfa-os-stash`, `DIYStash`, `stash-design`, `stash-db`.
-
-## alfa_tries_drawing
-
-Zweig `alfa_tries_drawing`: Bauspielplatz für [alfa_draws](specs/alfa_draws.md). Hier wird Draws weiter ausgekleidet, Stück für Stück in der Bauweise von alfa_os: die Blatt-Pipeline aus DrawingDude, die Packs, die Skills `alfanomy` und `cabinetclaude`, die Editoren. `main` darf vorgreifen; der Zweig spachtelt hinterher und dekoriert aus. Nach `main` geht nur, was der Bauherr freigibt. Bereich und Stand: [#11](https://github.com/JohannesLeoB/agents-with-attitudes/issues/11).

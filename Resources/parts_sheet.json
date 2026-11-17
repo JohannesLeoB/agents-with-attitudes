@@ -90,6 +90,13 @@
     "chain": 16,
     "textSize": 9
   },
+  "iso": {"segments": "600t 600sp 600gs 800 3s", "scale": 2, "stroke": 0.5},
+  "library": {"segments": "600hsks 900uskf 900ussss 600t", "cabinets": [
+   {"name": "Kühl-Gefrier", "art": "Hochschrank", "code": "hsks", "width": 600, "fronts": ""},
+   {"name": "Kochfeldschrank mit Blende", "art": "Unterschrank", "code": "uskf", "width": 900, "fronts": "Blende 170 / Auszug 310 / Auszug 330"},
+   {"name": "Unterschrank 3 Auszüge", "art": "Unterschrank", "code": "ussss", "width": 900, "fronts": "Auszug 185 / Auszug 310 / Auszug 310"}]},
+  "slider": {"label": "Azimut", "value": 35, "low": 0, "high": 355, "step": 5, "unit": "°"},
+  "swatches": ["Papier", "Mulde", "Linie", "Linie kräftig", "Griff"],
   "titleCells": [
     {"id": "project", "label": "Projekt", "value": "Küche Altbau", "wide": true},
     {"id": "drawing", "label": "Zeichnung", "value": "Ansicht Fensterzeile", "wide": true},

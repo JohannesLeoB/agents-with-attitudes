@@ -63,6 +63,11 @@ final class AppSession {
                                    mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? false },
                                    canMail: { [weak self] in self?.inbox.selectedInlet != nil })
         for (id, pane) in panes { desk.limit(id, pane.limits) }
+        let drawsPack = assembly.draws.setup.words.pack
+        assembly.packAdapter?.alsoPacks = { [weak self] in
+            guard let self, self.panes[self.desk.currentID] is DrawsPane, !drawsPack.isEmpty else { return [] }
+            return [drawsPack]
+        }
         mountAreas()
         areas.changed = { [weak self] in self?.areasChanged() }
         lock.launch()

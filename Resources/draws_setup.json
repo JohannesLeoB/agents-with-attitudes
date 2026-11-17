@@ -12,7 +12,13 @@
   {"id": "solid-wood", "name": "Massivholz", "note": "Holzart nach Wahl"},
   {"id": "stone", "name": "Naturstein", "note": "Stärke nach Steinmetz"}
  ],
- "elevation": {"worktop": 40, "carcass": 720, "plinth": 100},
+ "elevation": {"worktop": 40, "carcass": 720, "plinth": 100, "depth": 600},
+ "look": {"azimuth": 45, "tilt": 35.264},
+ "words": {
+  "pack": "kueche",
+  "columns": {"code": "Kürzel", "fronts": "Fronten", "appliance": "Gerät"},
+  "mounts": {"Unterschrank": "floor", "Eckschrank": "floor", "Gerät": "floor", "Hochschrank": "tall", "Wandschrank": "wall", "Aufsatz": "wall", "Regal": "wall"},
+  "fronts": {"Schub": "drawer", "Schubkasten": "drawer", "Auszug": "drawer", "Tür": "door", "Klappe": "door", "Paar": "door", "offen": "open", "Gerät": "appliance", "Blende": "drawer"}},
  "fileName": "<JJMMTT>_<Projekt>_Entwurf<Variante>_<Stufe>.pdf",
  "sheet": {
   "name": "A3 quer mit Spalte",
@@ -44,6 +50,608 @@
    {"id": "stage", "label": "Stufe", "source": "stufe"},
    {"id": "revision", "label": "Revision", "source": "revision"},
    {"id": "drafter", "label": "Zeichner", "source": "zeichner"}
+  ]
+ },
+ "drawing": {
+  "chain": {"width": ["carcass"], "height": ["plinth", "carcass", "worktop"]},
+  "ci": {
+   "platzhalter": true,
+   "quelle": "Werte aus ref/python/render.py (CI-Dict, Linien und Schriften der SVG-Ausgabe). Kein Studio-CI. iso.top/side/front aus render.py (shade). iso.outline, iso.shadow, iso.spread und accent haben keine Vorlage: Testwerte nach dem Anatomy-Stil, accent = signal. Schriften kommen nicht aus diesem Pack: Upload aus den Einstellungen, sonst ALFA-Standardschrift (Johannes 21.10.).",
+   "ink": "#171717",
+   "muted": "#6b6b6b",
+   "signal": "#b3412e",
+   "paper": "#ffffff",
+   "lineFrame": 0.7,
+   "lineBlock": 0.5,
+   "lineEdge": 0.25,
+   "lineDimension": 0.18,
+   "lineExtension": 0.12,
+   "lineTick": 0.3,
+   "textDimension": 2.2,
+   "textTitle": 3.0,
+   "textLabel": 1.8,
+   "textValue": 3.0,
+   "textNote": 2.2,
+   "weightTitle": 500,
+   "tints": {
+    "korpus": "#ececec",
+    "front": "#f7f7f7",
+    "platte": "#c9c2b6",
+    "sockel": "#9a9a9a"
+   },
+   "accent": "#b3412e",
+   "iso": {
+    "top": 1.0,
+    "side": 0.92,
+    "front": 0.84,
+    "edge": 0.25,
+    "outline": 0.5,
+    "shadow": 0.12,
+    "spread": 40
+   }
+  },
+  "template": {
+   "platzhalter": true,
+   "quelle": "Werte aus ref/python/render.py (TPL, BAND, GAP, Plankopf). Plankopf-Maße dort aus PDF-Bild geschätzt.",
+   "format": "A3",
+   "width": 420,
+   "height": 297,
+   "frame": {
+    "left": 15,
+    "top": 2,
+    "right": 103,
+    "bottom": 2.5
+   },
+   "method": "first",
+   "band": 16,
+   "gap": 14,
+   "chainOffset": 5,
+   "chainStep": 7,
+   "minPaperLength": 4,
+   "tick": 1.6,
+   "extensionGap": 1,
+   "titleOffset": 9,
+   "noScale": "o. M.",
+   "scales": [
+    1,
+    2,
+    5,
+    10,
+    20,
+    25,
+    50,
+    100,
+    200
+   ],
+   "isoScales": [
+    10,
+    20,
+    25,
+    50
+   ],
+   "isoMargin": {
+    "left": 15,
+    "top": 20,
+    "right": 15,
+    "bottom": 20
+   },
+   "viewTitles": {
+    "front": "Vorderansicht",
+    "top": "Draufsicht",
+    "right": "Ansicht von rechts",
+    "left": "Ansicht von links",
+    "back": "Rückansicht"
+   },
+   "block": {
+    "inset": 2,
+    "notes": [
+     "Alle Maßangaben in Millimetern",
+     "Maße vor Ort prüfen. Höhen ab OKFF."
+    ],
+    "notesTop": 9,
+    "notesStep": 5,
+    "rowsTop": 25,
+    "rowHeight": 11.5,
+    "labelBaseline": 3.6,
+    "valueBaseline": 8,
+    "rows": [
+     {
+      "label": "Nachname",
+      "key": "lastName"
+     },
+     {
+      "label": "Projektbezeichnung",
+      "key": "project"
+     },
+     {
+      "label": "Straße Hausnr.",
+      "key": "street"
+     },
+     {
+      "label": "PLZ Stadt",
+      "key": "city"
+     },
+     {
+      "label": "Kundennr.",
+      "key": "customer"
+     },
+     {
+      "label": "Datum",
+      "key": "date"
+     },
+     {
+      "label": "Maßstab",
+      "key": "scale"
+     },
+     {
+      "label": "Format",
+      "key": "format"
+     },
+     {
+      "label": "Zeichnung",
+      "key": "drawn"
+     },
+     {
+      "label": "Layout",
+      "key": "layout"
+     }
+    ],
+    "footerHeight": 26,
+    "footer": [
+     "Musterstudio GmbH",
+     "Musterstraße 1, 12345 Musterstadt"
+    ],
+    "footerStep": 5,
+    "stamp": "PLATZHALTER-PACKS · Testlauf"
+   },
+   "titles": {
+    "iso": "Isometrie {az}° / {el}°",
+    "perspective": "Perspektive {az}° / {el}°",
+    "steps": "Schritt {n} von {of}",
+    "customer": "Ansicht",
+    "presentation": "Entwurf",
+    "readout.width": "{w} mm breit",
+    "readout.fronts": "{n} Fronten",
+    "readout.travel": "Hub {now} / {max} mm",
+    "readout.angle": "Winkel {now}° / {max}°"
+   },
+   "interactive": {
+    "fade": 0.26,
+    "lang": "de"
+   },
+   "presentation": {
+    "quelle": "stamp, stampStatuses, stampSize aus packs-entwurf/ci/platzhalter (Stempel VORABZUG, 6 mm); alle Abstaende Annahme bis inputs/4 (Entwurfspraesentation) vorliegt",
+    "columnGap": 14,
+    "titleGap": 9,
+    "labelGap": 6,
+    "labelStep": 4,
+    "blockGap": 8,
+    "blockRow": 5,
+    "swatch": 3.5,
+    "stamp": "VORABZUG",
+    "stampStatuses": [
+     "entwurf",
+     "vorabzug"
+    ],
+    "stampSize": 6,
+    "totalPad": 1
+   }
+  },
+  "material": {
+   "pack": {
+    "id": "material/beispiel-snapshot",
+    "version": "0.0.1",
+    "schema_version": "0.1",
+    "engine_min": "0.1.0",
+    "approved_by": null,
+    "changelog": [
+     "2026-10-21 Gerüst aus Konzept v3"
+    ]
+   },
+   "platzhalter": true,
+   "hinweis": "Platzhalter-Töne aus render.py. Echte Einträge aus Airtable 'Papers' (inputs/7). Herstellertöne bleiben herstellertreu. Zusatz 21.10.: Eintraege 'variante:*' sind Testtoene fuer Varianten (Annahme, kein Hersteller).",
+   "fetched_at": null,
+   "source": "Airtable appQA2RdJN39Zo8HA / Katalogpositionen (noch nicht abgerufen)",
+   "materials": [
+    {
+     "code": "platzhalter:korpus",
+     "name": "Korpus",
+     "tone": {
+      "srgb": "#ececec"
+     },
+     "hatch_bw": "leer",
+     "status": "platzhalter"
+    },
+    {
+     "code": "platzhalter:front",
+     "name": "Front",
+     "tone": {
+      "srgb": "#f7f7f7"
+     },
+     "hatch_bw": "leer",
+     "status": "platzhalter"
+    },
+    {
+     "code": "platzhalter:platte",
+     "name": "Arbeitsplatte",
+     "tone": {
+      "srgb": "#c9c2b6"
+     },
+     "hatch_bw": "punkte",
+     "status": "platzhalter"
+    },
+    {
+     "code": "platzhalter:sockel",
+     "name": "Sockel",
+     "tone": {
+      "srgb": "#9a9a9a"
+     },
+     "hatch_bw": "schraeg",
+     "status": "platzhalter"
+    },
+    {
+     "code": "variante:front-dunkel",
+     "name": "Front dunkel",
+     "tone": {
+      "srgb": "#5b6670"
+     },
+     "hatch_bw": "leer",
+     "status": "platzhalter"
+    },
+    {
+     "code": "variante:platte-hell",
+     "name": "Arbeitsplatte hell",
+     "tone": {
+      "srgb": "#e4dfd6"
+     },
+     "hatch_bw": "punkte",
+     "status": "platzhalter"
+    }
+   ],
+   "slots": {
+    "korpus": "platzhalter:korpus",
+    "front": "platzhalter:front",
+    "platte": "platzhalter:platte",
+    "sockel": "platzhalter:sockel"
+   }
+  },
+  "kitchen": {
+   "heights": {
+    "plinth": 80,
+    "carcass": 800,
+    "worktop": 40
+   },
+   "front": {
+    "thickness": 18,
+    "gap": 2
+   },
+   "panel": 19,
+   "back": 8,
+   "shelf": 300,
+   "overhang": 20,
+   "wallGap": 600,
+   "plinthSetback": 50,
+   "door": {
+    "pairFrom": 800,
+    "angle": 100,
+    "flap": 90,
+    "side": "right"
+   },
+   "drawer": {
+    "split": {
+     "low": 0.2,
+     "mid": 0.3,
+     "high": 0.5
+    },
+    "counts": {
+     "1": [
+      "high"
+     ],
+     "2": [
+      "low",
+      "high"
+     ],
+     "3": [
+      "low",
+      "mid",
+      "high"
+     ],
+     "4": [
+      "low",
+      "low",
+      "mid",
+      "high"
+     ]
+    },
+    "min": 100,
+    "reserve": 150
+   },
+   "kinds": {
+    "base": {
+     "mount": "floor",
+     "worktop": true,
+     "width": 600,
+     "height": 800,
+     "depth": 600,
+     "name": "Unterschrank",
+     "front": "door"
+    },
+    "wall": {
+     "mount": "wall",
+     "width": 600,
+     "height": 800,
+     "depth": 370,
+     "name": "Oberschrank",
+     "front": "door"
+    },
+    "tall": {
+     "mount": "floor",
+     "carries": true,
+     "width": 600,
+     "height": 2000,
+     "depth": 600,
+     "name": "Hochschrank",
+     "front": "door"
+    },
+    "housing": {
+     "mount": "floor",
+     "carries": true,
+     "width": 600,
+     "height": 2000,
+     "depth": 600,
+     "name": "Geräteschrank",
+     "front": "fridge"
+    },
+    "top": {
+     "mount": "stack",
+     "width": 600,
+     "height": 400,
+     "depth": 600,
+     "name": "Aufsatzschrank",
+     "front": "door"
+    },
+    "cornerBase": {
+     "mount": "floor",
+     "worktop": true,
+     "width": 880,
+     "height": 800,
+     "depth": 880,
+     "name": "Eckunterschrank",
+     "front": "door",
+     "cornerDepths": {
+      "880": 880,
+      "1280": 680
+     }
+    },
+    "cornerWall": {
+     "mount": "wall",
+     "width": 675,
+     "height": 800,
+     "depth": 675,
+     "name": "Eckoberschrank",
+     "front": "door",
+     "cornerDepths": {
+      "675": 675
+     }
+    },
+    "open": {
+     "mount": "wall",
+     "width": 200,
+     "height": 600,
+     "depth": 370,
+     "name": "Regal",
+     "front": "none"
+    }
+   },
+   "appliance": {
+    "oven": {
+     "name": "Backofen",
+     "material": "ofen",
+     "height": 600,
+     "motion": "flap"
+    },
+    "dishwasher": {
+     "name": "Geschirrspüler",
+     "material": "geschirrspueler",
+     "height": 0,
+     "motion": "flap"
+    },
+    "fridge": {
+     "name": "Kühlschrank",
+     "material": "kuehlschrank",
+     "height": 0,
+     "motion": "door"
+    },
+    "hob": {
+     "name": "Kochfeld",
+     "material": "kochfeld",
+     "height": 0,
+     "motion": "none",
+     "inlay": {
+      "w": 560,
+      "d": 490,
+      "h": 4,
+      "fromFront": 60
+     }
+    },
+    "sink": {
+     "name": "Spüle",
+     "material": "spuele",
+     "height": 0,
+     "motion": "none",
+     "inlay": {
+      "w": 500,
+      "d": 400,
+      "h": 4,
+      "fromFront": 80
+     }
+    }
+   },
+   "materials": {
+    "carcass": "korpus",
+    "front": "front",
+    "worktop": "platte",
+    "plinth": "sockel",
+    "glass": "glas"
+   },
+   "words": {
+    "frame": "Rahmen",
+    "handle": "Griff",
+    "leg": "Fuß",
+    "edge": "Kante",
+    "drawer": "Schublade",
+    "door": "Tür",
+    "glass": "Glastür",
+    "flap": "Klappe",
+    "worktop": "Arbeitsplatte",
+    "plinth": "Sockel",
+    "side": "Seite",
+    "bottom": "Boden",
+    "top": "Deckel",
+    "back": "Rückwand",
+    "shelf": "Einlegeboden"
+   },
+   "roles": {
+    "carcass": "KORPUS",
+    "front": "FRONT",
+    "worktop": "PLATTE",
+    "plinth": "SOCKEL",
+    "inlay": "EINBAU"
+   },
+   "groups": {
+    "floor": "zeile_unten",
+    "wall": "zeile_oben",
+    "stack": "zeile_oben"
+   },
+   "start": {
+    "grip": "push",
+    "style": "flat",
+    "plinth": "panel",
+    "edge": false,
+    "handleLength": 128,
+    "handleWidth": 12,
+    "handleReach": 20,
+    "handleInset": 40,
+    "channel": 20,
+    "rail": 50,
+    "railReach": 4,
+    "leg": 40,
+    "legInset": 30,
+    "edgeWidth": 4
+   },
+   "tints": {
+    "ofen": "#8c9298",
+    "geschirrspueler": "#a3a8ad",
+    "kuehlschrank": "#b4b9bd",
+    "kochfeld": "#3a3d40",
+    "spuele": "#7f858a",
+    "glas": "#cfdde3"
+   }
+  },
+  "perspective": 4.5,
+  "layouts": [
+   {
+    "id": "elevation",
+    "cells": [
+     {
+      "view": "front",
+      "x": 0,
+      "y": 0,
+      "width": 0.62,
+      "height": 1
+     },
+     {
+      "view": "iso",
+      "x": 0.62,
+      "y": 0,
+      "width": 0.38,
+      "height": 1
+     }
+    ]
+   },
+   {
+    "id": "plan",
+    "cells": [
+     {
+      "view": "front",
+      "x": 0,
+      "y": 0,
+      "width": 0.5,
+      "height": 0.5
+     },
+     {
+      "view": "right",
+      "x": 0.5,
+      "y": 0,
+      "width": 0.5,
+      "height": 0.5
+     },
+     {
+      "view": "top",
+      "x": 0,
+      "y": 0.5,
+      "width": 0.5,
+      "height": 0.5
+     },
+     {
+      "view": "iso",
+      "x": 0.5,
+      "y": 0.5,
+      "width": 0.5,
+      "height": 0.5
+     }
+    ]
+   },
+   {
+    "id": "iso",
+    "cells": [
+     {
+      "view": "iso",
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+     }
+    ]
+   },
+   {
+    "id": "perspective",
+    "cells": [
+     {
+      "view": "perspective",
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+     }
+    ]
+   },
+   {
+    "id": "customer",
+    "cells": [
+     {
+      "view": "iso",
+      "x": 0,
+      "y": 0,
+      "width": 0.64,
+      "height": 1
+     },
+     {
+      "view": "front",
+      "x": 0.64,
+      "y": 0,
+      "width": 0.36,
+      "height": 0.5
+     },
+     {
+      "view": "perspective",
+      "x": 0.64,
+      "y": 0.5,
+      "width": 0.36,
+      "height": 0.5
+     }
+    ]
+   }
   ]
  }
 }

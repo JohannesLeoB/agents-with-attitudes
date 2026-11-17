@@ -9,6 +9,9 @@ public final class DrawsState {
 
     public let projects: ProjectsState
     public let setup: DrawingSetup
+    @ObservationIgnored public var packs = DrawingPacks.empty
+    public var style: DrawingStyle?
+    public var layout: String?
     public private(set) var projectID: String?
     public private(set) var variants: [Variant] = []
     public private(set) var currentID: String?
@@ -26,6 +29,12 @@ public final class DrawsState {
     public private(set) var rolePath: String?
     public private(set) var photo: Data?
     public internal(set) var filed: FiledPlan?
+    public var searchingProjects = false
+    public var projectQuery = ""
+    @ObservationIgnored public var linksProjects: @MainActor () -> Bool = { false }
+    @ObservationIgnored public var recentProjectIDs: @MainActor () -> [String] = { [] }
+    @ObservationIgnored public var notedProject: @MainActor (String) -> Void = { _ in }
+    @ObservationIgnored public var library: @MainActor () -> [LibraryCabinet] = { [] }
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
@@ -97,18 +106,43 @@ public final class DrawsState {
         return PlanEngine.changes(from: compared, to: current)
     }
 
-    public var planScale: Int? { current.flatMap { PlanEngine.scale($0, setup: setup) } }
+    public var planScale: Int? { current.flatMap { PlanEngine.scale($0, setup: setup, packs: packs, library: library(), layout: layout) } }
+
+    public var planReady: Bool {
+        setup.sheet.drawable && packs.drawable && current.map { !PlanEngine.drawnZones($0).isEmpty } == true
+    }
 
     public var filedNote: String? { filed?.variant.id == currentID ? filed?.label : nil }
 
     public var filedFile: URL? { filed?.variant == current ? filed?.url : nil }
 
     public func choose(project id: String?) {
+        searchingProjects = false
+        projectQuery = ""
+        if let id { notedProject(id) }
         guard id != projectID else { return }
         projectID = id
         held = id.flatMap { projects.project($0) }
         load()
     }
+
+    public var recentProjects: [Project] { recentProjectIDs().compactMap { projects.project($0) } }
+
+    public var foundProjects: [Project] {
+        let query = projectQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return recentProjects }
+        return ProjectListEngine.filter(projects.projects, query: query, category: .active)
+    }
+
+    @discardableResult
+    public func choose(folder url: URL) -> Bool {
+        let name = url.standardizedFileURL.lastPathComponent
+        guard let project = projects.projects.first(where: { $0.id == name || $0.id.hasSuffix(FolderSchemeEngine.separator + name) })
+        else { return false }
+        choose(project: project.id)
+        return true
+    }
+
 
     public func load() {
         loading?.cancel()

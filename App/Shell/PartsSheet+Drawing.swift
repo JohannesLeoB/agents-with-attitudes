@@ -1,11 +1,12 @@
 import Chrome
 import Design
+import Draws
 import Shell
 import SwiftUI
 
 extension PartsSheet {
     var drawingParts: [Part] {
-        [segmentTile, planFront, dimensionChain, titleBlock, sheetPaper, priceBand, variantPanel, dotCanvas, factGrid, stackGlyph]
+        [segmentTile, planFront, sheetDrawing, dimensionChain, titleBlock, sheetPaper, priceBand, variantPanel, dotCanvas, factGrid, stackGlyph]
     }
 
     private var faces: [SegmentFace] {
@@ -59,6 +60,50 @@ extension PartsSheet {
             variant("rest", planValues, ground: \.sheet) { front() },
             variant("marked", planValues.merging(["marked": "1"]) { $1 }, ground: \.sheet) { front(marked: [1]) }
         ])
+    }
+
+    private var sheetDrawing: Part {
+        let iso = sample.iso
+        let file = Bundle.main.url(forResource: "draws_setup", withExtension: "json")
+        let setup = DrawingSetupStore.load(file)
+        let packs = DrawingSetupStore.packs(file)
+        let style = SheetDrawing.defaults(setup, packs)
+        let variants = packs.layouts.map { layout in
+            let drawn = try? PlanEngine.drawing(Zone(segments: iso.segments), setup: setup, packs: packs, prefix: PlanEngine.prefix(0), layout: layout.id,
+                                                size: PlanEngine.rowSize(setup.sheet, rows: 1), scale: nil, look: style?.view ?? ViewSpec(kind: .iso),
+                                                style: style.flatMap { own in packs.ci.map { own.iso($0.iso) } }, dimensions: true, fonts: SheetDrawing.fonts)
+            return variant(layout.id, ["segments": iso.segments, "unit": PartsSheet.points(iso.scale), "layout": layout.id], ground: \.sheet) {
+                if let sheet = drawn ?? nil {
+                    SheetDrawing(sheet: sheet, unit: iso.scale)
+                }
+            }
+        }
+        var lit = style
+        let zone = Zone(segments: iso.segments)
+        lit?.accent = PlanEngine.fronts(Draws.Variant(letter: "", zones: [zone]), setup: setup, packs: packs).first?.id
+        let accented = try? PlanEngine.drawing(zone, setup: setup, packs: packs, prefix: PlanEngine.prefix(0), size: PlanEngine.rowSize(setup.sheet, rows: 1),
+                                               scale: nil, look: lit?.view ?? ViewSpec(kind: .iso),
+                                               style: lit.flatMap { own in packs.ci.map { own.iso($0.iso) } }, dimensions: true, fonts: SheetDrawing.fonts)
+        let accent = variant("accent", ["segments": iso.segments, "accent": lit?.accent ?? ""], ground: \.sheet) {
+            if let sheet = accented ?? nil {
+                SheetDrawing(sheet: sheet, unit: iso.scale)
+            }
+        }
+        let words = setup.words
+        let library = sample.library.cabinets.map { own in
+            Draws.LibraryCabinet(id: own.code, name: own.name, code: own.code, kind: own.art, mount: words.mount(own.art), width: own.width, height: nil,
+                                 depth: nil, fronts: words.fronts(own.fronts), appliance: "", library: words.pack)
+        }
+        let shelf = try? PlanEngine.drawing(Zone(segments: sample.library.segments), setup: setup, packs: packs, library: library,
+                                            prefix: PlanEngine.prefix(0), size: PlanEngine.rowSize(setup.sheet, rows: 1), scale: nil,
+                                            look: style?.view ?? ViewSpec(kind: .iso), style: style.flatMap { own in packs.ci.map { own.iso($0.iso) } },
+                                            dimensions: true, fonts: SheetDrawing.fonts)
+        let libraryVariant = variant("library", ["segments": sample.library.segments], ground: \.sheet) {
+            if let sheet = shelf ?? nil {
+                SheetDrawing(sheet: sheet, unit: iso.scale)
+            }
+        }
+        return Part(name: "SheetDrawing", group: "drawing", variants: variants + [accent, libraryVariant])
     }
 
     private var dimensionChain: Part {
