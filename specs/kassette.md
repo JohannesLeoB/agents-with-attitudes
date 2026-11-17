@@ -15,7 +15,7 @@ Daten, Bilder und Dokumente wandern als ein Paket zwischen Menschen, KIs und alf
 
 ## Einlesen
 
-- Ohne Beipackzettel führt der Zuordnungs-Assistent: Quelle lesen, Spalten den Rollen zuordnen, Vorschau, Einlesen in einen neuen Datensatz.
+- Ohne Beipackzettel führt der Zuordnungs-Assistent: Quelle lesen, Spalten den Rollen zuordnen, Vorschau, Einlesen in einen neuen Datensatz. Die Rollen stehen im Menü in Gruppen: Bezeichnung, Bestand, Hersteller, Bild und Links, Elektrik, Maße, Sonstiges.
 - Jede Zuordnung trägt einen Sicherheitspunkt: sicher, wahrscheinlich oder geraten.
 - Der Zuordnungs-Assistent schreibt am Ende den Beipackzettel; das Quellprofil wird gespeichert.
 - Mit Beipackzettel liest die App ohne Fragen ein.
@@ -47,7 +47,3 @@ Daten, Bilder und Dokumente wandern als ein Paket zwischen Menschen, KIs und alf
 
 - Kein Code in Kassetten.
 - Kein stilles Raten: Geratene Zuordnungen sind sichtbar.
-
-## Offen
-
-- Zuordnungs-Assistent: das Menü der Rollen in Gruppen statt einer langen Liste.

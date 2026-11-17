@@ -195,7 +195,13 @@ public struct SourceSetupView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         Picker("", selection: role(index)) {
-                            ForEach(SourceRole.allCases) { role in Text(role.label).tag(role) }
+                            ForEach(SourceRoleGroup.allCases) { group in
+                                Section {
+                                    ForEach(group.roles) { role in Text(role.label).tag(role) }
+                                } header: {
+                                    appearance.text(group.key)
+                                }
+                            }
                         }
                         .labelsHidden()
                         .frame(width: 200)
