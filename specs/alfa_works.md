@@ -16,4 +16,6 @@ Jede Quelle hängt über einen Stecker am Projekt. Der Projektordner ist eine da
 
 ## Offen
 
+- Projekte sind fast wie ein Stash: Bündel aus Daten über Stecker. Ob Projekte eine Bauart aus denselben Bausteinen werden (Stapel, Bahnen, Karten, Stecker wie beim Datensatz), klärt der Umbau nach der ersten Fassung.
+
 - Welche weiteren Daten zum Bündel gehören und woher sie kommen; Auswahl des Bauherrn aus der Funktionsliste.
