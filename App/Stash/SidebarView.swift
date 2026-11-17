@@ -202,7 +202,7 @@ struct SidebarView: View {
                 }
             }
             app.workspace = target
-            app.picked = []
+            app.clearPicked()
             if case .items = target { app.search = "" }
         }
         .itemDropTarget(accepts: drop != nil) { positions in

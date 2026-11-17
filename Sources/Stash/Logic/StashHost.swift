@@ -193,7 +193,7 @@ extension StashHost {
     }
 
     public func clearPicked() {
-        app.picked = []
+        app.clearPicked()
     }
 }
 
