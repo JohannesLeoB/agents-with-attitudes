@@ -1,5 +1,31 @@
 [
  {
+  "build": 1042,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Gleicher Kopf überall",
+    "text": "Der Kopf unten links in Mail, Stash und Draws ist jetzt derselbe: „Neue Mail“, „Neuer Artikel“, „Neue Fassung“, darunter der aktuelle Stand. In Draws legt ein Klick auf den Namen keine Fassung mehr aus Versehen an.",
+    "where": "Stapel unten links"
+   },
+   {
+    "title": "Dateien aus der Cloud",
+    "text": "Fassungen und Projektangaben, die nur in der Cloud liegen, erscheinen blass und laden nach, sobald sie da sind; Projekte haben „Erneut versuchen“.",
+    "where": "Draws, Projekte"
+   },
+   {
+    "title": "Entfernen geht in den Papierkorb",
+    "text": "Ein Bereich oder Datensatz, den du entfernst, landet im Papierkorb von macOS.",
+    "where": "Einstellungen › Bereiche"
+   },
+   {
+    "title": "Abgleich",
+    "text": "Ein Datensatz wird nicht mehr doppelt gleichzeitig abgeglichen; „Jetzt abgleichen“ ist grau, solange er läuft. Fehler und Stand sind übersetzt.",
+    "where": "Einstellungen › Bereiche, Abgleich"
+   }
+  ]
+ },
+ {
   "build": 1041,
   "date": "2026-11-17",
   "items": [
