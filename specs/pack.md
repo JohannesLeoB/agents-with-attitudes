@@ -69,6 +69,10 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - Der Auftrag wird im Bereichsordner unter `Auftraege/<A-…>.json` festgehalten, einmal je Ausgabe, nie überschrieben. Damit lässt sich eine gelieferte Kassette später mit ihrem Auftrag vergleichen. Lässt er sich nicht festhalten, gibt die App keine Anleitung aus und sagt es.
 - Dateien eines Packs werden nur innerhalb seines Ordners gelesen; auch ein Verweis (Symlink) führt nicht hinaus.
 
+## Kundensetup
+
+Planvorlagen, CI, Briefpapier, Bilder, Moodboard-Vorlagen und Canvases einer Firma sind Packs: Unterlagen, die [alfa_draws](alfa_draws.md) benutzt. Aus Seeds, dem Material einer Firma, macht der Assistent ein Kundensetup als [Kassette](kassette.md).
+
 ## Offen
 
 - Wie werden Versionen eines Packs in einem Datensatz fortgeschrieben?
