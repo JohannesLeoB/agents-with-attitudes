@@ -1,5 +1,46 @@
 [
  {
+  "build": 1049,
+  "date": "2026-11-17",
+  "items": [
+   {
+    "title": "Lange Namen brechen nicht mehr",
+    "text": "Namen, Firmen und Anschriften brechen auf zwei Zeilen um, Telefonnummern stehen ganz, Mail-Adressen und Pfade werden in der Mitte gekürzt. Zustände wie „Verbunden“ werden nie mehr abgeschnitten.",
+    "where": "Mail, Einstellungen"
+   },
+   {
+    "title": "Mail ehrlicher",
+    "text": "Antworten unter einem Zitat zeigen ihre Vorschau. Kontokürzel kommen aus dem Namen, ein Konto mit abgelaufener Anmeldung hat einen roten Punkt. Mehr als fünf Konten scrollen im Stapel. Betreff und An-Zeile bleiben oben stehen.",
+    "where": "Mail"
+   },
+   {
+    "title": "Stapel im Stash",
+    "text": "Rechts liegen geöffnete Artikel übereinander wie Mails; ein Klick ersetzt die vordere Karte, Anheften hält sie fest.",
+    "where": "Stash"
+   },
+   {
+    "title": "Speicherorte",
+    "text": "Neu unter System: wo alfa_earth liegt, mit Ordnerwahl und „Im Finder zeigen“.",
+    "where": "Einstellungen › System"
+   },
+   {
+    "title": "Leeren mit Rückgängig",
+    "text": "Das Ordnerschema wird sofort geleert, danach steht „Rückgängig“ da – kein Gedrückthalten mehr.",
+    "where": "Einstellungen › Projekte"
+   },
+   {
+    "title": "Assistent je Bereich",
+    "text": "Mail, Projekte und Stash geben dem Assistenten ihre Rolle und ihre Werkzeuge mit. Er kann Drive-Dateien lesen und Angebote finden.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Kleines",
+    "text": "„Neu in diesem Bau“ zeigt nur noch Neues. Geschätzte Mengen tragen „≈“. Im Abgleich lassen sich Gruppen einklappen, das Rollen-Menü ist gegliedert.",
+    "where": "überall"
+   }
+  ]
+ },
+ {
   "build": 1048,
   "date": "2026-11-17",
   "items": [
