@@ -53,6 +53,9 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Einstellungen, plumbing | alles rein und raus | „Einstellungen“ | `Hub` | läuft |
 | Steckdose | Anschluss, noch nicht eingerichtet | „Verbindungen“ | `Offer` | läuft |
 | Stecker, der steckt; Verbindung | eingerichteter Anschluss mit Konto | „Verbindungen“ | `Inlet` | läuft |
+| Datensatz-Stecker | Anschluss eines Datensatzes an eine Quelle mit eigenem Stand, etwa eine Airtable-Tabelle; getrennt von der Verbindung, über die er läuft | „Neuer Datensatz aus Airtable …“ | `DatasetSourcePort`, `AirtableDatasetAdapter` | im Bau |
+| Verknüpfung | gespeicherte Einrichtung Datensatz ↔ Quelle: Verbindung, Basis, Tabelle, Ansicht, Takt; der Stand des letzten Abgleichs liegt daneben | Quelle und Takt in der Karte „Datensätze“ | `DatasetLink`; Stand `SyncStand` in `Abgleich/<id>/stand.json` | im Bau |
+| Abgleich, Abgleich-Plan | Vorschau, was ein Abgleich ändert (neu, geändert, entfernt), vor dem Übernehmen; Rückgängig möglich. Die Quelle führt, zurückgeschrieben wird nichts | „Abgleich ansehen …“, „Jetzt abgleichen“ | `SyncPlan`, `SyncPlanEngine`, `SourceSyncStore` | im Bau |
 | was ein Anschluss liefert | Mail, Kalender, Kontakte … | – | `Capability` | läuft |
 | Technik eines Anbieters | – | – | Ordner `Adapter` | läuft |
 | Schaltkasten, Wandler, Sicherung, Verteiler | Zuordnung Quelle → Rolle | – | `Mapping` | Idee |
@@ -60,7 +63,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Kassette | ZIP aus Daten, Bildern und Beipackzettel | – | – | Idee · [Spec](specs/kassette.md) |
 | Zuordnungs-Assistent | führt eine Quelle ohne Beipackzettel Schritt für Schritt in einen neuen Datensatz und schreibt den Beipackzettel | „Neuer Datensatz aus Quelle“ | – | im Bau · [Spec](specs/kassette.md) |
 | Sicherheitspunkt | Zeichen an einer Zuordnung oder einem Wert: sicher, wahrscheinlich, geraten | Punkt | – | im Bau · [Spec](specs/herkunft.md) |
-| Herkunft | woher ein Wert kommt, wie sicher er ist und mit welchem Spielraum | – | – | Idee · [Spec](specs/herkunft.md) |
+| Herkunft | woher ein Wert kommt, wie sicher er ist und mit welchem Spielraum | – | `originJSON` am Eintrag, `OriginEngine` | im Bau · [Spec](specs/herkunft.md) |
 | Stecker-Fragebogen | feste Fragen an die Haus-KI eines Anbieters vor jedem neuen Stecker oder Pack | – | – | Idee · [Spec](specs/stecker_fragebogen.md) |
 | Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen; je Datensatz eingeschaltet | „Pack“ | `Pack`, `PackInfo`, `PackStore`; Feld `packs` am `StashDataset` | im Bau · [Spec](specs/pack.md) |
 | Prüfen-Regel | Regel eines Packs für „Prüfen“: ein Ausdruck über Angaben eines Eintrags, wird gelesen und ausgewertet, nie ausgeführt; eine unlesbare Regel wird genannt, nicht ausgewertet | Gruppe „Prüfen“ in der linken Bahn | `PackRule`, `PackCheck`, `PackRuleParser`, `PackRuleEngine`, `SidebarFilter.check` | im Bau · [Spec](specs/pack.md) |
