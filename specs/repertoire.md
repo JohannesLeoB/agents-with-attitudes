@@ -9,7 +9,7 @@ Im Repertoire angemeldet, aber frei gesetzt:
 - Sicherheitspunkt (`CertaintyDot`).
 
 Nur in einer Ansicht gebaut, noch nicht als Bauteil:
-- Einstellungs-Blöcke der Karte „Bereiche“: Bedienung mit Gangart und Schaltern, Packs, Block je Datensatz (`GaitBlock`, `PackBlock`, `DatasetBlock`).
+- Einstellungs-Blöcke der Karte „Bereiche“: Packs, Block je Datensatz (`PackBlock`, `DatasetBlock`).
 - Quellprofil-Blatt: Spalte, Sicherheitspunkt, Rolle (`SourceProfileEditor`).
 - Auswahl-Blatt für eine Quelle mit Verbindung, Basis, Tabelle, Takt (`AirtablePickSheet`).
 - Abgleich-Blatt: Plan mit neu, geändert, entfernt, Konflikten, Rückgängig, nicht geladenen Anhängen (`SyncSheet`).
