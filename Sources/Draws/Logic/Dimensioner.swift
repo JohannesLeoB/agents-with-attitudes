@@ -10,50 +10,68 @@ public struct Dimension: Sendable, Equatable {
 }
 
 enum Dimensioner {
-    static func chain(edges: [Double], datum: Double? = nil, scale n: Double,
-                      minPaperLen: Double, tolerance: Double = 0.5,
+    static func chain(edges: [Double], fixed: [Double] = [], datum: Double? = nil, scale n: Double,
+                      minPaperLen: Double, tolerance: Double = 0.5, joint: Double = 0,
                       baseOffset: Double, step: Double, horizontal: Bool) -> [Dimension] {
         guard n.isFinite, n > 0 else { return [] }
         let clamp = { (v: Double) in min(Validate.limit, max(-Validate.limit, v)) }
-        var raw = edges.filter(\.isFinite).map(clamp)
         let anchor = datum.flatMap { $0.isFinite ? clamp($0) : nil }
-        if let anchor { raw.append(anchor) }
-        raw.sort()
+        var raw = edges.filter(\.isFinite).map { (value: clamp($0), fixed: false) } + fixed.filter(\.isFinite).map { (value: clamp($0), fixed: true) }
+        if let anchor { raw.append((anchor, true)) }
+        raw.sort { $0.value < $1.value }
 
         var clusters: [(value: Double, datum: Bool)] = []
         var start = -Double.infinity
-        for v in raw {
+        for edge in raw {
+            let v = edge.value
             let isDatum = anchor.map { abs($0 - v) <= tolerance } ?? false
             if v - start <= tolerance, !clusters.isEmpty {
                 if isDatum { clusters[clusters.count - 1] = (tenth(v), true) }
+                if edge.fixed { clusters[clusters.count - 1].datum = true }
                 continue
             }
             start = v
-            clusters.append((tenth(v), isDatum))
+            clusters.append((tenth(v), isDatum || edge.fixed))
         }
-        guard clusters.count > 1 else { return [] }
+
+        var groups: [Joint] = []
+        for c in clusters {
+            if joint > 0, let last = groups.last, c.value - last.high <= joint + tolerance {
+                groups[groups.count - 1].high = c.value
+                groups[groups.count - 1].datum = last.datum || c.datum
+            } else {
+                groups.append(Joint(low: c.value, high: c.value, datum: c.datum))
+            }
+        }
+        guard groups.count > 1 else { return [] }
 
         let minNatural = minPaperLen * n
-        var kept = [clusters[0]]
-        for c in clusters.dropFirst().dropLast() {
-            if c.value - kept[kept.count - 1].value >= minNatural || c.datum { kept.append(c) }
+        var kept = [groups[0]]
+        for g in groups.dropFirst().dropLast() {
+            if g.low - kept[kept.count - 1].high >= minNatural || g.datum { kept.append(g) }
         }
-        let last = clusters[clusters.count - 1]
-        while kept.count > 1, last.value - kept[kept.count - 1].value < minNatural, !kept[kept.count - 1].datum {
+        let last = groups[groups.count - 1]
+        while kept.count > 1, last.low - kept[kept.count - 1].high < minNatural, !kept[kept.count - 1].datum {
             kept.removeLast()
         }
         kept.append(last)
 
         var out: [Dimension] = []
         for i in 0..<(kept.count - 1) {
-            out.append(Dimension(from: kept[i].value, to: kept[i + 1].value, offsetPaper: baseOffset,
-                                 text: label(kept[i + 1].value - kept[i].value), horizontal: horizontal, total: false))
+            out.append(Dimension(from: kept[i].high, to: kept[i + 1].low, offsetPaper: baseOffset,
+                                 text: label(kept[i + 1].low - kept[i].high), horizontal: horizontal, total: false))
         }
         if kept.count > 2 {
-            out.append(Dimension(from: kept[0].value, to: kept[kept.count - 1].value, offsetPaper: baseOffset + step,
-                                 text: label(kept[kept.count - 1].value - kept[0].value), horizontal: horizontal, total: true))
+            out.append(Dimension(from: kept[0].low, to: kept[kept.count - 1].high, offsetPaper: baseOffset + step,
+                                 text: label(kept[kept.count - 1].high - kept[0].low), horizontal: horizontal, total: true))
         }
         return out
+    }
+
+    struct Joint {
+        var low: Double
+        var high: Double
+        var datum: Bool
     }
 
     static func tenth(_ v: Double) -> Double {

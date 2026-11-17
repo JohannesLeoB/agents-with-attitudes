@@ -210,6 +210,8 @@ public struct Request: Sendable {
     var hold = false
     var widthRoles: Set<String>?
     var heightRoles: Set<String>?
+    var joint = 0.0
+    var loose: Set<String>?
 
     public init(parts: [Part], ci: CIPack, template: TemplatePack, project: [String: String],
                 layout: SheetLayout, iso: ViewSpec = ViewSpec(kind: .iso), dimensions: Bool = true, style: IsoStyle? = nil, fonts: SheetFonts) {

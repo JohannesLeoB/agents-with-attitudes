@@ -227,16 +227,19 @@ struct Composer {
         sheet.items.append(.text("\(title)  1:\(Int(n))", at: CGPoint(x: o.x + band, y: o.y + band - t.titleOffset),
                                  size: ci.textTitle, anchor: .start, weight: ci.weightTitle, color: ci.ink, rotation: 0))
         guard r.dimensions else { return }
-        func measured(_ roles: Set<String>?) -> [CGRect] {
+        func split(_ roles: Set<String>?, _ edges: (CGRect) -> [Double]) -> (free: [Double], fixed: [Double]) {
             let chosen = roles.map { roles in r.parts.filter { roles.contains($0.role ?? "") } } ?? r.parts
-            return (chosen.isEmpty ? r.parts : chosen).map { Projection.rect($0, k) }
+            let parts = chosen.isEmpty ? r.parts : chosen
+            let loose = r.loose ?? []
+            return (parts.filter { r.loose == nil || loose.contains($0.role ?? "") }.flatMap { edges(Projection.rect($0, k)) },
+                    parts.filter { r.loose != nil && !loose.contains($0.role ?? "") }.flatMap { edges(Projection.rect($0, k)) })
         }
-        let us = measured(r.widthRoles).flatMap { [Double($0.minX), Double($0.maxX)] }
-        let vs = measured(k == .top ? r.widthRoles : r.heightRoles).flatMap { [Double($0.minY), Double($0.maxY)] }
-        let horizontal = Dimensioner.chain(edges: us, scale: n, minPaperLen: t.minPaperLength,
+        let us = split(r.widthRoles) { [Double($0.minX), Double($0.maxX)] }
+        let vs = split(k == .top ? r.widthRoles : r.heightRoles) { [Double($0.minY), Double($0.maxY)] }
+        let horizontal = Dimensioner.chain(edges: us.free, fixed: us.fixed, scale: n, minPaperLen: t.minPaperLength, joint: r.joint,
                                            baseOffset: t.chainOffset, step: t.chainStep, horizontal: true)
-        let vertical = Dimensioner.chain(edges: vs, datum: k == .top ? nil : 0, scale: n, minPaperLen: t.minPaperLength,
-                                         baseOffset: t.chainOffset, step: t.chainStep, horizontal: false)
+        let vertical = Dimensioner.chain(edges: vs.free, fixed: vs.fixed, datum: k == .top ? nil : 0, scale: n, minPaperLen: t.minPaperLength,
+                                         joint: r.joint, baseOffset: t.chainOffset, step: t.chainStep, horizontal: false)
         let bottom = py(e.minY), left = px(e.minX)
         for d in horizontal {
             sheet.dimensions.append(PlacedDimension(view: k, dimension: d))
