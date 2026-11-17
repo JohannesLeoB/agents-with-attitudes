@@ -102,6 +102,14 @@ struct FrontShape: Shape {
             path.addLine(to: CGPoint(x: box.maxX, y: y))
         case .drawers(let count):
             drawers(count, in: box, into: &path)
+        case .leaves(let leaves):
+            for leaf in leaves {
+                let frame = CGRect(x: box.minX + leaf.frame.minX * box.width, y: box.minY + leaf.frame.minY * box.height,
+                                   width: leaf.frame.width * box.width, height: leaf.frame.height * box.height)
+                path.addRect(frame)
+                LeafShape.detail(leaf, in: frame, into: &path)
+                LeafShape.grip(leaf, in: frame, into: &path)
+            }
         case .fitted(let fills):
             guard !fills.isEmpty else { return }
             let step = box.height / Double(fills.count)

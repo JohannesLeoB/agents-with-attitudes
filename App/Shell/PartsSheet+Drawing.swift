@@ -27,6 +27,15 @@ extension PartsSheet {
         } + [variant("empty", ["faces": "0"], width: side, height: side) { IsoFigure(faces: []) }])
     }
 
+    static func leaves(_ code: String, split: Split) -> SegmentFace {
+        let file = Bundle.main.url(forResource: "draws_setup", withExtension: "json")
+        let packs = DrawingSetupStore.packs(file)
+        let library = PlanEngine.packLibrary(packs.kitchen)
+        guard let cabinet = library.first(where: { $0.code == code }), let width = PlanEngine.width(cabinet, packs: packs) else { return .leaves([]) }
+        let zone = Zone(segments: String(width) + cabinet.code, overrides: [CabinetOverride(split: split.name)])
+        return DrawsText.face(PlanEngine.leaves(zone, at: 0, packs: packs, library: library))
+    }
+
     private var faces: [SegmentFace] {
         [.door, .sink, .appliance, .drawers(sample.drawers), .fitted([.drawers(sample.drawers - 1), .open, .shelves(1)])]
     }
@@ -38,7 +47,12 @@ extension PartsSheet {
                 SegmentTile(face: face, label: text(label), help: text(label), selected: false, action: {})
             }
         }
-        return Part(name: "SegmentTile", group: "drawing", variants: plain + [
+        let leaves = [("door", Split.door), ("pair", Split.pair), ("drawerdoor", Split.drawerDoor)].map { name, split in
+            variant("leaves." + name, ["face": "leaves", "split": split.name], width: sample.segmentWidth, height: Tokens.Size.segmentHeight) {
+                SegmentTile(face: PartsSheet.leaves("base", split: split), label: text(name), help: text(name), selected: false, action: {})
+            }
+        }
+        return Part(name: "SegmentTile", group: "drawing", variants: plain + leaves + [
             variant("selected", ["face": "drawers", "selected": "true"], width: sample.segmentWidth, height: Tokens.Size.segmentHeight) {
                 SegmentTile(face: faces[faces.count - 2], label: text(sample.segments[faces.count - 2]), help: text(sample.stage), selected: true, action: {})
             }
@@ -52,6 +66,7 @@ extension PartsSheet {
         case .appliance: "appliance"
         case .drawers: "drawers"
         case .fitted: "fitted"
+        case .leaves: "leaves"
         }
     }
 

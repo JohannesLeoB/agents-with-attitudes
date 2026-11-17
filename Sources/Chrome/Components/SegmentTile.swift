@@ -7,6 +7,31 @@ public enum SegmentFace: Hashable, Sendable {
     case appliance
     case drawers(Int)
     case fitted([SegmentFill])
+    case leaves([SegmentLeaf])
+}
+
+public enum SegmentLeafKind: Hashable, Sendable {
+    case door
+    case glass
+    case drawer
+    case appliance
+}
+
+public enum SegmentHinge: Hashable, Sendable {
+    case left
+    case right
+}
+
+public struct SegmentLeaf: Hashable, Sendable {
+    public let frame: CGRect
+    public let kind: SegmentLeafKind
+    public let hinge: SegmentHinge?
+
+    public init(frame: CGRect, kind: SegmentLeafKind, hinge: SegmentHinge? = nil) {
+        self.frame = frame
+        self.kind = kind
+        self.hinge = hinge
+    }
 }
 
 public enum SegmentFill: Hashable, Sendable {
@@ -74,6 +99,13 @@ public struct SegmentTile: View {
             case .drawers(let count):
                 ForEach(0..<max(count, 1), id: \.self) { index in
                     drawer(ink, stroke: stroke, last: index == count - 1)
+                }
+            case .leaves(let leaves):
+                ZStack {
+                    LeafShape(leaves: leaves, part: .glass).fill(ink.opacity(Tokens.Opacity.segmentShelf))
+                    LeafShape(leaves: leaves, part: .outline).stroke(ink, lineWidth: stroke)
+                    LeafShape(leaves: leaves, part: .detail).stroke(ink.opacity(Tokens.Opacity.segmentShelf), lineWidth: CGFloat(Tokens.Size.hairline))
+                    LeafShape(leaves: leaves, part: .grip).stroke(ink, lineWidth: stroke)
                 }
             case .fitted(let fills):
                 ForEach(Array(fills.enumerated()), id: \.offset) { index, fill in
@@ -165,5 +197,74 @@ struct Cross: Shape {
         path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
         path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
         return path
+    }
+}
+
+struct LeafShape: Shape {
+    enum Layer {
+        case outline
+        case detail
+        case grip
+        case glass
+    }
+
+    let leaves: [SegmentLeaf]
+    let part: Layer
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for leaf in leaves {
+            let box = CGRect(x: rect.minX + leaf.frame.minX * rect.width, y: rect.minY + leaf.frame.minY * rect.height,
+                             width: leaf.frame.width * rect.width, height: leaf.frame.height * rect.height)
+            switch part {
+            case .outline:
+                path.addRect(box)
+            case .glass:
+                if leaf.kind == .glass { path.addRect(box.insetBy(dx: box.width * Tokens.Ratio.planInset, dy: box.height * Tokens.Ratio.planInset)) }
+            case .detail:
+                Self.detail(leaf, in: box, into: &path)
+            case .grip:
+                Self.grip(leaf, in: box, into: &path)
+            }
+        }
+        return path
+    }
+
+    static func detail(_ leaf: SegmentLeaf, in box: CGRect, into path: inout Path) {
+        switch leaf.kind {
+        case .door, .glass:
+            guard let hinge = leaf.hinge else { return }
+            let far = hinge == .left ? box.maxX : box.minX
+            let near = hinge == .left ? box.minX : box.maxX
+            path.move(to: CGPoint(x: far, y: box.minY))
+            path.addLine(to: CGPoint(x: near, y: box.midY))
+            path.addLine(to: CGPoint(x: far, y: box.maxY))
+        case .appliance:
+            path.move(to: CGPoint(x: box.minX, y: box.minY))
+            path.addLine(to: CGPoint(x: box.maxX, y: box.maxY))
+            path.move(to: CGPoint(x: box.maxX, y: box.minY))
+            path.addLine(to: CGPoint(x: box.minX, y: box.maxY))
+        case .drawer:
+            break
+        }
+    }
+
+    static func grip(_ leaf: SegmentLeaf, in box: CGRect, into path: inout Path) {
+        switch leaf.kind {
+        case .drawer:
+            let grip = box.width * Tokens.Ratio.segmentDrawerHandle
+            let y = box.minY + min(box.height * Tokens.Ratio.planDrawerGrip, CGFloat(Tokens.Size.segmentDrawerHandleTop))
+            path.move(to: CGPoint(x: box.midX - grip / 2, y: y))
+            path.addLine(to: CGPoint(x: box.midX + grip / 2, y: y))
+        case .door, .glass:
+            guard let hinge = leaf.hinge else { return }
+            let inset = box.width * Tokens.Ratio.planInset
+            let x = hinge == .left ? box.maxX - inset : box.minX + inset
+            let y = box.minY + box.height * Tokens.Ratio.planInset
+            path.move(to: CGPoint(x: x, y: y))
+            path.addLine(to: CGPoint(x: x, y: y + box.height * Tokens.Ratio.planHandle))
+        case .appliance:
+            break
+        }
     }
 }

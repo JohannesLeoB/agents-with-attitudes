@@ -2,10 +2,14 @@ import AppKit
 import SwiftUI
 
 public struct RightClickOverlay: NSViewRepresentable {
-    let onSecondaryClick: (NSPoint) -> Void
+    let onSecondaryClick: (NSPoint, CGPoint) -> Void
 
     public init(onSecondaryClick: @escaping (NSPoint) -> Void) {
-        self.onSecondaryClick = onSecondaryClick
+        self.onSecondaryClick = { screen, _ in onSecondaryClick(screen) }
+    }
+
+    public init(local: @escaping (NSPoint, CGPoint) -> Void) {
+        self.onSecondaryClick = local
     }
 
     public func makeNSView(context: Context) -> ClickView {
@@ -17,7 +21,9 @@ public struct RightClickOverlay: NSViewRepresentable {
     }
 
     public final class ClickView: NSView {
-        var onSecondaryClick: (NSPoint) -> Void = { _ in }
+        var onSecondaryClick: (NSPoint, CGPoint) -> Void = { _, _ in }
+
+        override public var isFlipped: Bool { true }
 
         override public func hitTest(_ point: NSPoint) -> NSView? {
             guard let event = NSApp.currentEvent else { return nil }
@@ -26,11 +32,15 @@ public struct RightClickOverlay: NSViewRepresentable {
         }
 
         override public func rightMouseDown(with event: NSEvent) {
-            onSecondaryClick(NSEvent.mouseLocation)
+            onSecondaryClick(NSEvent.mouseLocation, convert(event.locationInWindow, from: nil))
         }
 
         override public func mouseDown(with event: NSEvent) {
-            if event.modifierFlags.contains(.control) { onSecondaryClick(NSEvent.mouseLocation) } else { super.mouseDown(with: event) }
+            if event.modifierFlags.contains(.control) {
+                onSecondaryClick(NSEvent.mouseLocation, convert(event.locationInWindow, from: nil))
+            } else {
+                super.mouseDown(with: event)
+            }
         }
     }
 }

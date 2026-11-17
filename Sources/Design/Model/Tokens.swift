@@ -180,9 +180,6 @@ public enum Tokens {
         public static let edgeScrollSpeed = 1400.0
         public static let dotGridStep = 16.0
         public static let segmentHeight = 260.0
-        public static let segmentTopHeight = 10.0
-        public static let segmentPlinthHeight = 14.0
-        public static let segmentPlinthInset = 6.0
         public static let segmentHandleWidth = 2.0
         public static let segmentHandleHeight = 36.0
         public static let segmentHandleTop = 14.0
@@ -197,6 +194,8 @@ public enum Tokens {
         public static let isoFigureStroke = 1.0
         public static let elevationMinWidth = 260.0
         public static let elevationMaxWidth = 760.0
+        public static let elevationMaxHeight = 420.0
+        public static let segmentWidthField = 72.0
         public static let segmentFieldWidth = 460.0
         public static let inspectorLabelWidth = 96.0
         public static let priceBandHeight = 8.0
