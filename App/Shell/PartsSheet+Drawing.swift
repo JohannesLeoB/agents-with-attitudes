@@ -14,9 +14,9 @@ extension PartsSheet {
         let file = Bundle.main.url(forResource: "draws_setup", withExtension: "json")
         let setup = DrawingSetupStore.load(file)
         let packs = DrawingSetupStore.packs(file)
-        let shelf = PlanEngine.shelf(packs.kitchen)
-        guard let cabinet = shelf.first(where: { $0.code == code }), let width = PlanEngine.width(cabinet, packs: packs) else { return [] }
-        return CabinetFigure.faces(PlanEngine.figure(String(width) + cabinet.code, setup: setup, packs: packs, library: shelf))
+        let library = PlanEngine.packLibrary(packs.kitchen)
+        guard let cabinet = library.first(where: { $0.code == code }), let width = PlanEngine.width(cabinet, packs: packs) else { return [] }
+        return CabinetFigure.faces(PlanEngine.figure(String(width) + cabinet.code, setup: setup, packs: packs, library: library))
     }
 
     private var isoFigure: Part {

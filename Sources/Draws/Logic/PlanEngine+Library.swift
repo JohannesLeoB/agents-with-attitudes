@@ -1,21 +1,21 @@
 import Foundation
 
 extension PlanEngine {
-    static let shelfPrefix = "pack/"
+    static let packPrefix = "pack/"
 
-    public static func shelf(_ pack: KitchenPack?) -> [LibraryCabinet] {
+    public static func packLibrary(_ pack: KitchenPack?) -> [LibraryCabinet] {
         guard let pack else { return [] }
         let kinds = CabinetKind.allCases.compactMap { kind -> LibraryCabinet? in
             guard let own = pack.kinds[kind.rawValue] else { return nil }
             let mount: CabinetMount = own.mount == floorMount ? (own.carries == true ? .tall : .floor) : .wall
-            return LibraryCabinet(id: shelfPrefix + kind.rawValue, name: own.name, code: kind.rawValue, kind: own.name, mount: mount,
+            return LibraryCabinet(id: packPrefix + kind.rawValue, name: own.name, code: kind.rawValue, kind: own.name, mount: mount,
                                   width: Int(own.width.rounded()), height: nil, depth: nil, fronts: [], appliance: "", library: "",
                                   group: Appliance(rawValue: own.front) == nil ? CabinetGroup(mount) : .appliance, form: kind)
         }
         let width = pack.kinds[CabinetKind.base.rawValue].map { Int($0.width.rounded()) }
         let devices = Appliance.allCases.compactMap { device -> LibraryCabinet? in
             guard let own = pack.appliance[device.rawValue], !pack.kinds.values.contains(where: { $0.front == device.rawValue }) else { return nil }
-            return LibraryCabinet(id: shelfPrefix + device.rawValue, name: own.name, code: device.rawValue, kind: own.name, mount: .floor,
+            return LibraryCabinet(id: packPrefix + device.rawValue, name: own.name, code: device.rawValue, kind: own.name, mount: .floor,
                                   width: width, height: nil, depth: nil, fronts: [], appliance: own.name, library: "", group: .appliance, form: .base)
         }
         return kinds + devices
