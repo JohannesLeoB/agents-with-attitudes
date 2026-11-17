@@ -1,7 +1,7 @@
 import Foundation
 
 public actor MediaFieldStore {
-    let file: URL
+    public let file: URL
 
     public init(file: URL) {
         self.file = file
@@ -71,14 +71,14 @@ public actor MediaFieldStore {
         }
     }
 
-    enum Content {
+    public enum Content {
         case missing
         case cloud
         case unreadable
         case loaded([String: Any])
     }
 
-    static func content(of file: URL) -> Content {
+    public static func content(of file: URL) -> Content {
         guard FileManager.default.fileExists(atPath: file.path) else { return .missing }
         let values = try? file.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey])
         if values?.isUbiquitousItem == true, values?.ubiquitousItemDownloadingStatus == .notDownloaded { return .cloud }

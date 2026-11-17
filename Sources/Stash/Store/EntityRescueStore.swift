@@ -2,31 +2,31 @@ import Foundation
 import SQLite3
 import SwiftData
 
-struct RescuedEntities {
-    struct BasketRow { let uid: UUID; let name: String; let created: Date }
-    struct BasketLineRow { let basketUID: UUID; let position: Int; let quantity: Int }
-    struct CheckoutRow {
-        let uid: UUID
-        let receiptNumber: Int
-        let date: Date
-        let recipient: String
-        let note: String
-        let basketName: String
-        let reverted: Bool
-        let revertedDate: Date?
+public struct RescuedEntities {
+    public struct BasketRow { let uid: UUID; let name: String; let created: Date }
+    public struct BasketLineRow { let basketUID: UUID; let position: Int; let quantity: Int }
+    public struct CheckoutRow {
+        public let uid: UUID
+        public let receiptNumber: Int
+        public let date: Date
+        public let recipient: String
+        public let note: String
+        public let basketName: String
+        public let reverted: Bool
+        public let revertedDate: Date?
     }
-    struct CheckoutLineRow { let checkoutUID: UUID; let position: Int; let quantity: Int; let name: String }
+    public struct CheckoutLineRow { let checkoutUID: UUID; let position: Int; let quantity: Int; let name: String }
 
-    var baskets: [BasketRow] = []
-    var basketLines: [BasketLineRow] = []
-    var checkouts: [CheckoutRow] = []
-    var checkoutLines: [CheckoutLineRow] = []
+    public var baskets: [BasketRow] = []
+    public var basketLines: [BasketLineRow] = []
+    public var checkouts: [CheckoutRow] = []
+    public var checkoutLines: [CheckoutLineRow] = []
 
-    var isEmpty: Bool { baskets.isEmpty && basketLines.isEmpty && checkouts.isEmpty && checkoutLines.isEmpty }
+    public var isEmpty: Bool { baskets.isEmpty && basketLines.isEmpty && checkouts.isEmpty && checkoutLines.isEmpty }
 }
 
-enum EntityRescueStore {
-    static func read(storeURL: URL) -> RescuedEntities {
+public enum EntityRescueStore {
+    public static func read(storeURL: URL) -> RescuedEntities {
         var snapshot = RescuedEntities()
         guard FileManager.default.fileExists(atPath: storeURL.path) else { return snapshot }
         var handle: OpaquePointer?
@@ -68,7 +68,7 @@ enum EntityRescueStore {
     }
 
     @MainActor
-    static func restore(_ snapshot: RescuedEntities, into context: ModelContext) {
+    public static func restore(_ snapshot: RescuedEntities, into context: ModelContext) {
         guard !snapshot.isEmpty else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Basket>())) ?? 0
         let existingCheckouts = (try? context.fetchCount(FetchDescriptor<Checkout>())) ?? 0

@@ -315,7 +315,7 @@ final class StashTests: XCTestCase {
         for (name, text) in files {
             let content = Data(text.utf8)
             let nameBytes = Array(name.utf8)
-            let crc = CRC32.checksum(content)
+            let crc = ZipChecksum.checksum(content)
             let offset = UInt32(body.count)
             body += le(UInt32(0x04034b50)) + le(UInt16(20)) + le(UInt16(0)) + le(UInt16(0)) + le(UInt16(0)) + le(UInt16(0))
             body += le(crc) + le(UInt32(content.count)) + le(UInt32(content.count)) + le(UInt16(nameBytes.count)) + le(UInt16(0))

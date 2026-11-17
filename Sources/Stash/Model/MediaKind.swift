@@ -8,7 +8,7 @@ public enum MediaKind: String, CaseIterable, Identifiable, Sendable {
 
     public var key: String { "stash.media.kind." + rawValue }
 
-    static let documentTypes: [UTType] = [.text, .compositeContent, .spreadsheet, .presentation]
+    public static let documentTypes: [UTType] = [.text, .compositeContent, .spreadsheet, .presentation]
         + ["com.microsoft.word.doc", "com.microsoft.excel.xls", "com.microsoft.powerpoint.ppt"].compactMap { UTType($0) }
 
     public init(type: UTType?) {

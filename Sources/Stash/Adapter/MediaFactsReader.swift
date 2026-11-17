@@ -4,9 +4,9 @@ import Foundation
 import ImageIO
 
 public enum MediaFactsReader {
-    static let rotatedOrientations: Set<Int> = [5, 6, 7, 8]
-    static let chunk = 200
-    static let pause: Duration = .seconds(1)
+    public static let rotatedOrientations: Set<Int> = [5, 6, 7, 8]
+    public static let chunk = 200
+    public static let pause: Duration = .seconds(1)
 
     public static func stream(_ files: [MediaFile]) -> AsyncStream<[(stamp: String, facts: MediaFacts)]> {
         AsyncStream { continuation in
@@ -39,7 +39,7 @@ public enum MediaFactsReader {
         }
     }
 
-    static func image(_ url: URL) -> MediaFacts {
+    public static func image(_ url: URL) -> MediaFacts {
         let options = [kCGImageSourceShouldCache: false] as CFDictionary
         guard let source = CGImageSourceCreateWithURL(url as CFURL, options),
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, options) as? [CFString: Any] else { return MediaFacts() }
@@ -59,12 +59,12 @@ public enum MediaFactsReader {
                           longitude: coordinate(gps[kCGImagePropertyGPSLongitude], ref: gps[kCGImagePropertyGPSLongitudeRef], negative: "W"))
     }
 
-    static func pdf(_ url: URL) -> MediaFacts {
+    public static func pdf(_ url: URL) -> MediaFacts {
         guard let document = CGPDFDocument(url as CFURL) else { return MediaFacts() }
         return MediaFacts(pages: document.numberOfPages)
     }
 
-    static func video(_ url: URL) async -> MediaFacts {
+    public static func video(_ url: URL) async -> MediaFacts {
         let asset = AVURLAsset(url: url)
         var facts = MediaFacts()
         if let duration = try? await asset.load(.duration), duration.isNumeric {
@@ -79,13 +79,13 @@ public enum MediaFactsReader {
         return facts
     }
 
-    static func coordinate(_ value: Any?, ref: Any?, negative: String) -> Double? {
+    public static func coordinate(_ value: Any?, ref: Any?, negative: String) -> Double? {
         guard let number = value as? NSNumber else { return nil }
         let sign = (ref as? String)?.uppercased() == negative ? -1.0 : 1.0
         return number.doubleValue * sign
     }
 
-    static func capture(_ text: String, offset: String?) -> Date? {
+    public static func capture(_ text: String, offset: String?) -> Date? {
         let numbers = text.split(whereSeparator: { $0 == ":" || $0 == " " || $0 == "-" || $0 == "T" }).compactMap { Int($0) }
         guard numbers.count >= 6, numbers[0] > 0 else { return nil }
         var parts = DateComponents()
@@ -100,7 +100,7 @@ public enum MediaFactsReader {
         return calendar.date(from: parts)
     }
 
-    static func zone(_ offset: String) -> TimeZone? {
+    public static func zone(_ offset: String) -> TimeZone? {
         let sign = offset.hasPrefix("-") ? -1 : 1
         let numbers = offset.dropFirst().split(separator: ":").compactMap { Int($0) }
         guard numbers.count == 2 else { return nil }

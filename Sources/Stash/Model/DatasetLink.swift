@@ -27,7 +27,7 @@ public struct DatasetLink: Codable, Equatable, Sendable {
         self.autoApply = autoApply
     }
 
-    enum CodingKeys: String, CodingKey {
+    public enum CodingKeys: String, CodingKey {
         case kind, inlet, space, spaceName, table, tableName, view, cadence, autoApply
     }
 

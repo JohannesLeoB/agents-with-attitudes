@@ -1,12 +1,12 @@
 import Foundation
 import SwiftData
 
-enum StashError: LocalizedError {
+public enum StashError: LocalizedError {
     case blocked(String)
     case insufficient(String)
     case invalid(String)
 
-    var errorDescription: String? {
+    public var errorDescription: String? {
         switch self {
         case .blocked(let text), .insufficient(let text), .invalid(let text): text
         }
@@ -14,16 +14,16 @@ enum StashError: LocalizedError {
 }
 
 @MainActor
-enum StockEngine {
-    nonisolated static let defaultWho = "Ich"
+public enum StockEngine {
+    public nonisolated static let defaultWho = "Ich"
 
-    static func check(_ item: Item) throws {
+    public static func check(_ item: Item) throws {
         if item.status.blocksStock {
             throw StashError.blocked("Pos \(item.position) ist \(item.status.title.lowercased()). Bestand und Ausgabe sind gesperrt.")
         }
     }
 
-    static func apply(_ item: Item, delta: Int, text: String, who: String = defaultWho,
+    public static func apply(_ item: Item, delta: Int, text: String, who: String = defaultWho,
                       isUndo: Bool = false, context: ModelContext) throws {
         try check(item)
         guard delta != 0 else { throw StashError.invalid("Die Änderung ist 0.") }
@@ -35,17 +35,17 @@ enum StockEngine {
         context.insert(StockEntry(itemPosition: item.position, who: who, text: text, delta: delta, after: target, isUndo: isUndo))
     }
 
-    static func adjust(_ item: Item, by delta: Int, text: String, who: String = defaultWho, context: ModelContext) throws {
+    public static func adjust(_ item: Item, by delta: Int, text: String, who: String = defaultWho, context: ModelContext) throws {
         try apply(item, delta: delta, text: text, who: who, context: context)
         try context.save()
     }
 
-    static func set(_ item: Item, to target: Int, text: String, context: ModelContext) throws {
+    public static func set(_ item: Item, to target: Int, text: String, context: ModelContext) throws {
         guard target >= 0 else { throw StashError.invalid("Der Zielbestand ist negativ.") }
         try adjust(item, by: target - item.quantity, text: text, context: context)
     }
 
-    static func undoLast(_ item: Item, context: ModelContext) throws {
+    public static func undoLast(_ item: Item, context: ModelContext) throws {
         let position = item.position
         var descriptor = FetchDescriptor<StockEntry>(
             predicate: #Predicate { $0.itemPosition == position },
@@ -63,8 +63,8 @@ enum StockEngine {
 }
 
 @MainActor
-enum AssemblyEngine {
-    static func buildable(lines: [BomLine], items: [Item]) -> Int {
+public enum AssemblyEngine {
+    public static func buildable(lines: [BomLine], items: [Item]) -> Int {
         guard !lines.isEmpty else { return 0 }
         var result = Int.max
         for line in lines {
@@ -74,7 +74,7 @@ enum AssemblyEngine {
         return result == Int.max ? 0 : result
     }
 
-    static func fabricate(parent: Item, count: Int, lines: [BomLine], items: [Item], context: ModelContext) throws {
+    public static func fabricate(parent: Item, count: Int, lines: [BomLine], items: [Item], context: ModelContext) throws {
         guard count > 0 else { throw StashError.invalid("Die Anzahl ist kleiner als 1.") }
         guard !lines.isEmpty else { throw StashError.invalid("Die Baugruppe hat keine Stückliste.") }
         try StockEngine.check(parent)
@@ -99,8 +99,8 @@ enum AssemblyEngine {
 }
 
 @MainActor
-enum CheckoutEngine {
-    static func checkout(basket: Basket, lines: [BasketLine], items: [Item], recipient: String, note: String,
+public enum CheckoutEngine {
+    public static func checkout(basket: Basket, lines: [BasketLine], items: [Item], recipient: String, note: String,
                          nextReceiptNumber: Int, context: ModelContext) throws -> Checkout {
         let recipient = recipient.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !recipient.isEmpty else { throw StashError.invalid("Bitte einen Empfänger angeben.") }
@@ -131,7 +131,7 @@ enum CheckoutEngine {
         return checkout
     }
 
-    static func revert(_ checkout: Checkout, lines: [CheckoutLine], items: [Item], context: ModelContext) throws {
+    public static func revert(_ checkout: Checkout, lines: [CheckoutLine], items: [Item], context: ModelContext) throws {
         guard !checkout.reverted else { throw StashError.invalid("Dieser Beleg ist schon zurückgebucht.") }
         var resolved: [(Item, CheckoutLine)] = []
         for line in lines {
@@ -149,7 +149,7 @@ enum CheckoutEngine {
         try context.save()
     }
 
-    static func receipt(_ checkout: Checkout, lines: [CheckoutLine], items: [Item]) -> String {
+    public static func receipt(_ checkout: Checkout, lines: [CheckoutLine], items: [Item]) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "de_DE")
         formatter.dateStyle = .medium
@@ -174,12 +174,12 @@ enum CheckoutEngine {
     }
 }
 
-enum DuplicateEngine {
+public enum DuplicateEngine {
     private static func normalized(_ text: String) -> String {
         text.trimmingCharacters(in: .whitespacesAndNewlines).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
     }
 
-    static func matches(for item: Item, in items: [Item]) -> [Item] {
+    public static func matches(for item: Item, in items: [Item]) -> [Item] {
         let name = normalized(item.name)
         let ean = normalized(item.ean)
         let number = normalized(item.manufacturerNumber)

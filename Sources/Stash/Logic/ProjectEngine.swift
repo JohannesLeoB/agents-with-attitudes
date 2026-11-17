@@ -1,33 +1,33 @@
 import Foundation
 import SwiftData
 
-struct LineAvailability: Equatable {
-    let position: Int
-    let name: String
-    let unit: String
-    let assemblyPosition: Int
-    let state: LineState
-    let needed: Int
-    let free: Int
-    let shortage: Int
+public struct LineAvailability: Equatable {
+    public let position: Int
+    public let name: String
+    public let unit: String
+    public let assemblyPosition: Int
+    public let state: LineState
+    public let needed: Int
+    public let free: Int
+    public let shortage: Int
 }
 
 @MainActor
-enum ProjectEngine {
-    static func lines(of project: Project, in all: [ProjectLine]) -> [ProjectLine] {
+public enum ProjectEngine {
+    public static func lines(of project: Project, in all: [ProjectLine]) -> [ProjectLine] {
         all.filter { $0.projectUID == project.uid }.sorted { ($0.assemblyPosition, $0.position) < ($1.assemblyPosition, $1.position) }
     }
 
-    static func reserved(position: Int, in all: [ProjectLine]) -> Int {
+    public static func reserved(position: Int, in all: [ProjectLine]) -> Int {
         all.filter { $0.position == position && $0.state == .reserved }.reduce(0) { $0 + $1.qty }
     }
 
-    static func free(_ item: Item, in all: [ProjectLine]) -> Int {
+    public static func free(_ item: Item, in all: [ProjectLine]) -> Int {
         item.quantity - reserved(position: item.position, in: all)
     }
 
     @discardableResult
-    static func addItem(to project: Project, position: Int, qty: Int, assembly: Int = 0, lines all: [ProjectLine],
+    public static func addItem(to project: Project, position: Int, qty: Int, assembly: Int = 0, lines all: [ProjectLine],
                         context: ModelContext) throws -> ProjectLine {
         guard qty > 0 else { throw StashError.invalid("Die Anzahl ist kleiner als 1.") }
         if let line = all.first(where: { $0.projectUID == project.uid && $0.position == position && $0.assemblyPosition == assembly && $0.state == .need }) {
@@ -39,7 +39,7 @@ enum ProjectEngine {
         return line
     }
 
-    static func addAssembly(to project: Project, parent: Item, count: Int, bom: [BomLine], items: [Item], lines all: [ProjectLine],
+    public static func addAssembly(to project: Project, parent: Item, count: Int, bom: [BomLine], items: [Item], lines all: [ProjectLine],
                             context: ModelContext) throws {
         guard count > 0 else { throw StashError.invalid("Die Anzahl ist kleiner als 1.") }
         let parts = bom.filter { $0.parentPosition == parent.position }
@@ -57,12 +57,12 @@ enum ProjectEngine {
         }
     }
 
-    static func removeLine(_ line: ProjectLine, context: ModelContext) throws {
+    public static func removeLine(_ line: ProjectLine, context: ModelContext) throws {
         guard line.state != .consumed else { throw StashError.blocked("Verbrauchte Zeilen werden zuerst zurückgebucht.") }
         context.delete(line)
     }
 
-    static func availability(of project: Project, items: [Item], lines all: [ProjectLine]) -> [LineAvailability] {
+    public static func availability(of project: Project, items: [Item], lines all: [ProjectLine]) -> [LineAvailability] {
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         return lines(of: project, in: all).map { line in
             let item = byPosition[line.position]
@@ -78,7 +78,7 @@ enum ProjectEngine {
         }
     }
 
-    static func shortages(items: [Item], projects: [Project], lines all: [ProjectLine]) -> [Int: Int] {
+    public static func shortages(items: [Item], projects: [Project], lines all: [ProjectLine]) -> [Int: Int] {
         var result: [Int: Int] = [:]
         for project in projects where project.status != .done {
             for entry in availability(of: project, items: items, lines: all) where entry.shortage > 0 {
@@ -88,7 +88,7 @@ enum ProjectEngine {
         return result
     }
 
-    static func reserve(_ project: Project, items: [Item], lines all: [ProjectLine]) throws {
+    public static func reserve(_ project: Project, items: [Item], lines all: [ProjectLine]) throws {
         let mine = lines(of: project, in: all).filter { $0.state == .need }
         guard !mine.isEmpty else { throw StashError.invalid("Das Projekt hat keinen offenen Bedarf.") }
         var running: [Int: Int] = [:]
@@ -105,11 +105,11 @@ enum ProjectEngine {
         for line in mine { line.state = .reserved }
     }
 
-    static func release(_ project: Project, lines all: [ProjectLine]) {
+    public static func release(_ project: Project, lines all: [ProjectLine]) {
         for line in lines(of: project, in: all) where line.state == .reserved { line.state = .need }
     }
 
-    static func consume(_ project: Project, items: [Item], lines all: [ProjectLine], context: ModelContext) throws {
+    public static func consume(_ project: Project, items: [Item], lines all: [ProjectLine], context: ModelContext) throws {
         let open = lines(of: project, in: all).filter { $0.state != .consumed }
         guard !open.isEmpty else { throw StashError.invalid("Das Projekt hat nichts zu verbrauchen.") }
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
@@ -130,7 +130,7 @@ enum ProjectEngine {
         try context.save()
     }
 
-    static func revert(_ project: Project, items: [Item], lines all: [ProjectLine], context: ModelContext) throws {
+    public static func revert(_ project: Project, items: [Item], lines all: [ProjectLine], context: ModelContext) throws {
         let done = lines(of: project, in: all).filter { $0.state == .consumed }
         guard !done.isEmpty else { throw StashError.invalid("Das Projekt hat nichts Verbrauchtes.") }
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
@@ -147,7 +147,7 @@ enum ProjectEngine {
         try context.save()
     }
 
-    static func fileContent(_ project: Project, items: [Item], lines all: [ProjectLine]) -> String {
+    public static func fileContent(_ project: Project, items: [Item], lines all: [ProjectLine]) -> String {
         func clean(_ text: String) -> String { text.replacingOccurrences(of: ";", with: ",").replacingOccurrences(of: "\n", with: " ") }
         var rows = [["Pos", "Artikel", "Menge", "Einheit", "Baugruppe", "Status", "Fehlt"]]
         for entry in availability(of: project, items: items, lines: all) {

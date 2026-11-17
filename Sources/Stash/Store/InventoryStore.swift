@@ -3,18 +3,18 @@ import SwiftData
 import AppKit
 
 @MainActor
-enum InventoryStore {
-    struct ImportSummary {
-        var itemsAdded = 0
-        var itemsUpdated = 0
-        var relationsAdded = 0
-        var imagesCopied = 0
-        var extrasUpdated = 0
-        var skipped = 0
-        var projectsAdded = 0
-        var projectLines = 0
+public enum InventoryStore {
+    public struct ImportSummary {
+        public var itemsAdded = 0
+        public var itemsUpdated = 0
+        public var relationsAdded = 0
+        public var imagesCopied = 0
+        public var extrasUpdated = 0
+        public var skipped = 0
+        public var projectsAdded = 0
+        public var projectLines = 0
 
-        var text: String {
+        public var text: String {
             var parts: [String] = []
             if itemsAdded + itemsUpdated > 0 { parts.append("Artikel: \(itemsAdded) neu, \(itemsUpdated) aktualisiert") }
             if relationsAdded > 0 { parts.append("Beziehungen: \(relationsAdded) neu") }
@@ -26,16 +26,16 @@ enum InventoryStore {
         }
     }
 
-    enum ImportError: LocalizedError {
+    public enum ImportError: LocalizedError {
         case unreadable(String)
-        var errorDescription: String? {
+        public var errorDescription: String? {
             switch self { case .unreadable(let name): "Die Datei „\(name)“ konnte nicht gelesen werden." }
         }
     }
 
     private static let seededKey = StashSettings.Key.didSeedStartData.name
 
-    static func seedIfNeeded(_ context: ModelContext) {
+    public static func seedIfNeeded(_ context: ModelContext) {
         guard !UserDefaults.standard.bool(forKey: seededKey) else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Item>())) ?? 0
         guard existing == 0, let seed = AppPaths.seedDir else { return }
@@ -100,7 +100,7 @@ enum InventoryStore {
         }
     }
 
-    static func preview(_ urls: [URL], existingPositions: Set<Int>, existingRelations: Set<String>, scratch: URL = FileManager.default.temporaryDirectory) throws -> ImportSummary {
+    public static func preview(_ urls: [URL], existingPositions: Set<Int>, existingRelations: Set<String>, scratch: URL = FileManager.default.temporaryDirectory) throws -> ImportSummary {
         let expanded = try ZipImport.expand(urls, in: scratch)
         defer { expanded.cleanup() }
         let urls = expanded.urls
@@ -132,7 +132,7 @@ enum InventoryStore {
         return summary
     }
 
-    static func importFiles(_ urls: [URL], into context: ModelContext, scratch: URL = FileManager.default.temporaryDirectory) throws -> ImportSummary {
+    public static func importFiles(_ urls: [URL], into context: ModelContext, scratch: URL = FileManager.default.temporaryDirectory) throws -> ImportSummary {
         let expanded = try ZipImport.expand(urls, in: scratch)
         defer { expanded.cleanup() }
         let urls = expanded.urls
@@ -171,7 +171,7 @@ enum InventoryStore {
         }
     }
 
-    static func importExtras(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) {
+    public static func importExtras(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) {
         let existing = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         let byPosition = Dictionary(uniqueKeysWithValues: existing.map { ($0.position, $0) })
         for row in rows {
@@ -187,7 +187,7 @@ enum InventoryStore {
         }
     }
 
-    static func importItems(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) {
+    public static func importItems(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) {
         let existing = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         var byPosition = Dictionary(uniqueKeysWithValues: existing.map { ($0.position, $0) })
         for row in rows {
@@ -213,7 +213,7 @@ enum InventoryStore {
         }
     }
 
-    static func importRelations(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) {
+    public static func importRelations(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) {
         let existing = (try? context.fetch(FetchDescriptor<Relation>())) ?? []
         var keys = Set(existing.map { "\($0.positionA)|\($0.kindRaw)|\($0.positionB)" })
         for row in rows {
@@ -228,7 +228,7 @@ enum InventoryStore {
         }
     }
 
-    static func export(to folder: URL, items: [Item], relations: [Relation], projects: [Project] = [], projectLines: [ProjectLine] = [],
+    public static func export(to folder: URL, items: [Item], relations: [Relation], projects: [Project] = [], projectLines: [ProjectLine] = [],
                        includeImages: Bool) throws -> Int {
         let sortedItems = items.sorted { $0.position < $1.position }
         let extraColumns = Item.extraColumns(of: sortedItems)

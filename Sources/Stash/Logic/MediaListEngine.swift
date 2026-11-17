@@ -81,7 +81,7 @@ public enum MediaListEngine {
         return found
     }
 
-    static func pathOrder(_ left: String, _ right: String) -> Bool {
+    public static func pathOrder(_ left: String, _ right: String) -> Bool {
         let a = left.split(separator: Character(separator))
         let b = right.split(separator: Character(separator))
         for (x, y) in zip(a, b) where x != y {
@@ -90,12 +90,12 @@ public enum MediaListEngine {
         return a.count < b.count
     }
 
-    static func byName(_ left: MediaFile, _ right: MediaFile) -> Bool {
+    public static func byName(_ left: MediaFile, _ right: MediaFile) -> Bool {
         let order = left.name.localizedStandardCompare(right.name)
         return order == .orderedSame ? left.id < right.id : order == .orderedAscending
     }
 
-    static func newer(_ a: Date?, _ b: Date?, _ left: MediaFile, _ right: MediaFile) -> Bool {
+    public static func newer(_ a: Date?, _ b: Date?, _ left: MediaFile, _ right: MediaFile) -> Bool {
         switch (a, b) {
         case let (a?, b?): a == b ? byName(left, right) : a > b
         case (.some, nil): true

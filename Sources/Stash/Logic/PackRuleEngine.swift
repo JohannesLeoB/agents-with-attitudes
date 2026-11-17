@@ -1,7 +1,7 @@
 import Foundation
 
-enum PackRuleEngine {
-    static func holds(_ rule: PackRule, for item: Item, image column: String? = nil) -> Bool {
+public enum PackRuleEngine {
+    public static func holds(_ rule: PackRule, for item: Item, image column: String? = nil) -> Bool {
         let read = { (term: PackTerm) in text(term, item: item, image: column) }
         switch rule {
         case .and(let left, let right):
@@ -21,7 +21,7 @@ enum PackRuleEngine {
         }
     }
 
-    static func compare(_ left: String, _ comparison: PackComparison, _ right: String, numeric: Bool) -> Bool {
+    public static func compare(_ left: String, _ comparison: PackComparison, _ right: String, numeric: Bool) -> Bool {
         switch comparison {
         case .equal, .unequal:
             let same: Bool
@@ -43,11 +43,11 @@ enum PackRuleEngine {
         }
     }
 
-    static func number(_ text: String) -> Double? {
+    public static func number(_ text: String) -> Double? {
         NumberText.leading(text)?.value
     }
 
-    static func text(_ term: PackTerm, item: Item, image column: String?) -> String {
+    public static func text(_ term: PackTerm, item: Item, image column: String?) -> String {
         switch term {
         case .text(let text): text.trimmingCharacters(in: .whitespacesAndNewlines)
         case .number(let value): NumberText.format(value)
@@ -55,7 +55,7 @@ enum PackRuleEngine {
         }
     }
 
-    static func value(_ name: String, of item: Item, image column: String?) -> String {
+    public static func value(_ name: String, of item: Item, image column: String?) -> String {
         switch name.lowercased() {
         case "titel": return item.name
         case "menge": return String(item.quantity)
@@ -94,7 +94,7 @@ enum PackRuleEngine {
         }
     }
 
-    static func extra(_ name: String, of item: Item) -> String? {
+    public static func extra(_ name: String, of item: Item) -> String? {
         let fields = item.extraFields
         if let exact = fields[name] { return exact }
         let wanted = name.lowercased()
@@ -103,7 +103,7 @@ enum PackRuleEngine {
 }
 
 extension PackTerm {
-    var isNumber: Bool {
+    public var isNumber: Bool {
         if case .number = self { return true }
         return false
     }

@@ -2,8 +2,8 @@ import Foundation
 import SwiftData
 
 @MainActor
-enum CustomOrderEngine {
-    static func arrange(_ visible: [Int], all items: [Item], seenAs basis: SortOption, context: ModelContext) -> (() -> Void)? {
+public enum CustomOrderEngine {
+    public static func arrange(_ visible: [Int], all items: [Item], seenAs basis: SortOption, context: ModelContext) -> (() -> Void)? {
         let full = items.sorted { basis.areInIncreasingOrder($0, $1) }.map(\.position)
         let placed = DragModel.placing(visible, into: full)
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })

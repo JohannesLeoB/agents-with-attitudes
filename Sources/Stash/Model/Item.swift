@@ -2,50 +2,50 @@ import Foundation
 import SwiftData
 
 @Model
-final class Item {
-    @Attribute(.unique, originalName: "pos") var position: Int
-    var container: String
-    @Attribute(originalName: "hauptkategorie") var mainCategory: String
-    @Attribute(originalName: "unterkategorie") var subcategory: String
-    @Attribute(originalName: "bezeichnung") var name: String
-    @Attribute(originalName: "menge") var quantity: Int
-    @Attribute(originalName: "mengeGesichert") var quantityConfirmed: String
-    @Attribute(originalName: "bauformMasse") var dimensionsNote: String
-    @Attribute(originalName: "elektrischeParameter") var electricalParameters: String
-    @Attribute(originalName: "hersteller") var manufacturer: String
-    @Attribute(originalName: "typModell") var modelType: String
-    @Attribute(originalName: "herstellerArtikelnr") var manufacturerNumber: String
-    var ean: String
-    @Attribute(originalName: "einheit") var unit: String
-    @Attribute(originalName: "breiteMM") var widthMM: Double?
-    @Attribute(originalName: "hoeheMM") var heightMM: Double?
-    @Attribute(originalName: "tiefeMM") var depthMM: Double?
-    @Attribute(originalName: "laengeMM") var lengthMM: Double?
+public final class Item {
+    @Attribute(.unique, originalName: "pos") public var position: Int
+    public var container: String
+    @Attribute(originalName: "hauptkategorie") public var mainCategory: String
+    @Attribute(originalName: "unterkategorie") public var subcategory: String
+    @Attribute(originalName: "bezeichnung") public var name: String
+    @Attribute(originalName: "menge") public var quantity: Int
+    @Attribute(originalName: "mengeGesichert") public var quantityConfirmed: String
+    @Attribute(originalName: "bauformMasse") public var dimensionsNote: String
+    @Attribute(originalName: "elektrischeParameter") public var electricalParameters: String
+    @Attribute(originalName: "hersteller") public var manufacturer: String
+    @Attribute(originalName: "typModell") public var modelType: String
+    @Attribute(originalName: "herstellerArtikelnr") public var manufacturerNumber: String
+    public var ean: String
+    @Attribute(originalName: "einheit") public var unit: String
+    @Attribute(originalName: "breiteMM") public var widthMM: Double?
+    @Attribute(originalName: "hoeheMM") public var heightMM: Double?
+    @Attribute(originalName: "tiefeMM") public var depthMM: Double?
+    @Attribute(originalName: "laengeMM") public var lengthMM: Double?
 
-    @Attribute(originalName: "spannungV") var voltageV: Double?
-    @Attribute(originalName: "stromA") var currentA: Double?
-    @Attribute(originalName: "rastermassMM") var pitchMM: Double?
-    var tags: String
-    @Attribute(originalName: "produktlink") var productLink: String
-    @Attribute(originalName: "datenblattLink") var datasheetLink: String
-    @Attribute(originalName: "zustand") var condition: String
-    @Attribute(originalName: "konfidenz") var confidence: String
-    @Attribute(originalName: "quelleFoto") var photoSource: String
-    var sfSymbol: String
-    @Attribute(originalName: "referenzlink") var referenceLink: String
-    @Attribute(originalName: "bilddatei") var imageFile: String
+    @Attribute(originalName: "spannungV") public var voltageV: Double?
+    @Attribute(originalName: "stromA") public var currentA: Double?
+    @Attribute(originalName: "rastermassMM") public var pitchMM: Double?
+    public var tags: String
+    @Attribute(originalName: "produktlink") public var productLink: String
+    @Attribute(originalName: "datenblattLink") public var datasheetLink: String
+    @Attribute(originalName: "zustand") public var condition: String
+    @Attribute(originalName: "konfidenz") public var confidence: String
+    @Attribute(originalName: "quelleFoto") public var photoSource: String
+    public var sfSymbol: String
+    @Attribute(originalName: "referenzlink") public var referenceLink: String
+    @Attribute(originalName: "bilddatei") public var imageFile: String
 
-    @Attribute(originalName: "minMenge") var minQuantity: Int = 0
-    var statusRaw: String = ItemStatus.active.rawValue
+    @Attribute(originalName: "minMenge") public var minQuantity: Int = 0
+    public var statusRaw: String = ItemStatus.active.rawValue
 
-    @Attribute(originalName: "weitereBilder") var extraImages: String = ""
-    var targetQuantity: Int = 0
-    var extraFieldsJSON: String = ""
-    var customRank: Int = 0
-    var sourceKey: String = ""
-    var originJSON: String = ""
+    @Attribute(originalName: "weitereBilder") public var extraImages: String = ""
+    public var targetQuantity: Int = 0
+    public var extraFieldsJSON: String = ""
+    public var customRank: Int = 0
+    public var sourceKey: String = ""
+    public var originJSON: String = ""
 
-    init(position: Int) {
+    public init(position: Int) {
         self.position = position
         container = ""
         mainCategory = MainCategory.electrical.rawValue
@@ -73,7 +73,7 @@ final class Item {
 }
 
 extension Item {
-    func clearDefaults() {
+    public func clearDefaults() {
         mainCategory = ""
         quantity = 0
         quantityConfirmed = ""
@@ -86,38 +86,38 @@ extension Item {
 }
 
 extension Item {
-    var category: MainCategory? { MainCategory(rawValue: mainCategory) }
+    public var category: MainCategory? { MainCategory(rawValue: mainCategory) }
 
-    var isQuantityConfirmed: Bool { quantityConfirmed.hasPrefix("Ja") }
+    public var isQuantityConfirmed: Bool { quantityConfirmed.hasPrefix("Ja") }
 
-    var quantityNote: String? {
+    public var quantityNote: String? {
         guard let open = quantityConfirmed.firstIndex(of: "("),
               let close = quantityConfirmed.lastIndex(of: ")"), open < close else { return nil }
         return String(quantityConfirmed[quantityConfirmed.index(after: open)..<close])
     }
 
-    var status: ItemStatus {
+    public var status: ItemStatus {
         get { ItemStatus(rawValue: statusRaw) ?? .active }
         set { statusRaw = newValue.rawValue }
     }
 
-    var sku: String { String(format: "IN-%03d", position) }
+    public var sku: String { String(format: "IN-%03d", position) }
 
-    var extraImageList: [String] {
+    public var extraImageList: [String] {
         extraImages.split(separator: "|").map(String.init).filter { !$0.isEmpty }
     }
 
-    var isBelowMinimum: Bool { minQuantity > 0 && quantity < minQuantity }
+    public var isBelowMinimum: Bool { minQuantity > 0 && quantity < minQuantity }
 
-    var tagList: [String] {
+    public var tagList: [String] {
         tags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
-    var quantityText: String { quantityText(locale: .current) }
+    public var quantityText: String { quantityText(locale: .current) }
 
-    func quantityText(locale: Locale) -> String { StashText.join(["\(StashText.grouped(quantity, locale: locale))", unit], separator: " ") }
+    public func quantityText(locale: Locale) -> String { StashText.join(["\(StashText.grouped(quantity, locale: locale))", unit], separator: " ") }
 
-    var searchHaystack: String {
+    public var searchHaystack: String {
         [String(position), name, container, mainCategory, subcategory, tags, manufacturer,
          modelType, manufacturerNumber, ean, dimensionsNote, electricalParameters]
             .joined(separator: " ")
@@ -125,7 +125,7 @@ extension Item {
 }
 
 extension Item {
-    static let columns: [String] = [
+    public static let columns: [String] = [
         "Pos", "Container", "Hauptkategorie", "Unterkategorie", "Artikelbezeichnung", "Menge",
         "Menge_gesichert", "Bauform_Masse", "Elektrische_Parameter", "Hersteller", "Typ_Modell",
         "Hersteller_Artikelnr", "EAN_Barcode", "Einheit", "Breite_mm", "Hoehe_mm", "Tiefe_mm",
@@ -134,12 +134,12 @@ extension Item {
         "Bilddatei"
     ]
 
-    static let numericColumns: Set<String> = [
+    public static let numericColumns: Set<String> = [
         "Pos", "Menge", "Breite_mm", "Hoehe_mm", "Tiefe_mm", "Laenge_mm",
         "Spannung_V", "Strom_A", "Rastermass_mm"
     ]
 
-    var exportValues: [String] {
+    public var exportValues: [String] {
         [
             String(position), container, mainCategory, subcategory, name, String(quantity),
             quantityConfirmed, dimensionsNote, electricalParameters, manufacturer, modelType,
@@ -150,7 +150,7 @@ extension Item {
         ]
     }
 
-    func update(from row: [String: String]) {
+    public func update(from row: [String: String]) {
         func has(_ key: String) -> Bool { row[key] != nil }
         func text(_ key: String) -> String { (row[key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
         func set(_ key: String, _ target: inout String) { if has(key) { target = text(key) } }
@@ -193,10 +193,10 @@ extension Item {
 }
 
 extension Item {
-    static let stockColumns = ["Status", "Mindestbestand", "Sollbestand"]
-    static let reservedColumns: Set<String> = Set(columns).union(stockColumns).union(["Weitere_Bilder"])
+    public static let stockColumns = ["Status", "Mindestbestand", "Sollbestand"]
+    public static let reservedColumns: Set<String> = Set(columns).union(stockColumns).union(["Weitere_Bilder"])
 
-    var extraFields: [String: String] {
+    public var extraFields: [String: String] {
         get {
             guard !extraFieldsJSON.isEmpty, let data = extraFieldsJSON.data(using: .utf8),
                   let object = try? JSONSerialization.jsonObject(with: data) as? [String: String] else { return [:] }
@@ -211,7 +211,7 @@ extension Item {
         }
     }
 
-    func absorbExtraColumns(from row: [String: String]) {
+    public func absorbExtraColumns(from row: [String: String]) {
         var fields = extraFields
         for (key, raw) in row where !key.isEmpty && !Self.reservedColumns.contains(key) {
             let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -220,13 +220,13 @@ extension Item {
         if fields != extraFields { extraFields = fields }
     }
 
-    static func extraColumns(of items: [Item]) -> [String] {
+    public static func extraColumns(of items: [Item]) -> [String] {
         Set(items.flatMap { $0.extraFields.keys }).sorted()
     }
 }
 
 extension Item {
-    func setQuantityConfirmed(_ confirmed: Bool) {
+    public func setQuantityConfirmed(_ confirmed: Bool) {
         let rest: String
         if let open = quantityConfirmed.firstIndex(of: "(") { rest = " " + quantityConfirmed[open...] } else { rest = "" }
         quantityConfirmed = (confirmed ? "Ja" : "Nein") + rest

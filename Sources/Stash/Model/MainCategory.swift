@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum MainCategory: String, CaseIterable, Identifiable {
+public enum MainCategory: String, CaseIterable, Identifiable {
     case electronics = "Elektronik"
     case electrical = "Elektrotechnik"
     case lighting = "Lichttechnik"
@@ -9,9 +9,9 @@ enum MainCategory: String, CaseIterable, Identifiable {
     case consumables = "Verbrauchsmaterial"
     case storage = "Aufbewahrung"
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var symbol: String {
+    public var symbol: String {
         switch self {
         case .electronics: "cpu"
         case .electrical: "bolt.horizontal"
@@ -23,5 +23,5 @@ enum MainCategory: String, CaseIterable, Identifiable {
         }
     }
 
-    static func symbol(for raw: String) -> String { MainCategory(rawValue: raw)?.symbol ?? "questionmark.folder" }
+    public static func symbol(for raw: String) -> String { MainCategory(rawValue: raw)?.symbol ?? "questionmark.folder" }
 }

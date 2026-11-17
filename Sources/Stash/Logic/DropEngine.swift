@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-enum DropTarget: Hashable {
+public enum DropTarget: Hashable {
     case category(String)
     case subcategory(String, String)
     case container(String)
@@ -9,16 +9,16 @@ enum DropTarget: Hashable {
     case project(UUID)
 }
 
-struct DropOutcome {
-    let changed: Int
-    let unchanged: Int
-    let message: String
-    let undo: (() -> Void)?
+public struct DropOutcome {
+    public let changed: Int
+    public let unchanged: Int
+    public let message: String
+    public let undo: (() -> Void)?
 }
 
 @MainActor
-enum DropEngine {
-    static func apply(positions: [Int], to target: DropTarget, items: [Item], baskets: [Basket], basketLines: [BasketLine],
+public enum DropEngine {
+    public static func apply(positions: [Int], to target: DropTarget, items: [Item], baskets: [Basket], basketLines: [BasketLine],
                       projects: [Project], projectLines: [ProjectLine], context: ModelContext) throws -> DropOutcome {
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         var seen = Set<Int>()

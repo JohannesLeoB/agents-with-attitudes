@@ -1,9 +1,9 @@
 import Foundation
 
-enum PackHandoutEngine {
-    static let separator = "---"
+public enum PackHandoutEngine {
+    public static let separator = "---"
 
-    static func compose(base: String, order: PackOrder, vehicle: String?) -> String {
+    public static func compose(base: String, order: PackOrder, vehicle: String?) -> String {
         var lines = fill(base, order: order).components(separatedBy: "\n")
         let block = header(order).components(separatedBy: "\n")
         if let rule = lines.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces) == separator }) {
@@ -18,13 +18,13 @@ enum PackHandoutEngine {
         return text
     }
 
-    static func header(_ order: PackOrder) -> String {
+    public static func header(_ order: PackOrder) -> String {
         let values = order.values.filter { !$0.value.isEmpty }.map { "- " + $0.key + ": " + $0.value }
         return (["## Auftragskennung (von alfa_os)", ""] + values + ["", "Trage diese Werte unverändert in kassette.json ein.", ""])
             .joined(separator: "\n")
     }
 
-    static func fill(_ base: String, order: PackOrder) -> String {
+    public static func fill(_ base: String, order: PackOrder) -> String {
         var text = base
         for (key, value) in order.values where !value.isEmpty {
             text = text.replacingOccurrences(of: "{{" + key + "}}", with: value)

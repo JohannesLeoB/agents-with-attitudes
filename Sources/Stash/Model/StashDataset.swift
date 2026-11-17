@@ -21,7 +21,7 @@ public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
         self.folder = folder
     }
 
-    enum CodingKeys: String, CodingKey {
+    public enum CodingKeys: String, CodingKey {
         case id, name, mark, store, link, packs, folder
     }
 
@@ -55,7 +55,7 @@ public struct StashDataset: Codable, Identifiable, Equatable, Sendable {
 
     public static let first = StashDataset(id: "main", name: "DIY Stash", mark: "DS", store: Core.AppIdentity.stashStore)
 
-    static func mark(of name: String) -> String {
+    public static func mark(of name: String) -> String {
         let letters = Initials.from(name)
         return letters.isEmpty ? "?" : letters
     }

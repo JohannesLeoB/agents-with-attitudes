@@ -9,8 +9,8 @@ public enum MediaEntry: Sendable {
 
 public struct MediaRoot: Sendable, Equatable {
     public let url: URL
-    let plain: String
-    let real: String
+    public let plain: String
+    public let real: String
 
     public init(_ url: URL) {
         self.url = url
@@ -18,7 +18,7 @@ public struct MediaRoot: Sendable, Equatable {
         real = Self.canonical(url.path) ?? url.resolvingSymlinksInPath().standardizedFileURL.path
     }
 
-    static func canonical(_ path: String) -> String? {
+    public static func canonical(_ path: String) -> String? {
         guard let resolved = realpath(path, nil) else { return nil }
         defer { free(resolved) }
         return String(cString: resolved)

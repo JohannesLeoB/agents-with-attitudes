@@ -2,12 +2,12 @@ import Foundation
 import SwiftData
 
 @MainActor
-enum SourceSyncStore {
-    static let who = "Abgleich"
+public enum SourceSyncStore {
+    public static let who = "Abgleich"
 
-    static func folder(for dataset: StashDataset, in root: URL) -> URL { StashSpace.sync(for: dataset, in: root) }
+    public static func folder(for dataset: StashDataset, in root: URL) -> URL { StashSpace.sync(for: dataset, in: root) }
 
-    static func stand(in folder: URL) -> SyncStand {
+    public static func stand(in folder: URL) -> SyncStand {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let data = try? Data(contentsOf: folder.appendingPathComponent("stand.json")),
@@ -15,19 +15,19 @@ enum SourceSyncStore {
         return stand
     }
 
-    static func save(_ stand: SyncStand, in folder: URL) {
+    public static func save(_ stand: SyncStand, in folder: URL) {
         guard let data = try? encoder().encode(stand) else { return }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? data.write(to: folder.appendingPathComponent("stand.json"), options: .atomic)
     }
 
-    static func snapshots(in folder: URL) -> [URL] {
+    public static func snapshots(in folder: URL) -> [URL] {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         return files.filter { $0.pathExtension == "json" && $0.lastPathComponent != "stand.json" && !$0.lastPathComponent.contains("-zurueck") }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
-    static func apply(_ plan: SyncPlan, choices: SyncChoices, link: DatasetLink, images: URL, attachments: URL,
+    public static func apply(_ plan: SyncPlan, choices: SyncChoices, link: DatasetLink, images: URL, attachments: URL,
                       folder: URL, files: [String: URL], context: ModelContext, at: Date = Date()) -> SyncReceipt? {
         let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
@@ -119,7 +119,7 @@ enum SourceSyncStore {
         return SyncReceipt(file: file, summary: snapshot.summary, at: at)
     }
 
-    static func undo(_ file: URL, context: ModelContext) -> SyncUndo? {
+    public static func undo(_ file: URL, context: ModelContext) -> SyncUndo? {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let data = try? Data(contentsOf: file), let snapshot = try? decoder.decode(SyncSnapshot.self, from: data) else { return nil }
@@ -176,8 +176,8 @@ enum SourceSyncStore {
     }
 
     private struct Mark: Hashable {
-        let pos: Int
-        let file: String
+        public let pos: Int
+        public let file: String
     }
 
     private static func attachmentRows(_ context: ModelContext) -> [Attachment] {

@@ -3,17 +3,17 @@ import CoreVideo
 import Foundation
 import Vision
 
-struct ScannedCode: Equatable {
-    let payload: String
-    let symbology: String
+public struct ScannedCode: Equatable, Sendable {
+    public let payload: String
+    public let symbology: String
 }
 
-enum BarcodeScan {
-    static func decode(_ image: CGImage) throws -> [ScannedCode] {
+public enum BarcodeScan {
+    public static func decode(_ image: CGImage) throws -> [ScannedCode] {
         try run(VNImageRequestHandler(cgImage: image, options: [:]))
     }
 
-    static func decode(_ buffer: CVPixelBuffer) throws -> [ScannedCode] {
+    public static func decode(_ buffer: CVPixelBuffer) throws -> [ScannedCode] {
         try run(VNImageRequestHandler(cvPixelBuffer: buffer, options: [:]))
     }
 
@@ -27,14 +27,14 @@ enum BarcodeScan {
     }
 }
 
-enum ScanMatch: Equatable {
+public enum ScanMatch: Equatable {
     case item(Int)
     case ambiguous([Int])
     case unknown
 }
 
-enum ScanResolver {
-    static func resolve(_ payload: String, items: [Item]) -> ScanMatch {
+public enum ScanResolver {
+    public static func resolve(_ payload: String, items: [Item]) -> ScanMatch {
         let code = payload.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !code.isEmpty else { return .unknown }
 
@@ -60,25 +60,25 @@ enum ScanResolver {
         }
     }
 
-    enum Field: Equatable {
+    public enum Field: Equatable {
         case ean
         case manufacturerNumber
     }
 
-    static func field(for code: String) -> Field {
+    public static func field(for code: String) -> Field {
         let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
         let isNumeric = !trimmed.isEmpty && trimmed.allSatisfy(\.isNumber)
         return isNumeric && [8, 12, 13, 14].contains(trimmed.count) ? .ean : .manufacturerNumber
     }
 
-    static func searchURL(for code: String) -> URL? {
+    public static func searchURL(for code: String) -> URL? {
         let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, var components = URLComponents(string: "https://www.google.com/search") else { return nil }
         components.queryItems = [URLQueryItem(name: "q", value: trimmed)]
         return components.url
     }
 
-    static func skuPosition(_ code: String) -> Int? {
+    public static func skuPosition(_ code: String) -> Int? {
         let upper = code.uppercased()
         guard upper.hasPrefix("IN-") else { return nil }
         let number = upper.dropFirst(3)
@@ -86,7 +86,7 @@ enum ScanResolver {
         return Int(number)
     }
 
-    static func significantDigits(_ text: String) -> String? {
+    public static func significantDigits(_ text: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed.allSatisfy(\.isNumber) else { return nil }
         let stripped = trimmed.drop { $0 == "0" }

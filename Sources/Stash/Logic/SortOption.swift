@@ -1,10 +1,10 @@
 import Foundation
 
-enum SortOption: String, CaseIterable, Identifiable {
+public enum SortOption: String, CaseIterable, Identifiable {
     case position, name, container, quantity, custom
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var title: String {
+    public var title: String {
         switch self {
         case .position: "Position"
         case .name: "Name"
@@ -14,7 +14,7 @@ enum SortOption: String, CaseIterable, Identifiable {
         }
     }
 
-    func areInIncreasingOrder(_ a: Item, _ b: Item) -> Bool {
+    public func areInIncreasingOrder(_ a: Item, _ b: Item) -> Bool {
         switch self {
         case .position: return a.position < b.position
         case .name: return a.name.localizedStandardCompare(b.name) == .orderedAscending

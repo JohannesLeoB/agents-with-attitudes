@@ -35,7 +35,7 @@ public struct RecognizedItem: Sendable, Equatable {
 public typealias ItemRecognizer = @Sendable (_ image: URL, _ code: String?, _ categories: [String]) async throws -> RecognizedItem
 
 extension Item {
-    func apply(_ guess: RecognizedItem, code: String?) {
+    public func apply(_ guess: RecognizedItem, code: String?) {
         if let value = guess.name { name = value }
         if let value = guess.manufacturer { manufacturer = value }
         if let value = guess.modelType { modelType = value }

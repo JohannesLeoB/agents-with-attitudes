@@ -7,7 +7,7 @@ public struct FolderEvent: Sendable, Equatable {
 }
 
 public final class FolderEventStream: @unchecked Sendable {
-    static let latency: CFTimeInterval = 0.4
+    public static let latency: CFTimeInterval = 0.4
 
     private let path: String
     private let queue = DispatchQueue(label: "alfa.stash.folder.events", qos: .utility)

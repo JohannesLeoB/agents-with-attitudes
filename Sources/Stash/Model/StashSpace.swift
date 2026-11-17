@@ -37,17 +37,17 @@ public struct StashSpace: Sendable, Equatable {
 
     public var diagnostics: URL { Self.diagnostics(in: root) }
 
-    static func folders(for dataset: StashDataset, in root: URL) -> (images: URL, attachments: URL, profile: URL) {
+    public static func folders(for dataset: StashDataset, in root: URL) -> (images: URL, attachments: URL, profile: URL) {
         (root.appendingPathComponent(dataset.images, isDirectory: true),
          root.appendingPathComponent(dataset.attachments, isDirectory: true),
          root.appendingPathComponent("Profile", isDirectory: true).appendingPathComponent(dataset.id + ".json"))
     }
 
-    static func sync(for dataset: StashDataset, in root: URL) -> URL {
+    public static func sync(for dataset: StashDataset, in root: URL) -> URL {
         root.appendingPathComponent("Abgleich", isDirectory: true).appendingPathComponent(dataset.id, isDirectory: true)
     }
 
-    static func diagnostics(in root: URL) -> URL {
+    public static func diagnostics(in root: URL) -> URL {
         root.appendingPathComponent("Diagnostics", isDirectory: true).appendingPathComponent("journal.jsonl")
     }
 }
