@@ -24,11 +24,11 @@ enum AssistantDrop {
         if let string = board.string(forType: .string) {
             return link(string).map { [.link($0)] }
         }
-        if let html = board.string(forType: .html) {
-            return [.data(Attachment(filename: name("shell.assistantAttachment.pasted", .html), mimeType: "text/html", data: Data(html.utf8)))]
-        }
         if let image = NSImage(pasteboard: board), let tiff = image.tiffRepresentation {
             return [.data(picture(tiff))]
+        }
+        if let html = board.string(forType: .html) {
+            return [.data(Attachment(filename: name("shell.assistantAttachment.pasted", .html), mimeType: "text/html", data: Data(html.utf8)))]
         }
         return nil
     }
@@ -40,14 +40,14 @@ enum AssistantDrop {
         }
         if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
             _ = provider.loadObject(ofClass: URL.self) { url, _ in deliver(url.map(ChatState.Drop.file)) }
+        } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
+            _ = provider.loadDataRepresentation(for: .image) { data, _ in deliver(data.map { .data(picture($0)) }) }
         } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
             _ = provider.loadObject(ofClass: URL.self) { url, _ in deliver(url.map(ChatState.Drop.link)) }
         } else if provider.hasItemConformingToTypeIdentifier(UTType.html.identifier) {
             _ = provider.loadDataRepresentation(for: .html) { data, _ in
                 deliver(data.map { .data(Attachment(filename: name("shell.assistantAttachment.pasted", .html), mimeType: "text/html", data: $0)) })
             }
-        } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-            _ = provider.loadDataRepresentation(for: .image) { data, _ in deliver(data.map { .data(picture($0)) }) }
         } else if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
             _ = provider.loadObject(ofClass: String.self) { text, _ in deliver(text.flatMap(link).map(ChatState.Drop.link)) }
         }
