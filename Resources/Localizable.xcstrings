@@ -20886,6 +20886,38 @@
         }
       }
     },
+    "projects.folder.reset.hold" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten zum Zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to reset"
+          }
+        }
+      }
+    },
+    "projects.folder.reset.question" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordnerbaum und Anschlüsse leeren?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the folder tree and assignments?"
+          }
+        }
+      }
+    },
     "projects.folder.role.missing" : {
       "localizations" : {
         "de" : {

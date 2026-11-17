@@ -84,7 +84,15 @@ struct FolderConnectorCard: View {
             }
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 Spacer(minLength: 0)
-                TextButton(label: appearance.text("projects.folder.reset"), kind: .signal) { done(folders.reset()) }
+                ConfirmPill(
+                    label: appearance.text("projects.folder.reset"),
+                    question: appearance.text("projects.folder.reset.question"),
+                    yes: appearance.text("projects.folder.reset"),
+                    no: appearance.text("confirm.no"),
+                    holdHint: appearance.text("projects.folder.reset.hold"),
+                    showsProgress: false,
+                    onYes: { done(folders.reset()) }
+                )
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
             .padding(.vertical, CGFloat(Tokens.Spacing.step12))

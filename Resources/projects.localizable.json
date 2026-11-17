@@ -720,6 +720,14 @@
   "projects.folder.reset": {
    "de": "Auf Standard zurücksetzen",
    "en": "Reset to default"
+  },
+  "projects.folder.reset.question": {
+   "de": "Ordnerbaum und Anschlüsse leeren?",
+   "en": "Clear the folder tree and assignments?"
+  },
+  "projects.folder.reset.hold": {
+   "de": "Halten zum Zurücksetzen",
+   "en": "Hold to reset"
   }
  }
 }
