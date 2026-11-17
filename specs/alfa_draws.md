@@ -8,11 +8,12 @@ Aus einem Raum wird ein Entwurf und aus dem Entwurf alles, was andere brauchen: 
 
 ## Was dazugehört
 
-- **Aufmaß:** Foto oder Plan, darauf Maße, Symbole und Ebenen. Ergebnis ist ein Aufmaß-Plan mit Plankopf.
-- **Konfigurator:** je Projekt Varianten, Zonen, Segmente und Material, Ansicht und 3D. Dazu eine Preisspanne aus Katalog und Preiswissen.
+Fünf Editoren, zusammengefasst nach dem, was sich ähnelt:
+- **Zeichnen:** Aufmaß und Skizze in einem. Foto oder Plan als Unterlage, darauf Maße, Symbole, Linien und Ebenen. Ergebnis ist ein Aufmaß-Plan mit Plankopf.
+- **Konfigurator:** je Projekt Fassungen, Zonen, Segmente und Material, Ansicht und 3D. Dazu eine Preisspanne aus Katalog und Preiswissen.
+- **Plan:** Blatt mit Plankopf; der Planvergleich ist ein Modus davon, zwei Fassungen übereinander.
 - **Moodboard:** Seiten mit Bildern aus dem Katalog oder aus Dateien, beschriftet aus den Katalogdaten.
-- **Plan und Atelier** sowie weitere Editoren, dazu der Planvergleich.
-- **Rendering:** Der Konfigurator liefert Szene und verbindliche Geometrie als Auftrag an eine Bild-KI; das Bild hält die Geometrie.
+- **Rendern:** Der Konfigurator liefert Szene und verbindliche Geometrie als Auftrag an eine Bild-KI; das Bild hält die Geometrie.
 
 ## Dokumente
 
