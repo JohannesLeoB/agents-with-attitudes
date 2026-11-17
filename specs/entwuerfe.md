@@ -39,7 +39,7 @@ Welcher Entwurf für welchen Bereich gilt, und was noch keinen hat. Bauteile ohn
 - **Älter:** Werkstatt · Vollbild-Konzepte (16.10., 11 Vollbilder: Aufmaß, Plan, Moodboard, Konfigurator, Vorlagen), DATAN-Altmaterial (Projekte, Projektakte).
 
 ## alfa_draws
-- **Aktuell:** [alfa_draws · Bereich](https://claude.ai/artifact/UiMqrpA8yr6tcENkM1j9m5), 17.11., ist noch leer und hat nur Tokens und Schrift. [ALFA Creative Entwurf](https://claude.ai/artifact/JejiuJT6M6Sf6rVuCvkWqL), 07.11., zeigt Konfigurator und Wissensbasis. Dass er zu alfa_draws gehört, ist nur geschätzt.
+- **Aktuell:** [alfa_draws · Bereich](https://claude.ai/artifact/UiMqrpA8yr6tcENkM1j9m5), 17.11., ein Artboard 1:1 (1440×900): drei Bahnen, sieben Editoren (Aufmaß, Skizze, Konfigurator, Moodboard, Plan, Planvergleich, Rendern), Fassungen als Stapel, Ebenen und Inspektor mit Sicherheitspunkt, Stufe Vorplanung/Vorabzug/Final, Preisband. Zusammenfassung im Eingang von alfa_earth unter `draws/`. [ALFA Creative Entwurf](https://claude.ai/artifact/JejiuJT6M6Sf6rVuCvkWqL), 07.11., zeigt Konfigurator und Wissensbasis. Dass er zu alfa_draws gehört, ist nur geschätzt.
 - **Älter:** CHEF 2810 Etappe II (Draws, Atelier, Konfigurator), Druckbogen Draws.
 
 ## alfa_stash
@@ -65,7 +65,6 @@ Hier liegen eigene Werkzeuge und Material ohne alfa_os-Ansicht:
 Zu Möbeln oder Leuchten gibt es kein Artifact.
 
 ## Ansichten ohne aktuelles Artifact
-- **alfa_draws**: keine gezeichnete Ansicht. Der Bereichs-Canvas ist leer, der Creative-Entwurf nur zugeordnet.
 - **Heute-Board und Widgets**: nur DATAN-Altmaterial und eine Notiz (Kantinen-Widget).
 - **Globale Suche**: nur DATAN-Altmaterial.
 - **Kontakte, Kalender, Galerie, Aufgaben, Files und Folder, Datenbanken, Verwaltung, Team**: nur Blanks in den Vorlagenbögen.
