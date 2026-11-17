@@ -108,13 +108,14 @@ final class Assembly {
         let stash = try? StashShelf()
         self.stash = stash
         let packs = stash.map { StashPackAdapter(fallback: $0) }
+        let stock = stash.map { StashStockAdapter(fallback: $0) }
         let chatStore = ChatStore(database: database, userID: person.id)
         let shelf = ToolShelf(
             access: connections.access, setup: connections.setup, keychain: keychain, http: http, text: text,
             notes: NoteStore(database: database, userID: person.id), todos: TodoStore(database: database, userID: person.id),
             journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text), receipts: receipts,
             learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
-            personID: person.id, stock: stash.map { StashStockAdapter(fallback: $0) }, packs: packs,
+            personID: person.id, stock: stock, packs: packs,
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
             anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
@@ -137,7 +138,7 @@ final class Assembly {
             memory: MemoryStore(database: database, userID: person.id), log: IntegrationLogStore(database: database))
         self.conversationEngine = conversationEngine
         conversation = ChatState(chat: chatStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
-                                 usage: UsageState(store: usageStore), stock: stash.map { StashStockAdapter(fallback: $0) },
+                                 usage: UsageState(store: usageStore), stock: stock,
                                  models: ModelChoiceState(port: models, keys: claudeKeys), packs: packs)
         refreshContacts()
     }

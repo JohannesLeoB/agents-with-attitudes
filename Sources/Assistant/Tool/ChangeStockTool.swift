@@ -26,12 +26,14 @@ public struct ChangeStockTool: ToolPort {
         let target = input.text("ziel")
         let fields = Self.fields(in: input.text("felder"))
         if kind != .create, position == nil { return .failure("assistant.stock.item.noPosition") }
+        let place = await stock.place()
         var name = ""
         if let position, kind != .create {
             guard let detail = await stock.detail(position: position) else {
                 return ToolResult(.make("assistant.stock.item.notFound", String(position)), isError: true)
             }
             name = detail.name
+            guard await stock.place() == place else { return .failure("assistant.stock.change.moved") }
         }
         switch kind {
         case .book where amount == nil || amount == 0, .setStock where amount == nil:
@@ -44,7 +46,8 @@ public struct ChangeStockTool: ToolPort {
             break
         }
         let change = StockChange(kind: kind, position: position, amount: amount, target: target, fields: fields,
-                                 title: Self.title(kind: kind, position: position, name: name, amount: amount, target: target, fields: fields))
+                                 title: Self.title(kind: kind, position: position, name: name, amount: amount, target: target, fields: fields),
+                                 place: place)
         return ToolResult(.make("assistant.stock.change.waiting", change.title), cards: [.stockChange(change)])
     }
 
