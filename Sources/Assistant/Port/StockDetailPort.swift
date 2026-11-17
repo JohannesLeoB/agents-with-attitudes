@@ -63,6 +63,11 @@ public struct StockLink: Sendable, Equatable {
 public protocol StockDetailPort: Sendable {
     func detail(position: Int) async -> StockDetail?
     func links(of position: Int, kind: String?, limit: Int) async -> [StockLink]
+    func place() async -> String?
+}
+
+public extension StockDetailPort {
+    func place() async -> String? { nil }
 }
 
 public protocol StockViewPort: Sendable {

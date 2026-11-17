@@ -1,5 +1,7 @@
+import AppKit
 import Assistant
 import Chrome
+import Core
 import Design
 import Shell
 import SwiftUI
@@ -298,6 +300,8 @@ struct AssistantMessage: View {
             AssistantAttachment(name: name)
         case .stockChange(let change):
             StockChangeCard(change: change, decide: decide)
+        case .handout(let handout):
+            HandoutCard(handout: handout)
         case .unreadable:
             appearance.text("shell.assistantCard.unreadable")
                 .foregroundStyle(appearance.color(\.onInverseTertiary))
@@ -459,5 +463,47 @@ struct StockChangeCard: View {
         case .cancelled: appearance.string("shell.assistantCard.cancelled")
         case .failed: appearance.format("shell.assistantCard.failed", change.outcome ?? "")
         }
+    }
+}
+
+struct HandoutCard: View {
+    @Environment(\.appearance) private var appearance
+    let handout: Handout
+    @State private var note: Note?
+
+    private enum Note {
+        case copied
+        case saved(HandoutSave)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
+            AssistantCard(kindKey: "shell.assistantCard.kind.handout",
+                          title: appearance.format("shell.assistantCard.handoutTitle", handout.title, handout.order), line: line)
+            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                TextButton(label: appearance.text("shell.assistantCard.handoutCopy"), kind: .inverse, action: copy)
+                TextButton(label: appearance.text("shell.assistantCard.handoutSave"), kind: .quiet, action: save)
+            }
+        }
+    }
+
+    private var line: String? {
+        switch note {
+        case .copied: appearance.string("shell.assistantCard.handoutCopied")
+        case .saved(.saved(let name)): appearance.format("shell.assistantCard.handoutSaved", name)
+        case .saved(.kept(let name)): appearance.format("shell.assistantCard.handoutKept", name)
+        case .saved(.failed): appearance.string("shell.assistantCard.handoutUnsaved")
+        case nil: handout.target.isEmpty ? nil : appearance.format("shell.assistantCard.handoutTarget", handout.target)
+        }
+    }
+
+    private func copy() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(handout.text, forType: .string)
+        note = .copied
+    }
+
+    private func save() {
+        note = .saved(HandoutStore(folder: EarthFolderStore.room(HandoutStore.room)).save(handout))
     }
 }

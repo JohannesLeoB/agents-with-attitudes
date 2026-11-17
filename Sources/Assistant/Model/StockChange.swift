@@ -25,9 +25,10 @@ public struct StockChange: Codable, Sendable, Equatable, Identifiable {
     public var title: String
     public var state: State
     public var outcome: String?
+    public var place: String?
 
     public init(id: UUID = UUID(), kind: Kind, position: Int?, amount: Int?, target: String, fields: [String: String],
-                title: String, state: State = .pending, outcome: String? = nil) {
+                title: String, state: State = .pending, outcome: String? = nil, place: String? = nil) {
         self.id = id
         self.kind = kind
         self.position = position
@@ -37,6 +38,12 @@ public struct StockChange: Codable, Sendable, Equatable, Identifiable {
         self.title = title
         self.state = state
         self.outcome = outcome
+        self.place = place
+    }
+
+    public func fits(_ current: String, lastRead: String?) -> Bool {
+        if let place { return place == current }
+        return lastRead.map { $0 == current } ?? true
     }
 }
 

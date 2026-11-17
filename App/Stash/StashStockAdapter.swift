@@ -3,17 +3,25 @@ import Assistant
 import Stash
 
 final class StashStockAdapter: StashStockPort, @unchecked Sendable {
-    let shelf: StashShelf
+    let fallback: StashShelf
 
-    init(shelf: StashShelf) {
-        self.shelf = shelf
+    init(fallback: StashShelf) {
+        self.fallback = fallback
     }
 
     @MainActor private var readFrom: String?
 
+    @MainActor private var shelf: StashShelf { StashShelf.active ?? fallback }
+
+    @MainActor private var here: String { shelf.space.id + "/" + shelf.dataset.id }
+
     @MainActor private var host: StashHost {
-        readFrom = shelf.dataset.id
+        readFrom = here
         return shelf.current
+    }
+
+    func place() async -> String? {
+        await MainActor.run { here }
     }
 
     func search(_ query: String, limit: Int) async -> [StockLine] {
@@ -24,8 +32,8 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
         guard let request = Self.request(change) else { return .failed("Pos fehlt") }
         return await MainActor.run {
             let name = shelf.dataset.name
-            if let readFrom, readFrom != shelf.dataset.id {
-                self.readFrom = shelf.dataset.id
+            guard change.fits(here, lastRead: readFrom) else {
+                readFrom = here
                 return .failed("Der Datensatz wurde gewechselt, jetzt: \(name). Bitte dort erst nachsehen.")
             }
             switch host.perform(request) {

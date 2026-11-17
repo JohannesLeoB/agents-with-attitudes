@@ -89,6 +89,42 @@
    "de": "Nicht ausgeführt · {1}",
    "en": "Not carried out · {1}"
   },
+  "shell.assistantCard.kind.handout": {
+   "de": "Pack",
+   "en": "Pack"
+  },
+  "shell.assistantCard.handoutTitle": {
+   "de": "Anleitung für fremde KI · {1} · Auftrag {2}",
+   "en": "Instruction for another AI · {1} · Order {2}"
+  },
+  "shell.assistantCard.handoutTarget": {
+   "de": "Für den Datensatz „{1}“",
+   "en": "For the dataset “{1}”"
+  },
+  "shell.assistantCard.handoutCopy": {
+   "de": "Kopieren",
+   "en": "Copy"
+  },
+  "shell.assistantCard.handoutSave": {
+   "de": "In Ausgang sichern",
+   "en": "Save to Ausgang"
+  },
+  "shell.assistantCard.handoutCopied": {
+   "de": "Ganzer Text kopiert",
+   "en": "Whole text copied"
+  },
+  "shell.assistantCard.handoutSaved": {
+   "de": "Gesichert in Ausgang: {1}",
+   "en": "Saved in Ausgang: {1}"
+  },
+  "shell.assistantCard.handoutKept": {
+   "de": "Liegt schon in Ausgang: {1}",
+   "en": "Already in Ausgang: {1}"
+  },
+  "shell.assistantCard.handoutUnsaved": {
+   "de": "Nicht gesichert, der Ordner Ausgang ist nicht erreichbar",
+   "en": "Not saved, the Ausgang folder can’t be reached"
+  },
   "shell.assistantInput.field": {
    "de": "Frage stellen …",
    "en": "Ask a question …"

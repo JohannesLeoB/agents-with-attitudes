@@ -27,3 +27,9 @@ public enum HandoutOutcome: Sendable, Equatable {
     case unknownVehicle(String, vehicles: [String])
     case unrecorded(String)
 }
+
+public enum HandoutSave: Sendable, Equatable {
+    case saved(String)
+    case kept(String)
+    case failed
+}

@@ -1461,6 +1461,10 @@
    "de": "Für diese Aktion fehlen Felder (anlegen braucht mindestens name=…).",
    "en": "This action needs fields (anlegen needs at least name=…)."
   },
+  "assistant.stock.change.moved": {
+   "de": "Während des Nachsehens wurde der Datensatz gewechselt. Bitte im jetzt offenen Datensatz noch einmal nachsehen.",
+   "en": "The dataset changed while looking it up. Please look again in the dataset that is open now."
+  },
   "assistant.stock.file.failed": {
    "de": "Die Datei konnte nicht gespeichert werden.",
    "en": "The file could not be saved."
