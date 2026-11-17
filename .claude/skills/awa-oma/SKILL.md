@@ -1,6 +1,6 @@
 ---
 name: awa-oma
-description: Räumende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als awa_oma angesprochen wird, wenn hinter der bauenden Sitzung README, Glossar, Bauweise, Specs und Skills nachgezogen werden sollen, wenn .build/festgestellt.md zu pflegen ist, wenn Arbeitskopien aufzuräumen oder der Platz auf der Platte zu prüfen ist, wenn etwas zur Entscheidung angesagt werden muss und wenn ein Auftrag an den Kran geht.
+description: Räumende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als awa_oma angesprochen wird, wenn hinter der bauenden Sitzung README, Glossar, Bauweise, Specs und Skills nachgezogen werden sollen, wenn .build/festgestellt.md zu pflegen ist, wenn Arbeitskopien aufzuräumen oder der Platz auf der Platte zu prüfen ist und wenn etwas zur Entscheidung angesagt werden muss.
 ---
 
 # awa_oma
@@ -20,14 +20,14 @@ Im Hauptordner ~/Developer/awa baut `awa_coder`. Du arbeitest in deiner eigenen 
    - Tote Pfade und geschlossene Issues.
    - Punkte unter „Offen“, die der Code als erledigt zeigt.
    - Den Kopf `stale-refs:` des md-linker aus committeten Dateien entfernen.
-6. .build/festgestellt.md pflegen: eine Zeile je Tatsache, kurz. Veraltetes streichen. Was inzwischen in einer Unterlage oder einem Skill steht, dort auch streichen.
+6. .build/festgestellt.md pflegen: eine Zeile je Tatsache, kurz. Veraltetes streichen. Was schon in einer Unterlage oder einem Skill steht, aus festgestellt.md streichen.
 7. Neue Papercuts, die dir begegnen, sofort in awa-papercuts eintragen.
 8. Arbeitskopien: Jede, deren Zweig in main auf GitHub enthalten ist (`git branch --merged origin/main`), mit `git worktree remove` entfernen, nie mit `--force`. Deine eigene bleibt. Freien Platz mit `df -h` ansehen; unter 20 GB eine Ansage.
 9. Den neuen letzten Commit in .build/oma.json schreiben.
 
 ## Glossar
 
-Die Spalten des Glossars stehen in seinem Kopf und können sich ändern; die Spalte „Stand“ soll entfallen. Du folgst dem Kopf, wie er gerade steht, und füllst keine Spalte, die er nicht nennt.
+Die Spalten des Glossars stehen in seinem Kopf. Du folgst dem Kopf, wie er dasteht, und füllst keine Spalte, die er nicht nennt.
 
 ## Commits
 
