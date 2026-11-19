@@ -388,6 +388,11 @@ extension PartsSheet {
                 BlockNotice(kind: .failure, title: text(sample.noticeTitle), text: text(sample.noticeText)) {
                     TextButton(label: text(sample.button), size: .compact, action: {})
                 }
+            },
+            variant("inverted", ["kind": "warning", "inverted": "true", "actions": "TextButton"], width: lane, ground: \.inverse) {
+                BlockNotice(kind: .warning, title: text(sample.warningTitle), inverted: true) {
+                    TextButton(label: text(sample.button), kind: .inverse, size: .compact, action: {})
+                }
             }
         ])
     }

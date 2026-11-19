@@ -74,7 +74,7 @@ struct SheetDetail: View {
             if card.bodyFailed {
                 Notice(kind: .failure, title: appearance.text("mail.failure.read"), text: nil, onSheet: true, placement: .sheet,
                        glyph: { Glyph(.alert) },
-                       actions: { TextButton(label: appearance.text("mail.list.failed.act"), kind: .sheet) { session.inbox.retryBody(card.id) } })
+                       actions: { TextButton(label: appearance.text("shell.action.retry"), kind: .sheet) { session.inbox.retryBody(card.id) } })
             }
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in

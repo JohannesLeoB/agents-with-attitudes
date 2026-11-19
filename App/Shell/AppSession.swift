@@ -255,15 +255,22 @@ extension AppSession {
 
     var assistantFiles: Bool { !assistantOff && settings.privacy.chatFiles }
 
-    var claudeFailed: Bool {
-        let claude = assembly.connections.setup.connectors.filter { $0.provider == ClaudeCredential.provider }
-        return claude.isEmpty || claude.contains { LinkState($0.state) == .failed }
+    private var assistantLinks: [LinkState] {
+        assembly.connections.setup.connectors.filter { $0.provider == ClaudeCredential.provider }.map { LinkState($0.state) }
+    }
+
+    var assistantFailed: Bool { assistantLinks.contains(.failed) }
+
+    var assistantNotConnected: Bool { assistantLinks.allSatisfy { $0 == .notConnected } }
+
+    var assistantConnectionKey: String? {
+        if assistantFailed { return "shell.assistantPanel.failed" }
+        if assistantNotConnected { return "shell.assistantPanel.notConnected" }
+        return nil
     }
 
     var assistantHintKey: String {
-        if claudeFailed { return "shell.assistantPanel.failed" }
-        if panes[desk.currentID] is InboxPane && stackEmpty { return "shell.assistantPanel.noMessage" }
-        return "shell.assistantPanel.idle"
+        panes[desk.currentID] is InboxPane && stackEmpty ? "shell.assistantPanel.noMessage" : "shell.assistantPanel.idle"
     }
 
     var assistantOffersSettings: Bool { !(panes[desk.currentID] is SettingsPane) }
@@ -419,7 +426,7 @@ extension AppSession {
         openSettingsCard(.section(.assistant))
     }
 
-    func openClaudeSettings() {
+    func openAssistantConnection() {
         guard let card = assembly.catalog.info(forProvider: ClaudeCredential.provider)?.id else {
             desk.select("settings")
             return

@@ -71,7 +71,7 @@ struct DraftEditor: View {
             if card.needsGrant {
                 Notice(kind: .warning, title: appearance.text("mail.draft.grant.title"), text: appearance.text("mail.draft.grant.text"),
                        placement: .lane, glyph: { Glyph(.alert) },
-                       actions: { TextButton(label: appearance.text("mail.draft.grant.act"), kind: .accent) { session.openMailCard(of: account) } })
+                       actions: { TextButton(label: appearance.text("shell.action.openSettings"), kind: .accent) { session.openMailCard(of: account) } })
             } else if card.tooLarge {
                 Notice(kind: .failure, title: appearance.text("mail.notice.tooLarge.title"), text: appearance.text("mail.notice.tooLarge.text"),
                        placement: .lane, glyph: { Glyph(.alert) },

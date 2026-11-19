@@ -742,8 +742,8 @@
    "en": "The connection was interrupted — please try again."
   },
   "assistant.failure.notConnected": {
-   "de": "Claude ist nicht verbunden — bitte in den Einstellungen einen API-Key hinterlegen.",
-   "en": "Claude is not connected — please store an API key in Settings."
+   "de": "Der Assistent ist nicht verbunden — bitte in den Einstellungen einen API-Key hinterlegen.",
+   "en": "The assistant is not connected — please add an API key in Settings."
   },
   "assistant.failure.overloaded": {
    "de": "Der Dienst ist gerade überlastet — bitte gleich erneut versuchen.",

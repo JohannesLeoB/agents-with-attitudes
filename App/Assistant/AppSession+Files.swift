@@ -1,6 +1,7 @@
 import AppKit
 import Assistant
 import Chrome
+import Core
 import Foundation
 import Project
 import UniformTypeIdentifiers
@@ -8,7 +9,7 @@ import UniformTypeIdentifiers
 enum FileHandover: Equatable {
     case idle
     case done
-    case failed(String)
+    case failed(key: String, detail: String?)
 }
 
 extension AppSession {
@@ -38,7 +39,7 @@ extension AppSession {
     }
 
     func saveAnswer(_ file: AnswerFile) -> FileHandover {
-        guard let source = answerURL(file) else { return .failed(Appearance(dark: false, still: true).string("shell.answerFile.missing")) }
+        guard let source = answerURL(file) else { return .failed(key: "shell.answerFile.missing", detail: nil) }
         let panel = NSSavePanel()
         panel.appearance = ForeignContent.panel
         if let type = UTType(filenameExtension: source.pathExtension) { panel.allowedContentTypes = [type] }
@@ -52,27 +53,35 @@ extension AppSession {
             try FileManager.default.copyItem(at: source, to: target)
             return .done
         } catch {
-            return .failed(error.localizedDescription)
+            return .failed(key: "shell.answerFile.failed", detail: error.localizedDescription)
         }
     }
 
     func fileAnswer(_ file: AnswerFile, into chosen: String? = nil) async -> FileHandover {
-        let texts = Appearance(dark: false, still: true)
-        guard let project = chosen ?? answerProject else { return .failed(texts.string("shell.answerFile.noProject")) }
-        guard let source = answerURL(file) else { return .failed(texts.string("shell.answerFile.missing")) }
+        guard let project = chosen ?? answerProject else { return .failed(key: "shell.answerFile.noProject", detail: nil) }
+        guard let source = answerURL(file) else { return .failed(key: "shell.answerFile.missing", detail: nil) }
         do {
             _ = try await assembly.projects.place(source, as: .inbox, into: project)
             return .done
         } catch let failure as ProjectFailure {
-            return .failed(texts.string(failure.key))
+            return .failed(key: failure.key, detail: nil)
         } catch {
-            return .failed(error.localizedDescription)
+            return .failed(key: "shell.answerFile.failed", detail: error.localizedDescription)
         }
     }
 
     func mailAnswer(_ file: AnswerFile) -> FileHandover {
-        guard let source = answerURL(file) else { return .failed(Appearance(dark: false, still: true).string("shell.answerFile.missing")) }
-        return draftMail(subject: FileName.stem(file.name), body: "", file: source) ? .done
-            : .failed(Appearance(dark: false, still: true).string("shell.answerFile.noMailbox"))
+        guard let source = answerURL(file) else { return .failed(key: "shell.answerFile.missing", detail: nil) }
+        return draftMail(subject: FileName.stem(file.name), body: "", file: source) ? .done : .failed(key: "shell.answerFile.noMailbox", detail: nil)
+    }
+
+    func saveHandout(_ handout: Handout) -> HandoutSave {
+        HandoutStore(folder: EarthFolderStore.room(HandoutStore.room)).save(handout)
+    }
+
+    func loadProjects() async {
+        let projects = assembly.projects
+        guard projects.projects.isEmpty, !projects.loading else { return }
+        await projects.reload()
     }
 }

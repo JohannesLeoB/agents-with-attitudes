@@ -3302,13 +3302,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude ist nicht verbunden — bitte in den Einstellungen einen API-Key hinterlegen."
+            "value" : "Der Assistent ist nicht verbunden — bitte in den Einstellungen einen API-Key hinterlegen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude is not connected — please store an API key in Settings."
+            "value" : "The assistant is not connected — please add an API key in Settings."
           }
         }
       }
@@ -22663,23 +22663,6 @@
         }
       }
     },
-    "mail.draft.grant.act" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen öffnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Settings"
-          }
-        }
-      }
-    },
     "mail.draft.grant.text" : {
       "comment" : "alpha",
       "localizations" : {
@@ -23924,23 +23907,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t load messages"
-          }
-        }
-      }
-    },
-    "mail.list.failed.act" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erneut versuchen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Try Again"
           }
         }
       }
@@ -25203,23 +25169,6 @@
         }
       }
     },
-    "mail.row.to" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To {1}"
-          }
-        }
-      }
-    },
     "mail.row.unknown" : {
       "comment" : "alpha",
       "localizations" : {
@@ -26052,23 +26001,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moved to Trash"
-          }
-        }
-      }
-    },
-    "mail.toast.undo" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rückgängig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Undo"
           }
         }
       }
@@ -37056,6 +36988,102 @@
         }
       }
     },
+    "shell.action.attach" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei anhängen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach File"
+          }
+        }
+      }
+    },
+    "shell.action.openSettings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "shell.action.retry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
+    },
+    "shell.action.send" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        }
+      }
+    },
+    "shell.action.to" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To {1}"
+          }
+        }
+      }
+    },
+    "shell.action.undo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückgängig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        }
+      }
+    },
     "shell.answerFile.close" : {
       "localizations" : {
         "de" : {
@@ -37148,6 +37176,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "View large"
+          }
+        }
+      }
+    },
+    "shell.answerFile.mailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Mail gelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put into mail"
           }
         }
       }
@@ -38653,13 +38697,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude antwortet gerade nicht. In den Einstellungen neu verbinden."
+            "value" : "Der Assistent antwortet gerade nicht. In den Einstellungen neu verbinden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude isn’t responding right now. Reconnect in Settings."
+            "value" : "The assistant isn’t responding right now. Reconnect in Settings."
           }
         }
       }
@@ -38692,6 +38736,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No message open."
+          }
+        }
+      }
+    },
+    "shell.assistantPanel.notConnected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Assistent ist noch nicht verbunden. In den Einstellungen verbinden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The assistant isn’t connected yet. Connect in Settings."
           }
         }
       }

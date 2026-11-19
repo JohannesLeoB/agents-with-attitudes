@@ -321,7 +321,7 @@
 .bahn { position: relative; display: flex; flex-direction: column; min-width: 0; height: 100%; background: var(--color-lane); border-radius: var(--radius-lane); box-shadow: var(--shadow-lane); overflow: hidden; }
 .bahn.rest { flex: none; width: var(--size-laneRestWidth); }
 .bahn.mitte { flex: 1; min-width: var(--size-middleMinimumWidth); }
-.bahn.mail-links { flex: none; width: var(--size-mailLaneMaximumLeft); }
+.bahn.mail-links { flex: none; width: var(--size-listLaneMaximum); }
 .bahn.offen { background: transparent; box-shadow: none; overflow: visible; }
 .bahn .inhalt { flex: 1; min-height: 0; overflow: hidden; }
 

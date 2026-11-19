@@ -20,16 +20,18 @@ public struct Notice<Glyph: View, Actions: View>: View {
     let title: Text
     let text: Text?
     let onSheet: Bool
+    let inverted: Bool
     let placement: NoticePlacement
     let glyph: Glyph
     let actions: Actions
 
-    public init(kind: NoticeKind, title: Text, text: Text?, onSheet: Bool = false, placement: NoticePlacement = .free,
+    public init(kind: NoticeKind, title: Text, text: Text?, onSheet: Bool = false, inverted: Bool = false, placement: NoticePlacement = .free,
                 @ViewBuilder glyph: () -> Glyph, @ViewBuilder actions: () -> Actions) {
         self.kind = kind
         self.title = title
         self.text = text
         self.onSheet = onSheet
+        self.inverted = inverted
         self.placement = placement
         self.glyph = glyph()
         self.actions = actions()
@@ -37,11 +39,21 @@ public struct Notice<Glyph: View, Actions: View>: View {
 
     private var symbolTone: KeyPath<Colors, ColorValue> {
         if onSheet { return \.sheetInkSecondary }
+        let ink = InkSet.of(inverted)
         switch kind {
         case .failure: return \.signal
-        case .success: return \.ink
-        case .warning: return \.inkSecondary
+        case .success: return ink.primary
+        case .warning: return ink.secondary
         }
+    }
+
+    private var titleTone: KeyPath<Colors, ColorValue> { onSheet ? \.sheetInk : InkSet.of(inverted).primary }
+
+    private var textTone: KeyPath<Colors, ColorValue> { onSheet ? \.sheetInkTertiary : InkSet.of(inverted).tertiary }
+
+    private var ground: KeyPath<Colors, ColorValue> {
+        if onSheet { return \.sheetWell }
+        return inverted ? \.inverseField : \.well
     }
 
     public var body: some View {
@@ -54,12 +66,12 @@ public struct Notice<Glyph: View, Actions: View>: View {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
                 title
                     .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
-                    .foregroundStyle(appearance.color(onSheet ? \.sheetInk : \.ink))
+                    .foregroundStyle(appearance.color(titleTone))
                     .lineHeight(Tokens.Size.textLine, size: Tokens.TextSize.body)
                 if let text {
                     text
                         .font(.face(Tokens.TextSize.body))
-                        .foregroundStyle(appearance.color(onSheet ? \.sheetInkTertiary : \.inkTertiary))
+                        .foregroundStyle(appearance.color(textTone))
                         .lineHeight(Tokens.Size.textLine, size: Tokens.TextSize.body)
                 }
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) { actions }
@@ -72,7 +84,7 @@ public struct Notice<Glyph: View, Actions: View>: View {
         .padding(CGFloat(Tokens.Spacing.step8))
         .background(
             RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.notice))
-                .fill(appearance.color(onSheet ? \.sheetWell : \.well))
+                .fill(appearance.color(ground))
         )
         .padding(.horizontal, placement == .lane ? CGFloat(Tokens.Spacing.step8) : 0)
         .padding(.top, top)
@@ -210,17 +222,19 @@ public struct BlockNotice<Actions: View>: View {
     let kind: NoticeKind
     let title: Text
     let text: Text?
+    let inverted: Bool
     let actions: Actions
 
-    public init(kind: NoticeKind, title: Text, text: Text? = nil, @ViewBuilder actions: () -> Actions) {
+    public init(kind: NoticeKind, title: Text, text: Text? = nil, inverted: Bool = false, @ViewBuilder actions: () -> Actions) {
         self.kind = kind
         self.title = title
         self.text = text
+        self.inverted = inverted
         self.actions = actions()
     }
 
     public var body: some View {
-        Notice(kind: kind, title: title, text: text) {
+        Notice(kind: kind, title: title, text: text, inverted: inverted) {
             Glyph(kind == .success ? .check : .alert)
         } actions: {
             actions
@@ -231,7 +245,7 @@ public struct BlockNotice<Actions: View>: View {
 }
 
 extension BlockNotice where Actions == EmptyView {
-    public init(kind: NoticeKind, title: Text, text: Text? = nil) {
-        self.init(kind: kind, title: title, text: text) { EmptyView() }
+    public init(kind: NoticeKind, title: Text, text: Text? = nil, inverted: Bool = false) {
+        self.init(kind: kind, title: title, text: text, inverted: inverted) { EmptyView() }
     }
 }

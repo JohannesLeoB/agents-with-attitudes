@@ -129,6 +129,6 @@ enum ProjectFolderList {
     }
 
     private static func retry(appearance: Appearance, action: @escaping () -> Void) -> MenuEntry {
-        .row(MenuItem(id: "retry", label: appearance.text("mail.list.failed.act"), action: action))
+        .row(MenuItem(id: "retry", label: appearance.text("shell.action.retry"), action: action))
     }
 }

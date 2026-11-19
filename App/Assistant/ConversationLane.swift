@@ -72,9 +72,6 @@ struct ConversationLane: View {
             content
             composer
         }
-        .task(id: session.assembly.folders.connected) {
-            if session.assembly.projects.projects.isEmpty { await session.assembly.projects.reload() }
-        }
         .typeStyle(Tokens.TextStyle.body)
         .foregroundStyle(appearance.color(\.ink))
         .environment(\.assistantSurface, .lane)
@@ -170,33 +167,12 @@ struct ConversationLane: View {
     }
 
     private var composer: some View {
-        VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            if session.assistantOff || session.claudeFailed {
-                BlockNotice(kind: .warning, title: appearance.text(session.assistantOff ? "shell.assistantCard.off" : "shell.assistantPanel.failed")) {
-                    TextButton(label: appearance.text("mail.draft.grant.act"), kind: .neutral) {
-                        if session.assistantOff { session.openAssistantSettings() } else { session.openClaudeSettings() }
-                    }
-                }
-            }
-            if !chat.mentions.isEmpty || chat.mentioning != nil {
-                AssistantMentions(session: session)
-            }
-            if !chat.pending.isEmpty {
-                ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {
-                    ForEach(chat.pending) { pending in
-                        AssistantAttachment(name: pending.file.fileName) { chat.removePending(pending.id) }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            AssistantInput(chat: chat, off: session.assistantOff, files: session.assistantFiles, attach: session.attachToAssistant,
-                           send: session.askAssistant, close: {})
-        }
-        .frame(maxWidth: CGFloat(Tokens.Size.conversationColumn))
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-        .padding(.bottom, CGFloat(Tokens.Spacing.step16))
-        .padding(.top, CGFloat(Tokens.Spacing.step8))
-        .frame(maxWidth: .infinity)
+        AssistantComposer(session: session)
+            .frame(maxWidth: CGFloat(Tokens.Size.conversationColumn))
+            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
+            .padding(.bottom, CGFloat(Tokens.Spacing.step16))
+            .padding(.top, CGFloat(Tokens.Spacing.step8))
+            .frame(maxWidth: .infinity)
     }
 }
 

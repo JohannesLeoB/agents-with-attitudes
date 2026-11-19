@@ -377,10 +377,6 @@
    "de": "Der Server hat nicht geantwortet. Der Entwurf liegt sicher in den Entwürfen.",
    "en": "The server didn’t respond. The draft is safe in Drafts."
   },
-  "mail.draft.grant.act": {
-   "de": "Einstellungen öffnen",
-   "en": "Open Settings"
-  },
   "mail.draft.grant.text": {
    "de": "Einmal neu anmelden, dann geht der Entwurf raus.",
    "en": "Sign in once more, then the draft goes out."
@@ -496,10 +492,6 @@
   "mail.list.failed": {
    "de": "Nachrichten konnten nicht geladen werden",
    "en": "Couldn’t load messages"
-  },
-  "mail.list.failed.act": {
-   "de": "Erneut versuchen",
-   "en": "Try Again"
   },
   "mail.list.failed.last": {
    "de": "Zuletzt geladen {1}.",
@@ -691,10 +683,6 @@
    "de": "Nachrichten in dieser Unterhaltung",
    "en": "Messages in this conversation"
   },
-  "mail.row.to": {
-   "de": "An {1}",
-   "en": "To {1}"
-  },
   "mail.row.unknown": {
    "de": "Unbekannt",
    "en": "Unknown"
@@ -856,10 +844,6 @@
   "mail.toast.trashed": {
    "de": "In den Papierkorb gelegt",
    "en": "Moved to Trash"
-  },
-  "mail.toast.undo": {
-   "de": "Rückgängig",
-   "en": "Undo"
   },
   "mail.action.format": {
    "de": "Format",

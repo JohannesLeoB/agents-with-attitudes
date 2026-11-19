@@ -110,14 +110,17 @@ public struct MenuItem: Identifiable {
     let label: Text
     let meta: Text?
     let check: Text?
+    let glyph: Icon?
     let danger: Bool
     let action: () -> Void
 
-    public init(id: String, label: Text, meta: Text? = nil, check: Text? = nil, danger: Bool = false, action: @escaping () -> Void) {
+    public init(id: String, label: Text, meta: Text? = nil, check: Text? = nil, glyph: Icon? = nil, danger: Bool = false,
+                action: @escaping () -> Void) {
         self.id = id
         self.label = label
         self.meta = meta
         self.check = check
+        self.glyph = glyph
         self.danger = danger
         self.action = action
     }
@@ -184,18 +187,30 @@ public struct AnchoredMenu: View {
 public struct MenuRow: View {
     @Environment(\.appearance) private var appearance
     let row: MenuItem
+    let highlighted: Bool
+    let inverted: Bool
     @State private var hovering = false
 
-    public init(row: MenuItem) {
+    public init(row: MenuItem, highlighted: Bool = false, inverted: Bool = false) {
         self.row = row
+        self.highlighted = highlighted
+        self.inverted = inverted
     }
 
     public var body: some View {
+        let ink = InkSet.of(inverted)
         Button(action: row.action) {
             HStack(spacing: CGFloat(Tokens.Size.menuRowGap)) {
-                (row.check ?? Text(verbatim: ""))
-                    .font(.face(Tokens.TextSize.small))
-                    .frame(width: CGFloat(Tokens.Spacing.step12))
+                Group {
+                    if let glyph = row.glyph {
+                        Glyph.small(glyph)
+                            .foregroundStyle(appearance.color(ink.tertiary))
+                    } else {
+                        (row.check ?? Text(verbatim: ""))
+                            .font(.face(Tokens.TextSize.small))
+                    }
+                }
+                .frame(width: CGFloat(Tokens.Spacing.step12))
                 row.label
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -205,16 +220,17 @@ public struct MenuRow: View {
                 if let meta = row.meta {
                     meta
                         .font(.face(Tokens.TextSize.small))
-                        .foregroundStyle(appearance.color(\.inkTertiary))
-                        .fixedSize()
+                        .foregroundStyle(appearance.color(ink.tertiary))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
             }
-            .foregroundStyle(appearance.color(row.danger ? \.signal : \.ink))
+            .foregroundStyle(appearance.color(row.danger ? \.signal : ink.primary))
             .padding(.horizontal, CGFloat(Tokens.Size.menuRowPadding))
             .frame(height: CGFloat(Tokens.Size.menuRowHeight))
             .background(
                 RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
-                    .fill(hovering ? appearance.color(\.hover) : Color.clear)
+                    .fill(hovering || highlighted ? appearance.color(inverted ? \.inverseHot : \.hover) : Color.clear)
             )
             .contentShape(Rectangle())
         }

@@ -24,7 +24,7 @@ struct MailToast: View {
 
     private func label(_ toast: Toast) -> Text? {
         if toast.retries { return appearance.text(toast.kind.retryKey) }
-        return toast.undoable ? appearance.text("mail.toast.undo") : nil
+        return toast.undoable ? appearance.text("shell.action.undo") : nil
     }
 
     private func act(_ toast: Toast) -> (() -> Void)? {

@@ -31,7 +31,7 @@ struct OverviewList: View {
                 guard let card = inbox.draft(id) else { return nil }
                 let first = card.addressees.first
                 let entry = OverviewEntry(id: ref.id, mark: .icon(.compose),
-                                          headline: first.map { Text(verbatim: appearance.format("mail.row.to", $0.label)) } ?? appearance.text("mail.row.newMessage"),
+                                          headline: first.map { Text(verbatim: appearance.format("shell.action.to", $0.label)) } ?? appearance.text("mail.row.newMessage"),
                                           meta: appearance.text("mail.date.draft"), highlighted: false,
                                           body: card.draft.subject.isEmpty ? appearance.string("mail.draft.noSubject") : card.draft.subject,
                                           preview: card.draft.body, current: inbox.frontRef == ref,

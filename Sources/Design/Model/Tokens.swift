@@ -45,6 +45,7 @@ public enum Tokens {
         public static let menuSeparatorInset = 12.0
         public static let menuSeparatorSpace = 4.0
         public static let assistantFieldHeight = 40.0
+        public static let assistantScopeHeight = 28.0
         public static let blobStretchMax = 0.16
         public static let blobWakeDistance = 212.0
         public static let laneMinimumLeft = 280.0

@@ -94,7 +94,7 @@ public enum ToastKind: Equatable, Sendable {
     }
 
     public var retryKey: String {
-        self == .notSentInDrafts ? "mail.draft.failed.act" : "mail.list.failed.act"
+        self == .notSentInDrafts ? "mail.draft.failed.act" : "shell.action.retry"
     }
 
     private static func plural(_ count: Int) -> String {

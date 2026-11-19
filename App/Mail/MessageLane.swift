@@ -140,7 +140,7 @@ struct MessageLane: View {
     private var offline: some View {
         Notice(kind: .warning, title: appearance.text("mail.notice.offline.title"), text: appearance.text("mail.notice.offline.text"),
                placement: .lane, glyph: { Glyph(.alert) },
-               actions: { TextButton(label: appearance.text("mail.list.failed.act"), kind: .accent) { Task { await inbox.loadSelection() } } })
+               actions: { TextButton(label: appearance.text("shell.action.retry"), kind: .accent) { Task { await inbox.loadSelection() } } })
     }
 
     private var laterNotice: some View {
@@ -228,7 +228,7 @@ struct MessageLane: View {
                                action: { TextButton(label: appearance.text("mail.list.notConnected.act"), kind: .accent) { session.openMailCard(of: inbox.selectedAccount) } })
         case .failed(let last):
             ContentPlaceholder(kind: .failed, title: appearance.text("mail.list.failed"), text: failedText(last), glyph: { Glyph(.alert) },
-                               action: { TextButton(label: appearance.text("mail.list.failed.act")) { Task { await inbox.loadSelection() } } })
+                               action: { TextButton(label: appearance.text("shell.action.retry")) { Task { await inbox.loadSelection() } } })
         case .noResults(let query, let folder):
             ContentPlaceholder(kind: .noResults,
                                text: Text(verbatim: appearance.format("mail.list.emptySearch", query, folder.resolved(appearance.string))),

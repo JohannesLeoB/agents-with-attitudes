@@ -282,7 +282,7 @@ extension ConfirmPill {
 extension RowPresentation {
     func title(_ appearance: Appearance) -> Text {
         if outgoing && sender.isEmpty { return appearance.text("mail.row.newMessage") }
-        if outgoing { return Text(verbatim: appearance.format("mail.row.to", sender)) }
+        if outgoing { return Text(verbatim: appearance.format("shell.action.to", sender)) }
         if sender.isEmpty { return appearance.text("mail.row.unknown") }
         return Text(verbatim: sender)
     }

@@ -143,7 +143,7 @@ struct DrawsToast: View {
                 draws.dismissFailure()
             }
         } else if let removed = drag.removed {
-            ToastView(message: Text(verbatim: appearance.format("draws.library.removed", removed)), undoLabel: appearance.text("mail.toast.undo"),
+            ToastView(message: Text(verbatim: appearance.format("draws.library.removed", removed)), undoLabel: appearance.text("shell.action.undo"),
                       onUndo: {
                           draws.undo()
                           drag.removed = nil

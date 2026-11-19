@@ -69,13 +69,3 @@ public protocol StockDetailPort: Sendable {
 public extension StockDetailPort {
     func place() async -> String? { nil }
 }
-
-public protocol StockViewPort: Sendable {
-    func show(positions: [Int]) async -> Int
-}
-
-public protocol StockActPort: Sendable {
-    func perform(_ change: StockChange) async -> ProposalOutcome
-}
-
-public protocol StashStockPort: StockSearchPort, StockDetailPort, StockNeedsPort, StockViewPort, StockActPort {}

@@ -19,6 +19,8 @@ enum AssistantSurface {
     var primaryPlate: KeyPath<Colors, ColorValue>? { self == .panel ? \.inverseHot : nil }
 
     var sendTone: KeyPath<Colors, ColorValue> { self == .panel ? \.inverse : \.onInverse }
+
+    var inset: CGFloat { self == .panel ? CGFloat(Tokens.Spacing.step4) : 0 }
 }
 
 extension EnvironmentValues {

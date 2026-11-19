@@ -5,21 +5,6 @@ import Design
 import Shell
 import SwiftUI
 
-enum MentionGlyph {
-    static func of(_ kind: Mention.Kind) -> Icon {
-        switch kind {
-        case .project: .folder
-        case .customer: .building
-        case .contact: .person
-        case .item: .tag
-        case .mail: .envelope
-        case .file: .doc
-        case .dataset: .grid
-        case .note: .docText
-        }
-    }
-}
-
 struct AssistantMentions: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.assistantSurface) private var surface
@@ -33,7 +18,7 @@ struct AssistantMentions: View {
             if query != nil, !chat.suggestions.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(chat.suggestions.prefix(Tokens.Count.mentionSuggestions)) { mention in
-                        MentionSuggestion(mention: mention, first: mention.id == chat.suggestions.first?.id) { chat.mention(mention) }
+                        MenuRow(row: row(mention), highlighted: mention.id == chat.suggestions.first?.id, inverted: surface == .panel)
                     }
                 }
                 .padding(CGFloat(Tokens.Spacing.step4))
@@ -56,39 +41,10 @@ struct AssistantMentions: View {
             chat.suggest(hits, for: query)
         }
     }
-}
 
-private struct MentionSuggestion: View {
-    @Environment(\.appearance) private var appearance
-    @Environment(\.assistantSurface) private var surface
-    let mention: Mention
-    let first: Bool
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                Glyph.small(MentionGlyph.of(mention.kind))
-                    .foregroundStyle(appearance.color(surface.ink.tertiary))
-                Text(verbatim: mention.name)
-                    .foregroundStyle(appearance.color(surface.ink.primary))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Spacer(minLength: 0)
-                Text(verbatim: mention.detail.isEmpty ? appearance.string(mention.kind.key) : mention.detail)
-                    .typeStyle(Tokens.TextStyle.caption)
-                    .foregroundStyle(appearance.color(surface.ink.tertiary))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .frame(height: Raster.row)
-            .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
-                .fill(hovering || first ? appearance.color(surface.hot) : Color.clear))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
+    private func row(_ mention: Mention) -> MenuItem {
+        MenuItem(id: mention.id, label: Text(verbatim: mention.name),
+                 meta: Text(verbatim: mention.detail.isEmpty ? appearance.string(mention.kind.key) : mention.detail),
+                 glyph: MentionGlyph.of(mention.kind)) { chat.mention(mention) }
     }
 }

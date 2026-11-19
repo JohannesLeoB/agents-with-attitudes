@@ -14,7 +14,7 @@ extension PartsSheet {
 
     var cardParts: [Part] {
         [overviewTile, overviewGrid, cardHeader, cardHeadButton, cardFace, cardStack, cardDeck, deckHead, deckLeaf, deckToggle, deckFlight,
-         cardHero, glassSheet, glassSearch, anchoredMenu, commandHead, commandFoot, pictureTile, pictureMark]
+         cardHero, glassSheet, glassSearch, anchoredMenu, menuRow, commandHead, commandFoot, pictureTile, pictureMark]
     }
 
     private var pictureTile: Part {
@@ -299,6 +299,17 @@ extension PartsSheet {
             variant("rest", ["entries": "head, check, meta, separator, danger"]) { AnchoredMenu(entries: menuEntries) },
             variant("fixedWidth", ["width": PartsSheet.points(Tokens.Size.menuMinWidth)]) {
                 AnchoredMenu(width: Tokens.Size.menuMinWidth, entries: menuEntries)
+            }
+        ])
+    }
+
+    private var menuRow: Part {
+        let item = MenuItem(id: "row", label: text(sample.menu[0]), meta: text(sample.menuMeta), glyph: .folder, action: {})
+        return Part(name: "MenuRow", group: "menus", variants: [
+            variant("rest", ["glyph": "folder", "meta": "yes"], width: Tokens.Size.menuMinWidth) { MenuRow(row: item) },
+            variant("highlighted", ["highlighted": "true"], width: Tokens.Size.menuMinWidth) { MenuRow(row: item, highlighted: true) },
+            variant("inverted", ["inverted": "true", "highlighted": "true"], width: Tokens.Size.menuMinWidth, ground: \.inverse) {
+                MenuRow(row: item, highlighted: true, inverted: true)
             }
         ])
     }

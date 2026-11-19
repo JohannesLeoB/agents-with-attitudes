@@ -2,7 +2,6 @@ import AppKit
 import Chrome
 import Core
 import Design
-import QuickLookUI
 import Shell
 import Stash
 import SwiftUI
@@ -218,38 +217,5 @@ struct MediaOverviewCard: View {
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
                 .padding(.vertical, CGFloat(Tokens.Spacing.step8))
         }
-    }
-}
-
-struct MediaPreview: NSViewRepresentable {
-    let url: URL
-    let stamp: String
-
-    final class Coordinator {
-        var shown: String?
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeNSView(context: Context) -> NSView {
-        let holder = NSView()
-        if let preview = QLPreviewView(frame: .zero, style: .normal) {
-            preview.autoresizingMask = [.width, .height]
-            preview.shouldCloseWithWindow = false
-            holder.addSubview(preview)
-        }
-        return holder
-    }
-
-    func updateNSView(_ view: NSView, context: Context) {
-        guard context.coordinator.shown != stamp, let preview = view.subviews.first as? QLPreviewView else { return }
-        preview.frame = view.bounds
-        preview.previewItem = url as NSURL
-        preview.refreshPreviewItem()
-        context.coordinator.shown = stamp
-    }
-
-    static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
-        (view.subviews.first as? QLPreviewView)?.close()
     }
 }

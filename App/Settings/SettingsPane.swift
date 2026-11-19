@@ -331,7 +331,7 @@ struct SettingsToast: View {
         if let key = state.toast {
             let act = state.toastUndo ?? state.toastRetry
             ToastView(message: state.toastName.map { Text(verbatim: appearance.format(key, $0)) } ?? appearance.text(key),
-                      undoLabel: act == nil ? nil : appearance.text(state.toastUndo == nil ? "mail.list.failed.act" : "projects.undo"),
+                      undoLabel: act == nil ? nil : appearance.text(state.toastUndo == nil ? "shell.action.retry" : "projects.undo"),
                       onUndo: act.map { run in { state.dismissToast(); run() } },
                       failed: state.toastFailed,
                       onDismiss: { state.dismissToast() })

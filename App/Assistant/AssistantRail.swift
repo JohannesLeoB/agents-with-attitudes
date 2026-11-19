@@ -1,0 +1,47 @@
+import Assistant
+import Chrome
+import Core
+import Design
+import Shell
+import SwiftUI
+
+struct AssistantRail: View {
+    @Environment(\.appearance) private var appearance
+    let session: AppSession
+    let lane: LaneKind
+    let height: Double
+
+    private var chat: ChatState { session.chat }
+
+    var body: some View {
+        LaneRail(marks: marks)
+    }
+
+    var marks: [RailMark] {
+        let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
+        switch lane {
+        case .leading, .center:
+            let fresh = RailMark(id: "new", face: .icon(.compose), help: appearance.text("assistant.area.new"), selected: false, accent: true) {
+                chat.startNew()
+                session.desk.unfold(.center)
+            }
+            return chat.conversations.prefix(room).map { conversation in
+                RailMark(id: conversation.id.uuidString, face: .text(Initials.from(conversation.title)), help: Text(verbatim: conversation.title),
+                         selected: conversation.id == chat.currentID) {
+                    chat.open(conversation.id)
+                    session.desk.unfold(.center)
+                }
+            } + [fresh]
+        case .trailing:
+            let files = session.conversationFiles
+            let filed = files.isEmpty ? [] : [RailMark(id: "files", face: .icon(.doc), help: appearance.text("shell.answerFile.strip"),
+                                                       selected: chat.preview != nil, count: Format.number(files.count)) {
+                session.openConversationFiles()
+            }]
+            return filed + EvidenceEngine.gather(chat.turns, steps: chat.current?.steps ?? []).reversed().filter { $0.kind != .files }.map { evidence in
+                RailMark(id: evidence.id, face: .icon(EvidenceLane.glyph(evidence.kind)), help: appearance.text(EvidenceLane.titleKey(evidence.kind)),
+                         selected: false) { session.desk.unfold(.trailing) }
+            }
+        }
+    }
+}

@@ -144,7 +144,7 @@ extension MessageCard {
             } else if case .draft = ref {
                 Group {
                     if let first = draftPeople.first {
-                        Text(verbatim: appearance.format("mail.row.to", first.label))
+                        Text(verbatim: appearance.format("shell.action.to", first.label))
                     } else {
                         appearance.text("mail.row.newMessage")
                     }

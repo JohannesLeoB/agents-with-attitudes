@@ -308,8 +308,8 @@
    "en": "Your message"
   },
   "shell.assistantPanel.failed": {
-   "de": "Claude antwortet gerade nicht. In den Einstellungen neu verbinden.",
-   "en": "Claude isn’t responding right now. Reconnect in Settings."
+   "de": "Der Assistent antwortet gerade nicht. In den Einstellungen neu verbinden.",
+   "en": "The assistant isn’t responding right now. Reconnect in Settings."
   },
   "shell.assistantPanel.idle": {
    "de": "Füge Text, Dateien oder Links ein.",
@@ -2456,6 +2456,38 @@
   "shell.assistantThread.unsaved": {
    "de": "Die Nachricht ließ sich nicht speichern. Sie steht wieder im Feld.",
    "en": "The message could not be saved. It is back in the field."
+  },
+  "shell.action.openSettings": {
+   "de": "Einstellungen öffnen",
+   "en": "Open Settings"
+  },
+  "shell.action.send": {
+   "de": "Senden",
+   "en": "Send"
+  },
+  "shell.action.attach": {
+   "de": "Datei anhängen",
+   "en": "Attach File"
+  },
+  "shell.action.retry": {
+   "de": "Erneut versuchen",
+   "en": "Try Again"
+  },
+  "shell.action.undo": {
+   "de": "Rückgängig",
+   "en": "Undo"
+  },
+  "shell.action.to": {
+   "de": "An {1}",
+   "en": "To {1}"
+  },
+  "shell.answerFile.mailed": {
+   "de": "In Mail gelegt",
+   "en": "Put into mail"
+  },
+  "shell.assistantPanel.notConnected": {
+   "de": "Der Assistent ist noch nicht verbunden. In den Einstellungen verbinden.",
+   "en": "The assistant isn’t connected yet. Connect in Settings."
   }
  }
 }
