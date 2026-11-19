@@ -169,7 +169,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | awa_legal | arbeitet Rechtsthemen auf | Typ `legal` | Idee |
 | Haustür | das Issue eines Bereichs | Bereichs-Issue | läuft |
 | Bogen, Canvas | Zielbild eines Bereichs | Design-Artefakt | läuft |
-| Leitentwurf | Canvas mit Seiten für alle Bereiche; gilt noch für Stash, Stash Anbindung, Assistent v2, UI-Elemente, sonst Material | Link in [specs/entwuerfe.md](specs/entwuerfe.md) | läuft |
+| Leitentwurf | Canvas mit Seiten für alle Bereiche; welche Seiten noch gelten, steht in [specs/entwuerfe.md](specs/entwuerfe.md) | Design-Artefakt | läuft |
 | Nachplanung | jede Ansicht der App aus dem Code erfasst, mit den Fragen ans Design | Design-Artefakt | läuft |
 | Kasten | gemeinsame Bauteile im Bogen | Design-Artefakt | läuft |
 | Bauteilbogen | jedes Bauteil aus `Sources/Chrome` in seinen Zuständen und die Ansichten im schlimmsten Fall, aus dem jüngsten Bau | `utils/bauteilbogen.sh`, Seite `PartsSheet` in der App | läuft |
@@ -191,3 +191,4 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Werkstatt | Gruppe im Blobmenü, Tischlerei beim Schätzen (`workshop`), Ebene des Küchen-Packs (`SetupLevel.workshop`) und in Texten des Assistenten der DIY Stash („Werkstatt-Bestand“) | In Texten des Assistenten „DIY Stash“ statt „Werkstatt-Bestand“ |
 | Mood | Laune des Blobs (`BlobMood`), Stimmung des Orbs (`OrbMood`) und Farbsatz in `Sources/Design` (`Moods`) | Den Farbsatz umbenennen |
 | Lager, Bestand | DIY Stash und Lagerliste aus Airtable; `ListStockTool` heißt nach außen `list_warehouse` | „Lager“ nur für die Lagerliste; Typ und Werkzeug gleich benennen |
+| Küchen-Pack, kitchenpack, Pack „kueche“ | drei Namen: Maße und Typen des Kundensetups in Draws (`KitchenPack`), das mitgelieferte Branchenwissen ([pack.md](specs/pack.md#beispiele)) und das installierte Pack an Stash-Datensätzen | „Küchen-Pack“ nur für Draws; Wissen und installiertes Pack bekommen einen Namen, wenn die Wissens-Schichten stehen |

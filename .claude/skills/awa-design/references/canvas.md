@@ -16,7 +16,7 @@
 
 ## Ältere Canvases
 
-- Leitentwurf und Bau-Canvas sind Material; vom Leitentwurf sind nur die Seiten Stash, Stash Anbindung, Assistent v2 und UI-Elemente neu. Links im README unter alfa_os, Übersicht in specs/entwuerfe.md.
+- Leitentwurf und Bau-Canvas sind Material. Welche Seiten noch gelten, steht in specs/entwuerfe.md; Links im README unter alfa_os.
 - Ihre Werte sind alte Kopien von `tokens.css`.
 - Formen und Ideen daraus werden am Bauteilbogen gemessen, nicht übernommen.
 

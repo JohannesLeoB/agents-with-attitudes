@@ -1,5 +1,4 @@
 import bisect
-import hashlib
 import json
 import os
 import re
@@ -335,36 +334,13 @@ def repository_files():
 TOP_LEVEL = {"App", "Sources", "Tests", "Resources", "utils", "README.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md",
              "GLOSSARY.md", "BAUWEISE.md", SPEC_FOLDER,
              "Package.swift", "Package.resolved", "project.yml", ".githooks", ".github", ".gitignore", ".git",
-             "alfa_os.xcodeproj", "dist", "abnahmen", ".build", ".swiftpm", ".claude", ".DS_Store"}
+             "alfa_os.xcodeproj", "dist", "abnahmen", ".build", ".swiftpm", ".claude", ".md-linker", ".DS_Store"}
 
 
 def check_top_level():
     for name in sorted(os.listdir(ROOT)):
         if name not in TOP_LEVEL:
             report(name, None, "not an allowed top-level entry")
-
-
-def check_design():
-    folder = os.path.join(ROOT, "DESIGN")
-    if not os.path.isdir(folder):
-        return
-    names = sorted(n for n in os.listdir(folder) if n != ".DS_Store")
-    try:
-        manifest = json.load(open(os.path.join(folder, "MANIFEST.json")))
-        masters = manifest["masters"]
-    except (OSError, ValueError, KeyError):
-        report("DESIGN/MANIFEST.json", None, "missing or unreadable")
-        return
-    expected = sorted(m["zip"] for m in masters) + ["MANIFEST.json"]
-    if names != sorted(expected) or [m["rank"] for m in masters] != ["latest", "previous"]:
-        report("DESIGN", None, "holds exactly MANIFEST.json and the latest and previous master ZIPs it names, found %s" % ", ".join(names))
-    for m in masters:
-        path = os.path.join(folder, m["zip"])
-        if not os.path.isfile(path):
-            continue
-        digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
-        if digest != m.get("sha256") or os.path.getsize(path) != m.get("bytes"):
-            report("DESIGN/" + m["zip"], None, "does not match MANIFEST.json")
 
 
 def check_distribution():
@@ -434,7 +410,6 @@ def main():
     check_sources()
     check_documents()
     check_top_level()
-    check_design()
     check_distribution()
     check_generated()
     for line in findings:

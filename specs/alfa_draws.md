@@ -54,7 +54,7 @@ Anschauungsmaterial, keine Vorgabe. Was gilt, entscheidet sich hier und heute.
 
 ## Offen
 
-- Preisquelle für den Schätzpreis im Konfigurator; 3D-Ansicht.
+- Schätzpreis im Konfigurator an den Schätzer anschließen; 3D-Ansicht.
 - Aufmaß als Raum-Quelle, sobald der Editor Zeichnen lebt.
 - Kundensetup aus einem installierten Pack lesen statt aus der Datei in der App; Logo als Datei des Packs.
 - Material „Aus Moodboard übernehmen“, sobald das Moodboard lebt.

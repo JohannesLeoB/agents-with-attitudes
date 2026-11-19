@@ -6,7 +6,7 @@ Wie hier gebaut wird. Wörter: [GLOSSARY.md](GLOSSARY.md). Prüfregeln für Code
 
 - Eine App für viele Firmen. Das Studio ist der erste Anwender, nicht der einzige.
 - Drei Schichten: Maschine (Code, für alle gleich) · Einstellungen (je Firma) · Pack (Branchenwissen, austauschbar).
-- Datensatz (im Code `Dataset`) = angeschlossene Tabelle. Tabellen rein, Tabellenarbeiten, Tabellen raus. Stash ist die Bauart der Bereiche, die Datensätze zeigen.
+- Tabellen rein, Tabellenarbeiten, Tabellen raus: Die App arbeitet an angeschlossenen Tabellen, den Datensätzen.
 - Daten gehören ihren Quellen. Die App hält einen kleinen eigenen Speicher: Cache je Quelle (wegwerfbar, neu aufbaubar, Änderungen gehen an die Quelle zurück), Sachen des Assistenten, Einstellungen, das Lernbuch des Schätzers.
 - Eine Bedeutung braucht nur der Bereich, der mit einer Spalte rechnet oder handelt.
 - Der Wert entsteht darüber: Assistent und Bereiche verbinden mehrere Tabellen zu Angebot, Projekt, Auskunft.
