@@ -65,7 +65,7 @@ struct PlanCanvas: View {
                         let widths = zone.parsed.map { Double($0.width) * factor }
                         let heights = PlanEngine.heights(zone, packs: draws.packs, library: draws.library())
                         PlanFront(widths: widths, faces: DrawsText.faces(zone, draws), worktop: heights.worktop * factor,
-                                  carcass: heights.carcass * factor, plinth: heights.plinth * factor, stroke: stroke,
+                                  cabinet: heights.cabinet * factor, plinth: heights.plinth * factor, stroke: stroke,
                                   fine: fine, marked: marks[index]?.segments ?? [])
                             .opacity(draws.isHidden(.view) ? Tokens.Opacity.canvasHidden : 1)
                         DimensionChain(widths: widths, labels: zone.parsed.map { Format.number($0.width) }, height: Tokens.Spacing.step16,

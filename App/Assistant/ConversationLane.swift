@@ -25,7 +25,7 @@ struct ConversationLane: View {
         return current.title.split(whereSeparator: \.isNewline).first.map(String.init) ?? current.title
     }
 
-    private var phase: ChatPhase { chat.phase }
+    private var phase: ConversationPhase { chat.phase }
 
     private var files: Int { session.conversationFiles.count }
 
@@ -35,7 +35,7 @@ struct ConversationLane: View {
 
     private var stateLine: String { Self.stateLine(phase, files: files, appearance: appearance) }
 
-    static func stateLine(_ phase: ChatPhase, files: Int, appearance: Appearance) -> String {
+    static func stateLine(_ phase: ConversationPhase, files: Int, appearance: Appearance) -> String {
         switch phase {
         case .ready: files > 0 ? appearance.count("assistant.state.readyFiles", files) : appearance.string("assistant.area.ready")
         case .listening: appearance.string("assistant.state.listening")
@@ -204,6 +204,6 @@ struct ConversationLane: View {
 }
 
 private struct AnswerRating: Equatable {
-    let turn: ChatTurn.ID
+    let turn: ConversationTurn.ID
     let feedback: Feedback?
 }

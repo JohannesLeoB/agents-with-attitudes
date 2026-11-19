@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 @MainActor @Observable
-public final class ConversationStore: ChatPort, ThreadPort, StepPort, ConversationCardsPort {
+public final class ConversationStore: MessagePort, ThreadPort, StepPort, ConversationCardsPort {
     static let fileExtension = "json"
     static let nameLength = 40
     static let idLength = 8
@@ -35,7 +35,7 @@ public final class ConversationStore: ChatPort, ThreadPort, StepPort, Conversati
         conversations = found.sorted { $0.updated > $1.updated }
     }
 
-    public func adopt(_ legacy: ChatStore, area: String) {
+    public func adopt(_ legacy: SQLiteMessageStore, area: String) {
         load()
         guard conversations.isEmpty else { return }
         do {

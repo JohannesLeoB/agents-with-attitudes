@@ -3,7 +3,7 @@ import Design
 import Stash
 import SwiftUI
 
-struct ItemGhost: View {
+struct ItemDragImage: View {
     @Environment(\.appearance) private var appearance
     let item: Item
 
@@ -23,8 +23,8 @@ struct ItemGhost: View {
         .padding(CGFloat(Tokens.Spacing.step8))
         .frame(width: CGFloat(Tokens.Size.laneRestWidth), alignment: .leading)
         .background(appearance.color(\.sheet), in: shape)
-        .overlay(shape.strokeBorder(appearance.color(\.ghostRing), lineWidth: CGFloat(Tokens.Size.hairline)))
-        .shadow(color: appearance.color(\.ghostShadow), radius: CGFloat(Tokens.Size.ghostShadowBlur / 2), y: CGFloat(Tokens.Size.ghostShadowOffset))
+        .overlay(shape.strokeBorder(appearance.color(\.dragImageRing), lineWidth: CGFloat(Tokens.Size.hairline)))
+        .shadow(color: appearance.color(\.dragImageShadow), radius: CGFloat(Tokens.Size.dragImageShadowBlur / 2), y: CGFloat(Tokens.Size.dragImageShadowOffset))
         .padding(CGFloat(Tokens.Spacing.step12))
     }
 }

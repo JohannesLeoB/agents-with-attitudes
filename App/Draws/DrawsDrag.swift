@@ -188,7 +188,7 @@ final class DrawsDrag {
     }
 }
 
-struct DrawsGhost: View {
+struct DrawsDragLayer: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let drag: DrawsDrag
@@ -205,10 +205,10 @@ struct DrawsGhost: View {
                     .transition(.opacity)
             }
             if let load = drag.load {
-                GhostTile(draws: draws, load: load)
+                DrawsDragImage(draws: draws, load: load)
                     .frame(width: drag.size.width, height: drag.size.height)
-                    .shadow(color: drag.phase == .floating ? appearance.color(\.ghostShadow) : .clear,
-                            radius: Tokens.Size.ghostShadowBlur / 2, y: Tokens.Size.ghostShadowOffset)
+                    .shadow(color: drag.phase == .floating ? appearance.color(\.dragImageShadow) : .clear,
+                            radius: Tokens.Size.dragImageShadowBlur / 2, y: Tokens.Size.dragImageShadowOffset)
                     .scaleEffect(drag.scale)
                     .opacity(drag.fading ? 0 : 1)
                     .offset(x: drag.place.x - origin.x, y: drag.place.y - origin.y)
@@ -221,7 +221,7 @@ struct DrawsGhost: View {
     }
 }
 
-struct GhostTile: View {
+struct DrawsDragImage: View {
     let draws: DrawsState
     let load: DrawsLoad
 

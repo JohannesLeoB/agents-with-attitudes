@@ -13,7 +13,7 @@ extension PartsSheet {
     }
 
     var cardParts: [Part] {
-        [overviewTile, overviewGrid, cardHeader, cardHeadButton, cardFace, cardStack, cardDeck, deckHead, deckLeaf, deckToggle, deckGhost,
+        [overviewTile, overviewGrid, cardHeader, cardHeadButton, cardFace, cardStack, cardDeck, deckHead, deckLeaf, deckToggle, deckFlight,
          cardHero, glassSheet, glassSearch, anchoredMenu, commandHead, commandFoot, pictureTile, pictureMark]
     }
 
@@ -230,11 +230,11 @@ extension PartsSheet {
         ])
     }
 
-    private var deckGhost: Part {
+    private var deckFlight: Part {
         let entry = deckEntries(alert: false)[0]
-        return Part(name: "DeckGhost", group: "deck", variants: [
-            variant("resting", ["lifted": "false", "level": "0"], width: lane, height: Deck.row) { DeckGhost(entry: entry, level: 0, lifted: false) },
-            variant("lifted", ["lifted": "true"], width: lane, height: Deck.row) { DeckGhost(entry: entry, level: 0, lifted: true) }
+        return Part(name: "DeckFlight", group: "deck", variants: [
+            variant("resting", ["lifted": "false", "level": "0"], width: lane, height: Deck.row) { DeckFlight(entry: entry, level: 0, lifted: false) },
+            variant("lifted", ["lifted": "true"], width: lane, height: Deck.row) { DeckFlight(entry: entry, level: 0, lifted: true) }
         ])
     }
 

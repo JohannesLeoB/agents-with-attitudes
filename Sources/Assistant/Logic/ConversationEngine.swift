@@ -10,7 +10,7 @@ public final class ConversationEngine {
     static let pauseStop = "pause_turn"
     static let usageLog = Logger(subsystem: Log.subsystem, category: "assistant.usage")
 
-    private let chat: any ChatPort
+    private let chat: any MessagePort
     private let provider: any ConversationPort
     private let text: any TextPort
     private let summaries: (any SummaryPort)?
@@ -24,7 +24,7 @@ public final class ConversationEngine {
 
     private(set) var isResponding = false
 
-    public init(chat: any ChatPort, provider: any ConversationPort, registry: ToolRegistry, text: any TextPort,
+    public init(chat: any MessagePort, provider: any ConversationPort, registry: ToolRegistry, text: any TextPort,
                 summaries: (any SummaryPort)? = nil, log: (any ToolAuditPort)? = nil,
                 skills: SkillStore? = nil, memory: MemoryStore? = nil, toolTimeout: Duration = .seconds(15)) {
         self.chat = chat
@@ -186,7 +186,7 @@ public final class ConversationEngine {
         let transcript = SummaryEngine.transcript(batch, text: text)
         let existing = previous.flatMap { $0.isEmpty ? nil : $0 } ?? say("assistant.summary.none")
         let turn = Message.text(say("assistant.summary.turn", existing, transcript), role: .user)
-        let reply = try await provider.respond(ChatRequest(messages: [turn], system: say("assistant.summary.system")))
+        let reply = try await provider.respond(ConversationRequest(messages: [turn], system: say("assistant.summary.system")))
         return reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -206,7 +206,7 @@ public final class ConversationEngine {
         }
         while true {
             try Task.checkCancellation()
-            let reply = try await streamed(ChatRequest(
+            let reply = try await streamed(ConversationRequest(
                 messages: convo, system: turn.system, tools: turn.web + turn.definitions, sharesFiles: turn.sharesFiles,
                 container: container), turn: turn, trail: &trail, activities: &activities, prose: &prose)
             if let usage = reply.usage { report(usage.counted, model: usage.model, toolCount: turn.definitions.count) }
@@ -290,7 +290,7 @@ public final class ConversationEngine {
         do {
             try chat.updateAssistantTurn(id: id, blocks: blocks, status: status, in: scope)
         } catch {
-            Log.failure("ChatUnsaved", detail: String(describing: error))
+            Log.failure("ConversationUnsaved", detail: String(describing: error))
         }
     }
 
@@ -332,7 +332,7 @@ public final class ConversationEngine {
         }
     }
 
-    private func streamed(_ request: ChatRequest, turn: Turn, trail: inout WebTrail, activities: inout [ContentBlock],
+    private func streamed(_ request: ConversationRequest, turn: Turn, trail: inout WebTrail, activities: inout [ContentBlock],
                           prose: inout Prose) async throws -> Streamed {
         var reply = Streamed()
         for try await part in provider.stream(request) {
@@ -506,11 +506,11 @@ enum SummaryEngine {
 }
 
 enum ThreadEngine {
-    static func turns(_ messages: [Message]) -> [ChatTurn] {
+    static func turns(_ messages: [Message]) -> [ConversationTurn] {
         messages.map(turn)
     }
 
-    static func turn(_ message: Message) -> ChatTurn {
+    static func turn(_ message: Message) -> ConversationTurn {
         let failure: String? = if case .failed(let reason) = message.status { reason } else { nil }
         var blocks = message.blocks.flatMap(blocks).filter { block in
             guard case .text(let value) = block else { return true }
@@ -519,10 +519,10 @@ enum ThreadEngine {
         if message.role == .user {
             blocks = blocks.filter(\.isFile) + blocks.filter { $0.isFile == false }
         }
-        return ChatTurn(id: message.id, kind: kind(message, failed: failure != nil), blocks: blocks, feedback: message.feedback)
+        return ConversationTurn(id: message.id, kind: kind(message, failed: failure != nil), blocks: blocks, feedback: message.feedback)
     }
 
-    static func kind(_ message: Message, failed: Bool) -> ChatTurn.Kind {
+    static func kind(_ message: Message, failed: Bool) -> ConversationTurn.Kind {
         if failed { return .failed }
         if message.status == .streaming { return .streaming }
         return message.role == .user ? .user : .assistant

@@ -30,7 +30,7 @@ extension PlanEngine {
         return cabinet(segments[index], fits: zone.compartments(at: index), override: zone.override(at: index), library: library, pack: packs.kitchen)
     }
 
-    public static func heights(_ zone: Zone, packs: DrawingPacks, library: [LibraryCabinet] = []) -> (plinth: Double, carcass: Double, worktop: Double) {
+    public static func heights(_ zone: Zone, packs: DrawingPacks, library: [LibraryCabinet] = []) -> (plinth: Double, cabinet: Double, worktop: Double) {
         let floor = boxes(zone, packs: packs, library: library).filter(\.floor)
         guard let pack = packs.kitchen, !floor.isEmpty else { return (0, 0, 0) }
         let topped = floor.filter(\.worktop)

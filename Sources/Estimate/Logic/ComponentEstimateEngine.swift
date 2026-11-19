@@ -302,10 +302,10 @@ struct ComponentResolveEngine: Sendable {
     }
 }
 
-struct CarcassEngine: Sendable {
-    let params: CarcassParameters
+struct CabinetEngine: Sendable {
+    let params: CabinetParameters
 
-    func estimate(_ spec: CarcassSpec) -> CarcassEstimate {
+    func estimate(_ spec: CabinetSpec) -> CabinetEstimate {
         let fix = params.fixedBase
 
         var travel = Decimal(0)
@@ -314,7 +314,7 @@ struct CarcassEngine: Sendable {
         }
 
         let multiplier = params.frontMultiplier(for: spec.frontExecution)
-        let variable = params.variablePerCarcass * Decimal(finite: Double(spec.carcassCount)) * Decimal(finite: multiplier)
+        let variable = params.variablePerCabinet * Decimal(finite: Double(spec.cabinetCount)) * Decimal(finite: multiplier)
 
         let drawers = params.drawerLegraboxPrice * Decimal(finite: Double(spec.drawersLegrabox))
             + params.drawerSolidPrice * Decimal(finite: Double(spec.drawersSolid))
@@ -326,66 +326,66 @@ struct CarcassEngine: Sendable {
         let band = PriceBand(low: expected * Decimal(finite: lo), expected: expected, high: expected * Decimal(finite: hi), currency: "EUR")
 
         let hourlyRate = spec.installationHourlyRate.map { Decimal(finite: $0) } ?? params.installationHourlyRate
-        let installationShare = Decimal(finite: Double(spec.carcassCount)) * Decimal(finite: params.installationHoursPerCarcass) * hourlyRate + travel
+        let installationShare = Decimal(finite: Double(spec.cabinetCount)) * Decimal(finite: params.installationHoursPerCabinet) * hourlyRate + travel
         let withoutInstallation = max(Decimal(0), expected - installationShare)
 
         var assumptions: [Notice] = [
-            Notice("estimate.carcass.calibration"),
-            Notice("estimate.carcass.fixedBase", [Notice.amount(fix)]),
-            Notice("estimate.carcass.variable", [Notice.amount(params.variablePerCarcass), String(spec.carcassCount), Notice.fixed(multiplier, digits: 2), spec.frontExecution.localizationKey]),
-            Notice("estimate.carcass.allIn", [spec.installationBasis.rawValue]),
+            Notice("estimate.cabinet.calibration"),
+            Notice("estimate.cabinet.fixedBase", [Notice.amount(fix)]),
+            Notice("estimate.cabinet.variable", [Notice.amount(params.variablePerCabinet), String(spec.cabinetCount), Notice.fixed(multiplier, digits: 2), spec.frontExecution.localizationKey]),
+            Notice("estimate.cabinet.allIn", [spec.installationBasis.rawValue]),
         ]
         if spec.drawersLegrabox + spec.drawersSolid > 0 {
-            assumptions.append(Notice("estimate.carcass.drawers", [String(spec.drawersLegrabox), Notice.amount(params.drawerLegraboxPrice), String(spec.drawersSolid), Notice.amount(params.drawerSolidPrice)]))
+            assumptions.append(Notice("estimate.cabinet.drawers", [String(spec.drawersLegrabox), Notice.amount(params.drawerLegraboxPrice), String(spec.drawersSolid), Notice.amount(params.drawerSolidPrice)]))
         }
         if travel > 0 {
-            assumptions.append(Notice("estimate.carcass.travel", [Notice.amount(travel), String(Int(spec.distanceKm ?? 0)), String(Int(params.travelFreeKm)), Notice.amount(params.travelPerKm)]))
+            assumptions.append(Notice("estimate.cabinet.travel", [Notice.amount(travel), String(Int(spec.distanceKm ?? 0)), String(Int(params.travelFreeKm)), Notice.amount(params.travelPerKm)]))
         }
         if spec.frontExecution.isThinPrior {
-            assumptions.append(Notice("estimate.carcass.thinPrior", [spec.frontExecution.localizationKey]))
+            assumptions.append(Notice("estimate.cabinet.thinPrior", [spec.frontExecution.localizationKey]))
         }
         if workshopFactor != 1.0 {
-            assumptions.append(Notice("estimate.carcass.workshopFactor", [Notice.fixed(workshopFactor, digits: 2), spec.workshop ?? "?"]))
+            assumptions.append(Notice("estimate.cabinet.workshopFactor", [Notice.fixed(workshopFactor, digits: 2), spec.workshop ?? "?"]))
         } else if spec.workshop == nil {
-            assumptions.append(Notice("estimate.carcass.workshopUnknown"))
+            assumptions.append(Notice("estimate.cabinet.workshopUnknown"))
         }
-        assumptions.append(Notice("estimate.carcass.installationShare", [Notice.amount(installationShare), String(spec.carcassCount), Notice.fixed(params.installationHoursPerCarcass, digits: 1), Notice.amount(hourlyRate), Notice.amount(withoutInstallation)]))
+        assumptions.append(Notice("estimate.cabinet.installationShare", [Notice.amount(installationShare), String(spec.cabinetCount), Notice.fixed(params.installationHoursPerCabinet, digits: 1), Notice.amount(hourlyRate), Notice.amount(withoutInstallation)]))
 
         var snapshot: [String: Double] = [
             "fixkosten_sockel": fix.double,
-            "variabel_pro_korpus": params.variablePerCarcass.double,
+            "variabel_pro_korpus": params.variablePerCabinet.double,
             "front_faktor_\(spec.frontExecution.rawValue)": multiplier,
-            "montage_stunden_pro_korpus": params.installationHoursPerCarcass,
+            "montage_stunden_pro_korpus": params.installationHoursPerCabinet,
             "montage_stundensatz_default": hourlyRate.double,
         ]
         if spec.drawersLegrabox > 0 { snapshot["schub_legrabox_eur"] = params.drawerLegraboxPrice.double }
         if spec.drawersSolid > 0 { snapshot["schub_holz_eur"] = params.drawerSolidPrice.double }
         if travel > 0 { snapshot["anfahrt_pro_km"] = params.travelPerKm.double }
         if let workshop = spec.workshop, workshop.isEmpty == false {
-            let key = CarcassCalibrationTarget.workshopFactor(normalizedWorkshop(workshop)).key
+            let key = CabinetCalibrationTarget.workshopFactor(normalizedWorkshop(workshop)).key
             snapshot[key] = workshopFactor
         }
 
-        return CarcassEstimate(
+        return CabinetEstimate(
             band: band, fixedCost: fix, travel: travel, variable: variable, drawers: drawers,
             installationShare: installationShare, furnitureWithoutInstallation: withoutInstallation,
-            carcassCount: spec.carcassCount, frontExecution: spec.frontExecution,
+            cabinetCount: spec.cabinetCount, frontExecution: spec.frontExecution,
             assumptions: assumptions, excludes: Exclusion.allCases, parameterSnapshot: snapshot)
     }
 
-    func spec(components: [EstimateComponent], scope: ScopeFlags, distanceKm: Double?) -> CarcassSpec {
-        var carcasses = 0.0
+    func spec(components: [EstimateComponent], scope: ScopeFlags, distanceKm: Double?) -> CabinetSpec {
+        var cabinets = 0.0
         var drawers = 0
         let materials = components.reduce(into: Set<String>()) { $0.formUnion($1.materials) }
         for component in components {
             switch component.componentClass {
-            case .kitchenRun: carcasses += (component.widthM ?? component.quantity) / 0.6
-            case .baseUnit: carcasses += max(1.0, (component.widthM ?? 0.6) / 0.6)
-            case .tallCabinetBlock: carcasses += max(1.0, (component.widthM ?? component.quantity) / 0.6)
-            case .island: carcasses += ((component.widthM ?? component.quantity) / 0.6) * 1.6
+            case .kitchenRun: cabinets += (component.widthM ?? component.quantity) / 0.6
+            case .baseUnit: cabinets += max(1.0, (component.widthM ?? 0.6) / 0.6)
+            case .tallCabinetBlock: cabinets += max(1.0, (component.widthM ?? component.quantity) / 0.6)
+            case .island: cabinets += ((component.widthM ?? component.quantity) / 0.6) * 1.6
             case .aggregateKitchen:
-                if let width = component.widthM { carcasses += width / 0.6 }
-                else if component.unit == "lfm" || component.unit == "m" { carcasses += component.quantity / 0.6 }
+                if let width = component.widthM { cabinets += width / 0.6 }
+                else if component.unit == "lfm" || component.unit == "m" { cabinets += component.quantity / 0.6 }
             default: break
             }
             drawers += component.drawerCount
@@ -397,7 +397,7 @@ struct CarcassEngine: Sendable {
         let legraboxDrawers = drawers - solidDrawers
         let installationNote = Notice("estimate.scope.installationIncluded")
         let basis: InstallationBasis = scope.includesInstallation ? .included : (scope.notes.contains(installationNote) ? .separate : .unknown)
-        return CarcassSpec(carcassCount: Int(carcasses.rounded()), frontExecution: execution,
+        return CabinetSpec(cabinetCount: Int(cabinets.rounded()), frontExecution: execution,
                            drawersLegrabox: legraboxDrawers, drawersSolid: solidDrawers,
                            distanceKm: distanceKm, installationBasis: basis)
     }

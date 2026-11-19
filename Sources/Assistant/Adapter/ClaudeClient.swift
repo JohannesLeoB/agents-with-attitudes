@@ -29,7 +29,7 @@ public struct ClaudeClient: ConversationPort {
         self.wait = wait
     }
 
-    public func respond(_ request: ChatRequest) async throws -> Reply {
+    public func respond(_ request: ConversationRequest) async throws -> Reply {
         let (key, target) = try await prepare()
         let urlRequest = try build(request, key: key, target: target, stream: false)
         var retried = false
@@ -54,7 +54,7 @@ public struct ClaudeClient: ConversationPort {
         return target.current
     }
 
-    public func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
+    public func stream(_ request: ConversationRequest) -> AsyncThrowingStream<StreamPart, any Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
@@ -117,7 +117,7 @@ public struct ClaudeClient: ConversationPort {
         return response.value(forHTTPHeaderField: "retry-after").flatMap { Int($0.trimmingCharacters(in: .whitespaces)) }
     }
 
-    func build(_ request: ChatRequest, key: ClaudeKey, target: ModelTarget, stream: Bool) throws -> URLRequest {
+    func build(_ request: ConversationRequest, key: ClaudeKey, target: ModelTarget, stream: Bool) throws -> URLRequest {
         let tools = Self.arrange(request.tools, searches: target.current)
         let system = Self.systemBlocks(from: request.system)
         let payload = WirePayload(

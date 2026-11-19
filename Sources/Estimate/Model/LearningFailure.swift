@@ -5,7 +5,7 @@ enum LearningFailure: Error, Equatable, Sendable {
     case candidateNotFound(String)
     case candidateNotPromotable(String)
     case recordNotFound(String)
-    case carcassSnapshotMissing(String)
-    case carcassTargetNotInSession(key: String, sessionID: String)
-    case unknownCarcassTarget(String)
+    case cabinetSnapshotMissing(String)
+    case cabinetTargetNotInSession(key: String, sessionID: String)
+    case unknownCabinetTarget(String)
 }

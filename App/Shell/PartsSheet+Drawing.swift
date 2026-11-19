@@ -73,13 +73,13 @@ extension PartsSheet {
     private var planValues: [String: String] {
         let plan = sample.plan
         return ["widths": plan.widths.map(PartsSheet.points).joined(separator: ", "), "worktop": PartsSheet.points(plan.worktop),
-                "carcass": PartsSheet.points(plan.carcass), "plinth": PartsSheet.points(plan.plinth), "stroke": PartsSheet.points(plan.stroke),
+                "cabinet": PartsSheet.points(plan.cabinet), "plinth": PartsSheet.points(plan.plinth), "stroke": PartsSheet.points(plan.stroke),
                 "fine": PartsSheet.points(plan.fine)]
     }
 
     private func front(marked: Set<Int> = []) -> some View {
         let plan = sample.plan
-        return PlanFront(widths: plan.widths, faces: Array(faces.prefix(plan.widths.count)), worktop: plan.worktop, carcass: plan.carcass,
+        return PlanFront(widths: plan.widths, faces: Array(faces.prefix(plan.widths.count)), worktop: plan.worktop, cabinet: plan.cabinet,
                          plinth: plan.plinth, stroke: plan.stroke, fine: plan.fine, marked: marked)
     }
 

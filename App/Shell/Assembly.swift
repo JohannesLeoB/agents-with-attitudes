@@ -40,7 +40,7 @@ final class Assembly {
     let inbox: InboxState
     let mailEvents: Broadcast<MailboxEvent>
     let receipts: ReceiptStore
-    let chatStore: ConversationStore
+    let conversationStore: ConversationStore
     let privacyStore: PrivacyStore
     let conversationEngine: ConversationEngine
     let conversation: ChatState
@@ -153,8 +153,8 @@ final class Assembly {
         packAdapter = packs
         let stock = stash.map { StashStockAdapter(fallback: $0) }
         let drawsTools = DrawsToolAdapter()
-        let chatStore = ConversationStore(folder: seed.conversations)
-        chatStore.adopt(ChatStore(database: database, userID: person.id), area: Self.assistantArea)
+        let conversationStore = ConversationStore(folder: seed.conversations)
+        conversationStore.adopt(SQLiteMessageStore(database: database, userID: person.id), area: Self.assistantArea)
         let folders = FolderConnectorState(store: FolderConnectorStore(settings: settingStore))
         let projects = ProjectsState(connectors: { [folders] in folders.port.map { [$0] } ?? [] },
                                      orderStore: ProjectOrderStore(defaults: seed.suite.flatMap(UserDefaults.init(suiteName:)) ?? .standard))
@@ -174,8 +174,8 @@ final class Assembly {
             personID: person.id, stock: stock, packs: packs, projects: projectList, folders: projectList,
             driveRoot: { [roots] in roots.current()?.id }, draws: drawsTools,
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
-            files: files, chatFiles: ChatFileStore(attachments: attachments, files: files, cards: chatStore), cards: chatStore,
-            steps: chatStore, skills: skills, memory: memory,
+            files: files, chatFiles: ConversationFileStore(attachments: attachments, files: files, cards: conversationStore), cards: conversationStore,
+            steps: conversationStore, skills: skills, memory: memory,
             anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
         self.folders = folders
@@ -204,21 +204,21 @@ final class Assembly {
         inbox = seed.inbox
         mailEvents = seed.events
         self.receipts = receipts
-        self.chatStore = chatStore
+        self.conversationStore = conversationStore
         let privacyStore = PrivacyStore(database: database)
         self.privacyStore = privacyStore
         self.shelf = shelf
         let conversationEngine = ConversationEngine(
-            chat: chatStore, provider: seed.provider ?? claude, registry: shelf.registry(), text: text,
+            chat: conversationStore, provider: seed.provider ?? claude, registry: shelf.registry(), text: text,
             summaries: SummaryStore(database: database, userID: person.id), log: IntegrationLogStore(database: database),
             skills: skills, memory: memory)
         self.conversationEngine = conversationEngine
         let proposals = ProposalAdapter(projects: projects, inbox: seed.inbox, attachments: attachments, files: files, folders: projectList,
                                         text: text,
                                         time: { [shelf] in shelf.timeBooking() }, offers: { [shelf] in shelf.offerDrafts() })
-        conversation = ChatState(chat: chatStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
+        conversation = ChatState(chat: conversationStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
                                  usage: UsageState(store: usageStore), stock: stock,
-                                 models: ModelChoiceState(port: seed.models, keys: claudeKeys), packs: packs, threads: chatStore,
+                                 models: ModelChoiceState(port: seed.models, keys: claudeKeys), packs: packs, threads: conversationStore,
                                  proposals: proposals)
         refreshContacts()
     }
@@ -338,7 +338,7 @@ struct ToolShelf {
     let draws: (any DrawsPort)?
     let stockFiles: any StockFilePort
     let files: EarthFileStore
-    let chatFiles: ChatFileStore
+    let chatFiles: ConversationFileStore
     let cards: any ConversationCardsPort
     let steps: any StepPort
     let skills: SkillStore

@@ -385,7 +385,7 @@ extension AppSession {
         Task { answered(await conversation.rephrase(choices: choices, profile: profile, brief: brief)) }
     }
 
-    func rateAnswer(_ turn: ChatTurn, _ feedback: Feedback) {
+    func rateAnswer(_ turn: ConversationTurn, _ feedback: Feedback) {
         conversation.rate(turn.id, feedback)
         let texts = Appearance(dark: false, still: true)
         let reason = texts.string(AssistantFeedback.key(feedback))

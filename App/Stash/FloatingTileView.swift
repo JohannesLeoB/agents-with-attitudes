@@ -16,8 +16,8 @@ struct FloatingTileView: View {
             if let item = stage.item {
                 ItemTile(item: item, selected: false)
                     .frame(width: stage.size.width, height: stage.size.height)
-                    .shadow(color: stage.phase == .floating ? appearance.color(\.ghostShadow) : .clear,
-                            radius: Tokens.Size.ghostShadowBlur / 2, y: Tokens.Size.ghostShadowOffset)
+                    .shadow(color: stage.phase == .floating ? appearance.color(\.dragImageShadow) : .clear,
+                            radius: Tokens.Size.dragImageShadowBlur / 2, y: Tokens.Size.dragImageShadowOffset)
                     .scaleEffect(stage.scale)
                     .opacity(stage.fading ? 0 : 1)
                     .offset(x: stage.place.x - origin.x, y: stage.place.y - origin.y)

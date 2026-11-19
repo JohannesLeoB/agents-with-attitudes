@@ -1,7 +1,7 @@
 import Foundation
 
 public enum EvidenceEngine {
-    public static func gather(_ turns: [ChatTurn], steps: [Step] = []) -> [Evidence] {
+    public static func gather(_ turns: [ConversationTurn], steps: [Step] = []) -> [Evidence] {
         var found: [Evidence.Kind: Evidence] = [:]
         var latest: [Evidence.Kind: Int] = [:]
         func add(_ kind: Evidence.Kind, at index: Int, _ edit: (inout Evidence) -> Void) {
@@ -54,7 +54,7 @@ public enum EvidenceEngine {
         return Evidence.Kind.allCases.compactMap { found[$0] }.sorted { (latest[$0.kind] ?? 0) < (latest[$1.kind] ?? 0) }
     }
 
-    public static func files(_ turns: [ChatTurn]) -> [AnswerFile] {
+    public static func files(_ turns: [ConversationTurn]) -> [AnswerFile] {
         var found: [AnswerFile] = []
         for turn in turns {
             for block in turn.blocks {

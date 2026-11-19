@@ -89,7 +89,7 @@ struct AssistantFeedback: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.assistantSurface) private var surface
     @Environment(\.session) private var session
-    let turn: ChatTurn
+    let turn: ConversationTurn
     let last: Bool
     @State private var asking = false
     @State private var copied = false
@@ -303,7 +303,7 @@ struct AssistantInput: View {
 struct AssistantMessage: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.assistantSurface) private var surface
-    let turn: ChatTurn
+    let turn: ConversationTurn
     var last = false
     let retry: () -> Void
     let decide: (StockChange, ProposalDecision) -> Void
@@ -467,7 +467,7 @@ struct AssistantScope: View {
 }
 
 struct AssistantThread: View {
-    let turns: [ChatTurn]
+    let turns: [ConversationTurn]
     let room: CGFloat
     let retry: () -> Void
     let decide: (StockChange, ProposalDecision) -> Void

@@ -1,7 +1,7 @@
 import Core
 import Foundation
 
-public struct ChatFileStore: Sendable {
+public struct ConversationFileStore: Sendable {
     public struct Picked: Sendable, Equatable {
         let name: String
         let data: Data

@@ -18,8 +18,8 @@ private struct FixedPrice: ArticlePricePort {
 }
 
 final class EstimateTests: XCTestCase {
-    private func engine(_ params: CarcassParameters = .seed()) -> CarcassEngine {
-        CarcassEngine(params: params)
+    private func engine(_ params: CabinetParameters = .seed()) -> CabinetEngine {
+        CabinetEngine(params: params)
     }
 
     func testNumberParserReadsGermanFormats() {
@@ -57,9 +57,9 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(first.relativeWidth, 0.20451733126308194, accuracy: 1e-9)
     }
 
-    func testCarcassEngineDrawersTravelAndWorkshopFactor() {
-        let params = CarcassParameters.seed(workshopFactors: WorkshopFactors(["stadler": 1.2]))
-        let spec = CarcassSpec(carcassCount: 7, frontExecution: .linoleum, drawersLegrabox: 4, drawersSolid: 2, distanceKm: 50, workshop: "Stadler GmbH")
+    func testCabinetEngineDrawersTravelAndWorkshopFactor() {
+        let params = CabinetParameters.seed(workshopFactors: WorkshopFactors(["stadler": 1.2]))
+        let spec = CabinetSpec(cabinetCount: 7, frontExecution: .linoleum, drawersLegrabox: 4, drawersSolid: 2, distanceKm: 50, workshop: "Stadler GmbH")
         let estimate = engine(params).estimate(spec)
         XCTAssertEqual(numeric(estimate.drawers), 544, accuracy: 1e-9)
         XCTAssertEqual(numeric(estimate.travel), 160, accuracy: 1e-9)
@@ -71,12 +71,12 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(estimate.parameterSnapshot["anfahrt_pro_km"], 8)
     }
 
-    func testCarcassParametersFromOverridesKeepsFallbackForMissingKeys() {
-        let params = CarcassParameters.from(
+    func testCabinetParametersFromOverridesKeepsFallbackForMissingKeys() {
+        let params = CabinetParameters.from(
             parameters: ["fixkosten_sockel": 7000, "front_faktor_lack": 1.1, "werkstatt_faktor_x": 1.5, "band_low": 0.5],
             fallback: .seed())
         XCTAssertEqual(params.fixedBase, 7000)
-        XCTAssertEqual(params.variablePerCarcass, 685)
+        XCTAssertEqual(params.variablePerCabinet, 685)
         XCTAssertEqual(params.frontMultiplier(for: .lacquer), 1.1)
         XCTAssertEqual(params.frontMultiplier(for: .glass), 1.25)
         XCTAssertEqual(params.workshopFactor(for: "X-Werkstatt"), 1.5)
@@ -86,11 +86,11 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(params.travelFreeKm, 30)
     }
 
-    func testCarcassSpecFromComponentsCountsCarcassesAndSplitsDrawers() {
+    func testCabinetSpecFromComponentsCountsCabinetsAndSplitsDrawers() {
         let run = EstimateComponent(type: .baseCabinetRun, quantity: 4.2, unit: "lfm", drawerCount: 4, materials: ["eiche"], componentClass: .kitchenRun)
         let island = EstimateComponent(type: .island, quantity: 1.2, unit: "lfm", widthM: 1.2, componentClass: .island)
         let spec = engine().spec(components: [run, island], scope: ScopeFlags(), distanceKm: 12)
-        XCTAssertEqual(spec.carcassCount, 10)
+        XCTAssertEqual(spec.cabinetCount, 10)
         XCTAssertEqual(spec.frontExecution, .veneer)
         XCTAssertEqual(spec.drawersSolid, 4)
         XCTAssertEqual(spec.drawersLegrabox, 0)
@@ -335,7 +335,7 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(try composite.activeAnchors().count, 6 + 1 + 1)
     }
 
-    func testEngineKitchenPathUsesCarcassModelAndStoresSession() async throws {
+    func testEngineKitchenPathUsesCabinetModelAndStoresSession() async throws {
         let database = try SQLiteStore.inMemory()
         let learning = LearningStore(database: database)
         let engine = EstimationEngine(anchors: SeedAnchors(), learningStore: learning)
@@ -345,18 +345,18 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(estimate.maxNet, 11295 * 1.40, accuracy: 1e-6)
         XCTAssertEqual(estimate.confidence, 0.65)
         XCTAssertEqual(estimate.projectID, "P1")
-        XCTAssertEqual(estimate.modelLabel, Notice("calc.model.carcass"))
+        XCTAssertEqual(estimate.modelLabel, Notice("calc.model.cabinet"))
         XCTAssertEqual(estimate.excludes.count, 3)
         XCTAssertEqual(estimate.lines.count, 5)
         XCTAssertEqual(estimate.lines[0].amountNet ?? 0, 11295 - 1871.1, accuracy: 1e-6)
         XCTAssertEqual(estimate.lines[1].amountNet ?? 0, 1871.1, accuracy: 1e-6)
         XCTAssertEqual(estimate.lines[2].kind, .open)
-        XCTAssertEqual(estimate.hints.last, Notice("calc.hint.openFields", ["calc.field.carcassCount", "calc.field.frontExecution", "calc.field.workshop"]))
+        XCTAssertEqual(estimate.hints.last, Notice("calc.hint.openFields", ["calc.field.cabinetCount", "calc.field.frontExecution", "calc.field.workshop"]))
         XCTAssertEqual(try learning.summary().sessions, 1)
 
         let snapshotCount = try database.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM carcass_session_snapshots") ?? 0 }
         XCTAssertEqual(snapshotCount, 1)
-        let fixed = try await engine.estimate(projectID: nil, text: "Küche", override: EstimateOverride(carcassCount: 5, frontExecution: "Edelstahl", workshop: "Stadler", distanceKm: 40))
+        let fixed = try await engine.estimate(projectID: nil, text: "Küche", override: EstimateOverride(cabinetCount: 5, frontExecution: "Edelstahl", workshop: "Stadler", distanceKm: 40))
         XCTAssertEqual(fixed.projectID, "no-project")
         XCTAssertEqual(fixed.midNet, 11546.25, accuracy: 1e-6)
         XCTAssertEqual(fixed.minNet, fixed.midNet * 0.62, accuracy: 1e-6)
@@ -366,7 +366,7 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(assumed.hints.first, Notice("calc.hint.sizeMissing"))
         XCTAssertEqual(assumed.midNet, 11295, accuracy: 1e-6)
         let plain = try await engine.estimate(projectID: nil, text: "Küche 6 lfm Linoleum")
-        let zero = try await engine.estimate(projectID: nil, text: "Küche 6 lfm Linoleum", override: EstimateOverride(carcassCount: 0))
+        let zero = try await engine.estimate(projectID: nil, text: "Küche 6 lfm Linoleum", override: EstimateOverride(cabinetCount: 0))
         XCTAssertEqual(zero.midNet, plain.midNet, accuracy: 1e-6)
         XCTAssertFalse(zero.hints.contains(Notice("calc.hint.sizeMissing")))
     }
@@ -443,12 +443,12 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(second.midNet, 824 * 1.1, accuracy: 1e-4)
     }
 
-    func testEngineCarcassCorrectionLoopNeedsSnapshotAndKnownTarget() async throws {
+    func testEngineCabinetCorrectionLoopNeedsSnapshotAndKnownTarget() async throws {
         let learning = LearningStore(database: try SQLiteStore.inMemory())
         let engine = EstimationEngine(anchors: SeedAnchors(), learningStore: learning)
         let estimate = try await engine.estimate(projectID: nil, text: "Küche 4,2 lfm Linoleum")
         for _ in 0..<3 {
-            try await engine.recordCarcassCorrection(estimateID: estimate.estimateID, targetKey: "variabel_pro_korpus", observedNet: 719.25, reason: .realOfferReceived, note: "", learn: true)
+            try await engine.recordCabinetCorrection(estimateID: estimate.estimateID, targetKey: "variabel_pro_korpus", observedNet: 719.25, reason: .realOfferReceived, note: "", learn: true)
         }
         let (count, recordID, samples, status, current, proposed) = try learning.database.read { db in
             (
@@ -467,22 +467,22 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(current, 685, accuracy: 1e-9)
         XCTAssertEqual(proposed, 685 * 1.05, accuracy: 1e-6)
         do {
-            try await engine.recordCarcassCorrection(estimateID: estimate.estimateID, targetKey: "bogus", observedNet: 1, reason: .marketPrice, note: "", learn: false)
+            try await engine.recordCabinetCorrection(estimateID: estimate.estimateID, targetKey: "bogus", observedNet: 1, reason: .marketPrice, note: "", learn: false)
             XCTFail("expected failure")
         } catch {
-            XCTAssertEqual(error as? LearningFailure, .unknownCarcassTarget("bogus"))
+            XCTAssertEqual(error as? LearningFailure, .unknownCabinetTarget("bogus"))
         }
         do {
-            try await engine.recordCarcassCorrection(estimateID: estimate.estimateID, targetKey: "schub_holz_eur", observedNet: 1, reason: .marketPrice, note: "", learn: false)
+            try await engine.recordCabinetCorrection(estimateID: estimate.estimateID, targetKey: "schub_holz_eur", observedNet: 1, reason: .marketPrice, note: "", learn: false)
             XCTFail("expected failure")
         } catch {
-            XCTAssertEqual(error as? LearningFailure, .carcassTargetNotInSession(key: "schub_holz_eur", sessionID: estimate.estimateID))
+            XCTAssertEqual(error as? LearningFailure, .cabinetTargetNotInSession(key: "schub_holz_eur", sessionID: estimate.estimateID))
         }
         do {
-            try await engine.recordCarcassCorrection(estimateID: "unknown", targetKey: "fixkosten_sockel", observedNet: 1, reason: .marketPrice, note: "", learn: false)
+            try await engine.recordCabinetCorrection(estimateID: "unknown", targetKey: "fixkosten_sockel", observedNet: 1, reason: .marketPrice, note: "", learn: false)
             XCTFail("expected failure")
         } catch {
-            XCTAssertEqual(error as? LearningFailure, .carcassSnapshotMissing("unknown"))
+            XCTAssertEqual(error as? LearningFailure, .cabinetSnapshotMissing("unknown"))
         }
     }
 

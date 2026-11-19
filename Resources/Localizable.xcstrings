@@ -10590,6 +10590,22 @@
         }
       }
     },
+    "assistant.tool.estimate_project.param.cabinet_count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzahl Korpusse, falls bekannt. Grober Anhalt: ein Laufmeter Küche ≈ 1,7 Korpusse. Stärkster Hebel auf die Spanne."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of carcasses, if known. Rough guide: one running metre of kitchen ≈ 1.7 carcasses. Strongest lever on the range."
+          }
+        }
+      }
+    },
     "assistant.tool.estimate_project.param.carcass_count" : {
       "localizations" : {
         "de" : {
@@ -18783,7 +18799,7 @@
         }
       }
     },
-    "draws.mail.carcasses" : {
+    "draws.mail.cabinets" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19519,7 +19535,7 @@
         }
       }
     },
-    "draws.plan.carcasses.many" : {
+    "draws.plan.cabinets.many" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19535,7 +19551,7 @@
         }
       }
     },
-    "draws.plan.carcasses.one" : {
+    "draws.plan.cabinets.one" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21408,7 +21424,7 @@
         }
       }
     },
-    "estimate.audit.carcassCorrected" : {
+    "estimate.audit.cabinetCorrected" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21440,7 +21456,7 @@
         }
       }
     },
-    "estimate.bottomUp.carcassEquivalent" : {
+    "estimate.bottomUp.cabinetEquivalent" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21456,7 +21472,7 @@
         }
       }
     },
-    "estimate.bottomUp.carcassMaterial" : {
+    "estimate.bottomUp.cabinetMaterial" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21520,7 +21536,7 @@
         }
       }
     },
-    "estimate.carcass.allIn" : {
+    "estimate.cabinet.allIn" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21536,7 +21552,7 @@
         }
       }
     },
-    "estimate.carcass.calibration" : {
+    "estimate.cabinet.calibration" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21552,7 +21568,7 @@
         }
       }
     },
-    "estimate.carcass.drawers" : {
+    "estimate.cabinet.drawers" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21568,7 +21584,7 @@
         }
       }
     },
-    "estimate.carcass.fixedBase" : {
+    "estimate.cabinet.fixedBase" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21584,7 +21600,7 @@
         }
       }
     },
-    "estimate.carcass.installationShare" : {
+    "estimate.cabinet.installationShare" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21600,7 +21616,7 @@
         }
       }
     },
-    "estimate.carcass.thinPrior" : {
+    "estimate.cabinet.thinPrior" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21616,7 +21632,7 @@
         }
       }
     },
-    "estimate.carcass.travel" : {
+    "estimate.cabinet.travel" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21632,7 +21648,7 @@
         }
       }
     },
-    "estimate.carcass.variable" : {
+    "estimate.cabinet.variable" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21648,7 +21664,7 @@
         }
       }
     },
-    "estimate.carcass.workshopFactor" : {
+    "estimate.cabinet.workshopFactor" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21664,7 +21680,7 @@
         }
       }
     },
-    "estimate.carcass.workshopUnknown" : {
+    "estimate.cabinet.workshopUnknown" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21680,7 +21696,7 @@
         }
       }
     },
-    "estimate.carcassTarget.anfahrt_pro_km" : {
+    "estimate.cabinetTarget.anfahrt_pro_km" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21696,7 +21712,7 @@
         }
       }
     },
-    "estimate.carcassTarget.fixkosten_sockel" : {
+    "estimate.cabinetTarget.fixkosten_sockel" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21712,7 +21728,7 @@
         }
       }
     },
-    "estimate.carcassTarget.front_faktor_edelstahl" : {
+    "estimate.cabinetTarget.front_faktor_edelstahl" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21728,7 +21744,7 @@
         }
       }
     },
-    "estimate.carcassTarget.front_faktor_furnier" : {
+    "estimate.cabinetTarget.front_faktor_furnier" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21744,7 +21760,7 @@
         }
       }
     },
-    "estimate.carcassTarget.front_faktor_glas" : {
+    "estimate.cabinetTarget.front_faktor_glas" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21760,7 +21776,7 @@
         }
       }
     },
-    "estimate.carcassTarget.front_faktor_lack" : {
+    "estimate.cabinetTarget.front_faktor_lack" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21776,7 +21792,7 @@
         }
       }
     },
-    "estimate.carcassTarget.front_faktor_linoleum" : {
+    "estimate.cabinetTarget.front_faktor_linoleum" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21792,7 +21808,7 @@
         }
       }
     },
-    "estimate.carcassTarget.front_faktor_massivholz" : {
+    "estimate.cabinetTarget.front_faktor_massivholz" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21808,7 +21824,7 @@
         }
       }
     },
-    "estimate.carcassTarget.front_faktor_melamin" : {
+    "estimate.cabinetTarget.front_faktor_melamin" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21824,7 +21840,7 @@
         }
       }
     },
-    "estimate.carcassTarget.front_faktor_unbekannt" : {
+    "estimate.cabinetTarget.front_faktor_unbekannt" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21840,7 +21856,7 @@
         }
       }
     },
-    "estimate.carcassTarget.montage_stundensatz_default" : {
+    "estimate.cabinetTarget.montage_stundensatz_default" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21856,7 +21872,7 @@
         }
       }
     },
-    "estimate.carcassTarget.schub_holz_eur" : {
+    "estimate.cabinetTarget.schub_holz_eur" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21872,7 +21888,7 @@
         }
       }
     },
-    "estimate.carcassTarget.schub_legrabox_eur" : {
+    "estimate.cabinetTarget.schub_legrabox_eur" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21888,7 +21904,7 @@
         }
       }
     },
-    "estimate.carcassTarget.variabel_pro_korpus" : {
+    "estimate.cabinetTarget.variabel_pro_korpus" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21904,7 +21920,7 @@
         }
       }
     },
-    "estimate.carcassTarget.werkstatt_faktor" : {
+    "estimate.cabinetTarget.werkstatt_faktor" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22352,7 +22368,7 @@
         }
       }
     },
-    "estimate.field.carcassCount" : {
+    "estimate.field.cabinetCount" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22784,7 +22800,7 @@
         }
       }
     },
-    "estimate.model.carcass" : {
+    "estimate.model.cabinet" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22796,6 +22812,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carcass BOM model"
+          }
+        }
+      }
+    },
+    "estimate.note.cabinetCandidate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Korrekturen für {2}, gewichtet nach Grund-Verlässlichkeit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} corrections for {2}, weighted by reason reliability."
           }
         }
       }
@@ -22812,22 +22844,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} similar adjustments, weighted by reliability of the reason."
-          }
-        }
-      }
-    },
-    "estimate.note.carcassCandidate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Korrekturen für {2}, gewichtet nach Grund-Verlässlichkeit."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} corrections for {2}, weighted by reason reliability."
           }
         }
       }

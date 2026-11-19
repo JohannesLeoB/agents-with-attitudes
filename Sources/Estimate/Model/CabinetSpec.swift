@@ -1,7 +1,7 @@
 import Foundation
 
-struct CarcassSpec: Equatable, Sendable {
-    var carcassCount: Int
+struct CabinetSpec: Equatable, Sendable {
+    var cabinetCount: Int
     var frontExecution: FrontExecution
     var drawersLegrabox: Int
     var drawersSolid: Int
@@ -10,10 +10,10 @@ struct CarcassSpec: Equatable, Sendable {
     var installationHourlyRate: Double?
     var workshop: String?
 
-    init(carcassCount: Int, frontExecution: FrontExecution, drawersLegrabox: Int = 0,
+    init(cabinetCount: Int, frontExecution: FrontExecution, drawersLegrabox: Int = 0,
          drawersSolid: Int = 0, distanceKm: Double? = nil, installationBasis: InstallationBasis = .included,
          installationHourlyRate: Double? = nil, workshop: String? = nil) {
-        self.carcassCount = max(0, carcassCount)
+        self.cabinetCount = max(0, cabinetCount)
         self.frontExecution = frontExecution
         self.drawersLegrabox = max(0, drawersLegrabox)
         self.drawersSolid = max(0, drawersSolid)
@@ -30,7 +30,7 @@ enum InstallationBasis: String, Sendable {
     case unknown = "unbekannt"
 }
 
-struct CarcassEstimate: Equatable, Sendable {
+struct CabinetEstimate: Equatable, Sendable {
     let band: PriceBand
     let fixedCost: Decimal
     let travel: Decimal
@@ -38,7 +38,7 @@ struct CarcassEstimate: Equatable, Sendable {
     let drawers: Decimal
     let installationShare: Decimal
     let furnitureWithoutInstallation: Decimal
-    let carcassCount: Int
+    let cabinetCount: Int
     let frontExecution: FrontExecution
     let assumptions: [Notice]
     let excludes: [Exclusion]
@@ -55,15 +55,15 @@ enum Exclusion: String, CaseIterable, Sendable {
     var hint: Notice { Notice("estimate.hint.excluded.\(rawValue)") }
 }
 
-public struct CarcassParameters: Equatable, Sendable {
+public struct CabinetParameters: Equatable, Sendable {
     var fixedBase: Decimal
-    var variablePerCarcass: Decimal
+    var variablePerCabinet: Decimal
     var frontMultipliers: [String: Double]
     var drawerLegraboxPrice: Decimal
     var drawerSolidPrice: Decimal
     var travelPerKm: Decimal
     var travelFreeKm: Double
-    var installationHoursPerCarcass: Double
+    var installationHoursPerCabinet: Double
     var installationHourlyRate: Decimal
     var bandLow: Double
     var bandHigh: Double
@@ -84,16 +84,16 @@ public struct CarcassParameters: Equatable, Sendable {
         return 1.0
     }
 
-    public static func seed(workshopFactors: WorkshopFactors = WorkshopFactors()) -> CarcassParameters {
-        CarcassParameters(
+    public static func seed(workshopFactors: WorkshopFactors = WorkshopFactors()) -> CabinetParameters {
+        CabinetParameters(
             fixedBase: 6500,
-            variablePerCarcass: 685,
+            variablePerCabinet: 685,
             frontMultipliers: Dictionary(uniqueKeysWithValues: FrontExecution.allCases.map { ($0.rawValue, $0.variableMultiplier) }),
             drawerLegraboxPrice: 70,
             drawerSolidPrice: 132,
             travelPerKm: 8,
             travelFreeKm: 30,
-            installationHoursPerCarcass: 3.3,
+            installationHoursPerCabinet: 3.3,
             installationHourlyRate: 81,
             bandLow: 0.72,
             bandHigh: 1.40,
@@ -102,7 +102,7 @@ public struct CarcassParameters: Equatable, Sendable {
             workshopFactors: workshopFactors.values)
     }
 
-    public static func from(parameters p: [String: Double], fallback: CarcassParameters) -> CarcassParameters {
+    public static func from(parameters p: [String: Double], fallback: CabinetParameters) -> CabinetParameters {
         func money(_ key: String, _ fallbackValue: Decimal) -> Decimal { p[key].map { Decimal($0) } ?? fallbackValue }
         func number(_ key: String, _ fallbackValue: Double) -> Double { p[key] ?? fallbackValue }
         var fronts = fallback.frontMultipliers
@@ -113,15 +113,15 @@ public struct CarcassParameters: Equatable, Sendable {
         for (key, value) in p where key.hasPrefix("werkstatt_faktor_") {
             workshops[String(key.dropFirst("werkstatt_faktor_".count))] = value
         }
-        return CarcassParameters(
+        return CabinetParameters(
             fixedBase: money("fixkosten_sockel", fallback.fixedBase),
-            variablePerCarcass: money("variabel_pro_korpus", fallback.variablePerCarcass),
+            variablePerCabinet: money("variabel_pro_korpus", fallback.variablePerCabinet),
             frontMultipliers: fronts,
             drawerLegraboxPrice: money("schub_legrabox_eur", fallback.drawerLegraboxPrice),
             drawerSolidPrice: money("schub_holz_eur", fallback.drawerSolidPrice),
             travelPerKm: money("anfahrt_pro_km", fallback.travelPerKm),
             travelFreeKm: number("anfahrt_frei_km", fallback.travelFreeKm),
-            installationHoursPerCarcass: number("montage_stunden_pro_korpus", fallback.installationHoursPerCarcass),
+            installationHoursPerCabinet: number("montage_stunden_pro_korpus", fallback.installationHoursPerCabinet),
             installationHourlyRate: money("montage_stundensatz_default", fallback.installationHourlyRate),
             bandLow: number("band_low", fallback.bandLow),
             bandHigh: number("band_high", fallback.bandHigh),
@@ -131,11 +131,11 @@ public struct CarcassParameters: Equatable, Sendable {
     }
 }
 
-struct CarcassAdjustment: Equatable, Identifiable, Sendable {
+struct CabinetAdjustment: Equatable, Identifiable, Sendable {
     let id: String
     let sessionID: String
     let createdAt: Date
-    let target: CarcassCalibrationTarget
+    let target: CabinetCalibrationTarget
     let modelValue: Double
     let observedValue: Double
     let reason: AdjustmentReason
@@ -143,7 +143,7 @@ struct CarcassAdjustment: Equatable, Identifiable, Sendable {
     let status: LearningStatus
 
     init(id: String = UUID().uuidString, sessionID: String, createdAt: Date = Date(),
-         target: CarcassCalibrationTarget, modelValue: Double, observedValue: Double,
+         target: CabinetCalibrationTarget, modelValue: Double, observedValue: Double,
          reason: AdjustmentReason, note: String = "", status: LearningStatus = .active) {
         self.id = id
         self.sessionID = sessionID
@@ -161,10 +161,10 @@ struct CarcassAdjustment: Equatable, Identifiable, Sendable {
     }
 }
 
-struct CarcassCalibrationCandidate: Equatable, Identifiable, Sendable {
+struct CabinetCalibrationCandidate: Equatable, Identifiable, Sendable {
     let id: String
     let createdAt: Date
-    let target: CarcassCalibrationTarget
+    let target: CabinetCalibrationTarget
     let sampleCount: Int
     let weightedPercentDelta: Double
     let currentValue: Double
@@ -173,7 +173,7 @@ struct CarcassCalibrationCandidate: Equatable, Identifiable, Sendable {
     let status: LearningStatus
     let note: Notice
 
-    init(id: String, createdAt: Date = Date(), target: CarcassCalibrationTarget, sampleCount: Int,
+    init(id: String, createdAt: Date = Date(), target: CabinetCalibrationTarget, sampleCount: Int,
          weightedPercentDelta: Double, currentValue: Double, proposedValue: Double,
          adjustmentIDs: [String], status: LearningStatus, note: Notice) {
         self.id = id
@@ -189,9 +189,9 @@ struct CarcassCalibrationCandidate: Equatable, Identifiable, Sendable {
     }
 }
 
-enum CarcassCalibrationTarget: Equatable, Hashable, Sendable {
+enum CabinetCalibrationTarget: Equatable, Hashable, Sendable {
     case fixedBase
-    case variablePerCarcass
+    case variablePerCabinet
     case frontFactor(FrontExecution)
     case workshopFactor(String)
     case installationHourlyRate
@@ -202,7 +202,7 @@ enum CarcassCalibrationTarget: Equatable, Hashable, Sendable {
     var key: String {
         switch self {
         case .fixedBase: "fixkosten_sockel"
-        case .variablePerCarcass: "variabel_pro_korpus"
+        case .variablePerCabinet: "variabel_pro_korpus"
         case .frontFactor(let front): "front_faktor_\(front.rawValue)"
         case .workshopFactor(let workshop): "werkstatt_faktor_\(workshop)"
         case .installationHourlyRate: "montage_stundensatz_default"
@@ -214,8 +214,8 @@ enum CarcassCalibrationTarget: Equatable, Hashable, Sendable {
 
     var localizationKey: String {
         switch self {
-        case .workshopFactor: "estimate.carcassTarget.werkstatt_faktor"
-        default: "estimate.carcassTarget.\(key)"
+        case .workshopFactor: "estimate.cabinetTarget.werkstatt_faktor"
+        default: "estimate.cabinetTarget.\(key)"
         }
     }
 
@@ -227,7 +227,7 @@ enum CarcassCalibrationTarget: Equatable, Hashable, Sendable {
     init?(key: String) {
         switch key {
         case "fixkosten_sockel": self = .fixedBase
-        case "variabel_pro_korpus": self = .variablePerCarcass
+        case "variabel_pro_korpus": self = .variablePerCabinet
         case "montage_stundensatz_default": self = .installationHourlyRate
         case "schub_holz_eur": self = .drawerSolid
         case "schub_legrabox_eur": self = .drawerLegrabox

@@ -3,23 +3,23 @@ import Foundation
 import Storage
 
 public actor EstimateEngine: EstimatePort {
-    static let carcassConfidence = 0.65
+    static let cabinetConfidence = 0.65
     static let noProjectID = "no-project"
-    static let assumedCarcassCount = 7
+    static let assumedCabinetCount = 7
 
     private let anchors: any PriceAnchorPort
     private let learningStore: any LearningLedgerPort
     private let articlePrices: (any ArticlePricePort)?
     private let devicePrices: (any ArticlePricePort)?
     private let auditStore: (any AuditPort)?
-    private let parameterPort: (any CarcassParameterPort)?
+    private let parameterPort: (any CabinetParameterPort)?
     private let workshopFactors: WorkshopFactors
     private let actorUserID: String
     private let maxEvidence: Int
     private let parser = EstimateRequestParser()
     private let priceEvidence = PriceEvidenceEngine()
 
-    private var parametersCache: CarcassParameters?
+    private var parametersCache: CabinetParameters?
     private var projectIDBySession: [String: String] = [:]
 
     init(
@@ -28,7 +28,7 @@ public actor EstimateEngine: EstimatePort {
         articlePrices: (any ArticlePricePort)? = nil,
         devicePrices: (any ArticlePricePort)? = nil,
         auditStore: (any AuditPort)? = nil,
-        parameterPort: (any CarcassParameterPort)? = nil,
+        parameterPort: (any CabinetParameterPort)? = nil,
         workshopFactors: WorkshopFactors = WorkshopFactors(),
         actorUserID: String = "local-user",
         maxEvidence: Int = 5
@@ -46,7 +46,7 @@ public actor EstimateEngine: EstimatePort {
 
     public func estimate(projectID: String?, text: String, override: EstimateOverride = EstimateOverride()) async throws -> CostEstimate {
         let request = parser.parse(text)
-        if Self.isKitchen(request) || override.carcassCount != nil {
+        if Self.isKitchen(request) || override.cabinetCount != nil {
             return try await estimateKitchen(request, projectID: projectID, override: override)
         }
         let activeAnchors = try anchors.activeAnchors()
@@ -60,16 +60,16 @@ public actor EstimateEngine: EstimatePort {
         let text = request.rawText.lowercased()
         if text.contains("küche") || text.contains("kueche") || text.contains("kitchen") { return true }
         if request.components.contains(where: { [.kitchenRun, .island, .aggregateKitchen].contains($0.componentClass) }) { return true }
-        let singleCarcasses = request.components.filter { [.baseUnit, .tallCabinetBlock].contains($0.componentClass) }.count
-        return singleCarcasses >= 2
+        let singleCabinets = request.components.filter { [.baseUnit, .tallCabinetBlock].contains($0.componentClass) }.count
+        return singleCabinets >= 2
     }
 
     private func estimateKitchen(_ request: EstimateInput, projectID: String?, override: EstimateOverride) async throws -> CostEstimate {
-        let engine = CarcassEngine(params: await carcassParameters())
+        let engine = CabinetEngine(params: await cabinetParameters())
         var spec = engine.spec(components: request.components, scope: request.scope, distanceKm: override.distanceKm)
         var sizeHint: Notice?
 
-        if let count = override.carcassCount, count > 0 { spec.carcassCount = count }
+        if let count = override.cabinetCount, count > 0 { spec.cabinetCount = count }
         if let frontExecution = override.frontExecution {
             spec.frontExecution = FrontExecution(rawValue: frontExecution.lowercased())
                 ?? FrontExecution.infer(from: [frontExecution])
@@ -78,27 +78,27 @@ public actor EstimateEngine: EstimatePort {
         if let solid = override.drawersSolid, solid >= 0 { spec.drawersSolid = solid }
         if let workshop = override.workshop { spec.workshop = workshop }
 
-        if spec.carcassCount < 1 {
-            spec.carcassCount = Self.assumedCarcassCount
+        if spec.cabinetCount < 1 {
+            spec.cabinetCount = Self.assumedCabinetCount
             sizeHint = Notice("estimate.hint.sizeMissing")
         }
-        let carcass = engine.estimate(spec)
+        let cabinet = engine.estimate(spec)
 
         let result = EstimateResult(
-            request: request, lines: [], totalBand: carcass.band, laborValue: carcass.installationShare,
-            confidence: Self.carcassConfidence, evidence: [], dataGaps: [],
-            excludedRisks: carcass.excludes.map(\.detail), scopeNotes: carcass.assumptions)
+            request: request, lines: [], totalBand: cabinet.band, laborValue: cabinet.installationShare,
+            confidence: Self.cabinetConfidence, evidence: [], dataGaps: [],
+            excludedRisks: cabinet.excludes.map(\.detail), scopeNotes: cabinet.assumptions)
         let session = try learningStore.saveSession(from: result)
 
-        try learningStore.saveCarcassSnapshot(sessionID: session.id, snapshot: carcass.parameterSnapshot)
+        try learningStore.saveCabinetSnapshot(sessionID: session.id, snapshot: cabinet.parameterSnapshot)
         if let projectID { projectIDBySession[session.id] = projectID }
-        return Self.mapCarcass(carcass, estimateID: session.id, projectID: projectID ?? Self.noProjectID,
+        return Self.mapCabinet(cabinet, estimateID: session.id, projectID: projectID ?? Self.noProjectID,
                                sizeHint: sizeHint, openFields: override.openFields)
     }
 
-    private func carcassParameters() async -> CarcassParameters {
+    private func cabinetParameters() async -> CabinetParameters {
         if let cached = parametersCache { return cached }
-        let loaded = await parameterPort?.parameters() ?? CarcassParameters.seed(workshopFactors: workshopFactors)
+        let loaded = await parameterPort?.parameters() ?? CabinetParameters.seed(workshopFactors: workshopFactors)
         parametersCache = loaded
         return loaded
     }
@@ -159,17 +159,17 @@ public actor EstimateEngine: EstimatePort {
             actorUserID: actorUserID, projectID: AppIdentity.estimateStoredName, action: .calibrationPromoted, summary: summary.json))
     }
 
-    func recordCarcassCorrection(estimateID: String, targetKey: String, observedNet: Double, reason: AdjustmentReason, note: String, learn: Bool) async throws {
-        guard let target = CarcassCalibrationTarget(key: targetKey) else {
-            throw LearningFailure.unknownCarcassTarget(targetKey)
+    func recordCabinetCorrection(estimateID: String, targetKey: String, observedNet: Double, reason: AdjustmentReason, note: String, learn: Bool) async throws {
+        guard let target = CabinetCalibrationTarget(key: targetKey) else {
+            throw LearningFailure.unknownCabinetTarget(targetKey)
         }
-        let adjustment = try learningStore.appendCarcassAdjustment(
+        let adjustment = try learningStore.appendCabinetAdjustment(
             sessionID: estimateID, target: target, observedValue: observedNet,
             reason: reason, note: note, learn: learn)
 
         guard let auditStore else { return }
         let projectID = projectIDBySession[estimateID] ?? estimateID
-        let summary = Notice("estimate.audit.carcassCorrected", [
+        let summary = Notice("estimate.audit.cabinetCorrected", [
             target.localizationKey, target.detail, String(Int(abs(adjustment.percentDelta).rounded())),
             Self.directionKey(adjustment.percentDelta), note.isEmpty ? reason.localizationKey : note,
         ])
@@ -208,7 +208,7 @@ public actor EstimateEngine: EstimatePort {
         )
     }
 
-    static func mapCarcass(_ estimate: CarcassEstimate, estimateID: String, projectID: String,
+    static func mapCabinet(_ estimate: CabinetEstimate, estimateID: String, projectID: String,
                            sizeHint: Notice?, openFields: [String]) -> CostEstimate {
         var hints: [Notice] = []
         if let sizeHint { hints.append(sizeHint) }
@@ -230,12 +230,12 @@ public actor EstimateEngine: EstimatePort {
             minNet: estimate.band.low.double,
             maxNet: estimate.band.high.double,
             midNet: estimate.band.expected.double,
-            confidence: carcassConfidence,
+            confidence: cabinetConfidence,
             evidenceCount: 0,
             costFloor: 0,
             costFloorRatio: 0,
             topEvidence: [],
-            modelLabel: Notice("estimate.model.carcass"),
+            modelLabel: Notice("estimate.model.cabinet"),
             hints: hints,
             lines: lines,
             excludes: estimate.excludes.map(\.detail))
@@ -244,63 +244,63 @@ public actor EstimateEngine: EstimatePort {
 
 struct BottomUpCostEngine: Sendable {
     func estimate(components: [EstimateComponent]) -> BottomUpEstimate {
-        var carcasses = 0.0
+        var cabinets = 0.0
         var frontArea = 0.0
         let materials = components.reduce(into: Set<String>()) { $0.formUnion($1.materials) }
 
         for component in components {
             switch component.componentClass {
             case .kitchenRun:
-                carcasses += component.quantity / CostModel.carcassWidthM
+                cabinets += component.quantity / CostModel.cabinetWidthM
                 frontArea += component.quantity * CostModel.baseFrontHeightM
             case .baseUnit:
                 let width = component.widthM ?? (component.unit == "piece" ? 0.6 : component.quantity)
-                carcasses += max(1.0, width / CostModel.carcassWidthM)
+                cabinets += max(1.0, width / CostModel.cabinetWidthM)
                 frontArea += width * CostModel.baseFrontHeightM
             case .tallCabinetBlock:
                 let width = component.widthM ?? component.quantity
                 let height = component.heightM ?? 2.0
-                carcasses += max(1.0, width / CostModel.carcassWidthM)
+                cabinets += max(1.0, width / CostModel.cabinetWidthM)
                 frontArea += width * height
             case .island:
                 let width = component.widthM ?? (component.unit == "m2" ? max(1.2, component.quantity.squareRoot()) : component.quantity)
-                carcasses += (width / CostModel.carcassWidthM) * 1.6
+                cabinets += (width / CostModel.cabinetWidthM) * 1.6
                 frontArea += width * 0.9 * 1.5
             default:
                 continue
             }
         }
 
-        guard carcasses > 0 else {
-            return BottomUpEstimate(laborNet: 0, materialNet: 0, total: 0, carcassEquivalents: 0,
+        guard cabinets > 0 else {
+            return BottomUpEstimate(laborNet: 0, materialNet: 0, total: 0, cabinetEquivalents: 0,
                                     frontAreaM2: 0, stageBreakdown: [], assumptions: [])
         }
 
-        let carcassDecimal = Decimal(finite: carcasses)
+        let cabinetDecimal = Decimal(finite: cabinets)
         var stageBreakdown: [StageCost] = []
         var labor = Decimal(0)
         for stage in CostModel.stages {
-            let perCarcass = stage.ratePerHour * Decimal(finite: stage.minutesPerCarcass / 60)
-            let cost = perCarcass * carcassDecimal
+            let perCabinet = stage.ratePerHour * Decimal(finite: stage.minutesPerCabinet / 60)
+            let cost = perCabinet * cabinetDecimal
             labor += cost
-            stageBreakdown.append(StageCost(stage: stage.key, minutesPerCarcass: stage.minutesPerCarcass,
+            stageBreakdown.append(StageCost(stage: stage.key, minutesPerCabinet: stage.minutesPerCabinet,
                                             ratePerHour: stage.ratePerHour, cost: cost))
         }
 
-        let carcassMaterial = carcassDecimal * Decimal(finite: CostModel.carcassSurfaceM2) * CostModel.decorBoardPerM2
+        let cabinetMaterial = cabinetDecimal * Decimal(finite: CostModel.cabinetSurfaceM2) * CostModel.decorBoardPerM2
         let front = CostModel.frontPrice(materials: materials)
         let frontMaterial = Decimal(finite: frontArea) * front.price
-        let material = carcassMaterial + frontMaterial
+        let material = cabinetMaterial + frontMaterial
 
         let assumptions = [
-            Notice("estimate.bottomUp.carcassEquivalent", [String(CostModel.carcassWidthM)]),
-            Notice("estimate.bottomUp.labor", [Notice.amount(CostModel.laborPerCarcass)]),
-            Notice("estimate.bottomUp.carcassMaterial", [String(CostModel.carcassSurfaceM2), Notice.amount(CostModel.decorBoardPerM2)]),
+            Notice("estimate.bottomUp.cabinetEquivalent", [String(CostModel.cabinetWidthM)]),
+            Notice("estimate.bottomUp.labor", [Notice.amount(CostModel.laborPerCabinet)]),
+            Notice("estimate.bottomUp.cabinetMaterial", [String(CostModel.cabinetSurfaceM2), Notice.amount(CostModel.decorBoardPerM2)]),
             Notice("estimate.bottomUp.front", [front.materialKey, Notice.amount(front.price), Notice.fixed(frontArea, digits: 1)]),
             Notice("estimate.bottomUp.floor"),
         ]
         return BottomUpEstimate(laborNet: labor, materialNet: material, total: labor + material,
-                                carcassEquivalents: carcasses, frontAreaM2: frontArea,
+                                cabinetEquivalents: cabinets, frontAreaM2: frontArea,
                                 stageBreakdown: stageBreakdown, assumptions: assumptions)
     }
 }

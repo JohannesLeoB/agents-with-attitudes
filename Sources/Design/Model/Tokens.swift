@@ -170,9 +170,9 @@ public enum Tokens {
         public static let previewWindowHeight = 982.0
         public static let previewMinWidth = 640.0
         public static let previewMinHeight = 480.0
-        public static let ghostShadowOffset = 8.0
-        public static let ghostShadowBlur = 24.0
-        public static let ghostShadowSpread = -12.0
+        public static let dragImageShadowOffset = 8.0
+        public static let dragImageShadowBlur = 24.0
+        public static let dragImageShadowSpread = -12.0
         public static let envelopeStroke = 1.15
         public static let mailLaneMinimumLeft = 224.0
         public static let profileFactMinWidth = 140.0
@@ -338,7 +338,7 @@ public enum Tokens {
         public static let flapOpenDelay = 0.12
         public static let flapClose = 0.26
         public static let switchFade = 0.42
-        public static let switchGhostFade = 0.32
+        public static let switchFlightFade = 0.32
         public static let switchContentFade = 0.52
         public static let glassDelay = 0.04
         public static let springLoad = 0.7
@@ -431,7 +431,7 @@ public enum Tokens {
         public static let disabled = 0.4
         public static let hoverDim = 0.88
         public static let overviewOther = 0.55
-        public static let dragGhost = 0.3
+        public static let dragSource = 0.3
         public static let layerHidden = 0.45
         public static let canvasHidden = 0.12
         public static let segmentShelf = 0.5
@@ -439,7 +439,7 @@ public enum Tokens {
         public static let stackFade = 0.25
         public static let rangeFloor = 0.35
         public static let rangeBand = 0.18
-        public static let ghostKnob = 0.5
+        public static let targetKnob = 0.5
         public static let orbSleep = 0.14
         public static let orbGlowOpen = 0.55
         public static let orbGlowCurious = 0.75

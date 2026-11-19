@@ -113,7 +113,7 @@ final class DrawsToolAdapter: DrawsPort {
     }
 
     private static func heights(_ pack: KitchenPack) -> String {
-        [("plinth", pack.heights.plinth), ("carcass", pack.heights.carcass), ("worktop", pack.heights.worktop)]
+        [("plinth", pack.heights.plinth), ("carcass", pack.heights.cabinet), ("worktop", pack.heights.worktop)]
             .map { $0.0 + " " + Format.number(Int($0.1.rounded())) }.joined(separator: ", ") + " mm"
     }
 

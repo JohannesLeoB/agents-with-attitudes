@@ -1,7 +1,7 @@
 import Foundation
 import Hub
 
-public struct ChatRequest: Sendable {
+public struct ConversationRequest: Sendable {
     var messages: [Message]
     var system: String
     var tools: [ToolDefinition]

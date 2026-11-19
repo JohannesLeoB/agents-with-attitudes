@@ -1,7 +1,7 @@
 import Foundation
 
 public struct PlanInventory: Equatable, Sendable {
-    public var carcasses = 0
+    public var cabinets = 0
     public var sinks = 0
     public var dishwashers = 0
     public var appliances = 0

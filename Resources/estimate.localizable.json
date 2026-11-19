@@ -205,63 +205,63 @@
    "de": "Dekor",
    "en": "Decor"
   },
-  "estimate.carcassTarget.fixkosten_sockel": {
+  "estimate.cabinetTarget.fixkosten_sockel": {
    "de": "Fixkosten-Sockel",
    "en": "Fixed-cost base"
   },
-  "estimate.carcassTarget.variabel_pro_korpus": {
+  "estimate.cabinetTarget.variabel_pro_korpus": {
    "de": "€/Korpus (Baseline)",
    "en": "€/carcass (baseline)"
   },
-  "estimate.carcassTarget.montage_stundensatz_default": {
+  "estimate.cabinetTarget.montage_stundensatz_default": {
    "de": "Montage-Stundensatz",
    "en": "Installation hourly rate"
   },
-  "estimate.carcassTarget.schub_holz_eur": {
+  "estimate.cabinetTarget.schub_holz_eur": {
    "de": "Schub Holz-massiv",
    "en": "Solid wood drawer"
   },
-  "estimate.carcassTarget.schub_legrabox_eur": {
+  "estimate.cabinetTarget.schub_legrabox_eur": {
    "de": "Schub Legrabox",
    "en": "Legrabox drawer"
   },
-  "estimate.carcassTarget.anfahrt_pro_km": {
+  "estimate.cabinetTarget.anfahrt_pro_km": {
    "de": "Anfahrt €/km",
    "en": "Travel €/km"
   },
-  "estimate.carcassTarget.werkstatt_faktor": {
+  "estimate.cabinetTarget.werkstatt_faktor": {
    "de": "Werkstatt-Faktor",
    "en": "Workshop factor"
   },
-  "estimate.carcassTarget.front_faktor_melamin": {
+  "estimate.cabinetTarget.front_faktor_melamin": {
    "de": "Front-Faktor Dekorspan/Melamin",
    "en": "Front factor decor chipboard/melamine"
   },
-  "estimate.carcassTarget.front_faktor_linoleum": {
+  "estimate.cabinetTarget.front_faktor_linoleum": {
    "de": "Front-Faktor Linoleum auf MDF/Träger",
    "en": "Front factor linoleum on MDF/substrate"
   },
-  "estimate.carcassTarget.front_faktor_furnier": {
+  "estimate.cabinetTarget.front_faktor_furnier": {
    "de": "Front-Faktor Furnier",
    "en": "Front factor veneer"
   },
-  "estimate.carcassTarget.front_faktor_lack": {
+  "estimate.cabinetTarget.front_faktor_lack": {
    "de": "Front-Faktor Lack",
    "en": "Front factor lacquer"
   },
-  "estimate.carcassTarget.front_faktor_edelstahl": {
+  "estimate.cabinetTarget.front_faktor_edelstahl": {
    "de": "Front-Faktor Edelstahl",
    "en": "Front factor stainless steel"
   },
-  "estimate.carcassTarget.front_faktor_massivholz": {
+  "estimate.cabinetTarget.front_faktor_massivholz": {
    "de": "Front-Faktor Massivholz",
    "en": "Front factor solid wood"
   },
-  "estimate.carcassTarget.front_faktor_glas": {
+  "estimate.cabinetTarget.front_faktor_glas": {
    "de": "Front-Faktor Glas",
    "en": "Front factor glass"
   },
-  "estimate.carcassTarget.front_faktor_unbekannt": {
+  "estimate.cabinetTarget.front_faktor_unbekannt": {
    "de": "Front-Faktor unbekannt",
    "en": "Front factor unknown"
   },
@@ -301,7 +301,7 @@
    "de": "Nicht enthalten: Marge (getrennte, projektvariable Ebene)",
    "en": "Not included: margin (separate, project-variable level)"
   },
-  "estimate.field.carcassCount": {
+  "estimate.field.cabinetCount": {
    "de": "Korpusanzahl",
    "en": "Carcass count"
   },
@@ -332,7 +332,7 @@
    "de": "Montage und Anfahrt",
    "en": "Installation and travel"
   },
-  "estimate.model.carcass": {
+  "estimate.model.cabinet": {
    "de": "Korpus-BOM-Modell",
    "en": "Carcass BOM model"
   },
@@ -368,7 +368,7 @@
    ],
    "en": "Calibration adopted: {1} · {2} · {3} % {4} (n={5})"
   },
-  "estimate.audit.carcassCorrected": {
+  "estimate.audit.cabinetCorrected": {
    "de": "Korpus-Modell {1} {2} {3} % {4} korrigiert ({5})",
    "args": [
     "carcass target key",
@@ -411,7 +411,7 @@
    ],
    "en": "{1} similar adjustments, weighted by reliability of the reason."
   },
-  "estimate.note.carcassCandidate": {
+  "estimate.note.cabinetCandidate": {
    "de": "{1} Korrekturen für {2}, gewichtet nach Grund-Verlässlichkeit.",
    "args": [
     "count",
@@ -517,18 +517,18 @@
    "de": "Keine produktive Nutzung von Summen, MwSt.-Zeilen, Überträgen oder verbotenen Komponentenklassen.",
    "en": "No productive use of totals, VAT lines, carry-overs or forbidden component classes."
   },
-  "estimate.carcass.calibration": {
+  "estimate.cabinet.calibration": {
    "de": "AFFIN kalibriert auf 20 reale eingehende Angebots-Positionen (Leave-one-out ~19 % Median-Fehler).",
    "en": "AFFINE calibrated on 20 real incoming offer items (leave-one-out ~19 % median error)."
   },
-  "estimate.carcass.fixedBase": {
+  "estimate.cabinet.fixedBase": {
    "de": "Fixkosten-Sockel {1} € (Planung/Rüsten/Basis-Montage) — NICHT linear, trägt jede Küche voll.",
    "args": [
     "amount"
    ],
    "en": "Fixed-cost base {1} € (planning/setup/basic installation) — NOT linear, every kitchen carries it in full."
   },
-  "estimate.carcass.variable": {
+  "estimate.cabinet.variable": {
    "de": "Variabel {1} €/Korpus × {2} Korpen × Front-Faktor {3} ({4}).",
    "args": [
     "amount",
@@ -538,14 +538,14 @@
    ],
    "en": "Variable {1} €/carcass × {2} carcasses × front factor {3} ({4})."
   },
-  "estimate.carcass.allIn": {
+  "estimate.cabinet.allIn": {
    "de": "Ergebnis all-in = geliefert + montiert. Montage-Basis Hinweis: {1}.",
    "args": [
     "installation basis raw value"
    ],
    "en": "Result all-in = delivered + installed. Installation base note: {1}."
   },
-  "estimate.carcass.drawers": {
+  "estimate.cabinet.drawers": {
    "de": "Schubkästen: {1}× Legrabox à {2} € + {3}× Holz-massiv à {4} €.",
    "args": [
     "legrabox count",
@@ -555,7 +555,7 @@
    ],
    "en": "Drawers: {1}× Legrabox at {2} € + {3}× solid wood at {4} €."
   },
-  "estimate.carcass.travel": {
+  "estimate.cabinet.travel": {
    "de": "Anfahrt {1} € ({2} km, jenseits {3} km Nahbereich × {4} €/km) — Prior.",
    "args": [
     "amount",
@@ -565,14 +565,14 @@
    ],
    "en": "Travel {1} € ({2} km, beyond {3} km local range × {4} €/km) — prior."
   },
-  "estimate.carcass.thinPrior": {
+  "estimate.cabinet.thinPrior": {
    "de": "Front-Faktor {1} ist ein Prior (n=1 in den Daten) → bewusst breiteres Band.",
    "args": [
     "front key"
    ],
    "en": "Front factor {1} is a prior (n=1 in the data) → deliberately wider band."
   },
-  "estimate.carcass.workshopFactor": {
+  "estimate.cabinet.workshopFactor": {
    "de": "Werkstatt-Faktor ×{1} ({2}) auf den Möbelanteil — Faktor 1,0 als günstiger Pol.",
    "args": [
     "factor",
@@ -580,11 +580,11 @@
    ],
    "en": "Workshop factor ×{1} ({2}) on the furniture share — factor 1.0 as the cheaper pole."
   },
-  "estimate.carcass.workshopUnknown": {
+  "estimate.cabinet.workshopUnknown": {
    "de": "Werkstatt unbekannt → kein Werkstatt-Faktor; Spanne deckt den Werkstatt-Spread (~1,0–1,3×) mit ab.",
    "en": "Workshop unknown → no workshop factor; the range also covers the workshop spread (~1.0–1.3×)."
   },
-  "estimate.carcass.installationShare": {
+  "estimate.cabinet.installationShare": {
    "de": "Montageanteil {1} € ({2} Korpen × {3} h × {4} €/h + Anfahrt) → Küche OHNE Montage ≈ {5} €.",
    "args": [
     "amount",
@@ -595,7 +595,7 @@
    ],
    "en": "Installation share {1} € ({2} carcasses × {3} h × {4} €/h + travel) → kitchen WITHOUT installation ≈ {5} €."
   },
-  "estimate.bottomUp.carcassEquivalent": {
+  "estimate.bottomUp.cabinetEquivalent": {
    "de": "Korpus-Äquivalent = Laufmeter / {1} m (Referenz S600).",
    "args": [
     "width"
@@ -609,7 +609,7 @@
    ],
    "en": "Labour {1} € per carcass (hourly rates × stored trade times)."
   },
-  "estimate.bottomUp.carcassMaterial": {
+  "estimate.bottomUp.cabinetMaterial": {
    "de": "Korpus-Material {1} m²/Korpus × Dekorspan {2} €/m².",
    "args": [
     "surface",

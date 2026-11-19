@@ -1,4 +1,4 @@
-public enum ChatPhase: Equatable, Sendable {
+public enum ConversationPhase: Equatable, Sendable {
     case ready
     case listening
     case thinking(String?)

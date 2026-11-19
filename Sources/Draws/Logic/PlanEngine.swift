@@ -86,7 +86,7 @@ public enum PlanEngine {
                 case .dishwasher: inventory.dishwashers += 1
                 case .plain, .door, .drawers: break
                 }
-                if segment.kind != .dishwasher { inventory.carcasses += 1 }
+                if segment.kind != .dishwasher { inventory.cabinets += 1 }
                 let fits = zone.compartments(at: index)
                 if fits.isEmpty, segment.kind == .drawers { inventory.drawers += segment.count }
                 for fit in fits {

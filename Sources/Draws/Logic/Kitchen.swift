@@ -132,7 +132,7 @@ public struct Kitchen: Sendable {
     static func layout(_ run: KitchenRun, index: Int, pack: KitchenPack) throws -> [Slot] {
         var slots: [Slot] = []
         var floor = 0.0, wall = 0.0
-        let hang = pack.heights.plinth + pack.heights.carcass + pack.heights.worktop + pack.wallGap
+        let hang = pack.heights.plinth + pack.heights.cabinet + pack.heights.worktop + pack.wallGap
         for (n, cab) in run.items.enumerated() {
             let id = "r\(index)c\(n)"
             guard let kind = pack.kinds[cab.kind.rawValue] else { throw KitchenError.unknown(id, cab.kind.rawValue) }
@@ -261,7 +261,7 @@ public struct Kitchen: Sendable {
             let vb = V - slot.d, vf = vb - ft
             let z1 = slot.z0 + slot.h
             let res = spec.resolve(cab, pack: pack)
-            let carcass = res.carcass
+            let cabinet = res.cabinet
             let frontMaterial = res.front
             var stack = cab.fronts ?? (make(slot.kind.front).map { [$0] } ?? [])
             let inlays = stack.filter { $0.type == .appliance && $0.appliance.flatMap { pack.appliance[$0.rawValue]?.inlay } != nil }
@@ -273,19 +273,19 @@ public struct Kitchen: Sendable {
                 let words = pack.words, role = pack.roles["carcass"] ?? ""
                 let w = { (k: String) in words[k] ?? "" }
                 out.parts += [
-                    box(id + "p0", w("side"), carcass, role, group, slot.u0, slot.u0 + p, vb, V, slot.z0, z1),
-                    box(id + "p1", w("side"), carcass, role, group, slot.u1 - p, slot.u1, vb, V, slot.z0, z1),
-                    box(id + "p2", w("bottom"), carcass, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, slot.z0, slot.z0 + p),
-                    box(id + "p3", w("top"), carcass, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, z1 - p, z1),
-                    box(id + "p4", w("back"), carcass, role, group, slot.u0 + p, slot.u1 - p, V - pack.back, V, slot.z0 + p, z1 - p)
+                    box(id + "p0", w("side"), cabinet, role, group, slot.u0, slot.u0 + p, vb, V, slot.z0, z1),
+                    box(id + "p1", w("side"), cabinet, role, group, slot.u1 - p, slot.u1, vb, V, slot.z0, z1),
+                    box(id + "p2", w("bottom"), cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, slot.z0, slot.z0 + p),
+                    box(id + "p3", w("top"), cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, z1 - p, z1),
+                    box(id + "p4", w("back"), cabinet, role, group, slot.u0 + p, slot.u1 - p, V - pack.back, V, slot.z0 + p, z1 - p)
                 ]
                 let shelves = max(0, Int(slot.h / pack.shelf) - 1)
                 for k in 0..<shelves {
                     let z = slot.z0 + slot.h * Double(k + 1) / Double(shelves + 1) - p / 2
-                    out.parts.append(box(id + "s\(k)", w("shelf"), carcass, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, z, z + p))
+                    out.parts.append(box(id + "s\(k)", w("shelf"), cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, z, z + p))
                 }
             } else {
-                out.parts.append(box(id, title, carcass, pack.roles["carcass"] ?? "", group, slot.u0, slot.u1, vb, V, slot.z0, z1))
+                out.parts.append(box(id, title, cabinet, pack.roles["carcass"] ?? "", group, slot.u0, slot.u1, vb, V, slot.z0, z1))
             }
             for leaf in try leaves(slot, id: id, stack: stack, pack: pack) where leaf.front.type != .open {
                 try front(leaf, slot: slot, id: id, prefix: prefix, material: leaf.front.material ?? frontMaterial, group: group, vf: vf,
@@ -318,11 +318,11 @@ public struct Kitchen: Sendable {
                 let edgeWidth = res.edge && !first.corner ? st.edgeWidth : 0
                 out.parts.append(box("r\(run)w\(worktops)", pack.words["worktop"] ?? "", res.worktop,
                                      pack.roles["worktop"] ?? "", name, first.u0 - near, last.u1 + far, vf - front + edgeWidth, V,
-                                     h.plinth + h.carcass, h.plinth + h.carcass + h.worktop))
+                                     h.plinth + h.cabinet, h.plinth + h.cabinet + h.worktop))
                 if edgeWidth > 0 {
                     out.parts.append(box("r\(run)w\(worktops)e", pack.words["edge"] ?? "", res.front,
                                          pack.roles["worktop"] ?? "", name, first.u0 - near, last.u1 + far, vf - front,
-                                         vf - front + edgeWidth, h.plinth + h.carcass, h.plinth + h.carcass + h.worktop))
+                                         vf - front + edgeWidth, h.plinth + h.cabinet, h.plinth + h.cabinet + h.worktop))
                 }
                 worktops += 1
             }

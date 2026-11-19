@@ -92,9 +92,9 @@ public struct ProposeCartItemTool: ToolPort {
 public struct SaveToProjectFolderTool: ToolPort {
     private let projects: any ProjectListPort
     private let folders: any ProjectFolderPort
-    private let files: ChatFileStore
+    private let files: ConversationFileStore
 
-    public init(projects: any ProjectListPort, folders: any ProjectFolderPort, files: ChatFileStore) {
+    public init(projects: any ProjectListPort, folders: any ProjectFolderPort, files: ConversationFileStore) {
         self.projects = projects
         self.folders = folders
         self.files = files
@@ -116,7 +116,7 @@ public struct SaveToProjectFolderTool: ToolPort {
         let role = input.text("role").lowercased()
         let roles = await folders.roles()
         guard roles.contains(role) else { return .failure("assistant.folder.badRole", role, roles.joined(separator: ", ")) }
-        let picked: ChatFileStore.Picked
+        let picked: ConversationFileStore.Picked
         switch await files.pick(input.text("file"), in: scope.conversation, earth: scope.earth) {
         case .picked(let found): picked = found
         case .failed(let failure): return EarthFileText.failure(failure)

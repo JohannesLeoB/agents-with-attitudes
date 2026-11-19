@@ -255,7 +255,7 @@ struct ConfiguratorCanvas: View {
             }
         }
         .simultaneousGesture(TapGesture(count: 2).onEnded { beginWidth(index) })
-        .opacity(lifted(index) ? Tokens.Opacity.dragGhost : 1)
+        .opacity(lifted(index) ? Tokens.Opacity.dragSource : 1)
         .simultaneousGesture(lift(index, name: name))
         .overlay(alignment: .bottom) {
             if widthEdit == index { widthField(index, width: frame.width) }

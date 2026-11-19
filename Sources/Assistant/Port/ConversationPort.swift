@@ -4,8 +4,8 @@ import Hub
 import Storage
 
 public protocol ConversationPort: Sendable {
-    func respond(_ request: ChatRequest) async throws -> Reply
-    func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error>
+    func respond(_ request: ConversationRequest) async throws -> Reply
+    func stream(_ request: ConversationRequest) -> AsyncThrowingStream<StreamPart, any Error>
     func compacts() async -> Bool
 }
 
@@ -22,7 +22,7 @@ public enum StreamPart: Sendable, Equatable {
 }
 
 @MainActor
-public protocol ChatPort: AnyObject {
+public protocol MessagePort: AnyObject {
     func messages(for scope: ConversationScope) -> [Message]
     func loadIfNeeded(_ scope: ConversationScope) throws
     func append(_ message: Message, to scope: ConversationScope) throws

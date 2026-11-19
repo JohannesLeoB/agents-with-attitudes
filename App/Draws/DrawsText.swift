@@ -50,8 +50,8 @@ enum DrawsText {
         return appearance.format("draws.compare.change", name, parts.joined(separator: ", "))
     }
 
-    static func carcasses(_ count: Int, _ appearance: Appearance) -> String {
-        count == 1 ? appearance.string("draws.plan.carcasses.one") : appearance.format("draws.plan.carcasses.many", String(count))
+    static func cabinets(_ count: Int, _ appearance: Appearance) -> String {
+        count == 1 ? appearance.string("draws.plan.cabinets.one") : appearance.format("draws.plan.cabinets.many", String(count))
     }
 
     static func fit(_ compartment: Compartment, _ appearance: Appearance) -> String {
@@ -174,14 +174,14 @@ enum DrawsText {
     static func lists(_ variant: Variant, setup: DrawingSetup, _ appearance: Appearance) -> [PlanList] {
         let inventory = PlanEngine.inventory(variant)
         let devices = inventory.devices.map { appearance.format("draws.plan.device." + $0.key, String($0.count)) }
-        let accessories = [carcasses(inventory.carcasses, appearance)]
+        let accessories = [cabinets(inventory.cabinets, appearance)]
             + inventory.accessories.map { appearance.format("draws.plan.accessory." + $0.key, String($0.count)) }
         let materials = MaterialPart.allCases.compactMap { part in
             material(part, in: variant, setup: setup, appearance).map { appearance.string(part.key) + ": " + $0 }
         }
         return [
             PlanList(id: "devices", title: appearance.string("draws.plan.devices"), lines: devices),
-            PlanList(id: "accessories", title: appearance.string("draws.plan.accessories"), lines: inventory.carcasses > 0 ? accessories : []),
+            PlanList(id: "accessories", title: appearance.string("draws.plan.accessories"), lines: inventory.cabinets > 0 ? accessories : []),
             PlanList(id: "materials", title: appearance.string("draws.plan.materials"), lines: materials),
         ]
     }
@@ -216,7 +216,7 @@ enum DrawsText {
                 lines.append(appearance.format("draws.mail.line", String(position + 1), Format.number(segment.width), what))
             }
         }
-        if inventory.carcasses > 0 { lines.append(appearance.format("draws.mail.carcasses", String(inventory.carcasses))) }
+        if inventory.cabinets > 0 { lines.append(appearance.format("draws.mail.cabinets", String(inventory.cabinets))) }
         let materials = MaterialPart.allCases.compactMap { part in
             material(part, in: variant, setup: draws.setup, appearance).map { "- " + appearance.string(part.key) + ": " + $0 }
         }

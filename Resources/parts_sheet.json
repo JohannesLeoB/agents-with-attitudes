@@ -84,7 +84,7 @@
     "widths": [60, 45, 90, 60],
     "labels": ["600", "450", "900", "600"],
     "worktop": 4,
-    "carcass": 72,
+    "cabinet": 72,
     "plinth": 10,
     "stroke": 1.5,
     "fine": 0.5,

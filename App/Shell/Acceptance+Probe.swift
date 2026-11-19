@@ -83,14 +83,14 @@ extension Acceptance {
         return true
     }
 
-    private func steps(_ turn: ChatTurn?) -> [TurnStep] {
+    private func steps(_ turn: ConversationTurn?) -> [TurnStep] {
         StepEngine.pieces(turn?.blocks ?? []).flatMap { piece -> [TurnStep] in
             if case .steps(let steps) = piece { return steps }
             return []
         }
     }
 
-    private func suggestions(_ turn: ChatTurn?) -> [String] {
+    private func suggestions(_ turn: ConversationTurn?) -> [String] {
         (turn?.blocks ?? []).flatMap { block -> [String] in
             if case .text(let value) = block { return ProseEngine.read(value).proposals }
             return []

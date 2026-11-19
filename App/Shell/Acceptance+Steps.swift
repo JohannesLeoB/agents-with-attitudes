@@ -3,7 +3,7 @@ import Assistant
 import Shell
 
 extension Acceptance {
-    var answer: ChatTurn? {
+    var answer: ConversationTurn? {
         conversation.turns.last { $0.kind == .assistant || $0.kind == .failed }
     }
 

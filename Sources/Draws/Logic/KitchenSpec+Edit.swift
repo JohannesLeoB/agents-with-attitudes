@@ -19,11 +19,15 @@ public enum Side: String, Sendable { case before, after }
 
 public enum Step: String, Sendable { case left, right }
 
-public enum Field: String, CaseIterable, Sendable { case grip, style, plinth, edge, front, carcass, worktop, plinthMaterial }
+public enum Field: String, CaseIterable, Sendable {
+    case grip, style, plinth, edge, front
+    case cabinet = "carcass"
+    case worktop, plinthMaterial
+}
 
 public enum Setting: Hashable, Sendable {
     case grip(GripStyle), style(FrontStyle), plinth(PlinthStyle), edge(Bool)
-    case front(String), carcass(String), worktop(String), plinthMaterial(String)
+    case front(String), cabinet(String), worktop(String), plinthMaterial(String)
 
     public static func make(_ field: Field, _ value: String) -> Setting? {
         switch field {
@@ -32,7 +36,7 @@ public enum Setting: Hashable, Sendable {
         case .plinth: PlinthStyle(rawValue: value).map(Setting.plinth)
         case .edge: Bool(value).map(Setting.edge)
         case .front: .front(value)
-        case .carcass: .carcass(value)
+        case .cabinet: .cabinet(value)
         case .worktop: .worktop(value)
         case .plinthMaterial: .plinthMaterial(value)
         }
@@ -45,7 +49,7 @@ public enum Setting: Hashable, Sendable {
         case .plinth: .plinth
         case .edge: .edge
         case .front: .front
-        case .carcass: .carcass
+        case .cabinet: .cabinet
         case .worktop: .worktop
         case .plinthMaterial: .plinthMaterial
         }
@@ -267,7 +271,7 @@ public extension KitchenSpec {
             case .plinth: features.plinth = nil
             case .edge: features.edge = nil
             case .front: materials.front = nil; cab.frontMaterial = nil
-            case .carcass: materials.carcass = nil; cab.material = nil
+            case .cabinet: materials.cabinet = nil; cab.material = nil
             case .worktop: materials.worktop = nil
             case .plinthMaterial: materials.plinth = nil
             }
@@ -278,7 +282,7 @@ public extension KitchenSpec {
 
     private static func vet(_ setting: Setting, _ id: String) throws {
         switch setting {
-        case .front(let c), .carcass(let c), .worktop(let c), .plinthMaterial(let c):
+        case .front(let c), .cabinet(let c), .worktop(let c), .plinthMaterial(let c):
             guard !c.trimmingCharacters(in: .whitespaces).isEmpty else { throw KitchenError.unknown(id, "material") }
         default: break
         }
@@ -291,7 +295,7 @@ public extension KitchenSpec {
         case .plinth(let v): f.plinth = v
         case .edge(let v): f.edge = v
         case .front(let v): m.front = v
-        case .carcass(let v): m.carcass = v
+        case .cabinet(let v): m.cabinet = v
         case .worktop(let v): m.worktop = v
         case .plinthMaterial(let v): m.plinth = v
         }

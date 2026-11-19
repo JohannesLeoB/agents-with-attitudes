@@ -44,13 +44,13 @@ public final class ChatState {
     @ObservationIgnored private let proposals: (any ProposalPort)?
     @ObservationIgnored private let packs: (any PackPort)?
     public let models: ModelChoiceState?
-    @ObservationIgnored private let chat: any ChatPort
+    @ObservationIgnored private let chat: any MessagePort
     @ObservationIgnored private let threads: (any ThreadPort)?
     @ObservationIgnored private let engine: ConversationEngine
     @ObservationIgnored private let attachments: any AttachmentPort
     @ObservationIgnored private let privacy: any PrivacyPort
 
-    public init(chat: any ChatPort, engine: ConversationEngine, attachments: any AttachmentPort, privacy: any PrivacyPort,
+    public init(chat: any MessagePort, engine: ConversationEngine, attachments: any AttachmentPort, privacy: any PrivacyPort,
                 usage: UsageState? = nil, stock: (any StockActPort)? = nil, models: ModelChoiceState? = nil,
                 packs: (any PackPort)? = nil, threads: (any ThreadPort)? = nil, proposals: (any ProposalPort)? = nil) {
         self.usage = usage
@@ -71,7 +71,7 @@ public final class ChatState {
         return .thread(currentID)
     }
 
-    public var turns: [ChatTurn] {
+    public var turns: [ConversationTurn] {
         ThreadEngine.turns(chat.messages(for: scope))
     }
 
@@ -95,12 +95,12 @@ public final class ChatState {
         return Self.running(in: turns.last)
     }
 
-    private static func running(in turn: ChatTurn?) -> String? {
+    private static func running(in turn: ConversationTurn?) -> String? {
         for case .running(let label) in (turn?.blocks ?? []).reversed() { return label }
         return nil
     }
 
-    public var phase: ChatPhase {
+    public var phase: ConversationPhase {
         let last = turns.last
         if busy {
             guard let last, last.kind == .streaming else { return .thinking(nil) }
@@ -162,7 +162,7 @@ public final class ChatState {
         do {
             try chat.loadIfNeeded(scope)
         } catch {
-            Log.failure("ChatUnloaded", detail: String(describing: error))
+            Log.failure("ConversationUnloaded", detail: String(describing: error))
         }
         guard !resumed else { return }
         resumed = true
@@ -303,7 +303,7 @@ public final class ChatState {
         }
     }
 
-    public func rate(_ turn: ChatTurn.ID, _ feedback: Feedback) {
+    public func rate(_ turn: ConversationTurn.ID, _ feedback: Feedback) {
         guard let currentID, let threads else { return }
         do {
             try threads.change(currentID) { conversation in
@@ -393,7 +393,7 @@ public final class ChatState {
             do {
                 try chat.updateAssistantTurn(id: message.id, blocks: blocks, status: message.status, in: scope)
             } catch {
-                Log.failure("ChatUnsaved", detail: String(describing: error))
+                Log.failure("ConversationUnsaved", detail: String(describing: error))
             }
             return
         }

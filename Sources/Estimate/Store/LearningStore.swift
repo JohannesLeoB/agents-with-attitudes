@@ -4,7 +4,7 @@ import Storage
 
 public final class LearningStore: LearningLedgerPort {
     static let outlierPercent = 25.0
-    static let carcassOutlierPercent = 50.0
+    static let cabinetOutlierPercent = 50.0
     static let minimumSamples = 3
     static let strongSamples = 5
 
@@ -123,31 +123,31 @@ public final class LearningStore: LearningLedgerPort {
         }
     }
 
-    func saveCarcassSnapshot(sessionID: String, snapshot: [String: Double]) throws {
+    func saveCabinetSnapshot(sessionID: String, snapshot: [String: Double]) throws {
         try database.write { db in
-            try StoredCarcassSnapshot(sessionID: sessionID, snapshot: snapshot).insert(db)
+            try StoredCabinetSnapshot(sessionID: sessionID, snapshot: snapshot).insert(db)
         }
     }
 
-    func appendCarcassAdjustment(sessionID: String, target: CarcassCalibrationTarget, observedValue: Double, reason: AdjustmentReason, note: String, learn: Bool) throws -> CarcassAdjustment {
+    func appendCabinetAdjustment(sessionID: String, target: CabinetCalibrationTarget, observedValue: Double, reason: AdjustmentReason, note: String, learn: Bool) throws -> CabinetAdjustment {
         try database.write { db in
-            guard let snapshot = try StoredCarcassSnapshot.filter(Column("sessionID") == sessionID).fetchOne(db)?.snapshot else {
-                throw LearningFailure.carcassSnapshotMissing(sessionID)
+            guard let snapshot = try StoredCabinetSnapshot.filter(Column("sessionID") == sessionID).fetchOne(db)?.snapshot else {
+                throw LearningFailure.cabinetSnapshotMissing(sessionID)
             }
             guard let modelValue = snapshot[target.key] else {
-                throw LearningFailure.carcassTargetNotInSession(key: target.key, sessionID: sessionID)
+                throw LearningFailure.cabinetTargetNotInSession(key: target.key, sessionID: sessionID)
             }
-            let provisional = CarcassAdjustment(
+            let provisional = CabinetAdjustment(
                 sessionID: sessionID, target: target, modelValue: modelValue,
                 observedValue: observedValue, reason: reason, note: note)
-            let status: LearningStatus = abs(provisional.percentDelta) > Self.carcassOutlierPercent ? .reviewOutlier : .active
-            let adjustment = CarcassAdjustment(
+            let status: LearningStatus = abs(provisional.percentDelta) > Self.cabinetOutlierPercent ? .reviewOutlier : .active
+            let adjustment = CabinetAdjustment(
                 id: provisional.id, sessionID: sessionID, createdAt: provisional.createdAt, target: target,
                 modelValue: modelValue, observedValue: observedValue, reason: reason, note: note, status: status)
-            try StoredCarcassAdjustment(adjustment).insert(db)
+            try StoredCabinetAdjustment(adjustment).insert(db)
             try Self.audit(db, entityID: adjustment.id, table: "carcass_adjustments", action: learn ? "learning_saved" : "estimate_adjusted", detail: target.key)
             if learn {
-                try Self.regenerateCarcassCandidate(db, target: target)
+                try Self.regenerateCabinetCandidate(db, target: target)
             }
             return adjustment
         }
@@ -193,20 +193,20 @@ public final class LearningStore: LearningLedgerPort {
         try audit(db, entityID: candidate.id, table: "calibration_factor_candidates", action: status.rawValue, detail: String(similar.count))
     }
 
-    private static func regenerateCarcassCandidate(_ db: Database, target: CarcassCalibrationTarget) throws {
-        let similar = try carcassAdjustments(db)
-            .filter { $0.target == target && $0.status == .active && abs($0.percentDelta) <= carcassOutlierPercent }
+    private static func regenerateCabinetCandidate(_ db: Database, target: CabinetCalibrationTarget) throws {
+        let similar = try cabinetAdjustments(db)
+            .filter { $0.target == target && $0.status == .active && abs($0.percentDelta) <= cabinetOutlierPercent }
         guard similar.count >= minimumSamples else { return }
         let weighted = weightedPercent(similar.map { (percent: $0.percentDelta, weight: $0.reason.weight) })
         let status = candidateStatus(sampleCount: similar.count)
         let currentValue = similar.last?.modelValue ?? 0
-        let candidate = CarcassCalibrationCandidate(
+        let candidate = CabinetCalibrationCandidate(
             id: "CARCASS-CAL-\(target.key)", target: target, sampleCount: similar.count,
             weightedPercentDelta: weighted, currentValue: currentValue,
             proposedValue: currentValue * (1 + weighted / 100),
             adjustmentIDs: similar.map(\.id), status: status,
-            note: Notice("estimate.note.carcassCandidate", [String(similar.count), target.key]))
-        try StoredCarcassCandidate(candidate).insert(db)
+            note: Notice("estimate.note.cabinetCandidate", [String(similar.count), target.key]))
+        try StoredCabinetCandidate(candidate).insert(db)
         try audit(db, entityID: candidate.id, table: "carcass_calibration_candidates", action: status.rawValue, detail: String(similar.count))
     }
 
@@ -427,8 +427,8 @@ extension LearningStore {
         try StoredReviewAction.order(sql: "pk").fetchAll(db).map(\.domain)
     }
 
-    static func carcassAdjustments(_ db: Database) throws -> [CarcassAdjustment] {
-        try StoredCarcassAdjustment.order(sql: "pk").fetchAll(db).compactMap(\.domain)
+    static func cabinetAdjustments(_ db: Database) throws -> [CabinetAdjustment] {
+        try StoredCabinetAdjustment.order(sql: "pk").fetchAll(db).compactMap(\.domain)
     }
 
     static func offerEntries(_ db: Database) throws -> [SupplierOfferSyncEntry] {
@@ -446,7 +446,7 @@ extension LearningStore {
         articlePrices: (any ArticlePricePort)? = nil,
         devicePrices: (any ArticlePricePort)? = nil,
         auditStore: (any AuditPort)? = nil,
-        parameterPort: (any CarcassParameterPort)? = nil,
+        parameterPort: (any CabinetParameterPort)? = nil,
         workshopFactors: WorkshopFactors = WorkshopFactors(),
         actorUserID: String = "local-user",
         maxEvidence: Int = 5

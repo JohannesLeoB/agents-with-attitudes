@@ -2,7 +2,7 @@ import Foundation
 
 public enum MaterialPart: String, Codable, CaseIterable, Identifiable, Sendable {
     case front
-    case carcass
+    case cabinet = "carcass"
     case plinth
     case drawers
     case handle

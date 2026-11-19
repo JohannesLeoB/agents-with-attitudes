@@ -325,7 +325,7 @@ struct StoredReviewAction: Codable, FetchableRecord, PersistableRecord {
     }
 }
 
-struct StoredCarcassSnapshot: Codable, FetchableRecord, PersistableRecord {
+struct StoredCabinetSnapshot: Codable, FetchableRecord, PersistableRecord {
     static var databaseTableName: String { "carcass_session_snapshots" }
     var pk: Int64?
     var recordID: String
@@ -343,7 +343,7 @@ struct StoredCarcassSnapshot: Codable, FetchableRecord, PersistableRecord {
     var snapshot: [String: Double] { LearningRecord.doubleMap(from: snapshotJSON) }
 }
 
-struct StoredCarcassAdjustment: Codable, FetchableRecord, PersistableRecord {
+struct StoredCabinetAdjustment: Codable, FetchableRecord, PersistableRecord {
     static var databaseTableName: String { "carcass_adjustments" }
     var pk: Int64?
     var recordID: String
@@ -356,7 +356,7 @@ struct StoredCarcassAdjustment: Codable, FetchableRecord, PersistableRecord {
     var note: String
     var status: String
 
-    init(_ a: CarcassAdjustment) {
+    init(_ a: CabinetAdjustment) {
         recordID = a.id
         sessionID = a.sessionID
         createdAt = LearningRecord.string(from: a.createdAt)
@@ -368,9 +368,9 @@ struct StoredCarcassAdjustment: Codable, FetchableRecord, PersistableRecord {
         status = a.status.rawValue
     }
 
-    var domain: CarcassAdjustment? {
-        guard let target = CarcassCalibrationTarget(key: key) else { return nil }
-        return CarcassAdjustment(
+    var domain: CabinetAdjustment? {
+        guard let target = CabinetCalibrationTarget(key: key) else { return nil }
+        return CabinetAdjustment(
             id: recordID, sessionID: sessionID, createdAt: LearningRecord.date(from: createdAt),
             target: target, modelValue: modelValue, observedValue: observedValue,
             reason: AdjustmentReason(rawValue: reason) ?? .materialUnderestimated,
@@ -378,7 +378,7 @@ struct StoredCarcassAdjustment: Codable, FetchableRecord, PersistableRecord {
     }
 }
 
-struct StoredCarcassCandidate: Codable, FetchableRecord, PersistableRecord {
+struct StoredCabinetCandidate: Codable, FetchableRecord, PersistableRecord {
     static var databaseTableName: String { "carcass_calibration_candidates" }
     var pk: Int64?
     var recordID: String
@@ -392,7 +392,7 @@ struct StoredCarcassCandidate: Codable, FetchableRecord, PersistableRecord {
     var status: String
     var note: String
 
-    init(_ c: CarcassCalibrationCandidate) {
+    init(_ c: CabinetCalibrationCandidate) {
         recordID = c.id
         createdAt = LearningRecord.string(from: c.createdAt)
         key = c.target.key

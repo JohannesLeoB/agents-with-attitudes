@@ -705,11 +705,11 @@
    "de": "Materialien",
    "en": "Materials"
   },
-  "draws.plan.carcasses.one": {
+  "draws.plan.cabinets.one": {
    "de": "1 Korpus",
    "en": "1 carcass"
   },
-  "draws.plan.carcasses.many": {
+  "draws.plan.cabinets.many": {
    "de": "{1} Korpusse",
    "en": "{1} carcasses"
   },
@@ -801,7 +801,7 @@
    "de": "- {1}: 1 Segment, {2} mm",
    "en": "- {1}: 1 segment, {2} mm"
   },
-  "draws.mail.carcasses": {
+  "draws.mail.cabinets": {
    "de": "Korpusse gesamt: {1}",
    "en": "Carcasses in total: {1}"
   },

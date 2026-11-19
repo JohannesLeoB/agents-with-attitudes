@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 
 extension View {
     func itemDraggable(_ item: Item) -> some View {
-        draggable(ItemDragPayload(positions: [item.position])) { ItemGhost(item: item) }
+        draggable(ItemDragPayload(positions: [item.position])) { ItemDragImage(item: item) }
     }
 }
 

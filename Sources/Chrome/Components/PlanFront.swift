@@ -6,18 +6,18 @@ public struct PlanFront: View {
     let widths: [Double]
     let faces: [SegmentFace]
     let worktop: Double
-    let carcass: Double
+    let cabinet: Double
     let plinth: Double
     let stroke: Double
     let fine: Double
     let marked: Set<Int>
 
-    public init(widths: [Double], faces: [SegmentFace], worktop: Double, carcass: Double, plinth: Double, stroke: Double, fine: Double,
+    public init(widths: [Double], faces: [SegmentFace], worktop: Double, cabinet: Double, plinth: Double, stroke: Double, fine: Double,
                 marked: Set<Int> = []) {
         self.widths = widths
         self.faces = faces
         self.worktop = worktop
-        self.carcass = carcass
+        self.cabinet = cabinet
         self.plinth = plinth
         self.stroke = stroke
         self.fine = fine
@@ -26,7 +26,7 @@ public struct PlanFront: View {
 
     public var body: some View {
         let ink = appearance.color(\.sheetInk)
-        let geometry = FrontGeometry(widths: widths, faces: faces, worktop: worktop, carcass: carcass, plinth: plinth)
+        let geometry = FrontGeometry(widths: widths, faces: faces, worktop: worktop, cabinet: cabinet, plinth: plinth)
         ZStack(alignment: .topLeading) {
             FrontShape(geometry: geometry, detail: false).stroke(ink, lineWidth: CGFloat(stroke))
             FrontShape(geometry: geometry, detail: true).stroke(ink, lineWidth: CGFloat(fine))
@@ -35,7 +35,7 @@ public struct PlanFront: View {
                     .stroke(appearance.color(\.signal), lineWidth: CGFloat(stroke * Tokens.Ratio.planMarkStroke))
             }
         }
-        .frame(width: CGFloat(widths.reduce(0, +)), height: CGFloat(worktop + carcass + plinth))
+        .frame(width: CGFloat(widths.reduce(0, +)), height: CGFloat(worktop + cabinet + plinth))
         .accessibilityHidden(true)
     }
 }
@@ -44,7 +44,7 @@ struct FrontGeometry {
     let widths: [Double]
     let faces: [SegmentFace]
     let worktop: Double
-    let carcass: Double
+    let cabinet: Double
     let plinth: Double
 
     var total: Double { widths.reduce(0, +) }
@@ -65,7 +65,7 @@ struct FrontShape: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         let top = geometry.worktop
-        let height = geometry.carcass
+        let height = geometry.cabinet
         if !detail {
             if top > 0 { path.addRect(CGRect(x: 0, y: 0, width: geometry.total, height: top)) }
             for (x, width) in zip(geometry.starts, geometry.widths) {
@@ -176,7 +176,7 @@ struct MarkShape: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         for (index, x) in geometry.starts.enumerated() where marked.contains(index) {
-            path.addRect(CGRect(x: x, y: geometry.worktop, width: geometry.widths[index], height: geometry.carcass))
+            path.addRect(CGRect(x: x, y: geometry.worktop, width: geometry.widths[index], height: geometry.cabinet))
         }
         return path
     }

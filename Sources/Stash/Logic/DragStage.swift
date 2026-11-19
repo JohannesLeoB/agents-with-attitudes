@@ -35,7 +35,7 @@ public final class DragStage {
 
     public func opacity(of position: Int) -> Double {
         guard position == lifted else { return 1 }
-        return phase == .floating && choice.slot != nil ? Tokens.Opacity.dragGhost : 0
+        return phase == .floating && choice.slot != nil ? Tokens.Opacity.dragSource : 0
     }
 
     public func animation(_ spring: SpringMotion, paced: Bool = true) -> Animation? {

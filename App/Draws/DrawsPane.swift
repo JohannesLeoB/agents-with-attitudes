@@ -37,7 +37,7 @@ struct DrawsPane: Pane {
     private static let dash = "\u{2013}"
 
     func floating() -> AnyView? {
-        AnyView(DrawsGhost(draws: draws, drag: drag))
+        AnyView(DrawsDragLayer(draws: draws, drag: drag))
     }
 
     func undo() -> Bool {

@@ -66,7 +66,7 @@ struct CabinetLibrary: View {
         let help = [cabinet.kind, cabinet.code, cabinet.library].filter { !$0.isEmpty }.joined(separator: " · ")
         return PictureTile(figure: IsoFigure(faces: CabinetFigure.faces(draws.figure(cabinet))), title: Text(verbatim: cabinet.name),
                            meta: Text(verbatim: appearance.format("draws.value.mm", Format.number(width))))
-            .opacity(drag.lifted(.cabinet(cabinet)) ? Tokens.Opacity.dragGhost : 1)
+            .opacity(drag.lifted(.cabinet(cabinet)) ? Tokens.Opacity.dragSource : 1)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 frames.known[cabinet.id] = frame
                 drag.tile = frame.size

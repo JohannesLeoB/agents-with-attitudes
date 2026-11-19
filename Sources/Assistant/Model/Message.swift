@@ -124,7 +124,7 @@ public struct Message: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
-public struct ChatTurn: Identifiable, Equatable, Sendable {
+public struct ConversationTurn: Identifiable, Equatable, Sendable {
     public enum Kind: Equatable, Sendable {
         case user
         case assistant

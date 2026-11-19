@@ -39,7 +39,7 @@ private struct StoredMessage: Codable, FetchableRecord, PersistableRecord {
 }
 
 @MainActor @Observable
-public final class ChatStore: ChatPort {
+public final class SQLiteMessageStore: MessagePort {
     private(set) var saveState: SaveState = .idle
 
     @ObservationIgnored private let database: SQLiteStore

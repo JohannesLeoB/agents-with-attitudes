@@ -175,7 +175,7 @@ public struct CustomerContactStore: ContactFeedPort {
     }
 }
 
-public struct EstimateParameterStore: CarcassParameterPort {
+public struct EstimateParameterStore: CabinetParameterPort {
     static let tableName = "Sch\u{00E4}tzmodell"
     static let keyField = "Schl\u{00FC}ssel"
     static let valueField = "Wert"
@@ -192,7 +192,7 @@ public struct EstimateParameterStore: CarcassParameterPort {
         self.table = table ?? Self.tableName
     }
 
-    public func load() async throws -> CarcassParameters? {
+    public func load() async throws -> CabinetParameters? {
         let records = try await fetch.fetchRecords(baseID: baseID, table: table)
         var values: [String: Double] = [:]
         for record in records {
@@ -201,10 +201,10 @@ public struct EstimateParameterStore: CarcassParameterPort {
             values[key] = value
         }
         guard values.isEmpty == false else { return nil }
-        return CarcassParameters.from(parameters: values, fallback: .seed())
+        return CabinetParameters.from(parameters: values, fallback: .seed())
     }
 
-    public func parameters() async -> CarcassParameters? {
+    public func parameters() async -> CabinetParameters? {
         (try? await load()) ?? nil
     }
 

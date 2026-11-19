@@ -50,7 +50,7 @@ struct StockRangeSlider: View {
                     if range.target > 0 || active == .target {
                         knob(.target, x: targetX, track: track, tint: appearance.color(\.ink))
                     } else {
-                        ghostTarget(track: track)
+                        targetKnob(track: track)
                     }
                 }
                 .frame(height: height)
@@ -90,7 +90,7 @@ struct StockRangeSlider: View {
         return Circle()
             .fill(appearance.color(\.sheet))
             .overlay(Circle().strokeBorder(tint, lineWidth: 2))
-            .shadow(color: appearance.color(\.ghostShadow), radius: lifted ? CGFloat(Tokens.Size.knobShadowActive) : 2,
+            .shadow(color: appearance.color(\.dragImageShadow), radius: lifted ? CGFloat(Tokens.Size.knobShadowActive) : 2,
                     y: lifted ? CGFloat(Tokens.Size.knobShadowOffset) : 1)
             .frame(width: handle, height: handle)
             .scaleEffect(lifted ? CGFloat(Tokens.Scale.knobActive) : 1)
@@ -109,10 +109,10 @@ struct StockRangeSlider: View {
             }
     }
 
-    private func ghostTarget(track: RangeTrack) -> some View {
+    private func targetKnob(track: RangeTrack) -> some View {
         let dash = CGFloat(Tokens.Size.dashStep)
         return Circle()
-            .strokeBorder(appearance.color(\.inkTertiary).opacity(Tokens.Opacity.ghostKnob),
+            .strokeBorder(appearance.color(\.inkTertiary).opacity(Tokens.Opacity.targetKnob),
                           style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.dashLine), dash: [dash, dash]))
             .frame(width: handle, height: handle)
             .position(x: track.width + handle / 2, y: height / 2)

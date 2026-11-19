@@ -12,7 +12,7 @@ public struct CardDeck<Head: View, Glyph: View>: View {
     let head: (Bool) -> Head
     let glyph: (Bool) -> Glyph
     @State private var shut = false
-    @State private var ghost: (entry: DeckEntry, level: Int)?
+    @State private var flying: (entry: DeckEntry, level: Int)?
     @State private var lifted = false
     @State private var arrived = true
     @State private var flight: Task<Void, Never>?
@@ -70,8 +70,8 @@ public struct CardDeck<Head: View, Glyph: View>: View {
                     }
                 }
                 .zIndex(Double(count + 1))
-            if let ghost {
-                DeckGhost(entry: ghost.entry, level: ghost.level, lifted: lifted)
+            if let flying {
+                DeckFlight(entry: flying.entry, level: flying.level, lifted: lifted)
                     .zIndex(Double(count + 2))
             }
         }
@@ -82,21 +82,21 @@ public struct CardDeck<Head: View, Glyph: View>: View {
     }
 
     private func choose(_ entry: DeckEntry, level: Int) {
-        guard !busy, ghost == nil else { return }
+        guard !busy, flying == nil else { return }
         pick(entry)
         guard !appearance.still else { return }
         flight?.cancel()
         lifted = false
         arrived = false
-        ghost = (entry, level)
+        flying = (entry, level)
         flight = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(SheetValues.ghostStart))
+            try? await Task.sleep(for: .seconds(SheetValues.flightStart))
             guard !Task.isCancelled else { return }
             lifted = true
             withAnimation(appearance.ease(Tokens.Duration.switchContentFade, Tokens.Easing.glassOut, delay: Tokens.Duration.switchFade)) { arrived = true }
-            try? await Task.sleep(for: .seconds(SheetValues.ghostLife))
+            try? await Task.sleep(for: .seconds(SheetValues.flightLife))
             guard !Task.isCancelled else { return }
-            ghost = nil
+            flying = nil
             lifted = false
         }
     }
@@ -104,7 +104,7 @@ public struct CardDeck<Head: View, Glyph: View>: View {
     private func land() {
         flight?.cancel()
         flight = nil
-        ghost = nil
+        flying = nil
         lifted = false
         arrived = true
     }

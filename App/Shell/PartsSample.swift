@@ -45,7 +45,7 @@ struct PartsSample: Decodable {
         let widths: [Double]
         let labels: [String]
         let worktop: Double
-        let carcass: Double
+        let cabinet: Double
         let plinth: Double
         let stroke: Double
         let fine: Double

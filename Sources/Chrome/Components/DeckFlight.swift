@@ -2,7 +2,7 @@ import Design
 import Shell
 import SwiftUI
 
-public struct DeckGhost: View {
+public struct DeckFlight: View {
     @Environment(\.appearance) private var appearance
     let entry: DeckEntry
     let level: Int
@@ -24,18 +24,18 @@ public struct DeckGhost: View {
                 $0.background(lifted ? appearance.color(\.lane) : appearance.paint(appearance.stackStep(level).surface), in: shape)
             }
             .animation(appearance.ease(Tokens.Duration.switchFade, Tokens.Easing.glassIn)) {
-                $0.ring(shape, appearance.color(lifted ? \.line : \.ghostRing))
+                $0.ring(shape, appearance.color(lifted ? \.line : \.dragImageRing))
                     .background {
-                        shape.inset(by: CGFloat(-Tokens.Size.ghostShadowSpread))
-                            .fill(lifted ? appearance.color(\.ghostShadow) : Color.clear)
-                            .blur(radius: CGFloat(Tokens.Size.ghostShadowBlur / 2))
-                            .offset(y: CGFloat(Tokens.Size.ghostShadowOffset))
+                        shape.inset(by: CGFloat(-Tokens.Size.dragImageShadowSpread))
+                            .fill(lifted ? appearance.color(\.dragImageShadow) : Color.clear)
+                            .blur(radius: CGFloat(Tokens.Size.dragImageShadowBlur / 2))
+                            .offset(y: CGFloat(Tokens.Size.dragImageShadowOffset))
                     }
             }
             .animation(appearance.ease(Tokens.Duration.switchLift, Tokens.Easing.glassOut)) {
                 $0.offset(y: lifted ? 0 : Deck.height(level))
             }
-            .animation(appearance.ease(Tokens.Duration.switchGhostFade, Tokens.Easing.glassIn, delay: Tokens.Duration.switchFade)) {
+            .animation(appearance.ease(Tokens.Duration.switchFlightFade, Tokens.Easing.glassIn, delay: Tokens.Duration.switchFade)) {
                 $0.opacity(lifted ? 0 : 1)
             }
             .allowsHitTesting(false)

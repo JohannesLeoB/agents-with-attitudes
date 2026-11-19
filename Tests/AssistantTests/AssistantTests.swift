@@ -141,11 +141,11 @@ private struct AnsweringHttp: HttpPort {
 }
 
 private final class ScriptedProvider: ConversationPort, @unchecked Sendable {
-    private let state: Box<(replies: [Reply], requests: [ChatRequest])>
+    private let state: Box<(replies: [Reply], requests: [ConversationRequest])>
 
     init(_ replies: [Reply]) { state = Box((replies, [])) }
 
-    func respond(_ request: ChatRequest) async throws -> Reply {
+    func respond(_ request: ConversationRequest) async throws -> Reply {
         var current = state.value
         current.requests.append(request)
         let reply = current.replies.isEmpty ? Reply(text: "done", toolUses: [], stopReason: nil) : current.replies.removeFirst()
@@ -153,7 +153,7 @@ private final class ScriptedProvider: ConversationPort, @unchecked Sendable {
         return reply
     }
 
-    func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
+    func stream(_ request: ConversationRequest) -> AsyncThrowingStream<StreamPart, any Error> {
         var current = state.value
         current.requests.append(request)
         let reply = current.replies.isEmpty ? nil : current.replies.removeFirst()
@@ -161,7 +161,7 @@ private final class ScriptedProvider: ConversationPort, @unchecked Sendable {
         return streamed(reply)
     }
 
-    var requests: [ChatRequest] { state.value.requests }
+    var requests: [ConversationRequest] { state.value.requests }
     var count: Int { requests.count }
 }
 
@@ -182,11 +182,11 @@ private final class FlakyProvider: ConversationPort, @unchecked Sendable {
 
     init(failures: Int) { self.failures = Box(failures) }
 
-    func respond(_ request: ChatRequest) async throws -> Reply {
+    func respond(_ request: ConversationRequest) async throws -> Reply {
         Reply(text: "ok", toolUses: [], stopReason: nil)
     }
 
-    func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
+    func stream(_ request: ConversationRequest) -> AsyncThrowingStream<StreamPart, any Error> {
         let fail = failures.value > 0
         if fail { failures.value -= 1 }
         return AsyncThrowingStream { continuation in
@@ -386,15 +386,15 @@ final class AssistantTests: XCTestCase {
     func testNumericToolInputIsReplayedNotEmptied() async throws {
         let sent = Box<[URLRequest]>([])
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: []))
-        let input = Data(#"{"carcass_count":12,"distance_km":2.5,"x":"y"}"#.utf8)
+        let input = Data(#"{"cabinet_count":12,"distance_km":2.5,"x":"y"}"#.utf8)
         let messages = [
             Message.text("hi", role: .user),
             Message(role: .assistant, blocks: [.toolUse(id: "1", name: "estimate_project", inputJSON: input)]),
             Message(role: .user, blocks: [.toolResult(toolUseID: "1", summary: "ok", isError: false)]),
         ]
-        _ = try await client.respond(ChatRequest(messages: messages, system: "s"))
+        _ = try await client.respond(ConversationRequest(messages: messages, system: "s"))
         let body = String(decoding: try XCTUnwrap(sent.value.first?.httpBody), as: UTF8.self)
-        XCTAssertTrue(body.contains(#""carcass_count":12"#), body)
+        XCTAssertTrue(body.contains(#""cabinet_count":12"#), body)
         XCTAssertTrue(body.contains(#""distance_km":2.5"#), body)
         XCTAssertEqual(sent.value.first?.value(forHTTPHeaderField: "anthropic-version"), "2023-06-01")
     }
@@ -407,14 +407,14 @@ final class AssistantTests: XCTestCase {
         ]
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: good))
         var text = ""
-        for try await part in client.stream(ChatRequest(messages: [.text("x", role: .user)], system: "s")) {
+        for try await part in client.stream(ConversationRequest(messages: [.text("x", role: .user)], system: "s")) {
             if case .text(let delta) = part { text += delta }
         }
         XCTAssertEqual(text, "abcd")
         XCTAssertEqual(sent.value.count, 1)
         let bad = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: [#"data: {"type":"error"}"#]))
         do {
-            for try await _ in bad.stream(ChatRequest(messages: [.text("x", role: .user)], system: "s")) {}
+            for try await _ in bad.stream(ConversationRequest(messages: [.text("x", role: .user)], system: "s")) {}
             XCTFail("expected failure")
         } catch {
             XCTAssertEqual(error as? ClaudeFailure, .streamInterrupted)
@@ -424,13 +424,13 @@ final class AssistantTests: XCTestCase {
     func testRequestsUseTheChosenModelAndItsLimitFromTheList() async throws {
         let sent = Box<[URLRequest]>([])
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: []))
-        _ = try await client.respond(ChatRequest(messages: [.text("x", role: .user)], system: "s"))
+        _ = try await client.respond(ConversationRequest(messages: [.text("x", role: .user)], system: "s"))
         let object = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(sent.value.first?.httpBody)) as? [String: Any])
         XCTAssertEqual(object["model"] as? String, "m")
         XCTAssertEqual(object["max_tokens"] as? Int, 5)
         let none = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []), models: FixedModels(list: []))
         do {
-            _ = try await none.respond(ChatRequest(messages: [.text("x", role: .user)], system: "s"))
+            _ = try await none.respond(ConversationRequest(messages: [.text("x", role: .user)], system: "s"))
             XCTFail("no model must fail")
         } catch {
             XCTAssertEqual(error as? ClaudeFailure, .noModel)
@@ -441,13 +441,13 @@ final class AssistantTests: XCTestCase {
         let waited = Box<[Int]>([])
         let busy = SequencedHttp(answers: [(529, ["retry-after": "2"]), (200, [:])])
         let client = ClaudeClient(keys: FakeKeys(), http: busy, models: FixedModels(), wait: { waited.value.append($0) })
-        let reply = try await client.respond(ChatRequest(messages: [.text("x", role: .user)], system: "s"))
+        let reply = try await client.respond(ConversationRequest(messages: [.text("x", role: .user)], system: "s"))
         XCTAssertEqual(reply.text, "hi")
         XCTAssertEqual(waited.value, [2])
         let twice = SequencedHttp(answers: [(429, ["retry-after": "1"]), (429, ["retry-after": "1"])])
         let limited = ClaudeClient(keys: FakeKeys(), http: twice, models: FixedModels(), wait: { _ in })
         do {
-            _ = try await limited.respond(ChatRequest(messages: [.text("x", role: .user)], system: "s"))
+            _ = try await limited.respond(ConversationRequest(messages: [.text("x", role: .user)], system: "s"))
             XCTFail("a second limit must fail")
         } catch {
             XCTAssertEqual(error as? ClaudeFailure, .rateLimited(retryAfter: 1))
@@ -456,7 +456,7 @@ final class AssistantTests: XCTestCase {
         let silent = SequencedHttp(answers: [(529, [:]), (200, [:])])
         let unnamed = ClaudeClient(keys: FakeKeys(), http: silent, models: FixedModels(), wait: { _ in })
         do {
-            _ = try await unnamed.respond(ChatRequest(messages: [.text("x", role: .user)], system: "s"))
+            _ = try await unnamed.respond(ConversationRequest(messages: [.text("x", role: .user)], system: "s"))
             XCTFail("without a named wait there is no second try")
         } catch {
             XCTAssertEqual(error as? ClaudeFailure, .overloaded)
@@ -466,7 +466,7 @@ final class AssistantTests: XCTestCase {
 
     @MainActor
     func testCutOffAndRefusedAnswersAreToldAsSuch() {
-        let engine = ConversationEngine(chat: ChatStore(database: try! SQLiteStore.inMemory(), userID: "u"),
+        let engine = ConversationEngine(chat: SQLiteMessageStore(database: try! SQLiteStore.inMemory(), userID: "u"),
                                         provider: ScriptedProvider([]), registry: ToolRegistry(tools: []), text: KeyText())
         XCTAssertEqual(engine.finish("Teil", stop: "max_tokens"), "Teil\n\nassistant.engine.cutOff")
         XCTAssertEqual(engine.finish("", stop: "refusal"), "assistant.engine.refused")
@@ -479,7 +479,7 @@ final class AssistantTests: XCTestCase {
     @MainActor
     func testAStreamedRefusalReachesTheChat() async throws {
         let database = try SQLiteStore.inMemory()
-        let chat = ChatStore(database: database, userID: "u")
+        let chat = SQLiteMessageStore(database: database, userID: "u")
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: [
             #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Dazu"}}"#,
             #"data: {"type":"message_delta","delta":{"stop_reason":"refusal"}}"#,
@@ -493,7 +493,7 @@ final class AssistantTests: XCTestCase {
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []))
         let tools: [any ToolPort] = [ProposeMailDraftTool(), SuggestEventLinkTool()]
         let definitions = tools.map { ToolDefinition(tool: $0, text: KeyText()) }
-        let request = try client.build(ChatRequest(messages: [.text("x", role: .user)], system: "s", tools: definitions),
+        let request = try client.build(ConversationRequest(messages: [.text("x", role: .user)], system: "s", tools: definitions),
                                        key: ClaudeKey(apiKey: "k"), target: Self.target, stream: false)
         let body = String(decoding: try XCTUnwrap(request.httpBody), as: UTF8.self)
         XCTAssertEqual(body.components(separatedBy: "cache_control").count - 1, 2)
@@ -521,10 +521,10 @@ final class AssistantTests: XCTestCase {
     func testEstimateToolPassesOverridesDeclaresWriteAndCards() async throws {
         let estimation = FakeEstimation()
         let tool = EstimateTool(estimation: estimation)
-        let result = await tool.run(ToolInput(json: Data(#"{"description":"K\#u{FC}che","carcass_count":12,"distance_km":7.5,"front_finish":"lack"}"#.utf8)),
+        let result = await tool.run(ToolInput(json: Data(#"{"description":"K\#u{FC}che","cabinet_count":12,"distance_km":7.5,"front_finish":"lack"}"#.utf8)),
                                     scope: ToolScope(projectID: "P1"))
         XCTAssertFalse(result.isError)
-        XCTAssertEqual(estimation.overrides.value.first, EstimateOverride(carcassCount: 12, frontExecution: "lack", distanceKm: 7.5))
+        XCTAssertEqual(estimation.overrides.value.first, EstimateOverride(cabinetCount: 12, frontExecution: "lack", distanceKm: 7.5))
         XCTAssertEqual(tool.access, .write)
         XCTAssertEqual(result.cards.count, 2)
         let text = result.render(KeyText())
@@ -586,7 +586,7 @@ final class AssistantTests: XCTestCase {
             Reply(text: "Erledigt", toolUses: [], stopReason: "end_turn"),
         ])
         let (chat, log, engine) = await MainActor.run {
-            let chat = ChatStore(database: database, userID: "u")
+            let chat = SQLiteMessageStore(database: database, userID: "u")
             let log = IntegrationLogStore(database: database)
             let engine = ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: tools), text: KeyText(), log: log)
             return (chat, log, engine)
@@ -614,7 +614,7 @@ final class AssistantTests: XCTestCase {
             Reply(text: "", toolUses: [call], stopReason: "tool_use"),
             Reply(text: "ok", toolUses: [], stopReason: "end_turn"),
         ])
-        let chat = await MainActor.run { ChatStore(database: database, userID: "u") }
+        let chat = await MainActor.run { SQLiteMessageStore(database: database, userID: "u") }
         let engine = await MainActor.run { ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: tools), text: KeyText()) }
         let privacy = PrivacySnapshot(settings: PrivacySettings(disabled: [.tasks, .time, .drive]))
         await engine.send("hallo", scope: .home, privacy: privacy)
@@ -631,7 +631,7 @@ final class AssistantTests: XCTestCase {
     func testEngineAssistantOffMakesNoProviderCall() async throws {
         let database = try SQLiteStore.inMemory()
         let provider = ScriptedProvider([])
-        let chat = await MainActor.run { ChatStore(database: database, userID: "u") }
+        let chat = await MainActor.run { SQLiteMessageStore(database: database, userID: "u") }
         let engine = await MainActor.run { ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: []), text: KeyText()) }
         await engine.send("hallo", scope: .home, privacy: PrivacySnapshot(choices: PrivacyChoices(assistantOff: true)))
         XCTAssertEqual(provider.count, 0)
@@ -648,7 +648,7 @@ final class AssistantTests: XCTestCase {
                 Reply(text: "", toolUses: [ToolUse(id: "1", name: "propose_mail_draft", inputJSON: Data(args.utf8))], stopReason: nil),
                 Reply(text: "fertig", toolUses: [], stopReason: nil),
             ])
-            let chat = await MainActor.run { ChatStore(database: database, userID: UUID().uuidString) }
+            let chat = await MainActor.run { SQLiteMessageStore(database: database, userID: UUID().uuidString) }
             let engine = await MainActor.run { ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: tools), text: KeyText()) }
             await engine.send("schreib an bekannt@firma.de", scope: .home)
             return await MainActor.run { chat.messages(for: .home).last?.blocks ?? [] }
@@ -675,12 +675,12 @@ final class AssistantTests: XCTestCase {
     func testChatStoreRemoveKeepsOrderAfterReload() async throws {
         let database = try SQLiteStore.inMemory()
         let order: [String] = try await MainActor.run {
-            let chat = ChatStore(database: database, userID: "u")
+            let chat = SQLiteMessageStore(database: database, userID: "u")
             let messages = ["a", "b", "c", "d"].map { Message.text($0, role: .user) }
             for message in messages { try chat.append(message, to: .home) }
             try chat.remove([messages[1].id], from: .home)
             try chat.append(Message.text("e", role: .user), to: .home)
-            let reloaded = ChatStore(database: database, userID: "u")
+            let reloaded = SQLiteMessageStore(database: database, userID: "u")
             try reloaded.loadIfNeeded(.home)
             return reloaded.messages(for: .home).map(\.text)
         }
@@ -697,7 +697,7 @@ final class AssistantTests: XCTestCase {
         XCTAssertThrowsError(try store.save(big)) { error in
             XCTAssertEqual(error as? AttachmentFailure, .tooLarge("lang.txt"))
         }
-        let chat = ChatStore(database: database, userID: "u")
+        let chat = SQLiteMessageStore(database: database, userID: "u")
         let engine = ConversationEngine(chat: chat, provider: ScriptedProvider([]), registry: ToolRegistry(tools: []), text: KeyText())
         let state = ChatState(chat: chat, engine: engine, attachments: store, privacy: PrivacyStore(database: database))
         await state.attach([try file("x.bin", "1", in: folder)])
@@ -719,7 +719,7 @@ final class AssistantTests: XCTestCase {
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: [
             #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"ok"}}"#,
         ]), attachments: store)
-        let chat = ChatStore(database: database, userID: "u")
+        let chat = SQLiteMessageStore(database: database, userID: "u")
         let engine = ConversationEngine(chat: chat, provider: client, registry: ToolRegistry(tools: []), text: KeyText())
         let state = ChatState(chat: chat, engine: engine, attachments: CopyAttachments(store: store), privacy: PrivacyStore(database: database))
         await state.attach([try file("plan.txt", "GEHEIM", in: scratch())])
@@ -735,7 +735,7 @@ final class AssistantTests: XCTestCase {
 
         let ref = try await CopyAttachments(store: store).save(try file("plan.txt", "GEHEIM", in: scratch()))
         let question = Message(role: .user, blocks: [.text("Nochmal"), .document(ref)])
-        let retried = try client.build(ChatRequest(messages: [question], system: "s", sharesFiles: false),
+        let retried = try client.build(ConversationRequest(messages: [question], system: "s", sharesFiles: false),
                                        key: ClaudeKey(apiKey: "k"), target: Self.target, stream: true)
         XCTAssertFalse(body(retried).contains("GEHEIM"))
         XCTAssertTrue(body(retried).contains("[attachment: plan.txt]"))
@@ -748,7 +748,7 @@ final class AssistantTests: XCTestCase {
         let ref = try await CopyAttachments(store: store).save(try file("plan.txt", "GEHEIM", in: scratch()))
         let question = Message(role: .user, blocks: [.text("Lies"), .document(ref)])
         func request(_ messages: [Message]) throws -> URLRequest {
-            try client.build(ChatRequest(messages: messages, system: "s", sharesFiles: true),
+            try client.build(ConversationRequest(messages: messages, system: "s", sharesFiles: true),
                              key: ClaudeKey(apiKey: "k"), target: Self.target, stream: false)
         }
         let current = try request([question])
@@ -771,7 +771,7 @@ final class AssistantTests: XCTestCase {
         let database = try SQLiteStore.inMemory()
         let folder = scratch()
         let store = AttachmentStore(root: scratch())
-        let chat = ChatStore(database: database, userID: "u")
+        let chat = SQLiteMessageStore(database: database, userID: "u")
         let engine = ConversationEngine(chat: chat, provider: FlakyProvider(failures: 0), registry: ToolRegistry(tools: []), text: KeyText())
         let state = ChatState(chat: chat, engine: engine, attachments: CopyAttachments(store: store), privacy: PrivacyStore(database: database))
         await state.attach([try file("a.txt", "eins", in: folder)])
@@ -797,7 +797,7 @@ final class AssistantTests: XCTestCase {
     @MainActor
     func testUndoAfterANewMessageKeepsTheNewThread() async throws {
         let database = try SQLiteStore.inMemory()
-        let chat = ChatStore(database: database, userID: "u")
+        let chat = SQLiteMessageStore(database: database, userID: "u")
         let engine = ConversationEngine(chat: chat, provider: FlakyProvider(failures: 0), registry: ToolRegistry(tools: []), text: KeyText())
         let state = ChatState(chat: chat, engine: engine, attachments: AttachmentStore(root: scratch()), privacy: PrivacyStore(database: database))
         state.draft = "alt"
@@ -810,7 +810,7 @@ final class AssistantTests: XCTestCase {
         state.undo()
         let texts = chat.messages(for: .home).map(\.text)
         XCTAssertEqual(texts, ["neu", "Antwort"])
-        let reloaded = ChatStore(database: database, userID: "u")
+        let reloaded = SQLiteMessageStore(database: database, userID: "u")
         try reloaded.loadIfNeeded(.home)
         XCTAssertEqual(reloaded.messages(for: .home).map(\.text), ["neu", "Antwort"])
     }
@@ -820,7 +820,7 @@ final class AssistantTests: XCTestCase {
         XCTAssertTrue(ClaudeClient.systemBlocks(from: " \n").isEmpty)
         XCTAssertEqual(ClaudeClient.systemBlocks(from: Grounding.volatileMarker + "b").map(\.text), ["b"])
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []))
-        let request = ChatRequest(messages: [Message.text(".", role: .user)], system: "")
+        let request = ConversationRequest(messages: [Message.text(".", role: .user)], system: "")
         let body = try XCTUnwrap(client.build(request, key: ClaudeKey(apiKey: "k", model: "m"), target: Self.target, stream: false).httpBody)
         let object = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
         XCTAssertNil(object["system"])
@@ -909,7 +909,7 @@ final class AssistantTests: XCTestCase {
     func testConfirmingACardCarriesItOutAndCancellingLeavesItUndone() async throws {
         let database = try SQLiteStore.inMemory()
         let store = AttachmentStore(root: scratch())
-        let chat = ChatStore(database: database, userID: "u")
+        let chat = SQLiteMessageStore(database: database, userID: "u")
         let engine = ConversationEngine(chat: chat, provider: ScriptedProvider([]), registry: ToolRegistry(tools: []), text: KeyText())
         let state = ChatState(chat: chat, engine: engine, attachments: CopyAttachments(store: store),
                               privacy: PrivacyStore(database: database), stock: StubStash())
@@ -955,7 +955,7 @@ private struct UsageHttp: HttpPort {
 }
 
 extension AssistantTests {
-    private func usageRequest() -> ChatRequest { ChatRequest(messages: [.text("x", role: .user)], system: "s") }
+    private func usageRequest() -> ConversationRequest { ConversationRequest(messages: [.text("x", role: .user)], system: "s") }
 
     func testStreamedAnswerBooksStartAndEndCounts() async throws {
         let store = ClaudeUsageStore(database: try SQLiteStore.inMemory())
@@ -1018,11 +1018,11 @@ private final class PackStub: PackPort, @unchecked Sendable {
 }
 
 private final class RecordingProvider: ConversationPort, @unchecked Sendable {
-    private let state: Box<(replies: [Reply], requests: [ChatRequest])>
+    private let state: Box<(replies: [Reply], requests: [ConversationRequest])>
 
     init(_ replies: [Reply] = []) { state = Box((replies, [])) }
 
-    func respond(_ request: ChatRequest) async throws -> Reply {
+    func respond(_ request: ConversationRequest) async throws -> Reply {
         var current = state.value
         current.requests.append(request)
         let reply = current.replies.isEmpty ? Reply(text: "fertig", toolUses: [], stopReason: nil) : current.replies.removeFirst()
@@ -1030,7 +1030,7 @@ private final class RecordingProvider: ConversationPort, @unchecked Sendable {
         return reply
     }
 
-    func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
+    func stream(_ request: ConversationRequest) -> AsyncThrowingStream<StreamPart, any Error> {
         var current = state.value
         current.requests.append(request)
         let reply = current.replies.isEmpty ? Reply(text: "ok", toolUses: [], stopReason: nil) : current.replies.removeFirst()
@@ -1038,7 +1038,7 @@ private final class RecordingProvider: ConversationPort, @unchecked Sendable {
         return streamed(reply)
     }
 
-    var requests: [ChatRequest] { state.value.requests }
+    var requests: [ConversationRequest] { state.value.requests }
 }
 
 extension AssistantTests {
@@ -1080,7 +1080,7 @@ extension AssistantTests {
     func testTheEngineDropsPackKnowledgeWhenTheCategoryIsOff() async throws {
         let database = try SQLiteStore.inMemory()
         let provider = RecordingProvider()
-        let engine = ConversationEngine(chat: ChatStore(database: database, userID: "u"), provider: provider,
+        let engine = ConversationEngine(chat: SQLiteMessageStore(database: database, userID: "u"), provider: provider,
                                         registry: ToolRegistry(tools: []), text: KeyText())
         let context = ConversationContext(knowledge: Self.packKnowledge)
         await engine.send("hallo", scope: .home, context: context)
@@ -1095,7 +1095,7 @@ extension AssistantTests {
     func testTheChatReadsPackKnowledgeOnlyWhenTheCategoryIsShared() async throws {
         let database = try SQLiteStore.inMemory()
         let provider = RecordingProvider()
-        let chat = ChatStore(database: database, userID: "u")
+        let chat = SQLiteMessageStore(database: database, userID: "u")
         let engine = ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: []), text: KeyText())
         let packs = PackStub(knowledge: Self.packKnowledge)
         let privacy = PrivacyStore(database: database)
@@ -1154,7 +1154,7 @@ extension AssistantTests {
             Reply(text: "", toolUses: [call], stopReason: "tool_use"),
             Reply(text: "Die Anleitung liegt als Karte bereit.", toolUses: [], stopReason: "end_turn"),
         ])
-        let chat = ChatStore(database: database, userID: "u")
+        let chat = SQLiteMessageStore(database: database, userID: "u")
         let tool = PackHandoutTool(packs: PackStub(outcome: .ready(Self.handout, vehicles: ["gemini"])))
         let engine = ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: [tool]), text: KeyText())
         await engine.send("Gib mir die Anleitung für Gemini", scope: .home)
@@ -1175,7 +1175,7 @@ extension AssistantTests {
         let body = String(decoding: try JSONEncoder().encode(wired), as: UTF8.self)
         XCTAssertFalse(body.contains("GANZE-ANLEITUNG"))
 
-        let reloaded = ChatStore(database: database, userID: "u")
+        let reloaded = SQLiteMessageStore(database: database, userID: "u")
         try reloaded.loadIfNeeded(.home)
         XCTAssertTrue(reloaded.messages(for: .home).last?.blocks.contains(.handout(Self.handout)) ?? false)
     }

@@ -51,7 +51,7 @@ public struct ReplayClient: ConversationPort {
         get async { await tape.left }
     }
 
-    public func respond(_ request: ChatRequest) async throws -> Reply {
+    public func respond(_ request: ConversationRequest) async throws -> Reply {
         let (turn, number) = try await next()
         try await pause(turn.wait)
         return try ClaudeClient.parse(Self.encode(.object([
@@ -59,7 +59,7 @@ public struct ReplayClient: ConversationPort {
         ])))
     }
 
-    public func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
+    public func stream(_ request: ConversationRequest) -> AsyncThrowingStream<StreamPart, any Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {

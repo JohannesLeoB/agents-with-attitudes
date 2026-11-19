@@ -2137,7 +2137,7 @@
    "de": "Ausführung der Fronten: melamin, linoleum, furnier, lack, glas, massivholz oder edelstahl.",
    "en": "Front finish: melamin, linoleum, furnier, lack, glas, massivholz or edelstahl."
   },
-  "assistant.tool.estimate_project.param.carcass_count": {
+  "assistant.tool.estimate_project.param.cabinet_count": {
    "de": "Anzahl Korpusse, falls bekannt. Grober Anhalt: ein Laufmeter Küche ≈ 1,7 Korpusse. Stärkster Hebel auf die Spanne.",
    "en": "Number of carcasses, if known. Rough guide: one running metre of kitchen ≈ 1.7 carcasses. Strongest lever on the range."
   },

@@ -122,7 +122,14 @@ public enum KitchenError: Error, Equatable, Sendable {
 }
 
 public struct KitchenPack: Codable, Sendable, Equatable {
-    public struct Heights: Codable, Sendable, Equatable { public var plinth: Double, carcass: Double, worktop: Double }
+    public struct Heights: Codable, Sendable, Equatable {
+        public var plinth: Double, cabinet: Double, worktop: Double
+
+        enum CodingKeys: String, CodingKey {
+            case plinth, worktop
+            case cabinet = "carcass"
+        }
+    }
     public struct FrontPack: Codable, Sendable, Equatable { public var thickness: Double, edge: Double, gap: Double }
     public struct DoorPack: Codable, Sendable, Equatable {
         public var pairFrom: Double, angle: Double, flap: Double, side: HingeSide

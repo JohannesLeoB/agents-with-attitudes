@@ -16,7 +16,7 @@ public struct EstimateTool: ToolPort {
     public var parameters: [ToolParameter] {
         [
             ToolParameter("description", required: true),
-            ToolParameter("carcass_count", kind: .integer),
+            ToolParameter("cabinet_count", kind: .integer),
             ToolParameter("front_finish"),
             ToolParameter("legrabox_drawers", kind: .integer),
             ToolParameter("wood_drawers", kind: .integer),
@@ -35,7 +35,7 @@ public struct EstimateTool: ToolPort {
         let description = input.text("description")
         guard description.isEmpty == false else { return .failure("assistant.estimate.noDescription") }
         let override = EstimateOverride(
-            carcassCount: input.integer("carcass_count"),
+            cabinetCount: input.integer("cabinet_count"),
             frontExecution: input.optionalText("front_finish"),
             drawersLegrabox: input.integer("legrabox_drawers"),
             drawersSolid: input.integer("wood_drawers"),

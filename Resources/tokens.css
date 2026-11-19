@@ -171,9 +171,9 @@
     --size-previewWindowHeight: 982px;
     --size-previewMinWidth: 640px;
     --size-previewMinHeight: 480px;
-    --size-ghostShadowOffset: 8px;
-    --size-ghostShadowBlur: 24px;
-    --size-ghostShadowSpread: -12px;
+    --size-dragImageShadowOffset: 8px;
+    --size-dragImageShadowBlur: 24px;
+    --size-dragImageShadowSpread: -12px;
     --size-envelopeStroke: 1.15px;
     --size-mailLaneMinimumLeft: 224px;
     --size-profileFactMinWidth: 140px;
@@ -398,7 +398,7 @@
     --motion-duration-flapOpenDelay: 120ms;
     --motion-duration-flapClose: 260ms;
     --motion-duration-switchFade: 420ms;
-    --motion-duration-switchGhostFade: 320ms;
+    --motion-duration-switchFlightFade: 320ms;
     --motion-duration-switchContentFade: 520ms;
     --motion-duration-glassDelay: 40ms;
     --motion-duration-springLoad: 700ms;
@@ -527,7 +527,7 @@
     --opacity-disabled: 0.4;
     --opacity-hoverDim: 0.88;
     --opacity-overviewOther: 0.55;
-    --opacity-dragGhost: 0.3;
+    --opacity-dragSource: 0.3;
     --opacity-layerHidden: 0.45;
     --opacity-canvasHidden: 0.12;
     --opacity-segmentShelf: 0.5;
@@ -535,7 +535,7 @@
     --opacity-stackFade: 0.25;
     --opacity-rangeFloor: 0.35;
     --opacity-rangeBand: 0.18;
-    --opacity-ghostKnob: 0.5;
+    --opacity-targetKnob: 0.5;
     --opacity-orbSleep: 0.14;
     --opacity-orbGlowOpen: 0.55;
     --opacity-orbGlowCurious: 0.75;
@@ -647,8 +647,8 @@
     --color-stackFlatDrop: rgba(0, 0, 0, 0.18);
     --color-stackFlatFront: rgba(0, 0, 0, 0.22);
     --color-dhlYellow: #ffcb01;
-    --color-ghostShadow: rgba(0, 0, 0, 0.22);
-    --color-ghostRing: rgba(0, 0, 0, 0.06);
+    --color-dragImageShadow: rgba(0, 0, 0, 0.22);
+    --color-dragImageRing: rgba(0, 0, 0, 0.06);
     --color-claudeClay: #d77655;
     --color-sevdeskRed: #fb523b;
     --color-clockodoBlue: #3657f7;
@@ -729,8 +729,8 @@
     --color-stackFlatDrop: rgba(0, 0, 0, 0.18);
     --color-stackFlatFront: rgba(0, 0, 0, 0.22);
     --color-dhlYellow: #ffcb01;
-    --color-ghostShadow: rgba(0, 0, 0, 0.22);
-    --color-ghostRing: rgba(0, 0, 0, 0.06);
+    --color-dragImageShadow: rgba(0, 0, 0, 0.22);
+    --color-dragImageRing: rgba(0, 0, 0, 0.06);
     --color-claudeClay: #d77655;
     --color-sevdeskRed: #fb523b;
     --color-clockodoBlue: #3657f7;
@@ -804,8 +804,8 @@
     --color-stackFlatDrop: rgba(0, 0, 0, 0.18);
     --color-stackFlatFront: rgba(0, 0, 0, 0.22);
     --color-dhlYellow: #ffcb01;
-    --color-ghostShadow: rgba(0, 0, 0, 0.22);
-    --color-ghostRing: rgba(0, 0, 0, 0.06);
+    --color-dragImageShadow: rgba(0, 0, 0, 0.22);
+    --color-dragImageRing: rgba(0, 0, 0, 0.06);
     --color-claudeClay: #d77655;
     --color-sevdeskRed: #fb523b;
     --color-clockodoBlue: #3657f7;

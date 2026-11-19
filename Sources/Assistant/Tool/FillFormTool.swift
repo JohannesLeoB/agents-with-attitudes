@@ -5,12 +5,12 @@ import PDFKit
 public struct FillFormTool: ToolPort {
     static let defaultRole = "questionnaire"
 
-    private let files: ChatFileStore
+    private let files: ConversationFileStore
     private let projects: any ProjectListPort
     private let folders: any ProjectFolderPort
     private let text: any TextPort
 
-    public init(files: ChatFileStore, projects: any ProjectListPort, folders: any ProjectFolderPort, text: any TextPort) {
+    public init(files: ConversationFileStore, projects: any ProjectListPort, folders: any ProjectFolderPort, text: any TextPort) {
         self.files = files
         self.projects = projects
         self.folders = folders
@@ -29,7 +29,7 @@ public struct FillFormTool: ToolPort {
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         let path = input.text("file")
-        let picked: ChatFileStore.Picked
+        let picked: ConversationFileStore.Picked
         switch await files.pick(path, in: scope.conversation, earth: scope.earth) {
         case .picked(let found): picked = found
         case .failed(let failure): return EarthFileText.failure(failure)

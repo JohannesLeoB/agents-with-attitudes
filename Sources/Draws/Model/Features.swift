@@ -21,12 +21,17 @@ public struct Features: Codable, Hashable, Sendable {
 
 public struct Materials: Codable, Hashable, Sendable {
     public var front: String?
-    public var carcass: String?
+    public var cabinet: String?
     public var worktop: String?
     public var plinth: String?
 
-    public init(front: String? = nil, carcass: String? = nil, worktop: String? = nil, plinth: String? = nil) {
-        self.front = front; self.carcass = carcass; self.worktop = worktop; self.plinth = plinth
+    public init(front: String? = nil, cabinet: String? = nil, worktop: String? = nil, plinth: String? = nil) {
+        self.front = front; self.cabinet = cabinet; self.worktop = worktop; self.plinth = plinth
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case front, worktop, plinth
+        case cabinet = "carcass"
     }
 
     public var isEmpty: Bool { self == Materials() }
@@ -38,7 +43,7 @@ public struct Resolved: Equatable, Sendable {
     public var plinth: PlinthStyle
     public var edge: Bool
     public var front: String
-    public var carcass: String
+    public var cabinet: String
     public var worktop: String
     public var plinthMaterial: String
 }
@@ -52,7 +57,7 @@ public extension KitchenSpec {
             plinth: cab.features?.plinth ?? features?.plinth ?? start.plinth,
             edge: cab.features?.edge ?? features?.edge ?? start.edge,
             front: cab.materials?.front ?? cab.frontMaterial ?? materials?.front ?? pack.materials["front"] ?? "",
-            carcass: cab.materials?.carcass ?? cab.material ?? materials?.carcass ?? pack.materials["carcass"] ?? "",
+            cabinet: cab.materials?.cabinet ?? cab.material ?? materials?.cabinet ?? pack.materials["carcass"] ?? "",
             worktop: cab.materials?.worktop ?? materials?.worktop ?? pack.materials["worktop"] ?? "",
             plinthMaterial: cab.materials?.plinth ?? materials?.plinth ?? pack.materials["plinth"] ?? "")
     }

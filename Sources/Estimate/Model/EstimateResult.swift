@@ -62,7 +62,7 @@ struct BottomUpEstimate: Equatable, Sendable {
     let laborNet: Decimal
     let materialNet: Decimal
     let total: Decimal
-    let carcassEquivalents: Double
+    let cabinetEquivalents: Double
     let frontAreaM2: Double
     let stageBreakdown: [StageCost]
     let assumptions: [Notice]
@@ -70,7 +70,7 @@ struct BottomUpEstimate: Equatable, Sendable {
 
 struct StageCost: Equatable, Sendable {
     let stage: String
-    let minutesPerCarcass: Double
+    let minutesPerCabinet: Double
     let ratePerHour: Decimal
     let cost: Decimal
 }
@@ -195,17 +195,17 @@ public struct EstimateBreakdownLine: Codable, Sendable, Equatable {
 }
 
 public struct EstimateOverride: Sendable, Equatable {
-    var carcassCount: Int?
+    var cabinetCount: Int?
     var frontExecution: String?
     var drawersLegrabox: Int?
     var drawersSolid: Int?
     var workshop: String?
     var distanceKm: Double?
 
-    public init(carcassCount: Int? = nil, frontExecution: String? = nil,
+    public init(cabinetCount: Int? = nil, frontExecution: String? = nil,
                 drawersLegrabox: Int? = nil, drawersSolid: Int? = nil,
                 workshop: String? = nil, distanceKm: Double? = nil) {
-        self.carcassCount = carcassCount
+        self.cabinetCount = cabinetCount
         self.frontExecution = frontExecution
         self.drawersLegrabox = drawersLegrabox
         self.drawersSolid = drawersSolid
@@ -214,13 +214,13 @@ public struct EstimateOverride: Sendable, Equatable {
     }
 
     var isEmpty: Bool {
-        carcassCount == nil && frontExecution == nil && drawersLegrabox == nil
+        cabinetCount == nil && frontExecution == nil && drawersLegrabox == nil
             && drawersSolid == nil && workshop == nil && distanceKm == nil
     }
 
     var openFields: [String] {
         var out: [String] = []
-        if carcassCount == nil { out.append("estimate.field.carcassCount") }
+        if cabinetCount == nil { out.append("estimate.field.cabinetCount") }
         if frontExecution == nil { out.append("estimate.field.frontExecution") }
         if workshop == nil { out.append("estimate.field.workshop") }
         return out
@@ -330,22 +330,22 @@ enum CostModel {
     struct Stage: Sendable {
         let key: String
         let ratePerHour: Decimal
-        let minutesPerCarcass: Double
+        let minutesPerCabinet: Double
     }
 
     static let stages: [Stage] = [
-        Stage(key: "estimate.stage.preparation", ratePerHour: 104, minutesPerCarcass: 60),
-        Stage(key: "estimate.stage.cutting", ratePerHour: 100, minutesPerCarcass: 15),
-        Stage(key: "estimate.stage.edging", ratePerHour: 95, minutesPerCarcass: 30),
-        Stage(key: "estimate.stage.cnc", ratePerHour: 115, minutesPerCarcass: 20),
-        Stage(key: "estimate.stage.bench", ratePerHour: 85, minutesPerCarcass: 60),
-        Stage(key: "estimate.stage.stock", ratePerHour: 85, minutesPerCarcass: 10),
-        Stage(key: "estimate.stage.loading", ratePerHour: 85, minutesPerCarcass: 30),
-        Stage(key: "estimate.stage.installation", ratePerHour: 82, minutesPerCarcass: 120),
+        Stage(key: "estimate.stage.preparation", ratePerHour: 104, minutesPerCabinet: 60),
+        Stage(key: "estimate.stage.cutting", ratePerHour: 100, minutesPerCabinet: 15),
+        Stage(key: "estimate.stage.edging", ratePerHour: 95, minutesPerCabinet: 30),
+        Stage(key: "estimate.stage.cnc", ratePerHour: 115, minutesPerCabinet: 20),
+        Stage(key: "estimate.stage.bench", ratePerHour: 85, minutesPerCabinet: 60),
+        Stage(key: "estimate.stage.stock", ratePerHour: 85, minutesPerCabinet: 10),
+        Stage(key: "estimate.stage.loading", ratePerHour: 85, minutesPerCabinet: 30),
+        Stage(key: "estimate.stage.installation", ratePerHour: 82, minutesPerCabinet: 120),
     ]
 
-    static let carcassWidthM = 0.6
-    static let carcassSurfaceM2 = 2.93
+    static let cabinetWidthM = 0.6
+    static let cabinetSurfaceM2 = 2.93
     static let baseFrontHeightM = 0.72
 
     static let decorBoardPerM2: Decimal = Decimal(string: "9.02")!
@@ -355,8 +355,8 @@ enum CostModel {
     static let preLacqueredPerM2: Decimal = Decimal(string: "27.55")!
     static let linoleumFrontPerM2: Decimal = Decimal(string: "45.00")!
 
-    static var laborPerCarcass: Decimal {
-        stages.reduce(Decimal(0)) { $0 + $1.ratePerHour * Decimal(finite: $1.minutesPerCarcass / 60) }
+    static var laborPerCabinet: Decimal {
+        stages.reduce(Decimal(0)) { $0 + $1.ratePerHour * Decimal(finite: $1.minutesPerCabinet / 60) }
     }
 
     static func frontPrice(materials: Set<String>) -> (price: Decimal, materialKey: String) {
@@ -420,10 +420,13 @@ public struct Notice: Codable, Equatable, Sendable {
     }
 
     static let storedWord = "calc"
+    static let currentWord = "estimate"
+    static let renamedWords = [("carcass", "cabinet"), ("Carcass", "Cabinet")]
 
     static func currentKey(_ stored: String) -> String {
-        guard stored.hasPrefix(storedWord + ".") else { return stored }
-        return "estimate" + stored.dropFirst(storedWord.count)
+        let key = stored.hasPrefix(storedWord + ".") ? currentWord + stored.dropFirst(storedWord.count) : stored
+        guard key.hasPrefix(currentWord + ".") else { return key }
+        return renamedWords.reduce(key) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
     }
 
     public init?(json: String) {
