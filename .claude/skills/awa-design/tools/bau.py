@@ -123,7 +123,7 @@ def write(name, text):
 
 # ═════════════ Kasten: Chrome ═════════════
 sym_var = "Object.keys(S).map((k) => ({ cap: k, kl: 'glyph', d: S[k] }))"
-comp(1, "Symbol", "Symbol", "Sources/Shell/Model/AppDirectory.swift:75 · Sources/Stash/Model/StashGlyph.swift (s.*)", f"Abzug · {STAND}", 960, 900,
+comp(1, "Symbol", "Symbol", "Sources/Shell/Model/AreaDirectory.swift:128 · Sources/Stash/Model/StashGlyph.swift (s.*)", f"Abzug · {STAND}", 960, 900,
      '<svg class="{{v.kl}}" viewBox="0 0 16 16" aria-hidden="true"><path d="{{v.d}}"></path></svg>',
      sym_var,
      "return { kl: 'glyph ' + (p.klein || ''), d: S[p.icon] || '' };",

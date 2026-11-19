@@ -8,7 +8,7 @@ Wo was liegt. Zeiger, kein Stand.
 - `Sources/Chrome`: gemeinsame Bauteile. `Sources/Chrome/Design/Raster.swift`: das Raster. `Sources/Chrome/Design/SheetValues.swift`: Werte im Code ohne Token.
 - `App/Settings`, `App/Mail`, `App/Shell`: die Referenzbereiche und die Hülle. `App/Shell/Frame.swift`: Fenster, Spalten, Griffe. `App/Shell/Blob.swift`: Blob.
 - `Sources/Stash`: Stash.
-- `Sources/Shell/Model/AppDirectory.swift`: die Symbole (`Icon`) als Pfade. `Sources/Stash/Model/StashGlyph.swift`: weitere.
+- `Sources/Shell/Model/AreaDirectory.swift`: die Symbole (`Icon`) als Pfade. `Sources/Stash/Model/StashGlyph.swift`: weitere.
 - `App/Shell/WindowSnapshot.swift`: „Abzug sichern …“, Bild und Maßblatt.
 - `utils/bauteilbogen.sh`: zieht den Bauteilbogen aus einem Bau.
 - Zweig `alfa_anything`, Ordner `fundus`: siehe README, nur auf Zeig des Bauherrn.
