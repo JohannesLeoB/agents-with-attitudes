@@ -229,7 +229,7 @@ public struct OutlookAccess: ConnectorProviderPort {
     }
 
     public func sockets(personal: Owner) -> [Socket] {
-        [Socket(id: "offer.microsoft", provider: id, title: "offer.microsoft", capabilities: [.mail], owner: personal,
+        [Socket(id: "socket.microsoft", provider: id, title: "offer.microsoft", capabilities: [.mail], owner: personal,
                way: .signIn)]
     }
 

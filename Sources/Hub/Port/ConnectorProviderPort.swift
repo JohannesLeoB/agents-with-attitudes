@@ -19,9 +19,9 @@ extension ConnectorProviderPort {
     public func sockets(personal: Owner) -> [Socket] {
         guard capabilities.contains(.mail) else { return [] }
         let way: Way = form.isEmpty ? .signIn : .form(form)
-        let prefix = "offer." + id
+        let prefix = "socket." + id
         guard !presets.isEmpty else {
-            return [Socket(id: prefix, provider: id, title: prefix, capabilities: [.mail], owner: personal, way: way)]
+            return [Socket(id: prefix, provider: id, title: "offer." + id, capabilities: [.mail], owner: personal, way: way)]
         }
         return presets.map { preset in
             Socket(id: prefix + "." + preset.id, provider: id, title: preset.title, capabilities: [.mail],

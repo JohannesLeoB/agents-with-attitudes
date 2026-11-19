@@ -61,8 +61,8 @@ public struct AccessRouter: ConnectorProviderPort {
 
     public func sockets(personal: Owner) -> [Socket] {
         [
-            Socket(id: "offer.gmail", provider: id, title: "offer.gmail", capabilities: [.mail], owner: personal, way: .signIn),
-            Socket(id: "offer.google", provider: id, title: "offer.google", capabilities: capabilities, owner: personal,
+            Socket(id: "socket.gmail", provider: id, title: "offer.gmail", capabilities: [.mail], owner: personal, way: .signIn),
+            Socket(id: "socket.google", provider: id, title: "offer.google", capabilities: capabilities, owner: personal,
                   way: .signIn),
         ]
     }

@@ -36,7 +36,7 @@ public struct KeyAccess: ConnectorProviderPort {
     }
 
     public func sockets(personal: Owner) -> [Socket] {
-        [Socket(id: "offer." + id, provider: id, title: connection.info.nameKey, capabilities: [],
+        [Socket(id: "socket." + id, provider: id, title: connection.info.nameKey, capabilities: [],
                owner: connection.info.companyOwned ? .company : personal, way: .key(form))]
     }
 }
