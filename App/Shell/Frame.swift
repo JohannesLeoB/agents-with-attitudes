@@ -150,7 +150,7 @@ struct Frame: View {
     }
 
     private func nameAreas(_ appearance: Appearance) {
-        session.conversation.areas = desk.directory.apps.map { $0.label(appearance.string) }
+        session.conversation.areas = desk.directory.areas.map { $0.label(appearance.string) }
     }
 
     private func grow(_ appearance: Appearance) {
@@ -301,7 +301,7 @@ struct DeskLane: View {
         }
     }
 
-    static func titleKey(_ entry: AppEntry?, lane: LaneKind) -> String {
+    static func titleKey(_ entry: AreaEntry?, lane: LaneKind) -> String {
         switch lane {
         case .leading: entry?.lanes.leadingKey ?? ""
         case .center: ""

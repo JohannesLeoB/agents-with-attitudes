@@ -49,8 +49,8 @@ struct DrawsPane: Pane {
     func title(_ lane: LaneKind) -> PaneTitle? {
         switch lane {
         case .leading: .key(draws.editor.key)
-        case .center: draws.project.map { .verbatim($0.title) } ?? .key("app.draws")
-        case .trailing: .key("app.draws.lane.trailing")
+        case .center: draws.project.map { .verbatim($0.title) } ?? .key("area.draws")
+        case .trailing: .key("area.draws.lane.trailing")
         }
     }
 

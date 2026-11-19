@@ -53,7 +53,7 @@ public struct Pack: Equatable, Sendable {
     }
 
     public func named(_ name: String) -> Bool {
-        id.caseInsensitiveCompare(name) == .orderedSame || title.caseInsensitiveCompare(name) == .orderedSame
+        id.caseInsensitiveCompare(PackStore.currentID(name)) == .orderedSame || title.caseInsensitiveCompare(name) == .orderedSame
     }
 
     public func vehicle(named name: String) -> String? {

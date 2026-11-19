@@ -1,7 +1,7 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
-    "app.assistant" : {
+    "area.assistant" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17,7 +17,7 @@
         }
       }
     },
-    "app.assistant.lane.leading" : {
+    "area.assistant.lane.leading" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -33,7 +33,7 @@
         }
       }
     },
-    "app.assistant.lane.trailing" : {
+    "area.assistant.lane.trailing" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -49,7 +49,7 @@
         }
       }
     },
-    "app.draws" : {
+    "area.draws" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -65,7 +65,7 @@
         }
       }
     },
-    "app.draws.lane.leading" : {
+    "area.draws.lane.leading" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -81,7 +81,7 @@
         }
       }
     },
-    "app.draws.lane.trailing" : {
+    "area.draws.lane.trailing" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -97,8 +97,7 @@
         }
       }
     },
-    "app.mail" : {
-      "comment" : "roh",
+    "area.mail" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -114,8 +113,7 @@
         }
       }
     },
-    "app.mail.lane.leading" : {
-      "comment" : "roh",
+    "area.mail.lane.leading" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -131,7 +129,7 @@
         }
       }
     },
-    "app.projects" : {
+    "area.projects" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -147,7 +145,7 @@
         }
       }
     },
-    "app.projects.lane.leading" : {
+    "area.projects.lane.leading" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -163,7 +161,7 @@
         }
       }
     },
-    "app.projects.lane.trailing" : {
+    "area.projects.lane.trailing" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -179,8 +177,7 @@
         }
       }
     },
-    "app.settings" : {
-      "comment" : "roh",
+    "area.settings" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -196,8 +193,7 @@
         }
       }
     },
-    "app.settings.lane.leading" : {
-      "comment" : "roh",
+    "area.settings.lane.leading" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -213,8 +209,7 @@
         }
       }
     },
-    "app.settings.lane.trailing" : {
-      "comment" : "roh",
+    "area.settings.lane.trailing" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -230,7 +225,7 @@
         }
       }
     },
-    "app.stash" : {
+    "area.stash" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -246,7 +241,7 @@
         }
       }
     },
-    "app.stash.lane.center" : {
+    "area.stash.lane.center" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -262,7 +257,7 @@
         }
       }
     },
-    "app.stash.lane.leading" : {
+    "area.stash.lane.leading" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -278,7 +273,7 @@
         }
       }
     },
-    "app.stash.lane.trailing" : {
+    "area.stash.lane.trailing" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -23992,6 +23987,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Core"
+          }
+        }
+      }
+    },
+    "group.work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkstatt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workshop"
           }
         }
       }

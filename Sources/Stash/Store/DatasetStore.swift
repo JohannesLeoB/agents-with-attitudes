@@ -12,7 +12,13 @@ public struct DatasetStore {
     public static func live(_ space: StashSpace) -> DatasetStore { DatasetStore(url: space.datasetsFile, first: space.first) }
 
     public func load() -> [Dataset] {
-        let saved = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([Dataset].self, from: $0) } ?? []
+        let stored = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([Dataset].self, from: $0) } ?? []
+        let saved = stored.map { dataset in
+            var current = dataset
+            current.packs = dataset.packs.map(PackStore.currentID)
+            return current
+        }
+        if saved != stored { save(saved) }
         let rest = saved.filter { $0.id != first.id && $0.store != first.store }
         let anchor = saved.first { $0.id == first.id }
             .map { Dataset(id: first.id, name: $0.name, mark: $0.mark, store: first.store, link: $0.link, packs: $0.packs) } ?? first

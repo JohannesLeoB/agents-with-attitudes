@@ -72,7 +72,7 @@ public struct TemplatePack: Sendable {
     public var isoMargin: Insets
     public var viewTitles: [String: String]
     public var titles: [String: String]
-    public var block: TitleBlock
+    public var block: TitleBlockSpec
     public var presentation: Presentation
     public var ciName = ""
     public var outer: Insets?
@@ -111,7 +111,7 @@ public struct TemplatePack: Sendable {
         public var key: String
     }
 
-    public struct TitleBlock: Codable, Sendable {
+    public struct TitleBlockSpec: Codable, Sendable {
         public var inset: Double
         public var notes: [String]
         public var notesTop: Double
@@ -176,7 +176,7 @@ public enum Packs {
             .init(left: o.number("left"), top: o.number("top"), right: o.number("right"), bottom: o.number("bottom"))
         }
         let rows = b.list("rows").map { TemplatePack.Row(label: $0.text("label"), key: $0.text("key")) }
-        let block = TemplatePack.TitleBlock(
+        let block = TemplatePack.TitleBlockSpec(
             inset: b.number("inset"), notes: b.strings("notes"), notesTop: b.number("notesTop"), notesStep: b.number("notesStep"),
             rowsTop: b.number("rowsTop"), rowHeight: b.number("rowHeight"),
             labelBaseline: b.number("labelBaseline"), valueBaseline: b.number("valueBaseline"), rows: rows,

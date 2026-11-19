@@ -56,7 +56,7 @@ final class AreaBoard {
 
     func removable(_ id: String) -> Bool { id != Self.diy && records.contains { $0.id == id } }
 
-    func directory(_ bundled: AppDirectory) -> AppDirectory {
+    func directory(_ bundled: AreaDirectory) -> AreaDirectory {
         bundled.adding(records.filter { $0.id == Self.diy || shelves[$0.id] != nil })
     }
 

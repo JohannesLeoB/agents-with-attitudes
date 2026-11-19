@@ -66,7 +66,7 @@ extension AppSession {
     private var limit: Int { Tokens.Count.findPerKind }
 
     private func foundAreas(_ tokens: [String], _ texts: Appearance) -> [FindHit] {
-        desk.directory.apps.filter { GlobalSearch.fits([$0.label(texts.string)], tokens) }.prefix(limit).map { entry in
+        desk.directory.areas.filter { GlobalSearch.fits([$0.label(texts.string)], tokens) }.prefix(limit).map { entry in
             let label = entry.label(texts.string)
             let mark = areas.shelves[entry.id] == nil ? Initials.from(label) : areas.mark(entry.id)
             return FindHit(id: "area." + entry.id, kind: .area, face: .letters(mark), title: label, meta: "", line: "") { [weak self] in

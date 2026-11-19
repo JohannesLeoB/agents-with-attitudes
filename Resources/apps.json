@@ -3,51 +3,51 @@
     {
       "id": "communication",
       "titleKey": "group.communication",
-      "apps": [
+      "areas": [
         {
           "id": "mail",
-          "titleKey": "app.mail",
+          "titleKey": "area.mail",
           "lanes": {
-            "leadingKey": "app.mail.lane.leading"
+            "leadingKey": "area.mail.lane.leading"
           }
         },
         {
           "id": "assistant",
-          "titleKey": "app.assistant",
+          "titleKey": "area.assistant",
           "lanes": {
-            "leadingKey": "app.assistant.lane.leading",
-            "trailingKey": "app.assistant.lane.trailing"
+            "leadingKey": "area.assistant.lane.leading",
+            "trailingKey": "area.assistant.lane.trailing"
           }
         }
       ]
     },
     {
-      "id": "workshop",
-      "titleKey": "group.workshop",
-      "apps": [
+      "id": "work",
+      "titleKey": "group.work",
+      "areas": [
         {
           "id": "projects",
-          "titleKey": "app.projects",
+          "titleKey": "area.projects",
           "lanes": {
-            "leadingKey": "app.projects.lane.leading",
-            "trailingKey": "app.projects.lane.trailing"
+            "leadingKey": "area.projects.lane.leading",
+            "trailingKey": "area.projects.lane.trailing"
           }
         },
         {
           "id": "draws",
-          "titleKey": "app.draws",
+          "titleKey": "area.draws",
           "lanes": {
-            "leadingKey": "app.draws.lane.leading",
-            "trailingKey": "app.draws.lane.trailing"
+            "leadingKey": "area.draws.lane.leading",
+            "trailingKey": "area.draws.lane.trailing"
           }
         },
         {
           "id": "stash",
           "kind": "stash",
-          "titleKey": "app.stash",
+          "titleKey": "area.stash",
           "lanes": {
-            "leadingKey": "app.stash.lane.leading",
-            "trailingKey": "app.stash.lane.trailing"
+            "leadingKey": "area.stash.lane.leading",
+            "trailingKey": "area.stash.lane.trailing"
           }
         }
       ]
@@ -55,13 +55,13 @@
     {
       "id": "core",
       "titleKey": "group.core",
-      "apps": [
+      "areas": [
         {
           "id": "settings",
-          "titleKey": "app.settings",
+          "titleKey": "area.settings",
           "lanes": {
-            "leadingKey": "app.settings.lane.leading",
-            "trailingKey": "app.settings.lane.trailing"
+            "leadingKey": "area.settings.lane.leading",
+            "trailingKey": "area.settings.lane.trailing"
           }
         }
       ]

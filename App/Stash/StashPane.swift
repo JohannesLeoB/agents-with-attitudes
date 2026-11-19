@@ -35,8 +35,8 @@ struct StashPane: Pane {
     func title(_ lane: LaneKind) -> PaneTitle? {
         switch lane {
         case .leading: .verbatim(shelf.dataset.name)
-        case .center: .key("app.stash.lane.center")
-        case .trailing: .key("app.stash.lane.trailing")
+        case .center: .key("area.stash.lane.center")
+        case .trailing: .key("area.stash.lane.trailing")
         }
     }
 

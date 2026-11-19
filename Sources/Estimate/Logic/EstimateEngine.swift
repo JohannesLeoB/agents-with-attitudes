@@ -85,7 +85,7 @@ public actor EstimateEngine: EstimatePort {
         let cabinet = engine.estimate(spec)
 
         let result = EstimateResult(
-            request: request, lines: [], totalBand: cabinet.band, laborValue: cabinet.installationShare,
+            request: request, lines: [], totalRange: cabinet.range, laborValue: cabinet.installationShare,
             confidence: Self.cabinetConfidence, evidence: [], dataGaps: [],
             excludedRisks: cabinet.excludes.map(\.detail), scopeNotes: cabinet.assumptions)
         let session = try learningStore.saveSession(from: result)
@@ -183,7 +183,7 @@ public actor EstimateEngine: EstimatePort {
     }
 
     static func map(_ result: EstimateResult, estimateID: String, projectID: String, maxEvidence: Int) -> CostEstimate {
-        let mid = result.totalBand.expected.double
+        let mid = result.totalRange.expected.double
         let floor = (result.bottomUpCost?.total ?? 0).double
         let topEvidence = result.evidence.prefix(maxEvidence).map { evidence in
             PriceEvidence(
@@ -197,8 +197,8 @@ public actor EstimateEngine: EstimatePort {
         return CostEstimate(
             estimateID: estimateID,
             projectID: projectID,
-            minNet: result.totalBand.low.double,
-            maxNet: result.totalBand.high.double,
+            minNet: result.totalRange.low.double,
+            maxNet: result.totalRange.high.double,
             midNet: mid,
             confidence: result.confidence,
             evidenceCount: result.evidence.count,
@@ -227,9 +227,9 @@ public actor EstimateEngine: EstimatePort {
         return CostEstimate(
             estimateID: estimateID,
             projectID: projectID,
-            minNet: estimate.band.low.double,
-            maxNet: estimate.band.high.double,
-            midNet: estimate.band.expected.double,
+            minNet: estimate.range.low.double,
+            maxNet: estimate.range.high.double,
+            midNet: estimate.range.expected.double,
             confidence: cabinetConfidence,
             evidenceCount: 0,
             costFloor: 0,

@@ -49,7 +49,7 @@ public struct Resolved: Equatable, Sendable {
 }
 
 public extension KitchenSpec {
-    func resolve(_ cab: Cabinet, pack: KitchenPack) -> Resolved {
+    func resolve(_ cab: Cabinet, pack: KitchenSetup) -> Resolved {
         let start = pack.start ?? .standard
         return Resolved(
             grip: cab.features?.grip ?? features?.grip ?? start.grip,

@@ -17,9 +17,9 @@ public final class LearningStore: LearningLedgerPort {
     func saveSession(from result: EstimateResult) throws -> EstimateSession {
         let session = EstimateSession(
             requestText: result.request.rawText,
-            baseLowNet: result.baseTotalBand.low,
-            baseMidNet: result.baseTotalBand.expected,
-            baseHighNet: result.baseTotalBand.high,
+            baseLowNet: result.baseTotalRange.low,
+            baseMidNet: result.baseTotalRange.expected,
+            baseHighNet: result.baseTotalRange.high,
             laborValueNet: result.baseLaborValue,
             evidenceIDs: result.evidence.map(\.priceAnchorID)
         )
@@ -30,9 +30,9 @@ public final class LearningStore: LearningLedgerPort {
                 componentClass: line.component.componentClass,
                 componentType: line.component.type,
                 adjustmentTarget: Self.target(for: line.component),
-                baseLowNet: line.priceBand.low,
-                baseMidNet: line.priceBand.expected,
-                baseHighNet: line.priceBand.high,
+                baseLowNet: line.priceRange.low,
+                baseMidNet: line.priceRange.expected,
+                baseHighNet: line.priceRange.high,
                 evidenceIDs: line.evidence.map(\.priceAnchorID)
             )
         }

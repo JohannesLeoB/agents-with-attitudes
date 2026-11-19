@@ -29,9 +29,9 @@ struct AssistantPane: Pane {
 
     func title(_ lane: LaneKind) -> PaneTitle? {
         switch lane {
-        case .leading: .key("app.assistant")
+        case .leading: .key("area.assistant")
         case .center: chat.current.map { .verbatim($0.title) } ?? .key("assistant.area.new")
-        case .trailing: .key("app.assistant.lane.trailing")
+        case .trailing: .key("area.assistant.lane.trailing")
         }
     }
 

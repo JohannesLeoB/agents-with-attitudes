@@ -26,7 +26,7 @@ struct ProjectFilterLane: View {
     }
 
     private var head: some View {
-        let name = appearance.string("app.projects")
+        let name = appearance.string("area.projects")
         return LaneHead(scrolled: scrolled, lane: .leading, fold: LaneFold(desk: desk, lane: .leading, name: name)) {
             if let root = folders.root {
                 HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: root.path),

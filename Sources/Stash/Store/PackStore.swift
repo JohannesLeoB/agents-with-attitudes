@@ -14,7 +14,24 @@ public enum PackStore {
         packs(root: root).compactMap(\.profile)
     }
 
+    public static let renamedPacks = ["kueche": "kitchenpack"]
+
+    public static func currentID(_ stored: String) -> String {
+        renamedPacks[stored.lowercased()] ?? stored
+    }
+
+    static func moveRenamed(root: URL) {
+        let files = FileManager.default
+        for (old, new) in renamedPacks {
+            let source = root.appendingPathComponent(old, isDirectory: true)
+            let target = root.appendingPathComponent(new, isDirectory: true)
+            guard files.fileExists(atPath: source.path), !files.fileExists(atPath: target.path) else { continue }
+            try? files.moveItem(at: source, to: target)
+        }
+    }
+
     public static func packs(root: URL = AppPaths.packsDir) -> [Pack] {
+        moveRenamed(root: root)
         let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
         var seen = Set<String>()
         return folders.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap { folder in
@@ -27,7 +44,7 @@ public enum PackStore {
     public static func pack(data: Data?, folder: URL) -> Pack? {
         guard let data, let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
         let fallback = folder.lastPathComponent
-        let id = filled(object["name"]) ?? fallback
+        let id = currentID(filled(object["name"]) ?? fallback)
         var fields: [String: String] = [:]
         for entry in (object["felder"] as? [[String: Any]]) ?? [] {
             if let column = entry["spalte"] as? String, let role = entry["rolle"] as? String { fields[column] = role }

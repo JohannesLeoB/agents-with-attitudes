@@ -227,7 +227,7 @@ final class Acceptance {
 
     private func tour(_ step: AcceptanceScenario.Step) async -> [AcceptanceStep] {
         var done: [AcceptanceStep] = []
-        for entry in desk.directory.apps {
+        for entry in desk.directory.areas {
             var failure: String?
             desk.select(entry.id)
             do {

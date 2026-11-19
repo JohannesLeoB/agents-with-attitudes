@@ -24,7 +24,7 @@ struct PriceEvidenceEngine: Sendable {
             let evidence = chosen.map { components.evidenceCase(from: $0) }
             let expected = components.price(requirement: requirement, candidates: chosen)
             let spread = components.spreadFactor(for: requirement, evidenceCount: chosen.count, candidates: chosen)
-            let band = PriceBand(
+            let range = PriceRange(
                 low: expected * (Decimal(1) - spread),
                 expected: expected,
                 high: expected * (Decimal(1) + spread),
@@ -33,7 +33,7 @@ struct PriceEvidenceEngine: Sendable {
             lines.append(EstimateLine(
                 id: UUID(),
                 component: requirement.component,
-                priceBand: band,
+                priceRange: range,
                 evidence: evidence,
                 rationale: components.rationale(for: requirement, evidenceCount: evidence.count)
             ))
@@ -41,14 +41,14 @@ struct PriceEvidenceEngine: Sendable {
         }
 
         let stochasticComponents: [StochasticEngine.Component] = lines.map { line in
-            let expectedD = line.priceBand.expected.double
-            let highD = line.priceBand.high.double
+            let expectedD = line.priceRange.expected.double
+            let highD = line.priceRange.high.double
             let spread = expectedD > 0 ? max(0, (highD - expectedD) / expectedD) : 0
             return .init(median: expectedD, sigma: StochasticEngine.sigma(fromRelativeSpread: spread))
         }
         let aggregate = StochasticEngine.aggregate(components: stochasticComponents)
         let expected = Decimal(aggregate.mean.rounded())
-        let baseTotal = PriceBand(
+        let baseTotal = PriceRange(
             low: Decimal(aggregate.low.rounded()),
             expected: expected,
             high: Decimal(aggregate.high.rounded()),
@@ -93,21 +93,21 @@ struct PriceEvidenceEngine: Sendable {
         return EstimateResult(
             request: request,
             lines: lines,
-            totalBand: calibration.total,
+            totalRange: calibration.total,
             laborValue: laborValue,
             confidence: confidence,
             evidence: Array(allEvidence.prefix(12)),
             dataGaps: dataGaps,
             excludedRisks: excluded,
             scopeNotes: scopeNotes,
-            baseTotalBand: baseTotal,
+            baseTotalRange: baseTotal,
             baseLaborValue: baseLaborValue,
             calibrationApplications: calibration.applications,
             bottomUpCost: bottomUp
         )
     }
 
-    private func applyActiveFactors(baseTotal: PriceBand, lines: [EstimateLine], factors all: [ActiveFactor]) -> (total: PriceBand, applications: [AppliedFactor]) {
+    private func applyActiveFactors(baseTotal: PriceRange, lines: [EstimateLine], factors all: [ActiveFactor]) -> (total: PriceRange, applications: [AppliedFactor]) {
         let factors = all.filter { $0.status == .active }
         guard !factors.isEmpty, baseTotal.expected > 0 else { return (baseTotal, []) }
 
@@ -120,7 +120,7 @@ struct PriceEvidenceEngine: Sendable {
             } else {
                 basis = lines
                     .filter { factor.target.matches(component: $0.component) }
-                    .map(\.priceBand.expected)
+                    .map(\.priceRange.expected)
                     .reduce(Decimal(0), +)
             }
             guard basis > 0 else { continue }
@@ -137,7 +137,7 @@ struct PriceEvidenceEngine: Sendable {
         guard finalExpected > 0 else { return (baseTotal, applications) }
         let ratio = finalExpected / baseTotal.expected
         return (
-            PriceBand(
+            PriceRange(
                 low: baseTotal.low * ratio,
                 expected: finalExpected,
                 high: baseTotal.high * ratio,

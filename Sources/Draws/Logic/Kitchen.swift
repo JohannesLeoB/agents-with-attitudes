@@ -31,7 +31,7 @@ public struct Kitchen: Sendable {
         public init(width: Double, height: Double, depth: Double) { self.width = width; self.height = height; self.depth = depth }
     }
 
-    public static func sizes(_ spec: KitchenSpec, pack: KitchenPack) throws -> [[Size]] {
+    public static func sizes(_ spec: KitchenSpec, pack: KitchenSetup) throws -> [[Size]] {
         try spec.all.enumerated().map { i, run in
             try layout(run, index: i, pack: pack).map { Size(width: $0.w, height: $0.h, depth: $0.d) }
         }
@@ -50,7 +50,7 @@ public struct Kitchen: Sendable {
         public var floor: Bool { mount == "floor" }
     }
 
-    public static func boxes(_ spec: KitchenSpec, pack: KitchenPack) throws -> [[Box]] {
+    public static func boxes(_ spec: KitchenSpec, pack: KitchenSetup) throws -> [[Box]] {
         try spec.all.enumerated().map { i, run in
             try layout(run, index: i, pack: pack).map {
                 Box(x: $0.u0, z: $0.z0, width: $0.w, height: $0.h, depth: $0.d, mount: $0.kind.mount, worktop: $0.kind.worktop == true)
@@ -70,7 +70,7 @@ public struct Kitchen: Sendable {
     struct Slot {
         var index: Int
         var cab: Cabinet
-        var kind: KitchenPack.KindPack
+        var kind: KitchenSetup.KindSetup
         var u0: Double, u1: Double, h: Double, d: Double, z0: Double
         var w: Double { u1 - u0 }
         var corner: Bool { kind.cornerDepths != nil }
@@ -85,7 +85,7 @@ public struct Kitchen: Sendable {
         var drawer: Bool { front.type == .drawers }
     }
 
-    public static func generate(_ spec: KitchenSpec, pack: KitchenPack) throws -> Kitchen {
+    public static func generate(_ spec: KitchenSpec, pack: KitchenSetup) throws -> Kitchen {
         let runs = spec.all
         guard !runs.isEmpty, runs.allSatisfy({ !$0.items.isEmpty }) else { throw KitchenError.empty }
         let prefix = spec.prefix ?? ""
@@ -129,7 +129,7 @@ public struct Kitchen: Sendable {
         return v
     }
 
-    static func layout(_ run: KitchenRun, index: Int, pack: KitchenPack) throws -> [Slot] {
+    static func layout(_ run: KitchenRun, index: Int, pack: KitchenSetup) throws -> [Slot] {
         var slots: [Slot] = []
         var floor = 0.0, wall = 0.0
         let hang = pack.heights.plinth + pack.heights.cabinet + pack.heights.worktop + pack.wallGap
@@ -189,7 +189,7 @@ public struct Kitchen: Sendable {
         return Appliance(rawValue: f).map { Front(type: .appliance, appliance: $0) }
     }
 
-    static func leaves(_ slot: Slot, id: String, stack: [Front], pack: KitchenPack) throws -> [Leaf] {
+    static func leaves(_ slot: Slot, id: String, stack: [Front], pack: KitchenSetup) throws -> [Leaf] {
         struct Block { var front: Front; var weights: [Double]; var span: Double? }
         let edge = pack.front.edge, gap = pack.front.gap
         var blocks: [Block] = []
@@ -238,7 +238,7 @@ public struct Kitchen: Sendable {
         return out
     }
 
-    static func emit(_ slots: [Slot], run: Int, joined: Bool, frame f: Frame, spec: KitchenSpec, pack: KitchenPack, prefix: String,
+    static func emit(_ slots: [Slot], run: Int, joined: Bool, frame f: Frame, spec: KitchenSpec, pack: KitchenSetup, prefix: String,
                      wallLine V: Double, into out: inout Kitchen, used: inout Set<String>) throws {
         let ft = pack.front.thickness
         let h = pack.heights
@@ -359,7 +359,7 @@ public struct Kitchen: Sendable {
     }
 
     static func front(_ leaf: Leaf, slot: Slot, id: String, prefix: String, material: String, group: String, vf: Double, frame f: Frame,
-                      pack: KitchenPack, res: Resolved,
+                      pack: KitchenSetup, res: Resolved,
                       box: (String, String, String, String, String, Double, Double, Double, Double, Double, Double) -> Part,
                       into out: inout Kitchen) throws {
         let edge = pack.front.edge, gap = pack.front.gap, ft = pack.front.thickness

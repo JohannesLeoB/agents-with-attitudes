@@ -82,7 +82,7 @@ public enum Split: Hashable, Sendable {
         return nil
     }
 
-    func fronts(_ pack: KitchenPack) throws -> [Front] {
+    func fronts(_ pack: KitchenSetup) throws -> [Front] {
         switch self {
         case .door: return [Front(type: .door, side: pack.door.side)]
         case .pair: return [Front(type: .door, side: .pair)]
@@ -126,7 +126,7 @@ public extension KitchenSpec {
         return putting(spot.run, list)
     }
 
-    private func checked(_ pack: KitchenPack) throws -> KitchenSpec {
+    private func checked(_ pack: KitchenSetup) throws -> KitchenSpec {
         _ = try Kitchen.generate(self, pack: pack)
         return self
     }
@@ -145,7 +145,7 @@ public extension KitchenSpec {
         }
     }
 
-    func resize(_ spot: Locus, _ axis: Extent, by delta: Double, pack: KitchenPack) throws -> KitchenSpec {
+    func resize(_ spot: Locus, _ axis: Extent, by delta: Double, pack: KitchenSetup) throws -> KitchenSpec {
         let sizes = try Kitchen.sizes(self, pack: pack)
         guard sizes.indices.contains(spot.run), sizes[spot.run].indices.contains(spot.item) else {
             throw KitchenError.edit(label(spot), "no such cabinet")
@@ -213,7 +213,7 @@ public extension KitchenSpec {
         return putting(spot.run, list)
     }
 
-    func flipHinge(_ spot: Locus, pack: KitchenPack) throws -> KitchenSpec {
+    func flipHinge(_ spot: Locus, pack: KitchenSetup) throws -> KitchenSpec {
         let sizes = try Kitchen.sizes(self, pack: pack)
         let cab = try cabinet(spot)
         let width = sizes[spot.run][spot.item].width
@@ -229,12 +229,12 @@ public extension KitchenSpec {
         return try editing(spot) { $0.fronts = stack }
     }
 
-    func setSplit(_ spot: Locus, _ split: Split, pack: KitchenPack) throws -> KitchenSpec {
+    func setSplit(_ spot: Locus, _ split: Split, pack: KitchenSetup) throws -> KitchenSpec {
         let fronts = try split.fronts(pack)
         return try editing(spot) { $0.fronts = fronts }.checked(pack)
     }
 
-    func setType(_ spot: Locus, _ kind: CabinetKind, pack: KitchenPack) throws -> KitchenSpec {
+    func setType(_ spot: Locus, _ kind: CabinetKind, pack: KitchenSetup) throws -> KitchenSpec {
         try editing(spot) { cab in cab.kind = kind; cab.fronts = nil }.checked(pack)
     }
 

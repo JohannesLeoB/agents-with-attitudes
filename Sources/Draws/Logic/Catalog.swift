@@ -18,7 +18,7 @@ public enum Catalog {
     public static let sizeFormat = "%g × %g × %g mm"
     public static let scaleFormat = "1:%d"
 
-    public static func entries(_ spec: KitchenSpec, pack: KitchenPack) throws -> [Entry] {
+    public static func entries(_ spec: KitchenSpec, pack: KitchenSetup) throws -> [Entry] {
         let built = try Kitchen.generate(spec, pack: pack)
         let sizes = try Kitchen.sizes(spec, pack: pack)
         var out: [Entry] = []

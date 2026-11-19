@@ -6,20 +6,20 @@ import XCTest
 
 private let directoryJSON = """
 {"groups":[
-{"id":"communication","titleKey":"group.communication","apps":[{"id":"mail","titleKey":"app.mail","lanes":{"leadingKey":"lane.folders","trailingKey":null}}]},
-{"id":"core","titleKey":"group.core","apps":[{"id":"settings","titleKey":"app.settings","lanes":{}}]}
+{"id":"communication","titleKey":"group.communication","areas":[{"id":"mail","titleKey":"area.mail","lanes":{"leadingKey":"lane.folders","trailingKey":null}}]},
+{"id":"core","titleKey":"group.core","areas":[{"id":"settings","titleKey":"area.settings","lanes":{}}]}
 ]}
 """
 
-private func loadDirectory() throws -> AppDirectory {
-    try AppDirectory(data: Data(directoryJSON.utf8))
+private func loadDirectory() throws -> AreaDirectory {
+    try AreaDirectory(data: Data(directoryJSON.utf8))
 }
 
 private let kindJSON = """
 {"groups":[
-{"id":"communication","titleKey":"group.communication","apps":[{"id":"mail","titleKey":"app.mail","lanes":{"leadingKey":"lane.folders"}}]},
-{"id":"workshop","titleKey":"group.workshop","apps":[{"id":"stash","kind":"stash","titleKey":"app.stash","lanes":{"leadingKey":"lead","trailingKey":"trail"}},{"id":"tool","titleKey":"app.tool","lanes":{}}]},
-{"id":"core","titleKey":"group.core","apps":[{"id":"settings","titleKey":"app.settings","lanes":{}}]}
+{"id":"communication","titleKey":"group.communication","areas":[{"id":"mail","titleKey":"area.mail","lanes":{"leadingKey":"lane.folders"}}]},
+{"id":"work","titleKey":"group.work","areas":[{"id":"stash","kind":"stash","titleKey":"area.stash","lanes":{"leadingKey":"lead","trailingKey":"trail"}},{"id":"tool","titleKey":"area.tool","lanes":{}}]},
+{"id":"core","titleKey":"group.core","areas":[{"id":"settings","titleKey":"area.settings","lanes":{}}]}
 ]}
 """
 
@@ -89,33 +89,33 @@ final class ShellTests: XCTestCase {
 
     func testDirectoryWithoutKindStillDecodesAndLabelsFallBackToTheKey() throws {
         let directory = try loadDirectory()
-        XCTAssertEqual(directory.apps.map(\.id), ["mail", "settings"])
-        XCTAssertNil(directory.app("mail")?.kind)
-        XCTAssertNil(directory.app("mail")?.title)
-        XCTAssertEqual(directory.app("mail")?.label { "<" + $0 + ">" }, "<app.mail>")
+        XCTAssertEqual(directory.areas.map(\.id), ["mail", "settings"])
+        XCTAssertNil(directory.area("mail")?.kind)
+        XCTAssertNil(directory.area("mail")?.title)
+        XCTAssertEqual(directory.area("mail")?.label { "<" + $0 + ">" }, "<app.mail>")
         XCTAssertEqual(directory.adding([area("stash-1a2b3c4d", "stash", "Teppichlager")]), directory)
     }
 
     func testBundledDirectoryMarksTheStashAsKindStash() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Resources/apps.json")
-        let directory = try AppDirectory(data: Data(contentsOf: url))
+        let directory = try AreaDirectory(data: Data(contentsOf: url))
         XCTAssertEqual(directory.entries(kind: "stash").map(\.id), ["stash"])
-        XCTAssertEqual(directory.app("stash")?.titleKey, "app.stash")
+        XCTAssertEqual(directory.area("stash")?.titleKey, "area.stash")
     }
 
     func testAddingPlacesUserAreasBehindTheirTemplateWithVerbatimLabels() throws {
-        let bundled = try AppDirectory(data: Data(kindJSON.utf8))
+        let bundled = try AreaDirectory(data: Data(kindJSON.utf8))
         let records = [area("stash-1a2b3c4d", "stash", "Teppichlager"), area("board-00000000", "board", "Moodboard"),
                        area("stash-5e6f7a8b", "stash", "Seifen")]
         let directory = bundled.adding(records)
-        XCTAssertEqual(directory.groups.map(\.id), ["communication", "workshop", "core"])
-        XCTAssertEqual(directory.groups[1].apps.map(\.id), ["stash", "stash-1a2b3c4d", "stash-5e6f7a8b", "tool"])
-        XCTAssertNil(directory.app("board-00000000"))
-        let added = try XCTUnwrap(directory.app("stash-1a2b3c4d"))
+        XCTAssertEqual(directory.groups.map(\.id), ["communication", "work", "core"])
+        XCTAssertEqual(directory.groups[1].areas.map(\.id), ["stash", "stash-1a2b3c4d", "stash-5e6f7a8b", "tool"])
+        XCTAssertNil(directory.area("board-00000000"))
+        let added = try XCTUnwrap(directory.area("stash-1a2b3c4d"))
         XCTAssertEqual(added.kind, "stash")
-        XCTAssertEqual(added.titleKey, "app.stash")
-        XCTAssertEqual(added.lanes, AppLanes(leadingKey: "lead", trailingKey: "trail"))
+        XCTAssertEqual(added.titleKey, "area.stash")
+        XCTAssertEqual(added.lanes, AreaLanes(leadingKey: "lead", trailingKey: "trail"))
         XCTAssertEqual(added.label { _ in "DIY Stash" }, "Teppichlager")
         XCTAssertEqual(directory.entries(kind: "stash").map(\.id), ["stash", "stash-1a2b3c4d", "stash-5e6f7a8b"])
         let hits = directory.menu(matching: "teppich", title: { $0 }).compactMap(\.entry).map(\.id)
@@ -124,19 +124,19 @@ final class ShellTests: XCTestCase {
     }
 
     func testTitleRecordForABundledAreaOnlyRenamesIt() throws {
-        let bundled = try AppDirectory(data: Data(kindJSON.utf8))
+        let bundled = try AreaDirectory(data: Data(kindJSON.utf8))
         let directory = bundled.adding([area("stash", "stash", "Lager")])
-        XCTAssertEqual(directory.apps.map(\.id), bundled.apps.map(\.id))
-        let stash = try XCTUnwrap(directory.app("stash"))
+        XCTAssertEqual(directory.areas.map(\.id), bundled.areas.map(\.id))
+        let stash = try XCTUnwrap(directory.area("stash"))
         XCTAssertEqual(stash.label { _ in "DIY Stash" }, "Lager")
-        XCTAssertEqual(stash.titleKey, "app.stash")
+        XCTAssertEqual(stash.titleKey, "area.stash")
         XCTAssertEqual(stash.kind, "stash")
         XCTAssertEqual(stash.lanes, bundled.app("stash")?.lanes)
     }
 
     @MainActor
     func testAdoptKeepsTheCurrentAreaAndFallsBackWhenItIsGone() throws {
-        let bundled = try AppDirectory(data: Data(kindJSON.utf8))
+        let bundled = try AreaDirectory(data: Data(kindJSON.utf8))
         let grown = bundled.adding([area("stash-1a2b3c4d", "stash", "Teppichlager")])
         let mail = DeskState(directory: bundled, measure: measure, window: screen)
         var saved: [Snapshot] = []

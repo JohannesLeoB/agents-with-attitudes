@@ -18,7 +18,7 @@ final class AppSession {
     let assembly: Assembly
     let desk: DeskState
     let areas: AreaBoard
-    @ObservationIgnored private let bundled: AppDirectory
+    @ObservationIgnored private let bundled: AreaDirectory
     var panes: [String: any Pane] = [:]
     private(set) var syncing = false
     private(set) var booted = false
@@ -38,7 +38,7 @@ final class AppSession {
     @ObservationIgnored private var shelved: Set<Connector.ID> = []
     @ObservationIgnored var orbMood: OrbMood?
 
-    init(assembly: Assembly, directory: AppDirectory, defaults: UserDefaults = .standard, attention: any AttentionPort = AttentionClient()) {
+    init(assembly: Assembly, directory: AreaDirectory, defaults: UserDefaults = .standard, attention: any AttentionPort = AttentionClient()) {
         self.assembly = assembly
         self.attention = attention
         bundled = directory
@@ -235,11 +235,11 @@ struct ResourcesMissing: Error {
 struct ShellResources {
     static let directoryName = "apps"
 
-    let directory: AppDirectory
+    let directory: AreaDirectory
 
     init(bundle: Bundle) throws {
         do {
-            directory = try AppDirectory(data: BundleResourceStore(bundle: bundle).data(forResource: Self.directoryName, withExtension: "json"))
+            directory = try AreaDirectory(data: BundleResourceStore(bundle: bundle).data(forResource: Self.directoryName, withExtension: "json"))
         } catch {
             throw ResourcesMissing(underlying: error)
         }

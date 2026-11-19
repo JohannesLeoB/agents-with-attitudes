@@ -491,23 +491,23 @@
    "de": "Verstanden",
    "en": "Got it"
   },
-  "app.mail": {
+  "area.mail": {
    "de": "Mail",
    "en": "Mail"
   },
-  "app.mail.lane.leading": {
+  "area.mail.lane.leading": {
    "de": "Postfach",
    "en": "Mailbox"
   },
-  "app.assistant": {
+  "area.assistant": {
    "de": "Assistent",
    "en": "Assistant"
   },
-  "app.assistant.lane.leading": {
+  "area.assistant.lane.leading": {
    "de": "Gespräche",
    "en": "Conversations"
   },
-  "app.assistant.lane.trailing": {
+  "area.assistant.lane.trailing": {
    "de": "Belege",
    "en": "Evidence"
   },
@@ -645,15 +645,15 @@
    "de": "Schritte",
    "en": "Steps"
   },
-  "app.settings": {
+  "area.settings": {
    "de": "Einstellungen",
    "en": "Settings"
   },
-  "app.settings.lane.leading": {
+  "area.settings.lane.leading": {
    "de": "Einstellungen",
    "en": "Settings"
   },
-  "app.settings.lane.trailing": {
+  "area.settings.lane.trailing": {
    "de": "Offen",
    "en": "Open"
   },
@@ -761,47 +761,47 @@
    "de": "Bitte in alfa_os erneut anmelden.",
    "en": "Please sign in again in alfa_os."
   },
-  "group.workshop": {
+  "group.work": {
    "de": "Werkstatt",
    "en": "Workshop"
   },
-  "app.projects": {
+  "area.projects": {
    "de": "Projekte",
    "en": "Projects"
   },
-  "app.projects.lane.leading": {
+  "area.projects.lane.leading": {
    "de": "Projekte",
    "en": "Projects"
   },
-  "app.projects.lane.trailing": {
+  "area.projects.lane.trailing": {
    "de": "Projekt",
    "en": "Project"
   },
-  "app.stash": {
+  "area.stash": {
    "de": "DIY Stash",
    "en": "DIY Stash"
   },
-  "app.stash.lane.leading": {
+  "area.stash.lane.leading": {
    "de": "Bestand",
    "en": "Stock"
   },
-  "app.stash.lane.center": {
+  "area.stash.lane.center": {
    "de": "Artikel",
    "en": "Items"
   },
-  "app.stash.lane.trailing": {
+  "area.stash.lane.trailing": {
    "de": "Detail",
    "en": "Detail"
   },
-  "app.draws": {
+  "area.draws": {
    "de": "Draws",
    "en": "Draws"
   },
-  "app.draws.lane.leading": {
+  "area.draws.lane.leading": {
    "de": "Editoren",
    "en": "Editors"
   },
-  "app.draws.lane.trailing": {
+  "area.draws.lane.trailing": {
    "de": "Variante",
    "en": "Variant"
   },

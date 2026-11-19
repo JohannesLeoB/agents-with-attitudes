@@ -6,7 +6,7 @@ import Stash
 import SwiftUI
 
 struct AreaCard: View {
-    static let fallbackKey = "app.stash"
+    static let fallbackKey = "area.stash"
 
     @Environment(\.appearance) private var appearance
     let context: SettingsContext

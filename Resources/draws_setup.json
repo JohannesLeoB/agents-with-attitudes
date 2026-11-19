@@ -14,7 +14,7 @@
  ],
  "look": {"azimuth": 45, "tilt": 35.264},
  "words": {
-  "pack": "kueche",
+  "pack": "kitchenpack",
   "columns": {"code": "Kürzel", "fronts": "Fronten", "appliance": "Gerät"},
   "mounts": {"Unterschrank": "floor", "Eckschrank": "floor", "Gerät": "floor", "Hochschrank": "tall", "Wandschrank": "wall", "Aufsatz": "wall", "Regal": "wall"},
   "groups": {"Gerät": "appliance", "Abschluss": "finish", "Element": "finish"},

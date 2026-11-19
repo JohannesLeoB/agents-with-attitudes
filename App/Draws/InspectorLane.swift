@@ -14,7 +14,7 @@ struct InspectorLane: View {
     var body: some View {
         VStack(spacing: 0) {
             LaneHead(lane: .trailing,
-                     fold: LaneFold(desk: desk, lane: .trailing, name: appearance.string("app.draws.lane.trailing"))) {
+                     fold: LaneFold(desk: desk, lane: .trailing, name: appearance.string("area.draws.lane.trailing"))) {
                 EmptyView()
             } actions: {
                 actions

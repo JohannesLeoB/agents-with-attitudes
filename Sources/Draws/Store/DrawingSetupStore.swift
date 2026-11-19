@@ -41,7 +41,7 @@ public enum DrawingSetupStore {
         let own = drawing["kitchen"] as? [String: Any]
         let layers = (own?[layersKey] as? [[String: Any]] ?? []) + installed.flatMap(SetupLayerEngine.layers)
         let applied = own.map { SetupLayerEngine.apply(layers, to: $0) }
-        if let applied, let data = try? JSONSerialization.data(withJSONObject: applied.kitchen), let pack = try? KitchenPack.decode(data) {
+        if let applied, let data = try? JSONSerialization.data(withJSONObject: applied.kitchen), let pack = try? KitchenSetup.decode(data) {
             packs.kitchen = pack
             packs.values = applied.values
         } else {

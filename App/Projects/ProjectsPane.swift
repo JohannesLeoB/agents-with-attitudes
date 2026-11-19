@@ -37,9 +37,9 @@ struct ProjectsPane: Pane {
 
     func title(_ lane: LaneKind) -> PaneTitle? {
         switch lane {
-        case .leading: .key("app.projects")
+        case .leading: .key("area.projects")
         case .center: projects.facet.map(PaneTitle.verbatim) ?? .key(projects.category.key)
-        case .trailing: projects.selected.map { .verbatim($0.title) } ?? .key("app.projects.lane.trailing")
+        case .trailing: projects.selected.map { .verbatim($0.title) } ?? .key("area.projects.lane.trailing")
         }
     }
 

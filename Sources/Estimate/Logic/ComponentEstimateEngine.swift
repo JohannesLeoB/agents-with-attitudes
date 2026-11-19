@@ -323,7 +323,7 @@ struct CabinetEngine: Sendable {
         let expected = (fix + variable + drawers) * Decimal(finite: workshopFactor) + travel
         let (lo, hi) = spec.frontExecution.isThinPrior
             ? (params.bandLowThin, params.bandHighThin) : (params.bandLow, params.bandHigh)
-        let band = PriceBand(low: expected * Decimal(finite: lo), expected: expected, high: expected * Decimal(finite: hi), currency: "EUR")
+        let range = PriceRange(low: expected * Decimal(finite: lo), expected: expected, high: expected * Decimal(finite: hi), currency: "EUR")
 
         let hourlyRate = spec.installationHourlyRate.map { Decimal(finite: $0) } ?? params.installationHourlyRate
         let installationShare = Decimal(finite: Double(spec.cabinetCount)) * Decimal(finite: params.installationHoursPerCabinet) * hourlyRate + travel
@@ -367,7 +367,7 @@ struct CabinetEngine: Sendable {
         }
 
         return CabinetEstimate(
-            band: band, fixedCost: fix, travel: travel, variable: variable, drawers: drawers,
+            range: range, fixedCost: fix, travel: travel, variable: variable, drawers: drawers,
             installationShare: installationShare, furnitureWithoutInstallation: withoutInstallation,
             cabinetCount: spec.cabinetCount, frontExecution: spec.frontExecution,
             assumptions: assumptions, excludes: Exclusion.allCases, parameterSnapshot: snapshot)

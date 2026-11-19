@@ -39,8 +39,8 @@ struct ConversationListLane: View {
 
     private var head: some View {
         LaneHead(scrolled: scrolled, lane: .leading, search: search,
-                 fold: LaneFold(desk: desk, lane: .leading, name: appearance.string("app.assistant"))) {
-            HeaderTitle(text: appearance.text("app.assistant"), count: chat.conversations.isEmpty ? nil : Format.number(chat.conversations.count))
+                 fold: LaneFold(desk: desk, lane: .leading, name: appearance.string("area.assistant"))) {
+            HeaderTitle(text: appearance.text("area.assistant"), count: chat.conversations.isEmpty ? nil : Format.number(chat.conversations.count))
         }
     }
 

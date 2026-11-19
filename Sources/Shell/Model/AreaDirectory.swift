@@ -1,72 +1,72 @@
 import Design
 import Foundation
 
-struct AppGroup: Sendable, Decodable, Equatable {
+struct AreaGroup: Sendable, Decodable, Equatable {
     let id: String
     let titleKey: String
-    let apps: [AppEntry]
+    let areas: [AreaEntry]
 }
 
-public struct AppDirectory: Sendable, Decodable, Equatable {
-    let groups: [AppGroup]
+public struct AreaDirectory: Sendable, Decodable, Equatable {
+    let groups: [AreaGroup]
 
     public init(data: Data) throws {
-        self = try JSONDecoder().decode(AppDirectory.self, from: data)
+        self = try JSONDecoder().decode(AreaDirectory.self, from: data)
     }
 
-    init(groups: [AppGroup]) {
+    init(groups: [AreaGroup]) {
         self.groups = groups
     }
 
-    public var apps: [AppEntry] { groups.flatMap(\.apps) }
+    public var areas: [AreaEntry] { groups.flatMap(\.areas) }
 
-    var first: AppEntry? { apps.first }
+    var first: AreaEntry? { areas.first }
 
-    func app(_ id: String) -> AppEntry? {
-        apps.first { $0.id == id }
+    func area(_ id: String) -> AreaEntry? {
+        areas.first { $0.id == id }
     }
 
-    public func entries(kind: String) -> [AppEntry] {
-        apps.filter { $0.kind == kind }
+    public func entries(kind: String) -> [AreaEntry] {
+        areas.filter { $0.kind == kind }
     }
 
-    public func adding(_ records: [AreaRecord]) -> AppDirectory {
+    public func adding(_ records: [AreaRecord]) -> AreaDirectory {
         records.reduce(self) { $0.adding($1) }
     }
 
-    private func adding(_ record: AreaRecord) -> AppDirectory {
-        if app(record.id) != nil {
-            return AppDirectory(groups: groups.map { group in
-                AppGroup(id: group.id, titleKey: group.titleKey, apps: group.apps.map { $0.id == record.id ? $0.titled(record.title) : $0 })
+    private func adding(_ record: AreaRecord) -> AreaDirectory {
+        if area(record.id) != nil {
+            return AreaDirectory(groups: groups.map { group in
+                AreaGroup(id: group.id, titleKey: group.titleKey, areas: group.areas.map { $0.id == record.id ? $0.titled(record.title) : $0 })
             })
         }
         guard let template = entries(kind: record.kind).first else { return self }
-        let entry = AppEntry(id: record.id, titleKey: template.titleKey, lanes: template.lanes, kind: record.kind, title: record.title)
-        return AppDirectory(groups: groups.map { group in
-            guard group.apps.contains(where: { $0.id == template.id }),
-                  let last = group.apps.lastIndex(where: { $0.kind == record.kind }) else { return group }
-            var apps = group.apps
-            apps.insert(entry, at: last + 1)
-            return AppGroup(id: group.id, titleKey: group.titleKey, apps: apps)
+        let entry = AreaEntry(id: record.id, titleKey: template.titleKey, lanes: template.lanes, kind: record.kind, title: record.title)
+        return AreaDirectory(groups: groups.map { group in
+            guard group.areas.contains(where: { $0.id == template.id }),
+                  let last = group.areas.lastIndex(where: { $0.kind == record.kind }) else { return group }
+            var areas = group.areas
+            areas.insert(entry, at: last + 1)
+            return AreaGroup(id: group.id, titleKey: group.titleKey, areas: areas)
         })
     }
 
-    func rows(matching query: String, title: (String) -> String) -> [(group: AppGroup, apps: [AppEntry])] {
+    func rows(matching query: String, title: (String) -> String) -> [(group: AreaGroup, areas: [AreaEntry])] {
         let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
         return groups.compactMap { group in
-            let members = group.apps.filter { entry in
+            let members = group.areas.filter { entry in
                 needle.isEmpty || entry.label(title).lowercased().contains(needle) || title(group.titleKey).lowercased().contains(needle)
             }
             return members.isEmpty ? nil : (group, members)
         }
     }
 
-    func menu(matching query: String, title: (String) -> String) -> [AppMenuLine] {
-        var lines: [AppMenuLine] = []
+    func menu(matching query: String, title: (String) -> String) -> [AreaMenuLine] {
+        var lines: [AreaMenuLine] = []
         var hit = 0
         for row in rows(matching: query, title: title) {
             if !lines.isEmpty { lines.append(.separator(lines.count)) }
-            for entry in row.apps {
+            for entry in row.areas {
                 lines.append(.entry(entry, hit))
                 hit += 1
             }
@@ -75,9 +75,9 @@ public struct AppDirectory: Sendable, Decodable, Equatable {
     }
 }
 
-public enum AppMenuLine: Sendable, Equatable, Identifiable {
+public enum AreaMenuLine: Sendable, Equatable, Identifiable {
     case separator(Int)
-    case entry(AppEntry, Int)
+    case entry(AreaEntry, Int)
 
     public var id: String {
         switch self {
@@ -86,12 +86,12 @@ public enum AppMenuLine: Sendable, Equatable, Identifiable {
         }
     }
 
-    public var entry: AppEntry? {
+    public var entry: AreaEntry? {
         if case .entry(let entry, _) = self { entry } else { nil }
     }
 }
 
-public struct AppLanes: Sendable, Decodable, Equatable {
+public struct AreaLanes: Sendable, Decodable, Equatable {
     public let leadingKey: String?
     public let trailingKey: String?
 
@@ -101,14 +101,14 @@ public struct AppLanes: Sendable, Decodable, Equatable {
     }
 }
 
-public struct AppEntry: Sendable, Decodable, Equatable {
+public struct AreaEntry: Sendable, Decodable, Equatable {
     public let id: String
     public let titleKey: String
-    public let lanes: AppLanes
+    public let lanes: AreaLanes
     public let kind: String?
     public let title: String?
 
-    public init(id: String, titleKey: String, lanes: AppLanes, kind: String? = nil, title: String? = nil) {
+    public init(id: String, titleKey: String, lanes: AreaLanes, kind: String? = nil, title: String? = nil) {
         self.id = id
         self.titleKey = titleKey
         self.lanes = lanes
@@ -120,8 +120,8 @@ public struct AppEntry: Sendable, Decodable, Equatable {
         title ?? localize(titleKey)
     }
 
-    func titled(_ next: String) -> AppEntry {
-        AppEntry(id: id, titleKey: titleKey, lanes: lanes, kind: kind, title: next)
+    func titled(_ next: String) -> AreaEntry {
+        AreaEntry(id: id, titleKey: titleKey, lanes: lanes, kind: kind, title: next)
     }
 }
 

@@ -3,7 +3,7 @@ import Foundation
 extension PlanEngine {
     static let packPrefix = "pack/"
 
-    public static func packLibrary(_ pack: KitchenPack?) -> [LibraryCabinet] {
+    public static func packLibrary(_ pack: KitchenSetup?) -> [LibraryCabinet] {
         guard let pack else { return [] }
         let kinds = CabinetKind.allCases.compactMap { kind -> LibraryCabinet? in
             guard let own = pack.kinds[kind.rawValue] else { return nil }

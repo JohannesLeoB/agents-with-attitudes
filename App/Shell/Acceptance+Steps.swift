@@ -23,7 +23,7 @@ extension Acceptance {
         case "openAssistantArea":
             session.openAssistantArea()
         case "openArea":
-            guard let area = step.area, desk.directory.apps.contains(where: { $0.id == area }) else { throw Failure(description: "area " + (step.area ?? "")) }
+            guard let area = step.area, desk.directory.areas.contains(where: { $0.id == area }) else { throw Failure(description: "area " + (step.area ?? "")) }
             desk.select(area)
         case "rate":
             guard let turn = answer, let feedback = Feedback(rawValue: step.feedback ?? "") else {

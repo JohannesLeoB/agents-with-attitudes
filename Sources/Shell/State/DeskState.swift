@@ -22,7 +22,7 @@ public enum BlobMode: String, Sendable, Codable {
 @MainActor
 @Observable
 public final class DeskState {
-    public private(set) var directory: AppDirectory
+    public private(set) var directory: AreaDirectory
     public let measure: Measure
     @ObservationIgnored private let startID: String?
     public private(set) var face: AssistantFace
@@ -55,19 +55,19 @@ public final class DeskState {
     @ObservationIgnored private var slowTask: Task<Void, Never>?
     @ObservationIgnored public var onChange: (@MainActor (Snapshot) -> Void)?
 
-    public init(directory: AppDirectory, measure: Measure, window: BlobSize, snapshot: Snapshot? = nil, startID: String? = nil) {
+    public init(directory: AreaDirectory, measure: Measure, window: BlobSize, snapshot: Snapshot? = nil, startID: String? = nil) {
         self.directory = directory
         self.measure = measure
         self.startID = startID
         self.window = window
-        let valid = snapshot.flatMap { directory.app($0.currentID) != nil ? $0 : nil }
-        currentID = startID.flatMap { directory.app($0)?.id } ?? valid?.currentID ?? directory.first?.id ?? ""
+        let valid = snapshot.flatMap { directory.area($0.currentID) != nil ? $0 : nil }
+        currentID = startID.flatMap { directory.area($0)?.id } ?? valid?.currentID ?? directory.first?.id ?? ""
         lanes = valid?.lanes ?? [:]
         blob = valid?.blob.normalized ?? BlobPlacement.home(measure: measure)
         face = valid?.face ?? .orb
     }
 
-    public var current: AppEntry? { directory.app(currentID) }
+    public var current: AreaEntry? { directory.area(currentID) }
 
     public var menuOpen: Bool { mode == .menu }
 
@@ -124,17 +124,17 @@ public final class DeskState {
         window = size
     }
 
-    public func adopt(_ next: AppDirectory) {
+    public func adopt(_ next: AreaDirectory) {
         directory = next
-        if next.app(currentID) == nil {
-            currentID = startID.flatMap { next.app($0)?.id } ?? next.first?.id ?? ""
+        if next.area(currentID) == nil {
+            currentID = startID.flatMap { next.area($0)?.id } ?? next.first?.id ?? ""
             close()
         }
         changed()
     }
 
     public func select(_ id: String) {
-        guard directory.app(id) != nil else { return }
+        guard directory.area(id) != nil else { return }
         currentID = id
         close()
         changed()
@@ -174,7 +174,7 @@ public final class DeskState {
         if next != awake { awake = next }
     }
 
-    public func menuLines(title: (String) -> String) -> [AppMenuLine] {
+    public func menuLines(title: (String) -> String) -> [AreaMenuLine] {
         directory.menu(matching: query, title: title)
     }
 
@@ -189,7 +189,7 @@ public final class DeskState {
         hot = max(0, min(count - 1, start + step))
     }
 
-    public func chooseHot(_ entries: [AppEntry]) {
+    public func chooseHot(_ entries: [AreaEntry]) {
         guard let entry = entries.indices.contains(hot) ? entries[hot] : entries.first else { return }
         select(entry.id)
     }

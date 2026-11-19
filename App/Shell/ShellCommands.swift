@@ -23,7 +23,7 @@ struct ShellCommands: Commands {
             item(titleKey: "shell.menu.find", shortcut: KeyboardShortcut("k", modifiers: .command), enabled: session != nil) { session?.toggleSearch() }
             Divider()
             if let session {
-                ForEach(Array(session.desk.directory.apps.enumerated()), id: \.element.id) { index, entry in
+                ForEach(Array(session.desk.directory.areas.enumerated()), id: \.element.id) { index, entry in
                     Button { session.desk.select(entry.id) } label: {
                         entry.title.map { Text(verbatim: $0) } ?? Text(LocalizedStringKey(entry.titleKey))
                     }

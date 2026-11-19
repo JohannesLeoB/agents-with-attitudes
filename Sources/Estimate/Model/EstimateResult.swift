@@ -3,8 +3,8 @@ import Foundation
 struct EstimateResult: Equatable, Sendable {
     let request: EstimateInput
     let lines: [EstimateLine]
-    let baseTotalBand: PriceBand
-    let totalBand: PriceBand
+    let baseTotalRange: PriceRange
+    let totalRange: PriceRange
     let baseLaborValue: Decimal
     let laborValue: Decimal
     let calibrationApplications: [AppliedFactor]
@@ -15,12 +15,12 @@ struct EstimateResult: Equatable, Sendable {
     let scopeNotes: [Notice]
     let bottomUpCost: BottomUpEstimate?
 
-    init(request: EstimateInput, lines: [EstimateLine], totalBand: PriceBand, laborValue: Decimal, confidence: Double, evidence: [EvidenceCase], dataGaps: [Notice], excludedRisks: [Notice], scopeNotes: [Notice], baseTotalBand: PriceBand? = nil, baseLaborValue: Decimal? = nil, calibrationApplications: [AppliedFactor] = [], bottomUpCost: BottomUpEstimate? = nil) {
+    init(request: EstimateInput, lines: [EstimateLine], totalRange: PriceRange, laborValue: Decimal, confidence: Double, evidence: [EvidenceCase], dataGaps: [Notice], excludedRisks: [Notice], scopeNotes: [Notice], baseTotalRange: PriceRange? = nil, baseLaborValue: Decimal? = nil, calibrationApplications: [AppliedFactor] = [], bottomUpCost: BottomUpEstimate? = nil) {
         self.bottomUpCost = bottomUpCost
         self.request = request
         self.lines = lines
-        self.baseTotalBand = baseTotalBand ?? totalBand
-        self.totalBand = totalBand
+        self.baseTotalRange = baseTotalRange ?? totalRange
+        self.totalRange = totalRange
         self.baseLaborValue = baseLaborValue ?? laborValue
         self.laborValue = laborValue
         self.calibrationApplications = calibrationApplications
@@ -35,7 +35,7 @@ struct EstimateResult: Equatable, Sendable {
 struct EstimateLine: Equatable, Identifiable, Sendable {
     let id: UUID
     let component: EstimateComponent
-    let priceBand: PriceBand
+    let priceRange: PriceRange
     let evidence: [EvidenceCase]
     let rationale: Notice
 }
@@ -377,7 +377,7 @@ enum CostModel {
     }
 }
 
-struct PriceBand: Equatable, Sendable {
+struct PriceRange: Equatable, Sendable {
     let low: Decimal
     let expected: Decimal
     let high: Decimal

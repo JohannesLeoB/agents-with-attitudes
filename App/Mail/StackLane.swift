@@ -235,11 +235,11 @@ struct SheetHead: View {
         }
         .padding(.top, CGFloat(Tokens.Spacing.step16))
         .padding(.bottom, CGFloat(Tokens.Spacing.step8))
-        .modifier(SheetPaper(top: true))
+        .modifier(MessagePaper(top: true))
     }
 }
 
-private struct SheetPaper: ViewModifier {
+private struct MessagePaper: ViewModifier {
     @Environment(\.appearance) private var appearance
     let top: Bool
 
@@ -294,7 +294,7 @@ struct SheetDetail: View {
             }
         }
         .padding(.bottom, CGFloat(Tokens.Spacing.step24))
-        .modifier(SheetPaper(top: false))
+        .modifier(MessagePaper(top: false))
         .padding(.bottom, CGFloat(Tokens.Spacing.step8))
     }
 

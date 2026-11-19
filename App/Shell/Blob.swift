@@ -260,7 +260,7 @@ struct Blob: View {
         .accessibilityAction(named: appearance.text("shell.blobFace.assistant")) { tap(count: 2) }
     }
 
-    private var menuEntries: [AppEntry] {
+    private var menuEntries: [AreaEntry] {
         desk.menuLines(title: { appearance.string($0) }).compactMap(\.entry)
     }
 
@@ -530,7 +530,7 @@ struct BlobMenu: View {
         .onHover { hoveringEverywhere = $0 }
     }
 
-    private func row(_ entry: AppEntry, hit: Int) -> some View {
+    private func row(_ entry: AreaEntry, hit: Int) -> some View {
         let current = entry.id == desk.currentID
         let count = session.panes[entry.id]?.badge ?? 0
         return Button { desk.select(entry.id) } label: {
@@ -646,7 +646,7 @@ struct BlobSearch: View {
         }
     }
 
-    private var entries: [AppEntry] {
+    private var entries: [AreaEntry] {
         desk.menuLines(title: { appearance.string($0) }).compactMap(\.entry)
     }
 

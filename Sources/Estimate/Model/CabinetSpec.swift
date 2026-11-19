@@ -31,7 +31,7 @@ enum InstallationBasis: String, Sendable {
 }
 
 struct CabinetEstimate: Equatable, Sendable {
-    let band: PriceBand
+    let range: PriceRange
     let fixedCost: Decimal
     let travel: Decimal
     let variable: Decimal
