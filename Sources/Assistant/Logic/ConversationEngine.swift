@@ -390,7 +390,7 @@ public final class ConversationEngine {
     }
 
     private func audit(_ name: String, actor: String, result: ToolResult, rendered: String) {
-        log?.log(integrationID: registry.manifest.identifier(forTool: name), actorUserID: actor,
+        log?.log(connectorID: registry.manifest.identifier(forTool: name), actorUserID: actor,
                  action: result.isError ? .error : .success, errorMessage: result.isError ? rendered : nil,
                  summary: "tool-call:\(name):v\(ToolManifest.version)")
     }

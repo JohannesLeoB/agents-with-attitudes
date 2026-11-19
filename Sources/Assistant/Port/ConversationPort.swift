@@ -42,7 +42,7 @@ public protocol SummaryPort: AnyObject {
 
 @MainActor
 public protocol ToolAuditPort: AnyObject {
-    func log(integrationID: String, actorUserID: String, action: IntegrationAction, errorMessage: String?, summary: String)
+    func log(connectorID: String, actorUserID: String, action: ConnectorLogAction, errorMessage: String?, summary: String)
 }
 
 public protocol HttpPort: Sendable {

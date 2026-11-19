@@ -210,7 +210,7 @@ final class Assembly {
         self.shelf = shelf
         let conversationEngine = ConversationEngine(
             chat: conversationStore, provider: seed.provider ?? claude, registry: shelf.registry(), text: text,
-            summaries: SummaryStore(database: database, userID: person.id), log: IntegrationLogStore(database: database),
+            summaries: SummaryStore(database: database, userID: person.id), log: ConnectorLogStore(database: database),
             skills: skills, memory: memory)
         self.conversationEngine = conversationEngine
         let proposals = ProposalAdapter(projects: projects, inbox: seed.inbox, attachments: attachments, files: files, folders: projectList,

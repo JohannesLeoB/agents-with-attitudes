@@ -24,15 +24,15 @@ public struct AuditEntry: Sendable {
     }
 }
 
-public enum IntegrationAction: String, Sendable {
+public enum ConnectorLogAction: String, Sendable {
     case success = "SUCCESS"
     case error = "ERROR"
 }
 
-public struct IntegrationEntry: Sendable {
-    public let integrationID: String
+public struct ConnectorLogEntry: Sendable {
+    public let connectorID: String
     public let actorUserID: String
-    public let action: IntegrationAction
+    public let action: ConnectorLogAction
     public let errorMessage: String?
     public let summary: String
 }

@@ -587,13 +587,13 @@ final class AssistantTests: XCTestCase {
         ])
         let (chat, log, engine) = await MainActor.run {
             let chat = SQLiteMessageStore(database: database, userID: "u")
-            let log = IntegrationLogStore(database: database)
+            let log = ConnectorLogStore(database: database)
             let engine = ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: tools), text: KeyText(), log: log)
             return (chat, log, engine)
         }
         await engine.send("Bitte Aufgabe", scope: .home, context: ConversationContext(focusedProjectID: "2408-01"))
         let outcome: (Message?, [String]) = await MainActor.run {
-            (chat.messages(for: .home).last, log.entries.map(\.integrationID))
+            (chat.messages(for: .home).last, log.entries.map(\.connectorID))
         }
         XCTAssertEqual(outcome.0?.text, "Erledigt")
         XCTAssertEqual(outcome.0?.status, .complete)

@@ -52,19 +52,24 @@ public final class AuditStore: AuditPort {
     }
 }
 
-private struct IntegrationLogRecord: Codable, FetchableRecord, PersistableRecord {
+private struct ConnectorLogRecord: Codable, FetchableRecord, PersistableRecord {
     static var databaseTableName: String { "integrationLog" }
 
     var id = UUID().uuidString
     var timestamp = Date().timeIntervalSince1970
-    var integrationID: String
+    var connectorID: String
     var actorUserID: String
     var action: String
     var errorMessage: String?
     var summary: String
 
-    init(_ entry: IntegrationEntry) {
-        integrationID = entry.integrationID
+    enum CodingKeys: String, CodingKey {
+        case id, timestamp, actorUserID, action, errorMessage, summary
+        case connectorID = "integrationID"
+    }
+
+    init(_ entry: ConnectorLogEntry) {
+        connectorID = entry.connectorID
         actorUserID = entry.actorUserID
         action = entry.action.rawValue
         errorMessage = entry.errorMessage
@@ -72,11 +77,11 @@ private struct IntegrationLogRecord: Codable, FetchableRecord, PersistableRecord
     }
 }
 
-private let integrationLogLimit = 500
+private let connectorLogLimit = 500
 
 @MainActor
-public final class IntegrationLogStore {
-    public private(set) var entries: [IntegrationEntry] = []
+public final class ConnectorLogStore {
+    public private(set) var entries: [ConnectorLogEntry] = []
     public private(set) var writeFailed = false
 
     private let database: SQLiteStore
@@ -85,18 +90,18 @@ public final class IntegrationLogStore {
         self.database = database
     }
 
-    public func log(integrationID: String, actorUserID: String, action: IntegrationAction, errorMessage: String? = nil, summary: String) {
-        let entry = IntegrationEntry(integrationID: integrationID, actorUserID: actorUserID, action: action,
+    public func log(connectorID: String, actorUserID: String, action: ConnectorLogAction, errorMessage: String? = nil, summary: String) {
+        let entry = ConnectorLogEntry(connectorID: connectorID, actorUserID: actorUserID, action: action,
                                      errorMessage: errorMessage, summary: summary)
         do {
             try database.write { db in
-                try IntegrationLogRecord(entry).insert(db)
+                try ConnectorLogRecord(entry).insert(db)
             }
             writeFailed = false
         } catch {
             writeFailed = true
         }
         entries.insert(entry, at: 0)
-        if entries.count > integrationLogLimit { entries.removeLast(entries.count - integrationLogLimit) }
+        if entries.count > connectorLogLimit { entries.removeLast(entries.count - connectorLogLimit) }
     }
 }
