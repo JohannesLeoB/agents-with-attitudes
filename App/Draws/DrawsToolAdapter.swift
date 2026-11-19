@@ -59,7 +59,7 @@ final class DrawsToolAdapter: DrawsPort {
     }
 
     private func material(_ draws: DrawsState, part: String, option: String) {
-        guard let part = MaterialPart(rawValue: part) else { return }
+        guard let part = MaterialPart(name: part) else { return }
         if part == .plinth && option == DrawsMaterialInfo.followFront {
             draws.followFront()
         } else {
@@ -101,7 +101,7 @@ final class DrawsToolAdapter: DrawsPort {
                          splits: pack.map { PlanEngine.splits($0).map(\.name) } ?? [],
                          materials: MaterialPart.allCases.map { part in
                              let follows = part == .plinth && draws.plinthLikeFront
-                             return DrawsMaterialInfo(part: part.rawValue,
+                             return DrawsMaterialInfo(part: part.name,
                                                       option: follows ? DrawsMaterialInfo.followFront : draws.current?.materials[part.rawValue] ?? "")
                          },
                          options: draws.setup.materials.map { DrawsOptionInfo(id: $0.id, name: $0.name) },
@@ -113,7 +113,7 @@ final class DrawsToolAdapter: DrawsPort {
     }
 
     private static func heights(_ pack: KitchenSetup) -> String {
-        [("plinth", pack.heights.plinth), ("carcass", pack.heights.cabinet), ("worktop", pack.heights.worktop)]
+        [("plinth", pack.heights.plinth), ("cabinet", pack.heights.cabinet), ("worktop", pack.heights.worktop)]
             .map { $0.0 + " " + Format.number(Int($0.1.rounded())) }.joined(separator: ", ") + " mm"
     }
 

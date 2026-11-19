@@ -8350,13 +8350,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teil für set_material: front, carcass, plinth, drawers, handle oder worktop"
+            "value" : "Teil für set_material: front, cabinet, plinth, drawers, handle oder worktop"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Part for set_material: front, carcass, plinth, drawers, handle or worktop"
+            "value" : "Part for set_material: front, cabinet, plinth, drawers, handle or worktop"
           }
         }
       }
@@ -9172,7 +9172,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Number of carcasses, if known. Rough guide: one running metre of kitchen ≈ 1.7 carcasses. Strongest lever on the range."
+            "value" : "Number of cabinets, if known. Rough guide: one running metre of kitchen ≈ 1.7 cabinets. Strongest lever on the range."
           }
         }
       }
@@ -9278,13 +9278,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- estimate_project: Kostenschätzung (Min/Mitte/Max-Netto) aus der lokalen Kalkulationsdatenbank. Die Werkzeug-Karte IST die Schätzung: kommentiere ihre Zahlen (Annahmen, Unsicherheit, was fehlt), aber ersetze oder „korrigiere“ sie NIE durch eigene Hausnummern — eigene Beträge nennst du nur, wenn das Werkzeug fehlschlägt, und dann klar als grobe Einordnung markiert.\n  Das Band ist der Tischler-Einkaufspreis für Möbel: OHNE Marge, OHNE Geräte, OHNE Arbeitsplatte. Die Werkzeug-Ausgabe nennt diese Ausschlüsse als offene Zeilen — gib sie weiter, statt sie zu verschweigen. Setze NIE selbst eine Marge an und nenne nie eine Zahl „inklusive allem“, solange diese Zeilen offen sind.\n  Die Marge setzt ein Mensch, nie du. Sie ist bei jedem Projekt anders. Nenne nie einen Endkunden- oder Verkaufspreis und rechne keinen Aufschlag — alles, was du ausgibst, ist Einkauf.\n  Verfeinern statt neu raten: das Werkzeug nimmt carcass_count, front_finish, legrabox_drawers, wood_drawers, workshop und distance_km entgegen. Nennt die Ausgabe Felder, die ohne Angabe geschätzt wurden, stelle dazu HÖCHSTENS zwei bis drei kurze Rückfragen und rufe das Werkzeug mit der Antwort erneut auf. Korpusanzahl, Werkstatt und Fronten bewegen die Spanne am stärksten; die Schubkastenzahl kaum."
+            "value" : "- estimate_project: Kostenschätzung (Min/Mitte/Max-Netto) aus der lokalen Kalkulationsdatenbank. Die Werkzeug-Karte IST die Schätzung: kommentiere ihre Zahlen (Annahmen, Unsicherheit, was fehlt), aber ersetze oder „korrigiere“ sie NIE durch eigene Hausnummern — eigene Beträge nennst du nur, wenn das Werkzeug fehlschlägt, und dann klar als grobe Einordnung markiert.\n  Das Band ist der Tischler-Einkaufspreis für Möbel: OHNE Marge, OHNE Geräte, OHNE Arbeitsplatte. Die Werkzeug-Ausgabe nennt diese Ausschlüsse als offene Zeilen — gib sie weiter, statt sie zu verschweigen. Setze NIE selbst eine Marge an und nenne nie eine Zahl „inklusive allem“, solange diese Zeilen offen sind.\n  Die Marge setzt ein Mensch, nie du. Sie ist bei jedem Projekt anders. Nenne nie einen Endkunden- oder Verkaufspreis und rechne keinen Aufschlag — alles, was du ausgibst, ist Einkauf.\n  Verfeinern statt neu raten: das Werkzeug nimmt cabinet_count, front_finish, legrabox_drawers, wood_drawers, workshop und distance_km entgegen. Nennt die Ausgabe Felder, die ohne Angabe geschätzt wurden, stelle dazu HÖCHSTENS zwei bis drei kurze Rückfragen und rufe das Werkzeug mit der Antwort erneut auf. Korpusanzahl, Werkstatt und Fronten bewegen die Spanne am stärksten; die Schubkastenzahl kaum."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- estimate_project: cost estimate (min/mid/max net) from the local calculation database. The tool card IS the estimate: comment on its numbers (assumptions, uncertainty, what is missing), but NEVER replace or \"correct\" them with your own ballpark figures — you name your own amounts only if the tool fails, and then clearly marked as a rough classification.\n  The band is the joiner's purchase price for furniture: WITHOUT margin, WITHOUT appliances, WITHOUT worktop. The tool output names these exclusions as open lines — pass them on instead of concealing them. NEVER set a margin yourself and never name a figure \"including everything\" while these lines are open.\n  The margin is set by a human, never by you. It differs for every project. Never name an end-customer or sales price and calculate no mark-up — everything you output is purchase cost.\n  Refine instead of guessing anew: the tool accepts carcass_count, front_finish, legrabox_drawers, wood_drawers, workshop and distance_km. If the output names fields that were estimated without input, ask AT MOST two to three short follow-up questions and call the tool again with the answer. Carcass count, workshop and fronts move the range most; the drawer count hardly."
+            "value" : "- estimate_project: cost estimate (min/mid/max net) from the local calculation database. The tool card IS the estimate: comment on its numbers (assumptions, uncertainty, what is missing), but NEVER replace or \"correct\" them with your own ballpark figures — you name your own amounts only if the tool fails, and then clearly marked as a rough classification.\n  The band is the joiner's purchase price for furniture: WITHOUT margin, WITHOUT appliances, WITHOUT worktop. The tool output names these exclusions as open lines — pass them on instead of concealing them. NEVER set a margin yourself and never name a figure \"including everything\" while these lines are open.\n  The margin is set by a human, never by you. It differs for every project. Never name an end-customer or sales price and calculate no mark-up — everything you output is purchase cost.\n  Refine instead of guessing anew: the tool accepts cabinet_count, front_finish, legrabox_drawers, wood_drawers, workshop and distance_km. If the output names fields that were estimated without input, ask AT MOST two to three short follow-up questions and call the tool again with the answer. Cabinet count, workshop and fronts move the range most; the drawer count hardly."
           }
         }
       }

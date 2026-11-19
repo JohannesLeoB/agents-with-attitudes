@@ -11,6 +11,18 @@ public enum MaterialPart: String, Codable, CaseIterable, Identifiable, Sendable 
     public var id: String { rawValue }
 
     public var key: String { "draws.part." + rawValue }
+
+    public var name: String {
+        switch self {
+        case .cabinet: "cabinet"
+        default: rawValue
+        }
+    }
+
+    public init?(name: String) {
+        guard let part = Self.allCases.first(where: { $0.name == name }) else { return nil }
+        self = part
+    }
 }
 
 public struct MaterialOption: Codable, Identifiable, Hashable, Sendable {
