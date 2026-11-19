@@ -46,7 +46,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Artikel, Eintrag, Zeile | eine Zeile einer Tabelle | `Item` |
 | Spalte, Angabe | Feld einer Tabelle | Felder von `Item`, weitere in `extraFieldsJSON`; in einer Quelle `SourceColumn`, `SourceRole` |
 | Schlagworte | Stichwörter an einem Eintrag oder einer Datei | `tags` |
-| Gruppe, Box, Korb, Kategorie, Container, Zusammenstellung | benannte Menge von Zeilen, von Hand oder nach Regel | `Basket`, `MainCategory`; Feld `container` am `Item` |
+| Gruppe, Box, Korb, Kategorie, Container | benannte Menge von Zeilen, von Hand oder nach Regel | `Basket`, `MainCategory`; Feld `container` am `Item` |
 | Projektbedarf | was ein Projekt aus dem Stash braucht: Zeilen mit Bedarf, reserviert, verbraucht; verweist auf sein Projekt in Projekte | `StockNeeds`, `ProjectReference` |
 | Warenkorb | Verweise eines Projekts auf Einträge eines Stash (Datensatz, Position, Menge), ohne eigene Kopie; liegt in den Angaben des Projekts. [Spec](specs/alfa_works.md) | `ProjectFacts.cart`, `CartItem`; `propose_cart_item` |
 | smarte Liste | Gruppe nach Regel (Idee) | – |
@@ -58,7 +58,10 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Insel | Web-Ansicht in der App (Idee) | – |
 | Einstellungen, plumbing | alles rein und raus | `Hub` |
 | Steckdose | Anschluss, den die App anbietet, noch nicht eingerichtet; unter Verbindungen | `Socket` |
-| Stecker, Verbindung | eingerichteter Anschluss mit Konto, über den Daten rein und raus gehen | `Connector` |
+| Stecker, Verbindung; in der App „Integration“ | eingerichteter Anschluss mit Konto, über den Daten rein und raus gehen; die Gruppe heißt in der App „Integrationen“. [Spec](specs/schalttafel.md) | `Connector` |
+| Teil, Datenpunkt | Adresse eines Dings in seiner Quelle: Mail, Datei, Aufgabe, Artikel, Termin, Person, Stunde. [Spec](specs/schalttafel.md) | – (geplant `Part`) |
+| Fact, Zusammentreffen | mindestens zwei Teile mit Rollen (Wer, Was, Wann, Wo, Wofür), wahlweise mit Wert; in der App als Buchung, Posten, Zuständigkeit sichtbar | – (geplant `Fact`; heutiges Stash-`Fact` = Eigenschaftszeile, wird umbenannt) |
+| Verbund; Zusammenstellung, Baugruppe, Case | Sammlung von Facts um einen Anker mit einer Sorte: Projekt, Team, Kosten, Korb, Termin, Angebot, Moodboard, Gespräch. Hat keine eigenen Inhalte; die App zeigt die Sorte | – (geplant `Compound`) |
 | Datensatz-Stecker | Stecker eines Datensatzes an eine Quelle mit eigenem Stand, etwa eine Airtable-Tabelle; getrennt von der Verbindung, über die er läuft | `DatasetConnectorPort`, `AirtableDatasetAdapter` |
 | Ordner-Stecker, Ordnerschema, Wurzelname | Stecker, der einen Ordner mit Projektordnern ans Projekt hängt: liest sie, legt neue an, legt Dateien nach Rolle hinein. Ordnerschema = Wurzelname mit Platzhaltern JJJJ, NNN, Kunde, STR-Nr und Ordnerbaum; beginnt leer, gilt nur für neue Projekte. [Spec](specs/alfa_works.md) | `FolderProjectAdapter`, `FolderBundlePort`, `FolderScheme`, `RootNameParser`, `FolderConnectorState` |
 | Anschluss-Rolle | benannter Platz in einem Projekt, den Bereiche ansteuern: Eingang, Infos, Angebote raus, Angebote rein, Fragebogen, Präsentation PDF, CAD, Gewerke, Fotos Mängel; der Stecker ordnet jeder Rolle einen Ort zu | `ProjectRole` |
