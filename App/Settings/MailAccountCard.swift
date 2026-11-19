@@ -27,6 +27,7 @@ struct MailAccountCard: View {
                 DisconnectNotice(name: connector.account.isEmpty ? appearance.string(connector.title) : connector.account,
                                  extra: Self.waiting([connector.id], context: context, appearance: appearance), uses: uses)
             }
+            context.switchOffNotice(reading, appearance: appearance)
             FieldRow(label: appearance.text("settings.row.access")) {
                 SettingsValue(text: Text(verbatim: appearance.format(reading.info.companyOwned ? "settings.access.company" : "settings.access.personal",
                                                                      appearance.string(reading.info.access.key))))

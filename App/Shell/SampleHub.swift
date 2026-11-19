@@ -2,10 +2,12 @@ import Core
 import Foundation
 import Hub
 import Mail
+import Observation
 
 @MainActor
+@Observable
 final class SampleHub: SetupPort, RulesPort, AccessPort {
-    let connectors: [Connector]
+    private(set) var connectors: [Connector]
     let sockets: [Socket]
     let events: AsyncStream<ConnectorEvent>
     let queue: [SyncJob] = []
@@ -44,7 +46,10 @@ final class SampleHub: SetupPort, RulesPort, AccessPort {
 
     func heldSlots(of connector: Connector.ID) -> Set<String> { Set(connections[connector]?.held ?? []) }
 
-    func setCapabilities(_ connector: Connector.ID, _ capabilities: Set<Capability>) {}
+    func setCapabilities(_ connector: Connector.ID, _ capabilities: Set<Capability>) {
+        guard let index = connectors.firstIndex(where: { $0.id == connector }) else { return }
+        connectors[index].capabilities = capabilities
+    }
 
     func syncs(_ capability: Capability) -> Bool { [.mail, .files].contains(capability) }
 

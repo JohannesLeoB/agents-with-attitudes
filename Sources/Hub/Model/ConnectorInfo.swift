@@ -97,8 +97,6 @@ public struct ConnectorReading: Identifiable, Equatable, Sendable {
 
     public var id: String { info.id }
 
-    public var asksReconnect: Bool { state.isActive }
-
     public var lead: Connector? { connectors.first { LinkState($0.state) == state } ?? connectors.first }
 
     public var leadAddress: String? {
@@ -106,7 +104,7 @@ public struct ConnectorReading: Identifiable, Equatable, Sendable {
         return lead.account
     }
 
-    public var step: ConnectorStep { step(wanting: Set(info.supplies)) }
+    public var step: ConnectorStep { step(wanting: on) }
 
     public func step(wanting wanted: Set<Capability>) -> ConnectorStep {
         let lead = lead

@@ -30695,22 +30695,6 @@
         }
       }
     },
-    "settings.datasets.cadence" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Takt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Interval"
-          }
-        }
-      }
-    },
     "settings.datasets.camera" : {
       "localizations" : {
         "de" : {
@@ -31143,22 +31127,6 @@
         }
       }
     },
-    "settings.datasets.link.cadence" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abgleich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sync"
-          }
-        }
-      }
-    },
     "settings.datasets.name" : {
       "localizations" : {
         "de" : {
@@ -31347,22 +31315,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Created by hand"
-          }
-        }
-      }
-    },
-    "settings.datasets.sync.manual" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von Hand · Quelle ist eine Datei"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By hand · the source is a file"
           }
         }
       }
@@ -32504,6 +32456,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Syncing …"
+          }
+        }
+      }
+    },
+    "settings.link.working.share" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleicht ab · {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing · {1}"
           }
         }
       }
@@ -35527,6 +35495,22 @@
         }
       }
     },
+    "settings.socket.keyed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommt mit dem Verbinden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comes with connecting"
+          }
+        }
+      }
+    },
     "settings.socket.lastOn" : {
       "localizations" : {
         "de" : {
@@ -35571,6 +35555,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Off"
+          }
+        }
+      }
+    },
+    "settings.socket.offAsk" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} ausschalten?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch off {1}?"
+          }
+        }
+      }
+    },
+    "settings.socket.offText" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was diese Verbindung für {1} geliefert hat, verschwindet aus der App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What this connection supplied for {1} disappears from the app."
           }
         }
       }
@@ -35635,6 +35651,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stock"
+          }
+        }
+      }
+    },
+    "settings.socket.switchOff" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausschalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch off"
           }
         }
       }

@@ -153,6 +153,39 @@ extension DatasetShelf {
         }
     }
 
+    public func check(_ id: String) async -> Bool {
+        guard let link = link(of: id), status[id]?.isPulling != true else { return false }
+        let failure: SourceFailure?
+        if let folder = sourceFolder(of: id) {
+            var directory: ObjCBool = false
+            failure = FileManager.default.fileExists(atPath: folder.path, isDirectory: &directory) && directory.boolValue ? nil : .notFound
+        } else if let port = port(for: link) {
+            do {
+                let sheets = try await port.sheets(in: link.space)
+                failure = sheets.contains { $0.id == link.table } ? nil : .notFound
+            } catch {
+                failure = error as? SourceFailure ?? .unreadable(error.localizedDescription)
+            }
+        } else {
+            failure = .notConnected
+        }
+        switch failure {
+        case .offline?:
+            status[id] = .offline(since: Date())
+            return false
+        case .rateLimited(let seconds)?:
+            status[id] = .waiting(until: Date().addingTimeInterval(TimeInterval(seconds)))
+            return false
+        case let failure?:
+            status[id] = .failed(failure, at: Date())
+            return false
+        case nil:
+            break
+        }
+        if status[id]?.failing == true { status[id] = .idle(last: checkpoint(of: id).lastPull) }
+        return true
+    }
+
     public func recheck(_ id: String) {
         guard let ready = prepared[id], let host = try? host(for: id) else { return }
         let fresh = SyncPlanEngine.recheck(ready.plan, items: (try? host.context.fetch(FetchDescriptor<Item>())) ?? [])

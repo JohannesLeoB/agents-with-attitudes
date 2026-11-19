@@ -3,6 +3,7 @@ import Chrome
 import Core
 import Design
 import Hub
+import Observation
 import Shell
 import Stash
 import SwiftUI
@@ -42,10 +43,13 @@ enum SettingsCommand: Equatable, Sendable {
     case openDataset
     case removeDataset
     case fold
+    case switchOff
 
-    var asks: Bool { [.disconnect, .forgetRoot, .resetUsage, .resetForm, .removeArea, .removeDataset, .signOut, .retire].contains(self) }
+    var asks: Bool {
+        [.disconnect, .forgetRoot, .resetUsage, .resetForm, .removeArea, .removeDataset, .signOut, .retire, .switchOff].contains(self)
+    }
 
-    var signal: Bool { [.disconnect, .forgetRoot, .removeArea, .removeDataset, .retire].contains(self) }
+    var signal: Bool { [.disconnect, .forgetRoot, .removeArea, .removeDataset, .retire, .switchOff].contains(self) }
 
     var disconnects: Bool { self == .disconnect || self == .forgetRoot }
 
@@ -78,6 +82,7 @@ enum SettingsCommand: Equatable, Sendable {
         case .resetForm: .minus
         case .openDataset: .forward
         case .removeDataset: .trash
+        case .switchOff: .unlink
         }
     }
 
@@ -116,7 +121,29 @@ enum SettingsCommand: Equatable, Sendable {
         case .openDataset: "settings.dataset.open"
         case .removeDataset: "settings.datasets.removeRow"
         case .fold: "settings.action.foldColumn"
+        case .switchOff: ConnectorWords.supplySwitchOff
         }
+    }
+}
+
+struct SupplyOff: Equatable {
+    let connector: Connector.ID
+    let capability: Capability
+}
+
+@MainActor
+@Observable
+final class SettingsAsk {
+    var command: SettingsCommand? {
+        didSet {
+            if command != .switchOff { off = nil }
+        }
+    }
+    var off: SupplyOff?
+
+    func switchOff(_ capability: Capability, of connector: Connector.ID) {
+        command = .switchOff
+        off = SupplyOff(connector: connector, capability: capability)
     }
 }
 
@@ -168,7 +195,8 @@ struct SettingsCommandHead: View {
         case .service:
             guard let reading, !reading.info.listsAccounts else { return [] }
             switch reading.state {
-            case .notConnected, .connecting: return [.connect]
+            case .notConnected: return [.connect]
+            case .connecting: return []
             case .connected, .working, .failed, .unreadable: return [.check, .renew, .disconnect]
             }
         case .mailAccount: return mailAccount == nil ? [] : [.check, .renew, .disconnect]
@@ -186,7 +214,7 @@ struct SettingsCommandHead: View {
             let link: [SettingsCommand] = switch shelf.link(of: id)?.kind {
             case nil: []
             case FolderSourceStore.kind?: [.check]
-            default: [.check, .disconnect]
+            default: [.check, .renew, .disconnect]
             }
             return [.openDataset] + link + (shelf.sourceFolder(of: id) == nil ? [] : [.revealSource])
         case .section(.contacts): return [.addContact]
@@ -221,7 +249,7 @@ struct SettingsCommandHead: View {
         let main = asking == nil
             ? commands.enumerated().map { index, command in
                 CommandSlot(id: command.key, action: command, priority: index,
-                            off: (command == .connect && reading?.state == .connecting) || (command == .export && context.account.exporter.running)
+                            off: (command == .export && context.account.exporter.running)
                                 || ([.check, .renew].contains(command) && context.flow.busy),
                             signal: command.signal)
             }
@@ -251,6 +279,12 @@ struct SettingsCommandHead: View {
             } else if case .dataset(let area, let id) = entry, let shelf = context.areas.shelves[area], let link = shelf.link(of: id) {
                 confirm(.disconnect, question: Text(verbatim: appearance.format(ConnectorWords.disconnectAsk, link.title))) {
                     shelf.unlink(id)
+                }
+            }
+        case .switchOff:
+            if let off = context.ask.off, let connector = context.setup.connectors.first(where: { $0.id == off.connector }) {
+                confirm(.switchOff, question: Text(verbatim: appearance.format(ConnectorWords.supplyOffAsk, appearance.string(off.capability.key)))) {
+                    context.setup.setCapabilities(connector.id, connector.capabilities.subtracting([off.capability]))
                 }
             }
         case .forgetRoot:
@@ -323,8 +357,7 @@ struct SettingsCommandHead: View {
     }
 
     private func help(_ command: SettingsCommand) -> String {
-        if command == .connect, reading?.asksReconnect == true { return appearance.string("settings.action.reconnect") }
-        return appearance.string(command.key)
+        appearance.string(command.key)
     }
 
     private func perform(_ command: SettingsCommand) {
@@ -340,6 +373,9 @@ struct SettingsCommandHead: View {
                 context.flow.perform(.renew(mailAccount.id), for: SettingsEntry.mailAccount(mailAccount.id).id)
             } else if let reading {
                 context.flow.perform(reading.step, for: reading.info.id)
+            } else if case .dataset(let area, let id) = entry, let link = context.areas.shelves[area]?.link(of: id) {
+                context.flow.perform(.renew(link.connector), for: link.kind)
+                state.show(.service(link.kind))
             }
         case .clearCache:
             context.clearCache()
@@ -380,7 +416,7 @@ struct SettingsCommandHead: View {
         case .toConnection:
             if case .mailbox(let id) = entry, let target = context.mailbox(id, readings).flatMap(context.connection) { state.show(target) }
         case .fold: context.desk.toggleFold(.trailing)
-        case .disconnect, .forgetRoot, .resetUsage, .resetForm, .removeArea, .removeDataset, .signOut, .retire: break
+        case .disconnect, .forgetRoot, .resetUsage, .resetForm, .removeArea, .removeDataset, .signOut, .retire, .switchOff: break
         }
     }
 
@@ -398,7 +434,9 @@ struct SettingsCommandHead: View {
         case .section(.projectFolder): ProjectFolderCard.check(folders: context.folders, state: state)
         case .dataset(let area, let id):
             guard let shelf = context.areas.shelves[area] else { return }
-            Task { await shelf.pull(id) }
+            Task { [state] in
+                if await shelf.check(id) { state.notify(ConnectorWords.checked) } else { state.notify(SettingsKeys.failedUnknown, failed: true) }
+            }
         default: break
         }
     }
@@ -418,16 +456,19 @@ extension ConnectorReading {
 
 struct SettingsStack: View {
     let context: SettingsContext
-    @State private var asking: SettingsCommand?
     @State private var sheet: SettingsSheet?
 
     private var state: SettingsState { context.state }
 
+    private var asking: SettingsCommand? { context.ask.command }
+
     var body: some View {
         let readings = context.readings
+        let ask = context.ask
         GeometryReader { proxy in
             VStack(spacing: 0) {
-                SettingsCommandHead(context: context, readings: readings, width: proxy.size.width, asking: $asking, sheet: $sheet)
+                SettingsCommandHead(context: context, readings: readings, width: proxy.size.width,
+                                    asking: Binding(get: { ask.command }, set: { ask.command = $0 }), sheet: $sheet)
                 CardStack(order: state.front.map { [$0] } ?? [], overviewOpen: false) { id, depth in
                     SettingsCard(context: context, id: id, depth: depth, disconnecting: asking?.disconnects == true && state.front == id)
                 } overview: {
@@ -436,7 +477,7 @@ struct SettingsStack: View {
                 .environment(\.narrowCard, proxy.size.width < Tokens.Size.breakpointNarrowCard)
             }
         }
-        .onChange(of: state.front) { asking = nil }
+        .onChange(of: state.front) { context.ask.command = nil }
         .onChange(of: context.landing, initial: true) { _, landing in
             if let landing { state.show(landing) }
         }

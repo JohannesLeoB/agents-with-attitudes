@@ -35,7 +35,10 @@ struct SettingsFace: Identifiable {
             let failure = Self.failure(acted: SettingsEntry.mailAccount(id).id, hint: hint, context: context, appearance: appearance)
             title = connector.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? id
             meta = state.map { appearance.string($0.key) } ?? ""
-            line = failure ?? connector.map { appearance.string($0.title) } ?? ""
+            let supplies = readings.first { $0.info.listsAccounts }?.info.supplies ?? []
+            line = failure ?? connector.map { connector in
+                ConnectorWords.supplies(supplies.filter(connector.capabilities.contains), appearance: appearance)
+            } ?? ""
         case .section(let section):
             title = appearance.string(section.key)
             meta = Self.value(of: section, context: context, appearance: appearance)

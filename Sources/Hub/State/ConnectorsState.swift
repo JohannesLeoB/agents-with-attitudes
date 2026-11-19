@@ -103,7 +103,13 @@ final class ConnectorsState: RulesPort {
             let pair = parts[1] + "|" + parts[2]
             switch parts[0] + "|" {
             case Self.cadencePrefix:
-                if let value = SettingEngine.decoded(data, as: Cadence.self) { cadences[pair] = value }
+                guard let value = SettingEngine.decoded(data, as: Cadence.self) else { continue }
+                if value == .off {
+                    cadences[pair] = .manual
+                    persist(Self.cadencePrefix + pair, Cadence.manual)
+                } else {
+                    cadences[pair] = value
+                }
             case Self.lastSyncPrefix:
                 if let value = SettingEngine.decoded(data, as: Date.self) { syncedAt[pair] = value }
             default:

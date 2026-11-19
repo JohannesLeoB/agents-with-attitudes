@@ -961,14 +961,6 @@
    "de": "Nur Neues und Geändertes ohne Konflikte, nichts Entferntes; rückgängig möglich",
    "en": "Only new and changed rows without conflicts, nothing removed; can be undone"
   },
-  "settings.datasets.link.cadence": {
-   "de": "Abgleich",
-   "en": "Sync"
-  },
-  "settings.datasets.cadence": {
-   "de": "Takt",
-   "en": "Interval"
-  },
   "settings.datasets.fingerprint": {
    "de": "Fingerabdruck",
    "en": "Fingerprint"
@@ -1096,10 +1088,6 @@
   "settings.datasets.camera.open": {
    "de": "Systemeinstellungen",
    "en": "System Settings"
-  },
-  "settings.datasets.sync.manual": {
-   "de": "Von Hand · Quelle ist eine Datei",
-   "en": "By hand · the source is a file"
   },
   "settings.finder": {
    "de": "Im Finder",
@@ -1780,6 +1768,26 @@
   "settings.places.missing": {
    "de": "Ordner fehlt",
    "en": "Folder missing"
+  },
+  "settings.socket.keyed": {
+   "de": "Kommt mit dem Verbinden",
+   "en": "Comes with connecting"
+  },
+  "settings.socket.switchOff": {
+   "de": "Ausschalten",
+   "en": "Switch off"
+  },
+  "settings.socket.offAsk": {
+   "de": "{1} ausschalten?",
+   "en": "Switch off {1}?"
+  },
+  "settings.socket.offText": {
+   "de": "Was diese Verbindung für {1} geliefert hat, verschwindet aus der App.",
+   "en": "What this connection supplied for {1} disappears from the app."
+  },
+  "settings.link.working.share": {
+   "de": "Gleicht ab · {1}",
+   "en": "Syncing · {1}"
   }
  }
 }

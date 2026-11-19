@@ -18,8 +18,9 @@ extension SettingsContext {
     func face(mailAccount connector: Connector, appearance: Appearance) -> LinkFace {
         let hint: Hint? = if case .failed(let hint) = connector.state { hint } else { nil }
         let id = SettingsEntry.mailAccount(connector.id).id
+        let checked: LinkNote? = if case .connected(let probed) = connector.state, probed != .distantPast { .checked(probed) } else { nil }
         return LinkFace(
-            state: LinkState(connector.state), line: connector.account.isEmpty ? nil : appearance.text(connector.title),
+            state: LinkState(connector.state), line: Self.note(checked, appearance: appearance),
             reason: Self.reason(hint, appearance: appearance),
             fixKey: LinkState(connector.state) == .unreadable ? ConnectorWords.reenter : ConnectorWords.reconnect,
             fix: { [flow] in flow.perform(.renew(connector.id), for: id) })
@@ -53,10 +54,17 @@ extension SettingsContext {
         }
     }
 
-    func supplyRows(_ reading: ConnectorReading, connector: Connector?, appearance: Appearance) -> [SupplyRow] {
+    func supplyRows(_ reading: ConnectorReading, appearance: Appearance) -> [SupplyRow] {
+        guard !reading.connectors.isEmpty else { return supplyRows(reading, connector: nil, appearance: appearance) }
+        let labeled = reading.connectors.count > 1
+        return reading.connectors.flatMap { supplyRows(reading, connector: $0, labeled: labeled, appearance: appearance) }
+    }
+
+    func supplyRows(_ reading: ConnectorReading, connector: Connector?, labeled: Bool = false, appearance: Appearance) -> [SupplyRow] {
         let state = connector.map { LinkState($0.state) } ?? reading.state
         let hint: Hint? = if case .failed(let hint)? = connector?.state { hint } else { reading.hint }
-        let switchable = reading.info.supplies.count > 1
+        let switchable = connector != nil || reading.info.supplies.count > 1
+        let asked = reading.info.access == .browser ? ConnectorWords.supplyAsked : ConnectorWords.supplyKeyed
         let asks = connector.flatMap { setup.renewal(of: $0.id) }.map { renewal in
             if case .signIn = renewal.socket.way { return true }
             return false
@@ -65,14 +73,16 @@ extension SettingsContext {
             let sub: Text? = if !supply.on {
                 appearance.text(connector != nil && asks ? ConnectorWords.supplyAsksPermission : ConnectorWords.supplyOff)
             } else if connector == nil {
-                appearance.text(ConnectorWords.supplyAsked)
+                appearance.text(asked)
             } else if supply.syncs {
                 syncLine(supply, state: state, hint: hint, appearance: appearance)
             } else {
                 nil
             }
-            var row = SupplyRow(id: supply.id, label: appearance.text(supply.capability.key), sub: sub, on: supply.on, switchable: switchable)
-            row.turn = { on in turn(reading, supply.capability, on: on) }
+            let name = appearance.string(supply.capability.key)
+            let label = labeled ? name + " \u{00B7} " + (connector.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? "") : name
+            var row = SupplyRow(id: supply.id, label: Text(verbatim: label), sub: sub, on: supply.on, switchable: switchable)
+            row.turn = { on in turn(reading, supply.capability, on: on, connector: connector, syncs: supply.syncs) }
             guard let id = connector?.id else { return row }
             if supply.syncs {
                 row.cadence = supply.choice
@@ -104,8 +114,8 @@ extension SettingsContext {
         }
     }
 
-    func turn(_ reading: ConnectorReading, _ capability: Capability, on: Bool) {
-        guard let connector = reading.connectors.first else {
+    func turn(_ reading: ConnectorReading, _ capability: Capability, on: Bool, connector: Connector?, syncs: Bool) {
+        guard let connector else {
             var wanted = reading.on
             if on { wanted.insert(capability) } else { wanted.remove(capability) }
             guard !wanted.isEmpty else { return state.notify(ConnectorWords.supplyLastOn) }
@@ -114,7 +124,14 @@ extension SettingsContext {
         }
         var next = connector.capabilities
         if on { next.insert(capability) } else { next.remove(capability) }
-        guard !next.isEmpty else { return state.notify(ConnectorWords.supplyLastOn) }
+        guard !next.isEmpty else {
+            ask.command = .disconnect
+            return
+        }
+        if !on, syncs {
+            ask.switchOff(capability, of: connector.id)
+            return
+        }
         if on, !connector.capabilities.contains(capability), let renewal = setup.renewal(of: connector.id), case .signIn = renewal.socket.way {
             guard let widened = SupplyEngine.widened(renewal, to: next, among: reading.sockets) else {
                 return state.notify(SettingsKeys.failedUnknown, failed: true)
@@ -126,9 +143,9 @@ extension SettingsContext {
         setup.setCapabilities(connector.id, next)
     }
 
-    func uses(_ reading: ConnectorReading, connector: Connector?, appearance: Appearance) -> [ConnectorUse] {
+    func uses(_ reading: ConnectorReading, connector: Connector?, only: Set<Capability>? = nil, appearance: Appearance) -> [ConnectorUse] {
         guard let connector, connector.state.isConnected || LinkState(connector.state).canDisconnect else { return [] }
-        let on = reading.info.supplies.filter(connector.capabilities.contains)
+        let on = reading.info.supplies.filter { connector.capabilities.contains($0) && only?.contains($0) ?? true }
         var uses: [ConnectorUse] = []
         for capability in on {
             switch capability {
@@ -141,10 +158,11 @@ extension SettingsContext {
             default: break
             }
         }
-        let tools = ToolShelf.socketTools.filter { reading.info.providers.contains($0.provider) && on.contains($0.capability) }
-            .reduce(0) { $0 + $1.tools.count }
+        let tools = reading.info.providers.reduce(0) { sum, provider in
+            on.reduce(sum) { $0 + self.tools.count(.socket(provider, $1)) }
+        }
         if tools > 0 { uses.append(assistantTools(tools, appearance: appearance)) }
-        if reading.info.id == AirtableDatasetAdapter.kind {
+        if reading.info.id == AirtableDatasetAdapter.kind, only == nil {
             for area in areas.ids {
                 guard let shelf = areas.shelves[area] else { continue }
                 for dataset in shelf.datasets where dataset.link?.connector == connector.id {
@@ -160,11 +178,21 @@ extension SettingsContext {
     func folderUses(appearance: Appearance) -> [ConnectorUse] {
         guard folders.connected || folders.unreachable else { return [] }
         return [area("projects", appearance: appearance)] + (state.drawsProjects ? [area("draws", appearance: appearance)] : [])
-            + [assistantTools(ToolShelf.folderTools.count, appearance: appearance)]
+            + [assistantTools(tools.count(.projectFolder), appearance: appearance)]
     }
 
     func earthUses(appearance: Appearance) -> [ConnectorUse] {
-        [assistantTools(ToolShelf.earthTools.count, appearance: appearance), section(.dataFlows, appearance: appearance)]
+        [assistantTools(tools.count(.earth), appearance: appearance), section(.dataFlows, appearance: appearance)]
+    }
+
+    func switchOffNotice(_ reading: ConnectorReading, appearance: Appearance) -> DisconnectNotice? {
+        guard ask.command == .switchOff, let off = ask.off, let connector = reading.connectors.first(where: { $0.id == off.connector }) else {
+            return nil
+        }
+        return DisconnectNotice(name: appearance.string(off.capability.key),
+                                extra: off.capability == .mail ? MailAccountCard.waiting([connector.id], context: self, appearance: appearance) : nil,
+                                uses: uses(reading, connector: connector, only: [off.capability], appearance: appearance),
+                                key: ConnectorWords.supplyOffText)
     }
 
     func datasetUses(area: String, appearance: Appearance) -> [ConnectorUse] {

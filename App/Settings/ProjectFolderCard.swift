@@ -49,10 +49,26 @@ struct ProjectFolderCard: View {
                     }
                 }
             }
-            SupplyBlock(rows: [SupplyRow(id: "folder.projects", label: appearance.text("settings.socket.projects"), sub: nil,
-                                         on: folders.connected, fixed: appearance.text(CadenceChoice.manual.key))])
+            SupplyBlock(rows: [supply])
             UsedByBlock(uses: uses)
         }
+    }
+
+    private var supply: SupplyRow {
+        let on = folders.connected || folders.unreachable
+        let sub: Text? = if !on {
+            appearance.text(ConnectorWords.supplyOff)
+        } else if folders.unreachable {
+            appearance.text("projects.folder.state.unreachable")
+        } else {
+            nil
+        }
+        var row = SupplyRow(id: "folder.projects", label: appearance.text("settings.socket.projects"), sub: sub, on: on, switchable: true,
+                            fixed: appearance.text(CadenceChoice.manual.key))
+        row.turn = { [context] on in
+            if on { Self.choose(folders: context.folders, state: context.state) } else { context.ask.command = .forgetRoot }
+        }
+        return row
     }
 
     static func check(folders: FolderConnectorState, state: SettingsState) {

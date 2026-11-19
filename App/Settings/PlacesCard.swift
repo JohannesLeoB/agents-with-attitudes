@@ -19,7 +19,8 @@ struct PlacesCard: View {
             FieldRow(label: appearance.text("settings.places.earth"), sub: Text(verbatim: earth.folder.path)) {
                 SettingsValue(text: Text(verbatim: earth.folder.lastPathComponent), tone: \.inkSecondary)
             }
-            SupplyBlock(rows: [SupplyRow(id: "earth.files", label: appearance.text("settings.socket.files"), sub: nil,
+            SupplyBlock(rows: [SupplyRow(id: "earth.files", label: appearance.text("settings.socket.files"),
+                                         sub: earth.reachable ? nil : appearance.text("settings.places.missing"), on: earth.reachable,
                                          fixed: appearance.text(CadenceChoice.manual.key))])
             UsedByBlock(uses: context.earthUses(appearance: appearance))
         }
@@ -30,11 +31,8 @@ struct PlacesCard: View {
 @Observable
 final class EarthPlace {
     private(set) var folder = EarthFolderStore.folder()
-    private(set) var reachable = true
 
-    init() {
-        reachable = Self.exists(folder)
-    }
+    var reachable: Bool { Self.exists(folder) }
 
     var state: LinkState { reachable ? .connected : .failed }
 
@@ -42,12 +40,10 @@ final class EarthPlace {
         guard let url = FolderSchemeCard.pickFolder(from: folder) else { return }
         EarthFolderStore.choose(url)
         folder = url
-        reachable = Self.exists(url)
         state.notify("settings.toast.earthChosen", name: url.lastPathComponent)
     }
 
     func check(state: SettingsState) {
-        reachable = Self.exists(folder)
         if reachable { state.notify(ConnectorWords.checked) } else { state.notify("settings.places.missing", failed: true) }
     }
 

@@ -19,6 +19,10 @@ enum ConnectorWords {
     static let supplies = "settings.socket.head"
     static let supplyOff = "settings.socket.off"
     static let supplyAsked = "settings.socket.asked"
+    static let supplyKeyed = "settings.socket.keyed"
+    static let supplySwitchOff = "settings.socket.switchOff"
+    static let supplyOffAsk = "settings.socket.offAsk"
+    static let supplyOffText = "settings.socket.offText"
     static let supplyAsksPermission = "settings.socket.permission"
     static let supplyLastOn = "settings.socket.lastOn"
     static let supplyToggle = "settings.socket.toggle"
@@ -33,6 +37,7 @@ enum ConnectorWords {
     static let syncLastFailed = "settings.sync.lastFailed"
     static let syncNever = "settings.sync.never"
     static let syncing = "settings.link.working"
+    static let syncingShare = "settings.link.working.share"
     static let failedTitle = "settings.failed.title"
     static let unreadableTitle = "settings.unreadable.title"
     static let unreadableBody = "settings.unreadable.body"
@@ -40,9 +45,8 @@ enum ConnectorWords {
     static let disconnectAsk = "settings.disconnect.ask"
 
     static func label(_ state: LinkState, share: Double?, appearance: Appearance) -> String {
-        let label = appearance.string(state.key)
-        guard state == .working, let share else { return label }
-        return label + " \u{00B7} " + share.formatted(.percent.precision(.fractionLength(0)).locale(appearance.locale))
+        guard state == .working, let share else { return appearance.string(state.key) }
+        return appearance.format(syncingShare, share.formatted(.percent.precision(.fractionLength(0)).locale(appearance.locale)))
     }
 
     static func share(_ note: LinkNote?) -> Double? {
@@ -189,9 +193,10 @@ struct DisconnectNotice: View {
     let name: String
     var extra: String?
     let uses: [ConnectorUse]
+    var key = ConnectorWords.disconnectText
 
     var body: some View {
-        let parts = [appearance.format(ConnectorWords.disconnectText, name), UsedByBlock.affected(uses, appearance: appearance), extra]
+        let parts = [appearance.format(key, name), UsedByBlock.affected(uses, appearance: appearance), extra]
         BlockNotice(kind: .warning, title: Text(verbatim: parts.compactMap { $0 }.joined(separator: " ")))
     }
 }

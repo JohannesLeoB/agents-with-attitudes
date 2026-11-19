@@ -48,7 +48,8 @@ extension SettingsPane {
             keychain: assembly.keychain, flow: flow, privacy: AssistantPrivacy(store: assembly.privacyStore), inbox: inbox, desk: desk,
             conversation: assembly.conversation, center: CenterChoice(), access: assembly.connections.access,
             roots: assembly.roots, areas: areas, folders: assembly.folders, form: assembly.form, lock: lock,
-            account: AccountActions(), earth: EarthPlace(), flows: DataFlowFeed(), clearCache: { assembly.reshelve() }))
+            account: AccountActions(), earth: EarthPlace(), flows: DataFlowFeed(), tools: assembly.toolUse, ask: SettingsAsk(),
+            clearCache: { assembly.reshelve() }))
     }
 }
 
@@ -156,6 +157,8 @@ struct SettingsContext {
     let account: AccountActions
     let earth: EarthPlace
     let flows: DataFlowFeed
+    let tools: ToolUse
+    let ask: SettingsAsk
     let clearCache: () -> Void
 
     var readings: [ConnectorReading] { ConnectorReadEngine.readAll(catalog, setup: setup, rules: rules, wanted: flow.wanted) }

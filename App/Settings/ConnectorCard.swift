@@ -30,6 +30,7 @@ struct ConnectorCard: View {
             progress(reading)
             LinkStateRows(face: context.face(reading, appearance: appearance), busy: flow.busy)
             if disconnecting { disconnectNotice(reading, uses: uses) }
+            context.switchOffNotice(reading, appearance: appearance)
             FieldRow(label: appearance.text("settings.row.access")) {
                 SettingsValue(text: Text(verbatim: access))
             }
@@ -55,7 +56,7 @@ struct ConnectorCard: View {
             if info.id == ClaudeCredential.provider, reading.state != .notConnected, let usage = context.conversation.usage {
                 UsageBlock(usage: usage)
             }
-            SupplyBlock(rows: context.supplyRows(reading, connector: reading.lead, appearance: appearance))
+            SupplyBlock(rows: context.supplyRows(reading, appearance: appearance))
             UsedByBlock(uses: uses)
         }
         .task(id: reading.connectors.map(\.id).joined() + reading.state.rawValue) {

@@ -38,6 +38,8 @@ struct DatasetCard: View {
             if let link {
                 LinkStateRows(face: face(link))
                 if disconnecting { DisconnectNotice(name: link.title, uses: context.datasetUses(area: area, appearance: appearance)) }
+            } else if source != nil {
+                LinkStateRows(face: LinkFace(state: .notConnected))
             }
             if let folder = dataset.folder {
                 DatasetFolderRows(shelf: shelf, id: dataset.id, folder: folder)
@@ -92,11 +94,6 @@ struct DatasetCard: View {
                     DatasetLinkRows(shelf: shelf, id: dataset.id, link: link)
                 }
                 UsedByBlock(uses: context.datasetUses(area: area, appearance: appearance))
-            } else if source != nil {
-                BlockHead(key: "settings.datasets.link.cadence")
-                FieldRow(label: appearance.text("settings.datasets.cadence"), line: false) {
-                    SettingsValue(text: appearance.text("settings.datasets.sync.manual"))
-                }
             }
         }
     }
@@ -127,7 +124,7 @@ struct DatasetCard: View {
         let status = shelf.status[dataset.id]
         let state: LinkState = switch status {
         case .pulling?: .working
-        case .failed?, .offline?, .waiting?: .failed
+        case .failed?: .failed
         default: .connected
         }
         let id = dataset.id
@@ -136,7 +133,7 @@ struct DatasetCard: View {
                             fix: { [context] in context.state.show(.service(link.kind)) })
         }
         let line: Text = switch status {
-        case .ready?, .applied?: status?.hint(appearance).map { Text(verbatim: $0) } ?? lastSync
+        case .ready?, .applied?, .offline?, .waiting?: status?.hint(appearance).map { Text(verbatim: $0) } ?? lastSync
         default: lastSync
         }
         return LinkFace(state: state, line: line, reason: status?.hint(appearance), fixKey: ConnectorWords.syncNow,

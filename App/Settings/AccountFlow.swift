@@ -195,6 +195,7 @@ final class AccountFlow {
         if let outcome {
             failure = cancelling || outcome == .cancelled ? nil : outcome.hint
         } else {
+            if let actedOn { wanted[actedOn] = nil }
             close()
         }
         busy = false
