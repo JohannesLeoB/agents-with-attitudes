@@ -10,7 +10,7 @@ public final class ConversationEngine {
     static let pauseStop = "pause_turn"
     static let usageLog = Logger(subsystem: Log.subsystem, category: "assistant.usage")
 
-    private let chat: any MessagePort
+    private let messages: any MessagePort
     private let provider: any ConversationPort
     private let text: any TextPort
     private let summaries: (any SummaryPort)?
@@ -24,10 +24,10 @@ public final class ConversationEngine {
 
     private(set) var isResponding = false
 
-    public init(chat: any MessagePort, provider: any ConversationPort, registry: ToolRegistry, text: any TextPort,
+    public init(messages: any MessagePort, provider: any ConversationPort, registry: ToolRegistry, text: any TextPort,
                 summaries: (any SummaryPort)? = nil, log: (any ToolAuditPort)? = nil,
                 skills: SkillStore? = nil, memory: MemoryStore? = nil, toolTimeout: Duration = .seconds(15)) {
-        self.chat = chat
+        self.messages = messages
         self.provider = provider
         self.registry = registry
         self.text = text
@@ -54,7 +54,7 @@ public final class ConversationEngine {
 
     func send(_ message: String, scope: ConversationScope, context: ConversationContext = ConversationContext(),
                      privacy: PrivacySnapshot = PrivacySnapshot(), attachments: [AttachmentRef] = [],
-                     toolsEnabled: Bool = true, now: Date = Date()) async {
+                     toolsEnabled: Bool = true, now: Date = Date()) async throws {
         let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.isEmpty == false || attachments.isEmpty == false, isResponding == false else { return }
         isResponding = true
@@ -65,11 +65,12 @@ public final class ConversationEngine {
         }
         let user = Message(role: .user, blocks: (trimmed.isEmpty ? [] : [.text(trimmed)]) + attachmentBlocks)
         let placeholder = Message(role: .assistant, blocks: [.text("")], status: .streaming)
+        try messages.append(user, to: scope)
         do {
-            try chat.append(user, to: scope)
-            try chat.append(placeholder, to: scope)
+            try messages.append(placeholder, to: scope)
         } catch {
-            return
+            try? messages.remove([user.id], from: scope)
+            throw error
         }
         if privacy.assistantOff {
             settle(placeholder.id, blocks: [.text(say("assistant.engine.assistantOff"))], status: .complete, in: scope)
@@ -84,7 +85,7 @@ public final class ConversationEngine {
                 let outcome = try await self.run(turn)
                 let sources: [ContentBlock] = outcome.sources.isEmpty ? [] : [.sources(outcome.sources)]
                 let compaction: [ContentBlock] = outcome.compaction.map { [$0] } ?? []
-                try self.chat.updateAssistantTurn(id: placeholder.id,
+                try self.messages.updateAssistantTurn(id: placeholder.id,
                                                   blocks: compaction + outcome.activities + [.text(outcome.answer)]
                                                       + outcome.files.map(ContentBlock.answerFile) + sources,
                                                   status: .complete, in: scope)
@@ -132,7 +133,7 @@ public final class ConversationEngine {
 
     private func prepareTurn(placeholder: UUID, scope: ConversationScope, context: ConversationContext, privacy: PrivacySnapshot,
                              toolsEnabled: Bool, now: Date) async -> Turn {
-        let persisted = chat.messages(for: scope).filter { $0.id != placeholder }
+        let persisted = messages.messages(for: scope).filter { $0.id != placeholder }
         let current = await provider.compacts()
         let prepared: (convo: [Message], summary: String?)
         if privacy.shares(.chat) == false {
@@ -148,7 +149,7 @@ public final class ConversationEngine {
         let system = Grounding.systemPrompt(
             Grounding.Input(
                 profile: context.profile, brief: context.brief, focusedProjectID: context.focusedProjectID,
-                conversationSummary: prepared.summary, signals: context.signals, projects: context.projects, now: now,
+                conversationSummary: prepared.summary, projects: context.projects, now: now,
                 tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
                 knowledge: context.knowledge,
                 skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil, toolSearch: current,
@@ -229,12 +230,12 @@ public final class ConversationEngine {
             convo.append(Message(role: .assistant, blocks: reply.blocks))
             answered = []
             prose = Prose()
-            chat.updateStreamingText(id: turn.placeholderID, text: "", in: turn.conversation)
+            messages.updateStreamingText(id: turn.placeholderID, text: "", in: turn.conversation)
 
             var resultBlocks: [ContentBlock] = []
             for use in uses {
                 let label = blockedLabel(name: use.name, turn: turn) ?? activityLabel(name: use.name, inputJSON: use.inputJSON)
-                chat.updateStreamingActivities(
+                messages.updateStreamingActivities(
                     id: turn.placeholderID, activities: activities + [.toolRunning(label: runningLabel(name: use.name))],
                     in: turn.conversation)
                 let started = ContinuousClock.now
@@ -272,12 +273,12 @@ public final class ConversationEngine {
                 }
             }
             convo.append(Message(role: .user, blocks: resultBlocks))
-            chat.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
+            messages.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
         }
     }
 
     private func shown(_ id: UUID, in scope: ConversationScope) -> [ContentBlock] {
-        let blocks = chat.messages(for: scope).first { $0.id == id }?.blocks ?? []
+        let blocks = messages.messages(for: scope).first { $0.id == id }?.blocks ?? []
         return blocks.filter {
             switch $0 {
             case .text, .toolRunning: false
@@ -288,7 +289,7 @@ public final class ConversationEngine {
 
     private func settle(_ id: UUID, blocks: [ContentBlock], status: TurnStatus, in scope: ConversationScope) {
         do {
-            try chat.updateAssistantTurn(id: id, blocks: blocks, status: status, in: scope)
+            try messages.updateAssistantTurn(id: id, blocks: blocks, status: status, in: scope)
         } catch {
             Log.failure("ConversationUnsaved", detail: String(describing: error))
         }
@@ -341,20 +342,20 @@ public final class ConversationEngine {
                 if prose.paragraph { prose.text += "\n\n" }
                 prose.paragraph = false
                 prose.text += delta
-                chat.updateStreamingText(id: turn.placeholderID, text: prose.text, in: turn.conversation)
+                messages.updateStreamingText(id: turn.placeholderID, text: prose.text, in: turn.conversation)
             case .block(let block):
                 reply.blocks.append(block)
                 if ContentEngine.isText(block) == false { prose.paragraph = prose.text.isEmpty == false }
                 let steps = trail.read([block])
                 if steps.isEmpty, let kind = trail.running {
                     let label = say(kind == .search ? "assistant.running.webSearch" : "assistant.running.webFetch")
-                    chat.updateStreamingActivities(id: turn.placeholderID, activities: activities + [.toolRunning(label: label)],
+                    messages.updateStreamingActivities(id: turn.placeholderID, activities: activities + [.toolRunning(label: label)],
                                                    in: turn.conversation)
                     continue
                 }
                 guard steps.isEmpty == false else { continue }
                 activities += steps.map(webActivity)
-                chat.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
+                messages.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
             case .container(let id):
                 reply.container = id
             case .stop(let reason):
@@ -446,155 +447,5 @@ public final class ConversationEngine {
         case ClaudeFailure.streamInterrupted: say("assistant.failure.interrupted")
         default: say("assistant.failure.generic")
         }
-    }
-}
-
-enum ToolAccessEngine {
-    static func allowed(_ tools: [any ToolPort], privacy: PrivacySnapshot, kits: Set<ToolKit>? = nil) -> [any ToolPort] {
-        tools.filter { privacy.shares($0.privacy) && (kits?.contains($0.kit) ?? true) }
-    }
-
-    static func names(_ tools: [any ToolPort], privacy: PrivacySnapshot) -> Set<String> {
-        Set(allowed(tools, privacy: privacy).map(\.name))
-    }
-}
-
-enum SummaryEngine {
-    static let tailSize = 8
-    static let minBatch = 12
-
-    enum Plan: Equatable {
-        case passthrough
-        case reuse(tail: [Message], summary: String)
-        case distill(tail: [Message], batch: [Message], existing: String?, coveredThrough: String)
-    }
-
-    static func sinceCompaction(_ messages: [Message]) -> [Message] {
-        guard let start = messages.lastIndex(where: { $0.blocks.contains(where: ContentEngine.isCompaction) }) else {
-            return trimToUserStart(messages)
-        }
-        return Array(messages[start...])
-    }
-
-    static func trimToUserStart(_ messages: [Message]) -> [Message] {
-        var trimmed = messages
-        while let first = trimmed.first, first.role != .user { trimmed.removeFirst() }
-        return trimmed
-    }
-
-    static func plan(windowed: [Message], existing: ConversationSummary?) -> Plan {
-        guard windowed.count > tailSize else { return .passthrough }
-        let tailStart = windowed.count - tailSize
-        let coveredIndex = existing.flatMap { summary in
-            windowed.firstIndex { $0.id.uuidString == summary.coveredThroughMessageID }
-        } ?? -1
-        let batch = coveredIndex + 1 < tailStart ? Array(windowed[(coveredIndex + 1)..<tailStart]) : []
-        let tail = trimToUserStart(Array(windowed[tailStart...]))
-        if batch.count >= minBatch, let last = batch.last {
-            return .distill(tail: tail, batch: batch, existing: existing?.summaryText, coveredThrough: last.id.uuidString)
-        }
-        if let existing { return .reuse(tail: tail, summary: existing.summaryText) }
-        return .passthrough
-    }
-
-    static func transcript(_ batch: [Message], text: any TextPort) -> String {
-        batch.map { message in
-            let role = text.text(message.role == .user ? "assistant.summary.roleUser" : "assistant.summary.roleAssistant", [])
-            return "\(role): \(message.text)"
-        }.joined(separator: "\n")
-    }
-}
-
-enum ThreadEngine {
-    static func turns(_ messages: [Message]) -> [ConversationTurn] {
-        messages.map(turn)
-    }
-
-    static func turn(_ message: Message) -> ConversationTurn {
-        let failure: String? = if case .failed(let reason) = message.status { reason } else { nil }
-        var blocks = message.blocks.flatMap(blocks).filter { block in
-            guard case .text(let value) = block else { return true }
-            return value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false && value != failure
-        }
-        if message.role == .user {
-            blocks = blocks.filter(\.isFile) + blocks.filter { $0.isFile == false }
-        }
-        return ConversationTurn(id: message.id, kind: kind(message, failed: failure != nil), blocks: blocks, feedback: message.feedback)
-    }
-
-    static func kind(_ message: Message, failed: Bool) -> ConversationTurn.Kind {
-        if failed { return .failed }
-        if message.status == .streaming { return .streaming }
-        return message.role == .user ? .user : .assistant
-    }
-
-    static func blocks(_ block: ContentBlock) -> [TurnBlock] {
-        switch block {
-        case .text(let value): [.text(value)]
-        case .toolUse, .toolResult: []
-        case .toolActivity(let label, let isError): [.activity(label: label, failed: isError, seconds: nil)]
-        case .toolStep(let label, let isError, let seconds): [.activity(label: label, failed: isError, seconds: seconds)]
-        case .calendarLink(let url): [.draft(DraftSummary(kind: .calendar, title: url))]
-        case .contactDraft(let draft): [.draft(DraftSummary(kind: .contact, title: draft.displayName, line: draft.organization ?? draft.email))]
-        case .mailDraft(let draft): [.draft(DraftSummary(kind: .mail, title: draft.subject, line: draft.to))]
-        case .driveFiles(let links): links.map { .file($0.name) }
-        case .estimate(_, _, let minNet, let maxNet, let midNet, let confidence, let evidenceCount):
-            [.estimate(minNet: minNet, maxNet: maxNet, midNet: midNet, confidence: confidence, evidenceCount: evidenceCount)]
-        case .estimateBreakdown(_, let lines, _): [.breakdown(lines: lines.count)]
-        case .airtableContactDraft(let draft): [.draft(DraftSummary(kind: .contact, title: draft.name, line: draft.organization ?? draft.email))]
-        case .taskChangeDraft(let draft): [.draft(DraftSummary(kind: .task, title: draft.taskName, line: draft.projectNumber))]
-        case .appointmentDraft(let draft): [.draft(DraftSummary(kind: .appointment, title: draft.title, line: draft.location))]
-        case .cartDraft(let draft): [.draft(DraftSummary(kind: .cart, title: draft.label, line: draft.articleNumber))]
-        case .fileDraft(let draft): [.draft(DraftSummary(kind: .file, title: draft.fileName, line: draft.projectNumber))]
-        case .stockChange(let change): [.stockChange(change)]
-        case .proposal(let proposal): [.proposal(proposal)]
-        case .toolRunning(let label): [.running(label)]
-        case .handout(let handout): [.handout(handout)]
-        case .image(let ref), .document(let ref): [.answerFile(AnswerFile(name: ref.fileName, place: .attachment(ref)))]
-        case .unreadable: [.unreadable]
-        case .verbatim: []
-        case .sources(let sources): [.sources(sources)]
-        case .answerFile(let file): [.answerFile(file)]
-        }
-    }
-
-    static func attachments(_ message: Message) -> [AttachmentRef] {
-        message.blocks.compactMap { block in
-            switch block {
-            case .image(let ref), .document(let ref): ref
-            default: nil
-            }
-        }
-    }
-}
-
-public enum UsageEngine {
-    static let million = 1_000_000.0
-    static let secondsPerDay = 86_400.0
-
-    static func price(_ text: String) -> Double? {
-        let cleaned = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
-        guard let value = Double(cleaned), value > 0 else { return nil }
-        return value
-    }
-
-    public static func estimate(_ totals: UsageTotals, input: String, output: String) -> Double? {
-        guard let inputPrice = price(input), let outputPrice = price(output) else { return nil }
-        let cost = Double(totals.input) / million * inputPrice + Double(totals.output) / million * outputPrice
-        return (cost * 2).rounded() / 2
-    }
-
-    public static func days(since: Date, now: Date) -> Int {
-        max(0, Int((now.timeIntervalSince(since) / secondsPerDay).rounded(.down)))
-    }
-
-    public static func scaled(_ tokens: Int) -> (amount: String, millions: Bool) {
-        let value = Double(tokens)
-        if value >= million { return (String(format: "%.1f", locale: Locale(identifier: "de"), value / million), true) }
-        return (String(Int((value / 1000).rounded())), false)
-    }
-
-    public static func money(_ amount: Double) -> String {
-        String(format: "%.2f", locale: Locale(identifier: "de"), amount)
     }
 }

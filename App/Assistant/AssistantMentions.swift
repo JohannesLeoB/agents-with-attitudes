@@ -25,7 +25,7 @@ struct AssistantMentions: View {
     @Environment(\.assistantSurface) private var surface
     let session: AppSession
 
-    private var chat: ChatState { session.conversation }
+    private var chat: ChatState { session.chat }
 
     var body: some View {
         let query = chat.mentioning

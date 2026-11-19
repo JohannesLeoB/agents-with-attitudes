@@ -29,12 +29,12 @@ extension Acceptance {
             let order = expectation.sequence ?? []
             return verdict(order.joined(separator: Self.arrow), seen.joined(separator: Self.arrow), Self.passes(order, through: seen))
         case "draft":
-            return equal(conversation.draft)
+            return equal(chat.draft)
         case "steps":
-            return equal(String(steps(turn).count))
+            return equal(String(activities(turn).count))
         case "stepTimes":
-            let times = steps(turn).map { $0.seconds.map { String(format: "%.4f", $0) } ?? Self.no }
-            let pass = !times.isEmpty && steps(turn).allSatisfy { ($0.seconds ?? 0) > 0 }
+            let times = activities(turn).map { $0.seconds.map { String(format: "%.4f", $0) } ?? Self.no }
+            let pass = !times.isEmpty && activities(turn).allSatisfy { ($0.seconds ?? 0) > 0 }
             return verdict(wanted, times.joined(separator: Self.gap), pass)
         case "sources":
             return equal(String(turn.map { CitationEngine.sources($0.blocks).count } ?? 0))
@@ -83,9 +83,9 @@ extension Acceptance {
         return true
     }
 
-    private func steps(_ turn: ConversationTurn?) -> [TurnStep] {
-        StepEngine.pieces(turn?.blocks ?? []).flatMap { piece -> [TurnStep] in
-            if case .steps(let steps) = piece { return steps }
+    private func activities(_ turn: ConversationTurn?) -> [TurnActivity] {
+        ActivityEngine.pieces(turn?.blocks ?? []).flatMap { piece -> [TurnActivity] in
+            if case .activities(let activities) = piece { return activities }
             return []
         }
     }

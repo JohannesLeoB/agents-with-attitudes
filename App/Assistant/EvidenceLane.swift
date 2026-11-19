@@ -11,7 +11,7 @@ struct EvidenceLane: View {
     let session: AppSession
     @State private var front: Evidence.Kind?
 
-    private var chat: ChatState { session.conversation }
+    private var chat: ChatState { session.chat }
 
     var body: some View {
         let stripped = !session.conversationFiles.isEmpty
@@ -198,7 +198,7 @@ struct EvidenceCard: View {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                 appearance.text("assistant.evidence.range")
                     .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                Text(verbatim: appearance.format("shell.assistantCard.estimateRange", Self.amount(range.low), Self.amount(range.high)))
+                Text(verbatim: appearance.format("shell.assistantCard.estimateRange", Format.amount(range.low, digits: 0, locale: appearance.locale), Format.amount(range.high, digits: 0, locale: appearance.locale)))
                     .typeStyle(Tokens.TextStyle.title)
                     .foregroundStyle(appearance.color(\.ink))
             }
@@ -232,9 +232,5 @@ struct EvidenceCard: View {
         case .active: .clock
         case .done: .tick
         }
-    }
-
-    static func amount(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0)))
     }
 }

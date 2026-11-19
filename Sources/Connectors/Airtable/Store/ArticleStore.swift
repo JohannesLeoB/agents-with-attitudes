@@ -27,7 +27,7 @@ public actor ArticleStore: CatalogPort, ArticlePricePort {
         self.saleField = saleField
     }
 
-    public func search(term: String, limit: Int) async -> ArticleSearchState {
+    public func search(term: String, limit: Int) async -> CatalogResult {
         do {
             let loaded = try await load()
             guard loaded.isEmpty == false else { return .empty }
@@ -91,7 +91,7 @@ public actor StockStore: StockPort {
         loader = RecordListStore(fetch: fetch, baseID: baseID, table: table ?? Self.tableName, map: StockEngine.items(from:))
     }
 
-    public func current() async -> StockListState {
+    public func current() async -> WarehouseResult {
         if items.isEmpty == false { return .items(items) }
         do {
             let loaded = try await loader.load()

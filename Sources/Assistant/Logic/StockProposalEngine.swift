@@ -11,8 +11,6 @@ struct StockProposalLine: Equatable {
 }
 
 enum StockProposalEngine {
-    static let header = "Projekt;Nummer;Pos;Menge;Baugruppe"
-
     static func clean(_ text: String) -> String {
         text.replacingOccurrences(of: ";", with: ",").replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
     }
@@ -39,14 +37,14 @@ enum StockProposalEngine {
         return (parts, rejected)
     }
 
-    static func content(name: String, number: String, lines: [StockProposalLine]) -> String {
+    static func content(name: String, number: String, lines: [StockProposalLine], header: String) -> String {
         let rows = lines.map { "\(clean(name));\(clean(number));\($0.position);\($0.qty);" }
         return ([header] + rows).joined(separator: "\n")
     }
 
-    static func fileName(_ name: String) -> String {
+    static func fileName(_ name: String, prefix: String, unnamed: String) -> String {
         let base = name.lowercased().map { $0.isLetter || $0.isNumber ? String($0) : "-" }.joined()
             .split(separator: "-", omittingEmptySubsequences: true).joined(separator: "-")
-        return "projekt-" + (base.isEmpty ? "ohne-namen" : String(base.prefix(40)))
+        return prefix + (base.isEmpty ? unnamed : String(base.prefix(40)))
     }
 }

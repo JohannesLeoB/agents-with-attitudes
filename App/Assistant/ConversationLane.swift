@@ -16,7 +16,7 @@ struct ConversationLane: View {
     @State private var peekTask: Task<Void, Never>?
     @State private var critiquing = false
 
-    private var chat: ChatState { session.conversation }
+    private var chat: ChatState { session.chat }
 
     private var desk: DeskState { session.desk }
 
@@ -41,7 +41,6 @@ struct ConversationLane: View {
         case .listening: appearance.string("assistant.state.listening")
         case .thinking(let step): step.map { appearance.format("assistant.state.thinkingStep", $0) } ?? appearance.string("assistant.state.thinking")
         case .answering: appearance.string("assistant.state.answering")
-        case .filing: appearance.string("assistant.state.filing")
         case .failed: appearance.string("assistant.state.failed")
         }
     }
@@ -54,7 +53,6 @@ struct ConversationLane: View {
         case .listening: return .curious
         case .thinking: return .open
         case .answering: return .listen
-        case .filing: return .joy
         case .failed: return .low
         }
     }
@@ -64,7 +62,6 @@ struct ConversationLane: View {
         switch phase {
         case .listening: return SheetValues.orbLookTyping
         case .thinking: return SheetValues.orbLookThink
-        case .filing: return SheetValues.orbLookFiles
         case .ready, .answering, .failed: return .zero
         }
     }
@@ -100,7 +97,7 @@ struct ConversationLane: View {
         flashing?.cancel()
         flash = mood
         flashing = Task {
-            try? await Task.sleep(for: .seconds(Tokens.Duration.blobMoodHold))
+            try? await Task.sleep(for: .seconds(Tokens.Duration.moodHold))
             guard !Task.isCancelled else { return }
             flash = nil
         }
@@ -192,7 +189,7 @@ struct ConversationLane: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            AssistantInput(conversation: chat, off: session.assistantOff, files: session.assistantFiles, attach: session.attachToAssistant,
+            AssistantInput(chat: chat, off: session.assistantOff, files: session.assistantFiles, attach: session.attachToAssistant,
                            send: session.askAssistant, close: {})
         }
         .frame(maxWidth: CGFloat(Tokens.Size.conversationColumn))

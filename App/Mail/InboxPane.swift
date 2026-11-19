@@ -20,7 +20,7 @@ struct InboxPane: Pane {
     var opened: Int { inbox.opened }
 
     var limits: AreaLimits {
-        AreaLimits(minimum: [.leading: Tokens.Size.mailLaneMinimumLeft], maximum: [.leading: Tokens.Size.mailLaneMaximumLeft])
+        AreaLimits(minimum: [.leading: Tokens.Size.listLaneMinimum], maximum: [.leading: Tokens.Size.listLaneMaximum])
     }
 
     var toast: AnyView? { AnyView(MailToast(inbox: inbox)) }

@@ -4,7 +4,7 @@ import Shell
 
 extension Acceptance {
     var answer: ConversationTurn? {
-        conversation.turns.last { $0.kind == .assistant || $0.kind == .failed }
+        chat.turns.last { $0.kind == .assistant || $0.kind == .failed }
     }
 
     func perform(_ step: AcceptanceScenario.Step) async throws {
@@ -14,12 +14,12 @@ extension Acceptance {
         case "closeBlob":
             desk.close()
         case "type":
-            conversation.draft = step.text ?? ""
+            chat.draft = step.text ?? ""
         case "send":
             session.askAssistant()
-            try await until(step.seconds) { conversation.busy }
+            try await until(step.seconds) { chat.busy }
         case "waitIdle":
-            try await until(step.seconds) { !conversation.busy }
+            try await until(step.seconds) { !chat.busy }
         case "openAssistantArea":
             session.openAssistantArea()
         case "openArea":

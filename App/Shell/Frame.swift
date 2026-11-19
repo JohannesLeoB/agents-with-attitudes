@@ -132,7 +132,7 @@ struct Frame: View {
         .onChange(of: session.panes.mapValues(\.opened)) { old, new in
             for (id, count) in new where old[id] != count { desk.reveal(.trailing, in: id) }
         }
-        .onChange(of: session.conversation.noteSerial) { session.toastArrived(.assistant) }
+        .onChange(of: session.chat.noteSerial) { session.toastArrived(.assistant) }
         .onChange(of: desk.assistantOpen) { _, open in if !open { session.assistantClosed() } }
         .onChange(of: session.inbox.toast?.serial) { _, serial in if serial != nil { session.toastArrived(.mail) } }
         .onChange(of: session.settings.toastSerial) { session.toastArrived(.settings) }
@@ -150,7 +150,7 @@ struct Frame: View {
     }
 
     private func nameAreas(_ appearance: Appearance) {
-        session.conversation.areas = desk.directory.areas.map { $0.label(appearance.string) }
+        session.chat.areas = desk.directory.areas.map { $0.label(appearance.string) }
     }
 
     private func grow(_ appearance: Appearance) {

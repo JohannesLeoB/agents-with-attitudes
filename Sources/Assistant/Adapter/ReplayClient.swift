@@ -69,8 +69,7 @@ public struct ReplayClient: ConversationPort {
                     var counted: TokenUsage?
                     for (line, chunk) in try Self.lines(turn, number: number) {
                         if chunk { try await pause(turn.pace) }
-                        for part in try ClaudeClient.parts(of: line, assembly: &assembly) { continuation.yield(part) }
-                        counted = ClaudeClient.streamUsage(from: line, merging: counted)
+                        for part in try ClaudeClient.parts(of: line, assembly: &assembly, usage: &counted) { continuation.yield(part) }
                     }
                     if let counted { continuation.yield(.usage(counted, model: Self.model)) }
                     continuation.finish()

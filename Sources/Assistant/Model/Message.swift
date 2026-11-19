@@ -206,7 +206,6 @@ struct ConversationContext: Sendable {
     var focusedProjectID: String?
     var focusedDriveFolderID: String?
     var focusedTaskListID: String?
-    var signals: [Signal]
     var projects: [ProjectEntry]
     var profile: UserProfile?
     var knowledge: ActiveKnowledge?
@@ -216,13 +215,12 @@ struct ConversationContext: Sendable {
     var actorUserID: String
 
     init(focusedProjectID: String? = nil, focusedDriveFolderID: String? = nil, focusedTaskListID: String? = nil,
-                signals: [Signal] = [], projects: [ProjectEntry] = [], profile: UserProfile? = nil,
+                projects: [ProjectEntry] = [], profile: UserProfile? = nil,
                 knowledge: ActiveKnowledge? = nil, brief: AreaBrief? = nil, mentions: [Mention] = [], areas: [String] = [],
                 actorUserID: String = "assistant") {
         self.focusedProjectID = focusedProjectID
         self.focusedDriveFolderID = focusedDriveFolderID
         self.focusedTaskListID = focusedTaskListID
-        self.signals = signals
         self.projects = projects
         self.profile = profile
         self.knowledge = knowledge
@@ -234,31 +232,6 @@ struct ConversationContext: Sendable {
 
     var scope: ToolScope {
         ToolScope(projectID: focusedProjectID, driveFolderID: focusedDriveFolderID, taskListID: focusedTaskListID)
-    }
-}
-
-enum Signal: Sendable, Equatable {
-    case projectFocused(projectID: String)
-    case driveFileAdded(projectID: String, fileName: String)
-    case offerDetected(projectID: String, label: String)
-    case drawingDetected(projectID: String, label: String)
-    case reviewSuggested(projectID: String, label: String)
-    case budgetThresholdCrossed(projectID: String, ratio: Double)
-    case deadlineNear(projectID: String, days: Int)
-    case taskDueSoon(projectID: String, taskName: String, days: Int)
-
-    var projectNumber: String {
-        switch self {
-        case .projectFocused(let id),
-             .driveFileAdded(let id, _),
-             .offerDetected(let id, _),
-             .drawingDetected(let id, _),
-             .reviewSuggested(let id, _),
-             .budgetThresholdCrossed(let id, _),
-             .deadlineNear(let id, _),
-             .taskDueSoon(let id, _, _):
-            id
-        }
     }
 }
 

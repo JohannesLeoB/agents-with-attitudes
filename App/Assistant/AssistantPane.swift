@@ -9,12 +9,12 @@ import SwiftUI
 struct AssistantPane: Pane {
     let session: AppSession
 
-    private var chat: ChatState { session.conversation }
+    private var chat: ChatState { session.chat }
 
     var stackEmpty: Bool { EvidenceEngine.gather(chat.turns, steps: chat.current?.steps ?? []).isEmpty }
 
     var limits: AreaLimits {
-        AreaLimits(minimum: [.leading: Tokens.Size.mailLaneMinimumLeft], maximum: [.leading: Tokens.Size.mailLaneMaximumLeft])
+        AreaLimits(minimum: [.leading: Tokens.Size.listLaneMinimum], maximum: [.leading: Tokens.Size.listLaneMaximum])
     }
 
     var brief: AreaBrief? { AppSession.brief(for: chat.touched) }
@@ -54,7 +54,7 @@ struct AssistantRail: View {
     let lane: LaneKind
     let height: Double
 
-    private var chat: ChatState { session.conversation }
+    private var chat: ChatState { session.chat }
 
     var body: some View {
         LaneRail(marks: marks)

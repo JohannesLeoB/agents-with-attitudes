@@ -15,8 +15,8 @@ struct AssistantPanel: View {
     private var desk: DeskState { session.desk }
 
     var body: some View {
-        let conversation = session.conversation
-        let turns = conversation.turns
+        let chat = session.chat
+        let turns = chat.turns
         let off = session.assistantOff
         let fixed = max(CGFloat(Tokens.Spacing.step40 + Tokens.Spacing.step28 + Tokens.Spacing.step44), whole - thread)
         let room = CGFloat(desk.blob.panelRoom(window: desk.window, measure: desk.measure)) - fixed
@@ -45,21 +45,21 @@ struct AssistantPanel: View {
             }
             if !off {
                 AssistantScope(open: session.openAssistantArea, fresh: session.startConversation)
-                if !conversation.mentions.isEmpty || conversation.mentioning != nil {
+                if !chat.mentions.isEmpty || chat.mentioning != nil {
                     AssistantMentions(session: session)
                         .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
                 }
             }
-            if !conversation.pending.isEmpty {
+            if !chat.pending.isEmpty {
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {
-                    ForEach(conversation.pending) { pending in
-                        AssistantAttachment(name: pending.file.fileName) { conversation.removePending(pending.id) }
+                    ForEach(chat.pending) { pending in
+                        AssistantAttachment(name: pending.file.fileName) { chat.removePending(pending.id) }
                     }
                 }
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            AssistantInput(conversation: conversation, off: off, files: session.assistantFiles,
+            AssistantInput(chat: chat, off: off, files: session.assistantFiles,
                            attach: session.attachToAssistant, send: session.askAssistant, close: desk.close)
         }
         .typeStyle(Tokens.TextStyle.body)
@@ -230,7 +230,7 @@ extension AssistantCard {
 struct AssistantInput: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.assistantSurface) private var surface
-    @Bindable var conversation: ChatState
+    @Bindable var chat: ChatState
     let off: Bool
     let files: Bool
     let attach: () -> Void
@@ -238,7 +238,7 @@ struct AssistantInput: View {
     let close: () -> Void
     @FocusState private var focused: Bool
 
-    private var ready: Bool { !off && conversation.canSend }
+    private var ready: Bool { !off && chat.canSend }
 
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
@@ -246,19 +246,19 @@ struct AssistantInput: View {
                          glyph: .attach, disabled: !files, tone: nil, hoverTone: nil, ringed: false, hover: .fill, hoverFill: surface.hot, pressed: false,
                          action: attach)
             ZStack(alignment: .leading) {
-                if conversation.draft.isEmpty {
+                if chat.draft.isEmpty {
                     appearance.text("shell.assistantInput.field")
                         .lineLimit(1)
                         .opacity(SheetValues.placeholderOpacity)
                         .allowsHitTesting(false)
                 }
-                TextField("", text: $conversation.draft)
+                TextField("", text: $chat.draft)
                     .textFieldStyle(.plain)
                     .focused($focused)
                     .disabled(off)
                     .onSubmit {
-                        if conversation.mentioning != nil, let first = conversation.suggestions.first {
-                            conversation.mention(first)
+                        if chat.mentioning != nil, let first = chat.suggestions.first {
+                            chat.mention(first)
                         } else {
                             send()
                         }
@@ -271,10 +271,10 @@ struct AssistantInput: View {
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
             .frame(maxWidth: .infinity)
-            if conversation.busy {
+            if chat.busy {
                 SymbolButton(help: appearance.string("shell.assistantInput.stop"), glyph: .stop, disabled: false, dimmed: false,
                              tone: surface.sendTone, hoverTone: nil, ringed: false, plate: surface.ink.primary, hover: .none,
-                             pressed: false) { conversation.stop() }
+                             pressed: false) { chat.stop() }
             } else {
                 SymbolButton(help: appearance.string("mail.action.send"), glyph: .send, disabled: !ready, dimmed: false,
                              tone: ready ? surface.sendTone : surface.ink.tertiary, hoverTone: nil,
@@ -290,7 +290,7 @@ struct AssistantInput: View {
         .eventMonitor(.keyDown, active: focused && files) { sample in
             guard sample.event.modifierFlags.contains(.command), sample.event.charactersIgnoringModifiers == "v",
                   let drops = AssistantDrop.pasted() else { return false }
-            Task { await conversation.attach(drops) }
+            Task { await chat.attach(drops) }
             return true
         }
         .task {
@@ -375,9 +375,9 @@ struct AssistantMessage: View {
         let files = CitationEngine.outputs(turn.blocks)
         return VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
             if user && !files.isEmpty { AssistantFiles(files: files, caption: false) }
-            ForEach(Array(StepEngine.pieces(turn.blocks).enumerated()), id: \.offset) { _, part in
+            ForEach(Array(ActivityEngine.pieces(turn.blocks).enumerated()), id: \.offset) { _, part in
                 switch part {
-                case .steps(let steps): AssistantSteps(steps: steps)
+                case .activities(let activities): AssistantActivities(activities: activities)
                 case .block(let block): piece(block)
                 }
             }
@@ -412,8 +412,9 @@ struct AssistantMessage: View {
             AssistantCard(draft: draft)
         case .estimate(let minNet, let maxNet, let midNet, let confidence, let evidenceCount):
             AssistantCard(kindKey: "shell.assistantCard.kind.estimate",
-                          title: appearance.format("shell.assistantCard.estimateMid", amount(midNet)),
-                          line: appearance.format("shell.assistantCard.estimateFacts", amount(minNet), amount(maxNet),
+                          title: appearance.format("shell.assistantCard.estimateMid", Format.amount(midNet, digits: 0, locale: appearance.locale)),
+                          line: appearance.format("shell.assistantCard.estimateFacts", Format.amount(minNet, digits: 0, locale: appearance.locale),
+                                                  Format.amount(maxNet, digits: 0, locale: appearance.locale),
                                                   confidence.formatted(.percent.precision(.fractionLength(0)).locale(appearance.locale)),
                                                   String(evidenceCount)))
         case .breakdown(let lines):
@@ -437,10 +438,6 @@ struct AssistantMessage: View {
         case .answerFile:
             EmptyView()
         }
-    }
-
-    private func amount(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0)))
     }
 }
 
@@ -494,21 +491,24 @@ struct AssistantThread: View {
 
 struct AssistantToast: View {
     @Environment(\.appearance) private var appearance
-    let conversation: ChatState
+    let chat: ChatState
 
     var body: some View {
-        if let note = conversation.note {
+        if let note = chat.note {
             switch note {
             case .deleted(let title):
                 ToastView(message: Text(verbatim: appearance.format("shell.assistantThread.deleted", title)), undoLabel: appearance.text("mail.toast.undo"),
-                          onUndo: conversation.undo, onDismiss: conversation.dismiss)
-                    .id(conversation.noteSerial)
+                          onUndo: chat.undo, onDismiss: chat.dismiss)
+                    .id(chat.noteSerial)
             case .rejected(let failure):
-                ToastView(message: Text(verbatim: message(failure)), failed: true, onDismiss: conversation.dismiss)
-                    .id(conversation.noteSerial)
+                ToastView(message: Text(verbatim: message(failure)), failed: true, onDismiss: chat.dismiss)
+                    .id(chat.noteSerial)
             case .privacyUnreadable:
-                ToastView(message: appearance.text("assistant.failure.generic"), failed: true, onDismiss: conversation.dismiss)
-                    .id(conversation.noteSerial)
+                ToastView(message: appearance.text("assistant.failure.generic"), failed: true, onDismiss: chat.dismiss)
+                    .id(chat.noteSerial)
+            case .unsaved:
+                ToastView(message: appearance.text("shell.assistantThread.unsaved"), failed: true, onDismiss: chat.dismiss)
+                    .id(chat.noteSerial)
             }
         }
     }

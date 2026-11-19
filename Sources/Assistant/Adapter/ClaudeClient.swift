@@ -64,8 +64,7 @@ public struct ClaudeClient: ConversationPort {
                     var counted: TokenUsage?
                     var assembly = StreamAssembly()
                     for try await line in lines {
-                        for part in try Self.parts(of: line, assembly: &assembly) { continuation.yield(part) }
-                        counted = Self.streamUsage(from: line, merging: counted)
+                        for part in try Self.parts(of: line, assembly: &assembly, usage: &counted) { continuation.yield(part) }
                     }
                     if let counted {
                         usage?.book(counted, model: target.id, at: Date())
@@ -80,14 +79,15 @@ public struct ClaudeClient: ConversationPort {
         }
     }
 
-    static func parts(of line: String, assembly: inout StreamAssembly) throws -> [StreamPart] {
+    static func parts(of line: String, assembly: inout StreamAssembly, usage: inout TokenUsage?) throws -> [StreamPart] {
+        guard let event = event(from: line) else { return [] }
+        if event["type"] as? String == "error" { throw ClaudeFailure.streamInterrupted }
         var parts: [StreamPart] = []
-        if let delta = try delta(from: line) { parts.append(.text(delta)) }
-        if let event = event(from: line) {
-            if let block = assembly.take(event) { parts.append(.block(block)) }
-            if let container = container(in: event) { parts.append(.container(container)) }
-        }
-        if let reason = stopReason(from: line) { parts.append(.stop(reason)) }
+        if let delta = delta(in: event) { parts.append(.text(delta)) }
+        if let block = assembly.take(event) { parts.append(.block(block)) }
+        if let container = container(in: event) { parts.append(.container(container)) }
+        if let reason = stopReason(in: event) { parts.append(.stop(reason)) }
+        usage = streamUsage(in: event, merging: usage)
         return parts
     }
 
@@ -220,7 +220,6 @@ public struct ClaudeClient: ConversationPort {
                 break
             }
         }
-        if blocks.isEmpty { blocks = [.text(" ")] }
         return WireMessage(role: message.role.rawValue, content: blocks)
     }
 
@@ -281,9 +280,7 @@ public struct ClaudeClient: ConversationPort {
                           cacheRead: number("cache_read_input_tokens"), cacheWrite: number("cache_creation_input_tokens"))
     }
 
-    static func streamUsage(from line: String, merging current: TokenUsage?) -> TokenUsage? {
-        guard line.hasPrefix("data: "), let data = String(line.dropFirst(6)).data(using: .utf8),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return current }
+    static func streamUsage(in object: [String: Any], merging current: TokenUsage?) -> TokenUsage? {
         switch object["type"] as? String {
         case "message_start":
             let message = object["message"] as? [String: Any] ?? [:]
@@ -345,19 +342,12 @@ public struct ClaudeClient: ConversationPort {
         return id
     }
 
-    static func stopReason(from line: String) -> String? {
-        guard line.hasPrefix("data: "), let data = String(line.dropFirst(6)).data(using: .utf8),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              object["type"] as? String == "message_delta" else { return nil }
+    static func stopReason(in object: [String: Any]) -> String? {
+        guard object["type"] as? String == "message_delta" else { return nil }
         return (object["delta"] as? [String: Any])?["stop_reason"] as? String
     }
 
-    static func delta(from line: String) throws -> String? {
-        guard line.hasPrefix("data: ") else { return nil }
-        let json = String(line.dropFirst(6))
-        guard json != "[DONE]", let data = json.data(using: .utf8),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
-        if object["type"] as? String == "error" { throw ClaudeFailure.streamInterrupted }
+    static func delta(in object: [String: Any]) -> String? {
         guard object["type"] as? String == "content_block_delta",
               let delta = object["delta"] as? [String: Any],
               delta["type"] as? String == "text_delta" else { return nil }

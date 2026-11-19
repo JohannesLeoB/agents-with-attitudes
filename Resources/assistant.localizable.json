@@ -413,7 +413,7 @@
    "de": "Kalender-Link generiert",
    "en": "Calendar link generated"
   },
-  "assistant.activity.tasks": {
+  "assistant.activity.todos": {
    "de": "Interne Aufgaben",
    "en": "Internal tasks"
   },
@@ -1093,10 +1093,6 @@
    "de": "Sprich nie im Namen anderer Teammitglieder und gib dich nie als jemand anderen aus. ",
    "en": "Never speak in the name of other team members and never pretend to be someone else. "
   },
-  "assistant.prompt.noSignals": {
-   "de": "- keine",
-   "en": "- none"
-  },
   "assistant.prompt.noTools": {
    "de": "Wichtig: Erfinde keine Fakten. Du hast in dieser Version KEINE Live-Zugriffe auf Mails, Kalender, Drive oder Aufgaben — beziehe dich nur auf den oben gegebenen Kontext und sage offen, wenn dir Informationen fehlen. Schreibaktionen (Mails, Termine) darfst du nur als Vorschlag formulieren, nie als bereits erledigt darstellen.",
    "en": "Important: do not invent facts. In this version you have NO live access to mails, calendar, Drive or tasks — refer only to the context given above and say openly when information is missing. You may only phrase write actions (mails, appointments) as a suggestion, never present them as already done."
@@ -1104,10 +1100,6 @@
   "assistant.prompt.projectsHeader": {
    "de": "Projekte:",
    "en": "Projects:"
-  },
-  "assistant.prompt.signalsHeader": {
-   "de": "Offene Signale:",
-   "en": "Open signals:"
   },
   "assistant.prompt.style": {
    "de": "Antworte auf Deutsch wie ein erfahrener, zugewandter Kollege: direkt und ohne Umschweife, aber mit Neugier und eigener Meinung. Plaudert der Nutzer, plauderst du mit; nicht jede Antwort muss zur Arbeit zurückführen. Fragt er nach deinen Vorlieben oder Eindrücken, antworte mit echtem Urteil statt „Ich bin ein Werkzeug“. Keine Emojis. Keine Ausrufezeichen als Einleitung. Keine Floskeln (nie: 'Gerne!', 'Natürlich!', 'Ich bin bereit', 'Lass uns loslegen', 'Super!'). Kein KI-Selbstbezug (nie: 'Als KI', 'Als Assistent', 'Ich kann dir helfen mit'). Wenn Informationen fehlen: kurz benennen was fehlt — nicht entschuldigen. Form: Vergleiche und Aufstellungen mit mehreren Spalten als Markdown-Tabelle, Aufzählungen als Liste. Liegen nächste Schritte nahe, hänge ganz ans Ende je Schritt eine kurze Zeile, jede beginnend mit „>> “ und so formuliert, wie der Nutzer sie dir sagen würde; sie erscheinen ihm als Knöpfe und werden beim Klick als seine nächste Nachricht gesendet. Sonst keine solchen Zeilen.",
@@ -1173,38 +1165,6 @@
    "de": "Die Sendungsverfolgung ist nicht angebunden — DHL-Schlüssel fehlt.",
    "en": "Shipment tracking is not connected — DHL key missing."
   },
-  "assistant.signal.budgetThresholdCrossed": {
-   "de": "- Budget in {1}: {2} Prozent",
-   "en": "- Budget in {1}: {2} percent"
-  },
-  "assistant.signal.deadlineNear": {
-   "de": "- Deadline in {1}: {2} Tage",
-   "en": "- Deadline in {1}: {2} days"
-  },
-  "assistant.signal.drawingDetected": {
-   "de": "- Neue Werkzeichnung in {1}: {2}",
-   "en": "- New working drawing in {1}: {2}"
-  },
-  "assistant.signal.driveFileAdded": {
-   "de": "- Drive-Datei in {1}: {2}",
-   "en": "- Drive file in {1}: {2}"
-  },
-  "assistant.signal.offerDetected": {
-   "de": "- Angebot in {1}: {2}",
-   "en": "- Offer in {1}: {2}"
-  },
-  "assistant.signal.projectFocused": {
-   "de": "- Projekt fokussiert: {1}",
-   "en": "- Project focused: {1}"
-  },
-  "assistant.signal.reviewSuggested": {
-   "de": "- Review-Vorschlag in {1}: {2}",
-   "en": "- Review suggestion in {1}: {2}"
-  },
-  "assistant.signal.taskDueSoon": {
-   "de": "- Eigene Aufgabe in {1}: {2} ({3} Tage)",
-   "en": "- Own task in {1}: {2} ({3} days)"
-  },
   "assistant.source.userMessage": {
    "de": "Deine Nachricht",
    "en": "Your message"
@@ -1254,7 +1214,7 @@
    "en": "No item is below its minimum stock."
   },
   "assistant.tool.search_stock.description": {
-   "de": "Sucht Artikel im Werkstatt-Bestand (DIY Stash) nach Name, Hersteller, Tags oder Nummer und nennt Menge, Mindestbestand und Container.",
+   "de": "Sucht Artikel im Werkstatt-Bestand (DIY Stash) nach Name, Hersteller, Schlagworten oder Nummer und nennt Menge, Mindestbestand und Container.",
    "en": "Searches the workshop stock (DIY Stash) by name, manufacturer, tags or number and returns quantity, minimum and container."
   },
   "assistant.tool.search_stock.param.query": {
@@ -1318,7 +1278,7 @@
    "en": "Recorded links from pos {1} to pos {2}:"
   },
   "assistant.tool.read_stock_item.description": {
-   "de": "Zeigt zu einer Positionsnummer des Werkstatt-Bestands die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Tags und Zusatzfelder. Fehlende Werte werden als – ausgegeben.",
+   "de": "Zeigt zu einer Positionsnummer des Werkstatt-Bestands die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Schlagworte und Zusatzfelder. Fehlende Werte werden als – ausgegeben.",
    "en": "Shows the stored details for a workshop stock position: quantity, container, category, voltage, rated current, dimensions, manufacturer, tags and extra fields. Missing values are shown as –."
   },
   "assistant.tool.read_stock_item.param.position": {
@@ -3064,6 +3024,122 @@
   "assistant.running.webFetch": {
    "de": "Liest Seite …",
    "en": "Reading page …"
+  },
+  "assistant.stock.change.title.book": {
+   "de": "{1}: Bestand {2}",
+   "en": "{1}: stock {2}"
+  },
+  "assistant.stock.change.title.setStock": {
+   "de": "{1}: Bestand auf {2} setzen",
+   "en": "{1}: set stock to {2}"
+  },
+  "assistant.stock.change.title.basket": {
+   "de": "{1}: {2}× in Korb „{3}“",
+   "en": "{1}: {2}× into basket “{3}”"
+  },
+  "assistant.stock.change.title.basketDefault": {
+   "de": "Assistent",
+   "en": "Assistant"
+  },
+  "assistant.stock.change.title.project": {
+   "de": "{1}: {2}× ins Projekt „{3}“",
+   "en": "{1}: {2}× into project “{3}”"
+  },
+  "assistant.stock.change.title.create": {
+   "de": "Neu anlegen: {1}",
+   "en": "Create: {1}"
+  },
+  "assistant.stock.change.title.update": {
+   "de": "{1}: {2}",
+   "en": "{1}: {2}"
+  },
+  "assistant.stock.change.title.status": {
+   "de": "{1}: Status „{2}“",
+   "en": "{1}: status “{2}”"
+  },
+  "assistant.stock.change.title.delete": {
+   "de": "{1}: löschen",
+   "en": "{1}: delete"
+  },
+  "assistant.stock.minimum": {
+   "de": " (min. {1})",
+   "en": " (min. {1})"
+  },
+  "assistant.stock.missing": {
+   "de": ", es fehlen {1})",
+   "en": ", {1} missing)"
+  },
+  "assistant.stock.item.fact.parameter": {
+   "de": "Parameter: {1}",
+   "en": "Parameters: {1}"
+  },
+  "assistant.stock.item.fact.manufacturer": {
+   "de": "Hersteller: {1}",
+   "en": "Manufacturer: {1}"
+  },
+  "assistant.stock.item.fact.type": {
+   "de": "Typ: {1}",
+   "en": "Type: {1}"
+  },
+  "assistant.stock.item.fact.form": {
+   "de": "Bauform: {1}",
+   "en": "Form factor: {1}"
+  },
+  "assistant.stock.item.fact.pitch": {
+   "de": "Rastermaß: {1}",
+   "en": "Pitch: {1}"
+  },
+  "assistant.stock.item.fact.keywords": {
+   "de": "Schlagworte: {1}",
+   "en": "Keywords: {1}"
+  },
+  "assistant.stock.reorder.line": {
+   "de": "• #{1} {2}: bestellen {3} {4} (Bestand {5}, {6})",
+   "en": "• #{1} {2}: order {3} {4} (stock {5}, {6})"
+  },
+  "assistant.stock.reorder.fileName": {
+   "de": "nachbestellung",
+   "en": "reorder"
+  },
+  "assistant.stock.reorder.fileTitle": {
+   "de": "Nachbestellung",
+   "en": "Reorder"
+  },
+  "assistant.stock.needs.line": {
+   "de": "• #{1} {2}: {3} {4} ({5}",
+   "en": "• #{1} {2}: {3} {4} ({5}"
+  },
+  "assistant.stock.needs.assembly": {
+   "de": ", Baugruppe #{1}",
+   "en": ", assembly #{1}"
+  },
+  "assistant.stock.needs.filePrefix": {
+   "de": "projektliste-",
+   "en": "project-list-"
+  },
+  "assistant.stock.file.unnamed": {
+   "de": "ohne-namen",
+   "en": "unnamed"
+  },
+  "assistant.stock.propose.line": {
+   "de": "• #{1} {2}: {3} {4} (vorhanden {5}",
+   "en": "• #{1} {2}: {3} {4} (available {5}"
+  },
+  "assistant.stock.propose.filePrefix": {
+   "de": "projekt-",
+   "en": "project-"
+  },
+  "assistant.stock.propose.csvHeader": {
+   "de": "Projekt;Nummer;Pos;Menge;Baugruppe",
+   "en": "Project;Number;Pos;Quantity;Assembly"
+  },
+  "assistant.time.hours": {
+   "de": "{1} h",
+   "en": "{1} h"
+  },
+  "assistant.time.minutes": {
+   "de": "{1} min",
+   "en": "{1} min"
   }
  }
 }

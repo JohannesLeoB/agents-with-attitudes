@@ -2,9 +2,11 @@ import Foundation
 
 public struct ProposeTimeEntryTool: ToolPort {
     private let time: any TimeBookingPort
+    private let text: any TextPort
 
-    public init(time: any TimeBookingPort) {
+    public init(time: any TimeBookingPort, text: any TextPort) {
         self.time = time
+        self.text = text
     }
 
     public var name: String { "propose_time_entry" }
@@ -57,7 +59,7 @@ public struct ProposeTimeEntryTool: ToolPort {
         let entry = TimeEntryDraft(customerID: customer.id, projectID: project?.id, serviceID: service.id, start: span.start, end: span.end,
                                    text: note, billable: billable)
         let seconds = Int(span.end.timeIntervalSince(span.start))
-        let title = "\(ListingEngine.duration(seconds)) \u{00B7} \(project?.name ?? customer.name) \u{00B7} \(service.name)"
+        let title = "\(ListingEngine.duration(seconds).render(text)) \u{00B7} \(project?.name ?? customer.name) \u{00B7} \(service.name)"
         let when = "\(ListingEngine.day(span.start)) \(ListingEngine.format(span.start, "HH:mm"))\u{2013}\(ListingEngine.format(span.end, "HH:mm"))"
         let detail = [when, note].compactMap { $0 }.joined(separator: " \u{00B7} ")
         return ToolResult(.make("assistant.time.entry.waiting", title, when),
@@ -89,7 +91,7 @@ public struct ProposeTimeEntryTool: ToolPort {
     static func span(day: String?, start: String, end: String?, hours: Double?) -> (start: Date, end: Date)? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = ListingEngine.timeZone
-        let date = day.flatMap(ProposeTaskChangeTool.day) ?? Date()
+        let date = day.flatMap(ProposeClickUpChangeTool.day) ?? Date()
         guard let begin = moment(start, on: date, calendar: calendar) else { return nil }
         let finish: Date?
         if let end {

@@ -232,7 +232,7 @@ struct SettingsCommandHead: View {
         case .section(.account): return [.retire]
         case .service:
             guard let reading, reading.state != .notConnected else { return [] }
-            let usage: [SettingsCommand] = reading.info.id == ClaudeCredential.provider && context.conversation.usage != nil ? [.resetUsage] : []
+            let usage: [SettingsCommand] = reading.info.id == ClaudeCredential.provider ? [.resetUsage] : []
             let cache: [SettingsCommand] = reading.info.extras.contains { $0.kind == .clear } ? [.clearCache] : []
             return usage + cache
         case .mailbox(let id): return context.mailbox(id, readings).flatMap(context.connection) == nil ? [] : [.toConnection]
@@ -295,7 +295,7 @@ struct SettingsCommandHead: View {
             }
         case .resetUsage:
             confirm(.resetUsage, question: appearance.text("settings.usage.reset.ask")) {
-                context.conversation.usage?.reset()
+                context.usage.reset()
             }
         case .resetForm:
             confirm(.resetForm, question: appearance.text("settings.form.reset.question")) {

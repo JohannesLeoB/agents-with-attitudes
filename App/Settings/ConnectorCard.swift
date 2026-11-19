@@ -53,8 +53,8 @@ struct ConnectorCard: View {
                     }
                 }
             }
-            if info.id == ClaudeCredential.provider, reading.state != .notConnected, let usage = context.conversation.usage {
-                UsageBlock(usage: usage)
+            if info.id == ClaudeCredential.provider, reading.state != .notConnected {
+                UsageBlock(usage: context.usage)
             }
             SupplyBlock(rows: context.supplyRows(reading, appearance: appearance))
             UsedByBlock(uses: uses)
@@ -65,10 +65,10 @@ struct ConnectorCard: View {
     }
 
     private func modelRow(_ field: ConnectorField, connector: Connector, reading: ConnectorReading) -> some View {
-        let choice = context.conversation.models
-        let list = choice?.models ?? []
+        let choice = context.models
+        let list = choice.models
         let current = list.first { $0.id == held.text[field.id] }
-        let standard = choice?.standard.map { appearance.format("settings.model.standard", $0.name) }
+        let standard = choice.standard.map { appearance.format("settings.model.standard", $0.name) }
             ?? appearance.string("settings.value.default")
         let check = appearance.text(SettingsKeys.menuCheck)
         func pick(_ id: String?) {
@@ -81,7 +81,7 @@ struct ConnectorCard: View {
             held = ConnectorReadEngine.values(of: reading, keychain: context.keychain)
         }
         return FieldRow(label: appearance.text(info.fieldKey(field)),
-                           sub: choice?.failed == true ? appearance.text("settings.model.unlisted") : nil) {
+                           sub: choice.failed ? appearance.text("settings.model.unlisted") : nil) {
             ChoiceButton(label: Text(verbatim: current?.name ?? standard)) {
                 [.row(MenuItem(id: "", label: Text(verbatim: standard), check: current == nil ? check : nil) { pick(nil) })]
                     + list.map { model in
@@ -91,7 +91,7 @@ struct ConnectorCard: View {
                     }
             }
         }
-        .task(id: connector.id) { await choice?.load() }
+        .task(id: connector.id) { await choice.load() }
     }
 
     private func value(of field: ConnectorField, _ reading: ConnectorReading) -> (text: Text, tone: KeyPath<Colors, ColorValue>) {
@@ -193,7 +193,7 @@ struct UsageBlock: View {
         }
         if let estimate = usage.estimate {
             FieldRow(label: appearance.text("settings.usage.estimate"), line: false) {
-                SettingsValue(text: Text(verbatim: appearance.format("settings.usage.estimate.value", UsageEngine.money(estimate))))
+                SettingsValue(text: Text(verbatim: appearance.format("settings.usage.estimate.value", Format.amount(estimate, digits: 2, locale: appearance.locale))))
             }
         } else {
             BlockNote(text: appearance.text("settings.usage.prices.missing"))
@@ -208,6 +208,7 @@ struct UsageBlock: View {
 
     private func scaled(_ tokens: Int) -> String {
         let value = UsageEngine.scaled(tokens)
-        return appearance.format(value.millions ? "settings.usage.million" : "settings.usage.thousand", value.amount)
+        return appearance.format(value.millions ? "settings.usage.million" : "settings.usage.thousand",
+                                 Format.amount(value.amount, digits: value.millions ? 1 : 0, locale: appearance.locale))
     }
 }

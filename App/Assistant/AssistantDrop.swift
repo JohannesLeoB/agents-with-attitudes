@@ -24,8 +24,9 @@ enum AssistantDrop {
         if let string = board.string(forType: .string) {
             return link(string).map { [.link($0)] }
         }
-        if let image = NSImage(pasteboard: board), let tiff = image.tiffRepresentation {
-            return [.data(picture(tiff))]
+        if let type = board.types?.lazy.compactMap({ UTType($0.rawValue) }).first(where: { $0.conforms(to: .image) }),
+           let data = board.data(forType: NSPasteboard.PasteboardType(type.identifier)) {
+            return [.data(picture(data, type))]
         }
         if let html = board.string(forType: .html) {
             return [.data(Attachment(filename: name("shell.assistantAttachment.pasted", .html), mimeType: "text/html", data: Data(html.utf8)))]
@@ -40,8 +41,8 @@ enum AssistantDrop {
         }
         if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
             _ = provider.loadObject(ofClass: URL.self) { url, _ in deliver(url.map(ChatState.Drop.file)) }
-        } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-            _ = provider.loadDataRepresentation(for: .image) { data, _ in deliver(data.map { .data(picture($0)) }) }
+        } else if let type = provider.registeredContentTypes.first(where: { $0.conforms(to: .image) }) {
+            _ = provider.loadDataRepresentation(for: type) { data, _ in deliver(data.map { .data(picture($0, type)) }) }
         } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
             _ = provider.loadObject(ofClass: URL.self) { url, _ in deliver(url.map(ChatState.Drop.link)) }
         } else if provider.hasItemConformingToTypeIdentifier(UTType.html.identifier) {
@@ -53,8 +54,8 @@ enum AssistantDrop {
         }
     }
 
-    private static func picture(_ data: Data) -> Attachment {
-        Attachment(filename: name("shell.assistantAttachment.picture", .jpeg), mimeType: UTType.tiff.preferredMIMEType ?? "", data: data)
+    private static func picture(_ data: Data, _ type: UTType) -> Attachment {
+        Attachment(filename: name("shell.assistantAttachment.picture", type), mimeType: type.preferredMIMEType ?? "", data: data)
     }
 
     private static func name(_ key: String, _ type: UTType) -> String {
@@ -70,7 +71,7 @@ struct AssistantDropModifier: ViewModifier {
     private var files: Bool { session.assistantFiles && !session.assistantOff }
 
     func body(content: Content) -> some View {
-        let chat = session.conversation
+        let chat = session.chat
         content
             .onDrop(of: AssistantDrop.types, isTargeted: $over) { providers in
                 guard !session.assistantOff else { return false }

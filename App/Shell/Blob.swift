@@ -35,14 +35,8 @@ struct Blob: View {
 
     private var awakeMood: BlobMood {
         if let flash { return flash }
-        let chat = session.conversation
-        if chat.busy {
-            switch chat.phase {
-            case .answering: return .answering
-            case .filing: return .filing
-            default: return .working
-            }
-        }
+        let chat = session.chat
+        if chat.busy { return chat.phase == .answering ? .answering : .working }
         if session.assistantUnseen && desk.mode == nil && !desk.docked { return .notice }
         if desk.assistantOpen { return .listening }
         if desk.awake || desk.mode != nil || pressing { return .awake }
@@ -50,13 +44,13 @@ struct Blob: View {
     }
 
     private var telling: String? {
-        let chat = session.conversation
+        let chat = session.chat
         return chat.busy ? chat.runningLabel ?? appearance.string("shell.assistantMessage.thinking") : nil
     }
 
     private var look: CGSize {
         switch mood {
-        case .working, .filing: CGSize(width: 0, height: Tokens.Size.blobEyeTravelY)
+        case .working: CGSize(width: 0, height: Tokens.Size.blobEyeTravelY)
         case .notice: CGSize(width: Tokens.Size.blobEyeTravelX, height: -Tokens.Size.blobEyeTravelY)
         case .failed: CGSize(width: 0, height: Tokens.Size.blobEyeSink)
         case .rest, .sleep, .awake, .listening, .answering, .done: eyes
@@ -106,21 +100,21 @@ struct Blob: View {
         .onChange(of: place, initial: true) { _, next in anchor = next }
         .onChange(of: pointer) { _, next in follow(next) }
         .onChange(of: telling, initial: true) { _, next in desk.telling = next }
-        .onChange(of: session.conversation.busy) { was, now in if was && !now { settle() } }
+        .onChange(of: session.chat.busy) { was, now in if was && !now { settle() } }
         .task { await blinkLoop() }
         .task(id: mood == .rest || mood == .sleep) { await breathe(mood == .rest || mood == .sleep) }
         .task(id: awakeMood == .rest) { await doze(awakeMood == .rest) }
     }
 
     private func settle() {
-        let failed = session.conversation.turns.last?.kind == .failed
+        let failed = session.chat.turns.last?.kind == .failed
         flashing?.cancel()
         flash = failed ? .failed : .done
         flashing = Task {
             if !appearance.still {
                 if failed { await shake() } else { await hop() }
             }
-            try? await Task.sleep(for: .seconds(Tokens.Duration.blobMoodHold))
+            try? await Task.sleep(for: .seconds(Tokens.Duration.moodHold))
             guard !Task.isCancelled else { return }
             flash = nil
         }

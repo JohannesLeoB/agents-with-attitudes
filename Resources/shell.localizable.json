@@ -177,7 +177,7 @@
    "de": "Denkt nach …",
    "en": "Thinking …"
   },
-  "shell.assistantSteps.running": {
+  "shell.assistantActivities.running": {
    "de": {
     "one": "%lld Schritt",
     "other": "%lld Schritte"
@@ -187,7 +187,7 @@
     "other": "%lld steps"
    }
   },
-  "shell.assistantSteps.failed": {
+  "shell.assistantActivities.failed": {
    "de": {
     "one": "%lld fehlgeschlagen",
     "other": "%lld fehlgeschlagen"
@@ -197,11 +197,11 @@
     "other": "%lld failed"
    }
   },
-  "shell.assistantSteps.show": {
+  "shell.assistantActivities.show": {
    "de": "Schritte zeigen",
    "en": "Show steps"
   },
-  "shell.assistantSteps.hide": {
+  "shell.assistantActivities.hide": {
    "de": "Schritte ausblenden",
    "en": "Hide steps"
   },
@@ -600,10 +600,6 @@
   "assistant.state.answering": {
    "de": "Antwortet …",
    "en": "Answering …"
-  },
-  "assistant.state.filing": {
-   "de": "Legt ab …",
-   "en": "Filing …"
   },
   "assistant.state.failed": {
    "de": "Fehler · Antwort abgebrochen",
@@ -2355,7 +2351,7 @@
    "de": "{1} – {2} € · Konfidenz {3} · {4} Preisbelege · netto",
    "en": "{1} – {2} € · confidence {3} · {4} price evidences · net"
   },
-  "shell.assistantSteps.seconds": {
+  "shell.assistantActivities.seconds": {
    "de": "{1} s",
    "en": "{1} s"
   },
@@ -2456,6 +2452,10 @@
   "text.common.reconnect": {
    "de": "Erneut verbinden",
    "en": "Reconnect"
+  },
+  "shell.assistantThread.unsaved": {
+   "de": "Die Nachricht ließ sich nicht speichern. Sie steht wieder im Feld.",
+   "en": "The message could not be saved. It is back in the field."
   }
  }
 }

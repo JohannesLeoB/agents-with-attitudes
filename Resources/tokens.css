@@ -172,7 +172,7 @@
     --size-stackFlatFrontBlur: 24px;
     --size-stackFlatFrontSpread: -12px;
     --size-overviewTileEnter: 10px;
-    --size-mailLaneMaximumLeft: 280px;
+    --size-listLaneMaximum: 280px;
     --size-previewWindowWidth: 1512px;
     --size-previewWindowHeight: 982px;
     --size-previewMinWidth: 640px;
@@ -181,7 +181,7 @@
     --size-dragImageShadowBlur: 24px;
     --size-dragImageShadowSpread: -12px;
     --size-envelopeStroke: 1.15px;
-    --size-mailLaneMinimumLeft: 224px;
+    --size-listLaneMinimum: 224px;
     --size-profileFactMinWidth: 140px;
     --size-hintMaxWidth: 240px;
     --size-dragStart: 4px;
@@ -350,7 +350,7 @@
     --motion-duration-thinking: 1000ms;
     --motion-duration-pulse: 1800ms;
     --motion-duration-blink: 1700ms;
-    --motion-duration-blobMoodHold: 1400ms;
+    --motion-duration-moodHold: 1400ms;
     --motion-duration-blobBreath: 2600ms;
     --motion-duration-blobHop: 420ms;
     --motion-duration-blobShake: 480ms;
@@ -518,11 +518,9 @@
     --count-mentionChipsInRow: 3;
     --count-mentionSuggestions: 8;
     --count-blobShakes: 3;
-    --count-stepTopics: 3;
+    --count-activityTopics: 3;
     --count-feedbackExcerpt: 160;
     --count-projectFilesMax: 8;
-    --count-chatDocumentByteLimit: 20000000;
-    --count-chatTextCharacterLimit: 120000;
     --count-coordinateDigits: 5;
     --count-acceptanceShades: 6;
     --count-acceptanceLevels: 16;

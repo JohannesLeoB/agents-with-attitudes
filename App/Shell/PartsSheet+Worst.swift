@@ -110,7 +110,7 @@ extension PartsSheet {
         let rest = Tokens.Size.laneRestWidth
         let narrow: (LaneKind, String) -> Double = { lane, area in
             switch lane {
-            case .leading: area == Self.mailArea ? Tokens.Size.mailLaneMinimumLeft : Tokens.Size.laneMinimumLeft
+            case .leading: area == Self.mailArea ? Tokens.Size.listLaneMinimum : Tokens.Size.laneMinimumLeft
             case .center: Tokens.Size.middleMinimumWidth
             case .trailing: Tokens.Size.laneMinimumRight
             }

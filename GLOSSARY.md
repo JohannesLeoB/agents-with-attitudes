@@ -16,7 +16,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | alfa_mails | Mail mit mehreren Konten. [Spec](specs/alfa_mails.md) | `Sources/Mail`, `App/Mail` |
 | alfa_stash | Bereich der Bauart Stash, erstes Beispiel DIY Stash | `Sources/Stash`, `App/Stash` |
 | alfa_assists | der Assistent in der App, eigener Bereich im Blobmenü nach Mail; dazu der Blobassistent für schnelle Fragen | `Sources/Assistant`, `App/Assistant` |
-| alfa_can_estimate, schätzen | Kosten schätzen: Werkzeug des Assistenten mit eigenem Lernbuch im Speicher der App; Draws holt so den Schätzpreis, Herstellerwissen kommt aus dem kitchenpack. [Spec](specs/alfa_assists.md#schätzen) | `Sources/Estimate`; `EstimateTool` (`estimate_project`) |
+| alfa_can_estimate, schätzen | Kosten schätzen: Werkzeug des Assistenten mit eigenem Lernbuch im Speicher der App; Draws holt so den Schätzpreis, Herstellerwissen kommt aus dem kitchenpack. [Spec](specs/alfa_assists.md#schätzen) | `Sources/Estimate`; `EstimateProjectTool` (`estimate_project`) |
 | alfa_draws | Vorplanung zum Gewinnen: Linienzeichnung, Eindruck, Moodboard und Schätzpreis an einem Tag. Fünf Editoren: Zeichnen, Konfigurator, Plan mit Planvergleich, Moodboard, Rendern (zurückgestellt). [Spec](specs/alfa_draws.md) | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Variant`, `PlanEngine`, `DrawingSetup` |
 | alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist der Zustand eines Bündels aus Teilen und ihren Verbindungen, keine Kiste mit eigenen Daten; Stecker tragen bei, was dazugehört. [Spec](specs/alfa_works.md) | `Sources/Project`, `App/Projects`; `Project`, `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` |
 | alfa_data, Katalog | Lieferantenkataloge und Artikeldaten; Katalog meint nur sie. In der App die Artikeldatenbank | `CatalogPort`, `search_catalog`; Airtable-Artikel `ArticleStore` |
@@ -123,7 +123,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Preisanker | fester Preis, an dem der Schätzer sich ausrichtet; aus Angebots-PDFs oder Startwerten | `AnchorStore`, `PriceAnchorPort`, `PdfAnchorStore`, `SeedAnchors` |
 | Preisbelege | worauf sich ein Schätzpreis stützt: die passenden Positionen und Anker | `PriceEvidence` |
 | Kalibrier-Paar | Anfrage mit Zeichnung und das fertige Angebot; der Schätzer rechnet das eine aus dem anderen und gleicht sich ab (Idee) | – |
-| Lagerliste | Bestandsliste aus Airtable, eine andere Quelle als der DIY Stash | `StockPort`, `ListStockTool` (`list_warehouse`) |
+| Lagerliste | Bestandsliste aus Airtable, eine andere Quelle als der DIY Stash | `StockPort`, `ListWarehouseTool` (`list_warehouse`) |
 | Notiz | kurzer Text des Nutzers, auch vom Assistenten angelegt | `Note`, `NoteStore`, `create_note` |
 | Tagebuch-Eintrag | Stolperstelle, die der Assistent festhält | `JournalEntry`, `JournalPort`, `log_friction_point` |
 | Medien-Datensatz, Feld-Datei | ein Ordner mit Dateien als Datensatz im Stash; Angaben je Datei liegen in einer Feld-Datei daneben | `MediaRoot`, `MediaFolderState`, `MediaSidecar` |
@@ -202,4 +202,4 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Wörter | Problem | Vorschlag |
 |---|---|---|
 | Mood | Laune des Blobs (`BlobMood`), Stimmung des Orbs (`OrbMood`) und Farbsatz in `Sources/Design` (`Moods`) | Den Farbsatz umbenennen |
-| Lager, Bestand | DIY Stash und Lagerliste aus Airtable; `ListStockTool` heißt nach außen `list_warehouse` | Lager nur für die Lagerliste; Typ und Werkzeug gleich benennen |
+| Lager, Bestand | DIY Stash und Lagerliste aus Airtable | Lager nur für die Lagerliste |

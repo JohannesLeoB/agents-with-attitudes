@@ -44,7 +44,9 @@ final class Assembly {
     let conversationStore: ConversationStore
     let privacyStore: PrivacyStore
     let conversationEngine: ConversationEngine
-    let conversation: ChatState
+    let chat: ChatState
+    let usage: UsageState
+    let models: ModelChoiceState
     let shelf: ToolShelf
     let toolUse = ToolUse()
     let stash: DatasetShelf?
@@ -171,7 +173,7 @@ final class Assembly {
         let shelf = ToolShelf(
             access: connections.access, setup: connections.setup, keychain: keychain, http: http, text: text,
             notes: NoteStore(database: database, userID: person.id), todos: TodoStore(database: database, userID: person.id),
-            journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text, suite: seed.suite), receipts: receipts,
+            journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text), receipts: receipts,
             learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
             personID: person.id, stock: stock, packs: packs, projects: projectList, folders: projectList,
             driveRoot: { [roots] in roots.current()?.id }, draws: drawsTools,
@@ -213,17 +215,17 @@ final class Assembly {
         let groups = shelf.groups()
         toolUse.count(groups)
         let conversationEngine = ConversationEngine(
-            chat: conversationStore, provider: seed.provider ?? claude, registry: shelf.registry(groups), text: text,
+            messages: conversationStore, provider: seed.provider ?? claude, registry: shelf.registry(groups), text: text,
             summaries: SummaryStore(database: database, userID: person.id), log: ConnectorLogStore(database: database),
             skills: skills, memory: memory)
         self.conversationEngine = conversationEngine
         let proposals = ProposalAdapter(projects: projects, inbox: seed.inbox, attachments: attachments, files: files, folders: projectList,
                                         text: text,
                                         time: { [shelf] in shelf.timeBooking() }, offers: { [shelf] in shelf.offerDrafts() })
-        conversation = ChatState(chat: conversationStore, engine: conversationEngine, attachments: attachments, privacy: privacyStore,
-                                 usage: UsageState(store: usageStore), stock: stock,
-                                 models: ModelChoiceState(port: seed.models, keys: claudeKeys), packs: packs, threads: conversationStore,
-                                 proposals: proposals)
+        usage = UsageState(store: usageStore)
+        models = ModelChoiceState(port: seed.models, keys: claudeKeys)
+        chat = ChatState(messages: conversationStore, threads: conversationStore, engine: conversationEngine, attachments: attachments,
+                         privacy: privacyStore, stock: stock, packs: packs, proposals: proposals)
         refreshContacts()
     }
 
@@ -406,16 +408,17 @@ struct ToolShelf {
             CreateNoteTool(notes: notes), UpdateNoteTool(notes: notes), DeleteNoteTool(notes: notes), ListNotesTool(notes: notes),
             CreateTodoTool(todos: todos, alarm: alarm), CompleteTodoTool(todos: todos, alarm: alarm),
             DeleteTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
-            JournalTool(journal: journal), ListProjectsTool(projects: projects),
+            LogFrictionPointTool(journal: journal), ListProjectsTool(projects: projects),
             ProposeProjectChangeTool(projects: projects, text: text),
             ProposeShippingLabelTool(), ProposeMailDraftTool(),
         ] + (stock.map { stock in
-            [SearchStockTool(stock: stock), LowStockTool(stock: stock), StockItemTool(stock: stock), StockLinksTool(stock: stock),
-             StockCompareTool(stock: stock), StockReorderTool(stock: stock, files: stockFiles), StockProjectsTool(stock: stock),
-             StockNeedsTool(stock: stock, files: stockFiles), ProposeProjectTool(stock: stock, files: stockFiles),
-             ShowStockTool(stock: stock), ChangeStockTool(stock: stock), VerifyCompatibilityTool(stock: stock),
+            [SearchStockTool(stock: stock), ListLowStockTool(stock: stock), ReadStockItemTool(stock: stock), ListStockLinksTool(stock: stock),
+             CompareStockItemsTool(stock: stock), ListReorderTool(stock: stock, files: stockFiles, text: text), ListStockProjectsTool(stock: stock),
+             ReadStockNeedsTool(stock: stock, files: stockFiles, text: text),
+             ProposeStockProjectTool(stock: stock, files: stockFiles, text: text),
+             ShowStockItemsTool(stock: stock), ProposeStockChangeTool(stock: stock, text: text), VerifyCompatibilityTool(stock: stock),
              ProposeCartItemTool(projects: projects, stock: stock)]
-        } ?? []) + (packs.map { [PackHandoutTool(packs: $0)] } ?? [])
+        } ?? []) + (packs.map { [CreatePackHandoutTool(packs: $0)] } ?? [])
             + (draws.map { [ReadConfiguratorTool(draws: $0), ChangeConfiguratorTool(draws: $0), ReadPlanTool(draws: $0), ChangePlanTool(draws: $0)] } ?? [])
     }
 
@@ -427,7 +430,7 @@ struct ToolShelf {
     private func estimate() -> ToolGroup {
         let airtable = connector("airtable", .catalog)
         return ToolGroup(user: airtable == nil ? nil : .socket("airtable", .catalog),
-                         tools: [EstimateTool(estimates: estimateEngine(airtable))])
+                         tools: [EstimateProjectTool(estimates: estimateEngine(airtable))])
     }
 
     private func google() -> [ToolGroup] {
@@ -441,11 +444,11 @@ struct ToolShelf {
         }
         if let contacts = connector("google", .contacts), let port = try? access.port((any GoogleContactsPort).self, for: contacts.id) {
             groups.append(ToolGroup(user: .socket("google", .contacts),
-                                    tools: [SearchGoogleContactsTool(contacts: port), ProposeGoogleContactTool()]))
+                                    tools: [SearchContactsTool(contacts: port), ProposeContactTool()]))
         }
         if let files = connector("google", .files), let port = try? access.port((any Assistant.DrivePort).self, for: files.id) {
             groups.append(ToolGroup(user: .socket("google", .files),
-                                    tools: [ListFolderTool(drive: port, root: driveRoot), ReadDriveFileTool(drive: port, root: driveRoot),
+                                    tools: [ListDriveFolderTool(drive: port, root: driveRoot), ReadDriveFileTool(drive: port, root: driveRoot),
                                             FindOffersTool(drive: port, root: driveRoot)]))
         }
         return groups
@@ -455,13 +458,13 @@ struct ToolShelf {
         guard let connector = connector("clickup", .tasks) else { return [] }
         let client = ClickUp.ClickUpClient(credentials: ClickUp.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
         let board = TaskBoardClient(read: client, write: client)
-        return [ToolGroup(user: .socket("clickup", .tasks), tools: [ListTasksTool(board: board, lists: []), ProposeTaskChangeTool(board: board, lists: [])])]
+        return [ToolGroup(user: .socket("clickup", .tasks), tools: [ListClickUpTasksTool(board: board, lists: []), ProposeClickUpChangeTool(board: board, lists: [])])]
     }
 
     private func clockodo() -> [ToolGroup] {
         guard let connector = connector("clockodo", .time) else { return [] }
         let client = ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
-        return [ToolGroup(user: .socket("clockodo", .time), tools: [ListTimeEntriesTool(time: client), ProposeTimeEntryTool(time: client)])]
+        return [ToolGroup(user: .socket("clockodo", .time), tools: [ListTimeEntriesTool(time: client), ProposeTimeEntryTool(time: client, text: text)])]
     }
 
     func timeBooking() -> (any TimeBookingPort)? {
@@ -470,7 +473,7 @@ struct ToolShelf {
 
     private func sevdesk() -> [ToolGroup] {
         connector("sevdesk", .documents) == nil ? []
-            : [ToolGroup(user: .socket("sevdesk", .documents), tools: [ListDocumentsTool(receipts: receipts), ProposeOfferDraftTool(cards: cards, text: text)])]
+            : [ToolGroup(user: .socket("sevdesk", .documents), tools: [ListReceiptsTool(receipts: receipts), ProposeOfferDraftTool(cards: cards, text: text)])]
     }
 
     func offerDrafts() -> (any OfferDraftPort)? {
@@ -498,7 +501,7 @@ struct ToolShelf {
             ToolGroup(user: .socket("airtable", .catalog), tools: [SearchCatalogTool(catalog: ArticleStore(fetch: $0))])
         }
         let stock = airtableClient(connector("airtable", .stock)).map {
-            ToolGroup(user: .socket("airtable", .stock), tools: [ListStockTool(stock: StockStore(fetch: $0))])
+            ToolGroup(user: .socket("airtable", .stock), tools: [ListWarehouseTool(stock: StockStore(fetch: $0))])
         }
         return [catalog, stock].compactMap { $0 }
     }

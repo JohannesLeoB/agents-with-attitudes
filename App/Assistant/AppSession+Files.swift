@@ -13,24 +13,24 @@ enum FileHandover: Equatable {
 
 extension AppSession {
     var conversationFiles: [AnswerFile] {
-        EvidenceEngine.files(conversation.turns)
+        EvidenceEngine.files(chat.turns)
     }
 
     func stepPreview(_ offset: Int) {
         let files = conversationFiles
         guard !files.isEmpty else { return }
-        let index = conversation.preview.flatMap { current in files.firstIndex { $0.id == current.id } }
+        let index = chat.preview.flatMap { current in files.firstIndex { $0.id == current.id } }
         let next = index.map { ($0 + offset + files.count) % files.count } ?? (offset < 0 ? files.count - 1 : 0)
         preview(files[next])
     }
 
     func locate(_ file: AnswerFile) {
-        conversation.preview = file
+        chat.preview = file
         if desk.currentID == Assembly.assistantArea { desk.unfold(.trailing) }
     }
 
     func openConversationFiles() {
-        if conversation.preview == nil, let latest = conversationFiles.last {
+        if chat.preview == nil, let latest = conversationFiles.last {
             preview(latest)
         } else {
             desk.unfold(.trailing)

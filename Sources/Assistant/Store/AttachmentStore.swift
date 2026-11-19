@@ -1,6 +1,5 @@
 import Core
 import CryptoKit
-import Design
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -8,9 +7,9 @@ import UniformTypeIdentifiers
 public struct AttachmentStore: AttachmentPort {
     static let imageLongEdge = 1568
     static let imageByteLimit = 4_000_000
-    static let documentByteLimit = Tokens.Count.chatDocumentByteLimit
+    static let documentByteLimit = 20_000_000
     static let wireImageTypes: Set<String> = ["image/jpeg", "image/png", "image/gif", "image/webp"]
-    static let textCharacterLimit = Tokens.Count.chatTextCharacterLimit
+    static let textCharacterLimit = 120_000
 
     private let root: URL
 

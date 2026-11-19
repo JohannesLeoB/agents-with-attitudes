@@ -11,7 +11,7 @@ struct ConversationListLane: View {
     @State private var scrolled = false
     @State private var searching = false
 
-    private var chat: ChatState { session.conversation }
+    private var chat: ChatState { session.chat }
 
     private var desk: DeskState { session.desk }
 
@@ -102,7 +102,7 @@ struct ConversationRow: View {
     let separated: Bool
     let choose: () -> Void
 
-    private var chat: ChatState { session.conversation }
+    private var chat: ChatState { session.chat }
 
     var body: some View {
         let selected = conversation.id == chat.currentID

@@ -8,7 +8,6 @@ enum BlobMood: Equatable {
     case listening
     case working
     case answering
-    case filing
     case done
     case failed
     case notice
@@ -19,7 +18,7 @@ enum BlobMood: Equatable {
         case .sleep: .sleep
         case .awake, .listening: .curious
         case .answering: .listen
-        case .filing, .done: .joy
+        case .done: .joy
         case .failed: .low
         }
     }
@@ -27,7 +26,6 @@ enum BlobMood: Equatable {
     var orbLook: CGSize {
         switch self {
         case .working: SheetValues.orbLookWork
-        case .filing: SheetValues.orbLookFiles
         case .notice: SheetValues.orbLookNotice
         default: .zero
         }
@@ -38,7 +36,7 @@ enum BlobMood: Equatable {
     var eyes: EyeMood {
         switch self {
         case .rest, .sleep: .shut
-        case .awake, .working, .filing, .notice: .open
+        case .awake, .working, .notice: .open
         case .listening, .answering: .wide
         case .done: .joy
         case .failed: .low

@@ -77,7 +77,7 @@ final class ProposalAdapter: ProposalPort {
         } catch PortFailure.notConnected {
             return .failed(say("assistant.proposal.notConnected", "Clockodo"))
         } catch {
-            return .failed(Self.detail(error))
+            return .failed(PortFailure.detail(of: error))
         }
     }
 
@@ -88,7 +88,7 @@ final class ProposalAdapter: ProposalPort {
         } catch PortFailure.notConnected {
             return .failed(say("assistant.proposal.notConnected", "sevDesk"))
         } catch {
-            return .failed(Self.detail(error))
+            return .failed(PortFailure.detail(of: error))
         }
     }
 
@@ -104,7 +104,7 @@ final class ProposalAdapter: ProposalPort {
             do {
                 return .done(say("assistant.proposal.formSaved", try await folders.place(data, named: fill.file.fileName, role: role, project: project)))
             } catch {
-                return .failed(Self.detail(error))
+                return .failed(PortFailure.detail(of: error))
             }
         }
         guard let path = fill.earthPath else { return .failed(say("assistant.proposal.formGone")) }
@@ -114,9 +114,5 @@ final class ProposalAdapter: ProposalPort {
         } catch {
             return .failed(say("assistant.earth.failed", String(describing: error)))
         }
-    }
-
-    private static func detail(_ error: any Error) -> String {
-        (error as? PortFailure)?.detail ?? error.localizedDescription
     }
 }

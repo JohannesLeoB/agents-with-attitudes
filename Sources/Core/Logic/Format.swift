@@ -11,6 +11,10 @@ public enum Format {
         value.formatted(.number.locale(locale(of: .main)))
     }
 
+    public static func amount(_ value: Double, digits: Int, locale: Locale) -> String {
+        value.formatted(.number.precision(.fractionLength(digits)).locale(locale))
+    }
+
     public static func day(_ date: Date, locale: Locale, now: Date = Date(), time: Bool = false) -> String {
         let calendar = Calendar.current
         var style = Date.FormatStyle.dateTime.day().month(.abbreviated).locale(locale)

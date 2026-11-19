@@ -977,7 +977,7 @@
         }
       }
     },
-    "assistant.activity.tasks" : {
+    "assistant.activity.todos" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5521,22 +5521,6 @@
         }
       }
     },
-    "assistant.prompt.noSignals" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- keine"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- none"
-          }
-        }
-      }
-    },
     "assistant.prompt.noTools" : {
       "localizations" : {
         "de" : {
@@ -5613,22 +5597,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projects:"
-          }
-        }
-      }
-    },
-    "assistant.prompt.signalsHeader" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offene Signale:"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open signals:"
           }
         }
       }
@@ -6353,134 +6321,6 @@
         }
       }
     },
-    "assistant.signal.budgetThresholdCrossed" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Budget in {1}: {2} Prozent"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Budget in {1}: {2} percent"
-          }
-        }
-      }
-    },
-    "assistant.signal.deadlineNear" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Deadline in {1}: {2} Tage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Deadline in {1}: {2} days"
-          }
-        }
-      }
-    },
-    "assistant.signal.drawingDetected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Neue Werkzeichnung in {1}: {2}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- New working drawing in {1}: {2}"
-          }
-        }
-      }
-    },
-    "assistant.signal.driveFileAdded" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Drive-Datei in {1}: {2}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Drive file in {1}: {2}"
-          }
-        }
-      }
-    },
-    "assistant.signal.offerDetected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Angebot in {1}: {2}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Offer in {1}: {2}"
-          }
-        }
-      }
-    },
-    "assistant.signal.projectFocused" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Projekt fokussiert: {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Project focused: {1}"
-          }
-        }
-      }
-    },
-    "assistant.signal.reviewSuggested" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Review-Vorschlag in {1}: {2}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Review suggestion in {1}: {2}"
-          }
-        }
-      }
-    },
-    "assistant.signal.taskDueSoon" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Eigene Aufgabe in {1}: {2} ({3} Tage)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Own task in {1}: {2} ({3} days)"
-          }
-        }
-      }
-    },
     "assistant.skill.loaded" : {
       "localizations" : {
         "de" : {
@@ -6557,22 +6397,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Error · answer stopped"
-          }
-        }
-      }
-    },
-    "assistant.state.filing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Legt ab …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filing …"
           }
         }
       }
@@ -6857,6 +6681,150 @@
         }
       }
     },
+    "assistant.stock.change.title.basket" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2}× in Korb „{3}“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2}× into basket “{3}”"
+          }
+        }
+      }
+    },
+    "assistant.stock.change.title.basketDefault" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistent"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
+          }
+        }
+      }
+    },
+    "assistant.stock.change.title.book" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: Bestand {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: stock {2}"
+          }
+        }
+      }
+    },
+    "assistant.stock.change.title.create" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu anlegen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create: {1}"
+          }
+        }
+      }
+    },
+    "assistant.stock.change.title.delete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: delete"
+          }
+        }
+      }
+    },
+    "assistant.stock.change.title.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2}× ins Projekt „{3}“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2}× into project “{3}”"
+          }
+        }
+      }
+    },
+    "assistant.stock.change.title.setStock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: Bestand auf {2} setzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: set stock to {2}"
+          }
+        }
+      }
+    },
+    "assistant.stock.change.title.status" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: Status „{2}“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: status “{2}”"
+          }
+        }
+      }
+    },
+    "assistant.stock.change.title.update" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2}"
+          }
+        }
+      }
+    },
     "assistant.stock.change.waiting" : {
       "localizations" : {
         "de" : {
@@ -6953,6 +6921,22 @@
         }
       }
     },
+    "assistant.stock.file.unnamed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ohne-namen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unnamed"
+          }
+        }
+      }
+    },
     "assistant.stock.item.electrical" : {
       "localizations" : {
         "de" : {
@@ -6965,6 +6949,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voltage {1}, rated current {2}"
+          }
+        }
+      }
+    },
+    "assistant.stock.item.fact.form" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bauform: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Form factor: {1}"
+          }
+        }
+      }
+    },
+    "assistant.stock.item.fact.keywords" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlagworte: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keywords: {1}"
+          }
+        }
+      }
+    },
+    "assistant.stock.item.fact.manufacturer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hersteller: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manufacturer: {1}"
+          }
+        }
+      }
+    },
+    "assistant.stock.item.fact.parameter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parameter: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parameters: {1}"
+          }
+        }
+      }
+    },
+    "assistant.stock.item.fact.pitch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rastermaß: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pitch: {1}"
+          }
+        }
+      }
+    },
+    "assistant.stock.item.fact.type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type: {1}"
           }
         }
       }
@@ -7033,6 +7113,38 @@
         }
       }
     },
+    "assistant.stock.minimum" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (min. {1})"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (min. {1})"
+          }
+        }
+      }
+    },
+    "assistant.stock.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", es fehlen {1})"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", {1} missing)"
+          }
+        }
+      }
+    },
     "assistant.stock.needs.ambiguous" : {
       "localizations" : {
         "de" : {
@@ -7049,6 +7161,38 @@
         }
       }
     },
+    "assistant.stock.needs.assembly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", Baugruppe #{1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", assembly #{1}"
+          }
+        }
+      }
+    },
+    "assistant.stock.needs.filePrefix" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "projektliste-"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "project-list-"
+          }
+        }
+      }
+    },
     "assistant.stock.needs.head" : {
       "localizations" : {
         "de" : {
@@ -7061,6 +7205,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project {1} ({2}): {3} lines, {4} short."
+          }
+        }
+      }
+    },
+    "assistant.stock.needs.line" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• #{1} {2}: {3} {4} ({5}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• #{1} {2}: {3} {4} ({5}"
           }
         }
       }
@@ -7321,6 +7481,38 @@
         }
       }
     },
+    "assistant.stock.propose.csvHeader" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt;Nummer;Pos;Menge;Baugruppe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project;Number;Pos;Quantity;Assembly"
+          }
+        }
+      }
+    },
+    "assistant.stock.propose.filePrefix" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "projekt-"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "project-"
+          }
+        }
+      }
+    },
     "assistant.stock.propose.head" : {
       "localizations" : {
         "de" : {
@@ -7333,6 +7525,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project proposal {1} with {2} parts. The file can be saved and read in the Stash via Import."
+          }
+        }
+      }
+    },
+    "assistant.stock.propose.line" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• #{1} {2}: {3} {4} (vorhanden {5}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• #{1} {2}: {3} {4} (available {5}"
           }
         }
       }
@@ -7417,6 +7625,38 @@
         }
       }
     },
+    "assistant.stock.reorder.fileName" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nachbestellung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reorder"
+          }
+        }
+      }
+    },
+    "assistant.stock.reorder.fileTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachbestellung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reorder"
+          }
+        }
+      }
+    },
     "assistant.stock.reorder.head" : {
       "localizations" : {
         "de" : {
@@ -7429,6 +7669,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reorder list for {1} items:"
+          }
+        }
+      }
+    },
+    "assistant.stock.reorder.line" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• #{1} {2}: bestellen {3} {4} (Bestand {5}, {6})"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• #{1} {2}: order {3} {4} (stock {5}, {6})"
           }
         }
       }
@@ -7957,6 +8213,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This week, booked: {1} h"
+          }
+        }
+      }
+    },
+    "assistant.time.hours" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} h"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} h"
+          }
+        }
+      }
+    },
+    "assistant.time.minutes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} min"
           }
         }
       }
@@ -11790,7 +12078,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt zu einer Positionsnummer des Werkstatt-Bestands die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Tags und Zusatzfelder. Fehlende Werte werden als – ausgegeben."
+            "value" : "Zeigt zu einer Positionsnummer des Werkstatt-Bestands die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Schlagworte und Zusatzfelder. Fehlende Werte werden als – ausgegeben."
           }
         },
         "en" : {
@@ -12206,7 +12494,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sucht Artikel im Werkstatt-Bestand (DIY Stash) nach Name, Hersteller, Tags oder Nummer und nennt Menge, Mindestbestand und Container."
+            "value" : "Sucht Artikel im Werkstatt-Bestand (DIY Stash) nach Name, Hersteller, Schlagworten oder Nummer und nennt Menge, Mindestbestand und Container."
           }
         },
         "en" : {
@@ -33437,23 +33725,6 @@
         }
       }
     },
-    "settings.privacy.category.tasks" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufgaben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tasks"
-          }
-        }
-      }
-    },
     "settings.privacy.category.time" : {
       "comment" : "roh",
       "localizations" : {
@@ -33467,6 +33738,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time tracking (Clockodo)"
+          }
+        }
+      }
+    },
+    "settings.privacy.category.todos" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks"
           }
         }
       }
@@ -37225,6 +37512,134 @@
         }
       }
     },
+    "shell.assistantActivities.failed" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fehlgeschlagen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fehlgeschlagen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld failed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld failed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shell.assistantActivities.hide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide steps"
+          }
+        }
+      }
+    },
+    "shell.assistantActivities.running" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Schritt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Schritte"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld step"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld steps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shell.assistantActivities.seconds" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} s"
+          }
+        }
+      }
+    },
+    "shell.assistantActivities.show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show steps"
+          }
+        }
+      }
+    },
     "shell.assistantAttachment.pasted" : {
       "localizations" : {
         "de" : {
@@ -38369,134 +38784,6 @@
         }
       }
     },
-    "shell.assistantSteps.failed" : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld fehlgeschlagen"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld fehlgeschlagen"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld failed"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld failed"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "shell.assistantSteps.hide" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritte ausblenden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide steps"
-          }
-        }
-      }
-    },
-    "shell.assistantSteps.running" : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Schritt"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Schritte"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld step"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld steps"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "shell.assistantSteps.seconds" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} s"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} s"
-          }
-        }
-      }
-    },
-    "shell.assistantSteps.show" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritte zeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show steps"
-          }
-        }
-      }
-    },
     "shell.assistantThread.deleted" : {
       "localizations" : {
         "de" : {
@@ -38509,6 +38796,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deleted “{1}”"
+          }
+        }
+      }
+    },
+    "shell.assistantThread.unsaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nachricht ließ sich nicht speichern. Sie steht wieder im Feld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The message could not be saved. It is back in the field."
           }
         }
       }

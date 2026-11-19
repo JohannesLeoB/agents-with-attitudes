@@ -24,15 +24,6 @@ struct ModelTarget: Equatable, Sendable {
     var current = false
 }
 
-public protocol ModelPort: Sendable {
-    func models(apiKey: String, fresh: Bool) async throws -> [ClaudeModel]
-}
-
-public struct ModelListFailure: StatusErrorPort, Equatable {
-    public let status: Int
-    public let reason: String?
-}
-
 public actor ServerModels: ModelPort {
     public static let endpoint = URL(string: "https://api.anthropic.com/v1/models?limit=1000")!
 
@@ -99,34 +90,5 @@ enum ModelRule {
               let message = (error["message"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               message.isEmpty == false else { return nil }
         return message
-    }
-}
-
-@MainActor
-@Observable
-public final class ModelChoiceState {
-    public private(set) var models: [ClaudeModel] = []
-    public private(set) var failed = false
-    @ObservationIgnored private let port: any ModelPort
-    @ObservationIgnored private let keys: any KeyPort
-
-    public init(port: any ModelPort, keys: any KeyPort) {
-        self.port = port
-        self.keys = keys
-    }
-
-    public var standard: ClaudeModel? { ModelRule.standard(in: models) }
-
-    public func load() async {
-        guard let key = await keys.claudeKey() else {
-            models = []
-            return
-        }
-        do {
-            models = try await port.models(apiKey: key.apiKey, fresh: true)
-            failed = false
-        } catch {
-            failed = true
-        }
     }
 }

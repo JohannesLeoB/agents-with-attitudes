@@ -171,7 +171,7 @@ public enum Tokens {
         public static let stackFlatFrontBlur = 24.0
         public static let stackFlatFrontSpread = -12.0
         public static let overviewTileEnter = 10.0
-        public static let mailLaneMaximumLeft = 280.0
+        public static let listLaneMaximum = 280.0
         public static let previewWindowWidth = 1512.0
         public static let previewWindowHeight = 982.0
         public static let previewMinWidth = 640.0
@@ -180,7 +180,7 @@ public enum Tokens {
         public static let dragImageShadowBlur = 24.0
         public static let dragImageShadowSpread = -12.0
         public static let envelopeStroke = 1.15
-        public static let mailLaneMinimumLeft = 224.0
+        public static let listLaneMinimum = 224.0
         public static let profileFactMinWidth = 140.0
         public static let hintMaxWidth = 240.0
         public static let dragStart = 4.0
@@ -290,7 +290,7 @@ public enum Tokens {
         public static let thinking = 1.0
         public static let pulse = 1.8
         public static let blink = 1.7
-        public static let blobMoodHold = 1.4
+        public static let moodHold = 1.4
         public static let blobBreath = 2.6
         public static let blobHop = 0.42
         public static let blobShake = 0.48
@@ -420,11 +420,9 @@ public enum Tokens {
         public static let mentionChipsInRow = 3
         public static let mentionSuggestions = 8
         public static let blobShakes = 3
-        public static let stepTopics = 3
+        public static let activityTopics = 3
         public static let feedbackExcerpt = 160
         public static let projectFilesMax = 8
-        public static let chatDocumentByteLimit = 20000000
-        public static let chatTextCharacterLimit = 120000
         public static let coordinateDigits = 5
         public static let acceptanceShades = 6
         public static let acceptanceLevels = 16

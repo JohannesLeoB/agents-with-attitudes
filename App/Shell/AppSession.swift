@@ -80,7 +80,7 @@ final class AppSession {
         search.quick = { [weak self] in self?.quickFind($0) ?? [] }
         search.slow = { [weak self] text in await self?.slowFind(text) ?? [] }
         assembly.projects.cartLine = { [weak self] item in self?.cartLine(item) }
-        assembly.conversation.located = { [weak self] file in self?.locate(file) }
+        assembly.chat.located = { [weak self] file in self?.locate(file) }
     }
 
     static func live() throws -> AppSession {
@@ -109,7 +109,7 @@ final class AppSession {
     var stackReport: Bool? { booted ? stackEmpty : nil }
 
     var toast: AnyView? {
-        if conversation.note != nil { return AnyView(AssistantToast(conversation: conversation)) }
+        if chat.note != nil { return AnyView(AssistantToast(chat: chat)) }
         return panes[desk.currentID]?.toast
     }
 
@@ -150,7 +150,7 @@ final class AppSession {
 
     func toastArrived(_ source: ToastSource) {
         toastLane = actionLane
-        if source != .assistant, conversation.note != nil { conversation.dismiss() }
+        if source != .assistant, chat.note != nil { chat.dismiss() }
         if source != .mail, let toast = inbox.toast { inbox.dismissToast(toast.serial) }
         if source != .settings, settings.toast != nil { settings.dismissToast() }
     }
@@ -249,7 +249,7 @@ struct ShellResources {
 }
 
 extension AppSession {
-    var conversation: ChatState { assembly.conversation }
+    var chat: ChatState { assembly.chat }
 
     var assistantOff: Bool { settings.privacy.assistantOff }
 
@@ -270,32 +270,32 @@ extension AppSession {
 
     func seeAssistant() {
         assistantUnseen = false
-        conversation.load()
-        conversation.offer(panes[desk.currentID]?.mention)
+        chat.load()
+        chat.offer(panes[desk.currentID]?.mention)
     }
 
     func askAssistant() {
-        let conversation = conversation
+        let chat = chat
         let choices = settings.privacy
-        guard !choices.assistantOff, conversation.canSend else { return }
+        guard !choices.assistantOff, chat.canSend else { return }
         let profile = settings.profile
         let brief = assistantBrief
         let area = desk.currentID
-        Task { answered(await conversation.send(choices: choices, profile: profile, brief: brief, area: area)) }
+        Task { answered(await chat.send(choices: choices, profile: profile, brief: brief, area: area)) }
     }
 
     func askProposal(_ text: String) {
-        let conversation = conversation
+        let chat = chat
         let choices = settings.privacy
         guard !choices.assistantOff else { return }
         let profile = settings.profile
         let brief = assistantBrief
         let area = desk.currentID
-        Task { answered(await conversation.ask(text, choices: choices, profile: profile, brief: brief, area: area)) }
+        Task { answered(await chat.ask(text, choices: choices, profile: profile, brief: brief, area: area)) }
     }
 
     var assistantBrief: AreaBrief? {
-        let touched = conversation.touched
+        let touched = chat.touched
         if desk.currentID == Assembly.assistantArea || touched.contains(where: { $0.kind == .project || $0.kind == .dataset }) {
             return Self.brief(for: touched)
         }
@@ -316,23 +316,23 @@ extension AppSession {
     }
 
     func startConversation() {
-        conversation.startNew()
+        chat.startNew()
     }
 
     func decideStock(_ change: StockChange, _ decision: ProposalDecision) {
         switch decision {
-        case .confirm: Task { await conversation.confirm(change) }
-        case .revise(let ask): conversation.revise(change, ask: ask)
-        case .cancel: conversation.cancel(change)
+        case .confirm: Task { await chat.confirm(change) }
+        case .revise(let ask): chat.revise(change, ask: ask)
+        case .cancel: chat.cancel(change)
         case .open: break
         }
     }
 
     func settleProposal(_ proposal: Proposal, _ decision: ProposalDecision) {
         switch decision {
-        case .confirm: Task { await conversation.confirm(proposal) }
-        case .revise(let ask): conversation.revise(proposal, ask: ask)
-        case .cancel: conversation.cancel(proposal)
+        case .confirm: Task { await chat.confirm(proposal) }
+        case .revise(let ask): chat.revise(proposal, ask: ask)
+        case .cancel: chat.cancel(proposal)
         case .open:
             switch proposal.action {
             case .formFill(let fill): NSWorkspace.shared.open(assembly.attachments.url(for: fill.file))
@@ -343,12 +343,12 @@ extension AppSession {
     }
 
     func retryAssistant() {
-        let conversation = conversation
+        let chat = chat
         let choices = settings.privacy
         guard !choices.assistantOff else { return }
         let profile = settings.profile
         let brief = assistantBrief
-        Task { answered(await conversation.retry(choices: choices, profile: profile, brief: brief)) }
+        Task { answered(await chat.retry(choices: choices, profile: profile, brief: brief)) }
     }
 
     func answerURL(_ file: AnswerFile) -> URL? {
@@ -359,7 +359,7 @@ extension AppSession {
     }
 
     func preview(_ file: AnswerFile) {
-        conversation.preview = file
+        chat.preview = file
         if desk.currentID != Assembly.assistantArea {
             if desk.assistantOpen { assistantGrowth += 1 }
             desk.select(Assembly.assistantArea)
@@ -368,7 +368,7 @@ extension AppSession {
     }
 
     var answerProject: String? {
-        guard let key = conversation.touched.first(where: { $0.kind == .project })?.key else { return nil }
+        guard let key = chat.touched.first(where: { $0.kind == .project })?.key else { return nil }
         return assembly.projects.projects.first { $0.number == key || $0.id == key }?.id
     }
 
@@ -379,21 +379,21 @@ extension AppSession {
     }
 
     func rephraseAssistant() {
-        let conversation = conversation
+        let chat = chat
         let choices = settings.privacy
         guard !choices.assistantOff else { return }
         let profile = settings.profile
         let brief = assistantBrief
-        Task { answered(await conversation.rephrase(choices: choices, profile: profile, brief: brief)) }
+        Task { answered(await chat.rephrase(choices: choices, profile: profile, brief: brief)) }
     }
 
     func rateAnswer(_ turn: ConversationTurn, _ feedback: Feedback) {
-        conversation.rate(turn.id, feedback)
+        chat.rate(turn.id, feedback)
         let texts = Appearance(dark: false, still: true)
         let reason = texts.string(AssistantFeedback.key(feedback))
         let excerpt = String(ProseEngine.plain(turn.text).prefix(Tokens.Count.feedbackExcerpt))
         let now = Date()
-        let fact = texts.format("shell.assistantFeedback.memoryFact", reason, conversation.current?.title ?? "",
+        let fact = texts.format("shell.assistantFeedback.memoryFact", reason, chat.current?.title ?? "",
                                 Format.day(now, locale: texts.locale, time: false), excerpt)
         let name = texts.format("shell.assistantFeedback.memoryName", reason, Format.day(now, locale: texts.locale, time: true))
         do {
@@ -410,9 +410,9 @@ extension AppSession {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
         guard panel.runModal() == .OK else { return }
-        let conversation = conversation
+        let chat = chat
         let urls = panel.urls
-        Task { await conversation.attach(urls) }
+        Task { await chat.attach(urls) }
     }
 
     func openAssistantSettings() {

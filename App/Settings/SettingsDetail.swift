@@ -65,7 +65,7 @@ struct SettingsDetail: View {
         case .formKinds: ProjectFormCard(form: context.form, part: .kinds)
         case .places: PlacesCard(context: context)
         case .dataFlows: DataFlowCard(feed: context.flows, areas: context.areas)
-        case .assistant: AssistantSettingsCard(state: context.state, privacy: context.privacy, conversation: context.conversation)
+        case .assistant: AssistantSettingsCard(state: context.state, privacy: context.privacy, chat: context.chat)
         case .about: AboutCard()
         }
     }
@@ -135,10 +135,10 @@ struct AssistantSettingsCard: View {
     @Environment(\.appearance) private var appearance
     let state: SettingsState
     let privacy: AssistantPrivacy
-    let conversation: ChatState
+    let chat: ChatState
 
     private var categories: [PrivacyCategory] {
-        PrivacyCategory.allCases.filter { conversation.availableCategories.contains($0) || !privacy.shares($0) }
+        PrivacyCategory.allCases.filter { chat.availableCategories.contains($0) || !privacy.shares($0) }
     }
 
     var body: some View {
@@ -174,7 +174,7 @@ struct AssistantSettingsCard: View {
 
     private func turnAssistant(off: Bool) {
         state.updatePrivacy { $0.assistantOff = off }
-        if off { conversation.stop() }
+        if off { chat.stop() }
     }
 }
 

@@ -11,7 +11,7 @@ public enum PortFailure: Error, Equatable, Sendable {
 }
 
 extension PortFailure {
-    static func detail(of error: any Error) -> String {
+    public static func detail(of error: any Error) -> String {
         (error as? PortFailure)?.detail ?? error.localizedDescription
     }
 }

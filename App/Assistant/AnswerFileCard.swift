@@ -254,7 +254,7 @@ struct AnswerFileCard: View {
                 }
                 SymbolButton(help: appearance.string("shell.answerFile.close"), glyph: .close) {
                     session.desk.unspread()
-                    session.conversation.preview = nil
+                    session.chat.preview = nil
                 }
             }
             if let url = session.answerURL(file) {
@@ -281,7 +281,7 @@ struct ConversationFileStrip: View {
 
     static func position(_ session: AppSession, appearance: Appearance) -> String {
         let files = session.conversationFiles
-        let current = session.conversation.preview?.id
+        let current = session.chat.preview?.id
         let index = files.firstIndex { $0.id == current }
         return index.map { appearance.format("shell.answerFile.position", Format.number($0 + 1), Format.number(files.count)) }
             ?? Format.number(files.count)
@@ -289,7 +289,7 @@ struct ConversationFileStrip: View {
 
     var body: some View {
         let files = session.conversationFiles
-        let current = session.conversation.preview?.id
+        let current = session.chat.preview?.id
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
             HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
                 appearance.text("shell.answerFile.strip")

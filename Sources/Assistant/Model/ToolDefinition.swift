@@ -232,7 +232,7 @@ public enum PrivacyCategory: String, CaseIterable, Codable, Sendable, Equatable 
     case drive
     case clickUp
     case notes
-    case tasks
+    case todos = "tasks"
     case catalogEstimate
     case projects = "studioKnowledge"
     case chat
@@ -247,7 +247,7 @@ public enum PrivacyCategory: String, CaseIterable, Codable, Sendable, Equatable 
         case .drive: "settings.privacy.category.drive"
         case .clickUp: "settings.privacy.category.clickUp"
         case .notes: "settings.privacy.category.notes"
-        case .tasks: "settings.privacy.category.tasks"
+        case .todos: "settings.privacy.category.todos"
         case .catalogEstimate: "settings.privacy.category.catalogEstimate"
         case .projects: "settings.privacy.category.projects"
         case .chat: "settings.privacy.category.chat"

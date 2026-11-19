@@ -45,7 +45,7 @@ final class Acceptance {
 
     var desk: DeskState { session.desk }
 
-    var conversation: ChatState { session.conversation }
+    var chat: ChatState { session.chat }
 
     static func runIfAsked() {
         let arguments = CommandLine.arguments
@@ -166,7 +166,7 @@ final class Acceptance {
     }
 
     func stateLine() -> String {
-        ConversationLane.stateLine(conversation.phase, files: session.conversationFiles.count, appearance: texts)
+        ConversationLane.stateLine(chat.phase, files: session.conversationFiles.count, appearance: texts)
     }
 
     private func watch() {
