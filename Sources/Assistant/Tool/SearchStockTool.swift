@@ -18,7 +18,7 @@ public struct SearchStockTool: ToolPort {
 
     public var name: String { "search_stock" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
@@ -42,7 +42,7 @@ public struct LowStockTool: ToolPort {
 
     public var name: String { "list_low_stock" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }

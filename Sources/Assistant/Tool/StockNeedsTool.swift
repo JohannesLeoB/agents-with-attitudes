@@ -1,17 +1,17 @@
 import Foundation
 
 public struct StockReorderTool: ToolPort {
-    private let stock: any StockPlanPort
+    private let stock: any StockNeedsPort
     private let files: any StockFilePort
 
-    public init(stock: any StockPlanPort, files: any StockFilePort) {
+    public init(stock: any StockNeedsPort, files: any StockFilePort) {
         self.stock = stock
         self.files = files
     }
 
     public var name: String { "list_reorder" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
@@ -37,15 +37,15 @@ public struct StockReorderTool: ToolPort {
 }
 
 public struct StockProjectsTool: ToolPort {
-    private let stock: any StockPlanPort
+    private let stock: any StockNeedsPort
 
-    public init(stock: any StockPlanPort) {
+    public init(stock: any StockNeedsPort) {
         self.stock = stock
     }
 
     public var name: String { "list_stock_projects" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
@@ -61,18 +61,18 @@ public struct StockProjectsTool: ToolPort {
     }
 }
 
-public struct StockPlanTool: ToolPort {
-    private let stock: any StockPlanPort
+public struct StockNeedsTool: ToolPort {
+    private let stock: any StockNeedsPort
     private let files: any StockFilePort
 
-    public init(stock: any StockPlanPort, files: any StockFilePort) {
+    public init(stock: any StockNeedsPort, files: any StockFilePort) {
         self.stock = stock
         self.files = files
     }
 
-    public var name: String { "read_stock_plan" }
+    public var name: String { "read_stock_needs" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }
@@ -80,15 +80,15 @@ public struct StockPlanTool: ToolPort {
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         let query = input.text("project")
-        guard !query.isEmpty else { return .failure("assistant.stock.plan.noProject") }
-        switch await stock.plan(project: query) {
+        guard !query.isEmpty else { return .failure("assistant.stock.needs.noProject") }
+        switch await stock.needs(project: query) {
         case .notFound:
-            return ToolResult(.make("assistant.stock.plan.notFound", query))
+            return ToolResult(.make("assistant.stock.needs.notFound", query))
         case .ambiguous(let titles):
-            return ToolResult(.make("assistant.stock.plan.ambiguous", query, titles.joined(separator: " \u{00B7} ")))
+            return ToolResult(.make("assistant.stock.needs.ambiguous", query, titles.joined(separator: " \u{00B7} ")))
         case .found(let title, let status, let entries, let file):
             let missing = entries.filter { $0.shortage > 0 }
-            var lines: [Phrase] = [.make("assistant.stock.plan.head", title, status, String(entries.count), String(missing.count))]
+            var lines: [Phrase] = [.make("assistant.stock.needs.head", title, status, String(entries.count), String(missing.count))]
             for entry in entries {
                 var text = "\u{2022} #\(entry.position) \(entry.name): \(entry.needed) \(entry.unit) (\(entry.state)"
                 if entry.assembly != 0 { text += ", Baugruppe #\(entry.assembly)" }
@@ -118,7 +118,7 @@ public struct ProposeProjectTool: ToolPort {
 
     public var name: String { "propose_stock_project" }
     public var access: ToolAccess { .propose }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }

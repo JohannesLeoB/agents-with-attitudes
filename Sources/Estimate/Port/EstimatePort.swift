@@ -1,6 +1,6 @@
 import Foundation
 
-public protocol EstimationPort: AnyObject, Sendable {
+public protocol EstimatePort: AnyObject, Sendable {
     func estimate(projectID: String?, text: String, override: EstimateOverride) async throws -> CostEstimate
 }
 

@@ -175,7 +175,7 @@ public struct CustomerContactStore: ContactFeedPort {
     }
 }
 
-public struct EstimationParameterStore: CarcassParameterPort {
+public struct EstimateParameterStore: CarcassParameterPort {
     static let tableName = "Sch\u{00E4}tzmodell"
     static let keyField = "Schl\u{00FC}ssel"
     static let valueField = "Wert"

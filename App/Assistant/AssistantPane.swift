@@ -11,7 +11,7 @@ struct AssistantPane: Pane {
 
     private var chat: ChatState { session.conversation }
 
-    var stackEmpty: Bool { EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? []).isEmpty }
+    var stackEmpty: Bool { EvidenceEngine.gather(chat.turns, steps: chat.current?.steps ?? []).isEmpty }
 
     var limits: AreaLimits {
         AreaLimits(minimum: [.leading: Tokens.Size.mailLaneMinimumLeft], maximum: [.leading: Tokens.Size.mailLaneMaximumLeft])
@@ -81,7 +81,7 @@ struct AssistantRail: View {
                                                        selected: chat.preview != nil, count: Format.number(files.count)) {
                 session.openConversationFiles()
             }]
-            return filed + EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? []).reversed().filter { $0.kind != .files }.map { evidence in
+            return filed + EvidenceEngine.gather(chat.turns, steps: chat.current?.steps ?? []).reversed().filter { $0.kind != .files }.map { evidence in
                 RailMark(id: evidence.id, face: .icon(EvidenceLane.glyph(evidence.kind)), help: appearance.text(EvidenceLane.titleKey(evidence.kind)),
                          selected: false) { session.desk.unfold(.trailing) }
             }

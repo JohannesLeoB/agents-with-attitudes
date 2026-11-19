@@ -199,7 +199,7 @@ struct ComponentEstimateEngine: Sendable {
     func rationale(for requirement: ComponentRequirement, evidenceCount: Int) -> Notice {
         let allowed = requirement.allowedComponentClasses.map(\.rawValue).sorted().joined(separator: ", ")
         let forbidden = requirement.forbiddenComponentClasses.map(\.rawValue).sorted().joined(separator: ", ")
-        return Notice("calc.rationale", [allowed, forbidden, String(evidenceCount)])
+        return Notice("estimate.rationale", [allowed, forbidden, String(evidenceCount)])
     }
 
     func evidenceCase(from anchor: CandidateReleaseDecision) -> EvidenceCase {
@@ -221,7 +221,7 @@ struct ComponentEstimateEngine: Sendable {
             netPrice: anchor.ruleSafePriceNet ?? anchor.priceNetGuess,
             unitPrice: unitPrice,
             quote: anchor.evidenceQuote,
-            risksExcluded: [Notice("calc.risk.noSums")]
+            risksExcluded: [Notice("estimate.risk.noSums")]
         )
     }
 }
@@ -254,7 +254,7 @@ struct ComponentResolveEngine: Sendable {
                     unit: "piece",
                     drawerCount: component.drawerCount,
                     materials: materials,
-                    scopeNotes: [Notice("calc.note.drawerFromText")],
+                    scopeNotes: [Notice("estimate.note.drawerFromText")],
                     componentClass: .baseUnit
                 ))
             }
@@ -267,7 +267,7 @@ struct ComponentResolveEngine: Sendable {
                 quantity: 1,
                 unit: "scope",
                 materials: [],
-                scopeNotes: [Notice("calc.note.logisticsSeparate")],
+                scopeNotes: [Notice("estimate.note.logisticsSeparate")],
                 componentClass: .logistics
             ))
         }
@@ -330,26 +330,26 @@ struct CarcassEngine: Sendable {
         let withoutInstallation = max(Decimal(0), expected - installationShare)
 
         var assumptions: [Notice] = [
-            Notice("calc.carcass.calibration"),
-            Notice("calc.carcass.fixedBase", [Notice.amount(fix)]),
-            Notice("calc.carcass.variable", [Notice.amount(params.variablePerCarcass), String(spec.carcassCount), Notice.fixed(multiplier, digits: 2), spec.frontExecution.localizationKey]),
-            Notice("calc.carcass.allIn", [spec.installationBasis.rawValue]),
+            Notice("estimate.carcass.calibration"),
+            Notice("estimate.carcass.fixedBase", [Notice.amount(fix)]),
+            Notice("estimate.carcass.variable", [Notice.amount(params.variablePerCarcass), String(spec.carcassCount), Notice.fixed(multiplier, digits: 2), spec.frontExecution.localizationKey]),
+            Notice("estimate.carcass.allIn", [spec.installationBasis.rawValue]),
         ]
         if spec.drawersLegrabox + spec.drawersSolid > 0 {
-            assumptions.append(Notice("calc.carcass.drawers", [String(spec.drawersLegrabox), Notice.amount(params.drawerLegraboxPrice), String(spec.drawersSolid), Notice.amount(params.drawerSolidPrice)]))
+            assumptions.append(Notice("estimate.carcass.drawers", [String(spec.drawersLegrabox), Notice.amount(params.drawerLegraboxPrice), String(spec.drawersSolid), Notice.amount(params.drawerSolidPrice)]))
         }
         if travel > 0 {
-            assumptions.append(Notice("calc.carcass.travel", [Notice.amount(travel), String(Int(spec.distanceKm ?? 0)), String(Int(params.travelFreeKm)), Notice.amount(params.travelPerKm)]))
+            assumptions.append(Notice("estimate.carcass.travel", [Notice.amount(travel), String(Int(spec.distanceKm ?? 0)), String(Int(params.travelFreeKm)), Notice.amount(params.travelPerKm)]))
         }
         if spec.frontExecution.isThinPrior {
-            assumptions.append(Notice("calc.carcass.thinPrior", [spec.frontExecution.localizationKey]))
+            assumptions.append(Notice("estimate.carcass.thinPrior", [spec.frontExecution.localizationKey]))
         }
         if workshopFactor != 1.0 {
-            assumptions.append(Notice("calc.carcass.workshopFactor", [Notice.fixed(workshopFactor, digits: 2), spec.workshop ?? "?"]))
+            assumptions.append(Notice("estimate.carcass.workshopFactor", [Notice.fixed(workshopFactor, digits: 2), spec.workshop ?? "?"]))
         } else if spec.workshop == nil {
-            assumptions.append(Notice("calc.carcass.workshopUnknown"))
+            assumptions.append(Notice("estimate.carcass.workshopUnknown"))
         }
-        assumptions.append(Notice("calc.carcass.installationShare", [Notice.amount(installationShare), String(spec.carcassCount), Notice.fixed(params.installationHoursPerCarcass, digits: 1), Notice.amount(hourlyRate), Notice.amount(withoutInstallation)]))
+        assumptions.append(Notice("estimate.carcass.installationShare", [Notice.amount(installationShare), String(spec.carcassCount), Notice.fixed(params.installationHoursPerCarcass, digits: 1), Notice.amount(hourlyRate), Notice.amount(withoutInstallation)]))
 
         var snapshot: [String: Double] = [
             "fixkosten_sockel": fix.double,
@@ -395,7 +395,7 @@ struct CarcassEngine: Sendable {
         let solidDrawers = FrontExecution.infer(from: materials) == .veneer
             || materials.contains(where: { ["massiv", "eiche", "nussbaum"].contains($0.lowercased()) }) ? drawers : 0
         let legraboxDrawers = drawers - solidDrawers
-        let installationNote = Notice("calc.scope.installationIncluded")
+        let installationNote = Notice("estimate.scope.installationIncluded")
         let basis: InstallationBasis = scope.includesInstallation ? .included : (scope.notes.contains(installationNote) ? .separate : .unknown)
         return CarcassSpec(carcassCount: Int(carcasses.rounded()), frontExecution: execution,
                            drawersLegrabox: legraboxDrawers, drawersSolid: solidDrawers,

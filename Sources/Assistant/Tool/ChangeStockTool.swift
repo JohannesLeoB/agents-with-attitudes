@@ -9,7 +9,7 @@ public struct ChangeStockTool: ToolPort {
 
     public var name: String { "propose_stock_change" }
     public var access: ToolAccess { .propose }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var activityKey: String { "assistant.activity.stock" }

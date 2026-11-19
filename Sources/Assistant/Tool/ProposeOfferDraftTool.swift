@@ -12,7 +12,7 @@ public struct ProposeOfferDraftTool: ToolPort {
 
     public var name: String { "propose_offer_draft" }
     public var access: ToolAccess { .propose }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .estimate }
     public var parameters: [ToolParameter] {
         [ToolParameter("customer", required: true), ToolParameter("title", required: true), ToolParameter("estimate_id")]

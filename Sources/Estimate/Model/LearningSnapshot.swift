@@ -4,10 +4,10 @@ struct LearningSnapshot: Sendable, Equatable {
     let sessions: Int
     let adjustments: Int
     let outliers: Int
-    let activeFactors: [EstimationFactor]
-    let candidates: [EstimationFactor]
+    let activeFactors: [EstimateFactor]
+    let candidates: [EstimateFactor]
 
-    init(sessions: Int, adjustments: Int, outliers: Int, activeFactors: [EstimationFactor], candidates: [EstimationFactor]) {
+    init(sessions: Int, adjustments: Int, outliers: Int, activeFactors: [EstimateFactor], candidates: [EstimateFactor]) {
         self.sessions = sessions
         self.adjustments = adjustments
         self.outliers = outliers
@@ -18,7 +18,7 @@ struct LearningSnapshot: Sendable, Equatable {
     var isEmpty: Bool { activeFactors.isEmpty && candidates.isEmpty }
 }
 
-struct EstimationFactor: Sendable, Equatable, Identifiable {
+struct EstimateFactor: Sendable, Equatable, Identifiable {
     let id: String
     let reason: AdjustmentReason
     let target: AdjustmentTarget
@@ -127,7 +127,7 @@ enum AdjustmentReason: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    var localizationKey: String { "calc.reason.\(rawValue)" }
+    var localizationKey: String { "estimate.reason.\(rawValue)" }
 
     var weight: Double {
         switch self {
@@ -152,7 +152,7 @@ enum AdjustmentTarget: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    var localizationKey: String { "calc.target.\(rawValue)" }
+    var localizationKey: String { "estimate.target.\(rawValue)" }
 
     func matches(component: EstimateComponent) -> Bool {
         switch self {

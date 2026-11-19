@@ -1,15 +1,15 @@
 import Estimate
 
 public struct EstimateTool: ToolPort {
-    private let estimation: any EstimationPort
+    private let estimates: any EstimatePort
 
-    public init(estimation: any EstimationPort) {
-        self.estimation = estimation
+    public init(estimates: any EstimatePort) {
+        self.estimates = estimates
     }
 
     public var name: String { "estimate_project" }
     public var access: ToolAccess { .write }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .estimate }
     public var manifestID: String { "KALKULATION_LOCAL" }
     public var runningKey: String { "assistant.running.estimate_project" }
@@ -42,7 +42,7 @@ public struct EstimateTool: ToolPort {
             workshop: input.optionalText("workshop"),
             distanceKm: input.number("distance_km"))
         do {
-            let estimate = try await estimation.estimate(projectID: scope.projectID, text: description, override: override)
+            let estimate = try await estimates.estimate(projectID: scope.projectID, text: description, override: override)
             return ToolResult(lines: Self.summary(estimate), cards: Self.cards(estimate))
         } catch {
             return .failure("assistant.estimate.failed", error.localizedDescription)
@@ -97,7 +97,7 @@ public struct SearchCatalogTool: ToolPort {
 
     public var name: String { Self.wireName }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .estimate }
     public var manifestID: String { "AIRTABLE_ARTIKELKATALOG" }
     public var parameters: [ToolParameter] { [ToolParameter("query", required: true)] }
@@ -142,7 +142,7 @@ public struct ListStockTool: ToolPort {
 
     public var name: String { "list_warehouse" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .estimate }
     public var documented: Bool { false }
     public var parameters: [ToolParameter] { [ToolParameter("query")] }
@@ -188,7 +188,7 @@ public struct TrackShipmentTool: ToolPort {
 
     public var name: String { "track_shipment" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .estimate }
     public var documented: Bool { false }
     public var parameters: [ToolParameter] { [ToolParameter("tracking_number", required: true)] }

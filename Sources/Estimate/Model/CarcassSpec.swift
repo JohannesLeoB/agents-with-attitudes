@@ -50,9 +50,9 @@ enum Exclusion: String, CaseIterable, Sendable {
     case appliances
     case margin
 
-    var detail: Notice { Notice("calc.exclude.\(rawValue)") }
-    var label: Notice { Notice("calc.exclude.\(rawValue).label") }
-    var hint: Notice { Notice("calc.hint.excluded.\(rawValue)") }
+    var detail: Notice { Notice("estimate.exclude.\(rawValue)") }
+    var label: Notice { Notice("estimate.exclude.\(rawValue).label") }
+    var hint: Notice { Notice("estimate.hint.excluded.\(rawValue)") }
 }
 
 public struct CarcassParameters: Equatable, Sendable {
@@ -214,8 +214,8 @@ enum CarcassCalibrationTarget: Equatable, Hashable, Sendable {
 
     var localizationKey: String {
         switch self {
-        case .workshopFactor: "calc.carcassTarget.werkstatt_faktor"
-        default: "calc.carcassTarget.\(key)"
+        case .workshopFactor: "estimate.carcassTarget.werkstatt_faktor"
+        default: "estimate.carcassTarget.\(key)"
         }
     }
 
@@ -325,7 +325,7 @@ enum FrontExecution: String, CaseIterable, Sendable {
         }
     }
 
-    var localizationKey: String { "calc.front.\(rawValue)" }
+    var localizationKey: String { "estimate.front.\(rawValue)" }
 
     static func infer(from materials: Set<String>) -> FrontExecution {
         let lowered = Set(materials.map { $0.lowercased() })
@@ -387,5 +387,5 @@ enum ComponentType: String, CaseIterable, Equatable, Sendable {
     case aggregateKitchen = "aggregate_kitchen"
     case other
 
-    var localizationKey: String { "calc.componentType.\(rawValue)" }
+    var localizationKey: String { "estimate.componentType.\(rawValue)" }
 }

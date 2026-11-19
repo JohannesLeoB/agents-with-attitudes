@@ -175,7 +175,7 @@ final class Assembly {
             driveRoot: { [roots] in roots.current()?.id }, draws: drawsTools,
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
             files: files, chatFiles: ChatFileStore(attachments: attachments, files: files, cards: chatStore), cards: chatStore,
-            plans: chatStore, skills: skills, memory: memory,
+            steps: chatStore, skills: skills, memory: memory,
             anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
 
         self.folders = folders
@@ -340,7 +340,7 @@ struct ToolShelf {
     let files: EarthFileStore
     let chatFiles: ChatFileStore
     let cards: any ConversationCardsPort
-    let plans: any PlanPort
+    let steps: any StepPort
     let skills: SkillStore
     let memory: MemoryStore
     let anchorsFailed: @MainActor () -> Void
@@ -382,7 +382,7 @@ struct ToolShelf {
     private func workbench() -> [any ToolPort] {
         [
             ReadFileTool(files: files), WriteFileTool(files: files), EditFileTool(files: files), ListFilesTool(files: files),
-            GrepFilesTool(files: files), CreatePlanTool(plans: plans), UpdatePlanTool(plans: plans), LoadSkillTool(skills: skills),
+            GrepFilesTool(files: files), CreateStepsTool(store: steps), UpdateStepsTool(store: steps), LoadSkillTool(skills: skills),
             RememberFactTool(memory: memory), ForgetFactTool(memory: memory),
         ]
     }
@@ -393,7 +393,7 @@ struct ToolShelf {
             CreateTodoTool(todos: todos, alarm: alarm), CompleteTodoTool(todos: todos, alarm: alarm),
             DeleteTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
             JournalTool(journal: journal), ListProjectsTool(projects: projects),
-            EstimateTool(estimation: estimation(connector("airtable"))),
+            EstimateTool(estimates: estimateEngine(connector("airtable"))),
             ProposeProjectChangeTool(projects: projects, text: text),
             SaveToProjectFolderTool(projects: projects, folders: folders, files: chatFiles),
             FillFormTool(files: chatFiles, projects: projects, folders: folders, text: text),
@@ -401,7 +401,7 @@ struct ToolShelf {
         ] + (stock.map { stock in
             [SearchStockTool(stock: stock), LowStockTool(stock: stock), StockItemTool(stock: stock), StockLinksTool(stock: stock),
              StockCompareTool(stock: stock), StockReorderTool(stock: stock, files: stockFiles), StockProjectsTool(stock: stock),
-             StockPlanTool(stock: stock, files: stockFiles), ProposeProjectTool(stock: stock, files: stockFiles),
+             StockNeedsTool(stock: stock, files: stockFiles), ProposeProjectTool(stock: stock, files: stockFiles),
              ShowStockTool(stock: stock), ChangeStockTool(stock: stock), VerifyCompatibilityTool(stock: stock),
              ProposeCartItemTool(projects: projects, stock: stock)]
         } ?? []) + (packs.map { [PackHandoutTool(packs: $0)] } ?? [])
@@ -473,7 +473,7 @@ struct ToolShelf {
         return [SearchCatalogTool(catalog: articles), ListStockTool(stock: stock)]
     }
 
-    private func estimation(_ airtable: Connector?) -> EstimationEngine {
+    private func estimateEngine(_ airtable: Connector?) -> EstimateEngine {
         let client = airtableClient(airtable)
         let learned = LearnedAnchorStore(store: learning)
         let pdf = PdfAnchorStore(store: learning)
@@ -485,11 +485,11 @@ struct ToolShelf {
             }
             primary = anchors
         }
-        return learning.estimationEngine(
+        return learning.estimateEngine(
             anchors: CompositeAnchorStore(primary: primary, learned: learned, pdfLearned: pdf),
             articlePrices: client.map { ArticleStore(fetch: $0) },
             auditStore: audit,
-            parameterPort: client.map { EstimationParameterStore(fetch: $0) },
+            parameterPort: client.map { EstimateParameterStore(fetch: $0) },
             workshopFactors: workshop,
             actorUserID: personID)
     }

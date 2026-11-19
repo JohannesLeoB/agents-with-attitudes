@@ -9,7 +9,7 @@ public struct PackHandoutTool: ToolPort {
 
     public var name: String { "create_pack_handout" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var parameters: [ToolParameter] { [ToolParameter("pack"), ToolParameter("vehicle")] }

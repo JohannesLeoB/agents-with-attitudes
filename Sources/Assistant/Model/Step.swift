@@ -1,6 +1,6 @@
 import Foundation
 
-public struct PlanStep: Codable, Sendable, Equatable {
+public struct Step: Codable, Sendable, Equatable {
     public enum State: String, Codable, Sendable, CaseIterable {
         case pending
         case active
@@ -15,7 +15,7 @@ public struct PlanStep: Codable, Sendable, Equatable {
         self.state = state
     }
 
-    static func render(_ steps: [PlanStep]) -> String {
+    static func render(_ steps: [Step]) -> String {
         steps.enumerated().map { index, step in
             let mark = switch step.state {
             case .pending: "[ ]"

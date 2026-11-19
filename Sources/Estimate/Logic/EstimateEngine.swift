@@ -2,7 +2,7 @@ import Core
 import Foundation
 import Storage
 
-public actor EstimationEngine: EstimationPort {
+public actor EstimateEngine: EstimatePort {
     static let carcassConfidence = 0.65
     static let noProjectID = "no-project"
     static let assumedCarcassCount = 7
@@ -17,7 +17,7 @@ public actor EstimationEngine: EstimationPort {
     private let actorUserID: String
     private let maxEvidence: Int
     private let parser = EstimateRequestParser()
-    private let evidenceEngine = EvidenceEngine()
+    private let priceEvidence = PriceEvidenceEngine()
 
     private var parametersCache: CarcassParameters?
     private var projectIDBySession: [String: String] = [:]
@@ -50,7 +50,7 @@ public actor EstimationEngine: EstimationPort {
             return try await estimateKitchen(request, projectID: projectID, override: override)
         }
         let activeAnchors = try anchors.activeAnchors()
-        let result = evidenceEngine.estimate(request, anchors: activeAnchors, factors: try learningStore.activeFactors())
+        let result = priceEvidence.estimate(request, anchors: activeAnchors, factors: try learningStore.activeFactors())
         let session = try learningStore.saveSession(from: result)
         if let projectID { projectIDBySession[session.id] = projectID }
         return Self.map(result, estimateID: session.id, projectID: projectID ?? Self.noProjectID, maxEvidence: maxEvidence)
@@ -80,7 +80,7 @@ public actor EstimationEngine: EstimationPort {
 
         if spec.carcassCount < 1 {
             spec.carcassCount = Self.assumedCarcassCount
-            sizeHint = Notice("calc.hint.sizeMissing")
+            sizeHint = Notice("estimate.hint.sizeMissing")
         }
         let carcass = engine.estimate(spec)
 
@@ -125,7 +125,7 @@ public actor EstimationEngine: EstimationPort {
 
         guard let auditStore else { return }
         let projectID = projectIDBySession[estimateID] ?? estimateID
-        let summary = Notice("calc.audit.adjusted", [String(Int(abs(percentDelta).rounded())), Self.directionKey(percentDelta), ground])
+        let summary = Notice("estimate.audit.adjusted", [String(Int(abs(percentDelta).rounded())), Self.directionKey(percentDelta), ground])
         try await auditStore.append(AuditEntry(
             actorUserID: actorUserID, projectID: projectID, action: .estimateAdjusted, summary: summary.json))
     }
@@ -133,13 +133,13 @@ public actor EstimationEngine: EstimationPort {
     func learningSnapshot() async throws -> LearningSnapshot {
         let summary = try learningStore.summary()
         let factors = summary.activeFactors.map { factor in
-            EstimationFactor(id: factor.id, reason: factor.reason, target: factor.target,
+            EstimateFactor(id: factor.id, reason: factor.reason, target: factor.target,
                              percent: factor.weightedPercentDelta, sampleCount: factor.sampleCount, status: factor.status)
         }
         let candidates = summary.candidates
             .filter { $0.status == .candidate || $0.status == .strongCandidate }
             .map { candidate in
-                EstimationFactor(id: candidate.id, reason: candidate.reason, target: candidate.target,
+                EstimateFactor(id: candidate.id, reason: candidate.reason, target: candidate.target,
                                  percent: candidate.weightedPercentDelta, sampleCount: candidate.sampleCount, status: candidate.status)
             }
         return LearningSnapshot(sessions: summary.sessions, adjustments: summary.adjustments, outliers: summary.outliers,
@@ -150,7 +150,7 @@ public actor EstimationEngine: EstimationPort {
         let factor = try learningStore.promoteCalibration(candidateID: candidateID)
 
         guard let auditStore else { return }
-        let summary = Notice("calc.audit.promoted", [
+        let summary = Notice("estimate.audit.promoted", [
             factor.reason.localizationKey, factor.target.localizationKey,
             String(Int(abs(factor.weightedPercentDelta).rounded())), Self.directionKey(factor.weightedPercentDelta),
             String(factor.sampleCount),
@@ -169,7 +169,7 @@ public actor EstimationEngine: EstimationPort {
 
         guard let auditStore else { return }
         let projectID = projectIDBySession[estimateID] ?? estimateID
-        let summary = Notice("calc.audit.carcassCorrected", [
+        let summary = Notice("estimate.audit.carcassCorrected", [
             target.localizationKey, target.detail, String(Int(abs(adjustment.percentDelta).rounded())),
             Self.directionKey(adjustment.percentDelta), note.isEmpty ? reason.localizationKey : note,
         ])
@@ -178,8 +178,8 @@ public actor EstimationEngine: EstimationPort {
     }
 
     static func directionKey(_ percentDelta: Double) -> String {
-        if abs(percentDelta).rounded() == 0 { return "calc.direction.unchanged" }
-        return percentDelta > 0 ? "calc.direction.higher" : "calc.direction.cheaper"
+        if abs(percentDelta).rounded() == 0 { return "estimate.direction.unchanged" }
+        return percentDelta > 0 ? "estimate.direction.higher" : "estimate.direction.cheaper"
     }
 
     static func map(_ result: EstimateResult, estimateID: String, projectID: String, maxEvidence: Int) -> CostEstimate {
@@ -215,12 +215,12 @@ public actor EstimationEngine: EstimationPort {
         hints.append(contentsOf: estimate.assumptions)
         hints.append(contentsOf: estimate.excludes.map(\.hint))
         if openFields.isEmpty == false {
-            hints.append(Notice("calc.hint.openFields", openFields))
+            hints.append(Notice("estimate.hint.openFields", openFields))
         }
 
         var lines: [EstimateBreakdownLine] = [
-            EstimateBreakdownLine(label: Notice("calc.line.furniture"), amountNet: estimate.furnitureWithoutInstallation.double, kind: .estimated),
-            EstimateBreakdownLine(label: Notice("calc.line.installation"), amountNet: estimate.installationShare.double, kind: .estimated),
+            EstimateBreakdownLine(label: Notice("estimate.line.furniture"), amountNet: estimate.furnitureWithoutInstallation.double, kind: .estimated),
+            EstimateBreakdownLine(label: Notice("estimate.line.installation"), amountNet: estimate.installationShare.double, kind: .estimated),
         ]
         lines.append(contentsOf: estimate.excludes.map { EstimateBreakdownLine(label: $0.label, amountNet: nil, kind: .open) })
 
@@ -235,7 +235,7 @@ public actor EstimationEngine: EstimationPort {
             costFloor: 0,
             costFloorRatio: 0,
             topEvidence: [],
-            modelLabel: Notice("calc.model.carcass"),
+            modelLabel: Notice("estimate.model.carcass"),
             hints: hints,
             lines: lines,
             excludes: estimate.excludes.map(\.detail))
@@ -293,11 +293,11 @@ struct BottomUpCostEngine: Sendable {
         let material = carcassMaterial + frontMaterial
 
         let assumptions = [
-            Notice("calc.bottomUp.carcassEquivalent", [String(CostModel.carcassWidthM)]),
-            Notice("calc.bottomUp.labor", [Notice.amount(CostModel.laborPerCarcass)]),
-            Notice("calc.bottomUp.carcassMaterial", [String(CostModel.carcassSurfaceM2), Notice.amount(CostModel.decorBoardPerM2)]),
-            Notice("calc.bottomUp.front", [front.materialKey, Notice.amount(front.price), Notice.fixed(frontArea, digits: 1)]),
-            Notice("calc.bottomUp.floor"),
+            Notice("estimate.bottomUp.carcassEquivalent", [String(CostModel.carcassWidthM)]),
+            Notice("estimate.bottomUp.labor", [Notice.amount(CostModel.laborPerCarcass)]),
+            Notice("estimate.bottomUp.carcassMaterial", [String(CostModel.carcassSurfaceM2), Notice.amount(CostModel.decorBoardPerM2)]),
+            Notice("estimate.bottomUp.front", [front.materialKey, Notice.amount(front.price), Notice.fixed(frontArea, digits: 1)]),
+            Notice("estimate.bottomUp.floor"),
         ]
         return BottomUpEstimate(laborNet: labor, materialNet: material, total: labor + material,
                                 carcassEquivalents: carcasses, frontAreaM2: frontArea,

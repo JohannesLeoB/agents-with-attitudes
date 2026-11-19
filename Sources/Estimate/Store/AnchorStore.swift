@@ -198,7 +198,7 @@ public struct PdfAnchorStore: PriceAnchorPort {
                 candidateID: position.id,
                 sourceFile: position.sourceFile,
                 page: position.pageNumber,
-                supplier: "calc.pdf.supplier",
+                supplier: "estimate.pdf.supplier",
                 project: "",
                 component: position.title,
                 trade: "pdf_extraction",

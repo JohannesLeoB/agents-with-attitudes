@@ -115,7 +115,7 @@ public final class LearningStore: LearningLedgerPort {
                 multiplier: candidate.multiplier,
                 adjustmentIDs: candidate.adjustmentIDs,
                 status: .promoted,
-                note: Notice("calc.note.promoted", [factor.id])
+                note: Notice("estimate.note.promoted", [factor.id])
             )
             try StoredCandidate(promoted).insert(db)
             try Self.audit(db, entityID: factor.id, table: "active_calibration_factors", action: "promoted", detail: candidate.id)
@@ -187,7 +187,7 @@ public final class LearningStore: LearningLedgerPort {
             multiplier: Decimal(1 + weighted / 100),
             adjustmentIDs: similar.map(\.id),
             status: status,
-            note: Notice("calc.note.candidate", [String(similar.count)])
+            note: Notice("estimate.note.candidate", [String(similar.count)])
         )
         try StoredCandidate(candidate).insert(db)
         try audit(db, entityID: candidate.id, table: "calibration_factor_candidates", action: status.rawValue, detail: String(similar.count))
@@ -205,7 +205,7 @@ public final class LearningStore: LearningLedgerPort {
             weightedPercentDelta: weighted, currentValue: currentValue,
             proposedValue: currentValue * (1 + weighted / 100),
             adjustmentIDs: similar.map(\.id), status: status,
-            note: Notice("calc.note.carcassCandidate", [String(similar.count), target.key]))
+            note: Notice("estimate.note.carcassCandidate", [String(similar.count), target.key]))
         try StoredCarcassCandidate(candidate).insert(db)
         try audit(db, entityID: candidate.id, table: "carcass_calibration_candidates", action: status.rawValue, detail: String(similar.count))
     }
@@ -441,7 +441,7 @@ extension LearningStore {
 }
 
 extension LearningStore {
-    public func estimationEngine(
+    public func estimateEngine(
         anchors: any PriceAnchorPort,
         articlePrices: (any ArticlePricePort)? = nil,
         devicePrices: (any ArticlePricePort)? = nil,
@@ -450,8 +450,8 @@ extension LearningStore {
         workshopFactors: WorkshopFactors = WorkshopFactors(),
         actorUserID: String = "local-user",
         maxEvidence: Int = 5
-    ) -> EstimationEngine {
-        EstimationEngine(
+    ) -> EstimateEngine {
+        EstimateEngine(
             anchors: anchors, learningStore: self, articlePrices: articlePrices, devicePrices: devicePrices,
             auditStore: auditStore, parameterPort: parameterPort, workshopFactors: workshopFactors,
             actorUserID: actorUserID, maxEvidence: maxEvidence)

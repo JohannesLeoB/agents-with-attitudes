@@ -10,10 +10,10 @@ public struct Conversation: Codable, Sendable, Equatable, Identifiable {
     public var area: String
     public var mentions: [Mention]
     var messages: [Message]
-    public var plan: [PlanStep]
+    public var steps: [Step]
 
     init(id: UUID = UUID(), title: String, created: Date = Date(), pinned: Bool = false, area: String,
-         mentions: [Mention] = [], messages: [Message] = [], plan: [PlanStep] = []) {
+         mentions: [Mention] = [], messages: [Message] = [], steps: [Step] = []) {
         self.id = id
         self.title = title
         self.created = created
@@ -22,11 +22,12 @@ public struct Conversation: Codable, Sendable, Equatable, Identifiable {
         self.area = area
         self.mentions = mentions
         self.messages = messages
-        self.plan = plan
+        self.steps = steps
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, title, created, updated, pinned, area, mentions, messages, plan
+        case id, title, created, updated, pinned, area, mentions, messages
+        case steps = "plan"
     }
 
     private enum EarlierKeys: String, CodingKey {
@@ -62,7 +63,7 @@ public struct Conversation: Codable, Sendable, Equatable, Identifiable {
             mentions = (try earlier.decodeIfPresent(Audience.self, forKey: .audience)?.mention).map { [$0] } ?? []
         }
         messages = try container.decode([Message].self, forKey: .messages)
-        plan = try container.decodeIfPresent([PlanStep].self, forKey: .plan) ?? []
+        steps = try container.decodeIfPresent([Step].self, forKey: .steps) ?? []
     }
 
     static let titleLength = 60

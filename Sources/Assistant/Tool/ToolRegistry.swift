@@ -19,6 +19,12 @@ public struct ToolRegistry: Sendable {
         self.waiting = waiting
     }
 
+    static let renamedTools = ["create_plan": "create_steps", "update_plan": "update_steps", "read_stock_plan": "read_stock_needs"]
+
+    static func currentName(_ stored: String) -> String {
+        renamedTools[stored] ?? stored
+    }
+
     var categories: Set<PrivacyCategory> { Set(tools.map(\.privacy)) }
 
     var manifest: ToolManifest { ToolManifest(tools: tools) }

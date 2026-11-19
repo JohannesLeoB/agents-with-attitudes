@@ -1,5 +1,5 @@
 {
- "_rule": "Keys of the Assistant module. Placeholders {1}.. are 1-based arguments. Arguments are literal data; keys that start with 'calc.' are resolved by the presenter.",
+ "_rule": "Keys of the Assistant module. Placeholders {1}.. are 1-based arguments. Arguments are literal data; keys that start with 'estimate.' are resolved by the presenter.",
  "keys": {
   "assistant.activity.categoryOff": {
    "de": "{1} ist für den Assistenten aus",
@@ -89,11 +89,11 @@
    "de": "In Dateien gesucht",
    "en": "Searched files"
   },
-  "assistant.activity.create_plan": {
+  "assistant.activity.create_steps": {
    "de": "Schritte angelegt",
    "en": "Steps created"
   },
-  "assistant.activity.update_plan": {
+  "assistant.activity.update_steps": {
    "de": "Schritt abgehakt",
    "en": "Step ticked off"
   },
@@ -205,27 +205,27 @@
    "de": "Nur Dateien, deren Name passt, etwa '*.md'",
    "en": "Only files whose name matches, e.g. '*.md'"
   },
-  "assistant.tool.create_plan.description": {
+  "assistant.tool.create_steps.description": {
    "de": "Legt für dieses Gespräch sichtbare Schritte an, eine Zeile je Schritt. Ersetzt bestehende Schritte. Der Nutzer sieht sie rechts unter Belege als „Schritte“.",
    "en": "Creates visible steps for this conversation, one line per step. Replaces existing steps. The user sees them on the right under Belege as “Schritte”."
   },
-  "assistant.tool.create_plan.param.steps": {
+  "assistant.tool.create_steps.param.steps": {
    "de": "Schritte, einer je Zeile",
    "en": "Steps, one per line"
   },
-  "assistant.tool.create_plan.prompt": {
-   "de": "- Plan (create_plan, update_plan): Bei Aufgaben mit mehreren Schritten legst du zuerst mit create_plan einen kurzen Plan an. Setz den Schritt, an dem du arbeitest, mit update_plan auf active und hak ihn mit done ab, sobald er erledigt ist. Arbeite weiter, bis alle Schritte erledigt sind oder du den Nutzer brauchst.",
-   "en": "- Plan (create_plan, update_plan): For tasks with several steps, first create a short plan with create_plan. Set the step you are working on to active with update_plan and tick it off with done as soon as it is finished. Keep working until all steps are done or you need the user."
+  "assistant.tool.create_steps.prompt": {
+   "de": "- Schritte (create_steps, update_steps): Bei Aufgaben mit mehreren Schritten legst du zuerst mit create_steps kurze Schritte an. Setz den Schritt, an dem du arbeitest, mit update_steps auf active und hak ihn mit done ab, sobald er erledigt ist. Arbeite weiter, bis alle Schritte erledigt sind oder du den Nutzer brauchst.",
+   "en": "- Steps (create_steps, update_steps): For tasks with several steps, first create short steps with create_steps. Set the step you are working on to active with update_steps and tick it off with done as soon as it is finished. Keep working until all steps are done or you need the user."
   },
-  "assistant.tool.update_plan.description": {
-   "de": "Setzt den Stand eines Schritts im Plan dieses Gesprächs: pending, active oder done.",
-   "en": "Sets the state of a step in this conversation's plan: pending, active or done."
+  "assistant.tool.update_steps.description": {
+   "de": "Setzt den Stand eines Schritts in diesem Gespräch: pending, active oder done.",
+   "en": "Sets the state of a step in this conversation: pending, active or done."
   },
-  "assistant.tool.update_plan.param.step": {
+  "assistant.tool.update_steps.param.step": {
    "de": "Nummer des Schritts, ab 1",
    "en": "Number of the step, from 1"
   },
-  "assistant.tool.update_plan.param.status": {
+  "assistant.tool.update_steps.param.status": {
    "de": "pending | active | done",
    "en": "pending | active | done"
   },
@@ -333,31 +333,31 @@
    "de": "{2} Treffer für „{1}“:",
    "en": "{2} hits for \"{1}\":"
   },
-  "assistant.plan.noConversation": {
-   "de": "Ein Plan braucht ein Gespräch.",
-   "en": "A plan needs a conversation."
+  "assistant.steps.noConversation": {
+   "de": "Schritte brauchen ein Gespräch.",
+   "en": "Steps need a conversation."
   },
-  "assistant.plan.empty": {
-   "de": "Der Plan hat keine Schritte.",
-   "en": "The plan has no steps."
+  "assistant.steps.empty": {
+   "de": "Es sind keine Schritte angegeben.",
+   "en": "No steps were given."
   },
-  "assistant.plan.unsaved": {
-   "de": "Plan nicht gespeichert.",
-   "en": "Plan not saved."
+  "assistant.steps.unsaved": {
+   "de": "Schritte nicht gespeichert.",
+   "en": "Steps not saved."
   },
-  "assistant.plan.created": {
-   "de": "Plan mit {1} Schritten angelegt:",
-   "en": "Created plan with {1} steps:"
+  "assistant.steps.created": {
+   "de": "{1} Schritte angelegt:",
+   "en": "Created {1} steps:"
   },
-  "assistant.plan.badStatus": {
+  "assistant.steps.badStatus": {
    "de": "Unbekannter Stand „{1}“. Erlaubt: pending, active, done.",
    "en": "Unknown status \"{1}\". Allowed: pending, active, done."
   },
-  "assistant.plan.noStep": {
-   "de": "Schritt „{1}“ gibt es nicht; der Plan hat {2} Schritte.",
-   "en": "Step \"{1}\" does not exist; the plan has {2} steps."
+  "assistant.steps.noStep": {
+   "de": "Schritt „{1}“ gibt es nicht; es gibt {2} Schritte.",
+   "en": "Step \"{1}\" does not exist; there are {2} steps."
   },
-  "assistant.plan.updated": {
+  "assistant.steps.updated": {
    "de": "Schritt {1} ist jetzt {2}:",
    "en": "Step {1} is now {2}:"
   },
@@ -1381,19 +1381,19 @@
    "de": "{1}: {2}, {3} Zeilen, {4} mit Mangel",
    "en": "{1}: {2}, {3} lines, {4} short"
   },
-  "assistant.stock.plan.noProject": {
+  "assistant.stock.needs.noProject": {
    "de": "Kein Projektname angegeben.",
    "en": "No project name given."
   },
-  "assistant.stock.plan.notFound": {
+  "assistant.stock.needs.notFound": {
    "de": "Kein Projekt zu „{1}“ gefunden.",
    "en": "No project found for “{1}”."
   },
-  "assistant.stock.plan.ambiguous": {
+  "assistant.stock.needs.ambiguous": {
    "de": "Mehrere Projekte passen zu „{1}“: {2}",
    "en": "Several projects match “{1}”: {2}"
   },
-  "assistant.stock.plan.head": {
+  "assistant.stock.needs.head": {
    "de": "Projekt {1} ({2}): {3} Zeilen, {4} mit Mangel.",
    "en": "Project {1} ({2}): {3} lines, {4} short."
   },
@@ -1433,15 +1433,15 @@
    "de": "- list_stock_projects: Projekte im Werkstatt-Bestand.",
    "en": "- list_stock_projects: projects in the workshop stock."
   },
-  "assistant.tool.read_stock_plan.description": {
+  "assistant.tool.read_stock_needs.description": {
    "de": "Zeigt ein Projekt mit Bedarf je Teil, Zustand (Bedarf, reserviert, verbraucht), Baugruppe und fehlenden Mengen. Legt die Liste als Datei zum Speichern vor.",
    "en": "Shows a project with need per part, state (need, reserved, consumed), assembly and missing quantities. Offers the list as a file to save."
   },
-  "assistant.tool.read_stock_plan.prompt": {
-   "de": "- read_stock_plan: Bedarf und Mangel eines Projekts.",
-   "en": "- read_stock_plan: need and shortage of a project."
+  "assistant.tool.read_stock_needs.prompt": {
+   "de": "- read_stock_needs: Bedarf und Mangel eines Projekts.",
+   "en": "- read_stock_needs: need and shortage of a project."
   },
-  "assistant.tool.read_stock_plan.param.project": {
+  "assistant.tool.read_stock_needs.param.project": {
    "de": "Name oder Nummer des Projekts",
    "en": "Name or number of the project"
   },

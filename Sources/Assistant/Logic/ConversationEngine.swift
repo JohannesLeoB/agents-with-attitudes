@@ -150,7 +150,7 @@ public final class ConversationEngine {
                 profile: context.profile, brief: context.brief, focusedProjectID: context.focusedProjectID,
                 conversationSummary: prepared.summary, signals: context.signals, projects: context.projects, now: now,
                 tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
-                knowledge: privacy.shares(.catalogCalculation) ? context.knowledge : nil,
+                knowledge: privacy.shares(.catalogEstimate) ? context.knowledge : nil,
                 skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil, toolSearch: current,
                 waiting: registry.waiting, mentions: context.mentions, areas: context.areas),
             text: text)
@@ -250,12 +250,12 @@ public final class ConversationEngine {
                     proofs.append(rendered)
                     sources.append(ProvenanceEngine.Source(label: label, text: rendered))
                 }
-                let evidence = ProvenanceEngine.Evidence(proofs)
+                let proof = ProvenanceEngine.ProofText(proofs)
                 var summary = rendered
                 var withheld: [Int] = []
                 for (index, card) in result.cards.enumerated() {
                     guard let subject = Self.subject(of: card) else { continue }
-                    let verdict = ProvenanceEngine.check(subject, evidence: evidence)
+                    let verdict = ProvenanceEngine.check(subject, proof: proof)
                     guard verdict.isGrounded == false else { continue }
                     summary += ProvenanceEngine.modelHint(verdict, text: text)
                     activities.append(.toolActivity(label: ProvenanceEngine.warnLabel(verdict, text: text), isError: true))

@@ -1,7 +1,7 @@
 import Core
 import Foundation
 
-struct EvidenceEngine: Sendable {
+struct PriceEvidenceEngine: Sendable {
     private let resolver = ComponentResolveEngine()
     private let components = ComponentEstimateEngine()
 
@@ -16,7 +16,7 @@ struct EvidenceEngine: Sendable {
         for requirement in requirements {
             let candidates = components.selectCandidates(for: requirement, anchors: anchors)
             if candidates.count < requirement.minEvidenceCount {
-                dataGaps.append(Notice("calc.gap.evidenceShort", [String(candidates.count), String(requirement.minEvidenceCount), requirement.component.type.localizationKey]))
+                dataGaps.append(Notice("estimate.gap.evidenceShort", [String(candidates.count), String(requirement.minEvidenceCount), requirement.component.type.localizationKey]))
             }
             guard !candidates.isEmpty else { missingComponents += 1; continue }
 
@@ -56,7 +56,7 @@ struct EvidenceEngine: Sendable {
         )
         let implausible = requirements.filter { $0.component.scopeNotes.contains(.sizeImplausible) }
         for requirement in implausible {
-            dataGaps.append(Notice("calc.gap.sizeImplausible", [requirement.component.type.localizationKey]))
+            dataGaps.append(Notice("estimate.gap.sizeImplausible", [requirement.component.type.localizationKey]))
         }
 
         let evidenceConfidence = allEvidence.isEmpty ? 0.2 : allEvidence.map(\.confidence).reduce(0, +) / Double(allEvidence.count)
@@ -67,17 +67,17 @@ struct EvidenceEngine: Sendable {
 
         if missingComponents > 0 {
             confidence = max(0.1, confidence * pow(0.6, Double(missingComponents)))
-            dataGaps.append(Notice("calc.gap.missingComponents", [String(missingComponents)]))
+            dataGaps.append(Notice("estimate.gap.missingComponents", [String(missingComponents)]))
         }
         let baseLaborValue = expected * Decimal(string: "0.42")!
         let excluded = [
-            Notice("calc.excluded.atomic"),
-            Notice("calc.excluded.carryover"),
-            Notice("calc.excluded.netTotal"),
-            Notice("calc.excluded.vat"),
-            Notice("calc.excluded.alternative"),
+            Notice("estimate.excluded.atomic"),
+            Notice("estimate.excluded.carryover"),
+            Notice("estimate.excluded.netTotal"),
+            Notice("estimate.excluded.vat"),
+            Notice("estimate.excluded.alternative"),
         ]
-        let scopeNotes = request.scope.notes.isEmpty ? [Notice("calc.scope.default")] : request.scope.notes
+        let scopeNotes = request.scope.notes.isEmpty ? [Notice("estimate.scope.default")] : request.scope.notes
         let calibration = applyActiveFactors(baseTotal: baseTotal, lines: lines, factors: factors)
         let laborValue = calibration.total.expected * Decimal(string: "0.42")!
 
@@ -86,7 +86,7 @@ struct EvidenceEngine: Sendable {
             let floorEUR = bottomUp.total.double
             let ratio = calibration.total.expected.double / floorEUR
             if ratio < 0.95 {
-                dataGaps.append(Notice("calc.gap.belowFloor", [String(Int(floorEUR.rounded()))]))
+                dataGaps.append(Notice("estimate.gap.belowFloor", [String(Int(floorEUR.rounded()))]))
             }
         }
 
@@ -213,7 +213,7 @@ public struct SeedAnchors: PriceAnchorPort {
             candidateID: id,
             sourceFile: "RULE_BASED_SEED",
             page: 0,
-            supplier: "calc.seed.supplier",
+            supplier: "estimate.seed.supplier",
             project: "Baseline",
             component: component,
             trade: "Seed-Regel",

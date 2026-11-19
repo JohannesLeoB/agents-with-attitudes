@@ -14,7 +14,7 @@ struct EstimateRequestParser: Sendable {
         } else if let width = parseBaseUnitWidth(lower) {
             components.append(EstimateComponent(type: .baseCabinetRun, quantity: 1, unit: "piece", widthM: width, drawerCount: drawerCount, materials: materials, componentClass: .baseUnit))
         } else if lower.contains("zeile") || lower.contains("rückzeile") || lower.contains("rueckzeile") || lower.contains("unterschränke") || lower.contains("unterschraenke") {
-            components.append(EstimateComponent(type: .baseCabinetRun, quantity: 4.0, unit: "lfm", drawerCount: drawerCount, materials: materials, scopeNotes: [.sizeEstimated, Notice("calc.note.runMissing")], componentClass: .kitchenRun))
+            components.append(EstimateComponent(type: .baseCabinetRun, quantity: 4.0, unit: "lfm", drawerCount: drawerCount, materials: materials, scopeNotes: [.sizeEstimated, Notice("estimate.note.runMissing")], componentClass: .kitchenRun))
         }
 
         if lower.contains("gesamtküche") || lower.contains("gesamtkuche") || lower.contains("gesamtkueche") || lower.contains("einbauküche") || lower.contains("einbaukueche") {
@@ -51,7 +51,7 @@ struct EstimateRequestParser: Sendable {
                 heightM: dimensions?.height,
                 depthM: dimensions?.depth,
                 materials: materials,
-                scopeNotes: estimated ? [.sizeEstimated, Notice("calc.note.tallWidthMissing")] : [],
+                scopeNotes: estimated ? [.sizeEstimated, Notice("estimate.note.tallWidthMissing")] : [],
                 componentClass: .tallCabinetBlock))
         }
 
@@ -76,7 +76,7 @@ struct EstimateRequestParser: Sendable {
 
         if components.isEmpty {
             components.append(EstimateComponent(type: .other, quantity: 1, unit: "scope", materials: materials))
-            scope.notes.append(Notice("calc.scope.unmapped"))
+            scope.notes.append(Notice("estimate.scope.unmapped"))
         }
 
         components = components.map(normalizeImplausibleSize)
@@ -98,7 +98,7 @@ struct EstimateRequestParser: Sendable {
         if component.componentClass == .baseUnit { capped.widthM = cap } else { capped.quantity = cap }
         capped.scopeNotes = component.scopeNotes + [
             .sizeImplausible,
-            Notice("calc.note.sizeImplausible", [Notice.measure(measured), component.unit, Notice.measure(cap)]),
+            Notice("estimate.note.sizeImplausible", [Notice.measure(measured), component.unit, Notice.measure(cap)]),
         ]
         return capped
     }
@@ -110,11 +110,11 @@ struct EstimateRequestParser: Sendable {
         scope.excludesAppliances = lower.contains("ohne geräte") || lower.contains("ohne geraete") || lower.contains("geräte bauseits") || lower.contains("geraete bauseits") || lower.contains("ohne elektro") || lower.contains("ohne anschlüsse") || lower.contains("ohne anschluesse") || lower.contains("/geräte") || lower.contains("/geraete")
         scope.excludesWorktop = lower.contains("ohne arbeitsplatte") || lower.contains("ohne ap") || lower.contains("ohne ap/")
         scope.excludesStone = lower.contains("ohne stein") || lower.contains("ohne dekton")
-        if scope.excludesAppliances { scope.notes.append(Notice("calc.scope.appliancesExcluded")) }
-        if scope.excludesWorktop { scope.notes.append(Notice("calc.scope.worktopExcluded")) }
-        if scope.excludesStone { scope.notes.append(Notice("calc.scope.stoneExcluded")) }
-        if scope.includesDelivery { scope.notes.append(Notice("calc.scope.deliveryIncluded")) }
-        if scope.includesInstallation { scope.notes.append(Notice("calc.scope.installationIncluded")) }
+        if scope.excludesAppliances { scope.notes.append(Notice("estimate.scope.appliancesExcluded")) }
+        if scope.excludesWorktop { scope.notes.append(Notice("estimate.scope.worktopExcluded")) }
+        if scope.excludesStone { scope.notes.append(Notice("estimate.scope.stoneExcluded")) }
+        if scope.includesDelivery { scope.notes.append(Notice("estimate.scope.deliveryIncluded")) }
+        if scope.includesInstallation { scope.notes.append(Notice("estimate.scope.installationIncluded")) }
         return scope
     }
 

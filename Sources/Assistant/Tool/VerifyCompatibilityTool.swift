@@ -11,7 +11,7 @@ public struct VerifyCompatibilityTool: ToolPort {
 
     public var name: String { "verify_compatibility" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .catalogCalculation }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
     public var runningKey: String { "assistant.running.verify_compatibility" }

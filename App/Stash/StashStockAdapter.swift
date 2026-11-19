@@ -111,14 +111,14 @@ extension StashStockAdapter {
         }
     }
 
-    func plan(project: String) async -> StockPlan {
+    func needs(project: String) async -> StockNeeds {
         await MainActor.run {
             switch host.plan(project: project) {
             case .notFound: return .notFound
             case .ambiguous(let titles): return .ambiguous(titles)
             case .found(let title, let status, let entries, let file):
                 return .found(title: title, status: status, entries: entries.map {
-                    StockPlanEntry(position: $0.position, name: $0.name, unit: $0.unit, assembly: $0.assembly, state: $0.state,
+                    StockNeedsEntry(position: $0.position, name: $0.name, unit: $0.unit, assembly: $0.assembly, state: $0.state,
                                    needed: $0.needed, free: $0.free, shortage: $0.shortage)
                 }, file: file)
             }

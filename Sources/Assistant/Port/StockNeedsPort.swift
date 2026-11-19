@@ -43,7 +43,7 @@ public struct StockProject: Sendable, Equatable {
     }
 }
 
-public struct StockPlanEntry: Sendable, Equatable {
+public struct StockNeedsEntry: Sendable, Equatable {
     public let position: Int
     public let name: String
     public let unit: String
@@ -65,15 +65,15 @@ public struct StockPlanEntry: Sendable, Equatable {
     }
 }
 
-public enum StockPlan: Sendable, Equatable {
+public enum StockNeeds: Sendable, Equatable {
     case notFound
     case ambiguous([String])
-    case found(title: String, status: String, entries: [StockPlanEntry], file: String)
+    case found(title: String, status: String, entries: [StockNeedsEntry], file: String)
 }
 
-public protocol StockPlanPort: Sendable {
+public protocol StockNeedsPort: Sendable {
     func reorder(limit: Int) async -> [StockReorder]
     func reorderFile() async -> String
     func projects() async -> [StockProject]
-    func plan(project: String) async -> StockPlan
+    func needs(project: String) async -> StockNeeds
 }

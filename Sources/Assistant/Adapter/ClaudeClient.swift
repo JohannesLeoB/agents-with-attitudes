@@ -207,7 +207,7 @@ public struct ClaudeClient: ConversationPort {
                 blocks.append(.text(ProseEngine.uncited(text)))
             case .toolUse(let id, let name, let inputJSON):
                 let input = (try? JSONDecoder().decode(JSONValue.self, from: inputJSON)) ?? .object([:])
-                blocks.append(.toolUse(id: id, name: name, input: input))
+                blocks.append(.toolUse(id: id, name: ToolRegistry.currentName(name), input: input))
             case .toolResult(let toolUseID, let summary, let isError):
                 blocks.append(.toolResult(toolUseID: toolUseID, content: summary, isError: isError))
             case .image(let ref), .document(let ref):

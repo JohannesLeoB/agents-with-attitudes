@@ -7,7 +7,7 @@ public struct Evidence: Equatable, Sendable, Identifiable {
         case files
         case estimate
         case mail
-        case plan
+        case steps
     }
 
     public let kind: Kind
@@ -21,7 +21,7 @@ public struct Evidence: Equatable, Sendable, Identifiable {
     public var handouts: [Handout] = []
     public var ranges: [EstimateRange] = []
     public var lines = 0
-    public var steps: [PlanStep] = []
+    public var steps: [Step] = []
 
     public var id: String { kind.rawValue }
 

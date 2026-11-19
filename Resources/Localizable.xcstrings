@@ -422,6 +422,22 @@
         }
       }
     },
+    "assistant.activity.create_steps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte angelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps created"
+          }
+        }
+      }
+    },
     "assistant.activity.draws_change" : {
       "localizations" : {
         "de" : {
@@ -1383,6 +1399,22 @@
       }
     },
     "assistant.activity.update_plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt abgehakt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step ticked off"
+          }
+        }
+      }
+    },
+    "assistant.activity.update_steps" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3542,22 +3574,6 @@
         }
       }
     },
-    "assistant.evidence.plan" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steps"
-          }
-        }
-      }
-    },
     "assistant.evidence.proposals" : {
       "localizations" : {
         "de" : {
@@ -3618,6 +3634,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Read"
+          }
+        }
+      }
+    },
+    "assistant.evidence.steps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
           }
         }
       }
@@ -5334,22 +5366,6 @@
         }
       }
     },
-    "assistant.plan.badStatus" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unbekannter Stand „{1}“. Erlaubt: pending, active, done."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown status \"{1}\". Allowed: pending, active, done."
-          }
-        }
-      }
-    },
     "assistant.plan.comparing" : {
       "localizations" : {
         "de" : {
@@ -5362,22 +5378,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan comparison is on; chosen view: {1}."
-          }
-        }
-      }
-    },
-    "assistant.plan.created" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan mit {1} Schritten angelegt:"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Created plan with {1} steps:"
           }
         }
       }
@@ -5542,22 +5542,6 @@
         }
       }
     },
-    "assistant.plan.empty" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Plan hat keine Schritte."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The plan has no steps."
-          }
-        }
-      }
-    },
     "assistant.plan.fronts" : {
       "localizations" : {
         "de" : {
@@ -5622,38 +5606,6 @@
         }
       }
     },
-    "assistant.plan.noConversation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Plan braucht ein Gespräch."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A plan needs a conversation."
-          }
-        }
-      }
-    },
-    "assistant.plan.noStep" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritt „{1}“ gibt es nicht; der Plan hat {2} Schritte."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Step \"{1}\" does not exist; the plan has {2} steps."
-          }
-        }
-      }
-    },
     "assistant.plan.sheet" : {
       "localizations" : {
         "de" : {
@@ -5666,38 +5618,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Variant {1}, stage {2} (possible: {3}). Sheet template {4}, format {5}, {6}, scale {7}."
-          }
-        }
-      }
-    },
-    "assistant.plan.unsaved" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan nicht gespeichert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan not saved."
-          }
-        }
-      }
-    },
-    "assistant.plan.updated" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritt {1} ist jetzt {2}:"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Step {1} is now {2}:"
           }
         }
       }
@@ -7182,6 +7102,118 @@
         }
       }
     },
+    "assistant.steps.badStatus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannter Stand „{1}“. Erlaubt: pending, active, done."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown status \"{1}\". Allowed: pending, active, done."
+          }
+        }
+      }
+    },
+    "assistant.steps.created" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Schritte angelegt:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created {1} steps:"
+          }
+        }
+      }
+    },
+    "assistant.steps.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es sind keine Schritte angegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No steps were given."
+          }
+        }
+      }
+    },
+    "assistant.steps.noConversation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte brauchen ein Gespräch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps need a conversation."
+          }
+        }
+      }
+    },
+    "assistant.steps.noStep" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt „{1}“ gibt es nicht; es gibt {2} Schritte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step \"{1}\" does not exist; there are {2} steps."
+          }
+        }
+      }
+    },
+    "assistant.steps.unsaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte nicht gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps not saved."
+          }
+        }
+      }
+    },
+    "assistant.steps.updated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt {1} ist jetzt {2}:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step {1} is now {2}:"
+          }
+        }
+      }
+    },
     "assistant.stock.change.badAction" : {
       "localizations" : {
         "de" : {
@@ -7438,6 +7470,70 @@
         }
       }
     },
+    "assistant.stock.needs.ambiguous" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere Projekte passen zu „{1}“: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Several projects match “{1}”: {2}"
+          }
+        }
+      }
+    },
+    "assistant.stock.needs.head" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt {1} ({2}): {3} Zeilen, {4} mit Mangel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project {1} ({2}): {3} lines, {4} short."
+          }
+        }
+      }
+    },
+    "assistant.stock.needs.noProject" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Projektname angegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No project name given."
+          }
+        }
+      }
+    },
+    "assistant.stock.needs.notFound" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Projekt zu „{1}“ gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No project found for “{1}”."
+          }
+        }
+      }
+    },
     "assistant.stock.noMatch" : {
       "localizations" : {
         "de" : {
@@ -7626,70 +7722,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voltage: pos {1} {2}, pos {3} {4}; a value is missing, no comparison possible."
-          }
-        }
-      }
-    },
-    "assistant.stock.plan.ambiguous" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehrere Projekte passen zu „{1}“: {2}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Several projects match “{1}”: {2}"
-          }
-        }
-      }
-    },
-    "assistant.stock.plan.head" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekt {1} ({2}): {3} Zeilen, {4} mit Mangel."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project {1} ({2}): {3} lines, {4} short."
-          }
-        }
-      }
-    },
-    "assistant.stock.plan.noProject" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Projektname angegeben."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No project name given."
-          }
-        }
-      }
-    },
-    "assistant.stock.plan.notFound" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Projekt zu „{1}“ gefunden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No project found for “{1}”."
           }
         }
       }
@@ -9866,6 +9898,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- Plan (create_plan, update_plan): For tasks with several steps, first create a short plan with create_plan. Set the step you are working on to active with update_plan and tick it off with done as soon as it is finished. Keep working until all steps are done or you need the user."
+          }
+        }
+      }
+    },
+    "assistant.tool.create_steps.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legt für dieses Gespräch sichtbare Schritte an, eine Zeile je Schritt. Ersetzt bestehende Schritte. Der Nutzer sieht sie rechts unter Belege als „Schritte“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creates visible steps for this conversation, one line per step. Replaces existing steps. The user sees them on the right under Belege as “Schritte”."
+          }
+        }
+      }
+    },
+    "assistant.tool.create_steps.param.steps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte, einer je Zeile"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps, one per line"
+          }
+        }
+      }
+    },
+    "assistant.tool.create_steps.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Schritte (create_steps, update_steps): Bei Aufgaben mit mehreren Schritten legst du zuerst mit create_steps kurze Schritte an. Setz den Schritt, an dem du arbeitest, mit update_steps auf active und hak ihn mit done ab, sobald er erledigt ist. Arbeite weiter, bis alle Schritte erledigt sind oder du den Nutzer brauchst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- Steps (create_steps, update_steps): For tasks with several steps, first create short steps with create_steps. Set the step you are working on to active with update_steps and tick it off with done as soon as it is finished. Keep working until all steps are done or you need the user."
           }
         }
       }
@@ -14206,6 +14286,54 @@
         }
       }
     },
+    "assistant.tool.read_stock_needs.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt ein Projekt mit Bedarf je Teil, Zustand (Bedarf, reserviert, verbraucht), Baugruppe und fehlenden Mengen. Legt die Liste als Datei zum Speichern vor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows a project with need per part, state (need, reserved, consumed), assembly and missing quantities. Offers the list as a file to save."
+          }
+        }
+      }
+    },
+    "assistant.tool.read_stock_needs.param.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name oder Nummer des Projekts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name or number of the project"
+          }
+        }
+      }
+    },
+    "assistant.tool.read_stock_needs.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- read_stock_needs: Bedarf und Mangel eines Projekts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- read_stock_needs: need and shortage of a project."
+          }
+        }
+      }
+    },
     "assistant.tool.read_stock_plan.description" : {
       "localizations" : {
         "de" : {
@@ -15726,6 +15854,54 @@
         }
       }
     },
+    "assistant.tool.update_steps.description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setzt den Stand eines Schritts in diesem Gespräch: pending, active oder done."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets the state of a step in this conversation: pending, active or done."
+          }
+        }
+      }
+    },
+    "assistant.tool.update_steps.param.status" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pending | active | done"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pending | active | done"
+          }
+        }
+      }
+    },
+    "assistant.tool.update_steps.param.step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nummer des Schritts, ab 1"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of the step, from 1"
+          }
+        }
+      }
+    },
     "assistant.tool.verfolge_sendung.description" : {
       "localizations" : {
         "de" : {
@@ -16058,2118 +16234,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Same voltage: {1}"
-          }
-        }
-      }
-    },
-    "calc.audit.adjusted" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schätzung {1} % {2} angepasst ({3})"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimate adjusted {1} % {2} ({3})"
-          }
-        }
-      }
-    },
-    "calc.audit.carcassCorrected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korpus-Modell {1} {2} {3} % {4} korrigiert ({5})"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carcass model {1} {2} {3} % {4} corrected ({5})"
-          }
-        }
-      }
-    },
-    "calc.audit.promoted" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalibrierung übernommen: {1} · {2} · {3} % {4} (n={5})"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calibration adopted: {1} · {2} · {3} % {4} (n={5})"
-          }
-        }
-      }
-    },
-    "calc.bottomUp.carcassEquivalent" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korpus-Äquivalent = Laufmeter / {1} m (Referenz S600)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carcass equivalent = running metres / {1} m (reference S600)."
-          }
-        }
-      }
-    },
-    "calc.bottomUp.carcassMaterial" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korpus-Material {1} m²/Korpus × Dekorspan {2} €/m²."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carcass material {1} m²/carcass × decor chipboard {2} €/m²."
-          }
-        }
-      }
-    },
-    "calc.bottomUp.floor" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bodenpreis = Material + Lohn (ohne Arbeitsplatte, Geräte, Beschläge, Marge)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Floor price = material + labour (without worktop, appliances, fittings, margin)."
-          }
-        }
-      }
-    },
-    "calc.bottomUp.front" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frontmaterial: {1} {2} €/m² × {3} m² Frontfläche."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front material: {1} {2} €/m² × {3} m² front area."
-          }
-        }
-      }
-    },
-    "calc.bottomUp.labor" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lohn {1} € je Korpus (Stundensätze × hinterlegte Gewerkszeiten)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Labour {1} € per carcass (hourly rates × stored trade times)."
-          }
-        }
-      }
-    },
-    "calc.carcass.allIn" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ergebnis all-in = geliefert + montiert. Montage-Basis Hinweis: {1}."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Result all-in = delivered + installed. Installation base note: {1}."
-          }
-        }
-      }
-    },
-    "calc.carcass.calibration" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AFFIN kalibriert auf 20 reale eingehende Angebots-Positionen (Leave-one-out ~19 % Median-Fehler)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AFFINE calibrated on 20 real incoming offer items (leave-one-out ~19 % median error)."
-          }
-        }
-      }
-    },
-    "calc.carcass.drawers" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schubkästen: {1}× Legrabox à {2} € + {3}× Holz-massiv à {4} €."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drawers: {1}× Legrabox at {2} € + {3}× solid wood at {4} €."
-          }
-        }
-      }
-    },
-    "calc.carcass.fixedBase" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fixkosten-Sockel {1} € (Planung/Rüsten/Basis-Montage) — NICHT linear, trägt jede Küche voll."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fixed-cost base {1} € (planning/setup/basic installation) — NOT linear, every kitchen carries it in full."
-          }
-        }
-      }
-    },
-    "calc.carcass.installationShare" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Montageanteil {1} € ({2} Korpen × {3} h × {4} €/h + Anfahrt) → Küche OHNE Montage ≈ {5} €."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installation share {1} € ({2} carcasses × {3} h × {4} €/h + travel) → kitchen WITHOUT installation ≈ {5} €."
-          }
-        }
-      }
-    },
-    "calc.carcass.thinPrior" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front-Faktor {1} ist ein Prior (n=1 in den Daten) → bewusst breiteres Band."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front factor {1} is a prior (n=1 in the data) → deliberately wider band."
-          }
-        }
-      }
-    },
-    "calc.carcass.travel" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anfahrt {1} € ({2} km, jenseits {3} km Nahbereich × {4} €/km) — Prior."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Travel {1} € ({2} km, beyond {3} km local range × {4} €/km) — prior."
-          }
-        }
-      }
-    },
-    "calc.carcass.variable" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Variabel {1} €/Korpus × {2} Korpen × Front-Faktor {3} ({4})."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Variable {1} €/carcass × {2} carcasses × front factor {3} ({4})."
-          }
-        }
-      }
-    },
-    "calc.carcass.workshopFactor" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Werkstatt-Faktor ×{1} ({2}) auf den Möbelanteil — Faktor 1,0 als günstiger Pol."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workshop factor ×{1} ({2}) on the furniture share — factor 1.0 as the cheaper pole."
-          }
-        }
-      }
-    },
-    "calc.carcass.workshopUnknown" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Werkstatt unbekannt → kein Werkstatt-Faktor; Spanne deckt den Werkstatt-Spread (~1,0–1,3×) mit ab."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workshop unknown → no workshop factor; the range also covers the workshop spread (~1.0–1.3×)."
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.anfahrt_pro_km" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anfahrt €/km"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Travel €/km"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.fixkosten_sockel" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fixkosten-Sockel"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fixed-cost base"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.front_faktor_edelstahl" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front-Faktor Edelstahl"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front factor stainless steel"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.front_faktor_furnier" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front-Faktor Furnier"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front factor veneer"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.front_faktor_glas" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front-Faktor Glas"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front factor glass"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.front_faktor_lack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front-Faktor Lack"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front factor lacquer"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.front_faktor_linoleum" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front-Faktor Linoleum auf MDF/Träger"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front factor linoleum on MDF/substrate"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.front_faktor_massivholz" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front-Faktor Massivholz"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front factor solid wood"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.front_faktor_melamin" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front-Faktor Dekorspan/Melamin"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front factor decor chipboard/melamine"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.front_faktor_unbekannt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front-Faktor unbekannt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front factor unknown"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.montage_stundensatz_default" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Montage-Stundensatz"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installation hourly rate"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.schub_holz_eur" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schub Holz-massiv"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solid wood drawer"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.schub_legrabox_eur" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schub Legrabox"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Legrabox drawer"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.variabel_pro_korpus" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "€/Korpus (Baseline)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "€/carcass (baseline)"
-          }
-        }
-      }
-    },
-    "calc.carcassTarget.werkstatt_faktor" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Werkstatt-Faktor"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workshop factor"
-          }
-        }
-      }
-    },
-    "calc.componentType.aggregate_kitchen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesamtküche"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Whole kitchen"
-          }
-        }
-      }
-    },
-    "calc.componentType.appliance_scope" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geräte-Scope"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appliance scope"
-          }
-        }
-      }
-    },
-    "calc.componentType.base_cabinet_run" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Küchenzeile/Unterschränke"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kitchen run/base cabinets"
-          }
-        }
-      }
-    },
-    "calc.componentType.delivery" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieferung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delivery"
-          }
-        }
-      }
-    },
-    "calc.componentType.drawer_addon" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schubkästen/Beschläge"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drawers/fittings"
-          }
-        }
-      }
-    },
-    "calc.componentType.installation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Montage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installation"
-          }
-        }
-      }
-    },
-    "calc.componentType.island" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Insel/Block"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Island/block"
-          }
-        }
-      }
-    },
-    "calc.componentType.other" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonstiges"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other"
-          }
-        }
-      }
-    },
-    "calc.componentType.project_logistics" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projektlogistik"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project logistics"
-          }
-        }
-      }
-    },
-    "calc.componentType.stone_countertop" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arbeitsplatte/Stein"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Worktop/stone"
-          }
-        }
-      }
-    },
-    "calc.componentType.tall_cabinet_block" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hochschrankblock"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tall cabinet block"
-          }
-        }
-      }
-    },
-    "calc.componentType.wall_cabinets" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hängeschränke"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wall cabinets"
-          }
-        }
-      }
-    },
-    "calc.componentType.worktop_scope" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arbeitsplatten-Scope"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Worktop scope"
-          }
-        }
-      }
-    },
-    "calc.direction.cheaper" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "günstiger"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "cheaper"
-          }
-        }
-      }
-    },
-    "calc.direction.higher" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "höher"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "higher"
-          }
-        }
-      }
-    },
-    "calc.direction.unchanged" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "unverändert"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "unchanged"
-          }
-        }
-      }
-    },
-    "calc.exclude.appliances" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geräte (Artikel-DB-Lookup, kein Schätzproblem)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appliances (item database lookup, not an estimation problem)"
-          }
-        }
-      }
-    },
-    "calc.exclude.appliances.label" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geräte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appliances"
-          }
-        }
-      }
-    },
-    "calc.exclude.margin" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marge (getrennte, projektvariable Ebene)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Margin (separate, project-variable level)"
-          }
-        }
-      }
-    },
-    "calc.exclude.margin.label" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marge"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Margin"
-          }
-        }
-      }
-    },
-    "calc.exclude.worktop" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arbeitsplatte (separate Achse: Steinmetz/Stadler-Edelstahl/Tischler, je m²×Material)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Worktop (separate axis: stonemason/Stadler stainless steel/joiner, per m² × material)"
-          }
-        }
-      }
-    },
-    "calc.exclude.worktop.label" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arbeitsplatte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Worktop"
-          }
-        }
-      }
-    },
-    "calc.excluded.alternative" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alternative/Mehrpreis nicht im Hauptschätzer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alternative/extra price not in the main estimator"
-          }
-        }
-      }
-    },
-    "calc.excluded.atomic" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atomare Anfragen verwenden keine Pantry/Gesamtküche/Einbauschrank/Hochschrankblock/Insel-Aggregate."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atomic requests do not use pantry/whole kitchen/built-in cupboard/tall cabinet block/island aggregates."
-          }
-        }
-      }
-    },
-    "calc.excluded.carryover" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Übertrag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carry-over"
-          }
-        }
-      }
-    },
-    "calc.excluded.netTotal" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nettobetrag/Gesamtbetrag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Net amount/total amount"
-          }
-        }
-      }
-    },
-    "calc.excluded.vat" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MwSt/Bruttobetrag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VAT/gross amount"
-          }
-        }
-      }
-    },
-    "calc.field.carcassCount" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korpusanzahl"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carcass count"
-          }
-        }
-      }
-    },
-    "calc.field.frontExecution" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausführung der Fronten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front finish"
-          }
-        }
-      }
-    },
-    "calc.field.workshop" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Werkstatt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workshop"
-          }
-        }
-      }
-    },
-    "calc.front.edelstahl" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edelstahl"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stainless steel"
-          }
-        }
-      }
-    },
-    "calc.front.furnier" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Furnier"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veneer"
-          }
-        }
-      }
-    },
-    "calc.front.glas" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glas"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass"
-          }
-        }
-      }
-    },
-    "calc.front.lack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lack"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lacquer"
-          }
-        }
-      }
-    },
-    "calc.front.linoleum" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Linoleum auf MDF/Träger"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Linoleum on MDF/substrate"
-          }
-        }
-      }
-    },
-    "calc.front.massivholz" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Massivholz"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solid wood"
-          }
-        }
-      }
-    },
-    "calc.front.melamin" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dekorspan/Melamin"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decor chipboard/melamine"
-          }
-        }
-      }
-    },
-    "calc.front.unbekannt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "unbekannt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "unknown"
-          }
-        }
-      }
-    },
-    "calc.frontMaterial.decor" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dekor"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decor"
-          }
-        }
-      }
-    },
-    "calc.frontMaterial.lacquer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertiglackiert/PM"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pre-lacquered/PM"
-          }
-        }
-      }
-    },
-    "calc.frontMaterial.linoleum" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Linoleum auf MDF"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Linoleum on MDF"
-          }
-        }
-      }
-    },
-    "calc.frontMaterial.mdf" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MDF"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MDF"
-          }
-        }
-      }
-    },
-    "calc.frontMaterial.veneer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Furnierspan"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veneered chipboard"
-          }
-        }
-      }
-    },
-    "calc.gap.belowFloor" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schätzung liegt unter dem Material+Lohn-Bodenpreis ({1} €) — möglicherweise zu niedrig; Umfang prüfen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimate is below the material+labour floor price ({1} €) — possibly too low; check the scope."
-          }
-        }
-      }
-    },
-    "calc.gap.evidenceShort" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur {1} von {2} benötigten Preisankern für {3}."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only {1} of {2} required price anchors for {3}."
-          }
-        }
-      }
-    },
-    "calc.gap.missingComponents" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Komponente(n) ohne Beleg — Gesamtschätzung unvollständig (wahrscheinlich zu niedrig)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} component(s) without evidence — overall estimate incomplete (probably too low)."
-          }
-        }
-      }
-    },
-    "calc.gap.sizeImplausible" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unrealistische Größe bei {1} — Schätzung gekappt, bitte prüfen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unrealistic size for {1} — estimate capped, please check."
-          }
-        }
-      }
-    },
-    "calc.hint.excluded.appliances" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht enthalten: Geräte (Artikel-DB-Lookup, kein Schätzproblem)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not included: appliances (item database lookup, not an estimation problem)"
-          }
-        }
-      }
-    },
-    "calc.hint.excluded.margin" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht enthalten: Marge (getrennte, projektvariable Ebene)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not included: margin (separate, project-variable level)"
-          }
-        }
-      }
-    },
-    "calc.hint.excluded.worktop" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht enthalten: Arbeitsplatte (separate Achse: Steinmetz/Stadler-Edelstahl/Tischler, je m²×Material)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not included: worktop (separate axis: stonemason/Stadler stainless steel/joiner, per m² × material)"
-          }
-        }
-      }
-    },
-    "calc.hint.openFields" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ohne Angabe geschätzt: {*} — eine Rückfrage dazu verengt die Spanne spürbar."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated without input: {*} — a follow-up question on this narrows the range noticeably."
-          }
-        }
-      }
-    },
-    "calc.hint.sizeMissing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⚠️ Größe fehlt — als typische mittlere Küche (~7 Korpen) angenommen. Bitte Laufmeter oder Korpuszahl nennen für eine belastbare Schätzung."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⚠️ Size missing — assumed a typical medium kitchen (~7 carcasses). Please give running metres or carcass count for a reliable estimate."
-          }
-        }
-      }
-    },
-    "calc.line.furniture" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Möbel ohne Montage (Tischler-EK)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Furniture without installation (joiner cost)"
-          }
-        }
-      }
-    },
-    "calc.line.installation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Montage und Anfahrt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installation and travel"
-          }
-        }
-      }
-    },
-    "calc.model.carcass" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korpus-BOM-Modell"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carcass BOM model"
-          }
-        }
-      }
-    },
-    "calc.note.candidate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} ähnliche Adjustments, gewichtet nach Verlässlichkeit des Grundes."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} similar adjustments, weighted by reliability of the reason."
-          }
-        }
-      }
-    },
-    "calc.note.carcassCandidate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Korrekturen für {2}, gewichtet nach Grund-Verlässlichkeit."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} corrections for {2}, weighted by reason reliability."
-          }
-        }
-      }
-    },
-    "calc.note.drawerFromText" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus Freitext als separate Schubkasten-/Beschlagsposition erkannt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recognised from free text as a separate drawer/fitting item."
-          }
-        }
-      }
-    },
-    "calc.note.logisticsSeparate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieferung/Montage als separate Position; prüfen, ob enthalten oder bauseits."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delivery/installation as a separate item; check whether included or by others."
-          }
-        }
-      }
-    },
-    "calc.note.promoted" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum aktiven Faktor {1} übernommen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adopted as the active factor {1}."
-          }
-        }
-      }
-    },
-    "calc.note.runMissing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laufmeter fehlt; als ~4 lfm geschätzt — bitte präzisieren."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Running metres missing; estimated as ~4 m — please specify."
-          }
-        }
-      }
-    },
-    "calc.note.sizeImplausible" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unrealistische Größe ({1} {2}); auf {3} gekappt — bitte prüfen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unrealistic size ({1} {2}); capped at {3} — please check."
-          }
-        }
-      }
-    },
-    "calc.note.tallWidthMissing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hochschrank-Breite unbekannt; konservativ als 1 lfm angesetzt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tall cabinet width unknown; conservatively assumed as 1 m."
-          }
-        }
-      }
-    },
-    "calc.pdf.supplier" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokal extrahiert"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extracted locally"
-          }
-        }
-      }
-    },
-    "calc.rationale" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eligible: {1}. Ausgeschlossen: {2}. Evidence: {3}."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eligible: {1}. Excluded: {2}. Evidence: {3}."
-          }
-        }
-      }
-    },
-    "calc.reason.correction_error" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korrekturfehler"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Correction error"
-          }
-        }
-      }
-    },
-    "calc.reason.execution_complexity" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausführungskomplexität"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Execution complexity"
-          }
-        }
-      }
-    },
-    "calc.reason.final_invoice_received" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlussrechnung erhalten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Final invoice received"
-          }
-        }
-      }
-    },
-    "calc.reason.gut_feeling" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bauchgefühl"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gut feeling"
-          }
-        }
-      }
-    },
-    "calc.reason.logistics" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logistik"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logistics"
-          }
-        }
-      }
-    },
-    "calc.reason.market_price" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marktpreis"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Market price"
-          }
-        }
-      }
-    },
-    "calc.reason.material_underestimated" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Material unterschätzt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Material underestimated"
-          }
-        }
-      }
-    },
-    "calc.reason.real_offer_received" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Echtes Angebot erhalten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Real offer received"
-          }
-        }
-      }
-    },
-    "calc.reason.supplier_level" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieferantenniveau"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supplier level"
-          }
-        }
-      }
-    },
-    "calc.risk.noSums" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine produktive Nutzung von Summen, MwSt.-Zeilen, Überträgen oder verbotenen Komponentenklassen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No productive use of totals, VAT lines, carry-overs or forbidden component classes."
-          }
-        }
-      }
-    },
-    "calc.scope.appliancesExcluded" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geräte ausgeschlossen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appliances excluded."
-          }
-        }
-      }
-    },
-    "calc.scope.default" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geräte, Arbeitsplatte, Lieferung und Montage werden getrennt bewertet oder ausdrücklich ausgeschlossen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appliances, worktop, delivery and installation are assessed separately or expressly excluded."
-          }
-        }
-      }
-    },
-    "calc.scope.deliveryIncluded" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieferung enthalten oder angefragt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delivery included or requested."
-          }
-        }
-      }
-    },
-    "calc.scope.installationIncluded" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Montage enthalten oder angefragt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installation included or requested."
-          }
-        }
-      }
-    },
-    "calc.scope.stoneExcluded" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stein/Dekton ausgeschlossen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stone/Dekton excluded."
-          }
-        }
-      }
-    },
-    "calc.scope.unmapped" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freitext konnte keinem Standardbauteil sicher zugeordnet werden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free text could not be assigned to a standard component with confidence."
-          }
-        }
-      }
-    },
-    "calc.scope.worktopExcluded" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arbeitsplatte ausgeschlossen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Worktop excluded."
-          }
-        }
-      }
-    },
-    "calc.seed.supplier" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigene Regel (Seed-Anker)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Own rule (seed anchor)"
-          }
-        }
-      }
-    },
-    "calc.stage.bench" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bankraum"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bench room"
-          }
-        }
-      }
-    },
-    "calc.stage.cnc" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CNC/BHX"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CNC/BHX"
-          }
-        }
-      }
-    },
-    "calc.stage.cutting" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zuschnitt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cutting"
-          }
-        }
-      }
-    },
-    "calc.stage.edging" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kante"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edging"
-          }
-        }
-      }
-    },
-    "calc.stage.installation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anliefern/Montage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delivery/installation"
-          }
-        }
-      }
-    },
-    "calc.stage.loading" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading"
-          }
-        }
-      }
-    },
-    "calc.stage.preparation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AV/Aufmaß"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Work prep/measuring"
-          }
-        }
-      }
-    },
-    "calc.stage.stock" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lager"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stock"
-          }
-        }
-      }
-    },
-    "calc.target.drawers" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schubkästen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drawers"
-          }
-        }
-      }
-    },
-    "calc.target.fronts" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fronten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fronts"
-          }
-        }
-      }
-    },
-    "calc.target.island" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Insel"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Island"
-          }
-        }
-      }
-    },
-    "calc.target.kitchen_run" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Küchenzeile"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kitchen run"
-          }
-        }
-      }
-    },
-    "calc.target.logistics" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logistik"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logistics"
-          }
-        }
-      }
-    },
-    "calc.target.tall_cabinet_block" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hochschrankblock"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tall cabinet block"
-          }
-        }
-      }
-    },
-    "calc.target.whole_estimate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesamtschätzung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Whole estimate"
-          }
-        }
-      }
-    },
-    "calc.target.worktop" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arbeitsplatte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Worktop"
           }
         }
       }
@@ -23324,6 +21388,2118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The design values are missing from the build."
+          }
+        }
+      }
+    },
+    "estimate.audit.adjusted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzung {1} % {2} angepasst ({3})"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate adjusted {1} % {2} ({3})"
+          }
+        }
+      }
+    },
+    "estimate.audit.carcassCorrected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpus-Modell {1} {2} {3} % {4} korrigiert ({5})"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carcass model {1} {2} {3} % {4} corrected ({5})"
+          }
+        }
+      }
+    },
+    "estimate.audit.promoted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibrierung übernommen: {1} · {2} · {3} % {4} (n={5})"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibration adopted: {1} · {2} · {3} % {4} (n={5})"
+          }
+        }
+      }
+    },
+    "estimate.bottomUp.carcassEquivalent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpus-Äquivalent = Laufmeter / {1} m (Referenz S600)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carcass equivalent = running metres / {1} m (reference S600)."
+          }
+        }
+      }
+    },
+    "estimate.bottomUp.carcassMaterial" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpus-Material {1} m²/Korpus × Dekorspan {2} €/m²."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carcass material {1} m²/carcass × decor chipboard {2} €/m²."
+          }
+        }
+      }
+    },
+    "estimate.bottomUp.floor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bodenpreis = Material + Lohn (ohne Arbeitsplatte, Geräte, Beschläge, Marge)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Floor price = material + labour (without worktop, appliances, fittings, margin)."
+          }
+        }
+      }
+    },
+    "estimate.bottomUp.front" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frontmaterial: {1} {2} €/m² × {3} m² Frontfläche."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front material: {1} {2} €/m² × {3} m² front area."
+          }
+        }
+      }
+    },
+    "estimate.bottomUp.labor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lohn {1} € je Korpus (Stundensätze × hinterlegte Gewerkszeiten)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labour {1} € per carcass (hourly rates × stored trade times)."
+          }
+        }
+      }
+    },
+    "estimate.carcass.allIn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ergebnis all-in = geliefert + montiert. Montage-Basis Hinweis: {1}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Result all-in = delivered + installed. Installation base note: {1}."
+          }
+        }
+      }
+    },
+    "estimate.carcass.calibration" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AFFIN kalibriert auf 20 reale eingehende Angebots-Positionen (Leave-one-out ~19 % Median-Fehler)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AFFINE calibrated on 20 real incoming offer items (leave-one-out ~19 % median error)."
+          }
+        }
+      }
+    },
+    "estimate.carcass.drawers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schubkästen: {1}× Legrabox à {2} € + {3}× Holz-massiv à {4} €."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawers: {1}× Legrabox at {2} € + {3}× solid wood at {4} €."
+          }
+        }
+      }
+    },
+    "estimate.carcass.fixedBase" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixkosten-Sockel {1} € (Planung/Rüsten/Basis-Montage) — NICHT linear, trägt jede Küche voll."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed-cost base {1} € (planning/setup/basic installation) — NOT linear, every kitchen carries it in full."
+          }
+        }
+      }
+    },
+    "estimate.carcass.installationShare" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montageanteil {1} € ({2} Korpen × {3} h × {4} €/h + Anfahrt) → Küche OHNE Montage ≈ {5} €."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation share {1} € ({2} carcasses × {3} h × {4} €/h + travel) → kitchen WITHOUT installation ≈ {5} €."
+          }
+        }
+      }
+    },
+    "estimate.carcass.thinPrior" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front-Faktor {1} ist ein Prior (n=1 in den Daten) → bewusst breiteres Band."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front factor {1} is a prior (n=1 in the data) → deliberately wider band."
+          }
+        }
+      }
+    },
+    "estimate.carcass.travel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfahrt {1} € ({2} km, jenseits {3} km Nahbereich × {4} €/km) — Prior."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel {1} € ({2} km, beyond {3} km local range × {4} €/km) — prior."
+          }
+        }
+      }
+    },
+    "estimate.carcass.variable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variabel {1} €/Korpus × {2} Korpen × Front-Faktor {3} ({4})."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variable {1} €/carcass × {2} carcasses × front factor {3} ({4})."
+          }
+        }
+      }
+    },
+    "estimate.carcass.workshopFactor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkstatt-Faktor ×{1} ({2}) auf den Möbelanteil — Faktor 1,0 als günstiger Pol."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workshop factor ×{1} ({2}) on the furniture share — factor 1.0 as the cheaper pole."
+          }
+        }
+      }
+    },
+    "estimate.carcass.workshopUnknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkstatt unbekannt → kein Werkstatt-Faktor; Spanne deckt den Werkstatt-Spread (~1,0–1,3×) mit ab."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workshop unknown → no workshop factor; the range also covers the workshop spread (~1.0–1.3×)."
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.anfahrt_pro_km" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfahrt €/km"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel €/km"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.fixkosten_sockel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixkosten-Sockel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed-cost base"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.front_faktor_edelstahl" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front-Faktor Edelstahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front factor stainless steel"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.front_faktor_furnier" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front-Faktor Furnier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front factor veneer"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.front_faktor_glas" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front-Faktor Glas"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front factor glass"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.front_faktor_lack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front-Faktor Lack"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front factor lacquer"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.front_faktor_linoleum" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front-Faktor Linoleum auf MDF/Träger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front factor linoleum on MDF/substrate"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.front_faktor_massivholz" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front-Faktor Massivholz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front factor solid wood"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.front_faktor_melamin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front-Faktor Dekorspan/Melamin"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front factor decor chipboard/melamine"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.front_faktor_unbekannt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front-Faktor unbekannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front factor unknown"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.montage_stundensatz_default" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montage-Stundensatz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation hourly rate"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.schub_holz_eur" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schub Holz-massiv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solid wood drawer"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.schub_legrabox_eur" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schub Legrabox"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legrabox drawer"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.variabel_pro_korpus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "€/Korpus (Baseline)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "€/carcass (baseline)"
+          }
+        }
+      }
+    },
+    "estimate.carcassTarget.werkstatt_faktor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkstatt-Faktor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workshop factor"
+          }
+        }
+      }
+    },
+    "estimate.componentType.aggregate_kitchen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamtküche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whole kitchen"
+          }
+        }
+      }
+    },
+    "estimate.componentType.appliance_scope" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte-Scope"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliance scope"
+          }
+        }
+      }
+    },
+    "estimate.componentType.base_cabinet_run" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küchenzeile/Unterschränke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kitchen run/base cabinets"
+          }
+        }
+      }
+    },
+    "estimate.componentType.delivery" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieferung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivery"
+          }
+        }
+      }
+    },
+    "estimate.componentType.drawer_addon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schubkästen/Beschläge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawers/fittings"
+          }
+        }
+      }
+    },
+    "estimate.componentType.installation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation"
+          }
+        }
+      }
+    },
+    "estimate.componentType.island" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insel/Block"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Island/block"
+          }
+        }
+      }
+    },
+    "estimate.componentType.other" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonstiges"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        }
+      }
+    },
+    "estimate.componentType.project_logistics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektlogistik"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project logistics"
+          }
+        }
+      }
+    },
+    "estimate.componentType.stone_countertop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitsplatte/Stein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktop/stone"
+          }
+        }
+      }
+    },
+    "estimate.componentType.tall_cabinet_block" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochschrankblock"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tall cabinet block"
+          }
+        }
+      }
+    },
+    "estimate.componentType.wall_cabinets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hängeschränke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wall cabinets"
+          }
+        }
+      }
+    },
+    "estimate.componentType.worktop_scope" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitsplatten-Scope"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktop scope"
+          }
+        }
+      }
+    },
+    "estimate.direction.cheaper" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "günstiger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cheaper"
+          }
+        }
+      }
+    },
+    "estimate.direction.higher" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "höher"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "higher"
+          }
+        }
+      }
+    },
+    "estimate.direction.unchanged" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unverändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unchanged"
+          }
+        }
+      }
+    },
+    "estimate.exclude.appliances" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte (Artikel-DB-Lookup, kein Schätzproblem)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliances (item database lookup, not an estimation problem)"
+          }
+        }
+      }
+    },
+    "estimate.exclude.appliances.label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliances"
+          }
+        }
+      }
+    },
+    "estimate.exclude.margin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marge (getrennte, projektvariable Ebene)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Margin (separate, project-variable level)"
+          }
+        }
+      }
+    },
+    "estimate.exclude.margin.label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Margin"
+          }
+        }
+      }
+    },
+    "estimate.exclude.worktop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitsplatte (separate Achse: Steinmetz/Stadler-Edelstahl/Tischler, je m²×Material)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktop (separate axis: stonemason/Stadler stainless steel/joiner, per m² × material)"
+          }
+        }
+      }
+    },
+    "estimate.exclude.worktop.label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitsplatte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktop"
+          }
+        }
+      }
+    },
+    "estimate.excluded.alternative" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternative/Mehrpreis nicht im Hauptschätzer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternative/extra price not in the main estimator"
+          }
+        }
+      }
+    },
+    "estimate.excluded.atomic" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atomare Anfragen verwenden keine Pantry/Gesamtküche/Einbauschrank/Hochschrankblock/Insel-Aggregate."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atomic requests do not use pantry/whole kitchen/built-in cupboard/tall cabinet block/island aggregates."
+          }
+        }
+      }
+    },
+    "estimate.excluded.carryover" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übertrag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carry-over"
+          }
+        }
+      }
+    },
+    "estimate.excluded.netTotal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettobetrag/Gesamtbetrag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net amount/total amount"
+          }
+        }
+      }
+    },
+    "estimate.excluded.vat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MwSt/Bruttobetrag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VAT/gross amount"
+          }
+        }
+      }
+    },
+    "estimate.field.carcassCount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpusanzahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carcass count"
+          }
+        }
+      }
+    },
+    "estimate.field.frontExecution" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausführung der Fronten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front finish"
+          }
+        }
+      }
+    },
+    "estimate.field.workshop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkstatt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workshop"
+          }
+        }
+      }
+    },
+    "estimate.front.edelstahl" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edelstahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stainless steel"
+          }
+        }
+      }
+    },
+    "estimate.front.furnier" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Furnier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veneer"
+          }
+        }
+      }
+    },
+    "estimate.front.glas" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glas"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass"
+          }
+        }
+      }
+    },
+    "estimate.front.lack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lack"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lacquer"
+          }
+        }
+      }
+    },
+    "estimate.front.linoleum" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linoleum auf MDF/Träger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linoleum on MDF/substrate"
+          }
+        }
+      }
+    },
+    "estimate.front.massivholz" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Massivholz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solid wood"
+          }
+        }
+      }
+    },
+    "estimate.front.melamin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dekorspan/Melamin"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decor chipboard/melamine"
+          }
+        }
+      }
+    },
+    "estimate.front.unbekannt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unbekannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unknown"
+          }
+        }
+      }
+    },
+    "estimate.frontMaterial.decor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dekor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decor"
+          }
+        }
+      }
+    },
+    "estimate.frontMaterial.lacquer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertiglackiert/PM"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pre-lacquered/PM"
+          }
+        }
+      }
+    },
+    "estimate.frontMaterial.linoleum" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linoleum auf MDF"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linoleum on MDF"
+          }
+        }
+      }
+    },
+    "estimate.frontMaterial.mdf" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDF"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDF"
+          }
+        }
+      }
+    },
+    "estimate.frontMaterial.veneer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Furnierspan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veneered chipboard"
+          }
+        }
+      }
+    },
+    "estimate.gap.belowFloor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzung liegt unter dem Material+Lohn-Bodenpreis ({1} €) — möglicherweise zu niedrig; Umfang prüfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate is below the material+labour floor price ({1} €) — possibly too low; check the scope."
+          }
+        }
+      }
+    },
+    "estimate.gap.evidenceShort" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur {1} von {2} benötigten Preisankern für {3}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only {1} of {2} required price anchors for {3}."
+          }
+        }
+      }
+    },
+    "estimate.gap.missingComponents" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Komponente(n) ohne Beleg — Gesamtschätzung unvollständig (wahrscheinlich zu niedrig)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} component(s) without evidence — overall estimate incomplete (probably too low)."
+          }
+        }
+      }
+    },
+    "estimate.gap.sizeImplausible" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unrealistische Größe bei {1} — Schätzung gekappt, bitte prüfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unrealistic size for {1} — estimate capped, please check."
+          }
+        }
+      }
+    },
+    "estimate.hint.excluded.appliances" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht enthalten: Geräte (Artikel-DB-Lookup, kein Schätzproblem)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not included: appliances (item database lookup, not an estimation problem)"
+          }
+        }
+      }
+    },
+    "estimate.hint.excluded.margin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht enthalten: Marge (getrennte, projektvariable Ebene)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not included: margin (separate, project-variable level)"
+          }
+        }
+      }
+    },
+    "estimate.hint.excluded.worktop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht enthalten: Arbeitsplatte (separate Achse: Steinmetz/Stadler-Edelstahl/Tischler, je m²×Material)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not included: worktop (separate axis: stonemason/Stadler stainless steel/joiner, per m² × material)"
+          }
+        }
+      }
+    },
+    "estimate.hint.openFields" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Angabe geschätzt: {*} — eine Rückfrage dazu verengt die Spanne spürbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated without input: {*} — a follow-up question on this narrows the range noticeably."
+          }
+        }
+      }
+    },
+    "estimate.hint.sizeMissing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Größe fehlt — als typische mittlere Küche (~7 Korpen) angenommen. Bitte Laufmeter oder Korpuszahl nennen für eine belastbare Schätzung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠️ Size missing — assumed a typical medium kitchen (~7 carcasses). Please give running metres or carcass count for a reliable estimate."
+          }
+        }
+      }
+    },
+    "estimate.line.furniture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möbel ohne Montage (Tischler-EK)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Furniture without installation (joiner cost)"
+          }
+        }
+      }
+    },
+    "estimate.line.installation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montage und Anfahrt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation and travel"
+          }
+        }
+      }
+    },
+    "estimate.model.carcass" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpus-BOM-Modell"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carcass BOM model"
+          }
+        }
+      }
+    },
+    "estimate.note.candidate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} ähnliche Adjustments, gewichtet nach Verlässlichkeit des Grundes."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} similar adjustments, weighted by reliability of the reason."
+          }
+        }
+      }
+    },
+    "estimate.note.carcassCandidate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Korrekturen für {2}, gewichtet nach Grund-Verlässlichkeit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} corrections for {2}, weighted by reason reliability."
+          }
+        }
+      }
+    },
+    "estimate.note.drawerFromText" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Freitext als separate Schubkasten-/Beschlagsposition erkannt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognised from free text as a separate drawer/fitting item."
+          }
+        }
+      }
+    },
+    "estimate.note.logisticsSeparate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieferung/Montage als separate Position; prüfen, ob enthalten oder bauseits."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivery/installation as a separate item; check whether included or by others."
+          }
+        }
+      }
+    },
+    "estimate.note.promoted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum aktiven Faktor {1} übernommen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adopted as the active factor {1}."
+          }
+        }
+      }
+    },
+    "estimate.note.runMissing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufmeter fehlt; als ~4 lfm geschätzt — bitte präzisieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running metres missing; estimated as ~4 m — please specify."
+          }
+        }
+      }
+    },
+    "estimate.note.sizeImplausible" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unrealistische Größe ({1} {2}); auf {3} gekappt — bitte prüfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unrealistic size ({1} {2}); capped at {3} — please check."
+          }
+        }
+      }
+    },
+    "estimate.note.tallWidthMissing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochschrank-Breite unbekannt; konservativ als 1 lfm angesetzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tall cabinet width unknown; conservatively assumed as 1 m."
+          }
+        }
+      }
+    },
+    "estimate.pdf.supplier" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokal extrahiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extracted locally"
+          }
+        }
+      }
+    },
+    "estimate.rationale" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eligible: {1}. Ausgeschlossen: {2}. Evidence: {3}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eligible: {1}. Excluded: {2}. Evidence: {3}."
+          }
+        }
+      }
+    },
+    "estimate.reason.correction_error" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrekturfehler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction error"
+          }
+        }
+      }
+    },
+    "estimate.reason.execution_complexity" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausführungskomplexität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Execution complexity"
+          }
+        }
+      }
+    },
+    "estimate.reason.final_invoice_received" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlussrechnung erhalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Final invoice received"
+          }
+        }
+      }
+    },
+    "estimate.reason.gut_feeling" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bauchgefühl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut feeling"
+          }
+        }
+      }
+    },
+    "estimate.reason.logistics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logistik"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logistics"
+          }
+        }
+      }
+    },
+    "estimate.reason.market_price" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marktpreis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Market price"
+          }
+        }
+      }
+    },
+    "estimate.reason.material_underestimated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material unterschätzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material underestimated"
+          }
+        }
+      }
+    },
+    "estimate.reason.real_offer_received" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echtes Angebot erhalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real offer received"
+          }
+        }
+      }
+    },
+    "estimate.reason.supplier_level" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieferantenniveau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supplier level"
+          }
+        }
+      }
+    },
+    "estimate.risk.noSums" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine produktive Nutzung von Summen, MwSt.-Zeilen, Überträgen oder verbotenen Komponentenklassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No productive use of totals, VAT lines, carry-overs or forbidden component classes."
+          }
+        }
+      }
+    },
+    "estimate.scope.appliancesExcluded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte ausgeschlossen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliances excluded."
+          }
+        }
+      }
+    },
+    "estimate.scope.default" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte, Arbeitsplatte, Lieferung und Montage werden getrennt bewertet oder ausdrücklich ausgeschlossen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliances, worktop, delivery and installation are assessed separately or expressly excluded."
+          }
+        }
+      }
+    },
+    "estimate.scope.deliveryIncluded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieferung enthalten oder angefragt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivery included or requested."
+          }
+        }
+      }
+    },
+    "estimate.scope.installationIncluded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montage enthalten oder angefragt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation included or requested."
+          }
+        }
+      }
+    },
+    "estimate.scope.stoneExcluded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stein/Dekton ausgeschlossen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stone/Dekton excluded."
+          }
+        }
+      }
+    },
+    "estimate.scope.unmapped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freitext konnte keinem Standardbauteil sicher zugeordnet werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free text could not be assigned to a standard component with confidence."
+          }
+        }
+      }
+    },
+    "estimate.scope.worktopExcluded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitsplatte ausgeschlossen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktop excluded."
+          }
+        }
+      }
+    },
+    "estimate.seed.supplier" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Regel (Seed-Anker)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Own rule (seed anchor)"
+          }
+        }
+      }
+    },
+    "estimate.stage.bench" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bankraum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bench room"
+          }
+        }
+      }
+    },
+    "estimate.stage.cnc" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CNC/BHX"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CNC/BHX"
+          }
+        }
+      }
+    },
+    "estimate.stage.cutting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutting"
+          }
+        }
+      }
+    },
+    "estimate.stage.edging" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kante"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edging"
+          }
+        }
+      }
+    },
+    "estimate.stage.installation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anliefern/Montage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivery/installation"
+          }
+        }
+      }
+    },
+    "estimate.stage.loading" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading"
+          }
+        }
+      }
+    },
+    "estimate.stage.preparation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AV/Aufmaß"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work prep/measuring"
+          }
+        }
+      }
+    },
+    "estimate.stage.stock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lager"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stock"
+          }
+        }
+      }
+    },
+    "estimate.target.drawers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schubkästen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawers"
+          }
+        }
+      }
+    },
+    "estimate.target.fronts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fronten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fronts"
+          }
+        }
+      }
+    },
+    "estimate.target.island" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Island"
+          }
+        }
+      }
+    },
+    "estimate.target.kitchen_run" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küchenzeile"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kitchen run"
+          }
+        }
+      }
+    },
+    "estimate.target.logistics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logistik"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logistics"
+          }
+        }
+      }
+    },
+    "estimate.target.tall_cabinet_block" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochschrankblock"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tall cabinet block"
+          }
+        }
+      }
+    },
+    "estimate.target.whole_estimate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamtschätzung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whole estimate"
+          }
+        }
+      }
+    },
+    "estimate.target.worktop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitsplatte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktop"
           }
         }
       }
@@ -37061,6 +37237,22 @@
     },
     "settings.privacy.category.catalogCalculation" : {
       "comment" : "roh",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kataloge und Kalkulation"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catalogs and calculation"
+          }
+        }
+      }
+    },
+    "settings.privacy.category.catalogEstimate" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

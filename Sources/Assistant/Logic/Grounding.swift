@@ -220,7 +220,7 @@ enum ProvenanceEngine {
         var isGrounded: Bool { ungrounded.isEmpty }
     }
 
-    struct Evidence: Sendable, Equatable {
+    struct ProofText: Sendable, Equatable {
         let lowercased: String
         let digitsOnly: String
 
@@ -260,15 +260,15 @@ enum ProvenanceEngine {
         Subject(emails: [(.email, draft.email)], phone: draft.phone)
     }
 
-    static func check(_ subject: Subject, evidence: Evidence) -> Verdict {
+    static func check(_ subject: Subject, proof: ProofText) -> Verdict {
         var open: [UngroundedValue] = []
         for (field, raw) in subject.emails {
             guard let raw else { continue }
-            for address in addresses(in: raw) where isEmailProven(address, evidence) == false {
+            for address in addresses(in: raw) where isEmailProven(address, proof) == false {
                 open.append(UngroundedValue(kind: .email, field: field, value: address))
             }
         }
-        if let phone = subject.phone, isPhoneProven(phone, evidence) == false {
+        if let phone = subject.phone, isPhoneProven(phone, proof) == false {
             open.append(UngroundedValue(kind: .phone, field: .phone, value: phone))
         }
         return Verdict(ungrounded: open)
@@ -279,13 +279,13 @@ enum ProvenanceEngine {
         for (field, raw) in subject.emails {
             guard let raw else { continue }
             for address in addresses(in: raw) {
-                if let source = sources.first(where: { isEmailProven(address, Evidence([$0.text])) })?.label {
+                if let source = sources.first(where: { isEmailProven(address, ProofText([$0.text])) })?.label {
                     hits.append(Hit(kind: .email, field: field, value: address, source: source))
                 }
             }
         }
         if let phone = subject.phone,
-           let source = sources.first(where: { isPhoneProven(phone, Evidence([$0.text])) })?.label {
+           let source = sources.first(where: { isPhoneProven(phone, ProofText([$0.text])) })?.label {
             hits.append(Hit(kind: .phone, field: .phone, value: phone, source: source))
         }
         return hits
@@ -313,17 +313,17 @@ enum ProvenanceEngine {
         return "\n\n" + text.text("assistant.gate.hint", [values])
     }
 
-    static func isEmailProven(_ email: String, _ evidence: Evidence) -> Bool {
+    static func isEmailProven(_ email: String, _ proof: ProofText) -> Bool {
         let normalized = email.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         guard normalized.isEmpty == false else { return true }
-        return evidence.lowercased.contains(normalized)
+        return proof.lowercased.contains(normalized)
     }
 
-    static func isPhoneProven(_ phone: String, _ evidence: Evidence) -> Bool {
+    static func isPhoneProven(_ phone: String, _ proof: ProofText) -> Bool {
         let digits = phone.filter { $0.isNumber }
         guard digits.count >= 5 else { return true }
         let needle = String(digits.suffix(min(digits.count, 7)))
-        return evidence.digitsOnly.contains(needle)
+        return proof.digitsOnly.contains(needle)
     }
 
     static func addresses(in text: String) -> [String] {

@@ -15,7 +15,7 @@ struct EvidenceLane: View {
 
     var body: some View {
         let stripped = !session.conversationFiles.isEmpty
-        let gathered = EvidenceEngine.gather(chat.turns, plan: chat.current?.plan ?? []).compactMap { evidence in
+        let gathered = EvidenceEngine.gather(chat.turns, steps: chat.current?.steps ?? []).compactMap { evidence in
             Self.beside(stripped, evidence)
         }
         let order = Self.order(gathered.map(\.kind), front: front)
@@ -63,7 +63,7 @@ struct EvidenceLane: View {
         case .files: .doc
         case .estimate: .tag
         case .mail: .envelope
-        case .plan: .list
+        case .steps: .list
         }
     }
 
@@ -74,7 +74,7 @@ struct EvidenceLane: View {
         case .files: "assistant.evidence.files"
         case .estimate: "assistant.evidence.estimate"
         case .mail: "assistant.evidence.mail"
-        case .plan: "assistant.evidence.plan"
+        case .steps: "assistant.evidence.steps"
         }
     }
 }
@@ -126,7 +126,7 @@ struct EvidenceCard: View {
         case .files: files
         case .estimate: estimate
         case .mail: mail
-        case .plan: plan
+        case .steps: steps
         }
     }
 
@@ -218,7 +218,7 @@ struct EvidenceCard: View {
     }
 
     @ViewBuilder
-    private var plan: some View {
+    private var steps: some View {
         ForEach(Array(evidence.steps.enumerated()), id: \.offset) { _, step in
             LinkLine(glyph: Self.glyph(step.state), title: step.text)
                 .opacity(step.state == .done ? Tokens.Opacity.disabled : 1)
@@ -226,7 +226,7 @@ struct EvidenceCard: View {
         }
     }
 
-    static func glyph(_ state: PlanStep.State) -> Icon {
+    static func glyph(_ state: Step.State) -> Icon {
         switch state {
         case .pending: .minus
         case .active: .clock

@@ -220,9 +220,9 @@ public struct EstimateOverride: Sendable, Equatable {
 
     var openFields: [String] {
         var out: [String] = []
-        if carcassCount == nil { out.append("calc.field.carcassCount") }
-        if frontExecution == nil { out.append("calc.field.frontExecution") }
-        if workshop == nil { out.append("calc.field.workshop") }
+        if carcassCount == nil { out.append("estimate.field.carcassCount") }
+        if frontExecution == nil { out.append("estimate.field.frontExecution") }
+        if workshop == nil { out.append("estimate.field.workshop") }
         return out
     }
 }
@@ -334,14 +334,14 @@ enum CostModel {
     }
 
     static let stages: [Stage] = [
-        Stage(key: "calc.stage.preparation", ratePerHour: 104, minutesPerCarcass: 60),
-        Stage(key: "calc.stage.cutting", ratePerHour: 100, minutesPerCarcass: 15),
-        Stage(key: "calc.stage.edging", ratePerHour: 95, minutesPerCarcass: 30),
-        Stage(key: "calc.stage.cnc", ratePerHour: 115, minutesPerCarcass: 20),
-        Stage(key: "calc.stage.bench", ratePerHour: 85, minutesPerCarcass: 60),
-        Stage(key: "calc.stage.stock", ratePerHour: 85, minutesPerCarcass: 10),
-        Stage(key: "calc.stage.loading", ratePerHour: 85, minutesPerCarcass: 30),
-        Stage(key: "calc.stage.installation", ratePerHour: 82, minutesPerCarcass: 120),
+        Stage(key: "estimate.stage.preparation", ratePerHour: 104, minutesPerCarcass: 60),
+        Stage(key: "estimate.stage.cutting", ratePerHour: 100, minutesPerCarcass: 15),
+        Stage(key: "estimate.stage.edging", ratePerHour: 95, minutesPerCarcass: 30),
+        Stage(key: "estimate.stage.cnc", ratePerHour: 115, minutesPerCarcass: 20),
+        Stage(key: "estimate.stage.bench", ratePerHour: 85, minutesPerCarcass: 60),
+        Stage(key: "estimate.stage.stock", ratePerHour: 85, minutesPerCarcass: 10),
+        Stage(key: "estimate.stage.loading", ratePerHour: 85, minutesPerCarcass: 30),
+        Stage(key: "estimate.stage.installation", ratePerHour: 82, minutesPerCarcass: 120),
     ]
 
     static let carcassWidthM = 0.6
@@ -362,18 +362,18 @@ enum CostModel {
     static func frontPrice(materials: Set<String>) -> (price: Decimal, materialKey: String) {
         if materials.contains("furnier") || materials.contains("eiche") || materials.contains("nussbaum")
             || materials.contains("massivholz") || materials.contains("esche") || materials.contains("ahorn") {
-            return (veneerBoardPerM2, "calc.frontMaterial.veneer")
+            return (veneerBoardPerM2, "estimate.frontMaterial.veneer")
         }
         if materials.contains("lack") || materials.contains("fenix") {
-            return (preLacqueredPerM2, "calc.frontMaterial.lacquer")
+            return (preLacqueredPerM2, "estimate.frontMaterial.lacquer")
         }
         if materials.contains("linoleum") {
-            return (linoleumFrontPerM2, "calc.frontMaterial.linoleum")
+            return (linoleumFrontPerM2, "estimate.frontMaterial.linoleum")
         }
         if materials.contains("mdf") {
-            return (mdfPerM2, "calc.frontMaterial.mdf")
+            return (mdfPerM2, "estimate.frontMaterial.mdf")
         }
-        return (decorFrontPerM2, "calc.frontMaterial.decor")
+        return (decorFrontPerM2, "estimate.frontMaterial.decor")
     }
 }
 
@@ -407,6 +407,23 @@ public struct Notice: Codable, Equatable, Sendable {
     public init(_ key: String, _ arguments: [String] = []) {
         self.key = key
         self.arguments = arguments
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case key, arguments
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        key = Self.currentKey(try container.decode(String.self, forKey: .key))
+        arguments = try container.decode([String].self, forKey: .arguments).map(Self.currentKey)
+    }
+
+    static let storedWord = "calc"
+
+    static func currentKey(_ stored: String) -> String {
+        guard stored.hasPrefix(storedWord + ".") else { return stored }
+        return "estimate" + stored.dropFirst(storedWord.count)
     }
 
     public init?(json: String) {
