@@ -1297,7 +1297,6 @@ final class PackTests: XCTestCase {
         XCTAssertEqual(shelf.source(of: made.id)?.name, "Fotokiste")
         XCTAssertNotNil(shelf.source(of: made.id)?.read)
         XCTAssertNil(shelf.source(of: space.first.id))
-        XCTAssertEqual(shelf.imagesFolder(of: made.id), shelf.folders(for: made).images)
         mapping.pack = "Beipackzettel"
         _ = try XCTUnwrap(shelf.create(from: inventory, table: table, mapping: mapping, name: "Kassette"))
         XCTAssertEqual(shelf.packs(of: try XCTUnwrap(shelf.datasets.last).id), [])

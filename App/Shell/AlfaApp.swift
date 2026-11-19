@@ -15,7 +15,7 @@ struct AlfaApp: App {
         PartsSheet.runIfAsked()
         Acceptance.runIfAsked()
         ContainerMoveStore.run()
-        if !ContainerMoveStore.sandboxed { EarthFolderStore.prepare(EarthFolderStore.folder()) }
+        EarthFolderStore.prepare(EarthFolderStore.folder())
         _start = State(initialValue: Result { try AppSession.live() }.mapError { StartProblem($0) })
     }
 

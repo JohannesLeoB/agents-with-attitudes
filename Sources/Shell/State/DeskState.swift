@@ -60,11 +60,11 @@ public final class DeskState {
         self.measure = measure
         self.startID = startID
         self.window = window
-        let valid = snapshot.flatMap { directory.area($0.currentID) != nil ? $0 : nil }
-        currentID = startID.flatMap { directory.area($0)?.id } ?? valid?.currentID ?? directory.first?.id ?? ""
-        lanes = valid?.lanes ?? [:]
-        blob = valid?.blob.normalized ?? BlobPlacement.home(measure: measure)
-        face = valid?.face ?? .orb
+        currentID = startID.flatMap { directory.area($0)?.id } ?? snapshot.flatMap { directory.area($0.currentID)?.id }
+            ?? directory.first?.id ?? ""
+        lanes = snapshot?.lanes ?? [:]
+        blob = snapshot?.blob.normalized ?? BlobPlacement.home(measure: measure)
+        face = snapshot?.face ?? .orb
     }
 
     public var current: AreaEntry? { directory.area(currentID) }

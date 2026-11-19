@@ -33,11 +33,8 @@ public enum PackStore {
     public static func packs(root: URL = AppPaths.packsDir) -> [Pack] {
         moveRenamed(root: root)
         let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
-        var seen = Set<String>()
         return folders.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap { folder in
-            guard let pack = pack(data: try? Data(contentsOf: folder.appendingPathComponent("pack.json")), folder: folder),
-                  seen.insert(pack.id.lowercased()).inserted else { return nil }
-            return pack
+            pack(data: try? Data(contentsOf: folder.appendingPathComponent("pack.json")), folder: folder)
         }
     }
 

@@ -12,11 +12,9 @@ public enum ContainerMoveStore {
     static let markerName = ".aus-dem-container-2"
     static let firstMarkerName = ".aus-dem-container"
 
-    public static var sandboxed: Bool { ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil }
-
     @discardableResult
     public static func run() -> ContainerMoveReport {
-        guard !sandboxed, let bundleID = Bundle.main.bundleIdentifier else { return ContainerMoveReport() }
+        guard let bundleID = Bundle.main.bundleIdentifier else { return ContainerMoveReport() }
         return run(bundleID: bundleID, home: FileManager.default.homeDirectoryForCurrentUser, defaults: .standard)
     }
 

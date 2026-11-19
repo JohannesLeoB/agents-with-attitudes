@@ -53,7 +53,7 @@ public enum PackRuleParser {
                     digits.append(characters[index])
                     index += 1
                 }
-                guard let value = Double(digits), value.isFinite else { return nil }
+                guard let value = Double(digits) else { return nil }
                 found.append(.number(value))
             } else if character.isLetter || character == "_" {
                 var word = ""
@@ -127,7 +127,7 @@ public enum PackRuleParser {
                 var values: [PackTerm] = []
                 if take(.symbol("]")) { return .notIn(left, values) }
                 repeat {
-                    guard let value = term(), value.isLiteral else { return nil }
+                    guard let value = term() else { return nil }
                     values.append(value)
                 } while take(.symbol(","))
                 guard take(.symbol("]")) else { return nil }
@@ -155,12 +155,5 @@ public enum PackRuleParser {
                 return nil
             }
         }
-    }
-}
-
-extension PackTerm {
-    public var isLiteral: Bool {
-        if case .field = self { return false }
-        return true
     }
 }

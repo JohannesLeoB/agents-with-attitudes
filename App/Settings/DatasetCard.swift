@@ -53,8 +53,8 @@ struct DatasetCard: View {
             }
             if !dataset.isFolder {
                 FieldRow(label: appearance.text("settings.datasets.images"), line: false) {
-                    SettingsValue(text: Text(verbatim: shelf.imagesFolder(of: dataset.id).lastPathComponent), truncation: .middle)
-                    FinderButton { reveal(shelf.imagesFolder(of: dataset.id)) }
+                    SettingsValue(text: Text(verbatim: shelf.folders(for: dataset).images.lastPathComponent), truncation: .middle)
+                    FinderButton { reveal(shelf.folders(for: dataset).images) }
                 }
             }
             CameraRow()

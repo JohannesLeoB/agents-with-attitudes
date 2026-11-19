@@ -150,7 +150,7 @@ public final class ConversationEngine {
                 profile: context.profile, brief: context.brief, focusedProjectID: context.focusedProjectID,
                 conversationSummary: prepared.summary, signals: context.signals, projects: context.projects, now: now,
                 tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
-                knowledge: privacy.shares(.catalogEstimate) ? context.knowledge : nil,
+                knowledge: context.knowledge,
                 skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil, toolSearch: current,
                 waiting: registry.waiting, mentions: context.mentions, areas: context.areas),
             text: text)

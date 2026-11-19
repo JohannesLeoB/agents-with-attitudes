@@ -12,7 +12,7 @@ public enum PackHandoutEngine {
             lines.insert(contentsOf: block + [""], at: 0)
         }
         var text = lines.joined(separator: "\n")
-        if let name = order.vehicle, let vehicle, !vehicle.isEmpty {
+        if let name = order.vehicle, let vehicle {
             text = text.trimmingCharacters(in: .newlines) + "\n\n## Werkzeug: " + name + "\n\n" + vehicle.trimmingCharacters(in: .newlines) + "\n"
         }
         return text

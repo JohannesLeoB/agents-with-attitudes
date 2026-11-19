@@ -1061,58 +1061,9 @@ extension AssistantTests {
         XCTAssertTrue(stable.contains("assistant.prompt.pack.header|Lager|Einlesen aus Fotos|2"))
         XCTAssertTrue(stable.contains(Self.packSecret))
         XCTAssertTrue(stable.contains("assistant.prompt.pack.end|Einlesen aus Fotos"))
-        XCTAssertFalse(stable.contains("assistant.prompt.pack.cut"))
 
         let empty = ActiveKnowledge(dataset: "Lager", packs: [PackKnowledge(pack: "p", title: "Leer", version: "1", text: "  \n")])
         XCTAssertFalse(Grounding.systemPrompt(Grounding.Input(knowledge: empty), text: KeyText()).contains("assistant.prompt.pack.header"))
-    }
-
-    func testOverlongPackKnowledgeIsCutWithAMarker() {
-        let long = String(repeating: "a", count: Grounding.knowledgeLimit) + "UEBERHANG"
-        let knowledge = ActiveKnowledge(dataset: "Lager", packs: [PackKnowledge(pack: "p", title: "Lang", version: "1", text: long)])
-        let prompt = Grounding.systemPrompt(Grounding.Input(knowledge: knowledge), text: KeyText())
-        XCTAssertFalse(prompt.contains("UEBERHANG"))
-        XCTAssertTrue(prompt.contains(String(repeating: "a", count: Grounding.knowledgeLimit)))
-        XCTAssertTrue(prompt.contains("assistant.prompt.pack.cut|Lang"))
-    }
-
-    @MainActor
-    func testTheEngineDropsPackKnowledgeWhenTheCategoryIsOff() async throws {
-        let database = try SQLiteStore.inMemory()
-        let provider = RecordingProvider()
-        let engine = ConversationEngine(chat: SQLiteMessageStore(database: database, userID: "u"), provider: provider,
-                                        registry: ToolRegistry(tools: []), text: KeyText())
-        let context = ConversationContext(knowledge: Self.packKnowledge)
-        await engine.send("hallo", scope: .home, context: context)
-        await engine.send("nochmal", scope: .home, context: context,
-                          privacy: PrivacySnapshot(settings: PrivacySettings(disabled: [.catalogCalculation])))
-        XCTAssertEqual(provider.requests.count, 2)
-        XCTAssertTrue(provider.requests[0].system.contains(Self.packSecret))
-        XCTAssertFalse(provider.requests[1].system.contains(Self.packSecret))
-    }
-
-    @MainActor
-    func testTheChatReadsPackKnowledgeOnlyWhenTheCategoryIsShared() async throws {
-        let database = try SQLiteStore.inMemory()
-        let provider = RecordingProvider()
-        let chat = SQLiteMessageStore(database: database, userID: "u")
-        let engine = ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: []), text: KeyText())
-        let packs = PackStub(knowledge: Self.packKnowledge)
-        let privacy = PrivacyStore(database: database)
-        let state = ChatState(chat: chat, engine: engine, attachments: CopyAttachments(store: AttachmentStore(root: scratch())),
-                              privacy: privacy, packs: packs)
-
-        state.draft = "Wie lese ich ein?"
-        _ = await state.send(choices: PrivacyChoices())
-        XCTAssertEqual(packs.reads.value, 1)
-        XCTAssertTrue(provider.requests.last?.system.contains(Self.packSecret) ?? false)
-
-        try privacy.save(PrivacySettings(disabled: [.catalogCalculation]))
-        state.draft = "Und jetzt?"
-        _ = await state.send(choices: PrivacyChoices())
-        XCTAssertEqual(packs.reads.value, 1)
-        XCTAssertEqual(provider.requests.count, 2)
-        XCTAssertFalse(provider.requests.last?.system.contains(Self.packSecret) ?? true)
     }
 
     func testThePackToolHandsTheTextToACardAndTellsTheModelOnlyASummary() async {

@@ -109,10 +109,6 @@ extension DatasetShelf {
         equip(host)
     }
 
-    public func imagesFolder(of id: String) -> URL {
-        folders(for: datasets.first { $0.id == id } ?? space.first).images
-    }
-
     public func use(gait: Gait) {
         self.gait = gait
         for host in hosts.values { equip(host) }

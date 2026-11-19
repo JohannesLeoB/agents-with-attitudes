@@ -3,7 +3,6 @@ import Foundation
 public enum PackOrderStore {
     public static let alphabet = Array("0123456789ABCDEFGHJKMNPQRSTVWXYZ")
     public static let tail = 4
-    public static let attempts = 8
 
     public static func folder(in root: URL) -> URL { root.appendingPathComponent("Auftraege", isDirectory: true) }
 
@@ -20,12 +19,9 @@ public enum PackOrderStore {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        for _ in 0..<attempts {
-            let order = make(makeID())
-            guard let data = try? encoder.encode(order) else { return nil }
-            let file = folder.appendingPathComponent(order.order + ".json")
-            if (try? data.write(to: file, options: .withoutOverwriting)) != nil { return order }
-        }
-        return nil
+        let order = make(makeID())
+        guard let data = try? encoder.encode(order),
+              (try? data.write(to: folder.appendingPathComponent(order.order + ".json"), options: .withoutOverwriting)) != nil else { return nil }
+        return order
     }
 }

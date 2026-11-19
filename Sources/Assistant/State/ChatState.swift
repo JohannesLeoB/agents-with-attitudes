@@ -436,7 +436,7 @@ public final class ChatState {
         let reading = privacy.current()
         if reading.readable == false { show(.privacyUnreadable) }
         var knowledge: ActiveKnowledge?
-        if choices.assistantOff == false, reading.settings.shares(.catalogEstimate) { knowledge = await packs?.knowledge() }
+        if choices.assistantOff == false { knowledge = await packs?.knowledge() }
         let touched = current?.mentions ?? []
         let context = ConversationContext(focusedProjectID: touched.first { $0.kind == .project }?.key, profile: profile, knowledge: knowledge,
                                           brief: brief, mentions: touched, areas: areas)

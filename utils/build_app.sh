@@ -26,7 +26,6 @@ xcodegen generate >>"$LOG" 2>&1 || { tail -n 30 "$LOG" >&2; exit 1; }
 xcodebuild -project "$NAME.xcodeproj" -scheme "$NAME" -configuration Debug \
   -derivedDataPath "$WORK" CURRENT_PROJECT_VERSION="$NUMBER" build -quiet >>"$LOG" 2>&1 || { tail -n 30 "$LOG" >&2; exit 1; }
 
-[ -e "$TARGET" ] && { echo "$TARGET exists" >&2; exit 1; }
 ditto "$WORK/Build/Products/Debug/$NAME.app" "$TARGET"
 echo "$TARGET ($VERSION, build $NUMBER)"
 

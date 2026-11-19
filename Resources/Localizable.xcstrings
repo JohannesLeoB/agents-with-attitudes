@@ -5553,22 +5553,6 @@
         }
       }
     },
-    "assistant.prompt.pack.cut" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "[Pack-Wissen „{1}“ hier gekürzt; der Rest ist nicht geladen.]"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "[Pack knowledge “{1}” cut here; the rest is not loaded.]"
-          }
-        }
-      }
-    },
     "assistant.prompt.pack.end" : {
       "localizations" : {
         "de" : {

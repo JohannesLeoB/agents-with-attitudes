@@ -49,7 +49,6 @@ enum Grounding {
     }
 
     static let projectListLimit = 40
-    static let knowledgeLimit = 20_000
 
     static func systemPrompt(_ input: Input, text: any TextPort) -> String {
         func say(_ key: String, _ arguments: String...) -> String { text.text(key, arguments) }
@@ -127,8 +126,7 @@ enum Grounding {
             guard body.isEmpty == false else { continue }
             lines.append("")
             lines.append(text.text("assistant.prompt.pack.header", [knowledge.dataset, pack.title, pack.version]))
-            lines.append(String(body.prefix(knowledgeLimit)))
-            if body.count > knowledgeLimit { lines.append(text.text("assistant.prompt.pack.cut", [pack.title])) }
+            lines.append(body)
             lines.append(text.text("assistant.prompt.pack.end", [pack.title]))
         }
         return lines
