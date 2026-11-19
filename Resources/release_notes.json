@@ -1,5 +1,26 @@
 [
  {
+  "build": 1056,
+  "date": "2026-11-19",
+  "items": [
+   {
+    "title": "Antworten laufen live ein",
+    "text": "Auch wenn der Assistent Mails, Dateien oder das Web durchsucht, kommt die Antwort jetzt Wort für Wort, und oben steht „Antwortet …“. Vorher stand bis zum Schluss „Denkt nach …“, dann war alles auf einmal da.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Websuche im Kopf",
+    "text": "Sucht er im Web, nachdem er schon angefangen hat zu schreiben, zeigt der Kopf wieder „Denkt nach · Sucht im Web …“.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Abnahmen",
+    "text": "alfa_os prüft sich vor jedem Hochladen selbst: Ein Rundgang durch alle Bereiche und „Auftrag abspielen“ laufen echt durch, mit Foto je Schritt. Deine Daten bleiben dabei unberührt.",
+    "where": "Hintergrund"
+   }
+  ]
+ },
+ {
   "build": 1055,
   "date": "2026-11-18",
   "items": [
