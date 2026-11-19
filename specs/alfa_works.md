@@ -48,10 +48,7 @@ Leads und Projekte können aus einer Mail entstehen; wie, steht in [alfa_mails.m
 
 - Menschen am Arbeiten: Kontakte sind kein Einstellungsthema, sondern eine eigene Datenbank aus ihren Quellen (Google Kontakte und andere). Jede Quelle hängt über ihren Stecker: Google Kontakte, Kontakte von macOS, Outlook, sevDesk-Kunden, eine Airtable-Tabelle, vCards in einem Ordner, Absender aus Mails als Vorschlag. Derselbe Mensch aus zwei Quellen ist ein Knoten mit zwei Herkünften. Die Ansicht wird aus den Stash-Bausteinen gebaut und mit dem gefüllt, was zu Menschen gehört: Aufgaben (ClickUp, Asana), Zeiten (Clockodo), Team. In den Einstellungen stehen davon nur die Stecker. Bis die Ansicht steht, liegen eigene Kontakte, Vorschläge aus Absendern und die Kontaktquellen als ein Eintrag „Kontakte“ unter Verbindungen.
 - Projekte sind fast wie ein Stash, nur leicht andersrum: Ein Datensatz holt über seinen Stecker Zeilen herein; ein Projekt bündelt, was draußen liegt, und bildet es dort, etwa seinen Ordner. Fest ist die Richtung bei keinem: Alles fließt im Kreis und hin und her, wie in einer großen Matrix. Ob Projekte eine Bauart aus denselben Bausteinen werden (Stapel, Bahnen, Karten, Stecker wie beim Datensatz), klärt der Umbau nach der ersten Fassung.
-
-- Welche weiteren Daten zum Bündel gehören und woher sie kommen; Auswahl des Bauherrn aus der Funktionsliste.
 - „Zuletzt geändert“ durchläuft den ganzen Projektordner; ob das bei großen Ordnern in Google Drive trägt, zeigt der Gebrauch.
 - Werkzeuge an der Akte („Werkzeug öffnen“, etwa Aufmaß oder Moodboard) kommen, sobald es die Werkzeuge gibt.
 - Anlegen eines Kontakts aus Projekte wartet auf einen Kontakt-Stecker, der schreiben kann.
 - Phase und Art aus anderen Quellen (Tracker, ClickUp, Stash) braucht Stecker, die Angaben liefern; welcher führt, wenn zwei liefern.
-- Mail und Assistent haben heute eine eigene Einstellung „Drive-Wurzel“; sie holen ihren Ordner künftig über denselben Ordner-Stecker wie Projekte, eine eigene Wurzel gibt es dann nicht mehr.

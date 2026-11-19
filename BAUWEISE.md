@@ -6,14 +6,12 @@ Wie hier gebaut wird. Wörter: [GLOSSARY.md](GLOSSARY.md). Prüfregeln für Code
 
 - Eine App für viele Firmen. Das Studio ist der erste Anwender, nicht der einzige.
 - Drei Schichten: Maschine (Code, für alle gleich) · Einstellungen (je Firma) · Pack (Branchenwissen, austauschbar).
-- Stash (im Code: `Dataset`) = angeschlossene Tabelle. Tabellen rein, Tabellenarbeiten, Tabellen raus.
-- Vorgesehen: Im Hub bekommt jeder Stecker einen Schaltkasten, in beide Richtungen: herein umformen, zuordnen, absichern, verteilen; hinaus in das Schema des Ziels übersetzen. Vorbelegungen machen den Anfang.
+- Datensatz (im Code `Dataset`) = angeschlossene Tabelle. Tabellen rein, Tabellenarbeiten, Tabellen raus. Stash ist die Bauart der Bereiche, die Datensätze zeigen.
+- Daten gehören ihren Quellen. Die App hält einen kleinen eigenen Speicher: Cache je Quelle (wegwerfbar, neu aufbaubar, Änderungen gehen an die Quelle zurück), Sachen des Assistenten, Einstellungen, das Lernbuch des Schätzers.
 - Eine Bedeutung braucht nur der Bereich, der mit einer Spalte rechnet oder handelt.
-- Gruppe = benannte Menge von Zeilen, von Hand oder nach Regel. Box, Kategorie, Korb, Projekt sind Gruppen.
-- Vorlage = Struktur, die die App nach außen anlegt (Ordnerbaum, Aufgabenliste, Dokument). Sie ist Einstellung und lässt sich in der App bauen oder aus einem bestehenden Beispiel einlesen.
 - Der Wert entsteht darüber: Assistent und Bereiche verbinden mehrere Tabellen zu Angebot, Projekt, Auskunft.
 - Probe: Ergäbe dieses Stück Code für eine Firma mit Teppichen und Seifen Sinn? Wenn nein: Pack oder Einstellungen.
-- Bildschirme: Die App läuft im Fenster und im Vollbild, auf Displays mit und ohne Kerbe, in jeder Skalierung, auf einem oder mehreren Bildschirmen. Abgenommen wird auf einem MacBook Pro 14 Zoll mit Kerbe unter macOS 27, bei 1512 × 982 und bei 1800 × 1169, und an zwei externen 27-Zoll-Displays.
+- Bildschirme: Die App läuft im Fenster und im Vollbild, auf Displays mit und ohne Kerbe, in jeder Skalierung, auf einem oder mehreren Bildschirmen. Geprüft wird auf einem MacBook Pro 14 Zoll mit Kerbe unter macOS 27, bei 1512 × 982 und bei 1800 × 1169, und an zwei externen 27-Zoll-Displays.
 - Die Zügel der Gestaltung liegen in einer Hand: `Resources/tokens.json` und `Sources/Chrome`. Bereiche gestalten nicht selbst, sie setzen Bauteile zusammen; ein eigenes Farbsystem, eigene Bedienteile oder eigene Maße in einem Bereich gibt es nicht.
 - Farbe bleibt vorerst neutral: Graustufen, ein Signal. Gefeilt wird an Layout, Mechanik und Effekten. Eine Farbwelt kommt erst zum Schluss, damit sie nicht vor dem Fertigsein verblüht. Farben aus Entwürfen werden bis dahin nicht übernommen.
 - Maße des Systems (Menüleiste, Titelleiste, Kerbe, sichere Bereiche) liest die App zur Laufzeit vom System. Sie stehen nicht als feste Zahl in Tokens oder Code.

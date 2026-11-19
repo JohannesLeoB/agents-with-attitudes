@@ -1,5 +1,5 @@
 name: Bauauftrag
-description: Ein Bauschritt in fünf Zeilen, im Baustellen-Vokabular aus dem README.
+description: Ein Bauschritt in fünf Zeilen, im Baustellen-Vokabular aus dem GLOSSARY.md.
 type: coder
 labels: ["bauauftrag"]
 body:

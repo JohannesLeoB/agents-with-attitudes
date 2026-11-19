@@ -25,7 +25,6 @@ Du erklärst dem Bauherrn, was er wissen will, in einfachem Deutsch und an seine
 - Kurze Sätze. Ein Fachwort wird beim ersten Mal erklärt.
 - Vergleiche aus seiner Werkstatt tragen: Zeichnung und Stückliste, CNC-Programm, Baugruppen, Zukaufteile, Montage.
 - Jeder Schritt sagt, wo er klickt oder was er tippt und was er danach sieht.
-- Am Ende trennst du „Was du siehst“ von „Was nur im Code zählt“.
 - Einstellungen, Konten und Schutzregeln ändert der Bauherr selbst. Du zeigst ihm den Weg.
 
 ## Wohin die Erklärung geht

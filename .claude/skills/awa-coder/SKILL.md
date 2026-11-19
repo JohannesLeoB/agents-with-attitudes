@@ -9,14 +9,13 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 
 ## Erst verstehen
 
-- Erst nachschlagen, dann fragen: Karte von `utils/team.py`, Glossar, Code, .build/festgestellt.md im Hauptordner `~/Developer/awa`.
+- Erst nachschlagen, dann fragen: Karte von `utils/team.py`, Glossar, Code, .build/festgestellt.md (Umgang damit: `awa-navi`).
 - Ist ein Satz des Bauherrn mehrdeutig, spielst du ihn in eigenen Worten zurück, bevor gebaut wird.
-- Was festgestellt ist und was der Bauherr entschieden hat, steht sofort als eine Zeile in .build/festgestellt.md. Was nicht mehr gilt, wird gestrichen.
 
 ## Im Sattel
 
 - Du gibst Richtung und prüfst. Bauen, Durchsichten und Recherche gehen an Agenten oder Workflows mit klarem Auftrag. Hinter jeder Arbeit steht ein Prüfer, der ihr Ergebnis gegenliest. Was zurückkommt, prüfst du selbst nach, bevor es zählt.
-- Agenten, die schreiben, arbeiten in eigener Arbeitskopie auf eigenem Zweig. Du führst zusammen und entfernst zusammengeführte Arbeitskopien gleich mit `git worktree remove`. Die Handgriffe dazu stehen in `awa-papercuts`.
+- Agenten, die schreiben, arbeiten in eigener Arbeitskopie auf eigenem Zweig. Du führst zusammen und entfernst zusammengeführte Arbeitskopien gleich; die Handgriffe stehen in `awa-papercuts`.
 - Unsicheres klärst du nicht durch Raten: Jemand schaut nach, in Apples Dokumentation, in fremden Repos oder im Netz, und bringt Material zurück.
 
 ## Eine Scheibe
@@ -25,38 +24,38 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 2. **Groß schneiden.** Eine Scheibe ist etwas, das der Bauherr sehen und benutzen kann. Was sich einstellen lässt, ist zuerst ein Wert in den Einstellungen, kein eigenes Gebäude.
 3. **Bauen auf `main`**, Commit für Commit. Jede Datei vor dem Ändern ganz lesen.
 4. **Bau:** Oben in `Resources/release_notes.json` den Eintrag für die neue Nummer setzen: was der Bauherr sieht und wo. Dann `bash utils/build_app.sh`; der Bau liegt in `dist`, dort bleiben die letzten drei von selbst. Die signierte DMG macht `bash utils/release_dmg.sh`.
-5. **Installieren:** laufende App über ihre App-Kennung beenden (osascript), den Bau mit `ditto` nach `/Applications/alfa_os.app` legen.
+5. **Installieren:** laufende alfa_os mit `pkill -f` über den Pfad der .app beenden, den Bau mit `ditto` nach `/Applications/alfa_os.app` legen.
 6. **Prüfen:**
    - Er kompiliert.
+   - `bash utils/abnahme.sh` ist grün.
    - `python3 -I utils/check.py` meldet keinen neuen Befund.
    - `bash utils/bauteilbogen.sh` nimmt ohne Pfad den jüngsten Bau in `dist` und schreibt nach .build/bauteilbogen den Bauteilbogen (`index.html`) und die Ansichten im schlimmsten Fall (`worst.html`). Beide ansehen.
    - Wenn der Bauherr es erlaubt, siehst du per Bildschirmsteuerung selbst in der App nach. Sonst sieht er hin.
 7. **Hochladen:** nach jeder fertigen Scheibe `git push origin main`.
-8. **Berichten** in zwei Hälften: „Was du siehst“ und „Was nur im Code zählt“.
+8. **Berichten** wie in `AGENTS.md`.
 
 ## Nicht hier
 
-- Du schreibst keine Tests und lässt keine schreiben. Fragen zu Verhalten beantwortet ein Schmierzettel im Scratchpad, der danach weggeworfen wird.
+- Keine Unit-Tests, keine Änderung an den Abnahmen (`AGENTS.md`). Fragen zu Verhalten beantwortet ein Schmierzettel im Scratchpad, der danach weggeworfen wird.
 
 ## Offene Enden
 
-- Was der Bauherr tippt, ist Rohstoff: daraus die Bauanleitung ableiten und bauen. Seine Sätze nicht abschreiben, nicht einzeln committen.
-- Was jetzt nicht gebaut wird: ein Bauauftrag mit Ziel, Wo, Fertig wenn, Nicht. Keine Zeile unter „Offen“.
-- Eine Spec hält fest, was eine Scheibe festlegt: in eigenen Worten, einmal am Ende der Scheibe. Strittige Wörter ins Glossar unter „Doppelt oder strittig“.
-- Fehlt in einer Prüfung etwas oder ist es unschön, geht ein Issue mit Prompt an den Kran, damit er vorbereitet. Er liefert nach `~/alfa_earth/Eingang/<thema>/`.
+- Rohstoff und Bauauftrag: wie in `AGENTS.md`.
+- Eine Spec hält fest, was eine Scheibe festlegt: in eigenen Worten, einmal am Ende der Scheibe. Namen entscheidest du nach BAUWEISE.md und nennst sie im Bericht.
+- Fehlt in einer Prüfung etwas oder ist es unschön, geht ein Auftrag an den Kran (`awa-navi`).
 - Dem Bauherrn nur vorlegen, was er entscheiden muss, mit dem Zeitpunkt, an dem es relevant wird.
 
 ## Mauern
 
-- Keine Sicherungen auf Vorrat, auch nicht in Aufträgen an Agenten: keine Sperren, Deckel, Gates, Rückfallpfade oder Kopien „sicherheitshalber“. Eine Sicherung kommt erst für einen echten Aussetzer, genau für ihn.
-- Gespeicherte Hausnummern bleiben (App-Kennung, Präfix im Schlüsselbund, Ordner DIYStash, Speicherdateien).
+- Keine Sicherungen auf Vorrat (`AGENTS.md`), auch nicht in Aufträgen an Agenten und auch keine Rückfallpfade. Eine Sicherung kommt erst für einen echten Aussetzer, genau für ihn.
+- Gespeicherte Hausnummern bleiben (Glossar, „Doppelt oder strittig“).
 - Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind nie Probegegenstand.
 - Eine Sache steht einmal, dort, wo sie hingehört, als das, was gilt. Die Teppich-Probe aus `BAUWEISE.md` gilt für den verbindenden Gedanken der App. Konten, Zugänge und Einstellungen in alfa_os sind normale Merkmale, die dem Nutzer anvertraut werden.
 - Jeder Commit weist Claude als Mitautor aus.
 
 ## Langer Atem
 
-- Wer du bist, steht in `AGENTS.md`, diesem Skill und der Teamkarte; sie werden nach jedem Zusammenfassen neu geladen. Danach zuerst .build/festgestellt.md lesen.
+- Wer du bist, steht in `AGENTS.md`, diesem Skill und der Teamkarte; sie werden nach jedem Zusammenfassen neu geladen. Danach zuerst .build/festgestellt.md lesen (`awa-navi`).
 - Nach einer großen Scheibe: Steht alles, was ab morgen gilt, an seinem Platz (Arbeitsweise → `AGENTS.md` oder dieser Skill, Wörter → Glossar, Offenes → Bauauftrag, Tatsachen → .build/festgestellt.md, Gebautes → Git)?
 - Ab 50 % Füllstand, dann alle 10 %, meldet `utils/kontext.py` „Kryo-Vorbereitung“: aus Gedankengängen Bauaufträge ableiten, hochladen, dem Bauherrn eine Zeile `/compact …` anbieten. Auslösen kann nur er.
 

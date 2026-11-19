@@ -13,53 +13,53 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 |---|---|---|---|---|
 | alfa_os | die ganze App; zugleich Bereich Hülle, Hub, Einstellungen | „alfa_os“ | `AppIdentity`; Bereich: `Shell`, `Hub`, `Chrome` | läuft |
 | alfa_mails | Mail mit mehreren Konten | „Mail“ | `Sources/Mail`, `App/Mail` | läuft · [Spec](specs/alfa_mails.md) |
-| alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY-Lager | „DIY Stash“ | `Sources/Stash`, `App/Stash` | im Bau |
-| alfa_assists | Assistent in der App, eigener Bereich im Blobmenü nach Mail und Seitenpanel für schnelle Fragen | „Assistent“ | `Sources/Assistant`, `App/Assistant` | läuft |
-| alfa_can_estimate | Fähigkeit Kosten schätzen | – | `Sources/Estimate` | läuft |
-| alfa_draws | Bereich fürs Zeichnen, Aufmessen und Rendern: fünf Editoren Zeichnen (Aufmaß und Skizze), Konfigurator, Plan (mit Planvergleich), Moodboard, Rendern; Rendering über eine Bild-KI | „Draws“ | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Variant`, `PlanEngine`, `DrawingSetup` | im Bau · [Spec](specs/alfa_draws.md) |
+| alfa_stash | Bereich der Bauart Stash, erstes Beispiel: DIY Stash | „DIY Stash“ | `Sources/Stash`, `App/Stash` | im Bau |
+| alfa_assists | Assistent in der App, eigener Bereich im Blobmenü nach Mail und Blobassistent für schnelle Fragen | „Assistent“ | `Sources/Assistant`, `App/Assistant` | läuft |
+| alfa_can_estimate, schätzen | Fähigkeit Kosten schätzen: Werkzeug des Assistenten mit eigenem Lernbuch; Draws benutzt es für den Schätzpreis, Herstellerwissen kommt aus dem kitchenpack | – | Kern `Sources/Estimate`; `EstimateTool` (`estimate_project`) | läuft · [Spec](specs/alfa_assists.md#schätzen) |
+| alfa_draws | Bereich für die Vorplanung zum Gewinnen: Linienzeichnung, Eindruck, Moodboard und Schätzpreis an einem Tag. Fünf Editoren Zeichnen (Aufmaß und Skizze), Konfigurator, Plan (mit Planvergleich), Moodboard, Rendern (zurückgestellt) | „Draws“ | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Variant`, `PlanEngine`, `DrawingSetup` | im Bau · [Spec](specs/alfa_draws.md) |
 | alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist ein Bündel; Stecker tragen bei, was zu ihm gehört | „Projekte“ | `Sources/Project`, `App/Projects`; `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` | im Bau · [Spec](specs/alfa_works.md) |
-| alfa_data | Lieferantenkataloge und Artikeldaten | – | – | Idee |
+| alfa_data, Katalog | Lieferantenkataloge und Artikeldaten. „Katalog“ meint nur sie | „Artikeldatenbank“ | `CatalogPort`, `search_catalog`; Airtable-Artikel `ArticleStore` | teils |
 | alfa_sells | Shop, Showroom, eigene Produkte | – | – | Idee |
 | alfa_team | Team | – | – | Idee |
 | alfa_anything | Ablage für Material, kein Auftrag | – | Zweig `alfa_anything` | läuft |
 | alfa_pluto | iOS-Auskopplung | – | Pakete ohne AppKit; `Package.swift` nennt iOS | Idee |
-| alfa_earth | Dateiordner für die Dateien von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll. Im Finder sichtbar; keine eigene Ansicht | – | Räume in `EarthFolderStore`; Lesezeichen für Ordner über `FolderBookmarkStore` | läuft · [Spec](specs/alfa_earth.md) |
-| alfa_can_inventory | Fähigkeit Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen. Kommt aus einem Pack | – | – | Idee · [Spec](specs/pack.md) |
-| alfa_alcatraz | eine Datei `.lic`: Schlüssel, Zugänge und Lizenz; die App legt sie in ihren Bereich im Schlüsselbund von macOS. Keine eigene Ansicht, kein eigener Tresor | – | `KeychainPort`, `KeychainStore` | läuft (Schlüsselbund), Idee (Karte) · [Spec](specs/alfa_alcatraz.md) |
+| alfa_earth | Dateiordner für die Dateien von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Im Finder sichtbar; keine eigene Ansicht | – | Räume in `EarthFolderStore`; Lesezeichen für Ordner über `FolderBookmarkStore` | läuft · [Spec](specs/alfa_earth.md) |
+| alfa_can_inventory | Fähigkeit Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen. Kommt aus einem Pack | „Foto auswerten …“ im Stash | `RecognizedItem`, `ScanSheet` | teils · [Spec](specs/pack.md) |
+| alfa_alcatraz | Bereich der App im Schlüsselbund von macOS: Schlüssel und Zugänge, nie in einer Datei; dazu eine Karte unter Verbindungen. Kein eigener Tresor | – | `KeychainPort`, `KeychainStore`, `InletStore` | läuft (Schlüsselbund), Idee (Karte) · [Spec](specs/alfa_alcatraz.md) |
 | alfa_os als Stecker | die App bietet ihre Datensätze, Kassetten und Packs als MCP-Server an, damit Claude-Werkzeuge mit ihnen arbeiten | – | – | Idee |
 
 ## Dinge in der App
 
 | Wort | was es ist | in der App | im Code | Stand |
 |---|---|---|---|---|
-| Stash, Tabelle | angeschlossene Tabelle | „DIY Stash“ | `Dataset` | im Bau |
+| Stash | Bauart der Bereiche, die Datensätze zeigen; es gibt mehrere Bereiche davon | Titel des Bereichs, etwa „DIY Stash“ | `kind: "stash"` in `Resources/apps.json` | läuft |
 | Bauart | fertige Zusammenstellung aus Bausteinen, etwa „Stash“; Bereiche sind Instanzen davon. Bereiche, die der Nutzer anlegt, stehen hinter der Vorlage ihrer Bauart | Titel des Bereichs im Blobmenü | Feld `kind` in `Resources/apps.json`; Bereiche des Nutzers `AreaRecord`, `AreaStore` | läuft |
-| Datensatz | ganze Sammlung in einem Bereich. Die Quelle hinter seinem Stecker ist die Wahrheit, der Speicher in der App ist Cache | Name im Stapel | `Dataset`, `DatasetShelf` | läuft |
-| Ordner-Quelle | Quelle eines von Hand angelegten Datensatzes: ein Ordner unter alfa_earth › Datensätze mit „datensatz.json“ (alle Tabellen), Bildern und Anhängen; liegen dort nur CSV- oder JSON-Listen, werden sie als Artikel gelesen. Änderungen in der App werden zurückgeschrieben, Änderungen im Ordner sofort übernommen | Quelle „Ordner“ und „Neu aufbauen“ in der Datensatz-Karte | `FolderSourceStore`, `DatasetFile`, `DatasetFileEngine`, `DatasetShelf+Folder` | läuft |
+| Datensatz, Tabelle | angeschlossene Tabelle, ganze Sammlung in einem Bereich. Die Quelle hinter seinem Stecker ist die Wahrheit, der Speicher in der App ist Cache | Name im Stapel | `Dataset`, `DatasetShelf` | läuft |
+| Ordner-Quelle | Quelle eines von Hand angelegten Datensatzes (anders als Medien-Datensatz und Ordner-Stecker): ein Ordner unter alfa_earth › Datensätze mit „datensatz.json“ (alle Tabellen), Bildern und Anhängen; liegen dort nur CSV- oder JSON-Listen, werden sie als Artikel gelesen. Änderungen in der App werden zurückgeschrieben, Änderungen im Ordner sofort übernommen | Quelle „Ordner“ und „Neu aufbauen“ in der Datensatz-Karte | `FolderSourceStore`, `DatasetFile`, `DatasetFileEngine`, `DatasetShelf+Folder` | läuft |
 | Cache, gespiegelt am, Fingerabdruck | Speicher eines Datensatzes in der App: schnell, offline, wegwerfbar, aus der Quelle neu aufbaubar. „Gespiegelt am“ ist der letzte Stand, an dem Cache und Quelle übereinstimmten; bleibt der Fingerabdruck der Quelle gleich, wird sie nicht neu geladen | „gespiegelt am …“, „Fingerabdruck“, „Neu aufbauen“ | `SyncStand.lastPull`, `SyncStand.fingerprint`, `Fingerprint` | läuft |
 | Datenstrom-Protokoll, Schattenprotokoll | was die Stecker lesen und schreiben, je Monat eine Datei `Protokoll/datenstrom-JJJJ-MM.jsonl` in alfa_earth: Zeit, Stecker, Aktion, gelesen, geschrieben, Fehler, Dauer, Ding. Jedes Zurückschreiben trägt die Werte davor mit, damit es sich rückgängig machen lässt | Einstellungen › System › „Datenströme“ | `DataFlowStore`, `DataFlowEntry`, `DataFlowShadow`, `DataFlowCard` | läuft |
 | Stapel | Wechsel unten links, wie die Konten in Mail; der Kopf ist die Aktion („Neue Mail“, „Neuer Artikel“, in Draws die Hauptaktion des Editors), daneben steht, was gerade gilt | – | `CardDeck`, Kopf `DeckHead` in `Sources/Chrome` | läuft |
 | Prüfen, roter Punkt | ein Datensatz hat Einträge zu prüfen oder einen ungesehenen Fehler beim Speichern; der Punkt steht am Kürzel im Stapel und geht weg, wenn nichts mehr zu prüfen ist oder der Datensatz geöffnet wurde | roter Punkt, „… zu prüfen“ | `DatasetSignal` | läuft |
 | Artikel, Eintrag, Zeile | eine Zeile einer Tabelle | „Artikel“ | `Item` | läuft |
 | Spalte, Angabe | Feld einer Tabelle | Spaltenname | Felder von `Item`, weitere in `extraFieldsJSON`; in einer Quelle `SourceColumn` mit `SourceRole` | läuft |
-| Gruppe, Box, Korb, Kategorie, Container, Projekt, Zusammenstellung | benannte Menge von Zeilen | „Korb“, „Kategorie“, „Container“, „Projekte“ | `Basket`, `MainCategory`, `Project`; Feld `container` am `Item`; ein Projekt im Stash verweist über `Project.reference` (`ProjectReference`) auf sein Projekt in Projekte | läuft |
+| Gruppe, Box, Korb, Kategorie, Container, Projekt, Zusammenstellung | benannte Menge von Zeilen, von Hand oder nach Regel | „Korb“, „Kategorie“, „Container“, „Projekte“ | `Basket`, `MainCategory`, `Project`; Feld `container` am `Item`; ein Projekt im Stash verweist über `Project.reference` (`ProjectReference`) auf sein Projekt in Projekte | läuft |
 | Warenkorb | Liste von Verweisen eines Projekts auf Einträge eines Stash (Datensatz, Position, Menge), ohne eigene Kopie der Daten; liegt in den Angaben des Projekts | „Warenkorb“ | `ProjectFacts.cart`, `CartItem`; `propose_cart_item` | im Bau · [Spec](specs/alfa_works.md) |
 | smarte Liste | Gruppe nach Regel | – | – | Idee |
 | Bahn, Spalte im Fenster | Spalte im Fenster | Bahntitel, etwa „Bestand“, „Detail“ | `LaneKind` (`leading`, `center`, `trailing`) | läuft |
 | Ansichtsbereich, Vollansicht | ein Bereich im Fenster | Bereichsname, etwa „Mail“ | `Area`, Menüpunkt `AppEntry` | läuft |
 | Hülle | Fensterrahmen mit Blob und Bahnen | – | `Shell` | läuft |
 | Fensterrahmen, Knöpfe, Bedienteile | Bauteile der Oberfläche | – | `Chrome` | läuft |
-| Baukasten, Tokens | Maße, Farben, Schrift, Bewegung für alle | – | `Resources/tokens.json` → `Tokens`, `Resources/tokens.css` | läuft |
+| Baukasten, Tokens | Maße, Farben, Schrift, Bewegung für alle | – | `Resources/tokens.json` → `Tokens` in `Sources/Design` und `Resources/tokens.css`, erzeugt von `utils/generate_tokens.py` | läuft |
 | Gangart | ein Schalter in den Einstellungen unter „Darstellung“: verspielt oder nüchtern, gilt für die ganze App | „Gangart“: „Verspielt“, „Nüchtern“ | `Gait` (`playful`, `sober`) in `Sources/Core`, `SettingsState.gait` | im Bau · [Spec](specs/gangart.md) |
 | Insel | Web-Ansicht in der App | – | – | Idee |
 | Einstellungen, plumbing | alles rein und raus | „Einstellungen“ | `Hub` | läuft |
-| Steckdose | Anschluss, noch nicht eingerichtet | „Verbindungen“ | `Offer` | läuft |
-| Stecker, der steckt; Verbindung | eingerichteter Anschluss mit Konto | „Verbindungen“ | `Inlet` | läuft |
-| Datensatz-Stecker | Anschluss eines Datensatzes an eine Quelle mit eigenem Stand, etwa eine Airtable-Tabelle; getrennt von der Verbindung, über die er läuft | „Neuer Datensatz aus Airtable …“ | `DatasetSourcePort`, `AirtableDatasetAdapter` | läuft |
+| Steckdose | Stecker, der noch nicht eingerichtet ist | „Verbindungen“ | `Offer` | läuft |
+| Stecker, der steckt; Verbindung | eingerichteter Stecker mit Konto | „Verbindungen“ | `Inlet` | läuft |
+| Datensatz-Stecker | Stecker eines Datensatzes an eine Quelle mit eigenem Stand, etwa eine Airtable-Tabelle; getrennt von der Verbindung, über die er läuft | „Neuer Datensatz aus Airtable …“ | `DatasetSourcePort`, `AirtableDatasetAdapter` | läuft |
 | Ordner-Stecker (Ordnerschema, Wurzelname) | Stecker, der einen Ordner mit Projektordnern ans Projekt hängt: liest sie, legt neue an und legt Dateien nach Rolle hinein. Ordnerschema = Wurzelname mit den Platzhaltern JJJJ, NNN, Kunde, STR-Nr und der Ordnerbaum darunter; es beginnt leer und gilt nur für neue Projekte | „Projektordner“, „Ordnerschema“, „Anschlüsse“ unter Einstellungen › Projekte | `FolderProjectAdapter`, `FolderBundlePort`, `FolderScheme`, `RootNameParser`, `FolderConnectorState` | läuft · [Spec](specs/alfa_works.md) |
 | Anschluss-Rolle | benannter Platz in einem Projekt, den Bereiche ansteuern: Eingang, Infos, Angebote raus, Angebote rein, Fragebogen, Präsentation PDF, CAD, Gewerke, Fotos Mängel; der Stecker ordnet jeder Rolle einen Ort zu | „Anschlüsse“ | `ProjectRole` | läuft |
 | Angaben eines Projekts (Phase, Art, Titel, Favorit, Archiv, Notiz) | was zu einem Projekt neben seinen Daten gehört. Die Angaben liegen in seiner Quelle, beim Ordner-Stecker in einer kleinen Datei im Projektordner (Name als Einstellung des Steckers, anfangs „projekt.json“); Ordner ohne sie gehen auch | Kopf und Formular der Akte | `ProjectFacts`, `ProjectConnectorPort.write` | läuft · [Spec](specs/alfa_works.md) |
-| Phase | Stand eines Projekts in seinem Ablauf, etwa Briefing, Vorplanungsangebot, Planung, Bestellung, Ausführung, Abschluss, Service. Die Liste ist Firmenwert | „Phase“ | `ProjectFacts.phase`, `ProjectForm.phases` | läuft |
+| Phase | Stand eines Projekts in seinem Ablauf, etwa Briefing, Vorplanungsangebot, Planung, Bestellung, Ausführung, Abschluss, Service. Die Liste ist Firmenwert. Das Wort gilt nur fürs Projektformular; der Abgleich mit ClickUp bekommt ein eigenes | „Phase“ | `ProjectFacts.phase`, `ProjectForm.phases` | läuft |
 | Art | Sorte eines Projekts, etwa Küche oder Licht. Die Liste ist Firmenwert | „Art“ | `ProjectFacts.kind`, `ProjectForm.kinds` | läuft |
 | Lead | Projekt vor dem Auftrag: ohne Nummer und Ordnerbaum, im Ordner für Leads (Einstellung des Ordner-Steckers). „Zum Projekt machen“ gibt ihm Nummer und Baum | „Leads“, „Neuer Lead“, „Zum Projekt machen“ | `ProjectFacts.lead`, `ProjectStart.lead`, `FolderBundlePort.promote` | läuft |
 | Nachtrag | eigenes Projekt mit Nummer und Ordner, das sich merkt, zu welchem Projekt es gehört | „Nachtrag anlegen“, „Nachtrag zu“ | `ProjectFacts.supplementTo`, `ProjectStart.supplement` | läuft |
@@ -68,7 +68,7 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Abgleich, Abgleich-Plan | Vorschau, was ein Abgleich ändert (neu, geändert, entfernt), vor dem Übernehmen; Rückgängig möglich. Die Quelle führt; nach Airtable wird nichts zurückgeschrieben | „Abgleich mit … …“ im Datensatz-Menü des Stash | `SyncPlan`, `SyncPlanEngine`, `SourceSyncStore` | läuft |
 | was ein Anschluss liefert | Mail, Kalender, Kontakte … | – | `Capability` | läuft |
 | Technik eines Anbieters | – | – | Ordner `Adapter` | läuft |
-| Schaltkasten, Wandler, Sicherung, Verteiler | Zuordnung Quelle → Rolle | – | `Mapping` | Idee |
+| Schaltkasten, Wandler, Sicherung, Verteiler | je Stecker im Hub, in beide Richtungen: herein umformen, zuordnen, absichern, verteilen; hinaus in das Schema des Ziels übersetzen. Vorbelegungen machen den Anfang | – | `Mapping` | Idee |
 | Beipackzettel, Quellprofil | gespeicherte Zuordnung einer Quelle, als Daten | – | `SourceMapping` | läuft |
 | Kassette | ZIP aus Daten, Bildern und Beipackzettel | – | `SourceEngine` liest ein | läuft (Einlesen) · [Spec](specs/kassette.md) |
 | Zuordnungs-Assistent | führt eine Quelle ohne Beipackzettel Schritt für Schritt in einen neuen Datensatz und schreibt den Beipackzettel | „Neuer Datensatz aus Quelle“ | `SourceSetupView` | läuft · [Spec](specs/kassette.md) |
@@ -81,9 +81,10 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Anleitung für fremde KI | Anleitung eines Packs, ergänzt um Auftragskennung und auf Wunsch das Vehikel eines Werkzeugs, als Text zum Kopieren | „Anleitung für fremde KI“ | `PackHandoutEngine`, `DatasetShelf.handout`; Werkzeug `create_pack_handout` des Assistenten | läuft · [Spec](specs/pack.md) |
 | Vehikel | wie sich ein bestimmtes Werkzeug beim Erfassen verhalten hat; austauschbarer Teil eines Packs, getrennt von Daten und allgemeinen Regeln | Werkzeug, etwa „gemini“ | Eintrag `vehikel` in pack.json, Datei `vehikel/<werkzeug>.md` im Pack | läuft · [Spec](specs/pack.md) |
 | Vorbelegung, Setup-Pack, Kundensetup | Startwerte und Unterlagen einer Firma: Planvorlagen, CI, Briefpapier, Bilder, Moodboard-Vorlagen als Packs; der Assistent macht sie aus Seeds zur Kassette. Für Draws: Materialliste, Schnellbreiten, Küchen-Pack, Musterseite, Dateinamen-Muster | – | `Preset`; für Draws `DrawingSetup`, `DrawingSetupStore`, Beispiel `Resources/draws_setup.json` | im Bau · [Spec](specs/pack.md) |
-| Herauslösen, Clippen | aus einem Dokument Positionen, Texte oder Werte herausnehmen und weiterverwenden, mit Herkunft; Textbausteine in beide Richtungen | – | – | Idee · [Spec](specs/herausloesen.md) |
-| Vorlage, Musterseite | Blatt, Plankopf, Briefpapier, Moodboard-Layout als Musterseite unter dem Entwurf, wie in InDesign; kommt als Pack aus dem Kundensetup. Für Ordner: das Ordnerschema. Die Musterseite eines Plans ist Daten: Blattgröße, Ränder, Spalte, Maßstäbe, Strichstärken, Schriftgrößen, Logo-Platz, Plankopf-Felder | „Vorlage“, „Musterseite“ | `Template`; Plan: `SheetTemplate`, Felder `TitleField`; Bauteile `SheetPaper`, `TitleBlock` | im Bau · [Spec](specs/alfa_draws.md) |
-| rausschicken, feuern, Entnahme | Ausgabe | „Exportieren“ | `Export`; im Stash `ItemExportEngine`, `StashExport`; PDF über mehrere Seiten `PagedPDF` in `Sources/Core` | läuft |
+| Herauslösen, Clippen | Werkzeug des Assistenten: aus einem Dokument Positionen, Texte oder Werte herausnehmen und weiterverwenden, mit Herkunft. Positionen aus Angeboten gehen ins Lernbuch des Schätzers; Textbausteine sind ein eigener Datensatz | – | `PdfPosition`, `LearningStore.importPdfPositions` (ohne Aufrufer) | im Bau · [Spec](specs/herausloesen.md) |
+| Vorlage, Musterseite | Struktur, die die App anlegt; Einstellung, in der App gebaut oder aus einem Beispiel eingelesen. Blatt, Plankopf, Briefpapier, Moodboard-Layout als Musterseite unter dem Entwurf, wie in InDesign; kommt als Pack aus dem Kundensetup. Für Ordner: das Ordnerschema. „Musterseite“ meint nur dies, nicht den Bauteilbogen. Die Musterseite eines Plans ist Daten: Blattgröße, Ränder, Spalte, Maßstäbe, Strichstärken, Schriftgrößen, Logo-Platz, Plankopf-Felder | „Vorlage“, „Musterseite“ | `Template`; Plan: `SheetTemplate`, Felder `TitleField`; Bauteile `SheetPaper`, `TitleBlock` | im Bau · [Spec](specs/alfa_draws.md) |
+| Exportieren, rausschicken, feuern | Daten nach außen geben | „Exportieren“ | im Stash `ItemExportEngine`, `StashExport`; in Draws `PlanExport`; PDF über mehrere Seiten `PagedPDF` in `Sources/Core` | läuft |
+| Ausgabe, Entnahme | Artikel aus dem Stash nehmen | „Ausgeben …“, „Ausgaben“ | `Checkout`, `CheckoutSheet`, `CheckoutsView` | läuft |
 | Lizenz | signierter Ausweis: wer, welche Firma, welche Bereiche, wie lange. Offen lesbar, die App prüft die Unterschrift | – | – | Idee · [Spec](specs/alfa_alcatraz.md) |
 | Assistent, Claus | – | „Assistent“ | `Assistant` | läuft |
 | Werkzeug des Assistenten | was der Assistent selbst aufrufen kann, englisch Verb und Gegenstand, etwa `list_events`, `propose_stock_change` | Zeile in seinem Verlauf, etwa „Kalender gelesen“ | `ToolPort`, angemeldet in `ToolShelf` | läuft |
@@ -99,14 +100,24 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Skill | Anleitung als md-Datei in alfa_earth unter Assistent/Skills, mit `name` und `description` im Kopf; Name und Beschreibung stehen im Systemtext, den Text lädt der Assistent bei Bedarf | – | `SkillStore`, `load_skill` | läuft |
 | Gedächtnis | was der Assistent über Gespräche hinweg behält: ein Fakt je Datei in alfa_earth unter Assistent/Gedächtnis, Index MEMORY.md im Systemtext. Auch die Rückmeldung unter einer Antwort landet hier: Hilfreich oder Nicht hilfreich mit Grund (Zu lang, Ungenau, Falsche Datei) | „Danke, gemerkt.“ | `MemoryStore`; `remember_fact`, `forget_fact`; `Feedback` | läuft |
 | gesetzte Antwort | Antwort mit Absätzen, Listen und Tabellen; nächste Schritte am Ende als Knöpfe | – | `ProseEngine`, `ProseColumn` | läuft |
-| Blob, Blobmenü | Knopf mit zwei Augen oben links | – | `Blob` (Menü-Zustand) | läuft |
+| Blob, Blobmenü | Knopf mit zwei Augen oben links, das Menü der Bereiche | – | `Blob`, `BlobMode.menu` | läuft |
+| Gruppen im Blobmenü | Bereiche nach Art: Kommunikation, Werkstatt, Kern | „Kommunikation“, „Werkstatt“, „Kern“ | Gruppen in `Resources/apps.json` | läuft |
 | Laune des Blobs | was die Augen zeigen: Ruhe (zu, die Pille atmet), Wach (folgen der Maus), Hört zu, Arbeitet (mit dem Verb des Werkzeugs), Erledigt (lachen, kleiner Hüpfer), Fehler (sinken, Signalpunkt, Kopfschütteln), Hinweis (Punkt oben rechts, Blick dorthin); mit „Bewegung reduzieren“ still | – | `BlobMood`, `BlobEyes`, `DeskState.telling` | läuft |
-| umdrehen, Blobassistent | – | – | `Blob` (Assistenten-Zustand), Ansicht `AssistantPanel` | läuft |
+| umdrehen, Blobassistent | kleiner Assistent im umgedrehten Blob, für schnelle Fragen | – | `BlobMode.assistant`, Ansicht `AssistantPanel` | läuft |
 | Suche über alles | ein Feld über allen Bereichen: findet Bereiche, Projekte, Kunden, Kontakte, Artikel, Medien, Mails, Notizen und Einstellungen in dem, was die App schon hat; Pfeile und Return springen hin | „Überall suchen“ (⌘K, Menü „Gehe zu“, Suchfeld im Blobmenü) | `GlobalSearch`, Ansicht `GlobalSearchCard`, Bauteil `GlassSearch` | läuft |
 | mitnehmen, andocken | – | – | `BlobPlacement` | läuft |
-| Avatar mit den zwei Punkten | – | – | `AssistantFace` | läuft |
-| schätzen, Schätzmodus | Fähigkeit aus einem Pack | – | Rolle und `Tool` für den `Assistant`, `EstimateTool` | läuft |
+| Gesicht des Assistenten | welches Gesicht er zeigt: Augen oder Orb | – | `AssistantFace` (`eyes`, `orb`) | läuft |
+| Orb | Gesicht des Assistenten als Kugel mit Stimmungen | – | `OrbFace`, `OrbMood` | läuft |
 | Werkstatt, Werkstatt-Faktor | Tischlerei, die ein Möbel baut; beim Schätzen trägt sie einen eigenen Faktor | – | `workshop`, `WorkshopFactors` in `Sources/Estimate` | läuft |
+| Lernbuch des Schätzers | was der Schätzer aus Angeboten und Korrekturen gelernt hat; liegt im eigenen Speicher der App | – | `LearningStore`, `LearningLedgerPort`, `LearningRecord`, `LearningSnapshot` | im Bau |
+| Preisanker | fester Preis, an dem der Schätzer sich ausrichtet; aus Angebots-PDFs oder Startwerten | – | `AnchorStore`, `PriceAnchorPort`, `PdfAnchorStore`, `SeedAnchors` | im Bau |
+| Kalibrier-Paar | Anfrage mit Zeichnung und das fertige Angebot; der Schätzer rechnet das eine aus dem anderen und gleicht sich ab | – | – | Idee |
+| Lagerliste | Bestandsliste aus Airtable, eine andere Quelle als der DIY Stash | – | `StockPort`, Werkzeug `list_warehouse` (`ListStockTool`) | läuft |
+| Notiz | kurzer Text des Nutzers, auch vom Assistenten angelegt | – | `Note`, `NoteStore`, `create_note` | läuft |
+| Tagebuch-Eintrag | Stolperstelle, die der Assistent festhält | – | `JournalEntry`, `JournalPort`, `log_friction_point` | im Bau |
+| Medien-Datensatz, Feld-Datei | ein Ordner mit Dateien, als Datensatz im Stash angeschlossen; Angaben je Datei liegen in einer Feld-Datei daneben | „Ordner als Datensatz anschließen“ | `MediaRoot`, `MediaFolderState`, `MediaSidecar` | läuft |
+| Sperre | Sperrbildschirm der App, mit Touch ID | – | `LockScreen`, `UnlockClient` | läuft |
+| Neu in diesem Bau | was ein Bau neu bringt, beim ersten Start gezeigt | „Neu in diesem Bau“ | `ReleaseNoteStore`, `Resources/release_notes.json` | läuft |
 | Geist | Schrift der App | – | `font.family.text` in Tokens, `Typeface` in `Sources/Chrome` | läuft |
 | Ziehbild | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | – | `dragImage` (heute `ghost…`, `dragGhost` in Tokens) | läuft |
 | Ziehen, Ablegen | Kachel auf Ziel ziehen; in den Kacheln schwebt sie im Fenster, Nachbarn rücken nach, Zeilen links nehmen sie an. In Draws schwebt der Korpus über die Leinwand, ein Strich zeigt die Stelle | „… gelegt · Rückgängig“, „… entfernt · Rückgängig“ | `DragModel`, `DragStage`, `DropEngine`; in Draws `DrawsDrag` | läuft |
@@ -135,12 +146,11 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Höhenkette | Maßkette ab Fertigfußboden (OKFF) links der Ansicht: Sockel, Fronten, Arbeitsplatte, Oberschränke; Fugen bleiben ohne Zahl | – | `Dimensioner.chain` (`fixed`, `joint`), Kundensetup `drawing.chain.height` | im Bau |
 | Material je Teil | Front, Korpus, Sockel (analog zu Front), Schubkästen, Griff, Arbeitsplatte, gewählt aus der Materialliste des Kundensetups | „Material“ | `MaterialPart`, `MaterialOption`, `MaterialList` | im Bau |
 | Raum-Quelle | woher der Raum kommt: Kundenfoto als Unterlage, Freie Maße B × T × H, kein Raum; Aufmaß folgt | „Raum-Quelle“ | `Room`, `RoomKind`, `RoomChoice` | im Bau |
-| Plan, Plansatz | A3-Blatt auf einer Musterseite: Ansicht der Zonen mit Maßketten, rechts Geräte, Zubehör, Materialien, unten Plankopf mit Stempel der Stufe | „Plan“, „Plansatz als PDF“ | `EditorKind.plan`, `PlanSheet`, `PlanEngine`; Bauteile `PlanFront`, `DimensionChain`, `VariantPanel` | im Bau |
-| Kompilieren | Ausgabe aus Konfigurator oder Plan: Plansatz als PDF in den Projektordner (Rolle Präsentation PDF), Anfrage Tischler als Mail-Entwurf mit PDF | „Kompilieren“ | `PlanExport`, `DrawsState.file`, `AppSession.draftMail` | im Bau |
+| Plan, Plansatz, Blatt | A3-Blatt auf einer Musterseite: Ansicht der Zonen mit Maßketten, rechts Geräte, Zubehör, Materialien, unten Plankopf mit Stempel der Stufe | „Plan“, „Plansatz als PDF“ | `EditorKind.plan`, `PlanSheet`, `PlanEngine`, `Sheet`, `SheetExporter`; Bauteile `PlanFront`, `DimensionChain`, `VariantPanel` | im Bau |
+| Kompilieren | erzeugt aus Konfigurator oder Plan: Plansatz als PDF in den Projektordner (Rolle Präsentation PDF), Anfrage Tischler als Mail-Entwurf mit PDF | „Kompilieren“ | `PlanExport`, `DrawsState.file`, `AppSession.draftMail` | im Bau |
 | Variante | ein Stand des Entwurfs im Projekt: Buchstabe, Stufe, Zonen, Material, Raum-Quelle; liegt als Datei im Projektordner unter `entwuerfe/`, ohne Projekt nur für die Sitzung; „+“ legt eine neue an oder klont die aktuelle | „Variante A“, Schalter „A B +“ | `Variant`, `VariantEngine`, Dateien `entwuerfe/<Buchstabe>.json` über `FolderBundlePort.read`/`write` | im Bau |
 | Segment-Kurzschrift | Segmente einer Zeile als Text: Breite in mm plus Typkürzel t Tür, sp Spüle, gs Geschirrspüler, s Auszüge; ohne Kürzel glatt; eine nachgestellte Zahl mit s wie „3s“ gibt dem Segment davor drei Auszüge | „Segmente“, etwa „600t 600sp 600gs 800 3s“ | `SegmentParser`, `Segment`, `SegmentKind`; Bauteil `SegmentTile` | im Bau |
 | Stufe | Stand einer Variante: Vorplanung, Vorabzug, Final; gewählt an der Variante, gestempelt im Plankopf | „Stufe“ | `Stage`; Bauteil `StageChip` | im Bau |
-| Draws, Blätter | Ansichten auf Blätter setzen | – | `sheets`, DrawingDude | Idee |
 | Planvergleich | Modus des Plans, kein eigener Editor: zwei Varianten nebeneinander, geänderte Segmente umrandet | „Planvergleich“ | `DrawsState.comparing`, `PlanEngine.changes` | im Bau |
 | ELT | Elektroplanung als Fach | – | `disciplines/electrical` | Idee |
 
@@ -151,22 +161,25 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Bauherr | Johannes | Typ `johannes` | läuft |
 | jo, ✌🏻 | Kürzel von Johannes: selbst getippt | – | läuft |
 | awa_angel | plant mit dem Bauherrn, baut nicht | Typ `angel`, Skill `awa-angel` | läuft |
-| awa_coder | baut, plant nicht | Typ `coder`, Skill `awa-coder` | läuft |
-| awa_design | zeichnet Bögen | Typ `design`, Skill `awa-design` | läuft |
+| awa_coder | baut mit dem Bauherrn auf `main`, leitet Bauaufträge aus dem Chat ab | Typ `coder`, Skill `awa-coder` | läuft |
+| awa_design | zeichnet Bögen, schlägt Bauteile vor, baut nicht | Typ `design`, Skill `awa-design` | läuft |
 | awa_tutor | erklärt, schreibt nicht ins Repo | Typ `tutor`, Skill `awa-tutor` | läuft |
 | awa_oma | räumt hinter der bauenden Sitzung auf: README, Glossar, Bauweise, Specs, Skills, `.build/festgestellt.md`, Ansagen; baut nicht | Skill `awa-oma`, eigene Arbeitskopie auf Zweig `oma` | läuft |
 | Kran | Claude-Sitzungen in Chrome des Bauherrn, für das, was nur ein Browser kann; was er liefert, ist Material | Issue „Chrome-Sitzung: …“, Lieferung nach `~/alfa_earth/Eingang/<thema>/` | läuft |
 | awa_legal | arbeitet Rechtsthemen auf | Typ `legal` | Idee |
 | Haustür | das Issue eines Bereichs | Bereichs-Issue | läuft |
-| Bogen | Zielbild eines Bereichs | Design-Artefakt | läuft |
+| Bogen, Canvas | Zielbild eines Bereichs | Design-Artefakt | läuft |
+| Leitentwurf | Canvas mit Seiten für alle Bereiche; gilt noch für Stash, Stash Anbindung, Assistent v2, UI-Elemente, sonst Material | Link in [specs/entwuerfe.md](specs/entwuerfe.md) | läuft |
+| Nachplanung | jede Ansicht der App aus dem Code erfasst, mit den Fragen ans Design | Design-Artefakt | läuft |
 | Kasten | gemeinsame Bauteile im Bogen | Design-Artefakt | läuft |
 | Bauteilbogen | jedes Bauteil aus `Sources/Chrome` in seinen Zuständen und die Ansichten im schlimmsten Fall, aus dem jüngsten Bau | `utils/bauteilbogen.sh`, Seite `PartsSheet` in der App | läuft |
 | Token-Nachzug | Werte ohne Token, Vorschlag für `tokens.json` | Design-Artefakt | im Bau |
-| Leiter | Gliederung Model, Logic, Port/Adapter, State, Components, Actions | – | läuft |
-| Scheibe | ein Bauauftrag, bis in die Tiefe | Issue oder lokaler Zweig | läuft |
+| Leiter | Ordner in einem Modul: Model, Logic, Port, Adapter, State, Store, Tool; Bauteile in `Sources/Chrome/Components` | `utils/check.py` | läuft |
+| Scheibe | etwas, das der Bauherr sehen und benutzen kann, bis in die Tiefe gebaut | Commitfolge auf `main` | läuft |
 | Bauauftrag, Schild | Ziel, Wo, Fertig wenn, Nicht | Issue, Label `bauauftrag` | läuft |
 | Spec | ein Vorhaben, beschrieben als das, was gelten soll | `specs/` | im Bau |
-| Richtfest | Abnahme eines Meilensteins | Meilenstein schließen | läuft |
+| Abnahme | Szenario, das `utils/abnahme.sh` in der echten App abspielt: Foto je Schritt, Prüfung am Zustand; läuft vor jedem Push, kein Agent ändert es | `abnahmen/`, `utils/abnahme.sh` | läuft |
+| Richtfest | ein Meilenstein ist erreicht | Meilenstein schließen | läuft |
 | Teppich-Probe | Ergäbe der Code für eine Teppich- und Seifenfirma Sinn? | – | läuft |
 | Baukonto | Konto der Agenten | `bergerjohannesleo-dot` | läuft |
 
@@ -175,8 +188,6 @@ Ideen-Namen stehen nie im Code; die Zeile ist die Brücke. Im Gespräch gilt das
 | Wörter | Problem | Vorschlag |
 |---|---|---|
 | Gespeicherte Namen (`DIYStash/`, `DIYStash.store`, `Stash.store`, Schlüssel `stash.dataset.current`, `calculation` für Migration und Schlüssel von `Estimate`, Präfix im Schlüsselbund, App-Kennung) | weichen vom Glossar ab | bleiben, sind Hausnummern; Code nennt sie an genau einer Stelle, `AppIdentity` |
-| `Offer` | Steckdose im Hub und Angebot an Kunden in `Sources/Assistant/Model/DriveEntry.swift` | Kundenangebot umbenennen |
-| Katalog | Lieferantenkatalog (alfa_data) und Gruppe mit Cover (Entwurf Galerie) | „Katalog“ nur für Lieferantenkataloge; das Cover gehört zur Gruppe |
-| Phasen | Phasen eines Projekts (Projektformular) und „Phasen“ beim Abgleich mit ClickUp | „Phasen“ nur fürs Projektformular; beim ClickUp-Abgleich ein eigenes Wort, sobald klar ist, ob ClickUp Phasen liefert |
-| alfa_os | App, Bereich, Projektname | App: alfa_os; Bereich: „Hülle“ |
-| Musterseite | Vorlage unter einem Entwurf und die Seite aller Bauteile (`PartsSheet`) | „Musterseite“ nur für die Vorlage; die Seite aller Bauteile heißt Bauteilbogen |
+| Werkstatt | Gruppe im Blobmenü, Tischlerei beim Schätzen (`workshop`), Ebene des Küchen-Packs (`SetupLevel.workshop`) und in Texten des Assistenten der DIY Stash („Werkstatt-Bestand“) | In Texten des Assistenten „DIY Stash“ statt „Werkstatt-Bestand“ |
+| Mood | Laune des Blobs (`BlobMood`), Stimmung des Orbs (`OrbMood`) und Farbsatz in `Sources/Design` (`Moods`) | Den Farbsatz umbenennen |
+| Lager, Bestand | DIY Stash und Lagerliste aus Airtable; `ListStockTool` heißt nach außen `list_warehouse` | „Lager“ nur für die Lagerliste; Typ und Werkzeug gleich benennen |

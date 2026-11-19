@@ -29,7 +29,7 @@ Was nur eine Rolle braucht, erscheint nur, wenn ein Feld sie trägt.
 - Symbole aus dem eigenen Katalog der App, benannt nach SF-Symbol-Namen. Am Stecker schlägt die App Symbole für Gruppenwerte vor, der Nutzer wählt.
 - Anbindung an einem Ort in den Einstellungen, nicht im Bereich.
 - Korb und Beleg verbinden Stash mit Projekten in beide Richtungen. Im Projekt steht der Bedarf, im Stash der Bestand.
-- Schema-getriebene Felder (Fundus `stash-design`): aus einer Feldbeschreibung entstehen Tabelle, Formular, CSV-Kopf und Zuordnung.
+- Schema-getriebene Felder: aus einer Feldbeschreibung entstehen Tabelle, Formular, CSV-Kopf und Zuordnung.
 
 ## Prüffälle
 

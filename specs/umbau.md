@@ -6,11 +6,11 @@ alfa_os ist der Umbau von mykilOS Alpha, nicht ein Neubau. Alpha und alles Mater
 
 Was Alpha kann und der Bauherr behalten will, läuft in alfa_os: erwachsen, im neuen Design, in erweiterter Form. Die Ansichtsbereiche werden sauberer, die Wege ordentlicher, Überflüssiges fällt weg. Der [Assistent](alfa_assists.md) ist viel mehr eingebunden als in Alpha.
 
-Daten gehören ihren Quellen. alfa_os liest, verbindet, verarbeitet und liefert hinüber. Selbst hält es nur eigene Kennungen (Projekt, Warenkorb, Auftrag), die Einträge und Dateien draußen verbinden. Ein Kontakt, ein Artikel, eine Arbeitsstunde, eine Rechnung, ein Moodboard, ein Mensch, ein Team, ein Geschirrspüler, ein Ablauf ist für sich allein gar nichts; Bedeutung bekommt er erst durch seine Verbindungen. Heute hält der Stash Datensätze noch in eigenem Speicher.
+Daten gehören ihren Quellen; was die App selbst hält, steht in [BAUWEISE.md](../BAUWEISE.md). alfa_os liest, verbindet, verarbeitet und liefert hinüber. Eigene Kennungen (Projekt, Warenkorb, Auftrag) verbinden Einträge und Dateien draußen. Ein Kontakt, ein Artikel, eine Arbeitsstunde, eine Rechnung, ein Moodboard, ein Mensch, ein Team, ein Geschirrspüler, ein Ablauf ist für sich allein gar nichts; Bedeutung bekommt er erst durch seine Verbindungen.
 
 ## Vorgehen
 
-- **Triage:** Jede Funktion aus Alpha kommt auf die Auswahlliste; der Bauherr entscheidet, was mitkommt.
+- **Triage:** Jede Funktion aus Alpha kommt auf die Auswahlliste; `awa_coder` wählt aus der eingedampften Liste, was mitkommt.
 - **Zuordnung:** Was mitkommt, bekommt seinen Bereich, etwa [alfa_draws](alfa_draws.md), alfa_stash, alfa_mails.
 - **Konzentration:** Was in Alpha an mehreren Stellen halb da ist, wird an einer Stelle ganz gebaut.
 - **Über Bord:** Was nicht mitkommt, bleibt in Alpha.
@@ -20,13 +20,9 @@ Daten gehören ihren Quellen. alfa_os liest, verbindet, verarbeitet und liefert 
 
 ## Material
 
-Die Funktionsliste der laufenden App und ihr Quellcode liegen im Eingang von [alfa_earth](alfa_earth.md) unter `mykilos/`.
+Die Funktionsliste der laufenden App liegt im Eingang von [alfa_earth](alfa_earth.md) unter `mykilos/`, eingedampft in `FUNKTIONEN_rest.md`. Wo der Quellcode der Vorgänger liegt, sagt `ahnen/landkarte.md` im Eingang.
 
 ## Offen
 
 - Powercore: was es im Code ist; dann eine Zeile im Glossar.
-- Auswahl des Bauherrn aus der Funktionsliste.
-- Was das für Datensätze heißt, die heute einen eigenen Stand im Stash haben (Abgleich mit Airtable).
 - Telefon und Geburtstag im Profil und das Impressum der Firma werden gesammelt, haben aber noch keinen Abnehmer (Team, Plansatz, Angebot).
-- Draws reiht sich in den Einstellungen später unter „Bereiche“ ein, wenn sein Zweig zurück ist.
-- Stash: Über dem Stapel rechts steht noch der alte Bahnkopf mit Titel und Knöpfen statt einer Befehlsleiste wie in Mail; der Name des Artikels steht dadurch doppelt.

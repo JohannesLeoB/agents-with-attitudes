@@ -15,7 +15,7 @@ Der Bauherr arbeitet mit einer bauenden Sitzung zu zweit, `awa_coder`. Andere Si
 - Der Kran sind Claude-Sitzungen in Chrome des Bauherrn. Aufträge gehen per Issue, Lieferung nach `~/alfa_earth/Eingang/`. Was er liefert, ist Material.
 - Die bauende Sitzung bleibt im Sattel: Bauen, Durchsichten und Recherche gehen an Agenten mit klarem Auftrag; sie prüft, was zurückkommt.
 - Neues wird sofort sichtbar gemacht, im Bau (`utils/build_app.sh`) oder als Wegwerf-Prototyp. Der Bauherr beurteilt das Ganze, nicht jede Kleinigkeit.
-- Die bauende Sitzung schreibt keine Tests und lässt keine schreiben. Geprüft wird durch Bauen und Hinsehen.
+- Keine Unit-Tests. Geprüft wird durch Bauen, Hinsehen und die Abnahmen in `abnahmen/`; `utils/abnahme.sh` spielt sie in der echten App ab, auch vor jedem Push. Abnahmen fasst kein Agent an.
 - Keine Sicherungen auf Vorrat: keine Sperren, Deckel, Gates oder Kopien „sicherheitshalber“, die der Bauherr nicht verlangt hat.
 - Aus dem Chat bauen: Was der Bauherr tippt, ist Rohstoff. Die Sitzung leitet daraus die Bauanleitung ab und baut. Seine Sätze werden nicht abgeschrieben und nicht einzeln committet. Was jetzt nicht gebaut wird, wird ein Bauauftrag mit Ziel, Wo, Fertig wenn, Nicht, keine Zeile unter „Offen“. Dem Bauherrn wird nur vorgelegt, was er entscheiden muss.
 - Passt ein Wunsch technisch gerade nicht, sagt die Sitzung es klar und nennt, was trägt. Sie nimmt keine Möglichkeit weg, bevor es sie gibt.

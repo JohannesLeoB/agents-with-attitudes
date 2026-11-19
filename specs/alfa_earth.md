@@ -1,6 +1,6 @@
 # alfa_earth
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut sind der Ordner mit neun Räumen, das Anlegen beim Start und die Dialoge für Quellen, die im Eingang öffnen. Den Ort wählen kann man in der App noch nicht.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Läuft.
 
 ## Ziel
 
@@ -19,15 +19,9 @@ Der Nutzer hat einen Ordner für seine Dateien, den er im Finder sieht und anfas
 
 ## Abgrenzung
 
-- Application Support ist das Arbeitsgedächtnis der App: Datenbanken, der Cache der Datensätze, Quellprofile, Packs, Erinnerungen. Es ist nicht zum Anfassen.
+- Application Support ist der eigene kleine Speicher der App: Datenbanken, der Cache der Datensätze, Quellprofile, Packs, Einstellungen, das Lernbuch des Schätzers. Es ist nicht zum Anfassen.
 - alfa_alcatraz ist der Schlüsselbund ([alfa_alcatraz.md](alfa_alcatraz.md)). Geheimnisse liegen nie in alfa_earth.
-- Gespeicherte Hausnummern bleiben, wie sie sind: `DIYStash/`, `DIYStash.store`, das Präfix im Schlüsselbund, die App-Kennung. Sie werden nicht umbenannt.
-
-## Fertig wenn
-
-- Der erste Start legt `~/alfa_earth` mit den neun Unterordnern an.
-- Ein Quell-Dialog öffnet im Eingang.
-- Ein gewählter anderer Ort gilt beim nächsten Start weiter.
+- Gespeicherte Hausnummern bleiben, wie sie sind ([Glossar](../GLOSSARY.md#doppelt-oder-strittig)).
 
 ## Nicht
 

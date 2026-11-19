@@ -16,7 +16,7 @@
 
 ## Ältere Canvases
 
-- Leit-Canvas („CHEF 2910“) und Bau-Canvas sind Material. Links im README unter alfa_os, Übersicht in specs/entwuerfe.md.
+- Leitentwurf und Bau-Canvas sind Material; vom Leitentwurf sind nur die Seiten Stash, Stash Anbindung, Assistent v2 und UI-Elemente neu. Links im README unter alfa_os, Übersicht in specs/entwuerfe.md.
 - Ihre Werte sind alte Kopien von `tokens.css`.
 - Formen und Ideen daraus werden am Bauteilbogen gemessen, nicht übernommen.
 
@@ -29,9 +29,7 @@
 
 ## Kran
 
-- Chrome-Sitzungen des Bauherrn können Artifacts öffnen und neue anlegen. Aufträge gehen per Issue, Lieferung nach `~/alfa_earth/Eingang/design/`.
-- Was in einer Prüfung fehlt oder schief ist und vorbereitet werden kann, geht als Issue an den Kran.
-- Was der Kran liefert, ist Material. Es wird am Bauteilbogen geprüft.
+- Wie der Kran läuft, steht in `awa-navi`. Für Gestaltung liefert er nach `~/alfa_earth/Eingang/design/`; was er liefert, wird am Bauteilbogen geprüft.
 
 ## Design-Canvas bauen
 

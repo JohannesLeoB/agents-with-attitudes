@@ -8,7 +8,7 @@ WAKE = 50
 BAND = 10
 
 PREPARE = """Kryo-Vorbereitung: Das Kontextfenster ist zu {percent} % voll. Bevor du antwortest:
-1. Längere Gedankengänge des Bauherrn aus dem Gespräch verdichten und an ihren Platz bringen: Arbeitsweise nach AGENTS.md oder in den Skill awa-coder, Wörter ins GLOSSARY.md, Vorhaben und offene Fragen in specs/ unter „Offen“, Themen, die außerhalb einer Sitzung weiterleben müssen, als Issue, Material für Design oder GitHub-Pflege an die zuständige Stelle. Dann hochladen.
+1. Längere Gedankengänge des Bauherrn aus dem Gespräch verdichten und an ihren Platz bringen: Arbeitsweise nach AGENTS.md oder in den Skill awa-coder, Wörter ins GLOSSARY.md, was gelten soll in specs/, was jetzt nicht gebaut wird als Bauauftrag (Ziel, Wo, Fertig wenn, Nicht), Themen, die außerhalb einer Sitzung weiterleben müssen, als Issue, Material für Design oder GitHub-Pflege an die zuständige Stelle. Dann hochladen.
 2. Was verworfen, erledigt oder abgegeben ist, als vergessen behandeln.
 3. Dem Bauherrn am Ende der Antwort eine einzige Zeile /compact mit Fokus anbieten: nur Lieferungen, die noch unterwegs sind, und was er erwartet, das noch keinen Platz hat."""
 

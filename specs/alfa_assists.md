@@ -1,6 +1,6 @@
 # alfa_assists
 
-Der Assistent in der App. Wörter: [GLOSSARY.md](../GLOSSARY.md). Der Assistent läuft; Formular ausfüllen fehlt noch, siehe Offen.
+Der Assistent in der App. Wörter: [GLOSSARY.md](../GLOSSARY.md). Der Assistent läuft. Ein Mail-Konto ausfüllen kann er noch nicht; PDF-Formulare füllt er.
 
 ## Ziel
 
@@ -28,6 +28,8 @@ Ohne Assistent hätte der Nutzer die Werte im Browser gesucht und Feld für Feld
 - Er schaut zuerst, was das Formular schon hat und was die App schon versucht hat, dann sucht er in der App, auf dem Mac und im Netz.
 - Was der Mac dem Nutzer per automatischem Ausfüllen anbietet, darf die App auch nutzen: die eigene Karte in Kontakte, Passwörter aus „Passwörter“ und Schlüsselbund, Einträge in [alfa_alcatraz](alfa_alcatraz.md).
 - Was er findet, zeigt er mit Herkunft. Was er nicht findet, lässt er leer ([Herkunft](herkunft.md)).
+- Ein Passwort kommt nur über das automatische Ausfüllen von macOS ins Feld.
+- Abschicken drückt der Nutzer selbst.
 
 ## Fertig wenn
 
@@ -46,6 +48,7 @@ Der Assistent arbeitet eine Aufgabe ab wie ein Kollege am Nachbartisch, nach dem
 - Lange Gespräche werden zusammengefasst, nicht abgeschnitten. Kann das Modell das selbst, fasst es zusammen und sucht sich seine Werkzeuge bei Bedarf; ältere Modelle bekommen alle Werkzeuge und eine Zusammenfassung der App.
 - Werkbank, Schritte, Skills und Gedächtnis hängen an der Freigabe „alfa_earth“ in den Einstellungen, ebenso jedes andere Werkzeug, das Dateien aus alfa_earth liest.
 - Werkzeuge eines Dienstes, der nicht verbunden ist, kennt er trotzdem: Er sagt „nach Verbinden von X in Einstellungen › Verbindungen“ statt „kann ich nicht“.
+- Eine Hausordnung gibt es nicht. An Ansprechpartner und Firma gewöhnt er sich über sein Gedächtnis.
 
 ## Vorschläge
 
@@ -55,6 +58,18 @@ Der Assistent arbeitet eine Aufgabe ab wie ein Kollege am Nachbartisch, nach dem
 - Ein DHL-Etikett ist nur eine Karte mit Adresse und Link. Kaufen tut der Nutzer selbst, die App kauft nichts.
 - Ob eine Stromquelle zu einer Last passt, prüft er an Spannung, Strom und der Verknüpfung „braucht Strombegrenzung an“. Fehlt ein Wert, nennt er ihn als fehlend und rät nie.
 - Dateien, Bilder, Links und HTML lassen sich ins Gespräch ziehen oder einfügen; ein Link geht als Link mit, den der Assistent selbst lesen kann.
+
+## Schätzen
+
+Der Assistent schätzt Kosten auf Zuruf und wird mit jedem Projekt genauer. Werkzeug `estimate_project`, Kern in `Sources/Estimate` ([alfa_can_estimate](../GLOSSARY.md#app-und-bereiche)). Draws benutzt ihn für den Schätzpreis.
+
+- Das Lernbuch des Schätzers liegt im eigenen Speicher der App.
+- Gelernt wird zuerst aus dem alten Schätzwissen der Vorgänger (Befund im Eingang von alfa_earth unter `ahnen/wissen_befund.md`), danach aus Kalibrier-Paaren: Anfrage mit Zeichnung und das fertige Angebot. Der Schätzer rechnet das eine aus dem anderen und gleicht sich ab.
+- Positionen aus Angeboten kommen über das [Herauslösen](herausloesen.md) mit Seitenbeleg ins Lernbuch.
+- Herstellerwissen kommt aus dem kitchenpack ([pack.md](pack.md#beispiele)).
+- Ein geschätzter Wert trägt „≈“ und seinen Sicherheitspunkt ([Herkunft](herkunft.md)).
+
+Fertig wenn ein Kalibrier-Paar sich hochladen lässt, die nächste Schätzung näher am Angebot liegt und das Lernbuch zeigt, woraus.
 
 ## Gespräche
 
@@ -70,11 +85,4 @@ Wie der Assistent aus einer Mailsignatur einen Kontakt macht, steht in [alfa_mai
 
 ## Offen
 
-- Wort und Code-Name: Zeile im Glossar und Name des Werkzeugs im Assistenten.
 - Wie macOS einer App Passwörter aus „Passwörter“ und Schlüsselbund herausgibt, muss der Bau in Apples aktueller Dokumentation nachlesen. Möglich ist, dass macOS ein Passwort nur für eine Domain herausgibt, die mit der App verknüpft ist.
-- Vorschläge, noch nicht entschieden:
-  - Ein Passwort kommt über macOS ins Feld, ohne dass das Sprachmodell den Wert sieht.
-  - Ins Netz geht nur, was die Suche braucht, bei Mail etwa die Domain statt der ganzen Adresse.
-  - Abschicken drückt der Nutzer selbst; ein Rückgängig stellt das Formular wieder her.
-  - Schon gefüllte Felder überschreibt der Assistent nicht ungefragt.
-  - Bleibt ein Formular hängen, bietet der Assistent das Ausfüllen von sich aus an. Ob man das abschalten kann und wo, ist offen.

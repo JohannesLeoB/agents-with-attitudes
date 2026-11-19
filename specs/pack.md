@@ -22,6 +22,7 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - Aus einem Vehikel gehen nur Anforderungen an die Umgebung ins Pack über (etwa: Ausschnitte nach jedem Durchgang dauerhaft speichern, mit Herkunfts-Foto und Schnittrahmen), nie die Eigenheiten des Werkzeugs.
 - Ein Vehikel ist zugleich der Handschlag mit einem Werkzeug: was es kann, in welchen Schritten, mit welchen Grenzen. Die Anleitung an ein Werkzeug setzt sich aus dem Pack (was gilt) und dem Vehikel dieses Werkzeugs (wie es dort geht) zusammen. Für ein neues Werkzeug kommt ein neues Vehikel dazu, das Pack bleibt.
 - Was ein Export verloren hat, ist ein Vehikel-Befund, kein Datenfehler; im Datensatz ist es eine offene Lücke.
+- Wissen aus einem Pack ist Quelldatum, nicht Wahrheit. Sagen Herstellerdaten, eigene Liste und Web Verschiedenes, etwa zu Einbaumaßen, zeigt die App die Abweichung und sperrt nichts.
 
 ## Prüfen
 
@@ -42,6 +43,7 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 ## Beispiele
 
 - Pack „Elektrik“: Felder Spannung, Strom, Rastermaß.
+- Pack „kitchenpack“, kommt mit der App: Branchenwissen zu Küchen und Beschlägen (Blum, Häfele und andere) und wo man es findet (Herstellerseiten, Kataloge, Quellen für Datenblätter).
 - Pack „Einlesen aus Fotos“: Fähigkeit `alfa_can_inventory`. Foto eines Containers, Teile erkennen, auf Millimeterpapier zuschneiden, Felder füllen (mit Menge gezählt oder geschätzt und Konfidenz), Einträge anlegen. Das Material dafür kommt aus einer Gemini-Sitzung.
 
 ## Fertig wenn

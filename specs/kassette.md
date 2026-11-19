@@ -1,6 +1,6 @@
 # Kassette
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut ist das Einlesen mit und ohne Beipackzettel („Neuer Datensatz aus Quelle“, „Neuer Bereich aus Kassette“). Es fehlen das Schreiben des Beipackzettels und das Ausgeben als Kassette.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut ist das Einlesen mit und ohne Beipackzettel („Neuer Datensatz aus Quelle“, „Neuer Bereich aus Kassette“). Es fehlen das Schreiben des Beipackzettels, das Ausgeben als Kassette und der Abgleich von Lieferung und Auftrag.
 
 ## Ziel
 
@@ -19,6 +19,7 @@ Daten, Bilder und Dokumente wandern als ein Paket zwischen Menschen, KIs und alf
 - Jede Zuordnung trägt einen Sicherheitspunkt: sicher, wahrscheinlich oder geraten.
 - Der Zuordnungs-Assistent schreibt am Ende den Beipackzettel; das Quellprofil wird gespeichert.
 - Mit Beipackzettel liest die App ohne Fragen ein.
+- Ein eingelesener Datensatz bekommt einen Ordner unter alfa_earth › Datensätze als Quelle; der Stash hält nur den Cache.
 
 ## Ausgeben
 

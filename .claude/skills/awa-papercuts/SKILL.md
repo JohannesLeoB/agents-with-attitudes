@@ -11,8 +11,7 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 
 ## Festgestellt
 
-- Wenn das Gespräch zusammengefasst wurde → zuerst .build/festgestellt.md im Hauptordner ~/Developer/awa lesen (kommt auch beim Start von `utils/team.py`). Was dort steht, nicht nochmal prüfen.
-- Wenn etwas festgestellt ist (wo etwas liegt, was gilt, was der Bauherr entschieden hat) → sofort eine Zeile in .build/festgestellt.md. Was nicht mehr gilt, streichen.
+- Wenn das Gespräch zusammengefasst wurde → zuerst .build/festgestellt.md lesen; Umgang damit steht in `awa-navi`.
 
 ## Git
 
@@ -42,7 +41,7 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 - Wenn ein Probebau ansteht → `-scheme alfa_os` ausdrücklich nennen. Das erste Schema der Liste ist ein einzelnes Modul (Airtable) und prüft die App nicht.
 - Wenn ein Push angehalten wird → der Hook vor `git push` hat alfa_os nicht bauen können. Die Fehler stehen im Protokoll vor-push.log im Ordner .build.
 - Wenn ein Werkzeug eine neue md-Datei nicht anlegen darf → das ist die Markdown-Schranke. Dem Bauherrn sagen, dass die Datei wartet. Er gibt sie mit „PIN ####“ frei. Nicht auf anderem Weg anlegen.
-- Wenn mehrere alfa_os gleichzeitig laufen → alle teilen eine App-Kennung, die Kennung trennt sie nicht. Mit `pkill -f` über den Pfad der .app beenden, mit `ditto` nach /Applications/alfa_os.app installieren.
+- Wenn mehrere alfa_os gleichzeitig laufen → alle teilen eine App-Kennung, die Kennung trennt sie nicht. Mit `pkill -f` über den Pfad der .app beenden.
 
 ## Rechte auf dem Mac
 

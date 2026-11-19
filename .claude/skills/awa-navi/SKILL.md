@@ -17,21 +17,21 @@ Wie man sich im Repo bewegt, für alle Rollen gleich. Was gilt, steht in `AGENTS
 
 - README.md: Wegweiser, Befehle zum Bauen und Prüfen, Bereiche mit Vorschau und Haustür.
 - AGENTS.md: Rollen und Zusammenspiel. BAUWEISE.md: Grundsätze und Namen. GLOSSARY.md: Wörter und je Bereich der Ordner im Code.
-- Ordner specs: je Vorhaben, was gelten soll, und darunter „Offen“. Welcher Entwurf gilt, steht in specs/entwuerfe.md.
-- .build/festgestellt.md im Hauptordner ~/Developer/awa: geprüfte Tatsachen, eine Zeile je Tatsache. Was dort steht, wird nicht nochmal geprüft. Was nicht mehr gilt, wird gestrichen. Nicht im Git.
+- Ordner specs: je Vorhaben, was gelten soll. Offenes wird ein Bauauftrag oder fällt weg. Welcher Entwurf gilt, steht in specs/entwuerfe.md.
+- .build/festgestellt.md im Hauptordner ~/Developer/awa: geprüfte Tatsachen und Entscheide des Bauherrn, eine Zeile je Tatsache. Lesen beim Start und nach jedem Zusammenfassen; was dort steht, wird nicht nochmal geprüft. Neues sofort als Zeile. Was nicht mehr gilt oder eine Unterlage trägt, wird gestrichen. Nicht im Git.
 - .build/ansagen.md im Hauptordner: was der Bauherr entscheiden muss. `awa_oma` schreibt sie, alle lesen sie beim Start. Nicht im Git.
 - `~/alfa_earth/Eingang/`: Material von außen, je Thema ein Ordner, auch die Lieferungen des Krans. Material, kein Auftrag.
 - `~/alfa_earth/Ausgang/`: Übergaben an Arbeit außerhalb dieses Repos.
-- `.claude/skills`: die Skills der Rollen außer `awa-angel`, dazu dieser und `awa-papercuts`. Kein Skill liegt zusätzlich in einem Claude-Konto.
+- `.claude/skills`: die Skills der Rollen außer `awa-angel`, dazu dieser, `bauherr` und `awa-papercuts`. Kein Skill liegt zusätzlich in einem Claude-Konto.
 - `utils`: Skripte zum Prüfen, Bauen und Erzeugen. Die Befehle stehen im README.
-- Zweig `alfa_anything`: Ablage des Bauherrn, mit älteren Ständen im Ordner `fundus`. Steht im README.
+- Zweig `alfa_anything` mit dem Ordner `fundus`: siehe README, nur auf Zeig des Bauherrn.
 
 ## Namen
 
 - Wie Namen gebildet werden: Abschnitt „Namen“ in BAUWEISE.md. Ein Name gilt, wenn er im Glossar steht.
 - `awa_…` sind Akteure; der Name ist Sitzungsname und Label. `alfa_…` sind die App, ihre Bereiche und Fähigkeiten.
 - Code ist englisch und benennt nach Funktion. Vom Etikett zum Ordner führt die Spalte „im Code“ im Glossar.
-- Namen und Bedeutungen entscheidet der Bauherr. Offene Fragen gehen ins Glossar unter „Doppelt oder strittig“ oder in die Ansagen.
+- Namen entscheidet `awa_coder` nach BAUWEISE.md und nennt es im Bericht. Ein Wort für zwei Dinge steht im Glossar unter „Doppelt oder strittig“, bis der Bau es auflöst.
 
 ## Issues
 
@@ -54,9 +54,9 @@ Wie man sich im Repo bewegt, für alle Rollen gleich. Was gilt, steht in `AGENTS
 
 - Geändert wird auf `main`, Commit für Commit, wie alles andere.
 - Eine Sache steht einmal, dort, wo sie hingehört, als das, was gilt. Keine Daten, Namen oder Zitate als Beleg, keine Geschichte.
-- Gestaltungsregeln stehen nicht in md-Dateien. Sie werden ein Bauteil in `Sources/Chrome` oder ein Issue.
 - Kurz ist, was draußen hängt (README, CLAUDE.md, Issues). Wer dazuschreibt, streicht.
 - Was sich aus dem Repo ausrechnen lässt, schreibt niemand von Hand.
+- Gestaltungsregeln stehen nicht in md-Dateien. Sie werden ein Bauteil in `Sources/Chrome` oder ein Issue.
 - `python3 -I utils/team.py --check` meldet überschrittene Grenzen, tote Pfade und geschlossene Issues.
 
 ## Mit dem Bauherrn

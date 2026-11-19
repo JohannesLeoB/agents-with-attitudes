@@ -11,7 +11,7 @@ Wo was liegt. Zeiger, kein Stand.
 - `Sources/Shell/Model/AppDirectory.swift`: die Symbole (`Icon`) als Pfade. `Sources/Stash/Model/StashGlyph.swift`: weitere.
 - `App/Shell/WindowSnapshot.swift`: „Abzug sichern …“, Bild und Maßblatt.
 - `utils/bauteilbogen.sh`: zieht den Bauteilbogen aus einem Bau.
-- Zweig `alfa_anything`, Ordner `fundus`: ältere Stände als Material (`stash-design`, `stash-db`, `DIYStash`, `alfa-os-stash`).
+- Zweig `alfa_anything`, Ordner `fundus`: siehe README, nur auf Zeig des Bauherrn.
 
 ## Issues
 
@@ -22,7 +22,7 @@ Wo was liegt. Zeiger, kein Stand.
 ## Material
 
 - Welcher Entwurf zu welchem Bereich gilt: specs/entwuerfe.md.
-- Wo Stash andockt: im Leit-Canvas die Seite „ALFA Stash Anbindung“ mit den Ansichten Werkstatt, Hub, Konten, Projekt und Routen. Dateien stimmen, Zeilennummern im Code nachprüfen. Artikelnamen dort sind echt und bleiben draußen.
+- Wo Stash andockt: im Leitentwurf die Seite „ALFA Stash Anbindung“ mit den Ansichten Werkstatt, Hub, Konten, Projekt und Routen. Dateien stimmen, Zeilennummern im Code nachprüfen. Artikelnamen dort sind echt und bleiben draußen.
 
 ## Geschmack
 
