@@ -337,54 +337,6 @@
         }
       }
     },
-    "assistant.activity.create_airtable_kontakt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kontakt-Vorschlag erstellt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contact suggestion created"
-          }
-        }
-      }
-    },
-    "assistant.activity.create_contact" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kontakt-Entwurf erstellt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contact draft created"
-          }
-        }
-      }
-    },
-    "assistant.activity.create_draft" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail-Entwurf vorbereitet"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail draft prepared"
-          }
-        }
-      }
-    },
     "assistant.activity.create_pack_handout" : {
       "localizations" : {
         "de" : {
@@ -397,22 +349,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Instruction for another AI"
-          }
-        }
-      }
-    },
-    "assistant.activity.create_plan" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritte angelegt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steps created"
           }
         }
       }
@@ -433,38 +369,6 @@
         }
       }
     },
-    "assistant.activity.draws_change" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Draws geändert"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changed Draws"
-          }
-        }
-      }
-    },
-    "assistant.activity.draws_read" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Draws gelesen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read Draws"
-          }
-        }
-      }
-    },
     "assistant.activity.edit_file" : {
       "localizations" : {
         "de" : {
@@ -477,22 +381,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edited file"
-          }
-        }
-      }
-    },
-    "assistant.activity.erzeuge_datei" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datei erzeugt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File created"
           }
         }
       }
@@ -577,54 +465,6 @@
         }
       }
     },
-    "assistant.activity.list_belege" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belege gelesen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read receipts"
-          }
-        }
-      }
-    },
-    "assistant.activity.list_bemusterung" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bemusterung gelesen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read sampling"
-          }
-        }
-      }
-    },
-    "assistant.activity.list_calendar_events" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalender gelesen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read calendar"
-          }
-        }
-      }
-    },
     "assistant.activity.list_clickup_tasks" : {
       "localizations" : {
         "de" : {
@@ -685,22 +525,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Listed folder"
-          }
-        }
-      }
-    },
-    "assistant.activity.list_lager" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lager gelesen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read stock"
           }
         }
       }
@@ -769,22 +593,6 @@
         }
       }
     },
-    "assistant.activity.list_zeiten" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeiten gelesen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read times"
-          }
-        }
-      }
-    },
     "assistant.activity.load_skill" : {
       "localizations" : {
         "de" : {
@@ -817,38 +625,6 @@
         }
       }
     },
-    "assistant.activity.lookup_kontakt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kontaktverzeichnis gelesen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read contact directory"
-          }
-        }
-      }
-    },
-    "assistant.activity.lookup_kunde" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kunde nachgeschlagen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Looked up customer"
-          }
-        }
-      }
-    },
     "assistant.activity.notes" : {
       "localizations" : {
         "de" : {
@@ -861,22 +637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notes"
-          }
-        }
-      }
-    },
-    "assistant.activity.pack_instruction" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anleitung für fremde KI"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instruction for another AI"
           }
         }
       }
@@ -1009,22 +769,6 @@
         }
       }
     },
-    "assistant.activity.propose_termin" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termin vorbereitet"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appointment prepared"
-          }
-        }
-      }
-    },
     "assistant.activity.propose_time_entry" : {
       "localizations" : {
         "de" : {
@@ -1037,38 +781,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time entry prepared"
-          }
-        }
-      }
-    },
-    "assistant.activity.propose_warenkorb" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warenkorb-Vorschlag erstellt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cart suggestion created"
-          }
-        }
-      }
-    },
-    "assistant.activity.query_studio_knowledge" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wissensbasis durchsucht"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searched knowledge base"
           }
         }
       }
@@ -1101,22 +813,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Read file"
-          }
-        }
-      }
-    },
-    "assistant.activity.read_email" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail gelesen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read mail"
           }
         }
       }
@@ -1201,22 +897,6 @@
         }
       }
     },
-    "assistant.activity.schaetze_projekt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kostenschätzung erstellt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cost estimate created"
-          }
-        }
-      }
-    },
     "assistant.activity.search_catalog" : {
       "localizations" : {
         "de" : {
@@ -1249,38 +929,6 @@
         }
       }
     },
-    "assistant.activity.search_gmail" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gmail durchsucht"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searched Gmail"
-          }
-        }
-      }
-    },
-    "assistant.activity.search_katalog" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Katalog durchsucht"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searched catalog"
-          }
-        }
-      }
-    },
     "assistant.activity.search_mail" : {
       "localizations" : {
         "de" : {
@@ -1309,22 +957,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stock"
-          }
-        }
-      }
-    },
-    "assistant.activity.suggest_calendar_event" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalender-Link generiert"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calendar link generated"
           }
         }
       }
@@ -1377,38 +1009,6 @@
         }
       }
     },
-    "assistant.activity.update_airtable_kontakt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kontakt-Änderung vorgeschlagen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contact change suggested"
-          }
-        }
-      }
-    },
-    "assistant.activity.update_plan" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritt abgehakt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Step ticked off"
-          }
-        }
-      }
-    },
     "assistant.activity.update_steps" : {
       "localizations" : {
         "de" : {
@@ -1421,22 +1021,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Step ticked off"
-          }
-        }
-      }
-    },
-    "assistant.activity.verfolge_sendung" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sendung verfolgt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shipment tracked"
           }
         }
       }
@@ -8729,22 +8313,6 @@
         }
       }
     },
-    "assistant.tool.change_configurator.param.division" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teilung aus read_configurator, etwa door, pair, glass, drawerdoor oder drawers3 (nur bei set_division)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Division from read_configurator, e.g. door, pair, glass, drawerdoor or drawers3 (set_division only)"
-          }
-        }
-      }
-    },
     "assistant.tool.change_configurator.param.height" : {
       "localizations" : {
         "de" : {
@@ -8837,22 +8405,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Whole shorthand of the zone, e.g. “600 3s 600t 600sp” (set_segments only)"
-          }
-        }
-      }
-    },
-    "assistant.tool.change_configurator.param.side" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anschlag der Tür: left oder right (nur bei set_hinge)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Door hinge side: left or right (set_hinge only)"
           }
         }
       }
@@ -9065,134 +8617,6 @@
         }
       }
     },
-    "assistant.tool.change_stock.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlägt eine Änderung im Stash vor, die der Nutzer mit Ja bestätigt: buchen, bestand_setzen, korb, projekt, anlegen, aendern, status, loeschen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proposes a change in the Stash that the user confirms with Yes: book, set stock, basket, project, create, update, status, delete."
-          }
-        }
-      }
-    },
-    "assistant.tool.change_stock.param.aktion" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "buchen | bestand_setzen | korb | projekt | anlegen | aendern | status | loeschen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "buchen | bestand_setzen | korb | projekt | anlegen | aendern | status | loeschen"
-          }
-        }
-      }
-    },
-    "assistant.tool.change_stock.param.felder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "anlegen, aendern: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "anlegen, aendern: field=value; field=value. Fields: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
-          }
-        }
-      }
-    },
-    "assistant.tool.change_stock.param.menge" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "buchen: Änderung mit Vorzeichen, z. B. -2; bestand_setzen: neuer Bestand; korb, projekt, anlegen: Anzahl"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "buchen: signed change, e.g. -2; bestand_setzen: new stock; korb, projekt, anlegen: count"
-          }
-        }
-      }
-    },
-    "assistant.tool.change_stock.param.position" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Positionsnummer des Artikels (nicht bei anlegen)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Position number of the item (not for anlegen)"
-          }
-        }
-      }
-    },
-    "assistant.tool.change_stock.param.quelle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur wenn die Werte aus dem Web stammen: URL der Seite, von der sie übernommen sind"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only when the values come from the web: URL of the page they were taken from"
-          }
-        }
-      }
-    },
-    "assistant.tool.change_stock.param.ziel" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "korb: Name des Korbs; projekt: Name oder Nummer des Projekts; status: entwurf, aktiv, gesperrt oder archiviert"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "korb: basket name; projekt: project name or number; status: entwurf, aktiv, gesperrt or archiviert"
-          }
-        }
-      }
-    },
-    "assistant.tool.change_stock.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- change_stock: Für jede Änderung im Stash, die der Nutzer will, eine Karte vorschlagen. Er bestätigt mit Ja, ändert oder bricht ab. Mehrere Änderungen = mehrere Aufrufe. Nichts ist ausgeführt, bevor er Ja klickt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- change_stock: For every change in the Stash the user wants, propose a card. The user confirms with Yes, changes or cancels. Several changes = several calls. Nothing is carried out before the user clicks Yes."
-          }
-        }
-      }
-    },
     "assistant.tool.compare_stock_items.description" : {
       "localizations" : {
         "de" : {
@@ -9253,70 +8677,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- compare_stock_items: compare voltage and rated current of two positions."
-          }
-        }
-      }
-    },
-    "assistant.tool.complete_task.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hakt eine Aufgabe als erledigt ab (oder öffnet sie mit erledigt=false wieder). 'aufgabe' = Kurzbezug/ID oder Teil des Titels."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ticks a task off as done (or reopens it with erledigt=false). 'aufgabe' = short reference/ID or part of the title."
-          }
-        }
-      }
-    },
-    "assistant.tool.complete_task.param.aufgabe" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kurzbezug, ID oder Titelausschnitt der Aufgabe"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Short reference, ID or title excerpt of the task"
-          }
-        }
-      }
-    },
-    "assistant.tool.complete_task.param.erledigt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true (Standard) = abhaken, false = wieder öffnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true (default) = tick off, false = reopen"
-          }
-        }
-      }
-    },
-    "assistant.tool.complete_task.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- complete_task: Aufgabe abhaken."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- complete_task: tick off a task."
           }
         }
       }
@@ -9385,326 +8745,6 @@
         }
       }
     },
-    "assistant.tool.create_airtable_kontakt.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlägt einen NEUEN Kontakt im Airtable-Verzeichnis vor. Schreibt NICHTS automatisch — der Nutzer bestätigt an einer Karte. Pflichtfeld: Name. KEIN Delete."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggests a NEW contact in the Airtable directory. Writes NOTHING automatically — the user confirms on a card. Required field: name. NO delete."
-          }
-        }
-      }
-    },
-    "assistant.tool.create_airtable_kontakt.param.adresse" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adresse (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Address (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_airtable_kontakt.param.email" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E-Mail (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Email (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_airtable_kontakt.param.kategorie" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kategorie: Projektkunde / Lieferant / Handwerker / Architekt/Planer / Team / Sonstige"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Category: project customer / supplier / tradesperson / architect/planner / team / other"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_airtable_kontakt.param.name" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vollständiger Name (Pflicht)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full name (required)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_airtable_kontakt.param.organisation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Firma/Organisation (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Company/organisation (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_airtable_kontakt.param.telefon" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Telefon (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phone (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_airtable_kontakt.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- create_airtable_kontakt: schlägt vor, einen Airtable-Kontakt ANZULEGEN. Du schreibst NICHT selbst — es entsteht eine Bestätigungskarte, der Nutzer bestätigt (+ Audit). KEIN Löschen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- create_airtable_kontakt: suggests CREATING an Airtable contact. You do NOT write yourself — a confirmation card is created, the user confirms (+ audit). NO deleting."
-          }
-        }
-      }
-    },
-    "assistant.tool.create_contact.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlägt einen NEUEN Google-Kontakt vor. Schreibt nichts automatisch — der Nutzer bestätigt den Kontakt an einer Karte. Pflichtfeld: Vorname (oder vollständiger Name in 'vorname')."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggests a NEW Google contact. Writes nothing automatically — the user confirms the contact on a card. Required field: first name (or full name in 'vorname')."
-          }
-        }
-      }
-    },
-    "assistant.tool.create_contact.param.email" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E-Mail (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Email (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_contact.param.firma" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Firma/Organisation (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Company/organisation (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_contact.param.nachname" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nachname (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last name (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_contact.param.telefon" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Telefon (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phone (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_contact.param.vorname" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorname (oder vollständiger Name)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "First name (or full name)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_contact.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- create_contact: schlägt einen NEUEN Google-Kontakt vor. Du schreibst NICHT selbst — es entsteht eine Bestätigungskarte, der Nutzer legt den Kontakt an. Nenne die Kontaktdaten, behaupte aber nie, der Kontakt sei schon gespeichert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- create_contact: suggests a NEW Google contact. You do NOT write yourself — a confirmation card is created, the user creates the contact. State the contact details, but never claim the contact is already saved."
-          }
-        }
-      }
-    },
-    "assistant.tool.create_draft.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bereitet einen E-Mail-ENTWURF vor (Empfänger optional, Betreff, Text). Du schreibst NICHT selbst und versendest NIE — es entsteht eine Bestätigungskarte, der Nutzer legt den Entwurf in Gmail ab (erscheint dann auch in Apple Mail). Behaupte nie, die Mail sei gesendet oder schon gespeichert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prepares an email DRAFT (recipient optional, subject, text). You do NOT write yourself and NEVER send — a confirmation card is created, the user saves the draft in Gmail (it then also appears in Apple Mail). Never claim the mail was sent or already saved."
-          }
-        }
-      }
-    },
-    "assistant.tool.create_draft.param.an" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfänger-E-Mail (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recipient email (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_draft.param.betreff" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betreff der Mail"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subject of the mail"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_draft.param.text" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mailtext (Body)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail text (body)"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_draft.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- create_draft: bereitet einen E-Mail-ENTWURF vor (Betreff/Text/optional Empfänger). Es entsteht eine Bestätigungskarte; der Nutzer legt den Entwurf in Gmail ab. Du VERSENDEST NIE und behauptest nie, die Mail sei gesendet/gespeichert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- create_draft: prepares an email DRAFT (subject/text/optional recipient). A confirmation card is created; the user saves the draft in Gmail. You NEVER SEND and never claim the mail was sent/saved."
-          }
-        }
-      }
-    },
     "assistant.tool.create_note.description" : {
       "localizations" : {
         "de" : {
@@ -9749,22 +8789,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The note text"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_note.param.trotzdem" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true = auch anlegen, wenn es schon eine sehr ähnliche Notiz gibt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true = create even if a very similar note already exists"
           }
         }
       }
@@ -9849,54 +8873,6 @@
         }
       }
     },
-    "assistant.tool.create_plan.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Legt für dieses Gespräch sichtbare Schritte an, eine Zeile je Schritt. Ersetzt bestehende Schritte. Der Nutzer sieht sie rechts unter Belege als „Schritte“."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creates visible steps for this conversation, one line per step. Replaces existing steps. The user sees them on the right under Belege as “Schritte”."
-          }
-        }
-      }
-    },
-    "assistant.tool.create_plan.param.steps" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritte, einer je Zeile"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steps, one per line"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_plan.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Plan (create_plan, update_plan): Bei Aufgaben mit mehreren Schritten legst du zuerst mit create_plan einen kurzen Plan an. Setz den Schritt, an dem du arbeitest, mit update_plan auf active und hak ihn mit done ab, sobald er erledigt ist. Arbeite weiter, bis alle Schritte erledigt sind oder du den Nutzer brauchst."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- Plan (create_plan, update_plan): For tasks with several steps, first create a short plan with create_plan. Set the step you are working on to active with update_plan and tick it off with done as soon as it is finished. Keep working until all steps are done or you need the user."
-          }
-        }
-      }
-    },
     "assistant.tool.create_steps.description" : {
       "localizations" : {
         "de" : {
@@ -9941,70 +8917,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- Steps (create_steps, update_steps): For tasks with several steps, first create short steps with create_steps. Set the step you are working on to active with update_steps and tick it off with done as soon as it is finished. Keep working until all steps are done or you need the user."
-          }
-        }
-      }
-    },
-    "assistant.tool.create_task.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Legt eine persistente Aufgabe/Erinnerung an (lokal, überlebt den Neustart). Nutze es für interne Memos und To-dos, die der Nutzer sich selbst setzt. Optionales Fälligkeitsdatum als ISO (yyyy-MM-dd); mit Fälligkeit wird eine Erinnerung ausgelöst. Im Projekt-Chat wird die Aufgabe automatisch diesem Projekt zugeordnet."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creates a persistent task/reminder (local, survives restart). Use it for internal memos and to-dos the user sets for themselves. Optional due date as ISO (yyyy-MM-dd); with a due date a reminder is triggered. In the project chat the task is assigned to this project automatically."
-          }
-        }
-      }
-    },
-    "assistant.tool.create_task.param.faellig" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optionales Fälligkeitsdatum (yyyy-MM-dd), sonst leer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional due date (yyyy-MM-dd), otherwise empty"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_task.param.titel" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Worum geht die Aufgabe"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What the task is about"
-          }
-        }
-      }
-    },
-    "assistant.tool.create_task.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- create_task: interne Aufgabenliste (To-dos/Erinnerungen) lokal verwalten. Für kleine Memos und Erinnerungen, die der Nutzer sich selbst setzt; optionales Fälligkeitsdatum (yyyy-MM-dd), zu dem eine Erinnerung ausgelöst wird."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- create_task: manage the internal task list (to-dos/reminders) locally. For small memos and reminders the user sets for themselves; optional due date (yyyy-MM-dd) at which a reminder is triggered."
           }
         }
       }
@@ -10121,54 +9033,6 @@
         }
       }
     },
-    "assistant.tool.delete_task.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Löscht eine Aufgabe. 'aufgabe' = Kurzbezug/ID oder Teil des Titels."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deletes a task. 'aufgabe' = short reference/ID or part of the title."
-          }
-        }
-      }
-    },
-    "assistant.tool.delete_task.param.aufgabe" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kurzbezug, ID oder Titelausschnitt der zu löschenden Aufgabe"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Short reference, ID or title excerpt of the task to delete"
-          }
-        }
-      }
-    },
-    "assistant.tool.delete_task.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- delete_task: Aufgabe entfernen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- delete_task: remove a task."
-          }
-        }
-      }
-    },
     "assistant.tool.delete_todo.description" : {
       "localizations" : {
         "de" : {
@@ -10213,182 +9077,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- delete_todo: remove a task."
-          }
-        }
-      }
-    },
-    "assistant.tool.draws_change.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ändert in Draws die offene Zone: setzen (ganze Kurzschrift), einfuegen (Breite oder Kürzel aus der Bibliothek, an Position), breite, verschieben (nach Ziel), duplizieren, loeschen, zone (wechseln), zone_neu. Positionen zählen ab 1."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changes the open zone in Draws: setzen (whole shorthand), einfuegen (width or library code, at position), breite, verschieben (to target), duplizieren, loeschen, zone (switch), zone_neu. Positions count from 1."
-          }
-        }
-      }
-    },
-    "assistant.tool.draws_change.param.aktion" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "setzen, einfuegen, breite, verschieben, duplizieren, loeschen, zone oder zone_neu"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "setzen, einfuegen, breite, verschieben, duplizieren, loeschen, zone or zone_neu"
-          }
-        }
-      }
-    },
-    "assistant.tool.draws_change.param.breite" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Breite in mm"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Width in mm"
-          }
-        }
-      }
-    },
-    "assistant.tool.draws_change.param.kuerzel" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kürzel eines Korpus aus der Bibliothek"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Code of a cabinet from the library"
-          }
-        }
-      }
-    },
-    "assistant.tool.draws_change.param.position" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korpus, ab 1; leer nimmt den gewählten, beim Einfügen das Ende"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cabinet, from 1; empty takes the selected one, for insert the end"
-          }
-        }
-      }
-    },
-    "assistant.tool.draws_change.param.segmente" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ganze Kurzschrift der Zone, etwa „600 3s 600t 600sp“ (nur bei setzen)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Whole shorthand of the zone, e.g. “600 3s 600t 600sp” (setzen only)"
-          }
-        }
-      }
-    },
-    "assistant.tool.draws_change.param.ziel" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Position beim Verschieben, ab 1"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New position when moving, from 1"
-          }
-        }
-      }
-    },
-    "assistant.tool.draws_change.param.zone" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zone, ab 1 (nur bei zone)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zone, from 1 (zone only)"
-          }
-        }
-      }
-    },
-    "assistant.tool.draws_change.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- draws_change: Wenn der Nutzer in Draws Korpusse ansetzen, ändern, umstellen oder löschen will. Maße des Nutzers unverändert übernehmen; Korpusse aus seiner Bibliothek über ihr Kürzel setzen. Danach kurz sagen, was sich geändert hat."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- draws_change: When the user wants to add, change, reorder or remove cabinets in Draws. Take the user's sizes unchanged; place library cabinets by their code. Then say briefly what changed."
-          }
-        }
-      }
-    },
-    "assistant.tool.draws_read.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liest in Draws die offene Zone: Kurzschrift, Korpusse mit Breite und Kürzel, gewählten Korpus, alle Zonen und die Korpusbibliothek des Nutzers."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reads the open zone in Draws: shorthand, cabinets with width and code, the selected cabinet, all zones and the user's cabinet library."
-          }
-        }
-      }
-    },
-    "assistant.tool.draws_read.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- draws_read: Bevor du in Draws etwas änderst oder etwas über die Zeile sagst. Zeigt Zone, Korpusse und Bibliothek."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- draws_read: Before you change anything in Draws or say anything about the run. Shows zone, cabinets and library."
           }
         }
       }
@@ -10473,102 +9161,6 @@
         }
       }
     },
-    "assistant.tool.erzeuge_datei.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erzeugt eine Datei — Text, Tabelle (CSV) oder PDF — und legt sie im Datenordner der App ab. Mit 'projekt' erscheint zusätzlich eine Bestätigungskarte, erst der Klick des Nutzers legt sie auch in den Drive-Ordner dieses Projekts. Für CSV und für PDF-Tabellen: Spalten mit Semikolon trennen, eine Zeile je Datensatz, die erste Zeile ist die Kopfzeile."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creates a file — text, table (CSV) or PDF — and stores it in the app data folder. With 'projekt' a confirmation card also appears; only the user's click also puts it into this project's Drive folder. For CSV and PDF tables: separate columns with semicolons, one row per record, the first row is the header."
-          }
-        }
-      }
-    },
-    "assistant.tool.erzeuge_datei.param.dateiname" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name ohne Pfad, z. B. Materialliste"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name without path, e.g. Materialliste"
-          }
-        }
-      }
-    },
-    "assistant.tool.erzeuge_datei.param.format" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "text | csv | pdf"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "text | csv | pdf"
-          }
-        }
-      }
-    },
-    "assistant.tool.erzeuge_datei.param.inhalt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der vollständige Inhalt der Datei"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The complete content of the file"
-          }
-        }
-      }
-    },
-    "assistant.tool.erzeuge_datei.param.projekt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projektnummer, wenn die Datei auch ins Projekt soll"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project number, if the file should also go into the project"
-          }
-        }
-      }
-    },
-    "assistant.tool.erzeuge_datei.param.titel" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Überschrift im PDF; ohne Angabe der Dateiname"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heading in the PDF; without it the file name"
-          }
-        }
-      }
-    },
     "assistant.tool.estimate_project.description" : {
       "localizations" : {
         "de" : {
@@ -10586,22 +9178,6 @@
       }
     },
     "assistant.tool.estimate_project.param.cabinet_count" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anzahl Korpusse, falls bekannt. Grober Anhalt: ein Laufmeter Küche ≈ 1,7 Korpusse. Stärkster Hebel auf die Spanne."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Number of carcasses, if known. Rough guide: one running metre of kitchen ≈ 1.7 carcasses. Strongest lever on the range."
-          }
-        }
-      }
-    },
-    "assistant.tool.estimate_project.param.carcass_count" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10889,22 +9465,6 @@
         }
       }
     },
-    "assistant.tool.find_offers.param.projekt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekt (Name, Nummer oder Kunde) — nur nötig ohne offenes Projekt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project (name, number or customer) — only needed without an open project"
-          }
-        }
-      }
-    },
     "assistant.tool.find_offers.prompt" : {
       "localizations" : {
         "de" : {
@@ -11017,134 +9577,6 @@
         }
       }
     },
-    "assistant.tool.list_belege.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listet die in sevDesk angelegten Belege mit Belegnummer, Art, Projekt und Kunde. Nutze es bei Fragen nach Angeboten, Rechnungen oder Belegnummern. Nur lesen, legt nichts an."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lists the receipts created in sevDesk with receipt number, kind, project and customer. Use it for questions about offers, invoices or receipt numbers. Read only, creates nothing."
-          }
-        }
-      }
-    },
-    "assistant.tool.list_belege.param.projekt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optionale Projektnummer oder Kundenname als Filter"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional project number or customer name as filter"
-          }
-        }
-      }
-    },
-    "assistant.tool.list_bemusterung.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listet die Muster eines Projekts: Bezeichnung, Hersteller, Kategorie und Status (vorgeschlagen, freigegeben, verworfen). Nur lesen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lists the samples of a project: name, manufacturer, category and status (suggested, approved, discarded). Read only."
-          }
-        }
-      }
-    },
-    "assistant.tool.list_bemusterung.param.projekt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projektnummer, z. B. 2408-01"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project number, e.g. 2408-01"
-          }
-        }
-      }
-    },
-    "assistant.tool.list_calendar_events.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listet anstehende Kalendertermine des Nutzers (nur lesen) — der eigene Kalender UND alle abonnierten Team-Kalender. Optionaler 'query'-Filter (Freitext über Titel/Ort), 'within_days' begrenzt den Zeitraum (Standard 14)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lists upcoming calendar appointments of the user (read only) — the own calendar AND all subscribed team calendars. Optional 'query' filter (free text over title/place), 'within_days' limits the period (default 14)."
-          }
-        }
-      }
-    },
-    "assistant.tool.list_calendar_events.param.query" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optionaler Freitext-Filter"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional free-text filter"
-          }
-        }
-      }
-    },
-    "assistant.tool.list_calendar_events.param.within_days" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeitraum in Tagen (Standard 14)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Period in days (default 14)"
-          }
-        }
-      }
-    },
-    "assistant.tool.list_calendar_events.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- list_calendar_events: Termine aus Google Kalender."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- list_calendar_events: appointments from Google Calendar."
-          }
-        }
-      }
-    },
     "assistant.tool.list_clickup_tasks.description" : {
       "localizations" : {
         "de" : {
@@ -11177,39 +9609,7 @@
         }
       }
     },
-    "assistant.tool.list_clickup_tasks.param.alle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true = projektübergreifende Übersicht aller offenen Aufgaben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true = cross-project overview of all open tasks"
-          }
-        }
-      }
-    },
     "assistant.tool.list_clickup_tasks.param.project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optionaler Projekt-Filter (Name oder Nummer) für die projektübergreifende Übersicht"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional project filter (name or number) for the cross-project overview"
-          }
-        }
-      }
-    },
-    "assistant.tool.list_clickup_tasks.param.projekt" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11269,22 +9669,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Optional subfolder name (e.g. '01 ANGEBOTE'). Empty = root of the project folder."
-          }
-        }
-      }
-    },
-    "assistant.tool.list_drive_folder.param.unterordner" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optionaler Unterordner-Name (z. B. '01 ANGEBOTE'). Leer = Projektordner-Wurzel."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional subfolder name (e.g. '01 ANGEBOTE'). Empty = project folder root."
           }
         }
       }
@@ -11417,38 +9801,6 @@
         }
       }
     },
-    "assistant.tool.list_lager.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durchsucht die Lagerliste: was vorrätig ist, mit Bestand, Hersteller und Preisen. Nutze es bei Fragen wie \"haben wir das noch da\" oder \"was liegt im Lager\". Nur lesen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searches the stock list: what is in stock, with quantity, manufacturer and prices. Use it for questions like \"do we still have that\" or \"what is in stock\". Read only."
-          }
-        }
-      }
-    },
-    "assistant.tool.list_lager.param.suche" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optionaler Filter auf Bezeichnung, Hersteller, Kategorie oder Artikelnummer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional filter on name, manufacturer, category or item number"
-          }
-        }
-      }
-    },
     "assistant.tool.list_low_stock.description" : {
       "localizations" : {
         "de" : {
@@ -11513,22 +9865,6 @@
         }
       }
     },
-    "assistant.tool.list_notes.param.alle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true = Notizen aller Projekte, sonst nur das aktuelle + globale"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true = notes of all projects, otherwise only the current + global"
-          }
-        }
-      }
-    },
     "assistant.tool.list_notes.prompt" : {
       "localizations" : {
         "de" : {
@@ -11562,22 +9898,6 @@
       }
     },
     "assistant.tool.list_projects.param.query" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optionaler Filter auf Projektnummer, Titel oder Kundenname"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional filter on project number, title or customer name"
-          }
-        }
-      }
-    },
-    "assistant.tool.list_projects.param.suche" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11769,70 +10089,6 @@
         }
       }
     },
-    "assistant.tool.list_tasks.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listet Aufgaben/Erinnerungen (offene zuerst, nach Fälligkeit) mit Kurzbezug und Status. Im Projekt-Chat standardmäßig die Aufgaben DIESES Projekts plus globale; mit alle=true alle Projekte."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lists tasks/reminders (open first, by due date) with short reference and status. In the project chat by default the tasks of THIS project plus global ones; with alle=true all projects."
-          }
-        }
-      }
-    },
-    "assistant.tool.list_tasks.param.alle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true = Aufgaben aller Projekte, sonst nur das aktuelle + globale"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true = tasks of all projects, otherwise only the current + global"
-          }
-        }
-      }
-    },
-    "assistant.tool.list_tasks.param.nur_offen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true = nur offene Aufgaben, sonst alle"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "true = only open tasks, otherwise all"
-          }
-        }
-      }
-    },
-    "assistant.tool.list_tasks.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- list_tasks: interne Aufgaben auflisten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- list_tasks: list internal tasks."
-          }
-        }
-      }
-    },
     "assistant.tool.list_time_entries.description" : {
       "localizations" : {
         "de" : {
@@ -11961,38 +10217,6 @@
         }
       }
     },
-    "assistant.tool.list_zeiten.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeigt die eigenen, in Clockodo gebuchten Zeiten des gewählten Zeitraums mit Kunde, Leistung und Dauer. Nur die eigenen Buchungen, nur lesen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows the own times booked in Clockodo for the chosen period with customer, service and duration. Only the own bookings, read only."
-          }
-        }
-      }
-    },
-    "assistant.tool.list_zeiten.param.zeitraum" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "heute, woche oder monat — Vorgabe: woche"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "heute, woche or monat — default: woche"
-          }
-        }
-      }
-    },
     "assistant.tool.load_skill.description" : {
       "localizations" : {
         "de" : {
@@ -12057,22 +10281,6 @@
         }
       }
     },
-    "assistant.tool.log_friction_point.param.art" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine von: kann_nicht_lesen, widerspruch, fehlende_info, sonstiges"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One of: kann_nicht_lesen, widerspruch, fehlende_info, sonstiges"
-          }
-        }
-      }
-    },
     "assistant.tool.log_friction_point.param.kind" : {
       "localizations" : {
         "de" : {
@@ -12101,198 +10309,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Short, concrete description of the friction point"
-          }
-        }
-      }
-    },
-    "assistant.tool.lookup_kontakt.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durchsucht das Airtable-Kontaktverzeichnis (Kunden, Lieferanten, Handwerker, Team): liefert Name, Organisation, Telefon, E-Mail, ADRESSE, Kategorie, Projekt und Record-ID. Mit 'query' (Name, Organisation oder Projekt) suchen; ohne 'query' das Verzeichnis auflisten, optional mit 'kategorie' gefiltert. Nur lesen, kein Live-API-Call."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searches the Airtable contact directory (customers, suppliers, tradespeople, team): returns name, organisation, phone, email, ADDRESS, category, project and record ID. Search with 'query' (name, organisation or project); without 'query' list the directory, optionally filtered with 'kategorie'. Read only, no live API call."
-          }
-        }
-      }
-    },
-    "assistant.tool.lookup_kontakt.param.kategorie" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optionaler Kategorie-Filter (z. B. Projektkunde, Lieferant, Handwerker, Team, Sonstige)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional category filter (e.g. Projektkunde, Lieferant, Handwerker, Team, Sonstige)"
-          }
-        }
-      }
-    },
-    "assistant.tool.lookup_kontakt.param.query" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name, Organisation oder Projekt (leer = Verzeichnis auflisten)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name, organisation or project (empty = list directory)"
-          }
-        }
-      }
-    },
-    "assistant.tool.lookup_kontakt.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- lookup_kontakt: Airtable-Kontaktverzeichnis (Kunden, Lieferanten, Handwerker, Team) mit Telefon, E-Mail und ADRESSE. Mit 'query' suchen, ohne 'query' (optional mit 'kategorie') auflisten. Nutze DIESES Werkzeug für Adress-/Telefon-/E-Mail-Fragen zu Personen (z. B. „Adresse Beispielkunde?“) — es ist lokal verfügbar, du musst dafür nicht auf Google warten. Du HAST also Zugriff auf die Kontakte — behaupte nie das Gegenteil."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- lookup_kontakt: Airtable contact directory (customers, suppliers, tradespeople, team) with phone, email and ADDRESS. Search with 'query', without 'query' (optionally with 'kategorie') list. Use THIS tool for address/phone/email questions about people (e.g. \"address of sample customer?\") — it is available locally, you do not have to wait for Google. So you HAVE access to the contacts — never claim the opposite."
-          }
-        }
-      }
-    },
-    "assistant.tool.lookup_kunde.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durchsucht die lokal synchronisierten Kunden (nur lesen): Kundenname, Kundennummer und Anzahl Projekte. Liefert KEINE E-Mail/Telefon — dafür lookup_kontakt oder search_contacts. Leere Anfrage = Kundenübersicht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searches the locally synced customers (read only): customer name, customer number and number of projects. Returns NO email/phone — use lookup_kontakt or search_contacts for that. Empty query = customer overview."
-          }
-        }
-      }
-    },
-    "assistant.tool.lookup_kunde.param.query" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kundenname oder Kundennummer (leer = Übersicht)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Customer name or customer number (empty = overview)"
-          }
-        }
-      }
-    },
-    "assistant.tool.low_stock.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listet Artikel im Werkstatt-Bestand, die unter ihrem Mindestbestand liegen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lists workshop stock items that are below their minimum quantity."
-          }
-        }
-      }
-    },
-    "assistant.tool.low_stock.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- low_stock: Artikel unter Mindestbestand auflisten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- low_stock: list items below minimum stock."
-          }
-        }
-      }
-    },
-    "assistant.tool.pack_instruction.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stellt die Anleitung für eine fremde KI zusammen (Wissen des Packs, Vehikel des Werkzeugs, Auftragskennung) und legt sie als Karte zum Kopieren in den Chat. Vergibt dabei eine neue Auftragskennung."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assembles the instruction for another AI (the pack's knowledge, the tool's vehicle, an order id) and puts it into the chat as a card to copy. Issues a new order id each time."
-          }
-        }
-      }
-    },
-    "assistant.tool.pack_instruction.param.pack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name des Packs; leer nimmt das Pack, das im offenen Datensatz aktiv ist"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name of the pack; empty takes the pack active in the open dataset"
-          }
-        }
-      }
-    },
-    "assistant.tool.pack_instruction.param.werkzeug" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Werkzeug, für das die Anleitung gilt, z. B. gemini; leer ohne Werkzeug-Teil"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tool the instruction is for, e.g. gemini; empty leaves out the tool part"
-          }
-        }
-      }
-    },
-    "assistant.tool.pack_instruction.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- pack_instruction: Wenn der Nutzer eine Anleitung, einen Prompt oder einen Auftrag für eine fremde KI (etwa Gemini) haben will. Der Text erscheint als Karte mit Knopf zum Kopieren. Tippe ihn nie ab, gib ihn nie verändert oder gekürzt wieder, verweise auf die Karte und nenne die Auftragskennung. Gibt es mehrere Werkzeuge und hat der Nutzer keins genannt, frag zuerst, für welches. Rufe das Werkzeug nur auf, wenn der Nutzer die Anleitung wirklich haben will: Jeder Aufruf vergibt einen neuen Auftrag."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- pack_instruction: When the user wants an instruction, a prompt or an order for another AI (such as Gemini). The text appears as a card with a copy button. Never retype it, never repeat it changed or shortened, point to the card and name the order id. If there are several tools and the user named none, ask first which one. Only call it when the user really wants the instruction: each call issues a new order."
           }
         }
       }
@@ -12409,22 +10425,6 @@
         }
       }
     },
-    "assistant.tool.propose_clickup_change.param.aktion" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "anlegen | status | faelligkeit | zuweisen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "anlegen | status | faelligkeit | zuweisen"
-          }
-        }
-      }
-    },
     "assistant.tool.propose_clickup_change.param.assignee" : {
       "localizations" : {
         "de" : {
@@ -12437,22 +10437,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "For assign: name of the team member as it is called in ClickUp"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_clickup_change.param.aufgabe" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name der Aufgabe (bei anlegen der neue Name, sonst (Teil des) vorhandenen Namens)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name of the task (for anlegen the new name, otherwise (part of) the existing name)"
           }
         }
       }
@@ -12473,39 +10457,7 @@
         }
       }
     },
-    "assistant.tool.propose_clickup_change.param.faellig" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fälligkeit als yyyy-MM-dd"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Due date as yyyy-MM-dd"
-          }
-        }
-      }
-    },
     "assistant.tool.propose_clickup_change.param.project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projektnummer oder Titel, wenn kein Projekt offen ist"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project number or title, if no project is open"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_clickup_change.param.projekt" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12549,22 +10501,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name of the task (for create the new name, otherwise (part of) the existing name)"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_clickup_change.param.wem" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bei zuweisen: Name des Teammitglieds, wie es in ClickUp heißt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For zuweisen: name of the team member as it is called in ClickUp"
           }
         }
       }
@@ -12965,86 +10901,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- propose_offer_draft: propose an offer draft in sevDesk from the latest estimate. Estimate first, then propose."
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_project.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlägt ein Projekt aus Teilen des Werkstatt-Bestands vor. Prüft jede Positionsnummer gegen den Bestand und nennt vorhandene und fehlende Mengen. Legt eine Projektdatei zum Speichern vor, die im Stash eingelesen werden kann. Legt nichts im Stash an."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proposes a project from workshop stock parts. Checks every position number against stock and reports available and missing quantities. Offers a project file to save that can be read in the Stash. Creates nothing in the Stash."
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_project.param.name" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name des Projekts"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name of the project"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_project.param.number" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projektnummer, leer lassen wenn es keine gibt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project number, leave empty if there is none"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_project.param.parts" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teile als Positionsnummer x Menge, kommagetrennt, zum Beispiel 12x2, 15x1"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parts as position x quantity, comma separated, for example 12x2, 15x1"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_project.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- propose_project: Projekt aus Bestandsteilen vorschlagen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- propose_project: propose a project from stock parts."
           }
         }
       }
@@ -13497,118 +11353,6 @@
         }
       }
     },
-    "assistant.tool.propose_termin.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlägt einen Termin im Google-Kalender vor. Du legst ihn NICHT selbst an — es entsteht eine Bestätigungskarte, erst der Klick des Nutzers schreibt in den Kalender. Nimm dieses Werkzeug statt suggest_calendar_event, wenn der Termin wirklich eingetragen werden soll."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggests an appointment in Google Calendar. You do NOT create it yourself — a confirmation card is created, only the user's click writes to the calendar. Use this tool instead of suggest_calendar_event when the appointment is really to be entered."
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_termin.param.dauer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dauer in Minuten, Vorgabe 60 (bei ganztägig ohne Wirkung)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Duration in minutes, default 60 (no effect for all-day)"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_termin.param.gaeste" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E-Mail-Adressen, mit Komma getrennt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Email addresses, separated by commas"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_termin.param.notiz" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beschreibung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Description"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_termin.param.ort" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ort des Termins"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Place of the appointment"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_termin.param.start" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beginn als yyyy-MM-dd HH:mm oder yyyy-MM-dd für ganztägig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start as yyyy-MM-dd HH:mm or yyyy-MM-dd for all-day"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_termin.param.titel" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Titel des Termins"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Title of the appointment"
-          }
-        }
-      }
-    },
     "assistant.tool.propose_time_entry.description" : {
       "localizations" : {
         "de" : {
@@ -13785,102 +11529,6 @@
         }
       }
     },
-    "assistant.tool.propose_warenkorb.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlägt vor, einen Artikel in den Warenkorb zu legen. Du legst ihn NICHT selbst hinein — es entsteht eine Bestätigungskarte, erst der Klick des Nutzers legt ab. Der Artikel wird zuerst im Katalog, dann im Lager gesucht; ohne Treffer wird nichts vorgeschlagen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggests putting an item into the cart. You do NOT put it in yourself — a confirmation card is created, only the user's click places it. The item is searched first in the catalog, then in stock; without a hit nothing is suggested."
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_warenkorb.param.artikel" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Artikelnummer oder Bezeichnung, wie in search_katalog oder list_lager gefunden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Item number or name, as found in search_katalog or list_lager"
-          }
-        }
-      }
-    },
-    "assistant.tool.propose_warenkorb.param.menge" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stückzahl, Vorgabe 1"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quantity, default 1"
-          }
-        }
-      }
-    },
-    "assistant.tool.query_studio_knowledge.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durchsucht die lokale Studio-Wissensbasis aus der Projekthistorie (Projekte mit Phase/Problem-Signalen/Beträgen, Lieferanten, Team). Nutze sie für Fragen zu früheren oder laufenden Projekten, Kunden und Lieferanten. Leere/allgemeine Anfrage gibt eine Gesamtübersicht (Kennzahlen, Top-Köpfe/Lieferanten)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searches the local studio knowledge base built from the project history (projects with phase/problem signals/amounts, suppliers, team). Use it for questions about past or ongoing projects, customers and suppliers. An empty/general query returns a full overview (figures, top people/suppliers)."
-          }
-        }
-      }
-    },
-    "assistant.tool.query_studio_knowledge.param.query" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kunde, Projekt, Ort oder Lieferant (leer = Übersicht)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Customer, project, place or supplier (empty = overview)"
-          }
-        }
-      }
-    },
-    "assistant.tool.query_studio_knowledge.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- query_studio_knowledge: Studio-Wissensbasis aus der Projekthistorie (Projekte, Lieferanten, Team, Problem-Signale, Preis-Nennungen). Nutze sie für Fragen zu früheren/laufenden Projekten und Lieferanten. Sie ist ein Schnappschuss, nicht live: nenne bei jeder Aussage daraus das Stand-Datum aus der Werkzeug-Ausgabe."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- query_studio_knowledge: studio knowledge base from the project history (projects, suppliers, team, problem signals, price mentions). Use it for questions about past/ongoing projects and suppliers. It is a snapshot, not live: with every statement from it, name the as-of date from the tool output."
-          }
-        }
-      }
-    },
     "assistant.tool.read_configurator.description" : {
       "localizations" : {
         "de" : {
@@ -13929,22 +11577,6 @@
         }
       }
     },
-    "assistant.tool.read_drive_file.param.datei" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateiname oder Teil davon (z. B. 'Fragebogen')"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File name or part of it (e.g. 'Fragebogen')"
-          }
-        }
-      }
-    },
     "assistant.tool.read_drive_file.param.file" : {
       "localizations" : {
         "de" : {
@@ -13977,22 +11609,6 @@
         }
       }
     },
-    "assistant.tool.read_drive_file.param.projekt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekt (Name/Nummer/Kunde) — leer = das offene Projekt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project (name/number/customer) — empty = the open project"
-          }
-        }
-      }
-    },
     "assistant.tool.read_drive_file.prompt" : {
       "localizations" : {
         "de" : {
@@ -14005,70 +11621,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- read_drive_file: reads the CONTENT of a Drive file (PDF, Google Docs/Sheets/Slides, text) as plain text. Use it to evaluate e.g. a questionnaire or an offer — so you do have read access to file contents, do not claim the opposite. 'file' = (part of the) file name, 'project' narrows to one project folder."
-          }
-        }
-      }
-    },
-    "assistant.tool.read_email.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liest den VOLLEN Inhalt einer E-Mail (nicht nur die Vorschau). 'query' = Gmail-Suche, die die Mail eindeutig trifft (z. B. 'from:name subject:Leuchten'). Optional 'nummer' = n-ter Treffer (Standard 1). Nutze es, wenn der Nutzer den Mailinhalt wissen will."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reads the FULL content of an email (not just the preview). 'query' = Gmail search that hits the mail unambiguously (e.g. 'from:name subject:Leuchten'). Optional 'nummer' = nth hit (default 1). Use it when the user wants to know the mail content."
-          }
-        }
-      }
-    },
-    "assistant.tool.read_email.param.nummer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "n-ter Treffer (Standard 1)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nth hit (default 1)"
-          }
-        }
-      }
-    },
-    "assistant.tool.read_email.param.query" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gmail-Suche, die die Mail trifft"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gmail search that hits the mail"
-          }
-        }
-      }
-    },
-    "assistant.tool.read_email.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- read_email: den VOLLEN Inhalt einer gefundenen Mail lesen (nicht nur die Vorschau)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- read_email: read the FULL content of a found mail (not just the preview)."
           }
         }
       }
@@ -14345,54 +11897,6 @@
         }
       }
     },
-    "assistant.tool.read_stock_plan.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeigt ein Projekt mit Bedarf je Teil, Zustand (Bedarf, reserviert, verbraucht), Baugruppe und fehlenden Mengen. Legt die Liste als Datei zum Speichern vor."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows a project with need per part, state (need, reserved, consumed), assembly and missing quantities. Offers the list as a file to save."
-          }
-        }
-      }
-    },
-    "assistant.tool.read_stock_plan.param.project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name oder Nummer des Projekts"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name or number of the project"
-          }
-        }
-      }
-    },
-    "assistant.tool.read_stock_plan.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- read_stock_plan: Bedarf und Mangel eines Projekts."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- read_stock_plan: need and shortage of a project."
-          }
-        }
-      }
-    },
     "assistant.tool.remember_fact.description" : {
       "localizations" : {
         "de" : {
@@ -14553,166 +12057,6 @@
         }
       }
     },
-    "assistant.tool.schaetze_projekt.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erstellt eine Kostenschätzung für ein Innenausbau-Projekt (Küche/Beleuchtung/Ausbau) auf Basis einer Freitext-Beschreibung. Gibt Min/Mitte/Max-Netto und Konfidenz zurück und legt dabei eine Lern-Sitzung in der Kalkulationsdatenbank an. Funktioniert auch ohne offenes Projekt (allgemeiner Assistent/Mail) — im Projekt-Chat wird die Schätzung zusätzlich diesem Projekt zugeordnet."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creates a cost estimate for an interior fit-out project (kitchen/lighting/fit-out) based on a free-text description. Returns min/mid/max net and confidence and creates a learning session in the calculation database. Also works without an open project (general assistant/mail) — in the project chat the estimate is additionally assigned to this project."
-          }
-        }
-      }
-    },
-    "assistant.tool.schaetze_projekt.param.beschreibung" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freitext-Beschreibung (Raum, Materialien, Größe, Besonderheiten)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free-text description (room, materials, size, special features)"
-          }
-        }
-      }
-    },
-    "assistant.tool.schaetze_projekt.param.entfernung_km" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entfernung zur Baustelle in Kilometern, für die Anfahrt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Distance to the site in kilometres, for travel."
-          }
-        }
-      }
-    },
-    "assistant.tool.schaetze_projekt.param.fronten" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausführung der Fronten: melamin, linoleum, furnier, lack, glas, massivholz oder edelstahl."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front finish: melamin, linoleum, furnier, lack, glas, massivholz or edelstahl."
-          }
-        }
-      }
-    },
-    "assistant.tool.schaetze_projekt.param.korpusanzahl" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anzahl Korpusse, falls bekannt. Grober Anhalt: ein Laufmeter Küche ≈ 1,7 Korpusse. Stärkster Hebel auf die Spanne."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Number of carcasses, if known. Rough guide: one running metre of kitchen ≈ 1.7 carcasses. Strongest lever on the range."
-          }
-        }
-      }
-    },
-    "assistant.tool.schaetze_projekt.param.schubkaesten_holz" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anzahl Schubkästen in Massivholz."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Number of solid wood drawers."
-          }
-        }
-      }
-    },
-    "assistant.tool.schaetze_projekt.param.schubkaesten_legrabox" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anzahl Schubkästen mit Serienauszug (Blum Legrabox o. ä.)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Number of drawers with series runners (Blum Legrabox or similar)."
-          }
-        }
-      }
-    },
-    "assistant.tool.schaetze_projekt.param.werkstatt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausführende Werkstatt, falls bekannt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Executing workshop, if known."
-          }
-        }
-      }
-    },
-    "assistant.tool.schaetze_projekt.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- schaetze_projekt: Kostenschätzung (Min/Mitte/Max-Netto) aus der lokalen Kalkulationsdatenbank. Die Werkzeug-Karte IST die Schätzung: kommentiere ihre Zahlen (Annahmen, Unsicherheit, was fehlt), aber ersetze oder „korrigiere“ sie NIE durch eigene Hausnummern — eigene Beträge nennst du nur, wenn das Werkzeug fehlschlägt, und dann klar als grobe Einordnung markiert.\n  Das Band ist der Tischler-Einkaufspreis für Möbel: OHNE Marge, OHNE Geräte, OHNE Arbeitsplatte. Die Werkzeug-Ausgabe nennt diese Ausschlüsse als offene Zeilen — gib sie weiter, statt sie zu verschweigen. Setze NIE selbst eine Marge an und nenne nie eine Zahl „inklusive allem“, solange diese Zeilen offen sind.\n  Die Marge setzt ein Mensch, nie du. Sie ist bei jedem Projekt anders. Nenne nie einen Endkunden- oder Verkaufspreis und rechne keinen Aufschlag — alles, was du ausgibst, ist Einkauf.\n  Verfeinern statt neu raten: das Werkzeug nimmt korpusanzahl, fronten, schubkaesten_legrabox, schubkaesten_holz, werkstatt und entfernung_km entgegen. Nennt die Ausgabe Felder, die ohne Angabe geschätzt wurden, stelle dazu HÖCHSTENS zwei bis drei kurze Rückfragen und rufe das Werkzeug mit der Antwort erneut auf. Korpusanzahl, Werkstatt und Fronten bewegen die Spanne am stärksten; die Schubkastenzahl kaum."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- schaetze_projekt: cost estimate (min/mid/max net) from the local calculation database. The tool card IS the estimate: comment on its numbers (assumptions, uncertainty, what is missing), but NEVER replace or \"correct\" them with your own ballpark figures — you name your own amounts only if the tool fails, and then clearly marked as a rough classification.\n  The band is the joiner's purchase price for furniture: WITHOUT margin, WITHOUT appliances, WITHOUT worktop. The tool output names these exclusions as open lines — pass them on instead of concealing them. NEVER set a margin yourself and never name a figure \"including everything\" while these lines are open.\n  The margin is set by a human, never by you. It differs for every project. Never name an end-customer or sales price and calculate no mark-up — everything you output is purchase cost.\n  Refine instead of guessing anew: the tool accepts korpusanzahl, fronten, schubkaesten_legrabox, schubkaesten_holz, werkstatt and entfernung_km. If the output names fields that were estimated without input, ask AT MOST two to three short follow-up questions and call the tool again with the answer. Carcass count, workshop and fronts move the range most; the drawer count hardly."
-          }
-        }
-      }
-    },
-    "assistant.tool.schaetze_projekt.prompt.catalog" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "  Geräte, Griffe und Ausstattung sind kein Schätzproblem: sie stehen im Katalog. Frag, ob sie mitgerechnet werden sollen, und schlage sie dann mit search_katalog nach. Nimm STRIKT den EK — das ganze Modell rechnet in Einkaufspreisen. Halte sie als eigene Positionen neben dem Möbelband, rechne sie nie hinein. Steht zu einem Artikel KEIN EK in der Tabelle, sage das und lass die Position offen: erfinde NIEMALS einen Preis, schätze ihn nicht, und leite ihn nicht aus einem VK ab."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "  Appliances, handles and fittings are not an estimation problem: they are in the catalog. Ask whether they should be included, then look them up with search_katalog. Take STRICTLY the cost price — the whole model calculates in purchase prices. Keep them as separate items next to the furniture band, never calculate them into it. If an item has NO cost price in the table, say so and leave the item open: NEVER invent a price, do not estimate it, and do not derive it from a sales price."
-          }
-        }
-      }
-    },
     "assistant.tool.search_catalog.description" : {
       "localizations" : {
         "de" : {
@@ -14805,118 +12149,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- search_contacts: search the contacts of the connected account by free text."
-          }
-        }
-      }
-    },
-    "assistant.tool.search_gmail.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durchsucht die E-Mails des Nutzers (nur lesen). Verwende Gmail-Suchsyntax im query, z. B. 'from:name', 'to:name subject:Angebot', 'newer_than:30d', 'after:YYYY/MM/DD'. WICHTIG bei Alternativen: 'OR' IMMER großgeschrieben und bei gemischten Bedingungen klammern, z. B. 'from:(häfele OR haefele OR hafele) (Angebot OR Besteckeinsatz)' — NIEMALS unklammertes 'from:x OR y freitext OR z' (wird falsch geparst). Bei Namen mit Umlaut/Schreibvarianten zuerst eine EINFACHE Suche ohne OR probieren (z. B. nur 'from:häfele'), bevor komplexere OR-Ketten versucht werden. Gibt Treffer mit Betreff, Absender und Datum zurück. Für einen Rückblick über mehr Mails 'anzahl' erhöhen (Standard 25, max 100)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searches the user's emails (read only). Use Gmail search syntax in query, e.g. 'from:name', 'to:name subject:Angebot', 'newer_than:30d', 'after:YYYY/MM/DD'. IMPORTANT for alternatives: ALWAYS capitalise 'OR' and use parentheses for mixed conditions, e.g. 'from:(häfele OR haefele OR hafele) (Angebot OR Besteckeinsatz)' — NEVER unbracketed 'from:x OR y freitext OR z' (is parsed wrongly). For names with umlauts/spelling variants first try a SIMPLE search without OR (e.g. only 'from:häfele') before trying more complex OR chains. Returns hits with subject, sender and date. For a look back over more mails raise 'anzahl' (default 25, max 100)."
-          }
-        }
-      }
-    },
-    "assistant.tool.search_gmail.param.anzahl" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Max. Trefferzahl (Standard 25, max 100)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Max. number of hits (default 25, max 100)"
-          }
-        }
-      }
-    },
-    "assistant.tool.search_gmail.param.query" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gmail-Suchabfrage (Gmail-Operatoren erlaubt)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gmail search query (Gmail operators allowed)"
-          }
-        }
-      }
-    },
-    "assistant.tool.search_gmail.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- search_gmail: Gmail durchsuchen (Betreff/Snippet). Mit 'anzahl' mehr Treffer für Rückblicke; Gmail-Operatoren wie 'after:YYYY/MM/DD' nutzbar. Die Suche umfasst das GANZE Postfach. 'OR' IMMER großgeschrieben + bei gemischten Bedingungen klammern (z. B. 'from:(häfele OR hafele) Angebot'); bei unsicherer Schreibweise erst EINFACH suchen, nicht sofort mehrteilige OR-Ketten bauen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- search_gmail: search Gmail (subject/snippet). With 'anzahl' more hits for look-backs; Gmail operators like 'after:YYYY/MM/DD' usable. The search covers the WHOLE mailbox. ALWAYS capitalise 'OR' + use parentheses for mixed conditions (e.g. 'from:(häfele OR hafele) Angebot'); when unsure of the spelling search SIMPLY first, do not build multi-part OR chains right away."
-          }
-        }
-      }
-    },
-    "assistant.tool.search_katalog.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sucht Artikel und Geräte in der Artikeldatenbank (Gaggenau, Miele, Blum…). Gibt Hersteller, Bezeichnung, Artikelnummer, Verkaufspreis und Einkaufspreis zurück. Nützlich für Kalkulationsfragen wie \"Was kostet ein Gaggenau Backofen?\". Nur lesen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searches items and appliances in the item database (Gaggenau, Miele, Blum…). Returns manufacturer, name, item number, sales price and purchase price. Useful for calculation questions like \"What does a Gaggenau oven cost?\". Read only."
-          }
-        }
-      }
-    },
-    "assistant.tool.search_katalog.param.query" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suchbegriff: Hersteller, Kategorie, Artikelnummer oder Produktlabel"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search term: manufacturer, category, item number or product label"
-          }
-        }
-      }
-    },
-    "assistant.tool.search_katalog.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- search_katalog: Artikel- und Gerätekatalog durchsuchen (Gaggenau, Miele, Blum, Häfele…). Gibt Hersteller, Beschreibung, Artikelnummer und Verkaufspreis. Nützlich für Preisfragen zu konkreten Geräten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- search_katalog: search the item and appliance catalog (Gaggenau, Miele, Blum, Häfele…). Returns manufacturer, description, item number and sales price. Useful for price questions about specific appliances."
           }
         }
       }
@@ -15033,54 +12265,6 @@
         }
       }
     },
-    "assistant.tool.show_in_stash.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeigt ausgewählte Artikel direkt in der Liste des Stash, als abschaltbare Auswahl des Assistenten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows chosen items right in the Stash list, as a selection the user can switch off."
-          }
-        }
-      }
-    },
-    "assistant.tool.show_in_stash.param.positions" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Positionsnummern, durch Komma getrennt, z. B. 3, 4, 36; leer hebt die Auswahl auf"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Position numbers, comma separated, e.g. 3, 4, 36; empty clears the selection"
-          }
-        }
-      }
-    },
-    "assistant.tool.show_in_stash.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- show_in_stash: Wenn der Nutzer Artikel sehen will oder eine Auswahl im Stash gezeigt haben möchte, die Positionen hier übergeben. Sie erscheinen dann gefiltert in der Liste. Will er die Auswahl wieder loswerden, positions leer übergeben."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- show_in_stash: When the user wants to see items or have a selection shown in the Stash, pass the positions here. They then appear filtered in the list. To clear the selection, pass empty positions."
-          }
-        }
-      }
-    },
     "assistant.tool.show_stock_items.description" : {
       "localizations" : {
         "de" : {
@@ -15125,374 +12309,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- show_stock_items: When the user wants to see items or have a selection shown in the Stash, pass the positions here. They then appear filtered in the list. To clear the selection, pass empty positions."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_compare.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stellt Spannung und Nennstrom zweier Positionen des Werkstatt-Bestands nebeneinander und nennt eingetragene Verknüpfungen. Es wird nur verglichen, was gespeichert ist; fehlende Werte werden als fehlend ausgewiesen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puts voltage and rated current of two workshop stock positions side by side and lists recorded links. Only stored values are compared; missing values are reported as missing."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_compare.param.position_a" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Positionsnummer des ersten Artikels, zum Beispiel der Quelle"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Position number of the first item, for example the source"
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_compare.param.position_b" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Positionsnummer des zweiten Artikels, zum Beispiel der Last"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Position number of the second item, for example the load"
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_compare.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_compare: Spannung und Nennstrom zweier Positionen vergleichen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_compare: compare voltage and rated current of two positions."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_item.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeigt zu einer Positionsnummer des Werkstatt-Bestands die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Tags und Zusatzfelder. Fehlende Werte werden als – ausgegeben."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows the stored details for a workshop stock position: quantity, container, category, voltage, rated current, dimensions, manufacturer, tags and extra fields. Missing values are shown as –."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_item.param.position" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Positionsnummer des Artikels"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Position number of the item"
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_item.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_item: gespeicherte Angaben zu einer Position des Werkstatt-Bestands."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_item: stored details of a workshop stock position."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_links.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listet die eingetragenen Verknüpfungen einer Position im Werkstatt-Bestand, optional gefiltert nach Art: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lists the recorded links of a workshop stock position, optionally filtered by kind: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_links.param.kind" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Art der Verknüpfung als Filter, leer für alle"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Link kind as filter, empty for all"
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_links.param.position" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Positionsnummer des Artikels"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Position number of the item"
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_links.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_links: Verknüpfungen einer Position im Werkstatt-Bestand."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_links: links of a workshop stock position."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_plan.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeigt ein Projekt mit Bedarf je Teil, Zustand (Bedarf, reserviert, verbraucht), Baugruppe und fehlenden Mengen. Legt die Liste als Datei zum Speichern vor."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows a project with need per part, state (need, reserved, consumed), assembly and missing quantities. Offers the list as a file to save."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_plan.param.project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name oder Nummer des Projekts"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name or number of the project"
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_plan.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_plan: Bedarf und Mangel eines Projekts."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_plan: need and shortage of a project."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_projects.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listet die Projekte des Werkstatt-Bestands mit Status, Zeilenzahl und Zahl der Zeilen mit Mangel."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lists the workshop stock projects with status, line count and number of short lines."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_projects.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_projects: Projekte im Werkstatt-Bestand."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_projects: projects in the workshop stock."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_reorder.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listet, was nachzubestellen ist: Artikel unter dem Mindestbestand und Mangel aus Projekten, mit Bestellmenge, Grund und Link. Legt die Liste als Datei zum Speichern vor."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lists what to reorder: items below minimum and project shortages, with order quantity, reason and link. Offers the list as a file to save."
-          }
-        }
-      }
-    },
-    "assistant.tool.stock_reorder.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_reorder: Nachbestellliste des Werkstatt-Bestands."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- stock_reorder: reorder list of the workshop stock."
-          }
-        }
-      }
-    },
-    "assistant.tool.suggest_calendar_event.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erstellt einen Google-Kalender-Link, den der Nutzer öffnen kann, um einen Termin direkt im Browser anzulegen. Keine API-Verbindung nötig — reine Link-Generierung. Verwende dieses Tool, wenn der Nutzer explizit einen Termin anlegen möchte oder du eine klare Terminempfehlung hast."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creates a Google Calendar link the user can open to create an appointment directly in the browser. No API connection needed — pure link generation. Use this tool when the user explicitly wants to create an appointment or you have a clear appointment recommendation."
-          }
-        }
-      }
-    },
-    "assistant.tool.suggest_calendar_event.param.date" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datum im Format YYYYMMDD oder YYYYMMDDTHHmmss (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Date in the format YYYYMMDD or YYYYMMDDTHHmmss (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.suggest_calendar_event.param.notes" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optionale Beschreibung oder Notizen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional description or notes"
-          }
-        }
-      }
-    },
-    "assistant.tool.suggest_calendar_event.param.title" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Titel des Termins (Pflicht)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Title of the appointment (required)"
-          }
-        }
-      }
-    },
-    "assistant.tool.suggest_calendar_event.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- suggest_calendar_event: erzeugt einen Kalender-Link (kein API-Write)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- suggest_calendar_event: creates a calendar link (no API write)."
           }
         }
       }
@@ -15609,150 +12425,6 @@
         }
       }
     },
-    "assistant.tool.update_airtable_kontakt.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlägt eine ÄNDERUNG an einem bestehenden Airtable-Kontakt vor. Schreibt NICHTS automatisch — Bestätigungskarte erforderlich. 'record_id' = Airtable-Record-ID (aus lookup_kontakt ermittelbar). Nur geänderte Felder angeben. KEIN Delete."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggests a CHANGE to an existing Airtable contact. Writes NOTHING automatically — confirmation card required. 'record_id' = Airtable record ID (obtainable from lookup_kontakt). Give only changed fields. NO delete."
-          }
-        }
-      }
-    },
-    "assistant.tool.update_airtable_kontakt.param.adresse" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Adresse (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New address (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.update_airtable_kontakt.param.email" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue E-Mail (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New email (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.update_airtable_kontakt.param.kategorie" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Kategorie (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New category (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.update_airtable_kontakt.param.name" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neuer Name (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New name (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.update_airtable_kontakt.param.organisation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Firma (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New company (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.update_airtable_kontakt.param.record_id" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Airtable-Record-ID des Kontakts (rec…)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Airtable record ID of the contact (rec…)"
-          }
-        }
-      }
-    },
-    "assistant.tool.update_airtable_kontakt.param.telefon" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neues Telefon (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New phone (optional)"
-          }
-        }
-      }
-    },
-    "assistant.tool.update_airtable_kontakt.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- update_airtable_kontakt: schlägt vor, einen Airtable-Kontakt zu ÄNDERN (record_id aus lookup_kontakt). Du schreibst NICHT selbst — es entsteht eine Bestätigungskarte, der Nutzer bestätigt (+ Audit). KEIN Löschen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- update_airtable_kontakt: suggests CHANGING an Airtable contact (record_id from lookup_kontakt). You do NOT write yourself — a confirmation card is created, the user confirms (+ audit). NO deleting."
-          }
-        }
-      }
-    },
     "assistant.tool.update_note.description" : {
       "localizations" : {
         "de" : {
@@ -15817,54 +12489,6 @@
         }
       }
     },
-    "assistant.tool.update_plan.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Setzt den Stand eines Schritts im Plan dieses Gesprächs: pending, active oder done."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sets the state of a step in this conversation's plan: pending, active or done."
-          }
-        }
-      }
-    },
-    "assistant.tool.update_plan.param.status" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pending | active | done"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pending | active | done"
-          }
-        }
-      }
-    },
-    "assistant.tool.update_plan.param.step" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nummer des Schritts, ab 1"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Number of the step, from 1"
-          }
-        }
-      }
-    },
     "assistant.tool.update_steps.description" : {
       "localizations" : {
         "de" : {
@@ -15909,38 +12533,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Number of the step, from 1"
-          }
-        }
-      }
-    },
-    "assistant.tool.verfolge_sendung.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fragt den Lieferstatus einer DHL-Sendung zu einer Sendungsnummer ab. Nur lesen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Queries the delivery status of a DHL shipment by tracking number. Read only."
-          }
-        }
-      }
-    },
-    "assistant.tool.verfolge_sendung.param.nummer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Sendungs- oder Trackingnummer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The shipment or tracking number"
           }
         }
       }
@@ -17130,22 +13722,6 @@
         }
       }
     },
-    "draws.editor.compare" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planvergleich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan comparison"
-          }
-        }
-      }
-    },
     "draws.editor.configurator" : {
       "localizations" : {
         "de" : {
@@ -17210,22 +13786,6 @@
         }
       }
     },
-    "draws.editor.sketch" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skizze"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sketch"
-          }
-        }
-      }
-    },
     "draws.editor.sub.board" : {
       "localizations" : {
         "de" : {
@@ -17238,22 +13798,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Material slots, comparison"
-          }
-        }
-      }
-    },
-    "draws.editor.sub.compare" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fassungen nebeneinander"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editions side by side"
           }
         }
       }
@@ -17318,54 +13862,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geometry as an order"
-          }
-        }
-      }
-    },
-    "draws.editor.sub.sketch" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestand, Neu, Entfernen, Notiz"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Existing, new, remove, note"
-          }
-        }
-      }
-    },
-    "draws.editor.sub.survey" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto oder Plan, Maße, Symbole"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo or plan, dimensions, symbols"
-          }
-        }
-      }
-    },
-    "draws.editor.survey" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufmaß"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Survey"
           }
         }
       }
@@ -18042,54 +14538,6 @@
         }
       }
     },
-    "draws.layer.compare.against" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vergleichsfassung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compared edition"
-          }
-        }
-      }
-    },
-    "draws.layer.compare.base" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basis"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base"
-          }
-        }
-      }
-    },
-    "draws.layer.compare.differences" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unterschiede"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Differences"
-          }
-        }
-      }
-    },
     "draws.layer.configurator.base" : {
       "localizations" : {
         "de" : {
@@ -18358,118 +14806,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show: {1}"
-          }
-        }
-      }
-    },
-    "draws.layer.sketch.existing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestand"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Existing"
-          }
-        }
-      }
-    },
-    "draws.layer.sketch.new" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neu"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New"
-          }
-        }
-      }
-    },
-    "draws.layer.sketch.note" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notiz"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Note"
-          }
-        }
-      }
-    },
-    "draws.layer.sketch.remove" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove"
-          }
-        }
-      }
-    },
-    "draws.layer.survey.details" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Details"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Details"
-          }
-        }
-      }
-    },
-    "draws.layer.survey.total" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesamtmaße"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overall dimensions"
-          }
-        }
-      }
-    },
-    "draws.layer.survey.water" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wasser/Installation"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water/installation"
           }
         }
       }
@@ -20166,22 +16502,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Source"
-          }
-        }
-      }
-    },
-    "draws.room.survey" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufmaß als Quelle kommt mit dem Editor Zeichnen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Survey as a source comes with the Draw editor."
           }
         }
       }
@@ -23992,22 +20312,6 @@
       }
     },
     "group.work" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Werkstatt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workshop"
-          }
-        }
-      }
-    },
-    "group.workshop" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32641,22 +28945,6 @@
         }
       }
     },
-    "projects.start.choose" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was anlegen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What to create"
-          }
-        }
-      }
-    },
     "projects.start.lead" : {
       "localizations" : {
         "de" : {
@@ -33568,38 +29856,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dark"
-          }
-        }
-      }
-    },
-    "settings.appearance.foreign" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fremde Inhalte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remote content"
-          }
-        }
-      }
-    },
-    "settings.appearance.foreign.value" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Immer hell"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Always light"
           }
         }
       }
@@ -35801,22 +32057,6 @@
         }
       }
     },
-    "settings.group.folders" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateiordner"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File folders"
-          }
-        }
-      }
-    },
     "settings.group.mail" : {
       "localizations" : {
         "de" : {
@@ -35866,22 +32106,6 @@
         }
       }
     },
-    "settings.group.protection" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schutz und System"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protection and System"
-          }
-        }
-      }
-    },
     "settings.group.system" : {
       "localizations" : {
         "de" : {
@@ -35910,22 +32134,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hold to remove"
-          }
-        }
-      }
-    },
-    "settings.identity.account" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konto"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Account"
           }
         }
       }
@@ -35994,22 +32202,6 @@
         }
       }
     },
-    "settings.identity.retire" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nutzerkonto stilllegen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retire User Account"
-          }
-        }
-      }
-    },
     "settings.identity.retire.action" : {
       "localizations" : {
         "de" : {
@@ -36026,22 +32218,6 @@
         }
       }
     },
-    "settings.identity.retire.sub" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zieht die Freigabe von alfa_os bei Google zurück und löscht alle Schlüssel auf diesem Mac. Mails und Einstellungen bleiben."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Withdraws alfa_os’s access at Google and deletes all keys on this Mac. Mail and settings stay."
-          }
-        }
-      }
-    },
     "settings.identity.role" : {
       "localizations" : {
         "de" : {
@@ -36054,22 +32230,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Role"
-          }
-        }
-      }
-    },
-    "settings.identity.signOut" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf diesem Mac abmelden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign out on this Mac"
           }
         }
       }
@@ -36102,38 +32262,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No services connected"
-          }
-        }
-      }
-    },
-    "settings.identity.signOut.sub.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trennt 1 Dienst · {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disconnects 1 service · {1}"
-          }
-        }
-      }
-    },
-    "settings.identity.signOut.sub.other" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trennt {1} Dienste · {2}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disconnects {1} services · {2}"
           }
         }
       }
@@ -36279,22 +32407,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Database"
-          }
-        }
-      }
-    },
-    "settings.label.diagnosis" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diagnose"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diagnostics"
           }
         }
       }
@@ -37262,23 +33374,6 @@
         }
       }
     },
-    "settings.privacy.category.catalogCalculation" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kataloge und Kalkulation"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Catalogs and calculation"
-          }
-        }
-      }
-    },
     "settings.privacy.category.catalogEstimate" : {
       "localizations" : {
         "de" : {
@@ -37429,23 +33524,6 @@
         }
       }
     },
-    "settings.privacy.category.studioKnowledge" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Studiowissen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Studio knowledge"
-          }
-        }
-      }
-    },
     "settings.privacy.category.tasks" : {
       "comment" : "roh",
       "localizations" : {
@@ -37492,38 +33570,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Files in chat"
-          }
-        }
-      }
-    },
-    "settings.privacy.export" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigene Daten exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export your data"
-          }
-        }
-      }
-    },
-    "settings.privacy.export.action" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export"
           }
         }
       }
@@ -38217,38 +34263,6 @@
         }
       }
     },
-    "settings.section.companyProjects" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projects"
-          }
-        }
-      }
-    },
-    "settings.section.companyProjects.detail" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordnung und Formular für alle"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Order and form for everyone"
-          }
-        }
-      }
-    },
     "settings.section.contacts" : {
       "localizations" : {
         "de" : {
@@ -38293,38 +34307,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What the connectors read and write"
-          }
-        }
-      }
-    },
-    "settings.section.datasets" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stash"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stash"
-          }
-        }
-      }
-    },
-    "settings.section.datasets.detail" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datensätze, Packs, Bedienung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datasets, packs, handling"
           }
         }
       }
@@ -38393,22 +34375,6 @@
         }
       }
     },
-    "settings.section.folders" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekte und Vorlagen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projects and templates"
-          }
-        }
-      }
-    },
     "settings.section.formKinds" : {
       "localizations" : {
         "de" : {
@@ -38453,103 +34419,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create"
-          }
-        }
-      }
-    },
-    "settings.section.identity" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Identität"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Identity"
-          }
-        }
-      }
-    },
-    "settings.section.identity.detail" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name, Rolle, Kürzel im Team"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name, role, initials in the team"
-          }
-        }
-      }
-    },
-    "settings.section.imprint" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impressum"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Imprint"
-          }
-        }
-      }
-    },
-    "settings.section.imprint.detail" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Urheber, Rechte, Signatur"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Author, rights, signature"
-          }
-        }
-      }
-    },
-    "settings.section.integrations" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Integrationen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Integrations"
-          }
-        }
-      }
-    },
-    "settings.section.keyInventory" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlüssel-Inventar"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Key Inventory"
           }
         }
       }
@@ -38602,22 +34471,6 @@
         }
       }
     },
-    "settings.section.packs" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Packs"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Packs"
-          }
-        }
-      }
-    },
     "settings.section.places" : {
       "localizations" : {
         "de" : {
@@ -38646,22 +34499,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Where alfa_earth lives"
-          }
-        }
-      }
-    },
-    "settings.section.privacy" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datenschutz"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy"
           }
         }
       }
@@ -38710,39 +34547,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project folder"
-          }
-        }
-      }
-    },
-    "settings.section.system" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "System"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "System"
-          }
-        }
-      }
-    },
-    "settings.section.system.detail" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version, Build, Datenbank"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version, build, database"
           }
         }
       }
@@ -39431,22 +35235,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mail"
-          }
-        }
-      }
-    },
-    "settings.service.google.extra.driveFolders" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drive-Ordner der Projekte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project Drive folders"
           }
         }
       }
@@ -43660,150 +39448,6 @@
         }
       }
     },
-    "stash.airtable.failure.denied" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Airtable hat den Zugang abgelehnt. Schlüssel unter Verbindungen prüfen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Airtable refused access. Check the key under Connections."
-          }
-        }
-      }
-    },
-    "stash.airtable.failure.files" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anhänge nicht geladen: {1}. Später erneut versuchen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attachments not loaded: {1}. Try again later."
-          }
-        }
-      }
-    },
-    "stash.airtable.failure.notConnected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Airtable-Verbindung ist nicht eingerichtet. Zugang unter Verbindungen eintragen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Airtable connection isn’t set up. Add access under Connections."
-          }
-        }
-      }
-    },
-    "stash.airtable.failure.notFound" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basis oder Tabelle wurde in Airtable nicht gefunden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base or table wasn’t found in Airtable."
-          }
-        }
-      }
-    },
-    "stash.airtable.failure.offline" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Verbindung zu Airtable."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No connection to Airtable."
-          }
-        }
-      }
-    },
-    "stash.airtable.failure.rateLimited" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Airtable bremst die Anfragen. Nächster Versuch in {1} s."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Airtable is slowing requests. Next try in {1} s."
-          }
-        }
-      }
-    },
-    "stash.airtable.failure.scopeMissing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basis nicht erreichbar oder dem Schlüssel fehlt das Recht schema.bases:read. Basis und Recht im Airtable-Token prüfen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base not reachable, or the key lacks the schema.bases:read scope. Check the base and the scope in the Airtable token."
-          }
-        }
-      }
-    },
-    "stash.airtable.failure.unreadable" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Antwort von Airtable war nicht lesbar: {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Airtable’s reply couldn’t be read: {1}"
-          }
-        }
-      }
-    },
-    "stash.airtable.inlet" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbindung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connection"
-          }
-        }
-      }
-    },
     "stash.airtable.loading" : {
       "localizations" : {
         "de" : {
@@ -44136,22 +39780,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New area from cassette"
-          }
-        }
-      }
-    },
-    "stash.area.head" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bereich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Area"
           }
         }
       }
@@ -45520,22 +41148,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note (optional)"
-          }
-        }
-      }
-    },
-    "stash.field.reason" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Begründung (optional)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reason (optional)"
           }
         }
       }
