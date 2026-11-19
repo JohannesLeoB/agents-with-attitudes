@@ -1,0 +1,252 @@
+{
+ "title": "Auftrag abspielen",
+ "about": "Du fragst den Assistenten im Blob nach der Mail von gestern und dem Angebot dazu. Er sucht die Mail, sucht das Angebot, legt eine Tabelle als Anhang ab und antwortet mit zwei Quellen und zwei Vorschlägen. Das Modell ist aufgezeichnet, die Werkzeuge laufen echt.",
+ "world": "welt/werkstatt.json",
+ "window": {
+  "width": 1512,
+  "height": 982
+ },
+ "scale": 2,
+ "settle": 0.5,
+ "timeout": 30,
+ "themes": [
+  "hell",
+  "dunkel"
+ ],
+ "files": {
+  "Eingang/2026-11-18 Mail Huber.txt": "Von: Thomas Huber <thomas.huber@example.org>\nBetreff: Küche Huber: neuer Termin und Angebot 4711\nDatum: 18.11.2026 16:42\n\nHallo Frau Muster,\n\nwir müssen den Einbau leider um zwei Wochen verschieben. Gilt Ihr Angebot 4711 mit der Eichenplatte noch? Die Skizze zur Fensterzeile hängt an.\n\nViele Grüße\nThomas Huber\n",
+  "Projekte/2026_114_Huber/01_Angebote/Angebot 4711.txt": "Angebot 4711\nKunde: Thomas Huber\nKüche mit Fensterzeile, Arbeitsplatte Eiche massiv 40 mm\nSumme netto: 18.400,00 EUR\nGültig bis: 31.12.2026\n"
+ },
+ "replay": [
+  {
+   "wait": 1.5,
+   "tools": [
+    {
+     "name": "grep_files",
+     "input": {
+      "pattern": "Huber",
+      "path": "Eingang"
+     }
+    }
+   ]
+  },
+  {
+   "wait": 1.0,
+   "tools": [
+    {
+     "name": "grep_files",
+     "input": {
+      "pattern": "4711",
+      "path": "Projekte"
+     }
+    }
+   ]
+  },
+  {
+   "wait": 1.0,
+   "tools": [
+    {
+     "name": "write_file",
+     "input": {
+      "path": "Ausgang/Huber Zusammenfassung.csv",
+      "content": "Punkt;Stand\nEinbau;zwei Wochen später\nAngebot;4711, 18.400,00 EUR netto, gültig bis 31.12.2026\nArbeitsplatte;Eiche massiv, Lieferzeit sechs Wochen\nAnhang;Skizze Fensterzeile\n"
+     }
+    }
+   ]
+  },
+  {
+   "wait": 1.0,
+   "pace": 0.04,
+   "answer": [
+    {
+     "text": "Herr Huber schreibt gestern, dass der Einbau zwei Wochen später kommen soll, und fragt, ob das Angebot 4711 mit der Eichenplatte noch gilt.",
+     "sources": [
+      {
+       "url": "https://www.example.org/eiche-massiv",
+       "title": "Eiche massiv: Pflege und Lieferzeit",
+       "quote": "Lieferzeit sechs Wochen"
+      }
+     ]
+    },
+    {
+     "text": " Das Angebot liegt bei 18.400 € netto und gilt bis 31.12.2026; die Platte braucht beim Hersteller sechs Wochen.",
+     "sources": [
+      {
+       "url": "https://www.example.com/arbeitsplatten/lieferzeiten",
+       "title": "Lieferzeiten Arbeitsplatten",
+       "quote": "sechs Wochen"
+      }
+     ]
+    },
+    {
+     "text": "\n\nDie Punkte liegen als Tabelle im Ausgang.\n\n>> Antwort an Herrn Huber entwerfen\n>> Liefertermin der Platte vormerken"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Blob öffnen",
+   "about": "Der Blob klappt auf und zeigt das Eingabefeld.",
+   "do": "openBlob",
+   "expect": [
+    {
+     "check": "blob",
+     "title": "Blob zeigt den Assistenten",
+     "equals": "assistant"
+    }
+   ]
+  },
+  {
+   "title": "Frage tippen",
+   "about": "Die Frage steht im Feld, noch nicht abgeschickt.",
+   "do": "type",
+   "text": "Fass die Mail von gestern zusammen und such das Angebot dazu.",
+   "expect": [
+    {
+     "check": "stateLine",
+     "title": "Statuszeile",
+     "equals": "Hört zu …"
+    }
+   ]
+  },
+  {
+   "title": "Großen Assistenten öffnen",
+   "about": "Aus dem Blob in den großen Assistenten, die Frage wandert mit.",
+   "do": "openAssistantArea",
+   "expect": [
+    {
+     "check": "area",
+     "title": "Bereich Assistent offen",
+     "equals": "assistant"
+    },
+    {
+     "check": "draft",
+     "title": "Frage steht im Feld",
+     "equals": "Fass die Mail von gestern zusammen und such das Angebot dazu."
+    }
+   ]
+  },
+  {
+   "title": "Abschicken",
+   "about": "Die Frage geht raus, der Assistent denkt nach.",
+   "do": "send",
+   "expect": [
+    {
+     "check": "stateLine",
+     "title": "Statuszeile",
+     "equals": "Denkt nach …"
+    }
+   ]
+  },
+  {
+   "title": "Antwort abwarten",
+   "about": "Drei Schritte laufen, die Antwort kommt mit Quellen, Vorschlägen und einer Datei.",
+   "do": "waitIdle",
+   "seconds": 30,
+   "expect": [
+    {
+     "check": "stateLineSeen",
+     "title": "Statuszeile läuft durch",
+     "sequence": [
+      "Denkt nach",
+      "Antwortet",
+      "Bereit · 1 Datei"
+     ]
+    },
+    {
+     "check": "stateLine",
+     "title": "Statuszeile am Ende",
+     "equals": "Bereit · 1 Datei"
+    },
+    {
+     "check": "steps",
+     "title": "Schrittzeile: Schritte",
+     "equals": 3
+    },
+    {
+     "check": "stepTimes",
+     "title": "Jeder Schritt hat eine Dauer",
+     "equals": true
+    },
+    {
+     "check": "sources",
+     "title": "Quellen",
+     "equals": 2
+    },
+    {
+     "check": "suggestions",
+     "title": "Vorschläge",
+     "equals": 2
+    },
+    {
+     "check": "fileCards",
+     "title": "Dateikarte in der Antwort",
+     "equals": 1
+    },
+    {
+     "check": "orb",
+     "title": "Orb freut sich",
+     "equals": "joy"
+    }
+   ]
+  },
+  {
+   "title": "Datei ansehen",
+   "about": "Die abgelegte Tabelle öffnet sich rechts, der Dateistreifen zählt.",
+   "do": "previewFile",
+   "expect": [
+    {
+     "check": "files",
+     "title": "Dateien im Gespräch",
+     "equals": 1
+    },
+    {
+     "check": "fileStrip",
+     "title": "Dateistreifen",
+     "equals": "1 / 1"
+    }
+   ]
+  },
+  {
+   "title": "Rechte Spalte einklappen",
+   "about": "Die rechte Spalte wird zur Leiste und zeigt die Zahl der Dateien.",
+   "do": "fold",
+   "lane": "trailing",
+   "expect": [
+    {
+     "check": "rail",
+     "title": "Leiste zählt Dateien",
+     "equals": "1"
+    },
+    {
+     "check": "laneWidths",
+     "title": "Keine Spalte schmaler als eingeklappt"
+    }
+   ]
+  },
+  {
+   "title": "Antwort loben",
+   "about": "Daumen hoch, der Orb freut sich.",
+   "do": "rate",
+   "feedback": "helpful",
+   "expect": [
+    {
+     "check": "rating",
+     "title": "Bewertung gespeichert",
+     "equals": "helpful"
+    },
+    {
+     "check": "orb",
+     "title": "Orb freut sich",
+     "equals": "joy"
+    },
+    {
+     "check": "network",
+     "title": "Keine Netzanfrage",
+     "equals": 0
+    }
+   ]
+  }
+ ]
+}

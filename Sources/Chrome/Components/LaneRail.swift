@@ -9,7 +9,7 @@ public struct RailMark: Identifiable {
     let selected: Bool
     let dot: Bool
     let accent: Bool
-    let count: String?
+    public let count: String?
     let action: () -> Void
 
     public init(id: String, face: MarkFace, help: Text, selected: Bool, dot: Bool = false, accent: Bool = false, count: String? = nil,

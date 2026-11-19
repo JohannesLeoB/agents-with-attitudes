@@ -1,0 +1,37 @@
+{
+ "title": "Rundgang",
+ "about": "Jeder Bereich der App wird nacheinander geöffnet und hell und dunkel fotografiert. Die Liste der Bereiche kommt aus der App selbst.",
+ "world": "welt/werkstatt.json",
+ "window": {
+  "width": 1512,
+  "height": 982
+ },
+ "scale": 2,
+ "settle": 0.6,
+ "timeout": 20,
+ "themes": [
+  "hell",
+  "dunkel"
+ ],
+ "steps": [
+  {
+   "title": "Bereich",
+   "about": "Ein Bereich nach dem anderen, so wie die App ihn kennt.",
+   "do": "everyArea",
+   "expect": [
+    {
+     "check": "area",
+     "title": "Bereich sichtbar"
+    },
+    {
+     "check": "laneWidths",
+     "title": "Keine Spalte schmaler als eingeklappt"
+    },
+    {
+     "check": "headTitles",
+     "title": "Kein leerer Spaltentitel"
+    }
+   ]
+  }
+ ]
+}

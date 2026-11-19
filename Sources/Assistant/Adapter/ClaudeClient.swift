@@ -64,12 +64,7 @@ public struct ClaudeClient: ConversationPort {
                     var counted: TokenUsage?
                     var assembly = StreamAssembly()
                     for try await line in lines {
-                        if let delta = try Self.delta(from: line) { continuation.yield(.text(delta)) }
-                        if let event = Self.event(from: line) {
-                            if let block = assembly.take(event) { continuation.yield(.block(block)) }
-                            if let container = Self.container(in: event) { continuation.yield(.container(container)) }
-                        }
-                        if let reason = Self.stopReason(from: line) { continuation.yield(.stop(reason)) }
+                        for part in try Self.parts(of: line, assembly: &assembly) { continuation.yield(part) }
                         counted = Self.streamUsage(from: line, merging: counted)
                     }
                     if let counted { usage?.book(counted, model: target.id, at: Date()) }
@@ -80,6 +75,17 @@ public struct ClaudeClient: ConversationPort {
             }
             continuation.onTermination = { _ in task.cancel() }
         }
+    }
+
+    static func parts(of line: String, assembly: inout StreamAssembly) throws -> [StreamPart] {
+        var parts: [StreamPart] = []
+        if let delta = try delta(from: line) { parts.append(.text(delta)) }
+        if let event = event(from: line) {
+            if let block = assembly.take(event) { parts.append(.block(block)) }
+            if let container = container(in: event) { parts.append(.container(container)) }
+        }
+        if let reason = stopReason(from: line) { parts.append(.stop(reason)) }
+        return parts
     }
 
     private func prepare() async throws -> (ClaudeKey, ModelTarget) {

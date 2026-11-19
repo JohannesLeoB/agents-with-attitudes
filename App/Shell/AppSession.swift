@@ -29,16 +29,18 @@ final class AppSession {
     @ObservationIgnored private var actionLane = LaneKind.trailing
     @ObservationIgnored private var watcher: Task<Void, Never>?
     @ObservationIgnored private var arrivals: Task<Void, Never>?
-    let attention: any AttentionPort = AttentionClient()
+    let attention: any AttentionPort
     let lock: LockState
     let shield: WindowShield
     let redo = RedoWatch()
     let releaseNotes: ReleaseNoteState
     let search = GlobalSearch()
     @ObservationIgnored private var shelved: Set<Inlet.ID> = []
+    @ObservationIgnored var orbMood: OrbMood?
 
-    init(assembly: Assembly, directory: AppDirectory, defaults: UserDefaults = .standard) {
+    init(assembly: Assembly, directory: AppDirectory, defaults: UserDefaults = .standard, attention: any AttentionPort = AttentionClient()) {
         self.assembly = assembly
+        self.attention = attention
         bundled = directory
         releaseNotes = ReleaseNoteState(store: ReleaseNoteStore(defaults: defaults))
         let areas = AreaBoard(store: AreaStore(folder: assembly.directory), diy: assembly.stash)

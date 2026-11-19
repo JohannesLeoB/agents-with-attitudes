@@ -70,6 +70,7 @@ final class Assembly {
         let models: ServerModels
         var conversations = EarthFolderStore.room(EarthFolderStore.assistant)
         var earth: @Sendable () -> URL = { EarthFolderStore.folder() }
+        var provider: (any ConversationPort)?
     }
 
     convenience init(openBrowser: @escaping @Sendable (URL) async -> Bool) throws {
@@ -206,7 +207,7 @@ final class Assembly {
         self.privacyStore = privacyStore
         self.shelf = shelf
         let conversationEngine = ConversationEngine(
-            chat: chatStore, provider: claude, registry: shelf.registry(), text: text,
+            chat: chatStore, provider: seed.provider ?? claude, registry: shelf.registry(), text: text,
             summaries: SummaryStore(database: database, userID: person.id), log: IntegrationLogStore(database: database),
             skills: skills, memory: memory)
         self.conversationEngine = conversationEngine

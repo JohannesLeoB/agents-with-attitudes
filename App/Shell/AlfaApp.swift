@@ -13,6 +13,7 @@ struct AlfaApp: App {
 
     init() {
         PartsSheet.runIfAsked()
+        Acceptance.runIfAsked()
         ContainerMoveStore.run()
         if !ContainerMoveStore.sandboxed { EarthFolderStore.prepare(EarthFolderStore.folder()) }
         _start = State(initialValue: Result { try AppSession.live() }.mapError { StartProblem($0) })
@@ -27,7 +28,7 @@ struct AlfaApp: App {
         WindowGroup {
             switch start {
             case .success(let session):
-                Content(session: session)
+                WindowContent(session: session)
                     .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
                     .onAppear { quit.flush = { await session.inbox.flushDrafts() } }
             case .failure(let problem):
@@ -70,7 +71,7 @@ private struct StartScreen: View {
     }
 }
 
-private struct Content: View {
+struct WindowContent: View {
     let session: AppSession
 
     private var minimum: BlobSize {

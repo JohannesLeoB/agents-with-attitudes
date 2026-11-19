@@ -19,15 +19,20 @@ struct PartsWorld {
     let suite: String
     let drafts: [UUID]
 
+    static let defaultsFile = "defaults"
+
     var inbox: InboxState { session.inbox }
 
     var settingsContext: SettingsContext? { (session.panes["settings"] as? SettingsPane)?.context }
 
-    static func build(_ sample: WorldSample, in parent: URL) async throws -> PartsWorld {
+    static func build(_ sample: WorldSample, in parent: URL, provider: (any ConversationPort)? = nil, http: URLSession = .shared,
+                      attention: any AttentionPort = AttentionClient(), stash: Bool = false) async throws -> PartsWorld {
         let folder = parent.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let suite = (Bundle.main.bundleIdentifier ?? AppIdentity.folder) + "." + PartsSheet.flag + "." + UUID().uuidString
-        let defaults = UserDefaults(suiteName: suite) ?? .standard
+        EarthFolderStore.lend(folder)
+        EarthFolderStore.prepare(folder)
+        let suite = folder.appendingPathComponent(Self.defaultsFile).path
+        guard let defaults = UserDefaults(suiteName: suite) else { throw CocoaError(.fileWriteUnknown) }
         let database = try DatabaseStore.open(in: folder)
         let settingStore = SettingStore(database: database)
         let settings = try SettingsState(settings: settingStore, templates: TemplateStore(directory: folder.appendingPathComponent("templates")))
@@ -53,11 +58,12 @@ struct PartsWorld {
         let assembly = try Assembly(Assembly.Seed(
             directory: folder, database: database, settingStore: settingStore, settings: settings, keychain: hub.keychain,
             connections: Connections(access: hub, setup: hub, rules: hub), inbox: inbox, events: Broadcast<MailboxEvent>(),
-            receipts: ReceiptStore(database: database), stash: nil, roots: DriveRootStore(settings: settingStore),
-            http: URLSession.shared, models: ServerModels(http: URLSession.shared),
-            conversations: folder.appendingPathComponent(EarthFolderStore.assistant, isDirectory: true), earth: { folder }))
+            receipts: ReceiptStore(database: database), stash: stash ? try diy(in: folder, defaults: defaults) : nil,
+            roots: DriveRootStore(settings: settingStore),
+            http: http, models: ServerModels(http: http),
+            conversations: folder.appendingPathComponent(EarthFolderStore.assistant, isDirectory: true), earth: { folder }, provider: provider))
         connectFolders(sample.settings.folder, assembly: assembly, in: folder)
-        let session = AppSession(assembly: assembly, directory: try ShellResources(bundle: .main).directory, defaults: defaults)
+        let session = AppSession(assembly: assembly, directory: try ShellResources(bundle: .main).directory, defaults: defaults, attention: attention)
         await inbox.start()
         if let chosen = sample.mail.folder { await inbox.selectFolder(chosen) }
         for card in sample.mail.cards {
@@ -80,6 +86,14 @@ struct PartsWorld {
             drafts.append(id)
         }
         return PartsWorld(sample: sample, session: session, folder: folder, suite: suite, drafts: drafts)
+    }
+
+    private static func diy(in folder: URL, defaults: UserDefaults) throws -> DatasetShelf {
+        let space = StashSpace.diy
+        let shelf = try DatasetShelf(space: StashSpace(id: space.id, root: folder.appendingPathComponent(space.id, isDirectory: true), first: space.first,
+                                                       currentKey: space.currentKey), defaults: defaults)
+        shelf.activate()
+        return shelf
     }
 
     private static func writeAreas(_ areas: [WorldSample.Area], into folder: URL, created: Date) {

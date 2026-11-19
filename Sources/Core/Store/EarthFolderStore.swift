@@ -20,6 +20,12 @@ public enum EarthFolderStore {
         prepare(url)
     }
 
+    public static func lend(_ url: URL, defaults: UserDefaults = .standard) {
+        var domain = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        domain[key] = url.path
+        defaults.setVolatileDomain(domain, forName: UserDefaults.argumentDomain)
+    }
+
     @discardableResult
     public static func prepare(_ url: URL) -> URL {
         for room in rooms {

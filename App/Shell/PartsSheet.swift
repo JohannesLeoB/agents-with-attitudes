@@ -194,12 +194,14 @@ struct PartsSheet {
     }
 
     func capture(_ stage: Stage, to url: URL) throws {
-        let host = stage.host
-        let size = stage.size
+        try Self.capture(stage.host, size: stage.size, scale: Self.scale, to: url)
+    }
+
+    static func capture(_ host: NSView, size: CGSize, scale: Double, to url: URL) throws {
         host.layoutSubtreeIfNeeded()
         if let layer = host.layer { round(layer) }
-        guard let picture = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int((size.width * Self.scale).rounded()),
-                                             pixelsHigh: Int((size.height * Self.scale).rounded()), bitsPerSample: Int(UInt8.bitWidth),
+        guard let picture = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int((size.width * scale).rounded()),
+                                             pixelsHigh: Int((size.height * scale).rounded()), bitsPerSample: Int(UInt8.bitWidth),
                                              samplesPerPixel: RGBA.allCases.count, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
                                              bytesPerRow: 0, bitsPerPixel: 0) else { throw CocoaError(.fileWriteUnknown) }
         picture.size = size
@@ -208,7 +210,7 @@ struct PartsSheet {
         try data.write(to: url)
     }
 
-    private func round(_ layer: CALayer) {
+    private static func round(_ layer: CALayer) {
         if layer.cornerRadius > 0, layer.cornerRadius * 2 >= min(layer.bounds.width, layer.bounds.height) {
             layer.cornerCurve = .circular
         }

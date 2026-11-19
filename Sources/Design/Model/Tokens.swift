@@ -294,6 +294,7 @@ public enum Tokens {
         public static let tileHover = 0.32
         public static let tileActions = 0.24
         public static let labelDelay = 0.08
+        public static let acceptancePoll = 0.05
         public static let reelStagger = 0.04
         public static let ebbDelay = 0.42
         public static let ebbSlow = 0.9

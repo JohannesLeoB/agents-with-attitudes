@@ -279,18 +279,24 @@ struct ConversationFileStrip: View {
     @Environment(\.appearance) private var appearance
     let session: AppSession
 
-    var body: some View {
+    static func position(_ session: AppSession, appearance: Appearance) -> String {
         let files = session.conversationFiles
         let current = session.conversation.preview?.id
         let index = files.firstIndex { $0.id == current }
+        return index.map { appearance.format("shell.answerFile.position", Format.number($0 + 1), Format.number(files.count)) }
+            ?? Format.number(files.count)
+    }
+
+    var body: some View {
+        let files = session.conversationFiles
+        let current = session.conversation.preview?.id
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
             HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
                 appearance.text("shell.answerFile.strip")
                     .designText(\.inkTertiary, size: Tokens.TextSize.small)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(verbatim: index.map { appearance.format("shell.answerFile.position", Format.number($0 + 1), Format.number(files.count)) }
-                    ?? Format.number(files.count))
+                Text(verbatim: Self.position(session, appearance: appearance))
                     .designText(\.inkTertiary, size: Tokens.TextSize.small)
                     .monospacedDigit()
                 if files.count > 1 {

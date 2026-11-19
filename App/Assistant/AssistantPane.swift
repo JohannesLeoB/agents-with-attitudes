@@ -60,7 +60,7 @@ struct AssistantRail: View {
         LaneRail(marks: marks)
     }
 
-    private var marks: [RailMark] {
+    var marks: [RailMark] {
         let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
         switch lane {
         case .leading, .center:

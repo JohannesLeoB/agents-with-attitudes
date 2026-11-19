@@ -33,7 +33,9 @@ struct ConversationLane: View {
         chat.turns.last { $0.kind == .assistant }.map { AnswerRating(turn: $0.id, feedback: $0.feedback) }
     }
 
-    private var stateLine: String {
+    private var stateLine: String { Self.stateLine(phase, files: files, appearance: appearance) }
+
+    static func stateLine(_ phase: ChatPhase, files: Int, appearance: Appearance) -> String {
         switch phase {
         case .ready: files > 0 ? appearance.count("assistant.state.readyFiles", files) : appearance.string("assistant.area.ready")
         case .listening: appearance.string("assistant.state.listening")
@@ -90,6 +92,8 @@ struct ConversationLane: View {
         .onChange(of: chat.busy) { was, now in if was && !now && phase != .failed { show(.joy) } }
         .onChange(of: chat.preview) { _, next in if next != nil { peek() } }
         .task(id: phase) { await doze() }
+        .onChange(of: orbMood, initial: true) { _, mood in session.orbMood = mood }
+        .onDisappear { session.orbMood = nil }
     }
 
     private func show(_ mood: OrbMood) {

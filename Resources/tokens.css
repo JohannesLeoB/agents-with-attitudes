@@ -354,6 +354,7 @@
     --motion-duration-tileHover: 320ms;
     --motion-duration-tileActions: 240ms;
     --motion-duration-labelDelay: 80ms;
+    --motion-duration-acceptancePoll: 50ms;
     --motion-duration-reelStagger: 40ms;
     --motion-duration-ebbDelay: 420ms;
     --motion-duration-ebbSlow: 900ms;
