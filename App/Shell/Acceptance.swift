@@ -26,6 +26,7 @@ final class Acceptance {
     let replay: ReplayClient
     let texts = Appearance(dark: false, still: true)
     private(set) var seen: [String] = []
+    private(set) var narrowest: [LaneKind: Double] = [:]
     private var shots = 0
     private var stage: (window: NSWindow, host: NSView)?
     private var world: PartsWorld?
@@ -67,26 +68,48 @@ final class Acceptance {
         }
         let source = URL(fileURLWithPath: arguments[index + 1])
         let out = URL(fileURLWithPath: arguments[outIndex + 1], isDirectory: true)
+        guard let home = borrowedHome() else {
+            complain(flag + " needs a throwaway home: set HOME and CFFIXED_USER_HOME to an empty folder")
+            return false
+        }
         do {
             let acceptance = Acceptance(scenario: try AcceptanceScenario.load(source), source: source, out: out)
-            return try await acceptance.play()
+            return try await acceptance.play(in: home)
         } catch {
             complain(String(describing: error))
             return false
         }
     }
 
+    private static func borrowedHome() -> URL? {
+        guard let entry = getpwuid(getuid()), let owner = entry.pointee.pw_dir else { return nil }
+        let real = URL(fileURLWithPath: String(cString: owner)).resolvingSymlinksInPath()
+        let home = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath()
+        let files = FileManager.default
+        let places = [files.homeDirectoryForCurrentUser, files.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]]
+        guard home.path != real.path, places.allSatisfy({ $0.resolvingSymlinksInPath().path.hasPrefix(home.path) }) else { return nil }
+        return home
+    }
+
     static func complain(_ text: String) {
         FileHandle.standardError.write(Data((text + "\n").utf8))
     }
 
-    func play() async throws -> Bool {
+    func play(in home: URL) async throws -> Bool {
         let files = FileManager.default
         try files.createDirectory(at: out, withIntermediateDirectories: true)
-        let scratch = files.temporaryDirectory.appendingPathComponent("abnahme-" + UUID().uuidString, isDirectory: true)
+        let scratch = home.appendingPathComponent("abnahme-" + UUID().uuidString, isDirectory: true)
+        defer { try? files.removeItem(at: scratch) }
         let world = try await PartsWorld.build(try scenario.sample(beside: source), in: scratch, provider: replay, http: OfflineNetwork.session(),
                                                attention: QuietAttention(), stash: true)
         self.world = world
+        defer {
+            stage?.window.contentView = nil
+            world.close()
+        }
+        guard EarthFolderStore.folder().resolvingSymlinksInPath().path == world.folder.resolvingSymlinksInPath().path else {
+            throw Failure(description: "alfa_earth " + EarthFolderStore.folder().path)
+        }
         try plant(in: world.folder)
         build()
         watch()
@@ -99,19 +122,17 @@ final class Acceptance {
                 steps.append(await play(step))
             }
         }
+        let left = await replay.left
         let report = AcceptanceReport(
             title: scenario.title, about: scenario.about ?? "",
             build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
             language: Bundle.main.preferredLocalizations.first ?? "",
             window: Format.number(Int(scenario.window.width)) + " x " + Format.number(Int(scenario.window.height)),
-            pass: steps.allSatisfy(\.pass), network: OfflineNetwork.requests,
-            replay: ["served": await replay.served, "left": await replay.left], steps: steps)
+            pass: steps.allSatisfy(\.pass) && left == 0, network: OfflineNetwork.requests,
+            replay: ["served": await replay.served, "left": left], steps: steps)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         try encoder.encode(report).write(to: out.appendingPathComponent(Self.report))
-        stage?.window.contentView = nil
-        world.close()
-        try? files.removeItem(at: scratch)
         return report.pass
     }
 
@@ -149,10 +170,34 @@ final class Acceptance {
     }
 
     private func watch() {
-        let line = withObservationTracking { stateLine() } onChange: { [weak self] in
+        let (line, widths) = withObservationTracking { (stateLine(), desk.widths) } onChange: { [weak self] in
             Task { @MainActor in self?.watch() }
         }
         if seen.last != line { seen.append(line) }
+        for lane in LaneKind.allCases {
+            narrowest[lane] = min(narrowest[lane] ?? widths.width(lane), widths.width(lane))
+        }
+    }
+
+    func painted() -> Int {
+        guard let host = stage?.host, let picture = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return 0 }
+        host.cacheDisplay(in: host.bounds, to: picture)
+        let measure = desk.measure
+        let scale = Double(picture.pixelsWide) / Double(host.bounds.width)
+        let left = measure.lefts(desk.widths)[LaneKind.center.index]
+        let top = measure.strip + Tokens.Component.laneHeaderHeight
+        let right = min(picture.pixelsWide, Int((left + desk.widths.width(.center)) * scale))
+        let bottom = min(picture.pixelsHigh, Int((measure.strip + measure.laneHeight(desk.window)) * scale))
+        let levels = Tokens.Count.acceptanceLevels
+        var shades = Set<Int>()
+        for y in stride(from: Int(top * scale), to: bottom, by: 2) {
+            for x in stride(from: Int(left * scale), to: right, by: 2) {
+                guard let color = picture.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
+                let parts = [color.redComponent, color.greenComponent, color.blueComponent].map { Int(($0 * CGFloat(levels - 1)).rounded()) }
+                shades.insert(parts.reduce(0) { $0 * levels + $1 })
+            }
+        }
+        return shades.count
     }
 
     func rest(_ seconds: Double? = nil) async throws {

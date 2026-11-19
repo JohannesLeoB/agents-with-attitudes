@@ -35,8 +35,8 @@ public enum InventoryStore {
 
     private static let seededKey = StashSettings.Key.didSeedStartData.name
 
-    public static func seedIfNeeded(_ context: ModelContext) {
-        guard !UserDefaults.standard.bool(forKey: seededKey) else { return }
+    public static func seedIfNeeded(_ context: ModelContext, defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: seededKey) else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Item>())) ?? 0
         guard existing == 0, let seed = AppPaths.seedDir else { return }
 
@@ -55,7 +55,7 @@ public enum InventoryStore {
         }
         do {
             try context.save()
-            UserDefaults.standard.set(true, forKey: seededKey)
+            defaults.set(true, forKey: seededKey)
         } catch {
             DiagnosticsRelay.shared.record(.error, "seed", code: DiagnosticsRelay.code(for: error))
             DiagnosticsRelay.shared.reportSaveFailure(error)

@@ -40,10 +40,6 @@ public final class DatasetShelf {
         activate()
     }
 
-    public convenience init(space: StashSpace) throws {
-        try self.init(space: space, defaults: .standard, packs: AppPaths.packsDir)
-    }
-
     public init(space: StashSpace, defaults: UserDefaults, packs: URL? = nil) throws {
         try FileManager.default.createDirectory(at: space.root, withIntermediateDirectories: true)
         self.space = space
@@ -56,7 +52,7 @@ public final class DatasetShelf {
         datasets = loaded
         let remembered = defaults.string(forKey: space.currentKey)
         currentID = loaded.contains { $0.id == remembered } ? remembered ?? space.first.id : space.first.id
-        register(try StashHost(dataset: loaded[0], root: space.root))
+        register(try StashHost(dataset: loaded[0], root: space.root, defaults: defaults))
         if currentID != space.first.id, !opens(currentID) { currentID = space.first.id }
     }
 
@@ -103,7 +99,7 @@ public final class DatasetShelf {
     public func create(name: String? = nil) -> Dataset? {
         let shown = name ?? DatasetStore.freeName("Datensatz", existing: datasets)
         let dataset = DatasetStore.next(name: shown, existing: datasets)
-        guard let host = try? StashHost(dataset: dataset, root: space.root) else { return nil }
+        guard let host = try? StashHost(dataset: dataset, root: space.root, defaults: defaults) else { return nil }
         register(host)
         datasets.append(dataset)
         store.save(datasets)
@@ -226,7 +222,7 @@ public final class DatasetShelf {
     public func host(for id: String) throws -> StashHost {
         if let host = hosts[id] { return host }
         guard let dataset = datasets.first(where: { $0.id == id }), !dataset.isFolder else { throw CocoaError(.fileNoSuchFile) }
-        let host = try StashHost(dataset: dataset, root: space.root)
+        let host = try StashHost(dataset: dataset, root: space.root, defaults: defaults)
         register(host)
         return host
     }

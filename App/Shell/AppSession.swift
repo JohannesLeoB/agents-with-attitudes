@@ -43,7 +43,7 @@ final class AppSession {
         self.attention = attention
         bundled = directory
         releaseNotes = ReleaseNoteState(store: ReleaseNoteStore(defaults: defaults))
-        let areas = AreaBoard(store: AreaStore(folder: assembly.directory), diy: assembly.stash)
+        let areas = AreaBoard(store: AreaStore(folder: assembly.directory), diy: assembly.stash, defaults: defaults)
         areas.configure = { [assembly] shelf in Self.equip(shelf, assembly: assembly) }
         self.areas = areas
         let store = ShellStore(defaults: defaults)

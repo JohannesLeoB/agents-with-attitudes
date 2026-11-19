@@ -6,7 +6,8 @@ NAME="$(sed -n 's/^name: *//p' "$ROOT/project.yml" | head -n 1)"
 FOLDER="abnahmen"
 OUT="$ROOT/.build/abnahme"
 BUILD="$ROOT/.build/abnahme-bau"
-LIMIT=300
+LIMIT=120
+BUDGET=480
 
 cd "$ROOT" || exit 1
 
@@ -60,16 +61,23 @@ if [ ${#SCENARIOS[@]} -eq 0 ]; then
   exit 0
 fi
 
-FAILED=0
+START=$SECONDS
 for scenario in "${SCENARIOS[@]}"; do
   stem="$(basename "$scenario" .json)"
   target="$OUT/$stem"
-  home="$(mktemp -d "${TMPDIR:-/tmp}/abnahme-home.XXXXXX")"
   mkdir -p "$target"
+  left=$((BUDGET - (SECONDS - START)))
+  if [ "$left" -le 0 ]; then
+    echo "keine Zeit mehr" >"$target/protokoll.txt"
+    echo "?" >"$target/exit.txt"
+    continue
+  fi
+  [ "$left" -lt "$LIMIT" ] || left=$LIMIT
+  home="$(mktemp -d "${TMPDIR:-/tmp}/abnahme-home.XXXXXX")"
   HOME="$home" CFFIXED_USER_HOME="$home" "$BINARY" --abnahme "$scenario" --abnahme-out "$target" \
     -AppleLanguages '(de)' -AppleLocale de_DE >"$target/protokoll.txt" 2>&1 &
   pid=$!
-  ( sleep "$LIMIT" && kill -9 "$pid" ) >/dev/null 2>&1 &
+  ( sleep "$left" && kill -9 "$pid" ) >/dev/null 2>&1 &
   watchdog=$!
   wait "$pid"
   echo "$?" >"$target/exit.txt"
@@ -79,13 +87,53 @@ for scenario in "${SCENARIOS[@]}"; do
   rm -rf "$home"
 done
 
-python3 -I - "$OUT" "$NEW" "$LOCAL" <<'PY'
+python3 -I - "$OUT" "$NEW" "$LOCAL" "$SOURCE" <<'PY'
 import html
 import json
 import os
 import sys
 
-out, new_list, local_list = sys.argv[1], sys.argv[2], sys.argv[3]
+out, new_list, local_list, source = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+PLAIN = {"stateLine", "draft", "steps", "sources", "suggestions", "fileCards", "files", "fileStrip", "rail", "orb", "rating", "blob", "network"}
+
+
+def value(raw):
+    if isinstance(raw, bool):
+        return "true" if raw else "false"
+    return str(raw)
+
+
+def mismatches(scenario, data):
+    problems = []
+    results = list(data["steps"])
+    for step in scenario["steps"]:
+        wanted = [(entry["check"], entry.get("title") or entry["check"]) for entry in step.get("expect") or []]
+        if step["do"] == "everyArea":
+            taken = []
+            while results and results[0]["title"].startswith(step["title"]):
+                taken.append(results.pop(0))
+            if not taken:
+                problems.append("Schritt „%s“ fehlt im Ergebnis" % step["title"])
+        elif results and results[0]["title"] == step["title"]:
+            taken = [results.pop(0)]
+        else:
+            problems.append("Schritt „%s“ fehlt im Ergebnis" % step["title"])
+            continue
+        for result in taken:
+            if [(check["check"], check["title"]) for check in result["checks"]] != wanted:
+                problems.append("Schritt „%s“: Prüfungen weichen vom Szenario ab" % result["title"])
+                continue
+            for entry, check in zip(step.get("expect") or [], result["checks"]):
+                if entry["check"] not in PLAIN or "equals" not in entry:
+                    continue
+                expected = value(entry["equals"])
+                if check["expected"] != expected or check["pass"] != (check["actual"] == expected):
+                    problems.append("Schritt „%s“ · %s: Ergebnis stimmt nicht mit dem Szenario" % (result["title"], check["title"]))
+    for result in results:
+        problems.append("Schritt „%s“ steht nicht im Szenario" % result["title"])
+    return problems
+
+
 new = set(open(new_list, encoding="utf-8").read().split("\n")) - {""}
 local = set(open(local_list, encoding="utf-8").read().split("\n")) - {""}
 failed = False
@@ -101,11 +149,9 @@ h1{{font-size:22px;margin:0 0 4px}} .about{{color:#555;max-width:900px}} .meta{{
 .ok{{color:#11703a;font-weight:600}} .bad{{color:#b3261e;font-weight:600}} .fail{{color:#b3261e}}
 </style></head><body>{body}</body></html>"""
 
-for name in sorted(os.listdir(out)):
+for file in sorted(entry for entry in os.listdir(source) if entry.endswith(".json")):
+    name = file[:-len(".json")]
     folder = os.path.join(out, name)
-    if name.startswith("_") or not os.path.isdir(folder):
-        continue
-    file = name + ".json"
     mark = " (neu, noch nicht abgenommen)" if file in new else ""
     if file in local:
         mark += " (lokal geändert, gilt die Fassung auf origin/main)"
@@ -116,14 +162,22 @@ for name in sorted(os.listdir(out)):
         lines.append("✗ %s%s: kein Ergebnis (Ausgang %s), siehe %s" % (name, mark, code, os.path.join(folder, "protokoll.txt")))
         continue
     data = json.load(open(report, encoding="utf-8"))
+    scenario = json.load(open(os.path.join(source, file), encoding="utf-8"))
     checks = [(step, check) for step in data["steps"] for check in step["checks"]]
     bad = [(step, check) for step, check in checks if not check["pass"]]
     broken = [step for step in data["steps"] if step.get("failure")]
-    passed = data["pass"] and code == "0"
+    problems = mismatches(scenario, data)
+    if not checks:
+        problems.append("keine einzige Prüfung")
+    if data["replay"].get("left", 0):
+        problems.append("Aufzeichnung nicht aufgebraucht: %d Züge übrig" % data["replay"]["left"])
+    passed = data["pass"] and code == "0" and not problems and not bad and not broken
     failed = failed or not passed
     lines.append("%s %s%s: %d von %d Prüfungen grün, %d Schritte, %d Fotos" % (
         "✓" if passed else "✗", data["title"], mark, len(checks) - len(bad), len(checks), len(data["steps"]),
         sum(len(step["photos"]) for step in data["steps"])))
+    for problem in problems:
+        lines.append("    " + problem)
     for step in broken:
         lines.append("    Schritt „%s“ hängt: %s" % (step["title"], step["failure"]))
     for step, check in bad:

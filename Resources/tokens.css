@@ -517,6 +517,8 @@
     --count-chatDocumentByteLimit: 20000000;
     --count-chatTextCharacterLimit: 120000;
     --count-coordinateDigits: 5;
+    --count-acceptanceShades: 6;
+    --count-acceptanceLevels: 16;
     --opacity-ringOnColor: 0.3;
     --opacity-ringOnMark: 0.22;
     --opacity-cardMeta: 0.72;

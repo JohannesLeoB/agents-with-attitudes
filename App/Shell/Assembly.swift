@@ -71,6 +71,7 @@ final class Assembly {
         var conversations = EarthFolderStore.room(EarthFolderStore.assistant)
         var earth: @Sendable () -> URL = { EarthFolderStore.folder() }
         var provider: (any ConversationPort)?
+        var suite: String?
     }
 
     convenience init(openBrowser: @escaping @Sendable (URL) async -> Bool) throws {
@@ -155,7 +156,8 @@ final class Assembly {
         let chatStore = ConversationStore(folder: seed.conversations)
         chatStore.adopt(ChatStore(database: database, userID: person.id), area: Self.assistantArea)
         let folders = FolderConnectorState(store: FolderConnectorStore(settings: settingStore))
-        let projects = ProjectsState(connectors: { [folders] in folders.port.map { [$0] } ?? [] })
+        let projects = ProjectsState(connectors: { [folders] in folders.port.map { [$0] } ?? [] },
+                                     orderStore: ProjectOrderStore(defaults: seed.suite.flatMap(UserDefaults.init(suiteName:)) ?? .standard))
         let skills = SkillStore(earth: seed.earth)
         let memory = MemoryStore(earth: seed.earth)
         skills.prepare()
@@ -167,7 +169,7 @@ final class Assembly {
         let shelf = ToolShelf(
             access: connections.access, setup: connections.setup, keychain: keychain, http: http, text: text,
             notes: NoteStore(database: database, userID: person.id), todos: TodoStore(database: database, userID: person.id),
-            journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text), receipts: receipts,
+            journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text, suite: seed.suite), receipts: receipts,
             learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
             personID: person.id, stock: stock, packs: packs, projects: projectList, folders: projectList,
             driveRoot: { [roots] in roots.current()?.id }, draws: drawsTools,

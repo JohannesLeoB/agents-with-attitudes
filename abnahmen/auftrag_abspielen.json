@@ -111,31 +111,31 @@
    ]
   },
   {
-   "title": "Großen Assistenten öffnen",
-   "about": "Aus dem Blob in den großen Assistenten, die Frage wandert mit.",
-   "do": "openAssistantArea",
-   "expect": [
-    {
-     "check": "area",
-     "title": "Bereich Assistent offen",
-     "equals": "assistant"
-    },
-    {
-     "check": "draft",
-     "title": "Frage steht im Feld",
-     "equals": "Fass die Mail von gestern zusammen und such das Angebot dazu."
-    }
-   ]
-  },
-  {
-   "title": "Abschicken",
-   "about": "Die Frage geht raus, der Assistent denkt nach.",
+   "title": "Im Blob abschicken",
+   "about": "Die Frage geht aus dem Blob raus, der Assistent denkt nach.",
    "do": "send",
    "expect": [
     {
      "check": "stateLine",
      "title": "Statuszeile",
      "equals": "Denkt nach …"
+    },
+    {
+     "check": "blob",
+     "title": "Blob bleibt offen",
+     "equals": "assistant"
+    }
+   ]
+  },
+  {
+   "title": "Großen Assistenten öffnen",
+   "about": "Während der Assistent im Blob noch arbeitet, geht es in den großen Assistenten; das Gespräch läuft mit.",
+   "do": "openAssistantArea",
+   "expect": [
+    {
+     "check": "area",
+     "title": "Bereich Assistent offen",
+     "equals": "assistant"
     }
    ]
   },
@@ -243,7 +243,7 @@
     },
     {
      "check": "network",
-     "title": "Keine Netzanfrage",
+     "title": "Keine Netzanfrage über URLSession",
      "equals": 0
     }
    ]

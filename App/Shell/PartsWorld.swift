@@ -61,7 +61,8 @@ struct PartsWorld {
             receipts: ReceiptStore(database: database), stash: stash ? try diy(in: folder, defaults: defaults) : nil,
             roots: DriveRootStore(settings: settingStore),
             http: http, models: ServerModels(http: http),
-            conversations: folder.appendingPathComponent(EarthFolderStore.assistant, isDirectory: true), earth: { folder }, provider: provider))
+            conversations: folder.appendingPathComponent(EarthFolderStore.assistant, isDirectory: true), earth: { folder }, provider: provider,
+            suite: suite))
         connectFolders(sample.settings.folder, assembly: assembly, in: folder)
         let session = AppSession(assembly: assembly, directory: try ShellResources(bundle: .main).directory, defaults: defaults, attention: attention)
         await inbox.start()

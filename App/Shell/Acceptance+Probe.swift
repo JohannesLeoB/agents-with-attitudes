@@ -2,6 +2,7 @@ import AppKit
 import Assistant
 import Chrome
 import Core
+import Design
 import Shell
 
 extension Acceptance {
@@ -9,6 +10,7 @@ extension Acceptance {
     static let arrow = " > "
     static let gap = " | "
     static let skipped = "-"
+    static let ownHead = "*"
 
     func probe(_ expectation: AcceptanceScenario.Expectation, area: String?) -> AcceptanceCheck {
         let wanted = expectation.equals?.description ?? ""
@@ -54,10 +56,11 @@ extension Acceptance {
             return equal(desk.mode?.rawValue ?? Self.no)
         case "area":
             let expected = area ?? wanted
-            return verdict(expected, desk.currentID, desk.currentID == expected && desk.current != nil && session.panes[expected] != nil)
+            let shades = painted()
+            let shown = desk.currentID == expected && desk.current != nil && session.panes[expected] != nil
+            return verdict(expected, desk.currentID + Self.gap + String(shades), shown && shades >= Tokens.Count.acceptanceShades)
         case "laneWidths":
-            let widths = desk.widths
-            let all = LaneKind.allCases.map { widths.width($0) }
+            let all = LaneKind.allCases.map { narrowest[$0] ?? desk.widths.width($0) }
             let floor = desk.measure.laneFolded
             return verdict(Format.number(Int(floor)), all.map { Format.number(Int($0.rounded())) }.joined(separator: Self.gap),
                            all.allSatisfy { $0.rounded() >= floor.rounded() })
@@ -103,12 +106,10 @@ extension Acceptance {
 
     private func headTitles() -> [String?] {
         let pane = session.panes[desk.currentID]
-        let entry = desk.current
-        let keys = [entry?.lanes.leadingKey ?? "", "", entry?.lanes.trailingKey ?? ""]
         return LaneKind.allCases.map { lane in
-            guard desk.widths.width(lane) >= desk.measure.foldAt, !(pane?.hidesTitle(lane) ?? false) else { return nil }
-            let owned = pane?.ownsHead(lane) ?? false
-            guard let title = pane?.title(lane) ?? (owned ? nil : .key(keys[lane.index])) else { return nil }
+            guard desk.widths.width(lane) >= desk.measure.foldAt else { return nil }
+            guard !(pane?.ownsHead(lane) ?? false) else { return Self.ownHead }
+            guard let title = DeskLane.headTitle(pane, lane: lane, key: DeskLane.titleKey(desk.current, lane: lane)) else { return nil }
             let text = title.string(texts)
             if case .key(let raw) = title, text == raw { return "" }
             return text

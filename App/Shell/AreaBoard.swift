@@ -11,6 +11,7 @@ final class AreaBoard {
     static let diy = "stash"
 
     @ObservationIgnored let store: AreaStore
+    @ObservationIgnored private let defaults: UserDefaults
     private(set) var records: [AreaRecord]
     private(set) var shelves: [String: DatasetShelf]
     private(set) var packs: [PackInfo]
@@ -19,13 +20,14 @@ final class AreaBoard {
         didSet { for shelf in shelves.values { configure(shelf) } }
     }
 
-    init(store: AreaStore, diy: DatasetShelf?) {
+    init(store: AreaStore, diy: DatasetShelf?, defaults: UserDefaults) {
         self.store = store
+        self.defaults = defaults
         let records = store.load()
         var shelves: [String: DatasetShelf] = [:]
         if let diy { shelves[Self.diy] = diy }
         for record in records where record.kind == Self.kind && record.id != Self.diy {
-            shelves[record.id] = try? DatasetShelf(space: Self.space(record, in: store))
+            shelves[record.id] = try? DatasetShelf(space: Self.space(record, in: store), defaults: defaults, packs: AppPaths.packsDir)
         }
         self.records = records
         self.shelves = shelves
@@ -114,7 +116,7 @@ final class AreaBoard {
 
     private func open(_ title: String) -> (record: AreaRecord, shelf: DatasetShelf) {
         let record = AreaRecord.make(kind: Self.kind, title: title.trimmingCharacters(in: .whitespaces), existing: records)
-        let shelf = try! DatasetShelf(space: Self.space(record, in: store))
+        let shelf = try! DatasetShelf(space: Self.space(record, in: store), defaults: defaults, packs: AppPaths.packsDir)
         configure(shelf)
         shelves[record.id] = shelf
         return (record, shelf)

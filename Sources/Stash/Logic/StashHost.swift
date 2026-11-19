@@ -11,7 +11,7 @@ public final class StashHost {
     public let container: ModelContainer
     public let dataset: Dataset
     public let root: URL
-    public let app = AppState()
+    public let app: AppState
 
     public convenience init() throws {
         try self.init(dataset: .first)
@@ -21,22 +21,23 @@ public final class StashHost {
         try self.init(dataset: dataset, root: AppPaths.supportDir)
     }
 
-    public init(dataset: Dataset, root: URL) throws {
+    public init(dataset: Dataset, root: URL, defaults: UserDefaults = .standard) throws {
         self.dataset = dataset
         self.root = root
+        app = AppState(defaults: defaults)
         app.datasetName = dataset.name
         app.datasetID = dataset.id
         app.folder = root
         app.proposals = root.standardizedFileURL == StashSpace.diy.root.standardizedFileURL
         let storeURL = root.appendingPathComponent(dataset.store)
-        StashSettings.migrate()
+        StashSettings.migrate(defaults)
         DiagnosticsRelay.shared.attach(DiagnosticsStore(url: StashSpace.diagnostics(in: root)))
         let schema = DatasetFileEngine.schema
         let configuration = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
         let rescued = EntityRescueStore.read(storeURL: storeURL)
         container = try ModelContainer(for: schema, configurations: [configuration])
         EntityRescueStore.restore(rescued, into: container.mainContext)
-        if dataset.id == Dataset.first.id { InventoryStore.seedIfNeeded(container.mainContext) }
+        if dataset.id == Dataset.first.id { InventoryStore.seedIfNeeded(container.mainContext, defaults: defaults) }
     }
 
     public var context: ModelContext { container.mainContext }

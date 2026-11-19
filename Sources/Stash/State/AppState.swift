@@ -26,13 +26,13 @@ public final class AppState {
     public var picked: [Int] = []
     public var openCategories: Set<String> = []
     public var pickedShown = false
-    public var sortOption: SortOption = StashSettings.choice(.sortOption, as: SortOption.self, fallback: .position) {
+    public var sortOption: SortOption = .position {
         didSet { persistLayout() }
     }
-    public var groupBy: GroupBy = StashSettings.choice(.groupBy, as: GroupBy.self, fallback: .category) {
+    public var groupBy: GroupBy = .category {
         didSet { persistLayout() }
     }
-    public var viewMode: ViewMode = StashSettings.choice(.viewMode, as: ViewMode.self, fallback: .table) {
+    public var viewMode: ViewMode = .table {
         didSet { persistLayout() }
     }
     public var isEditing = false
@@ -48,11 +48,18 @@ public final class AppState {
     public var toastUndo: (() -> Void)?
     public var alert: AlertMessage?
     public let stage = DragStage()
+    @ObservationIgnored private let defaults: UserDefaults
+
+    public init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        sortOption = StashSettings.choice(.sortOption, as: SortOption.self, fallback: .position, defaults: defaults)
+        groupBy = StashSettings.choice(.groupBy, as: GroupBy.self, fallback: .category, defaults: defaults)
+        viewMode = StashSettings.choice(.viewMode, as: ViewMode.self, fallback: .table, defaults: defaults)
+    }
 
     public var datasetSignal: DatasetSignal { DatasetSignal(review: review, failure: failure) }
 
     public func persistLayout() {
-        let defaults = UserDefaults.standard
         defaults.set(viewMode.rawValue, forKey: StashSettings.Key.viewMode.name)
         defaults.set(sortOption.rawValue, forKey: StashSettings.Key.sortOption.name)
         defaults.set(groupBy.rawValue, forKey: StashSettings.Key.groupBy.name)

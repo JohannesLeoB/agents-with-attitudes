@@ -177,11 +177,10 @@ struct Frame: View {
         let measure = desk.measure
         let height = CGFloat(measure.laneHeight(desk.window))
         let entry = desk.current
-        let keys = [entry?.lanes.leadingKey ?? "", "", entry?.lanes.trailingKey ?? ""]
         let x = measure.lefts(widths)
         return ZStack(alignment: .topLeading) {
             ForEach(LaneKind.allCases, id: \.self) { lane in
-                DeskLane(session: session, lane: lane, titleKey: keys[lane.index], size: CGSize(width: widths.width(lane), height: height))
+                DeskLane(session: session, lane: lane, titleKey: DeskLane.titleKey(entry, lane: lane), size: CGSize(width: widths.width(lane), height: height))
                     .offset(x: CGFloat(x[lane.index]), y: CGFloat(measure.strip))
             }
         }
@@ -298,8 +297,21 @@ struct DeskLane: View {
 
     private var header: some View {
         LaneHead(scrolled: scrolled, lane: lane, fold: LaneFold(desk: desk, lane: lane, name: name.string(appearance))) {
-            if !(pane?.hidesTitle(lane) ?? false) { HeaderTitle(text: title.text(appearance)) }
+            if let shown = Self.headTitle(pane, lane: lane, key: titleKey) { HeaderTitle(text: shown.text(appearance)) }
         }
+    }
+
+    static func titleKey(_ entry: AppEntry?, lane: LaneKind) -> String {
+        switch lane {
+        case .leading: entry?.lanes.leadingKey ?? ""
+        case .center: ""
+        case .trailing: entry?.lanes.trailingKey ?? ""
+        }
+    }
+
+    static func headTitle(_ pane: (any Pane)?, lane: LaneKind, key: String) -> PaneTitle? {
+        guard !(pane?.hidesTitle(lane) ?? false) else { return nil }
+        return pane?.title(lane) ?? .key(key)
     }
 }
 
