@@ -9,7 +9,7 @@ Wie hier gebaut wird. Wörter: [GLOSSARY.md](GLOSSARY.md). Prüfregeln für Code
 - Tabellen rein, Tabellenarbeiten, Tabellen raus: Die App arbeitet an angeschlossenen Tabellen, den Datensätzen.
 - Daten gehören ihren Quellen. Die App hält einen kleinen eigenen Speicher: Cache je Quelle (wegwerfbar, neu aufbaubar, Änderungen gehen an die Quelle zurück), Sachen des Assistenten, Einstellungen, das Lernbuch des Schätzers.
 - Eine Bedeutung braucht nur der Bereich, der mit einer Spalte rechnet oder handelt.
-- Der Wert entsteht darüber: Assistent und Bereiche verbinden mehrere Tabellen zu Angebot, Projekt, Auskunft.
+- Bedeutung entsteht aus Verbindung: Ein Einzelteil (Stunde, Aufgabe, Artikel, Datei, Mail) ist für sich wenig. Erst verknüpft über Was, Wo, Wer, Wann und Wofür ergibt sich eine neue Ebene: Projekt, Angebot, Moodboard, Auskunft. Solche Ebenen sind Zustände eines Verbunds, keine Fächer mit eigenen Daten; im Code zeigen sie auf Einzelteile und deren Beziehungen.
 - Probe: Ergäbe dieses Stück Code für eine Firma mit Teppichen und Seifen Sinn? Wenn nein: Pack oder Einstellungen.
 - Bildschirme: Die App läuft im Fenster und im Vollbild, auf Displays mit und ohne Kerbe, in jeder Skalierung, auf einem oder mehreren Bildschirmen. Geprüft wird auf einem MacBook Pro 14 Zoll mit Kerbe unter macOS 27, bei 1512 × 982 und bei 1800 × 1169, und an zwei externen 27-Zoll-Displays.
 - Die Zügel der Gestaltung liegen in einer Hand: `Resources/tokens.json` und `Sources/Chrome`. Bereiche gestalten nicht selbst, sie setzen Bauteile zusammen; ein eigenes Farbsystem, eigene Bedienteile oder eigene Maße in einem Bereich gibt es nicht.
