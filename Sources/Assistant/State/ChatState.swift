@@ -91,16 +91,21 @@ public final class ChatState {
     }
 
     public var runningLabel: String? {
-        guard busy, case .running(let label) = turns.last?.blocks.last else { return nil }
-        return label
+        guard busy else { return nil }
+        return Self.running(in: turns.last)
+    }
+
+    private static func running(in turn: ChatTurn?) -> String? {
+        for case .running(let label) in (turn?.blocks ?? []).reversed() { return label }
+        return nil
     }
 
     public var phase: ChatPhase {
         let last = turns.last
         if busy {
             guard let last, last.kind == .streaming else { return .thinking(nil) }
+            if let label = Self.running(in: last) { return .thinking(label) }
             switch last.blocks.last {
-            case .running(let label): return .thinking(label)
             case .answerFile: return .filing
             case .text: return .answering
             default: return .thinking(nil)

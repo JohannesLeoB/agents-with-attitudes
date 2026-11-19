@@ -219,7 +219,7 @@ public final class ConversationEngine {
                 convo.append(Message(role: .assistant, blocks: reply.blocks))
                 continue
             }
-            let uses = reply.toolUses
+            let uses = reply.stop == Self.cutOffStop ? [] : reply.toolUses
             if uses.isEmpty {
                 let answer = CitationEngine.cited(answered, sources: found) ?? prose.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 return Outcome(answer: finish(answer, stop: reply.stop), activities: activities, sources: found,

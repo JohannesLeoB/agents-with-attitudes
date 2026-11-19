@@ -289,9 +289,11 @@ public struct ClaudeClient: ConversationPort {
             let message = object["message"] as? [String: Any] ?? [:]
             return usage(message) ?? current
         case "message_delta":
-            guard let output = (object["usage"] as? [String: Any])?["output_tokens"] as? Int else { return current }
+            guard let fields = object["usage"] as? [String: Any], fields["output_tokens"] is Int,
+                  let counted = usage(object) else { return current }
             let base = current ?? TokenUsage(input: 0, output: 0, cacheRead: 0, cacheWrite: 0)
-            return TokenUsage(input: base.input, output: output, cacheRead: base.cacheRead, cacheWrite: base.cacheWrite)
+            return TokenUsage(input: max(base.input, counted.input), output: counted.output,
+                              cacheRead: max(base.cacheRead, counted.cacheRead), cacheWrite: max(base.cacheWrite, counted.cacheWrite))
         default:
             return current
         }

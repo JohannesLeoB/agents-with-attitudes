@@ -66,10 +66,13 @@ public struct ReplayClient: ConversationPort {
                     let (turn, number) = try await next()
                     try await pause(turn.wait)
                     var assembly = StreamAssembly()
+                    var counted: TokenUsage?
                     for (line, chunk) in try Self.lines(turn, number: number) {
                         if chunk { try await pause(turn.pace) }
                         for part in try ClaudeClient.parts(of: line, assembly: &assembly) { continuation.yield(part) }
+                        counted = ClaudeClient.streamUsage(from: line, merging: counted)
                     }
+                    if let counted { continuation.yield(.usage(counted, model: Self.model)) }
                     continuation.finish()
                 } catch {
                     continuation.finish(throwing: error)
@@ -100,7 +103,10 @@ public struct ReplayClient: ConversationPort {
     }
 
     static func lines(_ turn: ReplayTurn, number: Int) throws -> [(String, Bool)] {
-        var lines: [(String, Bool)] = [(try line(.object(["type": .string("message_start"), "message": .object(["model": .string(model)])])), false)]
+        let opening = JSONValue.object(["input_tokens": .number(0), "output_tokens": .number(1)])
+        var lines: [(String, Bool)] = [(try line(.object(["type": .string("message_start"),
+                                                          "message": .object(["model": .string(model), "usage": opening])])), false)]
+        var output = 0
         var index = 0
         for piece in turn.answer ?? [] {
             let start = JSONValue.object(["type": .string("text"), "text": .string("")])
@@ -108,6 +114,7 @@ public struct ReplayClient: ConversationPort {
             for part in piece.parts {
                 let delta = JSONValue.object(["type": .string("text_delta"), "text": .string(part)])
                 lines.append((try line(event("content_block_delta", index, ["delta": delta])), true))
+                output += 1
             }
             for source in piece.sources ?? [] {
                 let delta = JSONValue.object(["type": .string("citations_delta"), "citation": citation(source)])
@@ -125,8 +132,11 @@ public struct ReplayClient: ConversationPort {
             lines.append((try line(event("content_block_delta", index, ["delta": delta])), true))
             lines.append((try line(event("content_block_stop", index, [:])), false))
             index += 1
+            output += 1
         }
-        lines.append((try line(.object(["type": .string("message_delta"), "delta": .object(["stop_reason": .string(turn.reason)])])), false))
+        let closing = JSONValue.object(["output_tokens": .number(Double(output))])
+        lines.append((try line(.object(["type": .string("message_delta"), "delta": .object(["stop_reason": .string(turn.reason)]),
+                                        "usage": closing])), false))
         lines.append((try line(.object(["type": .string("message_stop")])), false))
         return lines
     }
