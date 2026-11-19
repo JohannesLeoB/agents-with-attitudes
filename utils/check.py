@@ -8,16 +8,17 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCUMENTS = ("README.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md", "GLOSSARY.md", "BAUWEISE.md")
 SPEC_FOLDER = "specs"
-MODULES = {"Core", "Design", "Shell", "Storage", "Hub", "Assistant", "Mail", "Estimate", "Chrome", "Stash", "Catalog", "Project", "Draws", "Today", "Survey"}
+MODULES = {"Core", "Design", "Shell", "Storage", "Hub", "Assistant", "Mail", "Estimate", "Chrome", "Stash", "Project", "Draws"}
 CONNECTORS = {"Airtable", "ClickUp", "Sevdesk", "Clockodo", "Shipping", "Google", "Microsoft"}
 FOLDERS = {"Model", "Logic", "Port", "Adapter", "State", "Store", "Tool"}
+MODULE_FOLDERS = {"Chrome": {"Components", "Design"}}
+COMPONENT_FOLDER = os.path.join("Sources", "Chrome", "Components")
 FORBIDDEN = {"Manager", "Helper", "Helpers", "Util", "Utils", "Utility", "Utilities", "Service", "Services", "Handler",
              "Impl", "Base", "Common", "Misc", "New", "Old"}
 FOLDER_SUFFIX = {"Port": ("Port",), "Tool": ("Tool", "Registry"), "Store": ("Store",), "State": ("State",)}
 SOURCE_SUFFIX_FOLDERS = {"Client": ("Adapter",), "Engine": ("Logic",), "Failure": ("Model",), "Parser": ("Logic", "Adapter")}
 VIEW_SUFFIXES = ("Row", "List", "Detail", "Card", "Lane", "Button", "Editor", "ButtonStyle", "ToggleStyle", "Layout")
 APP_FORBIDDEN_SUFFIXES = ("Client", "Store", "Engine", "Router", "Parser", "Registry", "Tool", "Port", "Failure")
-SHEET_VALUES = os.path.join("App", "Design", "SheetValues.swift")
 BANNED_TEXT = re.compile("m" + "yk", re.IGNORECASE)
 DECLARATION = re.compile(
     r"^(?:@[\w.]+(?:\([^)]*\))?\s+)*((?:(?:public|internal|private|fileprivate|open|package|final|indirect|nonisolated)\s+)*)"
@@ -30,7 +31,7 @@ AVAILABLE = re.compile(r"[#@]available\([^)]*\)")
 TICKS = re.compile(r"`([^`\s]+)`")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*$", re.MULTILINE)
-PATH_ROOTS = {"Sources", "App", "Tests", "Resources", "utils", ".githooks", ".github"}
+PATH_ROOTS = {"Sources", "App", "Tests", "Resources", "utils", ".github"}
 FILE_TOKEN = re.compile(r"^[\w.\-]+\.(swift|py|sh|json|yml|md|plist|xcstrings|entitlements)$")
 SKIPPED_DIRECTORIES = {".build", ".git", "tmp", "dist", "__pycache__", ".claude"}
 
@@ -184,7 +185,7 @@ def check_layout():
             inner = os.path.join(full, name)
             if not os.path.isdir(inner):
                 report(relative + "/" + name, None, "file directly in a module")
-            elif name not in FOLDERS:
+            elif name not in FOLDERS | MODULE_FOLDERS.get(module, set()):
                 report(relative + "/" + name, None, "not an allowed module folder")
             elif name == "Tool" and module != "Assistant":
                 report(relative + "/" + name, None, "Tool folder only in Assistant")
@@ -270,7 +271,7 @@ def check_names(path, code, top):
         folders = SOURCE_SUFFIX_FOLDERS.get(last)
         if folders and parent not in folders:
             report(path, None, "suffix %s belongs in %s" % (last, "/".join(folders)))
-    if top == "Sources":
+    if top == "Sources" and os.path.dirname(path) != COMPONENT_FOLDER:
         if last in VIEW_SUFFIXES or tail2 in VIEW_SUFFIXES:
             report(path, None, "view suffix %s outside App" % last)
     elif top == "App":
@@ -287,7 +288,7 @@ def check_code(path, text, top):
             report(path, number, "non-ASCII character outside a string")
     if top != "Tests":
         check_names(path, code, top)
-    if top == "App" and path != SHEET_VALUES:
+    if top == "App":
         for number, line in enumerate(code.split("\n"), 1):
             line = AVAILABLE.sub("", line)
             if COLOR.search(line):
@@ -333,14 +334,14 @@ def repository_files():
 
 TOP_LEVEL = {"App", "Sources", "Tests", "Resources", "utils", "README.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md",
              "GLOSSARY.md", "BAUWEISE.md", SPEC_FOLDER,
-             "Package.swift", "Package.resolved", "project.yml", ".githooks", ".github", ".gitignore", ".git",
+             "Package.swift", "Package.resolved", "project.yml", ".github", ".gitignore", ".git",
              "alfa_os.xcodeproj", "dist", "abnahmen", ".build", ".swiftpm", ".claude", ".md-linker", ".DS_Store"}
 
 
 def check_top_level():
     for name in sorted(os.listdir(ROOT)):
         if name not in TOP_LEVEL:
-            report(name, None, "not an allowed top-level entry")
+            report(name, None, "not an allowed top-level entry, see README.md section Wo steht was")
 
 
 def check_distribution():

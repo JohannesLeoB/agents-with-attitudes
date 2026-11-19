@@ -8,11 +8,11 @@ WAKE = 50
 BAND = 10
 
 PREPARE = """Kryo-Vorbereitung: Das Kontextfenster ist zu {percent} % voll. Bevor du antwortest:
-1. Längere Gedankengänge des Bauherrn aus dem Gespräch verdichten und an ihren Platz bringen: Arbeitsweise nach AGENTS.md oder in den Skill awa-coder, Wörter ins GLOSSARY.md, was gelten soll in specs/, was jetzt nicht gebaut wird als Bauauftrag (Ziel, Wo, Fertig wenn, Nicht), Themen, die außerhalb einer Sitzung weiterleben müssen, als Issue, Material für Design oder GitHub-Pflege an die zuständige Stelle. Dann hochladen.
+1. Längere Gedankengänge des Bauherrn aus dem Gespräch verdichten und an ihren Platz bringen: Arbeitsweise nach AGENTS.md oder in den Skill awa-coder, Wörter ins GLOSSARY.md, was gelten soll in specs/, festgestellte Tatsachen nach .build/festgestellt.md, Offenes und was jetzt nicht gebaut wird als Bauauftrag (Ziel, Wo, Fertig wenn, Nicht), nie als Zeile unter „Offen“ in specs/, Themen, die außerhalb einer Sitzung weiterleben müssen, als Issue, Material für Design oder GitHub-Pflege an die zuständige Stelle. Dann hochladen.
 2. Was verworfen, erledigt oder abgegeben ist, als vergessen behandeln.
 3. Dem Bauherrn am Ende der Antwort eine einzige Zeile /compact mit Fokus anbieten: nur Lieferungen, die noch unterwegs sind, und was er erwartet, das noch keinen Platz hat."""
 
-FOCUS = """Ergänzung zur Zusammenfassung: Was dauerhaft gilt, steht im Repo (AGENTS.md, Skill awa-coder, GLOSSARY.md, specs/, Git-Verlauf) und wird danach neu gelesen; dafür genügt ein Verweis. Unbedingt erhalten: Lieferungen von Agenten oder Werkzeugen, die noch unterwegs sind, und was der Bauherr erwartet oder gefragt hat und noch nicht erledigt ist, samt dem, was zuletzt gebaut und von ihm noch nicht gesehen wurde."""
+FOCUS = """Ergänzung zur Zusammenfassung: Was dauerhaft gilt, steht im Repo (AGENTS.md, Skill awa-coder, GLOSSARY.md, specs/, .build/festgestellt.md, Git-Verlauf) und wird danach neu gelesen; dafür genügt ein Verweis. Unbedingt erhalten: Lieferungen von Agenten oder Werkzeugen, die noch unterwegs sind, und was der Bauherr erwartet oder gefragt hat und noch nicht erledigt ist, samt dem, was zuletzt gebaut und von ihm noch nicht gesehen wurde."""
 
 
 def read_state():

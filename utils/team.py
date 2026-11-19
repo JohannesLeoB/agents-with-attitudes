@@ -10,13 +10,14 @@ SKILLS = os.path.join(".claude", "skills")
 SHARED_SKILL = "awa-navi"
 SHARED_SKILLS = (SHARED_SKILL, "awa-papercuts", "bauherr")
 OUTSIDE = ("README.md", "CLAUDE.md", "AGENTS.md", "GLOSSARY.md", "BAUWEISE.md")
+SPECS = "specs"
 WATCHED = ("README.md", "CLAUDE.md", "AGENTS.md", "GLOSSARY.md", "BAUWEISE.md", "specs", ".claude", "utils")
 CHANGED_ROOTS = ("README.md", "CLAUDE.md", ".claude", "Sources", "App")
 LIMITS = {"CLAUDE.md": 20, "README.md": 200}
 ISSUE_LIMIT = 60
 RECENT = "7 days ago"
 RECENT_SHOWN = 15
-PATH_ROOTS = {"Sources", "App", "Tests", "Resources", "utils", ".githooks", ".github", ".claude"}
+PATH_ROOTS = {"Sources", "App", "Tests", "Resources", "utils", ".github", ".claude"}
 TICKS = re.compile(r"`([^`\s]+)`")
 ISSUE = re.compile(r"(?<![\w/&])#(\d+)\b")
 ROLE = re.compile(r"\bawa_[a-z]+\b")
@@ -157,6 +158,7 @@ def card():
 
 def documents():
     found = [path for path in OUTSIDE if os.path.exists(os.path.join(ROOT, path))]
+    found += sorted(os.path.join(SPECS, name) for name in os.listdir(os.path.join(ROOT, SPECS)) if name.endswith(".md"))
     for paths in skill_files().values():
         found += paths
     return found
@@ -364,9 +366,7 @@ def nachziehen(base, hook):
     for path in tracked.split("\n"):
         if path.strip() and has_linker_head(path.strip()):
             lines.append("%s: Kopf des md-linker im Commit. Entfernen." % path.strip())
-    named = documents() + sorted(os.path.join("specs", name) for name in os.listdir(os.path.join(ROOT, "specs"))
-                                 if name.endswith(".md"))
-    for document in named:
+    for document in documents():
         for number, token in missing_paths(document):
             if document in changed or any(path.startswith(token.rstrip("/")) for path in changed):
                 lines.append("%s:%d: Pfad fehlt: %s" % (document, number, token))
