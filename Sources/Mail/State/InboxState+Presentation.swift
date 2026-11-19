@@ -5,10 +5,10 @@ import Hub
 import Shell
 
 extension InboxState {
-    public func folderName(_ id: String?) -> FolderName {
-        guard let folder = listedFolders.first(where: { $0.id == id }) else { return FolderName(key: nil, text: "") }
-        if folder.role == .other { return FolderName(key: nil, text: folder.name) }
-        return FolderName(key: folder.role.nameKey, text: folder.name)
+    public func folderName(_ id: String?) -> LabelText {
+        guard let folder = listedFolders.first(where: { $0.id == id }) else { return LabelText(key: nil, text: "") }
+        if folder.role == .other { return LabelText(key: nil, text: folder.name) }
+        return LabelText(key: folder.role.nameKey, text: folder.name)
     }
 
     public var currentFolderGlyph: Icon {
@@ -27,7 +27,7 @@ extension InboxState {
         emptyKind == nil && hasRows && typed.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
-    public var currentFolderName: FolderName { folderName(selectedFolder) }
+    public var currentFolderName: LabelText { folderName(selectedFolder) }
 
     public var folderRows: [FolderEntry] {
         let connector = selectedConnector ?? ""
@@ -272,14 +272,14 @@ extension InboxState {
         case .leading:
             return folderRows.map { row in
                 StripMark(id: "folder." + row.folder.id, face: .icon(row.glyph),
-                          help: row.attention ? FolderName(key: "mail.strip.outboxNotSent", text: "") : folderName(row.folder.id),
+                          help: row.attention ? LabelText(key: "mail.strip.outboxNotSent", text: "") : folderName(row.folder.id),
                           selected: row.selected, dot: row.attention, run: .folder(row.folder.id))
             } + [composeMark(accent: true)]
         case .center:
             let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
             return rowWindow(limit: room).items.map { row in
                 StripMark(id: "row." + row.id, face: row.initials.isEmpty ? .icon(.person) : .text(row.initials),
-                          help: FolderName(key: nil, text: row.subject ?? ""), selected: row.selected, dot: row.unread,
+                          help: LabelText(key: nil, text: row.subject ?? ""), selected: row.selected, dot: row.unread,
                           run: .row(row.id))
             }
         case .trailing:
@@ -287,9 +287,9 @@ extension InboxState {
             if order.isEmpty { return [composeMark()] }
             var marks: [StripMark] = []
             if case .message(let id) = frontRef {
-                marks.append(StripMark(id: "reply", face: .icon(.reply), help: FolderName(key: Action.reply.key, text: ""),
+                marks.append(StripMark(id: "reply", face: .icon(.reply), help: LabelText(key: Action.reply.key, text: ""),
                                        selected: false, dot: false, run: .reply(id)))
-                marks.append(StripMark(id: "forward", face: .icon(.forward), help: FolderName(key: Action.forward.key, text: ""),
+                marks.append(StripMark(id: "forward", face: .icon(.forward), help: LabelText(key: Action.forward.key, text: ""),
                                        selected: false, dot: false, run: .forward(id)))
             }
             return marks + order.compactMap { ref in
@@ -298,11 +298,11 @@ extension InboxState {
                     guard let card = card(id) else { return nil }
                     let initials = PersonName.initials(Self.sender(card.summary).name)
                     return StripMark(id: ref.id, face: initials.isEmpty ? .icon(.person) : .text(initials),
-                                     help: FolderName(key: nil, text: card.summary.subject), selected: false, dot: false, run: .card(ref))
+                                     help: LabelText(key: nil, text: card.summary.subject), selected: false, dot: false, run: .card(ref))
                 case .draft(let id):
                     guard let card = draft(id) else { return nil }
-                    let help = card.draft.subject.isEmpty ? FolderName(key: "mail.row.newMessage", text: "")
-                        : FolderName(key: nil, text: card.draft.subject)
+                    let help = card.draft.subject.isEmpty ? LabelText(key: "mail.row.newMessage", text: "")
+                        : LabelText(key: nil, text: card.draft.subject)
                     return StripMark(id: ref.id, face: .icon(.compose), help: help, selected: false, dot: false, run: .card(ref))
                 }
             }
@@ -310,7 +310,7 @@ extension InboxState {
     }
 
     func composeMark(accent: Bool = false) -> StripMark {
-        StripMark(id: "compose", face: .icon(.compose), help: FolderName(key: "mail.action.compose", text: ""),
+        StripMark(id: "compose", face: .icon(.compose), help: LabelText(key: "mail.action.compose", text: ""),
                   selected: false, dot: false, accent: accent, run: .compose)
     }
 

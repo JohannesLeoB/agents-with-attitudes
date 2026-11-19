@@ -135,6 +135,12 @@ public enum Tokens {
         public static let tileHoverLift = 1.0
         public static let recipientLabelColumn = 40.0
         public static let recipientMarkColumn = 24.0
+        public static let composeFieldHeight = 44.0
+        public static let personRowHeight = 44.0
+        public static let removeButtonSide = 24.0
+        public static let attachmentRowHeight = 40.0
+        public static let addressPillHeight = 28.0
+        public static let signatureRuleWidth = 24.0
         public static let menuWidthStep = 56.0
         public static let menuMinWidth = 168.0
         public static let menuMaxWidth = 280.0
@@ -259,6 +265,7 @@ public enum Tokens {
         public static let glassSheet = 24.0
         public static let row = 12.0
         public static let notice = 8.0
+        public static let tile = 8.0
         public static let field = 4.0
         public static let stroke = 2.0
         public static let capsule = 999.0

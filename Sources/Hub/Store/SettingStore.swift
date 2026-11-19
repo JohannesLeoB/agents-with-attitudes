@@ -1,3 +1,4 @@
+import Core
 import Design
 import Foundation
 import GRDB
@@ -96,7 +97,7 @@ public struct TemplateStore: TemplatePort {
 }
 
 public final class ExportStore: ExportPort {
-    public static let contactsKey = "mail.contacts"
+    public static let contactsKey = AppIdentity.mailContactsKey
 
     private let directory: URL
     private let contacts: @Sendable () -> Data?

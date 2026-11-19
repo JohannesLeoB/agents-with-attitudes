@@ -114,7 +114,7 @@ public final class OutboxStore: OutboxPort {
         storePending(entries)
     }
 
-    private static let pendingKey = "mail.pendingDraftDeletes"
+    private static let pendingKey = AppIdentity.mailPendingDraftDeletesKey
 
     public func send(_ connector: Connector.ID, _ draft: Draft) async -> SendOutcome {
         await submit(OutboxItem(connector: connector, draft: draft))

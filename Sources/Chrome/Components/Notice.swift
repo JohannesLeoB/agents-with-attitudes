@@ -8,21 +8,29 @@ public enum NoticeKind {
     case warning
 }
 
+public enum NoticePlacement {
+    case free
+    case lane
+    case sheet
+}
+
 public struct Notice<Glyph: View, Actions: View>: View {
     @Environment(\.appearance) private var appearance
     let kind: NoticeKind
     let title: Text
     let text: Text?
     let onSheet: Bool
+    let placement: NoticePlacement
     let glyph: Glyph
     let actions: Actions
 
-    public init(kind: NoticeKind, title: Text, text: Text?, onSheet: Bool = false, @ViewBuilder glyph: () -> Glyph,
-                @ViewBuilder actions: () -> Actions) {
+    public init(kind: NoticeKind, title: Text, text: Text?, onSheet: Bool = false, placement: NoticePlacement = .free,
+                @ViewBuilder glyph: () -> Glyph, @ViewBuilder actions: () -> Actions) {
         self.kind = kind
         self.title = title
         self.text = text
         self.onSheet = onSheet
+        self.placement = placement
         self.glyph = glyph()
         self.actions = actions()
     }
@@ -66,6 +74,16 @@ public struct Notice<Glyph: View, Actions: View>: View {
             RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.notice))
                 .fill(appearance.color(onSheet ? \.sheetWell : \.well))
         )
+        .padding(.horizontal, placement == .lane ? CGFloat(Tokens.Spacing.step8) : 0)
+        .padding(.top, top)
+    }
+
+    private var top: CGFloat {
+        switch placement {
+        case .free: 0
+        case .lane: CGFloat(Tokens.Spacing.step8)
+        case .sheet: CGFloat(Tokens.Spacing.step16)
+        }
     }
 }
 

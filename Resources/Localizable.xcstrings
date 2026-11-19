@@ -20664,57 +20664,6 @@
         }
       }
     },
-    "hint.mail.capabilityMissing" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Funktion fehlt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Function missing"
-          }
-        }
-      }
-    },
-    "hint.mail.noInlet" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Konto"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No account"
-          }
-        }
-      }
-    },
-    "hint.mail.notConnected" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht verbunden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not connected"
-          }
-        }
-      }
-    },
     "hint.microsoft.grant" : {
       "localizations" : {
         "de" : {
@@ -21519,23 +21468,6 @@
         }
       }
     },
-    "mail.action.note" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notiz anfügen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Note"
-          }
-        }
-      }
-    },
     "mail.action.openDraft" : {
       "comment" : "alpha",
       "localizations" : {
@@ -21821,23 +21753,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flag"
-          }
-        }
-      }
-    },
-    "mail.action.template" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Vorlage sichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save as Template"
           }
         }
       }
@@ -22671,6 +22586,22 @@
         }
       }
     },
+    "mail.draft.saved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwurf gesichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draft saved"
+          }
+        }
+      }
+    },
     "mail.draft.saving" : {
       "localizations" : {
         "de" : {
@@ -22796,6 +22727,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No messages with this label."
+          }
+        }
+      }
+    },
+    "mail.empty.later" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts zum späteren Senden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to send later."
           }
         }
       }
@@ -23269,6 +23216,22 @@
         }
       }
     },
+    "mail.hint.capabilityMissing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktion fehlt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Function missing"
+          }
+        }
+      }
+    },
     "mail.hint.failed" : {
       "comment" : "roh",
       "localizations" : {
@@ -23314,6 +23277,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sync refused"
+          }
+        }
+      }
+    },
+    "mail.hint.noConnector" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Konto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account"
+          }
+        }
+      }
+    },
+    "mail.hint.notConnected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verbunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not connected"
           }
         }
       }
@@ -29682,39 +29677,6 @@
         }
       }
     },
-    "settings.action.more" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More"
-          }
-        }
-      }
-    },
-    "settings.action.reconnect" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erneut verbinden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reconnect"
-          }
-        }
-      }
-    },
     "settings.action.reenter" : {
       "localizations" : {
         "de" : {
@@ -30274,23 +30236,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Address"
-          }
-        }
-      }
-    },
-    "settings.confirm.hold" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halten zum {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold to {1}"
           }
         }
       }
@@ -46736,6 +46681,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "text.common.holdTo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten zum {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to {1}"
+          }
+        }
+      }
+    },
+    "text.common.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        }
+      }
+    },
+    "text.common.reconnect" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut verbinden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnect"
           }
         }
       }

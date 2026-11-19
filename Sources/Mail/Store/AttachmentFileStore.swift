@@ -4,11 +4,7 @@ import GRDB
 import Hub
 import Storage
 
-public enum AttachmentFolder {
-    public static let name = "mail-attachments"
-}
-
-public enum AttachmentSourceStore {
+public enum FileReader {
     public static func data(at url: URL) async -> Data? {
         await Task.detached { try? Data(contentsOf: url) }.value
     }
@@ -50,8 +46,8 @@ final class AttachmentFileStore {
     }
 
     func root(for bookmark: Data?) -> URL? {
-        guard let bookmark else { return directory.appendingPathComponent(AttachmentFolder.name, isDirectory: true) }
-        if let known = folders[bookmark] { return known.url.appendingPathComponent(AttachmentFolder.name, isDirectory: true) }
+        guard let bookmark else { return directory.appendingPathComponent(AppIdentity.mailAttachmentFolder, isDirectory: true) }
+        if let known = folders[bookmark] { return known.url.appendingPathComponent(AppIdentity.mailAttachmentFolder, isDirectory: true) }
         guard let remembered = resolve(bookmark) else { return nil }
         if let renewed = remembered.renewed, settings().folder == bookmark { renew(renewed) }
         if let renewed = remembered.renewed, settings().folder == renewed {
@@ -59,7 +55,7 @@ final class AttachmentFileStore {
         } else {
             folders[bookmark] = remembered
         }
-        return remembered.url.appendingPathComponent(AttachmentFolder.name, isDirectory: true)
+        return remembered.url.appendingPathComponent(AppIdentity.mailAttachmentFolder, isDirectory: true)
     }
 
     private func release() {
@@ -93,7 +89,7 @@ final class AttachmentFileStore {
     func data(_ connector: String, message: String, attachment: String) async -> Data? {
         guard let entry = file(connector, message, attachment), let folder = root() else { return nil }
         let url = folder.appendingPathComponent(entry.path)
-        let found = await AttachmentSourceStore.data(at: url)
+        let found = await FileReader.data(at: url)
         if let found, found.count == entry.size { return found }
         if !moving { remove([entry]) }
         return nil

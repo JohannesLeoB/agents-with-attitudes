@@ -24,7 +24,7 @@ struct MessageLane: View {
 
     private var desk: DeskState { session.desk }
 
-    private var title: String { FolderTitle.text(inbox.currentFolderName, localized: appearance.string) }
+    private var title: String { inbox.currentFolderName.resolved(appearance.string) }
 
     var body: some View {
         GeometryReader { proxy in
@@ -40,6 +40,7 @@ struct MessageLane: View {
                     laterNotice
                 }
                 content(width: proxy.size.width)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { if inbox.picking { bar } }
             }
         }
         .onChange(of: inbox.selectedFolder) {
@@ -58,11 +59,7 @@ struct MessageLane: View {
         return LaneHead(scrolled: scrolled, lane: .center, search: picking ? nil : search, filter: picking ? nil : filter(width: width),
                         view: tilesShown ? tilesTool : nil,
                         fold: LaneFold(desk: desk, lane: .center, name: title, grows: !(width < SheetValues.tilesBreakpoint && inbox.tiles && !maxed))) {
-            if picking {
-                HeaderTitle(text: Text(verbatim: appearance.format("mail.pick.count", Format.number(inbox.pickedInList.count))))
-            } else {
-                HeaderTitle(text: Text(verbatim: title), count: folderCount)
-            }
+            HeaderTitle(text: Text(verbatim: title), count: folderCount)
         } actions: {
             if picking { pickTools }
         }
@@ -117,53 +114,53 @@ struct MessageLane: View {
         filterAnchor.showMenu(entries)
     }
 
-    @ViewBuilder
     private var pickTools: some View {
         let all = inbox.pickedInList.count == inbox.rows.count
-        SymbolButton(help: appearance.string(all ? "mail.pick.none" : "mail.pick.all"), glyph: .list) { inbox.pickAllToggle() }
-        SymbolButton(help: appearance.string("mail.pick.read"), glyph: .envelope) { Task { await inbox.bulk(.read) } }
+        return SymbolButton(help: appearance.string(all ? "mail.pick.none" : "mail.pick.all"), glyph: .list) { inbox.pickAllToggle() }
+    }
+
+    private var bar: some View {
+        SelectionBar(count: Text(verbatim: appearance.format("mail.pick.count", Format.number(inbox.pickedInList.count))),
+                     actions: bulkActions, clear: appearance.text("mail.pick.clear")) { inbox.clearPicked() }
+            .padding(.horizontal, Raster.listInset)
+            .padding(.bottom, Raster.listInset)
+    }
+
+    private var bulkActions: [SelectionBarAction] {
+        var actions = [SelectionBarAction(id: "read", label: appearance.text("mail.pick.read")) { _ in Task { await inbox.bulk(.read) } }]
         if inbox.offersArchive {
-            SymbolButton(help: appearance.string("mail.action.archive"), glyph: .archive) { Task { await inbox.bulk(.archive) } }
+            actions.append(SelectionBarAction(id: "archive", label: appearance.text("mail.action.archive")) { _ in Task { await inbox.bulk(.archive) } })
         }
         if inbox.currentFolder?.role != .trash {
-            SymbolButton(help: appearance.string("mail.action.trash"), glyph: .trash, tone: \.signal) { Task { await inbox.bulk(.trash) } }
+            actions.append(SelectionBarAction(id: "trash", label: appearance.text("mail.action.trash")) { _ in Task { await inbox.bulk(.trash) } })
         }
-        SymbolButton(help: appearance.string("mail.pick.clear"), glyph: .close) { inbox.clearPicked() }
-            .keyboardShortcut(.cancelAction)
+        return actions
     }
 
     private var offline: some View {
         Notice(kind: .warning, title: appearance.text("mail.notice.offline.title"), text: appearance.text("mail.notice.offline.text"),
-               glyph: { Glyph(.alert) },
+               placement: .lane, glyph: { Glyph(.alert) },
                actions: { TextButton(label: appearance.text("mail.list.failed.act"), kind: .accent) { Task { await inbox.loadSelection() } } })
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .padding(.top, CGFloat(Tokens.Spacing.step8))
     }
 
     private var laterNotice: some View {
         Notice(kind: .warning, title: appearance.text("mail.later.notice.title"), text: appearance.text("mail.later.notice.text"),
-               glyph: { Glyph(.clock) },
+               placement: .lane, glyph: { Glyph(.clock) },
                actions: { EmptyView() })
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .padding(.top, CGFloat(Tokens.Spacing.step8))
     }
 
     private var unsavedOutbox: some View {
         Notice(kind: .failure, title: appearance.text("mail.notice.outboxUnsaved.title"),
                text: Text(verbatim: appearance.count("mail.notice.outboxUnsaved.text", inbox.outboxUnsaved)),
-               glyph: { Glyph(.alert) },
+               placement: .lane, glyph: { Glyph(.alert) },
                actions: { TextButton(label: appearance.text("mail.draft.saveFailed.retry"), kind: .accent) { inbox.resaveOutbox() } })
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .padding(.top, CGFloat(Tokens.Spacing.step8))
     }
 
     private func expired(_ address: String) -> some View {
         Notice(kind: .failure, title: Text(verbatim: appearance.format("mail.list.signInExpired", address)),
                text: appearance.text("mail.list.signInExpired.text"),
-               glyph: { Glyph(.alert) },
-               actions: { TextButton(label: appearance.text("settings.action.reconnect"), kind: .accent) { openExpired() } })
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .padding(.top, CGFloat(Tokens.Spacing.step8))
+               placement: .lane, glyph: { Glyph(.alert) },
+               actions: { TextButton(label: appearance.text("text.common.reconnect"), kind: .accent) { openExpired() } })
     }
 
     private func openExpired() {
@@ -234,7 +231,7 @@ struct MessageLane: View {
                                action: { TextButton(label: appearance.text("mail.list.failed.act")) { Task { await inbox.loadSelection() } } })
         case .noResults(let query, let folder):
             ContentPlaceholder(kind: .noResults,
-                               text: Text(verbatim: appearance.format("mail.list.emptySearch", query, FolderTitle.text(folder, localized: appearance.string))),
+                               text: Text(verbatim: appearance.format("mail.list.emptySearch", query, folder.resolved(appearance.string))),
                                glyph: { Glyph(.search) },
                                action: { TextButton(label: appearance.text("mail.list.emptySearch.act")) { text = ""; Task { await inbox.submit("") } } })
         case .noFilterMatch:

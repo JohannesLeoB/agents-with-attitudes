@@ -2444,6 +2444,18 @@
   "shell.answerFile.pickProject": {
    "de": "In welches Projekt?",
    "en": "Into which project?"
+  },
+  "text.common.more": {
+   "de": "Mehr",
+   "en": "More"
+  },
+  "text.common.holdTo": {
+   "de": "Halten zum {1}",
+   "en": "Hold to {1}"
+  },
+  "text.common.reconnect": {
+   "de": "Erneut verbinden",
+   "en": "Reconnect"
   }
  }
 }

@@ -14,7 +14,7 @@ struct DraftEditor: View {
     let card: OpenDraft
     @State private var showCopy = false
     @State private var expanded = false
-    @State private var box = TextBox()
+    @State private var rich = RichTextController()
     @State private var dropOver = false
     @State private var reveal = 0
     private static let attachmentStrip = "draft.attachments"
@@ -33,7 +33,7 @@ struct DraftEditor: View {
                 .scrollIndicators(.automatic)
                 .onChange(of: reveal) { proxy.scrollTo(Self.attachmentStrip, anchor: .bottom) }
             }
-            if inbox.formatting { FormatRow(box: box) }
+            if inbox.formatting { FormatRow(rich: rich) }
         }
         .onDrop(of: [UTType.fileURL], isTargeted: $dropOver) { providers in
             for provider in providers {
@@ -51,7 +51,7 @@ struct DraftEditor: View {
     }
 
     private var dropOverlay: some View {
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.notice))
+        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.tile))
         return HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             Glyph(.doc)
             appearance.text("mail.compose.drop")
@@ -70,42 +70,32 @@ struct DraftEditor: View {
         VStack(spacing: 0) {
             if card.needsGrant {
                 Notice(kind: .warning, title: appearance.text("mail.draft.grant.title"), text: appearance.text("mail.draft.grant.text"),
-                       glyph: { Glyph(.alert) },
+                       placement: .lane, glyph: { Glyph(.alert) },
                        actions: { TextButton(label: appearance.text("mail.draft.grant.act"), kind: .accent) { session.openMailCard(of: account) } })
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                    .padding(.top, CGFloat(Tokens.Spacing.step8))
             } else if card.tooLarge {
                 Notice(kind: .failure, title: appearance.text("mail.notice.tooLarge.title"), text: appearance.text("mail.notice.tooLarge.text"),
-                       glyph: { Glyph(.alert) },
+                       placement: .lane, glyph: { Glyph(.alert) },
                        actions: { TextButton(label: appearance.text("mail.notice.tooLarge.act"), kind: .accent) { reveal += 1 } })
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                    .padding(.top, CGFloat(Tokens.Spacing.step8))
             } else if card.failedToSend {
                 Notice(kind: .failure, title: appearance.text("mail.draft.sendFailed"), text: appearance.text("mail.draft.failed.text"),
-                       glyph: { Glyph(.alert) },
+                       placement: .lane, glyph: { Glyph(.alert) },
                        actions: { TextButton(label: appearance.text("mail.draft.failed.act"), kind: .accent) { Task { await inbox.send(card.id) } } })
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                    .padding(.top, CGFloat(Tokens.Spacing.step8))
             }
             if inbox.planning == card.id {
                 PlanNotice(inbox: inbox, card: card.id)
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                    .padding(.top, CGFloat(Tokens.Spacing.step8))
             }
             if let reason = card.saveFailureReason, !card.needsGrant, !card.failedToSend {
                 Notice(kind: .failure, title: appearance.text("mail.draft.saveFailed.title"), text: saveFailureText(reason),
-                       glyph: { Glyph(.alert) },
+                       placement: .lane, glyph: { Glyph(.alert) },
                        actions: {
                     if card.saveNeedsSignIn {
-                        TextButton(label: appearance.text("settings.action.reconnect"), kind: .accent) { session.openMailCard(of: account) }
+                        TextButton(label: appearance.text("text.common.reconnect"), kind: .accent) { session.openMailCard(of: account) }
                     } else {
                         TextButton(label: appearance.text("mail.draft.saveFailed.retry"), kind: .accent) { Task { await inbox.save(card.id) } }
                     }
                 })
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                    .padding(.top, CGFloat(Tokens.Spacing.step8))
             }
-            FieldRow(label: appearance.text("mail.compose.from"), labelWidth: Tokens.Size.fieldLabelWidth, labelGap: 0) {
+            FieldRow(label: appearance.text("mail.compose.from"), labelWidth: Tokens.Size.recipientLabelColumn) {
                 FromButton(session: session, card: card)
                 Spacer(minLength: 0)
             }
@@ -132,7 +122,7 @@ struct DraftEditor: View {
     }
 
     private var bodySheet: some View {
-        BodyEditor(text: card.draft.body, html: card.draft.bodyHTML, signature: card.draft.signed, box: box) { text, html in
+        BodyEditor(text: card.draft.body, html: card.draft.bodyHTML, signature: card.draft.signed, rich: rich) { text, html in
             inbox.setBody(card.id, text: text, html: html)
         }
             .frame(minHeight: CGFloat(Tokens.Size.composeTextMinHeight))
@@ -240,7 +230,7 @@ private struct PlanNotice: View {
     @State private var date = Date()
 
     var body: some View {
-        Notice(kind: .warning, title: appearance.text("mail.later.folder"), text: nil, glyph: { Glyph(.clock) }, actions: {
+        Notice(kind: .warning, title: appearance.text("mail.later.folder"), text: nil, placement: .lane, glyph: { Glyph(.clock) }, actions: {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
                 DatePicker(selection: $date, in: inbox.now..., displayedComponents: [.date, .hourAndMinute]) {
                     appearance.text("mail.later.dateTime")
@@ -263,25 +253,25 @@ private struct PlanNotice: View {
 
 struct FormatRow: View {
     @Environment(\.appearance) private var appearance
-    let box: TextBox
+    let rich: RichTextController
 
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-            item("mail.format.bold", .bold) { box.toggle(.boldFontMask) }
-            item("mail.format.italic", .italic) { box.toggle(.italicFontMask) }
-            item("mail.format.underline", .underline) { box.toggleUnderline() }
-            item("mail.format.list", .list) { box.toggleList(.bullet) }
-            item("mail.format.numbered", .numbered) { box.toggleList(.number) }
+            item("mail.format.bold", .bold) { rich.toggle(.boldFontMask) }
+            item("mail.format.italic", .italic) { rich.toggle(.italicFontMask) }
+            item("mail.format.underline", .underline) { rich.toggleUnderline() }
+            item("mail.format.list", .list) { rich.toggleList(.bullet) }
+            item("mail.format.numbered", .numbered) { rich.toggleList(.number) }
             item("mail.format.link", .link) { askLink() }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .frame(height: CGFloat(Tokens.Spacing.step44))
+        .frame(height: CGFloat(Tokens.Size.composeFieldHeight))
         .overlay(alignment: .top) { Hairline() }
     }
 
     private func item(_ key: String, _ glyph: Icon, _ action: @escaping () -> Void) -> some View {
-        SymbolButton(help: appearance.string(key), glyph: glyph, side: Tokens.Spacing.step28, tone: \.inkSecondary, hover: .fill, action: action)
+        SymbolButton(help: appearance.string(key), glyph: glyph, tone: \.inkSecondary, hover: .fill, action: action)
     }
 
     private func askLink() {
@@ -295,6 +285,6 @@ struct FormatRow: View {
         alert.addButton(withTitle: appearance.string("text.common.cancel"))
         alert.window.initialFirstResponder = field
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        box.link(field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines))
+        rich.link(field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 }

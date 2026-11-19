@@ -1,7 +1,8 @@
+import Core
 import Foundation
 
 public struct ContactStore: ContactBookPort {
-    static let storageKey = "mail.contacts"
+    static let storageKey = AppIdentity.mailContactsKey
 
     let defaults: UserDefaults?
 

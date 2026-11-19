@@ -9,7 +9,7 @@ enum ConnectorWords {
     static let state = "settings.row.state"
     static let connect = "settings.action.connect"
     static let check = "text.settings.action.check"
-    static let reconnect = "settings.action.reconnect"
+    static let reconnect = "text.common.reconnect"
     static let reenter = "settings.action.reenter"
     static let disconnect = "settings.action.disconnect"
     static let folderConnect = "settings.projectFolder.choose"

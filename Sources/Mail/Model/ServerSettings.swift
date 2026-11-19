@@ -161,9 +161,9 @@ enum MessageTextKey: String, Sendable {
     case rejected = "mail.hint.rejected"
     case failed = "mail.hint.failed"
     case mirrorRefused = "mail.hint.mirrorRefused"
-    case notConnected = "hint.mail.notConnected"
-    case noConnector = "hint.mail.noInlet"
-    case capabilityMissing = "hint.mail.capabilityMissing"
+    case notConnected = "mail.hint.notConnected"
+    case noConnector = "mail.hint.noConnector"
+    case capabilityMissing = "mail.hint.capabilityMissing"
     case tooLarge = "mail.notice.tooLarge.title"
     case mailboxFull = "mail.hint.mailboxFull"
 }

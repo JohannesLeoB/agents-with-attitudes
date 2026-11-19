@@ -59,7 +59,7 @@ public struct IMAPAccess: ConnectorProviderPort {
         guard wantsChanges || ObjectIdentifier(port) == ObjectIdentifier((any MailTransportPort).self) else {
             throw HubFailure.capabilityMissing(connector.id, connector.capabilities.first ?? .mail)
         }
-        let connection = try ConnectionEngine(values: grant.values)
+        let connection = try ConnectionSettings(values: grant.values)
         let password = connection.password
         if connection.incomingProtocol == .pop3 {
             guard let database else { throw HubFailure.capabilityMissing(connector.id, .mail) }
@@ -84,7 +84,7 @@ struct IMAPSignIn: SignInPort {
     let channels: IMAPChannelRegistry
 
     func signIn(_ connector: Connector, input: [Field.ID: String]) async throws -> Grant {
-        Grant(values: try ConnectionEngine(values: input).values)
+        Grant(values: try ConnectionSettings(values: input).values)
     }
 
 
@@ -103,9 +103,9 @@ struct ConnectionCheck: ProbePort {
     }
 
     func probe(_ connector: Connector, _ grant: Grant) async throws -> ProbeResult {
-        let connection: ConnectionEngine
+        let connection: ConnectionSettings
         do {
-            connection = try ConnectionEngine(values: grant.values)
+            connection = try ConnectionSettings(values: grant.values)
         } catch {
             return ProbeResult(account: connector.account, rejection: Hint(
                 text: "hint.imap.fields.invalid", detail: String(describing: error), fixIn: .connector(connector.id)))

@@ -219,7 +219,7 @@ extension MessageCard {
             GeometryReader { proxy in
                 let plan = CommandBarEngine.foot(start: commands.footLeft, end: commands.footRight,
                                                  width: Double(proxy.size.width) - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
-                CommandFoot(plan: plan, moreHelp: appearance.string("settings.action.more"), glyph: { $0.glyph },
+                CommandFoot(plan: plan, moreHelp: appearance.string("text.common.more"), glyph: { $0.glyph },
                             help: { session.help($0, appearance: appearance) },
                             label: { $0 == .send ? appearance.text("mail.action.send") : nil },
                             shortcut: { $0 == .send || $0.opensProjects ? nil : $0.shortcut },

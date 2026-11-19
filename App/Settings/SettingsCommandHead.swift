@@ -258,7 +258,7 @@ struct SettingsCommandHead: View {
         let fold = openLanes > 1 && asking == nil ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
         let plan = CommandBarEngine.plan(main: main, tail: tail, fan: [], fold: fold, staticMore: !moreOnly.isEmpty,
                                          width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
-        return CommandHead(plan: plan, moreHelp: appearance.string("settings.action.more"), glyph: \.glyph, help: help, perform: perform,
+        return CommandHead(plan: plan, moreHelp: appearance.string("text.common.more"), glyph: \.glyph, help: help, perform: perform,
                            more: more) {
             pill
         }
@@ -331,7 +331,7 @@ struct SettingsCommandHead: View {
     private func confirm(_ command: SettingsCommand, question: Text, hold: Text? = nil, onYes: @escaping () -> Void) -> some View {
         let label = appearance.string(command.key)
         return ConfirmPill(question: question, yes: Text(verbatim: label), no: appearance.text("confirm.no"),
-                           holdHint: hold ?? Text(verbatim: appearance.format("settings.confirm.hold", label)), startsAsking: true, showsProgress: false,
+                           holdHint: hold ?? Text(verbatim: appearance.format("text.common.holdTo", label)), startsAsking: true, showsProgress: false,
                            onYes: {
                                asking = nil
                                onYes()
@@ -344,7 +344,7 @@ struct SettingsCommandHead: View {
         let target = reading.leadAddress ?? appearance.string(reading.info.nameKey)
         let label = appearance.string("settings.action.disconnect")
         return ConfirmPill(question: Text(verbatim: appearance.format("settings.disconnect.ask", target)), yes: Text(verbatim: label),
-                           no: appearance.text("text.common.cancel"), holdHint: Text(verbatim: appearance.format("settings.confirm.hold", label)),
+                           no: appearance.text("text.common.cancel"), holdHint: Text(verbatim: appearance.format("text.common.holdTo", label)),
                            startsAsking: true, showsProgress: false,
                            onYes: {
                                let removed = reading.removedOnDisconnect

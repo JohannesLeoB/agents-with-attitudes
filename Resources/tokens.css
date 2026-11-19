@@ -136,6 +136,12 @@
     --size-tileHoverLift: 1px;
     --size-recipientLabelColumn: 40px;
     --size-recipientMarkColumn: 24px;
+    --size-composeFieldHeight: 44px;
+    --size-personRowHeight: 44px;
+    --size-removeButtonSide: 24px;
+    --size-attachmentRowHeight: 40px;
+    --size-addressPillHeight: 28px;
+    --size-signatureRuleWidth: 24px;
     --size-menuWidthStep: 56px;
     --size-menuMinWidth: 168px;
     --size-menuMaxWidth: 280px;
@@ -239,6 +245,7 @@
     --radius-glassSheet: 24px;
     --radius-row: 12px;
     --radius-notice: 8px;
+    --radius-tile: 8px;
     --radius-field: 4px;
     --radius-stroke: 2px;
     --radius-capsule: 999px;

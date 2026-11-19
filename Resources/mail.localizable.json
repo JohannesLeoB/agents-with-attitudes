@@ -81,15 +81,15 @@
    "de": "Nicht unterstützt",
    "en": "Not supported"
   },
-  "hint.mail.capabilityMissing": {
+  "mail.hint.capabilityMissing": {
    "de": "Funktion fehlt",
    "en": "Function missing"
   },
-  "hint.mail.noInlet": {
+  "mail.hint.noConnector": {
    "de": "Kein Konto",
    "en": "No account"
   },
-  "hint.mail.notConnected": {
+  "mail.hint.notConnected": {
    "de": "Nicht verbunden",
    "en": "Not connected"
   },
@@ -1223,14 +1223,6 @@
    "de": "Später senden …",
    "en": "Send Later …"
   },
-  "mail.action.note": {
-   "de": "Notiz anfügen",
-   "en": "Add Note"
-  },
-  "mail.action.template": {
-   "de": "Als Vorlage sichern",
-   "en": "Save as Template"
-  },
   "mail.later.custom": {
    "de": "Eigene Zeit …",
    "en": "Custom Time …"
@@ -1298,6 +1290,14 @@
   "mail.toast.unsubscribed": {
    "de": "Abgemeldet · {1}",
    "en": "Unsubscribed · {1}"
+  },
+  "mail.draft.saved": {
+   "de": "Entwurf gesichert",
+   "en": "Draft saved"
+  },
+  "mail.empty.later": {
+   "de": "Nichts zum späteren Senden.",
+   "en": "Nothing to send later."
   }
  }
 }

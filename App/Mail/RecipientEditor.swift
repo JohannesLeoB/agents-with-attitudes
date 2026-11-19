@@ -51,7 +51,7 @@ struct RecipientEditor: View {
             .padding(.vertical, inline && !people.isEmpty ? CGFloat(Tokens.Spacing.step8) : 0)
             .padding(.leading, CGFloat(Tokens.Size.edge))
             .padding(.trailing, CGFloat(Tokens.Spacing.step8))
-            .frame(minHeight: CGFloat(Tokens.Spacing.step44))
+            .frame(minHeight: CGFloat(Tokens.Size.composeFieldHeight))
             if !found.isEmpty { suggestions(found) }
             if !inline && expanded { list }
         }
@@ -187,7 +187,7 @@ private struct RowRemove: View {
         Button(action: action) {
             Glyph.tiny(.close)
                 .foregroundStyle(appearance.color(hovering ? \.ink : \.inkTertiary))
-                .frame(width: CGFloat(Tokens.Spacing.step24), height: CGFloat(Tokens.Spacing.step24))
+                .frame(width: CGFloat(Tokens.Size.removeButtonSide), height: CGFloat(Tokens.Size.removeButtonSide))
                 .background(Circle().fill(hovering ? appearance.color(\.selection) : Color.clear))
                 .contentShape(Circle())
         }
@@ -228,7 +228,7 @@ struct RecipientRow<Trailing: View>: View {
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
         .padding(.trailing, CGFloat(Tokens.Spacing.step4))
-        .frame(height: CGFloat(Tokens.Spacing.step44))
+        .frame(height: CGFloat(Tokens.Size.personRowHeight))
         .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.field)).fill(hovering ? appearance.color(\.hover) : Color.clear))
         .contentShape(Rectangle())
         .help(Text(verbatim: help))
@@ -293,7 +293,7 @@ struct RecipientDetail: View {
                         appearance.text("mail.read.to").designText(\.inkTertiary, size: Tokens.TextSize.small)
                     }
                 }
-                .frame(width: CGFloat(Tokens.Spacing.step40), alignment: .leading)
+                .frame(width: CGFloat(Tokens.Size.recipientLabelColumn), alignment: .leading)
                 Disclosure(open: open, help: appearance.string(open ? "mail.read.less" : "mail.read.all")) {
                     if open {
                         SmallText(text: Text(verbatim: appearance.count("mail.read.count", people.all.count)))
@@ -313,7 +313,7 @@ struct RecipientDetail: View {
             }
             .padding(.leading, CGFloat(Tokens.Size.edge))
             .padding(.trailing, CGFloat(Tokens.Spacing.step8))
-            .frame(height: CGFloat(Tokens.Spacing.step36))
+            .frame(height: CGFloat(Tokens.Size.rowHeight))
             if open {
                 ScrollView {
                     VStack(spacing: 0) {

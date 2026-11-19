@@ -18,7 +18,7 @@ enum Byte {
     static let closeBrace: UInt8 = 125
 }
 
-struct IMAPScanEngine {
+struct IMAPScanner {
     private let bytes: [UInt8]
     private(set) var index = 0
     var insideCode = false
@@ -136,7 +136,7 @@ struct IMAPScanEngine {
 
 enum IMAPResponseParser {
     static func parse(_ data: Data) throws -> IMAPResponse {
-        var scanner = IMAPScanEngine(data)
+        var scanner = IMAPScanner(data)
         guard let first = scanner.peek else { throw MailFailure.malformedResponse("empty") }
         if first == Byte.plus {
             scanner.advance()
@@ -167,7 +167,7 @@ enum IMAPResponseParser {
         return .tagged(tag: tag, status: status, code: code, text: text)
     }
 
-    private static func statusBody(_ scanner: inout IMAPScanEngine) throws -> (IMAPResponseCode?, String) {
+    private static func statusBody(_ scanner: inout IMAPScanner) throws -> (IMAPResponseCode?, String) {
         scanner.skipSpaces()
         guard scanner.peek == Byte.openBracket else { return (nil, scanner.rest()) }
         scanner.advance()
@@ -347,104 +347,5 @@ enum XOAuth2Engine {
 
     static func initialResponse(user: String, token: String) -> String {
         Data("user=\(user)\u{01}auth=Bearer \(token)\u{01}\u{01}".utf8).base64EncodedString()
-    }
-}
-
-struct SMTPReply: Equatable, Sendable {
-    private static let lowest = 100
-    private static let highest = 599
-    private static let codeLength = 3
-
-    var code: Int
-    var lines: [String]
-
-    var text: String { lines.joined(separator: "\n") }
-
-    static func parseLine(_ line: String) throws -> (code: Int, isLast: Bool, text: String) {
-        let characters = Array(line)
-        guard characters.count >= codeLength, let code = Int(String(characters[0..<codeLength])),
-              code >= lowest, code <= highest else {
-            throw MailFailure.malformedResponse("smtpReply")
-        }
-        if characters.count == codeLength { return (code, true, "") }
-        let separator = characters[codeLength]
-        guard separator == " " || separator == "-" else { throw MailFailure.malformedResponse("smtpReply") }
-        return (code, separator == " ", String(characters[(codeLength + 1)...]))
-    }
-
-    static func assemble(_ lines: [String]) throws -> SMTPReply {
-        var code: Int?
-        var texts: [String] = []
-        for line in lines {
-            let parsed = try parseLine(line)
-            if let code, code != parsed.code { throw MailFailure.malformedResponse("smtpReplyCode") }
-            code = parsed.code
-            texts.append(parsed.text)
-        }
-        guard let code else { throw MailFailure.malformedResponse("smtpReply") }
-        return SMTPReply(code: code, lines: texts)
-    }
-}
-
-enum SMTPDotStuffing {
-    static func apply(_ message: Data) -> Data {
-        var out = Data()
-        out.reserveCapacity(message.count + 64)
-        var lineStart = true
-        var previous: UInt8 = 0
-        for byte in message {
-            if lineStart && byte == 46 { out.append(46) }
-            out.append(byte)
-            lineStart = previous == Byte.carriageReturn && byte == Byte.lineFeed
-            previous = byte
-        }
-        if out.suffix(2) != Data([Byte.carriageReturn, Byte.lineFeed]) {
-            out.append(contentsOf: [Byte.carriageReturn, Byte.lineFeed])
-        }
-        out.append(contentsOf: [46, Byte.carriageReturn, Byte.lineFeed])
-        return out
-    }
-}
-
-enum DateEngine {
-    private static let messagePatterns = [
-        ["EEE,", "d", "MMM", "yyyy", "HH:mm:ss", "Z"], ["d", "MMM", "yyyy", "HH:mm:ss", "Z"],
-        ["EEE,", "d", "MMM", "yyyy", "HH:mm", "Z"], ["d", "MMM", "yyyy", "HH:mm", "Z"]
-    ]
-    private static let zones = ["GMT", "UTC", "UT", "Z"]
-
-    private static func formatter(_ pattern: String) -> DateFormatter {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(secondsFromGMT: 0)
-        formatter.dateFormat = pattern
-        return formatter
-    }
-
-    static func parseMessageDate(_ text: String) -> Date? {
-        var value = text
-        while let open = value.firstIndex(of: "("), let close = value.lastIndex(of: ")"), open < close {
-            value.removeSubrange(open...close)
-        }
-        value = value.trimmingCharacters(in: .whitespaces)
-        for zone in zones where value.hasSuffix(" " + zone) {
-            value = String(value.dropLast(zone.count)) + "+0000"
-        }
-        for pattern in messagePatterns {
-            if let date = formatter(pattern.joined(separator: " ")).date(from: value) { return date }
-        }
-        return nil
-    }
-
-    static func parseInternalDate(_ text: String) -> Date? {
-        formatter("d-MMM-yyyy HH:mm:ss Z").date(from: text.trimmingCharacters(in: .whitespaces))
-    }
-
-    static func formatSearchDate(_ date: Date) -> String {
-        formatter("d-MMM-yyyy").string(from: date)
-    }
-
-    static func formatMessageDate(_ date: Date) -> String {
-        formatter(["EEE,", "dd", "MMM", "yyyy", "HH:mm:ss", "Z"].joined(separator: " ")).string(from: date)
     }
 }

@@ -10,4 +10,8 @@ public enum AppIdentity {
     public static let areaStore = "Stash.store"
     public static let datasetChoiceKey = "stash.dataset.current"
     public static let estimateStoredName = "calculation"
+    public static let mailAttachmentFolder = "mail-attachments"
+    public static let attachmentPreviewFolder = "AttachmentPreview"
+    public static let mailContactsKey = "mail.contacts"
+    public static let mailPendingDraftDeletesKey = "mail.pendingDraftDeletes"
 }

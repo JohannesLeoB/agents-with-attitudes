@@ -13,11 +13,11 @@ struct BodyEditor: NSViewRepresentable {
     let text: String
     let html: String?
     var signature: String?
-    let box: TextBox
+    let rich: RichTextController
     let change: (String, String?) -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(box: box, change: change)
+        Coordinator(rich: rich, change: change)
     }
 
     func makeNSView(context: Context) -> NSScrollView {
@@ -43,7 +43,7 @@ struct BodyEditor: NSViewRepresentable {
         view.delegate = context.coordinator
         view.mark(signature, colors: appearance.colors)
         view.setAccessibilityLabel(appearance.string("mail.compose.body"))
-        box.view = view
+        rich.view = view
         DispatchQueue.main.async {
             DispatchQueue.main.async {
                 guard let window = view.window, !(window.firstResponder is NSText) else { return }
@@ -57,7 +57,7 @@ struct BodyEditor: NSViewRepresentable {
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         context.coordinator.change = change
         guard let view = scroll.documentView as? NSTextView else { return }
-        box.view = view
+        rich.view = view
         if view.string != text { view.textStorage?.setAttributedString(content(html: html)) }
         (view as? SignatureTextView)?.mark(signature, colors: appearance.colors)
     }
@@ -92,22 +92,22 @@ struct BodyEditor: NSViewRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, NSTextViewDelegate {
-        let box: TextBox
+        let rich: RichTextController
         var change: (String, String?) -> Void
 
-        init(box: TextBox, change: @escaping (String, String?) -> Void) {
-            self.box = box
+        init(rich: RichTextController, change: @escaping (String, String?) -> Void) {
+            self.rich = rich
             self.change = change
         }
 
         func textDidChange(_ notification: Notification) {
             guard let view = notification.object as? NSTextView, let storage = view.textStorage else { return }
             (view as? SignatureTextView)?.refresh()
-            change(view.string, RichTextEngine.html(TextBox.paragraphs(storage)))
+            change(view.string, RichTextEngine.html(RichTextController.paragraphs(storage)))
         }
 
         func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            selector == #selector(NSResponder.insertNewline(_:)) ? box.continueList() : false
+            selector == #selector(NSResponder.insertNewline(_:)) ? rich.continueList() : false
         }
     }
 }
@@ -149,7 +149,7 @@ final class SignatureTextView: NSTextView {
         let glyph = manager.glyphIndexForCharacter(at: range.location)
         let line = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
         let rule = NSRect(x: line.minX + textContainerOrigin.x, y: line.minY + textContainerOrigin.y - CGFloat(Tokens.Spacing.step8),
-                          width: CGFloat(Tokens.Spacing.step24), height: CGFloat(Tokens.Size.hairline))
+                          width: CGFloat(Tokens.Size.signatureRuleWidth), height: CGFloat(Tokens.Size.hairline))
         color(colors.sheetLineStrong).setFill()
         rule.fill()
     }
@@ -160,7 +160,7 @@ final class SignatureTextView: NSTextView {
 }
 
 @MainActor
-final class TextBox {
+final class RichTextController {
     static let listKey = NSAttributedString.Key("list.kind")
     weak var view: NSTextView?
 

@@ -441,14 +441,6 @@
    "de": "Spalte falten",
    "en": "Collapse Column"
   },
-  "settings.action.more": {
-   "de": "Mehr",
-   "en": "More"
-  },
-  "settings.action.reconnect": {
-   "de": "Erneut verbinden",
-   "en": "Reconnect"
-  },
   "settings.action.reenter": {
    "de": "Neu eintragen",
    "en": "Enter Again"
@@ -536,10 +528,6 @@
   "settings.company.row.web": {
    "de": "Web",
    "en": "Web"
-  },
-  "settings.confirm.hold": {
-   "de": "Halten zum {1}",
-   "en": "Hold to {1}"
   },
   "settings.contacts.address": {
    "de": "Adresse",

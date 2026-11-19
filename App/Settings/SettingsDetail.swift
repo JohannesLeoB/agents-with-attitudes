@@ -86,7 +86,7 @@ struct TemplatesCard: View {
                         question: appearance.text("settings.templates.remove.question"),
                         yes: appearance.text("settings.contacts.remove"),
                         no: appearance.text("confirm.no"),
-                        holdHint: Text(verbatim: appearance.format("settings.confirm.hold", appearance.string("settings.contacts.remove"))),
+                        holdHint: Text(verbatim: appearance.format("text.common.holdTo", appearance.string("settings.contacts.remove"))),
                         showsProgress: false,
                         onYes: { if !state.removeTemplate(template) { state.notify(SettingsKeys.failedUnknown, failed: true) } }
                     )

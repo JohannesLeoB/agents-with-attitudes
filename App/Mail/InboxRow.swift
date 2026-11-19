@@ -17,7 +17,7 @@ struct InboxRow: View {
 
     private var inbox: InboxState { session.inbox }
     private var selected: Bool { item.selected && !item.picked }
-    private var tone: RowTone { .of(selected) }
+    private var tone: InkSet { .of(selected) }
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)) }
 
     var body: some View {
@@ -274,7 +274,7 @@ extension ConfirmPill {
     init(question: String, yes: String, appearance: Appearance, startsAsking: Bool = false, onYes: @escaping () -> Void,
          onNo: @escaping () -> Void = {}, @ViewBuilder glyph: () -> Glyph) {
         self.init(label: nil, question: appearance.text(question), yes: appearance.text(yes), no: appearance.text("confirm.no"),
-                  holdHint: Text(verbatim: appearance.format("settings.confirm.hold", appearance.string(yes))),
+                  holdHint: Text(verbatim: appearance.format("text.common.holdTo", appearance.string(yes))),
                   startsAsking: startsAsking, showsProgress: false, onYes: onYes, onNo: onNo, glyph: glyph)
     }
 }
@@ -336,17 +336,5 @@ struct MessageDate: View {
             formatter.setLocalizedDateFormatFromTemplate("dMMMjmm")
         }
         return formatter.string(from: date)
-    }
-}
-
-struct RowTone {
-    let primary: KeyPath<Colors, ColorValue>
-    let secondary: KeyPath<Colors, ColorValue>
-    let tertiary: KeyPath<Colors, ColorValue>
-    let line: KeyPath<Colors, ColorValue>
-
-    static func of(_ selected: Bool) -> RowTone {
-        let ink = InkSet.of(selected)
-        return RowTone(primary: ink.primary, secondary: ink.secondary, tertiary: ink.tertiary, line: ink.line)
     }
 }

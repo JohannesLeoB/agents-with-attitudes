@@ -21,7 +21,7 @@ struct MailStoreBlock: View {
             folder
                 .task(id: state.mailStore.folder) {
                     folderName = state.mailStore.folder.flatMap(FolderBookmarkStore.open).map {
-                        ($0.url.appendingPathComponent(AttachmentFolder.name).path as NSString).abbreviatingWithTildeInPath
+                        ($0.url.appendingPathComponent(AppIdentity.mailAttachmentFolder).path as NSString).abbreviatingWithTildeInPath
                     }
                 }
         }
