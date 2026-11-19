@@ -17,7 +17,7 @@ Wo was liegt. Zeiger, kein Stand.
 
 - Je Bereich ein Issue, die Nummern stehen im README unter „Bereiche“.
 - Gestaltung: #73 (Auftrag an den Kran: neu gestalten aus Nachplanung und Bauteilbogen).
-- Namen und Wörterbuch: #40. Bildschirme und Maße: BAUWEISE.md.
+- Namen und Wörterbuch: GLOSSARY.md. Bildschirme und Maße: BAUWEISE.md.
 
 ## Material
 
