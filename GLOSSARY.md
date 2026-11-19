@@ -5,7 +5,7 @@ Ein Ort für alle Wörter. Neu wird nur, was es hier noch nicht gibt; sonst wird
 Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ und Aufgabe benannt. Jede Zeile verbindet beide: **Wort** (wie er es sagt) · **was er meint** · **im Code** (Typ, Modul, Werkzeug; – wenn es keins gibt).
 
 - Im Gespräch gilt das Wort, im Code und auf Bauaufträgen der Code-Name.
-- Hausnummern bleiben, auch wenn sie abweichen: gespeicherte Namen wie `DIYStash/`, `Stash.store`, der Schlüssel `stash.dataset.current`, `calculation` beim Schätzen, das Präfix im Schlüsselbund, die App-Kennung, der Schlüssel `vehikel` in pack.json. Der Code nennt sie an genau einer Stelle, `AppIdentity`.
+- Hausnummern bleiben, auch wenn sie abweichen: gespeicherte Namen wie `DIYStash/`, `Stash.store`, der Schlüssel `stash.dataset.current`, `calculation` beim Schätzen, das Präfix im Schlüsselbund, die App-Kennung, der Schlüssel `vehikel` in pack.json, `inlet` in Tabellen und Dateien der Stecker, `carcass` in Draws und beim Schätzen, `plan` im gespeicherten Gespräch, der alte Pack-Name `kueche`, `offer.…` als Titel gespeicherter Stecker, die Datei stand.json im Abgleich-Ordner. Pfade, Schlüssel und Kennungen der App nennt der Code in `AppIdentity`; Feld- und Spaltennamen stehen als Rohwert dort, wo gelesen und geschrieben wird (`CodingKeys`), alte Namen werden beim Lesen übersetzt.
 - Wie Namen gebildet werden (`alfa_…`, `awa_…`): [BAUWEISE.md](BAUWEISE.md#namen).
 
 ## App und Bereiche
@@ -33,21 +33,21 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 
 | Wort | was er meint | im Code |
 |---|---|---|
-| Bereich, Ansichtsbereich, Vollansicht | ein Bereich der App im Fenster, etwa Mail oder DIY Stash; Instanz einer Bauart | `Area`, Menüpunkt `AppEntry`; vom Nutzer angelegt `AreaRecord`, `AreaStore` |
-| Bauart | fertige Zusammenstellung aus Bausteinen, etwa Stash; Bereiche sind Instanzen davon. Bereiche des Nutzers stehen hinter der Vorlage ihrer Bauart | Feld `kind` in `Resources/apps.json` |
+| Bereich, Ansichtsbereich, Vollansicht | ein Bereich der App im Fenster, etwa Mail oder DIY Stash; Instanz einer Bauart | Menüpunkt `AreaEntry` in `AreaDirectory`; vom Nutzer angelegt `AreaRecord`, `AreaStore` |
+| Bauart | fertige Zusammenstellung aus Bausteinen, etwa Stash; Bereiche sind Instanzen davon. Bereiche des Nutzers stehen hinter der Vorlage ihrer Bauart | Feld `kind` in `Resources/areas.json` |
 | Stash | Bauart der Bereiche, die Datensätze zeigen; es gibt mehrere davon | `kind: "stash"` |
 | Datensatz, Tabelle | angeschlossene Tabelle, ganze Sammlung in einem Bereich. Die Quelle hinter seinem Stecker ist die Wahrheit, der Speicher in der App ist Cache | `Dataset`, `DatasetShelf` |
 | Ordner-Quelle | Quelle eines von Hand angelegten Datensatzes: ein Ordner unter alfa_earth › Datensätze mit datensatz.json, Bildern und Anhängen; reine CSV- oder JSON-Listen werden als Artikel gelesen. Änderungen gehen in beide Richtungen sofort durch | `FolderSourceStore`, `DatasetFile`, `DatasetFileEngine` |
-| Cache, gespiegelt am, Fingerabdruck | Speicher eines Datensatzes in der App: schnell, offline, wegwerfbar, aus der Quelle neu aufbaubar. Gespiegelt am ist der letzte gemeinsame Stand; bleibt der Fingerabdruck gleich, wird nicht neu geladen | `SyncStand.lastPull`, `SyncStand.fingerprint`, `Fingerprint` |
+| Cache, gespiegelt am, Fingerabdruck | Speicher eines Datensatzes in der App: schnell, offline, wegwerfbar, aus der Quelle neu aufbaubar. Gespiegelt am ist der letzte gemeinsame Stand; bleibt der Fingerabdruck gleich, wird nicht neu geladen | `SyncCheckpoint.lastPull`, `SyncCheckpoint.fingerprint`, `Fingerprint` |
 | Datenstrom-Protokoll, Schattenprotokoll | was die Stecker lesen und schreiben, je Monat eine Datei unter alfa_earth › Protokoll; jedes Zurückschreiben trägt die Werte davor mit, damit es rückgängig geht. In den Einstellungen unter System | `DataFlowStore`, `DataFlowEntry`, `DataFlowShadow`, `DataFlowCard` |
-| Stapel | Kartenstapel in der mittleren Bahn | `Stack` |
+| Stapel | Kartenstapel in der mittleren Bahn | `CardStack` |
 | Deck | Wechsel unten links, wie die Konten in Mail; sein Kopf trägt die Aktion (Neue Mail, Neuer Artikel, in Draws die Hauptaktion des Editors), daneben steht, was gerade gilt | `Deck`, Kopf `DeckHead` |
 | Prüfen, roter Punkt | ein Datensatz hat Einträge zu prüfen oder einen ungesehenen Fehler beim Speichern; der Punkt am Kürzel im Deck geht weg, wenn nichts mehr offen ist oder der Datensatz geöffnet wurde | `DatasetSignal` |
 | Artikel, Eintrag, Zeile | eine Zeile einer Tabelle | `Item` |
 | Spalte, Angabe | Feld einer Tabelle | Felder von `Item`, weitere in `extraFieldsJSON`; in einer Quelle `SourceColumn`, `SourceRole` |
 | Schlagworte | Stichwörter an einem Eintrag oder einer Datei | `tags` |
 | Gruppe, Box, Korb, Kategorie, Container, Zusammenstellung | benannte Menge von Zeilen, von Hand oder nach Regel | `Basket`, `MainCategory`; Feld `container` am `Item` |
-| Projektbedarf | was ein Projekt aus dem Stash braucht: Zeilen mit Bedarf, reserviert, verbraucht; verweist auf sein Projekt in Projekte | `Needs`, `ProjectReference` |
+| Projektbedarf | was ein Projekt aus dem Stash braucht: Zeilen mit Bedarf, reserviert, verbraucht; verweist auf sein Projekt in Projekte | `StockNeeds`, `ProjectReference` |
 | Warenkorb | Verweise eines Projekts auf Einträge eines Stash (Datensatz, Position, Menge), ohne eigene Kopie; liegt in den Angaben des Projekts. [Spec](specs/alfa_works.md) | `ProjectFacts.cart`, `CartItem`; `propose_cart_item` |
 | smarte Liste | Gruppe nach Regel (Idee) | – |
 | Bahn, Spalte im Fenster | Spalte im Fenster: links, Mitte, rechts | `LaneKind` (`leading`, `center`, `trailing`) |
@@ -59,7 +59,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Einstellungen, plumbing | alles rein und raus | `Hub` |
 | Steckdose | Anschluss, den die App anbietet, noch nicht eingerichtet; unter Verbindungen | `Socket` |
 | Stecker, Verbindung | eingerichteter Anschluss mit Konto, über den Daten rein und raus gehen | `Connector` |
-| Datensatz-Stecker | Stecker eines Datensatzes an eine Quelle mit eigenem Stand, etwa eine Airtable-Tabelle; getrennt von der Verbindung, über die er läuft | `DatasetSourcePort`, `AirtableDatasetAdapter` |
+| Datensatz-Stecker | Stecker eines Datensatzes an eine Quelle mit eigenem Stand, etwa eine Airtable-Tabelle; getrennt von der Verbindung, über die er läuft | `DatasetConnectorPort`, `AirtableDatasetAdapter` |
 | Ordner-Stecker, Ordnerschema, Wurzelname | Stecker, der einen Ordner mit Projektordnern ans Projekt hängt: liest sie, legt neue an, legt Dateien nach Rolle hinein. Ordnerschema = Wurzelname mit Platzhaltern JJJJ, NNN, Kunde, STR-Nr und Ordnerbaum; beginnt leer, gilt nur für neue Projekte. [Spec](specs/alfa_works.md) | `FolderProjectAdapter`, `FolderBundlePort`, `FolderScheme`, `RootNameParser`, `FolderConnectorState` |
 | Anschluss-Rolle | benannter Platz in einem Projekt, den Bereiche ansteuern: Eingang, Infos, Angebote raus, Angebote rein, Fragebogen, Präsentation PDF, CAD, Gewerke, Fotos Mängel; der Stecker ordnet jeder Rolle einen Ort zu | `ProjectRole` |
 | Angaben eines Projekts | Phase, Art, Titel, Favorit, Archiv, Notiz; liegen in seiner Quelle, beim Ordner-Stecker in einer kleinen Datei im Projektordner. Ordner ohne sie gehen auch | `ProjectFacts`, `ProjectConnectorPort.write` |
@@ -70,7 +70,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Projektformular | Firmenvorgabe für die Akte: Abschnitte mit Feldern, Phasen, Arten und was angelegt werden kann. Die Ordnung der Projektliste gehört jedem Nutzer selbst | `ProjectForm`, `ProjectFormState`, `Resources/project_form.json` |
 | Angebot | Angebot an einen Kunden; liegt in den Rollen Angebote raus und rein, als Entwurf auch in sevDesk | `Offer`, `OfferDraft`, `propose_offer_draft` |
 | sevDesk-Belege | Belege in sevDesk, die der Assistent liest | `Receipt`, `ReceiptStore`, `list_receipts` |
-| Verknüpfung | gespeicherte Einrichtung Datensatz ↔ Quelle: Verbindung, Basis, Tabelle, Ansicht, Takt | `DatasetLink`; Takt `Cadence`, `CadenceChoice`, `CadenceClock`; Stand `SyncStand` |
+| Verknüpfung | gespeicherte Einrichtung Datensatz ↔ Quelle: Verbindung, Basis, Tabelle, Ansicht, Takt | `DatasetLink`; Takt `Cadence`, `CadenceChoice`, `CadenceClock`; Stand `SyncCheckpoint` |
 | Abgleich, Abgleich-Plan | Vorschau, was ein Abgleich ändert, vor dem Übernehmen, mit Rückgängig. Die Quelle führt; nach Airtable wird nichts zurückgeschrieben | `SyncPlan`, `SyncPlanEngine`, `SourceSyncStore` |
 | was ein Anschluss liefert | Mail, Kalender, Kontakte … | `Capability` |
 | Technik eines Anbieters | wie ein Anbieter technisch angesprochen wird | Ordner `Adapter` |
@@ -90,7 +90,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Herauslösen, Clippen | Werkzeug des Assistenten: aus einem Dokument Positionen, Texte oder Werte herausnehmen, mit Herkunft. Positionen aus Angeboten gehen ins Lernbuch des Schätzers. [Spec](specs/herausloesen.md) | `PdfPosition`, `LearningStore.importPdfPositions` |
 | Vorlage, Musterseite | Struktur, die die App anlegt, in der App gebaut oder aus einem Beispiel eingelesen. Blatt, Plankopf, Briefpapier, Moodboard-Layout liegen als Musterseite unter dem Inhalt, wie in InDesign; Musterseite meint nur dies. Für Ordner: das Ordnerschema | `Template`; Plan `SheetTemplate`, `TitleField`; Bauteile `SheetPaper`, `TitleBlock` |
 | Exportieren, rausschicken, feuern | Daten nach außen geben | im Stash `ItemExportEngine`, `StashExport`; in Draws `PlanExport`; PDF über mehrere Seiten `PagedPDF` |
-| Ausgabe, Entnahme, Ausgabeschein | Artikel aus dem Stash nehmen; der Ausgabeschein hält eine Ausgabe mit ihren Zeilen fest und lässt sich zurücknehmen | `Checkout`, `CheckoutLine`, `CheckoutSheet`, `CheckoutsView`, `CheckoutDetailView` |
+| Ausgabe, Entnahme, Ausgabeschein | Artikel aus dem Stash nehmen; der Ausgabeschein hält eine Ausgabe mit ihren Zeilen fest und lässt sich zurücknehmen | `Checkout`, `CheckoutLine`, `CheckoutSheet`, `CheckoutsView` |
 | Lizenz | signierter Ausweis: wer, welche Firma, welche Bereiche, wie lange; die App prüft die Unterschrift (Idee). [Spec](specs/alfa_alcatraz.md) | – |
 | Assistent | der Assistent in der App. Claude ist nur der Anbieter des Modells | `Assistant` |
 | Werkzeug | was der Assistent selbst aufrufen kann, englisch Verb und Gegenstand | `ToolPort`, angemeldet in `ToolShelf`; etwa `list_events`, `propose_stock_change` |
@@ -108,7 +108,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | gesetzte Antwort | Antwort mit Absätzen, Listen und Tabellen; nächste Schritte am Ende als Knöpfe | `ProseEngine`, `ProseColumn` |
 | Mailentwurf | Entwurf einer Mail im Postfach, etwa die Anfrage Tischler aus Draws | `MailDraft`, `AppSession.draftMail` |
 | Blob, Blobmenü | Knopf mit zwei Augen oben links, das Menü der Bereiche | `Blob`, `BlobMode.menu` |
-| Gruppen im Blobmenü | Bereiche nach Art gruppiert; die Gruppen tragen keinen sichtbaren Titel | Gruppen in `Resources/apps.json` |
+| Gruppen im Blobmenü | Bereiche nach Art gruppiert; die Gruppen tragen keinen sichtbaren Titel | Gruppen in `Resources/areas.json` |
 | Laune des Blobs | was die Augen zeigen: Ruhe, Wach, Hört zu, Arbeitet, Erledigt, Fehler, Hinweis; mit Bewegung reduzieren still | `BlobMood`, `BlobEyes`, `DeskState.telling` |
 | umdrehen, Blobassistent | kleiner Assistent im umgedrehten Blob, für schnelle Fragen | `BlobMode.assistant`, `AssistantPanel` |
 | Suche über alles | ein Feld über allen Bereichen (⌘K): findet Bereiche, Projekte, Kunden, Kontakte, Artikel, Medien, Mails, Notizen und Einstellungen; Pfeile und Return springen hin | `GlobalSearch`, `GlobalSearchCard`, `GlassSearch` |
@@ -127,7 +127,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Sperre | Sperrbildschirm der App, mit Touch ID | `LockScreen`, `UnlockClient` |
 | Neu in diesem Bau | was ein Bau neu bringt, beim ersten Start gezeigt | `ReleaseNoteStore`, `Resources/release_notes.json` |
 | Geist | Schrift der App | `font.family.text` in Tokens, `Typeface` |
-| Ziehbild | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | `dragImage` |
+| Ziehbild | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | `ItemDragImage`, `DrawsDragImage`, Token `dragImageShadow` |
 | Ziehen, Ablegen | Kachel auf ein Ziel ziehen; Nachbarn rücken nach, Zeilen links nehmen sie an. In Draws schwebt der Korpus über die Leinwand, ein Strich zeigt die Stelle | `DragModel`, `DragStage`, `DropEngine`; in Draws `DrawsDrag` |
 | Eigene Reihenfolge | Reihenfolge von Hand, durch Ziehen der Kacheln | `SortOption.custom`, `customRank`, `CustomOrderEngine` |
 | Auswahl, Auswahlleiste | mehrere Einträge zugleich gewählt, mit ⌘- oder ⇧-Klick oder vom Assistenten; die Leiste unten trägt, was mit allen geht | `picked` in `InboxState` und `AppState`; `SelectionBar` |
