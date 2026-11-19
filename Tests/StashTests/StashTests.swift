@@ -1022,7 +1022,7 @@ private struct FakePort: DatasetConnectorPort {
 
     var kind: String { "fake" }
     var connector: String { "i1" }
-    var title: String { "Fake" }
+    var titleKey: String { "Fake" }
 
     func spaces() async throws -> [SourceChoice] { [] }
 

@@ -140,7 +140,7 @@ final class AirtableTests: XCTestCase {
     ]
 
     func testEstimationParametersMergeOverSeed() async throws {
-        let store = EstimationParameterStore(fetch: FakeRecords(["Sch\u{00E4}tzmodell": modelRows]), baseID: "appBase")
+        let store = EstimateParameterStore(fetch: FakeRecords(["Sch\u{00E4}tzmodell": modelRows]), baseID: "appBase")
         let parameters = try await store.load()
         let seed = CabinetParameters.seed()
         XCTAssertEqual(parameters?.variablePerCabinet, 700)
@@ -149,16 +149,16 @@ final class AirtableTests: XCTestCase {
         XCTAssertEqual(parameters?.fixedBase, seed.fixedBase)
         let viaPort = await store.parameters()
         XCTAssertEqual(viaPort, parameters)
-        XCTAssertEqual(EstimationParameterStore.number(.string("1,5")), 1.5)
-        XCTAssertNil(EstimationParameterStore.number(.string("abc")))
-        XCTAssertNil(EstimationParameterStore.number(nil))
+        XCTAssertEqual(EstimateParameterStore.number(.string("1,5")), 1.5)
+        XCTAssertNil(EstimateParameterStore.number(.string("abc")))
+        XCTAssertNil(EstimateParameterStore.number(nil))
     }
 
     func testEstimationParametersFallBackWhenEmptyOrBroken() async {
-        let empty = EstimationParameterStore(fetch: FakeRecords(), baseID: "appBase")
+        let empty = EstimateParameterStore(fetch: FakeRecords(), baseID: "appBase")
         let none = await empty.parameters()
         XCTAssertNil(none)
-        let broken = EstimationParameterStore(fetch: FakeRecords(failure: .http(500)), baseID: "appBase")
+        let broken = EstimateParameterStore(fetch: FakeRecords(failure: .http(500)), baseID: "appBase")
         let missing = await broken.parameters()
         XCTAssertNil(missing)
         do {

@@ -120,7 +120,7 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(directory.entries(kind: "stash").map(\.id), ["stash", "stash-1a2b3c4d", "stash-5e6f7a8b"])
         let hits = directory.menu(matching: "teppich", title: { $0 }).compactMap(\.entry).map(\.id)
         XCTAssertEqual(hits, ["stash-1a2b3c4d"])
-        XCTAssertEqual(bundled.adding(records + [area("stash-1a2b3c4d", "stash", "Teppiche")]).app("stash-1a2b3c4d")?.title, "Teppiche")
+        XCTAssertEqual(bundled.adding(records + [area("stash-1a2b3c4d", "stash", "Teppiche")]).area("stash-1a2b3c4d")?.title, "Teppiche")
     }
 
     func testTitleRecordForABundledAreaOnlyRenamesIt() throws {
@@ -131,7 +131,7 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(stash.label { _ in "DIY Stash" }, "Lager")
         XCTAssertEqual(stash.titleKey, "area.stash")
         XCTAssertEqual(stash.kind, "stash")
-        XCTAssertEqual(stash.lanes, bundled.app("stash")?.lanes)
+        XCTAssertEqual(stash.lanes, bundled.area("stash")?.lanes)
     }
 
     @MainActor

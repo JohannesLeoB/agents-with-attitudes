@@ -185,7 +185,7 @@ final class EstimateTests: XCTestCase {
 
     func testEvidenceEngineAnchorsSingleBaseUnitOnSeedAnchors() throws {
         let request = EstimateRequestParser().parse("60cm Unterschrank")
-        let result = EvidenceEngine().estimate(request, anchors: try SeedAnchors().activeAnchors(), factors: [])
+        let result = PriceEvidenceEngine().estimate(request, anchors: try SeedAnchors().activeAnchors(), factors: [])
         XCTAssertEqual(result.lines.count, 1)
         XCTAssertEqual(result.evidence.map(\.priceAnchorID), ["BASE_UC_060_DOOR_SHELF"])
         let band = result.lines[0].priceRange
@@ -207,14 +207,14 @@ final class EstimateTests: XCTestCase {
 
     func testEvidenceEngineReportsShortAndMissingEvidence() throws {
         let anchors = try SeedAnchors().activeAnchors()
-        let island = EvidenceEngine().estimate(EstimateRequestParser().parse("Insel 2 x 1 m"), anchors: anchors, factors: [])
+        let island = PriceEvidenceEngine().estimate(EstimateRequestParser().parse("Insel 2 x 1 m"), anchors: anchors, factors: [])
         XCTAssertEqual(island.lines.count, 1)
         XCTAssertEqual(island.lines[0].priceRange.expected, 0)
         XCTAssertEqual(island.baseTotalRange.expected, 0)
         XCTAssertEqual(island.dataGaps, [Notice("calc.gap.evidenceShort", ["1", "2", "calc.componentType.island"]), Notice("calc.gap.belowFloor", ["2955"])])
         XCTAssertEqual(island.confidence, (0.58 * 0.1).squareRoot(), accuracy: 1e-12)
 
-        let worktop = EvidenceEngine().estimate(EstimateRequestParser().parse("Granit Arbeitsplatte"), anchors: anchors, factors: [])
+        let worktop = PriceEvidenceEngine().estimate(EstimateRequestParser().parse("Granit Arbeitsplatte"), anchors: anchors, factors: [])
         XCTAssertTrue(worktop.lines.isEmpty)
         XCTAssertEqual(worktop.dataGaps, [
             Notice("calc.gap.evidenceShort", ["0", "2", "calc.componentType.stone_countertop"]),
@@ -229,8 +229,8 @@ final class EstimateTests: XCTestCase {
         let inactive = ActiveFactor(candidateID: "D", reason: .marketPrice, target: .wholeEstimate, multiplier: 2, weightedPercentDelta: 100, sampleCount: 9, status: .inactive)
         let base = EstimateRequestParser().parse("60cm Unterschrank")
         let anchors = try SeedAnchors().activeAnchors()
-        let plain = EvidenceEngine().estimate(base, anchors: anchors, factors: [])
-        let tuned = EvidenceEngine().estimate(base, anchors: anchors, factors: [factor, inactive])
+        let plain = PriceEvidenceEngine().estimate(base, anchors: anchors, factors: [])
+        let tuned = PriceEvidenceEngine().estimate(base, anchors: anchors, factors: [factor, inactive])
         XCTAssertEqual(tuned.baseTotalRange, plain.baseTotalRange)
         XCTAssertEqual(numeric(tuned.totalRange.expected), 824 * 1.1, accuracy: 1e-9)
         XCTAssertEqual(numeric(tuned.totalRange.low), 711 * 1.1, accuracy: 1e-9)
@@ -338,7 +338,7 @@ final class EstimateTests: XCTestCase {
     func testEngineKitchenPathUsesCabinetModelAndStoresSession() async throws {
         let database = try SQLiteStore.inMemory()
         let learning = LearningStore(database: database)
-        let engine = EstimationEngine(anchors: SeedAnchors(), learningStore: learning)
+        let engine = EstimateEngine(anchors: SeedAnchors(), learningStore: learning)
         let estimate = try await engine.estimate(projectID: "P1", text: "Küche 4,2 lfm Linoleum")
         XCTAssertEqual(estimate.midNet, 11295, accuracy: 1e-6)
         XCTAssertEqual(estimate.minNet, 11295 * 0.72, accuracy: 1e-6)
@@ -373,7 +373,7 @@ final class EstimateTests: XCTestCase {
 
     func testEngineEvidencePathLearningLoopAppliesPromotedFactor() async throws {
         let learning = LearningStore(database: try SQLiteStore.inMemory())
-        let engine = EstimationEngine(anchors: SeedAnchors(), learningStore: learning)
+        let engine = EstimateEngine(anchors: SeedAnchors(), learningStore: learning)
         let first = try await engine.estimate(projectID: nil, text: "60cm Unterschrank")
         XCTAssertEqual(first.minNet, 711)
         XCTAssertEqual(first.midNet, 824)
@@ -424,7 +424,7 @@ final class EstimateTests: XCTestCase {
 
     func testPromotingTwiceAppliesTheFactorOnceAndRefusesPromotedCandidate() async throws {
         let learning = LearningStore(database: try SQLiteStore.inMemory())
-        let engine = EstimationEngine(anchors: SeedAnchors(), learningStore: learning)
+        let engine = EstimateEngine(anchors: SeedAnchors(), learningStore: learning)
         let first = try await engine.estimate(projectID: nil, text: "60cm Unterschrank")
         for _ in 0..<3 {
             try await engine.recordAdjustment(estimateID: first.estimateID, factor: 1.1, ground: "g", learn: true)
@@ -445,7 +445,7 @@ final class EstimateTests: XCTestCase {
 
     func testEngineCabinetCorrectionLoopNeedsSnapshotAndKnownTarget() async throws {
         let learning = LearningStore(database: try SQLiteStore.inMemory())
-        let engine = EstimationEngine(anchors: SeedAnchors(), learningStore: learning)
+        let engine = EstimateEngine(anchors: SeedAnchors(), learningStore: learning)
         let estimate = try await engine.estimate(projectID: nil, text: "Küche 4,2 lfm Linoleum")
         for _ in 0..<3 {
             try await engine.recordCabinetCorrection(estimateID: estimate.estimateID, targetKey: "variabel_pro_korpus", observedNet: 719.25, reason: .realOfferReceived, note: "", learn: true)
@@ -488,9 +488,9 @@ final class EstimateTests: XCTestCase {
 
     func testEngineDevicePriceFallsBackToCatalogPrices() async throws {
         let learning = LearningStore(database: try SQLiteStore.inMemory())
-        let live = EstimationEngine(anchors: SeedAnchors(), learningStore: learning, articlePrices: FixedPrice(price: 10), devicePrices: FixedPrice(price: 20))
-        let fallback = EstimationEngine(anchors: SeedAnchors(), learningStore: learning, articlePrices: FixedPrice(price: nil), devicePrices: FixedPrice(price: 20))
-        let none = EstimationEngine(anchors: SeedAnchors(), learningStore: learning)
+        let live = EstimateEngine(anchors: SeedAnchors(), learningStore: learning, articlePrices: FixedPrice(price: 10), devicePrices: FixedPrice(price: 20))
+        let fallback = EstimateEngine(anchors: SeedAnchors(), learningStore: learning, articlePrices: FixedPrice(price: nil), devicePrices: FixedPrice(price: 20))
+        let none = EstimateEngine(anchors: SeedAnchors(), learningStore: learning)
         let liveValue = await live.devicePrice(term: "x")
         let fallbackValue = await fallback.devicePrice(term: "x")
         let noneValue = await none.devicePrice(term: "x")

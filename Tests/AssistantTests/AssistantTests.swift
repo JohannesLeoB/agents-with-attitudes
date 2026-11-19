@@ -44,7 +44,7 @@ private struct StubStash: StashStockPort {
     func reorder(limit: Int) async -> [StockReorder] { [] }
     func reorderFile() async -> String { "" }
     func projects() async -> [StockProject] { [] }
-    func plan(project: String) async -> StockPlan { .notFound }
+    func needs(project: String) async -> StockNeeds { .notFound }
     func show(positions: [Int]) async -> Int { positions.filter { position in items.contains { $0.position == position } }.count }
     func perform(_ change: StockChange) async -> StockChangeOutcome {
         change.position == 99 ? .failed("Pos 99 gibt es nicht.") : .done("ok \(change.kind.rawValue)")
@@ -270,7 +270,7 @@ private struct Stub: MailSearchPort, CalendarPort, DrivePort, GoogleContactsPort
     func track(number: String) async throws -> ShipmentStatus { ShipmentStatus(number: number, statusLabel: "x") }
 }
 
-private final class FakeEstimation:EstimationPort, @unchecked Sendable {
+private final class FakeEstimation:EstimatePort, @unchecked Sendable {
     let overrides = Box<[EstimateOverride]>([])
     func estimate(projectID: String?, text: String, override: EstimateOverride) async throws -> CostEstimate {
         overrides.value.append(override)
@@ -298,13 +298,13 @@ final class AssistantTests: XCTestCase {
             CreateNoteTool(notes: notes), ListNotesTool(notes: notes), UpdateNoteTool(notes: notes), DeleteNoteTool(notes: notes),
             CreateTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
             CompleteTodoTool(todos: todos, alarm: alarm), DeleteTodoTool(todos: todos, alarm: alarm),
-            JournalTool(journal: journal), EstimateTool(estimation: FakeEstimation()),
+            JournalTool(journal: journal), EstimateTool(estimates: FakeEstimation()),
             ListProjectsTool(projects: stub), ListTimeEntriesTool(time: stub),
             ListDocumentsTool(receipts: stub), TrackShipmentTool(shipments: stub),
             SearchStockTool(stock: StubStash()), LowStockTool(stock: StubStash()), StockItemTool(stock: StubStash()),
             StockLinksTool(stock: StubStash()), StockCompareTool(stock: StubStash()), StockProjectsTool(stock: StubStash()),
             StockReorderTool(stock: StubStash(), files: StockFileStore(root: scratch())),
-            StockPlanTool(stock: StubStash(), files: StockFileStore(root: scratch())),
+            StockNeedsTool(stock: StubStash(), files: StockFileStore(root: scratch())),
             ProposeProjectTool(stock: StubStash(), files: StockFileStore(root: scratch())), ShowStockTool(stock: StubStash()), ChangeStockTool(stock: StubStash()),
         ]
     }
@@ -318,20 +318,20 @@ final class AssistantTests: XCTestCase {
             "propose_event": (.propose, .calendar), "list_drive_folder": (.read, .drive), "find_offers": (.read, .drive),
             "read_drive_file": (.read, .drive), "search_contacts": (.read, .contacts), "propose_contact": (.propose, .contacts),
             "list_clickup_tasks": (.read, .clickUp), "propose_clickup_change": (.propose, .clickUp),
-            "search_catalog": (.read, .catalogCalculation), "list_warehouse": (.read, .catalogCalculation),
-            "propose_cart_item": (.propose, .catalogCalculation),
+            "search_catalog": (.read, .catalogEstimate), "list_warehouse": (.read, .catalogEstimate),
+            "propose_cart_item": (.propose, .catalogEstimate),
             "create_note": (.write, .notes), "list_notes": (.read, .notes), "update_note": (.write, .notes),
             "delete_note": (.write, .notes), "create_todo": (.write, .tasks), "list_todos": (.read, .tasks),
             "complete_todo": (.write, .tasks), "delete_todo": (.write, .tasks), "log_friction_point": (.write, .chat),
-            "estimate_project": (.write, .catalogCalculation), "list_projects": (.read, .projects),
+            "estimate_project": (.write, .catalogEstimate), "list_projects": (.read, .projects),
             "list_time_entries": (.read, .time), "list_receipts": (.read, .drive),
-            "track_shipment": (.read, .catalogCalculation),
-            "search_stock": (.read, .catalogCalculation), "list_low_stock": (.read, .catalogCalculation),
-            "read_stock_item": (.read, .catalogCalculation), "list_stock_links": (.read, .catalogCalculation),
-            "compare_stock_items": (.read, .catalogCalculation), "list_stock_projects": (.read, .catalogCalculation),
-            "list_reorder": (.read, .catalogCalculation), "read_stock_plan": (.read, .catalogCalculation),
-            "propose_stock_project": (.propose, .catalogCalculation), "show_stock_items": (.read, .catalogCalculation),
-            "propose_stock_change": (.propose, .catalogCalculation),
+            "track_shipment": (.read, .catalogEstimate),
+            "search_stock": (.read, .catalogEstimate), "list_low_stock": (.read, .catalogEstimate),
+            "read_stock_item": (.read, .catalogEstimate), "list_stock_links": (.read, .catalogEstimate),
+            "compare_stock_items": (.read, .catalogEstimate), "list_stock_projects": (.read, .catalogEstimate),
+            "list_reorder": (.read, .catalogEstimate), "read_stock_needs": (.read, .catalogEstimate),
+            "propose_stock_project": (.propose, .catalogEstimate), "show_stock_items": (.read, .catalogEstimate),
+            "propose_stock_change": (.propose, .catalogEstimate),
         ]
         for tool in tools {
             guard let (access, privacy) = expected[tool.name] else { continue }
@@ -520,7 +520,7 @@ final class AssistantTests: XCTestCase {
 
     func testEstimateToolPassesOverridesDeclaresWriteAndCards() async throws {
         let estimation = FakeEstimation()
-        let tool = EstimateTool(estimation: estimation)
+        let tool = EstimateTool(estimates: estimation)
         let result = await tool.run(ToolInput(json: Data(#"{"description":"K\#u{FC}che","cabinet_count":12,"distance_km":7.5,"front_finish":"lack"}"#.utf8)),
                                     scope: ToolScope(projectID: "P1"))
         XCTAssertFalse(result.isError)
@@ -1071,7 +1071,7 @@ extension AssistantTests {
         let tool = PackHandoutTool(packs: packs)
         XCTAssertEqual(tool.name, "create_pack_handout")
         XCTAssertEqual(tool.access, .read)
-        XCTAssertEqual(tool.privacy, .catalogCalculation)
+        XCTAssertEqual(tool.privacy, .catalogEstimate)
 
         let result = await tool.run(ToolInput(["pack": "einlesen-aus-fotos"]), scope: ToolScope())
         XCTAssertFalse(result.isError)
