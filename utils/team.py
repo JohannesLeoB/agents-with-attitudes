@@ -95,9 +95,9 @@ def areas():
     found = []
     for line in section.split("\n"):
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) < 4 or not cells[0].startswith("alfa_"):
+        if len(cells) < 3 or not cells[0].startswith("alfa_"):
             continue
-        code = ", ".join(TICKS.findall(cells[3]))
+        code = ", ".join(TICKS.findall(cells[2]))
         if code:
             found.append((cells[0], code))
     return found
