@@ -233,7 +233,7 @@ struct ResourcesMissing: Error {
 }
 
 struct ShellResources {
-    static let directoryName = "apps"
+    static let directoryName = "areas"
 
     let directory: AreaDirectory
 

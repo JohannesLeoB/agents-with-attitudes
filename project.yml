@@ -29,7 +29,7 @@ targets:
         buildPhase: resources
       - path: Resources/Localizable.xcstrings
         buildPhase: resources
-      - path: Resources/apps.json
+      - path: Resources/areas.json
         buildPhase: resources
       - path: Resources/project_form.json
         buildPhase: resources

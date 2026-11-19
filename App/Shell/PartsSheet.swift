@@ -98,7 +98,7 @@ struct PartsSheet {
     }
 
     private static func deskSample() throws -> DeskState {
-        guard let url = Bundle.main.url(forResource: "apps", withExtension: "json") else { throw CocoaError(.fileNoSuchFile) }
+        guard let url = Bundle.main.url(forResource: "areas", withExtension: "json") else { throw CocoaError(.fileNoSuchFile) }
         let measure = Measure()
         let window = BlobSize(width: measure.windowMin.width, height: measure.windowMin.height)
         let desk = DeskState(directory: try AreaDirectory(data: Data(contentsOf: url)), measure: measure, window: window)

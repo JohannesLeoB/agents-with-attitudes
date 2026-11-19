@@ -98,7 +98,7 @@ final class ShellTests: XCTestCase {
 
     func testBundledDirectoryMarksTheStashAsKindStash() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Resources/apps.json")
+            .appendingPathComponent("Resources/areas.json")
         let directory = try AreaDirectory(data: Data(contentsOf: url))
         XCTAssertEqual(directory.entries(kind: "stash").map(\.id), ["stash"])
         XCTAssertEqual(directory.area("stash")?.titleKey, "area.stash")
