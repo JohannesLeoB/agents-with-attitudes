@@ -18,6 +18,7 @@ public enum StreamPart: Sendable, Equatable {
     case block(ContentBlock)
     case container(String)
     case stop(String)
+    case usage(TokenUsage, model: String)
 }
 
 @MainActor

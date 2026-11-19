@@ -191,44 +191,48 @@ public final class ConversationEngine {
     }
 
     private func run(_ turn: Turn) async throws -> Outcome {
-        if turn.definitions.isEmpty { return try await streamingAnswer(turn) }
         var convo = turn.convo
         var activities: [ContentBlock] = []
         var container: String?
-        var trail = WebTrail()
+        var trail = WebTrail(timed: true)
         var found: [WebSource] = []
         var compaction: ContentBlock?
         var files: [AnswerFile] = []
+        var answered: [ContentBlock] = []
+        var prose = Prose()
         var proofs: [String] = convo.compactMap { $0.role == .user ? $0.text : nil }
         var sources: [ProvenanceEngine.Source] = convo.compactMap {
             $0.role == .user ? ProvenanceEngine.Source(label: say("assistant.source.userMessage"), text: $0.text) : nil
         }
         while true {
             try Task.checkCancellation()
-            let reply = try await provider.respond(ChatRequest(
+            let reply = try await streamed(ChatRequest(
                 messages: convo, system: turn.system, tools: turn.web + turn.definitions, sharesFiles: turn.sharesFiles,
-                container: container))
-            report(reply.usage, model: reply.model ?? "", toolCount: turn.definitions.count)
+                container: container), turn: turn, trail: &trail, activities: &activities, prose: &prose)
+            if let usage = reply.usage { report(usage.counted, model: usage.model, toolCount: turn.definitions.count) }
             container = reply.container ?? container
-            compaction = reply.content.last(where: ContentEngine.isCompaction) ?? compaction
-            activities += trail.read(reply.content).map(webActivity)
-            found = ContentEngine.merge(found, ContentEngine.sources(in: reply.content))
+            compaction = reply.blocks.last(where: ContentEngine.isCompaction) ?? compaction
+            found = ContentEngine.merge(found, ContentEngine.sources(in: reply.blocks))
+            answered += reply.blocks
 
-            if reply.stopReason == Self.pauseStop {
-                convo.append(Message(role: .assistant, blocks: reply.content))
-                chat.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
+            if reply.stop == Self.pauseStop {
+                convo.append(Message(role: .assistant, blocks: reply.blocks))
                 continue
             }
-            if reply.toolUses.isEmpty {
-                let answer = CitationEngine.cited(reply.content, sources: found) ?? reply.text
-                return Outcome(answer: finish(answer, stop: reply.stopReason), activities: activities, sources: found,
+            let uses = reply.toolUses
+            if uses.isEmpty {
+                let answer = CitationEngine.cited(answered, sources: found) ?? prose.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                return Outcome(answer: finish(answer, stop: reply.stop), activities: activities, sources: found,
                                compaction: compaction, files: files)
             }
 
-            convo.append(Message(role: .assistant, blocks: reply.content))
+            convo.append(Message(role: .assistant, blocks: reply.blocks))
+            answered = []
+            prose = Prose()
+            chat.updateStreamingText(id: turn.placeholderID, text: "", in: turn.conversation)
 
             var resultBlocks: [ContentBlock] = []
-            for use in reply.toolUses {
+            for use in uses {
                 let label = blockedLabel(name: use.name, turn: turn) ?? activityLabel(name: use.name, inputJSON: use.inputJSON)
                 chat.updateStreamingActivities(
                     id: turn.placeholderID, activities: activities + [.toolRunning(label: runningLabel(name: use.name))],
@@ -309,57 +313,58 @@ public final class ConversationEngine {
         }
     }
 
-    private func streamingAnswer(_ turn: Turn) async throws -> Outcome {
-        var convo = turn.convo
-        var container: String?
-        var trail = WebTrail(timed: true)
-        var activities: [ContentBlock] = []
-        var found: [WebSource] = []
-        var compaction: ContentBlock?
-        var answered: [ContentBlock] = []
-        var accumulated = ""
+    private struct Prose {
+        var text = ""
         var paragraph = false
-        while true {
-            let stream = provider.stream(ChatRequest(
-                messages: convo, system: turn.system, tools: turn.web, sharesFiles: turn.sharesFiles, container: container))
-            var blocks: [ContentBlock] = []
-            var stop: String?
-            for try await part in stream {
-                switch part {
-                case .text(let delta):
-                    if paragraph { accumulated += "\n\n" }
-                    paragraph = false
-                    accumulated += delta
-                    chat.updateStreamingText(id: turn.placeholderID, text: accumulated, in: turn.conversation)
-                case .block(let block):
-                    blocks.append(block)
-                    if ContentEngine.isText(block) == false { paragraph = accumulated.isEmpty == false }
-                    let steps = trail.read([block])
-                    if steps.isEmpty, let kind = trail.running {
-                        let label = say(kind == .search ? "assistant.running.webSearch" : "assistant.running.webFetch")
-                        chat.updateStreamingActivities(id: turn.placeholderID, activities: activities + [.toolRunning(label: label)],
-                                                       in: turn.conversation)
-                        continue
-                    }
-                    guard steps.isEmpty == false else { continue }
-                    activities += steps.map(webActivity)
-                    chat.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
-                case .container(let id):
-                    container = id
-                case .stop(let reason):
-                    stop = reason
-                }
+    }
+
+    private struct Streamed {
+        var blocks: [ContentBlock] = []
+        var stop: String?
+        var container: String?
+        var usage: (counted: TokenUsage, model: String)?
+
+        var toolUses: [ToolUse] {
+            blocks.compactMap { block in
+                guard case .toolUse(let id, let name, let inputJSON) = block else { return nil }
+                return ToolUse(id: id, name: name, inputJSON: inputJSON)
             }
-            try Task.checkCancellation()
-            found = ContentEngine.merge(found, ContentEngine.sources(in: blocks))
-            compaction = blocks.last(where: ContentEngine.isCompaction) ?? compaction
-            answered += blocks
-            guard stop == Self.pauseStop else {
-                let answer = CitationEngine.cited(answered, sources: found) ?? accumulated
-                return Outcome(answer: finish(answer, stop: stop), activities: activities, sources: found, compaction: compaction)
-            }
-            convo.append(Message(role: .assistant, blocks: blocks))
         }
+    }
+
+    private func streamed(_ request: ChatRequest, turn: Turn, trail: inout WebTrail, activities: inout [ContentBlock],
+                          prose: inout Prose) async throws -> Streamed {
+        var reply = Streamed()
+        for try await part in provider.stream(request) {
+            switch part {
+            case .text(let delta):
+                if prose.paragraph { prose.text += "\n\n" }
+                prose.paragraph = false
+                prose.text += delta
+                chat.updateStreamingText(id: turn.placeholderID, text: prose.text, in: turn.conversation)
+            case .block(let block):
+                reply.blocks.append(block)
+                if ContentEngine.isText(block) == false { prose.paragraph = prose.text.isEmpty == false }
+                let steps = trail.read([block])
+                if steps.isEmpty, let kind = trail.running {
+                    let label = say(kind == .search ? "assistant.running.webSearch" : "assistant.running.webFetch")
+                    chat.updateStreamingActivities(id: turn.placeholderID, activities: activities + [.toolRunning(label: label)],
+                                                   in: turn.conversation)
+                    continue
+                }
+                guard steps.isEmpty == false else { continue }
+                activities += steps.map(webActivity)
+                chat.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
+            case .container(let id):
+                reply.container = id
+            case .stop(let reason):
+                reply.stop = reason
+            case .usage(let counted, let model):
+                reply.usage = (counted, model)
+            }
+        }
+        try Task.checkCancellation()
+        return reply
     }
 
     func webActivity(_ step: WebStep) -> ContentBlock {

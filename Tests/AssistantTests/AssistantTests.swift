@@ -154,11 +154,27 @@ private final class ScriptedProvider: ConversationPort, @unchecked Sendable {
     }
 
     func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
-        AsyncThrowingStream { $0.finish() }
+        var current = state.value
+        current.requests.append(request)
+        let reply = current.replies.isEmpty ? nil : current.replies.removeFirst()
+        state.value = current
+        return streamed(reply)
     }
 
     var requests: [ChatRequest] { state.value.requests }
     var count: Int { requests.count }
+}
+
+private func streamed(_ reply: Reply?) -> AsyncThrowingStream<StreamPart, any Error> {
+    AsyncThrowingStream { continuation in
+        if let reply {
+            if reply.text.isEmpty == false { continuation.yield(.text(reply.text)) }
+            for block in reply.content { continuation.yield(.block(block)) }
+            if let container = reply.container { continuation.yield(.container(container)) }
+            if let stop = reply.stopReason { continuation.yield(.stop(stop)) }
+        }
+        continuation.finish()
+    }
 }
 
 private final class FlakyProvider: ConversationPort, @unchecked Sendable {
@@ -1015,11 +1031,11 @@ private final class RecordingProvider: ConversationPort, @unchecked Sendable {
     }
 
     func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamPart, any Error> {
-        state.value.requests.append(request)
-        return AsyncThrowingStream { continuation in
-            continuation.yield(.text("ok"))
-            continuation.finish()
-        }
+        var current = state.value
+        current.requests.append(request)
+        let reply = current.replies.isEmpty ? Reply(text: "ok", toolUses: [], stopReason: nil) : current.replies.removeFirst()
+        state.value = current
+        return streamed(reply)
     }
 
     var requests: [ChatRequest] { state.value.requests }

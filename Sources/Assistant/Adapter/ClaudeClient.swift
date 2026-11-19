@@ -67,7 +67,10 @@ public struct ClaudeClient: ConversationPort {
                         for part in try Self.parts(of: line, assembly: &assembly) { continuation.yield(part) }
                         counted = Self.streamUsage(from: line, merging: counted)
                     }
-                    if let counted { usage?.book(counted, model: target.id, at: Date()) }
+                    if let counted {
+                        usage?.book(counted, model: target.id, at: Date())
+                        continuation.yield(.usage(counted, model: target.id))
+                    }
                     continuation.finish()
                 } catch {
                     continuation.finish(throwing: error)
