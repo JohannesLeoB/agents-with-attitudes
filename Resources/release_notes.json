@@ -1,5 +1,26 @@
 [
  {
+  "build": 1058,
+  "date": "2026-11-20",
+  "items": [
+   {
+    "title": "Eine Karte für alle Verbindungen",
+    "text": "Google, Mail-Konten, Claude, Airtable, sevDesk, ClickUp, Clockodo, DHL, Projektordner, Datensätze und alfa_earth zeigen jetzt dieselbe Karte: gleicher Zustand mit Punkt, gleiche Knöpfe (Verbinden, Prüfen, Erneut verbinden, Trennen), bei Fehlern der Grund und genau ein Knopf zum Beheben.",
+    "where": "Einstellungen › Verbindungen"
+   },
+   {
+    "title": "Liefert und Genutzt von",
+    "text": "Jede Karte zeigt, was die Verbindung liefert (je Teil eine Zeile mit Schalter und Takt Live oder Auf Abruf) und wer sie nutzt, mit Sprung dorthin. Wer etwas abschaltet oder trennt, sieht vorher, was betroffen ist.",
+    "where": "Einstellungen › Verbindungen"
+   },
+   {
+    "title": "Google ganz",
+    "text": "Google verbindet jetzt Mail, Kalender, Kontakte und Dateien, nicht nur Gmail. Jedes Teil lässt sich einzeln schalten, beim Einschalten fragt Google nach der Erlaubnis.",
+    "where": "Einstellungen › Verbindungen › Google"
+   }
+  ]
+ },
+ {
   "build": 1057,
   "date": "2026-11-20",
   "items": [
