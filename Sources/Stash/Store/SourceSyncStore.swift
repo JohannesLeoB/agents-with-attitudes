@@ -7,16 +7,16 @@ public enum SourceSyncStore {
 
     public static func folder(for dataset: Dataset, in root: URL) -> URL { StashSpace.sync(for: dataset, in: root) }
 
-    public static func stand(in folder: URL) -> SyncStand {
+    public static func checkpoint(in folder: URL) -> SyncCheckpoint {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let data = try? Data(contentsOf: folder.appendingPathComponent("stand.json")),
-              let stand = try? decoder.decode(SyncStand.self, from: data) else { return SyncStand() }
-        return stand
+              let checkpoint = try? decoder.decode(SyncCheckpoint.self, from: data) else { return SyncCheckpoint() }
+        return checkpoint
     }
 
-    public static func save(_ stand: SyncStand, in folder: URL) {
-        guard let data = try? encoder().encode(stand) else { return }
+    public static func save(_ checkpoint: SyncCheckpoint, in folder: URL) {
+        guard let data = try? encoder().encode(checkpoint) else { return }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? data.write(to: folder.appendingPathComponent("stand.json"), options: .atomic)
     }

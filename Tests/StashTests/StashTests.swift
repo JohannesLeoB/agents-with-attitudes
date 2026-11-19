@@ -667,7 +667,7 @@ final class StashTests: XCTestCase {
         let dataset = try XCTUnwrap(shelf.datasets.last)
         XCTAssertEqual(shelf.link(of: dataset.id), link)
         XCTAssertEqual(DatasetStore.live(space).load().last?.link, link)
-        XCTAssertNotNil(shelf.stand(of: dataset.id).lastPull)
+        XCTAssertNotNil(shelf.checkpoint(of: dataset.id).lastPull)
         shelf.choose(space.first.id)
         let file = SourceFile(id: "att2", name: "at_att2_foto.jpg", remote: try XCTUnwrap(URL(string: "https://example.org/foto.jpg")), type: "image/jpeg")
         let second = sheet(["Name", "Bild"], keys: keys, rows: [("rec1", ["Schraube", "at_att2_foto.jpg"]), ("rec2", ["Mutter", ""])],

@@ -14,9 +14,9 @@ extension DatasetShelf {
 
     public func plan(of id: String) -> SyncPlan? { prepared[id]?.plan }
 
-    public func stand(of id: String) -> SyncStand {
-        guard let dataset = datasets.first(where: { $0.id == id }) else { return SyncStand() }
-        return SourceSyncStore.stand(in: SourceSyncStore.folder(for: dataset, in: space.root))
+    public func checkpoint(of id: String) -> SyncCheckpoint {
+        guard let dataset = datasets.first(where: { $0.id == id }) else { return SyncCheckpoint() }
+        return SourceSyncStore.checkpoint(in: SourceSyncStore.folder(for: dataset, in: space.root))
     }
 
     public func canUndo(_ id: String) -> Bool {
@@ -34,7 +34,7 @@ extension DatasetShelf {
             return nil
         }
         setLink(dataset.id, link)
-        SourceSyncStore.save(SyncStand(lastPull: at, cursor: nil, rows: table.rows.count),
+        SourceSyncStore.save(SyncCheckpoint(lastPull: at, cursor: nil, rows: table.rows.count),
                              in: SourceSyncStore.folder(for: dataset, in: space.root))
         status[dataset.id] = .idle(last: at)
         return result
@@ -75,9 +75,9 @@ extension DatasetShelf {
             return
         }
         let folder = SourceSyncStore.folder(for: dataset, in: space.root)
-        var stand = SourceSyncStore.stand(in: folder)
-        let full = manual || prepared[id] != nil || !fullPulled.contains(id) || stand.cursor == nil
-        let since = full ? nil : stand.cursor?.addingTimeInterval(-60)
+        var checkpoint = SourceSyncStore.checkpoint(in: folder)
+        let full = manual || prepared[id] != nil || !fullPulled.contains(id) || checkpoint.cursor == nil
+        let since = full ? nil : checkpoint.cursor?.addingTimeInterval(-60)
         let previous = status[id]
         let offline: Date? = if case .offline(let since) = previous { since } else { nil }
         let recovering = previous?.failing == true
@@ -92,10 +92,10 @@ extension DatasetShelf {
             guard let mapping = SourceImportStore.loadProfile(dataset, root: space.root) else { throw SourceFailure.notFound }
             let items = (try? host.context.fetch(FetchDescriptor<Item>())) ?? []
             let fingerprint = full && pulled.complete ? Self.fingerprint(pulled.table) : nil
-            if !manual, let fingerprint, fingerprint == stand.fingerprint, prepared[id] == nil {
-                stand.lastPull = pulled.fetched
-                stand.cursor = pulled.fetched
-                SourceSyncStore.save(stand, in: folder)
+            if !manual, let fingerprint, fingerprint == checkpoint.fingerprint, prepared[id] == nil {
+                checkpoint.lastPull = pulled.fetched
+                checkpoint.cursor = pulled.fetched
+                SourceSyncStore.save(checkpoint, in: folder)
                 fullPulled.insert(id)
                 status[id] = .idle(last: pulled.fetched)
                 if recovering { record(id, .pull, connector: link.kind, start: start, read: pulled.table.rows.count) }
@@ -111,11 +111,11 @@ extension DatasetShelf {
                 plan.unloaded += fetched.skipped
             }
             if full { fullPulled.insert(id) }
-            stand.lastPull = pulled.fetched
-            stand.cursor = pulled.fetched
-            stand.rows = pulled.complete ? pulled.table.rows.count : max(stand.rows, pulled.table.rows.count)
-            if let fingerprint { stand.fingerprint = fingerprint }
-            SourceSyncStore.save(stand, in: folder)
+            checkpoint.lastPull = pulled.fetched
+            checkpoint.cursor = pulled.fetched
+            checkpoint.rows = pulled.complete ? pulled.table.rows.count : max(checkpoint.rows, pulled.table.rows.count)
+            if let fingerprint { checkpoint.fingerprint = fingerprint }
+            SourceSyncStore.save(checkpoint, in: folder)
             if manual || recovering || !pulled.table.rows.isEmpty {
                 record(id, .pull, connector: link.kind, start: start, read: pulled.table.rows.count, written: 0)
             }

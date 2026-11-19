@@ -76,7 +76,7 @@ struct DatasetCard: View {
                     SettingsValue(text: Text(verbatim: state))
                 }
                 FieldRow(label: appearance.text("settings.datasets.fingerprint"), sub: appearance.text("settings.datasets.fingerprint.sub")) {
-                    SettingsValue(text: Text(verbatim: shelf.stand(of: dataset.id).fingerprint ?? appearance.string(SettingsKeys.valueEmpty)),
+                    SettingsValue(text: Text(verbatim: shelf.checkpoint(of: dataset.id).fingerprint ?? appearance.string(SettingsKeys.valueEmpty)),
                                   tone: \.inkTertiary, compact: true)
                 }
                 if link.kind == FolderSourceStore.kind {
@@ -116,7 +116,7 @@ struct DatasetCard: View {
         let status = shelf.status[dataset.id]
         if case .idle(let last) = status, let last { return appearance.format("settings.datasets.link.last", SyncStatus.clock(last)) }
         if let hint = status?.hint(appearance) { return hint }
-        guard let last = shelf.stand(of: dataset.id).lastPull else { return appearance.string("settings.datasets.link.never") }
+        guard let last = shelf.checkpoint(of: dataset.id).lastPull else { return appearance.string("settings.datasets.link.never") }
         return appearance.format("settings.datasets.link.last", SyncStatus.clock(last))
     }
 

@@ -77,7 +77,7 @@ extension DatasetShelf {
             fail(id, .pull, SourceFailure.notFound, start: start)
             return
         }
-        guard manual || fingerprint != stand(of: id).fingerprint || status[id]?.failing == true else { return }
+        guard manual || fingerprint != checkpoint(of: id).fingerprint || status[id]?.failing == true else { return }
         do {
             let file = try FolderSourceStore.read(folder)
             let host = try host(for: id)
@@ -167,7 +167,7 @@ extension DatasetShelf {
             guard sender == nil || sender == identity else { return }
             MainActor.assumeIsolated { self?.scheduleWriteBack(id) }
         }
-        guard isMirrored(id), stand(of: id).rows > 0, (try? host.context.fetchCount(FetchDescriptor<Item>())) == 0 else { return }
+        guard isMirrored(id), checkpoint(of: id).rows > 0, (try? host.context.fetchCount(FetchDescriptor<Item>())) == 0 else { return }
         Task { @MainActor [weak self] in self?.pullFolder(id, manual: true) }
     }
 
@@ -220,12 +220,12 @@ extension DatasetShelf {
     private func stamp(_ id: String, folder: URL, rows: Int, fingerprint: String? = nil) {
         guard let dataset = datasets.first(where: { $0.id == id }) else { return }
         let sync = SourceSyncStore.folder(for: dataset, in: space.root)
-        var stand = SourceSyncStore.stand(in: sync)
+        var checkpoint = SourceSyncStore.checkpoint(in: sync)
         let now = Date()
-        stand.lastPull = now
-        stand.rows = rows
-        stand.fingerprint = fingerprint ?? FolderSourceStore.fingerprint(folder)
-        SourceSyncStore.save(stand, in: sync)
+        checkpoint.lastPull = now
+        checkpoint.rows = rows
+        checkpoint.fingerprint = fingerprint ?? FolderSourceStore.fingerprint(folder)
+        SourceSyncStore.save(checkpoint, in: sync)
         status[id] = .idle(last: now)
     }
 

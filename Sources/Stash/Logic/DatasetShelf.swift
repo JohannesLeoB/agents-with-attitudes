@@ -123,7 +123,7 @@ public final class DatasetShelf {
 
     public static func suggest(_ table: SourceTable, in inventory: SourceInventory, packs: [PackProfile]? = nil) -> SourceMapping {
         let suggested = SourceEngine.suggest(table, images: inventory.images)
-        let profiles = (inventory.kassette.map { [$0] } ?? []) + (packs ?? PackStore.load())
+        let profiles = (inventory.enclosedProfile.map { [$0] } ?? []) + (packs ?? PackStore.load())
         for profile in profiles {
             if let columns = PackStore.apply(profile, to: suggested, table: table) {
                 return SourceMapping(source: inventory.name, table: table.name, columns: columns, pack: profile.name)

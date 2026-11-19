@@ -34,7 +34,7 @@ public struct SourceInventory: Equatable, Sendable {
     public var unreadable: [String] = []
     public var unloaded: [String] = []
     public var duplicates: [String: String] = [:]
-    public var kassette: PackProfile?
+    public var enclosedProfile: PackProfile?
 
     public init(name: String, tables: [SourceTable] = [], images: [URL] = [], documents: [URL] = []) {
         self.name = name

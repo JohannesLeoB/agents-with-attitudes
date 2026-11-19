@@ -1,6 +1,6 @@
 import Foundation
 
-public struct SyncStand: Codable, Equatable, Sendable {
+public struct SyncCheckpoint: Codable, Equatable, Sendable {
     public var lastPull: Date?
     public var cursor: Date?
     public var rows: Int

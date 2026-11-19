@@ -212,9 +212,9 @@ public struct SyncSheet: View {
         if let plan {
             return appearance.format("stash.syncSheet.stand", sourceName, SyncStatus.clock(plan.fetched), StashText.grouped(plan.rows))
         }
-        let stand = shelf.stand(of: id)
-        guard let last = stand.lastPull else { return "" }
-        return appearance.format("stash.syncSheet.stand", sourceName, SyncStatus.clock(last), StashText.grouped(stand.rows))
+        let checkpoint = shelf.checkpoint(of: id)
+        guard let last = checkpoint.lastPull else { return "" }
+        return appearance.format("stash.syncSheet.stand", sourceName, SyncStatus.clock(last), StashText.grouped(checkpoint.rows))
     }
 
     private func start() {
