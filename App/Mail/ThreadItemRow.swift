@@ -31,11 +31,12 @@ struct ThreadItemRow: View {
         let style = Tokens.TextStyle.mailBody
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
             HStack(alignment: .firstTextBaseline, spacing: CGFloat(Tokens.Spacing.step8)) {
-                AddressButton(action: menu) {
+                Button(action: menu) {
                     Text(verbatim: item.name)
                         .font(sheet(style.size, .medium))
                         .lineHeight(style.lineHeight, size: style.size)
                 }
+                .buttonStyle(.plain)
                 .background(AnchorMarker(box: anchor))
                 Spacer(minLength: 0)
                 if let date = item.date { threadDate(date) }
@@ -211,6 +212,7 @@ final class MessageWebView: WKWebView {
 }
 
 struct HTMLBody: View {
+    @Environment(\.appearance) private var appearance
     let inbox: InboxState
     let card: OpenMessage
     let html: String
@@ -228,12 +230,12 @@ struct HTMLBody: View {
     }
 
     private var shown: String {
-        allowRemote ? html : HTMLEngine.blockingImages(html, label: String(localized: String.LocalizationValue("mail.image.blocked")))
+        allowRemote ? html : HTMLEngine.blockingImages(html, label: appearance.string("mail.image.blocked"))
     }
 
     var body: some View {
         WebBody(
-            document: HTMLEngine.document(shown, theme: theme),
+            document: HTMLEngine.document(shown, theme: theme, locale: appearance.locale),
             inlineImages: inlineImages,
             allowRemote: allowRemote,
             load: { [inbox, id = card.id] attachment in await inbox.attachmentData(id, attachmentID: attachment) },
@@ -572,26 +574,20 @@ enum AttachmentExport {
 
 struct AddressButton<Label: View>: View {
     @Environment(\.appearance) private var appearance
-    var capsule = false
     let action: () -> Void
     @ViewBuilder let label: Label
     @State private var hovering = false
 
     var body: some View {
-        if capsule {
-            Button(action: action) {
-                label
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                    .frame(height: CGFloat(Tokens.Spacing.step28))
-                    .background(Capsule().fill(hovering ? appearance.color(\.hover) : Color.clear))
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .padding(.leading, -CGFloat(Tokens.Spacing.step8))
-            .onHover { hovering = $0 }
-        } else {
-            Button(action: action) { label }
-                .buttonStyle(.plain)
+        Button(action: action) {
+            label
+                .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+                .frame(height: CGFloat(Tokens.Spacing.step28))
+                .background(Capsule().fill(hovering ? appearance.color(\.hover) : Color.clear))
+                .contentShape(Capsule())
         }
+        .buttonStyle(.plain)
+        .padding(.leading, -CGFloat(Tokens.Spacing.step8))
+        .onHover { hovering = $0 }
     }
 }

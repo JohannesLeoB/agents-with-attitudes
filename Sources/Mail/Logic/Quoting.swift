@@ -75,7 +75,7 @@ enum Quoting {
         line.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
-    private static func quoteStart(_ lines: [String]) -> (index: Int, quoted: Bool)? {
+    static func quoteStart(_ lines: [String]) -> (index: Int, quoted: Bool)? {
         for (index, line) in lines.enumerated() {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if trimmed.hasPrefix(">") || trimmed.hasPrefix("\u{203A}") { return (index, true) }
@@ -97,6 +97,19 @@ enum Quoting {
 
 enum SignatureEngine {
     private static let gap = "\n\n"
+    private static let markers: Set<String> = ["-- ", "--"]
+    private static let maxLines = 12
+
+    static func split(_ text: String) -> (body: String, signature: Quote?) {
+        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        guard let mark = lines.lastIndex(where: { markers.contains($0) }), mark > 0,
+              lines.count - mark - 1 <= maxLines else { return (text, nil) }
+        let body = lines[..<mark].joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        let tail = lines[(mark + 1)...].joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !body.isEmpty, !tail.isEmpty else { return (text, nil) }
+        let count = tail.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.count
+        return (body, Quote(text: tail, lines: count))
+    }
 
     static func inserted(_ signature: String, into body: String, aboveQuote: Bool) -> String {
         if blank(body) { return gap + signature }
@@ -126,7 +139,7 @@ enum SignatureEngine {
     }
 
     static func htmlBlock(_ signature: String) -> String {
-        signature.components(separatedBy: "\n").map { "<div>" + ($0.isEmpty ? "<br>" : RichTextEngine.escape($0)) + "</div>" }.joined()
+        signature.components(separatedBy: "\n").map { "<div>" + ($0.isEmpty ? "<br>" : HTMLEngine.escaped($0)) + "</div>" }.joined()
     }
 
     static func htmlInserted(_ signature: String, into html: String) -> String {
@@ -149,7 +162,7 @@ enum SignatureEngine {
 
     private static func quoteStart(_ body: String) -> Int? {
         let lines = body.components(separatedBy: "\n")
-        guard let first = lines.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces).hasPrefix(">") }) else { return nil }
+        guard let first = Quoting.quoteStart(lines)?.index else { return nil }
         return first > 0 && !blank(lines[first - 1]) ? first - 1 : first
     }
 
@@ -198,16 +211,11 @@ public enum RichTextEngine {
     }
 
     private static func run(_ run: RichRun) -> String {
-        var text = escape(run.text)
+        var text = HTMLEngine.escaped(run.text)
         if run.underline { text = "<u>" + text + "</u>" }
         if run.italic { text = "<i>" + text + "</i>" }
         if run.bold { text = "<b>" + text + "</b>" }
-        if let link = run.link { text = "<a href=\"" + escape(link) + "\">" + text + "</a>" }
+        if let link = run.link { text = "<a href=\"" + HTMLEngine.escaped(link) + "\">" + text + "</a>" }
         return text
-    }
-
-    static func escape(_ text: String) -> String {
-        text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
     }
 }

@@ -19,8 +19,8 @@ struct MailCommands: Commands {
         }
         CommandGroup(replacing: .saveItem) {
             if open {
-                item(titleKey: "mail.action.saveDraft", shortcut: KeyboardShortcut("s", modifiers: .command), enabled: allows(.saveDraft)) { target?.perform(.saveDraft) }
-                item(titleKey: "mail.action.print", shortcut: KeyboardShortcut("p", modifiers: .command), enabled: allows(.print)) { target?.perform(.print) }
+                item(titleKey: "mail.action.saveDraft", shortcut: Action.saveDraft.shortcut, enabled: allows(.saveDraft)) { target?.perform(.saveDraft) }
+                item(titleKey: "mail.action.print", shortcut: Action.print.shortcut, enabled: allows(.print)) { target?.perform(.print) }
             }
         }
         CommandGroup(after: .textEditing) {
@@ -43,21 +43,21 @@ struct MailCommands: Commands {
             CommandMenu(LocalizedStringKey("mail.lane.title")) {
                 item(titleKey: "shell.menu.fetchAll", shortcut: KeyboardShortcut("n", modifiers: [.command, .shift]), enabled: session?.syncing == false) { fetch() }
                 Divider()
-                item(titleKey: "mail.action.archive", shortcut: KeyboardShortcut("a", modifiers: [.command, .control]), enabled: allows(.archive)) { target?.perform(.archive) }
-                item(titleKey: "mail.action.spam", shortcut: KeyboardShortcut("j", modifiers: [.command, .shift]), enabled: target?.isMessage == true && session?.inbox.offersSpam == true) { target?.perform(.spam) }
+                item(titleKey: "mail.action.archive", shortcut: Action.archive.shortcut, enabled: allows(.archive)) { target?.perform(.archive) }
+                item(titleKey: "mail.action.spam", shortcut: Action.spam.shortcut, enabled: target?.isMessage == true && session?.inbox.offersSpam == true) { target?.perform(.spam) }
             }
             CommandMenu(LocalizedStringKey("shell.menu.message")) {
-                item(titleKey: "mail.action.reply", shortcut: KeyboardShortcut("r", modifiers: .command), enabled: allows(.reply)) { target?.perform(.reply) }
-                item(titleKey: "mail.action.replyAll", shortcut: KeyboardShortcut("r", modifiers: [.command, .shift]), enabled: allows(.replyAll)) { target?.perform(.replyAll) }
-                item(titleKey: "mail.action.forward", shortcut: KeyboardShortcut("f", modifiers: [.command, .shift]), enabled: allows(.forward)) { target?.perform(.forward) }
-                item(titleKey: "mail.action.send", shortcut: KeyboardShortcut("d", modifiers: [.command, .shift]), enabled: allows(.send)) { target?.perform(.send) }
-                item(titleKey: "mail.action.attachFile", shortcut: KeyboardShortcut("a", modifiers: [.command, .shift]), enabled: allows(.attachFile)) {
+                item(titleKey: "mail.action.reply", shortcut: Action.reply.shortcut, enabled: allows(.reply)) { target?.perform(.reply) }
+                item(titleKey: "mail.action.replyAll", shortcut: Action.replyAll.shortcut, enabled: allows(.replyAll)) { target?.perform(.replyAll) }
+                item(titleKey: "mail.action.forward", shortcut: Action.forward.shortcut, enabled: allows(.forward)) { target?.perform(.forward) }
+                item(titleKey: "mail.action.send", shortcut: Action.send.shortcut, enabled: allows(.send)) { target?.perform(.send) }
+                item(titleKey: "mail.action.attachFile", shortcut: Action.attachFile.shortcut, enabled: allows(.attachFile)) {
                     target?.perform(.attachFile)
                 }
                 Divider()
-                item(titleKey: target?.read == false ? "mail.action.markRead" : "mail.action.markUnread", shortcut: KeyboardShortcut("u", modifiers: [.command, .shift]),
+                item(titleKey: target?.read == false ? "mail.action.markRead" : "mail.action.markUnread", shortcut: Action.markRead.shortcut,
                      enabled: target?.isMessage == true) { target?.perform(target?.read == false ? .markRead : .markUnread) }
-                item(titleKey: target?.starred == true ? "mail.action.unstar" : "mail.action.star", shortcut: KeyboardShortcut("l", modifiers: [.command, .shift]),
+                item(titleKey: target?.starred == true ? "mail.action.unstar" : "mail.action.star", shortcut: Action.star.shortcut,
                      enabled: target?.isMessage == true) { target?.perform(target?.starred == true ? .unstar : .star) }
             }
         }
@@ -100,7 +100,6 @@ struct MailMenuTarget {
     let read: Bool
     let starred: Bool
     let perform: (Action) -> Void
-    var extra: [Action] = []
 
     var isMessage: Bool {
         if case .message = front { return true }
@@ -108,8 +107,7 @@ struct MailMenuTarget {
     }
 
     func allows(_ action: Action) -> Bool {
-        let slots = commands.main + commands.fan + commands.fold + commands.footLeft + commands.footRight
-        return extra.contains(action) || slots.contains { $0.action == action && !$0.off }
+        commands.allows(action)
     }
 }
 

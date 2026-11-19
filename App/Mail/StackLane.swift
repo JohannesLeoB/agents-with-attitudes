@@ -1,5 +1,4 @@
 import AppKit
-import Carbon.HIToolbox
 import Chrome
 import Core
 import Design
@@ -48,10 +47,8 @@ struct StackLane: View {
     private func menuTarget(_ commands: CommandSet) -> MailMenuTarget {
         var flags: Set<Flag> = []
         if case .message(let id) = inbox.frontRef { flags = inbox.card(id)?.summary.flags ?? [] }
-        var extra: [Action] = []
-        if case .draft = inbox.frontRef { extra = [.print] }
         return MailMenuTarget(front: inbox.frontRef, commands: commands, read: flags.contains(.seen), starred: flags.contains(.flagged),
-                              perform: perform, extra: extra)
+                              perform: perform)
     }
 
     private func head(_ commands: CommandSet, width: Double) -> some View {
@@ -73,10 +70,6 @@ struct StackLane: View {
     }
 
     private func perform(_ action: Action) {
-        if action == .print, case .draft(let id) = inbox.frontRef {
-            MessageExport.printDraft(inbox, id, settings: session.settings)
-            return
-        }
         switch SlotRouter.route(action, front: inbox.frontRef) {
         case .openOverview: inbox.openOverview(true)
         case .closeOverview: inbox.openOverview(false)
@@ -86,6 +79,7 @@ struct StackLane: View {
         case .send(let id): Task { await inbox.send(id) }
         case .attachFile(let id): session.attachFiles(to: id)
         case .toggleFormat: inbox.formatting.toggle()
+        case .printDraft(let id): MessageExport.printDraft(inbox, id, settings: session.settings)
         case .message(let routed, let id): session.perform(routed, message: id)
         case nil: break
         }
@@ -183,7 +177,8 @@ struct MessageTiles: View {
 
     var body: some View {
         let listed = inbox.rowWindow(limit: window + 1)
-        MessageTileGrid(session: session, entries: entries(of: listed.items.prefix(window)), more: { more(total: listed.total) })
+        OverviewGrid(entries: entries(of: listed.items.prefix(window)), size: .medium, hot: inbox.tileHot, still: true,
+                     aim: { inbox.aimTile($0) }, more: { more(total: listed.total) })
     }
 
     private func more(total: Int) {
@@ -201,17 +196,6 @@ struct MessageTiles: View {
         }
     }
 
-}
-
-private struct MessageTileGrid: View {
-    let session: AppSession
-    let entries: [OverviewEntry]
-    let more: () -> Void
-
-    var body: some View {
-        OverviewGrid(entries: entries, size: .medium, hot: session.inbox.tileHot, still: true,
-                     aim: { session.inbox.aimTile($0) }, more: more)
-    }
 }
 
 struct SheetHead: View {

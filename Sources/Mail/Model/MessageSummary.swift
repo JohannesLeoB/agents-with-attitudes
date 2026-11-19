@@ -13,6 +13,7 @@ public struct MessageSummary: Identifiable, Equatable, Sendable {
     var bccRaw: String
     var replyToRaw: String
     public var snippet: String
+    var previewed: Bool
     public var receivedAt: Date?
     public var flags: Set<Flag>
     var folderIDs: [String]
@@ -21,7 +22,7 @@ public struct MessageSummary: Identifiable, Equatable, Sendable {
     public var messageIDHeader: String
 
     public init(id: String, threadID: String = "", subject: String, from: String, fromRaw: String = "", toRaw: String = "",
-                ccRaw: String = "", bccRaw: String = "", replyToRaw: String = "", snippet: String = "",
+                ccRaw: String = "", bccRaw: String = "", replyToRaw: String = "", snippet: String = "", previewed: Bool = false,
                 receivedAt: Date? = nil, flags: Set<Flag> = [], folderIDs: [String] = [], attachmentCount: Int = 0, attachments: [AttachmentInfo] = [],
                 messageIDHeader: String = "") {
         self.id = id
@@ -34,6 +35,7 @@ public struct MessageSummary: Identifiable, Equatable, Sendable {
         self.bccRaw = bccRaw
         self.replyToRaw = replyToRaw
         self.snippet = snippet
+        self.previewed = previewed
         self.receivedAt = receivedAt
         self.flags = flags
         self.folderIDs = folderIDs
@@ -116,7 +118,9 @@ public struct Folder: Identifiable, Equatable, Sendable {
     public static let laterID = "local:later"
     public static let starredID = "local:starred"
 
-    public var isLocal: Bool { id.hasPrefix("local:") }
+    public var isLocal: Bool { Self.isLocal(id) }
+
+    public static func isLocal(_ id: String) -> Bool { id.hasPrefix("local:") }
 
     public static func queues(_ id: String?) -> Bool { id == outboxID || id == laterID }
 

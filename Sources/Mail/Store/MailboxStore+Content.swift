@@ -188,12 +188,9 @@ extension MailboxStore {
     }
 
     func starredMatches(_ connector: Connector.ID, query: String) -> [MessageSummary] {
-        let pattern = "%" + query.replacingOccurrences(of: "%", with: "") + "%"
         let rows = try? database.read { db in
-            try Row.fetchAll(db, sql: Self.starredSelect + """
-                 AND (subject LIKE ?2 OR sender LIKE ?2 OR fromRaw LIKE ?2 OR toRaw LIKE ?2 OR ccRaw LIKE ?2 OR snippet LIKE ?2)
-                 ORDER BY receivedAt DESC, id DESC
-                """, arguments: [connector, pattern]).map(Self.summary)
+            try Row.fetchAll(db, sql: Self.starredSelect + " AND " + Self.matchClause + " ORDER BY receivedAt DESC, id DESC",
+                             arguments: [connector, Self.matchPattern(query)]).map(Self.summary)
         }
         return rows ?? []
     }
@@ -228,11 +225,6 @@ extension MailboxStore {
     }
 
     private func storage<T>(_ connector: Connector.ID, _ work: (any FilesPort) async throws -> T) async throws(HubFailure) -> T {
-        let port = try access.port((any FilesPort).self, for: connector)
-        do {
-            return try await work(port)
-        } catch {
-            throw DeliveryEngine.hubFailure(error, connector: connector, access: access)
-        }
+        try await MailFailureEngine.perform(connector, access: access, (any FilesPort).self, work)
     }
 }

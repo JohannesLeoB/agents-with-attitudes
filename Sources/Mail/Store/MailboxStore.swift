@@ -156,13 +156,7 @@ public final class MailboxStore: MailboxPort {
     }
 
     public func refreshFolders(_ connector: Connector.ID) async throws(HubFailure) {
-        let transport = try transport(connector)
-        do {
-            let folders = try await transport.listFolders()
-            try replaceFolders(connector, folders)
-        } catch {
-            throw DeliveryEngine.hubFailure(error, connector: connector, access: access)
-        }
+        try await perform(connector) { transport in try self.replaceFolders(connector, try await transport.listFolders()) }
         eventBus.emit(.foldersChanged(connector))
     }
 
@@ -174,40 +168,28 @@ public final class MailboxStore: MailboxPort {
     }
 
     func remote<T>(_ connector: Connector.ID, _ work: () async throws -> T) async throws(HubFailure) -> T {
-        do {
-            return try await work()
-        } catch {
-            throw DeliveryEngine.hubFailure(error, connector: connector, access: access)
-        }
+        try await MailFailureEngine.remote(connector, access: access, work)
     }
 
     func write(_ connector: Connector.ID, _ work: () throws -> Void) throws(HubFailure) {
         do {
             try work()
         } catch {
-            throw DeliveryEngine.hubFailure(error, connector: connector, access: access)
+            throw MailFailureEngine.hubFailure(error, connector: connector, access: access)
         }
     }
 
     public func body(_ connector: Connector.ID, messageID: String) async throws(HubFailure) -> MessageBody {
         if let kept = keptBody(connector, messageID: messageID) { return kept }
-        let transport = try transport(connector)
-        do {
-            let fetched = try await transport.fetchBody(messageID: messageID)
-            keepBody(connector, messageID: messageID, fetched)
-            return fetched
-        } catch {
-            throw DeliveryEngine.hubFailure(error, connector: connector, access: access)
-        }
+        let fetched = try await perform(connector) { try await $0.fetchBody(messageID: messageID) }
+        keepBody(connector, messageID: messageID, fetched)
+        return fetched
     }
 
     public func setFlags(_ connector: Connector.ID, messageID: String, add: Set<Flag>, remove: Set<Flag>) async throws(HubFailure) {
-        let transport = try transport(connector)
-        do {
+        try await perform(connector) { transport in
             try await transport.setFlags(messageID: messageID, add: add, remove: remove)
-            try apply(connector, messageID: messageID, add: add, remove: remove)
-        } catch {
-            throw DeliveryEngine.hubFailure(error, connector: connector, access: access)
+            try self.apply(connector, messageID: messageID, add: add, remove: remove)
         }
         announceChange(connector, inboxID(connector) ?? "")
     }
@@ -333,12 +315,7 @@ public final class MailboxStore: MailboxPort {
     }
 
     private func perform<T>(_ connector: Connector.ID, _ work: (any MailTransportPort) async throws -> T) async throws(HubFailure) -> T {
-        let transport = try transport(connector)
-        do {
-            return try await work(transport)
-        } catch {
-            throw DeliveryEngine.hubFailure(error, connector: connector, access: access)
-        }
+        try await MailFailureEngine.perform(connector, access: access, (any MailTransportPort).self, work)
     }
 
     func transport(_ connector: Connector.ID) throws(HubFailure) -> any MailTransportPort {
@@ -377,22 +354,15 @@ public final class MailboxStore: MailboxPort {
         for task in running { _ = await task.value }
         await loop?.value
         attachments.removeConnector(connector)
-        let purge = { [database] in
+        do {
             try database.write { db in
                 for table in ["mail_message", "mail_folder", "mail_sync", "mail_cursor", "mail_outbox", "mail_draft", "mail_body", "mail_pop"] {
                     try db.execute(sql: "DELETE FROM \(table) WHERE inlet = ?", arguments: [connector])
                 }
             }
-        }
-        do {
-            try purge()
         } catch {
-            do {
-                try purge()
-            } catch {
-                Log.failure("MailPurgeFailed", detail: String(describing: error))
-                return
-            }
+            Log.failure("MailPurgeFailed", detail: String(describing: error))
+            return
         }
         olderOffered = olderOffered.filter { !$0.key.hasPrefix(prefix) }
         progresses = progresses.filter { !$0.key.hasPrefix(prefix) }
@@ -454,11 +424,7 @@ public final class MailboxStore: MailboxPort {
             Folder(id: $0.id.replacingOccurrences(of: prefix, with: "", options: .anchored), name: $0.name,
                    role: FolderRole(rawValue: $0.role) ?? .other)
         }
-        do {
-            try replaceFolders(connector, folders)
-        } catch {
-            throw DeliveryEngine.hubFailure(error, connector: connector, access: access)
-        }
+        try write(connector) { try replaceFolders(connector, folders) }
         eventBus.emit(.foldersChanged(connector))
     }
 
@@ -507,14 +473,14 @@ public final class MailboxStore: MailboxPort {
     private func remove(_ connector: Connector.ID, messageID: String, folder: String?) throws -> [String] {
         markDirty(connector, messageID)
         let folders = try database.write { db in
-            var sql = "SELECT folder FROM mail_message WHERE inlet = ? AND id = ?"
+            var filter = "inlet = ? AND id = ?"
             var arguments: StatementArguments = [connector, messageID]
             if let folder {
-                sql += " AND folder = ?"
+                filter += " AND folder = ?"
                 arguments += [folder]
             }
-            let folders = try String.fetchAll(db, sql: sql, arguments: arguments)
-            try db.execute(sql: sql.replacingOccurrences(of: "SELECT folder", with: "DELETE"), arguments: arguments)
+            let folders = try String.fetchAll(db, sql: "SELECT folder FROM mail_message WHERE " + filter, arguments: arguments)
+            try db.execute(sql: "DELETE FROM mail_message WHERE " + filter, arguments: arguments)
             try Self.dropOrphanBodies(db, connector: connector, ids: [messageID])
             return folders
         }
@@ -550,11 +516,11 @@ public final class MailboxStore: MailboxPort {
     nonisolated static func insert(_ db: Database, connector: Connector.ID, folder: String, _ m: MessageSummary) throws {
         try db.execute(sql: """
             INSERT OR REPLACE INTO mail_message
-            (inlet, folder, id, position, thread, subject, sender, fromRaw, toRaw, ccRaw, bccRaw, replyToRaw, snippet, receivedAt, flags, seen, folderIDs, attachmentCount, messageIDHeader, attachments)
-            VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (inlet, folder, id, position, thread, subject, sender, fromRaw, toRaw, ccRaw, bccRaw, replyToRaw, snippet, previewed, receivedAt, flags, seen, folderIDs, attachmentCount, messageIDHeader, attachments)
+            VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             arguments: [connector, folder, m.id, m.threadID, m.subject, m.from, m.fromRaw, m.toRaw, m.ccRaw, m.bccRaw, m.replyToRaw, m.snippet,
-                        m.receivedAt?.timeIntervalSince1970, encode(m.flags), m.flags.contains(.seen) ? 1 : 0,
+                        m.previewed ? 1 : 0, m.receivedAt?.timeIntervalSince1970, encode(m.flags), m.flags.contains(.seen) ? 1 : 0,
                         m.folderIDs.joined(separator: "\n"), m.attachmentCount, m.messageIDHeader,
                         try JSONEncoder().encode(m.attachments)])
     }
@@ -567,7 +533,7 @@ public final class MailboxStore: MailboxPort {
         return MessageSummary(
             id: row["id"], threadID: row["thread"], subject: row["subject"], from: row["sender"], fromRaw: row["fromRaw"],
             toRaw: row["toRaw"], ccRaw: row["ccRaw"], bccRaw: row["bccRaw"], replyToRaw: row["replyToRaw"], snippet: row["snippet"],
-            receivedAt: received.map { Date(timeIntervalSince1970: $0) }, flags: flags(row["flags"]),
+            previewed: row["previewed"], receivedAt: received.map { Date(timeIntervalSince1970: $0) }, flags: flags(row["flags"]),
             folderIDs: ids.isEmpty ? [] : ids.components(separatedBy: "\n"), attachmentCount: row["attachmentCount"],
             attachments: attachments, messageIDHeader: row["messageIDHeader"])
     }

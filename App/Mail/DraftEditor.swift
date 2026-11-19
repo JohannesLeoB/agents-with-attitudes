@@ -179,7 +179,7 @@ struct FromButton: View {
     private var address: String { card.draft.from?.address ?? sender?.account ?? "" }
 
     var body: some View {
-        AddressButton(capsule: true, action: open) {
+        AddressButton(action: open) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 if name.isEmpty {
                     Text(verbatim: address).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1).truncationMode(.middle)

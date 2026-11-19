@@ -9,19 +9,12 @@ enum TransportSecurity: String, Codable, Sendable, CaseIterable {
 
 struct ServerSettings: Codable, Equatable, Sendable {
     var host: String
-    var port: Int?
+    var port: Int
     var security: TransportSecurity
     var username: String
 
-    init(host: String = "", port: Int? = nil, security: TransportSecurity = .ssl, username: String = "") {
-        self.host = host
-        self.port = port
-        self.security = security
-        self.username = username
-    }
-
     var isComplete: Bool {
-        !host.isEmpty && port != nil && !username.isEmpty
+        !host.isEmpty && !username.isEmpty
     }
 }
 

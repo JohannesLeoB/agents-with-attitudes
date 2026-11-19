@@ -87,14 +87,21 @@ enum AddressListParser {
 
 enum AddressEngine {
     static func email(_ entry: String) -> String {
-        if let open = entry.lastIndex(of: "<"), let close = entry.lastIndex(of: ">"), open < close {
-            return String(entry[entry.index(after: open)..<close]).lowercased()
-        }
-        return entry.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        PersonName.display(entry).address.lowercased()
     }
 }
 
 enum RecipientEngine {
+    private static let specials = CharacterSet(charactersIn: "()<>[]:;@\\,.\"")
+
+    static func entry(name: String, address: String) -> String {
+        let shown = name.trimmingCharacters(in: .whitespaces)
+        guard !shown.isEmpty else { return address }
+        guard shown.unicodeScalars.contains(where: { specials.contains($0) }) else { return shown + " <" + address + ">" }
+        let escaped = shown.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        return "\"" + escaped + "\" <" + address + ">"
+    }
+
     static func parse(_ raw: String?) -> [Participant] {
         AddressListParser.split(raw ?? "").enumerated().map { index, entry in
             let parts = PersonName.display(entry)
@@ -103,11 +110,7 @@ enum RecipientEngine {
     }
 
     static func format(_ people: [Participant]) -> String? {
-        let entries = people.map { person -> String in
-            guard !person.name.isEmpty else { return person.address }
-            let quoted = person.name.replacingOccurrences(of: "\"", with: "\\\"")
-            return "\"" + quoted + "\" <" + person.address + ">"
-        }
+        let entries = people.map { entry(name: $0.name, address: $0.address) }
         return entries.isEmpty ? nil : entries.joined(separator: ", ")
     }
 
@@ -153,13 +156,9 @@ public enum PersonName {
 
     static func display(_ raw: String) -> (name: String, address: String) {
         let entry = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let open = entry.lastIndex(of: "<"), let close = entry.lastIndex(of: ">"), open < close else {
-            return ("", entry)
-        }
-        var name = entry[entry.startIndex..<open].trimmingCharacters(in: .whitespaces)
-        if name.hasPrefix("\""), name.hasSuffix("\""), name.count >= 2 { name = String(name.dropFirst().dropLast()) }
-        if name.contains("@"), !name.contains(where: \.isWhitespace) { name = "" }
-        return (name, String(entry[entry.index(after: open)..<close]))
+        guard let parsed = AddressListParser.parseMailbox(entry) else { return ("", entry) }
+        let name = parsed.name ?? ""
+        return (name.contains("@") && !name.contains(where: \.isWhitespace) ? "" : name, parsed.address)
     }
 }
 

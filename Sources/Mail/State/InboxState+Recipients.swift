@@ -94,10 +94,7 @@ extension InboxState {
     private func moveToStack(_ ref: CardRef, of connector: Connector.ID) async {
         let wasShown = stack.contains(ref)
         detach(ref)
-        for key in parked.keys {
-            parked[key]?.stack.removeAll { $0 == ref }
-            if parked[key]?.front == ref { parked[key]?.front = parked[key]?.stack.last }
-        }
+        unpark(ref)
         guard connector != selectedConnector else {
             attach(ref)
             return

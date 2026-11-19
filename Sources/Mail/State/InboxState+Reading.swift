@@ -39,8 +39,7 @@ extension InboxState {
             detach(.message(id))
             if selectedMessage == id { selectedMessage = cards.last { $0.connector == selectedConnector }?.id }
         } else if let connector {
-            parked[connector]?.stack.removeAll { $0 == .message(id) }
-            if parked[connector]?.front == .message(id) { parked[connector]?.front = parked[connector]?.stack.last }
+            unpark(.message(id), from: connector)
         }
     }
 
@@ -59,7 +58,7 @@ extension InboxState {
             guard let now = cardIndex(id, in: connector) else { return }
             cards[now].content = .text(cards[now].summary.snippet)
             cards[now].bodyFailed = true
-            post(.readFailed, undo: { [weak self] in await self?.loadBody(id, in: owner) })
+            post(.readFailed, retry: { [weak self] in await self?.loadBody(id, in: owner) })
         }
     }
 
@@ -118,7 +117,7 @@ extension InboxState {
             try await mailbox.setFlags(connector, messageID: id, add: on ? [flag] : [], remove: on ? [] : [flag])
         } catch {
             if !quiet {
-                post(flag == .seen && on ? .readFailed : .flagFailed, undo: { [weak self] in await self?.setFlag(id, flag, on: on, in: owner) })
+                post(flag == .seen && on ? .readFailed : .flagFailed, retry: { [weak self] in await self?.setFlag(id, flag, on: on, in: owner) })
             }
             return false
         }
@@ -148,10 +147,6 @@ extension InboxState {
 }
 
 extension InboxState {
-    private static let signatureMarkers: Set<String> = ["-- ", "--"]
-    private static let signatureMaxLines = 12
-    private static let signatureKey = "signature:"
-
     public func thread(_ id: String) -> [ThreadItem] {
         guard let card = card(id) else { return [] }
         let source = card.conversation.isEmpty ? [card.summary] : card.conversation.sorted {
@@ -164,7 +159,7 @@ extension InboxState {
             let name = party.name.isEmpty ? party.address : party.name
             let date = ThreadDate.of(item.receivedAt, now: now)
             let open = card.quotesOpen.contains(item.id)
-            let signatureOpen = card.quotesOpen.contains(Self.signatureKey + item.id)
+            let signatureOpen = card.signaturesOpen.contains(item.id)
             let recipients = Recipients(to: RecipientEngine.parse(item.toRaw), cc: RecipientEngine.parse(item.ccRaw))
             if current, let html = card.htmlParts {
                 return ThreadItem(id: item.id, name: name, address: party.address, date: date, text: "", html: html.body,
@@ -173,26 +168,17 @@ extension InboxState {
             }
             let raw = current ? (card.plainText ?? item.snippet) : (card.threadTexts[item.id] ?? item.snippet)
             let parts = Quoting.split(raw)
-            let signed = Self.signatureSplit(parts.body)
+            let signed = SignatureEngine.split(parts.body)
             return ThreadItem(id: item.id, name: name, address: party.address, date: date, text: signed.body, html: nil,
                               blockedHTML: nil, quote: parts.quote, quoteOpen: open, signature: signed.signature,
                               signatureOpen: signatureOpen, recipients: recipients, current: current)
         }
     }
 
-    static func signatureSplit(_ text: String) -> (body: String, signature: Quote?) {
-        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
-        guard let mark = lines.lastIndex(where: { signatureMarkers.contains($0) }), mark > 0,
-              lines.count - mark - 1 <= signatureMaxLines else { return (text, nil) }
-        let body = lines[..<mark].joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        let tail = lines[(mark + 1)...].joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !body.isEmpty, !tail.isEmpty else { return (text, nil) }
-        let count = tail.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.count
-        return (body, Quote(text: tail, lines: count))
-    }
-
     public func toggleSignature(_ id: String, message: String) {
-        toggleQuote(id, message: Self.signatureKey + message)
+        update(id) { card in
+            if card.signaturesOpen.contains(message) { card.signaturesOpen.remove(message) } else { card.signaturesOpen.insert(message) }
+        }
     }
 
     @discardableResult
@@ -270,7 +256,7 @@ extension InboxState {
             if failed.isEmpty {
                 post(.bulkRead(count: list.count, read: anyUnread))
             } else {
-                post(.flagFailed, undo: { [weak self] in
+                post(.flagFailed, retry: { [weak self] in
                     self?.picked = failed
                     await self?.bulk(.read)
                 })
@@ -303,7 +289,7 @@ extension InboxState {
             await opening?.value
             if !failed.isEmpty {
                 let retry = failed.map(\.summary.id)
-                post(kind == .archive ? .archiveFailed : .deleteFailed, undo: { [weak self] in
+                post(kind == .archive ? .archiveFailed : .deleteFailed, retry: { [weak self] in
                     self?.picked = retry
                     await self?.bulk(kind)
                 })

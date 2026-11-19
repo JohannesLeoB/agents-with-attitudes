@@ -296,6 +296,10 @@ extension SQLiteStore {
         migrator.registerMigration("privacyEarth") { db in
             try db.execute(sql: "ALTER TABLE privacyPreferences ADD COLUMN shareEarth BOOLEAN NOT NULL DEFAULT 1")
         }
+        migrator.registerMigration("mailPreviewed") { db in
+            try db.execute(sql: "ALTER TABLE mail_message ADD COLUMN previewed INTEGER NOT NULL DEFAULT 0")
+            try db.execute(sql: "UPDATE mail_message SET snippet = '', previewed = 1 WHERE snippet = ' '")
+        }
         return migrator
     }
 }

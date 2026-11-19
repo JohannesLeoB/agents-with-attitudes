@@ -87,14 +87,7 @@ struct IMAPAddress: Equatable, Sendable {
     }
 
     var raw: String {
-        let decoded = decodedName
-        guard !decoded.isEmpty else { return address }
-        let specials = CharacterSet(charactersIn: "()<>[]:;@\\,.\"")
-        let needsQuotes = decoded.unicodeScalars.contains { specials.contains($0) }
-        let shown = needsQuotes
-            ? "\"" + decoded.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
-            : decoded
-        return "\(shown) <\(address)>"
+        RecipientEngine.entry(name: decodedName, address: address)
     }
 }
 

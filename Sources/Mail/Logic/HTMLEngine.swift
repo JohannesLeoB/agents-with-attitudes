@@ -170,12 +170,13 @@ public enum HTMLEngine {
     }
 
     static func escaped(_ text: String) -> String {
-        text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: ">", with: "&gt;")
+        text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
     }
 
-    public static func document(_ body: String, theme: HTMLTheme) -> String {
+    public static func document(_ body: String, theme: HTMLTheme, locale: Locale) -> String {
         let head = """
-        <!doctype html><html lang="\(Bundle.main.preferredLocalizations.first ?? "de")"><head><meta charset="utf-8">
+        <!doctype html><html lang="\(locale.identifier(.bcp47))"><head><meta charset="utf-8">
         <style>
         :root { color-scheme: light; }
         html, body { margin: 0; padding: 0; background: \(css(theme.background)); overflow: hidden; }

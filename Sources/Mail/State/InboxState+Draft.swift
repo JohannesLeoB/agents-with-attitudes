@@ -64,7 +64,7 @@ extension InboxState {
         if case .saved = draft(id)?.state {
             dropLocal(id)
             if failedToSend {
-                post(.notSentInDrafts, undo: { [weak self] in
+                post(.notSentInDrafts, retry: { [weak self] in
                     self?.attach(.draft(id))
                     await self?.send(id)
                 })

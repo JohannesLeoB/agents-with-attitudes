@@ -259,7 +259,7 @@ extension InboxState {
     }
 
     func refreshAfterDraftChange(_ connector: Connector.ID, roles: [FolderRole] = [.drafts]) {
-        let pause = autosavePause
+        let pause = MirrorEngine.draftFolderRefresh
         for role in roles {
             let key = connector + "\n" + role.rawValue
             let mine = (folderRefreshSerials[key] ?? 0) + 1

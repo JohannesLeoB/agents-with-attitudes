@@ -242,12 +242,7 @@ public final class OutboxStore: OutboxPort {
     }
 
     private func perform<T>(_ connector: Connector.ID, _ work: (any MailTransportPort) async throws -> T) async throws(HubFailure) -> T {
-        let transport = try access.port((any MailTransportPort).self, for: connector)
-        do {
-            return try await work(transport)
-        } catch {
-            throw DeliveryEngine.hubFailure(error, connector: connector, access: access)
-        }
+        try await MailFailureEngine.perform(connector, access: access, (any MailTransportPort).self, work)
     }
 
     private func submit(_ queued: OutboxItem) async -> SendOutcome {

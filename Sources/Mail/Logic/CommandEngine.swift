@@ -15,6 +15,7 @@ enum CommandEngine {
         var tail: [Slot] = []
         var left: [Slot] = []
         var right: [Slot] = []
+        var menu: [Action] = []
         if fanned {
             state = .fanned
         } else if case .message(let hasCopy) = front {
@@ -44,6 +45,7 @@ enum CommandEngine {
                 left = [Slot(id: "attachFile", action: .attachFile, priority: 1)]
                     + (hasFiles ? [Slot(id: "fromProject", action: .fromProject, priority: 4)] : [])
                     + [Slot(id: "format", action: .format, priority: 3, accent: formatting)]
+                menu = MenuEngine.draftMore(receipt: false).compactMap(\.action)
                 right = [
                     Slot.more,
                     Slot(id: "send", action: .send,
@@ -56,7 +58,7 @@ enum CommandEngine {
             ? [Slot(id: "overview", action: fanned ? .backToStack : .overview)] : []
         let foldSlots = canFold && state != .confirm ? [Slot(id: "fold", action: .foldColumn)] : []
         return CommandSet(state: state, main: main, tail: tail, fan: fanSlots, fold: foldSlots, footLeft: left,
-                          footRight: fanned ? [] : right)
+                          footRight: fanned ? [] : right, menu: fanned ? [] : menu)
     }
 }
 
@@ -70,8 +72,14 @@ public struct CommandSet: Equatable, Sendable {
     public let fold: [Slot]
     public let footLeft: [Slot]
     public let footRight: [Slot]
+    public let menu: [Action]
 
     public var hasFooter: Bool { !footLeft.isEmpty || !footRight.isEmpty }
+
+    public func allows(_ action: Action) -> Bool {
+        let slots = main + fan + fold + footLeft + footRight
+        return menu.contains(action) || slots.contains { $0.action == action && !$0.off }
+    }
 }
 
 public enum SlotEffect: Equatable, Sendable {
@@ -83,6 +91,7 @@ public enum SlotEffect: Equatable, Sendable {
     case send(UUID)
     case attachFile(UUID)
     case toggleFormat
+    case printDraft(UUID)
     case message(Action, String)
 }
 
@@ -97,6 +106,7 @@ public enum SlotRouter {
         case (.send, .draft(let id)): return .send(id)
         case (.attachFile, .draft(let id)): return .attachFile(id)
         case (.format, .draft): return .toggleFormat
+        case (.print, .draft(let id)): return .printDraft(id)
         case (_, .message(let id)): return .message(action, id)
         default: return nil
         }

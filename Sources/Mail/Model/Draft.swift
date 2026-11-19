@@ -363,6 +363,7 @@ public struct Suggestion: Identifiable, Equatable, Sendable {
 
     public var initials: String { PersonName.initials(name) }
 
+    public var entry: String { RecipientEngine.entry(name: name, address: address) }
 }
 
 public enum SuggestionTag: Equatable, Sendable {

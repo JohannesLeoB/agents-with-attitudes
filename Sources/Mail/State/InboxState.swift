@@ -47,6 +47,7 @@ public final class InboxState {
     @ObservationIgnored var plannedMirrors: [OutboxItem.ID: (connector: Connector.ID, mirrorID: String)] = [:]
     var toastSerial = 0
     @ObservationIgnored var undoAction: (@MainActor () async -> Void)?
+    @ObservationIgnored var retryAction: (@MainActor () async -> Void)?
     @ObservationIgnored var sendAfterSave: Set<UUID> = []
     @ObservationIgnored var draftWork: [UUID: Task<Void, Never>] = [:]
     @ObservationIgnored var editedWhileSaving: Set<UUID> = []
@@ -190,10 +191,7 @@ public final class InboxState {
         let doomed = drafts.filter { gone.contains($0.id) || !known.contains($0.connector) }.map(\.id)
         for id in doomed {
             detach(.draft(id))
-            for key in parked.keys {
-                parked[key]?.stack.removeAll { $0 == .draft(id) }
-                if parked[key]?.front == .draft(id) { parked[key]?.front = parked[key]?.stack.last }
-            }
+            unpark(.draft(id))
         }
         cards.removeAll { !known.contains($0.connector) }
         for id in doomed where draft(id)?.state == .edited { await save(id) }
@@ -340,9 +338,7 @@ public final class InboxState {
             await fetchFolders(connector)
             if folders.isEmpty { return }
         }
-        if selectedFolder == nil {
-            selectedFolder = sortedFolders.first { $0.role == .inbox }?.id ?? sortedFolders.first?.id
-        }
+        if selectedFolder == nil { selectedFolder = defaultFolder }
         guard let folder = selectedFolder else { return }
         if Folder.queues(folder) {
             showOutbox()
@@ -391,9 +387,7 @@ public final class InboxState {
             return
         }
         folders = mailbox.folders(connector)
-        if selectedFolder == nil {
-            selectedFolder = sortedFolders.first { $0.role == .inbox }?.id ?? sortedFolders.first?.id
-        }
+        if selectedFolder == nil { selectedFolder = defaultFolder }
         refreshCounts()
     }
 
@@ -529,6 +523,17 @@ public final class InboxState {
         case .spam: 8
         case .trash: 9
         case .other: 10
+        }
+    }
+
+    var defaultFolder: String? {
+        sortedFolders.first { $0.role == .inbox }?.id ?? sortedFolders.first?.id
+    }
+
+    func unpark(_ ref: CardRef, from connector: Connector.ID? = nil) {
+        for key in connector.map({ [$0] }) ?? Array(parked.keys) {
+            parked[key]?.stack.removeAll { $0 == ref }
+            if parked[key]?.front == ref { parked[key]?.front = parked[key]?.stack.last }
         }
     }
 

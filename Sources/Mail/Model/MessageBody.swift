@@ -72,6 +72,7 @@ public struct OpenMessage: Identifiable, Equatable, Sendable {
     public var conversation: [MessageSummary] = []
     public var threadTexts: [String: String] = [:]
     public var quotesOpen: Set<String> = []
+    public var signaturesOpen: Set<String> = []
 
     public func remoteImagesBlocked(loadRemote: Bool) -> Bool {
         guard case .html = content, htmlParts?.remote == true else { return false }
@@ -109,7 +110,6 @@ public struct RowPresentation: Identifiable, Equatable, Sendable {
     public let draft: Bool
     public let unread: Bool
     public let starred: Bool
-    public let answered: Bool
     public let selected: Bool
     public let picked: Bool
     public let thread: Int?

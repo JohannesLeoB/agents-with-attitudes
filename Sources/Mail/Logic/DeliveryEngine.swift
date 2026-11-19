@@ -3,65 +3,11 @@ import Hub
 
 @MainActor
 enum DeliveryEngine {
-    nonisolated private static let sizeReplies: Set<Int> = [552, 413]
-    nonisolated private static let sizeCodes: Set<String> = ["5.3.4", "5.2.3"]
-    nonisolated private static let quotaCode = "OVERQUOTA"
-    nonisolated private static let quotaWord = "quota"
-
-    enum Failure {
-        case transient(Hint)
-        case rejected(Hint)
-
-        var hint: Hint {
-            switch self {
-            case .transient(let hint), .rejected(let hint): hint
-            }
-        }
-
-        var isTransient: Bool {
-            if case .transient = self { return true }
-            return false
-        }
-    }
-
     enum Delivery {
         case sent
         case transient(Hint)
         case rejected(Hint)
         case unverified(Hint)
-    }
-
-    static func classify(_ error: Error, connector: Connector.ID, access: any AccessPort) -> Failure {
-        let classification = access.classify(error, connector: connector)
-        switch classification.kind {
-        case .transient:
-            return .transient(Hint(text: MessageTextKey.offline.rawValue, classification: classification))
-        case .signIn:
-            return .rejected(Hint(text: Hint.signInExpiredText, classification: classification, fixIn: .connector(connector)))
-        case .rejected:
-            if mailboxFull(classification.original) {
-                return .rejected(Hint(text: MessageTextKey.mailboxFull.rawValue, classification: classification))
-            }
-            if tooLarge(classification.original) {
-                return .rejected(Hint(text: MessageTextKey.tooLarge.rawValue, classification: classification))
-            }
-            let text = classification.original.provider == "unknown" ? MessageTextKey.failed.rawValue : MessageTextKey.rejected.rawValue
-            return .rejected(Hint(text: text, classification: classification))
-        }
-    }
-
-    nonisolated static func tooLarge(_ original: Original) -> Bool {
-        original.status.map(sizeReplies.contains) == true || original.code.map(sizeCodes.contains) == true
-    }
-
-    nonisolated static func mailboxFull(_ original: Original) -> Bool {
-        if original.code == quotaCode { return true }
-        return original.provider == "imap" && original.text?.localizedCaseInsensitiveContains(quotaWord) == true
-    }
-
-    static func hubFailure(_ error: Error, connector: Connector.ID, access: any AccessPort) -> HubFailure {
-        if let failure = error as? HubFailure { return failure }
-        return .provider(classify(error, connector: connector, access: access).hint)
     }
 
     static func deliver(_ item: inout OutboxItem, verify: Bool, byUser: Bool, access: any AccessPort, folder: (FolderRole) -> String?,
@@ -77,7 +23,7 @@ enum DeliveryEngine {
             do {
                 if try await transport.wasSent(messageID: item.messageID, in: folder(.sent)) { return .sent }
             } catch {
-                let failure = classify(error, connector: item.connector, access: access)
+                let failure = MailFailureEngine.failure(error, connector: item.connector, access: access)
                 if failure.isTransient { return .transient(failure.hint) }
                 if !byUser { return .unverified(failure.hint) }
             }
@@ -99,12 +45,12 @@ enum DeliveryEngine {
                 do {
                     try await copier.fileSent(outgoing, into: folder(.sent))
                 } catch {
-                    unfiled(classify(error, connector: item.connector, access: access).hint)
+                    unfiled(MailFailureEngine.failure(error, connector: item.connector, access: access).hint)
                 }
             }
             return .sent
         } catch {
-            switch classify(error, connector: item.connector, access: access) {
+            switch MailFailureEngine.failure(error, connector: item.connector, access: access) {
             case .transient(let hint): return .transient(hint)
             case .rejected(let hint): return .rejected(hint)
             }
@@ -113,12 +59,87 @@ enum DeliveryEngine {
 }
 
 enum MailFailureEngine {
+    private static let sizeReplies: Set<Int> = [552, 413]
+    private static let sizeCodes: Set<String> = ["5.3.4", "5.2.3"]
+    private static let quotaCode = "OVERQUOTA"
+    private static let quotaWord = "quota"
     private static let successMin = 200
     private static let rejectMax = 599
     private static let transientMin = 400
     private static let transientMax = 499
     private static let authCode = 530
     private static let loginCode = 535
+
+    enum Failure {
+        case transient(Hint)
+        case rejected(Hint)
+
+        var hint: Hint {
+            switch self {
+            case .transient(let hint), .rejected(let hint): hint
+            }
+        }
+
+        var isTransient: Bool {
+            if case .transient = self { return true }
+            return false
+        }
+    }
+
+    @MainActor
+    static func failure(_ error: Error, connector: Connector.ID, access: any AccessPort) -> Failure {
+        let classification = access.classify(error, connector: connector)
+        switch classification.kind {
+        case .transient:
+            return .transient(Hint(text: MessageTextKey.offline.rawValue, classification: classification))
+        case .signIn:
+            return .rejected(Hint(text: Hint.signInExpiredText, classification: classification, fixIn: .connector(connector)))
+        case .rejected:
+            if mailboxFull(classification.original) {
+                return .rejected(Hint(text: MessageTextKey.mailboxFull.rawValue, classification: classification))
+            }
+            if tooLarge(classification.original) {
+                return .rejected(Hint(text: MessageTextKey.tooLarge.rawValue, classification: classification))
+            }
+            let text = classification.original.provider == "unknown" ? MessageTextKey.failed.rawValue : MessageTextKey.rejected.rawValue
+            return .rejected(Hint(text: text, classification: classification))
+        }
+    }
+
+    static func tooLarge(_ original: Original) -> Bool {
+        original.status.map(sizeReplies.contains) == true || original.code.map(sizeCodes.contains) == true
+    }
+
+    static func mailboxFull(_ original: Original) -> Bool {
+        if original.code == quotaCode { return true }
+        return original.provider == "imap" && original.text?.localizedCaseInsensitiveContains(quotaWord) == true
+    }
+
+    @MainActor
+    static func hubFailure(_ error: Error, connector: Connector.ID, access: any AccessPort) -> HubFailure {
+        if let failure = error as? HubFailure { return failure }
+        return .provider(failure(error, connector: connector, access: access).hint)
+    }
+
+    @MainActor
+    static func remote<T>(_ connector: Connector.ID, access: any AccessPort, _ work: () async throws -> T) async throws(HubFailure) -> T {
+        do {
+            return try await work()
+        } catch {
+            throw hubFailure(error, connector: connector, access: access)
+        }
+    }
+
+    @MainActor
+    static func perform<Port: Sendable, T>(_ connector: Connector.ID, access: any AccessPort, _ port: Port.Type,
+                                 _ work: (Port) async throws -> T) async throws(HubFailure) -> T {
+        let found = try access.port(port, for: connector)
+        do {
+            return try await work(found)
+        } catch {
+            throw hubFailure(error, connector: connector, access: access)
+        }
+    }
 
     static func classify(_ error: any Error) -> Classification {
         if let probe = error as? ProbeFailure {

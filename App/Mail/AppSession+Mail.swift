@@ -115,6 +115,12 @@ extension Action {
         case .forward: KeyboardShortcut("f", modifiers: [.command, .shift])
         case .saveDraft: KeyboardShortcut("s", modifiers: .command)
         case .print: KeyboardShortcut("p", modifiers: .command)
+        case .send: KeyboardShortcut("d", modifiers: [.command, .shift])
+        case .attachFile: KeyboardShortcut("a", modifiers: [.command, .shift])
+        case .archive: KeyboardShortcut("a", modifiers: [.command, .control])
+        case .spam: KeyboardShortcut("j", modifiers: [.command, .shift])
+        case .markRead, .markUnread: KeyboardShortcut("u", modifiers: [.command, .shift])
+        case .star, .unstar: KeyboardShortcut("l", modifiers: [.command, .shift])
         default: nil
         }
     }
@@ -265,12 +271,13 @@ enum ProjectFolderList {
 enum MessageExport {
     static func render(_ message: OpenMessage, settings: SettingsState) -> Data? {
         let info = NSPrintInfo.shared
+        let locale = Format.locale(of: .main)
         guard let template = settings.currentTemplateText,
-              let html = MessagePDF.html(template: template, message: message).data(using: .utf8),
+              let html = MessagePDF.html(template: template, message: message, locale: locale).data(using: .utf8),
               let styled = try? NSAttributedString(data: html, options: [.documentType: NSAttributedString.DocumentType.html,
                                                                          .characterEncoding: String.Encoding.utf8.rawValue],
                                                    documentAttributes: nil) else {
-            return MessagePDF.render(message, page: info.paperSize, margin: info.leftMargin)
+            return MessagePDF.render(message, page: info.paperSize, margin: info.leftMargin, locale: locale)
         }
         return MessagePDF.render(styled, page: info.paperSize, margin: info.leftMargin)
     }

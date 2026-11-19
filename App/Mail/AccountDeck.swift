@@ -21,7 +21,7 @@ struct AccountDeck: View {
     var body: some View {
         CardDeck(entries: others.map(entry), busy: session.mailboxSwitching, help: toggleHelp, menu: menu, pick: pick) { named in
             DeckHead(glyph: .compose, label: appearance.text("mail.action.compose"), meta: current.map { $0.shownName(settings.display($0.id), appearance: appearance) },
-                     named: named, shortcut: KeyboardShortcut("n", modifiers: .command)) { inbox.compose() }
+                     named: named) { inbox.compose() }
                 .disabled(current == nil)
         } glyph: { open in
             StackGlyph(open: open, flap: true)

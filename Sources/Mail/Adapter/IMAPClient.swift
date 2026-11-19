@@ -32,8 +32,6 @@ enum IMAPChange: Equatable, Sendable {
 
 actor IMAPClient {
     static let idleReissue: Duration = .seconds(29 * 60)
-    private static let implicitPort = 993
-    private static let explicitPort = 143
 
     private let reader: StreamBuffer
     private var tagCounter = 0
@@ -49,8 +47,7 @@ actor IMAPClient {
     }
 
     static func open(settings: ServerSettings, opener: StreamOpener = StreamRouter.open) async throws -> IMAPClient {
-        let port = settings.port ?? (settings.security == .ssl ? implicitPort : explicitPort)
-        let stream = try await opener(settings.host, port, settings.security)
+        let stream = try await opener(settings.host, settings.port, settings.security)
         let session = IMAPClient(reader: StreamBuffer(stream: stream))
         do {
             try await session.handshake(security: settings.security)
@@ -102,10 +99,6 @@ actor IMAPClient {
 
     func has(_ capability: String) -> Bool {
         capabilities.contains(capability.uppercased())
-    }
-
-    func authenticate(user: String, secret: String) async throws {
-        try await authenticate(user: user, credential: .password(secret))
     }
 
     func authenticate(user: String, credential: MailCredential) async throws {

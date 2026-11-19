@@ -242,10 +242,6 @@ extension RecipientRow where Trailing == EmptyView {
     }
 }
 
-extension Suggestion {
-    var entry: String { name.isEmpty ? address : "\"" + name + "\" <" + address + ">" }
-}
-
 struct SuggestionRow: View {
     @Environment(\.appearance) private var appearance
     let item: Suggestion
@@ -283,7 +279,8 @@ struct RecipientDetail: View {
     @Environment(\.appearance) private var appearance
     let session: AppSession
     let card: OpenMessage
-    @State private var open = false
+
+    private var open: Bool { card.recipientsExpanded }
 
     var body: some View {
         let people = card.recipients
@@ -311,7 +308,7 @@ struct RecipientDetail: View {
                                 .fixedSize()
                         }
                     }
-                } action: { toggle() }
+                } action: { session.inbox.toggleRecipients(card.id) }
                 Spacer(minLength: 0)
             }
             .padding(.leading, CGFloat(Tokens.Size.edge))
@@ -335,11 +332,6 @@ struct RecipientDetail: View {
         .padding(.vertical, CGFloat(Tokens.Spacing.step4))
         .animation(appearance.ease(Tokens.Duration.recipientList), value: open)
         .accessibilityElement(children: .contain)
-    }
-
-    private func toggle() {
-        open.toggle()
-        session.inbox.toggleRecipients(card.id)
     }
 }
 

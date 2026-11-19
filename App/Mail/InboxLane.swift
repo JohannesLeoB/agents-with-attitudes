@@ -53,7 +53,7 @@ struct InboxPane: Pane {
     }
 
     func undo() -> Bool {
-        guard inbox.toast?.undoable == true, inbox.toast?.kind.failed == false else { return false }
+        guard inbox.toast?.undoable == true else { return false }
         Task { await inbox.undoToast() }
         return true
     }
@@ -63,7 +63,7 @@ struct InboxPane: Pane {
     func title(_ lane: LaneKind) -> PaneTitle? {
         switch lane {
         case .leading: .key("mail.lane.title")
-        case .center: .verbatim(FolderTitle.text(inbox.currentFolderName) { String(localized: String.LocalizationValue($0)) })
+        case .center: inbox.currentFolderName.key.map(PaneTitle.key) ?? .verbatim(inbox.currentFolderName.text)
         case .trailing: nil
         }
     }
@@ -198,12 +198,22 @@ struct MailToast: View {
     var body: some View {
         if let toast = inbox.toast {
             ToastView(message: text(toast),
-                      undoLabel: toast.undoable ? appearance.text(toast.kind.actionKey) : nil,
-                      onUndo: toast.undoable ? { Task { await inbox.undoToast() } } : nil, failed: toast.kind.failed,
+                      undoLabel: label(toast),
+                      onUndo: act(toast), failed: toast.kind.failed,
                       lasts: toast.lasts.map { Double($0.components.seconds) },
                       onDismiss: { inbox.dismissToast(toast.serial) })
                 .id(toast.serial)
         }
+    }
+
+    private func label(_ toast: Toast) -> Text? {
+        if toast.retries { return appearance.text(toast.kind.retryKey) }
+        return toast.undoable ? appearance.text("mail.toast.undo") : nil
+    }
+
+    private func act(_ toast: Toast) -> (() -> Void)? {
+        if toast.retries { return { Task { await inbox.retryToast() } } }
+        return toast.undoable ? { Task { await inbox.undoToast() } } : nil
     }
 
     private func text(_ toast: Toast) -> Text {

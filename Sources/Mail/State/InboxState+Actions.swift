@@ -31,8 +31,7 @@ extension InboxState {
     public func perform(_ action: Action, name: String, address: String) -> Bool {
         switch action {
         case .writeMail:
-            let entry = name.isEmpty ? address : "\"" + name + "\" <" + address + ">"
-            _ = compose(to: entry)
+            _ = compose(to: RecipientEngine.entry(name: name, address: address))
         case .saveContact:
             announce(contacts.save(name: name, address: address))
         default:

@@ -8,7 +8,6 @@ public enum MessageEngine {
     private static let lineWidth = 76
     private static let encodedWordWidth = 45
     private static let mediaTypePattern = "^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+$"
-    private static let headerSpecials = CharacterSet(charactersIn: "()<>[]:;@\\,.\"")
     private static let filenameAllowed = CharacterSet(
         charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-_")
 
@@ -139,13 +138,7 @@ public enum MessageEngine {
     static func render(_ mailbox: Pair) -> String {
         guard let name = mailbox.name, !name.isEmpty else { return mailbox.address }
         let cleaned = clean(name)
-        if cleaned.allSatisfy({ $0.isASCII }) {
-            if cleaned.unicodeScalars.contains(where: { headerSpecials.contains($0) }) {
-                let escaped = cleaned.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
-                return "\"\(escaped)\" <\(mailbox.address)>"
-            }
-            return "\(cleaned) <\(mailbox.address)>"
-        }
+        if cleaned.allSatisfy({ $0.isASCII }) { return RecipientEngine.entry(name: cleaned, address: mailbox.address) }
         return "\(encodeHeader(cleaned)) <\(mailbox.address)>"
     }
 
@@ -237,49 +230,40 @@ public enum MessageEngine {
 }
 
 public enum MessagePDF {
-    public static func render(_ message: OpenMessage, page: CGSize, margin: CGFloat) -> Data? {
-        let body: String
-        switch message.content {
-        case .text(let text): body = text
-        case .html(let html, _): body = HTMLEngine.plain(html)
-        default: body = message.summary.snippet
-        }
-        let date = message.summary.receivedAt.map { $0.formatted(date: .long, time: .shortened) }
+    public static func render(_ message: OpenMessage, page: CGSize, margin: CGFloat, locale: Locale) -> Data? {
+        let date = message.summary.receivedAt.map { dated($0, locale: locale) }
         let head = [message.summary.subject, message.summary.from, date].compactMap { $0 }.filter { !$0.isEmpty }
-        return render(text: (head + ["", body]).joined(separator: "\n"), page: page, margin: margin)
+        return render(text: (head + ["", body(message)]).joined(separator: "\n"), page: page, margin: margin)
+    }
+
+    private static func body(_ message: OpenMessage) -> String {
+        message.plainText ?? message.summary.snippet
+    }
+
+    private static func dated(_ date: Date, locale: Locale) -> String {
+        date.formatted(Date.FormatStyle(date: .long, time: .shortened, locale: locale))
     }
 
     public static func render(text: String, page: CGSize, margin: CGFloat) -> Data? {
         PagedPDF.render(text: text, size: Tokens.TextSize.body, page: page, margin: margin)
     }
 
-    public static func html(template: String, message: OpenMessage) -> String {
-        let body: String
-        switch message.content {
-        case .text(let text): body = text
-        case .html(let html, _): body = HTMLEngine.plain(html)
-        default: body = message.summary.snippet
-        }
+    public static func html(template: String, message: OpenMessage, locale: Locale) -> String {
         let summary = message.summary
         let names = (message.attachments.isEmpty ? summary.attachments : message.attachments).map(\.filename)
         let values = [
             "subject": summary.subject, "from": summary.fromRaw.isEmpty ? summary.from : summary.fromRaw, "to": summary.toRaw,
-            "cc": summary.ccRaw, "date": summary.receivedAt.map { $0.formatted(date: .long, time: .shortened) } ?? "",
-            "body": body, "attachments": names.joined(separator: "\n")
+            "cc": summary.ccRaw, "date": summary.receivedAt.map { dated($0, locale: locale) } ?? "",
+            "body": body(message), "attachments": names.joined(separator: "\n")
         ]
         var filled = template
         for (name, value) in values {
-            let escaped = escape(value).replacingOccurrences(of: "\n", with: "<br>")
+            let escaped = HTMLEngine.escaped(value).replacingOccurrences(of: "\n", with: "<br>")
             for marker in ["{{{\(name)}}}", "{{\(name)}}", "{{ \(name) }}"] {
                 filled = filled.replacingOccurrences(of: marker, with: escaped)
             }
         }
         return filled
-    }
-
-    private static func escape(_ text: String) -> String {
-        text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
     }
 
     public static func render(_ string: NSAttributedString, page: CGSize, margin: CGFloat) -> Data? {

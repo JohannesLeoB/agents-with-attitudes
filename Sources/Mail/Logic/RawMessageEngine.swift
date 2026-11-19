@@ -77,10 +77,8 @@ enum RawMessageEngine {
 
     static func display(_ list: String) -> String {
         guard let first = AddressListParser.split(list).first else { return "" }
-        let address = AddressEngine.email(first)
-        guard let open = first.lastIndex(of: "<") else { return address }
-        let name = first[first.startIndex..<open].trimmingCharacters(in: CharacterSet(charactersIn: " \""))
-        return name.isEmpty ? address : name
+        let name = PersonName.display(first).name
+        return name.isEmpty ? AddressEngine.email(first) : name
     }
 
     static func parameters(_ value: String) -> (value: String, parameters: [String: String]) {
@@ -468,14 +466,9 @@ public enum UnsubscribeEngine {
     }
 
     public static func draft(_ url: URL) -> Draft? {
-        guard url.scheme?.lowercased() == "mailto",
-              let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
-        let address = components.path.removingPercentEncoding ?? components.path
-        guard AddressListParser.split(address).count == 1 else { return nil }
-        let items = components.queryItems ?? []
-        func value(_ name: String) -> String? { items.first { $0.name.lowercased() == name }?.value }
-        let subject = value("subject").flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 } ?? fallbackSubject
-        return Draft(to: address, subject: subject, body: value("body") ?? "")
+        guard let target = HTMLEngine.mailto(url.absoluteString), AddressListParser.split(target.to).count == 1 else { return nil }
+        let subject = target.subject.trimmingCharacters(in: .whitespaces).isEmpty ? fallbackSubject : target.subject
+        return Draft(to: target.to, subject: subject, body: target.body)
     }
 
     static func request(_ url: URL) -> URLRequest {

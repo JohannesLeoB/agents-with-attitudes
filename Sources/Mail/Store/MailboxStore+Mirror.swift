@@ -238,7 +238,7 @@ extension MailboxStore {
 
     func unpreviewedIDs(_ connector: Connector.ID, _ folder: String) -> Set<String> {
         let ids = (try? database.read { db in
-            try String.fetchAll(db, sql: "SELECT id FROM mail_message WHERE inlet = ? AND folder = ? AND snippet = ''", arguments: [connector, folder])
+            try String.fetchAll(db, sql: "SELECT id FROM mail_message WHERE inlet = ? AND folder = ? AND snippet = '' AND previewed = 0", arguments: [connector, folder])
         }) ?? []
         return Set(ids)
     }
@@ -417,15 +417,16 @@ extension MailboxStore {
                           skipped: skipped, total: continuation == nil ? total : nil)
     }
 
+    nonisolated static let matchClause = "(subject LIKE ?2 OR sender LIKE ?2 OR fromRaw LIKE ?2 OR toRaw LIKE ?2 OR ccRaw LIKE ?2 OR snippet LIKE ?2)"
+
+    nonisolated static func matchPattern(_ query: String) -> String {
+        "%" + query.replacingOccurrences(of: "%", with: "") + "%"
+    }
+
     public func searchLocal(_ connector: Connector.ID, query: String) -> [MessageSummary] {
-        let pattern = "%" + query.replacingOccurrences(of: "%", with: "") + "%"
-        return (try? database.read { db in
-            try Row.fetchAll(db, sql: """
-                SELECT * FROM mail_message WHERE inlet = ?1
-                AND (subject LIKE ?2 OR sender LIKE ?2 OR fromRaw LIKE ?2 OR toRaw LIKE ?2 OR ccRaw LIKE ?2 OR snippet LIKE ?2)
-                GROUP BY id ORDER BY receivedAt DESC
-                """,
-                arguments: [connector, pattern]).map(Self.summary)
+        (try? database.read { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM mail_message WHERE inlet = ?1 AND " + Self.matchClause + " GROUP BY id ORDER BY receivedAt DESC",
+                             arguments: [connector, Self.matchPattern(query)]).map(Self.summary)
         }) ?? []
     }
 
@@ -436,16 +437,11 @@ extension MailboxStore {
 
     nonisolated private static func queryOpen(_ database: SQLiteStore, connector: Connector.ID, query: String,
                                               excluding folders: Set<String>) -> [MessageSummary] {
-        let pattern = "%" + query.replacingOccurrences(of: "%", with: "") + "%"
         let marks = Array(repeating: "?", count: folders.count).joined(separator: ",")
         return (try? database.read { db in
-            try Row.fetchAll(db, sql: """
-                SELECT * FROM mail_message WHERE inlet = ?
-                AND (subject LIKE ? OR sender LIKE ? OR fromRaw LIKE ? OR toRaw LIKE ? OR ccRaw LIKE ? OR snippet LIKE ?)
-                AND folder NOT IN (\(marks))
-                GROUP BY id ORDER BY receivedAt DESC
-                """,
-                arguments: StatementArguments([connector, pattern, pattern, pattern, pattern, pattern, pattern] + folders.sorted()))
+            try Row.fetchAll(db, sql: "SELECT * FROM mail_message WHERE inlet = ?1 AND " + matchClause
+                                 + " AND folder NOT IN (\(marks)) GROUP BY id ORDER BY receivedAt DESC",
+                             arguments: StatementArguments([connector, matchPattern(query)] + folders.sorted()))
                 .map(summary)
         }) ?? []
     }

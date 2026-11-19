@@ -294,8 +294,6 @@ extension POPSMTPClient: MirrorPort {
 }
 
 actor POPSession {
-    private static let implicitPort = 995
-    private static let explicitPort = 110
     private static let lineLimit = 2_000_000
 
     private let reader: StreamBuffer
@@ -307,8 +305,7 @@ actor POPSession {
 
     static func open(settings: ServerSettings, opener: StreamOpener = StreamRouter.open) async throws -> POPSession {
         guard settings.security != .none else { throw MailFailure.tlsUnavailable }
-        let port = settings.port ?? (settings.security == .ssl ? implicitPort : explicitPort)
-        let stream = try await opener(settings.host, port, settings.security)
+        let stream = try await opener(settings.host, settings.port, settings.security)
         let session = POPSession(reader: StreamBuffer(stream: stream))
         do {
             _ = try await session.status()
@@ -349,11 +346,6 @@ actor POPSession {
             guard words.count >= 2, let number = Int(words[0]) else { return nil }
             return (number, String(words[1]))
         }
-    }
-
-    func top(_ number: Int, lines: Int) async throws -> Data {
-        _ = try await command("TOP \(number) \(lines)")
-        return Self.joined(try await multiline())
     }
 
     func retrieve(_ number: Int) async throws -> Data {

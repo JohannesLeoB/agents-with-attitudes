@@ -264,7 +264,6 @@ extension MessageCard {
                 let lines = MenuEngine.draftMore(receipt: inbox.asksReceipt(id))
                 return MenuLine.entries(spilled.isEmpty ? lines : spilled + [.separator] + lines, appearance: appearance) { action in
                     switch action {
-                    case .print: MessageExport.printDraft(inbox, id, settings: session.settings)
                     case .laterSend: anchor.showMenu(planEntries(id))
                     case .receipt: inbox.toggleReceipt(id)
                     default: run(action, at: anchor)

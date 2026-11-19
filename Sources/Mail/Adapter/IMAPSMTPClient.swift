@@ -64,7 +64,7 @@ struct IMAPSMTPClient: MailTransportPort, PurgePort, SourcePort, SentCopyPort, S
             let previews = await Self.previews(fetched, session: session)
             let messages = fetched.reversed().compactMap { entry -> MessageSummary? in
                 guard let uid = entry.uid else { return nil }
-                return Self.summary(entry, uid: uid, folder: folderID, uidValidity: selection.uidValidity, snippet: previews[uid] ?? "")
+                return Self.summary(entry, uid: uid, folder: folderID, uidValidity: selection.uidValidity, preview: previews[uid])
             }
             return MessagePage(messages: messages, nextPageToken: more ? pageUIDs.first.map(String.init) : nil, total: found.count)
         }
@@ -404,7 +404,7 @@ struct IMAPSMTPClient: MailTransportPort, PurgePort, SourcePort, SentCopyPort, S
         AttachmentInfo(id: part.section, filename: part.filename ?? part.section, mimeType: part.mimeType, sizeBytes: part.size)
     }
 
-    static func summary(_ entry: IMAPFetched, uid: Int, folder: String, uidValidity: Int, snippet: String = "") -> MessageSummary {
+    static func summary(_ entry: IMAPFetched, uid: Int, folder: String, uidValidity: Int, preview: String? = nil) -> MessageSummary {
         let envelope = entry.envelope
         let flags = Set(entry.flags.compactMap { Flag(imapName: $0) })
         let id = IMAPMessageReference(folder: folder, uidValidity: uidValidity, uid: uid).encoded
@@ -421,7 +421,7 @@ struct IMAPSMTPClient: MailTransportPort, PurgePort, SourcePort, SentCopyPort, S
             ccRaw: (envelope?.cc ?? []).map(\.raw).joined(separator: ", "),
             bccRaw: (envelope?.bcc ?? []).map(\.raw).joined(separator: ", "),
             replyToRaw: (envelope?.replyTo ?? []).map(\.raw).joined(separator: ", "),
-            snippet: snippet,
+            snippet: preview ?? "", previewed: preview != nil,
             receivedAt: entry.internalDate ?? envelope?.date.flatMap(DateEngine.parseMessageDate),
             flags: flags, folderIDs: [folder], attachmentCount: attachments.count,
             attachments: attachments, messageIDHeader: envelope?.messageID ?? "")
@@ -495,7 +495,7 @@ extension IMAPSMTPClient: MirrorPort {
             let previews = await Self.previews(fetched, session: session)
             return fetched.reversed().compactMap { entry -> MessageSummary? in
                 guard let uid = entry.uid else { return nil }
-                return Self.summary(entry, uid: uid, folder: folderID, uidValidity: selection.uidValidity, snippet: previews[uid] ?? "")
+                return Self.summary(entry, uid: uid, folder: folderID, uidValidity: selection.uidValidity, preview: previews[uid])
             }
         }
     }
@@ -543,7 +543,6 @@ extension IMAPSMTPClient {
     static let previewHTMLBytes = 16_384
     static let previewWideHTMLBytes = 131_072
     static let previewCharacters = 600
-    static let previewEmpty = " "
 
     static func previews(_ entries: [IMAPFetched], session: IMAPClient) async -> [Int: String] {
         var pending: [Int: [PreviewSource]] = [:]
@@ -558,7 +557,7 @@ extension IMAPSMTPClient {
                 if let next = list.first {
                     groups[next, default: []].append(uid)
                 } else {
-                    result[uid] = previewEmpty
+                    result[uid] = ""
                     pending[uid] = nil
                 }
             }
@@ -589,8 +588,7 @@ extension IMAPSMTPClient {
 
     static func snippet(_ decoded: String, html: Bool) -> String {
         let text = html ? HTMLEngine.plain(decoded) : decoded
-        let cut = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(previewCharacters))
-        return cut.isEmpty ? previewEmpty : cut
+        return String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(previewCharacters))
     }
 
     private static func sources(_ structure: IMAPBodyPart) -> [PreviewSource] {

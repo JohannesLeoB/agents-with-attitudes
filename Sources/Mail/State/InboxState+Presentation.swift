@@ -119,10 +119,6 @@ extension InboxState {
         }
     }
 
-    public var rowPresentations: [RowPresentation] {
-        presentations(of: rows)
-    }
-
     public func rowWindow(limit: Int) -> RowWindow {
         let list = listed(limit: limit)
         return RowWindow(items: presentations(of: list.entries), total: list.total)
@@ -156,7 +152,6 @@ extension InboxState {
                 draft: draftsFolder,
                 unread: !item.flags.contains(.seen),
                 starred: item.flags.contains(.flagged),
-                answered: item.flags.contains(.answered),
                 selected: row.selected && stack.contains(.message(item.id)),
                 picked: picked.contains(item.id),
                 thread: row.threadCount > 1 && !draftsFolder ? row.threadCount : nil,
@@ -234,11 +229,13 @@ extension InboxState {
 }
 
 extension InboxState {
-    func post(_ kind: ToastKind, undo: (@MainActor () async -> Void)? = nil, lasts: Duration? = nil) {
+    func post(_ kind: ToastKind, undo: (@MainActor () async -> Void)? = nil, retry: (@MainActor () async -> Void)? = nil,
+              lasts: Duration? = nil) {
         if kind == .outboxSent, case .sentCopyFailed = toast?.kind { return }
         toastSerial += 1
-        toast = Toast(serial: toastSerial, kind: kind, undoable: undo != nil, lasts: lasts)
+        toast = Toast(serial: toastSerial, kind: kind, undoable: undo != nil, retries: retry != nil, lasts: lasts)
         undoAction = undo
+        retryAction = retry
     }
 
     public func announce(_ kind: ToastKind) {
@@ -247,15 +244,25 @@ extension InboxState {
 
     public func dismissToast(_ serial: Int) {
         guard toast?.serial == serial else { return }
-        toast = nil
-        undoAction = nil
+        clearToast()
     }
 
     public func undoToast() async {
         let action = undoAction
+        clearToast()
+        await action?()
+    }
+
+    public func retryToast() async {
+        let action = retryAction
+        clearToast()
+        await action?()
+    }
+
+    private func clearToast() {
         toast = nil
         undoAction = nil
-        await action?()
+        retryAction = nil
     }
 }
 
@@ -267,8 +274,7 @@ extension InboxState {
                 StripMark(id: "folder." + row.folder.id, face: .icon(row.glyph),
                           help: row.attention ? FolderName(key: "mail.strip.outboxNotSent", text: "") : folderName(row.folder.id),
                           selected: row.selected, dot: row.attention, run: .folder(row.folder.id))
-            } + [StripMark(id: "compose", face: .icon(.compose), help: FolderName(key: "mail.action.compose", text: ""),
-                           selected: false, dot: false, accent: true, run: .compose)]
+            } + [composeMark(accent: true)]
         case .center:
             let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
             return rowWindow(limit: room).items.map { row in
@@ -278,7 +284,7 @@ extension InboxState {
             }
         case .trailing:
             let order = visibleStack
-            if order.isEmpty { return [composeMark] }
+            if order.isEmpty { return [composeMark()] }
             var marks: [StripMark] = []
             if case .message(let id) = frontRef {
                 marks.append(StripMark(id: "reply", face: .icon(.reply), help: FolderName(key: Action.reply.key, text: ""),
@@ -303,9 +309,9 @@ extension InboxState {
         }
     }
 
-    var composeMark: StripMark {
+    func composeMark(accent: Bool = false) -> StripMark {
         StripMark(id: "compose", face: .icon(.compose), help: FolderName(key: "mail.action.compose", text: ""),
-                  selected: false, dot: false, run: .compose)
+                  selected: false, dot: false, accent: accent, run: .compose)
     }
 
     public func run(_ mark: StripMark.Run) async {

@@ -259,7 +259,6 @@ public enum ProviderPresets {
     ]
     public static let addressField = ConnectionField.address
     public static let protocolField = ConnectionField.incomingProtocol
-    public static let passwordField = ConnectionField.password
     public static let foundFields: [String] = [ConnectionField.name, ConnectionField.address, ConnectionField.incomingProtocol,
                                                ConnectionField.password]
 
@@ -401,10 +400,10 @@ struct ConnectionEngine: Equatable, Sendable {
             ConnectionField.username: username,
             ConnectionField.password: password,
             ConnectionField.incomingHost: incoming.host,
-            ConnectionField.incomingPort: String(incoming.port ?? 0),
+            ConnectionField.incomingPort: String(incoming.port),
             ConnectionField.incomingSecurity: incoming.security.rawValue,
             ConnectionField.outgoingHost: outgoing.host,
-            ConnectionField.outgoingPort: String(outgoing.port ?? 0),
+            ConnectionField.outgoingPort: String(outgoing.port),
             ConnectionField.outgoingSecurity: outgoing.security.rawValue
         ]
         if !name.isEmpty { result[ConnectionField.name] = name }

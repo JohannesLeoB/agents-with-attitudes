@@ -152,6 +152,11 @@ public enum MenuLine: Equatable, Sendable {
     case item(Action, checked: Bool = false)
     case separator
     case head(String)
+
+    public var action: Action? {
+        if case .item(let action, _) = self { return action }
+        return nil
+    }
 }
 
 public enum ToastKind: Equatable, Sendable {
@@ -245,11 +250,8 @@ public enum ToastKind: Equatable, Sendable {
         }
     }
 
-    public var actionKey: String {
-        switch self {
-        case .notSentInDrafts: "mail.draft.failed.act"
-        default: failed ? "mail.list.failed.act" : "mail.toast.undo"
-        }
+    public var retryKey: String {
+        self == .notSentInDrafts ? "mail.draft.failed.act" : "mail.list.failed.act"
     }
 
     private static func plural(_ count: Int) -> String {
@@ -281,6 +283,7 @@ public struct Toast: Equatable, Sendable {
     public let serial: Int
     public let kind: ToastKind
     public let undoable: Bool
+    public let retries: Bool
     public var lasts: Duration?
 }
 

@@ -33,7 +33,7 @@ extension InboxState {
         do {
             try await mailbox.purge(connector, messageID: id)
         } catch {
-            post(.deleteFailed, undo: { [weak self] in
+            post(.deleteFailed, retry: { [weak self] in
                 guard self?.selectedConnector == connector else { return }
                 await self?.purge(id)
             })
@@ -69,7 +69,7 @@ extension InboxState {
         } catch {
             putBack(lifted.entries, in: connector, folder: selectedFolder)
             await opening?.value
-            post(Self.relocateFailure(move), undo: { [weak self] in
+            post(Self.relocateFailure(move), retry: { [weak self] in
                 guard self?.selectedConnector == connector else { return }
                 await self?.relocate(id, move, undoable: undoable, toast: toast)
             })
@@ -159,7 +159,7 @@ extension InboxState {
         } catch {
             putBack(lifted.entries, in: connector, folder: selectedFolder)
             await opening?.value
-            post(.moveFailed, undo: { [weak self] in
+            post(.moveFailed, retry: { [weak self] in
                 guard self?.selectedConnector == connector else { return }
                 await self?.move(id, to: folder)
             })
@@ -177,10 +177,10 @@ extension InboxState {
     private static let fixedRoles: Set<FolderRole> = [.drafts, .sent, .starred, .all]
 
     static func serverFolder(_ selected: String?, of summary: MessageSummary, in folders: [Folder] = [], inboxFirst: Bool = false) -> String? {
-        let real = folders.filter { !$0.id.hasPrefix("local:") && $0.role != .all && $0.role != .starred }.map(\.id)
+        let real = folders.filter { !$0.isLocal && $0.role != .all && $0.role != .starred }.map(\.id)
         guard !real.isEmpty else {
-            guard let selected, selected.hasPrefix("local:") else { return selected }
-            return summary.folderIDs.first { !$0.hasPrefix("local:") }
+            guard let selected, Folder.isLocal(selected) else { return selected }
+            return summary.folderIDs.first { !Folder.isLocal($0) }
         }
         let inbox = folders.first { $0.role == .inbox }.map(\.id).flatMap { summary.folderIDs.contains($0) ? $0 : nil }
         if inboxFirst, let inbox { return inbox }
@@ -224,7 +224,7 @@ extension InboxState {
             let messages = try await mailbox.thread(connector, messageID: id, threadID: threadID)
             update(id, in: connector) { $0.conversation = messages }
         } catch {
-            post(.threadFailed, undo: { [weak self] in await self?.loadThread(id) })
+            post(.threadFailed, retry: { [weak self] in await self?.loadThread(id) })
         }
     }
 }
@@ -258,7 +258,7 @@ extension InboxState {
 
     public func attachProjectFile(_ draft: UUID, connector: Connector.ID, file: FileEntry) async {
         guard let data = try? await mailbox.readFile(connector, fileID: file.id) else {
-            post(.attachmentFailed, undo: { [weak self] in await self?.attachProjectFile(draft, connector: connector, file: file) })
+            post(.attachmentFailed, retry: { [weak self] in await self?.attachProjectFile(draft, connector: connector, file: file) })
             return
         }
         attach(draft, filename: file.name, mimeType: file.mimeType, data: data)
@@ -285,7 +285,7 @@ extension InboxState {
 
     public func draftDocument(_ id: UUID, render: (OpenMessage) -> Data?) -> MessageDocument? {
         guard let card = draft(id) else { return nil }
-        let sender = card.draft.from.map { $0.name.isEmpty ? $0.address : $0.name + " <" + $0.address + ">" } ?? ""
+        let sender = card.draft.from.map { RecipientEngine.entry(name: $0.name, address: $0.address) } ?? ""
         let files = card.draft.attachments.map { AttachmentInfo(id: $0.id, filename: $0.filename, mimeType: $0.mimeType, sizeBytes: $0.data.count) }
         let summary = MessageSummary(id: id.uuidString, subject: card.draft.subject, from: sender, fromRaw: sender, toRaw: card.draft.to ?? "",
                                      ccRaw: card.draft.cc ?? "", receivedAt: clock(), attachments: files)
@@ -307,7 +307,7 @@ extension InboxState {
             _ = try await mailbox.putFile(project.connector, folder: project.folder.id, name: document.name,
                                           mimeType: "application/pdf", data: document.data)
         } catch {
-            post(.projectSaveFailed, undo: { [weak self] in await self?.mailToProjectFolder(id, project: project, render: render) })
+            post(.projectSaveFailed, retry: { [weak self] in await self?.mailToProjectFolder(id, project: project, render: render) })
             return
         }
         post(.projectSaved(project.folder.name))
@@ -319,7 +319,7 @@ extension InboxState {
         do {
             _ = try await mailbox.putFile(project.connector, folder: project.folder.id, name: name, mimeType: mimeType, data: data)
         } catch {
-            post(.projectSaveFailed, undo: { [weak self] in
+            post(.projectSaveFailed, retry: { [weak self] in
                 await self?.attachmentToProjectFolder(id, attachmentID: attachmentID, name: name, project: project)
             })
             return

@@ -1,9 +1,6 @@
 import Foundation
 
 actor SMTPSession {
-    private static let implicitPort = 465
-    private static let explicitPort = 587
-    private static let plainPort = 25
     private static let replyLimit = 200
     private static let identity = "localhost"
 
@@ -15,8 +12,7 @@ actor SMTPSession {
     }
 
     static func open(settings: ServerSettings, opener: StreamOpener = StreamRouter.open) async throws -> SMTPSession {
-        let fallback = settings.security == .ssl ? implicitPort : (settings.security == .starttls ? explicitPort : plainPort)
-        let stream = try await opener(settings.host, settings.port ?? fallback, settings.security)
+        let stream = try await opener(settings.host, settings.port, settings.security)
         let session = SMTPSession(reader: StreamBuffer(stream: stream))
         do {
             try await session.handshake(security: settings.security)
@@ -80,10 +76,6 @@ actor SMTPSession {
             }
         }
         return mechanisms
-    }
-
-    func authenticate(user: String, secret: String) async throws {
-        try await authenticate(user: user, credential: .password(secret))
     }
 
     func authenticate(user: String, credential: MailCredential) async throws {

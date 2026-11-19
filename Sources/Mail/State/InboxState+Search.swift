@@ -83,7 +83,7 @@ extension InboxState {
         }
         guard scope == .all, let connector = selectedConnector else { return }
         let needle = typed
-        let hidden = Set(folders.filter { $0.role == .spam || $0.role == .trash }.map(\.id))
+        let hidden = Self.hiddenFolders(in: folders)
         let hits = await mailbox.searchOpen(connector, query: needle, excluding: hidden)
         guard mine == typeGeneration, connector == selectedConnector else { return }
         crossHits = hits.filter { !$0.folderIDs.contains(where: hidden.contains) }
@@ -156,9 +156,13 @@ extension InboxState {
         case .here:
             return list.filter { $0.folderIDs.isEmpty || $0.folderIDs.contains(folder) }
         case .all:
-            let hidden = Set(folders.filter { $0.role == .spam || $0.role == .trash }.map(\.id))
+            let hidden = Self.hiddenFolders(in: folders)
             return list.filter { !$0.folderIDs.contains(where: hidden.contains) }
         }
+    }
+
+    static func hiddenFolders(in list: [Folder]) -> Set<String> {
+        Set(list.filter { $0.role == .spam || $0.role == .trash }.map(\.id))
     }
 
     public func find(_ text: String, limit: Int) async -> [FoundMessage] {
@@ -166,7 +170,7 @@ extension InboxState {
         guard !needle.isEmpty else { return [] }
         var found: [FoundMessage] = []
         for connector in accounts.map(\.id) {
-            let hidden = Set(mailbox.folders(connector).filter { $0.role == .spam || $0.role == .trash }.map(\.id))
+            let hidden = Self.hiddenFolders(in: mailbox.folders(connector))
             let hits = await mailbox.searchOpen(connector, query: needle, excluding: hidden)
                 .filter { !$0.folderIDs.contains(where: hidden.contains) }
             found += hits.prefix(limit).map { FoundMessage(connector: connector, summary: $0) }
