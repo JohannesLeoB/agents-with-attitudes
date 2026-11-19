@@ -10,61 +10,37 @@ struct MailAccountCard: View {
     let context: SettingsContext
     let connector: Connector
     let reading: ConnectorReading
+    var disconnecting = false
 
     private var flow: AccountFlow { context.flow }
 
     private var id: String { SettingsEntry.mailAccount(connector.id).id }
 
     var body: some View {
-        let state = LinkState(connector.state)
+        let uses = context.uses(reading, connector: connector, appearance: appearance)
         VStack(spacing: 0) {
-            progress
-            FieldRow(label: appearance.text("settings.row.state"), sub: connector.account.isEmpty ? nil : appearance.text(connector.title)) {
-                ConnectionStatus(state: state.connection, label: appearance.text(state.key))
+            if flow.actedOn == id, flow.form == nil {
+                ConnectorProgress(flow: flow, checked: flow.checked == connector.id)
             }
-            notice
-            FieldRow(label: appearance.text("settings.row.access"), line: !areas.isEmpty) {
+            LinkStateRows(face: context.face(mailAccount: connector, appearance: appearance), busy: flow.busy)
+            if disconnecting {
+                DisconnectNotice(name: connector.account.isEmpty ? appearance.string(connector.title) : connector.account,
+                                 extra: Self.waiting([connector.id], context: context, appearance: appearance), uses: uses)
+            }
+            FieldRow(label: appearance.text("settings.row.access")) {
                 SettingsValue(text: Text(verbatim: appearance.format(reading.info.companyOwned ? "settings.access.company" : "settings.access.personal",
                                                                      appearance.string(reading.info.access.key))))
             }
             if let socket = flow.form, flow.actedOn == id, reading.info.providers.contains(socket.provider) {
                 AddEditor(flow: flow, sockets: reading.sockets, socket: socket, added: { context.state.notify("settings.toast.accountAdded") })
             }
-            SyncBlock(context: context, info: reading.info, areas: areas, state: state, hint: hint)
+            SupplyBlock(rows: context.supplyRows(reading, connector: connector, appearance: appearance))
+            UsedByBlock(uses: uses)
         }
     }
 
-    private var areas: [AreaReading] { reading.areas.filter { $0.connector == connector.id } }
-
-    private var hint: Hint? {
-        if case .failed(let hint) = connector.state { return hint }
-        return nil
-    }
-
-    @ViewBuilder
-    private var progress: some View {
-        if flow.actedOn == id, flow.form == nil {
-            MailAccountProgress(flow: flow, checked: flow.checked == connector.id)
-        }
-    }
-
-    @ViewBuilder
-    private var notice: some View {
-        switch connector.state {
-        case .failed(let hint):
-            BlockNotice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title", hint.line(appearance))))
-                .help(hint.detail ?? "")
-        case .keychainUnreadable:
-            BlockNotice(kind: .failure, title: appearance.text("settings.unreadable.title"), text: appearance.text("settings.unreadable.body"))
-        default:
-            EmptyView()
-        }
-    }
-
-    static func question(_ connector: Connector, context: SettingsContext, appearance: Appearance) -> String {
-        let name = connector.account.isEmpty ? appearance.string(connector.title) : connector.account
-        return [appearance.format("settings.disconnect.ask", name), waiting([connector.id], context: context, appearance: appearance)]
-            .compactMap { $0 }.joined(separator: " ")
+    static func question(_ connector: Connector, appearance: Appearance) -> String {
+        appearance.format(ConnectorWords.disconnectAsk, connector.account.isEmpty ? appearance.string(connector.title) : connector.account)
     }
 
     static func waiting(_ connectors: [Connector.ID], context: SettingsContext, appearance: Appearance) -> String? {
@@ -94,7 +70,7 @@ struct MailAccountSetupCard: View {
                 if let socket = flow.form, flow.actedOn == id, reading.info.providers.contains(socket.provider) {
                     AddEditor(flow: flow, sockets: reading.sockets, socket: socket, added: added, cancelled: cancelled)
                 } else {
-                    if flow.actedOn == id { MailAccountProgress(flow: flow, checked: false) }
+                    if flow.actedOn == id { ConnectorProgress(flow: flow, checked: false) }
                     FieldRow(label: Text(verbatim: ""), line: false) {
                         TextButton(label: appearance.text("settings.accounts.add"), kind: .accent, disabled: flow.busy || reading.sockets.isEmpty) {
                             open(reading)
@@ -126,27 +102,6 @@ struct MailAccountSetupCard: View {
             context.state.open(SettingsEntry.mailAccount(first.id).id)
         } else {
             context.state.close()
-        }
-    }
-}
-
-private struct MailAccountProgress: View {
-    @Environment(\.appearance) private var appearance
-    let flow: AccountFlow
-    let checked: Bool
-
-    var body: some View {
-        if flow.busy {
-            BlockNotice(kind: .warning, title: appearance.text("settings.link.connecting")) {
-                if flow.canCancel {
-                    TextButton(label: appearance.text("text.common.cancel"), kind: .plain) { flow.cancel() }
-                }
-            }
-        } else if let failure = flow.failure {
-            BlockNotice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title", failure.line(appearance))))
-                .help(failure.detail ?? "")
-        } else if checked {
-            BlockNotice(kind: .success, title: appearance.text("settings.check.ok.title"))
         }
     }
 }

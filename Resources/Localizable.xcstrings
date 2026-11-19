@@ -20486,13 +20486,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login abgelehnt"
+            "value" : "Anmeldung abgelehnt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login rejected"
+            "value" : "Sign-in rejected"
           }
         }
       }
@@ -20872,13 +20872,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login abgelehnt"
+            "value" : "Anmeldung abgelehnt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login rejected"
+            "value" : "Sign-in rejected"
           }
         }
       }
@@ -27649,38 +27649,6 @@
         }
       }
     },
-    "projects.folder.state.connected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eingerichtet"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set up"
-          }
-        }
-      }
-    },
-    "projects.folder.state.none" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht eingerichtet"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not set up"
-          }
-        }
-      }
-    },
     "projects.folder.state.unreachable" : {
       "localizations" : {
         "de" : {
@@ -27725,22 +27693,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No folders yet."
-          }
-        }
-      }
-    },
-    "projects.folder.use" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordner-Stecker: liest Projektordner, legt neue an und legt Dateien nach Rolle ab"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Folder connector: reads project folders, creates new ones and places files by role"
           }
         }
       }
@@ -29995,13 +29947,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisch"
+            "value" : "Live"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatic"
+            "value" : "Live"
           }
         }
       }
@@ -30043,13 +29995,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manuell"
+            "value" : "Auf Abruf"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manual"
+            "value" : "On demand"
           }
         }
       }
@@ -30339,6 +30291,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hold to {1}"
+          }
+        }
+      }
+    },
+    "settings.connector.tools.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Werkzeug"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 tool"
+          }
+        }
+      }
+    },
+    "settings.connector.tools.other" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Werkzeuge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} tools"
+          }
+        }
+      }
+    },
+    "settings.connector.usedBy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genutzt von"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used by"
+          }
+        }
+      }
+    },
+    "settings.connector.usedBy.affected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betroffen: {1}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affected: {1}."
+          }
+        }
+      }
+    },
+    "settings.connector.usedBy.go" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
           }
         }
       }
@@ -31123,38 +31155,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sync"
-          }
-        }
-      }
-    },
-    "settings.datasets.link.last" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "gespiegelt am {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mirrored {1}"
-          }
-        }
-      }
-    },
-    "settings.datasets.link.never" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "noch nicht gespiegelt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "not mirrored yet"
           }
         }
       }
@@ -33292,6 +33292,22 @@
         }
       }
     },
+    "settings.places.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner fehlt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder missing"
+          }
+        }
+      }
+    },
     "settings.places.note" : {
       "localizations" : {
         "de" : {
@@ -34599,22 +34615,6 @@
         }
       }
     },
-    "settings.service.airtable.area.projects" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projects"
-          }
-        }
-      }
-    },
     "settings.service.airtable.extra.cache" : {
       "localizations" : {
         "de" : {
@@ -34679,22 +34679,6 @@
         }
       }
     },
-    "settings.service.airtable.use" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projects"
-          }
-        }
-      }
-    },
     "settings.service.claude.field.key" : {
       "localizations" : {
         "de" : {
@@ -34743,54 +34727,6 @@
         }
       }
     },
-    "settings.service.claude.use" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assistent"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assistant"
-          }
-        }
-      }
-    },
-    "settings.service.clickup.area.phases" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Status"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Statuses"
-          }
-        }
-      }
-    },
-    "settings.service.clickup.area.taskFields" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufgabenfelder"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Task fields"
-          }
-        }
-      }
-    },
     "settings.service.clickup.field.token" : {
       "localizations" : {
         "de" : {
@@ -34819,22 +34755,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ClickUp"
-          }
-        }
-      }
-    },
-    "settings.service.clickup.use" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufgaben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tasks"
           }
         }
       }
@@ -34899,22 +34819,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clockodo"
-          }
-        }
-      }
-    },
-    "settings.service.clockodo.use" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeiten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time entries"
           }
         }
       }
@@ -35027,22 +34931,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "DHL"
-          }
-        }
-      }
-    },
-    "settings.service.dhl.use" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sendungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shipments"
           }
         }
       }
@@ -35175,54 +35063,6 @@
         }
       }
     },
-    "settings.service.google.area.contacts" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kontakte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contacts"
-          }
-        }
-      }
-    },
-    "settings.service.google.area.files" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateien"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Files"
-          }
-        }
-      }
-    },
-    "settings.service.google.area.mail" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail"
-          }
-        }
-      }
-    },
     "settings.service.google.name" : {
       "localizations" : {
         "de" : {
@@ -35235,22 +35075,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Google"
-          }
-        }
-      }
-    },
-    "settings.service.google.use" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail, Dateien, Kalender, Kontakte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail, files, calendar, contacts"
           }
         }
       }
@@ -35335,22 +35159,6 @@
         }
       }
     },
-    "settings.service.mailaccounts.area.mail" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail"
-          }
-        }
-      }
-    },
     "settings.service.mailaccounts.name" : {
       "localizations" : {
         "de" : {
@@ -35363,22 +35171,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mail Accounts"
-          }
-        }
-      }
-    },
-    "settings.service.mailaccounts.use" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail"
           }
         }
       }
@@ -35411,22 +35203,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sevDesk"
-          }
-        }
-      }
-    },
-    "settings.service.sevdesk.use" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belege"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Receipts"
           }
         }
       }
@@ -35603,6 +35379,310 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove Signature"
+          }
+        }
+      }
+    },
+    "settings.socket.asked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird beim Verbinden angefragt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requested when connecting"
+          }
+        }
+      }
+    },
+    "settings.socket.assistant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistent"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
+          }
+        }
+      }
+    },
+    "settings.socket.calendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar"
+          }
+        }
+      }
+    },
+    "settings.socket.catalog" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalog"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catalog"
+          }
+        }
+      }
+    },
+    "settings.socket.contacts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacts"
+          }
+        }
+      }
+    },
+    "settings.socket.customers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customers"
+          }
+        }
+      }
+    },
+    "settings.socket.documents" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belege"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receipts"
+          }
+        }
+      }
+    },
+    "settings.socket.files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
+          }
+        }
+      }
+    },
+    "settings.socket.head" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liefert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supplies"
+          }
+        }
+      }
+    },
+    "settings.socket.lastOn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eines bleibt an. Ganz aus heißt Trennen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One stays on. All off means disconnect."
+          }
+        }
+      }
+    },
+    "settings.socket.mail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
+          }
+        }
+      }
+    },
+    "settings.socket.off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
+    "settings.socket.permission" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus · fragt beim Einschalten nach der Erlaubnis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off · asks for permission when switched on"
+          }
+        }
+      }
+    },
+    "settings.socket.projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects"
+          }
+        }
+      }
+    },
+    "settings.socket.shipping" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sendungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shipments"
+          }
+        }
+      }
+    },
+    "settings.socket.stock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lager"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stock"
+          }
+        }
+      }
+    },
+    "settings.socket.tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks"
+          }
+        }
+      }
+    },
+    "settings.socket.time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time entries"
+          }
+        }
+      }
+    },
+    "settings.socket.toggle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einschalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch on"
           }
         }
       }

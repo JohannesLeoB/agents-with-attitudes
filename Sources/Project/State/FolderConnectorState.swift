@@ -42,6 +42,13 @@ public final class FolderConnectorState {
     }
 
     @discardableResult
+    public func recheck() -> Bool {
+        guard let bookmark = store.bookmark() else { return false }
+        attach(bookmark)
+        return root != nil
+    }
+
+    @discardableResult
     public func forget() -> Bool {
         guard (try? store.forget()) != nil else { return false }
         root = nil

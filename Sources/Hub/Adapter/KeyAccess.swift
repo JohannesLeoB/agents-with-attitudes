@@ -20,7 +20,7 @@ public struct KeyAccess: ConnectorProviderPort {
 
     public var id: ID { connection.info.id }
 
-    public var capabilities: Set<Capability> { [] }
+    public var capabilities: Set<Capability> { Set(connection.info.supplies) }
 
     public var form: [Field] { connection.fields }
 
@@ -36,7 +36,7 @@ public struct KeyAccess: ConnectorProviderPort {
     }
 
     public func sockets(personal: Owner) -> [Socket] {
-        [Socket(id: "socket." + id, provider: id, title: connection.info.nameKey, capabilities: [],
+        [Socket(id: "socket." + id, provider: id, title: connection.info.nameKey, capabilities: capabilities,
                owner: connection.info.companyOwned ? .company : personal, way: .key(form))]
     }
 }
@@ -172,6 +172,10 @@ final class PresetSetup: SetupPort {
     func report(for connector: Connector.ID) -> [ReportEntry] { wrapped.report(for: connector) }
 
     func heldSlots(of connector: Connector.ID) -> Set<String> { wrapped.heldSlots(of: connector) }
+
+    func setCapabilities(_ connector: Connector.ID, _ capabilities: Set<Capability>) {
+        wrapped.setCapabilities(connector, capabilities)
+    }
 }
 
 struct MeteredFiles: FilesPort {

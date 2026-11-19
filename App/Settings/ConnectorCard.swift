@@ -18,21 +18,18 @@ struct ConnectorCard: View {
     private var flow: AccountFlow { context.flow }
 
     private var reading: ConnectorReading {
-        ConnectorReadEngine.read(info, setup: context.setup, rules: context.rules)
+        ConnectorReadEngine.read(info, setup: context.setup, rules: context.rules, wanted: flow.wanted[info.id])
     }
 
     private var name: String { appearance.string(info.nameKey) }
 
     var body: some View {
         let reading = reading
+        let uses = context.uses(reading, connector: reading.lead, appearance: appearance)
         VStack(spacing: 0) {
-            BlockNote(text: appearance.text(info.useKey))
-            progress
-            FieldRow(label: appearance.text("settings.row.state"), sub: note(reading.note)) {
-                ConnectionStatus(state: reading.state.connection, label: appearance.text(reading.state.key))
-            }
-            notices(reading)
-            if disconnecting { disconnectNotice(reading) }
+            progress(reading)
+            LinkStateRows(face: context.face(reading, appearance: appearance), busy: flow.busy)
+            if disconnecting { disconnectNotice(reading, uses: uses) }
             FieldRow(label: appearance.text("settings.row.access")) {
                 SettingsValue(text: Text(verbatim: access))
             }
@@ -42,7 +39,7 @@ struct ConnectorCard: View {
                 }
             }
             if let socket = flow.form, !info.listsAccounts, info.providers.contains(socket.provider) {
-                AddEditor(flow: flow, sockets: reading.sockets, socket: socket)
+                AddEditor(flow: flow, sockets: [socket], socket: socket)
             } else {
                 ForEach(info.fields, id: \.id) { field in
                     if field.id == "model", reading.state != .notConnected, let connector = reading.lead {
@@ -55,12 +52,11 @@ struct ConnectorCard: View {
                     }
                 }
             }
-            if info.id == "claude", reading.state != .notConnected, let usage = context.conversation.usage {
+            if info.id == ClaudeCredential.provider, reading.state != .notConnected, let usage = context.conversation.usage {
                 UsageBlock(usage: usage)
             }
-            if reading.state != .notConnected {
-                SyncBlock(context: context, info: info, areas: reading.areas, state: reading.state, hint: reading.hint)
-            }
+            SupplyBlock(rows: context.supplyRows(reading, connector: reading.lead, appearance: appearance))
+            UsedByBlock(uses: uses)
         }
         .task(id: reading.connectors.map(\.id).joined() + reading.state.rawValue) {
             held = ConnectorReadEngine.values(of: reading, keychain: context.keychain)
@@ -113,148 +109,36 @@ struct ConnectorCard: View {
         appearance.format(info.companyOwned ? "settings.access.company" : "settings.access.personal", appearance.string(info.access.key))
     }
 
-    private func note(_ note: LinkNote?) -> Text? {
-        switch note {
-        case .checked(let date): Text(verbatim: appearance.format("settings.note.checked", SettingsDates.relative(date, appearance: appearance)))
-        case .signingIn: appearance.text("settings.note.signingIn")
-        case .working(let areaKey, let done, let total):
-            Text(verbatim: appearance.format("settings.note.working", appearance.string(areaKey),
-                                             done.formatted(.number.locale(appearance.locale)),
-                                             total.formatted(.number.locale(appearance.locale))))
-        case .failed(let at, let lastOK):
-            switch (at, lastOK) {
-            case (let at?, let ok?):
-                Text(verbatim: appearance.format("settings.note.failed", SettingsDates.relative(at, appearance: appearance), SettingsDates.day(ok, appearance: appearance)))
-            case (let at?, nil):
-                Text(verbatim: appearance.format("settings.note.failedOnly", SettingsDates.relative(at, appearance: appearance)))
-            default: nil
-            }
-        case nil: nil
-        }
-    }
-
     @ViewBuilder
-    private var progress: some View {
+    private func progress(_ reading: ConnectorReading) -> some View {
         if flow.actedOn == info.id, flow.form == nil {
-            if flow.busy {
-                BlockNotice(kind: .warning, title: appearance.text("settings.link.connecting")) {
-                    if flow.canCancel {
-                        TextButton(label: appearance.text("text.common.cancel"), kind: .plain) { flow.cancel() }
-                    }
-                }
-            } else if let failure = flow.failure {
-                BlockNotice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title", failure.line(appearance))))
-                    .help(failure.detail ?? "")
-            } else if let checked = flow.checked, reading.connectors.contains(where: { $0.id == checked }) {
-                BlockNotice(kind: .success, title: appearance.text("settings.check.ok.title"))
-            }
+            ConnectorProgress(flow: flow, checked: reading.connectors.contains { $0.id == flow.checked })
         }
     }
 
-    @ViewBuilder
-    private func notices(_ reading: ConnectorReading) -> some View {
-        switch reading.state {
-        case .failed:
-            BlockNotice(
-                kind: .failure,
-                title: Text(verbatim: appearance.format("settings.failed.title", reason(reading.hint))),
-                text: info.id == "claude" ? appearance.text("settings.failed.body") : nil
-            ) {
-                TextButton(label: appearance.text("settings.action.reconnect"), kind: .accent, disabled: flow.busy) { perform(reading.step) }
-            }
-        case .unreadable:
-            BlockNotice(kind: .failure, title: appearance.text("settings.unreadable.title"), text: appearance.text("settings.unreadable.body")) {
-                TextButton(label: appearance.text("settings.action.reenter"), disabled: flow.busy) { perform(reading.step) }
-            }
-        default:
-            EmptyView()
-        }
-    }
-
-    private func disconnectNotice(_ reading: ConnectorReading) -> some View {
-        let target = reading.leadAddress ?? name
-        let text = appearance.format("settings.disconnect.text", target)
-        let waiting = MailAccountCard.waiting(reading.removedOnDisconnect, context: context, appearance: appearance)
-        return BlockNotice(kind: .warning, title: Text(verbatim: waiting.map { text + " " + $0 } ?? text))
-    }
-
-    private func reason(_ hint: Hint?) -> String {
-        SyncBlock.reason(hint, appearance: appearance)
-    }
-
-    private func perform(_ step: ConnectorStep) {
-        flow.perform(step, for: info.id)
+    private func disconnectNotice(_ reading: ConnectorReading, uses: [ConnectorUse]) -> some View {
+        DisconnectNotice(name: reading.leadAddress ?? name,
+                         extra: MailAccountCard.waiting(reading.removedOnDisconnect, context: context, appearance: appearance), uses: uses)
     }
 }
 
-struct SyncBlock: View {
+struct ConnectorProgress: View {
     @Environment(\.appearance) private var appearance
-    @Environment(\.narrowCard) private var narrow
-    let context: SettingsContext
-    let info: ConnectorInfo
-    let areas: [AreaReading]
-    let state: LinkState
-    let hint: Hint?
+    let flow: AccountFlow
+    let checked: Bool
 
     var body: some View {
-        if !areas.isEmpty {
-            BlockHead(key: "settings.sync.head")
-            ForEach(areas) { area in
-                let shared = Set(areas.map(\.connector)).count > 1
-                FieldRow(label: areaLabel(area, shared: shared), sub: sync(area), labelFit: shared && !area.account.isEmpty ? .middle : .wrap) {
-                    ChoiceButton(label: appearance.text(area.choice.key)) {
-                        var entries: [MenuEntry] = CadenceChoice.offered(for: area.capability).map { choice in
-                            .row(MenuItem(id: choice.rawValue, label: appearance.text(choice.key),
-                                          check: choice == area.choice ? appearance.text(SettingsKeys.menuCheck) : nil) {
-                                context.rules.setCadence(area.connector, area.capability, choice.cadence)
-                            })
-                        }
-                        if narrow {
-                            entries.append(.separator(id: "sync.separator"))
-                            entries.append(.row(MenuItem(id: "sync.now", label: appearance.text(area.running ? "settings.link.working" : "settings.sync.now")) {
-                                syncNow(area)
-                            }))
-                        }
-                        return entries
-                    }
-                    if !narrow {
-                        TextButton(label: appearance.text(area.running ? "settings.link.working" : "settings.sync.now"), disabled: area.running) {
-                            syncNow(area)
-                        }
-                    }
+        if flow.busy {
+            BlockNotice(kind: .warning, title: appearance.text("settings.link.connecting")) {
+                if flow.canCancel {
+                    TextButton(label: appearance.text("text.common.cancel"), kind: .plain) { flow.cancel() }
                 }
             }
-        }
-    }
-
-    static func reason(_ hint: Hint?, appearance: Appearance) -> String {
-        guard let hint else { return appearance.string(SettingsKeys.failedUnknown) }
-        var text = appearance.string(hint.text)
-        if let status = hint.original?.status { text += " (\(status))" }
-        return text
-    }
-
-    private func areaLabel(_ area: AreaReading, shared: Bool) -> Text {
-        let name = appearance.string(info.areaKey(area.area))
-        guard shared, !area.account.isEmpty else { return Text(verbatim: name) }
-        return Text(verbatim: appearance.format("settings.area.account", name, area.account))
-    }
-
-    private func syncNow(_ area: AreaReading) {
-        guard !area.running else { return }
-        Task {
-            if case .failed = await context.syncNow(area.connector, area.capability) { context.state.notify("settings.toast.syncFailed") }
-        }
-    }
-
-    private func sync(_ area: AreaReading) -> Text {
-        if area.running { return appearance.text("settings.link.working") }
-        guard let last = area.lastSync else { return appearance.text("settings.sync.never") }
-        let when = SettingsDates.relative(last, appearance: appearance)
-        switch state {
-        case .failed: return Text(verbatim: appearance.format("settings.sync.lastFailed", Self.reason(hint, appearance: appearance), when))
-        case .connected: return Text(verbatim: appearance.format("settings.sync.lastOK", when))
-        default: return Text(verbatim: appearance.format("settings.sync.last", when))
+        } else if let failure = flow.failure {
+            BlockNotice(kind: .failure, title: Text(verbatim: appearance.format(ConnectorWords.failedTitle, failure.line(appearance))))
+                .help(failure.detail ?? "")
+        } else if checked {
+            BlockNotice(kind: .success, title: appearance.text(ConnectorWords.checked))
         }
     }
 }

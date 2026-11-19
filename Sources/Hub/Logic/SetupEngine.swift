@@ -37,7 +37,9 @@ enum RenewalEngine {
     static func renewal(of id: Connector.ID, connectors: [Connector], sockets: [Socket]) -> Renewal? {
         guard let connector = connectors.first(where: { $0.id == id }) else { return nil }
         let matching = sockets.filter { $0.provider == connector.provider }
-        guard let socket = matching.first(where: { $0.title == connector.title }) ?? matching.first else { return nil }
+        guard var socket = matching.first(where: { $0.title == connector.title && connector.capabilities.isSubset(of: $0.capabilities) })
+            ?? matching.first(where: { connector.capabilities.isSubset(of: $0.capabilities) }) ?? matching.first else { return nil }
+        if !connector.capabilities.isEmpty, connector.capabilities.isSubset(of: socket.capabilities) { socket.capabilities = connector.capabilities }
         var values = socket.preset?.values ?? [:]
         if case .form(let fields) = socket.way {
             for field in fields where field.holdsAccount { values[field.id] = connector.account }
@@ -118,7 +120,7 @@ public struct PortRegistry: Sendable {
         }
         let key = ObjectIdentifier(type)
         specs.removeAll { $0.key == key }
-        specs.append(PortSpec(key: key, capability: capability, make: make, run: run))
+        specs.append(PortSpec(key: key, capability: capability, syncs: sync != nil, make: make, run: run))
     }
 
     func spec(for type: Any.Type) -> PortSpec? {
@@ -127,13 +129,18 @@ public struct PortRegistry: Sendable {
     }
 
     func spec(for capability: Capability) -> PortSpec? {
-        specs.first { $0.capability == capability }
+        specs.first { $0.capability == capability && $0.syncs } ?? specs.first { $0.capability == capability }
+    }
+
+    func syncs(_ capability: Capability) -> Bool {
+        specs.contains { $0.capability == capability && $0.syncs }
     }
 }
 
 struct PortSpec: Sendable {
     let key: ObjectIdentifier
     let capability: Capability
+    let syncs: Bool
     let make: @Sendable (any ConnectorProviderPort, Connector, Grant, CostMeter, GrantRenewal) throws -> Any
     let run: @Sendable (any ConnectorProviderPort, Connector, Grant, CostMeter, GrantRenewal, SyncReporter) async throws -> SyncOutcome
 }

@@ -505,18 +505,6 @@
    "de": "Angaben nicht lesbar",
    "en": "Details unreadable"
   },
-  "projects.folder.use": {
-   "de": "Ordner-Stecker: liest Projektordner, legt neue an und legt Dateien nach Rolle ab",
-   "en": "Folder connector: reads project folders, creates new ones and places files by role"
-  },
-  "projects.folder.state.connected": {
-   "de": "Eingerichtet",
-   "en": "Set up"
-  },
-  "projects.folder.state.none": {
-   "de": "Nicht eingerichtet",
-   "en": "Not set up"
-  },
   "projects.folder.state.unreachable": {
    "de": "Nicht erreichbar",
    "en": "Unreachable"

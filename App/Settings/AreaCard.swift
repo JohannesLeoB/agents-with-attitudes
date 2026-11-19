@@ -71,16 +71,6 @@ struct DatasetLinkRows: View {
     let link: DatasetLink
 
     var body: some View {
-        FieldRow(label: appearance.text("settings.datasets.cadence")) {
-            ChoiceButton(label: appearance.text((CadenceChoice(link.cadence) ?? .manual).key)) {
-                DatasetLink.choices.map { option in
-                    .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
-                                  check: option.cadence == link.cadence ? appearance.text(SettingsKeys.menuCheck) : nil) {
-                        shelf.setCadence(id, option.cadence)
-                    })
-                }
-            }
-        }
         FieldRow(label: appearance.text("settings.datasets.link.autoApply"), sub: appearance.text("settings.datasets.link.autoApply.sub"),
                  line: false) {
             ToggleSwitch(isOn: Binding(get: { link.autoApply }, set: { shelf.setAutoApply(id, $0) }), labelKey: "settings.datasets.link.autoApply")

@@ -35,7 +35,7 @@ final class AppSession {
     let redo = RedoWatch()
     let releaseNotes: ReleaseNoteState
     let search = GlobalSearch()
-    @ObservationIgnored private var shelved: Set<Connector.ID> = []
+    @ObservationIgnored private var shelved: Set<String> = []
     @ObservationIgnored var orbMood: OrbMood?
 
     init(assembly: Assembly, directory: AreaDirectory, defaults: UserDefaults = .standard, attention: any AttentionPort = AttentionClient()) {
@@ -155,8 +155,10 @@ final class AppSession {
         if source != .settings, settings.toast != nil { settings.dismissToast() }
     }
 
-    private var connectedConnectors: Set<Connector.ID> {
-        Set(assembly.connections.setup.connectors.filter { $0.state.isConnected }.map(\.id))
+    private var connectedConnectors: Set<String> {
+        Set(assembly.connections.setup.connectors.filter { $0.state.isConnected }.map { connector in
+            connector.id + "|" + connector.capabilities.map(\.rawValue).sorted().joined(separator: ",")
+        })
     }
 
     func start() async {

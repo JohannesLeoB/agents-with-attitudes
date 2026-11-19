@@ -43,9 +43,11 @@ enum SettingsCommand: Equatable, Sendable {
     case removeDataset
     case fold
 
-    var asks: Bool { [.disconnect, .resetUsage, .resetForm, .removeArea, .removeDataset, .signOut, .retire].contains(self) }
+    var asks: Bool { [.disconnect, .forgetRoot, .resetUsage, .resetForm, .removeArea, .removeDataset, .signOut, .retire].contains(self) }
 
-    var signal: Bool { [.disconnect, .removeArea, .removeDataset, .retire].contains(self) }
+    var signal: Bool { [.disconnect, .forgetRoot, .removeArea, .removeDataset, .retire].contains(self) }
+
+    var disconnects: Bool { self == .disconnect || self == .forgetRoot }
 
     var glyph: Icon {
         switch self {
@@ -81,10 +83,10 @@ enum SettingsCommand: Equatable, Sendable {
 
     var key: String {
         switch self {
-        case .connect: "settings.action.connect"
-        case .disconnect: "settings.action.disconnect"
-        case .check: "text.settings.action.check"
-        case .renew: "settings.action.reconnect"
+        case .connect: ConnectorWords.connect
+        case .disconnect: ConnectorWords.disconnect
+        case .check: ConnectorWords.check
+        case .renew: ConnectorWords.reconnect
         case .resetUsage: "settings.usage.reset"
         case .clearCache: "settings.action.clearCache"
         case .addTemplate: "settings.templates.create"
@@ -104,10 +106,10 @@ enum SettingsCommand: Equatable, Sendable {
         case .revealPack: "settings.finder"
         case .addSignature: "settings.signature.create"
         case .removeSignature: "settings.signature.remove"
-        case .toConnection: "settings.mailbox.connection"
-        case .chooseRoot: "settings.projectFolder.choose"
-        case .forgetRoot: "settings.projectFolder.forget"
-        case .chooseEarth: "settings.projectFolder.choose"
+        case .toConnection: ConnectorWords.toConnection
+        case .chooseRoot: ConnectorWords.folderConnect
+        case .forgetRoot: ConnectorWords.folderDisconnect
+        case .chooseEarth: ConnectorWords.folderConnect
         case .revealEarth: "settings.finder"
         case .revealFlows, .revealSource: "settings.finder"
         case .resetForm: "settings.form.reset"
@@ -164,21 +166,29 @@ struct SettingsCommandHead: View {
     private var commands: [SettingsCommand] {
         switch entry {
         case .service:
-            guard let reading else { return [] }
-            return (reading.info.listsAccounts ? [] : [.connect]) + (reading.state.canDisconnect ? [.disconnect] : [])
+            guard let reading, !reading.info.listsAccounts else { return [] }
+            switch reading.state {
+            case .notConnected, .connecting: return [.connect]
+            case .connected, .working, .failed, .unreadable: return [.check, .renew, .disconnect]
+            }
         case .mailAccount: return mailAccount == nil ? [] : [.check, .renew, .disconnect]
         case .section(.account): return (context.account.exporter.canRun ? [.export] : []) + [.signOut]
         case .section(.about): return [.copyDiagnosis]
-        case .section(.places): return [.chooseEarth, .revealEarth]
+        case .section(.places): return [.check, .chooseEarth, .revealEarth]
         case .section(.dataFlows): return [.revealFlows]
         case .pack: return [.revealPack]
         case .mailbox(let id): return [context.state.signature(id) == nil ? .addSignature : .removeSignature]
         case .section(.templates): return [.addTemplate]
-        case .section(.projectFolder): return [.chooseRoot] + (context.folders.root == nil ? [] : [.forgetRoot])
+        case .section(.projectFolder): return context.folders.linkState == .notConnected ? [.chooseRoot] : [.check, .chooseRoot, .forgetRoot]
         case .section(.folderScheme): return [.addFolder, .adoptFolders]
         case .dataset(let area, let id):
             guard let shelf = context.areas.shelves[area] else { return [] }
-            return [.openDataset] + (shelf.sourceFolder(of: id) == nil ? [] : [.revealSource])
+            let link: [SettingsCommand] = switch shelf.link(of: id)?.kind {
+            case nil: []
+            case FolderSourceStore.kind?: [.check]
+            default: [.check, .disconnect]
+            }
+            return [.openDataset] + link + (shelf.sourceFolder(of: id) == nil ? [] : [.revealSource])
         case .section(.contacts): return [.addContact]
         case .area(let id):
             let make: [SettingsCommand] = context.areas.shelves[id] == nil ? []
@@ -194,7 +204,7 @@ struct SettingsCommandHead: View {
         case .section(.account): return [.retire]
         case .service:
             guard let reading, reading.state != .notConnected else { return [] }
-            let usage: [SettingsCommand] = reading.info.id == "claude" && context.conversation.usage != nil ? [.resetUsage] : []
+            let usage: [SettingsCommand] = reading.info.id == ClaudeCredential.provider && context.conversation.usage != nil ? [.resetUsage] : []
             let cache: [SettingsCommand] = reading.info.extras.contains { $0.kind == .clear } ? [.clearCache] : []
             return usage + cache
         case .mailbox(let id): return context.mailbox(id, readings).flatMap(context.connection) == nil ? [] : [.toConnection]
@@ -233,11 +243,21 @@ struct SettingsCommandHead: View {
             if let reading {
                 disconnectPill(reading)
             } else if let mailAccount {
-                confirm(.disconnect, question: Text(verbatim: MailAccountCard.question(mailAccount, context: context, appearance: appearance)),
+                confirm(.disconnect, question: Text(verbatim: MailAccountCard.question(mailAccount, appearance: appearance)),
                         hold: appearance.text("settings.hold.remove")) {
                     context.flow.claim(SettingsEntry.mailAccount(mailAccount.id).id)
                     Task { await context.flow.remove([mailAccount.id]) }
                 }
+            } else if case .dataset(let area, let id) = entry, let shelf = context.areas.shelves[area], let link = shelf.link(of: id) {
+                confirm(.disconnect, question: Text(verbatim: appearance.format(ConnectorWords.disconnectAsk, link.title))) {
+                    shelf.unlink(id)
+                }
+            }
+        case .forgetRoot:
+            confirm(.forgetRoot, question: Text(verbatim: appearance.format(ConnectorWords.disconnectAsk,
+                                                                           context.folders.root?.lastPathComponent
+                                                                               ?? appearance.string("settings.section.projectFolder")))) {
+                ProjectFolderCard.forget(folders: context.folders, state: state)
             }
         case .resetUsage:
             confirm(.resetUsage, question: appearance.text("settings.usage.reset.ask")) {
@@ -314,12 +334,13 @@ struct SettingsCommandHead: View {
         }
         switch command {
         case .connect: if let reading { context.flow.perform(reading.step, for: reading.info.id) }
-        case .check:
+        case .check: check()
+        case .renew:
             if let mailAccount {
-                context.flow.claim(SettingsEntry.mailAccount(mailAccount.id).id)
-                Task { await context.flow.probe(mailAccount.id) }
+                context.flow.perform(.renew(mailAccount.id), for: SettingsEntry.mailAccount(mailAccount.id).id)
+            } else if let reading {
+                context.flow.perform(reading.step, for: reading.info.id)
             }
-        case .renew: if let mailAccount { context.flow.perform(.renew(mailAccount.id), for: SettingsEntry.mailAccount(mailAccount.id).id) }
         case .clearCache:
             context.clearCache()
             state.notify("settings.toast.cacheCleared")
@@ -329,7 +350,6 @@ struct SettingsCommandHead: View {
         case .adoptFolders: FolderSchemeCard.adopt(folders: context.folders, state: state)
         case .clearFolders: FolderSchemeCard.clear(folders: context.folders, state: state)
         case .chooseRoot: ProjectFolderCard.choose(folders: context.folders, state: state)
-        case .forgetRoot: ProjectFolderCard.forget(folders: context.folders, state: state)
         case .chooseEarth: context.earth.choose(state: state)
         case .revealEarth: context.earth.reveal()
         case .revealFlows: context.flows.reveal()
@@ -360,7 +380,26 @@ struct SettingsCommandHead: View {
         case .toConnection:
             if case .mailbox(let id) = entry, let target = context.mailbox(id, readings).flatMap(context.connection) { state.show(target) }
         case .fold: context.desk.toggleFold(.trailing)
-        case .disconnect, .resetUsage, .resetForm, .removeArea, .removeDataset, .signOut, .retire: break
+        case .disconnect, .forgetRoot, .resetUsage, .resetForm, .removeArea, .removeDataset, .signOut, .retire: break
+        }
+    }
+
+    private func check() {
+        switch entry {
+        case .mailAccount:
+            guard let mailAccount else { return }
+            context.flow.claim(SettingsEntry.mailAccount(mailAccount.id).id)
+            Task { await context.flow.probe(mailAccount.id) }
+        case .service:
+            guard let reading, let lead = reading.lead else { return }
+            context.flow.claim(reading.info.id)
+            Task { await context.flow.probe(lead.id) }
+        case .section(.places): context.earth.check(state: state)
+        case .section(.projectFolder): ProjectFolderCard.check(folders: context.folders, state: state)
+        case .dataset(let area, let id):
+            guard let shelf = context.areas.shelves[area] else { return }
+            Task { await shelf.pull(id) }
+        default: break
         }
     }
 
@@ -390,7 +429,7 @@ struct SettingsStack: View {
             VStack(spacing: 0) {
                 SettingsCommandHead(context: context, readings: readings, width: proxy.size.width, asking: $asking, sheet: $sheet)
                 CardStack(order: state.front.map { [$0] } ?? [], overviewOpen: false) { id, depth in
-                    SettingsCard(context: context, id: id, depth: depth, disconnecting: asking == .disconnect && state.front == id)
+                    SettingsCard(context: context, id: id, depth: depth, disconnecting: asking?.disconnects == true && state.front == id)
                 } overview: {
                     EmptyView()
                 }

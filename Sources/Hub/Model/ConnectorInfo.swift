@@ -7,7 +7,7 @@ public struct ConnectorInfo: Identifiable, Equatable, Sendable {
     public let access: ConnectorAccess
     public let companyOwned: Bool
     public let fields: [ConnectorField]
-    let areas: [ConnectorArea]
+    public let supplies: [Capability]
     public let extras: [ConnectorExtra]
     public let listsAccounts: Bool
     public let providers: [String]
@@ -15,13 +15,13 @@ public struct ConnectorInfo: Identifiable, Equatable, Sendable {
     public let hosts: [String]
 
     init(id: String, access: ConnectorAccess, companyOwned: Bool, fields: [ConnectorField],
-                areas: [ConnectorArea], extras: [ConnectorExtra], listsAccounts: Bool, providers: [String],
+                supplies: [Capability], extras: [ConnectorExtra], listsAccounts: Bool, providers: [String],
                 logo: ConnectorLogo?, hosts: [String] = []) {
         self.id = id
         self.access = access
         self.companyOwned = companyOwned
         self.fields = fields
-        self.areas = areas
+        self.supplies = supplies
         self.extras = extras
         self.listsAccounts = listsAccounts
         self.providers = providers
@@ -31,11 +31,7 @@ public struct ConnectorInfo: Identifiable, Equatable, Sendable {
 
     public var nameKey: String { "settings.service." + id + ".name" }
 
-    public var useKey: String { "settings.service." + id + ".use" }
-
     public func fieldKey(_ field: ConnectorField) -> String { "settings.service." + id + ".field." + field.id }
-
-    public func areaKey(_ area: ConnectorArea) -> String { "settings.service." + id + ".area." + area.id }
 
     public func extraKey(_ extra: ConnectorExtra) -> String { "settings.service." + id + ".extra." + extra.id }
 }
@@ -47,16 +43,6 @@ public enum ConnectorAccess: String, Sendable {
     case emailKey
 
     public var key: String { "settings.access." + rawValue }
-}
-
-public struct ConnectorArea: Equatable, Sendable {
-    let id: String
-    let capability: Capability?
-
-    init(id: String, capability: Capability?) {
-        self.id = id
-        self.capability = capability
-    }
 }
 
 public struct ConnectorExtra: Equatable, Sendable {
@@ -106,7 +92,7 @@ public struct ConnectorReading: Identifiable, Equatable, Sendable {
     public var hint: Hint?
     public var connectors: [Connector]
     public var sockets: [Socket]
-    public var areas: [AreaReading]
+    public var supplies: [SupplyReading]
     public var heldSlots: Set<String> = []
 
     public var id: String { info.id }
@@ -120,16 +106,37 @@ public struct ConnectorReading: Identifiable, Equatable, Sendable {
         return lead.account
     }
 
-    public var step: ConnectorStep {
+    public var step: ConnectorStep { step(wanting: Set(info.supplies)) }
+
+    public func step(wanting wanted: Set<Capability>) -> ConnectorStep {
         let lead = lead
         switch state {
         case .connected, .working, .failed, .unreadable:
             return lead.map { .renew($0.id) } ?? .none
         case .notConnected:
-            return sockets.isEmpty ? .none : .add(sockets)
+            guard !info.listsAccounts else { return sockets.isEmpty ? .none : .add(sockets) }
+            return SupplyEngine.socket(for: wanted, among: sockets).map { .add([$0]) } ?? .none
         case .connecting:
             return .none
         }
+    }
+
+    public var on: Set<Capability> { Set(supplies.filter(\.on).map(\.capability)) }
+}
+
+public enum SupplyEngine {
+    public static func socket(for wanted: Set<Capability>, among sockets: [Socket]) -> Socket? {
+        let fitting = sockets.filter { wanted.isSubset(of: $0.capabilities) }
+        guard var socket = fitting.min(by: { $0.capabilities.count < $1.capabilities.count }) else { return nil }
+        socket.capabilities = wanted
+        return socket
+    }
+
+    public static func widened(_ renewal: Renewal, to capabilities: Set<Capability>, among sockets: [Socket]) -> Renewal? {
+        let fitting = sockets.filter { $0.provider == renewal.socket.provider && capabilities.isSubset(of: $0.capabilities) }
+        guard var socket = fitting.min(by: { $0.capabilities.count < $1.capabilities.count }) else { return nil }
+        socket.capabilities = capabilities
+        return Renewal(socket: socket, values: renewal.values)
     }
 }
 
@@ -139,16 +146,16 @@ public enum ConnectorStep: Equatable, Sendable {
     case none
 }
 
-public struct AreaReading: Identifiable, Equatable, Sendable {
-    public var area: ConnectorArea
-    public var connector: Connector.ID
-    public var account: String
+public struct SupplyReading: Identifiable, Equatable, Sendable {
     public var capability: Capability
+    public var connector: Connector.ID?
+    public var on: Bool
+    public var syncs: Bool
     public var choice: CadenceChoice
     public var lastSync: Date?
     public var running: Bool
 
-    public var id: String { connector + "|" + area.id }
+    public var id: String { (connector ?? "") + "|" + capability.rawValue }
 }
 
 public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {

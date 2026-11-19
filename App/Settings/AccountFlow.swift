@@ -29,6 +29,7 @@ final class AccountFlow {
     private(set) var actedOn: String?
     private(set) var checked: Connector.ID?
     var form: Socket?
+    var wanted: [String: Set<Capability>] = [:]
     var values: [String: String] = [:] {
         didSet {
             if oldValue[ProviderPresets.protocolField] != values[ProviderPresets.protocolField] { applyFound() }

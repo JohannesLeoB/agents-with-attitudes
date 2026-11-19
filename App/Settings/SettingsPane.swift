@@ -158,7 +158,7 @@ struct SettingsContext {
     let flows: DataFlowFeed
     let clearCache: () -> Void
 
-    var readings: [ConnectorReading] { ConnectorReadEngine.readAll(catalog, setup: setup, rules: rules) }
+    var readings: [ConnectorReading] { ConnectorReadEngine.readAll(catalog, setup: setup, rules: rules, wanted: flow.wanted) }
 
     var entry: SettingsEntry? { state.front.flatMap(SettingsEntry.init(id:)) }
 

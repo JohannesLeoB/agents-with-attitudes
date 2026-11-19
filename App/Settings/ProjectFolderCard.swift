@@ -20,11 +20,15 @@ struct ProjectFolderCard: View {
 
     static let driveService = "google"
 
+    var disconnecting = false
+
     var body: some View {
+        let uses = context.folderUses(appearance: appearance)
         VStack(spacing: 0) {
-            BlockNote(text: appearance.text("projects.folder.use"))
-            FieldRow(label: appearance.text("settings.row.state")) {
-                ConnectionStatus(state: folders.status, label: appearance.text(folders.statusKey))
+            LinkStateRows(face: LinkFace(state: folders.linkState, reason: appearance.string("projects.folder.state.unreachable"),
+                                         fixKey: ConnectorWords.folderConnect, fix: { Self.choose(folders: folders, state: context.state) }))
+            if disconnecting {
+                DisconnectNotice(name: folders.root?.lastPathComponent ?? appearance.string("settings.section.projectFolder"), uses: uses)
             }
             FieldRow(label: appearance.text("settings.projectFolder.mac"),
                      sub: folders.root.map { Text(verbatim: ($0.path as NSString).abbreviatingWithTildeInPath) }, line: false, subFit: .middle) {
@@ -40,12 +44,19 @@ struct ProjectFolderCard: View {
             } else {
                 FieldRow(label: appearance.text("settings.projectFolder.drive.folder"), line: false) {
                     SettingsValue(text: appearance.text("settings.projectFolder.drive.none"), tone: \.inkTertiary)
-                    TextButton(label: appearance.text("settings.mailbox.connection"), kind: .neutral) {
+                    TextButton(label: appearance.text(ConnectorWords.toConnection), kind: .neutral) {
                         context.state.show(.service(ProjectFolderCard.driveService))
                     }
                 }
             }
+            SupplyBlock(rows: [SupplyRow(id: "folder.projects", label: appearance.text("settings.socket.projects"), sub: nil,
+                                         on: folders.connected, fixed: appearance.text(CadenceChoice.manual.key))])
+            UsedByBlock(uses: uses)
         }
+    }
+
+    static func check(folders: FolderConnectorState, state: SettingsState) {
+        if folders.recheck() { state.notify(ConnectorWords.checked) } else { state.notify("projects.folder.state.unreachable", failed: true) }
     }
 
     static func choose(folders: FolderConnectorState, state: SettingsState) {

@@ -62,8 +62,8 @@
    "en": "Details invalid"
   },
   "hint.imap.login.rejected": {
-   "de": "Login abgelehnt",
-   "en": "Login rejected"
+   "de": "Anmeldung abgelehnt",
+   "en": "Sign-in rejected"
   },
   "hint.imap.malformed": {
    "de": "Antwort ungültig",
@@ -94,8 +94,8 @@
    "en": "Not connected"
   },
   "hint.smtp.auth.rejected": {
-   "de": "Login abgelehnt",
-   "en": "Login rejected"
+   "de": "Anmeldung abgelehnt",
+   "en": "Sign-in rejected"
   },
   "hint.smtp.connection.closed": {
    "de": "Verbindung beendet",

@@ -33,9 +33,15 @@ final class ConnectorsState: RulesPort {
         self.configuration = configuration
         connectorStore = connectors
         settingStore = settings
-        router = ProviderRouter(configuration.providers)
+        let router = ProviderRouter(configuration.providers)
+        self.router = router
         self.watchers = watchers
-        records = try connectors.load()
+        records = try connectors.load().map { connector in
+            guard connector.capabilities.isEmpty, let provider = router.provider(connector.provider) else { return connector }
+            var filled = connector
+            filled.capabilities = provider.capabilities
+            return filled
+        }
         reports = try connectors.loadReports()
         try loadSettings()
         configuration.cadence.attach { [weak self] connector, capability in
@@ -161,6 +167,10 @@ final class ConnectorsState: RulesPort {
 
     func cadence(_ connector: Connector.ID, _ capability: Capability) -> Cadence {
         cadences[SyncEngine.key(connector, capability)] ?? .manual
+    }
+
+    func syncs(_ capability: Capability) -> Bool {
+        configuration.catalog.syncs(capability)
     }
 
     func setCadence(_ connector: Connector.ID, _ capability: Capability, _ value: Cadence) {

@@ -128,7 +128,9 @@ public enum Owner: Hashable, Codable, Sendable {
 }
 
 public enum Capability: String, Codable, CaseIterable, Sendable {
-    case mail, calendar, contacts, files, tasks, time, documents, assistant, shipping
+    case mail, calendar, contacts, files, tasks, time, documents, assistant, shipping, catalog, stock, customers
+
+    public var key: String { "settings.socket." + rawValue }
 }
 
 public enum DataKind: String, Codable, CaseIterable, Sendable {
@@ -152,7 +154,7 @@ public enum DataKind: String, Codable, CaseIterable, Sendable {
 extension CadenceChoice {
     public static func offered(for capability: Capability) -> [CadenceChoice] {
         if capability == .mail { return [.automatic, .minute1, .minutes5, .minutes15, .minutes30, .hour1, .manual] }
-        return allCases.filter { $0 != .automatic }
+        return allCases.filter { $0 != .automatic && $0 != .off }
     }
 }
 
@@ -203,7 +205,7 @@ public enum LinkNote: Equatable, Sendable {
     case checked(Date)
     case failed(at: Date?, lastOK: Date?)
     case signingIn
-    case working(areaKey: String, done: Int, total: Int)
+    case working(capability: Capability, done: Int, total: Int)
 }
 
 public enum HubFailure: Error, Equatable, Sendable {

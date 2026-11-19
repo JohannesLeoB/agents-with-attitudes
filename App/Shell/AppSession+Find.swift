@@ -162,7 +162,7 @@ extension AppSession {
         }
         let services = assembly.catalog.entries.compactMap { info -> FindHit? in
             let title = texts.string(info.nameKey)
-            let use = texts.string(info.useKey)
+            let use = info.supplies.map { texts.string($0.key) }.joined(separator: ", ")
             guard GlobalSearch.fits([title, use], tokens) else { return nil }
             return FindHit(id: "service." + info.id, kind: .setting, face: .glyph(.plug), title: title, meta: "", line: use) { [weak self] in
                 self?.openSettingsCard(.service(info.id))

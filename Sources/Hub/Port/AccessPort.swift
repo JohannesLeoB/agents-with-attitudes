@@ -22,6 +22,7 @@ public protocol SetupPort: AnyObject {
     func revoke(_ connector: Connector.ID) async throws
     func report(for connector: Connector.ID) -> [ReportEntry]
     func heldSlots(of connector: Connector.ID) -> Set<String>
+    func setCapabilities(_ connector: Connector.ID, _ capabilities: Set<Capability>)
 }
 
 extension SetupPort {
@@ -32,6 +33,7 @@ extension SetupPort {
 
 @MainActor
 public protocol RulesPort: AnyObject {
+    func syncs(_ capability: Capability) -> Bool
     func cadence(_ connector: Connector.ID, _ capability: Capability) -> Cadence
     func setCadence(_ connector: Connector.ID, _ capability: Capability, _ cadence: Cadence)
     var queue: [SyncJob] { get }

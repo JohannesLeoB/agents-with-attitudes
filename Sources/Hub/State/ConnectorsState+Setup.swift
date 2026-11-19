@@ -54,8 +54,15 @@ extension ConnectorsState: SetupPort {
             try? await provider.signIn.signOut(connector)
             throw .probeFailed(Hint(text: HintEngine.accountMismatchText, detail: expected))
         }
-        if let target = input.renews, let renewed = record(target), renewed.provider == socket.provider {
-            return try renew(renewed, with: grant, account: result.account)
+        if let target = input.renews, var renewed = record(target), renewed.provider == socket.provider {
+            let dropped = renewed.capabilities.subtracting(socket.capabilities)
+            if renewed.capabilities != socket.capabilities {
+                renewed.capabilities = socket.capabilities
+                renewed.title = socket.title
+            }
+            let connector = try renew(renewed, with: grant, account: result.account)
+            release(dropped, of: connector.id)
+            return connector
         }
         if let existing = SetupEngine.existing(socket: socket, account: result.account, in: records) {
             if existing.provider == socket.provider, !socket.capabilities.isSubset(of: existing.capabilities) {
@@ -91,6 +98,28 @@ extension ConnectorsState: SetupPort {
         emit(.connectorChanged(connector.id))
         for capability in connector.capabilities { plan(connector.id, capability) }
         return connector
+    }
+
+    func setCapabilities(_ connectorID: Connector.ID, _ capabilities: Set<Capability>) {
+        guard let connector = record(connectorID), connector.capabilities != capabilities else { return }
+        let dropped = connector.capabilities.subtracting(capabilities)
+        let added = capabilities.subtracting(connector.capabilities)
+        update(connectorID, persist: true) { $0.capabilities = capabilities }
+        release(dropped, of: connectorID)
+        if connector.state.isConnected {
+            for capability in added { plan(connectorID, capability) }
+        }
+    }
+
+    private func release(_ capabilities: Set<Capability>, of connectorID: Connector.ID) {
+        for capability in capabilities {
+            configuration.cadence.plan(connectorID, capability, .off)
+            watchers.stop(SyncEngine.key(connectorID, capability))
+            for kind in SyncEngine.kinds(of: capability) {
+                delivered[kind]?[connectorID] = nil
+                for feed in feeds[kind] ?? [] { feed.drop(connector: connectorID) }
+            }
+        }
     }
 
     private func release(_ slot: KeySlot) {

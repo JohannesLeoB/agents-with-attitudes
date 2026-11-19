@@ -74,8 +74,8 @@
    "en": "Name"
   },
   "settings.cadence.automatic": {
-   "de": "Automatisch",
-   "en": "Automatic"
+   "de": "Live",
+   "en": "Live"
   },
   "settings.imprint.row.rights.prompt": {
    "de": "Rechteinhaber",
@@ -92,22 +92,6 @@
   "settings.model.unlisted": {
    "de": "Liste der Modelle nicht geladen",
    "en": "Model list not loaded"
-  },
-  "settings.service.mailaccounts.area.mail": {
-   "de": "Mail",
-   "en": "Mail"
-  },
-  "settings.service.mailaccounts.use": {
-   "de": "Mail",
-   "en": "Mail"
-  },
-  "settings.service.airtable.use": {
-   "de": "Projekte",
-   "en": "Projects"
-  },
-  "settings.service.sevdesk.use": {
-   "de": "Belege",
-   "en": "Receipts"
   },
   "settings.identity.signOut.sub.none": {
    "de": "Keine Dienste verbunden",
@@ -506,8 +490,8 @@
    "en": "Every 6 hours"
   },
   "settings.cadence.manual": {
-   "de": "Manuell",
-   "en": "Manual"
+   "de": "Auf Abruf",
+   "en": "On demand"
   },
   "settings.cadence.minute1": {
    "de": "Jede Minute",
@@ -985,14 +969,6 @@
    "de": "Takt",
    "en": "Interval"
   },
-  "settings.datasets.link.last": {
-   "de": "gespiegelt am {1}",
-   "en": "mirrored {1}"
-  },
-  "settings.datasets.link.never": {
-   "de": "noch nicht gespiegelt",
-   "en": "not mirrored yet"
-  },
   "settings.datasets.fingerprint": {
    "de": "Fingerabdruck",
    "en": "Fingerprint"
@@ -1185,10 +1161,6 @@
    "de": "Noch keine Vorlage",
    "en": "No template yet"
   },
-  "settings.service.airtable.area.projects": {
-   "de": "Projekte",
-   "en": "Projects"
-  },
   "settings.service.airtable.extra.cache": {
    "de": "Zwischenspeicher",
    "en": "Cache"
@@ -1217,18 +1189,6 @@
    "de": "Claude",
    "en": "Claude"
   },
-  "settings.service.claude.use": {
-   "de": "Assistent",
-   "en": "Assistant"
-  },
-  "settings.service.clickup.area.phases": {
-   "de": "Status",
-   "en": "Statuses"
-  },
-  "settings.service.clickup.area.taskFields": {
-   "de": "Aufgabenfelder",
-   "en": "Task fields"
-  },
   "settings.service.clickup.field.token": {
    "de": "Zugriffsschlüssel",
    "en": "Access key"
@@ -1236,10 +1196,6 @@
   "settings.service.clickup.name": {
    "de": "ClickUp",
    "en": "ClickUp"
-  },
-  "settings.service.clickup.use": {
-   "de": "Aufgaben",
-   "en": "Tasks"
   },
   "settings.service.clockodo.field.email": {
    "de": "E-Mail",
@@ -1256,10 +1212,6 @@
   "settings.service.clockodo.name": {
    "de": "Clockodo",
    "en": "Clockodo"
-  },
-  "settings.service.clockodo.use": {
-   "de": "Zeiten",
-   "en": "Time entries"
   },
   "settings.service.dhlship.field.billing": {
    "de": "Abrechnungsnummer",
@@ -1293,25 +1245,9 @@
    "de": "Etiketten erstellen",
    "en": "Create labels"
   },
-  "settings.service.google.area.contacts": {
-   "de": "Kontakte",
-   "en": "Contacts"
-  },
-  "settings.service.google.area.files": {
-   "de": "Dateien",
-   "en": "Files"
-  },
-  "settings.service.google.area.mail": {
-   "de": "Mail",
-   "en": "Mail"
-  },
   "settings.service.google.name": {
    "de": "Google",
    "en": "Google"
-  },
-  "settings.service.google.use": {
-   "de": "Mail, Dateien, Kalender, Kontakte",
-   "en": "Mail, files, calendar, contacts"
   },
   "settings.service.group.company": {
    "de": "Für die Firma",
@@ -1744,6 +1680,106 @@
   "settings.action.clearCache": {
    "de": "Zwischenspeicher leeren",
    "en": "Clear cache"
+  },
+  "settings.socket.head": {
+   "de": "Liefert",
+   "en": "Supplies"
+  },
+  "settings.socket.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "settings.socket.calendar": {
+   "de": "Kalender",
+   "en": "Calendar"
+  },
+  "settings.socket.contacts": {
+   "de": "Kontakte",
+   "en": "Contacts"
+  },
+  "settings.socket.files": {
+   "de": "Dateien",
+   "en": "Files"
+  },
+  "settings.socket.tasks": {
+   "de": "Aufgaben",
+   "en": "Tasks"
+  },
+  "settings.socket.time": {
+   "de": "Zeiten",
+   "en": "Time entries"
+  },
+  "settings.socket.documents": {
+   "de": "Belege",
+   "en": "Receipts"
+  },
+  "settings.socket.assistant": {
+   "de": "Assistent",
+   "en": "Assistant"
+  },
+  "settings.socket.shipping": {
+   "de": "Sendungen",
+   "en": "Shipments"
+  },
+  "settings.socket.catalog": {
+   "de": "Katalog",
+   "en": "Catalog"
+  },
+  "settings.socket.stock": {
+   "de": "Lager",
+   "en": "Stock"
+  },
+  "settings.socket.customers": {
+   "de": "Kunden",
+   "en": "Customers"
+  },
+  "settings.socket.projects": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
+  "settings.socket.off": {
+   "de": "Aus",
+   "en": "Off"
+  },
+  "settings.socket.asked": {
+   "de": "Wird beim Verbinden angefragt",
+   "en": "Requested when connecting"
+  },
+  "settings.socket.permission": {
+   "de": "Aus · fragt beim Einschalten nach der Erlaubnis",
+   "en": "Off · asks for permission when switched on"
+  },
+  "settings.socket.lastOn": {
+   "de": "Eines bleibt an. Ganz aus heißt Trennen.",
+   "en": "One stays on. All off means disconnect."
+  },
+  "settings.socket.toggle": {
+   "de": "Einschalten",
+   "en": "Switch on"
+  },
+  "settings.connector.usedBy": {
+   "de": "Genutzt von",
+   "en": "Used by"
+  },
+  "settings.connector.usedBy.go": {
+   "de": "Öffnen",
+   "en": "Open"
+  },
+  "settings.connector.usedBy.affected": {
+   "de": "Betroffen: {1}.",
+   "en": "Affected: {1}."
+  },
+  "settings.connector.tools.one": {
+   "de": "1 Werkzeug",
+   "en": "1 tool"
+  },
+  "settings.connector.tools.other": {
+   "de": "{1} Werkzeuge",
+   "en": "{1} tools"
+  },
+  "settings.places.missing": {
+   "de": "Ordner fehlt",
+   "en": "Folder missing"
   }
  }
 }

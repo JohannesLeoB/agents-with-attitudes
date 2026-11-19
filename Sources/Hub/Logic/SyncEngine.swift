@@ -52,7 +52,8 @@ enum ReportEngine {
 
 public enum ConnectorReadEngine {
     @MainActor
-    public static func read(_ info: ConnectorInfo, setup: any SetupPort, rules: any RulesPort) -> ConnectorReading {
+    public static func read(_ info: ConnectorInfo, setup: any SetupPort, rules: any RulesPort,
+                            wanted: Set<Capability>? = nil) -> ConnectorReading {
         let connectors = setup.connectors.filter { info.providers.contains($0.provider) }
         let sockets = setup.sockets.filter { info.providers.contains($0.provider) }
         let state = LinkState.combined(connectors.map { LinkState($0.state) })
@@ -66,10 +67,9 @@ public enum ConnectorReadEngine {
             case .connecting:
                 note = .signingIn
             case .working:
-                note = info.areas.lazy.compactMap { area -> LinkNote? in
-                    guard let capability = area.capability, lead.capabilities.contains(capability),
-                          let progress = rules.progress(lead.id, capability) else { return nil }
-                    return .working(areaKey: info.areaKey(area), done: progress.done, total: progress.total)
+                note = info.supplies.lazy.compactMap { capability -> LinkNote? in
+                    guard lead.capabilities.contains(capability), let progress = rules.progress(lead.id, capability) else { return nil }
+                    return .working(capability: capability, done: progress.done, total: progress.total)
                 }.first
             case .failed(let reason):
                 hint = reason
@@ -79,25 +79,33 @@ public enum ConnectorReadEngine {
                 break
             }
         }
-        var areas: [AreaReading] = []
+        var supplies: [SupplyReading] = []
         let running = Set(rules.queue.map { SyncEngine.key($0.connector, $0.capability) })
+        if connectors.isEmpty {
+            let chosen = wanted ?? Set(info.supplies)
+            supplies = info.supplies.map { capability in
+                SupplyReading(capability: capability, connector: nil, on: chosen.contains(capability), syncs: rules.syncs(capability),
+                              choice: .manual, lastSync: nil, running: false)
+            }
+        }
         for connector in connectors {
-            for area in info.areas {
-                guard let capability = area.capability, connector.capabilities.contains(capability) else { continue }
-                areas.append(AreaReading(
-                    area: area, connector: connector.id, account: connector.account, capability: capability,
+            for capability in info.supplies {
+                supplies.append(SupplyReading(
+                    capability: capability, connector: connector.id, on: connector.capabilities.contains(capability),
+                    syncs: rules.syncs(capability),
                     choice: CadenceChoice(rules.cadence(connector.id, capability)) ?? .manual,
                     lastSync: rules.lastSync(connector.id, capability),
                     running: running.contains(SyncEngine.key(connector.id, capability))))
             }
         }
-        return ConnectorReading(info: info, state: state, note: note, hint: hint, connectors: connectors, sockets: sockets, areas: areas,
+        return ConnectorReading(info: info, state: state, note: note, hint: hint, connectors: connectors, sockets: sockets, supplies: supplies,
                                   heldSlots: connectors.first.map { setup.heldSlots(of: $0.id) } ?? [])
     }
 
     @MainActor
-    public static func readAll(_ catalog: any ConnectorCatalogPort, setup: any SetupPort, rules: any RulesPort) -> [ConnectorReading] {
-        catalog.entries.map { read($0, setup: setup, rules: rules) }
+    public static func readAll(_ catalog: any ConnectorCatalogPort, setup: any SetupPort, rules: any RulesPort,
+                               wanted: [String: Set<Capability>] = [:]) -> [ConnectorReading] {
+        catalog.entries.map { read($0, setup: setup, rules: rules, wanted: wanted[$0.id]) }
     }
 
     public static func badCount(_ readings: [ConnectorReading]) -> Int {

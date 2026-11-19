@@ -13,7 +13,7 @@ final class SampleHub: SetupPort, RulesPort, AccessPort {
 
     init(_ settings: WorldSample.Settings, mail: [Connector], sockets: [Socket]) {
         let own = settings.connections.map { entry in
-            let offered = sockets.filter { $0.provider == entry.provider }.flatMap(\.capabilities)
+            let offered = ConnectorCatalogStore.standard.info(forProvider: entry.provider)?.supplies ?? []
             let capabilities = Set(entry.capabilities?.compactMap(Capability.init(rawValue:)) ?? offered)
             return Connector(id: entry.id, provider: entry.provider, capabilities: capabilities, owner: .person(Assembly.localPerson.id),
                          title: entry.title, account: entry.account, state: WorldSample.state(entry.state, hint: entry.hint, probed: entry.probed))
@@ -43,6 +43,10 @@ final class SampleHub: SetupPort, RulesPort, AccessPort {
     func report(for connector: Connector.ID) -> [ReportEntry] { connections[connector]?.report ?? [] }
 
     func heldSlots(of connector: Connector.ID) -> Set<String> { Set(connections[connector]?.held ?? []) }
+
+    func setCapabilities(_ connector: Connector.ID, _ capabilities: Set<Capability>) {}
+
+    func syncs(_ capability: Capability) -> Bool { [.mail, .files].contains(capability) }
 
     func cadence(_ connector: Connector.ID, _ capability: Capability) -> Cadence {
         connections[connector]?.cadence.flatMap(CadenceChoice.init(rawValue:))?.cadence ?? .manual

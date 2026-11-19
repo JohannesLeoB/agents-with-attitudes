@@ -57,10 +57,6 @@
    "de": "DHL",
    "en": "DHL"
   },
-  "settings.service.dhl.use": {
-   "de": "Sendungen",
-   "en": "Shipments"
-  },
   "settings.service.dhl.field.key": {
    "de": "Tracking-Schlüssel",
    "en": "Tracking key"

@@ -49,6 +49,16 @@ extension DatasetShelf {
         if previous?.cadence != link.cadence { startClock(id) }
     }
 
+    public func unlink(_ id: String) {
+        guard let index = datasets.firstIndex(where: { $0.id == id }), datasets[index].link != nil else { return }
+        datasets[index].link = nil
+        store.save(datasets)
+        hosts[id]?.app.link = nil
+        clock.stop(id)
+        prepared[id] = nil
+        status[id] = nil
+    }
+
     public func setCadence(_ id: String, _ cadence: Cadence) {
         guard var link = link(of: id) else { return }
         link.cadence = cadence

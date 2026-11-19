@@ -26,7 +26,7 @@ struct SettingsFace: Identifiable {
             let failure = Self.failure(acted: service, hint: reading?.state.isBad == true ? reading?.hint : nil, context: context, appearance: appearance)
             title = reading.map { appearance.string($0.info.nameKey) } ?? service
             meta = reading.map { Self.state($0, appearance: appearance) } ?? ""
-            line = failure ?? reading.map { appearance.string($0.info.useKey) } ?? ""
+            line = failure ?? reading.map { ConnectorWords.supplies(Self.supplies($0), appearance: appearance) } ?? ""
             logo = reading?.info.logo
         case .mailAccount(let id):
             let connector = context.mailAccounts(readings).first { $0.id == id }
@@ -81,10 +81,12 @@ struct SettingsFace: Identifiable {
     var titleTruncation: Text.TruncationMode { title.contains("@") ? .middle : .tail }
 
     private static func state(_ reading: ConnectorReading, appearance: Appearance) -> String {
-        let state = appearance.string(reading.state.key)
-        guard case .working(_, let done, let total) = reading.note, total > 0 else { return state }
-        let share = (Double(done) / Double(total)).formatted(.percent.precision(.fractionLength(0)).locale(appearance.locale))
-        return state + " \u{00B7} " + share
+        ConnectorWords.label(reading.state, share: ConnectorWords.share(reading.note), appearance: appearance)
+    }
+
+    static func supplies(_ reading: ConnectorReading) -> [Capability] {
+        guard reading.lead != nil else { return reading.info.supplies.filter(reading.on.contains) }
+        return reading.info.supplies.filter { capability in reading.connectors.contains { $0.capabilities.contains(capability) } }
     }
 
     @MainActor
@@ -105,6 +107,7 @@ struct SettingsFace: Identifiable {
         case .companyData: return state.company[CompanyEntry.name.rawValue] ?? ""
         case .templates: return state.currentTemplate?.name ?? ""
         case .projectFolder: return appearance.string(context.folders.statusKey)
+        case .places: return appearance.string(context.earth.state.key)
         case .folderScheme: return FolderSchemeCard.count(context.folders.paths.count, appearance: appearance)
         case .folderRoles:
             let dangling = context.folders.dangling.count
@@ -113,7 +116,6 @@ struct SettingsFace: Identifiable {
             return ProjectFormCard.on(context.form.form.starts.count, of: ProjectStart.allCases.count, appearance: appearance)
         case .formPhases: return Format.number(context.form.form.phases.count)
         case .formKinds: return Format.number(context.form.form.kinds.count)
-        case .places: return context.earth.folder.lastPathComponent
         case .dataFlows: return DataFlowCard.summary(context.flows, appearance: appearance)
         default: return ""
         }
@@ -126,6 +128,7 @@ struct SettingsFace: Identifiable {
         case .projectFolder:
             return [context.folders.root?.lastPathComponent, context.roots.current().map { driveRootName($0, appearance) }]
                 .compactMap { $0 }.joined(separator: " \u{00B7} ")
+        case .places: return context.earth.folder.lastPathComponent
         case .formStarts: return form.starts.map { appearance.string($0.key) }.joined(separator: ", ")
         case .formPhases: return form.phases.joined(separator: ", ")
         case .formKinds: return form.kinds.joined(separator: ", ")
@@ -148,13 +151,10 @@ extension LinkState {
 }
 
 extension FolderConnectorState {
-    var status: ConnectionState {
+    var linkState: LinkState {
         if unreachable { return .failed }
         return connected ? .connected : .notConnected
     }
 
-    var statusKey: String {
-        if unreachable { return "projects.folder.state.unreachable" }
-        return connected ? "projects.folder.state.connected" : "projects.folder.state.none"
-    }
+    var statusKey: String { linkState.key }
 }

@@ -2,14 +2,18 @@ import AppKit
 import Chrome
 import Core
 import Design
+import Hub
 import Stash
 import SwiftUI
 
 struct DatasetCard: View {
     @Environment(\.appearance) private var appearance
+    let context: SettingsContext
+    let area: String
     let shelf: DatasetShelf
     let dataset: Dataset
     let packs: [PackInfo]
+    var disconnecting = false
     @State private var draft = ""
     @State private var profiling = false
 
@@ -31,6 +35,10 @@ struct DatasetCard: View {
             .onAppear { draft = dataset.name }
             .onChange(of: dataset.name) { _, name in draft = name }
             BlockHead(key: "settings.datasets.source")
+            if let link {
+                LinkStateRows(face: face(link))
+                if disconnecting { DisconnectNotice(name: link.title, uses: context.datasetUses(area: area, appearance: appearance)) }
+            }
             if let folder = dataset.folder {
                 DatasetFolderRows(shelf: shelf, id: dataset.id, folder: folder)
             } else if shelf.isMirrored(dataset.id) || shelf.needsFolder(dataset.id) {
@@ -71,10 +79,7 @@ struct DatasetCard: View {
                 }
             }
             if let link {
-                BlockHead(key: "settings.datasets.link.cadence")
-                FieldRow(label: appearance.text("settings.row.state"), sub: Text(verbatim: link.title)) {
-                    SettingsValue(text: Text(verbatim: state))
-                }
+                SupplyBlock(rows: [supply(link)])
                 FieldRow(label: appearance.text("settings.datasets.fingerprint"), sub: appearance.text("settings.datasets.fingerprint.sub")) {
                     SettingsValue(text: Text(verbatim: shelf.checkpoint(of: dataset.id).fingerprint ?? appearance.string(SettingsKeys.valueEmpty)),
                                   tone: \.inkTertiary, compact: true)
@@ -86,6 +91,7 @@ struct DatasetCard: View {
                 } else {
                     DatasetLinkRows(shelf: shelf, id: dataset.id, link: link)
                 }
+                UsedByBlock(uses: context.datasetUses(area: area, appearance: appearance))
             } else if source != nil {
                 BlockHead(key: "settings.datasets.link.cadence")
                 FieldRow(label: appearance.text("settings.datasets.cadence"), line: false) {
@@ -112,12 +118,44 @@ struct DatasetCard: View {
         return parts.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
     }
 
-    private var state: String {
+    private var lastSync: Text {
+        guard let last = shelf.checkpoint(of: dataset.id).lastPull else { return appearance.text(ConnectorWords.syncNever) }
+        return Text(verbatim: appearance.format(ConnectorWords.syncLast, SettingsDates.relative(last, appearance: appearance)))
+    }
+
+    private func face(_ link: DatasetLink) -> LinkFace {
         let status = shelf.status[dataset.id]
-        if case .idle(let last) = status, let last { return appearance.format("settings.datasets.link.last", SyncStatus.clock(last)) }
-        if let hint = status?.hint(appearance) { return hint }
-        guard let last = shelf.checkpoint(of: dataset.id).lastPull else { return appearance.string("settings.datasets.link.never") }
-        return appearance.format("settings.datasets.link.last", SyncStatus.clock(last))
+        let state: LinkState = switch status {
+        case .pulling?: .working
+        case .failed?, .offline?, .waiting?: .failed
+        default: .connected
+        }
+        let id = dataset.id
+        if case .failed(.notConnected, _)? = status {
+            return LinkFace(state: state, line: lastSync, reason: status?.hint(appearance), fixKey: ConnectorWords.toConnection,
+                            fix: { [context] in context.state.show(.service(link.kind)) })
+        }
+        let line: Text = switch status {
+        case .ready?, .applied?: status?.hint(appearance).map { Text(verbatim: $0) } ?? lastSync
+        default: lastSync
+        }
+        return LinkFace(state: state, line: line, reason: status?.hint(appearance), fixKey: ConnectorWords.syncNow,
+                        fix: { [shelf] in Task { await shelf.pull(id) } })
+    }
+
+    private func supply(_ link: DatasetLink) -> SupplyRow {
+        let id = dataset.id
+        let running = shelf.status[id]?.isPulling ?? false
+        let label = Text(verbatim: link.tableName.isEmpty ? link.kindTitle : link.tableName)
+        guard link.kind != FolderSourceStore.kind else {
+            return SupplyRow(id: id, label: label, sub: running ? appearance.text(ConnectorWords.syncing) : lastSync,
+                             fixed: appearance.text(CadenceChoice.automatic.key))
+        }
+        var row = SupplyRow(id: id, label: label, sub: running ? appearance.text(ConnectorWords.syncing) : lastSync,
+                            cadence: CadenceChoice(link.cadence) ?? .manual, cadences: DatasetLink.choices, running: running)
+        row.pick = { [shelf] choice in shelf.setCadence(id, choice.cadence) }
+        row.syncNow = { [shelf] in Task { await shelf.pull(id) } }
+        return row
     }
 
     private func reveal(_ folder: URL) {

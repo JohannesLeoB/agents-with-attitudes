@@ -28,7 +28,7 @@ struct SettingsDetail: View {
         case .area(let area): AreaCard(context: context, id: area)
         case .dataset(let area, let dataset):
             if let shelf = context.areas.shelves[area], let item = shelf.datasets.first(where: { $0.id == dataset }) {
-                DatasetCard(shelf: shelf, dataset: item, packs: context.packs)
+                DatasetCard(context: context, area: area, shelf: shelf, dataset: item, packs: context.packs, disconnecting: disconnecting)
                     .onAppear { shelf.refreshPacks() }
             }
         case .pack(let pack): PackCard(context: context, id: pack)
@@ -36,7 +36,7 @@ struct SettingsDetail: View {
             if let connector = context.mailbox(connector, context.readings) { MailboxCard(context: context, connector: connector) }
         case .mailAccount(let connector):
             if let reading = context.readings.first(where: { $0.info.listsAccounts }), let connector = reading.connectors.first(where: { $0.id == connector }) {
-                MailAccountCard(context: context, connector: connector, reading: reading)
+                MailAccountCard(context: context, connector: connector, reading: reading, disconnecting: disconnecting)
             }
         case .form(let section): ProjectFormCard(form: context.form, part: .section(section))
         case nil: EmptyView()
@@ -57,13 +57,13 @@ struct SettingsDetail: View {
         case .newMailAccount: MailAccountSetupCard(context: context)
         case .allMailboxes: AllMailboxesCard(context: context)
         case .templates: TemplatesCard(state: context.state)
-        case .projectFolder: ProjectFolderCard(context: context)
+        case .projectFolder: ProjectFolderCard(context: context, disconnecting: disconnecting)
         case .folderScheme: FolderSchemeCard(folders: context.folders, state: context.state)
         case .folderRoles: FolderRolesCard(folders: context.folders, state: context.state)
         case .formStarts: ProjectFormCard(form: context.form, part: .starts)
         case .formPhases: ProjectFormCard(form: context.form, part: .phases)
         case .formKinds: ProjectFormCard(form: context.form, part: .kinds)
-        case .places: PlacesCard(earth: context.earth)
+        case .places: PlacesCard(context: context)
         case .dataFlows: DataFlowCard(feed: context.flows, areas: context.areas)
         case .assistant: AssistantSettingsCard(state: context.state, privacy: context.privacy, conversation: context.conversation)
         case .about: AboutCard()
