@@ -3,7 +3,7 @@ import Foundation
 
 public struct DatasetLink: Codable, Equatable, Sendable {
     public var kind: String
-    public var inlet: String
+    public var connector: String
     public var space: String
     public var spaceName: String
     public var table: String
@@ -14,10 +14,10 @@ public struct DatasetLink: Codable, Equatable, Sendable {
 
     public static let choices: [CadenceChoice] = [.manual, .minutes15, .hour1, .hours6]
 
-    public init(kind: String, inlet: String, space: String, spaceName: String, table: String, tableName: String,
+    public init(kind: String, connector: String, space: String, spaceName: String, table: String, tableName: String,
                 view: String? = nil, cadence: Cadence = .manual, autoApply: Bool = false) {
         self.kind = kind
-        self.inlet = inlet
+        self.connector = connector
         self.space = space
         self.spaceName = spaceName
         self.table = table
@@ -28,13 +28,14 @@ public struct DatasetLink: Codable, Equatable, Sendable {
     }
 
     public enum CodingKeys: String, CodingKey {
-        case kind, inlet, space, spaceName, table, tableName, view, cadence, autoApply
+        case kind, space, spaceName, table, tableName, view, cadence, autoApply
+        case connector = "inlet"
     }
 
     public init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         kind = try fields.decode(String.self, forKey: .kind)
-        inlet = try fields.decode(String.self, forKey: .inlet)
+        connector = try fields.decode(String.self, forKey: .connector)
         space = try fields.decode(String.self, forKey: .space)
         spaceName = try fields.decode(String.self, forKey: .spaceName)
         table = try fields.decode(String.self, forKey: .table)
@@ -48,7 +49,7 @@ public struct DatasetLink: Codable, Equatable, Sendable {
     public func encode(to encoder: Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
         try fields.encode(kind, forKey: .kind)
-        try fields.encode(inlet, forKey: .inlet)
+        try fields.encode(connector, forKey: .connector)
         try fields.encode(space, forKey: .space)
         try fields.encode(spaceName, forKey: .spaceName)
         try fields.encode(table, forKey: .table)

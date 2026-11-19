@@ -39,8 +39,8 @@ extension AppSession {
         }
     }
 
-    func switchMailbox(_ id: Inlet.ID, appearance: Appearance) {
-        guard id != inbox.selectedInlet, !mailboxSwitching else { return }
+    func switchMailbox(_ id: Connector.ID, appearance: Appearance) {
+        guard id != inbox.selectedConnector, !mailboxSwitching else { return }
         let inbox = self.inbox
         guard !appearance.still else {
             Task { await inbox.selectAccount(id) }
@@ -55,14 +55,14 @@ extension AppSession {
         }
     }
 
-    func openMailCard(of account: Inlet?) {
+    func openMailCard(of account: Connector?) {
         guard let account, let info = assembly.catalog.info(forProvider: account.provider) else {
             return openSettingsCard(.section(.newMailAccount))
         }
         openSettingsCard(info.listsAccounts ? .mailAccount(account.id) : .service(info.id))
     }
 
-    func openMailboxCard(of account: Inlet?) {
+    func openMailboxCard(of account: Connector?) {
         guard let account else { return openMailCard(of: nil) }
         openSettingsCard(.mailbox(account.id))
     }
@@ -152,7 +152,7 @@ enum MoveFolderList {
 enum ProjectFolderList {
     static func show(_ session: AppSession, appearance: Appearance, draft: UUID, anchor: AnchorBox) {
         projects(session, appearance: appearance, title: "mail.action.fromProject", anchor: anchor) { project in
-            open(session, appearance: appearance, draft: draft, anchor: anchor, inlet: project.inlet, folder: project.folder.id,
+            open(session, appearance: appearance, draft: draft, anchor: anchor, connector: project.connector, folder: project.folder.id,
                  trail: project.folder.name)
         }
     }
@@ -198,17 +198,17 @@ enum ProjectFolderList {
         }
     }
 
-    private static func open(_ session: AppSession, appearance: Appearance, draft: UUID, anchor: AnchorBox, inlet: String, folder: String,
+    private static func open(_ session: AppSession, appearance: Appearance, draft: UUID, anchor: AnchorBox, connector: String, folder: String,
                              trail: String) {
         let head = MenuEntry.head(id: "head", label: Text(verbatim: trail))
         guard let ticket = anchor.showMenu([head, note("mail.projectFiles.loading", appearance: appearance)]) else { return }
         Task {
-            let listed = await session.inbox.projectFiles(inlet, folder: folder)
+            let listed = await session.inbox.projectFiles(connector, folder: folder)
             guard MenuPanel.shared.isCurrent(ticket) else { return }
             guard let files = listed else {
                 anchor.showMenu([head, note("mail.projectFiles.loadFailed", appearance: appearance),
                                  retry(appearance: appearance) {
-                    open(session, appearance: appearance, draft: draft, anchor: anchor, inlet: inlet, folder: folder, trail: trail)
+                    open(session, appearance: appearance, draft: draft, anchor: anchor, connector: connector, folder: folder, trail: trail)
                 }])
                 return
             }
@@ -217,16 +217,16 @@ enum ProjectFolderList {
                 return
             }
             let shown = Array(files.prefix(Tokens.Count.projectFilesMax))
-            let counts = await session.inbox.projectCounts(inlet, folders: shown)
+            let counts = await session.inbox.projectCounts(connector, folders: shown)
             guard MenuPanel.shared.isCurrent(ticket) else { return }
             let rows = shown.map { file in
                 MenuEntry.row(MenuItem(id: file.id, label: Text(verbatim: file.name),
                                        meta: meta(of: file, counts: counts)) {
                     if file.isFolder {
-                        open(session, appearance: appearance, draft: draft, anchor: anchor, inlet: inlet, folder: file.id,
+                        open(session, appearance: appearance, draft: draft, anchor: anchor, connector: connector, folder: file.id,
                              trail: trail + " · " + file.name)
                     } else {
-                        Task { await session.inbox.attachProjectFile(draft, inlet: inlet, file: file) }
+                        Task { await session.inbox.attachProjectFile(draft, connector: connector, file: file) }
                     }
                 })
             }

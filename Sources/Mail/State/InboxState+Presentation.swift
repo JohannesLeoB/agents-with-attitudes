@@ -30,45 +30,45 @@ extension InboxState {
     public var currentFolderName: FolderName { folderName(selectedFolder) }
 
     public var folderRows: [FolderEntry] {
-        let inlet = selectedInlet ?? ""
-        let count = unread[inlet] ?? 0
+        let connector = selectedConnector ?? ""
+        let count = unread[connector] ?? 0
         return sortedFolders.filter { $0.role != .other }.map { folder in
             FolderEntry(folder: folder, glyph: Self.glyph(folder.role),
-                        count: folderCount(folder, inbox: count, inlet: inlet),
+                        count: folderCount(folder, inbox: count, connector: connector),
                         selected: folder.id == selectedFolder,
-                        attention: attention(folder.role, inlet: inlet))
+                        attention: attention(folder.role, connector: connector))
         }
     }
 
-    private func attention(_ role: FolderRole, inlet: Inlet.ID) -> Bool {
+    private func attention(_ role: FolderRole, connector: Connector.ID) -> Bool {
         switch role {
-        case .outbox: outbox.contains { $0.inlet == inlet && $0.state.needsAttention }
-        case .later: outbox.contains { $0.inlet == inlet && $0.state.missed }
+        case .outbox: outbox.contains { $0.connector == connector && $0.state.needsAttention }
+        case .later: outbox.contains { $0.connector == connector && $0.state.missed }
         default: false
         }
     }
 
-    private func folderCount(_ folder: Folder, inbox: Int, inlet: Inlet.ID) -> Int {
+    private func folderCount(_ folder: Folder, inbox: Int, connector: Connector.ID) -> Int {
         switch folder.role {
         case .inbox: inbox
-        case .drafts: draftBadge(inlet)
-        case .outbox: outbox.filter { $0.inlet == inlet && $0.state.plannedAt == nil }.count
-        case .later: outbox.filter { $0.inlet == inlet && $0.state.plannedAt != nil }.count
+        case .drafts: draftBadge(connector)
+        case .outbox: outbox.filter { $0.connector == connector && $0.state.plannedAt == nil }.count
+        case .later: outbox.filter { $0.connector == connector && $0.state.plannedAt != nil }.count
         default: 0
         }
     }
 
     public var loadProgress: SyncProgress? {
         _ = progressSerial
-        guard let inlet = selectedInlet, let folder = selectedFolder else { return nil }
-        return mailbox.progress(inlet, folder: folder)
+        guard let connector = selectedConnector, let folder = selectedFolder else { return nil }
+        return mailbox.progress(connector, folder: folder)
     }
 
-    func draftBadge(_ inlet: Inlet.ID) -> Int {
-        let cards = drafts.filter { $0.inlet == inlet }
+    func draftBadge(_ connector: Connector.ID) -> Int {
+        let cards = drafts.filter { $0.connector == connector }
         let leaving = Set(cards.filter { Self.leaves($0.state) }.compactMap(\.mirrorID))
         let open = Set(cards.filter { !Self.leaves($0.state) }.compactMap(\.mirrorID))
-        let kept = (mirroredDrafts[inlet] ?? []).subtracting(goneDrafts[inlet] ?? []).subtracting(plannedDrafts(inlet))
+        let kept = (mirroredDrafts[connector] ?? []).subtracting(goneDrafts[connector] ?? []).subtracting(plannedDrafts(connector))
             .subtracting(leaving)
         return kept.union(open).count
     }
@@ -81,7 +81,7 @@ extension InboxState {
     }
 
     public var showsLabelHeading: Bool {
-        selectedInlet.map { mailbox.usesLabels($0) } ?? false
+        selectedConnector.map { mailbox.usesLabels($0) } ?? false
     }
 
     public var labelRows: [FolderEntry] {
@@ -111,7 +111,7 @@ extension InboxState {
         case .loading: .loading(progress: loadProgress)
         case .notConnected: .notConnected
         case .failed:
-            .failed(lastLoaded: selectedInlet.flatMap { inlet in selectedFolder.flatMap { mailbox.lastSync(inlet, folder: $0) } })
+            .failed(lastLoaded: selectedConnector.flatMap { connector in selectedFolder.flatMap { mailbox.lastSync(connector, folder: $0) } })
         case .emptySearch(let query, let folder): .noResults(query: query, folder: folderName(folder))
         case .noFilterMatch: .noFilterMatch
         case .empty(let folder): .empty(folder: folderName(folder))
@@ -135,8 +135,8 @@ extension InboxState {
         let queued = role == .outbox || role == .later ? Dictionary(outbox.map { ($0.id.uuidString, $0.state) }, uniquingKeysWith: { first, _ in first }) : [:]
         let now = clock()
         let people = outgoing ? [:] : Self.participants(in: summaries)
-        let signature = draftsFolder ? selectedInlet.flatMap { signatures($0)?.block } : nil
-        let writing = draftsFolder ? Dictionary(drafts.filter { $0.inlet == selectedInlet && $0.state != .sent }
+        let signature = draftsFolder ? selectedConnector.flatMap { signatures($0)?.block } : nil
+        let writing = draftsFolder ? Dictionary(drafts.filter { $0.connector == selectedConnector && $0.state != .sent }
             .compactMap { card in card.mirrorID.map { ($0, card) } }, uniquingKeysWith: { first, _ in first }) : [:]
         return entries.map { row in
             let item = row.summary
@@ -355,11 +355,11 @@ extension InboxState {
     }
 
     public func card(_ id: String) -> OpenMessage? {
-        cardIndex(id, in: selectedInlet).map { cards[$0] }
+        cardIndex(id, in: selectedConnector).map { cards[$0] }
     }
 
-    func cardIndex(_ id: String, in inlet: Inlet.ID?) -> Int? {
-        cards.firstIndex { $0.id == id && $0.inlet == inlet }
+    func cardIndex(_ id: String, in connector: Connector.ID?) -> Int? {
+        cards.firstIndex { $0.id == id && $0.connector == connector }
     }
 
     func attach(_ ref: CardRef) {
@@ -375,9 +375,9 @@ extension InboxState {
     }
 
     func dropPreviews() {
-        let inlet = selectedInlet
-        let gone = cards.filter { $0.inlet == inlet && !$0.pinned }.map(\.id)
-        cards.removeAll { $0.inlet == inlet && !$0.pinned }
+        let connector = selectedConnector
+        let gone = cards.filter { $0.connector == connector && !$0.pinned }.map(\.id)
+        cards.removeAll { $0.connector == connector && !$0.pinned }
         for id in gone { detach(.message(id)) }
     }
 
@@ -400,9 +400,9 @@ extension InboxState {
     }
 
     func trimCards() {
-        let inlet = selectedInlet
-        while cards.filter({ $0.inlet == inlet }).count > Tokens.Count.stackMaxCards,
-              let index = cards.firstIndex(where: { $0.inlet == inlet }) {
+        let connector = selectedConnector
+        while cards.filter({ $0.connector == connector }).count > Tokens.Count.stackMaxCards,
+              let index = cards.firstIndex(where: { $0.connector == connector }) {
             detach(.message(cards.remove(at: index).id))
         }
     }

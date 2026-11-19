@@ -31,13 +31,13 @@ enum DeliveryEngine {
         case unverified(Hint)
     }
 
-    static func classify(_ error: Error, inlet: Inlet.ID, access: any AccessPort) -> Failure {
-        let classification = access.classify(error, inlet: inlet)
+    static func classify(_ error: Error, connector: Connector.ID, access: any AccessPort) -> Failure {
+        let classification = access.classify(error, connector: connector)
         switch classification.kind {
         case .transient:
             return .transient(Hint(text: MessageTextKey.offline.rawValue, classification: classification))
         case .signIn:
-            return .rejected(Hint(text: Hint.signInExpiredText, classification: classification, fixIn: .inlet(inlet)))
+            return .rejected(Hint(text: Hint.signInExpiredText, classification: classification, fixIn: .connector(connector)))
         case .rejected:
             if mailboxFull(classification.original) {
                 return .rejected(Hint(text: MessageTextKey.mailboxFull.rawValue, classification: classification))
@@ -59,9 +59,9 @@ enum DeliveryEngine {
         return original.provider == "imap" && original.text?.localizedCaseInsensitiveContains(quotaWord) == true
     }
 
-    static func hubFailure(_ error: Error, inlet: Inlet.ID, access: any AccessPort) -> HubFailure {
+    static func hubFailure(_ error: Error, connector: Connector.ID, access: any AccessPort) -> HubFailure {
         if let failure = error as? HubFailure { return failure }
-        return .provider(classify(error, inlet: inlet, access: access).hint)
+        return .provider(classify(error, connector: connector, access: access).hint)
     }
 
     static func deliver(_ item: inout OutboxItem, verify: Bool, byUser: Bool, access: any AccessPort, folder: (FolderRole) -> String?,
@@ -69,7 +69,7 @@ enum DeliveryEngine {
                         leftover: (String) -> Void = { _ in }, unfiled: (Hint) -> Void = { _ in }) async -> Delivery {
         let transport: any MailTransportPort
         do {
-            transport = try access.port((any MailTransportPort).self, for: item.inlet)
+            transport = try access.port((any MailTransportPort).self, for: item.connector)
         } catch {
             return .transient(Hint(text: MessageTextKey.offline.rawValue, detail: String(describing: error)))
         }
@@ -77,7 +77,7 @@ enum DeliveryEngine {
             do {
                 if try await transport.wasSent(messageID: item.messageID, in: folder(.sent)) { return .sent }
             } catch {
-                let failure = classify(error, inlet: item.inlet, access: access)
+                let failure = classify(error, connector: item.connector, access: access)
                 if failure.isTransient { return .transient(failure.hint) }
                 if !byUser { return .unverified(failure.hint) }
             }
@@ -99,12 +99,12 @@ enum DeliveryEngine {
                 do {
                     try await copier.fileSent(outgoing, into: folder(.sent))
                 } catch {
-                    unfiled(classify(error, inlet: item.inlet, access: access).hint)
+                    unfiled(classify(error, connector: item.connector, access: access).hint)
                 }
             }
             return .sent
         } catch {
-            switch classify(error, inlet: item.inlet, access: access) {
+            switch classify(error, connector: item.connector, access: access) {
             case .transient(let hint): return .transient(hint)
             case .rejected(let hint): return .rejected(hint)
             }

@@ -849,7 +849,7 @@
    "de": "Neuer Datensatz aus Airtable",
    "en": "New dataset from Airtable"
   },
-  "stash.airtable.inlet": {
+  "stash.airtable.connector": {
    "de": "Verbindung",
    "en": "Connection"
   },

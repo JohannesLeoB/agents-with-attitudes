@@ -229,11 +229,11 @@ extension DatasetShelf {
         return Fingerprint.of(table.columns + rows.sorted())
     }
 
-    public func port(for link: DatasetLink) -> (any DatasetSourcePort)? {
-        sourcePorts?().first { $0.kind == link.kind && $0.inlet == link.inlet }
+    public func port(for link: DatasetLink) -> (any DatasetConnectorPort)? {
+        sourcePorts?().first { $0.kind == link.kind && $0.connector == link.connector }
     }
 
-    nonisolated public static func load(_ port: any DatasetSourcePort, link: DatasetLink, scratch: URL,
+    nonisolated public static func load(_ port: any DatasetConnectorPort, link: DatasetLink, scratch: URL,
                                         progress: @escaping @Sendable (SourceLoading) -> Void) async throws -> SourceInventory {
         let pulled = try await port.pull(link, since: nil) { progress(.rows($0)) }
         let wanted = Set(pulled.table.hints.filter { $0.value == .image || $0.value == .datasheet }.map(\.key))

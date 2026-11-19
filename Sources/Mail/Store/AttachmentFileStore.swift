@@ -67,31 +67,31 @@ final class AttachmentFileStore {
         folders = folders.filter { $0.key == current }
     }
 
-    func files(inlet: String? = nil) -> [StoredAttachment] {
+    func files(connector: String? = nil) -> [StoredAttachment] {
         let rows = try? database.read { db in
-            let all = inlet == nil
+            let all = connector == nil
             return try Row.fetchAll(db, sql: "SELECT * FROM mail_attachment_file" + (all ? "" : " WHERE inlet = ?"),
-                                    arguments: all ? [] : [inlet ?? ""]).map(Self.record)
+                                    arguments: all ? [] : [connector ?? ""]).map(Self.record)
         }
         return rows ?? []
     }
 
-    func stored(_ inlet: String, message: String) -> Set<String> {
+    func stored(_ connector: String, message: String) -> Set<String> {
         let ids = try? database.read { db in
             try String.fetchAll(db, sql: "SELECT attachment FROM mail_attachment_file WHERE inlet = ? AND message = ?",
-                                arguments: [inlet, message])
+                                arguments: [connector, message])
         }
         return Set(ids ?? [])
     }
 
     func admits(size: Int, receivedAt: Date?) -> Bool {
         guard enabled else { return false }
-        let probe = StoredAttachment(inlet: "", message: "", attachment: "", path: "", size: size, receivedAt: receivedAt, storedAt: now())
+        let probe = StoredAttachment(connector: "", message: "", attachment: "", path: "", size: size, receivedAt: receivedAt, storedAt: now())
         return AttachmentFileEngine.admits(probe, among: files(), limit: limit)
     }
 
-    func data(_ inlet: String, message: String, attachment: String) async -> Data? {
-        guard let entry = file(inlet, message, attachment), let folder = root() else { return nil }
+    func data(_ connector: String, message: String, attachment: String) async -> Data? {
+        guard let entry = file(connector, message, attachment), let folder = root() else { return nil }
         let url = folder.appendingPathComponent(entry.path)
         let found = await AttachmentSourceStore.data(at: url)
         if let found, found.count == entry.size { return found }
@@ -100,10 +100,10 @@ final class AttachmentFileStore {
     }
 
     @discardableResult
-    func store(_ data: Data, inlet: String, message: String, attachment: String, filename: String, receivedAt: Date?) async -> Bool {
+    func store(_ data: Data, connector: String, message: String, attachment: String, filename: String, receivedAt: Date?) async -> Bool {
         guard enabled, let folder = root() else { return false }
-        let path = AttachmentFileEngine.relativePath(inlet: inlet, message: message, attachment: attachment, filename: filename)
-        let entry = StoredAttachment(inlet: inlet, message: message, attachment: attachment, path: path, size: data.count,
+        let path = AttachmentFileEngine.relativePath(connector: connector, message: message, attachment: attachment, filename: filename)
+        let entry = StoredAttachment(connector: connector, message: message, attachment: attachment, path: path, size: data.count,
                                      receivedAt: receivedAt, storedAt: now())
         guard AttachmentFileEngine.admits(entry, among: files(), limit: limit) else { return false }
         let url = folder.appendingPathComponent(path)
@@ -113,13 +113,13 @@ final class AttachmentFileStore {
             Self.prune(url.deletingLastPathComponent(), below: folder)
             return false
         }
-        let previous = file(inlet, message, attachment)
+        let previous = file(connector, message, attachment)
         let saved: Void? = try? database.write { db in
             try db.execute(sql: """
                 INSERT OR REPLACE INTO mail_attachment_file (inlet, message, attachment, path, size, receivedAt, storedAt)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
-                arguments: [entry.inlet, entry.message, entry.attachment, entry.path, entry.size,
+                arguments: [entry.connector, entry.message, entry.attachment, entry.path, entry.size,
                             entry.receivedAt?.timeIntervalSince1970, entry.storedAt.timeIntervalSince1970])
         }
         guard saved != nil else {
@@ -138,21 +138,21 @@ final class AttachmentFileStore {
         remove(AttachmentFileEngine.evictions(files(), limit: limit))
     }
 
-    func sweep(_ inlet: String) {
+    func sweep(_ connector: String) {
         let rows = try? database.read { db in
             try Row.fetchAll(db, sql: """
                 SELECT * FROM mail_attachment_file WHERE inlet = ?1 AND NOT EXISTS
                 (SELECT 1 FROM mail_message WHERE mail_message.inlet = mail_attachment_file.inlet
                  AND mail_message.id = mail_attachment_file.message)
-                """, arguments: [inlet]).map(Self.record)
+                """, arguments: [connector]).map(Self.record)
         }
         remove(rows ?? [])
     }
 
-    func removeInlet(_ inlet: String) {
-        remove(files(inlet: inlet), force: true)
+    func removeConnector(_ connector: String) {
+        remove(files(connector: connector), force: true)
         guard let directory = root() else { return }
-        try? FileManager.default.removeItem(at: directory.appendingPathComponent(AttachmentFileEngine.inletDirectory(inlet), isDirectory: true))
+        try? FileManager.default.removeItem(at: directory.appendingPathComponent(AttachmentFileEngine.connectorDirectory(connector), isDirectory: true))
     }
 
     func removeAll() {
@@ -183,10 +183,10 @@ final class AttachmentFileStore {
         return true
     }
 
-    private func file(_ inlet: String, _ message: String, _ attachment: String) -> StoredAttachment? {
+    private func file(_ connector: String, _ message: String, _ attachment: String) -> StoredAttachment? {
         let found = try? database.read { db in
             try Row.fetchOne(db, sql: "SELECT * FROM mail_attachment_file WHERE inlet = ? AND message = ? AND attachment = ?",
-                             arguments: [inlet, message, attachment]).map(Self.record)
+                             arguments: [connector, message, attachment]).map(Self.record)
         }
         return found.flatMap { $0 }
     }
@@ -205,7 +205,7 @@ final class AttachmentFileStore {
         try? database.write { db in
             for entry in list {
                 try db.execute(sql: "DELETE FROM mail_attachment_file WHERE inlet = ? AND message = ? AND attachment = ?",
-                               arguments: [entry.inlet, entry.message, entry.attachment])
+                               arguments: [entry.connector, entry.message, entry.attachment])
             }
         }
     }
@@ -213,7 +213,7 @@ final class AttachmentFileStore {
     nonisolated private static func record(_ row: Row) -> StoredAttachment {
         let received: Double? = row["receivedAt"]
         let stored: Double = row["storedAt"]
-        return StoredAttachment(inlet: row["inlet"], message: row["message"], attachment: row["attachment"], path: row["path"],
+        return StoredAttachment(connector: row["inlet"], message: row["message"], attachment: row["attachment"], path: row["path"],
                                 size: row["size"], receivedAt: received.map { Date(timeIntervalSince1970: $0) },
                                 storedAt: Date(timeIntervalSince1970: stored))
     }

@@ -14,7 +14,7 @@ struct MailCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
             if open {
-                item(titleKey: "mail.action.compose", shortcut: KeyboardShortcut("n", modifiers: .command), enabled: session?.inbox.selectedInlet != nil) { compose() }
+                item(titleKey: "mail.action.compose", shortcut: KeyboardShortcut("n", modifiers: .command), enabled: session?.inbox.selectedConnector != nil) { compose() }
             }
         }
         CommandGroup(replacing: .saveItem) {

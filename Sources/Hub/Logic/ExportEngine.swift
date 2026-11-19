@@ -45,7 +45,7 @@ enum ExportEngine {
             tableFiles(table, rows: source.tables[table] ?? [], into: &collected)
         }
         for mail in source.rawMails {
-            collected.add("mail/\(component(mail.inlet))/pop/\(component(mail.id)).eml", mail.data)
+            collected.add("mail/\(component(mail.connector))/pop/\(component(mail.id)).eml", mail.data)
         }
         let listing = collected.files.map { ["path": $0.path, "bytes": $0.data.count] as [String: Any] }
         let manifest: [String: Any] = [
@@ -132,18 +132,18 @@ enum ExportEngine {
 
     private static func tableFiles(_ table: ExportTable, rows: [ExportRow], into collected: inout Collector) {
         let objects = rows.map { object($0, of: table) }
-        guard let column = table.inletColumn else {
+        guard let column = table.connectorColumn else {
             collected.add(table.path, json(objects))
             return
         }
         var groups: [String: [[String: Any]]] = [:]
         for (row, object) in zip(rows, objects) {
-            var inlet = ""
-            if case .text(let text)? = row[column] { inlet = text }
-            groups[inlet, default: []].append(object)
+            var connector = ""
+            if case .text(let text)? = row[column] { connector = text }
+            groups[connector, default: []].append(object)
         }
-        for inlet in groups.keys.sorted() {
-            collected.add(table.path.replacingOccurrences(of: "{inlet}", with: component(inlet)), json(groups[inlet] ?? []))
+        for connector in groups.keys.sorted() {
+            collected.add(table.path.replacingOccurrences(of: "{inlet}", with: component(connector)), json(groups[connector] ?? []))
         }
     }
 

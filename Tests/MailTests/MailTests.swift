@@ -309,17 +309,17 @@ private final class TransportDouble: MailTransportPort, PurgePort, MirrorPort, E
 @MainActor
 private final class FakeAccess: AccessPort {
     var transport: (any MailTransportPort)?
-    var transports: [Inlet.ID: any MailTransportPort] = [:]
+    var transports: [Connector.ID: any MailTransportPort] = [:]
     var connected = true
-    var records = [Inlet(id: "a", provider: "imap", capabilities: [.mail], owner: .company, title: "A",
+    var records = [Connector(id: "a", provider: "imap", capabilities: [.mail], owner: .company, title: "A",
                          account: "me@example.com", state: .connected(probed: Date()))]
     private var stocks: [String: Any] = [:]
-    private var listeners: [AsyncStream<InletEvent>.Continuation] = []
+    private var listeners: [AsyncStream<ConnectorEvent>.Continuation] = []
     let reported = Locked<[RunProgress]>([])
     let tracks = Locked<[Capability]>([])
     let open = Locked<Int>(0)
 
-    func track<T>(_ inlet: Inlet.ID, _ capability: Capability, body: @MainActor (SyncReporter) async -> T) async -> T {
+    func track<T>(_ connector: Connector.ID, _ capability: Capability, body: @MainActor (SyncReporter) async -> T) async -> T {
         tracks.with { $0.append(capability) }
         open.with { $0 += 1 }
         defer { open.with { $0 -= 1 } }
@@ -335,22 +335,22 @@ private final class FakeAccess: AccessPort {
         return made
     }
 
-    func port<P>(_ port: P.Type, for inlet: Inlet.ID) throws(HubFailure) -> P {
-        guard connected, let typed = (transports[inlet] ?? transport) as? P else { throw .notConnected(inlet) }
+    func port<P>(_ port: P.Type, for connector: Connector.ID) throws(HubFailure) -> P {
+        guard connected, let typed = (transports[connector] ?? transport) as? P else { throw .notConnected(connector) }
         return typed
     }
 
-    func inlets(for capability: Capability) -> [Inlet] { records.filter { $0.capabilities.contains(capability) } }
-    func configured(for capability: Capability) -> [Inlet] { inlets(for: capability) }
-    func classify(_ error: any Error, inlet: Inlet.ID) -> Classification { MailFailureEngine.classify(error) }
+    func connectors(for capability: Capability) -> [Connector] { records.filter { $0.capabilities.contains(capability) } }
+    func configured(for capability: Capability) -> [Connector] { connectors(for: capability) }
+    func classify(_ error: any Error, connector: Connector.ID) -> Classification { MailFailureEngine.classify(error) }
 
-    var events: AsyncStream<InletEvent> {
-        let (stream, continuation) = AsyncStream<InletEvent>.makeStream()
+    var events: AsyncStream<ConnectorEvent> {
+        let (stream, continuation) = AsyncStream<ConnectorEvent>.makeStream()
         listeners.append(continuation)
         return stream
     }
 
-    func emit(_ event: InletEvent) { listeners.forEach { $0.yield(event) } }
+    func emit(_ event: ConnectorEvent) { listeners.forEach { $0.yield(event) } }
 }
 
 @MainActor
@@ -384,10 +384,10 @@ private struct Rig {
         transport.corpus.with { $0[folder] = messages }
     }
 
-    func addMailbox(_ id: Inlet.ID, prefix: String) -> TransportDouble {
+    func addMailbox(_ id: Connector.ID, prefix: String) -> TransportDouble {
         let other = TransportDouble(prefix: prefix)
         access.transports[id] = other
-        access.records.append(Inlet(id: id, provider: "imap", capabilities: [.mail], owner: .company, title: id.uppercased(),
+        access.records.append(Connector(id: id, provider: "imap", capabilities: [.mail], owner: .company, title: id.uppercased(),
                                     account: id + "@example.com", state: .connected(probed: Date())))
         return other
     }
@@ -504,22 +504,22 @@ final class MailTests: XCTestCase {
         }
         await state.save(id)
         XCTAssertNotNil(state.draft(id)?.remoteID)
-        await state.setFrom(id, inlet: "b")
+        await state.setFrom(id, connector: "b")
         let moved = try XCTUnwrap(state.draft(id))
-        XCTAssertEqual(moved.inlet, "b")
+        XCTAssertEqual(moved.connector, "b")
         XCTAssertNil(moved.remoteID)
         XCTAssertNil(moved.mirrorID)
         XCTAssertEqual(moved.draft.from?.address, "b@example.com")
         XCTAssertEqual(moved.draft.receiptTo, "b@example.com")
         XCTAssertTrue(rig.transport.calls.with { $0.contains("deleteDraft") })
         XCTAssertFalse(other.calls.with { $0.contains("deleteDraft") })
-        XCTAssertEqual(state.selectedInlet, "b")
+        XCTAssertEqual(state.selectedConnector, "b")
         XCTAssertEqual(state.frontRef, .draft(id))
         await state.refreshSenders()
-        XCTAssertEqual(state.senderChoices.map(\.inlet), ["a", "b"])
+        XCTAssertEqual(state.senderChoices.map(\.connector), ["a", "b"])
         rig.access.records[1].state = .failed(Hint(text: "x"))
         await state.refreshAccounts()
-        XCTAssertEqual(state.senderChoices.map(\.inlet), ["a"])
+        XCTAssertEqual(state.senderChoices.map(\.connector), ["a"])
     }
 
     @MainActor
@@ -558,14 +558,14 @@ final class MailTests: XCTestCase {
         rig.transport.holds.with { $0 = ["saveDraft"] }
         let saving = Task { await state.save(id) }
         try await wait { rig.transport.waiting.with { $0.count } == 1 }
-        let moving = Task { await state.setFrom(id, inlet: "b") }
+        let moving = Task { await state.setFrom(id, connector: "b") }
         try await Task.sleep(for: .milliseconds(40))
-        XCTAssertEqual(state.draft(id)?.inlet, "a")
+        XCTAssertEqual(state.draft(id)?.connector, "a")
         rig.transport.release()
         await saving.value
         await moving.value
         let moved = try XCTUnwrap(state.draft(id))
-        XCTAssertEqual(moved.inlet, "b")
+        XCTAssertEqual(moved.connector, "b")
         XCTAssertNil(moved.remoteID)
         XCTAssertNil(moved.mirrorID)
         XCTAssertEqual(moved.state, .edited)
@@ -648,14 +648,14 @@ final class MailTests: XCTestCase {
         await state.save(id)
         XCTAssertNotNil(state.draft(id)?.remoteID)
         rig.transport.holds.with { $0 = ["deleteDraft"] }
-        let moving = Task { await state.setFrom(id, inlet: "b") }
+        let moving = Task { await state.setFrom(id, connector: "b") }
         try await wait { rig.transport.waiting.with { $0.count } == 1 }
         await state.send(id)
         rig.transport.failure.with { $0 = MailFailure.timeout }
         rig.transport.release()
         await moving.value
         let kept = try XCTUnwrap(state.draft(id))
-        XCTAssertEqual(kept.inlet, "a")
+        XCTAssertEqual(kept.connector, "a")
         XCTAssertNotNil(kept.remoteID)
         XCTAssertNotNil(kept.saveFailure)
         XCTAssertFalse([DraftState.sending, .sent, .queuedInOutbox].contains(kept.state))
@@ -1074,11 +1074,11 @@ final class MailTests: XCTestCase {
         let safe = HTMLEngine.parts(local)
         XCTAssertFalse(safe.remote)
         XCTAssertEqual(safe.blockedBody, local)
-        let card = OpenMessage(inlet: "a", summary: MessageSummary(id: "1", subject: "S", from: "B"), content: .html(remote, inlineImages: [:]),
+        let card = OpenMessage(connector: "a", summary: MessageSummary(id: "1", subject: "S", from: "B"), content: .html(remote, inlineImages: [:]),
                                htmlParts: parts)
         XCTAssertTrue(card.remoteImagesBlocked(loadRemote: false))
         XCTAssertFalse(card.remoteImagesBlocked(loadRemote: true))
-        let plain = OpenMessage(inlet: "a", summary: MessageSummary(id: "1", subject: "S", from: "B"), content: .html(local, inlineImages: [:]),
+        let plain = OpenMessage(connector: "a", summary: MessageSummary(id: "1", subject: "S", from: "B"), content: .html(local, inlineImages: [:]),
                                 htmlParts: safe)
         XCTAssertFalse(plain.remoteImagesBlocked(loadRemote: false))
     }
@@ -1378,7 +1378,7 @@ final class MailTests: XCTestCase {
     func testQueuedMailLeavesEvenWhenTheMirrorPassFails() async throws {
         let rig = try Rig()
         let stock = rig.access.stock(.mailboxes, as: Mailbox.self)
-        stock.apply(inlet: "a", records: [Mailbox(id: "a/INBOX", inlet: "a", name: "INBOX", role: "inbox")], at: Date())
+        stock.apply(connector: "a", records: [Mailbox(id: "a/INBOX", connector: "a", name: "INBOX", role: "inbox")], at: Date())
         rig.transport.failure.with { $0 = MailFailure.connectionClosed }
         guard case .queued = await rig.outbox.send("a", Draft(to: "x@y.de", subject: "s", body: "b")) else { return XCTFail() }
         rig.transport.failure.with { $0 = nil }
@@ -1396,13 +1396,13 @@ final class MailTests: XCTestCase {
     func testSyncEventsFillFoldersAndRemovalPurges() async throws {
         let rig = try Rig()
         let stock = rig.access.stock(.mailboxes, as: Mailbox.self)
-        stock.apply(inlet: "a", records: [Mailbox(id: "a/INBOX", inlet: "a", name: "INBOX", role: "inbox")], at: Date())
+        stock.apply(connector: "a", records: [Mailbox(id: "a/INBOX", connector: "a", name: "INBOX", role: "inbox")], at: Date())
         try await Task.sleep(for: .milliseconds(100))
         rig.access.emit(.syncFinished(.mail, "a"))
         for _ in 0..<50 where rig.mailbox.messages("a", folder: "INBOX").isEmpty { try await Task.sleep(for: .milliseconds(20)) }
         XCTAssertEqual(rig.mailbox.folders("a").map(\.id), ["INBOX", Folder.starredID])
         XCTAssertEqual(rig.mailbox.messages("a", folder: "INBOX").count, 1)
-        rig.access.emit(.inletRemoved("a"))
+        rig.access.emit(.connectorRemoved("a"))
         for _ in 0..<50 where !rig.mailbox.folders("a").isEmpty { try await Task.sleep(for: .milliseconds(20)) }
         XCTAssertTrue(rig.mailbox.folders("a").isEmpty)
     }
@@ -1465,7 +1465,7 @@ final class MailTests: XCTestCase {
                                 autosavePause: .seconds(60), autosaveInterval: .seconds(60))
         await second.start()
         XCTAssertEqual(second.draft(id)?.draft.subject, "Keep me")
-        XCTAssertEqual(second.draft(id)?.inlet, "a")
+        XCTAssertEqual(second.draft(id)?.connector, "a")
         XCTAssertTrue(second.stack.contains(.draft(id)))
         await second.deleteDraft(id)
         XCTAssertTrue(rig.outbox.keptDrafts.isEmpty)
@@ -1494,24 +1494,24 @@ final class MailTests: XCTestCase {
         let state = InboxState(mailbox: rig.mailbox, outbox: rig.outbox, contacts: ContactState())
         await state.start()
         await state.open("1:1:INBOX", pin: true)
-        XCTAssertEqual(state.card("1:1:INBOX")?.inlet, "a")
+        XCTAssertEqual(state.card("1:1:INBOX")?.connector, "a")
         await state.selectAccount("b")
         XCTAssertNil(state.card("1:1:INBOX"))
         await state.open("1:1:INBOX")
-        XCTAssertEqual(state.card("1:1:INBOX")?.inlet, "b")
-        XCTAssertEqual(state.cards.filter { $0.id == "1:1:INBOX" }.map(\.inlet).sorted(), ["a", "b"])
+        XCTAssertEqual(state.card("1:1:INBOX")?.connector, "b")
+        XCTAssertEqual(state.cards.filter { $0.id == "1:1:INBOX" }.map(\.connector).sorted(), ["a", "b"])
         XCTAssertEqual(state.card("1:1:INBOX")?.content, .text("plain text"))
         state.toggleRecipients("1:1:INBOX")
         XCTAssertEqual(state.card("1:1:INBOX")?.recipientsExpanded, true)
-        XCTAssertEqual(state.cards.first { $0.inlet == "a" }?.recipientsExpanded, false)
+        XCTAssertEqual(state.cards.first { $0.connector == "a" }?.recipientsExpanded, false)
         state.close("1:1:INBOX")
         XCTAssertNil(state.card("1:1:INBOX"))
-        XCTAssertEqual(state.cards.map(\.inlet), ["a"])
+        XCTAssertEqual(state.cards.map(\.connector), ["a"])
         await state.selectAccount("a")
-        XCTAssertEqual(state.card("1:1:INBOX")?.inlet, "a")
+        XCTAssertEqual(state.card("1:1:INBOX")?.connector, "a")
         XCTAssertEqual(state.frontRef, .message("1:1:INBOX"))
         state.drop("1:1:INBOX", in: "b")
-        XCTAssertEqual(state.card("1:1:INBOX")?.inlet, "a")
+        XCTAssertEqual(state.card("1:1:INBOX")?.connector, "a")
         XCTAssertEqual(state.stackCount, 1)
     }
 
@@ -1528,9 +1528,9 @@ final class MailTests: XCTestCase {
         state.edit(id) { $0.subject = "Kept" }
         rig.access.records.removeAll { $0.id == "b" }
         await state.refreshAccounts()
-        XCTAssertEqual(state.selectedInlet, "a")
+        XCTAssertEqual(state.selectedConnector, "a")
         XCTAssertEqual(state.stackOrder, [.message("1:1:INBOX")])
-        XCTAssertTrue(state.cards.allSatisfy { $0.inlet == "a" })
+        XCTAssertTrue(state.cards.allSatisfy { $0.connector == "a" })
         XCTAssertNil(state.draft(id))
         XCTAssertTrue(second.calls.with { $0.contains("saveDraft") })
         XCTAssertTrue(state.parked.isEmpty)
@@ -1740,8 +1740,8 @@ final class MailTests: XCTestCase {
         let other = rig.addMailbox("b", prefix: "2")
         rig.fill("INBOX", count: 5, from: Self.epoch)
         let stock = rig.access.stock(.mailboxes, as: Mailbox.self)
-        stock.apply(inlet: "a", records: [Mailbox(id: "a/INBOX", inlet: "a", name: "INBOX", role: "inbox")], at: Date())
-        stock.apply(inlet: "b", records: [Mailbox(id: "b/INBOX", inlet: "b", name: "INBOX", role: "inbox")], at: Date())
+        stock.apply(connector: "a", records: [Mailbox(id: "a/INBOX", connector: "a", name: "INBOX", role: "inbox")], at: Date())
+        stock.apply(connector: "b", records: [Mailbox(id: "b/INBOX", connector: "b", name: "INBOX", role: "inbox")], at: Date())
         try await Task.sleep(for: .milliseconds(100))
         rig.transport.holds.with { $0 = ["listIDs"] }
         rig.access.emit(.syncFinished(.mail, "a"))
@@ -1824,10 +1824,10 @@ final class MailTests: XCTestCase {
         await store.settleAttachments()
         try await wait { store.attachments.files().count == 30 }
         XCTAssertEqual(store.attachments.files().count, 30)
-        rig.access.emit(.inletRemoved("a"))
+        rig.access.emit(.connectorRemoved("a"))
         try await wait { store.attachments.files().isEmpty }
         XCTAssertTrue(store.attachments.files().isEmpty)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(AttachmentFileEngine.inletDirectory("a")).path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(AttachmentFileEngine.connectorDirectory("a")).path))
     }
 
     @MainActor
@@ -1947,7 +1947,7 @@ final class MailTests: XCTestCase {
         rig.transport.holds.with { $0 = ["fetchSummaries"] }
         let running = Task { @MainActor in try await rig.mailbox.refresh("a", folder: "INBOX") }
         try await wait { rig.transport.waiting.with { $0.count } == 1 }
-        rig.access.emit(.inletRemoved("a"))
+        rig.access.emit(.connectorRemoved("a"))
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertFalse(rig.mailbox.passes.isEmpty)
         rig.transport.release()
@@ -2789,11 +2789,11 @@ final class AttachmentFileTests: XCTestCase {
     }
 
     func testPathsAreStableDistinctAndSafe() {
-        let one = AttachmentFileEngine.relativePath(inlet: "a", message: "1:2:INBOX", attachment: "2", filename: "Plan.pdf")
-        XCTAssertEqual(one, AttachmentFileEngine.relativePath(inlet: "a", message: "1:2:INBOX", attachment: "2", filename: "Plan.pdf"))
-        XCTAssertNotEqual(one, AttachmentFileEngine.relativePath(inlet: "a", message: "1:2:INBOX", attachment: "3", filename: "Plan.pdf"))
-        XCTAssertNotEqual(one, AttachmentFileEngine.relativePath(inlet: "b", message: "1:2:INBOX", attachment: "2", filename: "Plan.pdf"))
-        XCTAssertTrue(one.hasPrefix(AttachmentFileEngine.inletDirectory("a") + "/"))
+        let one = AttachmentFileEngine.relativePath(connector: "a", message: "1:2:INBOX", attachment: "2", filename: "Plan.pdf")
+        XCTAssertEqual(one, AttachmentFileEngine.relativePath(connector: "a", message: "1:2:INBOX", attachment: "2", filename: "Plan.pdf"))
+        XCTAssertNotEqual(one, AttachmentFileEngine.relativePath(connector: "a", message: "1:2:INBOX", attachment: "3", filename: "Plan.pdf"))
+        XCTAssertNotEqual(one, AttachmentFileEngine.relativePath(connector: "b", message: "1:2:INBOX", attachment: "2", filename: "Plan.pdf"))
+        XCTAssertTrue(one.hasPrefix(AttachmentFileEngine.connectorDirectory("a") + "/"))
         XCTAssertTrue(one.hasSuffix("/Plan.pdf"))
         XCTAssertEqual(AttachmentFileEngine.safeName("../a/b:c\\d.txt"), "_a_b_c_d.txt")
         XCTAssertEqual(AttachmentFileEngine.safeName("..."), AttachmentFileEngine.fallbackName)
@@ -2813,11 +2813,11 @@ final class AttachmentFileTests: XCTestCase {
     }
 
     @MainActor
-    private func mail(_ database: SQLiteStore, _ id: String, inlet: String = "a", day: Int) throws {
+    private func mail(_ database: SQLiteStore, _ id: String, connector: String = "a", day: Int) throws {
         let summary = MessageSummary(id: id, threadID: "t", subject: "S", from: "A", fromRaw: "a@x.de", toRaw: "me@x.de", snippet: "s",
                                      receivedAt: Self.epoch.addingTimeInterval(Double(day) * 86_400), flags: [.seen], folderIDs: ["INBOX"],
                                      attachmentCount: 1, messageIDHeader: "<\(id)>")
-        try database.write { db in try MailboxStore.insert(db, inlet: inlet, folder: "INBOX", summary) }
+        try database.write { db in try MailboxStore.insert(db, connector: connector, folder: "INBOX", summary) }
     }
 
     @MainActor
@@ -2827,11 +2827,11 @@ final class AttachmentFileTests: XCTestCase {
         let setting = Setting()
         let (store, _) = try rig(setting, base: base)
         setting.value.attachments = false
-        let refused = await store.store(Data([1, 2, 3]), inlet: "a", message: "m1", attachment: "2", filename: "a.pdf", receivedAt: Self.epoch)
+        let refused = await store.store(Data([1, 2, 3]), connector: "a", message: "m1", attachment: "2", filename: "a.pdf", receivedAt: Self.epoch)
         XCTAssertFalse(refused)
         XCTAssertTrue(store.files().isEmpty)
         setting.value.attachments = true
-        let kept = await store.store(Data([1, 2, 3]), inlet: "a", message: "m1", attachment: "2", filename: "a.pdf", receivedAt: Self.epoch)
+        let kept = await store.store(Data([1, 2, 3]), connector: "a", message: "m1", attachment: "2", filename: "a.pdf", receivedAt: Self.epoch)
         XCTAssertTrue(kept)
         let entry = try XCTUnwrap(store.files().first)
         let url = try XCTUnwrap(store.root()).appendingPathComponent(entry.path)
@@ -2855,7 +2855,7 @@ final class AttachmentFileTests: XCTestCase {
         let (store, database) = try rig(setting, base: base)
         for (index, name) in ["m1", "m2", "m3"].enumerated() {
             try mail(database, name, day: index + 1)
-            let kept = await store.store(Data(repeating: 7, count: 4), inlet: "a", message: name, attachment: "1", filename: "f.bin",
+            let kept = await store.store(Data(repeating: 7, count: 4), connector: "a", message: name, attachment: "1", filename: "f.bin",
                                          receivedAt: Self.epoch.addingTimeInterval(Double(index + 1) * 86_400))
             XCTAssertTrue(kept)
         }
@@ -2866,7 +2866,7 @@ final class AttachmentFileTests: XCTestCase {
         XCTAssertNotNil(survivor)
         let rows = try database.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM mail_message") }
         XCTAssertEqual(rows, 3)
-        let older = await store.store(Data(repeating: 7, count: 4), inlet: "a", message: "m0", attachment: "1", filename: "f.bin",
+        let older = await store.store(Data(repeating: 7, count: 4), connector: "a", message: "m0", attachment: "1", filename: "f.bin",
                                       receivedAt: Self.epoch)
         XCTAssertFalse(older)
         XCTAssertEqual(Set(store.files().map(\.message)), ["m2", "m3"])
@@ -2884,9 +2884,9 @@ final class AttachmentFileTests: XCTestCase {
         let (store, database) = try rig(setting, base: base)
         try mail(database, "m1", day: 1)
         try mail(database, "m2", day: 2)
-        try mail(database, "o1", inlet: "b", day: 1)
-        for (inlet, name) in [("a", "m1"), ("a", "m2"), ("b", "o1")] {
-            let kept = await store.store(Data([1]), inlet: inlet, message: name, attachment: "1", filename: "f.bin", receivedAt: Self.epoch)
+        try mail(database, "o1", connector: "b", day: 1)
+        for (connector, name) in [("a", "m1"), ("a", "m2"), ("b", "o1")] {
+            let kept = await store.store(Data([1]), connector: connector, message: name, attachment: "1", filename: "f.bin", receivedAt: Self.epoch)
             XCTAssertTrue(kept)
         }
         let root = try XCTUnwrap(store.root())
@@ -2896,9 +2896,9 @@ final class AttachmentFileTests: XCTestCase {
         XCTAssertEqual(Set(store.files().map(\.message)), ["m2", "o1"])
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(first.path).path))
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(first.path).deletingLastPathComponent().path))
-        store.removeInlet("a")
+        store.removeConnector("a")
         XCTAssertEqual(store.files().map(\.message), ["o1"])
-        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(AttachmentFileEngine.inletDirectory("a")).path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(AttachmentFileEngine.connectorDirectory("a")).path))
         let other = await store.data("b", message: "o1", attachment: "1")
         XCTAssertNotNil(other)
         store.removeAll()
@@ -2917,7 +2917,7 @@ final class AttachmentFileTests: XCTestCase {
         let bookmark = Data(target.path.utf8)
         let setting = Setting()
         let (store, _) = try rig(setting, base: base)
-        let kept = await store.store(Data([5, 6]), inlet: "a", message: "m1", attachment: "1", filename: "f.bin", receivedAt: Self.epoch)
+        let kept = await store.store(Data([5, 6]), connector: "a", message: "m1", attachment: "1", filename: "f.bin", receivedAt: Self.epoch)
         XCTAssertTrue(kept)
         let before = try XCTUnwrap(store.root())
         let moved = await store.move(to: bookmark) { setting.value.folder = bookmark }

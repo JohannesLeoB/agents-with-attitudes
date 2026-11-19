@@ -8,18 +8,18 @@ import SwiftUI
 struct MailAccountCard: View {
     @Environment(\.appearance) private var appearance
     let context: SettingsContext
-    let inlet: Inlet
-    let reading: IntegrationReading
+    let connector: Connector
+    let reading: ConnectorReading
 
     private var flow: AccountFlow { context.flow }
 
-    private var id: String { SettingsEntry.mailAccount(inlet.id).id }
+    private var id: String { SettingsEntry.mailAccount(connector.id).id }
 
     var body: some View {
-        let state = LinkState(inlet.state)
+        let state = LinkState(connector.state)
         VStack(spacing: 0) {
             progress
-            FieldRow(label: appearance.text("settings.row.state"), sub: inlet.account.isEmpty ? nil : appearance.text(inlet.title)) {
+            FieldRow(label: appearance.text("settings.row.state"), sub: connector.account.isEmpty ? nil : appearance.text(connector.title)) {
                 ConnectionStatus(state: state.connection, label: appearance.text(state.key))
             }
             notice
@@ -27,30 +27,30 @@ struct MailAccountCard: View {
                 SettingsValue(text: Text(verbatim: appearance.format(reading.info.companyOwned ? "settings.access.company" : "settings.access.personal",
                                                                      appearance.string(reading.info.access.key))))
             }
-            if let offer = flow.form, flow.actedOn == id, reading.info.providers.contains(offer.provider) {
-                AddEditor(flow: flow, offers: reading.offers, offer: offer, added: { context.state.notify("settings.toast.accountAdded") })
+            if let socket = flow.form, flow.actedOn == id, reading.info.providers.contains(socket.provider) {
+                AddEditor(flow: flow, sockets: reading.sockets, socket: socket, added: { context.state.notify("settings.toast.accountAdded") })
             }
             SyncBlock(context: context, info: reading.info, areas: areas, state: state, hint: hint)
         }
     }
 
-    private var areas: [AreaReading] { reading.areas.filter { $0.inlet == inlet.id } }
+    private var areas: [AreaReading] { reading.areas.filter { $0.connector == connector.id } }
 
     private var hint: Hint? {
-        if case .failed(let hint) = inlet.state { return hint }
+        if case .failed(let hint) = connector.state { return hint }
         return nil
     }
 
     @ViewBuilder
     private var progress: some View {
         if flow.actedOn == id, flow.form == nil {
-            MailAccountProgress(flow: flow, checked: flow.checked == inlet.id)
+            MailAccountProgress(flow: flow, checked: flow.checked == connector.id)
         }
     }
 
     @ViewBuilder
     private var notice: some View {
-        switch inlet.state {
+        switch connector.state {
         case .failed(let hint):
             BlockNotice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title", hint.line(appearance))))
                 .help(hint.detail ?? "")
@@ -61,15 +61,15 @@ struct MailAccountCard: View {
         }
     }
 
-    static func question(_ inlet: Inlet, context: SettingsContext, appearance: Appearance) -> String {
-        let name = inlet.account.isEmpty ? appearance.string(inlet.title) : inlet.account
-        return [appearance.format("settings.disconnect.ask", name), waiting([inlet.id], context: context, appearance: appearance)]
+    static func question(_ connector: Connector, context: SettingsContext, appearance: Appearance) -> String {
+        let name = connector.account.isEmpty ? appearance.string(connector.title) : connector.account
+        return [appearance.format("settings.disconnect.ask", name), waiting([connector.id], context: context, appearance: appearance)]
             .compactMap { $0 }.joined(separator: " ")
     }
 
-    static func waiting(_ inlets: [Inlet.ID], context: SettingsContext, appearance: Appearance) -> String? {
-        let count = inlets.reduce(0) { $0 + context.inbox.unsent($1) }
-        let local = inlets.contains(where: context.inbox.inboxOnly) ? appearance.string("settings.disconnect.local") : nil
+    static func waiting(_ connectors: [Connector.ID], context: SettingsContext, appearance: Appearance) -> String? {
+        let count = connectors.reduce(0) { $0 + context.inbox.unsent($1) }
+        let local = connectors.contains(where: context.inbox.inboxOnly) ? appearance.string("settings.disconnect.local") : nil
         let unsent = count == 0 ? nil : count == 1 ? appearance.string("settings.disconnect.waiting.one")
             : appearance.format("settings.disconnect.waiting.other", Format.number(count))
         let text = [local, unsent].compactMap { $0 }.joined(separator: " ")
@@ -80,23 +80,23 @@ struct MailAccountCard: View {
 struct MailAccountSetupCard: View {
     @Environment(\.appearance) private var appearance
     let context: SettingsContext
-    @State private var known: Set<Inlet.ID> = []
+    @State private var known: Set<Connector.ID> = []
 
     private var flow: AccountFlow { context.flow }
 
     private var id: String { SettingsSection.newMailAccount.rawValue }
 
-    private var reading: IntegrationReading? { context.readings.first { $0.info.listsAccounts } }
+    private var reading: ConnectorReading? { context.readings.first { $0.info.listsAccounts } }
 
     var body: some View {
         VStack(spacing: 0) {
             if let reading {
-                if let offer = flow.form, flow.actedOn == id, reading.info.providers.contains(offer.provider) {
-                    AddEditor(flow: flow, offers: reading.offers, offer: offer, added: added, cancelled: cancelled)
+                if let socket = flow.form, flow.actedOn == id, reading.info.providers.contains(socket.provider) {
+                    AddEditor(flow: flow, sockets: reading.sockets, socket: socket, added: added, cancelled: cancelled)
                 } else {
                     if flow.actedOn == id { MailAccountProgress(flow: flow, checked: false) }
                     FieldRow(label: Text(verbatim: ""), line: false) {
-                        TextButton(label: appearance.text("settings.accounts.add"), kind: .accent, disabled: flow.busy || reading.offers.isEmpty) {
+                        TextButton(label: appearance.text("settings.accounts.add"), kind: .accent, disabled: flow.busy || reading.sockets.isEmpty) {
                             open(reading)
                         }
                     }
@@ -109,9 +109,9 @@ struct MailAccountSetupCard: View {
         }
     }
 
-    private func open(_ reading: IntegrationReading) {
+    private func open(_ reading: ConnectorReading) {
         flow.claim(id)
-        flow.open(reading.offers)
+        flow.open(reading.sockets)
     }
 
     private func added() {

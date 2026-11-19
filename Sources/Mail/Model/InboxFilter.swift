@@ -41,8 +41,8 @@ public enum ListState: Equatable, Sendable {
     case loaded
     case noFilterMatch
     case failed(Hint)
-    case notConnected(Inlet.ID?)
-    case signInExpired(Inlet.ID)
+    case notConnected(Connector.ID?)
+    case signInExpired(Connector.ID)
     case offline(lastSync: Date?)
 }
 

@@ -101,11 +101,11 @@ struct MailStoreBlock: View {
 struct MailboxImagesRow: View {
     @Environment(\.appearance) private var appearance
     let state: SettingsState
-    let inlet: Inlet
+    let connector: Connector
 
     var body: some View {
         FieldRow(label: appearance.text("settings.privacy.images")) {
-            ToggleSwitch(isOn: Binding(get: { state.loadImages(inlet.id) }, set: { state.setLoadImages($0, for: inlet.id) }),
+            ToggleSwitch(isOn: Binding(get: { state.loadImages(connector.id) }, set: { state.setLoadImages($0, for: connector.id) }),
                          labelKey: "settings.privacy.images")
         }
     }
@@ -114,12 +114,12 @@ struct MailboxImagesRow: View {
 struct MailboxNameRow: View {
     @Environment(\.appearance) private var appearance
     let state: SettingsState
-    let inlet: Inlet
+    let connector: Connector
 
     var body: some View {
         FieldRow(label: appearance.text("settings.account.name")) {
             ValueField(
-                text: Binding(get: { state.mailboxName(inlet.id) }, set: { state.setMailboxName($0, for: inlet.id) }),
+                text: Binding(get: { state.mailboxName(connector.id) }, set: { state.setMailboxName($0, for: connector.id) }),
                 labelKey: "settings.account.name", prompt: appearance.text("settings.account.name.prompt"))
         }
     }
@@ -129,12 +129,12 @@ struct MailboxRangeRow: View {
     @Environment(\.appearance) private var appearance
     let state: SettingsState
     let inbox: InboxState
-    let inlet: Inlet
+    let connector: Connector
 
     var body: some View {
-        let offered = inbox.ranges(inlet.id)
+        let offered = inbox.ranges(connector.id)
         if offered.count > 1 {
-            let current = state.range(inlet.id).resolved(in: offered)
+            let current = state.range(connector.id).resolved(in: offered)
             FieldRow(label: appearance.text("settings.mailStore.period")) {
                 ChoiceButton(label: appearance.text(current.key)) {
                     offered.map { option in
@@ -149,8 +149,8 @@ struct MailboxRangeRow: View {
     }
 
     private func choose(_ option: MailboxRange) {
-        state.setRange(option, for: inlet.id)
-        Task { await inbox.rangeChanged(inlet.id) }
+        state.setRange(option, for: connector.id)
+        Task { await inbox.rangeChanged(connector.id) }
     }
 }
 
@@ -158,17 +158,17 @@ struct MailboxServerCopyRow: View {
     @Environment(\.appearance) private var appearance
     let state: SettingsState
     let inbox: InboxState
-    let inlet: Inlet
+    let connector: Connector
 
     var body: some View {
-        if inbox.inboxOnly(inlet.id) {
-            let current = state.serverCopy(inlet.id)
+        if inbox.inboxOnly(connector.id) {
+            let current = state.serverCopy(connector.id)
             FieldRow(label: appearance.text("settings.account.serverCopy")) {
                 ChoiceButton(label: appearance.text(current.key)) {
                     ServerCopy.allCases.map { option in
                         .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
                                       check: option == current ? appearance.text(SettingsKeys.menuCheck) : nil) {
-                            state.setServerCopy(option, for: inlet.id)
+                            state.setServerCopy(option, for: connector.id)
                         })
                     }
                 }
@@ -180,20 +180,20 @@ struct MailboxServerCopyRow: View {
 struct SignatureBlock: View {
     @Environment(\.appearance) private var appearance
     let state: SettingsState
-    let inlet: Inlet
+    let connector: Connector
 
-    private var who: String { inlet.account.isEmpty ? appearance.string(inlet.title) : inlet.account }
+    private var who: String { connector.account.isEmpty ? appearance.string(connector.title) : connector.account }
 
     var body: some View {
         BlockHead(text: Text(verbatim: appearance.format("settings.signature.head", who)), truncation: .middle)
-        if let signature = state.signature(inlet.id) {
+        if let signature = state.signature(connector.id) {
             editor(signature)
             FieldRow(label: appearance.text("settings.signature.new"), sub: appearance.text("settings.signature.new.sub")) {
-                ToggleSwitch(isOn: Binding(get: { signature.onCompose }, set: { state.setSignatureOnCompose($0, for: inlet.id) }),
+                ToggleSwitch(isOn: Binding(get: { signature.onCompose }, set: { state.setSignatureOnCompose($0, for: connector.id) }),
                              labelKey: "settings.signature.new")
             }
             FieldRow(label: appearance.text("settings.signature.above"), line: false) {
-                ToggleSwitch(isOn: Binding(get: { signature.aboveQuote }, set: { state.setSignatureAboveQuote($0, for: inlet.id) }),
+                ToggleSwitch(isOn: Binding(get: { signature.aboveQuote }, set: { state.setSignatureAboveQuote($0, for: connector.id) }),
                              labelKey: "settings.signature.above")
             }
         } else {
@@ -202,7 +202,7 @@ struct SignatureBlock: View {
     }
 
     private func editor(_ signature: MailboxSignature) -> some View {
-        TextEditor(text: Binding(get: { signature.text }, set: { state.setSignature($0, for: inlet.id) }))
+        TextEditor(text: Binding(get: { signature.text }, set: { state.setSignature($0, for: connector.id) }))
             .scrollContentBackground(.hidden)
             .font(.face(Tokens.TextSize.body))
             .foregroundStyle(appearance.color(\.ink))

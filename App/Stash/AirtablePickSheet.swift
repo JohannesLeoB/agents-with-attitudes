@@ -10,7 +10,7 @@ struct AirtablePickSheet: View {
     let ports: [AirtableDatasetAdapter]
     let openConnections: () -> Void
     let close: () -> Void
-    @State private var inletID: String
+    @State private var connectorID: String
     @State private var spaces: [SourceChoice] = []
     @State private var spaceID = ""
     @State private var loadedSpace: String?
@@ -35,7 +35,7 @@ struct AirtablePickSheet: View {
         self.ports = ports
         self.openConnections = openConnections
         self.close = close
-        _inletID = State(initialValue: ports.first?.inlet ?? "")
+        _connectorID = State(initialValue: ports.first?.connector ?? "")
     }
 
     @MainActor
@@ -43,7 +43,7 @@ struct AirtablePickSheet: View {
         (shelf.sourcePorts?() ?? []).compactMap { $0 as? AirtableDatasetAdapter }
     }
 
-    private var port: AirtableDatasetAdapter? { ports.first { $0.inlet == inletID } }
+    private var port: AirtableDatasetAdapter? { ports.first { $0.connector == connectorID } }
 
     private var space: String { spaceID.trimmingCharacters(in: .whitespaces) }
 
@@ -102,11 +102,11 @@ struct AirtablePickSheet: View {
     private var form: some View {
         page {
             if ports.count > 1, let port {
-                FieldRow(label: appearance.text("stash.airtable.inlet")) {
+                FieldRow(label: appearance.text("stash.airtable.connector")) {
                     ChoiceButton(label: appearance.text(port.titleKey)) {
                         ports.map { option in
-                            .row(MenuItem(id: option.inlet, label: appearance.text(option.titleKey), check: check(option.inlet == inletID)) {
-                                inletID = option.inlet
+                            .row(MenuItem(id: option.connector, label: appearance.text(option.titleKey), check: check(option.connector == connectorID)) {
+                                connectorID = option.connector
                             })
                         }
                     }
@@ -173,7 +173,7 @@ struct AirtablePickSheet: View {
             TextButton(label: appearance.text("text.common.cancel"), kind: .plain, action: close)
             TextButton(label: appearance.text("stash.airtable.next"), kind: .accent, disabled: sheet == nil || space != loadedSpace) { proceed() }
         }
-        .task(id: inletID) { await loadSpaces() }
+        .task(id: connectorID) { await loadSpaces() }
     }
 
     private var spaceLabel: Text {
@@ -254,7 +254,7 @@ struct AirtablePickSheet: View {
 
     private func proceed() {
         guard let port, let sheet, let loadedSpace else { return }
-        let link = DatasetLink(kind: port.kind, inlet: port.inlet, space: loadedSpace,
+        let link = DatasetLink(kind: port.kind, connector: port.connector, space: loadedSpace,
                                spaceName: spaces.first { $0.id == loadedSpace }?.name ?? "",
                                table: sheet.id, tableName: sheet.name, view: viewID, cadence: cadence.cadence)
         chosen = ChosenTable(port: port, link: link)

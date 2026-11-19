@@ -140,8 +140,8 @@ public final class ProjectsState {
 
     public var creator: (any FolderBundlePort)? { connectors().lazy.compactMap { $0 as? any FolderBundlePort }.first }
 
-    public func folderPort(_ inlet: String) -> (any FolderBundlePort)? {
-        connectors().first { $0.inlet == inlet } as? any FolderBundlePort
+    public func folderPort(_ connector: String) -> (any FolderBundlePort)? {
+        connectors().first { $0.connector == connector } as? any FolderBundlePort
     }
 
     public func reload() async {
@@ -205,7 +205,7 @@ public final class ProjectsState {
         guard let project = project(id) else { return }
         if let stamp = asked[id], stamp == project.modified { return }
         asked[id] = project.modified
-        for port in connectors() where project.connectors.contains(port.inlet) {
+        for port in connectors() where project.connectors.contains(port.connector) {
             guard let port = port as? any FolderBundlePort else { continue }
             guard let node = (try? await port.recent(in: project, limit: 1))?.first else { continue }
             latest[id] = node
@@ -216,7 +216,7 @@ public final class ProjectsState {
 
     public func folder(of id: String) async -> URL? {
         guard let project = project(id) else { return nil }
-        for port in connectors() where project.connectors.contains(port.inlet) {
+        for port in connectors() where project.connectors.contains(port.connector) {
             guard let port = port as? any FolderBundlePort, let url = try? await port.folder(of: project) else { continue }
             return url
         }
@@ -260,7 +260,7 @@ public final class ProjectsState {
         var after = before
         edit(&after.facts)
         guard after.facts != before.facts else { return true }
-        guard let port = connectors().first(where: { before.connectors.contains($0.inlet) }) else {
+        guard let port = connectors().first(where: { before.connectors.contains($0.connector) }) else {
             failure = .noRoot
             return false
         }
@@ -388,7 +388,7 @@ public final class ProjectsState {
         children = [:]
         detailFailed = false
         guard let project = selected else { return }
-        let ports = connectors().filter { project.connectors.contains($0.inlet) }
+        let ports = connectors().filter { project.connectors.contains($0.connector) }
         detail = Task { [weak self] in
             for port in ports {
                 let contribution: ProjectContribution
@@ -411,7 +411,7 @@ public final class ProjectsState {
                 guard let port = port as? any FolderBundlePort else { continue }
                 let found = (try? await port.recent(in: project, limit: Self.recentLimit)) ?? []
                 guard let self, !Task.isCancelled, self.selectedID == project.id else { return }
-                self.recent[port.inlet] = found
+                self.recent[port.connector] = found
             }
             guard project.factsStatus == .cloud else { return }
             for port in ports {

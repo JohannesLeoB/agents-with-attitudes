@@ -46,7 +46,7 @@ struct MessageLane: View {
             text = ""
             window = SheetValues.listWindow
         }
-        .onChange(of: inbox.selectedInlet) { window = SheetValues.listWindow }
+        .onChange(of: inbox.selectedConnector) { window = SheetValues.listWindow }
         .onChange(of: inbox.searching) { _, on in if !on { text = "" } }
         .onChange(of: text) { Task { await inbox.type(text) } }
     }

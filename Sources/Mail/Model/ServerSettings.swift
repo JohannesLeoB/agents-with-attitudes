@@ -152,15 +152,15 @@ public enum MailFailure: Error, Equatable, Sendable {
 
 public enum MailboxEvent: Equatable, Sendable {
     case accountsChanged
-    case foldersChanged(Inlet.ID)
-    case messagesChanged(Inlet.ID, folder: String)
-    case mailArrived(Inlet.ID, count: Int)
+    case foldersChanged(Connector.ID)
+    case messagesChanged(Connector.ID, folder: String)
+    case mailArrived(Connector.ID, count: Int)
     case outboxChanged
-    case progress(Inlet.ID, folder: String)
-    case refused(Inlet.ID, folder: String)
-    case syncFailed(Inlet.ID, Hint)
-    case syncFinished(Inlet.ID)
-    case sentCopyFailed(Inlet.ID, Hint)
+    case progress(Connector.ID, folder: String)
+    case refused(Connector.ID, folder: String)
+    case syncFailed(Connector.ID, Hint)
+    case syncFinished(Connector.ID)
+    case sentCopyFailed(Connector.ID, Hint)
 }
 
 enum MessageTextKey: String, Sendable {
@@ -169,7 +169,7 @@ enum MessageTextKey: String, Sendable {
     case failed = "mail.hint.failed"
     case mirrorRefused = "mail.hint.mirrorRefused"
     case notConnected = "hint.mail.notConnected"
-    case noInlet = "hint.mail.noInlet"
+    case noConnector = "hint.mail.noInlet"
     case capabilityMissing = "hint.mail.capabilityMissing"
     case tooLarge = "mail.notice.tooLarge.title"
     case mailboxFull = "mail.hint.mailboxFull"

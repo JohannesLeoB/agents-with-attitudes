@@ -7,30 +7,30 @@ extension InboxState {
 
     @discardableResult
     public func compose(to: String? = nil) -> UUID? {
-        guard let inlet = selectedInlet else { return nil }
+        guard let connector = selectedConnector else { return nil }
         if to == nil, let open = stack.compactMap({ ref -> OpenDraft? in
             if case .draft(let id) = ref { return draft(id) }
             return nil
-        }).first(where: { $0.inlet == inlet && $0.state == .idle && $0.remoteID == nil && Self.blank($0.draft) }) {
+        }).first(where: { $0.connector == connector && $0.state == .idle && $0.remoteID == nil && Self.blank($0.draft) }) {
             bring(.draft(open.id))
             return open.id
         }
-        return add(inlet: inlet, Draft(to: to, subject: "", body: ""), signing: true)
+        return add(connector: connector, Draft(to: to, subject: "", body: ""), signing: true)
     }
 
     @discardableResult
     public func compose(subject: String, body: String) -> UUID? {
-        guard let inlet = selectedInlet else { return nil }
-        return add(inlet: inlet, Draft(subject: subject, body: body), signing: true)
+        guard let connector = selectedConnector else { return nil }
+        return add(connector: connector, Draft(subject: subject, body: body), signing: true)
     }
 
     public func storeDraft(_ draft: Draft) async -> String? {
-        guard let inlet = selectedInlet ?? accounts.first?.id else { return nil }
-        let id = add(inlet: inlet, draft, signing: true)
+        guard let connector = selectedConnector ?? accounts.first?.id else { return nil }
+        let id = add(connector: connector, draft, signing: true)
         await save(id)
         let stored = if case .saved = self.draft(id)?.state { true } else { false }
         await closeDraft(id)
-        return stored ? accounts.first { $0.id == inlet }?.account : nil
+        return stored ? accounts.first { $0.id == connector }?.account : nil
     }
 
     static func blank(_ draft: Draft) -> Bool {
@@ -76,19 +76,19 @@ extension InboxState {
 
     @discardableResult
     func reply(to messageID: String, all: Bool = false) async -> UUID? {
-        guard let inlet = selectedInlet, let summary = summary(messageID) else { return nil }
-        let known = mailbox.knownSenders(inlet)
-        let mine = Set(([accountAddress(inlet)] + known.map { $0.address.lowercased() }).filter { !$0.isEmpty })
+        guard let connector = selectedConnector, let summary = summary(messageID) else { return nil }
+        let known = mailbox.knownSenders(connector)
+        let mine = Set(([accountAddress(connector)] + known.map { $0.address.lowercased() }).filter { !$0.isEmpty })
         let fromOwn = mine.contains(AddressEngine.email(summary.fromRaw))
         let replyTo = summary.replyToRaw.trimmingCharacters(in: .whitespacesAndNewlines)
         if let open = drafts.first(where: {
-            $0.inlet == inlet && !summary.messageIDHeader.isEmpty && $0.draft.inReplyTo == summary.messageIDHeader
+            $0.connector == connector && !summary.messageIDHeader.isEmpty && $0.draft.inReplyTo == summary.messageIDHeader
                 && Self.stillWriting($0.state)
         }) {
             bring(.draft(open.id))
             return open.id
         }
-        let key = inlet + "\n" + messageID + "\nreply"
+        let key = connector + "\n" + messageID + "\nreply"
         guard composing.insert(key).inserted else { return nil }
         defer { composing.remove(key) }
         let to = fromOwn ? summary.toRaw : (replyTo.isEmpty ? summary.fromRaw : replyTo)
@@ -105,34 +105,34 @@ extension InboxState {
         let draft = Draft(to: to.isEmpty ? nil : to, cc: cc, subject: Self.prefixed("Re:", summary.subject),
                           body: quote, inReplyTo: summary.messageIDHeader.isEmpty ? nil : summary.messageIDHeader,
                           threadID: summary.threadID.isEmpty ? nil : summary.threadID, from: chosen)
-        return add(inlet: inlet, draft, signing: true)
+        return add(connector: connector, draft, signing: true)
     }
 
     @discardableResult
     func forward(_ messageID: String) async -> UUID? {
-        guard let inlet = selectedInlet, let summary = summary(messageID) else { return nil }
-        let key = inlet + "\n" + messageID + "\nforward"
+        guard let connector = selectedConnector, let summary = summary(messageID) else { return nil }
+        let key = connector + "\n" + messageID + "\nforward"
         guard composing.insert(key).inserted else { return nil }
         defer { composing.remove(key) }
         let wasPinned = card(messageID)?.pinned ?? false
         pin(messageID)
-        guard let attachments = await originalAttachments(messageID, inlet: inlet) else {
+        guard let attachments = await originalAttachments(messageID, connector: connector) else {
             update(messageID) { $0.pinned = wasPinned }
             return nil
         }
         let quote = await quoted(messageID, summary: summary)
-        let chosen = SenderEngine.receiving(mailbox.knownSenders(inlet), headers: [summary.toRaw, summary.ccRaw])
-        return add(inlet: inlet, Draft(subject: Self.prefixed("Fwd:", summary.subject), body: quote, attachments: attachments,
+        let chosen = SenderEngine.receiving(mailbox.knownSenders(connector), headers: [summary.toRaw, summary.ccRaw])
+        return add(connector: connector, Draft(subject: Self.prefixed("Fwd:", summary.subject), body: quote, attachments: attachments,
                                        from: chosen), signing: true)
     }
 
-    private func originalAttachments(_ messageID: String, inlet: Inlet.ID) async -> [Attachment]? {
+    private func originalAttachments(_ messageID: String, connector: Connector.ID) async -> [Attachment]? {
         let infos: [AttachmentInfo]
         if let card = card(messageID), card.content != .bodyLoading {
             infos = card.attachments
         } else {
             do {
-                infos = try await mailbox.body(inlet, messageID: messageID).attachments
+                infos = try await mailbox.body(connector, messageID: messageID).attachments
             } catch {
                 return nil
             }
@@ -158,7 +158,7 @@ extension InboxState {
 
     public func toggleReceipt(_ id: UUID) {
         guard let card = drafts.first(where: { $0.id == id }) else { return }
-        let sender = card.draft.from?.address ?? accounts.first { $0.id == card.inlet }?.account
+        let sender = card.draft.from?.address ?? accounts.first { $0.id == card.connector }?.account
         edit(id) { $0.receiptTo = $0.receiptTo == nil ? sender : nil }
     }
 
@@ -235,9 +235,9 @@ extension InboxState {
         let card = drafts[index]
         do {
             let previous = card.remoteID.map { SavedDraft(id: $0, mirrorID: card.mirrorID) }
-            let saved = try await outboxPort.saveDraft(card.inlet, card.draft, replacing: previous)
-            guard let now = drafts.firstIndex(where: { $0.id == id }), drafts[now].inlet == card.inlet else {
-                await outboxPort.abandonDraft(card.inlet, draftID: saved.id)
+            let saved = try await outboxPort.saveDraft(card.connector, card.draft, replacing: previous)
+            guard let now = drafts.firstIndex(where: { $0.id == id }), drafts[now].connector == card.connector else {
+                await outboxPort.abandonDraft(card.connector, draftID: saved.id)
                 return false
             }
             let queued = drafts[now].outboxID
@@ -245,7 +245,7 @@ extension InboxState {
                 if saved.id == card.remoteID {
                     drafts[now].mirrorID = saved.mirrorID
                 } else {
-                    await outboxPort.abandonDraft(card.inlet, draftID: saved.id)
+                    await outboxPort.abandonDraft(card.connector, draftID: saved.id)
                 }
                 holdForOutbox(now)
                 return false
@@ -264,7 +264,7 @@ extension InboxState {
             if queued != nil { await refreshOutboxList() }
             return true
         } catch {
-            guard let now = drafts.firstIndex(where: { $0.id == id }), drafts[now].inlet == card.inlet else { return false }
+            guard let now = drafts.firstIndex(where: { $0.id == id }), drafts[now].connector == card.connector else { return false }
             drafts[now].saveFailure = Self.hint(error)
             if drafts[now].state == .saving { drafts[now].state = .edited }
             return false
@@ -279,19 +279,19 @@ extension InboxState {
 
     public func deleteDraft(_ id: UUID) async {
         guard let index = drafts.firstIndex(where: { $0.id == id }) else { return }
-        let inlet = drafts[index].inlet
+        let connector = drafts[index].connector
         let remoteID = drafts[index].remoteID
         let mirrorID = drafts[index].mirrorID
         if let remoteID {
             do {
-                try await outboxPort.deleteDraft(inlet, draftID: remoteID)
+                try await outboxPort.deleteDraft(connector, draftID: remoteID)
             } catch {
                 guard let now = drafts.firstIndex(where: { $0.id == id }) else { return }
                 drafts[now].saveFailure = Self.hint(error)
                 return
             }
-            if let mirrorID { goneDrafts[inlet, default: []].insert(mirrorID) }
-            refreshAfterDraftChange(inlet)
+            if let mirrorID { goneDrafts[connector, default: []].insert(mirrorID) }
+            refreshAfterDraftChange(connector)
         }
         drafts.removeAll { $0.id == id }
         dropLocal(id)
@@ -300,22 +300,22 @@ extension InboxState {
 
     @discardableResult
     public func editDraft(_ messageID: String) async -> UUID? {
-        guard let inlet = selectedInlet else { return nil }
+        guard let connector = selectedConnector else { return nil }
         let stored: StoredDraft
         do {
-            stored = try await outboxPort.loadDraft(inlet, messageID: messageID)
+            stored = try await outboxPort.loadDraft(connector, messageID: messageID)
         } catch {
             return nil
         }
-        if let open = drafts.first(where: { $0.inlet == inlet && $0.remoteID == stored.id }) {
+        if let open = drafts.first(where: { $0.connector == connector && $0.remoteID == stored.id }) {
             attach(.draft(open.id))
             return open.id
         }
         var loaded = stored.draft
-        if loaded.signed == nil, let block = signatures(inlet)?.block, SignatureEngine.removed(block, from: loaded.body) != nil {
+        if loaded.signed == nil, let block = signatures(connector)?.block, SignatureEngine.removed(block, from: loaded.body) != nil {
             loaded.signed = block
         }
-        let id = add(inlet: inlet, loaded)
+        let id = add(connector: connector, loaded)
         if let index = drafts.firstIndex(where: { $0.id == id }) {
             drafts[index].remoteID = stored.id
             drafts[index].mirrorID = messageID
@@ -339,7 +339,7 @@ extension InboxState {
             post(refusal)
             return
         }
-        let limit = await mailbox.sendLimit(card.inlet)
+        let limit = await mailbox.sendLimit(card.connector)
         guard let now = drafts.firstIndex(where: { $0.id == id }) else { return }
         if draftWork[id] != nil || drafts[now].state == .saving {
             sendAfterSave.insert(id)
@@ -404,9 +404,9 @@ extension InboxState {
         if let outboxID = card.outboxID, let again = await outboxPort.resend(outboxID, card.draft, draftID: card.remoteID) {
             outcome = again
         } else if let remoteID = card.remoteID {
-            outcome = await outboxPort.sendDraft(card.inlet, draftID: remoteID, mirrorID: card.mirrorID, card.draft)
+            outcome = await outboxPort.sendDraft(card.connector, draftID: remoteID, mirrorID: card.mirrorID, card.draft)
         } else {
-            outcome = await outboxPort.send(card.inlet, card.draft)
+            outcome = await outboxPort.send(card.connector, card.draft)
         }
         outbox = outboxPort.outbox
         guard let now = drafts.firstIndex(where: { $0.id == id }) else { return }
@@ -414,9 +414,9 @@ extension InboxState {
         case .sent:
             drafts[now].state = .sent
             dropLocal(id)
-            if let mirrorID = card.mirrorID { goneDrafts[card.inlet, default: []].insert(mirrorID) }
+            if let mirrorID = card.mirrorID { goneDrafts[card.connector, default: []].insert(mirrorID) }
             refreshCounts()
-            refreshAfterDraftChange(card.inlet, roles: [.drafts, .sent])
+            refreshAfterDraftChange(card.connector, roles: [.drafts, .sent])
             if announce { post(.outboxSent) }
         case .queued(let outboxID):
             drafts[now].outboxID = outboxID
@@ -452,14 +452,14 @@ extension InboxState {
             guard let item = outbox.first(where: { $0.id == outboxID }) else {
                 drafts[index].state = .sent
                 dropLocal(drafts[index].id)
-                if let mirrorID = drafts[index].mirrorID { goneDrafts[drafts[index].inlet, default: []].insert(mirrorID) }
+                if let mirrorID = drafts[index].mirrorID { goneDrafts[drafts[index].connector, default: []].insert(mirrorID) }
                 refreshCounts()
-                refreshAfterDraftChange(drafts[index].inlet, roles: [.drafts, .sent])
+                refreshAfterDraftChange(drafts[index].connector, roles: [.drafts, .sent])
                 continue
             }
             if let current = item.draftID { drafts[index].remoteID = current }
             if let mirror = item.mirrorID, mirror != drafts[index].mirrorID {
-                if let old = drafts[index].mirrorID { goneDrafts[drafts[index].inlet, default: []].insert(old) }
+                if let old = drafts[index].mirrorID { goneDrafts[drafts[index].connector, default: []].insert(old) }
                 drafts[index].mirrorID = mirror
             }
             switch item.state {
@@ -469,11 +469,11 @@ extension InboxState {
         }
     }
 
-    func add(inlet: Inlet.ID, _ draft: Draft, signing: Bool = false) -> UUID {
+    func add(connector: Connector.ID, _ draft: Draft, signing: Bool = false) -> UUID {
         var draft = draft
-        if draft.from == nil { draft.from = mailbox.sender(inlet) }
-        if signing { draft.resign(to: signatures(inlet)) }
-        let card = OpenDraft(id: UUID(), inlet: inlet, draft: draft, state: .idle, outboxID: nil, remoteID: nil,
+        if draft.from == nil { draft.from = mailbox.sender(connector) }
+        if signing { draft.resign(to: signatures(connector)) }
+        let card = OpenDraft(id: UUID(), connector: connector, draft: draft, state: .idle, outboxID: nil, remoteID: nil,
                              saveFailure: nil)
         drafts.append(card)
         attach(.draft(card.id))
@@ -481,8 +481,8 @@ extension InboxState {
         return card.id
     }
 
-    func accountAddress(_ inlet: Inlet.ID) -> String {
-        accounts.first { $0.id == inlet }?.account.lowercased() ?? ""
+    func accountAddress(_ connector: Connector.ID) -> String {
+        accounts.first { $0.id == connector }?.account.lowercased() ?? ""
     }
 
     func quoted(_ id: String, summary: MessageSummary) async -> String {
@@ -513,7 +513,7 @@ extension InboxState {
 
 extension InboxState {
     public func signatureName(_ id: UUID) -> String? {
-        draft(id).flatMap { signatures($0.inlet)?.name }
+        draft(id).flatMap { signatures($0.connector)?.name }
     }
 
     public func signatureApplied(_ id: UUID) -> Bool {
@@ -522,7 +522,7 @@ extension InboxState {
 
     public func useSignature(_ id: UUID, _ on: Bool) {
         guard let card = draft(id) else { return }
-        let signature = signatures(card.inlet)
+        let signature = signatures(card.connector)
         edit(id) {
             $0.signatureOff = !on
             $0.resign(to: signature, explicit: on)

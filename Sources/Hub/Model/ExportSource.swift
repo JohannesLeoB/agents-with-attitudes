@@ -11,12 +11,12 @@ public enum ExportValue: Hashable, Sendable {
 public typealias ExportRow = [String: ExportValue]
 
 public struct ExportRawMail: Equatable, Sendable {
-    public var inlet: String
+    public var connector: String
     public var id: String
     public var data: Data
 
-    public init(inlet: String, id: String, data: Data) {
-        self.inlet = inlet
+    public init(connector: String, id: String, data: Data) {
+        self.connector = connector
         self.id = id
         self.data = data
     }
@@ -134,7 +134,7 @@ public enum ExportTable: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    var inletColumn: String? {
+    var connectorColumn: String? {
         switch self {
         case .mailFolders, .mailMessages, .mailBodies, .popMessages: "inlet"
         default: nil

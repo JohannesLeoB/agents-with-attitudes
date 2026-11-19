@@ -43425,6 +43425,22 @@
         }
       }
     },
+    "stash.airtable.connector" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection"
+          }
+        }
+      }
+    },
     "stash.airtable.failure.denied" : {
       "localizations" : {
         "de" : {

@@ -19,7 +19,7 @@ struct POPSMTPClient: MailTransportPort, SourcePort, InboxOnlyPort, ServerCopyPo
     init(account: Account, database: SQLiteStore, password: @escaping @Sendable () async throws -> String,
          opener: @escaping StreamOpener = StreamRouter.open, now: @escaping @Sendable () -> Date = { Date() }) {
         self.account = account
-        store = POPStore(database: database, inlet: account.id)
+        store = POPStore(database: database, connector: account.id)
         self.password = password
         self.opener = opener
         self.now = now

@@ -48,12 +48,12 @@ struct PartsWorld {
         for entry in CompanyEntry.allCases { settings.setCompany(entry, sample.settings.company[entry.rawValue] ?? "") }
         let mailbox = SampleMailbox(sample.mail, profile: profile.name)
         let outbox = SampleOutbox(sample.mail)
-        let providers: [any ProviderPort] = KeyAccess.all(checks: [], catalog: IntegrationCatalogStore.standard) + [IMAPAccess(database: database)]
+        let providers: [any ConnectorProviderPort] = KeyAccess.all(checks: [], catalog: ConnectorCatalogStore.standard) + [IMAPAccess(database: database)]
         let hub = SampleHub(sample.settings, mail: mailbox.accounts,
-                            offers: providers.flatMap { $0.offers(personal: .person(Assembly.localPerson.id)) })
+                            sockets: providers.flatMap { $0.sockets(personal: .person(Assembly.localPerson.id)) })
         let now = sample.now
         let inbox = InboxState(mailbox: mailbox, outbox: outbox, contacts: ContactState(), directory: ContactSourceState(), clock: { now },
-                               signatures: { [settings] inlet in settings.signature(inlet) }, quoteTexts: Assembly.quoteTexts)
+                               signatures: { [settings] connector in settings.signature(connector) }, quoteTexts: Assembly.quoteTexts)
         writeAreas(sample.settings.areas, into: folder, created: now)
         let assembly = try Assembly(Assembly.Seed(
             directory: folder, database: database, settingStore: settingStore, settings: settings, keychain: hub.keychain,
@@ -110,7 +110,7 @@ struct PartsWorld {
                 let id = index == 0 ? space.first.id : "set-" + String(index)
                 let store = index == 0 ? space.first.store : id + ".store"
                 let link = entry.link.map { link in
-                    DatasetLink(kind: AirtableDatasetAdapter.kind, inlet: "airtable", space: link.spaceName, spaceName: link.spaceName, table: link.tableName,
+                    DatasetLink(kind: AirtableDatasetAdapter.kind, connector: "airtable", space: link.spaceName, spaceName: link.spaceName, table: link.tableName,
                                 tableName: link.tableName, cadence: CadenceChoice(rawValue: link.cadence)?.cadence ?? .manual, autoApply: link.autoApply)
                 }
                 return Dataset(id: id, name: entry.name, mark: entry.mark, store: store, link: link, packs: entry.packs)

@@ -109,7 +109,7 @@ struct FolderLane: View {
 
     private var desk: DeskState { session.desk }
 
-    private var current: Inlet? { inbox.selectedAccount }
+    private var current: Connector? { inbox.selectedAccount }
 
     var body: some View {
         VStack(spacing: 0) {

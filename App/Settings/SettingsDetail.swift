@@ -22,7 +22,7 @@ struct SettingsDetail: View {
         switch SettingsEntry(id: id) {
         case .service(let service):
             if let info = context.catalog.info(service) {
-                IntegrationCard(context: context, info: info, disconnecting: disconnecting)
+                ConnectorCard(context: context, info: info, disconnecting: disconnecting)
             }
         case .section(let section): card(section)
         case .area(let area): AreaCard(context: context, id: area)
@@ -32,11 +32,11 @@ struct SettingsDetail: View {
                     .onAppear { shelf.refreshPacks() }
             }
         case .pack(let pack): PackCard(context: context, id: pack)
-        case .mailbox(let inlet):
-            if let inlet = context.mailbox(inlet, context.readings) { MailboxCard(context: context, inlet: inlet) }
-        case .mailAccount(let inlet):
-            if let reading = context.readings.first(where: { $0.info.listsAccounts }), let inlet = reading.inlets.first(where: { $0.id == inlet }) {
-                MailAccountCard(context: context, inlet: inlet, reading: reading)
+        case .mailbox(let connector):
+            if let connector = context.mailbox(connector, context.readings) { MailboxCard(context: context, connector: connector) }
+        case .mailAccount(let connector):
+            if let reading = context.readings.first(where: { $0.info.listsAccounts }), let connector = reading.connectors.first(where: { $0.id == connector }) {
+                MailAccountCard(context: context, connector: connector, reading: reading)
             }
         case .form(let section): ProjectFormCard(form: context.form, part: .section(section))
         case nil: EmptyView()

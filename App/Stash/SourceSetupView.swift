@@ -43,7 +43,7 @@ public struct SourceSetupView: View {
                   commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3) }, close: close)
     }
 
-    public init(title: String, shelf: DatasetShelf, port: any DatasetSourcePort, link: DatasetLink, close: @escaping () -> Void) {
+    public init(title: String, shelf: DatasetShelf, port: any DatasetConnectorPort, link: DatasetLink, close: @escaping () -> Void) {
         self.init(title: title, origin: .reader { scratch, progress in
                       try await DatasetShelf.load(port, link: link, scratch: scratch, progress: progress)
                   },

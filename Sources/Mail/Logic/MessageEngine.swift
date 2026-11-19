@@ -322,12 +322,12 @@ enum AttachmentFileEngine {
         return !evictions(others + [incoming], limit: limit).contains { $0.identity == incoming.identity }
     }
 
-    static func relativePath(inlet: String, message: String, attachment: String, filename: String) -> String {
-        [digest(inlet), digest(message), digest(attachment), safeName(filename)].joined(separator: "/")
+    static func relativePath(connector: String, message: String, attachment: String, filename: String) -> String {
+        [digest(connector), digest(message), digest(attachment), safeName(filename)].joined(separator: "/")
     }
 
-    static func inletDirectory(_ inlet: String) -> String {
-        digest(inlet)
+    static func connectorDirectory(_ connector: String) -> String {
+        digest(connector)
     }
 
     static func digest(_ text: String) -> String {

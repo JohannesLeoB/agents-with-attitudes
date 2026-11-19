@@ -15,7 +15,7 @@ struct FolderContributionCard: View {
     @State private var trade = ""
     @State private var addingTrade = false
 
-    private var connector: String { contribution.inlet }
+    private var connector: String { contribution.connector }
 
     private var tradesPath: String? { contribution.roles[.trades] }
 

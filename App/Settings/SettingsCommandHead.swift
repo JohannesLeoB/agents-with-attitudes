@@ -133,7 +133,7 @@ enum SettingsSheet: Identifiable {
 struct SettingsCommandHead: View {
     @Environment(\.appearance) private var appearance
     let context: SettingsContext
-    let readings: [IntegrationReading]
+    let readings: [ConnectorReading]
     let width: Double
     @Binding var asking: SettingsCommand?
     @Binding var sheet: SettingsSheet?
@@ -142,12 +142,12 @@ struct SettingsCommandHead: View {
 
     private var entry: SettingsEntry? { context.entry }
 
-    private var reading: IntegrationReading? {
+    private var reading: ConnectorReading? {
         guard case .service(let id) = entry else { return nil }
         return readings.first { $0.info.id == id }
     }
 
-    private var mailAccount: Inlet? {
+    private var mailAccount: Connector? {
         guard case .mailAccount(let id) = entry else { return nil }
         return context.mailAccounts(readings).first { $0.id == id }
     }
@@ -286,7 +286,7 @@ struct SettingsCommandHead: View {
         }
     }
 
-    private func disconnectPill(_ reading: IntegrationReading) -> some View {
+    private func disconnectPill(_ reading: ConnectorReading) -> some View {
         let target = reading.leadAddress ?? appearance.string(reading.info.nameKey)
         let label = appearance.string("settings.action.disconnect")
         return ConfirmPill(question: Text(verbatim: appearance.format("settings.disconnect.ask", target)), yes: Text(verbatim: label),
@@ -371,9 +371,9 @@ struct SettingsCommandHead: View {
     }
 }
 
-extension IntegrationReading {
-    var removedOnDisconnect: [Inlet.ID] {
-        leadAddress != nil ? lead.map { [$0.id] } ?? [] : inlets.map(\.id)
+extension ConnectorReading {
+    var removedOnDisconnect: [Connector.ID] {
+        leadAddress != nil ? lead.map { [$0.id] } ?? [] : connectors.map(\.id)
     }
 }
 

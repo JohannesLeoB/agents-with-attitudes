@@ -12,7 +12,7 @@ public final class DatasetShelf {
     public private(set) var signals: [String: DatasetSignal]
     public internal(set) var status: [String: SyncStatus] = [:]
     public var prepared: [String: PreparedSync] = [:]
-    @ObservationIgnored public var sourcePorts: (@MainActor () -> [any DatasetSourcePort])? {
+    @ObservationIgnored public var sourcePorts: (@MainActor () -> [any DatasetConnectorPort])? {
         didSet { startClocks() }
     }
     @ObservationIgnored public let clock = CadenceClock<String>()

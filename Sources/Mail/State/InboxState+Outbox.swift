@@ -2,22 +2,22 @@ import Foundation
 import Hub
 
 extension InboxState {
-    public func unsent(_ inlet: Inlet.ID) -> Int {
-        outbox.filter { $0.inlet == inlet }.count
+    public func unsent(_ connector: Connector.ID) -> Int {
+        outbox.filter { $0.connector == connector }.count
     }
 
     var hasUnsent: Bool {
-        guard let inlet = selectedInlet else { return false }
-        return outbox.contains { $0.inlet == inlet && $0.state.plannedAt == nil }
+        guard let connector = selectedConnector else { return false }
+        return outbox.contains { $0.connector == connector && $0.state.plannedAt == nil }
     }
 
     var hasPlanned: Bool {
-        guard let inlet = selectedInlet else { return false }
-        return outbox.contains { $0.inlet == inlet && $0.state.plannedAt != nil }
+        guard let connector = selectedConnector else { return false }
+        return outbox.contains { $0.connector == connector && $0.state.plannedAt != nil }
     }
 
-    func plannedDrafts(_ inlet: Inlet.ID) -> Set<String> {
-        Set(outbox.filter { $0.inlet == inlet && $0.state.plannedAt != nil }.compactMap(\.mirrorID))
+    func plannedDrafts(_ connector: Connector.ID) -> Set<String> {
+        Set(outbox.filter { $0.connector == connector && $0.state.plannedAt != nil }.compactMap(\.mirrorID))
     }
 
     func showOutbox() {
@@ -29,7 +29,7 @@ extension InboxState {
 
     func outboxSummaries() -> [MessageSummary] {
         let later = selectedFolder == Folder.laterID
-        let listed = outbox.filter { $0.inlet == selectedInlet && ($0.state.plannedAt != nil) == later }
+        let listed = outbox.filter { $0.connector == selectedConnector && ($0.state.plannedAt != nil) == later }
         let ordered = later ? listed.sorted { ($0.state.plannedAt ?? .distantPast) < ($1.state.plannedAt ?? .distantPast) } : listed
         return ordered.map { item in
             MessageSummary(id: item.id.uuidString, subject: item.draft.subject, from: "", toRaw: item.draft.to ?? "",
@@ -42,8 +42,8 @@ extension InboxState {
         outbox = outboxPort.outbox
         for (id, entry) in plannedMirrors where !remaining.contains(id) {
             plannedMirrors[id] = nil
-            goneDrafts[entry.inlet, default: []].insert(entry.mirrorID)
-            refreshAfterDraftChange(entry.inlet, roles: [.drafts, .sent])
+            goneDrafts[entry.connector, default: []].insert(entry.mirrorID)
+            refreshAfterDraftChange(entry.connector, roles: [.drafts, .sent])
         }
         notePlanned()
         reconcileDrafts()
@@ -52,7 +52,7 @@ extension InboxState {
 
     func notePlanned() {
         for item in outbox where item.state.plannedAt != nil {
-            if let mirrorID = item.mirrorID { plannedMirrors[item.id] = (item.inlet, mirrorID) }
+            if let mirrorID = item.mirrorID { plannedMirrors[item.id] = (item.connector, mirrorID) }
         }
     }
 
@@ -69,11 +69,11 @@ extension InboxState {
     }
 
     func queued(_ rowID: String) -> OutboxItem? {
-        outbox.first { $0.id.uuidString == rowID && $0.inlet == selectedInlet }
+        outbox.first { $0.id.uuidString == rowID && $0.connector == selectedConnector }
     }
 
     public func openQueued(_ rowID: String) {
-        guard let inlet = selectedInlet, let item = queued(rowID) else { return }
+        guard let connector = selectedConnector, let item = queued(rowID) else { return }
         let hint: Hint
         switch item.state {
         case .failed(let value), .unverified(let value): hint = value
@@ -83,7 +83,7 @@ extension InboxState {
             attach(.draft(open.id))
             return
         }
-        let card = OpenDraft(id: UUID(), inlet: inlet, draft: item.draft, state: .sendFailed(hint), outboxID: item.id,
+        let card = OpenDraft(id: UUID(), connector: connector, draft: item.draft, state: .sendFailed(hint), outboxID: item.id,
                              remoteID: item.draftID, mirrorID: item.mirrorID, saveFailure: nil,
                              tooLarge: hint.text == MessageTextKey.tooLarge.rawValue)
         drafts.append(card)
@@ -159,7 +159,7 @@ extension InboxState {
             post(refusal)
             return
         }
-        let item = outboxPort.plan(card.inlet, card.draft, draftID: card.remoteID, mirrorID: card.mirrorID, at: date)
+        let item = outboxPort.plan(card.connector, card.draft, draftID: card.remoteID, mirrorID: card.mirrorID, at: date)
         outbox = outboxPort.outbox
         notePlanned()
         if planning == id { planning = nil }
@@ -207,8 +207,8 @@ extension InboxState {
     }
 
     private func restore(_ item: OutboxItem) -> UUID {
-        if let mirrorID = item.mirrorID { goneDrafts[item.inlet]?.remove(mirrorID) }
-        let card = OpenDraft(id: UUID(), inlet: item.inlet, draft: item.draft, state: .edited, outboxID: nil,
+        if let mirrorID = item.mirrorID { goneDrafts[item.connector]?.remove(mirrorID) }
+        let card = OpenDraft(id: UUID(), connector: item.connector, draft: item.draft, state: .edited, outboxID: nil,
                              remoteID: item.draftID, mirrorID: item.mirrorID, saveFailure: nil)
         drafts.append(card)
         keepLocal(card.id)
@@ -245,7 +245,7 @@ extension InboxState {
             outboxPort.dropKept(id)
             return
         }
-        outboxPort.keep(KeptDraft(id: id, inlet: card.inlet, draft: card.draft, remoteID: card.remoteID,
+        outboxPort.keep(KeptDraft(id: id, connector: card.connector, draft: card.draft, remoteID: card.remoteID,
                                   mirrorID: card.mirrorID, updatedAt: clock()))
     }
 
@@ -258,17 +258,17 @@ extension InboxState {
         autosaveSerials[id] = nil
     }
 
-    func refreshAfterDraftChange(_ inlet: Inlet.ID, roles: [FolderRole] = [.drafts]) {
+    func refreshAfterDraftChange(_ connector: Connector.ID, roles: [FolderRole] = [.drafts]) {
         let pause = autosavePause
         for role in roles {
-            let key = inlet + "\n" + role.rawValue
+            let key = connector + "\n" + role.rawValue
             let mine = (folderRefreshSerials[key] ?? 0) + 1
             folderRefreshSerials[key] = mine
             Task { [weak self] in
                 try? await Task.sleep(for: pause)
                 guard let self, self.folderRefreshSerials[key] == mine,
-                      let folder = self.mailbox.folders(inlet).first(where: { $0.role == role })?.id else { return }
-                try? await self.mailbox.refresh(inlet, folder: folder)
+                      let folder = self.mailbox.folders(connector).first(where: { $0.role == role })?.id else { return }
+                try? await self.mailbox.refresh(connector, folder: folder)
             }
         }
     }
@@ -305,18 +305,18 @@ extension InboxState {
 
     func restoreKeptDrafts() {
         let known = Set(accounts.map(\.id))
-        for kept in outboxPort.keptDrafts where known.contains(kept.inlet) && draft(kept.id) == nil {
-            let card = OpenDraft(id: kept.id, inlet: kept.inlet, draft: kept.draft, state: .edited, outboxID: nil,
+        for kept in outboxPort.keptDrafts where known.contains(kept.connector) && draft(kept.id) == nil {
+            let card = OpenDraft(id: kept.id, connector: kept.connector, draft: kept.draft, state: .edited, outboxID: nil,
                                  remoteID: kept.remoteID, mirrorID: kept.mirrorID, saveFailure: nil)
             drafts.append(card)
             let ref = CardRef.draft(card.id)
-            if kept.inlet == selectedInlet {
+            if kept.connector == selectedConnector {
                 attach(ref)
             } else {
-                var shelf = parked[kept.inlet] ?? ParkedMailbox()
+                var shelf = parked[kept.connector] ?? ParkedMailbox()
                 shelf.stack.append(ref)
                 shelf.front = ref
-                parked[kept.inlet] = shelf
+                parked[kept.connector] = shelf
             }
             scheduleAutosave(card.id)
         }

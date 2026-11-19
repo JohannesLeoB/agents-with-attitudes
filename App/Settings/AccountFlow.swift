@@ -27,8 +27,8 @@ final class AccountFlow {
         }
     }
     private(set) var actedOn: String?
-    private(set) var checked: Inlet.ID?
-    var form: Offer?
+    private(set) var checked: Connector.ID?
+    var form: Socket?
     var values: [String: String] = [:] {
         didSet {
             if oldValue[ProviderPresets.protocolField] != values[ProviderPresets.protocolField] { applyFound() }
@@ -36,7 +36,7 @@ final class AccountFlow {
     }
 
     @ObservationIgnored private let setup: any SetupPort
-    @ObservationIgnored private let added: @MainActor (Inlet.ID) async -> Void
+    @ObservationIgnored private let added: @MainActor (Connector.ID) async -> Void
     @ObservationIgnored private var running: Task<SetupFailure?, Never>?
     @ObservationIgnored private var cancelling = false
     @ObservationIgnored private let discovery: any DiscoveryPort
@@ -45,7 +45,7 @@ final class AccountFlow {
     @ObservationIgnored private var filled: [String: String] = [:]
 
     init(setup: any SetupPort, discovery: any DiscoveryPort = DiscoveryClient(),
-         added: @escaping @MainActor (Inlet.ID) async -> Void) {
+         added: @escaping @MainActor (Connector.ID) async -> Void) {
         self.setup = setup
         self.discovery = discovery
         self.added = added
@@ -109,35 +109,35 @@ final class AccountFlow {
         if next != values { values = next }
     }
 
-    func choose(_ offer: Offer, values preset: [String: String]? = nil) async {
+    func choose(_ socket: Socket, values preset: [String: String]? = nil) async {
         failure = nil
-        switch offer.way {
+        switch socket.way {
         case .signIn:
-            await add(offer, input: preset.map { .fields($0) } ?? .none)
+            await add(socket, input: preset.map { .fields($0) } ?? .none)
         case .form, .key:
-            form = offer
+            form = socket
             step = preset == nil ? .address : .renewal
-            values = preset ?? offer.preset?.values ?? [:]
+            values = preset ?? socket.preset?.values ?? [:]
         }
     }
 
-    func open(_ offers: [Offer]) {
-        guard let offer = offers.first else { return }
+    func open(_ sockets: [Socket]) {
+        guard let socket = sockets.first else { return }
         failure = nil
         checked = nil
         step = .address
         needsAddress = false
-        form = offer
-        values = offer.preset?.values ?? [:]
+        form = socket
+        values = socket.preset?.values ?? [:]
     }
 
-    func select(_ offer: Offer) {
+    func select(_ socket: Socket) {
         let previous = Set(form?.preset?.values.keys.map { $0 } ?? [])
         var kept = values.filter { !previous.contains($0.key) }
-        for (key, value) in offer.preset?.values ?? [:] { kept[key] = value }
+        for (key, value) in socket.preset?.values ?? [:] { kept[key] = value }
         failure = nil
         needsAddress = false
-        form = offer
+        form = socket
         values = kept
     }
 
@@ -145,14 +145,14 @@ final class AccountFlow {
         actedOn = id
     }
 
-    func perform(_ step: IntegrationStep, for id: String) {
+    func perform(_ step: ConnectorStep, for id: String) {
         claim(id)
         checked = nil
         switch step {
-        case .add(let offers):
-            if let offer = offers.first { Task { await choose(offer) } }
-        case .renew(let inlet):
-            Task { await renew(inlet) }
+        case .add(let sockets):
+            if let socket = sockets.first { Task { await choose(socket) } }
+        case .renew(let connector):
+            Task { await renew(connector) }
         case .none:
             failure = Hint(text: "settings.setup.unavailable", detail: id == "google" ? ClientConfigStore.fileName : nil)
         }
@@ -165,15 +165,15 @@ final class AccountFlow {
         running?.cancel()
     }
 
-    func renew(_ inlet: Inlet.ID) async {
-        guard let renewal = setup.renewal(of: inlet) else {
+    func renew(_ connector: Connector.ID) async {
+        guard let renewal = setup.renewal(of: connector) else {
             failure = Hint(text: "settings.setup.unavailable")
             return
         }
-        await choose(renewal.offer, values: renewal.values)
+        await choose(renewal.socket, values: renewal.values)
     }
 
-    func add(_ offer: Offer, input: Input) async {
+    func add(_ socket: Socket, input: Input) async {
         guard !busy else { return }
         busy = true
         failure = nil
@@ -181,8 +181,8 @@ final class AccountFlow {
         cancelling = false
         let work = Task { @MainActor () -> SetupFailure? in
             do throws(SetupFailure) {
-                let inlet = try await self.setup.add(offer, input: input)
-                await self.added(inlet.id)
+                let connector = try await self.setup.add(socket, input: input)
+                await self.added(connector.id)
                 return nil
             } catch {
                 return error
@@ -199,28 +199,28 @@ final class AccountFlow {
         busy = false
     }
 
-    func probe(_ inlet: Inlet.ID) async {
+    func probe(_ connector: Connector.ID) async {
         guard !busy else { return }
         busy = true
         failure = nil
         checked = nil
         do throws(SetupFailure) {
-            _ = try await setup.probe(inlet)
-            checked = inlet
+            _ = try await setup.probe(connector)
+            checked = connector
         } catch {
             failure = error.hint
         }
         busy = false
     }
 
-    func remove(_ inlets: [Inlet.ID]) async {
+    func remove(_ connectors: [Connector.ID]) async {
         guard !busy else { return }
         busy = true
         failure = nil
         checked = nil
-        for inlet in inlets {
+        for connector in connectors {
             do {
-                try await setup.remove(inlet)
+                try await setup.remove(connector)
             } catch {
                 failure = Hint.failed(error)
             }
@@ -237,9 +237,9 @@ final class AccountFlow {
         busy = false
         guard failed.isEmpty else {
             let names = failed.map { failure in
-                let name = setup.inlets.first { $0.id == failure.inlet }.map {
+                let name = setup.connectors.first { $0.id == failure.connector }.map {
                     $0.account.isEmpty ? String(localized: String.LocalizationValue($0.title)) : $0.account
-                } ?? failure.inlet
+                } ?? failure.connector
                 return name + " (" + failure.reason + ")"
             }
             failure = Hint(text: SettingsKeys.failedUnknown, detail: names.joined(separator: ", "))
@@ -263,21 +263,21 @@ final class AccountFlow {
 struct AddEditor: View {
     @Environment(\.appearance) private var appearance
     @Bindable var flow: AccountFlow
-    let offers: [Offer]
-    let offer: Offer
+    let sockets: [Socket]
+    let socket: Socket
     var added: (() -> Void)?
     var cancelled: (() -> Void)?
     @FocusState private var focused: Field.ID?
 
     private var fields: [Field] {
-        switch offer.way {
+        switch socket.way {
         case .form(let fields), .key(let fields): fields
         case .signIn: []
         }
     }
 
     private var buttonKey: String {
-        switch offer.way {
+        switch socket.way {
         case .key: "settings.action.connect"
         case .form: "text.settings.action.addAccount"
         case .signIn: "settings.account.signIn"
@@ -289,7 +289,7 @@ struct AddEditor: View {
     private var ready: Bool { lacking.isEmpty }
 
     private var lacking: [Field] {
-        switch offer.way {
+        switch socket.way {
         case .signIn: []
         case .form: fields.filter { ProviderPresets.requiredFields.contains($0.id) && !filled($0) }
         case .key: fields.filter { !$0.optional && !filled($0) }
@@ -297,7 +297,7 @@ struct AddEditor: View {
     }
 
     private var stepped: Bool {
-        guard case .form = offer.way else { return false }
+        guard case .form = socket.way else { return false }
         return ProviderPresets.steps(Set(fields.map(\.id)))
     }
 
@@ -360,12 +360,12 @@ struct AddEditor: View {
 
     @ViewBuilder
     private var providerPicker: some View {
-        if offers.count > 1 {
+        if sockets.count > 1 {
             FieldRow(label: appearance.text("settings.account.provider")) {
-                ChoiceButton(label: appearance.text(offer.title)) {
-                    offers.map { choice in
+                ChoiceButton(label: appearance.text(socket.title)) {
+                    sockets.map { choice in
                         .row(MenuItem(id: choice.id, label: appearance.text(choice.title),
-                                      check: choice.id == offer.id ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                                      check: choice.id == socket.id ? appearance.text(SettingsKeys.menuCheck) : nil) {
                             flow.select(choice)
                         })
                     }
@@ -491,9 +491,9 @@ struct AddEditor: View {
     private func submit() {
         missing = lacking
         guard ready, !flow.busy else { return }
-        let input: Input = if case .signIn = offer.way { .none } else { .fields(flow.values) }
+        let input: Input = if case .signIn = socket.way { .none } else { .fields(flow.values) }
         Task {
-            await flow.add(offer, input: input)
+            await flow.add(socket, input: input)
             if flow.form == nil { added?() }
         }
     }

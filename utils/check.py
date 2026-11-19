@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCUMENTS = ("README.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md", "GLOSSARY.md", "BAUWEISE.md")
 SPEC_FOLDER = "specs"
 MODULES = {"Core", "Design", "Shell", "Storage", "Hub", "Assistant", "Mail", "Estimate", "Chrome", "Stash", "Catalog", "Project", "Draws", "Today", "Survey"}
-INTEGRATIONS = {"Airtable", "ClickUp", "Sevdesk", "Clockodo", "Shipping", "Google", "Microsoft"}
+CONNECTORS = {"Airtable", "ClickUp", "Sevdesk", "Clockodo", "Shipping", "Google", "Microsoft"}
 FOLDERS = {"Model", "Logic", "Port", "Adapter", "State", "Store", "Tool"}
 FORBIDDEN = {"Manager", "Helper", "Helpers", "Util", "Utils", "Utility", "Utilities", "Service", "Services", "Handler",
              "Impl", "Base", "Common", "Misc", "New", "Old"}
@@ -164,14 +164,14 @@ def check_layout():
             continue
         if not os.path.isdir(full):
             report("Sources/" + name, None, "file outside a module")
-        elif name == "Integrations":
+        elif name == "Connectors":
             for inner in sorted(os.listdir(full)):
                 if inner in SYSTEM_ENTRIES:
                     continue
-                if inner not in INTEGRATIONS or not os.path.isdir(os.path.join(full, inner)):
-                    report("Sources/Integrations/" + inner, None, "not an allowed integration")
+                if inner not in CONNECTORS or not os.path.isdir(os.path.join(full, inner)):
+                    report("Sources/Connectors/" + inner, None, "not an allowed connector")
                 else:
-                    modules.append(("Sources/Integrations/" + inner, inner))
+                    modules.append(("Sources/Connectors/" + inner, inner))
         elif name in MODULES:
             modules.append(("Sources/" + name, name))
         else:

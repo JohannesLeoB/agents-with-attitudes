@@ -71,12 +71,17 @@ struct WorldSample: Decodable {
     }
 
     struct Queued: Decodable {
-        let inlet: String
+        let connector: String
         let state: String
         let at: Date?
         let hint: Hint?
         let subject: String
         let to: String
+
+        private enum CodingKeys: String, CodingKey {
+            case state, at, hint, subject, to
+            case connector = "inlet"
+        }
     }
 
     struct Card: Decodable {
@@ -237,7 +242,7 @@ extension WorldSample.Message {
 }
 
 extension WorldSample {
-    static func state(_ name: String, hint: Hint?, probed: Date? = nil) -> InletState {
+    static func state(_ name: String, hint: Hint?, probed: Date? = nil) -> ConnectorState {
         switch name {
         case "connecting": .connecting
         case "working": .working

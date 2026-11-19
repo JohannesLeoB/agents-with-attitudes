@@ -4,7 +4,7 @@ import Synchronization
 
 public final class TimerCadence: CadencePort {
     private struct Pair: Hashable, Sendable {
-        let inlet: Inlet.ID
+        let connector: Connector.ID
         let capability: Capability
     }
 
@@ -19,19 +19,19 @@ public final class TimerCadence: CadencePort {
         self.runner.withLock { $0 = runner }
     }
 
-    public func plan(_ inlet: Inlet.ID, _ capability: Capability, _ cadence: Cadence) {
-        clock.plan(Pair(inlet: inlet, capability: capability), cadence) { [weak self] in
-            _ = await self?.trigger(inlet, capability)
+    public func plan(_ connector: Connector.ID, _ capability: Capability, _ cadence: Cadence) {
+        clock.plan(Pair(connector: connector, capability: capability), cadence) { [weak self] in
+            _ = await self?.trigger(connector, capability)
         }
     }
 
     @discardableResult
-    public func trigger(_ inlet: Inlet.ID, _ capability: Capability) async -> SyncReport {
-        let pair = Pair(inlet: inlet, capability: capability)
+    public func trigger(_ connector: Connector.ID, _ capability: Capability) async -> SyncReport {
+        let pair = Pair(connector: connector, capability: capability)
         guard let runner = runner.withLock({ $0 }), clock.begin(pair) else {
-            return SyncReport(inlet: inlet, capability: capability, result: .skipped)
+            return SyncReport(connector: connector, capability: capability, result: .skipped)
         }
-        let report = await runner(inlet, capability)
+        let report = await runner(connector, capability)
         clock.end(pair)
         return report
     }

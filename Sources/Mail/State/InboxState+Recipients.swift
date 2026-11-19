@@ -42,17 +42,17 @@ extension InboxState {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !needle.isEmpty, let card = draft(id) else { return [] }
         let have = Set(card.people(field).map { $0.address.lowercased() })
-        return Array(pool(own: accountAddress(card.inlet))
+        return Array(pool(own: accountAddress(card.connector))
             .filter { !have.contains($0.address.lowercased()) && ($0.name + " " + $0.address).lowercased().contains(needle) }
             .prefix(Tokens.Count.contactSuggestions))
     }
 
-    public func setFrom(_ id: UUID, inlet: Inlet.ID, sender: Participant? = nil) async {
-        guard draft(id) != nil, accounts.contains(where: { $0.id == inlet }) else { return }
-        let chosen = sender ?? mailbox.sender(inlet)
+    public func setFrom(_ id: UUID, connector: Connector.ID, sender: Participant? = nil) async {
+        guard draft(id) != nil, accounts.contains(where: { $0.id == connector }) else { return }
+        let chosen = sender ?? mailbox.sender(connector)
         await settle(id)
         guard let card = draft(id) else { return }
-        if card.inlet == inlet {
+        if card.connector == connector {
             edit(id) { $0.from = chosen }
             return
         }
@@ -60,62 +60,62 @@ extension InboxState {
         case .sending, .sent, .queuedInOutbox: return
         default: break
         }
-        await exclusive(id) { await self.rehome(id, to: inlet, sender: chosen) }
-        guard draft(id)?.inlet == inlet else { return }
-        await moveToStack(.draft(id), of: inlet)
+        await exclusive(id) { await self.rehome(id, to: connector, sender: chosen) }
+        guard draft(id)?.connector == connector else { return }
+        await moveToStack(.draft(id), of: connector)
     }
 
-    private func rehome(_ id: UUID, to inlet: Inlet.ID, sender chosen: Participant) async {
+    private func rehome(_ id: UUID, to connector: Connector.ID, sender chosen: Participant) async {
         guard let card = draft(id) else { return }
         if let remoteID = card.remoteID {
             do {
-                try await outboxPort.deleteDraft(card.inlet, draftID: remoteID)
+                try await outboxPort.deleteDraft(card.connector, draftID: remoteID)
             } catch {
                 sendAfterSave.remove(id)
                 if let now = drafts.firstIndex(where: { $0.id == id }) { drafts[now].saveFailure = Self.hint(error) }
                 return
             }
-            if let mirrorID = card.mirrorID { goneDrafts[card.inlet, default: []].insert(mirrorID) }
-            refreshAfterDraftChange(card.inlet)
+            if let mirrorID = card.mirrorID { goneDrafts[card.connector, default: []].insert(mirrorID) }
+            refreshAfterDraftChange(card.connector)
         }
         guard let now = drafts.firstIndex(where: { $0.id == id }) else { return }
-        drafts[now].inlet = inlet
+        drafts[now].connector = connector
         drafts[now].remoteID = nil
         drafts[now].mirrorID = nil
         drafts[now].saveFailure = nil
         drafts[now].state = .edited
         drafts[now].draft.from = chosen
-        drafts[now].draft.resign(to: signatures(inlet))
+        drafts[now].draft.resign(to: signatures(connector))
         if drafts[now].draft.receiptTo != nil { drafts[now].draft.receiptTo = chosen.address }
         keepLocal(id)
         scheduleAutosave(id)
     }
 
-    private func moveToStack(_ ref: CardRef, of inlet: Inlet.ID) async {
+    private func moveToStack(_ ref: CardRef, of connector: Connector.ID) async {
         let wasShown = stack.contains(ref)
         detach(ref)
         for key in parked.keys {
             parked[key]?.stack.removeAll { $0 == ref }
             if parked[key]?.front == ref { parked[key]?.front = parked[key]?.stack.last }
         }
-        guard inlet != selectedInlet else {
+        guard connector != selectedConnector else {
             attach(ref)
             return
         }
-        parked[inlet, default: ParkedMailbox()].stack.append(ref)
-        parked[inlet]?.front = ref
-        guard wasShown, swapAccount(inlet) else { return }
+        parked[connector, default: ParkedMailbox()].stack.append(ref)
+        parked[connector]?.front = ref
+        guard wasShown, swapAccount(connector) else { return }
         await loadSelection()
     }
 
     public var senderChoices: [SenderChoice] {
-        accounts.filter { $0.state.isConnected }.flatMap { inlet in
-            mailbox.knownSenders(inlet.id).map { SenderChoice(inlet: inlet.id, sender: $0) }
+        accounts.filter { $0.state.isConnected }.flatMap { connector in
+            mailbox.knownSenders(connector.id).map { SenderChoice(connector: connector.id, sender: $0) }
         }
     }
 
     public func refreshSenders() async {
-        for inlet in accounts where inlet.state.isConnected { _ = await mailbox.senders(inlet.id) }
+        for connector in accounts where connector.state.isConnected { _ = await mailbox.senders(connector.id) }
     }
 
     public var senderSuggestions: [Suggestion] {

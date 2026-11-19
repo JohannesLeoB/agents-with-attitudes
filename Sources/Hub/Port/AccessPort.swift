@@ -4,51 +4,51 @@ import Foundation
 @MainActor
 public protocol AccessPort: AnyObject {
     func stock<T: Item>(_ kind: DataKind, as type: T.Type) -> StockState<T>
-    func port<P>(_ port: P.Type, for inlet: Inlet.ID) throws(HubFailure) -> P
-    func inlets(for capability: Capability) -> [Inlet]
-    func configured(for capability: Capability) -> [Inlet]
-    func classify(_ error: any Error, inlet: Inlet.ID) -> Classification
-    func track<T>(_ inlet: Inlet.ID, _ capability: Capability, body: @MainActor (SyncReporter) async -> T) async -> T
-    var events: AsyncStream<InletEvent> { get }
+    func port<P>(_ port: P.Type, for connector: Connector.ID) throws(HubFailure) -> P
+    func connectors(for capability: Capability) -> [Connector]
+    func configured(for capability: Capability) -> [Connector]
+    func classify(_ error: any Error, connector: Connector.ID) -> Classification
+    func track<T>(_ connector: Connector.ID, _ capability: Capability, body: @MainActor (SyncReporter) async -> T) async -> T
+    var events: AsyncStream<ConnectorEvent> { get }
 }
 
 @MainActor
 public protocol SetupPort: AnyObject {
-    var inlets: [Inlet] { get }
-    var offers: [Offer] { get }
-    func add(_ offer: Offer, input: Input) async throws(SetupFailure) -> Inlet
-    func probe(_ inlet: Inlet.ID) async throws(SetupFailure) -> ProbeResult
-    func remove(_ inlet: Inlet.ID) async throws
-    func revoke(_ inlet: Inlet.ID) async throws
-    func report(for inlet: Inlet.ID) -> [ReportEntry]
-    func heldSlots(of inlet: Inlet.ID) -> Set<String>
+    var connectors: [Connector] { get }
+    var sockets: [Socket] { get }
+    func add(_ socket: Socket, input: Input) async throws(SetupFailure) -> Connector
+    func probe(_ connector: Connector.ID) async throws(SetupFailure) -> ProbeResult
+    func remove(_ connector: Connector.ID) async throws
+    func revoke(_ connector: Connector.ID) async throws
+    func report(for connector: Connector.ID) -> [ReportEntry]
+    func heldSlots(of connector: Connector.ID) -> Set<String>
 }
 
 extension SetupPort {
-    public func renewal(of id: Inlet.ID) -> Renewal? {
-        RenewalEngine.renewal(of: id, inlets: inlets, offers: offers)
+    public func renewal(of id: Connector.ID) -> Renewal? {
+        RenewalEngine.renewal(of: id, connectors: connectors, sockets: sockets)
     }
 }
 
 @MainActor
 public protocol RulesPort: AnyObject {
-    func cadence(_ inlet: Inlet.ID, _ capability: Capability) -> Cadence
-    func setCadence(_ inlet: Inlet.ID, _ capability: Capability, _ cadence: Cadence)
+    func cadence(_ connector: Connector.ID, _ capability: Capability) -> Cadence
+    func setCadence(_ connector: Connector.ID, _ capability: Capability, _ cadence: Cadence)
     var queue: [SyncJob] { get }
-    func progress(_ inlet: Inlet.ID, _ capability: Capability) -> RunProgress?
-    func lastSync(_ inlet: Inlet.ID, _ capability: Capability) -> Date?
+    func progress(_ connector: Connector.ID, _ capability: Capability) -> RunProgress?
+    func lastSync(_ connector: Connector.ID, _ capability: Capability) -> Date?
     @discardableResult
-    func syncNow(_ inlet: Inlet.ID, _ capability: Capability) async -> SyncReport
+    func syncNow(_ connector: Connector.ID, _ capability: Capability) async -> SyncReport
 }
 
 public protocol CadencePort: Sendable {
     func attach(_ runner: @escaping SyncPort)
-    func plan(_ inlet: Inlet.ID, _ capability: Capability, _ cadence: Cadence)
+    func plan(_ connector: Connector.ID, _ capability: Capability, _ cadence: Cadence)
     @discardableResult
-    func trigger(_ inlet: Inlet.ID, _ capability: Capability) async -> SyncReport
+    func trigger(_ connector: Connector.ID, _ capability: Capability) async -> SyncReport
 }
 
-public typealias SyncPort = @Sendable (Inlet.ID, Capability) async -> SyncReport
+public typealias SyncPort = @Sendable (Connector.ID, Capability) async -> SyncReport
 
 public protocol CostPort: Sendable {
     func book(_ item: CostItem)
@@ -64,8 +64,8 @@ public protocol KeychainPort: Sendable {
 protocol StockFeedPort: AnyObject {
     func begin()
     func end()
-    func apply(inlet: Inlet.ID, records: [any Item], at: Date)
-    func drop(inlet: Inlet.ID)
+    func apply(connector: Connector.ID, records: [any Item], at: Date)
+    func drop(connector: Connector.ID)
     func disturb(_ hint: Hint)
 }
 

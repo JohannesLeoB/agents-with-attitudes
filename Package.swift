@@ -70,43 +70,43 @@ let package = Package(
         .target(
             name: "Google",
             dependencies: ["Core", "Hub", "Mail", "Assistant"],
-            path: "Sources/Integrations/Google",
+            path: "Sources/Connectors/Google",
             swiftSettings: strict
         ),
         .target(
             name: "Microsoft",
             dependencies: ["Core", "Hub", "Mail", "Assistant"],
-            path: "Sources/Integrations/Microsoft",
+            path: "Sources/Connectors/Microsoft",
             swiftSettings: strict
         ),
         .target(
             name: "Airtable",
             dependencies: ["Core", "Hub", "Assistant", "Estimate"],
-            path: "Sources/Integrations/Airtable",
+            path: "Sources/Connectors/Airtable",
             swiftSettings: strict
         ),
         .target(
             name: "ClickUp",
             dependencies: ["Hub", "Assistant"],
-            path: "Sources/Integrations/ClickUp",
+            path: "Sources/Connectors/ClickUp",
             swiftSettings: strict
         ),
         .target(
             name: "Sevdesk",
             dependencies: ["Hub", "Assistant", "Storage", .product(name: "GRDB", package: "GRDB.swift")],
-            path: "Sources/Integrations/Sevdesk",
+            path: "Sources/Connectors/Sevdesk",
             swiftSettings: strict
         ),
         .target(
             name: "Clockodo",
             dependencies: ["Core", "Hub", "Assistant", "Storage", .product(name: "GRDB", package: "GRDB.swift")],
-            path: "Sources/Integrations/Clockodo",
+            path: "Sources/Connectors/Clockodo",
             swiftSettings: strict
         ),
         .target(
             name: "Shipping",
             dependencies: ["Core", "Hub", "Assistant"],
-            path: "Sources/Integrations/Shipping",
+            path: "Sources/Connectors/Shipping",
             swiftSettings: strict
         ),
         .target(

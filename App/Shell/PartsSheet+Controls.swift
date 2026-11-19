@@ -13,7 +13,7 @@ extension PartsSheet {
     }
 
     func logo(_ id: String) -> MarkFace {
-        IntegrationCatalogStore.standard.info(id)?.logo.map { .logo($0) } ?? .text(sample.initials)
+        ConnectorCatalogStore.standard.info(id)?.logo.map { .logo($0) } ?? .text(sample.initials)
     }
 
     private var mark: Part {

@@ -19,7 +19,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
 
     public var kind: String { Self.kind }
 
-    public var inlet: String { Self.kind }
+    public var connector: String { Self.kind }
 
     public func projects() async throws -> [Project] {
         try located().map(\.project)
@@ -38,7 +38,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
             if let path = scheme.path(for: role) { roles[role] = path }
         }
         let root = Self.node(folder, path: "")
-        return .folder(FolderContribution(inlet: inlet, root: root, missing: missing, roles: roles))
+        return .folder(FolderContribution(connector: connector, root: root, missing: missing, roles: roles))
     }
 
     public func write(_ facts: ProjectFacts, to project: Project) async throws {
@@ -200,7 +200,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
         return Project(id: id ?? (lead ? (scheme.leadName ?? "") + FolderSchemeEngine.separator + node.name : node.name),
                        year: id == nil ? nil : parsed?.year, serial: id == nil ? nil : parsed?.serial,
                        customer: customer.isEmpty ? facts.customer : customer, code: code.isEmpty ? facts.code : code,
-                       name: node.name, modified: node.modified, connectors: [inlet], facts: facts, factsStatus: read.status)
+                       name: node.name, modified: node.modified, connectors: [connector], facts: facts, factsStatus: read.status)
     }
 
     public func folder(of project: Project) async throws -> URL {

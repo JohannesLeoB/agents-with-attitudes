@@ -2,7 +2,7 @@ import Foundation
 import Hub
 import Storage
 
-public struct IMAPAccess: ProviderPort {
+public struct IMAPAccess: ConnectorProviderPort {
     static let providerID = "imap"
 
     public let id: ID = IMAPAccess.providerID
@@ -54,27 +54,27 @@ public struct IMAPAccess: ProviderPort {
 
     public func classify(_ error: any Error) -> Classification { MailFailureEngine.classify(error) }
 
-    public func adapter<P>(_ port: P.Type, for inlet: Inlet, _ grant: Grant, renewal: GrantRenewal) throws -> P {
+    public func adapter<P>(_ port: P.Type, for connector: Connector, _ grant: Grant, renewal: GrantRenewal) throws -> P {
         let wantsChanges = ObjectIdentifier(port) == ObjectIdentifier((any ChangePort).self)
         guard wantsChanges || ObjectIdentifier(port) == ObjectIdentifier((any MailTransportPort).self) else {
-            throw HubFailure.capabilityMissing(inlet.id, inlet.capabilities.first ?? .mail)
+            throw HubFailure.capabilityMissing(connector.id, connector.capabilities.first ?? .mail)
         }
         let connection = try ConnectionEngine(values: grant.values)
         let password = connection.password
         if connection.incomingProtocol == .pop3 {
-            guard let database else { throw HubFailure.capabilityMissing(inlet.id, .mail) }
-            let pop = POPSMTPClient(account: connection.account(id: inlet.id), database: database, password: { password })
+            guard let database else { throw HubFailure.capabilityMissing(connector.id, .mail) }
+            let pop = POPSMTPClient(account: connection.account(id: connector.id), database: database, password: { password })
             let made: Any = wantsChanges ? POPChangeFeed(transport: pop) : pop
-            guard let typed = made as? P else { throw HubFailure.capabilityMissing(inlet.id, .mail) }
+            guard let typed = made as? P else { throw HubFailure.capabilityMissing(connector.id, .mail) }
             return typed
         }
         let fingerprint = connection.values.sorted { $0.key < $1.key }.map { $0.key + "=" + $0.value }.joined(separator: "\n")
         let transport = IMAPSMTPClient(
-            account: connection.account(id: inlet.id), password: { password },
-            channel: channels.channel(for: inlet.id, fingerprint: fingerprint))
+            account: connection.account(id: connector.id), password: { password },
+            channel: channels.channel(for: connector.id, fingerprint: fingerprint))
         let made: Any = wantsChanges ? IMAPChangeFeed(transport: transport) : transport
         guard let typed = made as? P else {
-            throw HubFailure.capabilityMissing(inlet.id, .mail)
+            throw HubFailure.capabilityMissing(connector.id, .mail)
         }
         return typed
     }
@@ -83,13 +83,13 @@ public struct IMAPAccess: ProviderPort {
 struct IMAPSignIn: SignInPort {
     let channels: IMAPChannelRegistry
 
-    func signIn(_ inlet: Inlet, input: [Field.ID: String]) async throws -> Grant {
+    func signIn(_ connector: Connector, input: [Field.ID: String]) async throws -> Grant {
         Grant(values: try ConnectionEngine(values: input).values)
     }
 
 
-    func signOut(_ inlet: Inlet) async throws {
-        channels.release(inlet.id)
+    func signOut(_ connector: Connector) async throws {
+        channels.release(connector.id)
     }
 }
 
@@ -102,29 +102,29 @@ struct ConnectionCheck: ProbePort {
         self.run = run
     }
 
-    func probe(_ inlet: Inlet, _ grant: Grant) async throws -> ProbeResult {
+    func probe(_ connector: Connector, _ grant: Grant) async throws -> ProbeResult {
         let connection: ConnectionEngine
         do {
             connection = try ConnectionEngine(values: grant.values)
         } catch {
-            return ProbeResult(account: inlet.account, rejection: Hint(
-                text: "hint.imap.fields.invalid", detail: String(describing: error), fixIn: .inlet(inlet.id)))
+            return ProbeResult(account: connector.account, rejection: Hint(
+                text: "hint.imap.fields.invalid", detail: String(describing: error), fixIn: .connector(connector.id)))
         }
         do {
-            try await run(connection.account(id: inlet.id), connection.password)
+            try await run(connection.account(id: connector.id), connection.password)
             return ProbeResult(account: connection.address)
         } catch let error as ProbeFailure {
-            return ProbeResult(account: connection.address, rejection: Self.hint(error, inlet: inlet.id))
+            return ProbeResult(account: connection.address, rejection: Self.hint(error, connector: connector.id))
         } catch is CancellationError {
             throw CancellationError()
         } catch {
             return ProbeResult(account: connection.address, rejection: Hint(
-                text: "hint.imap.failed", detail: String(describing: error), fixIn: .inlet(inlet.id),
+                text: "hint.imap.failed", detail: String(describing: error), fixIn: .connector(connector.id),
                 kind: error is URLError ? .transient : nil))
         }
     }
 
-    static func hint(_ error: ProbeFailure, inlet: Inlet.ID) -> Hint {
+    static func hint(_ error: ProbeFailure, connector: Connector.ID) -> Hint {
         let protocolName = error.step == .incoming ? "imap" : "smtp"
         let kind: String
         switch error.reason {
@@ -145,7 +145,7 @@ struct ConnectionCheck: ProbePort {
         case .connectionFailed, .connectionClosed, .timeout: transient = true
         default: transient = false
         }
-        return Hint(text: "hint.\(protocolName).\(kind)", detail: detail(error.reason), fixIn: .inlet(inlet),
+        return Hint(text: "hint.\(protocolName).\(kind)", detail: detail(error.reason), fixIn: .connector(connector),
                     kind: transient ? .transient : nil)
     }
 
@@ -227,49 +227,49 @@ public final class OAuthMailClient: Sendable {
 
     public init() {}
 
-    public func transport(for inlet: Inlet.ID, address: String, name: String, endpoints: OAuthMailEndpoints,
+    public func transport(for connector: Connector.ID, address: String, name: String, endpoints: OAuthMailEndpoints,
                           tokens: any MailTokenPort) -> any MailTransportPort {
-        client(for: inlet, address: address, name: name, endpoints: endpoints, tokens: tokens)
+        client(for: connector, address: address, name: name, endpoints: endpoints, tokens: tokens)
     }
 
-    public func changes(for inlet: Inlet.ID, address: String, name: String, endpoints: OAuthMailEndpoints,
+    public func changes(for connector: Connector.ID, address: String, name: String, endpoints: OAuthMailEndpoints,
                         tokens: any MailTokenPort) -> any ChangePort {
-        IMAPChangeFeed(transport: client(for: inlet, address: address, name: name, endpoints: endpoints, tokens: tokens))
+        IMAPChangeFeed(transport: client(for: connector, address: address, name: name, endpoints: endpoints, tokens: tokens))
     }
 
-    public func probe(inlet: Inlet.ID, address: String, name: String, endpoints: OAuthMailEndpoints,
+    public func probe(connector: Connector.ID, address: String, name: String, endpoints: OAuthMailEndpoints,
                       token: String) async throws -> ProbeResult {
         do {
             try await ConnectionCheck.probe(
-                account: endpoints.account(id: inlet, address: address, name: name), credential: .accessToken(token))
+                account: endpoints.account(id: connector, address: address, name: name), credential: .accessToken(token))
             return ProbeResult(account: address)
         } catch let error as ProbeFailure {
-            return ProbeResult(account: address, rejection: ConnectionCheck.hint(error, inlet: inlet))
+            return ProbeResult(account: address, rejection: ConnectionCheck.hint(error, connector: connector))
         } catch is CancellationError {
             throw CancellationError()
         } catch {
             return ProbeResult(account: address, rejection: Hint(
-                text: "hint.imap.failed", detail: String(describing: error), fixIn: .inlet(inlet),
+                text: "hint.imap.failed", detail: String(describing: error), fixIn: .connector(connector),
                 kind: error is URLError ? .transient : nil))
         }
     }
 
-    public func release(_ inlet: Inlet.ID) {
-        channels.release(inlet)
+    public func release(_ connector: Connector.ID) {
+        channels.release(connector)
     }
 
     public func classify(_ error: any Error) -> Classification {
         MailFailureEngine.classify(error)
     }
 
-    private func client(for inlet: Inlet.ID, address: String, name: String, endpoints: OAuthMailEndpoints,
+    private func client(for connector: Connector.ID, address: String, name: String, endpoints: OAuthMailEndpoints,
                         tokens: any MailTokenPort) -> IMAPSMTPClient {
         let fingerprint = [address, endpoints.incomingHost, String(endpoints.incomingPort), endpoints.outgoingHost,
                            String(endpoints.outgoingPort)].joined(separator: "\n")
         return IMAPSMTPClient(
-            account: endpoints.account(id: inlet, address: address, name: name),
+            account: endpoints.account(id: connector, address: address, name: name),
             credential: { .accessToken(try await tokens.accessToken()) },
-            channel: channels.channel(for: inlet, fingerprint: fingerprint),
+            channel: channels.channel(for: connector, fingerprint: fingerprint),
             filesSentCopy: !endpoints.serverFilesSent)
     }
 }

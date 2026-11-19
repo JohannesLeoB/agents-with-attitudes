@@ -246,5 +246,5 @@ public enum MarkFace: Equatable, Sendable {
     case text(String)
     case icon(Icon)
     case path(IconPath)
-    case logo(IntegrationLogo)
+    case logo(ConnectorLogo)
 }

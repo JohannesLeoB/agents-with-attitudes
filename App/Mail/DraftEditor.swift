@@ -20,7 +20,7 @@ struct DraftEditor: View {
     private static let attachmentStrip = "draft.attachments"
 
     private var inbox: InboxState { session.inbox }
-    private var account: Inlet? { inbox.accounts.first { $0.id == card.inlet } }
+    private var account: Connector? { inbox.accounts.first { $0.id == card.connector } }
     private var hasCopy: Bool { !card.people(.cc).isEmpty || !card.people(.bcc).isEmpty }
     private var copyShown: Binding<Bool> { Binding(get: { showCopy || hasCopy }, set: { showCopy = $0 }) }
 
@@ -174,7 +174,7 @@ struct FromButton: View {
     @State private var anchor = AnchorBox()
 
     private var inbox: InboxState { session.inbox }
-    private var sender: Inlet? { inbox.accounts.first { $0.id == card.inlet } }
+    private var sender: Connector? { inbox.accounts.first { $0.id == card.connector } }
     private var name: String { card.draft.from?.name ?? "" }
     private var address: String { card.draft.from?.address ?? sender?.account ?? "" }
 
@@ -203,7 +203,7 @@ struct FromButton: View {
         var entries = inbox.senderChoices.map { choice in
             MenuEntry.row(MenuItem(id: choice.id, label: Text(verbatim: choice.sender.address),
                                    check: isCurrent(choice) ? appearance.text("mail.menu.check") : nil) {
-                Task { await inbox.setFrom(card.id, inlet: choice.inlet, sender: choice.sender) }
+                Task { await inbox.setFrom(card.id, connector: choice.connector, sender: choice.sender) }
             })
         }
         entries.append(contentsOf: signatureEntries())
@@ -229,7 +229,7 @@ struct FromButton: View {
     }
 
     private func isCurrent(_ choice: SenderChoice) -> Bool {
-        choice.inlet == card.inlet && choice.sender.address.lowercased() == address.lowercased()
+        choice.connector == card.connector && choice.sender.address.lowercased() == address.lowercased()
     }
 }
 

@@ -7,21 +7,21 @@ enum SyncEngine {
         case fail
     }
 
-    static func key(_ inlet: Inlet.ID, _ capability: Capability) -> String {
-        inlet + "|" + capability.rawValue
+    static func key(_ connector: Connector.ID, _ capability: Capability) -> String {
+        connector + "|" + capability.rawValue
     }
 
-    static func isRunning<Keys: Sequence>(_ inlet: Inlet.ID, in running: Keys) -> Bool where Keys.Element == String {
-        running.contains { $0.hasPrefix(inlet + "|") }
+    static func isRunning<Keys: Sequence>(_ connector: Connector.ID, in running: Keys) -> Bool where Keys.Element == String {
+        running.contains { $0.hasPrefix(connector + "|") }
     }
 
     static func resolution(capability: Capability, kind: FailureKind) -> Resolution {
         capability == .files || kind == .transient ? .restore : .fail
     }
 
-    static func failureHint(for classification: Classification, inlet: Inlet.ID, current: InletState?) -> Hint {
+    static func failureHint(for classification: Classification, connector: Connector.ID, current: ConnectorState?) -> Hint {
         if case .failed(let existing)? = current, existing.text == Hint.signInExpiredText { return existing }
-        return HintEngine.hint(classification, fixIn: .inlet(inlet))
+        return HintEngine.hint(classification, fixIn: .connector(connector))
     }
 
     static func kinds(of capability: Capability) -> [DataKind] {
@@ -30,13 +30,13 @@ enum SyncEngine {
 }
 
 enum ReportEngine {
-    static func entry(inlet: Inlet.ID, event: ReportEvent, capability: Capability?, ok: Bool, at: Date,
+    static func entry(connector: Connector.ID, event: ReportEvent, capability: Capability?, ok: Bool, at: Date,
                       kind: FailureKind? = nil, hint: String? = nil, original: Original? = nil) -> ReportEntry {
-        ReportEntry(inlet: inlet, event: event, capability: capability, at: at, ok: ok, kind: kind, hint: hint, original: original)
+        ReportEntry(connector: connector, event: event, capability: capability, at: at, ok: ok, kind: kind, hint: hint, original: original)
     }
 
-    static func failureEntry(inlet: Inlet.ID, event: ReportEvent, capability: Capability?, hint: Hint, at: Date) -> ReportEntry {
-        entry(inlet: inlet, event: event, capability: capability, ok: false, at: at, kind: hint.kind ?? .rejected, hint: hint.text,
+    static func failureEntry(connector: Connector.ID, event: ReportEvent, capability: Capability?, hint: Hint, at: Date) -> ReportEntry {
+        entry(connector: connector, event: event, capability: capability, ok: false, at: at, kind: hint.kind ?? .rejected, hint: hint.text,
               original: hint.original ?? hint.detail.map { Original(provider: "unknown", text: $0) })
     }
 
@@ -50,13 +50,13 @@ enum ReportEngine {
     }
 }
 
-public enum IntegrationReadEngine {
+public enum ConnectorReadEngine {
     @MainActor
-    public static func read(_ info: IntegrationInfo, setup: any SetupPort, rules: any RulesPort) -> IntegrationReading {
-        let inlets = setup.inlets.filter { info.providers.contains($0.provider) }
-        let offers = setup.offers.filter { info.providers.contains($0.provider) }
-        let state = LinkState.combined(inlets.map { LinkState($0.state) })
-        let lead = inlets.first { LinkState($0.state) == state }
+    public static func read(_ info: ConnectorInfo, setup: any SetupPort, rules: any RulesPort) -> ConnectorReading {
+        let connectors = setup.connectors.filter { info.providers.contains($0.provider) }
+        let sockets = setup.sockets.filter { info.providers.contains($0.provider) }
+        let state = LinkState.combined(connectors.map { LinkState($0.state) })
+        let lead = connectors.first { LinkState($0.state) == state }
         var hint: Hint?
         var note: LinkNote?
         if let lead {
@@ -80,40 +80,40 @@ public enum IntegrationReadEngine {
             }
         }
         var areas: [AreaReading] = []
-        let running = Set(rules.queue.map { SyncEngine.key($0.inlet, $0.capability) })
-        for inlet in inlets {
+        let running = Set(rules.queue.map { SyncEngine.key($0.connector, $0.capability) })
+        for connector in connectors {
             for area in info.areas {
-                guard let capability = area.capability, inlet.capabilities.contains(capability) else { continue }
+                guard let capability = area.capability, connector.capabilities.contains(capability) else { continue }
                 areas.append(AreaReading(
-                    area: area, inlet: inlet.id, account: inlet.account, capability: capability,
-                    choice: CadenceChoice(rules.cadence(inlet.id, capability)) ?? .manual,
-                    lastSync: rules.lastSync(inlet.id, capability),
-                    running: running.contains(SyncEngine.key(inlet.id, capability))))
+                    area: area, connector: connector.id, account: connector.account, capability: capability,
+                    choice: CadenceChoice(rules.cadence(connector.id, capability)) ?? .manual,
+                    lastSync: rules.lastSync(connector.id, capability),
+                    running: running.contains(SyncEngine.key(connector.id, capability))))
             }
         }
-        return IntegrationReading(info: info, state: state, note: note, hint: hint, inlets: inlets, offers: offers, areas: areas,
-                                  heldSlots: inlets.first.map { setup.heldSlots(of: $0.id) } ?? [])
+        return ConnectorReading(info: info, state: state, note: note, hint: hint, connectors: connectors, sockets: sockets, areas: areas,
+                                  heldSlots: connectors.first.map { setup.heldSlots(of: $0.id) } ?? [])
     }
 
     @MainActor
-    public static func readAll(_ catalog: any IntegrationCatalogPort, setup: any SetupPort, rules: any RulesPort) -> [IntegrationReading] {
+    public static func readAll(_ catalog: any ConnectorCatalogPort, setup: any SetupPort, rules: any RulesPort) -> [ConnectorReading] {
         catalog.entries.map { read($0, setup: setup, rules: rules) }
     }
 
-    public static func badCount(_ readings: [IntegrationReading]) -> Int {
+    public static func badCount(_ readings: [ConnectorReading]) -> Int {
         readings.filter { $0.state.isBad }.count
     }
 
-    public static func failedCount(_ readings: [IntegrationReading]) -> Int {
+    public static func failedCount(_ readings: [ConnectorReading]) -> Int {
         readings.filter { $0.state == .failed }.count
     }
 
-    public static func values(of reading: IntegrationReading, keychain: any KeychainPort) -> IntegrationValues {
-        guard let inlet = reading.inlets.first else { return .none }
-        var values = IntegrationValues.none
+    public static func values(of reading: ConnectorReading, keychain: any KeychainPort) -> ConnectorValues {
+        guard let connector = reading.connectors.first else { return .none }
+        var values = ConnectorValues.none
         for field in reading.info.fields {
             do {
-                guard let value = try keychain.get(KeySlot(inlet: inlet.id, name: field.id)), !value.isEmpty else { continue }
+                guard let value = try keychain.get(KeySlot(connector: connector.id, name: field.id)), !value.isEmpty else { continue }
                 if !field.secret { values.text[field.id] = value }
             } catch {
                 Log.failure("KeySlotUnreadable", detail: String(describing: error))

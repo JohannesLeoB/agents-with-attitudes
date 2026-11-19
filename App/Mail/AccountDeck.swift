@@ -14,9 +14,9 @@ struct AccountDeck: View {
 
     private var settings: SettingsState { session.settings }
 
-    private var current: Inlet? { inbox.selectedAccount }
+    private var current: Connector? { inbox.selectedAccount }
 
-    private var others: [Inlet] { inbox.accounts.filter { $0.id != inbox.selectedInlet } }
+    private var others: [Connector] { inbox.accounts.filter { $0.id != inbox.selectedConnector } }
 
     var body: some View {
         CardDeck(entries: others.map(entry), busy: session.mailboxSwitching, help: toggleHelp, menu: menu, pick: pick) { named in
@@ -28,7 +28,7 @@ struct AccountDeck: View {
         }
     }
 
-    private func entry(_ account: Inlet) -> DeckEntry {
+    private func entry(_ account: Connector) -> DeckEntry {
         let name = account.shownName(settings.display(account.id), appearance: appearance)
         let failure: Hint? = if case .failed(let hint) = account.state { hint } else { nil }
         return DeckEntry(id: account.id, mark: .text(Initials.from(name)), name: name, help: account.account,
@@ -57,7 +57,7 @@ struct AccountDeck: View {
 
 @MainActor
 enum MailboxMenu {
-    static func entries(for account: Inlet, current: MailboxDisplay, appearance: Appearance,
+    static func entries(for account: Connector, current: MailboxDisplay, appearance: Appearance,
                         choose: @escaping (MailboxDisplay) -> Void) -> [MenuEntry] {
         let own = account.shownTitle(appearance)
         return [.head(id: "mailbox.display", label: appearance.text("settings.account.show"))] + MailboxDisplay.allCases.map { option in
@@ -76,7 +76,7 @@ enum MailboxMenu {
     }
 }
 
-extension Inlet {
+extension Connector {
     func shownTitle(_ appearance: Appearance) -> String {
         appearance.string(title).trimmingCharacters(in: .whitespaces)
     }

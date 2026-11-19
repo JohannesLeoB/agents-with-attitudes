@@ -58,7 +58,7 @@ struct OutgoingMessage: Equatable, Sendable {
 
 public struct OpenMessage: Identifiable, Equatable, Sendable {
     public var id: String { summary.id }
-    public let inlet: Inlet.ID
+    public let connector: Connector.ID
     public var summary: MessageSummary
     public var content: MessageContent
     public var htmlParts: HTMLParts?
@@ -177,7 +177,7 @@ struct HTMLToken: Equatable, Sendable {
 }
 
 struct StoredAttachment: Equatable, Sendable {
-    var inlet: String
+    var connector: String
     var message: String
     var attachment: String
     var path: String
@@ -187,5 +187,5 @@ struct StoredAttachment: Equatable, Sendable {
 
     var age: Date { receivedAt ?? storedAt }
 
-    var identity: String { inlet + "\n" + message + "\n" + attachment }
+    var identity: String { connector + "\n" + message + "\n" + attachment }
 }

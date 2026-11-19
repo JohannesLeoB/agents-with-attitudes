@@ -4,29 +4,29 @@ import Foundation
 import Hub
 import Stash
 
-struct AirtableDatasetAdapter: DatasetSourcePort {
+struct AirtableDatasetAdapter: DatasetConnectorPort {
     static let kind = "airtable"
     static let nameKey = "settings.service.airtable.name"
     static let baseSlot = "base"
     static let attachmentType = "multipleAttachments"
     static let fieldHints: [String: SourceRole] = ["barcode": .barcode, "url": .link]
 
-    let inlet: String
+    let connector: String
     let titleKey: String
     private let client: TableClient
     private let keychain: any KeychainPort
 
-    init(inlet: Inlet, keychain: any KeychainPort, http: any Assistant.HttpPort) {
-        self.inlet = inlet.id
-        titleKey = inlet.title.isEmpty ? Self.nameKey : inlet.title
-        client = TableClient(credentials: Airtable.CredentialsStore(keychain: keychain, inlet: inlet.id), http: http)
+    init(connector: Connector, keychain: any KeychainPort, http: any Assistant.HttpPort) {
+        self.connector = connector.id
+        titleKey = connector.title.isEmpty ? Self.nameKey : connector.title
+        client = TableClient(credentials: Airtable.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
         self.keychain = keychain
     }
 
     var kind: String { Self.kind }
 
     func preset() -> String {
-        ((try? keychain.get(KeySlot(inlet: inlet, name: Self.baseSlot))) ?? nil)?.trimmingCharacters(in: .whitespaces) ?? ""
+        ((try? keychain.get(KeySlot(connector: connector, name: Self.baseSlot))) ?? nil)?.trimmingCharacters(in: .whitespaces) ?? ""
     }
 
     func spaces() async throws -> [SourceChoice] {

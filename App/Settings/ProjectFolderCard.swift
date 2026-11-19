@@ -13,9 +13,9 @@ struct ProjectFolderCard: View {
 
     private var folders: FolderConnectorState { context.folders }
 
-    private var driveInlet: Inlet? {
+    private var driveConnector: Connector? {
         context.readings.first { $0.info.id == ProjectFolderCard.driveService && $0.state != .notConnected }?
-            .inlets.first { $0.capabilities.contains(.files) }
+            .connectors.first { $0.capabilities.contains(.files) }
     }
 
     static let driveService = "google"
@@ -35,8 +35,8 @@ struct ProjectFolderCard: View {
                              labelKey: "settings.draws.projects")
             }
             BlockHead(key: "settings.projectFolder.drive")
-            if let inlet = driveInlet {
-                DriveRootRow(context: context, inlet: inlet)
+            if let connector = driveConnector {
+                DriveRootRow(context: context, connector: connector)
             } else {
                 FieldRow(label: appearance.text("settings.projectFolder.drive.folder"), line: false) {
                     SettingsValue(text: appearance.text("settings.projectFolder.drive.none"), tone: \.inkTertiary)
@@ -70,7 +70,7 @@ func driveRootName(_ root: DriveRoot, _ appearance: Appearance) -> String {
 struct DriveRootRow: View {
     @Environment(\.appearance) private var appearance
     let context: SettingsContext
-    let inlet: Inlet
+    let connector: Connector
     @State private var root: DriveRoot?
     @State private var drives: [FileFolder] = []
     @State private var anchor = AnchorBox()
@@ -80,7 +80,7 @@ struct DriveRootRow: View {
             ChoiceButton(label: root.map { Text(verbatim: driveRootName($0, appearance)) } ?? appearance.text("settings.value.choose"),
                          entries: { driveEntries }, anchor: anchor)
         }
-        .task(id: inlet.id) {
+        .task(id: connector.id) {
             root = context.roots.current()
             do {
                 drives = try await port()?.drives() ?? []
@@ -124,7 +124,7 @@ struct DriveRootRow: View {
     }
 
     private func port() -> (any FilesPort)? {
-        try? context.access.port((any FilesPort).self, for: inlet.id)
+        try? context.access.port((any FilesPort).self, for: connector.id)
     }
 
     private func listing(_ folderID: String) async -> [FileEntry] {

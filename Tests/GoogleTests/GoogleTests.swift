@@ -100,8 +100,8 @@ private func grant(expiresIn: TimeInterval = 3600, refresh: String? = "refresh")
     return Grant(values: values)
 }
 
-private func inlet(_ capabilities: Set<Capability>) -> Inlet {
-    Inlet(id: "g", provider: "google", capabilities: capabilities, owner: .company, title: "g")
+private func connector(_ capabilities: Set<Capability>) -> Connector {
+    Connector(id: "g", provider: "google", capabilities: capabilities, owner: .company, title: "g")
 }
 
 private let convention = OfferConvention(
@@ -299,14 +299,14 @@ final class GoogleTests: XCTestCase {
                 }
             },
             clock: { grantStart })
-        let result = try await signIn.signIn(inlet([.mail]), input: [:])
+        let result = try await signIn.signIn(connector([.mail]), input: [:])
         XCTAssertEqual(result.values[StoredToken.accessKey], "a")
         XCTAssertEqual(result.values[StoredToken.refreshKey], "r")
         XCTAssertEqual(result.values[StoredToken.expiryKey], String(grantStart.addingTimeInterval(3600).timeIntervalSince1970))
         XCTAssertTrue(String(decoding: http.calls[0].body, as: UTF8.self).contains("code=the-code"))
     }
 
-    func testSignInRequestsOnlyTheScopesOfTheInletCapabilities() async throws {
+    func testSignInRequestsOnlyTheScopesOfTheConnectorCapabilities() async throws {
         let http = FakeHttp { _ in (200, #"{"access_token":"a","expires_in":3600,"refresh_token":"r"}"#) }
         let opened = Locked<[URL]>([])
         let signIn = SignInClient(
@@ -323,8 +323,8 @@ final class GoogleTests: XCTestCase {
                 }
             },
             clock: { grantStart })
-        _ = try await signIn.signIn(inlet([.mail]), input: [:])
-        _ = try await signIn.signIn(inlet([.mail, .calendar, .contacts, .files]), input: [:])
+        _ = try await signIn.signIn(connector([.mail]), input: [:])
+        _ = try await signIn.signIn(connector([.mail, .calendar, .contacts, .files]), input: [:])
         let scopes = opened.with { $0 }.map { url in
             Set((URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems!.first { $0.name == "scope" }?.value ?? "")
                 .split(separator: " ").map(String.init))
@@ -341,7 +341,7 @@ final class GoogleTests: XCTestCase {
         let redirect = FakeRedirect { _ in URL(string: "http://127.0.0.1:9/?code=c&state=wrong")! }
         let closed = SignInClient(oauth: oauth, openBrowser: { _ in false }, makeRedirect: { redirect }, clock: { grantStart })
         do {
-            _ = try await closed.signIn(inlet([.mail]), input: [:])
+            _ = try await closed.signIn(connector([.mail]), input: [:])
             XCTFail("must throw")
         } catch {
             XCTAssertEqual(error as? SignInFailure, .browserFailed)
@@ -349,7 +349,7 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(redirect.stopped.with { $0 }, 1)
         let mismatch = SignInClient(oauth: oauth, openBrowser: { _ in true }, makeRedirect: { redirect }, clock: { grantStart })
         do {
-            _ = try await mismatch.signIn(inlet([.mail]), input: [:])
+            _ = try await mismatch.signIn(connector([.mail]), input: [:])
             XCTFail("must throw")
         } catch {
             XCTAssertEqual(error as? SignInFailure, .redirectStateMismatch)
@@ -369,7 +369,7 @@ final class GoogleTests: XCTestCase {
         } catch {
             XCTAssertEqual(error as? SignInFailure, .refreshUnavailable)
         }
-        try await signIn.signOut(inlet([.mail]))
+        try await signIn.signOut(connector([.mail]))
     }
 
     func testClientConfigLoadsFromFileAndRejectsMissingAndInvalid() throws {
@@ -1012,7 +1012,7 @@ final class GoogleTests: XCTestCase {
             call.path == "/token" ? (200, #"{"access_token":"fresh","expires_in":3600}"#) : (200, #"{"labels":[]}"#)
         }
         let google = router(http)
-        let mail = try google.adapter((any MailTransportPort).self, for: inlet([.mail]), grant(expiresIn: 0), renewal: GrantRenewal(
+        let mail = try google.adapter((any MailTransportPort).self, for: connector([.mail]), grant(expiresIn: 0), renewal: GrantRenewal(
             renewed: { grant in renewed.with { $0.append(grant) } }, failed: { _ in }))
         _ = try await mail.listFolders()
         XCTAssertEqual(renewed.with { $0 }.first?.values[StoredToken.accessKey], "fresh")
@@ -1028,7 +1028,7 @@ final class GoogleTests: XCTestCase {
         let http = FakeHttp { _ in (200, #"{"files":[{"id":"f1","name":"A","mimeType":"application\/vnd.google-apps.folder"}]}"#) }
         let google = AccessRouter(config: ClientConfig(clientID: "id", clientSecret: ""), drive: driveConfig, http: http,
                                   openBrowser: { _ in true }, makeRedirect: { FakeRedirect { $0 } }, roots: roots, clock: { grantStart })
-        let files = try google.adapter((any FilesPort).self, for: inlet([.files]), grant(), renewal: .ignoring)
+        let files = try google.adapter((any FilesPort).self, for: connector([.files]), grant(), renewal: .ignoring)
         let folders = try await files.projectFolders()
         XCTAssertEqual(folders.map(\.id), ["f1"])
         XCTAssertTrue(http.calls.last?.query.contains("chosen") ?? false)

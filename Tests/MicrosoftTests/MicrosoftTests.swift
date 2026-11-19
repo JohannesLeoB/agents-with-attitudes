@@ -72,8 +72,8 @@ private func idToken(_ claims: [String: String]) -> String {
     return "e30." + URLSafeEngine.encodeURL(payload ?? Data()) + ".sig"
 }
 
-private func inlet() -> Inlet {
-    Inlet(id: "microsoft-1", provider: "microsoft", capabilities: [.mail], owner: .company, title: "offer.microsoft")
+private func connector() -> Connector {
+    Connector(id: "microsoft-1", provider: "microsoft", capabilities: [.mail], owner: .company, title: "offer.microsoft")
 }
 
 private func client(_ http: FakeHttp) -> OAuthClient {
@@ -101,7 +101,7 @@ final class MicrosoftTests: XCTestCase {
             opened.with { $0 = url }
             return true
         }, redirect: { redirect })
-        let grant = try await signIn.signIn(inlet(), input: [Input.expectedAccountKey: "me@outlook.com"])
+        let grant = try await signIn.signIn(connector(), input: [Input.expectedAccountKey: "me@outlook.com"])
         XCTAssertEqual(query(try XCTUnwrap(opened.with { $0 }))["login_hint"], "me@outlook.com")
         XCTAssertEqual(grant.values[StoredToken.accessKey], "a")
         XCTAssertEqual(grant.values[StoredToken.refreshKey], "r")

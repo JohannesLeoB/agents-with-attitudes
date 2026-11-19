@@ -3,11 +3,11 @@ import Foundation
 public enum ProjectContribution: Identifiable, Sendable, Equatable {
     case folder(FolderContribution)
 
-    public var inlet: String {
+    public var connector: String {
         switch self {
-        case .folder(let folder): folder.inlet
+        case .folder(let folder): folder.connector
         }
     }
 
-    public var id: String { inlet }
+    public var id: String { connector }
 }

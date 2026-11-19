@@ -12,43 +12,43 @@ extension InboxState {
     }
 
     public func open(_ summary: MessageSummary, pin: Bool = false) async {
-        guard let inlet = selectedInlet else { return }
+        guard let connector = selectedConnector else { return }
         let id = summary.id
         selectedMessage = id
-        if let index = cardIndex(id, in: inlet) {
+        if let index = cardIndex(id, in: connector) {
             if pin { cards[index].pinned = true }
             cards.append(cards.remove(at: index))
             attach(.message(id))
             return
         }
         dropPreviews()
-        cards.append(OpenMessage(inlet: inlet, summary: summary, content: .bodyLoading, pinned: pin))
+        cards.append(OpenMessage(connector: connector, summary: summary, content: .bodyLoading, pinned: pin))
         attach(.message(id))
         trimCards()
-        await loadBody(id, in: inlet)
-        if !summary.flags.contains(.seen) { await setFlag(id, .seen, on: true, in: inlet, quiet: true) }
+        await loadBody(id, in: connector)
+        if !summary.flags.contains(.seen) { await setFlag(id, .seen, on: true, in: connector, quiet: true) }
     }
 
     public func close(_ id: String) {
-        drop(id, in: selectedInlet)
+        drop(id, in: selectedConnector)
     }
 
-    func drop(_ id: String, in inlet: Inlet.ID?) {
-        cards.removeAll { $0.id == id && $0.inlet == inlet }
-        if inlet == selectedInlet {
+    func drop(_ id: String, in connector: Connector.ID?) {
+        cards.removeAll { $0.id == id && $0.connector == connector }
+        if connector == selectedConnector {
             detach(.message(id))
-            if selectedMessage == id { selectedMessage = cards.last { $0.inlet == selectedInlet }?.id }
-        } else if let inlet {
-            parked[inlet]?.stack.removeAll { $0 == .message(id) }
-            if parked[inlet]?.front == .message(id) { parked[inlet]?.front = parked[inlet]?.stack.last }
+            if selectedMessage == id { selectedMessage = cards.last { $0.connector == selectedConnector }?.id }
+        } else if let connector {
+            parked[connector]?.stack.removeAll { $0 == .message(id) }
+            if parked[connector]?.front == .message(id) { parked[connector]?.front = parked[connector]?.stack.last }
         }
     }
 
-    func loadBody(_ id: String, in owner: Inlet.ID? = nil) async {
-        guard let inlet = owner ?? selectedInlet, cardIndex(id, in: inlet) != nil else { return }
+    func loadBody(_ id: String, in owner: Connector.ID? = nil) async {
+        guard let connector = owner ?? selectedConnector, cardIndex(id, in: connector) != nil else { return }
         do {
-            let body = try await mailbox.body(inlet, messageID: id)
-            guard let now = cardIndex(id, in: inlet) else { return }
+            let body = try await mailbox.body(connector, messageID: id)
+            guard let now = cardIndex(id, in: connector) else { return }
             cards[now].bodyFailed = false
             let loaded = content(for: body, fallback: cards[now].summary.snippet)
             cards[now].content = loaded
@@ -56,7 +56,7 @@ extension InboxState {
             cards[now].attachments = body.attachments
             cards[now].unsubscribe = body.unsubscribe
         } catch {
-            guard let now = cardIndex(id, in: inlet) else { return }
+            guard let now = cardIndex(id, in: connector) else { return }
             cards[now].content = .text(cards[now].summary.snippet)
             cards[now].bodyFailed = true
             post(.readFailed, undo: { [weak self] in await self?.loadBody(id, in: owner) })
@@ -64,18 +64,18 @@ extension InboxState {
     }
 
     public func unsubscribe(_ id: String) async -> URL? {
-        guard let inlet = selectedInlet, let index = cardIndex(id, in: inlet), let list = cards[index].unsubscribe else { return nil }
+        guard let connector = selectedConnector, let index = cardIndex(id, in: connector), let list = cards[index].unsubscribe else { return nil }
         let name = Self.sender(cards[index].summary)
         var done = false
         if list.oneClick, let web = list.web { done = await unsubscribePost(web) }
         if !done, let mail = list.mail, var draft = UnsubscribeEngine.draft(mail) {
-            draft.from = mailbox.sender(inlet)
-            _ = await outboxPort.send(inlet, draft)
+            draft.from = mailbox.sender(connector)
+            _ = await outboxPort.send(connector, draft)
             outbox = outboxPort.outbox
             done = true
         }
         guard done else { return list.web }
-        if let now = cardIndex(id, in: inlet) { cards[now].unsubscribed = true }
+        if let now = cardIndex(id, in: connector) { cards[now].unsubscribed = true }
         post(.unsubscribed(name.name.isEmpty ? name.address : name.name))
         return nil
     }
@@ -98,8 +98,8 @@ extension InboxState {
         update(id) { $0.recipientsExpanded.toggle() }
     }
 
-    func update(_ id: String, in owner: Inlet.ID? = nil, _ change: (inout OpenMessage) -> Void) {
-        guard let index = cardIndex(id, in: owner ?? selectedInlet) else { return }
+    func update(_ id: String, in owner: Connector.ID? = nil, _ change: (inout OpenMessage) -> Void) {
+        guard let index = cardIndex(id, in: owner ?? selectedConnector) else { return }
         change(&cards[index])
     }
 
@@ -112,25 +112,25 @@ extension InboxState {
     }
 
     @discardableResult
-    func setFlag(_ id: String, _ flag: Flag, on: Bool, in owner: Inlet.ID? = nil, quiet: Bool = false) async -> Bool {
-        guard let inlet = owner ?? selectedInlet else { return false }
+    func setFlag(_ id: String, _ flag: Flag, on: Bool, in owner: Connector.ID? = nil, quiet: Bool = false) async -> Bool {
+        guard let connector = owner ?? selectedConnector else { return false }
         do {
-            try await mailbox.setFlags(inlet, messageID: id, add: on ? [flag] : [], remove: on ? [] : [flag])
+            try await mailbox.setFlags(connector, messageID: id, add: on ? [flag] : [], remove: on ? [] : [flag])
         } catch {
             if !quiet {
                 post(flag == .seen && on ? .readFailed : .flagFailed, undo: { [weak self] in await self?.setFlag(id, flag, on: on, in: owner) })
             }
             return false
         }
-        apply(id, in: inlet) { if on { $0.flags.insert(flag) } else { $0.flags.remove(flag) } }
+        apply(id, in: connector) { if on { $0.flags.insert(flag) } else { $0.flags.remove(flag) } }
         refreshCounts()
         return true
     }
 
-    func apply(_ id: String, in owner: Inlet.ID? = nil, _ change: (inout MessageSummary) -> Void) {
-        let inlet = owner ?? selectedInlet
-        if inlet == selectedInlet, let index = summaries.firstIndex(where: { $0.id == id }) { change(&summaries[index]) }
-        update(id, in: inlet) { change(&$0.summary) }
+    func apply(_ id: String, in owner: Connector.ID? = nil, _ change: (inout MessageSummary) -> Void) {
+        let connector = owner ?? selectedConnector
+        if connector == selectedConnector, let index = summaries.firstIndex(where: { $0.id == id }) { change(&summaries[index]) }
+        update(id, in: connector) { change(&$0.summary) }
     }
 
     func messageText(_ id: String) async -> String? {
@@ -141,8 +141,8 @@ extension InboxState {
             case .bodyLoading: break
             }
         }
-        guard let inlet = selectedInlet else { return nil }
-        guard let body = try? await mailbox.body(inlet, messageID: id) else { return nil }
+        guard let connector = selectedConnector else { return nil }
+        guard let body = try? await mailbox.body(connector, messageID: id) else { return nil }
         return body.text ?? body.html.map(HTMLEngine.plain)
     }
 }
@@ -197,10 +197,10 @@ extension InboxState {
 
     @discardableResult
     public func composeLink(_ reference: String) -> UUID? {
-        guard let inlet = selectedInlet, let target = HTMLEngine.mailto(reference) else { return nil }
+        guard let connector = selectedConnector, let target = HTMLEngine.mailto(reference) else { return nil }
         let draft = Draft(to: target.to.isEmpty ? nil : target.to, cc: target.cc.isEmpty ? nil : target.cc,
                           subject: target.subject, body: target.body)
-        return add(inlet: inlet, draft, signing: true)
+        return add(connector: connector, draft, signing: true)
     }
 
     public func toggleQuote(_ id: String, message: String) {
@@ -210,13 +210,13 @@ extension InboxState {
     }
 
     public func loadThreadTexts(_ id: String) async {
-        guard let inlet = selectedInlet else { return }
+        guard let connector = selectedConnector else { return }
         await loadThread(id)
-        guard let index = cardIndex(id, in: inlet) else { return }
+        guard let index = cardIndex(id, in: connector) else { return }
         for item in cards[index].conversation where item.id != id {
-            guard let body = try? await mailbox.body(inlet, messageID: item.id) else { continue }
+            guard let body = try? await mailbox.body(connector, messageID: item.id) else { continue }
             let text = body.text ?? body.html.map(HTMLEngine.plain) ?? item.snippet
-            update(id, in: inlet) { $0.threadTexts[item.id] = text }
+            update(id, in: connector) { $0.threadTexts[item.id] = text }
         }
     }
 }
@@ -261,10 +261,10 @@ extension InboxState {
         switch kind {
         case .read:
             let anyUnread = list.contains { !$0.flags.contains(.seen) }
-            let inlet = selectedInlet
+            let connector = selectedConnector
             var failed: [String] = []
             for item in list {
-                if await !setFlag(item.id, .seen, on: anyUnread, in: inlet, quiet: true) { failed.append(item.id) }
+                if await !setFlag(item.id, .seen, on: anyUnread, in: connector, quiet: true) { failed.append(item.id) }
             }
             picked = []
             if failed.isEmpty {
@@ -276,29 +276,29 @@ extension InboxState {
                 })
             }
         case .archive, .trash:
-            guard let inlet = selectedInlet else { return }
+            guard let connector = selectedConnector else { return }
             let origin = selectedFolder
             let staysListed = kind == .archive && folders.first { $0.id == origin }?.role == .all
-            let lifted = lift(list.map(\.id), in: inlet, keepListed: staysListed)
+            let lifted = lift(list.map(\.id), in: connector, keepListed: staysListed)
             let opening = reopen(lifted.next)
             picked = []
             let known = folders
-            var moved: [(id: String, landed: String?, inlet: Inlet.ID, origin: String?)] = []
+            var moved: [(id: String, landed: String?, connector: Connector.ID, origin: String?)] = []
             var failed: [(summary: MessageSummary, index: Int)] = []
             for entry in list {
                 do {
                     let landed: String?
                     if kind == .archive {
-                        landed = try await mailbox.archive(inlet, messageID: entry.id)
+                        landed = try await mailbox.archive(connector, messageID: entry.id)
                     } else {
-                        landed = try await mailbox.trash(inlet, messageID: entry.id)
+                        landed = try await mailbox.trash(connector, messageID: entry.id)
                     }
-                    moved.append((entry.id, landed, inlet, Self.serverFolder(origin, of: entry, in: known, inboxFirst: kind == .archive)))
+                    moved.append((entry.id, landed, connector, Self.serverFolder(origin, of: entry, in: known, inboxFirst: kind == .archive)))
                 } catch {
                     failed.append(lifted.entries.first { $0.summary.id == entry.id } ?? (entry, summaries.count))
                 }
             }
-            putBack(failed, in: inlet, folder: origin)
+            putBack(failed, in: connector, folder: origin)
             refreshCounts()
             await opening?.value
             if !failed.isEmpty {

@@ -380,7 +380,7 @@ public struct ClaudeCheck: ConnectionCheckPort {
         self.models = models
     }
 
-    public var integration: String { "claude" }
+    public var catalogID: String { "claude" }
 
     public func check(_ values: KeyValues) async throws -> String? {
         let list: [ClaudeModel]

@@ -28,14 +28,14 @@ public final class SettingsState {
     public private(set) var mailStore = MailStoreSettings()
     public private(set) var undoSend = UndoSend.standard
     public private(set) var gait: Gait = .playful
-    private(set) var mailboxDisplays: [Inlet.ID: MailboxDisplay] = [:]
-    private(set) var mailboxRanges: [Inlet.ID: MailboxRange] = [:]
-    private(set) var serverCopies: [Inlet.ID: ServerCopy] = [:]
-    private(set) var mailboxImages: [Inlet.ID: Bool] = [:]
-    private(set) var mailboxNames: [Inlet.ID: String] = [:]
-    private(set) var mailboxSignatures: [Inlet.ID: String] = [:]
-    private(set) var signaturesOnCompose: [Inlet.ID: Bool] = [:]
-    private(set) var signaturesAbove: [Inlet.ID: Bool] = [:]
+    private(set) var mailboxDisplays: [Connector.ID: MailboxDisplay] = [:]
+    private(set) var mailboxRanges: [Connector.ID: MailboxRange] = [:]
+    private(set) var serverCopies: [Connector.ID: ServerCopy] = [:]
+    private(set) var mailboxImages: [Connector.ID: Bool] = [:]
+    private(set) var mailboxNames: [Connector.ID: String] = [:]
+    private(set) var mailboxSignatures: [Connector.ID: String] = [:]
+    private(set) var signaturesOnCompose: [Connector.ID: Bool] = [:]
+    private(set) var signaturesAbove: [Connector.ID: Bool] = [:]
 
     @ObservationIgnored private let settings: any SettingPort
     @ObservationIgnored private let templateStore: any TemplatePort
@@ -230,98 +230,98 @@ public final class SettingsState {
         save(entry.storageKey, text)
     }
 
-    public func display(_ inlet: Inlet.ID) -> MailboxDisplay {
-        mailboxDisplays[inlet] ?? .ownName
+    public func display(_ connector: Connector.ID) -> MailboxDisplay {
+        mailboxDisplays[connector] ?? .ownName
     }
 
-    public func setDisplay(_ value: MailboxDisplay, for inlet: Inlet.ID) {
-        mailboxDisplays[inlet] = value
-        save(SettingsKey.mailboxDisplay(inlet), value.rawValue)
+    public func setDisplay(_ value: MailboxDisplay, for connector: Connector.ID) {
+        mailboxDisplays[connector] = value
+        save(SettingsKey.mailboxDisplay(connector), value.rawValue)
     }
 
-    public func mailboxName(_ inlet: Inlet.ID) -> String {
-        mailboxNames[inlet] ?? ""
+    public func mailboxName(_ connector: Connector.ID) -> String {
+        mailboxNames[connector] ?? ""
     }
 
-    public func setMailboxName(_ value: String, for inlet: Inlet.ID) {
-        mailboxNames[inlet] = value
-        save(SettingsKey.mailboxName(inlet), value)
+    public func setMailboxName(_ value: String, for connector: Connector.ID) {
+        mailboxNames[connector] = value
+        save(SettingsKey.mailboxName(connector), value)
     }
 
-    public func signature(_ inlet: Inlet.ID) -> MailboxSignature? {
-        mailboxSignatures[inlet].map {
-            MailboxSignature(text: $0, onCompose: signaturesOnCompose[inlet] ?? true, aboveQuote: signaturesAbove[inlet] ?? false)
+    public func signature(_ connector: Connector.ID) -> MailboxSignature? {
+        mailboxSignatures[connector].map {
+            MailboxSignature(text: $0, onCompose: signaturesOnCompose[connector] ?? true, aboveQuote: signaturesAbove[connector] ?? false)
         }
     }
 
-    public func setSignature(_ value: String, for inlet: Inlet.ID) {
-        mailboxSignatures[inlet] = value
-        save(SettingsKey.mailboxSignature(inlet), value)
+    public func setSignature(_ value: String, for connector: Connector.ID) {
+        mailboxSignatures[connector] = value
+        save(SettingsKey.mailboxSignature(connector), value)
     }
 
-    public func setSignatureOnCompose(_ value: Bool, for inlet: Inlet.ID) {
-        signaturesOnCompose[inlet] = value
-        save(SettingsKey.mailboxSignatureCompose(inlet), value)
+    public func setSignatureOnCompose(_ value: Bool, for connector: Connector.ID) {
+        signaturesOnCompose[connector] = value
+        save(SettingsKey.mailboxSignatureCompose(connector), value)
     }
 
-    public func setSignatureAboveQuote(_ value: Bool, for inlet: Inlet.ID) {
-        signaturesAbove[inlet] = value
-        save(SettingsKey.mailboxSignatureAbove(inlet), value)
+    public func setSignatureAboveQuote(_ value: Bool, for connector: Connector.ID) {
+        signaturesAbove[connector] = value
+        save(SettingsKey.mailboxSignatureAbove(connector), value)
     }
 
-    public func removeSignature(for inlet: Inlet.ID) {
-        clearSignature(inlet)
+    public func removeSignature(for connector: Connector.ID) {
+        clearSignature(connector)
     }
 
-    private func clearSignature(_ inlet: Inlet.ID) {
-        mailboxSignatures[inlet] = nil
-        signaturesOnCompose[inlet] = nil
-        signaturesAbove[inlet] = nil
-        erase(SettingsKey.mailboxSignature(inlet))
-        erase(SettingsKey.mailboxSignatureCompose(inlet))
-        erase(SettingsKey.mailboxSignatureAbove(inlet))
+    private func clearSignature(_ connector: Connector.ID) {
+        mailboxSignatures[connector] = nil
+        signaturesOnCompose[connector] = nil
+        signaturesAbove[connector] = nil
+        erase(SettingsKey.mailboxSignature(connector))
+        erase(SettingsKey.mailboxSignatureCompose(connector))
+        erase(SettingsKey.mailboxSignatureAbove(connector))
     }
 
-    public func range(_ inlet: Inlet.ID) -> MailboxRange {
-        mailboxRanges[inlet] ?? .standard
+    public func range(_ connector: Connector.ID) -> MailboxRange {
+        mailboxRanges[connector] ?? .standard
     }
 
-    public func setRange(_ value: MailboxRange, for inlet: Inlet.ID) {
-        mailboxRanges[inlet] = value
-        save(SettingsKey.mailboxRange(inlet), value.rawValue)
+    public func setRange(_ value: MailboxRange, for connector: Connector.ID) {
+        mailboxRanges[connector] = value
+        save(SettingsKey.mailboxRange(connector), value.rawValue)
     }
 
-    public func serverCopy(_ inlet: Inlet.ID) -> ServerCopy {
-        serverCopies[inlet] ?? .standard
+    public func serverCopy(_ connector: Connector.ID) -> ServerCopy {
+        serverCopies[connector] ?? .standard
     }
 
-    public func setServerCopy(_ value: ServerCopy, for inlet: Inlet.ID) {
-        serverCopies[inlet] = value
-        save(SettingsKey.mailboxServerCopy(inlet), value.rawValue)
+    public func setServerCopy(_ value: ServerCopy, for connector: Connector.ID) {
+        serverCopies[connector] = value
+        save(SettingsKey.mailboxServerCopy(connector), value.rawValue)
     }
 
-    public func loadImages(_ inlet: Inlet.ID) -> Bool {
-        mailboxImages[inlet] ?? privacy.loadImages
+    public func loadImages(_ connector: Connector.ID) -> Bool {
+        mailboxImages[connector] ?? privacy.loadImages
     }
 
-    public func setLoadImages(_ value: Bool, for inlet: Inlet.ID) {
-        mailboxImages[inlet] = value
-        save(SettingsKey.mailboxImages(inlet), value)
+    public func setLoadImages(_ value: Bool, for connector: Connector.ID) {
+        mailboxImages[connector] = value
+        save(SettingsKey.mailboxImages(connector), value)
     }
 
-    public func forget(_ inlet: Inlet.ID) {
-        mailboxImages[inlet] = nil
-        erase(SettingsKey.mailboxImages(inlet))
-        mailboxDisplays[inlet] = nil
-        mailboxRanges[inlet] = nil
-        serverCopies[inlet] = nil
-        erase(SettingsKey.mailboxServerCopy(inlet))
-        mailboxNames[inlet] = nil
-        erase(SettingsKey.mailboxName(inlet))
-        erase(SettingsKey.mailboxDisplay(inlet))
-        erase(SettingsKey.mailboxRange(inlet))
-        clearSignature(inlet)
-        let source = ContactSource.googleID(inlet)
+    public func forget(_ connector: Connector.ID) {
+        mailboxImages[connector] = nil
+        erase(SettingsKey.mailboxImages(connector))
+        mailboxDisplays[connector] = nil
+        mailboxRanges[connector] = nil
+        serverCopies[connector] = nil
+        erase(SettingsKey.mailboxServerCopy(connector))
+        mailboxNames[connector] = nil
+        erase(SettingsKey.mailboxName(connector))
+        erase(SettingsKey.mailboxDisplay(connector))
+        erase(SettingsKey.mailboxRange(connector))
+        clearSignature(connector)
+        let source = ContactSource.googleID(connector)
         erase(SettingsKey.contactSource(source))
         erase(SettingsKey.contactCache(source))
     }

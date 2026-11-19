@@ -115,15 +115,15 @@ public struct SavedDraft: Equatable, Sendable {
 
 public struct KeptDraft: Equatable, Sendable {
     public var id: UUID
-    public var inlet: Inlet.ID
+    public var connector: Connector.ID
     public var draft: Draft
     public var remoteID: String?
     public var mirrorID: String?
     public var updatedAt: Date
 
-    public init(id: UUID, inlet: Inlet.ID, draft: Draft, remoteID: String?, mirrorID: String?, updatedAt: Date) {
+    public init(id: UUID, connector: Connector.ID, draft: Draft, remoteID: String?, mirrorID: String?, updatedAt: Date) {
         self.id = id
-        self.inlet = inlet
+        self.connector = connector
         self.draft = draft
         self.remoteID = remoteID
         self.mirrorID = mirrorID
@@ -133,7 +133,7 @@ public struct KeptDraft: Equatable, Sendable {
 
 public struct OpenDraft: Identifiable, Equatable, Sendable {
     public let id: UUID
-    public var inlet: Inlet.ID
+    public var connector: Connector.ID
     public var draft: Draft
     public var state: DraftState
     public var outboxID: OutboxItem.ID?
@@ -275,13 +275,13 @@ public enum ListKind: String, Sendable, CaseIterable {
 }
 
 public struct SenderChoice: Identifiable, Equatable, Sendable {
-    public let inlet: Inlet.ID
+    public let connector: Connector.ID
     public let sender: Participant
 
-    public var id: String { inlet + "\n" + sender.address.lowercased() }
+    public var id: String { connector + "\n" + sender.address.lowercased() }
 
-    public init(inlet: Inlet.ID, sender: Participant) {
-        self.inlet = inlet
+    public init(connector: Connector.ID, sender: Participant) {
+        self.connector = connector
         self.sender = sender
     }
 }
@@ -435,7 +435,7 @@ public enum OutboxState: Equatable, Sendable {
 
 public struct OutboxItem: Identifiable, Equatable, Sendable {
     public let id: UUID
-    let inlet: Inlet.ID
+    let connector: Connector.ID
     let draft: Draft
     let messageID: String
     var draftID: String?
@@ -443,15 +443,15 @@ public struct OutboxItem: Identifiable, Equatable, Sendable {
     private(set) var state: OutboxState
     private(set) var attempts: Int
 
-    init(inlet: Inlet.ID, draft: Draft, draftID: String? = nil) {
-        self.init(id: UUID(), inlet: inlet, draft: draft, messageID: UUID().uuidString.lowercased(), draftID: draftID,
+    init(connector: Connector.ID, draft: Draft, draftID: String? = nil) {
+        self.init(id: UUID(), connector: connector, draft: draft, messageID: UUID().uuidString.lowercased(), draftID: draftID,
                   state: .waiting, attempts: 0)
     }
 
-    public init(id: UUID, inlet: Inlet.ID, draft: Draft, messageID: String, draftID: String?, mirrorID: String? = nil,
+    public init(id: UUID, connector: Connector.ID, draft: Draft, messageID: String, draftID: String?, mirrorID: String? = nil,
          state: OutboxState, attempts: Int) {
         self.id = id
-        self.inlet = inlet
+        self.connector = connector
         self.draft = draft
         self.messageID = messageID
         self.draftID = draftID

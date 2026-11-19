@@ -3,7 +3,7 @@ import Foundation
 
 public enum FolderSourceStore {
     public static let kind = "folder"
-    public static let inlet = "alfa_earth"
+    public static let connector = "alfa_earth"
     public static let pictures = "Bilder"
     public static let files = "Anhänge"
     public static let settle: Duration = .milliseconds(800)
@@ -13,7 +13,7 @@ public enum FolderSourceStore {
     public static func folder(of link: DatasetLink) -> URL { root.appendingPathComponent(link.table, isDirectory: true) }
 
     public static func link(named name: String) -> DatasetLink {
-        DatasetLink(kind: kind, inlet: inlet, space: EarthFolderStore.datasets, spaceName: EarthFolderStore.datasets, table: name, tableName: name)
+        DatasetLink(kind: kind, connector: connector, space: EarthFolderStore.datasets, spaceName: EarthFolderStore.datasets, table: name, tableName: name)
     }
 
     public static func freeName(_ title: String, id: String) -> String {

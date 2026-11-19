@@ -35,7 +35,7 @@ final class AppSession {
     let redo = RedoWatch()
     let releaseNotes: ReleaseNoteState
     let search = GlobalSearch()
-    @ObservationIgnored private var shelved: Set<Inlet.ID> = []
+    @ObservationIgnored private var shelved: Set<Connector.ID> = []
     @ObservationIgnored var orbMood: OrbMood?
 
     init(assembly: Assembly, directory: AppDirectory, defaults: UserDefaults = .standard, attention: any AttentionPort = AttentionClient()) {
@@ -57,7 +57,7 @@ final class AppSession {
                          reason: String(localized: String.LocalizationValue("shell.lock.reason")),
                          resigned: NSApplication.didResignActiveNotification, became: NSApplication.didBecomeActiveNotification)
         shield = WindowShield(lock: lock)
-        shelved = connectedInlets
+        shelved = connectedConnectors
         panes["mail"] = InboxPane(session: self)
         panes[Assembly.assistantArea] = AssistantPane(session: self)
         panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk, areas: areas, lock: lock)
@@ -66,7 +66,7 @@ final class AppSession {
                                          openSettings: { [weak self] in self?.openSettingsCard(.section(.projectFolder)) })
         panes["draws"] = DrawsPane(draws: assembly.draws, folders: assembly.folders, desk: desk,
                                    mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? false },
-                                   canMail: { [weak self] in self?.inbox.selectedInlet != nil }, drag: DrawsDrag())
+                                   canMail: { [weak self] in self?.inbox.selectedConnector != nil }, drag: DrawsDrag())
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         let drawsPack = assembly.draws.setup.words.pack
         assembly.packAdapter?.alsoPacks = { [weak self] in
@@ -155,8 +155,8 @@ final class AppSession {
         if source != .settings, settings.toast != nil { settings.dismissToast() }
     }
 
-    private var connectedInlets: Set<Inlet.ID> {
-        Set(assembly.connections.setup.inlets.filter { $0.state.isConnected }.map(\.id))
+    private var connectedConnectors: Set<Connector.ID> {
+        Set(assembly.connections.setup.connectors.filter { $0.state.isConnected }.map(\.id))
     }
 
     func start() async {
@@ -165,8 +165,8 @@ final class AppSession {
         watcher = Task { [weak self] in
             for await event in changes {
                 switch event {
-                case .inletChanged: self?.reshelveIfChanged()
-                case .inletRemoved(let id):
+                case .connectorChanged: self?.reshelveIfChanged()
+                case .connectorRemoved(let id):
                     self?.settings.forget(id)
                     self?.reshelveIfChanged()
                 default: break
@@ -210,7 +210,7 @@ final class AppSession {
     }
 
     private func reshelveIfChanged() {
-        let now = connectedInlets
+        let now = connectedConnectors
         guard now != shelved else { return }
         shelved = now
         assembly.reshelve()
@@ -254,7 +254,7 @@ extension AppSession {
     var assistantFiles: Bool { !assistantOff && settings.privacy.chatFiles }
 
     var claudeFailed: Bool {
-        let claude = assembly.connections.setup.inlets.filter { $0.provider == ClaudeCredential.provider }
+        let claude = assembly.connections.setup.connectors.filter { $0.provider == ClaudeCredential.provider }
         return claude.isEmpty || claude.contains { LinkState($0.state) == .failed }
     }
 

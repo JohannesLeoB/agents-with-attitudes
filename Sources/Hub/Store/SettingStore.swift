@@ -124,7 +124,7 @@ public final class ExportStore: ExportPort {
             }
             source.rawMails = try database.read { db in
                 try Row.fetchAll(db, sql: "SELECT inlet, uid, raw FROM mail_pop ORDER BY inlet, uid").map { row in
-                    ExportRawMail(inlet: row["inlet"], id: row["uid"], data: row["raw"])
+                    ExportRawMail(connector: row["inlet"], id: row["uid"], data: row["raw"])
                 }
             }
             return source
@@ -167,11 +167,11 @@ public final class ExportStore: ExportPort {
 
 public final class LegacyImportStore {
     private struct Legacy: Sendable {
-        var inlets: [(id: String, json: Data)] = []
-        var slots: [(inlet: String, name: String)] = []
-        var reports: [(inlet: String, at: Double, json: Data)] = []
+        var connectors: [(id: String, json: Data)] = []
+        var slots: [(connector: String, name: String)] = []
+        var reports: [(connector: String, at: Double, json: Data)] = []
         var settings: [(key: String, value: Data)] = []
-        var costDays: [(inlet: String, capability: String, day: Int, calls: Int, bytes: Int, tokens: Int)] = []
+        var costDays: [(connector: String, capability: String, day: Int, calls: Int, bytes: Int, tokens: Int)] = []
         var skipped: [String] = []
     }
 
@@ -204,32 +204,32 @@ public final class LegacyImportStore {
         return try database.write { db in
             var result = seed
             var known = Set<String>()
-            for row in snapshot.inlets {
-                guard (try? JSONDecoder().decode(Inlet.self, from: row.json)) != nil else {
+            for row in snapshot.connectors {
+                guard (try? JSONDecoder().decode(Connector.self, from: row.json)) != nil else {
                     result.skipped.append("inlet:" + row.id)
                     continue
                 }
                 try db.execute(sql: "INSERT OR IGNORE INTO inlet (id, json) VALUES (?, ?)", arguments: [row.id, row.json])
                 known.insert(row.id)
-                result.inlets += 1
+                result.connectors += 1
             }
             for row in snapshot.slots {
-                guard known.contains(row.inlet) else {
-                    result.skipped.append("key_slot:" + row.inlet)
+                guard known.contains(row.connector) else {
+                    result.skipped.append("key_slot:" + row.connector)
                     continue
                 }
-                try db.execute(sql: "INSERT OR IGNORE INTO key_slot (inlet, name) VALUES (?, ?)", arguments: [row.inlet, row.name])
+                try db.execute(sql: "INSERT OR IGNORE INTO key_slot (inlet, name) VALUES (?, ?)", arguments: [row.connector, row.name])
                 result.slots += 1
             }
             for row in snapshot.reports {
-                guard known.contains(row.inlet), (try? JSONDecoder().decode(ReportEntry.self, from: row.json)) != nil else {
-                    result.skipped.append("inlet_report:" + row.inlet)
+                guard known.contains(row.connector), (try? JSONDecoder().decode(ReportEntry.self, from: row.json)) != nil else {
+                    result.skipped.append("inlet_report:" + row.connector)
                     continue
                 }
                 try db.execute(sql: """
                     INSERT INTO inlet_report (inlet, at, json) SELECT ?, ?, ?
                     WHERE NOT EXISTS (SELECT 1 FROM inlet_report WHERE inlet = ? AND at = ? AND json = ?)
-                    """, arguments: [row.inlet, row.at, row.json, row.inlet, row.at, row.json])
+                    """, arguments: [row.connector, row.at, row.json, row.connector, row.at, row.json])
                 result.reports += 1
             }
             for row in snapshot.settings where row.key != SettingsKey.legacyImportDone {
@@ -239,7 +239,7 @@ public final class LegacyImportStore {
             for row in snapshot.costDays {
                 try db.execute(sql: """
                     INSERT OR IGNORE INTO cost_day (inlet, capability, day, calls, bytes, tokens) VALUES (?, ?, ?, ?, ?, ?)
-                    """, arguments: [row.inlet, row.capability, row.day, row.calls, row.bytes, row.tokens])
+                    """, arguments: [row.connector, row.capability, row.day, row.calls, row.bytes, row.tokens])
                 result.costDays += 1
             }
             for (key, value) in preferences {
@@ -332,24 +332,24 @@ public final class LegacyImportStore {
                     legacy.skipped.append("inlet:row")
                     continue
                 }
-                legacy.inlets.append((id, json))
+                legacy.connectors.append((id, json))
             }
         case "key_slot":
             for row in try Row.fetchAll(db, sql: "SELECT inlet, name FROM key_slot ORDER BY inlet, name") {
-                guard let inlet = String.fromDatabaseValue(row["inlet"]), let name = String.fromDatabaseValue(row["name"]) else {
+                guard let connector = String.fromDatabaseValue(row["inlet"]), let name = String.fromDatabaseValue(row["name"]) else {
                     legacy.skipped.append("key_slot:row")
                     continue
                 }
-                legacy.slots.append((inlet, name))
+                legacy.slots.append((connector, name))
             }
         case "inlet_report":
             for row in try Row.fetchAll(db, sql: "SELECT inlet, at, json FROM inlet_report ORDER BY seq") {
-                guard let inlet = String.fromDatabaseValue(row["inlet"]), let at = Double.fromDatabaseValue(row["at"]),
+                guard let connector = String.fromDatabaseValue(row["inlet"]), let at = Double.fromDatabaseValue(row["at"]),
                       let json = Data.fromDatabaseValue(row["json"]) else {
                     legacy.skipped.append("inlet_report:row")
                     continue
                 }
-                legacy.reports.append((inlet, at, json))
+                legacy.reports.append((connector, at, json))
             }
         case "setting":
             for row in try Row.fetchAll(db, sql: "SELECT key, value FROM setting ORDER BY key") {
@@ -361,13 +361,13 @@ public final class LegacyImportStore {
             }
         default:
             for row in try Row.fetchAll(db, sql: "SELECT inlet, capability, day, calls, bytes, tokens FROM cost_day") {
-                guard let inlet = String.fromDatabaseValue(row["inlet"]), let capability = String.fromDatabaseValue(row["capability"]),
+                guard let connector = String.fromDatabaseValue(row["inlet"]), let capability = String.fromDatabaseValue(row["capability"]),
                       let day = Int.fromDatabaseValue(row["day"]), let calls = Int.fromDatabaseValue(row["calls"]),
                       let bytes = Int.fromDatabaseValue(row["bytes"]), let tokens = Int.fromDatabaseValue(row["tokens"]) else {
                     legacy.skipped.append("cost_day:row")
                     continue
                 }
-                legacy.costDays.append((inlet, capability, day, calls, bytes, tokens))
+                legacy.costDays.append((connector, capability, day, calls, bytes, tokens))
             }
         }
     }
@@ -381,7 +381,7 @@ public struct LegacyImportResult: Equatable, Codable, Sendable {
     }
 
     var outcome: Outcome
-    var inlets = 0
+    var connectors = 0
     var slots = 0
     var reports = 0
     var settings = 0
@@ -392,5 +392,10 @@ public struct LegacyImportResult: Equatable, Codable, Sendable {
     init(outcome: Outcome, skipped: [String] = []) {
         self.outcome = outcome
         self.skipped = skipped
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case outcome, slots, reports, settings, costDays, preferences, skipped
+        case connectors = "inlets"
     }
 }

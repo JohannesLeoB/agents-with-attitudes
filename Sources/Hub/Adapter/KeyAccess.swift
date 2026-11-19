@@ -1,7 +1,7 @@
 import Core
 import Foundation
 
-public struct KeyAccess: ProviderPort {
+public struct KeyAccess: ConnectorProviderPort {
     let connection: KeyConnection
     public let signIn: any SignInPort
     public let probe: any ProbePort
@@ -12,9 +12,9 @@ public struct KeyAccess: ProviderPort {
         probe = KeyCheck(connection: connection)
     }
 
-    public static func all(checks: [any ConnectionCheckPort], catalog: any IntegrationCatalogPort) -> [KeyAccess] {
-        checks.sorted { $0.integration < $1.integration }.compactMap { check in
-            catalog.info(check.integration).map { KeyAccess(KeyConnection(info: $0, check: check)) }
+    public static func all(checks: [any ConnectionCheckPort], catalog: any ConnectorCatalogPort) -> [KeyAccess] {
+        checks.sorted { $0.catalogID < $1.catalogID }.compactMap { check in
+            catalog.info(check.catalogID).map { KeyAccess(KeyConnection(info: $0, check: check)) }
         }
     }
 
@@ -26,7 +26,7 @@ public struct KeyAccess: ProviderPort {
 
     public var presets: [Preset] { [] }
 
-    public func adapter<P>(_ port: P.Type, for inlet: Inlet, _ grant: Grant, renewal: GrantRenewal) throws -> P {
+    public func adapter<P>(_ port: P.Type, for connector: Connector, _ grant: Grant, renewal: GrantRenewal) throws -> P {
         throw HubFailure.provider(Hint(text: HintEngine.unknownPortText, detail: String(describing: port)))
     }
 
@@ -35,8 +35,8 @@ public struct KeyAccess: ProviderPort {
         return Classification(kind: status.kind, original: Original(provider: id, status: status.code))
     }
 
-    public func offers(personal: Owner) -> [Offer] {
-        [Offer(id: "offer." + id, provider: id, title: connection.info.nameKey, capabilities: [],
+    public func sockets(personal: Owner) -> [Socket] {
+        [Socket(id: "offer." + id, provider: id, title: connection.info.nameKey, capabilities: [],
                owner: connection.info.companyOwned ? .company : personal, way: .key(form))]
     }
 }
@@ -44,7 +44,7 @@ public struct KeyAccess: ProviderPort {
 struct KeySignIn: SignInPort {
     let ids: [String]
 
-    func signIn(_ inlet: Inlet, input: [Field.ID: String]) async throws -> Grant {
+    func signIn(_ connector: Connector, input: [Field.ID: String]) async throws -> Grant {
         var values: [String: String] = [:]
         for id in ids {
             let text = (input[id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -53,25 +53,25 @@ struct KeySignIn: SignInPort {
         return Grant(values: values)
     }
 
-    func signOut(_ inlet: Inlet) async throws {}
+    func signOut(_ connector: Connector) async throws {}
 }
 
 struct KeyCheck: ProbePort {
     let connection: KeyConnection
 
-    func probe(_ inlet: Inlet, _ grant: Grant) async throws -> ProbeResult {
+    func probe(_ connector: Connector, _ grant: Grant) async throws -> ProbeResult {
         let id = connection.info.id
         let missing = connection.info.fields.filter { !$0.optional && (grant.values[$0.id] ?? "").isEmpty }
         guard missing.isEmpty else {
-            return ProbeResult(account: inlet.account, rejection: Hint(text: HintEngine.keyFieldsInvalidText, fixIn: .inlet(inlet.id)))
+            return ProbeResult(account: connector.account, rejection: Hint(text: HintEngine.keyFieldsInvalidText, fixIn: .connector(connector.id)))
         }
         do {
             return ProbeResult(account: try await connection.check.check(KeyValues(values: grant.values)) ?? id)
         } catch is CancellationError {
             throw CancellationError()
         } catch let error as KeyFieldFailure {
-            return ProbeResult(account: inlet.account, rejection: Hint(
-                text: HintEngine.keyFieldsInvalidText, detail: error.field, fixIn: .inlet(inlet.id)))
+            return ProbeResult(account: connector.account, rejection: Hint(
+                text: HintEngine.keyFieldsInvalidText, detail: error.field, fixIn: .connector(connector.id)))
         } catch {
             if let status = HttpStatus.of(error) {
                 let kind = status.kind
@@ -79,14 +79,14 @@ struct KeyCheck: ProbePort {
                 let text = kind == .signIn ? HintEngine.keyRejectedText : HintEngine.keyFailedText
                 let reason = (error as? any StatusErrorPort)?.reason
                 let classification = Classification(kind: kind, original: Original(provider: id, status: status.code, text: reason))
-                return ProbeResult(account: inlet.account, rejection: Hint(
-                    text: text, classification: classification, fixIn: .inlet(inlet.id)))
+                return ProbeResult(account: connector.account, rejection: Hint(
+                    text: text, classification: classification, fixIn: .connector(connector.id)))
             }
             if HttpStatus.isShape(error) {
                 let classification = Classification(kind: .rejected, original: Original(
                     provider: id, text: String(describing: error)))
-                return ProbeResult(account: inlet.account, rejection: Hint(
-                    text: HintEngine.keyFailedText, classification: classification, fixIn: .inlet(inlet.id)))
+                return ProbeResult(account: connector.account, rejection: Hint(
+                    text: HintEngine.keyFailedText, classification: classification, fixIn: .connector(connector.id)))
             }
             throw error
         }
@@ -94,7 +94,7 @@ struct KeyCheck: ProbePort {
 }
 
 struct KeyConnection: Sendable {
-    let info: IntegrationInfo
+    let info: ConnectorInfo
     let check: any ConnectionCheckPort
 
     var fields: [Field] {
@@ -115,15 +115,15 @@ public final class ClaudeCredential {
     }
 
     public func current() -> ClaudeKey? {
-        guard let inlet = setup.inlets.first(where: { $0.provider == Self.provider && $0.state.isConnected }),
-              let key = read(inlet.id, "key"), !key.isEmpty else { return nil }
-        let model = read(inlet.id, "model") ?? ""
+        guard let connector = setup.connectors.first(where: { $0.provider == Self.provider && $0.state.isConnected }),
+              let key = read(connector.id, "key"), !key.isEmpty else { return nil }
+        let model = read(connector.id, "model") ?? ""
         return ClaudeKey(apiKey: key, model: model.isEmpty ? nil : model)
     }
 
-    private func read(_ inlet: Inlet.ID, _ name: String) -> String? {
+    private func read(_ connector: Connector.ID, _ name: String) -> String? {
         do {
-            return try keychain.get(KeySlot(inlet: inlet, name: name))
+            return try keychain.get(KeySlot(connector: connector, name: name))
         } catch {
             Log.failure("KeySlotUnreadable", detail: String(describing: error))
             return nil
@@ -143,35 +143,35 @@ final class PresetSetup: SetupPort {
         self.cadences = cadences
     }
 
-    var inlets: [Inlet] { wrapped.inlets }
+    var connectors: [Connector] { wrapped.connectors }
 
-    var offers: [Offer] { wrapped.offers }
+    var sockets: [Socket] { wrapped.sockets }
 
-    func add(_ offer: Offer, input: Input) async throws(SetupFailure) -> Inlet {
-        let known = Set(wrapped.inlets.map(\.id))
-        let inlet = try await wrapped.add(offer, input: input)
-        guard !known.contains(inlet.id) else { return inlet }
-        for capability in inlet.capabilities {
-            if let preset = cadences[capability] { rules.setCadence(inlet.id, capability, preset) }
+    func add(_ socket: Socket, input: Input) async throws(SetupFailure) -> Connector {
+        let known = Set(wrapped.connectors.map(\.id))
+        let connector = try await wrapped.add(socket, input: input)
+        guard !known.contains(connector.id) else { return connector }
+        for capability in connector.capabilities {
+            if let preset = cadences[capability] { rules.setCadence(connector.id, capability, preset) }
         }
-        return inlet
+        return connector
     }
 
-    func probe(_ inlet: Inlet.ID) async throws(SetupFailure) -> ProbeResult {
-        try await wrapped.probe(inlet)
+    func probe(_ connector: Connector.ID) async throws(SetupFailure) -> ProbeResult {
+        try await wrapped.probe(connector)
     }
 
-    func remove(_ inlet: Inlet.ID) async throws {
-        try await wrapped.remove(inlet)
+    func remove(_ connector: Connector.ID) async throws {
+        try await wrapped.remove(connector)
     }
 
-    func revoke(_ inlet: Inlet.ID) async throws {
-        try await wrapped.revoke(inlet)
+    func revoke(_ connector: Connector.ID) async throws {
+        try await wrapped.revoke(connector)
     }
 
-    func report(for inlet: Inlet.ID) -> [ReportEntry] { wrapped.report(for: inlet) }
+    func report(for connector: Connector.ID) -> [ReportEntry] { wrapped.report(for: connector) }
 
-    func heldSlots(of inlet: Inlet.ID) -> Set<String> { wrapped.heldSlots(of: inlet) }
+    func heldSlots(of connector: Connector.ID) -> Set<String> { wrapped.heldSlots(of: connector) }
 }
 
 struct MeteredFiles: FilesPort {
@@ -214,9 +214,9 @@ extension PortRegistry {
             (any FilesPort).self,
             capability: .files,
             wrap: { MeteredFiles(wrapped: $0, meter: $1) },
-            sync: { port, inlet, _ in
+            sync: { port, connector, _ in
                 let folders = try await port.projectFolders()
-                return SyncOutcome(deliveries: [.files: folders.map { ProjectFolder(inlet: inlet, folder: $0) }])
+                return SyncOutcome(deliveries: [.files: folders.map { ProjectFolder(connector: connector, folder: $0) }])
             }
         )
         return registry

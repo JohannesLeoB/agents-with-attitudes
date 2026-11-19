@@ -528,10 +528,10 @@ final class StashTests: XCTestCase {
         try Data(legacy.utf8).write(to: store.url)
         XCTAssertEqual(store.load(), [.first, other])
         var linked = other
-        linked.link = DatasetLink(kind: "airtable", inlet: "inlet-1", space: "appX", spaceName: "Artikel", table: "tblY", tableName: "Lagerliste",
+        linked.link = DatasetLink(kind: "airtable", connector: "inlet-1", space: "appX", spaceName: "Artikel", table: "tblY", tableName: "Lagerliste",
                                   view: "viwZ", cadence: .every(.seconds(900)), autoApply: true)
         var anchor = Dataset.first
-        anchor.link = DatasetLink(kind: "airtable", inlet: "inlet-1", space: "appX", spaceName: "Artikel", table: "tblA", tableName: "Anker")
+        anchor.link = DatasetLink(kind: "airtable", connector: "inlet-1", space: "appX", spaceName: "Artikel", table: "tblA", tableName: "Anker")
         store.save([anchor, linked])
         XCTAssertEqual(store.load(), [anchor, linked])
         let text = try String(contentsOf: store.url, encoding: .utf8)
@@ -580,7 +580,7 @@ final class StashTests: XCTestCase {
         let container = try memoryContainer()
         let context = container.mainContext
         let folder = try scratchFolder()
-        let link = DatasetLink(kind: "airtable", inlet: "i", space: "appX", spaceName: "Artikel", table: "tblY", tableName: "Lagerliste")
+        let link = DatasetLink(kind: "airtable", connector: "i", space: "appX", spaceName: "Artikel", table: "tblY", tableName: "Lagerliste")
         let first = sheet(["Name", "Menge", "Ort"], keys: ["Name": "fldA", "Menge": "fldB", "Ort": "fldC"],
                           rows: [("rec1", ["Schraube", "10", "Regal 1"]), ("rec2", ["Mutter", "5", "Regal 2"]), ("rec3", ["Scheibe", "7", "Regal 3"])])
         let mapping = DatasetShelf.suggest(first, in: SourceInventory(name: "Lagerliste", tables: [first]), packs: [])
@@ -657,7 +657,7 @@ final class StashTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let space = StashSpace.area(id: "stash-11223344", title: "Lager", mark: "L", in: folder)
         let shelf = try DatasetShelf(space: space, defaults: defaults)
-        let link = DatasetLink(kind: "fake", inlet: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
+        let link = DatasetLink(kind: "fake", connector: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
         let keys = ["Name": "fldA", "Bild": "fldB"]
         let first = sheet(["Name", "Bild"], keys: keys, rows: [("rec1", ["Schraube", ""])], hints: ["Bild": .image])
         let inventory = SourceInventory(name: "Lagerliste", tables: [first])
@@ -699,7 +699,7 @@ final class StashTests: XCTestCase {
         let context = container.mainContext
         let folder = try scratchFolder()
         let attachments = folder.appendingPathComponent("Attachments")
-        let link = DatasetLink(kind: "airtable", inlet: "i", space: "appX", spaceName: "Artikel", table: "tblY", tableName: "Lagerliste")
+        let link = DatasetLink(kind: "airtable", connector: "i", space: "appX", spaceName: "Artikel", table: "tblY", tableName: "Lagerliste")
         let columns = ["Name", "Menge", "Ort", "Parameter", "Datei"]
         let keys = ["Name": "fldA", "Menge": "fldB", "Ort": "fldC", "Parameter": "fldD", "Datei": "fldE"]
         let first = sheet(columns, keys: keys, rows: [("rec1", ["Schraube", "10", "Regal 1", "5V\n", ""]), ("rec2", ["Mutter", "5", "Regal 2", "", ""])])
@@ -747,7 +747,7 @@ final class StashTests: XCTestCase {
         let container = try memoryContainer()
         let context = container.mainContext
         let folder = try scratchFolder()
-        let link = DatasetLink(kind: "airtable", inlet: "i", space: "appX", spaceName: "Artikel", table: "tblY", tableName: "Lagerliste")
+        let link = DatasetLink(kind: "airtable", connector: "i", space: "appX", spaceName: "Artikel", table: "tblY", tableName: "Lagerliste")
         let keys = ["Name": "fldA", "Menge": "fldB"]
         let first = sheet(["Name", "Menge"], keys: keys, rows: [("rec1", ["Schraube", "10"])])
         let mapping = DatasetShelf.suggest(first, in: SourceInventory(name: "Lagerliste", tables: [first]), packs: [])
@@ -782,7 +782,7 @@ final class StashTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let shelf = try DatasetShelf(space: .area(id: "stash-33445566", title: "Lager", mark: "L", in: folder), defaults: defaults)
-        let link = DatasetLink(kind: "fake", inlet: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
+        let link = DatasetLink(kind: "fake", connector: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
         let keys = ["Name": "fldA", "Bild": "fldB"]
         let photos = try ["a", "b"].map {
             SourceFile(id: "att" + $0, name: "at_att\($0)_foto.jpg", remote: try XCTUnwrap(URL(string: "https://example.org/\($0).jpg")),
@@ -825,7 +825,7 @@ final class StashTests: XCTestCase {
         let container = try memoryContainer()
         let context = container.mainContext
         let folder = try scratchFolder()
-        let link = DatasetLink(kind: "airtable", inlet: "i", space: "appX", spaceName: "Artikel", table: "tblY", tableName: "Lagerliste")
+        let link = DatasetLink(kind: "airtable", connector: "i", space: "appX", spaceName: "Artikel", table: "tblY", tableName: "Lagerliste")
         let keys = ["Name": "fldA", "Bestand": "fldB"]
         let first = sheet(["Name", "Menge"], keys: ["Name": "fldA", "Menge": "fldB"], rows: [("rec1", ["Schraube", "10"]), ("rec2", ["Mutter", "5"]), ("rec3", ["Scheibe", "7"])])
         let mapping = DatasetShelf.suggest(first, in: SourceInventory(name: "Lagerliste", tables: [first]), packs: [])
@@ -891,7 +891,7 @@ final class StashTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let shelf = try DatasetShelf(space: .area(id: "stash-99887766", title: "Lager", mark: "L", in: folder), defaults: defaults)
-        let link = DatasetLink(kind: "fake", inlet: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
+        let link = DatasetLink(kind: "fake", connector: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
         let keys = ["Name": "fldA", "Menge": "fldB"]
         let first = sheet(["Name", "Menge"], keys: keys, rows: [("rec1", ["Schraube", "5"])])
         let inventory = SourceInventory(name: "Lagerliste", tables: [first])
@@ -925,7 +925,7 @@ final class StashTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let shelf = try DatasetShelf(space: .area(id: "stash-44332211", title: "Lager", mark: "L", in: folder), defaults: defaults)
-        let link = DatasetLink(kind: "fake", inlet: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
+        let link = DatasetLink(kind: "fake", connector: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
         let keys = ["Name": "fldA", "Menge": "fldB"]
         let first = sheet(["Name", "Menge"], keys: keys, rows: [("rec1", ["Schraube", "5"])])
         let inventory = SourceInventory(name: "Lagerliste", tables: [first])
@@ -1004,7 +1004,7 @@ final class StashTests: XCTestCase {
     }
 }
 
-private struct FakePort: DatasetSourcePort {
+private struct FakePort: DatasetConnectorPort {
     var pull: SourcePull?
     var incremental: SourcePull?
     var pause: Duration?
@@ -1021,7 +1021,7 @@ private struct FakePort: DatasetSourcePort {
     }
 
     var kind: String { "fake" }
-    var inlet: String { "i1" }
+    var connector: String { "i1" }
     var title: String { "Fake" }
 
     func spaces() async throws -> [SourceChoice] { [] }
@@ -1437,7 +1437,7 @@ final class PackTests: XCTestCase {
         shelf.setPack("einlesen-aus-fotos", active: true, in: made.id)
         let host = try shelf.host(for: made.id)
         XCTAssertEqual(host.app.checks.first?.image, "Bilddatei")
-        let link = DatasetLink(kind: "fake", inlet: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
+        let link = DatasetLink(kind: "fake", connector: "i1", space: "app1", spaceName: "Basis", table: "tbl1", tableName: "Lagerliste")
         shelf.setLink(made.id, link)
         let columns = ["Name", "Foto"]
         let table = SourceTable(name: "Lagerliste", columns: columns, rows: [["Name": "Breadboard", "Foto": "pos_3.png"]], keys: ["rec1"],

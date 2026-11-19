@@ -216,21 +216,21 @@ private final class HandCadence: CadencePort, @unchecked Sendable {
 
     var triggers: Int { fired.with { $0 } }
 
-    func planned(_ inlet: Inlet.ID, _ capability: Capability) -> Cadence? {
-        planned.with { $0[inlet + "|" + capability.rawValue] }
+    func planned(_ connector: Connector.ID, _ capability: Capability) -> Cadence? {
+        planned.with { $0[connector + "|" + capability.rawValue] }
     }
 
     func attach(_ runner: @escaping SyncPort) { self.runner.with { $0 = runner } }
 
-    func plan(_ inlet: Inlet.ID, _ capability: Capability, _ cadence: Cadence) {
-        planned.with { $0[inlet + "|" + capability.rawValue] = cadence }
+    func plan(_ connector: Connector.ID, _ capability: Capability, _ cadence: Cadence) {
+        planned.with { $0[connector + "|" + capability.rawValue] = cadence }
     }
 
     @discardableResult
-    func trigger(_ inlet: Inlet.ID, _ capability: Capability) async -> SyncReport {
+    func trigger(_ connector: Connector.ID, _ capability: Capability) async -> SyncReport {
         fired.with { $0 += 1 }
-        guard let run = runner.with({ $0 }) else { return SyncReport(inlet: inlet, capability: capability, result: .skipped) }
-        let report = await run(inlet, capability)
+        guard let run = runner.with({ $0 }) else { return SyncReport(connector: connector, capability: capability, result: .skipped) }
+        let report = await run(connector, capability)
         continuation.yield(report)
         return report
     }
@@ -247,41 +247,41 @@ private final class FakeCost: CostPort, @unchecked Sendable {
 }
 
 private struct FakeSignIn: SignInPort {
-    func signIn(_ inlet: Inlet, input: [Field.ID: String]) async throws -> Grant {
-        Grant(values: ["token": input["address"] ?? inlet.id])
+    func signIn(_ connector: Connector, input: [Field.ID: String]) async throws -> Grant {
+        Grant(values: ["token": input["address"] ?? connector.id])
     }
 
     func renew(_ grant: Grant) async throws -> Grant { grant }
 
-    func signOut(_ inlet: Inlet) async throws {}
+    func signOut(_ connector: Connector) async throws {}
 }
 
 private struct GivenSignIn: SignInPort {
     let grant: Grant
 
-    func signIn(_ inlet: Inlet, input: [Field.ID: String]) async throws -> Grant { grant }
+    func signIn(_ connector: Connector, input: [Field.ID: String]) async throws -> Grant { grant }
 
     func renew(_ grant: Grant) async throws -> Grant { grant }
 
-    func signOut(_ inlet: Inlet) async throws {}
+    func signOut(_ connector: Connector) async throws {}
 }
 
 private final class SwitchedSignIn: SignInPort, Sendable {
     let grant = Locked(Grant(values: [:]))
 
-    func signIn(_ inlet: Inlet, input: [Field.ID: String]) async throws -> Grant { grant.with { $0 } }
+    func signIn(_ connector: Connector, input: [Field.ID: String]) async throws -> Grant { grant.with { $0 } }
 
     func renew(_ grant: Grant) async throws -> Grant { grant }
 
-    func signOut(_ inlet: Inlet) async throws {}
+    func signOut(_ connector: Connector) async throws {}
 }
 
 private struct RefusingSignIn: SignInPort {
-    func signIn(_ inlet: Inlet, input: [Field.ID: String]) async throws -> Grant { Grant(values: ["token": "t"]) }
+    func signIn(_ connector: Connector, input: [Field.ID: String]) async throws -> Grant { Grant(values: ["token": "t"]) }
 
     func renew(_ grant: Grant) async throws -> Grant { grant }
 
-    func signOut(_ inlet: Inlet) async throws {}
+    func signOut(_ connector: Connector) async throws {}
 
     func revoke(_ grant: Grant) async throws { throw URLError(.notConnectedToInternet) }
 }
@@ -292,16 +292,16 @@ private struct FakeProbe: ProbePort {
     let gate: Locked<Gate?>
     let rejectionKind: Locked<FailureKind?>
 
-    func probe(_ inlet: Inlet, _ grant: Grant) async throws -> ProbeResult {
+    func probe(_ connector: Connector, _ grant: Grant) async throws -> ProbeResult {
         if stalling.with({ $0 }) { try await Task.sleep(for: .seconds(3600)) }
         if let gate = gate.with({ $0 }) { await gate.wait() }
-        let account = grant.values["token"] ?? inlet.id
+        let account = grant.values["token"] ?? connector.id
         if accepting.with({ $0 }) { return ProbeResult(account: account) }
         return ProbeResult(account: account, rejection: Hint(text: "hint.fake.rejected", kind: rejectionKind.with { $0 }))
     }
 }
 
-private final class FakeProvider: ProviderPort, @unchecked Sendable {
+private final class FakeProvider: ConnectorProviderPort, @unchecked Sendable {
     let id: String
     let capabilities: Set<Capability>
     let form: [Field]
@@ -344,16 +344,16 @@ private final class FakeProvider: ProviderPort, @unchecked Sendable {
         }
     }
 
-    func adapter<P>(_ port: P.Type, for inlet: Inlet, _ grant: Grant, renewal: GrantRenewal) throws -> P {
+    func adapter<P>(_ port: P.Type, for connector: Connector, _ grant: Grant, renewal: GrantRenewal) throws -> P {
         renewals.with { $0.append(renewal) }
         let made: Any
         switch ObjectIdentifier(port) {
         case ObjectIdentifier((any PingPort).self): made = ping as any PingPort
         case ObjectIdentifier((any FilesPort).self): made = FakeFiles(gate: filesGate.with { $0 }) as any FilesPort
         case ObjectIdentifier((any ChangePort).self): made = changes as any ChangePort
-        default: throw HubFailure.capabilityMissing(inlet.id, inlet.capabilities.first ?? .mail)
+        default: throw HubFailure.capabilityMissing(connector.id, connector.capabilities.first ?? .mail)
         }
-        guard let typed = made as? P else { throw HubFailure.capabilityMissing(inlet.id, .mail) }
+        guard let typed = made as? P else { throw HubFailure.capabilityMissing(connector.id, .mail) }
         return typed
     }
 }
@@ -364,10 +364,10 @@ private func registry() -> PortRegistry {
         (any PingPort).self,
         capability: .mail,
         wrap: { MeteredPing(wrapped: $0, meter: $1) },
-        sync: { port, inlet, reporter in
+        sync: { port, connector, reporter in
             for step in port.steps { reporter(done: step.done, total: step.total) }
             let value = try await port.ping()
-            return SyncOutcome(deliveries: [.mailboxes: [Mailbox(id: inlet + "/" + String(value), inlet: inlet, name: "Inbox", role: "inbox")]])
+            return SyncOutcome(deliveries: [.mailboxes: [Mailbox(id: connector + "/" + String(value), connector: connector, name: "Inbox", role: "inbox")]])
         }
     )
     return registry.withFiles()
@@ -375,11 +375,11 @@ private func registry() -> PortRegistry {
 
 @MainActor
 private struct Rig {
-    static let offer = Offer(
+    static let socket = Socket(
         id: "fake.mail", provider: "fake", title: "Mail", capabilities: [.mail], owner: .person("p1"),
         way: .form([Field(id: "address", title: "address", holdsAccount: true)]))
 
-    static let filesOffer = Offer(
+    static let filesSocket = Socket(
         id: "fake.files", provider: "fake", title: "Files", capabilities: [.mail, .files], owner: .person("p1"),
         way: .form([Field(id: "address", title: "address", holdsAccount: true)]))
 
@@ -391,10 +391,10 @@ private struct Rig {
     let database: SQLiteStore
 
     static func make(
-        capabilities: Set<Capability> = [.mail], offers: [Offer] = [Rig.offer],
+        capabilities: Set<Capability> = [.mail], sockets: [Socket] = [Rig.socket],
         database: SQLiteStore? = nil, provider: FakeProvider? = nil, keychain: FakeKeychain? = nil,
         cadences: [Capability: Cadence] = [:], deadlines: Deadlines = .standard, reportLimit: Int = 100,
-        providers: [any ProviderPort]? = nil
+        providers: [any ConnectorProviderPort]? = nil
     ) throws -> Rig {
         let provider = provider ?? FakeProvider(capabilities: capabilities)
         let keychain = keychain ?? FakeKeychain()
@@ -402,20 +402,20 @@ private struct Rig {
         let cost = FakeCost()
         let database = try database ?? SQLiteStore.inMemory()
         let configuration = Configuration(
-            person: Person(id: "p1", name: "P"), company: CompanySetup(offers: offers),
+            person: Person(id: "p1", name: "P"), company: CompanySetup(sockets: sockets),
             providers: providers ?? [provider], keychain: keychain, cadence: cadence, cost: cost, catalog: registry(),
             deadlines: deadlines, reportLimit: reportLimit, cadences: cadences)
         return Rig(connections: try Connections.make(configuration, database: database), provider: provider,
                    keychain: keychain, cadence: cadence, cost: cost, database: database)
     }
 
-    func connect(_ address: String, offer: Offer = Rig.offer) async throws -> Inlet {
-        try await connections.setup.add(offer, input: .fields(["address": address]))
+    func connect(_ address: String, socket: Socket = Rig.socket) async throws -> Connector {
+        try await connections.setup.add(socket, input: .fields(["address": address]))
     }
 }
 
 private struct StubCheck: ConnectionCheckPort {
-    let integration: String
+    let catalogID: String
     let body: @Sendable (KeyValues) async throws -> String?
 
     func check(_ values: KeyValues) async throws -> String? { try await body(values) }
@@ -438,17 +438,17 @@ final class HubTests: XCTestCase {
     @MainActor
     func testAcceptedProbeConnectsAndPortsFollowCapabilities() async throws {
         let rig = try Rig.make()
-        let inlet = try await rig.connect("a@x")
-        guard case .connected = inlet.state else { return XCTFail("state \(inlet.state)") }
-        XCTAssertEqual(rig.connections.setup.inlets.map(\.id), [inlet.id])
-        let ping = try rig.connections.access.port((any PingPort).self, for: inlet.id)
+        let connector = try await rig.connect("a@x")
+        guard case .connected = connector.state else { return XCTFail("state \(connector.state)") }
+        XCTAssertEqual(rig.connections.setup.connectors.map(\.id), [connector.id])
+        let ping = try rig.connections.access.port((any PingPort).self, for: connector.id)
         let value = try await ping.ping()
         XCTAssertEqual(value, 1)
         XCTAssertEqual(rig.cost.calls, 1)
-        XCTAssertThrowsError(try rig.connections.access.port((any FilesPort).self, for: inlet.id)) {
-            XCTAssertEqual($0 as? HubFailure, .capabilityMissing(inlet.id, .files))
+        XCTAssertThrowsError(try rig.connections.access.port((any FilesPort).self, for: connector.id)) {
+            XCTAssertEqual($0 as? HubFailure, .capabilityMissing(connector.id, .files))
         }
-        XCTAssertThrowsError(try rig.connections.access.port((any ChangePort).self, for: inlet.id)) {
+        XCTAssertThrowsError(try rig.connections.access.port((any ChangePort).self, for: connector.id)) {
             XCTAssertEqual($0 as? HubFailure, .provider(Hint(text: "hint.port.unknown", detail: String(describing: (any ChangePort).self))))
         }
         XCTAssertThrowsError(try rig.connections.access.port((any PingPort).self, for: "nobody")) {
@@ -457,26 +457,26 @@ final class HubTests: XCTestCase {
     }
 
     @MainActor
-    func testTwoOffersOfOneProviderCarryTheirOwnCapabilitiesAndTheLargerWidensTheSameAddress() async throws {
-        let mailOnly = Offer(
+    func testTwoSocketsOfOneProviderCarryTheirOwnCapabilitiesAndTheLargerWidensTheSameAddress() async throws {
+        let mailOnly = Socket(
             id: "fake.gmail", provider: "fake", title: "Gmail", capabilities: [.mail], owner: .person("p1"),
             way: .form([Field(id: "address", title: "address", holdsAccount: true)]))
-        let full = Offer(
+        let full = Socket(
             id: "fake.google", provider: "fake", title: "Google", capabilities: [.mail, .calendar, .contacts, .files],
             owner: .person("p1"), way: .form([Field(id: "address", title: "address", holdsAccount: true)]))
         let provider = FakeProvider(capabilities: [.mail, .calendar, .contacts, .files])
-        let rig = try Rig.make(offers: [mailOnly, full], provider: provider)
-        let small = try await rig.connect("a@x.test", offer: mailOnly)
-        let large = try await rig.connect("b@x.test", offer: full)
+        let rig = try Rig.make(sockets: [mailOnly, full], provider: provider)
+        let small = try await rig.connect("a@x.test", socket: mailOnly)
+        let large = try await rig.connect("b@x.test", socket: full)
         XCTAssertEqual(small.capabilities, [.mail])
         XCTAssertEqual(large.capabilities, [.mail, .calendar, .contacts, .files])
-        let widened = try await rig.connect("a@x.test", offer: full)
+        let widened = try await rig.connect("a@x.test", socket: full)
         XCTAssertEqual(widened.id, small.id)
         XCTAssertEqual(widened.capabilities, [.mail, .calendar, .contacts, .files])
         XCTAssertEqual(widened.title, "Google")
-        XCTAssertEqual(rig.connections.setup.inlets.count, 2)
+        XCTAssertEqual(rig.connections.setup.connectors.count, 2)
         do {
-            _ = try await rig.connect("a@x.test", offer: mailOnly)
+            _ = try await rig.connect("a@x.test", socket: mailOnly)
             XCTFail("add must throw")
         } catch {
             XCTAssertEqual(error as? SetupFailure, .duplicate)
@@ -487,47 +487,47 @@ final class HubTests: XCTestCase {
     func testTheSameAddressIsRefusedAcrossProvidersAndCases() async throws {
         let first = FakeProvider(capabilities: [.mail])
         let other = FakeProvider(id: "other", capabilities: [.mail])
-        let otherOffer = Offer(
+        let otherSocket = Socket(
             id: "other.mail", provider: "other", title: "Other", capabilities: [.mail], owner: .person("p1"),
             way: .form([Field(id: "address", title: "address", holdsAccount: true)]))
-        let rig = try Rig.make(offers: [Rig.offer, otherOffer], provider: first, providers: [first, other])
+        let rig = try Rig.make(sockets: [Rig.socket, otherSocket], provider: first, providers: [first, other])
         _ = try await rig.connect("Anna@X.test")
-        for (address, offer) in [("anna@x.test", Rig.offer), ("ANNA@x.test", otherOffer), (" anna@x.test ", otherOffer)] {
+        for (address, socket) in [("anna@x.test", Rig.socket), ("ANNA@x.test", otherSocket), (" anna@x.test ", otherSocket)] {
             do {
-                _ = try await rig.connect(address, offer: offer)
+                _ = try await rig.connect(address, socket: socket)
                 XCTFail("add must throw")
             } catch {
                 XCTAssertEqual(error as? SetupFailure, .duplicate)
             }
         }
-        XCTAssertEqual(rig.connections.setup.inlets.count, 1)
-        _ = try await rig.connect("berta@x.test", offer: otherOffer)
-        XCTAssertEqual(rig.connections.setup.inlets.count, 2)
+        XCTAssertEqual(rig.connections.setup.connectors.count, 1)
+        _ = try await rig.connect("berta@x.test", socket: otherSocket)
+        XCTAssertEqual(rig.connections.setup.connectors.count, 2)
     }
 
     @MainActor
     func testAFailedAccountIsNeverRenewedThroughAnotherProvider() async throws {
         let first = FakeProvider(capabilities: [.mail])
         let other = FakeProvider(id: "other", capabilities: [.mail])
-        let otherOffer = Offer(
+        let otherSocket = Socket(
             id: "other.mail", provider: "other", title: "Other", capabilities: [.mail], owner: .person("p1"),
             way: .form([Field(id: "address", title: "address", holdsAccount: true)]))
-        let rig = try Rig.make(offers: [Rig.offer, otherOffer], provider: first, providers: [first, other])
-        let inlet = try await rig.connect("a@x")
+        let rig = try Rig.make(sockets: [Rig.socket, otherSocket], provider: first, providers: [first, other])
+        let connector = try await rig.connect("a@x")
         first.setAccepting(false)
-        _ = try? await rig.connections.setup.probe(inlet.id)
-        XCTAssertTrue(rig.connections.setup.inlets[0].state.canRenew)
+        _ = try? await rig.connections.setup.probe(connector.id)
+        XCTAssertTrue(rig.connections.setup.connectors[0].state.canRenew)
         do {
-            _ = try await rig.connect("a@x", offer: otherOffer)
+            _ = try await rig.connect("a@x", socket: otherSocket)
             XCTFail("add must throw")
         } catch {
             XCTAssertEqual(error as? SetupFailure, .duplicate)
         }
-        XCTAssertEqual(rig.connections.setup.inlets.map(\.provider), ["fake"])
+        XCTAssertEqual(rig.connections.setup.connectors.map(\.provider), ["fake"])
     }
 
     @MainActor
-    func testRenewalRefusesAnotherAddressAndKeepsTheFailedInlet() async throws {
+    func testRenewalRefusesAnotherAddressAndKeepsTheFailedConnector() async throws {
         let rig = try Rig.make()
         let first = try await rig.connect("a@x")
         rig.provider.setAccepting(false)
@@ -538,25 +538,25 @@ final class HubTests: XCTestCase {
         var wrong = renewal.values
         wrong["address"] = "b@x"
         do {
-            _ = try await rig.connections.setup.add(renewal.offer, input: .fields(wrong))
+            _ = try await rig.connections.setup.add(renewal.socket, input: .fields(wrong))
             XCTFail("add must throw")
         } catch {
             XCTAssertEqual(error, .probeFailed(Hint(text: HintEngine.accountMismatchText, detail: "a@x")))
         }
-        XCTAssertEqual(rig.connections.setup.inlets.map(\.id), [first.id])
-        XCTAssertTrue(rig.connections.setup.inlets[0].state.canRenew)
+        XCTAssertEqual(rig.connections.setup.connectors.map(\.id), [first.id])
+        XCTAssertTrue(rig.connections.setup.connectors[0].state.canRenew)
         var right = renewal.values
         right["address"] = "A@X"
-        let renewed = try await rig.connections.setup.add(renewal.offer, input: .fields(right))
+        let renewed = try await rig.connections.setup.add(renewal.socket, input: .fields(right))
         XCTAssertEqual(renewed.id, first.id)
     }
 
     @MainActor
-    func testRemoveKeepsTheKeysOfTheOtherInlet() async throws {
+    func testRemoveKeepsTheKeysOfTheOtherConnector() async throws {
         let rig = try Rig.make()
         let a = try await rig.connect("a@x")
         let b = try await rig.connect("b@x")
-        XCTAssertEqual(Set(rig.keychain.slots.map(\.inlet)), [a.id, b.id])
+        XCTAssertEqual(Set(rig.keychain.slots.map(\.connector)), [a.id, b.id])
         let settings = try SettingsState(settings: SettingStore(database: rig.database), templates: emptyTemplates())
         settings.setDisplay(.domain, for: a.id)
         settings.setDisplay(.localPart, for: b.id)
@@ -564,8 +564,8 @@ final class HubTests: XCTestCase {
         let after = try SettingsState(settings: SettingStore(database: rig.database), templates: emptyTemplates())
         XCTAssertEqual(after.display(a.id), .ownName)
         XCTAssertEqual(after.display(b.id), .localPart)
-        XCTAssertEqual(rig.keychain.slots.map(\.inlet), [b.id])
-        XCTAssertEqual(rig.connections.setup.inlets.map(\.id), [b.id])
+        XCTAssertEqual(rig.keychain.slots.map(\.connector), [b.id])
+        XCTAssertEqual(rig.connections.setup.connectors.map(\.id), [b.id])
         _ = try rig.connections.access.port((any PingPort).self, for: b.id)
     }
 
@@ -573,36 +573,36 @@ final class HubTests: XCTestCase {
     func testRemoveIsAllOrNothing() async throws {
         let grant = Grant(values: ["a": "1", "b": "2"])
         let rig = try Rig.make(provider: FakeProvider(capabilities: [.mail], signIn: GivenSignIn(grant: grant)))
-        let inlet = try await rig.connect("a@x")
+        let connector = try await rig.connect("a@x")
         XCTAssertEqual(rig.keychain.slots.count, 2)
         rig.keychain.failDeletes(after: 1)
         var failed = false
-        do { try await rig.connections.setup.remove(inlet.id) } catch { failed = true }
+        do { try await rig.connections.setup.remove(connector.id) } catch { failed = true }
         XCTAssertTrue(failed)
         XCTAssertEqual(rig.keychain.slots.count, 2)
-        XCTAssertEqual(try rig.keychain.get(KeySlot(inlet: inlet.id, name: "a")), "1")
-        XCTAssertEqual(try rig.keychain.get(KeySlot(inlet: inlet.id, name: "b")), "2")
-        XCTAssertEqual(rig.connections.setup.inlets.map(\.id), [inlet.id])
-        XCTAssertNotEqual(rig.cadence.planned(inlet.id, .mail), .off)
+        XCTAssertEqual(try rig.keychain.get(KeySlot(connector: connector.id, name: "a")), "1")
+        XCTAssertEqual(try rig.keychain.get(KeySlot(connector: connector.id, name: "b")), "2")
+        XCTAssertEqual(rig.connections.setup.connectors.map(\.id), [connector.id])
+        XCTAssertNotEqual(rig.cadence.planned(connector.id, .mail), .off)
         rig.keychain.failDeletes(after: nil)
-        try await rig.connections.setup.remove(inlet.id)
+        try await rig.connections.setup.remove(connector.id)
         XCTAssertEqual(rig.keychain.slots.count, 0)
-        XCTAssertEqual(rig.connections.setup.inlets, [])
+        XCTAssertEqual(rig.connections.setup.connectors, [])
     }
 
     @MainActor
     func testRemoveWorksWhenTheKeysCannotBeRead() async throws {
         let rig = try Rig.make()
-        let inlet = try await rig.connect("a@x")
+        let connector = try await rig.connect("a@x")
         rig.keychain.setUnreadable(true)
-        try await rig.connections.setup.remove(inlet.id)
-        XCTAssertEqual(rig.connections.setup.inlets, [])
+        try await rig.connections.setup.remove(connector.id)
+        XCTAssertEqual(rig.connections.setup.connectors, [])
         rig.keychain.setUnreadable(false)
         XCTAssertEqual(rig.keychain.slots.count, 0)
     }
 
     @MainActor
-    func testRemoveTurnsTheCadenceOffAndForgetsTheInletSettings() async throws {
+    func testRemoveTurnsTheCadenceOffAndForgetsTheConnectorSettings() async throws {
         let rig = try Rig.make()
         let a = try await rig.connect("a@x")
         rig.connections.rules.setCadence(a.id, .mail, .every(.seconds(60)))
@@ -619,7 +619,7 @@ final class HubTests: XCTestCase {
     }
 
     @MainActor
-    func testInletsOfAMissingProviderSurviveARestart() async throws {
+    func testConnectorsOfAMissingProviderSurviveARestart() async throws {
         let database = try SQLiteStore.inMemory()
         let keychain = FakeKeychain()
         let first = try Rig.make(database: database, keychain: keychain)
@@ -627,25 +627,25 @@ final class HubTests: XCTestCase {
         let failedOne = try await first.connect("b@x")
         first.provider.setAccepting(false)
         _ = try? await first.connections.setup.probe(failedOne.id)
-        let restarted = try Rig.make(offers: [], database: database, keychain: keychain, providers: [])
-        XCTAssertEqual(restarted.connections.setup.inlets.count, 2)
-        XCTAssertTrue(restarted.connections.setup.inlets.first { $0.id == failedOne.id }?.state.canRenew == true)
+        let restarted = try Rig.make(sockets: [], database: database, keychain: keychain, providers: [])
+        XCTAssertEqual(restarted.connections.setup.connectors.count, 2)
+        XCTAssertTrue(restarted.connections.setup.connectors.first { $0.id == failedOne.id }?.state.canRenew == true)
         XCTAssertThrowsError(try restarted.connections.access.port((any PingPort).self, for: connected.id))
         XCTAssertEqual(restarted.connections.access.configured(for: .mail).count, 2)
-        XCTAssertEqual(restarted.connections.access.inlets(for: .mail).count, 1)
+        XCTAssertEqual(restarted.connections.access.connectors(for: .mail).count, 1)
         let again = try Rig.make(database: database, keychain: keychain)
-        guard case .connected(let probed)? = again.connections.setup.inlets.first(where: { $0.id == connected.id })?.state else {
+        guard case .connected(let probed)? = again.connections.setup.connectors.first(where: { $0.id == connected.id })?.state else {
             return XCTFail("connected inlet must stay connected across a restart")
         }
         XCTAssertNotEqual(probed, .distantPast)
         try await Task.sleep(for: .milliseconds(5))
         _ = try await again.connections.setup.probe(connected.id)
-        guard case .connected(let reprobed)? = again.connections.setup.inlets.first(where: { $0.id == connected.id })?.state else {
+        guard case .connected(let reprobed)? = again.connections.setup.connectors.first(where: { $0.id == connected.id })?.state else {
             return XCTFail("probe keeps the inlet connected")
         }
         XCTAssertGreaterThan(reprobed, probed)
         let third = try Rig.make(database: database, keychain: keychain)
-        guard case .connected(let stored)? = third.connections.setup.inlets.first(where: { $0.id == connected.id })?.state else {
+        guard case .connected(let stored)? = third.connections.setup.connectors.first(where: { $0.id == connected.id })?.state else {
             return XCTFail("reprobed inlet must stay connected")
         }
         XCTAssertEqual(stored.timeIntervalSince1970, reprobed.timeIntervalSince1970, accuracy: 0.001)
@@ -666,8 +666,8 @@ final class HubTests: XCTestCase {
             try db.execute(sql: "INSERT INTO inlet_report (inlet, at, json) VALUES ('x', 1, ?)", arguments: [Data("garbage".utf8)])
         }
         let again = try Rig.make(database: database, provider: first.provider, keychain: keychain)
-        XCTAssertEqual(again.connections.setup.inlets.map(\.id), [good.id])
-        XCTAssertEqual(try InletStore(database: database).slots(of: "broken"), ["token"])
+        XCTAssertEqual(again.connections.setup.connectors.map(\.id), [good.id])
+        XCTAssertEqual(try ConnectorStore(database: database).slots(of: "broken"), ["token"])
         XCTAssertEqual(again.connections.rules.cadence("x", .mail), .manual)
         XCTAssertEqual(again.connections.setup.report(for: "x"), [])
     }
@@ -677,29 +677,29 @@ final class HubTests: XCTestCase {
         let database = try SQLiteStore.inMemory()
         let keychain = FakeKeychain()
         let rig = try Rig.make(database: database, keychain: keychain)
-        let inlet = try await rig.connect("a@x")
+        let connector = try await rig.connect("a@x")
         let gate = Gate()
         rig.provider.ping.setGate(gate)
-        let running = Task { @MainActor in _ = await rig.cadence.trigger(inlet.id, .mail) }
+        let running = Task { @MainActor in _ = await rig.cadence.trigger(connector.id, .mail) }
         let started = await until { rig.provider.ping.calls == 1 }
         XCTAssertTrue(started)
-        XCTAssertEqual(rig.connections.setup.inlets[0].state, .working)
-        rig.connections.rules.setCadence(inlet.id, .mail, .manual)
-        let stored = try InletStore(database: database).load()
+        XCTAssertEqual(rig.connections.setup.connectors[0].state, .working)
+        rig.connections.rules.setCadence(connector.id, .mail, .manual)
+        let stored = try ConnectorStore(database: database).load()
         XCTAssertNotEqual(stored[0].state, .working)
         XCTAssertTrue(stored[0].state.isConnected)
         await gate.release()
         await running.value
         try database.write { db in
-            var legacy = inlet
+            var legacy = connector
             legacy.state = .working
-            try db.execute(sql: "UPDATE inlet SET json = ? WHERE id = ?", arguments: [try JSONEncoder().encode(legacy), inlet.id])
+            try db.execute(sql: "UPDATE inlet SET json = ? WHERE id = ?", arguments: [try JSONEncoder().encode(legacy), connector.id])
         }
         let old = try Rig.make(database: database, provider: rig.provider, keychain: keychain)
-        XCTAssertNotEqual(old.connections.setup.inlets[0].state, .working)
-        XCTAssertTrue(old.connections.setup.inlets[0].state.isConnected)
-        let reading = IntegrationReadEngine.read(
-            IntegrationInfo(id: "fake", access: .password, companyOwned: false, fields: [], areas: [], extras: [],
+        XCTAssertNotEqual(old.connections.setup.connectors[0].state, .working)
+        XCTAssertTrue(old.connections.setup.connectors[0].state.isConnected)
+        let reading = ConnectorReadEngine.read(
+            ConnectorInfo(id: "fake", access: .password, companyOwned: false, fields: [], areas: [], extras: [],
                             listsAccounts: true, providers: ["fake"], logo: nil),
             setup: old.connections.setup, rules: old.connections.rules)
         XCTAssertNil(reading.note)
@@ -708,7 +708,7 @@ final class HubTests: XCTestCase {
     }
 
     @MainActor
-    func testFailedInletIsRenewedInPlace() async throws {
+    func testFailedConnectorIsRenewedInPlace() async throws {
         let rig = try Rig.make()
         let first = try await rig.connect("a@x")
         rig.provider.setAccepting(false)
@@ -717,18 +717,18 @@ final class HubTests: XCTestCase {
             XCTFail("probe must throw")
         } catch SetupFailure.probeFailed {
         }
-        XCTAssertTrue(rig.connections.setup.inlets[0].state.canRenew)
+        XCTAssertTrue(rig.connections.setup.connectors[0].state.canRenew)
         let renewal = try XCTUnwrap(rig.connections.setup.renewal(of: first.id))
-        XCTAssertEqual(renewal.offer, Rig.offer)
+        XCTAssertEqual(renewal.socket, Rig.socket)
         XCTAssertEqual(renewal.values, ["address": "a@x", Input.expectedAccountKey: "a@x", Input.renewsKey: first.id])
         rig.provider.setAccepting(true)
         let renewed = try await rig.connect("a@x")
         XCTAssertEqual(renewed.id, first.id)
-        XCTAssertEqual(rig.connections.setup.inlets.map(\.id), [first.id])
-        guard case .connected(let probed) = rig.connections.setup.inlets[0].state else { return XCTFail("state") }
+        XCTAssertEqual(rig.connections.setup.connectors.map(\.id), [first.id])
+        guard case .connected(let probed) = rig.connections.setup.connectors[0].state else { return XCTFail("state") }
         XCTAssertGreaterThan(probed, .distantPast)
-        XCTAssertEqual(rig.keychain.slots.map(\.inlet), [first.id])
-        XCTAssertEqual(rig.connections.setup.renewal(of: first.id)?.offer, Rig.offer)
+        XCTAssertEqual(rig.keychain.slots.map(\.connector), [first.id])
+        XCTAssertEqual(rig.connections.setup.renewal(of: first.id)?.socket, Rig.socket)
         _ = try rig.connections.access.port((any PingPort).self, for: first.id)
     }
 
@@ -737,14 +737,14 @@ final class HubTests: XCTestCase {
         let refusing = try Rig.make(provider: FakeProvider(capabilities: [.mail], signIn: RefusingSignIn()))
         let kept = try await refusing.connect("a@x")
         let refused = await SignOutEngine.retire(setup: refusing.connections.setup)
-        XCTAssertEqual(refused.map(\.inlet), [kept.id])
-        XCTAssertEqual(refusing.connections.setup.inlets.map(\.id), [kept.id])
+        XCTAssertEqual(refused.map(\.connector), [kept.id])
+        XCTAssertEqual(refusing.connections.setup.connectors.map(\.id), [kept.id])
         XCTAssertFalse(refusing.keychain.slots.isEmpty)
         let rig = try Rig.make()
         _ = try await rig.connect("b@x")
         let failed = await SignOutEngine.retire(setup: rig.connections.setup)
         XCTAssertTrue(failed.isEmpty)
-        XCTAssertTrue(rig.connections.setup.inlets.isEmpty)
+        XCTAssertTrue(rig.connections.setup.connectors.isEmpty)
         XCTAssertTrue(rig.keychain.slots.isEmpty)
     }
 
@@ -753,17 +753,17 @@ final class HubTests: XCTestCase {
         let signIn = SwitchedSignIn()
         signIn.grant.with { $0 = Grant(values: ["token": "t1", "password": "p1"]) }
         let rig = try Rig.make(provider: FakeProvider(capabilities: [.mail], signIn: signIn))
-        let inlet = try await rig.connect("a@x")
+        let connector = try await rig.connect("a@x")
         XCTAssertEqual(Set(rig.keychain.slots.map(\.name)), ["token", "password"])
         signIn.grant.with { $0 = Grant(values: ["token": "t2"]) }
-        _ = try await rig.connections.setup.add(Rig.offer, input: .fields(["address": "a@x", Input.renewsKey: inlet.id]))
+        _ = try await rig.connections.setup.add(Rig.socket, input: .fields(["address": "a@x", Input.renewsKey: connector.id]))
         XCTAssertEqual(Set(rig.keychain.slots.map(\.name)), ["token"])
     }
 
     @MainActor
     func testUnknownProviderAndKeychainWriteFailureAreReported() async throws {
         let rig = try Rig.make()
-        let stranger = Offer(id: "x", provider: "none", title: "X", capabilities: [.mail], owner: .person("p1"), way: .signIn)
+        let stranger = Socket(id: "x", provider: "none", title: "X", capabilities: [.mail], owner: .person("p1"), way: .signIn)
         do {
             _ = try await rig.connections.setup.add(stranger, input: .none)
             XCTFail("add must throw")
@@ -777,27 +777,27 @@ final class HubTests: XCTestCase {
         } catch {
             XCTAssertEqual(error as? SetupFailure, .keychain(-25_300))
         }
-        XCTAssertEqual(rig.connections.setup.inlets, [])
+        XCTAssertEqual(rig.connections.setup.connectors, [])
         XCTAssertTrue(rig.keychain.slots.isEmpty)
     }
 
     @MainActor
-    func testSyncFailuresMoveTheInletState() async throws {
+    func testSyncFailuresMoveTheConnectorState() async throws {
         let rig = try Rig.make()
-        let inlet = try await rig.connect("a@x")
+        let connector = try await rig.connect("a@x")
         rig.provider.ping.setFailure(FakeError.down)
-        await rig.cadence.trigger(inlet.id, .mail)
-        XCTAssertTrue(rig.connections.setup.inlets[0].state.isConnected)
+        await rig.cadence.trigger(connector.id, .mail)
+        XCTAssertTrue(rig.connections.setup.connectors[0].state.isConnected)
         rig.provider.ping.setFailure(nil)
-        await rig.cadence.trigger(inlet.id, .mail)
+        await rig.cadence.trigger(connector.id, .mail)
         rig.provider.ping.setFailure(FakeError.auth)
-        await rig.cadence.trigger(inlet.id, .mail)
-        guard case .failed(let hint) = rig.connections.setup.inlets[0].state else { return XCTFail("state") }
+        await rig.cadence.trigger(connector.id, .mail)
+        guard case .failed(let hint) = rig.connections.setup.connectors[0].state else { return XCTFail("state") }
         XCTAssertEqual(hint.text, Hint.signInExpiredText)
         XCTAssertEqual(hint.original?.code, "auth")
-        XCTAssertEqual(hint.fixIn, .inlet(inlet.id))
-        XCTAssertEqual(rig.connections.access.inlets(for: .mail), [])
-        XCTAssertEqual(rig.connections.access.configured(for: .mail).map(\.id), [inlet.id])
+        XCTAssertEqual(hint.fixIn, .connector(connector.id))
+        XCTAssertEqual(rig.connections.access.connectors(for: .mail), [])
+        XCTAssertEqual(rig.connections.access.configured(for: .mail).map(\.id), [connector.id])
     }
 
     @MainActor
@@ -805,72 +805,72 @@ final class HubTests: XCTestCase {
         let database = try SQLiteStore.inMemory()
         let keychain = FakeKeychain()
         let rig = try Rig.make(database: database, keychain: keychain)
-        let inlet = try await rig.connect("a@x")
+        let connector = try await rig.connect("a@x")
         rig.provider.ping.setFailure(FakeText(text: "try later"))
-        await rig.cadence.trigger(inlet.id, .mail)
+        await rig.cadence.trigger(connector.id, .mail)
         let again = try Rig.make(database: database, provider: rig.provider, keychain: keychain)
-        let entry = try XCTUnwrap(again.connections.setup.report(for: inlet.id).first)
+        let entry = try XCTUnwrap(again.connections.setup.report(for: connector.id).first)
         XCTAssertEqual(entry.event, .sync)
         XCTAssertEqual(entry.capability, .mail)
         XCTAssertFalse(entry.ok)
         XCTAssertEqual(entry.kind, .transient)
         XCTAssertEqual(entry.original?.text, "try later")
-        XCTAssertTrue(again.connections.setup.inlets[0].state.isConnected)
+        XCTAssertTrue(again.connections.setup.connectors[0].state.isConnected)
     }
 
     @MainActor
-    func testProbeDeadlineKeepsAConnectedInletConnected() async throws {
+    func testProbeDeadlineKeepsAConnectedConnectorConnected() async throws {
         let rig = try Rig.make(deadlines: Deadlines(signIn: .seconds(5), probe: .milliseconds(150)))
-        let inlet = try await rig.connect("a@x")
+        let connector = try await rig.connect("a@x")
         rig.provider.setStalling(true)
         do {
-            _ = try await rig.connections.setup.probe(inlet.id)
+            _ = try await rig.connections.setup.probe(connector.id)
             XCTFail("probe must throw")
         } catch {
             guard case .probeFailed(let hint) = error else { return XCTFail("error \(error)") }
             XCTAssertEqual(hint.text, "hint.probe.timeout")
             XCTAssertEqual(hint.kind, .transient)
         }
-        XCTAssertTrue(rig.connections.setup.inlets[0].state.isConnected)
+        XCTAssertTrue(rig.connections.setup.connectors[0].state.isConnected)
     }
 
     @MainActor
     func testEventsAnnounceChangesSyncsAndRemoval() async throws {
         let rig = try Rig.make()
-        var events: [InletEvent] = []
+        var events: [ConnectorEvent] = []
         let stream = rig.connections.access.events
         let collector = Task { @MainActor in for await event in stream { events.append(event) } }
-        let inlet = try await rig.connect("a@x")
-        await rig.cadence.trigger(inlet.id, .mail)
-        try await rig.connections.setup.remove(inlet.id)
-        let seen = await until { events.contains(.inletRemoved(inlet.id)) }
+        let connector = try await rig.connect("a@x")
+        await rig.cadence.trigger(connector.id, .mail)
+        try await rig.connections.setup.remove(connector.id)
+        let seen = await until { events.contains(.connectorRemoved(connector.id)) }
         XCTAssertTrue(seen)
         collector.cancel()
-        XCTAssertTrue(events.contains(.inletChanged(inlet.id)))
-        XCTAssertTrue(events.contains(.syncFinished(.mail, inlet.id)))
+        XCTAssertTrue(events.contains(.connectorChanged(connector.id)))
+        XCTAssertTrue(events.contains(.syncFinished(.mail, connector.id)))
         XCTAssertTrue(events.contains(.itemsArrived(.mailboxes)))
     }
 
     @MainActor
-    func testALostKeychainMarksTheInletAndTheStateIsKept() async throws {
+    func testALostKeychainMarksTheConnectorAndTheStateIsKept() async throws {
         let database = try SQLiteStore.inMemory()
         let keychain = FakeKeychain()
         let first = try Rig.make(database: database, keychain: keychain)
-        let inlet = try await first.connect("a@x")
+        let connector = try await first.connect("a@x")
         let lost = try Rig.make(database: database, provider: first.provider, keychain: FakeKeychain())
-        XCTAssertTrue(lost.connections.setup.inlets[0].state.isConnected)
-        XCTAssertThrowsError(try lost.connections.access.port((any PingPort).self, for: inlet.id)) {
-            XCTAssertEqual($0 as? HubFailure, .notConnected(inlet.id))
+        XCTAssertTrue(lost.connections.setup.connectors[0].state.isConnected)
+        XCTAssertThrowsError(try lost.connections.access.port((any PingPort).self, for: connector.id)) {
+            XCTAssertEqual($0 as? HubFailure, .notConnected(connector.id))
         }
-        XCTAssertEqual(lost.connections.setup.inlets[0].state, .keychainUnreadable)
-        XCTAssertTrue(lost.connections.setup.inlets[0].state.canRenew)
+        XCTAssertEqual(lost.connections.setup.connectors[0].state, .keychainUnreadable)
+        XCTAssertTrue(lost.connections.setup.connectors[0].state.canRenew)
         let back = try Rig.make(database: database, provider: first.provider, keychain: keychain)
-        XCTAssertTrue(back.connections.setup.inlets[0].state.isConnected)
+        XCTAssertTrue(back.connections.setup.connectors[0].state.isConnected)
         do {
-            _ = try await lost.connections.setup.probe(inlet.id)
+            _ = try await lost.connections.setup.probe(connector.id)
             XCTFail("probe must throw")
         } catch {
-            XCTAssertEqual(error, .probeFailed(Hint(text: "hint.keychain.unreadable", fixIn: .inlet(inlet.id))))
+            XCTAssertEqual(error, .probeFailed(Hint(text: "hint.keychain.unreadable", fixIn: .connector(connector.id))))
         }
         do {
             _ = try await lost.connections.setup.probe("nobody")
@@ -881,121 +881,121 @@ final class HubTests: XCTestCase {
     }
 
     @MainActor
-    func testChangesTriggerTheSyncAndStopWithTheCadenceOrTheInlet() async throws {
+    func testChangesTriggerTheSyncAndStopWithTheCadenceOrTheConnector() async throws {
         let rig = try Rig.make(deadlines: Deadlines(watchPause: .milliseconds(10)))
-        let inlet = try await rig.connect("a@x")
+        let connector = try await rig.connect("a@x")
         let provider = rig.provider
         let cadence = rig.cadence
         func wait(_ condition: @escaping @MainActor () -> Bool) async {
             let reached = await until(condition)
             XCTAssertTrue(reached)
         }
-        rig.connections.rules.setCadence(inlet.id, .mail, .push)
+        rig.connections.rules.setCadence(connector.id, .mail, .push)
         await wait { provider.changes.opened == 1 }
         provider.changes.push()
         await wait { cadence.triggers == 1 }
-        rig.connections.rules.setCadence(inlet.id, .mail, .manual)
+        rig.connections.rules.setCadence(connector.id, .mail, .manual)
         await wait { provider.changes.ended == 1 }
-        rig.connections.rules.setCadence(inlet.id, .mail, .push)
+        rig.connections.rules.setCadence(connector.id, .mail, .push)
         await wait { provider.changes.opened == 2 }
         provider.changes.fail(URLError(.timedOut))
         await wait { provider.changes.opened == 3 }
         provider.changes.fail(FakeError.refused)
         await wait { provider.changes.ended == 3 }
-        await wait { cadence.planned(inlet.id, .mail) == .every(Deadlines.standard.pushFallback) }
+        await wait { cadence.planned(connector.id, .mail) == .every(Deadlines.standard.pushFallback) }
         try await Task.sleep(for: .milliseconds(80))
         XCTAssertEqual(provider.changes.opened, 3)
-        rig.connections.rules.setCadence(inlet.id, .mail, .every(.seconds(60)))
+        rig.connections.rules.setCadence(connector.id, .mail, .every(.seconds(60)))
         await wait { provider.changes.opened == 4 }
-        XCTAssertEqual(cadence.planned(inlet.id, .mail), .every(.seconds(60)))
-        rig.connections.rules.setCadence(inlet.id, .mail, .push)
+        XCTAssertEqual(cadence.planned(connector.id, .mail), .every(.seconds(60)))
+        rig.connections.rules.setCadence(connector.id, .mail, .push)
         await wait { provider.changes.opened == 5 }
-        try await rig.connections.setup.remove(inlet.id)
+        try await rig.connections.setup.remove(connector.id)
         await wait { provider.changes.ended == 5 }
     }
 
     @MainActor
-    func testRenewedGrantIsStoredAndAFailedRenewalExpiresTheInlet() async throws {
+    func testRenewedGrantIsStoredAndAFailedRenewalExpiresTheConnector() async throws {
         let rig = try Rig.make()
-        let inlet = try await rig.connect("a@x")
-        _ = try rig.connections.access.port((any PingPort).self, for: inlet.id)
+        let connector = try await rig.connect("a@x")
+        _ = try rig.connections.access.port((any PingPort).self, for: connector.id)
         let renewal = try XCTUnwrap(rig.provider.renewals.with { $0.last })
         renewal.renewed(Grant(values: ["token": "fresh"]))
-        let stored = await until { (try? rig.keychain.get(KeySlot(inlet: inlet.id, name: "token"))) == "fresh" }
+        let stored = await until { (try? rig.keychain.get(KeySlot(connector: connector.id, name: "token"))) == "fresh" }
         XCTAssertTrue(stored)
-        XCTAssertTrue(rig.connections.setup.report(for: inlet.id).contains { $0.event == .renewal && $0.ok })
+        XCTAssertTrue(rig.connections.setup.report(for: connector.id).contains { $0.event == .renewal && $0.ok })
         renewal.failed(FakeError.auth)
-        let expired = await until { rig.connections.setup.inlets[0].state.canRenew }
+        let expired = await until { rig.connections.setup.connectors[0].state.canRenew }
         XCTAssertTrue(expired)
-        guard case .failed(let hint) = rig.connections.setup.inlets[0].state else { return XCTFail("state") }
+        guard case .failed(let hint) = rig.connections.setup.connectors[0].state else { return XCTFail("state") }
         XCTAssertEqual(hint.text, Hint.signInExpiredText)
         XCTAssertEqual(hint.original?.code, "auth")
-        XCTAssertThrowsError(try rig.connections.access.port((any PingPort).self, for: inlet.id)) {
-            XCTAssertEqual($0 as? HubFailure, .notConnected(inlet.id))
+        XCTAssertThrowsError(try rig.connections.access.port((any PingPort).self, for: connector.id)) {
+            XCTAssertEqual($0 as? HubFailure, .notConnected(connector.id))
         }
     }
 
-    func testRenewalEnginePicksTheOfferByTitleAndFillsTheAccountField() {
-        let one = Offer(id: "a", provider: "fake", title: "One", capabilities: [.mail], owner: .company, way: .signIn)
-        let two = Offer(id: "b", provider: "fake", title: "Two", capabilities: [.mail], owner: .company,
+    func testRenewalEnginePicksTheSocketByTitleAndFillsTheAccountField() {
+        let one = Socket(id: "a", provider: "fake", title: "One", capabilities: [.mail], owner: .company, way: .signIn)
+        let two = Socket(id: "b", provider: "fake", title: "Two", capabilities: [.mail], owner: .company,
                         way: .form([Field(id: "user", title: "user", holdsAccount: true), Field(id: "host", title: "host")]),
                         preset: Preset(id: "p", title: "Two", values: ["host": "h"]))
-        let failed = Inlet(id: "i", provider: "fake", capabilities: [.mail], owner: .company, title: "Two", account: "me@x",
+        let failed = Connector(id: "i", provider: "fake", capabilities: [.mail], owner: .company, title: "Two", account: "me@x",
                            state: .failed(Hint(text: "x")))
-        let fine = Inlet(id: "j", provider: "fake", capabilities: [.mail], owner: .company, title: "Two", account: "me@x")
-        XCTAssertEqual(RenewalEngine.renewal(of: "i", inlets: [failed], offers: [one, two]),
-                       Renewal(offer: two, values: ["host": "h", "user": "me@x", Input.expectedAccountKey: "me@x", Input.renewsKey: "i"]))
-        XCTAssertEqual(RenewalEngine.renewal(of: "i", inlets: [Inlet(id: "i", provider: "fake", capabilities: [.mail], owner: .company,
+        let fine = Connector(id: "j", provider: "fake", capabilities: [.mail], owner: .company, title: "Two", account: "me@x")
+        XCTAssertEqual(RenewalEngine.renewal(of: "i", connectors: [failed], sockets: [one, two]),
+                       Renewal(socket: two, values: ["host": "h", "user": "me@x", Input.expectedAccountKey: "me@x", Input.renewsKey: "i"]))
+        XCTAssertEqual(RenewalEngine.renewal(of: "i", connectors: [Connector(id: "i", provider: "fake", capabilities: [.mail], owner: .company,
                                                                        title: "Else", account: "q", state: .keychainUnreadable)],
-                                            offers: [one, two])?.offer, one)
-        XCTAssertEqual(RenewalEngine.renewal(of: "j", inlets: [fine], offers: [one, two])?.offer, two)
-        XCTAssertNil(RenewalEngine.renewal(of: "i", inlets: [failed], offers: []))
-        XCTAssertNil(RenewalEngine.renewal(of: "zz", inlets: [failed], offers: [one]))
+                                            sockets: [one, two])?.socket, one)
+        XCTAssertEqual(RenewalEngine.renewal(of: "j", connectors: [fine], sockets: [one, two])?.socket, two)
+        XCTAssertNil(RenewalEngine.renewal(of: "i", connectors: [failed], sockets: []))
+        XCTAssertNil(RenewalEngine.renewal(of: "zz", connectors: [failed], sockets: [one]))
     }
 
     func testKeyChecksMapStatusShapeAndFieldFailures() async throws {
         func provider(_ body: @escaping @Sendable (KeyValues) async throws -> String?) throws -> KeyAccess {
-            try XCTUnwrap(KeyAccess.all(checks: [StubCheck(integration: "clickup", body: body)], catalog: IntegrationCatalogStore.standard).first)
+            try XCTUnwrap(KeyAccess.all(checks: [StubCheck(catalogID: "clickup", body: body)], catalog: ConnectorCatalogStore.standard).first)
         }
-        let inlet = Inlet(id: "i", provider: "clickup", capabilities: [], owner: .company, title: "t", account: "old")
+        let connector = Connector(id: "i", provider: "clickup", capabilities: [], owner: .company, title: "t", account: "old")
         let grant = Grant(values: ["token": "abc"])
-        let named = try await provider { $0["token"] == "abc" ? "alice" : nil }.probe.probe(inlet, grant)
+        let named = try await provider { $0["token"] == "abc" ? "alice" : nil }.probe.probe(connector, grant)
         XCTAssertEqual(named, ProbeResult(account: "alice"))
-        let unnamed = try await provider { _ in nil }.probe.probe(inlet, grant)
+        let unnamed = try await provider { _ in nil }.probe.probe(connector, grant)
         XCTAssertEqual(unnamed.account, "clickup")
-        let missing = try await provider { _ in "x" }.probe.probe(inlet, Grant(values: [:]))
-        XCTAssertEqual(missing.rejection, Hint(text: "hint.key.fields.invalid", fixIn: .inlet("i")))
-        let denied = try await provider { _ in throw StatusFailure(status: 401) }.probe.probe(inlet, grant)
+        let missing = try await provider { _ in "x" }.probe.probe(connector, Grant(values: [:]))
+        XCTAssertEqual(missing.rejection, Hint(text: "hint.key.fields.invalid", fixIn: .connector("i")))
+        let denied = try await provider { _ in throw StatusFailure(status: 401) }.probe.probe(connector, grant)
         XCTAssertEqual(denied.rejection?.text, "hint.key.rejected")
         XCTAssertEqual(denied.rejection?.kind, .signIn)
         XCTAssertEqual(denied.rejection?.original?.status, 401)
-        let absent = try await provider { _ in throw StatusFailure(status: 404) }.probe.probe(inlet, grant)
+        let absent = try await provider { _ in throw StatusFailure(status: 404) }.probe.probe(connector, grant)
         XCTAssertEqual(absent.rejection?.text, "hint.key.failed")
         XCTAssertEqual(absent.rejection?.kind, .rejected)
         XCTAssertEqual(absent.rejection?.detail, "HTTP 404")
-        let told = try await provider { _ in throw ReasonedFailure(status: 400, reason: "credit balance too low") }.probe.probe(inlet, grant)
+        let told = try await provider { _ in throw ReasonedFailure(status: 400, reason: "credit balance too low") }.probe.probe(connector, grant)
         XCTAssertEqual(told.rejection?.text, "hint.key.failed")
         XCTAssertEqual(told.rejection?.detail, "credit balance too low")
-        let shape = try await provider { _ in throw ShapeFailure() }.probe.probe(inlet, grant)
+        let shape = try await provider { _ in throw ShapeFailure() }.probe.probe(connector, grant)
         XCTAssertEqual(shape.rejection?.text, "hint.key.failed")
-        let field = try await provider { _ in throw KeyFieldFailure(field: "user") }.probe.probe(inlet, grant)
+        let field = try await provider { _ in throw KeyFieldFailure(field: "user") }.probe.probe(connector, grant)
         XCTAssertEqual(field.rejection?.detail, "user")
         let busy = try provider { _ in throw StatusFailure(status: 503) }
         do {
-            _ = try await busy.probe.probe(inlet, grant)
+            _ = try await busy.probe.probe(connector, grant)
             XCTFail("probe must throw")
         } catch {
             XCTAssertEqual(busy.classify(error).kind, .transient)
             XCTAssertEqual(busy.classify(error).original, Original(provider: "clickup", status: 503))
         }
         do {
-            _ = try await provider { _ in throw FakeError.down }.probe.probe(inlet, grant)
+            _ = try await provider { _ in throw FakeError.down }.probe.probe(connector, grant)
             XCTFail("probe must throw")
         } catch {
             XCTAssertEqual(error as? FakeError, .down)
         }
         do {
-            _ = try await provider { _ in throw CancellationError() }.probe.probe(inlet, grant)
+            _ = try await provider { _ in throw CancellationError() }.probe.probe(connector, grant)
             XCTFail("probe must throw")
         } catch {
             XCTAssertTrue(error is CancellationError)
@@ -1012,60 +1012,60 @@ final class HubTests: XCTestCase {
     @MainActor
     func testKeyAccessConnectsThroughTheHubAndTrimsTheFields() async throws {
         let checks: [any ConnectionCheckPort] = [
-            StubCheck(integration: "clickup", body: { _ in "alice" }),
-            StubCheck(integration: "airtable", body: { values in
+            StubCheck(catalogID: "clickup", body: { _ in "alice" }),
+            StubCheck(catalogID: "airtable", body: { values in
                 guard values["base"] == "appABCDEFGHIJKLMN" else { throw KeyFieldFailure(field: "base") }
                 return nil
             }),
-            StubCheck(integration: "unknown", body: { _ in nil }),
+            StubCheck(catalogID: "unknown", body: { _ in nil }),
         ]
-        let providers = KeyAccess.all(checks: checks, catalog: IntegrationCatalogStore.standard)
+        let providers = KeyAccess.all(checks: checks, catalog: ConnectorCatalogStore.standard)
         XCTAssertEqual(providers.map(\.id), ["airtable", "clickup"])
-        let rig = try Rig.make(offers: [], providers: providers)
-        let offers = rig.connections.setup.offers
-        XCTAssertEqual(offers.map(\.id), ["offer.airtable", "offer.clickup"])
-        XCTAssertEqual(offers.map(\.owner), [.company, .person("p1")])
-        guard case .key(let fields) = offers[1].way else { return XCTFail("way") }
+        let rig = try Rig.make(sockets: [], providers: providers)
+        let sockets = rig.connections.setup.sockets
+        XCTAssertEqual(sockets.map(\.id), ["offer.airtable", "offer.clickup"])
+        XCTAssertEqual(sockets.map(\.owner), [.company, .person("p1")])
+        guard case .key(let fields) = sockets[1].way else { return XCTFail("way") }
         XCTAssertEqual(fields, [Field(id: "token", title: "settings.service.clickup.field.token", secret: true)])
-        let inlet = try await rig.connections.setup.add(offers[1], input: .fields(["token": "  abc \n"]))
-        XCTAssertEqual(inlet.account, "alice")
-        XCTAssertEqual(try rig.keychain.get(KeySlot(inlet: inlet.id, name: "token")), "abc")
+        let connector = try await rig.connections.setup.add(sockets[1], input: .fields(["token": "  abc \n"]))
+        XCTAssertEqual(connector.account, "alice")
+        XCTAssertEqual(try rig.keychain.get(KeySlot(connector: connector.id, name: "token")), "abc")
         do {
-            _ = try await rig.connections.setup.add(offers[0], input: .fields(["base": "bad", "token": "t"]))
+            _ = try await rig.connections.setup.add(sockets[0], input: .fields(["base": "bad", "token": "t"]))
             XCTFail("add must throw")
         } catch {
             guard case .probeFailed(let hint) = error else { return XCTFail("error \(error)") }
             XCTAssertEqual(hint.text, "hint.key.fields.invalid")
             XCTAssertEqual(hint.detail, "base")
         }
-        let company = try await rig.connections.setup.add(offers[0], input: .fields(["base": "appABCDEFGHIJKLMN", "token": "t"]))
+        let company = try await rig.connections.setup.add(sockets[0], input: .fields(["base": "appABCDEFGHIJKLMN", "token": "t"]))
         XCTAssertEqual(company.owner, .company)
         XCTAssertEqual(company.account, "airtable")
-        let readings = IntegrationReadEngine.readAll(IntegrationCatalogStore.standard, setup: rig.connections.setup, rules: rig.connections.rules)
+        let readings = ConnectorReadEngine.readAll(ConnectorCatalogStore.standard, setup: rig.connections.setup, rules: rig.connections.rules)
         XCTAssertEqual(readings.map(\.state).filter { $0 == .connected }.count, 2)
-        XCTAssertEqual(IntegrationReadEngine.badCount(readings), 0)
-        let held = IntegrationReadEngine.values(of: try XCTUnwrap(readings.first { $0.info.id == "airtable" }), keychain: rig.keychain)
-        XCTAssertEqual(held, IntegrationValues(text: ["base": "appABCDEFGHIJKLMN"]))
-        XCTAssertEqual(IntegrationReadEngine.values(of: try XCTUnwrap(readings.first { $0.info.id == "sevdesk" }), keychain: rig.keychain), .none)
+        XCTAssertEqual(ConnectorReadEngine.badCount(readings), 0)
+        let held = ConnectorReadEngine.values(of: try XCTUnwrap(readings.first { $0.info.id == "airtable" }), keychain: rig.keychain)
+        XCTAssertEqual(held, ConnectorValues(text: ["base": "appABCDEFGHIJKLMN"]))
+        XCTAssertEqual(ConnectorReadEngine.values(of: try XCTUnwrap(readings.first { $0.info.id == "sevdesk" }), keychain: rig.keychain), .none)
     }
 
     @MainActor
     func testClaudeCredentialReadsTheKeyAndLeavesTheModelOpenUntilOneIsPicked() async throws {
-        let providers = KeyAccess.all(checks: [StubCheck(integration: "claude", body: { _ in nil })], catalog: IntegrationCatalogStore.standard)
-        let rig = try Rig.make(offers: [], providers: providers)
+        let providers = KeyAccess.all(checks: [StubCheck(catalogID: "claude", body: { _ in nil })], catalog: ConnectorCatalogStore.standard)
+        let rig = try Rig.make(sockets: [], providers: providers)
         let credential = ClaudeCredential(setup: rig.connections.setup, keychain: rig.keychain)
         XCTAssertNil(credential.current())
-        let offer = try XCTUnwrap(rig.connections.setup.offers.first)
-        let inlet = try await rig.connections.setup.add(offer, input: .fields(["key": "sk-test", "model": ""]))
+        let socket = try XCTUnwrap(rig.connections.setup.sockets.first)
+        let connector = try await rig.connections.setup.add(socket, input: .fields(["key": "sk-test", "model": ""]))
         XCTAssertEqual(credential.current(), ClaudeKey(apiKey: "sk-test"))
-        guard case .key(let fields) = offer.way else { return XCTFail("claude offers a key form") }
+        guard case .key(let fields) = socket.way else { return XCTFail("claude offers a key form") }
         XCTAssertEqual(fields.map(\.id), ["key"])
-        try rig.keychain.put("other-model", at: KeySlot(inlet: inlet.id, name: "model"))
+        try rig.keychain.put("other-model", at: KeySlot(connector: connector.id, name: "model"))
         XCTAssertEqual(credential.current(), ClaudeKey(apiKey: "sk-test", model: "other-model"))
         rig.keychain.setUnreadable(true)
         XCTAssertNil(credential.current())
         rig.keychain.setUnreadable(false)
-        try await rig.connections.setup.remove(inlet.id)
+        try await rig.connections.setup.remove(connector.id)
         XCTAssertNil(credential.current())
     }
 
@@ -1087,7 +1087,7 @@ final class HubTests: XCTestCase {
     }
 
     func testCatalogLookupsAndInventory() {
-        let catalog = IntegrationCatalogStore.standard
+        let catalog = ConnectorCatalogStore.standard
         let secrets: Set<String> = ["key", "password", "secret", "token", "shipKey"]
         for entry in catalog.entries {
             for field in entry.fields { XCTAssertEqual(field.secret, secrets.contains(field.id), entry.id + "." + field.id) }
@@ -1130,18 +1130,18 @@ final class HubTests: XCTestCase {
     }
 
     @MainActor
-    func testSignOutRemovesEveryInletAndReportsTheOnesThatStay() async throws {
+    func testSignOutRemovesEveryConnectorAndReportsTheOnesThatStay() async throws {
         let rig = try Rig.make()
         let a = try await rig.connect("a@x")
         let b = try await rig.connect("b@x")
         rig.keychain.failDeletes(after: 0)
         let stuck = await SignOutEngine.run(setup: rig.connections.setup)
         XCTAssertEqual(stuck.count, 2)
-        XCTAssertEqual(Set(rig.connections.setup.inlets.map(\.id)), [a.id, b.id])
+        XCTAssertEqual(Set(rig.connections.setup.connectors.map(\.id)), [a.id, b.id])
         rig.keychain.failDeletes(after: nil)
         let done = await SignOutEngine.run(setup: rig.connections.setup)
         XCTAssertEqual(done, [])
-        XCTAssertEqual(rig.connections.setup.inlets, [])
+        XCTAssertEqual(rig.connections.setup.connectors, [])
         XCTAssertTrue(rig.keychain.slots.isEmpty)
     }
 
@@ -1149,9 +1149,9 @@ final class HubTests: XCTestCase {
         let ticker = Ticker()
         let counter = Counter()
         let cadence = TimerCadence(sleep: { await ticker.sleep($0) })
-        cadence.attach { inlet, capability in
+        cadence.attach { connector, capability in
             await counter.run()
-            return SyncReport(inlet: inlet, capability: capability, result: .finished(items: 0))
+            return SyncReport(connector: connector, capability: capability, result: .finished(items: 0))
         }
         cadence.plan("i1", .mail, .every(.seconds(300)))
         func wait(_ condition: @escaping @Sendable () async -> Bool) async -> Bool {
@@ -1182,9 +1182,9 @@ final class HubTests: XCTestCase {
         let counter = Counter()
         await counter.block()
         let cadence = TimerCadence(sleep: { _ in try await Task.sleep(for: .seconds(3600)) })
-        cadence.attach { inlet, capability in
+        cadence.attach { connector, capability in
             await counter.run()
-            return SyncReport(inlet: inlet, capability: capability, result: .finished(items: 0))
+            return SyncReport(connector: connector, capability: capability, result: .finished(items: 0))
         }
         let first = Task { _ = await cadence.trigger("i1", .mail) }
         for _ in 0..<400 {
@@ -1206,14 +1206,14 @@ final class HubTests: XCTestCase {
         XCTAssertEqual(again, 3)
     }
 
-    func testCostStoreKeepsOneRowPerInletCapabilityAndDay() throws {
+    func testCostStoreKeepsOneRowPerConnectorCapabilityAndDay() throws {
         let database = try SQLiteStore.inMemory()
         let cost = CostStore(database: database)
         func date(_ day: Int, hour: Int = 12) -> Date { Date(timeIntervalSince1970: TimeInterval(day * 86_400 + hour * 3_600)) }
-        cost.book(CostItem(inlet: "a", capability: .mail, cost: Cost(calls: 1, bytes: 10), at: date(5, hour: 1)))
-        cost.book(CostItem(inlet: "a", capability: .mail, cost: Cost(calls: 2, bytes: 5, tokens: 3), at: date(5, hour: 23)))
-        cost.book(CostItem(inlet: "a", capability: .mail, cost: Cost(calls: 1), at: date(6)))
-        cost.book(CostItem(inlet: "a", capability: .files, cost: Cost(calls: 1), at: date(6)))
+        cost.book(CostItem(connector: "a", capability: .mail, cost: Cost(calls: 1, bytes: 10), at: date(5, hour: 1)))
+        cost.book(CostItem(connector: "a", capability: .mail, cost: Cost(calls: 2, bytes: 5, tokens: 3), at: date(5, hour: 23)))
+        cost.book(CostItem(connector: "a", capability: .mail, cost: Cost(calls: 1), at: date(6)))
+        cost.book(CostItem(connector: "a", capability: .files, cost: Cost(calls: 1), at: date(6)))
         let rows = try database.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM cost_day") }
         XCTAssertEqual(rows, 3)
         let (calls, bytes, tokens) = try database.read { db -> (Int, Int, Int) in
@@ -1224,21 +1224,21 @@ final class HubTests: XCTestCase {
         XCTAssertEqual(CostStore.day(of: date(5, hour: 0)), 5)
     }
 
-    func testKeychainNamesFollowPrefixAndInlet() {
-        let slot = KeySlot(inlet: "imap-123", name: "password")
+    func testKeychainNamesFollowPrefixAndConnector() {
+        let slot = KeySlot(connector: "imap-123", name: "password")
         XCTAssertEqual(KeychainStore.keychainService(for: slot, prefix: "p."), "p.hub.imap-123")
         XCTAssertEqual(KeychainStore.keychainService(for: slot), AppIdentity.keychainPrefix + "hub.imap-123")
         XCTAssertEqual(KeychainStore.account(for: slot), "password")
-        let a = KeySlot(inlet: "x", name: "a")
-        let b = KeySlot(inlet: "x", name: "b")
+        let a = KeySlot(connector: "x", name: "a")
+        let b = KeySlot(connector: "x", name: "b")
         XCTAssertEqual(KeychainStore.keychainService(for: a), KeychainStore.keychainService(for: b))
         XCTAssertNotEqual(KeychainStore.account(for: a), KeychainStore.account(for: b))
-        XCTAssertNotEqual(KeychainStore.keychainService(for: a), KeychainStore.keychainService(for: KeySlot(inlet: "y", name: "a")))
+        XCTAssertNotEqual(KeychainStore.keychainService(for: a), KeychainStore.keychainService(for: KeySlot(connector: "y", name: "a")))
     }
 
     func testKeychainStoreRoundTripsAndForgets() throws {
         let store = KeychainStore(prefix: "com.johannesleoberger.alfaos.test." + UUID().uuidString + ".")
-        let slot = KeySlot(inlet: "probe", name: "token")
+        let slot = KeySlot(connector: "probe", name: "token")
         XCTAssertNil(try store.get(slot))
         try store.put("one", at: slot)
         XCTAssertEqual(try store.get(slot), "one")
@@ -1271,8 +1271,8 @@ final class HubTests: XCTestCase {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appendingPathComponent("hub.sqlite")
-        let inlet = Inlet(id: "g1", provider: "google", capabilities: [.mail], owner: .company, title: "T", account: "a@x")
-        let entry = ReportEntry(inlet: "g1", event: .probe, at: Date(timeIntervalSince1970: 5), ok: true)
+        let connector = Connector(id: "g1", provider: "google", capabilities: [.mail], owner: .company, title: "T", account: "a@x")
+        let entry = ReportEntry(connector: "g1", event: .probe, at: Date(timeIntervalSince1970: 5), ok: true)
         let legacy = try DatabaseQueue(path: file.path)
         try legacy.write { db in
             try db.execute(sql: "CREATE TABLE inlet (id TEXT PRIMARY KEY, json BLOB NOT NULL)")
@@ -1288,7 +1288,7 @@ final class HubTests: XCTestCase {
                     calls INTEGER NOT NULL DEFAULT 0, bytes INTEGER NOT NULL DEFAULT 0, tokens INTEGER NOT NULL DEFAULT 0,
                     PRIMARY KEY (inlet, capability, day))
                 """)
-            try db.execute(sql: "INSERT INTO inlet (id, json) VALUES ('g1', ?)", arguments: [try JSONEncoder().encode(inlet)])
+            try db.execute(sql: "INSERT INTO inlet (id, json) VALUES ('g1', ?)", arguments: [try JSONEncoder().encode(connector)])
             try db.execute(sql: "INSERT INTO inlet (id, json) VALUES ('bad', ?)", arguments: [Data("garbage".utf8)])
             try db.execute(sql: "INSERT INTO key_slot (inlet, name) VALUES ('g1', 'token'), ('gone', 'token')")
             try db.execute(sql: "INSERT INTO inlet_report (inlet, at, json) VALUES ('g1', 5, ?)", arguments: [try JSONEncoder().encode(entry)])
@@ -1313,7 +1313,7 @@ final class HubTests: XCTestCase {
         let store = LegacyImportStore(database: database, defaults: defaults, legacyFile: file)
         let first = try store.run()
         XCTAssertEqual(first.outcome, .partial)
-        XCTAssertEqual([first.inlets, first.slots, first.reports, first.settings, first.costDays, first.preferences], [1, 1, 1, 1, 1, 8])
+        XCTAssertEqual([first.connectors, first.slots, first.reports, first.settings, first.costDays, first.preferences], [1, 1, 1, 1, 1, 8])
         XCTAssertEqual(Set(first.skipped), ["inlet:bad", "key_slot:gone", "default:" + SettingsKey.assistantOff])
         func snapshot() throws -> [String] {
             try database.read { db in
@@ -1325,8 +1325,8 @@ final class HubTests: XCTestCase {
             }
         }
         let stored = try snapshot()
-        XCTAssertEqual(try InletStore(database: database).load().map(\.id), ["g1"])
-        XCTAssertEqual(try InletStore(database: database).slots(of: "g1"), ["token"])
+        XCTAssertEqual(try ConnectorStore(database: database).load().map(\.id), ["g1"])
+        XCTAssertEqual(try ConnectorStore(database: database).slots(of: "g1"), ["token"])
         let values = try SettingStore(database: database).all()
         XCTAssertEqual(SettingEngine.decoded(values[SettingsKey.appearance], as: String.self), "dark")
         XCTAssertEqual(SettingEngine.decoded(values[SettingsKey.lockOn], as: Bool.self), false)
@@ -1472,9 +1472,9 @@ extension HubTests {
             ["inlet": .text("/abs/olute"), "id": .text("2")],
         ]
         source.rawMails = [
-            ExportRawMail(inlet: "../x", id: "../../1", data: exportBytes("a")),
-            ExportRawMail(inlet: "../x", id: "..%2F..%2F1", data: exportBytes("b")),
-            ExportRawMail(inlet: "", id: "", data: exportBytes("c")),
+            ExportRawMail(connector: "../x", id: "../../1", data: exportBytes("a")),
+            ExportRawMail(connector: "../x", id: "..%2F..%2F1", data: exportBytes("b")),
+            ExportRawMail(connector: "", id: "", data: exportBytes("c")),
         ]
         let paths = ExportEngine.files(from: source).map(\.path)
         XCTAssertEqual(Set(paths).count, paths.count)
@@ -1544,64 +1544,64 @@ extension HubTests {
             .appendingPathComponent(prefix + UUID().uuidString, isDirectory: true)
     }
 
-    private func storedState(_ rig: Rig) throws -> InletState {
-        try XCTUnwrap(InletStore(database: rig.database).load().first?.state)
+    private func storedState(_ rig: Rig) throws -> ConnectorState {
+        try XCTUnwrap(ConnectorStore(database: rig.database).load().first?.state)
     }
 
     @MainActor
     func testSyncNowReportsFinishedSkippedAndFailedInsteadOfTheTimestamp() async throws {
         let rig = try Rig.make()
-        let inlet = try await rig.connect("a@x")
-        let first = await rig.connections.rules.syncNow(inlet.id, .mail)
+        let connector = try await rig.connect("a@x")
+        let first = await rig.connections.rules.syncNow(connector.id, .mail)
         XCTAssertEqual(first.result, .finished(items: 1))
         let gate = Gate()
         rig.provider.ping.setGate(gate)
-        let running = Task { @MainActor in await rig.connections.rules.syncNow(inlet.id, .mail) }
+        let running = Task { @MainActor in await rig.connections.rules.syncNow(connector.id, .mail) }
         let started = await until { rig.provider.ping.calls == 2 }
         XCTAssertTrue(started)
-        let second = await rig.connections.rules.syncNow(inlet.id, .mail)
+        let second = await rig.connections.rules.syncNow(connector.id, .mail)
         XCTAssertEqual(second.result, .skipped)
         await gate.release()
         let third = await running.value
         XCTAssertEqual(third.result, .finished(items: 1))
         rig.provider.ping.setGate(nil)
         rig.provider.ping.setFailure(FakeError.refused)
-        let failed = await rig.connections.rules.syncNow(inlet.id, .mail)
+        let failed = await rig.connections.rules.syncNow(connector.id, .mail)
         guard case .failed = failed.result else { return XCTFail("result \(failed.result)") }
     }
 
     @MainActor
     func testAFailureOfOneJobIsKeptWhenAParallelJobSucceedsAfterwards() async throws {
-        let rig = try Rig.make(capabilities: [.mail, .files], offers: [Rig.filesOffer])
-        let inlet = try await rig.connect("a@x", offer: Rig.filesOffer)
+        let rig = try Rig.make(capabilities: [.mail, .files], sockets: [Rig.filesSocket])
+        let connector = try await rig.connect("a@x", socket: Rig.filesSocket)
         let gate = Gate()
         rig.provider.setFilesGate(gate)
-        let files = Task { @MainActor in await rig.cadence.trigger(inlet.id, .files) }
+        let files = Task { @MainActor in await rig.cadence.trigger(connector.id, .files) }
         let started = await until { rig.connections.rules.queue.count == 1 }
         XCTAssertTrue(started)
         rig.provider.ping.setFailure(FakeError.refused)
-        await rig.cadence.trigger(inlet.id, .mail)
-        guard case .failed = rig.connections.setup.inlets[0].state else { return XCTFail("state") }
+        await rig.cadence.trigger(connector.id, .mail)
+        guard case .failed = rig.connections.setup.connectors[0].state else { return XCTFail("state") }
         await gate.release()
         let report = await files.value
         XCTAssertEqual(report.result, .finished(items: 1))
-        guard case .failed = rig.connections.setup.inlets[0].state else { return XCTFail("state after") }
+        guard case .failed = rig.connections.setup.connectors[0].state else { return XCTFail("state after") }
         guard case .failed = try storedState(rig) else { return XCTFail("stored") }
     }
 
-    func testLegacyInletStatesDecodeToDefinedRemovableStates() throws {
-        func decode(_ json: String) throws -> InletState {
-            try JSONDecoder().decode(InletState.self, from: Data(json.utf8))
+    func testLegacyConnectorStatesDecodeToDefinedRemovableStates() throws {
+        func decode(_ json: String) throws -> ConnectorState {
+            try JSONDecoder().decode(ConnectorState.self, from: Data(json.utf8))
         }
         XCTAssertEqual(try decode(#"{"orphaned":{}}"#), .keychainUnreadable)
         XCTAssertEqual(try decode(#"{"locked":{}}"#), .keychainUnreadable)
         XCTAssertEqual(try decode(#"{"signedIn":{}}"#), .connected(probed: .distantPast))
         XCTAssertTrue(try decode(#"{"orphaned":{}}"#).canRenew)
-        let states: [InletState] = [.created, .connecting, .connected(probed: Date(timeIntervalSince1970: 5)), .working,
+        let states: [ConnectorState] = [.created, .connecting, .connected(probed: Date(timeIntervalSince1970: 5)), .working,
                                     .failed(Hint(text: "hint.x", detail: "d")), .keychainUnreadable]
         for state in states {
             let data = try JSONEncoder().encode(state)
-            XCTAssertEqual(try JSONDecoder().decode(InletState.self, from: data), state)
+            XCTAssertEqual(try JSONDecoder().decode(ConnectorState.self, from: data), state)
         }
         XCTAssertThrowsError(try decode(#"{"vanished":{}}"#))
     }

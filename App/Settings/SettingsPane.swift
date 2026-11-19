@@ -104,11 +104,11 @@ struct SettingsMarkList: View {
         LaneRail(marks: items(readings: context.readings))
     }
 
-    private func face(_ id: String, _ readings: [IntegrationReading]) -> SettingsFace {
+    private func face(_ id: String, _ readings: [ConnectorReading]) -> SettingsFace {
         SettingsFace(id: id, context: context, readings: readings, appearance: appearance)
     }
 
-    private func items(readings: [IntegrationReading]) -> [RailMark] {
+    private func items(readings: [ConnectorReading]) -> [RailMark] {
         switch lane {
         case .leading:
             return SettingsGroup.listed.map { group in
@@ -137,7 +137,7 @@ struct SettingsMarkList: View {
 @MainActor
 struct SettingsContext {
     let state: SettingsState
-    let catalog: IntegrationCatalogStore
+    let catalog: ConnectorCatalogStore
     let setup: any SetupPort
     let rules: any RulesPort
     let keychain: any KeychainPort
@@ -158,7 +158,7 @@ struct SettingsContext {
     let flows: DataFlowFeed
     let clearCache: () -> Void
 
-    var readings: [IntegrationReading] { IntegrationReadEngine.readAll(catalog, setup: setup, rules: rules) }
+    var readings: [ConnectorReading] { ConnectorReadEngine.readAll(catalog, setup: setup, rules: rules) }
 
     var entry: SettingsEntry? { state.front.flatMap(SettingsEntry.init(id:)) }
 
@@ -169,10 +169,10 @@ struct SettingsContext {
         case .dataset(let area, let dataset):
             guard let shelf = areas.shelves[area] else { return areas.ids.first.map(SettingsEntry.area) }
             return shelf.datasets.contains { $0.id == dataset } ? nil : shelf.datasets.first.map { .dataset(area: area, dataset: $0.id) }
-        case .mailbox(let inlet):
-            return mailbox(inlet, readings) == nil ? .section(.allMailboxes) : nil
-        case .mailAccount(let inlet):
-            return mailAccounts(readings).contains { $0.id == inlet } ? nil : connectionLanding(readings)
+        case .mailbox(let connector):
+            return mailbox(connector, readings) == nil ? .section(.allMailboxes) : nil
+        case .mailAccount(let connector):
+            return mailAccounts(readings).contains { $0.id == connector } ? nil : connectionLanding(readings)
         case .service(let service):
             return catalog.info(service)?.listsAccounts == true ? connectionLanding(readings) : nil
         case .pack(let pack):
@@ -191,15 +191,15 @@ struct SettingsContext {
         return areas.title(area).map(PaneTitle.verbatim) ?? .key(AreaCard.fallbackKey)
     }
 
-    func entryIDs(_ readings: [IntegrationReading]) -> [String] {
+    func entryIDs(_ readings: [ConnectorReading]) -> [String] {
         entryIDs(of: state.group, readings)
     }
 
-    func entryIDs(of group: SettingsGroup, _ readings: [IntegrationReading]) -> [String] {
+    func entryIDs(of group: SettingsGroup, _ readings: [ConnectorReading]) -> [String] {
         blocks(of: group, readings).flatMap(\.ids)
     }
 
-    func blocks(of group: SettingsGroup, _ readings: [IntegrationReading]) -> [SettingsBlock] {
+    func blocks(of group: SettingsGroup, _ readings: [ConnectorReading]) -> [SettingsBlock] {
         let sections = group.sections.filter { $0 != .lock || lock.available }.map(\.rawValue)
         switch group {
         case .connections:
@@ -232,7 +232,7 @@ struct SettingsContext {
         }
     }
 
-    func count(of group: SettingsGroup, _ readings: [IntegrationReading]) -> Int {
+    func count(of group: SettingsGroup, _ readings: [ConnectorReading]) -> Int {
         let own = entryIDs(of: group, readings).filter { alerts($0, readings) }.count
         switch group {
         case .mail: return 0
@@ -241,18 +241,18 @@ struct SettingsContext {
         }
     }
 
-    func total(_ readings: [IntegrationReading]) -> Int {
+    func total(_ readings: [ConnectorReading]) -> Int {
         SettingsGroup.listed.reduce(0) { $0 + count(of: $1, readings) }
     }
 
-    func alerts(_ id: String, _ readings: [IntegrationReading]) -> Bool {
+    func alerts(_ id: String, _ readings: [ConnectorReading]) -> Bool {
         switch SettingsEntry(id: id) {
         case .service(let service):
             return readings.first { $0.info.id == service }?.state.isBad == true || failed(service)
-        case .mailAccount(let inlet):
-            return mailAccounts(readings).first { $0.id == inlet }.map { LinkState($0.state).isBad } == true || failed(id)
-        case .mailbox(let inlet):
-            return mailbox(inlet, readings).map { LinkState($0.state).isBad } ?? false
+        case .mailAccount(let connector):
+            return mailAccounts(readings).first { $0.id == connector }.map { LinkState($0.state).isBad } == true || failed(id)
+        case .mailbox(let connector):
+            return mailbox(connector, readings).map { LinkState($0.state).isBad } ?? false
         case .section(.projectFolder): return folders.unreachable
         case .section(.folderRoles): return !folders.dangling.isEmpty
         case .area(let area): return areas.shelves[area] == nil
@@ -266,42 +266,42 @@ struct SettingsContext {
         flow.actedOn == acted && !flow.busy && flow.failure != nil
     }
 
-    func mailboxes(_ readings: [IntegrationReading]) -> [Inlet] {
-        var seen = Set<Inlet.ID>()
-        return readings.flatMap(\.inlets).filter { $0.capabilities.contains(.mail) && seen.insert($0.id).inserted }
+    func mailboxes(_ readings: [ConnectorReading]) -> [Connector] {
+        var seen = Set<Connector.ID>()
+        return readings.flatMap(\.connectors).filter { $0.capabilities.contains(.mail) && seen.insert($0.id).inserted }
     }
 
-    func mailbox(_ id: Inlet.ID, _ readings: [IntegrationReading]) -> Inlet? {
+    func mailbox(_ id: Connector.ID, _ readings: [ConnectorReading]) -> Connector? {
         mailboxes(readings).first { $0.id == id }
     }
 
-    func mailAccounts(_ readings: [IntegrationReading]) -> [Inlet] {
-        readings.first { $0.info.listsAccounts }?.inlets ?? []
+    func mailAccounts(_ readings: [ConnectorReading]) -> [Connector] {
+        readings.first { $0.info.listsAccounts }?.connectors ?? []
     }
 
-    private func connectionLanding(_ readings: [IntegrationReading]) -> SettingsEntry {
+    private func connectionLanding(_ readings: [ConnectorReading]) -> SettingsEntry {
         mailAccounts(readings).first.map { .mailAccount($0.id) }
             ?? entryIDs(of: .connections, readings).first.flatMap(SettingsEntry.init(id:)) ?? .section(.contacts)
     }
 
-    func connection(of inlet: Inlet) -> SettingsEntry? {
-        guard let info = catalog.info(forProvider: inlet.provider) else { return nil }
-        return info.listsAccounts ? .mailAccount(inlet.id) : .service(info.id)
+    func connection(of connector: Connector) -> SettingsEntry? {
+        guard let info = catalog.info(forProvider: connector.provider) else { return nil }
+        return info.listsAccounts ? .mailAccount(connector.id) : .service(info.id)
     }
 
     func addMailAccount() {
         guard let reading = readings.first(where: { $0.info.listsAccounts }) else { return }
         state.show(.section(.newMailAccount))
         flow.claim(SettingsSection.newMailAccount.rawValue)
-        flow.open(reading.offers)
+        flow.open(reading.sockets)
     }
 
     func choose(_ group: SettingsGroup) {
         state.select(group, showing: entryIDs(of: group, readings).first)
     }
 
-    func syncNow(_ inlet: Inlet.ID, _ capability: Capability) async -> SyncReport.Result {
-        await rules.syncNow(inlet, capability).result
+    func syncNow(_ connector: Connector.ID, _ capability: Capability) async -> SyncReport.Result {
+        await rules.syncNow(connector, capability).result
     }
 }
 

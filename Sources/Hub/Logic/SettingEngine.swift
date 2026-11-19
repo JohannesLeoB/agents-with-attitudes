@@ -5,7 +5,7 @@ enum SettingEngine {
         data.flatMap { try? JSONDecoder().decode(type, from: $0) }
     }
 
-    static func durable(_ state: InletState) -> InletState {
+    static func durable(_ state: ConnectorState) -> ConnectorState {
         switch state {
         case .working: .connected(probed: .distantPast)
         case .connecting: .created

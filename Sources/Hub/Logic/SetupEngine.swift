@@ -1,16 +1,16 @@
 import Foundation
 
 enum SetupEngine {
-    static func inlet(id: String, offer: Offer) -> Inlet {
-        Inlet(id: id, provider: offer.provider, capabilities: offer.capabilities, owner: offer.owner, title: offer.title)
+    static func connector(id: String, socket: Socket) -> Connector {
+        Connector(id: id, provider: socket.provider, capabilities: socket.capabilities, owner: socket.owner, title: socket.title)
     }
 
-    static func existing(offer: Offer, account: String, in inlets: [Inlet]) -> Inlet? {
+    static func existing(socket: Socket, account: String, in connectors: [Connector]) -> Connector? {
         let address = normalized(account)
-        return inlets.first { inlet in
-            guard normalized(inlet.account) == address else { return false }
-            if offer.capabilities.contains(.mail), inlet.capabilities.contains(.mail) { return true }
-            return inlet.provider == offer.provider
+        return connectors.first { connector in
+            guard normalized(connector.account) == address else { return false }
+            if socket.capabilities.contains(.mail), connector.capabilities.contains(.mail) { return true }
+            return connector.provider == socket.provider
         }
     }
 
@@ -34,22 +34,22 @@ enum SetupEngine {
 }
 
 enum RenewalEngine {
-    static func renewal(of id: Inlet.ID, inlets: [Inlet], offers: [Offer]) -> Renewal? {
-        guard let inlet = inlets.first(where: { $0.id == id }) else { return nil }
-        let matching = offers.filter { $0.provider == inlet.provider }
-        guard let offer = matching.first(where: { $0.title == inlet.title }) ?? matching.first else { return nil }
-        var values = offer.preset?.values ?? [:]
-        if case .form(let fields) = offer.way {
-            for field in fields where field.holdsAccount { values[field.id] = inlet.account }
+    static func renewal(of id: Connector.ID, connectors: [Connector], sockets: [Socket]) -> Renewal? {
+        guard let connector = connectors.first(where: { $0.id == id }) else { return nil }
+        let matching = sockets.filter { $0.provider == connector.provider }
+        guard let socket = matching.first(where: { $0.title == connector.title }) ?? matching.first else { return nil }
+        var values = socket.preset?.values ?? [:]
+        if case .form(let fields) = socket.way {
+            for field in fields where field.holdsAccount { values[field.id] = connector.account }
         }
-        if inlet.capabilities.contains(.mail), !inlet.account.isEmpty { values[Input.expectedAccountKey] = inlet.account }
-        values[Input.renewsKey] = inlet.id
-        return Renewal(offer: offer, values: values)
+        if connector.capabilities.contains(.mail), !connector.account.isEmpty { values[Input.expectedAccountKey] = connector.account }
+        values[Input.renewsKey] = connector.id
+        return Renewal(socket: socket, values: values)
     }
 }
 
 public struct SignOutFailure: Equatable, Sendable {
-    public let inlet: Inlet.ID
+    public let connector: Connector.ID
     public let reason: String
 }
 
@@ -57,8 +57,8 @@ public enum SignOutEngine {
     @MainActor
     public static func run(setup: any SetupPort) async -> [SignOutFailure] {
         var failed: [SignOutFailure] = []
-        for inlet in setup.inlets {
-            do { try await setup.remove(inlet.id) } catch { failed.append(SignOutFailure(inlet: inlet.id, reason: reason(error))) }
+        for connector in setup.connectors {
+            do { try await setup.remove(connector.id) } catch { failed.append(SignOutFailure(connector: connector.id, reason: reason(error))) }
         }
         return failed
     }
@@ -66,8 +66,8 @@ public enum SignOutEngine {
     @MainActor
     public static func retire(setup: any SetupPort) async -> [SignOutFailure] {
         var refused: [SignOutFailure] = []
-        for inlet in setup.inlets {
-            do { try await setup.revoke(inlet.id) } catch { refused.append(SignOutFailure(inlet: inlet.id, reason: reason(error))) }
+        for connector in setup.connectors {
+            do { try await setup.revoke(connector.id) } catch { refused.append(SignOutFailure(connector: connector.id, reason: reason(error))) }
         }
         guard refused.isEmpty else { return refused }
         return await run(setup: setup)
@@ -81,15 +81,15 @@ public enum SignOutEngine {
 }
 
 struct ProviderRouter: Sendable {
-    private let providers: [String: any ProviderPort]
+    private let providers: [String: any ConnectorProviderPort]
 
-    init(_ providers: [any ProviderPort]) {
-        var table: [String: any ProviderPort] = [:]
+    init(_ providers: [any ConnectorProviderPort]) {
+        var table: [String: any ConnectorProviderPort] = [:]
         for provider in providers { table[provider.id] = provider }
         self.providers = table
     }
 
-    func provider(_ id: String) -> (any ProviderPort)? { providers[id] }
+    func provider(_ id: String) -> (any ConnectorProviderPort)? { providers[id] }
 
     func classify(_ error: any Error, provider id: String?) -> Classification {
         guard let id, let provider = providers[id] else { return Classification.generic(error) }
@@ -106,15 +106,15 @@ public struct PortRegistry: Sendable {
         _ type: P.Type,
         capability: Capability,
         wrap: @escaping @Sendable (P, CostMeter) -> P = { port, _ in port },
-        sync: (@Sendable (P, Inlet.ID, SyncReporter) async throws -> SyncOutcome)? = nil
+        sync: (@Sendable (P, Connector.ID, SyncReporter) async throws -> SyncOutcome)? = nil
     ) {
-        let make: @Sendable (any ProviderPort, Inlet, Grant, CostMeter, GrantRenewal) throws -> Any = { provider, inlet, grant, meter, renewal in
-            wrap(try provider.adapter(P.self, for: inlet, grant, renewal: renewal), meter)
+        let make: @Sendable (any ConnectorProviderPort, Connector, Grant, CostMeter, GrantRenewal) throws -> Any = { provider, connector, grant, meter, renewal in
+            wrap(try provider.adapter(P.self, for: connector, grant, renewal: renewal), meter)
         }
-        let run: @Sendable (any ProviderPort, Inlet, Grant, CostMeter, GrantRenewal, SyncReporter) async throws -> SyncOutcome = {
-            provider, inlet, grant, meter, renewal, reporter in
+        let run: @Sendable (any ConnectorProviderPort, Connector, Grant, CostMeter, GrantRenewal, SyncReporter) async throws -> SyncOutcome = {
+            provider, connector, grant, meter, renewal, reporter in
             guard let sync else { return SyncOutcome() }
-            return try await sync(wrap(try provider.adapter(P.self, for: inlet, grant, renewal: renewal), meter), inlet.id, reporter)
+            return try await sync(wrap(try provider.adapter(P.self, for: connector, grant, renewal: renewal), meter), connector.id, reporter)
         }
         let key = ObjectIdentifier(type)
         specs.removeAll { $0.key == key }
@@ -134,8 +134,8 @@ public struct PortRegistry: Sendable {
 struct PortSpec: Sendable {
     let key: ObjectIdentifier
     let capability: Capability
-    let make: @Sendable (any ProviderPort, Inlet, Grant, CostMeter, GrantRenewal) throws -> Any
-    let run: @Sendable (any ProviderPort, Inlet, Grant, CostMeter, GrantRenewal, SyncReporter) async throws -> SyncOutcome
+    let make: @Sendable (any ConnectorProviderPort, Connector, Grant, CostMeter, GrantRenewal) throws -> Any
+    let run: @Sendable (any ConnectorProviderPort, Connector, Grant, CostMeter, GrantRenewal, SyncReporter) async throws -> SyncOutcome
 }
 
 enum HintEngine {
@@ -144,7 +144,7 @@ enum HintEngine {
     static let timeoutText = "hint.probe.timeout"
     static let signInTimeoutText = "hint.signin.timeout"
     static let unknownProviderText = "hint.provider.unknown"
-    static let unknownInletText = "hint.inlet.unknown"
+    static let unknownConnectorText = "hint.inlet.unknown"
     static let unknownPortText = "hint.port.unknown"
     static let unreadableText = "hint.keychain.unreadable"
     static let unwritableText = "hint.keychain.unwritable"

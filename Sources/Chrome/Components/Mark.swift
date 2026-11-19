@@ -131,7 +131,7 @@ public struct MarkFaceView: View {
 
 struct LogoFace: View {
     @Environment(\.appearance) private var appearance
-    let logo: IntegrationLogo
+    let logo: ConnectorLogo
 
     private var inset: CGFloat {
         switch logo.kind {

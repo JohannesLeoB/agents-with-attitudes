@@ -12,7 +12,7 @@ final class SampleOutbox: OutboxPort {
         unsavedCount = sample.unsaved
         failures = Dictionary(sample.compose.compactMap { entry in entry.failure.map { (entry.subject, $0) } }, uniquingKeysWith: { first, _ in first })
         outbox = sample.outbox.map { queued in
-            OutboxItem(id: UUID(), inlet: queued.inlet, draft: Draft(to: queued.to, subject: queued.subject, body: ""),
+            OutboxItem(id: UUID(), connector: queued.connector, draft: Draft(to: queued.to, subject: queued.subject, body: ""),
                        messageID: UUID().uuidString.lowercased(), draftID: nil, state: Self.state(queued), attempts: 1)
         }
     }
@@ -37,22 +37,22 @@ final class SampleOutbox: OutboxPort {
 
     func resave() {}
 
-    func saveDraft(_ inlet: Inlet.ID, _ draft: Draft, replacing previous: SavedDraft?) async throws(HubFailure) -> SavedDraft {
+    func saveDraft(_ connector: Connector.ID, _ draft: Draft, replacing previous: SavedDraft?) async throws(HubFailure) -> SavedDraft {
         if let failure = failures[draft.subject] { throw .provider(failure) }
         return SavedDraft(id: previous?.id ?? UUID().uuidString)
     }
 
-    func loadDraft(_ inlet: Inlet.ID, messageID: String) async throws(HubFailure) -> StoredDraft { throw .notConnected(inlet) }
+    func loadDraft(_ connector: Connector.ID, messageID: String) async throws(HubFailure) -> StoredDraft { throw .notConnected(connector) }
 
-    func deleteDraft(_ inlet: Inlet.ID, draftID: String) async throws(HubFailure) {}
+    func deleteDraft(_ connector: Connector.ID, draftID: String) async throws(HubFailure) {}
 
-    func abandonDraft(_ inlet: Inlet.ID, draftID: String) async {}
+    func abandonDraft(_ connector: Connector.ID, draftID: String) async {}
 
     func retryPendingDeletes() async {}
 
-    func send(_ inlet: Inlet.ID, _ draft: Draft) async -> SendOutcome { .sent }
+    func send(_ connector: Connector.ID, _ draft: Draft) async -> SendOutcome { .sent }
 
-    func sendDraft(_ inlet: Inlet.ID, draftID: String, mirrorID: String?, _ draft: Draft) async -> SendOutcome { .sent }
+    func sendDraft(_ connector: Connector.ID, draftID: String, mirrorID: String?, _ draft: Draft) async -> SendOutcome { .sent }
 
     func resend(_ id: OutboxItem.ID, _ draft: Draft, draftID: String?) async -> SendOutcome? { nil }
 
@@ -62,7 +62,7 @@ final class SampleOutbox: OutboxPort {
 
     func revise(_ id: OutboxItem.ID, _ draft: Draft) {}
 
-    func plan(_ inlet: Inlet.ID, _ draft: Draft, draftID: String?, mirrorID: String?, at date: Date) -> OutboxItem.ID { UUID() }
+    func plan(_ connector: Connector.ID, _ draft: Draft, draftID: String?, mirrorID: String?, at date: Date) -> OutboxItem.ID { UUID() }
 
     func sendNow(_ id: OutboxItem.ID) async -> SendOutcome? { nil }
 

@@ -16,10 +16,10 @@ struct SettingsFace: Identifiable {
     let bad: Bool
 
     @MainActor
-    init(id: String, context: SettingsContext, readings: [IntegrationReading], appearance: Appearance) {
+    init(id: String, context: SettingsContext, readings: [ConnectorReading], appearance: Appearance) {
         self.id = id
         var letter: String?
-        var logo: IntegrationLogo?
+        var logo: ConnectorLogo?
         switch SettingsEntry(id: id) {
         case .service(let service):
             let reading = readings.first { $0.info.id == service }
@@ -29,13 +29,13 @@ struct SettingsFace: Identifiable {
             line = failure ?? reading.map { appearance.string($0.info.useKey) } ?? ""
             logo = reading?.info.logo
         case .mailAccount(let id):
-            let inlet = context.mailAccounts(readings).first { $0.id == id }
-            let state = inlet.map { LinkState($0.state) }
-            let hint: Hint? = if case .failed(let hint) = inlet?.state { hint } else { nil }
+            let connector = context.mailAccounts(readings).first { $0.id == id }
+            let state = connector.map { LinkState($0.state) }
+            let hint: Hint? = if case .failed(let hint) = connector?.state { hint } else { nil }
             let failure = Self.failure(acted: SettingsEntry.mailAccount(id).id, hint: hint, context: context, appearance: appearance)
-            title = inlet.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? id
+            title = connector.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? id
             meta = state.map { appearance.string($0.key) } ?? ""
-            line = failure ?? inlet.map { appearance.string($0.title) } ?? ""
+            line = failure ?? connector.map { appearance.string($0.title) } ?? ""
         case .section(let section):
             title = appearance.string(section.key)
             meta = Self.value(of: section, context: context, appearance: appearance)
@@ -64,11 +64,11 @@ struct SettingsFace: Identifiable {
             meta = section.map { ProjectFormCard.on($0.fields.filter(\.on).count, of: $0.fields.count, appearance: appearance) } ?? ""
             line = section.map { ProjectFormCard.names($0.fields, appearance: appearance) } ?? ""
         case .mailbox(let id):
-            let inlet = context.mailbox(id, readings)
-            let state = inlet.map { LinkState($0.state) }
-            title = inlet.map { MailboxCard.name($0, state: context.state, appearance: appearance) } ?? id
+            let connector = context.mailbox(id, readings)
+            let state = connector.map { LinkState($0.state) }
+            title = connector.map { MailboxCard.name($0, state: context.state, appearance: appearance) } ?? id
             meta = state.map { appearance.string($0.key) } ?? ""
-            line = inlet.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? ""
+            line = connector.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? ""
         case nil:
             title = id
             meta = ""
@@ -80,7 +80,7 @@ struct SettingsFace: Identifiable {
 
     var titleTruncation: Text.TruncationMode { title.contains("@") ? .middle : .tail }
 
-    private static func state(_ reading: IntegrationReading, appearance: Appearance) -> String {
+    private static func state(_ reading: ConnectorReading, appearance: Appearance) -> String {
         let state = appearance.string(reading.state.key)
         guard case .working(_, let done, let total) = reading.note, total > 0 else { return state }
         let share = (Double(done) / Double(total)).formatted(.percent.precision(.fractionLength(0)).locale(appearance.locale))

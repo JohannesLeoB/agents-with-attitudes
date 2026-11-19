@@ -196,10 +196,10 @@ extension PortRegistry {
             (any MailTransportPort).self,
             capability: .mail,
             wrap: { MeteredMail(wrapped: $0, meter: $1) },
-            sync: { port, inlet, _ in
+            sync: { port, connector, _ in
                 let folders = try await port.listFolders()
                 let records = folders.map {
-                    Mailbox(id: inlet + "/" + $0.id, inlet: inlet, name: $0.name, role: $0.role.rawValue)
+                    Mailbox(id: connector + "/" + $0.id, connector: connector, name: $0.name, role: $0.role.rawValue)
                 }
                 return SyncOutcome(deliveries: [.mailboxes: records])
             }

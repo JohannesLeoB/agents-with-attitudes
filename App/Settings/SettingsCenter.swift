@@ -89,7 +89,7 @@ struct SettingsCenter: View {
         }
     }
 
-    private func groups(_ readings: [IntegrationReading]) -> [RowsGroup<SettingsCenterItem>] {
+    private func groups(_ readings: [ConnectorReading]) -> [RowsGroup<SettingsCenterItem>] {
         context.blocks(of: state.group, readings).compactMap { block in
             let add = add(block.id, readings)
             guard !block.ids.isEmpty || add != nil else { return nil }
@@ -98,7 +98,7 @@ struct SettingsCenter: View {
         }
     }
 
-    private func items(_ ids: [String], _ readings: [IntegrationReading], add: SettingsAdd?) -> [SettingsCenterItem] {
+    private func items(_ ids: [String], _ readings: [ConnectorReading], add: SettingsAdd?) -> [SettingsCenterItem] {
         let faces = ids.map { SettingsFace(id: $0, context: context, readings: readings, appearance: appearance) }
         let following = faces.dropFirst().map { Optional($0.id) } + [add == nil ? nil : "add"]
         let rows = zip(faces, following).map { face, next in
@@ -107,11 +107,11 @@ struct SettingsCenter: View {
         return rows + (add.map { [SettingsCenterItem.add($0)] } ?? [])
     }
 
-    private func add(_ block: String, _ readings: [IntegrationReading]) -> SettingsAdd? {
+    private func add(_ block: String, _ readings: [ConnectorReading]) -> SettingsAdd? {
         switch state.group {
         case .connections, .mail:
             guard block == "mailAccounts" || block == "mailboxes", let reading = readings.first(where: { $0.info.listsAccounts }) else { return nil }
-            return SettingsAdd(label: appearance.text("settings.accounts.add"), disabled: context.flow.busy || reading.offers.isEmpty) {
+            return SettingsAdd(label: appearance.text("settings.accounts.add"), disabled: context.flow.busy || reading.sockets.isEmpty) {
                 context.addMailAccount()
             }
         case .areas:

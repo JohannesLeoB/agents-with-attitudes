@@ -4,7 +4,7 @@ import Mail
 
 @MainActor
 final class SampleMailbox: MailboxPort {
-    let accounts: [Inlet]
+    let accounts: [Connector]
     let events: AsyncStream<MailboxEvent>
     private let sample: WorldSample.Mail
     private let folderList: [Folder]
@@ -17,7 +17,7 @@ final class SampleMailbox: MailboxPort {
         self.sample = sample
         events = AsyncStream { _ in }
         accounts = sample.accounts.map { account in
-            Inlet(id: account.id, provider: account.provider, capabilities: [.mail], owner: .person(Assembly.localPerson.id), title: account.title,
+            Connector(id: account.id, provider: account.provider, capabilities: [.mail], owner: .person(Assembly.localPerson.id), title: account.title,
                   account: account.account, state: WorldSample.state(account.state, hint: account.hint))
         }
         unread = Dictionary(sample.accounts.map { ($0.id, $0.unread) }, uniquingKeysWith: { first, _ in first })
@@ -57,111 +57,111 @@ final class SampleMailbox: MailboxPort {
 
     var hasFiles: Bool { false }
 
-    func folders(_ inlet: Inlet.ID) -> [Folder] { folderList }
+    func folders(_ connector: Connector.ID) -> [Folder] { folderList }
 
-    func usesLabels(_ inlet: Inlet.ID) -> Bool { sample.labels }
+    func usesLabels(_ connector: Connector.ID) -> Bool { sample.labels }
 
-    func inboxOnly(_ inlet: Inlet.ID) -> Bool { false }
+    func inboxOnly(_ connector: Connector.ID) -> Bool { false }
 
-    func sendLimit(_ inlet: Inlet.ID) async -> Int? { nil }
+    func sendLimit(_ connector: Connector.ID) async -> Int? { nil }
 
-    func refreshFolders(_ inlet: Inlet.ID) async throws(HubFailure) {}
+    func refreshFolders(_ connector: Connector.ID) async throws(HubFailure) {}
 
-    func cached(_ inlet: Inlet.ID, folder: String) async -> [MessageSummary] {
-        inlet == sample.selected && folder == selectedFolder ? shown : []
+    func cached(_ connector: Connector.ID, folder: String) async -> [MessageSummary] {
+        connector == sample.selected && folder == selectedFolder ? shown : []
     }
 
-    func lastSync(_ inlet: Inlet.ID, folder: String) -> Date? { sample.lastSync }
+    func lastSync(_ connector: Connector.ID, folder: String) -> Date? { sample.lastSync }
 
-    func refresh(_ inlet: Inlet.ID, folder: String) async throws(HubFailure) {
-        if let failure = sample.failure, inlet == sample.selected { throw .provider(failure) }
+    func refresh(_ connector: Connector.ID, folder: String) async throws(HubFailure) {
+        if let failure = sample.failure, connector == sample.selected { throw .provider(failure) }
     }
 
-    func ranges(_ inlet: Inlet.ID) -> [MailboxRange] { [] }
+    func ranges(_ connector: Connector.ID) -> [MailboxRange] { [] }
 
-    func rangeChanged(_ inlet: Inlet.ID) async {}
+    func rangeChanged(_ connector: Connector.ID) async {}
 
     func settleAttachments() async {}
 
     func moveAttachments(to folder: Data?, commit: @MainActor () -> Void) async -> Bool { false }
 
-    func canLoadOlder(_ inlet: Inlet.ID, folder: String) -> Bool { false }
+    func canLoadOlder(_ connector: Connector.ID, folder: String) -> Bool { false }
 
-    func loadOlder(_ inlet: Inlet.ID, folder: String) async throws(HubFailure) {}
+    func loadOlder(_ connector: Connector.ID, folder: String) async throws(HubFailure) {}
 
-    func canSearchEverywhere(_ inlet: Inlet.ID) -> Bool { false }
+    func canSearchEverywhere(_ connector: Connector.ID) -> Bool { false }
 
-    func search(_ inlet: Inlet.ID, folder: String, query: String, scope: SearchScope,
+    func search(_ connector: Connector.ID, folder: String, query: String, scope: SearchScope,
                 continuation: SearchContinuation?) async throws(HubFailure) -> SearchPage {
-        throw .notConnected(inlet)
+        throw .notConnected(connector)
     }
 
-    func searchLocal(_ inlet: Inlet.ID, query: String) -> [MessageSummary] { [] }
+    func searchLocal(_ connector: Connector.ID, query: String) -> [MessageSummary] { [] }
 
-    func searchOpen(_ inlet: Inlet.ID, query: String, excluding folders: Set<String>) async -> [MessageSummary] { [] }
+    func searchOpen(_ connector: Connector.ID, query: String, excluding folders: Set<String>) async -> [MessageSummary] { [] }
 
-    func body(_ inlet: Inlet.ID, messageID: String) async throws(HubFailure) -> MessageBody {
+    func body(_ connector: Connector.ID, messageID: String) async throws(HubFailure) -> MessageBody {
         let entry = sample.messages.first { $0.id == messageID } ?? sample.messages.first { messageID.hasPrefix($0.id + "-") }
         let files = (entry?.attachments ?? []).map { AttachmentInfo(id: $0.id, filename: $0.filename, mimeType: $0.mimeType, sizeBytes: $0.sizeBytes) }
         guard let body = entry?.body else { return MessageBody(text: entry?.snippet ?? "", attachments: files) }
         return MessageBody(text: body.text, html: body.html, attachments: files, unsubscribe: body.unsubscribe)
     }
 
-    func setFlags(_ inlet: Inlet.ID, messageID: String, add: Set<Flag>, remove: Set<Flag>) async throws(HubFailure) {}
+    func setFlags(_ connector: Connector.ID, messageID: String, add: Set<Flag>, remove: Set<Flag>) async throws(HubFailure) {}
 
-    func archive(_ inlet: Inlet.ID, messageID: String) async throws(HubFailure) -> String? { nil }
+    func archive(_ connector: Connector.ID, messageID: String) async throws(HubFailure) -> String? { nil }
 
-    func move(_ inlet: Inlet.ID, messageID: String, toFolder: String) async throws(HubFailure) -> String? { nil }
+    func move(_ connector: Connector.ID, messageID: String, toFolder: String) async throws(HubFailure) -> String? { nil }
 
-    func untrash(_ inlet: Inlet.ID, messageID: String, toFolder: String) async throws(HubFailure) -> String? { nil }
+    func untrash(_ connector: Connector.ID, messageID: String, toFolder: String) async throws(HubFailure) -> String? { nil }
 
-    func trash(_ inlet: Inlet.ID, messageID: String) async throws(HubFailure) -> String? { nil }
+    func trash(_ connector: Connector.ID, messageID: String) async throws(HubFailure) -> String? { nil }
 
-    func markSpam(_ inlet: Inlet.ID, messageID: String, locates: Bool) async throws(HubFailure) -> String? { nil }
+    func markSpam(_ connector: Connector.ID, messageID: String, locates: Bool) async throws(HubFailure) -> String? { nil }
 
-    func canPurge(_ inlet: Inlet.ID) -> Bool { false }
+    func canPurge(_ connector: Connector.ID) -> Bool { false }
 
-    func offersSource(_ inlet: Inlet.ID) -> Bool { false }
+    func offersSource(_ connector: Connector.ID) -> Bool { false }
 
-    func source(_ inlet: Inlet.ID, messageID: String) async throws(HubFailure) -> Data { throw .notConnected(inlet) }
+    func source(_ connector: Connector.ID, messageID: String) async throws(HubFailure) -> Data { throw .notConnected(connector) }
 
-    func checkPurge(_ inlet: Inlet.ID) async {}
+    func checkPurge(_ connector: Connector.ID) async {}
 
-    func purge(_ inlet: Inlet.ID, messageID: String) async throws(HubFailure) { throw .notConnected(inlet) }
+    func purge(_ connector: Connector.ID, messageID: String) async throws(HubFailure) { throw .notConnected(connector) }
 
-    func attachment(_ inlet: Inlet.ID, messageID: String, attachmentID: String) async throws(HubFailure) -> Data { throw .notConnected(inlet) }
+    func attachment(_ connector: Connector.ID, messageID: String, attachmentID: String) async throws(HubFailure) -> Data { throw .notConnected(connector) }
 
-    func thread(_ inlet: Inlet.ID, messageID: String, threadID: String) async throws(HubFailure) -> [MessageSummary] {
+    func thread(_ connector: Connector.ID, messageID: String, threadID: String) async throws(HubFailure) -> [MessageSummary] {
         guard !threadID.isEmpty else { return all.filter { $0.id == messageID } }
         return all.filter { $0.threadID == threadID }
     }
 
-    func unreadCount(_ inlet: Inlet.ID) -> Int { unread[inlet] ?? 0 }
+    func unreadCount(_ connector: Connector.ID) -> Int { unread[connector] ?? 0 }
 
-    func progress(_ inlet: Inlet.ID, folder: String) -> SyncProgress? {
+    func progress(_ connector: Connector.ID, folder: String) -> SyncProgress? {
         guard let pair = sample.progress, let done = pair.first, let total = pair.last else { return nil }
         return SyncProgress(done: done, total: total)
     }
 
-    func draftIDs(_ inlet: Inlet.ID) -> Set<String> {
-        inlet == sample.selected ? Set((0..<sample.drafts).map { "draft-" + String($0) }) : []
+    func draftIDs(_ connector: Connector.ID) -> Set<String> {
+        connector == sample.selected ? Set((0..<sample.drafts).map { "draft-" + String($0) }) : []
     }
 
-    func sender(_ inlet: Inlet.ID) -> Participant {
-        Participant(name: owner, address: accounts.first { $0.id == inlet }?.account ?? "")
+    func sender(_ connector: Connector.ID) -> Participant {
+        Participant(name: owner, address: accounts.first { $0.id == connector }?.account ?? "")
     }
 
-    func knownSenders(_ inlet: Inlet.ID) -> [Participant] { [sender(inlet)] }
+    func knownSenders(_ connector: Connector.ID) -> [Participant] { [sender(connector)] }
 
-    func senders(_ inlet: Inlet.ID) async -> [Participant] { knownSenders(inlet) }
+    func senders(_ connector: Connector.ID) async -> [Participant] { knownSenders(connector) }
 
     func projectFolders() async throws(HubFailure) -> [ProjectFolder] { [] }
 
-    func listFiles(_ inlet: Inlet.ID, folder: String) async throws(HubFailure) -> [FileEntry] { [] }
+    func listFiles(_ connector: Connector.ID, folder: String) async throws(HubFailure) -> [FileEntry] { [] }
 
-    func readFile(_ inlet: Inlet.ID, fileID: String) async throws(HubFailure) -> Data { throw .notConnected(inlet) }
+    func readFile(_ connector: Connector.ID, fileID: String) async throws(HubFailure) -> Data { throw .notConnected(connector) }
 
-    func putFile(_ inlet: Inlet.ID, folder: String, name: String, mimeType: String, data: Data) async throws(HubFailure) -> FileEntry {
-        throw .notConnected(inlet)
+    func putFile(_ connector: Connector.ID, folder: String, name: String, mimeType: String, data: Data) async throws(HubFailure) -> FileEntry {
+        throw .notConnected(connector)
     }
 }

@@ -5,8 +5,13 @@ import Hub
 import Storage
 
 struct PendingDraftDelete: Codable, Equatable {
-    var inlet: Inlet.ID
+    var connector: Connector.ID
     var id: String
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case connector = "inlet"
+    }
 }
 
 @MainActor
@@ -51,26 +56,26 @@ public final class OutboxStore: OutboxPort {
         events.emit(.outboxChanged)
     }
 
-    public func saveDraft(_ inlet: Inlet.ID, _ draft: Draft, replacing previous: SavedDraft?) async throws(HubFailure) -> SavedDraft {
-        let target = MailboxStore.folderID(database, inlet, role: .drafts)
-        let saved = try await perform(inlet) { try await $0.saveDraft(draft, replacing: previous?.id, into: target) }
-        if let target { try? mirror?.record(saved, of: draft, replacing: previous?.mirrorID, inlet: inlet, folder: target) }
+    public func saveDraft(_ connector: Connector.ID, _ draft: Draft, replacing previous: SavedDraft?) async throws(HubFailure) -> SavedDraft {
+        let target = MailboxStore.folderID(database, connector, role: .drafts)
+        let saved = try await perform(connector) { try await $0.saveDraft(draft, replacing: previous?.id, into: target) }
+        if let target { try? mirror?.record(saved, of: draft, replacing: previous?.mirrorID, connector: connector, folder: target) }
         return saved
     }
 
-    public func loadDraft(_ inlet: Inlet.ID, messageID: String) async throws(HubFailure) -> StoredDraft {
-        try await perform(inlet) { try await $0.fetchDraft(messageID: messageID) }
+    public func loadDraft(_ connector: Connector.ID, messageID: String) async throws(HubFailure) -> StoredDraft {
+        try await perform(connector) { try await $0.fetchDraft(messageID: messageID) }
     }
 
-    public func deleteDraft(_ inlet: Inlet.ID, draftID: String) async throws(HubFailure) {
-        try await perform(inlet) { try await $0.deleteDraft(id: draftID) }
+    public func deleteDraft(_ connector: Connector.ID, draftID: String) async throws(HubFailure) {
+        try await perform(connector) { try await $0.deleteDraft(id: draftID) }
     }
 
-    public func abandonDraft(_ inlet: Inlet.ID, draftID: String) async {
+    public func abandonDraft(_ connector: Connector.ID, draftID: String) async {
         do {
-            try await deleteDraft(inlet, draftID: draftID)
+            try await deleteDraft(connector, draftID: draftID)
         } catch {
-            remember(PendingDraftDelete(inlet: inlet, id: draftID))
+            remember(PendingDraftDelete(connector: connector, id: draftID))
         }
     }
 
@@ -80,7 +85,7 @@ public final class OutboxStore: OutboxPort {
         var remaining: [PendingDraftDelete] = []
         for entry in pending {
             do {
-                try await deleteDraft(entry.inlet, draftID: entry.id)
+                try await deleteDraft(entry.connector, draftID: entry.id)
             } catch {
                 if Self.isGone(error) { continue }
                 remaining.append(entry)
@@ -111,12 +116,12 @@ public final class OutboxStore: OutboxPort {
 
     private static let pendingKey = "mail.pendingDraftDeletes"
 
-    public func send(_ inlet: Inlet.ID, _ draft: Draft) async -> SendOutcome {
-        await submit(OutboxItem(inlet: inlet, draft: draft))
+    public func send(_ connector: Connector.ID, _ draft: Draft) async -> SendOutcome {
+        await submit(OutboxItem(connector: connector, draft: draft))
     }
 
-    public func sendDraft(_ inlet: Inlet.ID, draftID: String, mirrorID: String?, _ draft: Draft) async -> SendOutcome {
-        var item = OutboxItem(inlet: inlet, draft: draft, draftID: draftID)
+    public func sendDraft(_ connector: Connector.ID, draftID: String, mirrorID: String?, _ draft: Draft) async -> SendOutcome {
+        var item = OutboxItem(connector: connector, draft: draft, draftID: draftID)
         item.mirrorID = mirrorID
         return await submit(item)
     }
@@ -124,7 +129,7 @@ public final class OutboxStore: OutboxPort {
     public func resend(_ id: OutboxItem.ID, _ draft: Draft, draftID: String?) async -> SendOutcome? {
         guard let index = items.firstIndex(where: { $0.id == id }), items[index].state.needsAttention else { return nil }
         let old = items[index]
-        items[index] = OutboxItem(id: id, inlet: old.inlet, draft: draft, messageID: old.messageID,
+        items[index] = OutboxItem(id: id, connector: old.connector, draft: draft, messageID: old.messageID,
                                   draftID: draftID ?? old.draftID, mirrorID: old.mirrorID, state: .waiting,
                                   attempts: old.attempts)
         await retry(id, byUser: true)
@@ -154,8 +159,8 @@ public final class OutboxStore: OutboxPort {
         return true
     }
 
-    public func plan(_ inlet: Inlet.ID, _ draft: Draft, draftID: String?, mirrorID: String?, at date: Date) -> OutboxItem.ID {
-        var item = OutboxItem(inlet: inlet, draft: draft, draftID: draftID)
+    public func plan(_ connector: Connector.ID, _ draft: Draft, draftID: String?, mirrorID: String?, at date: Date) -> OutboxItem.ID {
+        var item = OutboxItem(connector: connector, draft: draft, draftID: draftID)
         item.mirrorID = mirrorID
         item.plan(at: date)
         store(item)
@@ -218,41 +223,41 @@ public final class OutboxStore: OutboxPort {
     public func revise(_ id: OutboxItem.ID, _ draft: Draft) {
         guard let index = items.firstIndex(where: { $0.id == id }), items[index].state == .waiting else { return }
         let old = items[index]
-        items[index] = OutboxItem(id: id, inlet: old.inlet, draft: draft, messageID: old.messageID, draftID: old.draftID,
+        items[index] = OutboxItem(id: id, connector: old.connector, draft: draft, messageID: old.messageID, draftID: old.draftID,
                                   mirrorID: old.mirrorID, state: .waiting, attempts: old.attempts)
         persist(id)
     }
 
-    func pass(_ inlet: Inlet.ID) async {
+    func pass(_ connector: Connector.ID) async {
         flush()
-        for item in items where item.state == .waiting && item.inlet == inlet {
+        for item in items where item.state == .waiting && item.connector == connector {
             await retry(item.id)
         }
     }
 
-    func forget(_ inlet: Inlet.ID) -> Bool {
+    func forget(_ connector: Connector.ID) -> Bool {
         let before = items.count
-        items.removeAll { $0.inlet == inlet }
+        items.removeAll { $0.connector == connector }
         return items.count != before
     }
 
-    private func perform<T>(_ inlet: Inlet.ID, _ work: (any MailTransportPort) async throws -> T) async throws(HubFailure) -> T {
-        let transport = try access.port((any MailTransportPort).self, for: inlet)
+    private func perform<T>(_ connector: Connector.ID, _ work: (any MailTransportPort) async throws -> T) async throws(HubFailure) -> T {
+        let transport = try access.port((any MailTransportPort).self, for: connector)
         do {
             return try await work(transport)
         } catch {
-            throw DeliveryEngine.hubFailure(error, inlet: inlet, access: access)
+            throw DeliveryEngine.hubFailure(error, connector: connector, access: access)
         }
     }
 
     private func submit(_ queued: OutboxItem) async -> SendOutcome {
         var item = queued
-        let inlet = queued.inlet
+        let connector = queued.connector
         switch await DeliveryEngine.deliver(&item, verify: false, byUser: false, access: access,
-                                            folder: { MailboxStore.folderID(self.database, inlet, role: $0) },
-                                            stored: recorder(inlet), leftover: leftover(inlet), unfiled: unfiled(inlet)) {
+                                            folder: { MailboxStore.folderID(self.database, connector, role: $0) },
+                                            stored: recorder(connector), leftover: leftover(connector), unfiled: unfiled(connector)) {
         case .sent:
-            dropSent(inlet, item.mirrorID)
+            dropSent(connector, item.mirrorID)
             return .sent
         case .transient:
             store(item)
@@ -276,21 +281,21 @@ public final class OutboxStore: OutboxPort {
         guard let index = items.firstIndex(where: { $0.id == id }), items[index].state == .waiting else { return }
         if verify { items[index].startChecking() } else { items[index].startSending() }
         var item = items[index]
-        let inlet = item.inlet
+        let connector = item.connector
         events.emit(.outboxChanged)
         let result = await DeliveryEngine.deliver(&item, verify: verify, byUser: byUser, access: access,
-                                                  folder: { MailboxStore.folderID(self.database, inlet, role: $0) },
+                                                  folder: { MailboxStore.folderID(self.database, connector, role: $0) },
                                                   checked: {
             guard let now = items.firstIndex(where: { $0.id == id }) else { return }
             items[now].proceed()
             events.emit(.outboxChanged)
-        }, stored: recorder(inlet), leftover: leftover(inlet), unfiled: unfiled(inlet))
+        }, stored: recorder(connector), leftover: leftover(connector), unfiled: unfiled(connector))
         guard let current = items.firstIndex(where: { $0.id == id }) else { return }
         items[current].draftID = item.draftID
         items[current].mirrorID = item.mirrorID
         switch result {
         case .sent:
-            dropSent(inlet, item.mirrorID)
+            dropSent(connector, item.mirrorID)
             items.remove(at: current)
             unsaved.remove(id)
             finish(id)
@@ -307,27 +312,27 @@ public final class OutboxStore: OutboxPort {
         events.emit(.outboxChanged)
     }
 
-    private func leftover(_ inlet: Inlet.ID) -> (String) -> Void {
-        { [weak self] id in self?.remember(PendingDraftDelete(inlet: inlet, id: id)) }
+    private func leftover(_ connector: Connector.ID) -> (String) -> Void {
+        { [weak self] id in self?.remember(PendingDraftDelete(connector: connector, id: id)) }
     }
 
-    private func unfiled(_ inlet: Inlet.ID) -> (Hint) -> Void {
-        { [weak self] hint in self?.events.emit(.sentCopyFailed(inlet, hint)) }
+    private func unfiled(_ connector: Connector.ID) -> (Hint) -> Void {
+        { [weak self] hint in self?.events.emit(.sentCopyFailed(connector, hint)) }
     }
 
-    private func recorder(_ inlet: Inlet.ID) -> (SavedDraft, Draft, String?) -> Void {
+    private func recorder(_ connector: Connector.ID) -> (SavedDraft, Draft, String?) -> Void {
         { [weak self] saved, draft, previous in
             guard let self else { return }
-            if let old = saved.leftover { remember(PendingDraftDelete(inlet: inlet, id: old)) }
-            guard let target = MailboxStore.folderID(database, inlet, role: .drafts) else { return }
-            try? mirror?.record(saved, of: draft, replacing: previous, inlet: inlet, folder: target)
+            if let old = saved.leftover { remember(PendingDraftDelete(connector: connector, id: old)) }
+            guard let target = MailboxStore.folderID(database, connector, role: .drafts) else { return }
+            try? mirror?.record(saved, of: draft, replacing: previous, connector: connector, folder: target)
         }
     }
 
-    private func dropSent(_ inlet: Inlet.ID, _ mirrorID: String?) {
-        guard let mirrorID, let target = MailboxStore.folderID(database, inlet, role: .drafts) else { return }
-        try? mirror?.drop(inlet, target, ids: [mirrorID])
-        mirror?.announceChange(inlet, target)
+    private func dropSent(_ connector: Connector.ID, _ mirrorID: String?) {
+        guard let mirrorID, let target = MailboxStore.folderID(database, connector, role: .drafts) else { return }
+        try? mirror?.drop(connector, target, ids: [mirrorID])
+        mirror?.announceChange(connector, target)
     }
 
     private func store(_ item: OutboxItem) {
@@ -413,7 +418,7 @@ public final class OutboxStore: OutboxPort {
             break
         }
         let id = item.id.uuidString
-        let inlet = item.inlet
+        let connector = item.connector
         let attempts = item.attempts
         let draftID = item.draftID
         let messageID = item.messageID
@@ -424,7 +429,7 @@ public final class OutboxStore: OutboxPort {
             let position = try Int.fetchOne(db, sql: "SELECT position FROM mail_outbox WHERE id = ?", arguments: [id])
                 ?? ((try Int.fetchOne(db, sql: "SELECT MAX(position) FROM mail_outbox") ?? -1) + 1)
             try db.execute(sql: "INSERT OR REPLACE INTO mail_outbox (id, inlet, draft, state, hint, attempts, position, draftID, messageID, sendAt, mirrorID) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                           arguments: [id, inlet, draft, state, hintData, attempts, position, draftID, messageID, sendAt, mirrorID])
+                           arguments: [id, connector, draft, state, hintData, attempts, position, draftID, messageID, sendAt, mirrorID])
         }
     }
 
@@ -454,7 +459,7 @@ public final class OutboxStore: OutboxPort {
             state = name == "planned" ? .planned(date) : .missed(date)
         }
         let stored: String = row["messageID"]
-        return OutboxItem(id: id, inlet: row["inlet"], draft: draft,
+        return OutboxItem(id: id, connector: row["inlet"], draft: draft,
                           messageID: stored.isEmpty ? UUID().uuidString.lowercased() : stored,
                           draftID: row["draftID"], mirrorID: row["mirrorID"], state: state, attempts: row["attempts"])
     }
@@ -473,14 +478,14 @@ extension OutboxStore {
             return
         }
         let id = kept.id.uuidString
-        let inlet = kept.inlet
+        let connector = kept.connector
         let remoteID = kept.remoteID
         let mirrorID = kept.mirrorID
         let at = kept.updatedAt.timeIntervalSince1970
         do {
             try database.write { db in
                 try db.execute(sql: "INSERT OR REPLACE INTO mail_draft (id, inlet, draft, remoteID, mirrorID, updatedAt) VALUES (?, ?, ?, ?, ?, ?)",
-                               arguments: [id, inlet, data, remoteID, mirrorID, at])
+                               arguments: [id, connector, data, remoteID, mirrorID, at])
             }
             unkept[kept.id] = nil
         } catch {
@@ -506,7 +511,7 @@ extension OutboxStore {
     nonisolated private static func kept(_ row: Row) -> KeptDraft? {
         guard let id = UUID(uuidString: row["id"]),
               let draft = try? JSONDecoder().decode(Draft.self, from: row["draft"] as Data) else { return nil }
-        return KeptDraft(id: id, inlet: row["inlet"], draft: draft, remoteID: row["remoteID"], mirrorID: row["mirrorID"],
+        return KeptDraft(id: id, connector: row["inlet"], draft: draft, remoteID: row["remoteID"], mirrorID: row["mirrorID"],
                          updatedAt: Date(timeIntervalSince1970: row["updatedAt"]))
     }
 }

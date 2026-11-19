@@ -7,23 +7,23 @@ import SwiftUI
 
 struct MailboxCard: View {
     let context: SettingsContext
-    let inlet: Inlet
+    let connector: Connector
 
     var body: some View {
         VStack(spacing: 0) {
-            MailboxNameRow(state: context.state, inlet: inlet)
-            MailboxImagesRow(state: context.state, inlet: inlet)
-            MailboxRangeRow(state: context.state, inbox: context.inbox, inlet: inlet)
-            MailboxServerCopyRow(state: context.state, inbox: context.inbox, inlet: inlet)
-            SignatureBlock(state: context.state, inlet: inlet)
+            MailboxNameRow(state: context.state, connector: connector)
+            MailboxImagesRow(state: context.state, connector: connector)
+            MailboxRangeRow(state: context.state, inbox: context.inbox, connector: connector)
+            MailboxServerCopyRow(state: context.state, inbox: context.inbox, connector: connector)
+            SignatureBlock(state: context.state, connector: connector)
         }
     }
 
     @MainActor
-    static func name(_ inlet: Inlet, state: SettingsState, appearance: Appearance) -> String {
-        let own = state.mailboxName(inlet.id)
+    static func name(_ connector: Connector, state: SettingsState, appearance: Appearance) -> String {
+        let own = state.mailboxName(connector.id)
         guard own.isEmpty else { return own }
-        return inlet.account.isEmpty ? appearance.string(inlet.title) : inlet.account
+        return connector.account.isEmpty ? appearance.string(connector.title) : connector.account
     }
 }
 

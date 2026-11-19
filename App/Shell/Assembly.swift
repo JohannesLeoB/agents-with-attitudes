@@ -35,7 +35,7 @@ final class Assembly {
     let settingStore: SettingStore
     let settings: SettingsState
     let keychain: any KeychainPort
-    let catalog: IntegrationCatalogStore
+    let catalog: ConnectorCatalogStore
     let connections: Connections
     let inbox: InboxState
     let mailEvents: Broadcast<MailboxEvent>
@@ -86,7 +86,7 @@ final class Assembly {
             if !value.isEmpty { settings.setCompany(entry, value) }
         }
         let keychain = KeychainStore()
-        let catalog = IntegrationCatalogStore.standard
+        let catalog = ConnectorCatalogStore.standard
         let http = URLSession.shared
         let models = ServerModels(http: http)
         let roots = DriveRootStore(settings: settingStore, configured: DriveConfigStore.load(in: directory).projectsRoot)
@@ -104,17 +104,17 @@ final class Assembly {
         let events = Broadcast<MailboxEvent>()
         let outbox = OutboxStore(access: connections.access, database: database, events: events)
         let mailbox = MailboxStore(access: connections.access, database: database, outbox: outbox, events: events,
-                                   range: { [settings] inlet in settings.range(inlet) },
-                                   names: { [settings] inlet in
-                                       SenderNames(chosen: settings.mailboxName(inlet), profile: settings.profile.name)
+                                   range: { [settings] connector in settings.range(connector) },
+                                   names: { [settings] connector in
+                                       SenderNames(chosen: settings.mailboxName(connector), profile: settings.profile.name)
                                    },
-                                   serverCopy: { [settings] inlet in settings.serverCopy(inlet) },
+                                   serverCopy: { [settings] connector in settings.serverCopy(connector) },
                                    attachmentDirectory: directory,
                                    attachmentSettings: { [settings] in settings.mailStore },
                                    attachmentRenew: { [settings] bookmark in settings.setStoreFolder(bookmark) })
         let inbox = InboxState(mailbox: mailbox, outbox: outbox, contacts: ContactState(book: ContactStore(defaults: defaults)),
                                directory: ContactSourceState(settings: settingStore),
-                               signatures: { [settings] inlet in settings.signature(inlet) },
+                               signatures: { [settings] connector in settings.signature(connector) },
                                quoteTexts: Self.quoteTexts,
                                holdChoice: { [settings] in .seconds(settings.undoSend.seconds) },
                                unsubscribePost: UnsubscribeClient.post)
@@ -199,7 +199,7 @@ final class Assembly {
         self.settingStore = settingStore
         self.settings = settings
         self.keychain = keychain
-        catalog = IntegrationCatalogStore.standard
+        catalog = ConnectorCatalogStore.standard
         self.connections = connections
         inbox = seed.inbox
         mailEvents = seed.events
@@ -240,15 +240,15 @@ final class Assembly {
         Task { await directory.refresh() }
     }
 
-    private static func providers(directory: URL, catalog: IntegrationCatalogStore, http: URLSession, models: ServerModels,
+    private static func providers(directory: URL, catalog: ConnectorCatalogStore, http: URLSession, models: ServerModels,
                                   roots: DriveRootStore,
                                   database: SQLiteStore,
-                                  openBrowser: @escaping @Sendable (URL) async -> Bool) -> [any ProviderPort] {
+                                  openBrowser: @escaping @Sendable (URL) async -> Bool) -> [any ConnectorProviderPort] {
         let checks: [any ConnectionCheckPort] = [
             Airtable.ConnectionCheck(http: http), ClickUp.ConnectionCheck(http: http), Sevdesk.ConnectionCheck(http: http),
             Clockodo.ConnectionCheck(http: http), Shipping.ConnectionCheck(http: http), ClaudeCheck(models: models),
         ]
-        var providers: [any ProviderPort] = []
+        var providers: [any ConnectorProviderPort] = []
         if let google = google(directory: directory, http: http, roots: roots, openBrowser: openBrowser) { providers.append(google) }
         if let outlook = outlook(directory: directory, http: http, openBrowser: openBrowser) { providers.append(outlook) }
         providers.append(IMAPAccess(database: database))
@@ -360,10 +360,10 @@ struct ToolShelf {
             ("sevdesk", nil, ["list_receipts", "propose_offer_draft"]),
             ("dhl", nil, ["track_shipment"]),
             ("airtable", nil, ["search_catalog", "list_warehouse"]),
-        ].filter { inlet($0.provider, $0.capability) == nil }
+        ].filter { connector($0.provider, $0.capability) == nil }
         var found: [WaitingTools] = []
         for entry in missing {
-            let name = text.text(IntegrationCatalogStore.standard.info(forProvider: entry.provider)?.nameKey ?? entry.provider, [])
+            let name = text.text(ConnectorCatalogStore.standard.info(forProvider: entry.provider)?.nameKey ?? entry.provider, [])
             if let index = found.firstIndex(where: { $0.connector == name }) {
                 found[index] = WaitingTools(connector: name, tools: found[index].tools + entry.tools)
             } else {
@@ -373,9 +373,9 @@ struct ToolShelf {
         return found
     }
 
-    func inlet(_ provider: String, _ capability: Capability? = nil) -> Inlet? {
-        setup.inlets.first { inlet in
-            inlet.provider == provider && inlet.state.isConnected && (capability.map { inlet.capabilities.contains($0) } ?? true)
+    func connector(_ provider: String, _ capability: Capability? = nil) -> Connector? {
+        setup.connectors.first { connector in
+            connector.provider == provider && connector.state.isConnected && (capability.map { connector.capabilities.contains($0) } ?? true)
         }
     }
 
@@ -393,7 +393,7 @@ struct ToolShelf {
             CreateTodoTool(todos: todos, alarm: alarm), CompleteTodoTool(todos: todos, alarm: alarm),
             DeleteTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
             JournalTool(journal: journal), ListProjectsTool(projects: projects),
-            EstimateTool(estimation: estimation(inlet("airtable"))),
+            EstimateTool(estimation: estimation(connector("airtable"))),
             ProposeProjectChangeTool(projects: projects, text: text),
             SaveToProjectFolderTool(projects: projects, folders: folders, files: chatFiles),
             FillFormTool(files: chatFiles, projects: projects, folders: folders, text: text),
@@ -410,16 +410,16 @@ struct ToolShelf {
 
     private func google() -> [any ToolPort] {
         var tools: [any ToolPort] = []
-        if let mail = inlet("google", .mail), let port = try? access.port((any MailSearchPort).self, for: mail.id) {
+        if let mail = connector("google", .mail), let port = try? access.port((any MailSearchPort).self, for: mail.id) {
             tools += [ReadMailTool(mail: port), SearchMailTool(mail: port)]
         }
-        if let calendar = inlet("google", .calendar), let port = try? access.port((any CalendarPort).self, for: calendar.id) {
+        if let calendar = connector("google", .calendar), let port = try? access.port((any CalendarPort).self, for: calendar.id) {
             tools += [ListEventsTool(calendar: port), ProposeEventTool(), SuggestEventLinkTool()]
         }
-        if let contacts = inlet("google", .contacts), let port = try? access.port((any GoogleContactsPort).self, for: contacts.id) {
+        if let contacts = connector("google", .contacts), let port = try? access.port((any GoogleContactsPort).self, for: contacts.id) {
             tools += [SearchGoogleContactsTool(contacts: port), ProposeGoogleContactTool()]
         }
-        if let files = inlet("google", .files), let port = try? access.port((any Assistant.DrivePort).self, for: files.id) {
+        if let files = connector("google", .files), let port = try? access.port((any Assistant.DrivePort).self, for: files.id) {
             tools += [ListFolderTool(drive: port, root: driveRoot), ReadDriveFileTool(drive: port, root: driveRoot),
                       FindOffersTool(drive: port, root: driveRoot)]
         }
@@ -427,53 +427,53 @@ struct ToolShelf {
     }
 
     private func clickUp() -> [any ToolPort] {
-        guard let inlet = inlet("clickup") else { return [] }
-        let client = ClickUp.ClickUpClient(credentials: ClickUp.CredentialsStore(keychain: keychain, inlet: inlet.id), http: http)
+        guard let connector = connector("clickup") else { return [] }
+        let client = ClickUp.ClickUpClient(credentials: ClickUp.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
         let board = TaskBoardClient(read: client, write: client)
         return [ListTasksTool(board: board, lists: []), ProposeTaskChangeTool(board: board, lists: [])]
     }
 
     private func clockodo() -> [any ToolPort] {
-        guard let inlet = inlet("clockodo") else { return [] }
-        let client = ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, inlet: inlet.id), http: http)
+        guard let connector = connector("clockodo") else { return [] }
+        let client = ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
         return [ListTimeEntriesTool(time: client), ProposeTimeEntryTool(time: client)]
     }
 
     func timeBooking() -> (any TimeBookingPort)? {
-        inlet("clockodo").map { ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, inlet: $0.id), http: http) }
+        connector("clockodo").map { ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, connector: $0.id), http: http) }
     }
 
     private func sevdesk() -> [any ToolPort] {
-        inlet("sevdesk") == nil ? [] : [ListDocumentsTool(receipts: receipts), ProposeOfferDraftTool(cards: cards, text: text)]
+        connector("sevdesk") == nil ? [] : [ListDocumentsTool(receipts: receipts), ProposeOfferDraftTool(cards: cards, text: text)]
     }
 
     func offerDrafts() -> (any OfferDraftPort)? {
-        inlet("sevdesk").map { OfferDraftClient(credentials: Sevdesk.CredentialsStore(keychain: keychain, inlet: $0.id), http: http, text: text) }
+        connector("sevdesk").map { OfferDraftClient(credentials: Sevdesk.CredentialsStore(keychain: keychain, connector: $0.id), http: http, text: text) }
     }
 
     private func shipping() -> [any ToolPort] {
-        guard let inlet = inlet("dhl") else { return [] }
-        let key = (try? keychain.get(KeySlot(inlet: inlet.id, name: "key"))) ?? nil
+        guard let connector = connector("dhl") else { return [] }
+        let key = (try? keychain.get(KeySlot(connector: connector.id, name: "key"))) ?? nil
         return [TrackShipmentTool(shipments: ShipmentClient(tracking: TrackingClient(apiKey: key, http: http), text: text))]
     }
 
-    func airtableClient(_ inlet: Inlet?) -> Airtable.AirtableClient? {
-        inlet.map { Airtable.AirtableClient(credentials: Airtable.CredentialsStore(keychain: keychain, inlet: $0.id), http: http) }
+    func airtableClient(_ connector: Connector?) -> Airtable.AirtableClient? {
+        connector.map { Airtable.AirtableClient(credentials: Airtable.CredentialsStore(keychain: keychain, connector: $0.id), http: http) }
     }
 
-    func datasetPorts() -> [any DatasetSourcePort] {
-        setup.inlets.filter { $0.provider == AirtableDatasetAdapter.kind && $0.state.isConnected }
-            .map { AirtableDatasetAdapter(inlet: $0, keychain: keychain, http: http) }
+    func datasetPorts() -> [any DatasetConnectorPort] {
+        setup.connectors.filter { $0.provider == AirtableDatasetAdapter.kind && $0.state.isConnected }
+            .map { AirtableDatasetAdapter(connector: $0, keychain: keychain, http: http) }
     }
 
     private func airtable() -> [any ToolPort] {
-        guard let client = airtableClient(inlet("airtable")) else { return [] }
+        guard let client = airtableClient(connector("airtable")) else { return [] }
         let articles = ArticleStore(fetch: client)
         let stock = StockStore(fetch: client)
         return [SearchCatalogTool(catalog: articles), ListStockTool(stock: stock)]
     }
 
-    private func estimation(_ airtable: Inlet?) -> EstimationEngine {
+    private func estimation(_ airtable: Connector?) -> EstimationEngine {
         let client = airtableClient(airtable)
         let learned = LearnedAnchorStore(store: learning)
         let pdf = PdfAnchorStore(store: learning)
@@ -498,12 +498,12 @@ struct ToolShelf {
 extension ToolShelf {
     func contactFeeds() -> [ContactFeed] {
         var feeds: [ContactFeed] = []
-        for inlet in setup.inlets where inlet.provider == "google" && inlet.state.isConnected && inlet.capabilities.contains(.contacts) {
-            guard let port = try? access.port((any GoogleContactsPort).self, for: inlet.id),
+        for connector in setup.connectors where connector.provider == "google" && connector.state.isConnected && connector.capabilities.contains(.contacts) {
+            guard let port = try? access.port((any GoogleContactsPort).self, for: connector.id),
                   let feed = port as? any ContactFeedPort else { continue }
-            feeds.append(ContactFeed(source: .google(inlet), port: feed))
+            feeds.append(ContactFeed(source: .google(connector), port: feed))
         }
-        if let client = airtableClient(inlet("airtable")) {
+        if let client = airtableClient(connector("airtable")) {
             let customers = CustomerContactStore(fetch: client)
             if customers.configured { feeds.append(ContactFeed(source: .airtable, port: customers)) }
         }

@@ -32,8 +32,8 @@ extension InboxState {
     }
 
     private var replacedDrafts: Set<String> {
-        guard let inlet = selectedInlet, currentFolder?.role == .drafts else { return [] }
-        return (goneDrafts[inlet] ?? []).union(plannedDrafts(inlet))
+        guard let connector = selectedConnector, currentFolder?.role == .drafts else { return [] }
+        return (goneDrafts[connector] ?? []).union(plannedDrafts(connector))
     }
 
     var localNeedle: String {
@@ -42,7 +42,7 @@ extension InboxState {
 
     var crossActive: Bool {
         let needle = localNeedle
-        return scope == .all && !needle.isEmpty && crossInlet == selectedInlet && !crossQuery.isEmpty
+        return scope == .all && !needle.isEmpty && crossConnector == selectedConnector && !crossQuery.isEmpty
             && needle.hasPrefix(crossQuery) && !Folder.queues(selectedFolder)
     }
 
@@ -55,7 +55,7 @@ extension InboxState {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         query = trimmed
         typed = trimmed
-        guard let inlet = selectedInlet, let folder = selectedFolder else { return }
+        guard let connector = selectedConnector, let folder = selectedFolder else { return }
         if Folder.queues(folder) {
             query = ""
             return
@@ -68,9 +68,9 @@ extension InboxState {
         let mine = generation
         searchContinuation = nil
         searchTotal = nil
-        summaries = scoped(mailbox.searchLocal(inlet, query: trimmed), folder: folder)
+        summaries = scoped(mailbox.searchLocal(connector, query: trimmed), folder: folder)
         phase = .loading
-        await fetch(inlet: inlet, folder: folder, query: trimmed, generation: mine)
+        await fetch(connector: connector, folder: folder, query: trimmed, generation: mine)
     }
 
     public func type(_ text: String) async {
@@ -81,13 +81,13 @@ extension InboxState {
             if !query.isEmpty { await submit("") }
             return
         }
-        guard scope == .all, let inlet = selectedInlet else { return }
+        guard scope == .all, let connector = selectedConnector else { return }
         let needle = typed
         let hidden = Set(folders.filter { $0.role == .spam || $0.role == .trash }.map(\.id))
-        let hits = await mailbox.searchOpen(inlet, query: needle, excluding: hidden)
-        guard mine == typeGeneration, inlet == selectedInlet else { return }
+        let hits = await mailbox.searchOpen(connector, query: needle, excluding: hidden)
+        guard mine == typeGeneration, connector == selectedConnector else { return }
         crossHits = hits.filter { !$0.folderIDs.contains(where: hidden.contains) }
-        crossInlet = inlet
+        crossConnector = connector
         crossQuery = needle.lowercased()
     }
 
@@ -102,7 +102,7 @@ extension InboxState {
     }
 
     public var offersScope: Bool {
-        selectedInlet.map(mailbox.canSearchEverywhere) ?? false
+        selectedConnector.map(mailbox.canSearchEverywhere) ?? false
     }
 
     public var scope: SearchScope {
@@ -116,27 +116,27 @@ extension InboxState {
 
     public var listTail: ListTail? {
         _ = mirrorSerial
-        guard phase == .settled || phase == .loadingMore, let inlet = selectedInlet, let folder = selectedFolder else { return nil }
+        guard phase == .settled || phase == .loadingMore, let connector = selectedConnector, let folder = selectedFolder else { return nil }
         if !query.isEmpty { return searchContinuation == nil ? nil : .moreResults }
-        return mailbox.canLoadOlder(inlet, folder: folder) ? .older : nil
+        return mailbox.canLoadOlder(connector, folder: folder) ? .older : nil
     }
 
     public func loadTail() async {
-        guard phase == .settled, let tail = listTail, let inlet = selectedInlet, let folder = selectedFolder else { return }
+        guard phase == .settled, let tail = listTail, let connector = selectedConnector, let folder = selectedFolder else { return }
         let mine = generation
         phase = .loadingMore
         switch tail {
         case .older:
             do {
-                try await mailbox.loadOlder(inlet, folder: folder)
+                try await mailbox.loadOlder(connector, folder: folder)
             } catch {
                 post(.olderFailed)
             }
-            await reloadNow(inlet: inlet, folder: folder)
+            await reloadNow(connector: connector, folder: folder)
         case .moreResults:
             let text = query
             do {
-                let page = try await mailbox.search(inlet, folder: folder, query: text, scope: scope, continuation: searchContinuation)
+                let page = try await mailbox.search(connector, folder: folder, query: text, scope: scope, continuation: searchContinuation)
                 if mine == generation, text == query {
                     let known = Set(summaries.map(\.id))
                     summaries = MirrorEngine.sorted(summaries + page.messages.filter { !known.contains($0.id) })
@@ -165,18 +165,18 @@ extension InboxState {
         let needle = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !needle.isEmpty else { return [] }
         var found: [FoundMessage] = []
-        for inlet in accounts.map(\.id) {
-            let hidden = Set(mailbox.folders(inlet).filter { $0.role == .spam || $0.role == .trash }.map(\.id))
-            let hits = await mailbox.searchOpen(inlet, query: needle, excluding: hidden)
+        for connector in accounts.map(\.id) {
+            let hidden = Set(mailbox.folders(connector).filter { $0.role == .spam || $0.role == .trash }.map(\.id))
+            let hits = await mailbox.searchOpen(connector, query: needle, excluding: hidden)
                 .filter { !$0.folderIDs.contains(where: hidden.contains) }
-            found += hits.prefix(limit).map { FoundMessage(inlet: inlet, summary: $0) }
+            found += hits.prefix(limit).map { FoundMessage(connector: connector, summary: $0) }
         }
         let newest = found.sorted { ($0.summary.receivedAt ?? .distantPast) > ($1.summary.receivedAt ?? .distantPast) }
         return Array(newest.prefix(limit))
     }
 
     public func show(_ found: FoundMessage) async {
-        if found.inlet != selectedInlet { await selectAccount(found.inlet) }
+        if found.connector != selectedConnector { await selectAccount(found.connector) }
         await open(found.summary)
     }
 

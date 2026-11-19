@@ -7,24 +7,24 @@ public struct SyncReport: Equatable, Sendable {
         case failed(Hint)
     }
 
-    public var inlet: Inlet.ID
+    public var connector: Connector.ID
     public var capability: Capability
     public var result: Result
 
-    public init(inlet: Inlet.ID, capability: Capability, result: Result) {
-        self.inlet = inlet
+    public init(connector: Connector.ID, capability: Capability, result: Result) {
+        self.connector = connector
         self.capability = capability
         self.result = result
     }
 }
 
 public struct SyncJob: Equatable, Sendable {
-    var inlet: Inlet.ID
+    var connector: Connector.ID
     var capability: Capability
     var startedAt: Date
 
-    init(inlet: Inlet.ID, capability: Capability, startedAt: Date) {
-        self.inlet = inlet
+    init(connector: Connector.ID, capability: Capability, startedAt: Date) {
+        self.connector = connector
         self.capability = capability
         self.startedAt = startedAt
     }
@@ -65,12 +65,12 @@ public struct SyncOutcome: Sendable {
 }
 
 public protocol Item: Identifiable, Sendable where ID == String {
-    var inlet: Inlet.ID { get }
+    var connector: Connector.ID { get }
 }
 
 public struct ReportEntry: Identifiable, Equatable, Codable, Sendable {
     public var id: UUID
-    var inlet: Inlet.ID
+    var connector: Connector.ID
     var event: ReportEvent
     var capability: Capability?
     var at: Date
@@ -79,10 +79,10 @@ public struct ReportEntry: Identifiable, Equatable, Codable, Sendable {
     var hint: String?
     var original: Original?
 
-    init(id: UUID = UUID(), inlet: Inlet.ID, event: ReportEvent, capability: Capability? = nil, at: Date,
+    init(id: UUID = UUID(), connector: Connector.ID, event: ReportEvent, capability: Capability? = nil, at: Date,
                 ok: Bool, kind: FailureKind? = nil, hint: String? = nil, original: Original? = nil) {
         self.id = id
-        self.inlet = inlet
+        self.connector = connector
         self.event = event
         self.capability = capability
         self.at = at
@@ -90,6 +90,11 @@ public struct ReportEntry: Identifiable, Equatable, Codable, Sendable {
         self.kind = kind
         self.hint = hint
         self.original = original
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, event, capability, at, ok, kind, hint, original
+        case connector = "inlet"
     }
 }
 
@@ -114,13 +119,13 @@ struct Cost: Equatable, Sendable {
 }
 
 public struct CostItem: Equatable, Sendable {
-    var inlet: Inlet.ID
+    var connector: Connector.ID
     var capability: Capability
     var cost: Cost
     var at: Date
 
-    init(inlet: Inlet.ID, capability: Capability, cost: Cost, at: Date) {
-        self.inlet = inlet
+    init(connector: Connector.ID, capability: Capability, cost: Cost, at: Date) {
+        self.connector = connector
         self.capability = capability
         self.cost = cost
         self.at = at
@@ -128,20 +133,20 @@ public struct CostItem: Equatable, Sendable {
 }
 
 public struct CostMeter: Sendable {
-    let inlet: Inlet.ID
+    let connector: Connector.ID
     let capability: Capability
     let cost: any CostPort
     let clock: @Sendable () -> Date
 
-    init(inlet: Inlet.ID, capability: Capability, cost: any CostPort, clock: @escaping @Sendable () -> Date) {
-        self.inlet = inlet
+    init(connector: Connector.ID, capability: Capability, cost: any CostPort, clock: @escaping @Sendable () -> Date) {
+        self.connector = connector
         self.capability = capability
         self.cost = cost
         self.clock = clock
     }
 
     public func record(calls: Int = 1, bytes: Int = 0, tokens: Int = 0) {
-        cost.book(CostItem(inlet: inlet, capability: capability,
+        cost.book(CostItem(connector: connector, capability: capability,
                            cost: Cost(calls: calls, bytes: bytes, tokens: tokens), at: clock()))
     }
 }
@@ -176,12 +181,12 @@ public struct FileFolder: Identifiable, Hashable, Sendable {
 
 public struct ProjectFolder: Item, Equatable {
     public var id: String
-    public var inlet: Inlet.ID
+    public var connector: Connector.ID
     public var folder: FileFolder
 
-    init(inlet: Inlet.ID, folder: FileFolder) {
-        self.id = inlet + "/" + folder.id
-        self.inlet = inlet
+    init(connector: Connector.ID, folder: FileFolder) {
+        self.id = connector + "/" + folder.id
+        self.connector = connector
         self.folder = folder
     }
 }
@@ -201,10 +206,10 @@ public struct ContactSource: Identifiable, Equatable, Sendable {
 
     public static let mail = ContactSource(id: ContactSourceKind.mail.rawValue, kind: .mail)
 
-    static func googleID(_ inlet: Inlet.ID) -> String { ContactSourceKind.google.rawValue + "." + inlet }
+    static func googleID(_ connector: Connector.ID) -> String { ContactSourceKind.google.rawValue + "." + connector }
 
-    public static func google(_ inlet: Inlet) -> ContactSource {
-        ContactSource(id: googleID(inlet.id), kind: .google, account: inlet.account)
+    public static func google(_ connector: Connector) -> ContactSource {
+        ContactSource(id: googleID(connector.id), kind: .google, account: connector.account)
     }
 }
 

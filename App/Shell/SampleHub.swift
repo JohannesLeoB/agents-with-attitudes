@@ -5,79 +5,79 @@ import Mail
 
 @MainActor
 final class SampleHub: SetupPort, RulesPort, AccessPort {
-    let inlets: [Inlet]
-    let offers: [Offer]
-    let events: AsyncStream<InletEvent>
+    let connectors: [Connector]
+    let sockets: [Socket]
+    let events: AsyncStream<ConnectorEvent>
     let queue: [SyncJob] = []
     private let connections: [String: WorldSample.Connection]
 
-    init(_ settings: WorldSample.Settings, mail: [Inlet], offers: [Offer]) {
+    init(_ settings: WorldSample.Settings, mail: [Connector], sockets: [Socket]) {
         let own = settings.connections.map { entry in
-            let offered = offers.filter { $0.provider == entry.provider }.flatMap(\.capabilities)
+            let offered = sockets.filter { $0.provider == entry.provider }.flatMap(\.capabilities)
             let capabilities = Set(entry.capabilities?.compactMap(Capability.init(rawValue:)) ?? offered)
-            return Inlet(id: entry.id, provider: entry.provider, capabilities: capabilities, owner: .person(Assembly.localPerson.id),
+            return Connector(id: entry.id, provider: entry.provider, capabilities: capabilities, owner: .person(Assembly.localPerson.id),
                          title: entry.title, account: entry.account, state: WorldSample.state(entry.state, hint: entry.hint, probed: entry.probed))
         }
-        inlets = own + mail.filter { inlet in !own.contains { $0.id == inlet.id } }
+        connectors = own + mail.filter { connector in !own.contains { $0.id == connector.id } }
         connections = Dictionary(settings.connections.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        self.offers = offers
+        self.sockets = sockets
         events = AsyncStream { _ in }
     }
 
     var keychain: SampleKeychain {
         var values: [KeySlot: String] = [:]
         for (id, entry) in connections {
-            for (name, value) in entry.keys ?? [:] { values[KeySlot(inlet: id, name: name)] = value }
+            for (name, value) in entry.keys ?? [:] { values[KeySlot(connector: id, name: name)] = value }
         }
         return SampleKeychain(values: values)
     }
 
-    func add(_ offer: Offer, input: Input) async throws(SetupFailure) -> Inlet { throw .cancelled }
+    func add(_ socket: Socket, input: Input) async throws(SetupFailure) -> Connector { throw .cancelled }
 
-    func probe(_ inlet: Inlet.ID) async throws(SetupFailure) -> ProbeResult { ProbeResult(account: "") }
+    func probe(_ connector: Connector.ID) async throws(SetupFailure) -> ProbeResult { ProbeResult(account: "") }
 
-    func remove(_ inlet: Inlet.ID) async throws {}
+    func remove(_ connector: Connector.ID) async throws {}
 
-    func revoke(_ inlet: Inlet.ID) async throws {}
+    func revoke(_ connector: Connector.ID) async throws {}
 
-    func report(for inlet: Inlet.ID) -> [ReportEntry] { connections[inlet]?.report ?? [] }
+    func report(for connector: Connector.ID) -> [ReportEntry] { connections[connector]?.report ?? [] }
 
-    func heldSlots(of inlet: Inlet.ID) -> Set<String> { Set(connections[inlet]?.held ?? []) }
+    func heldSlots(of connector: Connector.ID) -> Set<String> { Set(connections[connector]?.held ?? []) }
 
-    func cadence(_ inlet: Inlet.ID, _ capability: Capability) -> Cadence {
-        connections[inlet]?.cadence.flatMap(CadenceChoice.init(rawValue:))?.cadence ?? .manual
+    func cadence(_ connector: Connector.ID, _ capability: Capability) -> Cadence {
+        connections[connector]?.cadence.flatMap(CadenceChoice.init(rawValue:))?.cadence ?? .manual
     }
 
-    func setCadence(_ inlet: Inlet.ID, _ capability: Capability, _ cadence: Cadence) {}
+    func setCadence(_ connector: Connector.ID, _ capability: Capability, _ cadence: Cadence) {}
 
-    func progress(_ inlet: Inlet.ID, _ capability: Capability) -> RunProgress? {
-        guard let pair = connections[inlet]?.progress, let done = pair.first, let total = pair.last else { return nil }
+    func progress(_ connector: Connector.ID, _ capability: Capability) -> RunProgress? {
+        guard let pair = connections[connector]?.progress, let done = pair.first, let total = pair.last else { return nil }
         return RunProgress(done: done, total: total)
     }
 
-    func lastSync(_ inlet: Inlet.ID, _ capability: Capability) -> Date? { connections[inlet]?.lastSync }
+    func lastSync(_ connector: Connector.ID, _ capability: Capability) -> Date? { connections[connector]?.lastSync }
 
-    func syncNow(_ inlet: Inlet.ID, _ capability: Capability) async -> SyncReport {
-        SyncReport(inlet: inlet, capability: capability, result: .skipped)
+    func syncNow(_ connector: Connector.ID, _ capability: Capability) async -> SyncReport {
+        SyncReport(connector: connector, capability: capability, result: .skipped)
     }
 
     func stock<T: Item>(_ kind: DataKind, as type: T.Type) -> StockState<T> { StockState(refresher: {}) }
 
-    func port<P>(_ port: P.Type, for inlet: Inlet.ID) throws(HubFailure) -> P { throw .notConnected(inlet) }
+    func port<P>(_ port: P.Type, for connector: Connector.ID) throws(HubFailure) -> P { throw .notConnected(connector) }
 
-    func inlets(for capability: Capability) -> [Inlet] {
-        inlets.filter { $0.capabilities.contains(capability) && $0.state.isConnected }
+    func connectors(for capability: Capability) -> [Connector] {
+        connectors.filter { $0.capabilities.contains(capability) && $0.state.isConnected }
     }
 
-    func configured(for capability: Capability) -> [Inlet] {
-        inlets.filter { $0.capabilities.contains(capability) }
+    func configured(for capability: Capability) -> [Connector] {
+        connectors.filter { $0.capabilities.contains(capability) }
     }
 
-    func classify(_ error: any Error, inlet: Inlet.ID) -> Classification {
-        Classification(kind: .transient, original: Original(provider: inlet, text: String(describing: error)))
+    func classify(_ error: any Error, connector: Connector.ID) -> Classification {
+        Classification(kind: .transient, original: Original(provider: connector, text: String(describing: error)))
     }
 
-    func track<T>(_ inlet: Inlet.ID, _ capability: Capability, body: @MainActor (SyncReporter) async -> T) async -> T {
+    func track<T>(_ connector: Connector.ID, _ capability: Capability, body: @MainActor (SyncReporter) async -> T) async -> T {
         await body(SyncReporter { _ in })
     }
 }

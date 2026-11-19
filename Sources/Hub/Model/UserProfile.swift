@@ -107,35 +107,35 @@ enum SettingsKey {
 
     static let mailboxDisplayPrefix = "settings.mailbox.display."
 
-    static func mailboxDisplay(_ inlet: String) -> String { mailboxDisplayPrefix + inlet }
+    static func mailboxDisplay(_ connector: String) -> String { mailboxDisplayPrefix + connector }
 
     static let mailboxNamePrefix = "settings.mailbox.name."
 
-    static func mailboxName(_ inlet: String) -> String { mailboxNamePrefix + inlet }
+    static func mailboxName(_ connector: String) -> String { mailboxNamePrefix + connector }
 
     static let mailboxRangePrefix = "settings.mailbox.range."
 
-    static func mailboxRange(_ inlet: String) -> String { mailboxRangePrefix + inlet }
+    static func mailboxRange(_ connector: String) -> String { mailboxRangePrefix + connector }
 
     static let mailboxServerCopyPrefix = "settings.mailbox.serverCopy."
 
     static let mailboxImagesPrefix = "settings.mailbox.images."
 
-    static func mailboxImages(_ inlet: String) -> String { mailboxImagesPrefix + inlet }
+    static func mailboxImages(_ connector: String) -> String { mailboxImagesPrefix + connector }
 
-    static func mailboxServerCopy(_ inlet: String) -> String { mailboxServerCopyPrefix + inlet }
+    static func mailboxServerCopy(_ connector: String) -> String { mailboxServerCopyPrefix + connector }
 
     static let mailboxSignaturePrefix = "settings.mailbox.signature."
 
-    static func mailboxSignature(_ inlet: String) -> String { mailboxSignaturePrefix + inlet }
+    static func mailboxSignature(_ connector: String) -> String { mailboxSignaturePrefix + connector }
 
     static let mailboxSignatureComposePrefix = "settings.mailbox.signatureNew."
 
-    static func mailboxSignatureCompose(_ inlet: String) -> String { mailboxSignatureComposePrefix + inlet }
+    static func mailboxSignatureCompose(_ connector: String) -> String { mailboxSignatureComposePrefix + connector }
 
     static let mailboxSignatureAbovePrefix = "settings.mailbox.signatureAbove."
 
-    static func mailboxSignatureAbove(_ inlet: String) -> String { mailboxSignatureAbovePrefix + inlet }
+    static func mailboxSignatureAbove(_ connector: String) -> String { mailboxSignatureAbovePrefix + connector }
 
     static func contactSource(_ id: String) -> String { "settings.contacts.source." + id }
 
@@ -170,13 +170,13 @@ public enum ImprintEntry: String, CaseIterable, Sendable {
 
 public struct Mailbox: Item, Equatable {
     public var id: String
-    public var inlet: Inlet.ID
+    public var connector: Connector.ID
     public var name: String
     public var role: String
 
-    public init(id: String, inlet: Inlet.ID, name: String, role: String) {
+    public init(id: String, connector: Connector.ID, name: String, role: String) {
         self.id = id
-        self.inlet = inlet
+        self.connector = connector
         self.name = name
         self.role = role
     }
