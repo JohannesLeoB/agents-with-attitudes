@@ -1,5 +1,21 @@
 [
  {
+  "build": 1057,
+  "date": "2026-11-20",
+  "items": [
+   {
+    "title": "Aufgeräumte Namen",
+    "text": "Unter der Haube heißt jetzt jedes Ding im Code einmal und englisch, nach seiner Aufgabe. Deine Wörter stehen im Glossar mit dem Namen im Code. Sichtbar ändert sich nichts, gespeicherte Daten, Gespräche und das Küchen-Pack laufen weiter.",
+    "where": "Hintergrund"
+   },
+   {
+    "title": "Schätzen mit Korpusanzahl",
+    "text": "Der Assistent gab dem Schätzer die Zahl der Korpusse unter einem falschen Namen weiter. Das ist behoben.",
+    "where": "Assistent › Schätzen"
+   }
+  ]
+ },
+ {
   "build": 1056,
   "date": "2026-11-19",
   "items": [
