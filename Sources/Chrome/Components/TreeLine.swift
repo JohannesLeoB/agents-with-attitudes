@@ -34,7 +34,7 @@ public struct TreeLine<Trailing: View>: View {
                 if let open {
                     Glyph(.chevron, size: Tokens.Size.iconSmall, stroke: Tokens.Size.iconSmallStroke)
                         .rotationEffect(.radians(open ? 0 : -.pi / 2))
-                        .animation(appearance.ease(Tokens.Duration.chevron), value: open)
+                        .animation(appearance.ease(Tokens.Duration.expand), value: open)
                 }
             }
             .frame(width: CGFloat(Tokens.Size.iconSmall))

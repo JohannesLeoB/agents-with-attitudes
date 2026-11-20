@@ -35,7 +35,7 @@ struct ProjectCreateCard: View {
         VStack(spacing: 0) {
             ScrollView {
                 fields(proposal)
-                    .padding(.bottom, CGFloat(Tokens.Spacing.step16))
+                    .padding(.bottom, Raster.listInset)
             }
             .scrollIndicators(.never)
             GeometryReader { proxy in

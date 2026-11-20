@@ -57,7 +57,7 @@ public struct DialogSheet<Content: View>: View {
             }
         }
         .padding(CGFloat(Tokens.Spacing.step20))
-        .frame(width: CGFloat(Tokens.Size.sheetWidth), height: tall ? CGFloat(Tokens.Size.sheetHeight) : nil)
+        .frame(width: CGFloat(Tokens.Size.dialogWidthSmall), height: tall ? CGFloat(Tokens.Size.dialogHeightSmall) : nil)
         .background(appearance.color(\.lane))
     }
 }

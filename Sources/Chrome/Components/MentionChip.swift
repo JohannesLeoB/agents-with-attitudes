@@ -38,7 +38,7 @@ public struct MentionChip: View {
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
         .padding(.trailing, CGFloat(onRemove == nil ? Tokens.Spacing.step8 : Tokens.Spacing.step4))
-        .frame(height: CGFloat(Tokens.Size.mentionChipHeight))
+        .frame(height: CGFloat(Tokens.Size.chipHeight))
         .background(Capsule().fill(appearance.color(inverted ? \.inverseField : \.well)))
         .help(Text(verbatim: detail.map { $0.isEmpty ? name : appearance.format("shell.join.pair", name, $0) } ?? name))
     }

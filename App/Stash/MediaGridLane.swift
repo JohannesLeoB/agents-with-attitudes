@@ -135,7 +135,7 @@ struct MediaGridLane: View {
         let shown = media.listing.shown
         let grouped = media.query.folder.map { folder in shown.contains { $0.folder != folder } } ?? true
         return RowsOrTiles(items: shown, layout: media.tiles ? .tiles : .rows,
-                           window: RowsWindow(shown: window, rowEstimate: Tokens.Size.mediaRowEstimate, tileEstimate: Tokens.Size.mediaTileEstimate) {
+                           window: RowsWindow(shown: window, rowEstimate: Tokens.Size.rowEstimate, tileEstimate: Tokens.Size.mediaTileEstimate) {
                                window += Tokens.Count.listWindowStep
                            }) { file in
             MediaRow(media: media, file: file, showsFolder: grouped, choose: { choose(file) }, open: { open(file) })

@@ -77,6 +77,7 @@
   "heroMark": "BW",
   "segments": ["Tür", "Spüle", "Gerät", "Schubladen", "Eingeteilt"],
   "segmentWidth": 72,
+  "segmentHeight": 260,
   "drawers": 3,
   "plan": {
     "widths": [60, 45, 90, 60],

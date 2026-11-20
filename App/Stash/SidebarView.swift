@@ -64,7 +64,7 @@ struct SidebarView: View {
         springLoad = Task {
             try? await Task.sleep(for: .seconds(Tokens.Duration.springLoad))
             guard !Task.isCancelled, app.stage.choice == choice else { return }
-            withAnimation(appearance.ease(Tokens.Duration.hover)) { openGroup = section }
+            withAnimation(appearance.ease(Tokens.Duration.expand)) { openGroup = section }
         }
     }
 
@@ -155,7 +155,7 @@ struct SidebarView: View {
     private func group<Content: View>(_ section: SidebarSection, add: (String, () -> Void)? = nil, @ViewBuilder content: () -> Content) -> some View {
         let open = openGroup == section
         let title = appearance.string(section.key)
-        let toggle = { withAnimation(appearance.ease(Tokens.Duration.chevron)) { openGroup = open ? nil : section } }
+        let toggle = { withAnimation(appearance.ease(Tokens.Duration.expand)) { openGroup = open ? nil : section } }
         return VStack(alignment: .leading, spacing: 0) {
             SectionHead(text: Text(verbatim: title)) {
                 if let add {
@@ -165,7 +165,7 @@ struct SidebarView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture(perform: toggle)
-            .itemDropTarget(accepts: false, springLoaded: { withAnimation(appearance.ease(Tokens.Duration.chevron)) { openGroup = section } }) { _ in false }
+            .itemDropTarget(accepts: false, springLoaded: { withAnimation(appearance.ease(Tokens.Duration.expand)) { openGroup = section } }) { _ in false }
             .dragSpot(.group(section.rawValue))
             if open { content() }
         }

@@ -28,7 +28,6 @@ public enum Tokens {
         public static let blobEyeGap = 4.0
         public static let chipHeight = 24.0
         public static let chipMinWidth = 72.0
-        public static let mentionChipHeight = 20.0
         public static let mentionChipLabelMax = 160.0
         public static let cardMetaMinWidth = 80.0
         public static let overviewTileHeightSmall = 144.0
@@ -52,7 +51,6 @@ public enum Tokens {
         public static let handleLength = 64.0
         public static let handleLengthActive = 96.0
         public static let handleThicknessActive = 2.0
-        public static let fieldLabelWidth = 48.0
         public static let recipientListMaxHeight = 308.0
         public static let recipientInputMinWidth = 64.0
         public static let composeSheetMinHeight = 192.0
@@ -62,7 +60,8 @@ public enum Tokens {
         public static let toggleKnobOffsetOff = 2.0
         public static let selectionRingWidth = 2.0
         public static let dropLineWidth = 2.0
-        public static let overviewHoverLift = 3.0
+        public static let overviewPopLift = 3.0
+        public static let overviewHoverLift = 2.0
         public static let menuReelPerspective = 600.0
         public static let orbGlowBlur = 2.4
         public static let blobLidOffset = 1.4
@@ -88,25 +87,22 @@ public enum Tokens {
         public static let breakpointAttachments = 560.0
         public static let breakpointNarrowCard = 480.0
         public static let breakpointSendLabel = 300.0
-        public static let mailRowEstimate = 76.0
-        public static let mediaRowEstimate = 56.0
+        public static let rowEstimate = 76.0
         public static let mediaTileEstimate = 228.0
         public static let mediaTileThumbnail = 320.0
         public static let mediaPreviewHeight = 360.0
         public static let pictureRow = 48.0
         public static let pictureGridMinimum = 120.0
-        public static let sheetWidth = 460.0
-        public static let wideSheetMinWidth = 560.0
-        public static let sheetHeight = 520.0
-        public static let sheetWideWidth = 720.0
-        public static let sheetWideHeight = 560.0
-        public static let sheetSetupWidth = 820.0
-        public static let sheetSetupHeight = 640.0
+        public static let dialogWidthSmall = 460.0
+        public static let dialogWidthMedium = 600.0
+        public static let dialogWidthLarge = 820.0
+        public static let dialogHeightSmall = 520.0
+        public static let dialogHeightMedium = 560.0
+        public static let dialogHeightLarge = 640.0
         public static let listMinHeight = 200.0
         public static let previewMaxHeight = 300.0
         public static let columnNumber = 70.0
         public static let columnWide = 180.0
-        public static let itemRowEstimate = 60.0
         public static let railReserveTop = 24.0
         public static let railReserveBottom = 96.0
         public static let overviewActionsOffset = 6.0
@@ -116,9 +112,9 @@ public enum Tokens {
         public static let markSeparatorRing = 2.0
         public static let spinnerStroke = 1.5
         public static let tileHoverLift = 1.0
-        public static let recipientLabelColumn = 40.0
+        public static let shortLabelWidth = 40.0
         public static let recipientMarkColumn = 24.0
-        public static let composeFieldHeight = 44.0
+        public static let formRowHeight = 44.0
         public static let personRowHeight = 44.0
         public static let removeButtonSide = 24.0
         public static let attachmentRowHeight = 40.0
@@ -127,10 +123,8 @@ public enum Tokens {
         public static let menuMinWidth = 168.0
         public static let menuMaxWidth = 280.0
         public static let cardStateTextMaxWidth = 320.0
-        public static let glassSheetWidth = 440.0
         public static let conversationColumn = 680.0
         public static let glassSheetMaxHeight = 560.0
-        public static let glassSearchWidth = 600.0
         public static let glassSearchTop = 96.0
         public static let confirmPillWidth = 96.0
         public static let confirmPillOffset = 3.0
@@ -155,7 +149,6 @@ public enum Tokens {
         public static let edgeScrollBand = 56.0
         public static let edgeScrollSpeed = 1400.0
         public static let dotGridStep = 16.0
-        public static let segmentHeight = 260.0
         public static let segmentHandleWidth = 2.0
         public static let segmentHandleHeight = 36.0
         public static let segmentHandleTop = 14.0
@@ -173,7 +166,6 @@ public enum Tokens {
         public static let elevationMaxHeight = 420.0
         public static let inlineFieldMinWidth = 72.0
         public static let formColumnMaxWidth = 460.0
-        public static let inspectorLabelWidth = 96.0
         public static let numberFieldWidth = 96.0
         public static let resizeHandleWidth = 8.0
         public static let snapDistance = 8.0
@@ -202,7 +194,6 @@ public enum Tokens {
         public static let fileTagHeight = 16.0
         public static let stepRow = 28.0
         public static let stepDetail = 20.0
-        public static let suggestionHeight = 28.0
         public static let citeMark = 16.0
         public static let sliderKnob = 18.0
         public static let sliderHeight = 26.0
@@ -254,7 +245,6 @@ public enum Tokens {
         public static let step28 = 28.0
         public static let step32 = 32.0
         public static let step40 = 40.0
-        public static let step44 = 44.0
         public static let blobInset = 6.0
     }
     public enum Radius {
@@ -275,9 +265,8 @@ public enum Tokens {
         public static let hover = 0.16
         public static let short = 0.15
         public static let toggle = 0.2
-        public static let chevron = 0.24
+        public static let expand = 0.24
         public static let lane = 0.26
-        public static let recipientList = 0.28
         public static let blobEyes = 0.32
         public static let stackBackground = 0.32
         public static let rowSequence = 0.36
@@ -297,6 +286,8 @@ public enum Tokens {
         public static let overviewDelay = 0.3
         public static let overviewEnter = 0.64
         public static let tileHover = 0.32
+        public static let overviewEnterFade = 0.32
+        public static let overviewEnterSlide = 0.36
         public static let labelDelay = 0.08
         public static let acceptancePoll = 0.05
         public static let reelStagger = 0.04
@@ -403,18 +394,16 @@ public enum Tokens {
         public static let overviewLinesSmall = 3
         public static let overviewLinesMedium = 4
         public static let overviewLinesLarge = 8
-        public static let contactSuggestions = 5
-        public static let senderSuggestions = 8
+        public static let suggestionsWhileTyping = 5
+        public static let suggestionsListed = 8
         public static let attachmentsNarrow = 2
         public static let attachmentsWide = 3
         public static let stackHeads = 3
         public static let deckScrollAfter = 5
         public static let menuStaggerMax = 14
         public static let findPerKind = 6
-        public static let mentionChipsInRow = 3
-        public static let mentionSuggestions = 8
+        public static let namedInline = 2
         public static let blobShakes = 3
-        public static let activityTopics = 3
         public static let feedbackExcerpt = 160
         public static let projectFilesMax = 8
         public static let acceptanceShades = 6

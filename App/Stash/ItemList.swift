@@ -12,7 +12,7 @@ struct ItemList: View {
     var body: some View {
         let order = items.map(\.position)
         RowsOrTiles(items: items, layout: .rows,
-                    window: RowsWindow(shown: window, rowEstimate: Tokens.Size.itemRowEstimate, tileEstimate: Tokens.Size.mediaTileEstimate) {
+                    window: RowsWindow(shown: window, rowEstimate: Tokens.Size.rowEstimate, tileEstimate: Tokens.Size.mediaTileEstimate) {
                         window += Tokens.Count.listWindowStep
                     }) { item in
             ItemRow(item: item, order: order)

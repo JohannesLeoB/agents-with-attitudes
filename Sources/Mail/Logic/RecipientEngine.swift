@@ -1,4 +1,5 @@
 import Core
+import Design
 import Foundation
 
 enum RecipientEngine {
@@ -26,11 +27,7 @@ enum RecipientEngine {
 
     static func summary(_ people: [Participant]) -> String {
         guard let first = people.first else { return "" }
-        if people.count > NameLimit.recipientsInline { return first.first }
+        if people.count > Tokens.Count.namedInline { return first.first }
         return people.map(\.label).joined(separator: ", ")
     }
-}
-
-public enum NameLimit {
-    public static let recipientsInline = 2
 }

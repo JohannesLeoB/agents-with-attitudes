@@ -1,4 +1,5 @@
 import Core
+import Design
 import Foundation
 import Hub
 
@@ -69,7 +70,7 @@ public struct Recipients: Equatable, Sendable {
 
     public var unnamed: Bool { all.count == 1 && all[0].name.isEmpty }
 
-    public var more: Int? { all.count > NameLimit.recipientsInline ? all.count - 1 : nil }
+    public var more: Int? { all.count > Tokens.Count.namedInline ? all.count - 1 : nil }
 
     public func group(at index: Int) -> RecipientGroup {
         if index == 0 { return .to }

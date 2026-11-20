@@ -176,7 +176,7 @@ struct MessageLane: View {
         let listed = inbox.rowWindow(limit: window + 1)
         let items = listed.items
         let picking = inbox.picking
-        let spacer = ListWindowEngine.spacer(count: listed.total, window: window, estimate: Tokens.Size.mailRowEstimate)
+        let spacer = ListWindowEngine.spacer(count: listed.total, window: window, estimate: Tokens.Size.rowEstimate)
         return ScrollView {
             LazyVStack(spacing: 0) {
                 if !inbox.typed.isEmpty, listed.total > 0 {

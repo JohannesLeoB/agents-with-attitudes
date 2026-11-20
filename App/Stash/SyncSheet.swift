@@ -39,7 +39,7 @@ public struct SyncSheet: View {
         .foregroundStyle(appearance.color(\.ink))
         .padding(CGFloat(Tokens.Spacing.step20))
         .background(appearance.color(\.lane))
-        .frame(minWidth: CGFloat(Tokens.Size.sheetWideWidth), minHeight: CGFloat(Tokens.Size.sheetWideHeight))
+        .frame(minWidth: CGFloat(Tokens.Size.dialogWidthLarge), minHeight: CGFloat(Tokens.Size.dialogHeightLarge))
         .onAppear { start() }
         .onDisappear { shelf.dismiss(id) }
     }

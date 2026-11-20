@@ -148,7 +148,7 @@ struct ConfiguratorCanvas: View {
             Text(verbatim: appearance.string(key))
                 .designText(\.inkTertiary, Tokens.TextStyle.caption)
                 .lineLimit(1)
-                .frame(width: CGFloat(Tokens.Size.inspectorLabelWidth), alignment: .leading)
+                .frame(width: CGFloat(Tokens.Size.fieldLabelMinWidth), alignment: .leading)
             field()
         }
     }

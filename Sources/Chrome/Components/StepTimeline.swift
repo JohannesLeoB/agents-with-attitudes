@@ -80,7 +80,7 @@ public struct StepTimeline: View {
             }
         }
         .typeStyle(Tokens.TextStyle.caption)
-        .animation(appearance.ease(Tokens.Duration.chevron), value: open)
+        .animation(appearance.ease(Tokens.Duration.expand), value: open)
         .animation(appearance.ease(Tokens.Duration.toggle), value: steps)
     }
 

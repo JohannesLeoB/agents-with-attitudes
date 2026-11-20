@@ -79,7 +79,7 @@ struct DraftEditor: View {
                     }
                 })
             }
-            FieldRow(label: appearance.text("mail.compose.from"), labelWidth: Tokens.Size.recipientLabelColumn) {
+            FieldRow(label: appearance.text("mail.compose.from"), labelWidth: Tokens.Size.shortLabelWidth) {
                 FromButton(session: session, card: card)
                 Spacer(minLength: 0)
             }
@@ -96,7 +96,7 @@ struct DraftEditor: View {
 
     private var subjectRow: some View {
         let binding = Binding(get: { card.draft.subject }, set: { value in inbox.edit(card.id) { $0.subject = value } })
-        return FieldRow(label: appearance.text("mail.compose.subject"), labelWidth: Tokens.Size.recipientLabelColumn) {
+        return FieldRow(label: appearance.text("mail.compose.subject"), labelWidth: Tokens.Size.shortLabelWidth) {
             TextField(text: binding, prompt: appearance.text("mail.compose.subject")) { appearance.text("mail.compose.subject") }
                 .textFieldStyle(.plain)
                 .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
@@ -257,7 +257,7 @@ struct FormatRow: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .frame(height: CGFloat(Tokens.Size.composeFieldHeight))
+            .frame(height: CGFloat(Tokens.Size.formRowHeight))
             .overlay(alignment: .top) { Hairline() }
         }
     }

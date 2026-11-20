@@ -52,7 +52,7 @@ public struct GlassSearch<Content: View>: View {
                 content
             }
             .padding(CGFloat(Tokens.Spacing.step16))
-            .frame(width: CGFloat(Tokens.Size.glassSearchWidth))
+            .frame(width: CGFloat(Tokens.Size.dialogWidthMedium))
             .frame(maxHeight: CGFloat(Tokens.Size.glassSheetMaxHeight))
             .glassEffect(.regular, in: shape)
             .shadowLayers(shape)

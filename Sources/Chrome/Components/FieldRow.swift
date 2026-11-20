@@ -71,7 +71,7 @@ public struct FieldRow<Trailing: View>: View {
             }
         }
         .padding(.horizontal, Raster.markEdge)
-        .frame(minHeight: Raster.head)
+        .frame(minHeight: CGFloat(Tokens.Size.formRowHeight))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .overlay(alignment: .bottom) {
             if line {

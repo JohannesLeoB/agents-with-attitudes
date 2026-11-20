@@ -19,7 +19,7 @@ public struct SuggestionChip: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack(spacing: CGFloat(Tokens.Spacing.step6)) {
+            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
                 Glyph.small(glyph)
                     .foregroundStyle(appearance.color(ink.tertiary))
                 Text(verbatim: label)
@@ -29,8 +29,8 @@ public struct SuggestionChip: View {
             .typeStyle(Tokens.TextStyle.caption)
             .foregroundStyle(appearance.color(hovering ? ink.primary : ink.secondary))
             .padding(.leading, CGFloat(Tokens.Spacing.step8))
-            .padding(.trailing, CGFloat(Tokens.Spacing.step12))
-            .frame(height: CGFloat(Tokens.Size.suggestionHeight))
+            .padding(.trailing, CGFloat(Tokens.Spacing.step8))
+            .frame(height: CGFloat(Tokens.Size.chipHeight))
             .ring(Capsule(), appearance.color(hovering ? ink.tertiary : ink.line))
             .contentShape(Capsule())
         }

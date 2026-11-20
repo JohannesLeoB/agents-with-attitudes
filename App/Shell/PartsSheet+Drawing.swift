@@ -42,17 +42,17 @@ extension PartsSheet {
     private var segmentTile: Part {
         let named = Array(zip(sample.segments, faces))
         let plain = named.map { label, face in
-            variant(PartsSheet.faceName(face), ["face": PartsSheet.faceName(face)], width: sample.segmentWidth, height: Tokens.Size.segmentHeight) {
+            variant(PartsSheet.faceName(face), ["face": PartsSheet.faceName(face)], width: sample.segmentWidth, height: sample.segmentHeight) {
                 SegmentTile(face: face, label: text(label), help: text(label), selected: false, action: {})
             }
         }
         let leaves = [("door", Split.door), ("pair", Split.pair), ("drawerdoor", Split.drawerDoor)].map { name, split in
-            variant("leaves." + name, ["face": "leaves", "split": split.name], width: sample.segmentWidth, height: Tokens.Size.segmentHeight) {
+            variant("leaves." + name, ["face": "leaves", "split": split.name], width: sample.segmentWidth, height: sample.segmentHeight) {
                 SegmentTile(face: PartsSheet.leaves("base", split: split), label: text(name), help: text(name), selected: false, action: {})
             }
         }
         return Part(name: "SegmentTile", group: "drawing", variants: plain + leaves + [
-            variant("selected", ["face": "drawers", "selected": "true"], width: sample.segmentWidth, height: Tokens.Size.segmentHeight) {
+            variant("selected", ["face": "drawers", "selected": "true"], width: sample.segmentWidth, height: sample.segmentHeight) {
                 SegmentTile(face: faces[faces.count - 2], label: text(sample.segments[faces.count - 2]), help: text(sample.stage), selected: true, action: {})
             }
         ])

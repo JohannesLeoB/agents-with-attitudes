@@ -208,8 +208,8 @@ extension PartsSheet {
             variant("field", ["trailing": "ValueField"], width: lane) {
                 FieldRow(label: text(sample.fieldLabel)) { ValueField(text: .constant(sample.fieldValue), labelKey: "mail.search.label") }
             },
-            variant("labelWidth", ["labelWidth": PartsSheet.points(Tokens.Size.fieldLabelWidth)], width: lane) {
-                FieldRow(label: text(sample.fieldLabel), labelWidth: Tokens.Size.fieldLabelWidth) {
+            variant("labelWidth", ["labelWidth": PartsSheet.points(Tokens.Size.shortLabelWidth)], width: lane) {
+                FieldRow(label: text(sample.fieldLabel), labelWidth: Tokens.Size.shortLabelWidth) {
                     ValueField(text: .constant(sample.fieldValue), labelKey: "mail.search.label")
                 }
             },
