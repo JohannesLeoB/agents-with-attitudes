@@ -199,7 +199,7 @@ struct ProjectCommandHead: View {
             main.append(CommandSlot(id: "edit", action: .edit, priority: 1, off: !project.factsLoaded, accent: projects.editing))
             main.append(CommandSlot(id: "archive", action: facts.archived ? .unarchive : .archive, priority: 1))
             if facts.lead && !facts.archived {
-                main.append(CommandSlot(id: "promote", action: .promote, kind: .pill, cost: Tokens.Size.commandLabelWidth))
+                main.append(CommandSlot(id: "promote", action: .promote, kind: .pill, cost: Tokens.Size.commandLabelWidth, off: projects.promoting))
             }
             if !facts.lead && !facts.archived && form.form.starts.contains(.supplement) {
                 main.append(CommandSlot(id: "supplement", action: .supplement, priority: 2))
@@ -213,7 +213,7 @@ struct ProjectCommandHead: View {
                                          width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
         return CommandHead(plan: plan, moreHelp: appearance.string("chrome.lane.more"), glyph: glyph, help: help, perform: perform,
                            more: more) {
-            TextButton(label: appearance.text("projects.action.promote"), kind: .neutral) { perform(.promote) } glyph: {
+            TextButton(label: appearance.text("projects.action.promote"), kind: .neutral, disabled: projects.promoting) { perform(.promote) } glyph: {
                 Glyph(.personAdd)
             }
         }

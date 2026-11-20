@@ -22234,6 +22234,38 @@
         }
       }
     },
+    "mail.failure.contactsUnreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adressbuch unlesbar, nichts geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address book unreadable, nothing changed"
+          }
+        }
+      }
+    },
+    "mail.failure.contactsUnsaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adressbuch nicht gesichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address book not saved"
+          }
+        }
+      }
+    },
     "mail.failure.delete" : {
       "localizations" : {
         "de" : {
@@ -22374,6 +22406,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sent · Mailbox full, copy not filed"
+          }
+        }
+      }
+    },
+    "mail.failure.template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckvorlage unlesbar, schlichtes Layout verwendet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print template unreadable, plain layout used"
           }
         }
       }
@@ -44494,6 +44542,38 @@
         }
       }
     },
+    "stash.media.attach.unopened" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhang lässt sich nicht öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachment can’t be opened"
+          }
+        }
+      }
+    },
+    "stash.media.attach.unremoved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei des Anhangs nicht gelöscht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachment file not deleted"
+          }
+        }
+      }
+    },
     "stash.media.attachments" : {
       "localizations" : {
         "de" : {
@@ -46498,6 +46578,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1}"
+          }
+        }
+      }
+    },
+    "stash.profile.unsaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaltenzuordnung nicht gespeichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Column mapping not saved"
           }
         }
       }
@@ -49354,6 +49450,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The source’s reply couldn’t be read: {1}"
+          }
+        }
+      }
+    },
+    "stash.source.failure.unsaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgeglichen, aber die Spaltenzuordnung wurde nicht gespeichert: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced, but the column mapping was not saved: {1}"
           }
         }
       }

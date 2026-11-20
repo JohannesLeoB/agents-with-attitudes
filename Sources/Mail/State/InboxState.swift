@@ -203,6 +203,11 @@ public final class InboxState {
             parked[current] = ParkedMailbox(stack: stack, front: front, message: selectedMessage)
         }
         let restored = id.flatMap { parked.removeValue(forKey: $0) } ?? ParkedMailbox()
+        if id != selectedConnector {
+            clearToast()
+            filter = .all
+            tileHot = nil
+        }
         searchTask?.cancel()
         generation += 1
         typeGeneration += 1

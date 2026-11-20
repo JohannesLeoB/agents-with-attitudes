@@ -57,4 +57,5 @@ public struct SourceResult: Equatable, Sendable {
     public var extras: [String] = []
     public var skipped = 0
     public var positions: [Int] = []
+    public var unstored: [String] = []
 }

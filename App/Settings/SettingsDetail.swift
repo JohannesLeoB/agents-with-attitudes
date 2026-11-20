@@ -297,14 +297,15 @@ struct ContactCard: View {
                 }
                 BlockHead(key: "settings.contacts.saved")
             }
+            if contacts.unreadable { BlockNote(text: appearance.text("mail.failure.contactsUnreadable")) }
             ForEach(contacts.items) { contact in
                 if contacts.editing == contact.id {
                     FieldRow(label: appearance.text("settings.contacts.name")) {
-                        ValueField(text: Binding(get: { contact.name }, set: { contacts.edit(contact.id, name: $0) }),
+                        ValueField(text: Binding(get: { contact.name }, set: { contacts.edit(contact.id, name: $0).map(notify) }),
                                    labelKey: "settings.contacts.name")
                     }
                     FieldRow(label: appearance.text("settings.contacts.address")) {
-                        ValueField(text: Binding(get: { contact.address }, set: { contacts.edit(contact.id, address: $0) }),
+                        ValueField(text: Binding(get: { contact.address }, set: { contacts.edit(contact.id, address: $0).map(notify) }),
                                    labelKey: "settings.contacts.address", fit: .middle)
                     }
                     FieldRow(label: Text(verbatim: "")) {
@@ -346,7 +347,7 @@ struct ContactCard: View {
     }
 
     private func notify(_ kind: ToastKind) {
-        context.state.notify(kind.key, name: kind.name)
+        context.state.notify(kind.key, name: kind.name, failed: kind.failed)
     }
 }
 

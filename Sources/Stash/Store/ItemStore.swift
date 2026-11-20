@@ -64,13 +64,14 @@ public enum ItemStore {
         purge(BasketLine.self, #Predicate<BasketLine> { $0.position == position })
         purge(StockEntry.self, #Predicate<StockEntry> { $0.itemPosition == position })
         let attachments = (try? context.fetch(FetchDescriptor<Attachment>(predicate: #Predicate<Attachment> { $0.itemPosition == position }))) ?? []
-        for attachment in attachments {
-            app.attachments.remove(attachment.filename)
-            context.delete(attachment)
-        }
+        let files = attachments.map(\.filename)
+        for attachment in attachments { context.delete(attachment) }
         app.close(position)
         context.delete(item)
-        context.saveLogged()
+        guard context.saveLogged() else { return }
+        for file in files {
+            do { try app.attachments.remove(file) } catch { app.fail(error, title: Phrase("stash.media.attach.unremoved")) }
+        }
     }
 
     public static func setStatus(_ item: Item, to status: ItemStatus, context: ModelContext, app: StashState) {

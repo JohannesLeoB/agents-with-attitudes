@@ -50,6 +50,7 @@ public enum SourceSyncStore {
         let stamp = OriginStamp(src: link.source, at: at)
         let columns = Dictionary(plan.mapping.columns.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
         var adopted: [SyncPlan.FieldChange] = []
+        var unstored: [String] = []
         for (position, changes) in grouped.sorted(by: { $0.key < $1.key }) {
             guard let item = byPosition[position], let key = changes.first?.key, let row = plan.incoming[key] else { continue }
             let probe = OriginEngine.probe(row, mapping: plan.mapping, position: position)
@@ -71,7 +72,7 @@ public enum SourceSyncStore {
                 context.insert(StockEntry(itemPosition: position, who: who, reason: .correction, text: StashText.string("stash.history.syncChanged"),
                                           delta: item.quantity - before, after: item.quantity))
             }
-            SourceImportStore.attach(row: row, to: position, documents: documents, folder: attachments, context: context)
+            unstored += SourceImportStore.attach(row: row, to: position, documents: documents, folder: attachments, context: context)
             var origin = OriginEngine.stamp(stamp, key: key, row: row, mapping: plan.mapping, previous: previous, kept: kept)
             origin.gone = previous?.gone
             let taken = OriginEngine.taken(in: item.originJSON)
@@ -99,12 +100,13 @@ public enum SourceSyncStore {
                 return nil
             }
             snapshot.created = result.positions
+            unstored += result.unstored
         }
         let conflicted = adopted.filter(\.conflict)
         snapshot.summary = SyncSummary(added: snapshot.created.count,
                                        changed: Set(adopted.map(\.position)).subtracting(conflicted.map(\.position)).count,
                                        conflicts: conflicted.count, gone: gone.count, columns: plan.summary.columns,
-                                       back: choices.revive ? back.count : 0, unloaded: plan.unloaded)
+                                       back: choices.revive ? back.count : 0, unloaded: plan.unloaded + unstored)
         let wrote = Set(touched.map(\.position)).union(snapshot.created)
         snapshot.after = ((try? context.fetch(FetchDescriptor<Item>())) ?? []).filter { wrote.contains($0.position) }
             .sorted { $0.position < $1.position }.map(state)

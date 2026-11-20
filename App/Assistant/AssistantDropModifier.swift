@@ -14,11 +14,13 @@ struct AssistantDropModifier: ViewModifier {
     func body(content: Content) -> some View {
         let chat = session.chat
         content
-            .onDrop(of: AssistantDrop.types, isTargeted: $over) { providers in
+            .onDrop(of: files ? AssistantDrop.types : [UTType.json], isTargeted: $over) { providers in
                 guard !session.assistantOff else { return false }
+                var used = false
                 for provider in providers {
                     if provider.hasItemConformingToTypeIdentifier(UTType.json.identifier),
                        !provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+                        used = true
                         _ = provider.loadDataRepresentation(for: .json) { data, _ in
                             guard let data else { return }
                             Task { @MainActor in
@@ -26,10 +28,11 @@ struct AssistantDropModifier: ViewModifier {
                             }
                         }
                     } else if files {
+                        used = true
                         AssistantDrop.load(provider, into: chat)
                     }
                 }
-                return true
+                return used
             }
             .dropMark(over && !session.assistantOff ? .onto : nil, axis: .none)
     }

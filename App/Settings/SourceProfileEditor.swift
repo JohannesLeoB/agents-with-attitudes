@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Design
 import Stash
 import SwiftUI
@@ -10,6 +11,7 @@ struct SourceProfileEditor: View {
     let close: () -> Void
     private let original: SourceMapping?
     @State private var mapping: SourceMapping?
+    @State private var failure: String?
 
     init(shelf: DatasetShelf, id: String, close: @escaping () -> Void) {
         self.shelf = shelf
@@ -44,12 +46,17 @@ struct SourceProfileEditor: View {
             }
             .frame(maxHeight: .infinity)
             BlockNote(text: appearance.text("settings.profile.note"))
+            if let failure { BlockNote(text: Text(verbatim: failure)) }
             HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                 Spacer(minLength: 0)
                 TextButton(label: appearance.text("common.cancel"), kind: .plain, action: close)
                 TextButton(label: appearance.text("settings.profile.save"), kind: .accent, disabled: mapping == original) {
-                    if let mapping { shelf.saveProfile(mapping, for: id) }
-                    close()
+                    do {
+                        if let mapping { try shelf.saveProfile(mapping, for: id) }
+                        close()
+                    } catch {
+                        failure = Format.join([appearance.string("stash.profile.unsaved"), appearance.say(Phrase(error))])
+                    }
                 }
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step16))

@@ -41,7 +41,7 @@ struct AddProjectAssemblySheet: View {
         app.trace("project.addassembly")
         do {
             try ProjectEngine.addAssembly(to: project, parent: parent, count: count, bom: bom, items: items, lines: allLines, context: context)
-            context.saveLogged()
+            if context.saveLogged() { self.selected = nil }
         } catch { app.fail(error) }
     }
 }

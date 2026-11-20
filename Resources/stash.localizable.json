@@ -417,6 +417,10 @@
    "de": "Abgleich mit {1} …",
    "en": "Sync with {1} …"
   },
+  "stash.profile.unsaved": {
+   "de": "Spaltenzuordnung nicht gespeichert",
+   "en": "Column mapping not saved"
+  },
   "stash.dataset.unsaved": {
    "de": "Liste der Datensätze nicht gespeichert",
    "en": "List of datasets not saved"
@@ -1371,6 +1375,14 @@
    "de": "PDF anhängen …",
    "en": "Attach PDF …"
   },
+  "stash.media.attach.unopened": {
+   "de": "Anhang lässt sich nicht öffnen",
+   "en": "Attachment can’t be opened"
+  },
+  "stash.media.attach.unremoved": {
+   "de": "Datei des Anhangs nicht gelöscht",
+   "en": "Attachment file not deleted"
+  },
   "stash.media.attach.failed": {
    "de": "Anhängen fehlgeschlagen",
    "en": "Attaching failed"
@@ -2322,6 +2334,10 @@
   "stash.source.failure.scopeMissing": {
    "de": "Basis nicht erreichbar oder dem Schlüssel fehlt das Recht, Basen und Tabellen aufzulisten. Basis und Rechte des Schlüssels prüfen.",
    "en": "Base not reachable, or the key lacks the right to list bases and tables. Check the base and the key’s rights."
+  },
+  "stash.source.failure.unsaved": {
+   "de": "Abgeglichen, aber die Spaltenzuordnung wurde nicht gespeichert: {1}",
+   "en": "Synced, but the column mapping was not saved: {1}"
   },
   "stash.source.failure.unapplied": {
    "de": "Abgleich fehlgeschlagen. Nichts wurde verändert.",

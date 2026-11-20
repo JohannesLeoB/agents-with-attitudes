@@ -326,8 +326,11 @@ extension AppSession {
         case .cancel: chat.cancel(proposal)
         case .open:
             switch proposal.action {
-            case .formFill(let fill): NSWorkspace.shared.open(assembly.attachments.url(for: fill.file))
-            case .shippingLabel(let label): if let url = URL(string: label.link) { NSWorkspace.shared.open(url) }
+            case .formFill(let fill):
+                let url = assembly.attachments.url(for: fill.file)
+                if !FileManager.default.fileExists(atPath: url.path) || !NSWorkspace.shared.open(url) { chat.unopened(url.lastPathComponent) }
+            case .shippingLabel(let label):
+                guard let url = URL(string: label.link), NSWorkspace.shared.open(url) else { return chat.unopened(label.link) }
             default: break
             }
         }

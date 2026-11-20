@@ -54,7 +54,10 @@ struct MediaTab: View {
                     AttachmentChip(name: attachment.title) { Glyph.small(.doc) }
                     Spacer(minLength: 0)
                     SymbolButton(help: appearance.string("shell.action.open"), glyph: .openLink) {
-                        app.attachments.open(attachment.filename)
+                        if !app.attachments.open(attachment.filename) {
+                            app.fail(CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: attachment.title]),
+                                     title: Phrase("stash.media.attach.unopened"))
+                        }
                     }
                     SymbolButton(help: appearance.string("stash.attachment.remove"), glyph: .minus, tone: \.signal) { remove(attachment) }
                 }
@@ -166,8 +169,9 @@ struct MediaTab: View {
     }
 
     private func remove(_ attachment: Attachment) {
-        app.attachments.remove(attachment.filename)
+        let filename = attachment.filename
         context.delete(attachment)
-        context.saveLogged()
+        guard context.saveLogged() else { return context.rollback() }
+        do { try app.attachments.remove(filename) } catch { app.fail(error, title: Phrase("stash.media.attach.unremoved")) }
     }
 }

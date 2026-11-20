@@ -29,7 +29,14 @@ final class AreaBoard {
         self.diyFailed = diyFailed
         var records: [AreaRecord] = []
         var unreadable: (any Error)?
-        do { records = try store.load() } catch {
+        do {
+            let loaded = try store.load()
+            records = loaded.records
+            if loaded.dropped > 0 {
+                unreadable = store.droppedFailure
+                Log.failure("AreasDropped", detail: String(loaded.dropped))
+            }
+        } catch {
             unreadable = error
             Log.failure("AreasUnreadable", detail: String(describing: error))
         }

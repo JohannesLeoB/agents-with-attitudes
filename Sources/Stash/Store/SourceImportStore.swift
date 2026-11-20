@@ -48,7 +48,7 @@ public enum SourceImportStore {
                 item.originJSON = OriginEngine.encode(OriginEngine.stamp(origin, key: item.sourceKey, row: row, mapping: mapping, previous: nil))
             }
             context.insert(item)
-            attach(row: row, to: item.position, documents: documents, folder: attachments, context: context)
+            result.unstored += attach(row: row, to: item.position, documents: documents, folder: attachments, context: context)
             result.positions.append(number)
             result.entries += 1
         }
@@ -88,15 +88,21 @@ public enum SourceImportStore {
         return try ImageStore(folder: folder).importImage(from: picture, named: freeImageName(picture.lastPathComponent, taken: &taken, in: folder))
     }
 
-    public static func attach(row: [String: String], to position: Int, documents: [String: URL], folder: URL, context: ModelContext) {
-        guard !documents.isEmpty else { return }
+    @discardableResult
+    public static func attach(row: [String: String], to position: Int, documents: [String: URL], folder: URL, context: ModelContext) -> [String] {
+        guard !documents.isEmpty else { return [] }
         let names = row.values.flatMap(fileNames).filter { documents[$0.lowercased()] != nil }
-        guard !names.isEmpty else { return }
+        guard !names.isEmpty else { return [] }
         let known = Set(((try? context.fetch(FetchDescriptor<Attachment>(predicate: #Predicate { $0.itemPosition == position }))) ?? []).map(\.title))
+        var unstored: [String] = []
         for name in names where !known.contains(title(of: name)) {
-            guard let source = documents[name.lowercased()], let stored = try? store(document: source, into: folder) else { continue }
+            guard let source = documents[name.lowercased()], let stored = try? store(document: source, into: folder) else {
+                unstored.append(name)
+                continue
+            }
             context.insert(Attachment(itemPosition: position, filename: stored, title: title(of: name)))
         }
+        return unstored
     }
 
     public nonisolated static func fileNames(_ value: String) -> [String] {
@@ -220,18 +226,21 @@ public enum SourceImportStore {
         }
     }
 
-    public static func loadProfile(_ dataset: Dataset, root: URL) -> SourceMapping? {
+    public static func loadProfile(_ dataset: Dataset, root: URL) throws -> SourceMapping? {
         let file = StashSpace.folders(for: dataset, in: root).profile
-        guard let data = try? Data(contentsOf: file) else { return nil }
-        return try? JSONDecoder().decode(SourceMapping.self, from: data)
+        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+        do {
+            return try JSONDecoder().decode(SourceMapping.self, from: Data(contentsOf: file))
+        } catch {
+            throw SourceFailure.unreadable(file.lastPathComponent)
+        }
     }
 
-    public static func saveProfile(_ mapping: SourceMapping, dataset: Dataset, root: URL) {
+    public static func saveProfile(_ mapping: SourceMapping, dataset: Dataset, root: URL) throws {
         let file = StashSpace.folders(for: dataset, in: root).profile
-        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        guard let data = try? encoder.encode(mapping) else { return }
-        try? data.write(to: file, options: .atomic)
+        try encoder.encode(mapping).write(to: file, options: .atomic)
     }
 }

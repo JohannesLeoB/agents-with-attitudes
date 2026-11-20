@@ -18,9 +18,14 @@ public struct AttachmentStore {
 
     public func url(of filename: String) -> URL { folder.appendingPathComponent(filename) }
 
-    public func remove(_ filename: String) {
-        try? FileManager.default.removeItem(at: url(of: filename))
+    public func remove(_ filename: String) throws {
+        let file = url(of: filename)
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
+        try FileManager.default.removeItem(at: file)
     }
 
-    public func open(_ filename: String) { NSWorkspace.shared.open(url(of: filename)) }
+    public func open(_ filename: String) -> Bool {
+        let file = url(of: filename)
+        return FileManager.default.fileExists(atPath: file.path) && NSWorkspace.shared.open(file)
+    }
 }

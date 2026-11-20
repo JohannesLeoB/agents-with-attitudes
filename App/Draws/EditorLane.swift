@@ -41,7 +41,7 @@ struct EditorLane: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onAppear { folders.reconnect() }
-        .task(id: folders.connected) { await draws.projects.reload() }
+        .task { if !draws.projects.loaded { await draws.projects.reload() } }
     }
 }
 

@@ -239,7 +239,9 @@ struct CanvasLane: View {
     }
 
     private func mailPlan() {
-        guard canMail(), let variant = draws.current else { return }
+        guard canMail() else { return draws.failPlan("draws.mail.none") }
+        guard let variant = draws.current else { return draws.failPlan(PlanExport.noProject) }
+        if draws.filedFile == nil, let gap = draws.planGap { return draws.failPlan(gap.key) }
         let filed = draws.filedFile
         let rendered = filed == nil ? PlanExport.render(draws) : nil
         guard filed != nil || rendered != nil else { return draws.failPlan(PlanExport.unrendered) }

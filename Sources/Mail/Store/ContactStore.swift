@@ -10,9 +10,9 @@ public struct ContactStore: ContactBookPort {
         self.defaults = defaults
     }
 
-    public func load() -> [Contact] {
+    public func load() throws -> [Contact] {
         guard let data = defaults?.data(forKey: Self.storageKey) else { return [] }
-        return (try? JSONDecoder().decode([Contact].self, from: data)) ?? []
+        return try JSONDecoder().decode([Contact].self, from: data)
     }
 
     public func save(_ contacts: [Contact]) throws {

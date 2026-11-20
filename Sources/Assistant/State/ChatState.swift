@@ -156,6 +156,10 @@ public final class ChatState {
 
     public func load() {
         threads.load()
+        if let currentID, !conversations.contains(where: { $0.id == currentID }) {
+            startNew()
+            resumed = false
+        }
         if let scope {
             do {
                 try messages.loadIfNeeded(scope)
@@ -196,7 +200,7 @@ public final class ChatState {
             let trashed = try threads.discard(id)
             deleted = (conversation, trashed)
             if running == .thread(id) { engine.cancel() }
-            if currentID == id { currentID = nil }
+            if currentID == id { startNew() }
             show(.deleted(conversation.title))
         } catch {
             Log.failure("ConversationUndeleted", detail: String(describing: error))
@@ -219,6 +223,10 @@ public final class ChatState {
 
     public func unsaved() {
         show(.unsaved)
+    }
+
+    public func unopened(_ name: String) {
+        show(.rejected(.unreadable(name)))
     }
 
     public func attach(_ urls: [URL]) async {

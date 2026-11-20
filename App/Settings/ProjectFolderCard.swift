@@ -111,7 +111,7 @@ struct DriveRootRow: View {
         .task(id: connector.id) {
             root = context.roots.current()
             do {
-                drives = try await port()?.drives() ?? []
+                drives = try await port().drives()
                 unlisted = nil
             } catch {
                 drives = []
@@ -160,12 +160,12 @@ struct DriveRootRow: View {
         }
     }
 
-    private func port() -> (any FilesPort)? {
-        try? context.access.port((any FilesPort).self, for: connector.id)
+    private func port() throws -> any FilesPort {
+        try context.access.port((any FilesPort).self, for: connector.id)
     }
 
     private func listing(_ folderID: String) async throws -> [FileEntry] {
-        let all = try await port()?.files(in: folderID) ?? []
+        let all = try await port().files(in: folderID)
         return all.filter(\.isFolder).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 

@@ -152,6 +152,8 @@ final class AccountFlow {
     }
 
     func claim(_ id: String?) {
+        guard id != actedOn else { return }
+        if !busy { close() }
         actedOn = id
     }
 
@@ -189,6 +191,7 @@ final class AccountFlow {
         failure = nil
         checked = nil
         cancelling = false
+        let owner = actedOn
         let work = Task { @MainActor () -> SetupFailure? in
             do throws(SetupFailure) {
                 let connector = try await self.setup.add(socket, input: input)
@@ -204,7 +207,7 @@ final class AccountFlow {
         if let outcome {
             failure = cancelling || outcome == .cancelled ? nil : outcome.hint
         } else {
-            if let actedOn { wanted[actedOn] = nil }
+            if let owner { wanted[owner] = nil }
             close()
         }
         busy = false

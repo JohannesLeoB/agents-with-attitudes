@@ -29,6 +29,7 @@ public final class DatasetShelf {
     @ObservationIgnored public var projectReferences: @MainActor () -> [ProjectReference] = { [] }
     @ObservationIgnored public let store: DatasetStore
     @ObservationIgnored private let signalStore: SignalStore
+    @ObservationIgnored private var signalsUnreadable = false
     @ObservationIgnored private let defaults: UserDefaults
     public private(set) var listFailure: StashError?
 
@@ -51,6 +52,7 @@ public final class DatasetShelf {
         var failure: StashError?
         do { signals = try signalStore.load() } catch {
             signals = [:]
+            signalsUnreadable = true
             Log.failure("SignalsUnreadable", detail: String(describing: error))
         }
         let loaded: [Dataset]
@@ -189,8 +191,12 @@ public final class DatasetShelf {
         let folders = folders(for: host.dataset)
         guard let result = SourceImportStore.write(inventory, table: table, mapping: mapping, into: host.context, images: folders.images,
                                                    attachments: folders.attachments, origin: origin ?? .file(inventory.name)) else { return nil }
-        SourceImportStore.saveProfile(mapping, dataset: host.dataset, root: space.root)
-        host.app.profile = mapping
+        do {
+            try SourceImportStore.saveProfile(mapping, dataset: host.dataset, root: space.root)
+            host.app.profile = mapping
+        } catch {
+            host.app.fail(error, title: Phrase("stash.profile.unsaved"))
+        }
         let pack = adopt(mapping.pack, in: host.dataset.id)
         equip(host)
         host.reportSource(result, pack: pack)
@@ -205,19 +211,18 @@ public final class DatasetShelf {
     }
 
     private func saveSignals() {
+        guard !signalsUnreadable else { return }
         do { try signalStore.save(signals) } catch { Log.failure("SignalsUnsaved", detail: String(describing: error)) }
     }
 
-    func keep(_ next: [Dataset]) -> Bool {
-        do {
-            if let listFailure { throw listFailure }
-            try store.save(next)
-            datasets = next
-            return true
-        } catch {
-            current.app.fail(error, title: Phrase("stash.dataset.unsaved"))
-            return false
-        }
+    func keep(_ next: [Dataset]) throws {
+        if let listFailure { throw listFailure }
+        try store.save(next)
+        datasets = next
+    }
+
+    func failList(_ error: any Error) {
+        current.app.fail(error, title: Phrase("stash.dataset.unsaved"))
     }
 
     private func register(_ host: StashHost) {
@@ -229,7 +234,7 @@ public final class DatasetShelf {
         host.app.signal = { [weak self] in self?.record($0, for: id) }
         host.app.shelf = self
         host.app.link = datasets.first { $0.id == id }?.link ?? host.dataset.link
-        host.app.profile = SourceImportStore.loadProfile(host.dataset, root: space.root)
+        host.app.profile = try? SourceImportStore.loadProfile(host.dataset, root: space.root)
         hosts[id] = host
         equip(host)
         follow(host)

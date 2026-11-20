@@ -41,6 +41,18 @@
    "de": "Benutzername",
    "en": "Username"
   },
+  "mail.failure.contactsUnreadable": {
+   "de": "Adressbuch unlesbar, nichts geändert",
+   "en": "Address book unreadable, nothing changed"
+  },
+  "mail.failure.contactsUnsaved": {
+   "de": "Adressbuch nicht gesichert",
+   "en": "Address book not saved"
+  },
+  "mail.failure.template": {
+   "de": "Druckvorlage unlesbar, schlichtes Layout verwendet",
+   "en": "Print template unreadable, plain layout used"
+  },
   "mail.failure.discardBusy": {
    "de": "Wird gerade gesendet, Verwerfen geht jetzt nicht",
    "en": "Being sent right now, can’t discard"

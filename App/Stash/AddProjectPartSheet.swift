@@ -31,7 +31,7 @@ struct AddProjectPartSheet: View {
         app.trace("project.addpart")
         do {
             try ProjectEngine.addItem(to: project, position: selected, qty: qty, lines: allLines, context: context)
-            context.saveLogged()
+            if context.saveLogged() { self.selected = nil }
         } catch { app.fail(error) }
     }
 }

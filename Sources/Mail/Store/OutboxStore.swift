@@ -60,7 +60,7 @@ public final class OutboxStore: OutboxPort {
     public func saveDraft(_ connector: Connector.ID, _ draft: Draft, replacing previous: SavedDraft?) async throws(HubFailure) -> SavedDraft {
         let target = MailboxStore.folderID(database, connector, role: .drafts)
         let saved = try await perform(connector) { try await $0.saveDraft(draft, replacing: previous?.id, into: target) }
-        if let target { try? mirror?.record(saved, of: draft, replacing: previous?.mirrorID, connector: connector, folder: target) }
+        if let target { mirrorDraft(saved, of: draft, replacing: previous?.mirrorID, connector: connector, folder: target) }
         return saved
     }
 
@@ -339,7 +339,23 @@ public final class OutboxStore: OutboxPort {
             guard let self else { return }
             if let old = saved.leftover { remember(PendingDraftDelete(connector: connector, id: old)) }
             guard let target = MailboxStore.folderID(database, connector, role: .drafts) else { return }
-            try? mirror?.record(saved, of: draft, replacing: previous, connector: connector, folder: target)
+            mirrorDraft(saved, of: draft, replacing: previous, connector: connector, folder: target)
+        }
+    }
+
+    private func mirrorDraft(_ saved: SavedDraft, of draft: Draft, replacing previous: String?, connector: Connector.ID, folder: String) {
+        guard let mirror else { return }
+        do {
+            try mirror.record(saved, of: draft, replacing: previous, connector: connector, folder: folder)
+        } catch {
+            Log.failure("DraftMirrorUnrecorded", detail: String(describing: error))
+            Task { [weak mirror] in
+                do {
+                    try await mirror?.refresh(connector, folder: folder)
+                } catch {
+                    Log.failure("DraftMirrorUnrefreshed", detail: String(describing: error))
+                }
+            }
         }
     }
 

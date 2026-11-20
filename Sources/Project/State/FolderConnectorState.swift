@@ -43,6 +43,7 @@ public final class FolderConnectorState {
     public func reconnect() {
         guard root == nil, let bookmark = store.bookmark() else { return }
         attach(bookmark)
+        if root != nil { changed() }
     }
 
     @discardableResult
@@ -61,75 +62,85 @@ public final class FolderConnectorState {
         return true
     }
 
-    @discardableResult
-    public func save() -> Bool {
-        guard !unreadable, (try? store.save(scheme)) != nil else { return false }
+    public func save() throws {
+        if unreadable { throw CocoaError(.fileReadCorruptFile) }
+        do {
+            try store.save(scheme)
+        } catch {
+            if let stored = try? store.scheme() { scheme = stored }
+            throw error
+        }
         changed()
-        return true
     }
 
-    @discardableResult
-    public func clear() -> Bool {
+    public func clear() throws {
+        try store.save(.empty)
         scheme = .empty
         unreadable = false
-        return save()
+        changed()
     }
 
-    @discardableResult
-    public func adopt(_ folder: URL) async -> Bool {
-        scheme.folders = await Task.detached { FolderProjectAdapter.folders(below: folder) }.value
-        return save()
+    public func restore(_ previous: FolderScheme) throws {
+        try change { $0 = previous }
     }
 
-    @discardableResult
-    public func add(under parent: String?, name: String) -> Bool {
-        scheme.folders = FolderSchemeEngine.adding(SchemeFolder(name: name), under: parent, to: scheme.folders)
-        return save()
+    public func adopt(_ folder: URL) async throws {
+        let folders = await Task.detached { FolderProjectAdapter.folders(below: folder) }.value
+        try change { $0.folders = folders }
     }
 
-    @discardableResult
-    public func rename(_ id: String, to name: String) -> Bool {
-        guard let old = FolderSchemeEngine.path(of: id, in: scheme.folders) else { return true }
-        scheme.folders = FolderSchemeEngine.renaming(id, to: name, in: scheme.folders)
-        if let new = FolderSchemeEngine.path(of: id, in: scheme.folders), new != old {
-            scheme.roles = FolderSchemeEngine.following(scheme.roles, from: old, to: new)
+    public func add(under parent: String?, name: String) throws {
+        try change { $0.folders = FolderSchemeEngine.adding(SchemeFolder(name: name), under: parent, to: $0.folders) }
+    }
+
+    public func rename(_ id: String, to name: String) throws {
+        guard let old = FolderSchemeEngine.path(of: id, in: scheme.folders) else { return }
+        try change { next in
+            next.folders = FolderSchemeEngine.renaming(id, to: name, in: next.folders)
+            if let new = FolderSchemeEngine.path(of: id, in: next.folders), new != old {
+                next.roles = FolderSchemeEngine.following(next.roles, from: old, to: new)
+            }
         }
-        return save()
     }
 
-    @discardableResult
-    public func remove(_ id: String) -> Bool {
-        scheme.folders = FolderSchemeEngine.removing(id, from: scheme.folders)
-        return save()
+    public func remove(_ id: String) throws {
+        try change { $0.folders = FolderSchemeEngine.removing(id, from: $0.folders) }
     }
 
-    @discardableResult
-    public func indent(_ id: String) -> Bool {
-        move(id) { FolderSchemeEngine.indenting(id, in: $0) }
+    public func indent(_ id: String) throws {
+        try move(id) { FolderSchemeEngine.indenting(id, in: $0) }
     }
 
-    @discardableResult
-    public func outdent(_ id: String) -> Bool {
-        move(id) { FolderSchemeEngine.outdenting(id, in: $0) }
+    public func outdent(_ id: String) throws {
+        try move(id) { FolderSchemeEngine.outdenting(id, in: $0) }
     }
 
-    @discardableResult
-    public func assign(_ role: ProjectRole, to path: String?) -> Bool {
-        scheme.roles[role.rawValue] = path
-        return save()
+    public func assign(_ role: ProjectRole, to path: String?) throws {
+        try change { $0.roles[role.rawValue] = path }
     }
 
     public func path(for role: ProjectRole) -> String? {
         scheme.path(for: role)
     }
 
-    private func move(_ id: String, _ change: ([SchemeFolder]) -> [SchemeFolder]) -> Bool {
+    private func move(_ id: String, _ reorder: ([SchemeFolder]) -> [SchemeFolder]) throws {
         let old = FolderSchemeEngine.path(of: id, in: scheme.folders)
-        scheme.folders = change(scheme.folders)
-        if let old, let new = FolderSchemeEngine.path(of: id, in: scheme.folders), new != old {
-            scheme.roles = FolderSchemeEngine.following(scheme.roles, from: old, to: new)
+        try change { next in
+            next.folders = reorder(next.folders)
+            if let old, let new = FolderSchemeEngine.path(of: id, in: next.folders), new != old {
+                next.roles = FolderSchemeEngine.following(next.roles, from: old, to: new)
+            }
         }
-        return save()
+    }
+
+    private func change(_ edit: (inout FolderScheme) -> Void) throws {
+        if unreadable { throw CocoaError(.fileReadCorruptFile) }
+        var next = scheme
+        edit(&next)
+        guard next != scheme else { return }
+        try store.save(next)
+        scheme = next
+        changed()
     }
 
     private func attach(_ bookmark: Data) {

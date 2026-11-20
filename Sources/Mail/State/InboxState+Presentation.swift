@@ -259,7 +259,7 @@ extension InboxState {
         await action?()
     }
 
-    private func clearToast() {
+    func clearToast() {
         toast = nil
         undoAction = nil
         retryAction = nil

@@ -11,11 +11,15 @@ public struct AreaStore: Sendable {
 
     public var areasFolder: URL { folder.appendingPathComponent("areas", isDirectory: true) }
 
-    public func load() throws -> [AreaRecord] {
-        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
+    public func load() throws -> (records: [AreaRecord], dropped: Int) {
+        guard FileManager.default.fileExists(atPath: url.path) else { return ([], 0) }
         let data = try Data(contentsOf: url)
-        return try Self.decoder.decode(Book.self, from: data).areas.compactMap(\.record)
+        let slots = try Self.decoder.decode(Book.self, from: data).areas
+        let records = slots.compactMap(\.record)
+        return (records, slots.count - records.count)
     }
+
+    public var droppedFailure: CocoaError { CocoaError(.fileReadCorruptFile, userInfo: [NSFilePathErrorKey: url.path]) }
 
     public func save(_ records: [AreaRecord]) throws {
         let data = try Self.encoder.encode(Book(areas: records.map(Slot.init)))

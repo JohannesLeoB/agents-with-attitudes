@@ -34,44 +34,44 @@ extension DatasetShelf {
             try remove(dataset.id)
             return nil
         }
-        setLink(dataset.id, link)
+        try setLink(dataset.id, link)
         try SourceSyncStore.save(SyncCheckpoint(lastPull: at, cursor: nil, rows: table.rows.count),
                                  in: SourceSyncStore.folder(for: dataset, in: space.root))
         status[dataset.id] = .idle(last: at)
         return result
     }
 
-    public func setLink(_ id: String, _ link: DatasetLink) {
+    public func setLink(_ id: String, _ link: DatasetLink) throws {
         guard let index = datasets.firstIndex(where: { $0.id == id }) else { return }
         let previous = datasets[index].link
         var next = datasets
         next[index].link = link
-        guard keep(next) else { return }
+        try keep(next)
         hosts[id]?.app.link = link
         if previous?.cadence != link.cadence { startClock(id) }
     }
 
-    public func unlink(_ id: String) {
+    public func unlink(_ id: String) throws {
         guard let index = datasets.firstIndex(where: { $0.id == id }), datasets[index].link != nil else { return }
         var next = datasets
         next[index].link = nil
-        guard keep(next) else { return }
+        try keep(next)
         hosts[id]?.app.link = nil
         clock.stop(id)
         prepared[id] = nil
         status[id] = nil
     }
 
-    public func setCadence(_ id: String, _ cadence: Cadence) {
+    public func setCadence(_ id: String, _ cadence: Cadence) throws {
         guard var link = link(of: id) else { return }
         link.cadence = cadence
-        setLink(id, link)
+        try setLink(id, link)
     }
 
-    public func setAutoApply(_ id: String, _ on: Bool) {
+    public func setAutoApply(_ id: String, _ on: Bool) throws {
         guard var link = link(of: id) else { return }
         link.autoApply = on
-        setLink(id, link)
+        try setLink(id, link)
     }
 
     public func pull(_ id: String, manual: Bool = true) async {
@@ -102,8 +102,8 @@ extension DatasetShelf {
                 }
             }
             guard let host = try? host(for: id) else { throw SourceFailure.notFound }
-            guard let mapping = SourceImportStore.loadProfile(dataset, root: space.root) else { throw SourceFailure.notFound }
-            let items = (try? host.context.fetch(FetchDescriptor<Item>())) ?? []
+            guard let mapping = try SourceImportStore.loadProfile(dataset, root: space.root) else { throw SourceFailure.notFound }
+            let items = try host.context.fetch(FetchDescriptor<Item>())
             let fingerprint = full && pulled.complete ? Self.fingerprint(pulled.table) : nil
             if !manual, let fingerprint, fingerprint == checkpoint.fingerprint, prepared[id] == nil {
                 checkpoint.lastPull = pulled.fetched
@@ -188,7 +188,17 @@ extension DatasetShelf {
 
     public func recheck(_ id: String) {
         guard let ready = prepared[id], let host = try? host(for: id) else { return }
-        let fresh = SyncPlanEngine.recheck(ready.plan, items: (try? host.context.fetch(FetchDescriptor<Item>())) ?? [])
+        let items: [Item]
+        do {
+            items = try host.context.fetch(FetchDescriptor<Item>())
+        } catch {
+            prepared[id] = nil
+            status[id] = .failed(.unreadable(error.localizedDescription), at: Date())
+            record(id, .apply, connector: ready.link.kind, start: .now, error: protocolTexts.format(SourceFailure.unreadable("").key,
+                                                                                                   arguments: [error.localizedDescription]))
+            return
+        }
+        let fresh = SyncPlanEngine.recheck(ready.plan, items: items)
         guard !fresh.agrees(with: ready.plan) else { return }
         if fresh.isEmpty {
             prepared[id] = nil
@@ -217,10 +227,17 @@ extension DatasetShelf {
         let summary = applied.summary
         record(id, .apply, connector: ready.link.kind, start: start, read: ready.plan.incoming.count,
                written: summary.added + summary.changed + summary.conflicts + summary.gone + summary.back)
-        SourceImportStore.saveProfile(ready.plan.mapping, dataset: dataset, root: space.root)
-        host.app.profile = ready.plan.mapping
-        equip(host)
         prepared[id] = nil
+        do {
+            try SourceImportStore.saveProfile(ready.plan.mapping, dataset: dataset, root: space.root)
+            host.app.profile = ready.plan.mapping
+            equip(host)
+        } catch {
+            let failure = SourceFailure.unsaved(error.localizedDescription)
+            record(id, .apply, connector: ready.link.kind, start: start, error: protocolTexts.format(failure.key, arguments: failure.arguments))
+            status[id] = .failed(failure, at: Date())
+            return true
+        }
         if id == currentID, Self.active === self {
             status[id] = .idle(last: ready.plan.fetched)
             if let file = applied.file {

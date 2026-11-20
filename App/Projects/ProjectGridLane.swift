@@ -27,7 +27,7 @@ struct ProjectGridLane: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear { folders.reconnect() }
-        .task(id: folders.connected) { await projects.reload() }
+        .task { if !projects.loaded { await projects.reload() } }
     }
 
     private func head(width: Double) -> some View {
@@ -245,7 +245,7 @@ enum ProjectActions {
 
     static func openFolder(_ id: String, projects: ProjectsState) {
         Task {
-            if let url = await projects.folder(of: id) { NSWorkspace.shared.open(url) }
+            if let url = await projects.folder(of: id), !NSWorkspace.shared.open(url) { projects.failFolder() }
         }
     }
 }

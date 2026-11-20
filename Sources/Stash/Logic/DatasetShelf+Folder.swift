@@ -56,7 +56,10 @@ extension DatasetShelf {
             fail(id, .migrate, error, start: start, read: file.rows)
             return false
         }
-        setLink(id, link)
+        do { try setLink(id, link) } catch {
+            fail(id, .migrate, error, start: start, read: file.rows)
+            return false
+        }
         let changed = DatasetFileEngine.apply(file, to: host.context)
         if changed > 0, !host.context.saveLogged("folder.migrate") { host.context.rollback() }
         stamp(id, folder: folder, rows: file.rows(of: .items).count)

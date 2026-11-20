@@ -11,6 +11,7 @@ public enum SourceFailure: Error, Equatable, Sendable {
     case unreadable(String)
     case missingFiles(Int)
     case unapplied
+    case unsaved(String)
 
     public var key: String {
         switch self {
@@ -23,13 +24,14 @@ public enum SourceFailure: Error, Equatable, Sendable {
         case .unreadable: "stash.source.failure.unreadable"
         case .missingFiles: "stash.source.failure.files"
         case .unapplied: "stash.source.failure.unapplied"
+        case .unsaved: "stash.source.failure.unsaved"
         }
     }
 
     public var arguments: [String] {
         switch self {
         case .rateLimited(let seconds): [String(seconds)]
-        case .unreadable(let detail): [detail]
+        case .unreadable(let detail), .unsaved(let detail): [detail]
         case .missingFiles(let count): [String(count)]
         default: []
         }

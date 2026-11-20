@@ -4,6 +4,7 @@ import Design
 import Hub
 import Project
 import Shell
+import Stash
 import SwiftUI
 
 struct FolderSchemeCard: View {
@@ -60,17 +61,18 @@ struct FolderSchemeCard: View {
         appearance.count("projects.folder.preview", paths)
     }
 
-    static func adopt(folders: FolderConnectorState, state: SettingsState) {
+    static func adopt(folders: FolderConnectorState, state: SettingsState, appearance: Appearance) {
         guard let url = pickFolder(from: folders.root) else { return }
-        Task { report(await folders.adopt(url), state: state) }
+        Task {
+            do { try await folders.adopt(url) } catch { fail(error, state: state, appearance: appearance) }
+        }
     }
 
-    static func clear(folders: FolderConnectorState, state: SettingsState) {
+    static func clear(folders: FolderConnectorState, state: SettingsState, appearance: Appearance) {
         let before = folders.scheme
-        guard folders.clear() else { return report(false, state: state) }
+        do { try folders.clear() } catch { return fail(error, state: state, appearance: appearance) }
         state.notify("projects.folder.cleared", undo: {
-            folders.scheme = before
-            report(folders.save(), state: state)
+            run(state: state, appearance: appearance) { try folders.restore(before) }
         })
     }
 
@@ -87,11 +89,19 @@ struct FolderSchemeCard: View {
     }
 
     private func save() {
-        done(folders.save())
+        Self.run(state: state, appearance: appearance) { try folders.save() }
     }
 
-    private func done(_ saved: Bool) {
-        Self.report(saved, state: state)
+    private func done(_ work: () throws -> Void) {
+        Self.run(state: state, appearance: appearance, work)
+    }
+
+    static func run(state: SettingsState, appearance: Appearance, _ work: () throws -> Void) {
+        do { try work() } catch { fail(error, state: state, appearance: appearance) }
+    }
+
+    static func fail(_ error: any Error, state: SettingsState, appearance: Appearance) {
+        state.fail(appearance.say(Phrase(error)))
     }
 
     static func report(_ saved: Bool, state: SettingsState) {
@@ -135,19 +145,19 @@ struct FolderRolesCard: View {
             }
             ChoiceButton(label: label, truncation: .middle) {
                 [.row(MenuItem(id: "none", label: appearance.text("projects.role.none"), checked: current == nil) {
-                    done(folders.assign(role, to: nil))
+                    done { try folders.assign(role, to: nil) }
                 })]
                     + paths.map { path in
                         .row(MenuItem(id: path, label: Text(verbatim: path), checked: current == path) {
-                            done(folders.assign(role, to: path))
+                            done { try folders.assign(role, to: path) }
                         })
                     }
             }
         }
     }
 
-    private func done(_ saved: Bool) {
-        FolderSchemeCard.report(saved, state: state)
+    private func done(_ work: () throws -> Void) {
+        FolderSchemeCard.run(state: state, appearance: appearance, work)
     }
 }
 
@@ -169,7 +179,7 @@ struct SchemeFolderEditor: View {
     @Environment(\.appearance) private var appearance
     let folders: FolderConnectorState
     let line: SchemeLine
-    let done: (Bool) -> Void
+    let done: (() throws -> Void) -> Void
     @State private var name = ""
     @FocusState private var focused: Bool
 
@@ -178,10 +188,10 @@ struct SchemeFolderEditor: View {
             EntryField(text: $name, prompt: nil, labelKey: "projects.folder.name", focus: $focused, equals: true) { commit() }
                 .onChange(of: focused) { _, now in if !now { commit() } }
         } trailing: {
-            small("projects.folder.child", .plus) { done(folders.add(under: line.folder.id, name: appearance.string("projects.folder.newName"))) }
-            small("projects.folder.outdent", .reply) { done(folders.outdent(line.folder.id)) }
-            small("projects.folder.indent", .forward) { done(folders.indent(line.folder.id)) }
-            small("shell.action.remove", .trash) { done(folders.remove(line.folder.id)) }
+            small("projects.folder.child", .plus) { done { try folders.add(under: line.folder.id, name: appearance.string("projects.folder.newName")) } }
+            small("projects.folder.outdent", .reply) { done { try folders.outdent(line.folder.id) } }
+            small("projects.folder.indent", .forward) { done { try folders.indent(line.folder.id) } }
+            small("shell.action.remove", .trash) { done { try folders.remove(line.folder.id) } }
         }
         .padding(.horizontal, Raster.listInset)
         .onAppear { name = line.folder.name }
@@ -199,6 +209,6 @@ struct SchemeFolderEditor: View {
             name = line.folder.name
             return
         }
-        if clean != line.folder.name { done(folders.rename(line.folder.id, to: clean)) }
+        if clean != line.folder.name { done { try folders.rename(line.folder.id, to: clean) } }
     }
 }

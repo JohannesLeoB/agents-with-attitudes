@@ -84,7 +84,7 @@ extension DatasetShelf {
 
     public func source(of id: String) -> DatasetSource? {
         guard let dataset = datasets.first(where: { $0.id == id }),
-              let mapping = SourceImportStore.loadProfile(dataset, root: space.root) else { return nil }
+              let mapping = try? SourceImportStore.loadProfile(dataset, root: space.root) else { return nil }
         let file = folders(for: dataset).profile
         let read = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date
         return DatasetSource(name: mapping.source, table: mapping.table, columns: mapping.columns.count, read: read)
@@ -92,12 +92,12 @@ extension DatasetShelf {
 
     public func profile(of id: String) -> SourceMapping? {
         guard let dataset = datasets.first(where: { $0.id == id }) else { return nil }
-        return SourceImportStore.loadProfile(dataset, root: space.root)
+        return try? SourceImportStore.loadProfile(dataset, root: space.root)
     }
 
-    public func saveProfile(_ mapping: SourceMapping, for id: String) {
+    public func saveProfile(_ mapping: SourceMapping, for id: String) throws {
         guard let dataset = datasets.first(where: { $0.id == id }) else { return }
-        SourceImportStore.saveProfile(mapping, dataset: dataset, root: space.root)
+        try SourceImportStore.saveProfile(mapping, dataset: dataset, root: space.root)
         guard let host = hosts[id] else { return }
         host.app.profile = mapping
         equip(host)
@@ -128,7 +128,7 @@ extension DatasetShelf {
         guard next != datasets[index] else { return }
         var all = datasets
         all[index] = next
-        guard keep(all) else { return }
+        do { try keep(all) } catch { return failList(error) }
         if let host = hosts[id] { equip(host) }
     }
 

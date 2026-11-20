@@ -10,26 +10,30 @@ import UniformTypeIdentifiers
 
 @MainActor
 enum MessageExport {
-    static func render(_ message: OpenMessage, settings: SettingsState) -> Data? {
+    static func render(_ message: OpenMessage, settings: SettingsState, inbox: InboxState) -> Data? {
         let info = NSPrintInfo.shared
         let locale = Format.locale(of: .main)
+        guard settings.currentTemplate != nil else {
+            return MessagePDF.render(message, page: info.paperSize, margin: info.leftMargin, locale: locale)
+        }
         guard let template = settings.currentTemplateText,
               let html = MessagePDF.html(template: template, message: message, locale: locale).data(using: .utf8),
               let styled = try? NSAttributedString(data: html, options: [.documentType: NSAttributedString.DocumentType.html,
                                                                          .characterEncoding: String.Encoding.utf8.rawValue],
                                                    documentAttributes: nil) else {
+            inbox.announce(.templateUnreadable)
             return MessagePDF.render(message, page: info.paperSize, margin: info.leftMargin, locale: locale)
         }
         return MessagePDF.render(styled, page: info.paperSize, margin: info.leftMargin)
     }
 
     static func printMail(_ inbox: InboxState, _ id: String, settings: SettingsState) async {
-        guard let document = await inbox.mailDocument(id, render: { render($0, settings: settings) }) else { return }
+        guard let document = await inbox.mailDocument(id, render: { render($0, settings: settings, inbox: inbox) }) else { return }
         if !printPDF(document.data, name: document.name, scaling: .pageScaleNone) { inbox.documentFailed(id) }
     }
 
     static func printDraft(_ inbox: InboxState, _ id: UUID, settings: SettingsState) {
-        guard let document = inbox.draftDocument(id, render: { render($0, settings: settings) }) else { return }
+        guard let document = inbox.draftDocument(id, render: { render($0, settings: settings, inbox: inbox) }) else { return }
         if !printPDF(document.data, name: document.name, scaling: .pageScaleNone) { inbox.announce(.pdfFailed) }
     }
 
@@ -47,7 +51,7 @@ enum MessageExport {
     }
 
     static func savePDF(_ inbox: InboxState, _ id: String, settings: SettingsState) async {
-        guard let document = await inbox.mailDocument(id, render: { render($0, settings: settings) }) else { return }
+        guard let document = await inbox.mailDocument(id, render: { render($0, settings: settings, inbox: inbox) }) else { return }
         let panel = NSSavePanel()
         panel.appearance = ForeignContent.panel
         panel.allowedContentTypes = [.pdf]

@@ -47,6 +47,9 @@ public final class ProjectsState {
     public private(set) var children: [String: [ProjectNode]] = [:]
     public private(set) var expanded: Set<String> = []
     public private(set) var loading = false
+    public private(set) var loaded = false
+    public private(set) var promoting = false
+    @ObservationIgnored private var generation = 0
     public private(set) var unreadable = false
     public private(set) var detailFailed = false
     public private(set) var failure: ProjectFailure?
@@ -150,6 +153,8 @@ public final class ProjectsState {
     }
 
     public func reload() async {
+        generation += 1
+        let run = generation
         let ports = connectors()
         loading = true
         var lists: [[Project]] = []
@@ -161,6 +166,8 @@ public final class ProjectsState {
                 failed = true
             }
         }
+        guard run == generation else { return }
+        loaded = true
         projects = ProjectListEngine.merge(lists)
         unreadable = failed
         loading = false
@@ -214,12 +221,24 @@ public final class ProjectsState {
     }
 
     public func folder(of id: String) async -> URL? {
-        guard let project = project(id) else { return nil }
-        guard let url = try? await folderPort(for: project)?.folder(of: project) else {
+        guard let project = project(id) else {
             failure = .unknownProject
             return nil
         }
-        return url
+        guard let port = folderPort(for: project) else {
+            failure = .noRoot
+            return nil
+        }
+        do {
+            return try await port.folder(of: project)
+        } catch {
+            failure = error as? ProjectFailure ?? .unreadable
+            return nil
+        }
+    }
+
+    public func failFolder() {
+        failure = .unreadable
     }
 
     private func settle() {
@@ -285,10 +304,13 @@ public final class ProjectsState {
     }
 
     public func promote(_ id: String) async {
+        guard !promoting else { return }
         guard let lead = project(id), let port = folderPort(for: lead) else {
             failure = .noRoot
             return
         }
+        promoting = true
+        defer { promoting = false }
         do {
             let made = try await port.promote(lead, year: Calendar.current.component(.year, from: Date()), among: projects)
             await reload()
@@ -410,7 +432,14 @@ public final class ProjectsState {
             }
             for port in ports {
                 guard let port = port as? any FolderBundlePort else { continue }
-                let found = (try? await port.recent(in: project, limit: Self.recentLimit)) ?? []
+                let found: [ProjectNode]
+                do {
+                    found = try await port.recent(in: project, limit: Self.recentLimit)
+                } catch {
+                    guard let self, !Task.isCancelled, self.selectedID == project.id else { return }
+                    self.detailFailed = true
+                    continue
+                }
                 guard let self, !Task.isCancelled, self.selectedID == project.id else { return }
                 self.recent[port.connector] = found
             }
@@ -426,7 +455,13 @@ public final class ProjectsState {
 
     private func load(_ node: ProjectNode, from port: any FolderBundlePort) async {
         let project = selectedID
-        let found = (try? await port.children(of: node)) ?? []
+        let found: [ProjectNode]
+        do {
+            found = try await port.children(of: node)
+        } catch {
+            if selectedID == project { detailFailed = true }
+            return
+        }
         guard selectedID == project else { return }
         for child in found { nodes[child.id] = child }
         children[node.id] = found

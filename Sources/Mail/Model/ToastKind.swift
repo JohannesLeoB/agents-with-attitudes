@@ -23,6 +23,8 @@ public enum ToastKind: Equatable, Sendable {
     case contactSaved(String)
     case contactExists(String)
     case contactRemoved
+    case contactsUnsaved
+    case contactsUnreadable
     case bulkRead(count: Int, read: Bool)
     case bulkArchived(count: Int)
     case bulkTrashed(count: Int)
@@ -42,6 +44,7 @@ public enum ToastKind: Equatable, Sendable {
     case unsubscribed(String)
     case sentCopyFailed(full: Bool)
     case discardBusy
+    case templateUnreadable
 
     public var key: String {
         switch self {
@@ -65,6 +68,8 @@ public enum ToastKind: Equatable, Sendable {
         case .contactSaved: "mail.toast.contactSaved"
         case .contactExists: "mail.toast.contactExists"
         case .contactRemoved: "mail.toast.contactRemoved"
+        case .contactsUnsaved: "mail.failure.contactsUnsaved"
+        case .contactsUnreadable: "mail.failure.contactsUnreadable"
         case .bulkRead(_, let read): read ? "mail.toast.bulkRead.read" : "mail.toast.bulkRead.unread"
         case .bulkArchived: "mail.toast.bulkArchived"
         case .bulkTrashed: "mail.toast.bulkTrashed"
@@ -84,13 +89,15 @@ public enum ToastKind: Equatable, Sendable {
         case .unsubscribed: "mail.toast.unsubscribed"
         case .sentCopyFailed(let full): full ? "mail.failure.sentCopy.full" : "mail.failure.sentCopy"
         case .discardBusy: "mail.failure.discardBusy"
+        case .templateUnreadable: "mail.failure.template"
         }
     }
 
     public var failed: Bool {
         switch self {
         case .olderFailed, .moreFailed, .archiveFailed, .moveFailed, .deleteFailed, .flagFailed, .readFailed, .attachmentFailed,
-             .threadFailed, .projectSaveFailed, .pdfFailed, .notSentInDrafts, .sentCopyFailed, .discardBusy: true
+             .threadFailed, .projectSaveFailed, .pdfFailed, .notSentInDrafts, .sentCopyFailed, .discardBusy, .contactsUnsaved,
+             .contactsUnreadable, .templateUnreadable: true
         default: false
         }
     }

@@ -64,6 +64,7 @@ struct AreaCard: View {
 
 struct DatasetLinkRows: View {
     @Environment(\.appearance) private var appearance
+    let context: SettingsContext
     let shelf: DatasetShelf
     let id: String
     let link: DatasetLink
@@ -71,7 +72,9 @@ struct DatasetLinkRows: View {
     var body: some View {
         FieldRow(label: appearance.text("settings.datasets.link.autoApply"), sub: appearance.text("settings.datasets.link.autoApply.sub"),
                  line: false) {
-            ToggleSwitch(isOn: Binding(get: { link.autoApply }, set: { shelf.setAutoApply(id, $0) }), labelKey: "settings.datasets.link.autoApply")
+            ToggleSwitch(isOn: Binding(get: { link.autoApply }, set: { on in
+                do { try shelf.setAutoApply(id, on) } catch { context.fail(error, appearance) }
+            }), labelKey: "settings.datasets.link.autoApply")
         }
     }
 }

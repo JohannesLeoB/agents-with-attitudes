@@ -20,8 +20,16 @@ public struct MemoryStore: Sendable {
     }
 
     func index() -> String {
-        guard let data = FileManager.default.contents(atPath: folder().appendingPathComponent(Self.indexName).path) else { return "" }
-        return String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        (try? stored()) ?? ""
+    }
+
+    private func stored() throws -> String {
+        let url = folder().appendingPathComponent(Self.indexName)
+        guard FileManager.default.fileExists(atPath: url.path) else { return "" }
+        guard let text = String(data: try Data(contentsOf: url), encoding: .utf8) else {
+            throw CocoaError(.fileReadInapplicableStringEncoding, userInfo: [NSFilePathErrorKey: url.path])
+        }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     public func remember(_ name: String, fact: String) throws -> String {
@@ -30,7 +38,7 @@ public struct MemoryStore: Sendable {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("# \(name)\n\n\(fact)\n".utf8).write(to: folder.appendingPathComponent(file), options: .atomic)
         let line = "- [\(name)](\(file)) \u{2014} " + fact.components(separatedBy: .newlines).joined(separator: " ")
-        var lines = indexLines().filter { Self.points($0, to: file) == false }
+        var lines = try indexLines().filter { Self.points($0, to: file) == false }
         lines.append(line)
         try writeIndex(lines)
         return file
@@ -40,7 +48,7 @@ public struct MemoryStore: Sendable {
         let file = Self.fileName(name)
         let folder = folder()
         let url = folder.appendingPathComponent(file)
-        let lines = indexLines()
+        let lines = try indexLines()
         let kept = lines.filter { Self.points($0, to: file) == false }
         let exists = FileManager.default.fileExists(atPath: url.path)
         guard exists || kept.count != lines.count else { return false }
@@ -49,8 +57,8 @@ public struct MemoryStore: Sendable {
         return true
     }
 
-    private func indexLines() -> [String] {
-        index().components(separatedBy: "\n").filter { $0.trimmingCharacters(in: .whitespaces).isEmpty == false }
+    private func indexLines() throws -> [String] {
+        try stored().components(separatedBy: "\n").filter { $0.trimmingCharacters(in: .whitespaces).isEmpty == false }
     }
 
     private func writeIndex(_ lines: [String]) throws {

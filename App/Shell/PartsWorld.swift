@@ -123,7 +123,7 @@ struct PartsWorld {
     private static func connectFolders(_ plan: WorldSample.FolderPlan, assembly: Assembly, in folder: URL) {
         let connector = assembly.folders
         connector.scheme = plan.scheme
-        _ = connector.save()
+        try? connector.save()
         guard let path = plan.root else { return }
         let root = path.reduce(folder) { $0.appendingPathComponent($1, isDirectory: true) }
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

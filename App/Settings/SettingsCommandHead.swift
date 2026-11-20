@@ -234,7 +234,7 @@ struct SettingsCommandHead: View {
             ? commands.enumerated().map { index, command in
                 CommandSlot(id: command.key, action: command, priority: index,
                             off: (command == .export && context.account.exporter.running)
-                                || ([.check, .renew].contains(command) && context.flow.busy),
+                                || ([.check, .renew, .disconnect].contains(command) && context.flow.busy),
                             signal: command.signal)
             }
             : []
@@ -257,12 +257,13 @@ struct SettingsCommandHead: View {
             } else if let mailAccount {
                 confirm(.disconnect, question: Text(verbatim: MailAccountCard.question(mailAccount, appearance: appearance)),
                         hold: appearance.text("settings.hold.remove")) {
+                    guard !context.flow.busy else { return state.notify(SettingsState.notDoneKey, failed: true) }
                     context.flow.claim(SettingsEntry.mailAccount(mailAccount.id).id)
                     Task { await context.flow.remove([mailAccount.id]) }
                 }
             } else if case .dataset(let area, let id) = entry, let shelf = context.areas.shelves[area], let link = shelf.link(of: id) {
                 confirm(.disconnect, question: Text(verbatim: appearance.format("settings.disconnect.ask", link.title(appearance)))) {
-                    shelf.unlink(id)
+                    do { try shelf.unlink(id) } catch { context.fail(error, appearance) }
                 }
             }
         case .switchOff:
@@ -327,6 +328,7 @@ struct SettingsCommandHead: View {
     private func disconnectPill(_ reading: ConnectorReading) -> some View {
         let target = reading.leadAddress ?? appearance.string(reading.info.nameKey)
         return confirm(.disconnect, question: Text(verbatim: appearance.format("settings.disconnect.ask", target))) {
+            guard !context.flow.busy else { return state.notify(SettingsState.notDoneKey, failed: true) }
             let removed = reading.removedOnDisconnect
             context.flow.claim(reading.info.id)
             Task { await context.flow.remove(removed) }
@@ -359,9 +361,11 @@ struct SettingsCommandHead: View {
             state.notify("settings.toast.cacheCleared")
         case .addTemplate: TemplatesCard.add(state: state)
         case .addFolder:
-            FolderSchemeCard.report(context.folders.add(under: nil, name: appearance.string("projects.folder.newName")), state: state)
-        case .adoptFolders: FolderSchemeCard.adopt(folders: context.folders, state: state)
-        case .clearFolders: FolderSchemeCard.clear(folders: context.folders, state: state)
+            FolderSchemeCard.run(state: state, appearance: appearance) {
+                try context.folders.add(under: nil, name: appearance.string("projects.folder.newName"))
+            }
+        case .adoptFolders: FolderSchemeCard.adopt(folders: context.folders, state: state, appearance: appearance)
+        case .clearFolders: FolderSchemeCard.clear(folders: context.folders, state: state, appearance: appearance)
         case .chooseRoot: ProjectFolderCard.choose(folders: context.folders, state: state)
         case .chooseEarth: context.earth.choose(state: state, chat: context.chat)
         case .revealEarth: context.earth.reveal()
@@ -375,7 +379,8 @@ struct SettingsCommandHead: View {
                 shelf.choose(id)
                 context.desk.select(area)
             }
-        case .addContact: context.inbox.contacts.add()
+        case .addContact:
+            if let failure = context.inbox.contacts.add() { context.state.notify(failure.key, failed: true) }
         case .newDataset:
             if let area, let shelf = context.areas.shelves[area] {
                 do {

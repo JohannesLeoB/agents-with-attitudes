@@ -43,6 +43,7 @@ public final class StashHost {
         if result.relations > 0 { parts.append(Phrase("stash.source.read.relations", count: result.relations)) }
         if !result.extras.isEmpty { parts.append(Phrase("stash.source.read.extras", String(result.extras.count))) }
         if let pack { parts.append(Phrase("stash.source.read.pack", pack)) }
+        if let unstored = SyncSummary.unloaded(result.unstored) { parts.append(unstored) }
         app.notify(.joined(parts))
     }
 

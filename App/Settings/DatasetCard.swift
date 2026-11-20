@@ -91,7 +91,7 @@ struct DatasetCard: View {
                         TextButton(label: appearance.text("settings.datasets.cache.rebuild"), kind: .neutral) { shelf.rebuild(dataset.id) }
                     }
                 } else {
-                    DatasetLinkRows(shelf: shelf, id: dataset.id, link: link)
+                    DatasetLinkRows(context: context, shelf: shelf, id: dataset.id, link: link)
                 }
                 UsedByBlock(uses: context.datasetUses(area: area, appearance: appearance))
             }
@@ -150,7 +150,9 @@ struct DatasetCard: View {
         }
         var row = SupplyRow(id: id, label: label, sub: running ? appearance.text("settings.link.working") : lastSync,
                             cadence: CadenceChoice(link.cadence) ?? .manual, cadences: DatasetLink.choices, running: running)
-        row.pick = { [shelf] choice in shelf.setCadence(id, choice.cadence) }
+        row.pick = { [shelf, context, appearance] choice in
+            do { try shelf.setCadence(id, choice.cadence) } catch { context.fail(error, appearance) }
+        }
         row.syncNow = { [shelf] in Task { await shelf.pull(id) } }
         return row
     }
