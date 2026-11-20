@@ -5,7 +5,7 @@ description: Wie Johannes entscheidet: Haltungen, Abneigungen und Wörter des Ba
 
 # Bauherr
 
-Quelle: seine getippten Chat-Nachrichten vom 14. bis 17.11.2026 und sein awa_kern.md. Was AGENTS.md und BAUWEISE.md schon sagen, steht hier nicht. Seine Sätze sind keine Immer-oder-Nie-Regeln („bitte nicht meine dir gesagten sachen zu "immer/nie" aussagen überhöhen“, 17.11.).
+Quelle: seine getippten Chat-Nachrichten vom 14. bis 20.11.2026 und sein awa_kern.md. Was AGENTS.md und BAUWEISE.md schon sagen, steht hier nicht. Seine Sätze sind keine Immer-oder-Nie-Regeln („bitte nicht meine dir gesagten sachen zu "immer/nie" aussagen überhöhen“, 17.11.).
 
 ## Wofür alfa_os da ist
 

@@ -30,28 +30,28 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
    - Er kompiliert.
    - `bash utils/abnahme.sh` ist grün.
    - `python3 -I utils/check.py` meldet keinen neuen Befund.
-   - `bash utils/bauteilbogen.sh` nimmt ohne Pfad den jüngsten Bau in `dist` und schreibt nach .build/bauteilbogen den Bauteilbogen (`index.html`) und die Ansichten im schlimmsten Fall (`worst.html`). Beide ansehen.
+   - `bash utils/bauteilbogen.sh` erzeugt Bauteilbogen und Ansichten im schlimmsten Fall aus dem jüngsten Bau (README). Beide ansehen.
    - Wenn der Bauherr es erlaubt, siehst du per Bildschirmsteuerung selbst in der App nach. Sonst sieht er hin.
 7. **Hochladen:** nach jeder fertigen Scheibe `git push origin main`.
 8. **Berichten** wie in `AGENTS.md`.
 
 ## Nicht hier
 
-- Keine Unit-Tests, keine Änderung an den Abnahmen (`AGENTS.md`). Fragen zu Verhalten beantwortet ein Schmierzettel im Scratchpad, der danach weggeworfen wird.
+- Unit-Tests und Abnahmen wie in `AGENTS.md`. Fragen zu Verhalten beantwortet ein Schmierzettel im Scratchpad, der danach weggeworfen wird.
 
 ## Offene Enden
 
 - Rohstoff und Bauauftrag: wie in `AGENTS.md`.
-- Eine Spec hält fest, was eine Scheibe festlegt: in eigenen Worten, einmal am Ende der Scheibe. Namen entscheidest du nach BAUWEISE.md und nennst sie im Bericht.
+- Am Ende einer Scheibe zieht die Spec nach: Gebautes kommt heraus, was die Scheibe festlegt und noch nicht gebaut ist, steht dort in eigenen Worten. Namen entscheidest du nach BAUWEISE.md und nennst sie im Bericht.
 - Fehlt in einer Prüfung etwas oder ist es unschön, geht ein Auftrag an den Kran (`awa-navi`).
 - Dem Bauherrn nur vorlegen, was er entscheiden muss, mit dem Zeitpunkt, an dem es relevant wird.
 
 ## Worauf du achtest
 
 - Sicherungen auf Vorrat lässt du weg (`AGENTS.md`), auch in Aufträgen an Agenten. Eine Sicherung kommt, wenn etwas wirklich ausgesetzt hat oder der Bauherr sie will.
-- Gespeicherte Hausnummern bleiben (Glossar, „Doppelt oder strittig“).
+- Gespeicherte Hausnummern bleiben (BAUWEISE.md, Namen).
 - Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind nie Probegegenstand.
-- Eine Sache steht einmal, dort, wo sie hingehört, als das, was gilt. Die Teppich-Probe aus `BAUWEISE.md` gilt für den verbindenden Gedanken der App. Konten, Zugänge und Einstellungen in alfa_os sind normale Merkmale, die dem Nutzer anvertraut werden.
+- Die Teppich-Probe aus `BAUWEISE.md` gilt für den verbindenden Gedanken der App. Konten, Zugänge und Einstellungen in alfa_os sind normale Merkmale, die dem Nutzer anvertraut werden.
 - Jeder Commit weist Claude als Mitautor aus.
 
 ## Langer Atem
@@ -64,7 +64,7 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 
 - Ein Ordner: `~/Developer/awa`. Bauten in `dist`, Zwischenergebnisse in `.build`, eigene Notizen nur im Scratchpad.
 - Die installierte App benutzt `~/Library/Application Support`.
-- Nach `Resources/tokens.json`: `python3 -I utils/generate_tokens.py`. Nach neuen Texten: Schlüssel neben verwandte setzen, dann `python3 -I utils/merge_strings.py`.
+- Nach Tokens und neuen Texten die Befehle aus dem README; neue Textschlüssel stehen neben verwandten.
 - `swift build`, `xcodebuild` und `gh` laufen nur ohne Sandbox. Die App-Schicht baut nur über `xcodegen generate` und `xcodebuild`.
 - Kein `@testable import` im App-Code: Der Release-Bau scheitert daran.
 - Ein Umzug von Daten arbeitet Datei für Datei; eine Datenbank wandert immer mit ihren `-wal` und `-shm`.

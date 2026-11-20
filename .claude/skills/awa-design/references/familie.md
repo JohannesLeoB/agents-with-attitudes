@@ -1,6 +1,6 @@
 # Familie
 
-Mail und Einstellungen sind das, womit wir angefangen haben. Weitere Bereiche sollten sich prinzipiell auf ihre Bausteine zurückformen lassen und ergänzen sie.
+Das Maß sind Mail und Einstellungen (`BAUWEISE.md`).
 
 ## Was die Familie trägt
 
@@ -10,7 +10,7 @@ Mail und Einstellungen sind das, womit wir angefangen haben. Weitere Bereiche so
 
 ## Abweichungen finden
 
-- Je Bereich festhalten, welche Teile er nutzt und wo er eigene Wege geht. Farben, Bedienteile und Maße kommen möglichst aus `Resources/tokens.json` und `Sources/Chrome`; wo ein Bereich etwas Eigenes braucht, wird es gezeigt und besprochen.
+- Je Bereich festhalten, welche Teile er nutzt und wo er eigene Wege geht; wo ein Bereich etwas Eigenes braucht, wird es gezeigt und besprochen.
 - Eine Abweichung wird als Befund gemeldet, mit Bildschirmfoto und Fundstelle. Hier wird sie nicht gesammelt.
 
 ## Zweite Familie

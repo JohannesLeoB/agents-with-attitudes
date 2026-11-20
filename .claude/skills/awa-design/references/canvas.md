@@ -6,7 +6,7 @@
 - Alle Bauteile aus `Sources/Chrome` in jedem Zustand, hell und dunkel, mit Code-Name, Datei und Parametern. Dazu das Raster und `tokens.css`.
 - Seite „Echte Ansichten“: Mail und Einstellungen aus dem Bau, mit Daten im schlimmsten Fall, je Zustand, Breite, Erscheinung und Sprache.
 - Er zeigt den gebauten Stand. Was nicht auf ihm steht, ist noch nicht gebaut oder noch nicht aufgenommen: Entwurf, Material oder neues Bauteil.
-- Neu erzeugen: Debug bauen (`utils/build_app.sh`), dann `utils/bauteilbogen.sh <app>`. Es schreibt nach .build/bauteilbogen. Veröffentlicht wird eine Kopie im Scratchpad ohne Doctype, in zwei Durchgängen, an denselben Link.
+- Neu erzeugen mit den Befehlen im README. Veröffentlicht wird eine Kopie im Scratchpad ohne Doctype, in zwei Durchgängen, an denselben Link.
 
 ## Nachplanung
 

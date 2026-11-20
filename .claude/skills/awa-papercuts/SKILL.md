@@ -9,10 +9,6 @@ Kleine Schnitte, die Zeit kosten. Jede Zeile: Wenn … → dann …
 
 Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was nicht mehr stimmt, wird gestrichen.
 
-## Festgestellt
-
-- Wenn das Gespräch zusammengefasst wurde → zuerst .build/festgestellt.md lesen; Umgang damit steht in `awa-navi`.
-
 ## Git
 
 - Wenn eine md-Datei mit einem Kopf `---` und `stale-refs:` beginnt → das schreibt das md-linker-Plugin. Nie committen, den Kopf nicht wieder einsetzen.
@@ -29,9 +25,6 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 
 - Wenn ein Prompt in einem Workflow-Skript ein Apostroph enthält („Mail's“) → bricht ein String in einfachen Anführungszeichen. Prompts immer in Backticks schreiben.
 - Wenn ein Workflow-Agent einen Bericht liefert → vollen Bericht als .txt-Datei in den Ordner berichte unter .build (Agenten dürfen keine neuen md-Dateien anlegen), Rückgabe höchstens 10 Zeilen (Urteil, Befunde als Datei:Zeile, Pfad). Das Skript gibt nur Kurzfassungen zurück; Volltexte gehen höchstens in den Prompt eines Zusammenfassers.
-- Wenn eine Scheibe fertig und hochgeladen ist und die Kontextanzeige über 75 % zeigt → dem Bauherrn das Zusammenfassen mit Fokus anbieten (Fokustext steht in festgestellt.md). Nach jedem Zusammenfassen zuerst festgestellt.md, `git log --oneline -15` und die Teamkarte lesen.
-
-- Wenn eine Funktion im Code liegt, aber nirgends angeschlossen ist → sie ist wahrscheinlich nicht tot. Erst in Ahnen und Entwürfen nachsehen, dann dem Bauherrn zeigen: anschließen oder weglassen.
 
 ## Platte und Arbeitskopien
 
@@ -45,6 +38,7 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 - Wenn ein Probebau ansteht → `-scheme alfa_os` ausdrücklich nennen. Das erste Schema der Liste ist ein einzelnes Modul (Airtable) und prüft die App nicht.
 - Wenn ein Push angehalten wird → der Hook vor `git push` hat alfa_os nicht bauen können oder eine Abnahme ist rot. Die Fehler stehen in vor-push.log oder abnahme.log im Ordner .build.
 - Wenn ein Agent eine Abnahme, einen Hook oder eine neue md-Datei nicht anfassen darf → das sind Schranke und Markdown-Schranke. Er meldet es der Hauptsitzung; nur sie ändert solche Dateien, jede Änderung steht im Protokoll unter ~/.claude/hook-protokoll und im Bericht an den Bauherrn.
+- Wenn eine Funktion im Code liegt, aber nirgends angeschlossen ist → sie ist wahrscheinlich nicht tot. Erst in Ahnen und Entwürfen nachsehen, dann dem Bauherrn zeigen: anschließen oder weglassen.
 - Wenn mehrere alfa_os gleichzeitig laufen → alle teilen eine App-Kennung, die Kennung trennt sie nicht. Mit `pkill -f` über den Pfad der .app beenden.
 
 ## Rechte auf dem Mac
