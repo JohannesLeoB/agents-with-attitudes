@@ -33,7 +33,7 @@ struct MailCommands: Commands {
                 let fanned = session?.inbox.overview.open == true
                 item(titleKey: fanned ? "mail.action.backToStack" : "mail.action.overview", shortcut: nil,
                      enabled: allows(fanned ? .backToStack : .overview)) { target?.perform(fanned ? .backToStack : .overview) }
-                item(titleKey: "settings.action.foldColumn", shortcut: nil, enabled: allows(.foldColumn)) { target?.perform(.foldColumn) }
+                item(titleKey: Action.foldColumn.key, shortcut: nil, enabled: allows(.foldColumn)) { target?.perform(.foldColumn) }
                 Toggle(isOn: unreadOnly) { Text(LocalizedStringKey("mail.filter.unread")) }
                     .keyboardShortcut("l", modifiers: .command)
                     .disabled(locked)

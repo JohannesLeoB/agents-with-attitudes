@@ -6385,46 +6385,6 @@
         }
       }
     },
-    "assistant.state.readyFiles" : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Bereit · %lld Datei"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Bereit · %lld Dateien"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ready · %lld file"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ready · %lld files"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "assistant.state.thinking" : {
       "localizations" : {
         "de" : {
@@ -13129,6 +13089,22 @@
         }
       }
     },
+    "chrome.lane.fold" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalte falten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold Column"
+          }
+        }
+      }
+    },
     "chrome.lane.fold.named" : {
       "localizations" : {
         "de" : {
@@ -13333,22 +13309,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hold to {1}"
-          }
-        }
-      }
-    },
-    "common.more" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More"
           }
         }
       }
@@ -20637,23 +20597,6 @@
         }
       }
     },
-    "mail.action.foldColumn" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spalte falten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collapse Column"
-          }
-        }
-      }
-    },
     "mail.action.format" : {
       "comment" : "alpha",
       "localizations" : {
@@ -20769,23 +20712,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mark as Unread"
-          }
-        }
-      }
-    },
-    "mail.action.more" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More"
           }
         }
       }
@@ -25750,22 +25676,6 @@
         }
       }
     },
-    "projects.action.fold" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spalte falten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fold column"
-          }
-        }
-      }
-    },
     "projects.action.folder" : {
       "localizations" : {
         "de" : {
@@ -29134,23 +29044,6 @@
         }
       }
     },
-    "settings.action.foldColumn" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spalte falten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collapse Column"
-          }
-        }
-      }
-    },
     "settings.action.reenter" : {
       "localizations" : {
         "de" : {
@@ -30438,38 +30331,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "From Airtable …"
-          }
-        }
-      }
-    },
-    "settings.datasets.fromFolder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordner anschließen …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connect folder …"
-          }
-        }
-      }
-    },
-    "settings.datasets.fromSource" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neuer Datensatz aus Quelle …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New dataset from source …"
           }
         }
       }
@@ -40458,6 +40319,38 @@
         }
       }
     },
+    "stash.dataset.fromFolder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner anschließen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect folder …"
+          }
+        }
+      }
+    },
+    "stash.dataset.fromSource" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Datensatz aus Quelle …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New dataset from source …"
+          }
+        }
+      }
+    },
     "stash.dataset.import" : {
       "localizations" : {
         "de" : {
@@ -40554,38 +40447,6 @@
         }
       }
     },
-    "stash.deck.fromFolder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordner anschließen …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connect folder …"
-          }
-        }
-      }
-    },
-    "stash.deck.fromSource" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neuer Datensatz aus Quelle …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New dataset from source …"
-          }
-        }
-      }
-    },
     "stash.deck.hide" : {
       "localizations" : {
         "de" : {
@@ -40646,22 +40507,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New item"
-          }
-        }
-      }
-    },
-    "stash.deck.settings" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings …"
           }
         }
       }
@@ -45230,22 +45075,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Read again"
-          }
-        }
-      }
-    },
-    "stash.media.menu.settings" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings …"
           }
         }
       }

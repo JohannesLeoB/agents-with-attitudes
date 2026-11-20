@@ -58,9 +58,9 @@ struct DatasetDeck: View {
     private var menu: [MenuEntry] {
         [
             .row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) { shelf.create(name: shelf.freeName(appearance.string("stash.dataset.defaultName"))) }),
-            .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.deck.fromSource")) { sourceURLs = SourceSetupView.pick(title: appearance.string("stash.source.newTitle"), message: appearance.string("stash.source.pickMessage")) }),
+            .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.dataset.fromSource")) { sourceURLs = SourceSetupView.pick(title: appearance.string("stash.source.newTitle"), message: appearance.string("stash.source.pickMessage")) }),
             .row(MenuItem(id: "dataset.fromAirtable", label: appearance.text("stash.deck.fromAirtable")) { airtable = true }),
-            .row(MenuItem(id: "dataset.fromFolder", label: appearance.text("stash.deck.fromFolder")) {
+            .row(MenuItem(id: "dataset.fromFolder", label: appearance.text("stash.dataset.fromFolder")) {
                 if let url = MediaFolderPicker.pick(appearance) { shelf.connect(folder: url) }
             }),
             .separator(id: "area.separator"),
@@ -70,7 +70,7 @@ struct DatasetDeck: View {
                                                      message: appearance.string("stash.source.pickMessage"))
             }),
             .separator(id: "settings.separator"),
-            .row(MenuItem(id: "area.settings", label: appearance.text("stash.deck.settings")) { openSettings() }),
+            .row(MenuItem(id: "area.settings", label: appearance.text("shell.menu.settings")) { openSettings() }),
         ]
     }
 

@@ -8,7 +8,13 @@ public enum Action: String, Sendable, CaseIterable {
     case saveAs, attachFile, fromProject, move, original, receipt, format, laterSend
     case saveDraft, discardDraft, send, overview, backToStack, foldColumn, loadImages, purge
 
-    public var key: String { "mail.action." + rawValue }
+    public var key: String {
+        switch self {
+        case .foldColumn: "chrome.lane.fold"
+        case .more: "chrome.lane.more"
+        default: "mail.action." + rawValue
+        }
+    }
 
     public var danger: Bool { self == .trash || self == .discardDraft }
 

@@ -589,16 +589,6 @@
    "de": "Bereit",
    "en": "Ready"
   },
-  "assistant.state.readyFiles": {
-   "de": {
-    "one": "Bereit · %lld Datei",
-    "other": "Bereit · %lld Dateien"
-   },
-   "en": {
-    "one": "Ready · %lld file",
-    "other": "Ready · %lld files"
-   }
-  },
   "assistant.state.listening": {
    "de": "Hört zu …",
    "en": "Listening …"
@@ -702,6 +692,10 @@
   "chrome.lane.shrink": {
    "de": "Zurück",
    "en": "Back"
+  },
+  "chrome.lane.fold": {
+   "de": "Spalte falten",
+   "en": "Fold Column"
   },
   "chrome.lane.fold.named": {
    "de": "{1} falten",
@@ -944,10 +938,6 @@
   "shell.answerFile.pickProject": {
    "de": "In welches Projekt?",
    "en": "Into which project?"
-  },
-  "common.more": {
-   "de": "Mehr",
-   "en": "More"
   },
   "common.holdTo": {
    "de": "Halten zum {1}",

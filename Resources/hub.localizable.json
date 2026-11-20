@@ -433,10 +433,6 @@
    "de": "Trennen",
    "en": "Disconnect"
   },
-  "settings.action.foldColumn": {
-   "de": "Spalte falten",
-   "en": "Collapse Column"
-  },
   "settings.action.reenter": {
    "de": "Neu eintragen",
    "en": "Enter Again"
@@ -920,10 +916,6 @@
   "settings.datasets.add": {
    "de": "Neuer Datensatz",
    "en": "New dataset"
-  },
-  "settings.datasets.fromSource": {
-   "de": "Neuer Datensatz aus Quelle …",
-   "en": "New dataset from source …"
   },
   "settings.datasets.fromAirtable": {
    "de": "Aus Airtable …",

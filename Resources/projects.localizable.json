@@ -225,10 +225,6 @@
    "de": "Wieder aktiv",
    "en": "Make active again"
   },
-  "projects.action.fold": {
-   "de": "Spalte falten",
-   "en": "Fold column"
-  },
   "projects.archived": {
    "de": "Archiviert",
    "en": "Archived"

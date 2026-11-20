@@ -161,10 +161,6 @@
    "de": "Kontakt bearbeiten …",
    "en": "Edit Contact …"
   },
-  "mail.action.foldColumn": {
-   "de": "Spalte falten",
-   "en": "Collapse Column"
-  },
   "mail.action.forward": {
    "de": "Weiterleiten",
    "en": "Forward"
@@ -184,10 +180,6 @@
   "mail.action.markUnread": {
    "de": "Als ungelesen markieren",
    "en": "Mark as Unread"
-  },
-  "mail.action.more": {
-   "de": "Mehr",
-   "en": "More"
   },
   "mail.action.openDraft": {
    "de": "Entwurf öffnen",

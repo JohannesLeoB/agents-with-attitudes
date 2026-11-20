@@ -1,83 +1,309 @@
 {
-  "_rule": "Keys for folder datasets in Stash (Ordner als Datensatz): lanes in App/Stash/Media*.swift and their rows in Einstellungen.",
-  "keys": {
-    "stash.deck.fromFolder": { "de": "Ordner anschließen …", "en": "Connect folder …" },
-    "settings.datasets.fromFolder": { "de": "Ordner anschließen …", "en": "Connect folder …" },
-    "settings.datasets.folder": { "de": "Ordner", "en": "Folder" },
-    "settings.datasets.folder.change": { "de": "Anderer Ordner …", "en": "Other folder …" },
-    "settings.datasets.folder.unreachable": { "de": "nicht erreichbar", "en": "not reachable" },
-    "settings.datasets.remove.folderQuestion": { "de": "Trennen? Der Ordner, seine Dateien und die Feld-Datei bleiben, wie sie sind.", "en": "Disconnect? The folder, its files and the field file stay as they are." },
-    "settings.datasets.sidecar": { "de": "Feld-Datei", "en": "Field file" },
-    "settings.datasets.sidecar.sub": { "de": "Eigene Felder liegen in dieser JSON-Datei im Ordner, nicht in der App.", "en": "Own fields live in this JSON file inside the folder, not in the app." },
-    "stash.media.pick.title": { "de": "Ordner als Datensatz anschließen", "en": "Connect a folder as dataset" },
-    "stash.media.pick.prompt": { "de": "Anschließen", "en": "Connect" },
-    "stash.media.pick.message": { "de": "Die Dateien bleiben im Ordner und werden dort gelesen. Nichts wird kopiert.", "en": "Files stay in the folder and are read there. Nothing is copied." },
-    "stash.media.kind.image": { "de": "Bild", "en": "Image" },
-    "stash.media.kind.pdf": { "de": "PDF", "en": "PDF" },
-    "stash.media.kind.video": { "de": "Video", "en": "Video" },
-    "stash.media.kind.document": { "de": "Dokument", "en": "Document" },
-    "stash.media.kind.other": { "de": "Sonstiges", "en": "Other" },
-    "stash.media.field.tags": { "de": "Schlagworte", "en": "Tags" },
-    "stash.media.field.customer": { "de": "Kunde", "en": "Customer" },
-    "stash.media.field.project": { "de": "Projekt", "en": "Project" },
-    "stash.media.field.rating": { "de": "Bewertung", "en": "Rating" },
-    "stash.media.field.note": { "de": "Notiz", "en": "Note" },
-    "stash.media.field.tags.prompt": { "de": "mit Komma getrennt", "en": "separated by commas" },
-    "stash.media.sort.name": { "de": "Name", "en": "Name" },
-    "stash.media.sort.modified": { "de": "Zuletzt geändert", "en": "Last modified" },
-    "stash.media.sort.created": { "de": "Zuletzt erstellt", "en": "Last created" },
-    "stash.media.sort.captured": { "de": "Zuletzt aufgenommen", "en": "Last captured" },
-    "stash.media.sort.size": { "de": "Größte zuerst", "en": "Largest first" },
-    "stash.media.failure.unreachable": { "de": "Der Ordner ist nicht erreichbar.", "en": "The folder can’t be reached." },
-    "stash.media.failure.sidecarCloud": { "de": "Die Feld-Datei liegt noch in der Cloud und wird geladen. Danach noch einmal ändern.", "en": "The field file is still in the cloud and is being downloaded. Change it again afterwards." },
-    "stash.media.failure.sidecarUnreadable": { "de": "Die Feld-Datei ist kein lesbares JSON. Nichts wurde überschrieben.", "en": "The field file isn’t readable JSON. Nothing was overwritten." },
-    "stash.media.failure.sidecarUnwritable": { "de": "Die Feld-Datei ließ sich nicht schreiben.", "en": "The field file couldn’t be written." },
-    "stash.media.all": { "de": "Alle Dateien", "en": "All files" },
-    "stash.media.cloud": { "de": "In der Cloud", "en": "In the cloud" },
-    "stash.media.cloud.text": { "de": "Die Datei liegt nur in der Cloud. Laden, Öffnen oder die Vorschau holen sie auf den Mac.", "en": "The file is only in the cloud. Download, Open or Quick Look bring it to this Mac." },
-    "stash.media.search.placeholder": { "de": "Name, Ordner, Schlagwort …", "en": "Name, folder, tag …" },
-    "stash.media.search.label": { "de": "Dateien suchen", "en": "Search files" },
-    "stash.media.arrange": { "de": "Art und Reihenfolge", "en": "Kind and order" },
-    "stash.media.arrange.kind": { "de": "Art", "en": "Kind" },
-    "stash.media.arrange.allKinds": { "de": "Alle Arten", "en": "All kinds" },
-    "stash.media.arrange.sort": { "de": "Reihenfolge", "en": "Order" },
-    "stash.media.loading": { "de": "Ordner wird gelesen …", "en": "Reading folder …" },
-    "stash.media.empty": { "de": "In diesem Ordner liegen keine Dateien.", "en": "There are no files in this folder." },
-    "stash.media.noResults": { "de": "Keine Datei passt zu Suche und Filter.", "en": "No file matches search and filter." },
-    "stash.media.noResults.act": { "de": "Filter zurücksetzen", "en": "Reset filter" },
-    "stash.media.unreachable.title": { "de": "Ordner nicht erreichbar", "en": "Folder not reachable" },
-    "stash.media.unreachable.text": { "de": "„{1}“ ist gerade nicht da. Ist das Laufwerk verbunden, Google Drive gestartet oder der Ordner verschoben?", "en": "“{1}” isn’t there right now. Is the drive connected, Google Drive running, or was the folder moved?" },
-    "stash.media.retry": { "de": "Erneut versuchen", "en": "Try again" },
-    "stash.media.reconnect": { "de": "Anderen Ordner wählen …", "en": "Choose another folder …" },
-    "stash.media.finder": { "de": "Im Finder zeigen", "en": "Show in Finder" },
-    "stash.media.open": { "de": "Öffnen", "en": "Open" },
-    "stash.media.download": { "de": "Laden", "en": "Download" },
-    "stash.media.fact.kind": { "de": "Art", "en": "Kind" },
-    "stash.media.fact.size": { "de": "Größe", "en": "Size" },
-    "stash.media.fact.pixels": { "de": "Pixel", "en": "Pixels" },
-    "stash.media.fact.created": { "de": "Erstellt", "en": "Created" },
-    "stash.media.fact.modified": { "de": "Geändert", "en": "Modified" },
-    "stash.media.fact.captured": { "de": "Aufgenommen", "en": "Captured" },
-    "stash.media.fact.location": { "de": "Ort", "en": "Location" },
-    "stash.media.fact.pages": { "de": "Seiten", "en": "Pages" },
-    "stash.media.fact.duration": { "de": "Dauer", "en": "Duration" },
-    "stash.media.fact.folder": { "de": "Ordner", "en": "Folder" },
-    "stash.media.pixels": { "de": "{1} × {2}", "en": "{1} × {2}" },
-    "stash.media.map": { "de": "In Karten zeigen", "en": "Show in Maps" },
-    "stash.media.fields": { "de": "Eigene Felder", "en": "Own fields" },
-    "stash.media.fields.where": { "de": "Gespeichert in „{1}“ im Ordner, nicht in der App.", "en": "Stored in “{1}” inside the folder, not in the app." },
-    "stash.media.fields.cloud": { "de": "„{1}“ liegt noch in der Cloud und wird geladen.", "en": "“{1}” is still in the cloud and is being downloaded." },
-    "stash.media.fields.unreadable": { "de": "„{1}“ ist kein lesbares JSON. Eigene Felder werden erst nach einer Reparatur der Datei geschrieben.", "en": "“{1}” isn’t readable JSON. Own fields are written only after the file is repaired." },
-    "stash.media.rating.none": { "de": "–", "en": "–" },
-    "stash.media.overview": { "de": "Überblick", "en": "Overview" },
-    "stash.media.overview.files": { "de": "Dateien", "en": "Files" },
-    "stash.media.overview.folders": { "de": "Ordner", "en": "Folders" },
-    "stash.media.overview.bytes": { "de": "Größe gesamt", "en": "Total size" },
-    "stash.media.overview.cloud": { "de": "nur in der Cloud", "en": "cloud only" },
-    "stash.media.overview.reading": { "de": "Ordner wird noch gelesen", "en": "Folder is still being read" },
-    "stash.media.menu.reload": { "de": "Neu einlesen", "en": "Read again" },
-    "stash.media.menu.finder": { "de": "Ordner im Finder zeigen", "en": "Show folder in Finder" },
-    "stash.media.menu.settings": { "de": "Einstellungen …", "en": "Settings …" },
-    "stash.media.deck.finder": { "de": "Ordner im Finder", "en": "Folder in Finder" }
+ "_rule": "Keys for folder datasets in Stash (Ordner als Datensatz): lanes in App/Stash/Media*.swift and their rows in Einstellungen.",
+ "keys": {
+  "stash.dataset.fromFolder": {
+   "de": "Ordner anschließen …",
+   "en": "Connect folder …"
+  },
+  "settings.datasets.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "settings.datasets.folder.change": {
+   "de": "Anderer Ordner …",
+   "en": "Other folder …"
+  },
+  "settings.datasets.folder.unreachable": {
+   "de": "nicht erreichbar",
+   "en": "not reachable"
+  },
+  "settings.datasets.remove.folderQuestion": {
+   "de": "Trennen? Der Ordner, seine Dateien und die Feld-Datei bleiben, wie sie sind.",
+   "en": "Disconnect? The folder, its files and the field file stay as they are."
+  },
+  "settings.datasets.sidecar": {
+   "de": "Feld-Datei",
+   "en": "Field file"
+  },
+  "settings.datasets.sidecar.sub": {
+   "de": "Eigene Felder liegen in dieser JSON-Datei im Ordner, nicht in der App.",
+   "en": "Own fields live in this JSON file inside the folder, not in the app."
+  },
+  "stash.media.pick.title": {
+   "de": "Ordner als Datensatz anschließen",
+   "en": "Connect a folder as dataset"
+  },
+  "stash.media.pick.prompt": {
+   "de": "Anschließen",
+   "en": "Connect"
+  },
+  "stash.media.pick.message": {
+   "de": "Die Dateien bleiben im Ordner und werden dort gelesen. Nichts wird kopiert.",
+   "en": "Files stay in the folder and are read there. Nothing is copied."
+  },
+  "stash.media.kind.image": {
+   "de": "Bild",
+   "en": "Image"
+  },
+  "stash.media.kind.pdf": {
+   "de": "PDF",
+   "en": "PDF"
+  },
+  "stash.media.kind.video": {
+   "de": "Video",
+   "en": "Video"
+  },
+  "stash.media.kind.document": {
+   "de": "Dokument",
+   "en": "Document"
+  },
+  "stash.media.kind.other": {
+   "de": "Sonstiges",
+   "en": "Other"
+  },
+  "stash.media.field.tags": {
+   "de": "Schlagworte",
+   "en": "Tags"
+  },
+  "stash.media.field.customer": {
+   "de": "Kunde",
+   "en": "Customer"
+  },
+  "stash.media.field.project": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "stash.media.field.rating": {
+   "de": "Bewertung",
+   "en": "Rating"
+  },
+  "stash.media.field.note": {
+   "de": "Notiz",
+   "en": "Note"
+  },
+  "stash.media.field.tags.prompt": {
+   "de": "mit Komma getrennt",
+   "en": "separated by commas"
+  },
+  "stash.media.sort.name": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "stash.media.sort.modified": {
+   "de": "Zuletzt geändert",
+   "en": "Last modified"
+  },
+  "stash.media.sort.created": {
+   "de": "Zuletzt erstellt",
+   "en": "Last created"
+  },
+  "stash.media.sort.captured": {
+   "de": "Zuletzt aufgenommen",
+   "en": "Last captured"
+  },
+  "stash.media.sort.size": {
+   "de": "Größte zuerst",
+   "en": "Largest first"
+  },
+  "stash.media.failure.unreachable": {
+   "de": "Der Ordner ist nicht erreichbar.",
+   "en": "The folder can’t be reached."
+  },
+  "stash.media.failure.sidecarCloud": {
+   "de": "Die Feld-Datei liegt noch in der Cloud und wird geladen. Danach noch einmal ändern.",
+   "en": "The field file is still in the cloud and is being downloaded. Change it again afterwards."
+  },
+  "stash.media.failure.sidecarUnreadable": {
+   "de": "Die Feld-Datei ist kein lesbares JSON. Nichts wurde überschrieben.",
+   "en": "The field file isn’t readable JSON. Nothing was overwritten."
+  },
+  "stash.media.failure.sidecarUnwritable": {
+   "de": "Die Feld-Datei ließ sich nicht schreiben.",
+   "en": "The field file couldn’t be written."
+  },
+  "stash.media.all": {
+   "de": "Alle Dateien",
+   "en": "All files"
+  },
+  "stash.media.cloud": {
+   "de": "In der Cloud",
+   "en": "In the cloud"
+  },
+  "stash.media.cloud.text": {
+   "de": "Die Datei liegt nur in der Cloud. Laden, Öffnen oder die Vorschau holen sie auf den Mac.",
+   "en": "The file is only in the cloud. Download, Open or Quick Look bring it to this Mac."
+  },
+  "stash.media.search.placeholder": {
+   "de": "Name, Ordner, Schlagwort …",
+   "en": "Name, folder, tag …"
+  },
+  "stash.media.search.label": {
+   "de": "Dateien suchen",
+   "en": "Search files"
+  },
+  "stash.media.arrange": {
+   "de": "Art und Reihenfolge",
+   "en": "Kind and order"
+  },
+  "stash.media.arrange.kind": {
+   "de": "Art",
+   "en": "Kind"
+  },
+  "stash.media.arrange.allKinds": {
+   "de": "Alle Arten",
+   "en": "All kinds"
+  },
+  "stash.media.arrange.sort": {
+   "de": "Reihenfolge",
+   "en": "Order"
+  },
+  "stash.media.loading": {
+   "de": "Ordner wird gelesen …",
+   "en": "Reading folder …"
+  },
+  "stash.media.empty": {
+   "de": "In diesem Ordner liegen keine Dateien.",
+   "en": "There are no files in this folder."
+  },
+  "stash.media.noResults": {
+   "de": "Keine Datei passt zu Suche und Filter.",
+   "en": "No file matches search and filter."
+  },
+  "stash.media.noResults.act": {
+   "de": "Filter zurücksetzen",
+   "en": "Reset filter"
+  },
+  "stash.media.unreachable.title": {
+   "de": "Ordner nicht erreichbar",
+   "en": "Folder not reachable"
+  },
+  "stash.media.unreachable.text": {
+   "de": "„{1}“ ist gerade nicht da. Ist das Laufwerk verbunden, Google Drive gestartet oder der Ordner verschoben?",
+   "en": "“{1}” isn’t there right now. Is the drive connected, Google Drive running, or was the folder moved?"
+  },
+  "stash.media.retry": {
+   "de": "Erneut versuchen",
+   "en": "Try again"
+  },
+  "stash.media.reconnect": {
+   "de": "Anderen Ordner wählen …",
+   "en": "Choose another folder …"
+  },
+  "stash.media.finder": {
+   "de": "Im Finder zeigen",
+   "en": "Show in Finder"
+  },
+  "stash.media.open": {
+   "de": "Öffnen",
+   "en": "Open"
+  },
+  "stash.media.download": {
+   "de": "Laden",
+   "en": "Download"
+  },
+  "stash.media.fact.kind": {
+   "de": "Art",
+   "en": "Kind"
+  },
+  "stash.media.fact.size": {
+   "de": "Größe",
+   "en": "Size"
+  },
+  "stash.media.fact.pixels": {
+   "de": "Pixel",
+   "en": "Pixels"
+  },
+  "stash.media.fact.created": {
+   "de": "Erstellt",
+   "en": "Created"
+  },
+  "stash.media.fact.modified": {
+   "de": "Geändert",
+   "en": "Modified"
+  },
+  "stash.media.fact.captured": {
+   "de": "Aufgenommen",
+   "en": "Captured"
+  },
+  "stash.media.fact.location": {
+   "de": "Ort",
+   "en": "Location"
+  },
+  "stash.media.fact.pages": {
+   "de": "Seiten",
+   "en": "Pages"
+  },
+  "stash.media.fact.duration": {
+   "de": "Dauer",
+   "en": "Duration"
+  },
+  "stash.media.fact.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "stash.media.pixels": {
+   "de": "{1} × {2}",
+   "en": "{1} × {2}"
+  },
+  "stash.media.map": {
+   "de": "In Karten zeigen",
+   "en": "Show in Maps"
+  },
+  "stash.media.fields": {
+   "de": "Eigene Felder",
+   "en": "Own fields"
+  },
+  "stash.media.fields.where": {
+   "de": "Gespeichert in „{1}“ im Ordner, nicht in der App.",
+   "en": "Stored in “{1}” inside the folder, not in the app."
+  },
+  "stash.media.fields.cloud": {
+   "de": "„{1}“ liegt noch in der Cloud und wird geladen.",
+   "en": "“{1}” is still in the cloud and is being downloaded."
+  },
+  "stash.media.fields.unreadable": {
+   "de": "„{1}“ ist kein lesbares JSON. Eigene Felder werden erst nach einer Reparatur der Datei geschrieben.",
+   "en": "“{1}” isn’t readable JSON. Own fields are written only after the file is repaired."
+  },
+  "stash.media.rating.none": {
+   "de": "–",
+   "en": "–"
+  },
+  "stash.media.overview": {
+   "de": "Überblick",
+   "en": "Overview"
+  },
+  "stash.media.overview.files": {
+   "de": "Dateien",
+   "en": "Files"
+  },
+  "stash.media.overview.folders": {
+   "de": "Ordner",
+   "en": "Folders"
+  },
+  "stash.media.overview.bytes": {
+   "de": "Größe gesamt",
+   "en": "Total size"
+  },
+  "stash.media.overview.cloud": {
+   "de": "nur in der Cloud",
+   "en": "cloud only"
+  },
+  "stash.media.overview.reading": {
+   "de": "Ordner wird noch gelesen",
+   "en": "Folder is still being read"
+  },
+  "stash.media.menu.reload": {
+   "de": "Neu einlesen",
+   "en": "Read again"
+  },
+  "stash.media.menu.finder": {
+   "de": "Ordner im Finder zeigen",
+   "en": "Show folder in Finder"
+  },
+  "stash.media.deck.finder": {
+   "de": "Ordner im Finder",
+   "en": "Folder in Finder"
   }
+ }
 }

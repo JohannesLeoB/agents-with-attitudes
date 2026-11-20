@@ -50,7 +50,7 @@ struct ProjectCreateCard: View {
         let create = CommandSlot<ProjectCreateCommand>(id: "create", action: .create, cost: Tokens.Size.commandPrimaryWidth, off: !possible,
                                                        accent: true)
         let plan = CommandBarEngine.plan(main: [], tail: [create], fan: [], fold: [], staticMore: false, width: width)
-        return CommandFoot(plan: plan, moreHelp: appearance.string("common.more"), glyph: { _ in .check },
+        return CommandFoot(plan: plan, moreHelp: appearance.string("chrome.lane.more"), glyph: { _ in .check },
                            help: { _ in appearance.string("projects.create") }, label: { _ in appearance.text("projects.create") },
                            shortcut: { _ in KeyboardShortcut(.return, modifiers: .command) }, perform: { _, _ in self.create() },
                            more: { _, _ in [] }) {

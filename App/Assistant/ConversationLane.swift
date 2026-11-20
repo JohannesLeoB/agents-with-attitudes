@@ -37,7 +37,7 @@ struct ConversationLane: View {
 
     static func stateLine(_ phase: ConversationPhase, files: Int, texts: Texts) -> String {
         switch phase {
-        case .ready: files > 0 ? texts.count("assistant.state.readyFiles", files) : texts.string("assistant.area.ready")
+        case .ready: files > 0 ? texts.count("shell.answerFile.ready", files) : texts.string("assistant.area.ready")
         case .listening: texts.string("assistant.state.listening")
         case .thinking(let step): step.map { texts.format("assistant.state.thinkingStep", $0) } ?? texts.string("assistant.state.thinking")
         case .answering: texts.string("assistant.state.answering")

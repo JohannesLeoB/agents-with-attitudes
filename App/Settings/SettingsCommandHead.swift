@@ -101,8 +101,8 @@ enum SettingsCommand: Equatable, Sendable {
         case .addContact: "settings.contacts.new"
         case .newDataset: "settings.datasets.add"
         case .datasetFromAirtable: "settings.datasets.fromAirtable"
-        case .datasetFromSource: "settings.datasets.fromSource"
-        case .datasetFromFolder: "settings.datasets.fromFolder"
+        case .datasetFromSource: "stash.dataset.fromSource"
+        case .datasetFromFolder: "stash.dataset.fromFolder"
         case .removeArea: "stash.area.remove"
         case .export: "settings.account.export"
         case .signOut: "settings.identity.signOut.action"
@@ -120,7 +120,7 @@ enum SettingsCommand: Equatable, Sendable {
         case .resetForm: "settings.form.reset"
         case .openDataset: "settings.dataset.open"
         case .removeDataset: "settings.datasets.removeRow"
-        case .fold: "settings.action.foldColumn"
+        case .fold: "chrome.lane.fold"
         case .switchOff: "settings.socket.switchOff"
         }
     }
@@ -258,7 +258,7 @@ struct SettingsCommandHead: View {
         let fold = openLanes > 1 && asking == nil ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
         let plan = CommandBarEngine.plan(main: main, tail: tail, fan: [], fold: fold, staticMore: !moreOnly.isEmpty,
                                          width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
-        return CommandHead(plan: plan, moreHelp: appearance.string("common.more"), glyph: \.glyph, help: help, perform: perform,
+        return CommandHead(plan: plan, moreHelp: appearance.string("chrome.lane.more"), glyph: \.glyph, help: help, perform: perform,
                            more: more) {
             pill
         }

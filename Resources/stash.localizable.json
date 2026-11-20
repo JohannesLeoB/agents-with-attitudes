@@ -421,7 +421,7 @@
    "de": "Neuer Datensatz aus Airtable …",
    "en": "New dataset from Airtable …"
   },
-  "stash.deck.fromSource": {
+  "stash.dataset.fromSource": {
    "de": "Neuer Datensatz aus Quelle …",
    "en": "New dataset from source …"
   },
@@ -440,10 +440,6 @@
   "stash.deck.newItem": {
    "de": "Neuer Artikel",
    "en": "New item"
-  },
-  "stash.deck.settings": {
-   "de": "Einstellungen …",
-   "en": "Settings …"
   },
   "stash.deck.show": {
    "de": "Datensätze zeigen",

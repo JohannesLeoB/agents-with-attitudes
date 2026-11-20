@@ -54,7 +54,7 @@ struct MediaFolderLane: View {
             }),
             .row(MenuItem(id: "media.reconnect", label: appearance.text("stash.media.reconnect")) { if let url = MediaFolderPicker.pick(appearance) { reconnect(url) } }),
             .separator(id: "media.settings.separator"),
-            .row(MenuItem(id: "media.settings", label: appearance.text("stash.media.menu.settings"), action: openSettings)),
+            .row(MenuItem(id: "media.settings", label: appearance.text("shell.menu.settings"), action: openSettings)),
         ]
     }
 

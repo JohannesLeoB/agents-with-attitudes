@@ -211,7 +211,7 @@ struct ProjectCommandHead: View {
         let fold = open > 1 ? [CommandSlot<ProjectCommand>(id: "fold", action: .fold)] : []
         let plan = CommandBarEngine.plan(main: main, tail: [], fan: fan, fold: fold, staticMore: false,
                                          width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
-        return CommandHead(plan: plan, moreHelp: appearance.string("common.more"), glyph: glyph, help: help, perform: perform,
+        return CommandHead(plan: plan, moreHelp: appearance.string("chrome.lane.more"), glyph: glyph, help: help, perform: perform,
                            more: more) {
             TextButton(label: appearance.text("projects.action.promote"), kind: .neutral) { perform(.promote) } glyph: {
                 Glyph(.personAdd)
@@ -244,7 +244,7 @@ struct ProjectCommandHead: View {
         case .unarchive: appearance.string("projects.action.unarchive")
         case .overview: appearance.string("projects.action.overview")
         case .backToStack: appearance.string("projects.action.backToStack")
-        case .fold: appearance.string("projects.action.fold")
+        case .fold: appearance.string("chrome.lane.fold")
         }
     }
 
