@@ -41,14 +41,14 @@ Ohne Assistent hätte der Nutzer die Werte im Browser gesucht und Feld für Feld
 Der Assistent arbeitet eine Aufgabe ab wie ein Kollege am Nachbartisch, nach dem Vorbild von Claude Code, nur kleiner.
 
 - Er arbeitet, bis die Aufgabe erledigt ist. Es gibt keine Höchstzahl an Schritten und keine Zeitgrenze. Der Nutzer hält ihn mit dem Knopf im Eingabefeld an; was bis dahin gelesen wurde, bleibt im Gespräch.
-- alfa_earth ist der Dateiordner des Nutzers: Dort liest, schreibt und ändert der Assistent Dateien ohne Rückfrage und ohne Karte. Außerhalb von alfa_earth nicht.
+- alfa_earth ist der Dateiordner des Nutzers: Dort liest, schreibt und ändert der Assistent Dateien bis auf Weiteres ohne Rückfrage. Außerhalb davon legt er Änderungen in der Regel als Karte vor.
 - Aufgaben mit mehreren Schritten plant er sichtbar. Die Schritte gehören zum Gespräch und stehen mit Haken rechts unter Belege. Unter einer Antwort sind die benutzten Werkzeuge zu einer Zeile gefaltet, etwa „3 Schritte erledigt · Mail, Angebot, Anhang“, und lassen sich aufklappen.
 - Skills sind Anleitungen in alfa_earth unter Assistent/Skills. Er kennt Name und Beschreibung jedes Skills und lädt den Text, wenn einer passt.
 - Was über ein Gespräch hinaus gilt, merkt er sich im Gedächtnis unter Assistent/Gedächtnis, ein Fakt je Datei, mit einem Index. Überholtes vergisst er.
 - Lange Gespräche werden zusammengefasst, nicht abgeschnitten. Kann das Modell das selbst, fasst es zusammen und sucht sich seine Werkzeuge bei Bedarf; ältere Modelle bekommen alle Werkzeuge und eine Zusammenfassung der App.
 - Werkbank, Schritte, Skills und Gedächtnis hängen an der Freigabe „alfa_earth“ in den Einstellungen, ebenso jedes andere Werkzeug, das Dateien aus alfa_earth liest.
 - Werkzeuge eines Dienstes, der nicht verbunden ist, kennt er trotzdem: Er sagt „nach Verbinden von X in Einstellungen › Verbindungen“ statt „kann ich nicht“.
-- Eine Hausordnung gibt es nicht. An Ansprechpartner und Firma gewöhnt er sich über sein Gedächtnis.
+- Eine großartige Hausordnung braucht es nicht. An Ansprechpartner und Firma gewöhnt er sich über sein Gedächtnis.
 
 ## Vorschläge
 
@@ -56,7 +56,7 @@ Der Assistent arbeitet eine Aufgabe ab wie ein Kollege am Nachbartisch, nach dem
 - In den Projektordner legt er eine Datei oder einen Anhang direkt, ohne Karte.
 - Ein ausgefülltes Formular sieht der Nutzer vor dem Ja an; gesichert wird es im Projektordner oder neben dem Formular in alfa_earth.
 - Ein DHL-Etikett bereitet der Assistent als Karte vor; gekauft wird es erst auf den Klick des Nutzers über seine DHL-Integration, nie vom Assistenten allein.
-- Ob eine Stromquelle zu einer Last passt, prüft er an Spannung, Strom und der Verknüpfung „braucht Strombegrenzung an“. Fehlt ein Wert, nennt er ihn als fehlend und rät nie.
+- Ob eine Stromquelle zu einer Last passt, prüft er an Spannung, Strom und der Verknüpfung „braucht Strombegrenzung an“. Fehlt ein Wert, nennt er ihn als fehlend, statt zu raten.
 - Dateien, Bilder, Links und HTML lassen sich ins Gespräch ziehen oder einfügen; ein Link geht als Link mit, den der Assistent selbst lesen kann.
 
 ## Schätzen
@@ -73,7 +73,7 @@ Fertig wenn ein Kalibrier-Paar sich hochladen lässt, die nächste Schätzung n�
 
 ## Gespräche
 
-- Gespräche stehen links nur nach Zeit: Angeheftet, Heute, Gestern, Früher. Ein neues Gespräch beginnt mit „Neues Gespräch“ (⌘N).
+- Gespräche stehen links bisher nach Zeit: Angeheftet, Heute, Gestern, Früher. Ein neues Gespräch beginnt mit „Neues Gespräch“ (⌘N).
 - Worum es geht, zeigt der Nutzer im Eingabefeld: @ schlägt Projekte, Kunden, Kontakte, Artikel, Mails, Dateien und Notizen aus der Suche über alles vor; Projekte und Artikel lassen sich auch hineinziehen. Aus einem Bereich geöffnet liegt dessen Ding schon als erste Erwähnung im Feld und lässt sich entfernen.
 - Erwähnungen bleiben am Gespräch. Die Zeile links zeigt sie klein, die Suche findet Gespräche darüber.
 - Dateien, die er für eine Antwort liest, schreibt oder ausfüllt, liegen als Chips unter der Antwort. Angetippt zeigt sich die Datei rechts; „Groß ansehen“ stellt Chat und Datei nebeneinander und markiert die gelesenen Zeilen.

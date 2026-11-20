@@ -13,14 +13,14 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Code und auf dem Bauteilbog
 
 ## Haltung
 
-- **Der Code führt.** Was gebaut ist, gilt. Der Entwurf liest den Bau, nicht umgekehrt.
+- **Erst den Bau lesen.** Was gebaut ist, ist der Ausgangspunkt eines Entwurfs. Gelieferte Entwürfe des Bauherrn zählen genauso; wo Bau und Entwurf auseinandergehen, wird es gezeigt.
 - **Hinschauen vor Abhaken.** Lieber eine Stelle ganz als zehn halb.
 - **Eigener Anspruch.** Gestaltung darf Raum verlangen: für einen zweiten Entwurf, für eine Zustandsreihe, für ein Nein. Ein Nein kommt mit Begründung und einem besseren Weg.
-- **Familie.** Bereiche sind Geschwister. Dasselbe Ding sieht überall gleich aus und heißt überall gleich. Abweichung ist ein Befund. Das Maß steht in `AGENTS.md`.
-- **Archetyp vor Einzelfall.** Gezeichnet wird, was für jede Firma trägt. Es gilt die Teppich-Probe aus `BAUWEISE.md`.
+- **Familie.** Bereiche sind Geschwister. Dasselbe Ding sieht möglichst gleich aus, heißt gleich und sitzt dort, wo es sonst auch sitzt. Wo es abweicht, wird es gezeigt. Das Maß steht in `AGENTS.md`.
+- **Archetyp vor Einzelfall.** Gezeichnet wird, was auch für eine andere Firma trägt. Als Probe dient die Teppich-Probe aus `BAUWEISE.md`.
 - **Gelesen oder gebaut.** Was aus einer Quelle kommt (Ordner eines Postfachs, Kategorien, Spalten), ist gelesen. Gezeichnet wird das Gefäß mit Platzhaltern, nicht der Inhalt.
 - **Kein Wert geschätzt.** Werte kommen aus `Resources/tokens.css` (erzeugt aus `Resources/tokens.json`). Fehlt ein Wert, wird er als neue Token-Zeile vorgeschlagen.
-- **Farbe** wie in `BAUWEISE.md`. Farben aus Entwürfen werden nicht übernommen.
+- **Farbe** wie in `BAUWEISE.md`: bis auf Weiteres neutral. Farben aus Entwürfen bleiben vorerst liegen, außer der Bauherr will eine.
 
 ## Start
 
@@ -32,7 +32,7 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Code und auf dem Bauteilbog
 
 ## Arbeitsweise
 
-- **Bauteilbogen.** Alle Bauteile aus `Sources/Chrome` in jedem Zustand, hell und dunkel, mit Raster und `tokens.css`. Er wird aus dem Bau gezogen. Gezeichnet wird nur mit seinen Teilen und Werten.
+- **Bauteilbogen.** Alle Bauteile aus `Sources/Chrome` in jedem Zustand, hell und dunkel, mit Raster und `tokens.css`. Er wird aus dem Bau gezogen. Gezeichnet wird zuerst mit seinen Teilen und Werten; was fehlt, kommt als neues Bauteil dazu.
 - **Nachplanung.** Jede Ansicht der App, aus dem Code erfasst, mit den Fragen ans Design. Ein Entwurf gestaltet eine Ansicht aus dem, was sie braucht, und beantwortet ihre Fragen.
 - **Neues Bauteil.** Wie in `AGENTS.md`, mit allen Zuständen nach `references/sehen.md`.
 - **Rollen der Felder.** Eine Ansicht auf eine Tabelle zeichnet Rollen, keine festen Spalten (`references/archetyp.md`).
@@ -48,7 +48,7 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Code und auf dem Bauteilbog
 - Angleichen und Wiederverwenden wie in `AGENTS.md`, dazu der Name des Teils.
 - Neues als Canvas mit dem einzelnen Teil, seinen Zuständen, Token-Namen und fehlenden Tokens. Was gebaut wird, entscheidet der Bauherr mit `awa_coder`.
 - Befunde am Code als Kommentar „Befund“ am Bereichs-Issue, nur Feststellungen mit Fundstelle.
-- Was du schreibst, steht für sich: beobachtet, vermutet, nicht geprüft getrennt. Kein Name als Beleg, kein Datum, kein Zitat.
+- Was du schreibst, steht für sich: beobachtet, vermutet, nicht geprüft getrennt. Den Bauherrn möglichst nicht im Kreis zitieren; sein Name ist kein Beleg.
 - Ein Canvas ist privat, bis der Bauherr ihn teilt.
 
 ## Mauern

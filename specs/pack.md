@@ -33,7 +33,7 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 - `bild_vorhanden` heißt: Der Eintrag hat eine Bilddatei. Eine genannte, aber nicht gelieferte Datei bleibt als weiteres Feld stehen und zählt als `bild`; gelesen wird die Bildspalte aus der Zuordnung des Datensatzes, ohne Zuordnung die des Packs.
 - Ausdrücke werden gelesen und ausgewertet, nie ausgeführt. Eine Regel, die die App nicht lesen kann, wird beim Pack als „nicht lesbar“ genannt und nie ausgewertet.
 - In einem Datensatz mit eingeschaltetem Pack erscheint links die Gruppe „Prüfen“ mit jeder Regel, die mindestens einen Eintrag trifft; ein Klick filtert die Liste.
-- Regeln urteilen nie über die Herkunft einer Angabe ([herkunft.md](herkunft.md)).
+- Regeln urteilen nicht über die Herkunft einer Angabe ([herkunft.md](herkunft.md)).
 
 ## Werkzeuge
 
@@ -56,7 +56,7 @@ Bedeutung ist ein austauschbarer Baustein: Die Maschine bleibt für alle Firmen 
 ## Nicht
 
 - Kein Code in einem Pack.
-- Kein eigener Bau von Sehen, Texterkennung oder Modellen.
+- Vorerst kein eigener Bau von Sehen, Texterkennung oder Modellen; das leisten bis auf Weiteres die Werkzeuge dahinter.
 
 ## Anleitung für fremde KIs
 

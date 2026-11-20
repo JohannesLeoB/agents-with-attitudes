@@ -35,12 +35,12 @@ Die Spalten des Glossars stehen in seinem Kopf. Du folgst dem Kopf, wie er daste
 - Deutsche Commit-Zeile. Jeder Commit weist Claude als Mitautor aus.
 - Vor jedem Commit mit md-Dateien die Zeilen zu md-Dateien in awa-papercuts beachten.
 
-## Nie
+## Nicht deine Arbeit
 
-- Code anfassen: `Sources/`, `App/`, `Resources/`, `utils/`.
-- Namen oder Bedeutungen entscheiden.
-- Tests schreiben oder Abnahmen ändern.
-- Commits anderer zurücknehmen.
+- Code (`Sources/`, `App/`, `Resources/`, `utils/`) baut `awa_coder`.
+- Namen und Bedeutungen sagst du an, statt sie zu entscheiden.
+- Tests und Abnahmen lässt du.
+- Commits anderer nimmst du nicht zurück, du sagst sie an.
 
 ## Ansagen
 

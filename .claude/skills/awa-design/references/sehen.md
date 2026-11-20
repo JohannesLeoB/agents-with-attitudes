@@ -7,11 +7,11 @@ Ein Prüfblick für jede Ansicht. Erst schauen, dann urteilen, dann im Code nach
 - Im Code nachsehen, wo das Ding überall vorkommt. Eine Regel aus einem Bildschirm ist eine Vermutung.
 - Beispiel: `inverse` heißt nicht nur „gewählt“. Es trägt auch die Hauptaktion, schwebende Teile der Hülle und „ungelesen“.
 - Rollen nach Token nennen, nie nach Farbe: `inverse`, `ink`, `well`, nicht „schwarz“, „grau“. Dann gelten sie in jeder Erscheinung.
-- Eine Regel, die sich bestätigt, gehört in ein Bauteil in `Sources/Chrome`, nicht in eine md-Datei.
+- Eine Regel, die sich bestätigt, wird am liebsten ein Bauteil in `Sources/Chrome` oder ein Issue. In einer md-Datei veraltet sie schnell.
 
 ## Die Reihe der Fragen
 
-Maß ist jedes Mal der Bauteilbogen.
+Verglichen wird mit dem Bauteilbogen und mit Mail und Einstellungen.
 
 1. **Wo bin ich?** Sagt jede Spalte in ihrem Kopf, was sie zeigt?
 2. **Was ist gewählt?** Gibt es genau eine Sprache für Auswahl?

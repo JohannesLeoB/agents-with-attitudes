@@ -1,6 +1,6 @@
 # Glossar alfa_os
 
-Ein Ort für alle Wörter. Neu wird nur, was es hier noch nicht gibt; sonst wird ergänzt. Ein Name gilt, wenn er hier steht.
+Hier stehen die Wörter von alfa_os möglichst an einem Ort. Vor einem neuen Namen erst nachsehen, was es schon gibt, und lieber ergänzen. Frei gewählte Namen sollen einheitlich sein und hier zu finden.
 
 Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ und Aufgabe benannt. Jede Zeile verbindet beide: **Wort** (wie er es sagt) · **was er meint** · **im Code** (Typ, Modul, Werkzeug; – wenn es keins gibt).
 
@@ -18,15 +18,15 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | alfa_assists | der Assistent in der App, eigener Bereich im Blobmenü nach Mail; dazu der Blobassistent für schnelle Fragen | `Sources/Assistant`, `App/Assistant` |
 | alfa_can_estimate, schätzen | Kosten schätzen: Werkzeug des Assistenten mit eigenem Lernbuch im Speicher der App; Draws holt so den Schätzpreis, Herstellerwissen kommt aus dem kitchenpack. [Spec](specs/alfa_assists.md#schätzen) | `Sources/Estimate`; `EstimateProjectTool` (`estimate_project`) |
 | alfa_draws | Vorplanung zum Gewinnen: Linienzeichnung, Eindruck, Moodboard und Schätzpreis an einem Tag. Fünf Editoren: Zeichnen, Konfigurator, Plan mit Planvergleich, Moodboard, Rendern (zurückgestellt). [Spec](specs/alfa_draws.md) | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Variant`, `PlanEngine`, `DrawingSetup` |
-| alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt ist der Zustand eines Bündels aus Teilen und ihren Verbindungen, keine Kiste mit eigenen Daten; Stecker tragen bei, was dazugehört. [Spec](specs/alfa_works.md) | `Sources/Project`, `App/Projects`; `Project`, `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` |
-| alfa_data, Katalog | Lieferantenkataloge und Artikeldaten; Katalog meint nur sie. In der App die Artikeldatenbank | `CatalogPort`, `search_catalog`; Airtable-Artikel `ArticleStore` |
+| alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt beschreibt den Zustand eines Bündels aus Teilen und ihren Verbindungen; was dazugehört, tragen Stecker bei. [Spec](specs/alfa_works.md) | `Sources/Project`, `App/Projects`; `Project`, `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` |
+| alfa_data, Katalog | Lieferantenkataloge und Artikeldaten; mit Katalog sind hier in der Regel sie gemeint. In der App die Artikeldatenbank | `CatalogPort`, `search_catalog`; Airtable-Artikel `ArticleStore` |
 | alfa_sells | Shop, Showroom, eigene Produkte (Idee) | – |
 | alfa_team | Team (Idee) | – |
 | alfa_anything | Ablage für Material, kein Auftrag | Zweig `alfa_anything` |
 | alfa_pluto | iOS-Auskopplung (Idee) | Pakete ohne AppKit; `Package.swift` nennt iOS |
-| alfa_earth | Dateiordner von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Im Finder sichtbar, keine eigene Ansicht. [Spec](specs/alfa_earth.md) | `EarthFolderStore`; Lesezeichen `FolderBookmarkStore` |
+| alfa_earth | Dateiordner von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Im Finder sichtbar; eine eigene Ansicht in der App gibt es bisher nicht. [Spec](specs/alfa_earth.md) | `EarthFolderStore`; Lesezeichen `FolderBookmarkStore` |
 | alfa_can_inventory | Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen; kommt aus einem Pack. [Spec](specs/pack.md) | – (geplant; Codes scannen heute `ScanSheet`) |
-| alfa_alcatraz | Schlüssel und Zugänge im Schlüsselbund von macOS, nie in einer Datei; dazu eine Karte unter Verbindungen (Idee). Kein eigener Tresor. [Spec](specs/alfa_alcatraz.md) | `KeychainPort`, `KeychainStore`, `ConnectorStore` |
+| alfa_alcatraz | Schlüssel und Zugänge liegen im Schlüsselbund von macOS, nicht in Dateien der App; die Lizenz ist eine .lic. Dazu eine Karte unter Verbindungen (Idee). Bis auf Weiteres ohne eigenen Tresor. [Spec](specs/alfa_alcatraz.md) | `KeychainPort`, `KeychainStore`, `ConnectorStore` |
 | alfa_os als Stecker | die App bietet Datensätze, Kassetten und Packs als MCP-Server an, damit Claude-Werkzeuge damit arbeiten (Idee) | – |
 
 ## Dinge in der App
@@ -36,7 +36,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Bereich, Ansichtsbereich, Vollansicht | ein Bereich der App im Fenster, etwa Mail oder DIY Stash; Instanz einer Bauart | Menüpunkt `AreaEntry` in `AreaDirectory`; vom Nutzer angelegt `AreaRecord`, `AreaStore` |
 | Bauart | fertige Zusammenstellung aus Bausteinen, etwa Stash; Bereiche sind Instanzen davon. Bereiche des Nutzers stehen hinter der Vorlage ihrer Bauart | Feld `kind` in `Resources/areas.json` |
 | Stash | Bauart der Bereiche, die Datensätze zeigen; es gibt mehrere davon | `kind: "stash"` |
-| Datensatz, Tabelle | angeschlossene Tabelle, ganze Sammlung in einem Bereich. Die Quelle hinter seinem Stecker ist die Wahrheit, der Speicher in der App ist Cache | `Dataset`, `DatasetShelf` |
+| Datensatz, Tabelle | angeschlossene Tabelle, ganze Sammlung in einem Bereich. Die Daten gehören der Quelle hinter seinem Stecker; der Speicher in der App ist in der Regel ihr Cache | `Dataset`, `DatasetShelf` |
 | Ordner-Quelle | Quelle eines von Hand angelegten Datensatzes: ein Ordner unter alfa_earth › Datensätze mit datensatz.json, Bildern und Anhängen; reine CSV- oder JSON-Listen werden als Artikel gelesen. Änderungen gehen in beide Richtungen sofort durch | `FolderSourceStore`, `DatasetFile`, `DatasetFileEngine` |
 | Cache, gespiegelt am, Fingerabdruck | Speicher eines Datensatzes in der App: schnell, offline, wegwerfbar, aus der Quelle neu aufbaubar. Gespiegelt am ist der letzte gemeinsame Stand; bleibt der Fingerabdruck gleich, wird nicht neu geladen | `SyncCheckpoint.lastPull`, `SyncCheckpoint.fingerprint`, `Fingerprint` |
 | Datenstrom-Protokoll, Schattenprotokoll | was die Stecker lesen und schreiben, je Monat eine Datei unter alfa_earth › Protokoll; jedes Zurückschreiben trägt die Werte davor mit, damit es rückgängig geht. In den Einstellungen unter System | `DataFlowStore`, `DataFlowEntry`, `DataFlowShadow`, `DataFlowCard` |
@@ -61,12 +61,12 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Stecker, Verbindung; in der App „Integration“ | eingerichteter Anschluss mit Konto, über den Daten rein und raus gehen; die Gruppe heißt in der App „Integrationen“. [Spec](specs/schalttafel.md) | `Connector` |
 | Teil, Datenpunkt | Adresse eines Dings in seiner Quelle: Mail, Datei, Aufgabe, Artikel, Termin, Person, Stunde. [Spec](specs/schalttafel.md) | – (geplant `Part`) |
 | Fact, Zusammentreffen | mindestens zwei Teile mit Rollen (Wer, Was, Wann, Wo, Wofür), wahlweise mit Wert; in der App als Buchung, Posten, Zuständigkeit sichtbar | – (geplant `Fact`; die Eigenschaftszeile im Stash heißt `FieldLine`) |
-| Verbund; Zusammenstellung, Baugruppe, Case | Sammlung von Facts um einen Anker mit einer Sorte: Projekt, Team, Kosten, Korb, Termin, Angebot, Moodboard, Gespräch. Hat keine eigenen Inhalte; die App zeigt die Sorte | – (geplant `Compound`) |
+| Verbund; Zusammenstellung, Baugruppe, Case | Sammlung von Facts um einen Anker mit einer Sorte: Projekt, Team, Kosten, Korb, Termin, Angebot, Moodboard, Gespräch. Seine Inhalte kommen aus den Facts; die App zeigt die Sorte | – (geplant `Compound`) |
 | Datensatz-Stecker | Stecker eines Datensatzes an eine Quelle mit eigenem Stand, etwa eine Airtable-Tabelle; getrennt von der Verbindung, über die er läuft | `DatasetConnectorPort`, `AirtableDatasetAdapter` |
 | Ordner-Stecker, Ordnerschema, Wurzelname | Stecker, der einen Ordner mit Projektordnern ans Projekt hängt: liest sie, legt neue an, legt Dateien nach Rolle hinein. Ordnerschema = Wurzelname mit Platzhaltern JJJJ, NNN, Kunde, STR-Nr und Ordnerbaum; beginnt leer, gilt nur für neue Projekte. [Spec](specs/alfa_works.md) | `FolderProjectAdapter`, `FolderBundlePort`, `FolderScheme`, `RootNameParser`, `FolderConnectorState` |
 | Anschluss-Rolle | benannter Platz in einem Projekt, den Bereiche ansteuern: Eingang, Infos, Angebote raus, Angebote rein, Fragebogen, Präsentation PDF, CAD, Gewerke, Fotos Mängel; der Stecker ordnet jeder Rolle einen Ort zu | `ProjectRole` |
 | Angaben eines Projekts | Phase, Art, Titel, Favorit, Archiv, Notiz; liegen in seiner Quelle, beim Ordner-Stecker in einer kleinen Datei im Projektordner. Ordner ohne sie gehen auch | `ProjectFacts`, `ProjectConnectorPort.write` |
-| Phase | Stand eines Projekts in seinem Ablauf, etwa Briefing, Planung, Ausführung, Service; Liste ist Firmenwert. Gilt nur fürs Projektformular | `ProjectFacts.phase`, `ProjectForm.phases` |
+| Phase | Stand eines Projekts in seinem Ablauf, etwa Briefing, Planung, Ausführung, Service; Liste ist Firmenwert. Bisher im Projektformular benutzt | `ProjectFacts.phase`, `ProjectForm.phases` |
 | Art | Sorte eines Projekts, etwa Küche oder Licht; Liste ist Firmenwert | `ProjectFacts.kind`, `ProjectForm.kinds` |
 | Lead | Projekt vor dem Auftrag, ohne Nummer und Ordnerbaum; Zum Projekt machen gibt ihm beides | `ProjectFacts.lead`, `ProjectStart.lead`, `FolderBundlePort.promote` |
 | Nachtrag | eigenes Projekt mit Nummer und Ordner, das weiß, zu welchem Projekt es gehört | `ProjectFacts.supplementTo`, `ProjectStart.supplement` |
@@ -74,7 +74,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Angebot | Angebot an einen Kunden; liegt in den Rollen Angebote raus und rein, als Entwurf auch in sevDesk | `Offer`, `OfferDraft`, `propose_offer_draft` |
 | sevDesk-Belege | Belege in sevDesk, die der Assistent liest | `Receipt`, `ReceiptStore`, `list_receipts` |
 | Verknüpfung | gespeicherte Einrichtung Datensatz ↔ Quelle: Verbindung, Basis, Tabelle, Ansicht, Takt | `DatasetLink`; Takt `Cadence`, `CadenceChoice`, `CadenceClock`; Stand `SyncCheckpoint` |
-| Abgleich, Abgleich-Plan | Vorschau, was ein Abgleich ändert, vor dem Übernehmen, mit Rückgängig. Die Quelle führt; nach Airtable wird nichts zurückgeschrieben | `SyncPlan`, `SyncPlanEngine`, `SourceSyncStore` |
+| Abgleich, Abgleich-Plan | Vorschau, was ein Abgleich ändert, vor dem Übernehmen, mit Rückgängig. Die Quelle gibt den Stand vor; nach Airtable schreibt der Abgleich bisher nicht zurück | `SyncPlan`, `SyncPlanEngine`, `SourceSyncStore` |
 | was ein Anschluss liefert | Mail, Kalender, Kontakte … | `Capability` |
 | Technik eines Anbieters | wie ein Anbieter technisch angesprochen wird | Ordner `Adapter` |
 | Schaltkasten, Wandler, Sicherung, Verteiler | je Stecker im Hub, in beide Richtungen: herein umformen, zuordnen, absichern, verteilen; hinaus ins Schema des Ziels übersetzen (Idee) | – |
@@ -91,7 +91,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Anleitung für fremde KI | Anleitung eines Packs mit Auftragskennung und auf Wunsch dem Teil für eine bestimmte fremde KI, als Text zum Kopieren | `PackHandoutEngine`, `DatasetShelf.handout`; `create_pack_handout` |
 | Vorbelegung, Setup-Pack, Kundensetup | Startwerte und Unterlagen einer Firma: Planvorlagen, CI, Briefpapier, Bilder, Moodboard-Vorlagen als Packs. Für Draws: Materialliste, Schnellbreiten, Küchen-Setup, Musterseite, Dateinamen-Muster. [Spec](specs/pack.md) | `Preset`; für Draws `DrawingSetup`, `DrawingSetupStore`, `Resources/draws_setup.json` |
 | Herauslösen, Clippen | Werkzeug des Assistenten: aus einem Dokument Positionen, Texte oder Werte herausnehmen, mit Herkunft. Positionen aus Angeboten gehen ins Lernbuch des Schätzers. [Spec](specs/herausloesen.md) | `PdfPosition`, `LearningStore.importPdfPositions` |
-| Vorlage, Musterseite | Struktur, die die App anlegt, in der App gebaut oder aus einem Beispiel eingelesen. Blatt, Plankopf, Briefpapier, Moodboard-Layout liegen als Musterseite unter dem Inhalt, wie in InDesign; Musterseite meint nur dies. Für Ordner: das Ordnerschema | `Template`; Plan `SheetTemplate`, `TitleField`; Bauteile `SheetPaper`, `TitleBlock` |
+| Vorlage, Musterseite | Struktur, die die App anlegt, in der App gebaut oder aus einem Beispiel eingelesen. Blatt, Plankopf, Briefpapier, Moodboard-Layout liegen als Musterseite unter dem Inhalt, wie in InDesign. Für Ordner: das Ordnerschema | `Template`; Plan `SheetTemplate`, `TitleField`; Bauteile `SheetPaper`, `TitleBlock` |
 | Exportieren, rausschicken, feuern | Daten nach außen geben | im Stash `ItemExportEngine`, `StashExport`; in Draws `PlanExport`; PDF über mehrere Seiten `PagedPDF` |
 | Ausgabe, Entnahme, Ausgabeschein | Artikel aus dem Stash nehmen; der Ausgabeschein hält eine Ausgabe mit ihren Zeilen fest und lässt sich zurücknehmen | `Checkout`, `CheckoutLine`, `CheckoutSheet`, `CheckoutsView` |
 | Lizenz | signierter Ausweis: wer, welche Firma, welche Bereiche, wie lange; die App prüft die Unterschrift (Idee). [Spec](specs/alfa_alcatraz.md) | – |
@@ -102,7 +102,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Rolle und Werkzeugauswahl | was ein Bereich dem Gespräch mitgibt: eine Zeile Rolle und die Werkzeug-Gruppen, die dort gelten | `AreaBrief`, `ToolKit`, `Pane.brief` |
 | Gespräch | eine Unterhaltung mit dem Assistenten, je eine Datei unter alfa_earth › Assistent; anheftbar, nach Zeit geordnet. Wird es lang, fasst das Modell Älteres zusammen | `Conversation`, `ConversationStore`, `ChatState`; `SummaryEngine`, `SummaryStore` |
 | Erwähnung | Ding, auf das der Nutzer im Eingabefeld mit @ zeigt oder das er hineinzieht: Projekt, Kunde, Kontakt, Artikel, Mail, Datei, Datensatz, Notiz; bleibt am Gespräch und gibt Rolle und Werkzeugauswahl mit | `Mention`, `AssistantMentions`, `MentionChip` |
-| Belege | was der Assistent in einem Gespräch gelesen, vorgeschlagen, benutzt und geschätzt hat, dazu seine Schritte, als Karten rechts. Belege meint nur dies | `Evidence`, `EvidenceEngine`, `EvidenceLane` |
+| Belege | was der Assistent in einem Gespräch gelesen, vorgeschlagen, benutzt und geschätzt hat, dazu seine Schritte, als Karten rechts. Mit Belege ist hier in der Regel dies gemeint | `Evidence`, `EvidenceEngine`, `EvidenceLane` |
 | Dateien einer Antwort | Dateien, die der Assistent für eine Antwort gelesen, geschrieben oder ausgefüllt hat, als Chips unter der Antwort; Antippen zeigt sie rechts, Groß ansehen stellt Chat und Datei nebeneinander | `AnswerFile`, `AnswerFileCard`, `DeskState.spread` |
 | Werkbank | Werkzeuge, die in jedem Bereich gelten: Dateien in alfa_earth lesen, schreiben, ändern, auflisten, durchsuchen; dazu Schritte, Skills und Gedächtnis. Hängt an der Freigabe alfa_earth | `ToolKit.workbench`, `EarthFileStore`; `read_file`, `write_file`, `edit_file`, `list_files`, `grep_files` |
 | Schritte | was sich der Assistent für eine Aufgabe in einem Gespräch vornimmt und abhakt; Karte unter Belege. Plan heißt nur der Plan in Draws | `Step`, `StepPort`; `create_steps`, `update_steps` |
@@ -111,7 +111,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | gesetzte Antwort | Antwort mit Absätzen, Listen und Tabellen; nächste Schritte am Ende als Knöpfe | `ProseEngine`, `ProseColumn` |
 | Mailentwurf | Entwurf einer Mail im Postfach, etwa die Anfrage Tischler aus Draws | `MailDraft`, `AppSession.draftMail` |
 | Blob, Blobmenü | Knopf mit zwei Augen oben links, das Menü der Bereiche | `Blob`, `BlobMode.menu` |
-| Gruppen im Blobmenü | Bereiche nach Art gruppiert; die Gruppen tragen keinen sichtbaren Titel | Gruppen in `Resources/areas.json` |
+| Gruppen im Blobmenü | Bereiche nach Art gruppiert; die Gruppen haben bisher keinen sichtbaren Titel, wie bei macOS. Die Linien bleiben vorerst | Gruppen in `Resources/areas.json` |
 | Laune des Blobs | was die Augen zeigen: Ruhe, Wach, Hört zu, Arbeitet, Erledigt, Fehler, Hinweis; mit Bewegung reduzieren still | `BlobMood`, `BlobEyes`, `DeskState.telling` |
 | umdrehen, Blobassistent | kleiner Assistent im umgedrehten Blob, für schnelle Fragen | `BlobMode.assistant`, `AssistantPanel` |
 | Suche über alles | ein Feld über allen Bereichen (⌘K): findet Bereiche, Projekte, Kunden, Kontakte, Artikel, Medien, Mails, Notizen und Einstellungen; Pfeile und Return springen hin | `GlobalSearch`, `GlobalSearchCard`, `GlassSearch` |
@@ -173,11 +173,11 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Bauherr | Johannes | Typ `johannes` |
 | jo, ✌🏻 | Kürzel von Johannes: selbst getippt | – |
 | Claus | die Claude-Sitzungen des Bauherrn, mit denen er baut; in der App heißt es Assistent | – |
-| awa_angel | plant mit dem Bauherrn, baut nicht | Typ `angel`, Skill `awa-angel` |
+| awa_angel | bespricht und plant mit dem Bauherrn, liefert Pläne und Specs | Typ `angel`, Skill `awa-angel` |
 | awa_coder | baut mit dem Bauherrn auf main, leitet Bauaufträge aus dem Chat ab | Typ `coder`, Skill `awa-coder` |
-| awa_design | zeichnet Entwürfe, schlägt Bauteile vor, baut nicht | Typ `design`, Skill `awa-design` |
-| awa_tutor | erklärt, schreibt nicht ins Repo | Typ `tutor`, Skill `awa-tutor` |
-| awa_oma | räumt hinter der bauenden Sitzung auf: README, Glossar, Bauweise, Specs, Skills, festgestellt.md, Ansagen; baut nicht | Skill `awa-oma`, Zweig `oma` |
+| awa_design | zeichnet Entwürfe und schlägt Bauteile vor; gebaut wird bei awa_coder | Typ `design`, Skill `awa-design` |
+| awa_tutor | erklärt, in der Regel als Seite außerhalb des Repos | Typ `tutor`, Skill `awa-tutor` |
+| awa_oma | läuft hinter der bauenden Sitzung her, zieht Unterlagen nach (README, Glossar, Bauweise, Specs, Skills, festgestellt.md) und sagt an | Skill `awa-oma`, Zweig `oma` |
 | Kran | Claude-Sitzungen in Chrome des Bauherrn, für das, was nur ein Browser kann; was er liefert, ist Material. Auftrag per Issue, Lieferung nach alfa_earth › Eingang | – |
 | awa_legal | arbeitet Rechtsthemen auf (Idee) | Typ `legal` |
 | Haustür | das Issue eines Bereichs | – |
@@ -202,4 +202,4 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Wörter | Problem | Vorschlag |
 |---|---|---|
 | Mood | Laune des Blobs (`BlobMood`), Stimmung des Orbs (`OrbMood`) und Farbsatz in `Sources/Design` (`Moods`) | Den Farbsatz umbenennen |
-| Lager, Bestand | DIY Stash und Lagerliste aus Airtable | Lager nur für die Lagerliste |
+| Lager, Bestand | DIY Stash und Lagerliste aus Airtable | Lager am liebsten für die Lagerliste, DIY Stash bleibt DIY Stash |

@@ -50,4 +50,4 @@ Was ein Bereich ist und wo er im Code liegt, steht im [Glossar](GLOSSARY.md#app-
 
 ## alfa_anything
 
-Zweig `alfa_anything`: Ablage des Bauherrn zum Herantragen von eigenem Material. Was dort liegt, ist Material, kein Auftrag. Im Ordner `fundus` liegen ältere Stände: `alfa-os-stash`, `DIYStash`, `stash-design`, `stash-db`. Gelesen wird dort nur, wenn der Bauherr darauf zeigt.
+Zweig `alfa_anything`: Ablage des Bauherrn zum Herantragen von eigenem Material. Was dort liegt, ist Material, kein Auftrag. Im Ordner `fundus` liegen ältere Stände: `alfa-os-stash`, `DIYStash`, `stash-design`, `stash-db`. Wer dort etwas sucht, fragt am besten den Bauherrn, wo es liegt.

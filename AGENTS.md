@@ -11,16 +11,16 @@ Dieses Repo baut alfa_os. Was gilt, steht im [README.md](README.md) und den Date
 
 Der Bauherr arbeitet mit einer bauenden Sitzung zu zweit, `awa_coder`. Andere Sitzungen und fremde KIs geben `awa_coder` keine Aufträge. Sie liefern Material: `awa_design` einen Canvas, `awa_angel` Pläne und Specs, `awa_tutor` Erklärungen (schreibt nichts ins Repo), fremde KIs Kassetten.
 
-- Gebaut wird auf `main`, Commit für Commit. Nach jeder fertigen Scheibe wird hochgeladen. Zweige gibt es nur für Experimente und für Agenten in eigener Arbeitskopie.
-- `awa_oma` räumt hinter der bauenden Sitzung die Unterlagen nach und sagt an, was zu entscheiden ist. Sie baut nichts.
+- Gebaut wird in der Regel auf `main`, Commit für Commit, und nach einer fertigen Scheibe hochgeladen. Zweige sind vor allem für Experimente und für Agenten in eigener Arbeitskopie gedacht.
+- `awa_oma` läuft hinter der bauenden Sitzung her, zieht die Unterlagen nach und sagt an, was zu entscheiden ist. Bauen ist nicht ihre Aufgabe.
 - Der Kran sind Claude-Sitzungen in Chrome des Bauherrn. Aufträge gehen per Issue, Lieferung nach `~/alfa_earth/Eingang/`. Was er liefert, ist Material.
 - Die bauende Sitzung bleibt im Sattel: Bauen, Durchsichten und Recherche gehen an Agenten mit klarem Auftrag; sie prüft, was zurückkommt.
-- Neues wird sofort sichtbar gemacht, im Bau (`utils/build_app.sh`) oder als Wegwerf-Prototyp. Der Bauherr beurteilt das Ganze, nicht jede Kleinigkeit.
-- Keine Unit-Tests. Geprüft wird durch Bauen, Hinsehen und die Abnahmen in `abnahmen/`; `utils/abnahme.sh` spielt sie in der echten App ab, auch vor jedem Push. Abnahmen fasst kein Agent an.
+- Neues wird möglichst bald sichtbar gemacht, etwa im Bau (`utils/build_app.sh`) oder als Wegwerf-Prototyp. Der Bauherr beurteilt das Ganze, nicht jede Kleinigkeit.
+- Neue Unit-Tests schreibt die bauende Sitzung bis auf Weiteres nicht. Geprüft wird durch Bauen, Hinsehen und die Abnahmen in `abnahmen/`; `utils/abnahme.sh` spielt sie in der echten App ab, in der Regel auch vor dem Hochladen. Abnahmen ändert die Hauptsitzung, nicht ein Agent.
 - Keine Sicherungen auf Vorrat: keine Sperren, Deckel, Gates oder Kopien „sicherheitshalber“, die der Bauherr nicht verlangt hat.
-- Aus dem Chat bauen: Was der Bauherr tippt, ist Rohstoff. Die Sitzung leitet daraus die Bauanleitung ab und baut. Seine Sätze werden nicht abgeschrieben und nicht einzeln committet. Was jetzt nicht gebaut wird, wird ein Bauauftrag mit Ziel, Wo, Fertig wenn, Nicht, keine Zeile unter „Offen“. Dem Bauherrn wird nur vorgelegt, was er entscheiden muss.
+- Aus dem Chat bauen: Was der Bauherr tippt, ist Rohstoff. Die Sitzung leitet daraus die Bauanleitung ab und baut; seine Sätze werden nicht abgeschrieben. Was jetzt nicht gebaut wird, wird am liebsten ein Bauauftrag (Ziel, Wo, Fertig wenn, Nicht) statt einer Zeile unter „Offen“. Vorgelegt werden ihm die echten Entscheidungen, nicht jede Kleinigkeit.
 - Passt ein Wunsch technisch gerade nicht, sagt die Sitzung es klar und nennt, was trägt. Sie nimmt keine Möglichkeit weg, bevor es sie gibt.
 - Berichte trennen „Was du siehst“ von „Was nur im Code zählt“.
-- Issues gibt es nur für Dinge, die außerhalb einer Sitzung weiterleben müssen.
-- Maß sind Mail und Einstellungen, womit alfa_os angefangen hat: Jeder Bereich lässt sich auf ihre Bausteine zurückformen und ergänzt sie nur. Erst der Kuchen, Krümel werden nachgeliefert.
-- Gestaltung: Angleichen und Wiederverwenden in Worten, mit Bildschirmfoto der Stelle. Neues als einzelnes Bauteil mit seinen Zuständen, zuerst in `Sources/Chrome` und `Resources/tokens.json` angemeldet, dann benutzt.
+- Issues: so wenige wie möglich, so viele wie nötig. Am ehesten für Dinge, die außerhalb einer Sitzung weiterleben sollen.
+- Maß sind Mail und Einstellungen, womit alfa_os angefangen hat: Prinzipiell sollte sich jeder Bereich auf ihre Bausteine zurückformen lassen und sie ergänzen. Erst der Kuchen, Krümel werden nachgeliefert.
+- Gestaltung: Angleichen und Wiederverwenden am liebsten in Worten, mit Bildschirmfoto der Stelle. Neues kommt möglichst als einzelnes Bauteil mit seinen Zuständen nach `Sources/Chrome` und `Resources/tokens.json` und wird von dort benutzt.

@@ -1,6 +1,6 @@
 # Archetyp: Ansicht einer Tabelle
 
-Stash ist kein Lager. Stash ist die Form, in der die App jede angeschlossene Tabelle zeigt: Lager, Katalog, Kontakte, Belege, Mediathek, Aufgaben.
+Stash ist mehr als ein Lager: quasi ein allgemeiner Typus. So kann die App angeschlossene Tabellen zeigen, etwa Lager, Katalog, Kontakte, Belege, Mediathek, Aufgaben.
 
 Die Wörter (Datensatz, Eintrag, Spalte, Gruppe, Pack, Schaltkasten) und ihre Namen im Code stehen in `GLOSSARY.md`.
 
@@ -24,10 +24,10 @@ Was nur eine Rolle braucht, erscheint nur, wenn ein Feld sie trägt.
 
 - „Ordnen nach“: ein beliebiges Feld wird Gruppenfeld.
 - Prüfen vor Buchen: Import, Scan und Vorschlag des Assistenten zeigen erst Neu, Aktualisiert, Konflikt, dann übernehmen oder verwerfen.
-- Herkunft je Zahl: „≈“ für geschätzt, Sicherheitspunkt, Hinweis auf die Quelle. Gilt für die ganze App.
+- Herkunft je Zahl: „≈“ für geschätzt, Sicherheitspunkt, Hinweis auf die Quelle. Trägt wohl für die ganze App.
 - „Beispiel“ an Beispieldaten.
 - Symbole aus dem eigenen Katalog der App, benannt nach SF-Symbol-Namen. Am Stecker schlägt die App Symbole für Gruppenwerte vor, der Nutzer wählt.
-- Anbindung an einem Ort in den Einstellungen, nicht im Bereich.
+- Anbindung am liebsten gesammelt in den Einstellungen; der Bereich kann darauf zeigen.
 - Korb und Beleg verbinden Stash mit Projekten in beide Richtungen. Im Projekt steht der Bedarf, im Stash der Bestand.
 - Schema-getriebene Felder: aus einer Feldbeschreibung entstehen Tabelle, Formular, CSV-Kopf und Zuordnung.
 

@@ -4,7 +4,7 @@ Der Bereich in alfa_os für die Vorplanung. Wörter: [GLOSSARY.md](../GLOSSARY.m
 
 ## Ziel
 
-Draws macht die unbezahlte Arbeit vor dem Auftrag schneller. In 30 Minuten entsteht ein überzeugender Plansatz für den Kunden: Linienzeichnung, Eindruck, Moodboard und Schätzpreis. Nichts ist millimetergenau, nichts wird gegen Normen oder Standardsätze geprüft; Typwerte sind gut aussehende Startwerte. Den Millimeter macht die beauftragte Tischlerei. Werkplanung und Rendern bleiben in Vectorworks und InDesign.
+Draws macht die unbezahlte Arbeit vor dem Auftrag schneller. In 30 Minuten entsteht ein überzeugender Plansatz für den Kunden: Linienzeichnung, Eindruck, Moodboard und Schätzpreis. Es muss nicht millimetergenau sein, und es gibt nichts, wogegen geprüft werden müsste; Typwerte sind gut aussehende Startwerte. Den Millimeter macht die beauftragte Tischlerei. Die bezahlte Werkplanung bleibt bei Vectorworks und InDesign; Rendern gehört zu Draws und ist zurückgestellt.
 
 ## Was dazugehört
 
@@ -23,7 +23,7 @@ Vorlagen und Dokumente lassen sich in der App selbst bearbeiten und bauen: Musta
 
 ## Wie es zusammenhängt
 
-- Jeder Entwurf gehört zu einem Projekt und liegt in dessen Projektordner in [alfa_earth](alfa_earth.md).
+- Ein Entwurf kann zu einem Projekt gehören und liegt dann in dessen Projektordner in [alfa_earth](alfa_earth.md); ob ein Projektordner an Draws angebunden wird, ist eine Einstellung.
 - Material und Geräte kommen aus den Datensätzen, Preise vom Schätzer.
 - Ausgaben sind der Plansatz als PDF für den Kunden, die Anfrage an den Tischler als Mail-Entwurf und Aufträge an fremde Werkzeuge über ein [Pack](pack.md) mit Vehikel.
 

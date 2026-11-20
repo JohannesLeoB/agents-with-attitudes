@@ -17,14 +17,14 @@ Wie man sich im Repo bewegt, für alle Rollen gleich. Was gilt, steht in `AGENTS
 
 - README.md: Wegweiser, Befehle zum Bauen und Prüfen, Bereiche mit Vorschau und Haustür.
 - AGENTS.md: Rollen und Zusammenspiel. BAUWEISE.md: Grundsätze und Namen. GLOSSARY.md: Wörter und je Bereich der Ordner im Code.
-- Ordner specs: je Vorhaben, was gelten soll. Offenes wird ein Bauauftrag oder fällt weg. Welcher Entwurf gilt, steht in specs/entwuerfe.md.
+- Ordner specs: je Vorhaben, was gelten soll. Offenes wird in der Regel ein Bauauftrag. Was noch reift, darf als offen stehen bleiben. Welcher Entwurf gilt, steht in specs/entwuerfe.md.
 - .build/festgestellt.md im Hauptordner ~/Developer/awa: geprüfte Tatsachen und Entscheide des Bauherrn, eine Zeile je Tatsache. Lesen beim Start und nach jedem Zusammenfassen; was dort steht, wird nicht nochmal geprüft. Neues sofort als Zeile. Was nicht mehr gilt oder eine Unterlage trägt, wird gestrichen. Nicht im Git.
 - .build/ansagen.md im Hauptordner: was der Bauherr entscheiden muss. `awa_oma` schreibt sie, alle lesen sie beim Start. Nicht im Git.
 - `~/alfa_earth/Eingang/`: Material von außen, je Thema ein Ordner, auch die Lieferungen des Krans. Material, kein Auftrag.
 - `~/alfa_earth/Ausgang/`: Übergaben an Arbeit außerhalb dieses Repos.
 - `.claude/skills`: die Skills der Rollen außer `awa-angel`, dazu dieser, `bauherr` und `awa-papercuts`. Kein Skill liegt zusätzlich in einem Claude-Konto.
 - `utils`: Skripte zum Prüfen, Bauen und Erzeugen. Die Befehle stehen im README.
-- Zweig `alfa_anything` mit dem Ordner `fundus`: siehe README, nur auf Zeig des Bauherrn.
+- Zweig `alfa_anything` mit dem Ordner `fundus`: siehe README; Vorrang hat, was der Bauherr zeigt.
 
 ## Namen
 
@@ -53,12 +53,12 @@ Wie man sich im Repo bewegt, für alle Rollen gleich. Was gilt, steht in `AGENTS
 ## README, Glossar, Bauweise und Specs ändern
 
 - Geändert wird auf `main`, Commit für Commit, wie alles andere.
-- Eine Sache steht einmal, dort, wo sie hingehört, als das, was gilt. Keine Daten, Namen oder Zitate als Beleg, keine Geschichte.
+- Eine Sache steht möglichst einmal, dort, wo sie hingehört. Belege mit Datum, Namen und Zitaten gehören in der Regel nicht in diese Dateien, Geschichte auch nicht; der Skill `bauherr` ist die Ausnahme.
 - Kurz ist, was draußen hängt (README, CLAUDE.md, Issues). Wer dazuschreibt, streicht.
 - Was sich aus dem Repo ausrechnen lässt, schreibt niemand von Hand.
-- Gestaltungsregeln stehen nicht in md-Dateien. Sie werden ein Bauteil in `Sources/Chrome` oder ein Issue.
+- Gestaltungsregeln werden am liebsten gebaut (Bauteil in `Sources/Chrome`) oder ein Issue. In md-Dateien veralten sie schnell.
 - `python3 -I utils/team.py --check` meldet überschrittene Grenzen, tote Pfade und geschlossene Issues.
 
 ## Mit dem Bauherrn
 
-- „jo“ oder ✌🏻 heißt: Das hat der Bauherr selbst getippt. Eine Freigabe ist das nicht.
+- „jo“ oder ✌🏻 heißt zuerst: Das hat der Bauherr selbst getippt. Ob es auch eine Zustimmung ist, sagt der Satz drumherum.

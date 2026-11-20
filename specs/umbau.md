@@ -10,10 +10,10 @@ Daten gehören ihren Quellen; was die App selbst hält, steht in [BAUWEISE.md](.
 
 ## Vorgehen
 
-- **Triage:** Jede Funktion aus Alpha kommt auf die Auswahlliste; `awa_coder` wählt aus der eingedampften Liste, was mitkommt.
+- **Triage:** Die Funktionen aus Alpha kommen möglichst auf eine Auswahlliste; `awa_coder` schlägt aus der eingedampften Liste vor, was mitkommt, bei neuer Richtung entscheidet der Bauherr.
 - **Zuordnung:** Was mitkommt, bekommt seinen Bereich, etwa [alfa_draws](alfa_draws.md), alfa_stash, alfa_mails.
-- **Konzentration:** Was in Alpha an mehreren Stellen halb da ist, wird an einer Stelle ganz gebaut.
-- **Über Bord:** Was nicht mitkommt, bleibt in Alpha.
+- **Konzentration:** Was in Alpha an mehreren Stellen halb da ist, wird möglichst an einer Stelle zusammengeführt.
+- **Über Bord:** Was nicht mitkommt, bleibt bis auf Weiteres in Alpha.
 - **Andere machen lassen:** Was andere viel besser können, etwa Aufgaben und Geschäftszahlen bis auf den Cent, definiert alfa_os nicht selbst. alfa_os liefert hinüber, etwa Angebotsentwürfe an sevDesk, aber was dort daraus wird, ist nicht seine Sache: Dort sitzt jemand, der damit umgeht.
 - **Straffen und optimieren:** weniger Schritte, weniger Ballast.
 - **Gliedern:** Module, Fachbereiche und Powercores.

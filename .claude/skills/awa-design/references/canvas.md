@@ -5,7 +5,7 @@
 - https://claude.ai/artifact/FNX3jdkMzPoRgmma5pndVj
 - Alle Bauteile aus `Sources/Chrome` in jedem Zustand, hell und dunkel, mit Code-Name, Datei und Parametern. Dazu das Raster und `tokens.css`.
 - Seite „Echte Ansichten“: Mail und Einstellungen aus dem Bau, mit Daten im schlimmsten Fall, je Zustand, Breite, Erscheinung und Sprache.
-- Er ist der gültige Stand. Was nicht auf ihm steht, gibt es nicht.
+- Er zeigt den gebauten Stand. Was nicht auf ihm steht, ist noch nicht gebaut oder noch nicht aufgenommen: Entwurf, Material oder neues Bauteil.
 - Neu erzeugen: Debug bauen (`utils/build_app.sh`), dann `utils/bauteilbogen.sh <app>`. Es schreibt nach .build/bauteilbogen. Veröffentlicht wird eine Kopie im Scratchpad ohne Doctype, in zwei Durchgängen, an denselben Link.
 
 ## Nachplanung
@@ -18,12 +18,12 @@
 
 - Leitentwurf und Bau-Canvas sind Material. Welche Seiten noch gelten, steht in specs/entwuerfe.md; Links im README unter alfa_os.
 - Ihre Werte sind alte Kopien von `tokens.css`.
-- Formen und Ideen daraus werden am Bauteilbogen gemessen, nicht übernommen.
+- Formen und Ideen daraus sind Vorrat. Sie werden mit dem Bauteilbogen abgeglichen und, wo sie tragen, mit seinen Teilen gebaut.
 
 ## Ein Entwurf
 
 - Ein neuer Canvas vom Artifact-Typ „Design“, eine Seite je Gruppe von Ansichten.
-- Er lädt `Resources/tokens.css` und setzt nur Bauteile aus dem Bauteilbogen ein.
+- Er lädt `Resources/tokens.css` und setzt in der Regel Bauteile aus dem Bauteilbogen ein.
 - Ein neues Bauteil steht einzeln, mit allen Zuständen, Token-Namen und fehlenden Tokens.
 - Je Ansicht: leer, lädt und Fehler mit, nicht nur voll. Dazu kurz die Antworten auf die Fragen der Nachplanung.
 

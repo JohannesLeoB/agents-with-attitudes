@@ -1,6 +1,6 @@
 # Repertoire
 
-Ansichten, Blöcke und Bedienteile, die gebaut sind oder kommen, aber noch kein Bauteil im Repertoire haben (`Sources/Chrome`, `Resources/tokens.json`). Wörter: [GLOSSARY.md](../GLOSSARY.md). Design gleicht an, der Bau meldet das Teil an und benutzt es dann überall.
+Ansichten, Blöcke und Bedienteile, die gebaut sind oder kommen, aber noch kein Bauteil im Repertoire haben (`Sources/Chrome`, `Resources/tokens.json`). Wörter: [GLOSSARY.md](../GLOSSARY.md). Design gleicht an, der Bau meldet das Teil an und benutzt es dann möglichst dort, wo es passt.
 
 Was schon Bauteil ist, zeigt der [Bauteilbogen](https://claude.ai/artifact/FNX3jdkMzPoRgmma5pndVj).
 

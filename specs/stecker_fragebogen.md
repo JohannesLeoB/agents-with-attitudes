@@ -4,11 +4,11 @@ Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut ist davon noch nichts.
 
 ## Ziel
 
-Jeder neue Stecker und jedes neue Pack beginnt mit denselben Fragen an den, der das System am besten kennt.
+Bei einem neuen Stecker oder Pack können wir zuerst den fragen, der das System am besten kennt, möglichst mit denselben Fragen.
 
 ## Was gilt
 
-- Gefragt wird die Haus-KI des Anbieters (Airtable Omni, ClickUp Brain, Gemini in Workspace, Slack AI, Supabase AI und ähnliche) mit einem festen Fragebogen.
+- Gefragt werden kann die Haus-KI des Anbieters (Airtable Omni, ClickUp Brain, Gemini in Workspace, Slack AI, Supabase AI und ähnliche), am liebsten mit einer Vorlage, die mit den Fällen wächst.
 - Datenbau: Tabellen, Felder, Typen, Verknüpfungen.
 - Zugang: Anmeldung, Rechte, Schnittstelle, Export.
 - Änderungen: Abgleich, Webhooks, Takt, Grenzen.
@@ -17,6 +17,7 @@ Jeder neue Stecker und jedes neue Pack beginnt mit denselben Fragen an den, der 
 - Kassette: ob sie als Kassette ausgeben kann; das Format liegt der Frage bei ([kassette.md](kassette.md)).
 - Antworten sind Material, kein Beleg.
 - Sie werden beim Bauen an der echten Verbindung ausprobiert.
+- Antworten der KI werden in der Regel gegen die Dokumentation des Anbieters gegengelesen, bevor daraus Code wird.
 
 ## Fertig wenn
 
@@ -26,7 +27,6 @@ Jeder neue Stecker und jedes neue Pack beginnt mit denselben Fragen an den, der 
 
 ## Nicht
 
-- Keine Antwort der KI gilt ungeprüft.
 - Keine Frage nach Zugangsdaten.
 
 ## Offen

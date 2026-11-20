@@ -4,11 +4,11 @@ Welcher Entwurf für welchen Bereich gilt, und was noch keinen hat. Bauteile ohn
 
 ## Was gilt
 
-Code und [Bauteilbogen](https://claude.ai/artifact/FNX3jdkMzPoRgmma5pndVj) gelten. Den Bauteilbogen erzeugt `utils/bauteilbogen.sh` aus dem jüngsten Bau. Was eine Ansicht braucht, sagt die [Nachplanung](https://claude.ai/artifact/DjF3CgtP9FBvGUu4ZjhnCG). Alle anderen Entwürfe sind Material und werden am Bauteilbogen gemessen.
+Den Stand der App zeigen Code und [Bauteilbogen](https://claude.ai/artifact/FNX3jdkMzPoRgmma5pndVj). Den Bauteilbogen erzeugt `utils/bauteilbogen.sh` aus dem jüngsten Bau. Was eine Ansicht braucht, sagt die [Nachplanung](https://claude.ai/artifact/DjF3CgtP9FBvGUu4ZjhnCG). Die anderen Entwürfe sind Vorrat: Was daraus übernommen wird, wird möglichst am Bauteilbogen angeglichen.
 
 ## Leitentwurf
 
-Der [Leitentwurf](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS) hat Seiten für alle Bereiche. Neu gegenüber dem Bau sind nur die Seiten ALFA Stash, ALFA Stash Anbindung, ALFA Assistent v2 und ALFA UI-Elemente; die übrigen Seiten sind überholt.
+Der [Leitentwurf](https://claude.ai/artifact/MVsYAxFkR5cUjtpMwgYsWS) hat Seiten für alle Bereiche. Weiter als der Bau sind derzeit vor allem die Seiten ALFA Stash, ALFA Stash Anbindung, ALFA Assistent v2 und ALFA UI-Elemente; bei den übrigen Seiten ist der Bau meist weiter, sie bleiben Vorrat (etwa ALFA Widgets).
 
 ## Funktionskarte
 
@@ -31,7 +31,7 @@ Die [Blob-Karte](https://claude.ai/artifact/5MbY62vCtXz3ZpemUxkqoH) listet rund 
 
 ## alfa_draws
 - Vorbild sind die Vorplanungen des Studios und das Blatt aus DrawingDude ([alfa_draws.md](alfa_draws.md#material)); Inspiration im Eingang von alfa_earth unter `draws/`.
-- [alfa_draws · Bereich](https://claude.ai/artifact/UiMqrpA8yr6tcENkM1j9m5) gilt nur noch für Bahnen und Bibliothek. Editorzahl und Fassungen darin sind überholt: Der Code hat fünf Editoren, Planvergleich ist ein Modus des Plans, Aufmaß und Skizze sind der Editor Zeichnen.
+- [alfa_draws · Bereich](https://claude.ai/artifact/UiMqrpA8yr6tcENkM1j9m5) passt noch für Bahnen und Bibliothek. Bei Editorzahl und Fassungen ist der Code weiter: fünf Editoren, Planvergleich als Modus des Plans, Aufmaß und Skizze im Editor Zeichnen.
 
 ## alfa_stash
 - [DIY Stash · Ansichtsbereich 1:1](https://claude.ai/artifact/F2XGd2kghfbMrRTsv6FdPc). Dazu [alfa_os · DIY Stash 1:1](https://claude.ai/artifact/YXPU6H68QHSL3TEiV1JkEL) mit Fenster, Ziehwerk, Ansichtsbereich, Lesebogen, Baum und Token-Nachzug, und [Stash Entwurf](https://claude.ai/artifact/K7p7cwYJFveKU1Azz7Ae1t), ein klickbarer Gesamtbildschirm mit drei Bahnen.
@@ -40,7 +40,7 @@ Die [Blob-Karte](https://claude.ai/artifact/5MbY62vCtXz3ZpemUxkqoH) listet rund 
 - [ALFA Assistent](https://claude.ai/artifact/NwyMBkyVo2irHn61X21HoG): klickbarer Prototyp mit Verläufen, Chat, Kontext-Stapel, Dateien, Quellen und Verbrauch. Dazu Leitentwurf, Seite „Assistent v2“.
 
 ## alfa_earth und alfa_alcatraz
-alfa_earth braucht keine eigene Ansicht, es sind Dateiordner wie die Projektordner. alfa_alcatraz steht in den Einstellungen unter Verbindungen ([alfa_alcatraz.md](alfa_alcatraz.md)); einen Entwurf gibt es nicht.
+alfa_earth hat bisher keine eigene Ansicht, es sind Dateiordner wie die Projektordner. alfa_alcatraz steht in den Einstellungen unter Verbindungen ([alfa_alcatraz.md](alfa_alcatraz.md)); einen Entwurf gibt es nicht.
 
 ## Anderes (nicht alfa_os)
 Eigene Werkzeuge und Material ohne alfa_os-Ansicht: ALPHA Moodboard (Werkzeug), Schatzkarte (Bestand der Vorgänger-Repos), mykilOS Wissensgraph (Fremd-App), Schleife und Schleusen (Arbeitsweise der Agenten), die Notizen „Happa Happa Speiseplan“ und „Register und Wissen App“. Zu Möbeln oder Leuchten gibt es kein Artifact.
