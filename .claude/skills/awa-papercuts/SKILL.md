@@ -31,6 +31,8 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 - Wenn ein Workflow-Agent einen Bericht liefert → vollen Bericht als .txt-Datei in den Ordner berichte unter .build (Agenten dürfen keine neuen md-Dateien anlegen), Rückgabe höchstens 10 Zeilen (Urteil, Befunde als Datei:Zeile, Pfad). Das Skript gibt nur Kurzfassungen zurück; Volltexte gehen höchstens in den Prompt eines Zusammenfassers.
 - Wenn eine Scheibe fertig und hochgeladen ist und die Kontextanzeige über 75 % zeigt → dem Bauherrn das Zusammenfassen mit Fokus anbieten (Fokustext steht in festgestellt.md). Nach jedem Zusammenfassen zuerst festgestellt.md, `git log --oneline -15` und die Teamkarte lesen.
 
+- Wenn eine Funktion im Code liegt, aber nirgends angeschlossen ist → das ist nicht Totcode, sondern eine Entscheidung des Bauherrn: anschließen oder weglassen. Nie still löschen (Lehre: DHL-Etiketten am 20.11.).
+
 ## Platte und Arbeitskopien
 
 - Wenn die Platte voll ist → meist liegen Arbeitskopien unter .claude/worktrees und ihre Bauten in ~/Library/Developer/Xcode/DerivedData oder in .build. Dort zuerst aufräumen.
