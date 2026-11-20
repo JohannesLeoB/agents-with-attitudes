@@ -135,7 +135,7 @@ def card():
     files = skill_files()
     for skill in files:
         lines.append("- %s: %s" % (skill, description(skill)))
-    lines.append("Jede Sitzung lädt %s und den Skill ihrer Rolle. Die Rolle nennt der Bauherr." % SHARED_SKILL)
+    lines.append("Jede Sitzung lädt die Skills %s, bauherr und den Skill ihrer Rolle. Die Rolle nennt der Bauherr." % SHARED_SKILL)
     lines += ["", "Bereiche und ihr Code:"]
     lines += ["- %s: %s" % (name, code) for name, code in areas()]
     changes = recent_changes()
@@ -388,7 +388,19 @@ def nachziehen(base, hook):
     return 0
 
 
+USAGE = """usage: python3 -I utils/team.py [--check [--offline] | --nachziehen [--seit REV] | --stop]
+  (ohne)        Startkarte: festgestellte Tatsachen, Aufrufe, Rollen und Skills, jüngste Änderungen, offene Issues
+  --check       prüft Rollen, Skills und Unterlagen; je Befund eine Zeile, dann „team: ok“ oder „team: N Befunde“ (Ausgang 1)
+  --offline     mit --check: ohne GitHub prüfen
+  --nachziehen  nennt Unterlagen, die zum letzten Commit nicht mehr passen (liest das Ereignis als JSON von stdin)
+  --seit REV    mit --nachziehen: ab REV statt HEAD^, ohne Eingabe von stdin
+  --stop        beim Anhalten der Sitzung: gibt JSON zum Blockieren aus, wenn geänderte Dateien Befunde haben"""
+
+
 def main(arguments):
+    if "--help" in arguments or "-h" in arguments:
+        print(USAGE)
+        return 0
     if "--stop" in arguments:
         return stop()
     if "--nachziehen" in arguments:

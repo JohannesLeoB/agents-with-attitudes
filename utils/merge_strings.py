@@ -109,9 +109,9 @@ def missing(strings):
 
 
 def main(argv):
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Führt die Strings der Module zu Resources/Localizable.xcstrings zusammen und schreibt die Datei; meldet „wrote … (N keys)“.")
     parser.add_argument("--legacy", help="catalog to start from; defaults to the existing output")
-    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--check", action="store_true", help="nur prüfen: meldet „stale: …“ auf stderr und Ausgang 1, wenn die Datei veraltet ist")
     options = parser.parse_args(argv)
     base_path = options.legacy or (OUTPUT if os.path.exists(OUTPUT) else None)
     base = read_catalog(base_path) if base_path else {}

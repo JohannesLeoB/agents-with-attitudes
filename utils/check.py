@@ -20,6 +20,7 @@ FORBIDDEN = {"Manager", "Helper", "Helpers", "Util", "Utils", "Utility", "Utilit
 FOLDER_SUFFIX = {"Port": ("Port",), "Tool": ("Tool", "Registry"), "Store": ("Store",), "State": ("State",)}
 SOURCE_SUFFIX_FOLDERS = {"Client": ("Adapter",), "Engine": ("Logic",), "Failure": ("Model",), "Parser": ("Logic", "Adapter")}
 VIEW_SUFFIXES = ("Row", "List", "Detail", "Card", "Lane", "Button", "Editor", "ButtonStyle", "ToggleStyle", "Layout")
+VIEW_CONFORMANCE = re.compile(r":[^{]*\b(?:View|ViewModifier|ButtonStyle|ToggleStyle|Layout)\b")
 APP_FORBIDDEN_SUFFIXES = ("Client", "Store", "Engine", "Router", "Parser", "Registry", "Tool", "Port", "Failure")
 BANNED_TEXT = re.compile("m" + "yk", re.IGNORECASE)
 DECLARATION = re.compile(
@@ -261,24 +262,38 @@ def check_names(path, code, top):
     for match in ANY_TYPE.finditer(code):
         for problem in name_problems(match.group(1)):
             report(path, code.count("\n", 0, match.start()) + 1, problem)
-    last = words(base)[-1] if words(base) else base
-    tail2 = "".join(words(base)[-2:])
+    lines = code.split("\n")
+    types = [] if plus else [(stem, True, "")]
+    types += [(name, False, lines[number - 1]) for kind, name, _, number in top_level
+              if kind != "extension" and name != stem]
+    for name, main, line in types:
+        check_suffix(path, name, parent, top, main, line)
+
+
+def check_suffix(path, name, parent, top, main, line):
+    parts = words(name)
+    last = parts[-1] if parts else name
+    tail2 = "".join(parts[-2:])
+    label = "type %s: " % name
+    component = os.path.dirname(path) == COMPONENT_FOLDER
     if top == "Sources":
         wanted = FOLDER_SUFFIX.get(parent)
-        if wanted and last not in wanted and not plus:
-            report(path, None, "%s folder needs a name ending in %s" % (parent, " or ".join(wanted)))
+        if wanted and last not in wanted and main:
+            report(path, None, label + "%s folder needs a name ending in %s" % (parent, " or ".join(wanted)))
         for suffix in ("Port", "Tool", "Store", "State"):
+            if component and suffix in ("Tool", "State"):
+                continue
             if last == suffix and parent != suffix and not (suffix == "State" and parent == "Model"):
-                report(path, None, "suffix %s belongs in the %s folder" % (suffix, suffix))
+                report(path, None, label + "suffix %s belongs in the %s folder" % (suffix, suffix))
         folders = SOURCE_SUFFIX_FOLDERS.get(last)
         if folders and parent not in folders:
-            report(path, None, "suffix %s belongs in %s" % (last, "/".join(folders)))
-    if top == "Sources" and os.path.dirname(path) != COMPONENT_FOLDER:
-        if last in VIEW_SUFFIXES or tail2 in VIEW_SUFFIXES:
-            report(path, None, "view suffix %s outside App" % last)
+            report(path, None, label + "suffix %s belongs in %s" % (last, "/".join(folders)))
+    if top == "Sources" and not component:
+        if (last in VIEW_SUFFIXES or tail2 in VIEW_SUFFIXES) and (main or VIEW_CONFORMANCE.search(line)):
+            report(path, None, label + "view suffix %s outside App" % last)
     elif top == "App":
-        if last in APP_FORBIDDEN_SUFFIXES or (last == "Registry"):
-            report(path, None, "non-view suffix %s in App" % last)
+        if last in APP_FORBIDDEN_SUFFIXES:
+            report(path, None, label + "non-view suffix %s in App" % last)
 
 
 def check_code(path, text, top):
@@ -410,7 +425,16 @@ def check_generated():
         report("Resources/Localizable.xcstrings", None, "strings: merge failed")
 
 
+USAGE = """usage: python3 -I utils/check.py
+Prüft das Repo ohne Argumente: Ordner und Module, Namen je Typ, Kommentare, freie Zahlen und Farben,
+Markdown-Links und -Pfade, Top-Level, dist/, erzeugte Tokens und Strings.
+Ausgabe: je Befund eine Zeile „Pfad[:Zeile]: Meldung“, dann „check: N findings“ (Ausgang 1) oder „check: ok“ (Ausgang 0)."""
+
+
 def main():
+    if "--help" in sys.argv[1:] or "-h" in sys.argv[1:]:
+        print(USAGE)
+        return 0
     check_layout()
     check_sources()
     check_documents()

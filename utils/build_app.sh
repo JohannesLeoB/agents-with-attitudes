@@ -1,6 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
+case "${1:-}" in
+  --help|-h)
+    echo "usage: utils/build_app.sh"
+    echo "Baut alfa_os Debug mit der nächsten Baunummer; Resources/release_notes.json braucht dafür einen Eintrag."
+    echo "Ausgabe: dist/alfa_os <Nummer>.app und eine Zeile mit Pfad, Version und Baunummer. Protokoll: .build/xcode/build.log"
+    exit 0 ;;
+esac
+
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NAME="$(sed -n 's/^name: *//p' "$ROOT/project.yml" | head -n 1)"
 VERSION="$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' "$ROOT/project.yml" | head -n 1)"

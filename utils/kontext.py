@@ -68,7 +68,18 @@ def compact():
     print(FOCUS)
 
 
+USAGE = """usage: python3 -I utils/kontext.py --status | --prompt | --compact
+Skript für die Kontextfüllung, liest das Ereignis als JSON von stdin.
+  --status   Statuszeile: Modell und Füllstand; merkt den Stand in .build/kontext.json
+  --prompt   gibt ab %d %% Füllung die Kryo-Vorbereitung als Text aus
+  --compact  setzt den Stand zurück und gibt den Fokus für die Zusammenfassung aus
+Ohne Argument geschieht nichts. Ausgang immer 0.""" % WAKE
+
+
 def main(arguments):
+    if "--help" in arguments or "-h" in arguments:
+        print(USAGE)
+        return 0
     if "--status" in arguments:
         status()
     elif "--prompt" in arguments:

@@ -22,10 +22,6 @@ Build goals for `utils/check.py`, hooks and scripts, ordered by importance.
 **Goal** Make the legacy test targets in `Tests/` compile again.
 **Done when** `swift build --build-tests` exits 0 and the pre-push gate runs it.
 
-### 6. Folder and suffix rules see every type
-**Goal** Apply the folder and suffix rules of `utils/check.py` to every top-level type, not only to the file name.
-**Done when** a `…Port` type declared in a `Model/` file makes `utils/check.py` fail.
-
 ### 7. `propose_` rule is checked
 **Goal** Make `utils/check.py` require the `propose_` prefix for every tool that returns a proposal card, and forbid writing before the card.
 **Done when** a tool returning `.proposal` without the prefix makes `utils/check.py` fail.
@@ -33,11 +29,3 @@ Build goals for `utils/check.py`, hooks and scripts, ordered by importance.
 ### 8. Three failed rounds bring in the owner
 **Goal** Make the three-rounds hook count failed rounds per agent, not error lines per session, and then call the owner.
 **Done when** one agent's third failed build round stops that agent with a message to the owner, while other agents continue.
-
-### 9. Start card names the skills to load
-**Goal** Make the start card from `utils/team.py` name `awa-navi`, `bauherr` and the role skill as the skills every session loads.
-**Done when** `python3 -I utils/team.py` prints that line with all three.
-
-### 10. Scripts explain themselves
-**Goal** Give every script in `utils/` a usage line on `--help`.
-**Done when** each script in `utils/` prints its arguments and outputs on `--help`.

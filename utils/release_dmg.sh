@@ -1,6 +1,16 @@
 #!/bin/bash
 set -euo pipefail
 
+case "${1:-}" in
+  --help|-h)
+    echo "usage: utils/release_dmg.sh"
+    echo "Baut alfa_os Release mit der nächsten Baunummer, signiert mit Developer ID und notarisiert, wenn das Profil da ist."
+    echo "Umgebung: ALFA_NOTARY_PROFILE (Standard alfa-notary). Resources/release_notes.json braucht einen Eintrag für den Bau."
+    echo "Ausgabe: dist/alfa_os <Nummer>.dmg. Protokoll: .build/release/release.log"
+    exit 0 ;;
+esac
+
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NAME="$(sed -n 's/^name: *//p' "$ROOT/project.yml" | head -n 1)"
 TEAM="$(sed -n 's/^ *DEVELOPMENT_TEAM: *//p' "$ROOT/project.yml" | head -n 1)"

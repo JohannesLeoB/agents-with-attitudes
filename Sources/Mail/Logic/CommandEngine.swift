@@ -143,11 +143,3 @@ public enum MenuEngine {
         return [.item(.preview)] + (printable ? [.item(.print), .item(.pdf)] : []) + [.separator] + (project ? [.item(.otherProject)] : []) + [.item(.saveAs)]
     }
 }
-
-enum HeadState: Equatable, Sendable {
-    case empty
-    case reading
-    case draft
-    case confirm
-    case fanned
-}
