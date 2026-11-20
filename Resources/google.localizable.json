@@ -46,8 +46,8 @@
    "en": "Folders unreadable"
   },
   "google.hint.token": {
-   "de": "Token Fehler",
-   "en": "Token error"
+   "de": "Anmeldung fehlgeschlagen",
+   "en": "Sign-in failed"
   },
   "google.hint.userinfo": {
    "de": "Konto unlesbar",

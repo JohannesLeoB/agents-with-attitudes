@@ -751,37 +751,45 @@
    "de": "Archiviert",
    "en": "Archived"
   },
-  "mail.toast.bulkArchived.one": {
-   "de": "1 Mail archiviert",
-   "en": "1 mail archived"
+  "mail.toast.bulkArchived": {
+   "de": {
+    "one": "%lld Mail archiviert",
+    "other": "%lld Mails archiviert"
+   },
+   "en": {
+    "one": "%lld mail archived",
+    "other": "%lld mails archived"
+   }
   },
-  "mail.toast.bulkArchived.other": {
-   "de": "{1} Mails archiviert",
-   "en": "{1} mails archived"
+  "mail.toast.bulkRead.read": {
+   "de": {
+    "one": "%lld Mail gelesen",
+    "other": "%lld Mails gelesen"
+   },
+   "en": {
+    "one": "%lld mail read",
+    "other": "%lld mails read"
+   }
   },
-  "mail.toast.bulkRead.read.one": {
-   "de": "1 Mail gelesen",
-   "en": "1 mail read"
+  "mail.toast.bulkRead.unread": {
+   "de": {
+    "one": "%lld Mail ungelesen",
+    "other": "%lld Mails ungelesen"
+   },
+   "en": {
+    "one": "%lld mail unread",
+    "other": "%lld mails unread"
+   }
   },
-  "mail.toast.bulkRead.read.other": {
-   "de": "{1} Mails gelesen",
-   "en": "{1} mails read"
-  },
-  "mail.toast.bulkRead.unread.one": {
-   "de": "1 Mail ungelesen",
-   "en": "1 mail unread"
-  },
-  "mail.toast.bulkRead.unread.other": {
-   "de": "{1} Mails ungelesen",
-   "en": "{1} mails unread"
-  },
-  "mail.toast.bulkTrashed.one": {
-   "de": "1 Mail in den Papierkorb gelegt",
-   "en": "1 mail moved to trash"
-  },
-  "mail.toast.bulkTrashed.other": {
-   "de": "{1} Mails in den Papierkorb gelegt",
-   "en": "{1} mails moved to trash"
+  "mail.toast.bulkTrashed": {
+   "de": {
+    "one": "%lld Mail in den Papierkorb gelegt",
+    "other": "%lld Mails in den Papierkorb gelegt"
+   },
+   "en": {
+    "one": "%lld mail moved to trash",
+    "other": "%lld mails moved to trash"
+   }
   },
   "mail.toast.contactExists": {
    "de": "{1} ist schon Kontakt",
@@ -1121,13 +1129,15 @@
    "de": "Die Mails dieses POP-Kontos liegen nur auf diesem Mac und werden gelöscht.",
    "en": "This POP account's mail exists only on this Mac and will be deleted."
   },
-  "settings.disconnect.waiting.one": {
-   "de": "Eine ungesendete Mail im Postausgang geht verloren.",
-   "en": "One unsent mail in the outbox will be lost."
-  },
-  "settings.disconnect.waiting.other": {
-   "de": "{1} ungesendete Mails im Postausgang gehen verloren.",
-   "en": "{1} unsent mails in the outbox will be lost."
+  "settings.disconnect.waiting": {
+   "de": {
+    "one": "Eine ungesendete Mail im Postausgang geht verloren.",
+    "other": "%lld ungesendete Mails im Postausgang gehen verloren."
+   },
+   "en": {
+    "one": "One unsent mail in the outbox will be lost.",
+    "other": "%lld unsent mails in the outbox will be lost."
+   }
   },
   "mail.signature.hide": {
    "de": "Signatur ausblenden",
@@ -1185,13 +1195,15 @@
    "de": "Prüft, ob schon gesendet …",
    "en": "Checking whether already sent …"
   },
-  "mail.date.inDays.one": {
-   "de": "In {1} Tag",
-   "en": "In {1} day"
-  },
-  "mail.date.inDays.other": {
-   "de": "In {1} Tagen",
-   "en": "In {1} days"
+  "mail.date.inDays": {
+   "de": {
+    "one": "In %lld Tag",
+    "other": "In %lld Tagen"
+   },
+   "en": {
+    "one": "In %lld day",
+    "other": "In %lld days"
+   }
   },
   "mail.action.laterSend": {
    "de": "Später senden …",

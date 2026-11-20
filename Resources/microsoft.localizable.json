@@ -6,8 +6,8 @@
    "en": "Sign-in failed"
   },
   "microsoft.hint.token": {
-   "de": "Token Fehler",
-   "en": "Token error"
+   "de": "Anmeldung fehlgeschlagen",
+   "en": "Sign-in failed"
   },
   "microsoft.oauth.accepted": {
    "de": "Microsoft-Anmeldung übernommen",

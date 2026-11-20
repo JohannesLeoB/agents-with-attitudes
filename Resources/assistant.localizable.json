@@ -470,7 +470,7 @@
    "en": "The item database is empty."
   },
   "assistant.catalog.emptyQuery": {
-   "de": "Bitte einen Suchbegriff angeben (z. B. \"Gaggenau Backofen\" oder \"Blum Scharnier\").",
+   "de": "Bitte einen Suchbegriff angeben (z. B. „Gaggenau Backofen“ oder „Blum Scharnier“).",
    "en": "Please give a search term (e.g. \"Gaggenau oven\" or \"Blum hinge\")."
   },
   "assistant.catalog.failed": {
@@ -478,7 +478,7 @@
    "en": "Item database error: {1}"
   },
   "assistant.catalog.header": {
-   "de": "Katalog-Treffer für \"{1}\":",
+   "de": "Katalog-Treffer für „{1}“:",
    "en": "Catalog hits for \"{1}\":"
   },
   "assistant.catalog.loading": {
@@ -490,7 +490,7 @@
    "en": "The item catalog is loading ({1} items so far) — please ask again in a moment."
   },
   "assistant.catalog.noHits": {
-   "de": "Keine Artikel für \"{1}\" in der Artikeldatenbank gefunden. Tipp: kürzerer Suchbegriff oder Herstellername.",
+   "de": "Keine Artikel für „{1}“ in der Artikeldatenbank gefunden. Tipp: kürzerer Suchbegriff oder Herstellername.",
    "en": "No items found for \"{1}\" in the item database. Tip: shorter search term or manufacturer name."
   },
   "assistant.catalog.notConnected": {
@@ -742,8 +742,8 @@
    "en": "The connection was interrupted — please try again."
   },
   "assistant.failure.notConnected": {
-   "de": "Der Assistent ist nicht verbunden — bitte in den Einstellungen einen API-Key hinterlegen.",
-   "en": "The assistant is not connected — please add an API key in Settings."
+   "de": "Der Assistent ist nicht verbunden — bitte in den Einstellungen › Integrationen einen Schlüssel hinterlegen.",
+   "en": "The assistant is not connected — please add a key in Settings › Integrations."
   },
   "assistant.failure.overloaded": {
    "de": "Der Dienst ist gerade überlastet — bitte gleich erneut versuchen.",
@@ -1026,7 +1026,7 @@
    "en": " | budget {1}"
   },
   "assistant.projects.noMatch": {
-   "de": "Kein Projekt passt auf \"{1}\".",
+   "de": "Kein Projekt passt auf „{1}“.",
    "en": "No project matches \"{1}\"."
   },
   "assistant.projects.none": {
@@ -1146,7 +1146,7 @@
    "en": "You do not see images and attached files."
   },
   "assistant.receipts.noMatch": {
-   "de": "Kein Beleg passt auf \"{1}\".",
+   "de": "Kein Beleg passt auf „{1}“.",
    "en": "No receipt matches \"{1}\"."
   },
   "assistant.receipts.none": {
@@ -1182,7 +1182,7 @@
    "en": "The stock list is loading — please ask again in a moment."
   },
   "assistant.stock.noMatch": {
-   "de": "Nichts im Lager passt auf \"{1}\".",
+   "de": "Nichts im Lager passt auf „{1}“.",
    "en": "Nothing in stock matches \"{1}\"."
   },
   "assistant.stock.notConnected": {
@@ -1898,7 +1898,7 @@
    "en": "- list_drive_folder: files and subfolders in the Drive project folder (read metadata only). With 'subfolder' look directly into e.g. a project or '01 INFOS'."
   },
   "assistant.tool.list_warehouse.description": {
-   "de": "Durchsucht die Lagerliste: was vorrätig ist, mit Bestand, Hersteller und Preisen. Nutze es bei Fragen wie \"haben wir das noch da\" oder \"was liegt im Lager\". Nur lesen.",
+   "de": "Durchsucht die Lagerliste: was vorrätig ist, mit Bestand, Hersteller und Preisen. Nutze es bei Fragen wie „haben wir das noch da“ oder „was liegt im Lager“. Nur lesen.",
    "en": "Searches the stock list: what is in stock, with quantity, manufacturer and prices. Use it for questions like \"do we still have that\" or \"what is in stock\". Read only."
   },
   "assistant.tool.list_warehouse.param.query": {
@@ -2146,7 +2146,7 @@
    "en": "- search_mail: search Gmail (subject/snippet). With 'limit' more hits for look-backs; Gmail operators like 'after:YYYY/MM/DD' usable. The search covers the WHOLE mailbox. ALWAYS capitalise 'OR' + use parentheses for mixed conditions (e.g. 'from:(häfele OR hafele) Angebot'); when unsure of the spelling search SIMPLY first, do not build multi-part OR chains right away."
   },
   "assistant.tool.search_catalog.description": {
-   "de": "Sucht Artikel und Geräte in der Artikeldatenbank (Gaggenau, Miele, Blum…). Gibt Hersteller, Bezeichnung, Artikelnummer, Verkaufspreis und Einkaufspreis zurück. Nützlich für Kalkulationsfragen wie \"Was kostet ein Gaggenau Backofen?\". Nur lesen.",
+   "de": "Sucht Artikel und Geräte in der Artikeldatenbank (Gaggenau, Miele, Blum…). Gibt Hersteller, Bezeichnung, Artikelnummer, Verkaufspreis und Einkaufspreis zurück. Nützlich für Kalkulationsfragen wie „Was kostet ein Gaggenau Backofen?“. Nur lesen.",
    "en": "Searches items and appliances in the item database (Gaggenau, Miele, Blum…). Returns manufacturer, name, item number, sales price and purchase price. Useful for calculation questions like \"What does a Gaggenau oven cost?\". Read only."
   },
   "assistant.tool.search_catalog.param.query": {
@@ -2221,13 +2221,15 @@
    "de": "Eingabe {1} · Ausgabe {2}",
    "en": "Input {1} · Output {2}"
   },
-  "settings.usage.day.one": {
-   "de": "{1} Tag",
-   "en": "{1} day"
-  },
-  "settings.usage.day.other": {
-   "de": "{1} Tage",
-   "en": "{1} days"
+  "settings.usage.day": {
+   "de": {
+    "one": "%lld Tag",
+    "other": "%lld Tage"
+   },
+   "en": {
+    "one": "%lld day",
+    "other": "%lld days"
+   }
   },
   "settings.usage.million": {
    "de": "{1} Mio.",

@@ -54,7 +54,7 @@ struct FolderSchemeCard: View {
     }
 
     static func count(_ paths: Int, appearance: Appearance) -> String {
-        appearance.format(paths == 1 ? "projects.folder.preview.one" : "projects.folder.preview.other", String(paths))
+        appearance.count("projects.folder.preview", paths)
     }
 
     static func adopt(folders: FolderConnectorState, state: SettingsState) {
@@ -116,7 +116,7 @@ struct FolderRolesCard: View {
     }
 
     static func dangling(_ count: Int, appearance: Appearance) -> String {
-        appearance.format(count == 1 ? "projects.folder.dangling.one" : "projects.folder.dangling.other", String(count))
+        appearance.count("projects.folder.dangling", count)
     }
 
     private func roleRow(_ role: ProjectRole, dangling: Bool, paths: [String], last: Bool) -> some View {

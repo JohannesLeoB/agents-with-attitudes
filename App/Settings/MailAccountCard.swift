@@ -47,8 +47,7 @@ struct MailAccountCard: View {
     static func waiting(_ connectors: [Connector.ID], context: SettingsContext, appearance: Appearance) -> String? {
         let count = connectors.reduce(0) { $0 + context.inbox.unsent($1) }
         let local = connectors.contains(where: context.inbox.inboxOnly) ? appearance.string("settings.disconnect.local") : nil
-        let unsent = count == 0 ? nil : count == 1 ? appearance.string("settings.disconnect.waiting.one")
-            : appearance.format("settings.disconnect.waiting.other", Format.number(count))
+        let unsent = count == 0 ? nil : appearance.count("settings.disconnect.waiting", count)
         let text = [local, unsent].compactMap { $0 }.joined(separator: " ")
         return text.isEmpty ? nil : text
     }

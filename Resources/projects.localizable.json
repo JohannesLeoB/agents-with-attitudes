@@ -613,25 +613,29 @@
    "de": "Entfernen",
    "en": "Remove"
   },
-  "projects.folder.preview.one": {
-   "de": "1 Ordnerpfad",
-   "en": "1 folder path"
-  },
-  "projects.folder.preview.other": {
-   "de": "{1} Ordnerpfade",
-   "en": "{1} folder paths"
+  "projects.folder.preview": {
+   "de": {
+    "one": "%lld Ordnerpfad",
+    "other": "%lld Ordnerpfade"
+   },
+   "en": {
+    "one": "%lld folder path",
+    "other": "%lld folder paths"
+   }
   },
   "projects.folder.roles.note": {
    "de": "Diese Ordner steuert die App direkt an, abgelegte Dateien landen dort. Wird ein Ordner oben umbenannt oder verschoben, zieht der Anschluss mit; wird er entfernt, zeigt der Anschluss ins Leere.",
    "en": "The app addresses these folders directly; placed files land there. Renaming or moving a folder above carries the connection along; removing it leaves the connection pointing nowhere."
   },
-  "projects.folder.dangling.one": {
-   "de": "1 zeigt ins Leere",
-   "en": "1 points nowhere"
-  },
-  "projects.folder.dangling.other": {
-   "de": "{1} zeigen ins Leere",
-   "en": "{1} point nowhere"
+  "projects.folder.dangling": {
+   "de": {
+    "one": "%lld zeigt ins Leere",
+    "other": "%lld zeigen ins Leere"
+   },
+   "en": {
+    "one": "%lld points nowhere",
+    "other": "%lld point nowhere"
+   }
   },
   "projects.folder.role.missing": {
    "de": "{1} (fehlt)",

@@ -103,15 +103,15 @@ extension StashHost {
         switch change {
         case .book(let position, let delta, let reason):
             let item = try item(position)
-            try StockEngine.adjust(item, by: delta, reason: reason, text: "Assistent", context: context)
+            try StockEngine.adjust(item, by: delta, reason: reason, text: StashText.string("stash.assistant.actor"), context: context)
             return Phrase("stash.assistant.booked", String(position), (delta > 0 ? "+" : "") + String(delta), item.quantityText)
         case .setStock(let position, let target, let reason):
             let item = try item(position)
-            try StockEngine.set(item, to: target, reason: reason ?? .correction, text: "Assistent", context: context)
+            try StockEngine.set(item, to: target, reason: reason ?? .correction, text: StashText.string("stash.assistant.actor"), context: context)
             return Phrase("stash.assistant.set", String(position), item.quantityText)
         case .basket(let position, let quantity, let name):
             let item = try item(position)
-            let title = name.isEmpty ? "Assistent" : name
+            let title = name.isEmpty ? StashText.string("stash.assistant.actor") : name
             let baskets = (try? context.fetch(FetchDescriptor<Basket>())) ?? []
             let basket = baskets.first { $0.name.localizedCaseInsensitiveCompare(title) == .orderedSame } ?? BasketStore.create(named: title, context: context)
             BasketStore.add(item, to: basket, qty: max(1, quantity), context: context)

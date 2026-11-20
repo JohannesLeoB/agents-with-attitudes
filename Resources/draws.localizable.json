@@ -142,24 +142,28 @@
    "en": "Dishwasher"
   },
   "draws.kind.drawers": {
-   "de": "{1} Auszüge",
-   "en": "{1} drawers"
-  },
-  "draws.kind.drawers.one": {
-   "de": "1 Auszug",
-   "en": "1 drawer"
+   "de": {
+    "one": "%lld Auszug",
+    "other": "%lld Auszüge"
+   },
+   "en": {
+    "one": "%lld drawer",
+    "other": "%lld drawers"
+   }
   },
   "draws.fits": {
    "de": "Fächer",
    "en": "Compartments"
   },
-  "draws.fit.drawer.one": {
-   "de": "1 × Schub",
-   "en": "1 × drawer"
-  },
-  "draws.fit.drawer.many": {
-   "de": "{1} × Schub",
-   "en": "{1} × drawer"
+  "draws.fit.drawer": {
+   "de": {
+    "one": "%lld × Schub",
+    "other": "%lld × Schub"
+   },
+   "en": {
+    "one": "%lld × drawer",
+    "other": "%lld × drawer"
+   }
   },
   "draws.fit.drawer.name": {
    "de": "Schubkästen",
@@ -173,13 +177,15 @@
    "de": "Offenes Regal",
    "en": "Open shelf"
   },
-  "draws.fit.shelves.one": {
-   "de": "1 Fachboden",
-   "en": "1 shelf"
-  },
-  "draws.fit.shelves.many": {
-   "de": "{1} Fachböden",
-   "en": "{1} shelves"
+  "draws.fit.shelves": {
+   "de": {
+    "one": "%lld Fachboden",
+    "other": "%lld Fachböden"
+   },
+   "en": {
+    "one": "%lld shelf",
+    "other": "%lld shelves"
+   }
   },
   "draws.fit.shelves.name": {
    "de": "Fachböden",
@@ -687,13 +693,15 @@
    "de": "Materialien",
    "en": "Materials"
   },
-  "draws.plan.cabinets.one": {
-   "de": "1 Korpus",
-   "en": "1 carcass"
-  },
-  "draws.plan.cabinets.many": {
-   "de": "{1} Korpusse",
-   "en": "{1} carcasses"
+  "draws.plan.cabinets": {
+   "de": {
+    "one": "%lld Korpus",
+    "other": "%lld Korpusse"
+   },
+   "en": {
+    "one": "%lld carcass",
+    "other": "%lld carcasses"
+   }
   },
   "draws.plan.device.sink": {
    "de": "{1} × Spüle",
@@ -743,13 +751,15 @@
    "de": "Segment {1}",
    "en": "segment {1}"
   },
-  "draws.compare.removed.one": {
-   "de": "1 Segment entfernt",
-   "en": "1 segment removed"
-  },
-  "draws.compare.removed.many": {
-   "de": "{1} Segmente entfernt",
-   "en": "{1} segments removed"
+  "draws.compare.removed": {
+   "de": {
+    "one": "%lld Segment entfernt",
+    "other": "%lld Segmente entfernt"
+   },
+   "en": {
+    "one": "%lld segment removed",
+    "other": "%lld segments removed"
+   }
   },
   "draws.compare.dropped": {
    "de": "{1} entfällt",
@@ -776,12 +786,14 @@
    "en": "Zones:"
   },
   "draws.mail.zone": {
-   "de": "- {1}: {2} Segmente, {3} mm",
-   "en": "- {1}: {2} segments, {3} mm"
-  },
-  "draws.mail.zone.one": {
-   "de": "- {1}: 1 Segment, {2} mm",
-   "en": "- {1}: 1 segment, {2} mm"
+   "de": {
+    "one": "- {1}: %lld Segment, {2} mm",
+    "other": "- {1}: %lld Segmente, {2} mm"
+   },
+   "en": {
+    "one": "- {1}: %lld segment, {2} mm",
+    "other": "- {1}: %lld segments, {2} mm"
+   }
   },
   "draws.mail.cabinets": {
    "de": "Korpusse gesamt: {1}",
@@ -808,12 +820,14 @@
    "en": "Variant {1}"
   },
   "draws.variant.meta": {
-   "de": "{1} Segmente · {2} mm",
-   "en": "{1} segments · {2} mm"
-  },
-  "draws.variant.meta.one": {
-   "de": "1 Segment · {1} mm",
-   "en": "1 segment · {1} mm"
+   "de": {
+    "one": "%lld Segment · {1} mm",
+    "other": "%lld Segmente · {1} mm"
+   },
+   "en": {
+    "one": "%lld segment · {1} mm",
+    "other": "%lld segments · {1} mm"
+   }
   },
   "draws.variant.new": {
    "de": "Neue Variante",

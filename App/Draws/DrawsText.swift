@@ -15,12 +15,11 @@ enum DrawsText {
 
     static func kind(_ segment: Segment, _ appearance: Appearance) -> String {
         guard segment.kind == .drawers else { return appearance.string(segment.kind.key) }
-        return segment.count == 1 ? appearance.string("draws.kind.drawers.one") : appearance.format(segment.kind.key, String(segment.count))
+        return appearance.count(segment.kind.key, segment.count)
     }
 
     static func meta(count: Int, total: Int, _ appearance: Appearance) -> String {
-        count == 1 ? appearance.format("draws.variant.meta.one", Format.number(total))
-            : appearance.format("draws.variant.meta", String(count), Format.number(total))
+        appearance.count("draws.variant.meta", count, Format.number(total))
     }
 
     static func certaintyKey(_ level: CertaintyDot.Level) -> String {
@@ -46,20 +45,18 @@ enum DrawsText {
             parts.append(appearance.format("draws.compare.segments", change.segments.sorted().map { String($0 + 1) }.joined(separator: ", ")))
         }
         if change.removed > 0 {
-            parts.append(change.removed == 1 ? appearance.string("draws.compare.removed.one")
-                : appearance.format("draws.compare.removed.many", String(change.removed)))
+            parts.append(appearance.count("draws.compare.removed", change.removed))
         }
         return appearance.format("draws.compare.change", name, parts.joined(separator: ", "))
     }
 
     static func cabinets(_ count: Int, _ appearance: Appearance) -> String {
-        count == 1 ? appearance.string("draws.plan.cabinets.one") : appearance.format("draws.plan.cabinets.many", String(count))
+        appearance.count("draws.plan.cabinets", count)
     }
 
     static func fit(_ compartment: Compartment, _ appearance: Appearance) -> String {
         guard compartment.kind.counted else { return appearance.string(compartment.kind.key) }
-        let key = compartment.count == 1 ? compartment.kind.key + ".one" : compartment.kind.key + ".many"
-        return appearance.format(key, String(compartment.count))
+        return appearance.count(compartment.kind.key, compartment.count)
     }
 
     static func face(_ segment: Segment, fits: [Compartment]) -> SegmentFace {
@@ -210,8 +207,7 @@ enum DrawsText {
         if !drawn.isEmpty { lines.append(appearance.string("draws.mail.zones")) }
         for (index, zone) in drawn {
             let name = DrawsText.zone(zone, at: index, appearance)
-            lines.append(zone.parsed.count == 1 ? appearance.format("draws.mail.zone.one", name, Format.number(zone.total))
-                : appearance.format("draws.mail.zone", name, String(zone.parsed.count), Format.number(zone.total)))
+            lines.append(appearance.count("draws.mail.zone", zone.parsed.count, name, Format.number(zone.total)))
             for (position, segment) in zone.parsed.enumerated() {
                 let fits = zone.compartments(at: position).map { fit($0, appearance) }
                 let what = fits.isEmpty ? kind(segment, appearance) : fits.joined(separator: ", ")

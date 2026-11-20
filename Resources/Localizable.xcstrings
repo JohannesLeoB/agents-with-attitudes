@@ -1574,7 +1574,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitte einen Suchbegriff angeben (z. B. \"Gaggenau Backofen\" oder \"Blum Scharnier\")."
+            "value" : "Bitte einen Suchbegriff angeben (z. B. „Gaggenau Backofen“ oder „Blum Scharnier“)."
           }
         },
         "en" : {
@@ -1606,7 +1606,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Katalog-Treffer für \"{1}\":"
+            "value" : "Katalog-Treffer für „{1}“:"
           }
         },
         "en" : {
@@ -1654,7 +1654,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Artikel für \"{1}\" in der Artikeldatenbank gefunden. Tipp: kürzerer Suchbegriff oder Herstellername."
+            "value" : "Keine Artikel für „{1}“ in der Artikeldatenbank gefunden. Tipp: kürzerer Suchbegriff oder Herstellername."
           }
         },
         "en" : {
@@ -3270,13 +3270,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Assistent ist nicht verbunden — bitte in den Einstellungen einen API-Key hinterlegen."
+            "value" : "Der Assistent ist nicht verbunden — bitte in den Einstellungen › Integrationen einen Schlüssel hinterlegen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The assistant is not connected — please add an API key in Settings."
+            "value" : "The assistant is not connected — please add a key in Settings › Integrations."
           }
         }
       }
@@ -5302,7 +5302,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Projekt passt auf \"{1}\"."
+            "value" : "Kein Projekt passt auf „{1}“."
           }
         },
         "en" : {
@@ -5974,7 +5974,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Beleg passt auf \"{1}\"."
+            "value" : "Kein Beleg passt auf „{1}“."
           }
         },
         "en" : {
@@ -7230,7 +7230,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nichts im Lager passt auf \"{1}\"."
+            "value" : "Nichts im Lager passt auf „{1}“."
           }
         },
         "en" : {
@@ -10430,7 +10430,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Durchsucht die Lagerliste: was vorrätig ist, mit Bestand, Hersteller und Preisen. Nutze es bei Fragen wie \"haben wir das noch da\" oder \"was liegt im Lager\". Nur lesen."
+            "value" : "Durchsucht die Lagerliste: was vorrätig ist, mit Bestand, Hersteller und Preisen. Nutze es bei Fragen wie „haben wir das noch da“ oder „was liegt im Lager“. Nur lesen."
           }
         },
         "en" : {
@@ -12302,7 +12302,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sucht Artikel und Geräte in der Artikeldatenbank (Gaggenau, Miele, Blum…). Gibt Hersteller, Bezeichnung, Artikelnummer, Verkaufspreis und Einkaufspreis zurück. Nützlich für Kalkulationsfragen wie \"Was kostet ein Gaggenau Backofen?\". Nur lesen."
+            "value" : "Sucht Artikel und Geräte in der Artikeldatenbank (Gaggenau, Miele, Blum…). Gibt Hersteller, Bezeichnung, Artikelnummer, Verkaufspreis und Einkaufspreis zurück. Nützlich für Kalkulationsfragen wie „Was kostet ein Gaggenau Backofen?“. Nur lesen."
           }
         },
         "en" : {
@@ -13529,34 +13529,42 @@
         }
       }
     },
-    "draws.compare.removed.many" : {
+    "draws.compare.removed" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Segmente entfernt"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Segment entfernt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Segmente entfernt"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} segments removed"
-          }
-        }
-      }
-    },
-    "draws.compare.removed.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Segment entfernt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 segment removed"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld segment removed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld segments removed"
+                }
+              }
+            }
           }
         }
       }
@@ -14073,18 +14081,42 @@
         }
       }
     },
-    "draws.fit.drawer.many" : {
+    "draws.fit.drawer" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} × Schub"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld × Schub"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld × Schub"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} × drawer"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld × drawer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld × drawer"
+                }
+              }
+            }
           }
         }
       }
@@ -14101,22 +14133,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drawers"
-          }
-        }
-      }
-    },
-    "draws.fit.drawer.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 × Schub"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 × drawer"
           }
         }
       }
@@ -14201,18 +14217,42 @@
         }
       }
     },
-    "draws.fit.shelves.many" : {
+    "draws.fit.shelves" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Fachböden"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fachboden"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fachböden"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} shelves"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld shelf"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld shelves"
+                }
+              }
+            }
           }
         }
       }
@@ -14229,22 +14269,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shelves"
-          }
-        }
-      }
-    },
-    "draws.fit.shelves.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Fachboden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 shelf"
           }
         }
       }
@@ -14460,31 +14484,39 @@
     "draws.kind.drawers" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Auszüge"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Auszug"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Auszüge"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} drawers"
-          }
-        }
-      }
-    },
-    "draws.kind.drawers.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Auszug"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 drawer"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drawer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drawers"
+                }
+              }
+            }
           }
         }
       }
@@ -15260,31 +15292,39 @@
     "draws.mail.zone" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- {1}: {2} Segmente, {3} mm"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "- {1}: %lld Segment, {2} mm"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "- {1}: %lld Segmente, {2} mm"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- {1}: {2} segments, {3} mm"
-          }
-        }
-      }
-    },
-    "draws.mail.zone.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- {1}: 1 Segment, {2} mm"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "- {1}: 1 segment, {2} mm"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "- {1}: %lld segment, {2} mm"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "- {1}: %lld segments, {2} mm"
+                }
+              }
+            }
           }
         }
       }
@@ -15865,34 +15905,42 @@
         }
       }
     },
-    "draws.plan.cabinets.many" : {
+    "draws.plan.cabinets" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Korpusse"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Korpus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Korpusse"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} carcasses"
-          }
-        }
-      }
-    },
-    "draws.plan.cabinets.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Korpus"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 carcass"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carcass"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carcasses"
+                }
+              }
+            }
           }
         }
       }
@@ -17460,31 +17508,39 @@
     "draws.variant.meta" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Segmente · {2} mm"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Segment · {1} mm"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Segmente · {1} mm"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} segments · {2} mm"
-          }
-        }
-      }
-    },
-    "draws.variant.meta.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Segment · {1} mm"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 segment · {1} mm"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld segment · {1} mm"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld segments · {1} mm"
+                }
+              }
+            }
           }
         }
       }
@@ -18935,13 +18991,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ohne Angabe geschätzt: {*} — eine Rückfrage dazu verengt die Spanne spürbar."
+            "value" : "Ohne Angabe geschätzt: {1} — eine Rückfrage dazu verengt die Spanne spürbar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimated without input: {*} — a follow-up question on this narrows the range noticeably."
+            "value" : "Estimated without input: {1} — a follow-up question on this narrows the range noticeably."
           }
         }
       }
@@ -19953,13 +20009,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Token Fehler"
+            "value" : "Anmeldung fehlgeschlagen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Token error"
+            "value" : "Sign-in failed"
           }
         }
       }
@@ -21535,34 +21591,42 @@
         }
       }
     },
-    "mail.date.inDays.one" : {
+    "mail.date.inDays" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In {1} Tag"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld Tagen"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In {1} day"
-          }
-        }
-      }
-    },
-    "mail.date.inDays.other" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In {1} Tagen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In {1} days"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld days"
+                }
+              }
+            }
           }
         }
       }
@@ -24862,138 +24926,162 @@
         }
       }
     },
-    "mail.toast.bulkArchived.one" : {
-      "comment" : "alpha",
+    "mail.toast.bulkArchived" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Mail archiviert"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mail archiviert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mails archiviert"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 mail archived"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mail archived"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mails archived"
+                }
+              }
+            }
           }
         }
       }
     },
-    "mail.toast.bulkArchived.other" : {
-      "comment" : "alpha",
+    "mail.toast.bulkRead.read" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Mails archiviert"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mail gelesen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mails gelesen"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} mails archived"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mail read"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mails read"
+                }
+              }
+            }
           }
         }
       }
     },
-    "mail.toast.bulkRead.read.one" : {
-      "comment" : "alpha",
+    "mail.toast.bulkRead.unread" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Mail gelesen"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mail ungelesen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mails ungelesen"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 mail read"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mail unread"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mails unread"
+                }
+              }
+            }
           }
         }
       }
     },
-    "mail.toast.bulkRead.read.other" : {
-      "comment" : "alpha",
+    "mail.toast.bulkTrashed" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Mails gelesen"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mail in den Papierkorb gelegt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mails in den Papierkorb gelegt"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} mails read"
-          }
-        }
-      }
-    },
-    "mail.toast.bulkRead.unread.one" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Mail ungelesen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 mail unread"
-          }
-        }
-      }
-    },
-    "mail.toast.bulkRead.unread.other" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Mails ungelesen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} mails unread"
-          }
-        }
-      }
-    },
-    "mail.toast.bulkTrashed.one" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Mail in den Papierkorb gelegt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 mail moved to trash"
-          }
-        }
-      }
-    },
-    "mail.toast.bulkTrashed.other" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Mails in den Papierkorb gelegt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} mails moved to trash"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mail moved to trash"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mails moved to trash"
+                }
+              }
+            }
           }
         }
       }
@@ -25362,13 +25450,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Token Fehler"
+            "value" : "Anmeldung fehlgeschlagen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Token error"
+            "value" : "Sign-in failed"
           }
         }
       }
@@ -26766,34 +26854,42 @@
         }
       }
     },
-    "projects.folder.dangling.one" : {
+    "projects.folder.dangling" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 zeigt ins Leere"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zeigt ins Leere"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zeigen ins Leere"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 points nowhere"
-          }
-        }
-      }
-    },
-    "projects.folder.dangling.other" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} zeigen ins Leere"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} point nowhere"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points nowhere"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point nowhere"
+                }
+              }
+            }
           }
         }
       }
@@ -26974,34 +27070,42 @@
         }
       }
     },
-    "projects.folder.preview.one" : {
+    "projects.folder.preview" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Ordnerpfad"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordnerpfad"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordnerpfade"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 folder path"
-          }
-        }
-      }
-    },
-    "projects.folder.preview.other" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Ordnerpfade"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} folder paths"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder path"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder paths"
+                }
+              }
+            }
           }
         }
       }
@@ -28494,38 +28598,6 @@
         }
       }
     },
-    "settings.account.connected.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Integration"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 integration"
-          }
-        }
-      }
-    },
-    "settings.account.connected.other" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Integrationen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} integrations"
-          }
-        }
-      }
-    },
     "settings.account.continue" : {
       "localizations" : {
         "de" : {
@@ -28618,6 +28690,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        }
+      }
+    },
+    "settings.account.integrations" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Integration"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Integrationen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld integration"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld integrations"
+                }
+              }
+            }
           }
         }
       }
@@ -29186,66 +29298,82 @@
         }
       }
     },
-    "settings.area.datasets.one" : {
+    "settings.area.datasets" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Datensatz"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datensatz"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datensätze"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 dataset"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dataset"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld datasets"
+                }
+              }
+            }
           }
         }
       }
     },
-    "settings.area.datasets.other" : {
+    "settings.area.packs" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Datensätze"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Pack aktiv"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Packs aktiv"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} datasets"
-          }
-        }
-      }
-    },
-    "settings.area.packs.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Pack aktiv"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 pack on"
-          }
-        }
-      }
-    },
-    "settings.area.packs.other" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Packs aktiv"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} packs on"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pack on"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld packs on"
+                }
+              }
+            }
           }
         }
       }
@@ -29586,34 +29714,42 @@
         }
       }
     },
-    "settings.connector.tools.one" : {
+    "settings.connector.tools" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Werkzeug"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Werkzeug"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Werkzeuge"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 tool"
-          }
-        }
-      }
-    },
-    "settings.connector.tools.other" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Werkzeuge"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} tools"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tool"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tools"
+                }
+              }
+            }
           }
         }
       }
@@ -30659,34 +30795,42 @@
         }
       }
     },
-    "settings.disconnect.waiting.one" : {
+    "settings.disconnect.waiting" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine ungesendete Mail im Postausgang geht verloren."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eine ungesendete Mail im Postausgang geht verloren."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ungesendete Mails im Postausgang gehen verloren."
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One unsent mail in the outbox will be lost."
-          }
-        }
-      }
-    },
-    "settings.disconnect.waiting.other" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} ungesendete Mails im Postausgang gehen verloren."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} unsent mails in the outbox will be lost."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One unsent mail in the outbox will be lost."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unsent mails in the outbox will be lost."
+                }
+              }
+            }
           }
         }
       }
@@ -32212,13 +32356,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zur Verbindung"
+            "value" : "Zur Integration"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go to Connection"
+            "value" : "Go to Integration"
           }
         }
       }
@@ -34670,13 +34814,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was diese Verbindung für {1} geliefert hat, verschwindet aus der App."
+            "value" : "Was diese Integration für {1} geliefert hat, verschwindet aus der App."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What this connection supplied for {1} disappears from the app."
+            "value" : "What this integration supplied for {1} disappears from the app."
           }
         }
       }
@@ -35306,34 +35450,42 @@
         }
       }
     },
-    "settings.usage.day.one" : {
+    "settings.usage.day" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Tag"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} day"
-          }
-        }
-      }
-    },
-    "settings.usage.day.other" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Tage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} days"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
           }
         }
       }
@@ -37842,34 +37994,42 @@
         }
       }
     },
-    "shell.attention.newMail.many" : {
+    "shell.attention.newMail" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} neue E-Mails"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Neue Mail"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld neue Mails"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} new messages"
-          }
-        }
-      }
-    },
-    "shell.attention.newMail.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue E-Mail"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New message"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "New mail"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new mails"
+                }
+              }
+            }
           }
         }
       }
@@ -38719,13 +38879,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbindung"
+            "value" : "Integration"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connection"
+            "value" : "Integration"
           }
         }
       }
@@ -39198,6 +39358,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove area? Its folders move to the Trash."
+          }
+        }
+      }
+    },
+    "stash.assistant.actor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistent"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
           }
         }
       }
@@ -43122,6 +43298,54 @@
         }
       }
     },
+    "stash.handout.copyValues" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trage diese Werte unverändert in kassette.json ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter these values unchanged in kassette.json."
+          }
+        }
+      }
+    },
+    "stash.handout.order" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auftragskennung (von alfa_os)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order ID (from alfa_os)"
+          }
+        }
+      }
+    },
+    "stash.handout.vehicle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkzeug: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tool: {1}"
+          }
+        }
+      }
+    },
     "stash.history.after" : {
       "localizations" : {
         "de" : {
@@ -45634,22 +45858,6 @@
         }
       }
     },
-    "stash.overview.belowMinimum.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unter Minimum"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Below minimum"
-          }
-        }
-      }
-    },
     "stash.overview.checkouts" : {
       "localizations" : {
         "de" : {
@@ -45694,22 +45902,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Containers"
-          }
-        }
-      }
-    },
-    "stash.overview.containers.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Container"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Container"
           }
         }
       }
@@ -45795,22 +45987,6 @@
       }
     },
     "stash.overview.voltage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Spannung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With voltage"
-          }
-        }
-      }
-    },
-    "stash.overview.voltage.one" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

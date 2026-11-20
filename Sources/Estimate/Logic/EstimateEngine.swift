@@ -202,7 +202,7 @@ public actor EstimateEngine: EstimatePort {
         hints.append(contentsOf: estimate.assumptions)
         hints.append(contentsOf: estimate.excludes.map(\.hint))
         if openFields.isEmpty == false {
-            hints.append(Notice("estimate.hint.openFields", openFields))
+            hints.append(Notice(Notice.openFieldsHint, openFields))
         }
 
         var lines: [EstimateBreakdownLine] = [

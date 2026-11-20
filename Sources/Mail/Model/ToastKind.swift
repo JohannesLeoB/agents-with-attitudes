@@ -64,9 +64,9 @@ public enum ToastKind: Equatable, Sendable {
         case .contactSaved: "mail.toast.contactSaved"
         case .contactExists: "mail.toast.contactExists"
         case .contactRemoved: "mail.toast.contactRemoved"
-        case .bulkRead(let count, let read): "mail.toast.bulkRead." + (read ? "read" : "unread") + Self.plural(count)
-        case .bulkArchived(let count): "mail.toast.bulkArchived" + Self.plural(count)
-        case .bulkTrashed(let count): "mail.toast.bulkTrashed" + Self.plural(count)
+        case .bulkRead(_, let read): read ? "mail.toast.bulkRead.read" : "mail.toast.bulkRead.unread"
+        case .bulkArchived: "mail.toast.bulkArchived"
+        case .bulkTrashed: "mail.toast.bulkTrashed"
         case .olderFailed: "mail.toast.olderFailed"
         case .moreFailed: "mail.toast.moreFailed"
         case .archiveFailed: "mail.failure.archive"
@@ -95,10 +95,6 @@ public enum ToastKind: Equatable, Sendable {
 
     public var retryKey: String {
         self == .notSentInDrafts ? "mail.draft.failed.act" : "shell.action.retry"
-    }
-
-    private static func plural(_ count: Int) -> String {
-        count == 1 ? ".one" : ".other"
     }
 
     public var name: String? {

@@ -53,13 +53,11 @@ struct AreaCard: View {
 
     static func summary(_ shelf: DatasetShelf, packs: [PackInfo], appearance: Appearance) -> String {
         let count = shelf.datasets.count
-        let datasets = count == 1 ? appearance.string("settings.area.datasets.one")
-            : appearance.format("settings.area.datasets.other", Format.number(count))
+        let datasets = appearance.count("settings.area.datasets", count)
         let on = Set(shelf.datasets.flatMap(\.packs).map { $0.lowercased() })
         let active = packs.filter { on.contains($0.id.lowercased()) }.count
         guard active > 0 else { return datasets }
-        let packs = active == 1 ? appearance.string("settings.area.packs.one")
-            : appearance.format("settings.area.packs.other", Format.number(active))
+        let packs = appearance.count("settings.area.packs", active)
         return datasets + " \u{00B7} " + packs
     }
 }

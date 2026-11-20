@@ -312,7 +312,7 @@ struct MessageDate: View {
         case .yesterday: return appearance.text("mail.date.yesterday")
         case .weekday(let date): return Text(date, format: .dateTime.weekday(.wide).locale(appearance.locale))
         case .upcoming(let days):
-            return Text(verbatim: appearance.format(days == 1 ? "mail.date.inDays.one" : "mail.date.inDays.other", String(days)))
+            return Text(verbatim: appearance.count("mail.date.inDays", days))
         case .day(let date, let withYear):
             return withYear ? Text(date, format: .dateTime.day().month(.abbreviated).year().locale(appearance.locale))
                 : Text(date, format: .dateTime.day().month(.abbreviated).locale(appearance.locale))

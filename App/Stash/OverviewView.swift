@@ -32,15 +32,15 @@ struct OverviewView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Raster.listInset) {
                     ChipWrapLayout(gap: Raster.listInset) {
-                        stat("stash.overview.items", items.count, .doc)
+                        stat("stash.overview.items", one: "stash.overview.items.one", items.count, .doc)
                         stat("stash.overview.containers", containerCount, .box)
-                        stat("stash.overview.relations", relationCount, .link)
+                        stat("stash.overview.relations", one: "stash.overview.relations.one", relationCount, .link)
                         if DatasetShape.hasElectrical(items) {
                             stat("stash.overview.voltage", items.filter { $0.voltageV != nil }.count, .bolt)
                         }
                         stat("stash.overview.belowMinimum", items.filter(\.isBelowMinimum).count, .belowLine)
-                        stat("stash.overview.baskets", basketCount, .basket)
-                        stat("stash.overview.checkouts", checkoutCount, .inbox)
+                        stat("stash.overview.baskets", one: "stash.overview.baskets.one", basketCount, .basket)
+                        stat("stash.overview.checkouts", one: "stash.overview.checkouts.one", checkoutCount, .inbox)
                     }
                     if !items.isEmpty {
                         distribution
@@ -76,8 +76,8 @@ struct OverviewView: View {
         .padding(.horizontal, Raster.rowInset)
     }
 
-    private func stat(_ key: String, _ value: Int, _ icon: Icon) -> some View {
-        StatTile(value: Text(verbatim: Format.number(value)), label: appearance.text(value == 1 ? key + ".one" : key)) {
+    private func stat(_ key: String, one: String? = nil, _ value: Int, _ icon: Icon) -> some View {
+        StatTile(value: Text(verbatim: Format.number(value)), label: appearance.text(value == 1 ? one ?? key : key)) {
             Glyph(icon)
         }
     }

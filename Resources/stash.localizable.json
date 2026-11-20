@@ -6,8 +6,8 @@
    "en": "Sync"
   },
   "stash.airtable.connector": {
-   "de": "Verbindung",
-   "en": "Connection"
+   "de": "Integration",
+   "en": "Integration"
   },
   "stash.airtable.loading": {
    "de": "Lese aus Airtable …",
@@ -1451,10 +1451,6 @@
    "de": "Unter Minimum",
    "en": "Below minimum"
   },
-  "stash.overview.belowMinimum.one": {
-   "de": "Unter Minimum",
-   "en": "Below minimum"
-  },
   "stash.overview.checkouts": {
    "de": "Ausgaben",
    "en": "Checkouts"
@@ -1466,10 +1462,6 @@
   "stash.overview.containers": {
    "de": "Container",
    "en": "Containers"
-  },
-  "stash.overview.containers.one": {
-   "de": "Container",
-   "en": "Container"
   },
   "stash.overview.distribution": {
    "de": "Verteilung nach Hauptkategorie",
@@ -1492,10 +1484,6 @@
    "en": "Relation"
   },
   "stash.overview.voltage": {
-   "de": "Mit Spannung",
-   "en": "With voltage"
-  },
-  "stash.overview.voltage.one": {
    "de": "Mit Spannung",
    "en": "With voltage"
   },
@@ -2846,6 +2834,22 @@
   "stash.zip.unsupported": {
    "de": "Dieses ZIP-Format wird nicht unterstützt (verschlüsselt, zip64 oder unbekannte Komprimierung).",
    "en": "This ZIP format is not supported (encrypted, zip64 or unknown compression)."
+  },
+  "stash.assistant.actor": {
+   "de": "Assistent",
+   "en": "Assistant"
+  },
+  "stash.handout.vehicle": {
+   "de": "Werkzeug: {1}",
+   "en": "Tool: {1}"
+  },
+  "stash.handout.order": {
+   "de": "Auftragskennung (von alfa_os)",
+   "en": "Order ID (from alfa_os)"
+  },
+  "stash.handout.copyValues": {
+   "de": "Trage diese Werte unverändert in kassette.json ein.",
+   "en": "Enter these values unchanged in kassette.json."
   }
  }
 }

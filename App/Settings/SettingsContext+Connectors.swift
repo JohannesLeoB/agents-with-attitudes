@@ -209,7 +209,7 @@ extension SettingsContext {
 
     private func assistantTools(_ count: Int, appearance: Appearance) -> ConnectorUse {
         ConnectorUse(id: "tools", title: appearance.string("area.assistant"),
-                     detail: count == 1 ? appearance.string("settings.connector.tools.one") : appearance.format("settings.connector.tools.other", Format.number(count))) {
+                     detail: appearance.count("settings.connector.tools", count)) {
             [state] in state.show(.section(.assistant))
         }
     }

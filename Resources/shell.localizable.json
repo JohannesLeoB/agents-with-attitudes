@@ -345,13 +345,15 @@
    "de": "Im Bereich öffnen",
    "en": "Open in area"
   },
-  "shell.attention.newMail.many": {
-   "de": "{1} neue E-Mails",
-   "en": "{1} new messages"
-  },
-  "shell.attention.newMail.one": {
-   "de": "Neue E-Mail",
-   "en": "New message"
+  "shell.attention.newMail": {
+   "de": {
+    "one": "Neue Mail",
+    "other": "%lld neue Mails"
+   },
+   "en": {
+    "one": "New mail",
+    "other": "%lld new mails"
+   }
   },
   "shell.blobFace.assistant": {
    "de": "Assistent",

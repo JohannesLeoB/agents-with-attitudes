@@ -1073,21 +1073,25 @@
    "de": "Im Finder",
    "en": "Show in Finder"
   },
-  "settings.area.datasets.one": {
-   "de": "1 Datensatz",
-   "en": "1 dataset"
+  "settings.area.datasets": {
+   "de": {
+    "one": "%lld Datensatz",
+    "other": "%lld Datensätze"
+   },
+   "en": {
+    "one": "%lld dataset",
+    "other": "%lld datasets"
+   }
   },
-  "settings.area.datasets.other": {
-   "de": "{1} Datensätze",
-   "en": "{1} datasets"
-  },
-  "settings.area.packs.one": {
-   "de": "1 Pack aktiv",
-   "en": "1 pack on"
-  },
-  "settings.area.packs.other": {
-   "de": "{1} Packs aktiv",
-   "en": "{1} packs on"
+  "settings.area.packs": {
+   "de": {
+    "one": "%lld Pack aktiv",
+    "other": "%lld Packs aktiv"
+   },
+   "en": {
+    "one": "%lld pack on",
+    "other": "%lld packs on"
+   }
   },
   "settings.packs.head": {
    "de": "Packs",
@@ -1515,13 +1519,15 @@
    "de": "Verbunden auf diesem Mac",
    "en": "Connected on this Mac"
   },
-  "settings.account.connected.one": {
-   "de": "1 Integration",
-   "en": "1 integration"
-  },
-  "settings.account.connected.other": {
-   "de": "{1} Integrationen",
-   "en": "{1} integrations"
+  "settings.account.integrations": {
+   "de": {
+    "one": "%lld Integration",
+    "other": "%lld Integrationen"
+   },
+   "en": {
+    "one": "%lld integration",
+    "other": "%lld integrations"
+   }
   },
   "settings.account.export": {
    "de": "Daten exportieren …",
@@ -1532,8 +1538,8 @@
    "en": "Copy Diagnosis"
   },
   "settings.mailbox.connection": {
-   "de": "Zur Verbindung",
-   "en": "Go to Connection"
+   "de": "Zur Integration",
+   "en": "Go to Integration"
   },
   "settings.mail.read": {
    "de": "Lesen",
@@ -1679,13 +1685,15 @@
    "de": "Betroffen: {1}.",
    "en": "Affected: {1}."
   },
-  "settings.connector.tools.one": {
-   "de": "1 Werkzeug",
-   "en": "1 tool"
-  },
-  "settings.connector.tools.other": {
-   "de": "{1} Werkzeuge",
-   "en": "{1} tools"
+  "settings.connector.tools": {
+   "de": {
+    "one": "%lld Werkzeug",
+    "other": "%lld Werkzeuge"
+   },
+   "en": {
+    "one": "%lld tool",
+    "other": "%lld tools"
+   }
   },
   "settings.places.missing": {
    "de": "Ordner fehlt",
@@ -1704,8 +1712,8 @@
    "en": "Switch off {1}?"
   },
   "settings.socket.offText": {
-   "de": "Was diese Verbindung für {1} geliefert hat, verschwindet aus der App.",
-   "en": "What this connection supplied for {1} disappears from the app."
+   "de": "Was diese Integration für {1} geliefert hat, verschwindet aus der App.",
+   "en": "What this integration supplied for {1} disappears from the app."
   },
   "settings.link.working.share": {
    "de": "Gleicht ab · {1}",

@@ -302,11 +302,8 @@
    "en": "Workshop"
   },
   "estimate.hint.openFields": {
-   "de": "Ohne Angabe geschätzt: {*} — eine Rückfrage dazu verengt die Spanne spürbar.",
-   "args": [
-    "all arguments (field keys), joined with comma"
-   ],
-   "en": "Estimated without input: {*} — a follow-up question on this narrows the range noticeably."
+   "de": "Ohne Angabe geschätzt: {1} — eine Rückfrage dazu verengt die Spanne spürbar.",
+   "en": "Estimated without input: {1} — a follow-up question on this narrows the range noticeably."
   },
   "estimate.hint.sizeMissing": {
    "de": "Größe fehlt — als typische mittlere Küche (~7 Korpusse) angenommen. Bitte Laufmeter oder Korpuszahl nennen für eine belastbare Schätzung.",

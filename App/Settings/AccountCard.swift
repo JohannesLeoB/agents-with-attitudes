@@ -27,10 +27,6 @@ struct AccountCard: View {
     @MainActor
     static func connected(_ context: SettingsContext, appearance: Appearance) -> String {
         let count = context.readings.filter { [.connected, .working, .failed, .connecting].contains($0.state) }.count
-        switch count {
-        case 0: return appearance.string("settings.identity.signOut.sub.none")
-        case 1: return appearance.string("settings.account.connected.one")
-        default: return appearance.format("settings.account.connected.other", Format.number(count))
-        }
+        return count == 0 ? appearance.string("settings.identity.signOut.sub.none") : appearance.count("settings.account.integrations", count)
     }
 }

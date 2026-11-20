@@ -13,14 +13,15 @@ public enum PackHandoutEngine {
         }
         var text = lines.joined(separator: "\n")
         if let name = order.vehicle, let vehicle {
-            text = text.trimmingCharacters(in: .newlines) + "\n\n## Werkzeug: " + name + "\n\n" + vehicle.trimmingCharacters(in: .newlines) + "\n"
+            text = text.trimmingCharacters(in: .newlines) + "\n\n## " + StashText.string("stash.handout.vehicle", name) + "\n\n"
+                + vehicle.trimmingCharacters(in: .newlines) + "\n"
         }
         return text
     }
 
     public static func header(_ order: PackOrder) -> String {
         let values = order.values.filter { !$0.value.isEmpty }.map { "- " + $0.key + ": " + $0.value }
-        return (["## Auftragskennung (von alfa_os)", ""] + values + ["", "Trage diese Werte unverändert in kassette.json ein.", ""])
+        return (["## " + StashText.string("stash.handout.order"), ""] + values + ["", StashText.string("stash.handout.copyValues"), ""])
             .joined(separator: "\n")
     }
 

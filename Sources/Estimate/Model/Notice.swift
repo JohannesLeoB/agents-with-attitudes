@@ -28,6 +28,7 @@ public struct Notice: Codable, Equatable, Sendable {
 
     static let storedWord = "calc"
     static let excludedHint = "estimate.hint.excluded"
+    public static let openFieldsHint = "estimate.hint.openFields"
     static let currentWord = "estimate"
     static let renamedWords = [("carcass", "cabinet"), ("Carcass", "Cabinet")]
 
