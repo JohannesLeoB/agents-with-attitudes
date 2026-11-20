@@ -170,10 +170,6 @@ struct SettingsCommandHead: View {
         return id
     }
 
-    private var openLanes: Int {
-        context.desk.widths.all.filter { $0 > context.desk.measure.foldedWidth }.count
-    }
-
     private var commands: [SettingsCommand] {
         switch entry {
         case .service:
@@ -217,7 +213,7 @@ struct SettingsCommandHead: View {
         case .service:
             guard let reading, reading.state != .notConnected else { return [] }
             let usage: [SettingsCommand] = reading.info.id == ClaudeCredential.provider ? [.resetUsage] : []
-            let cache: [SettingsCommand] = reading.info.extras.contains { $0.kind == .clear } ? [.clearCache] : []
+            let cache: [SettingsCommand] = reading.info.extras.contains(.clear) ? [.clearCache] : []
             return usage + cache
         case .mailbox(let id): return context.mailbox(id, readings).flatMap(context.connection) == nil ? [] : [.toConnection]
         case .section(.folderScheme): return context.folders.scheme == .empty ? [] : [.clearFolders]
@@ -239,7 +235,7 @@ struct SettingsCommandHead: View {
             }
             : []
         let tail = asking.map { [CommandSlot<SettingsCommand>(id: "pill", action: $0, kind: .pill, cost: Tokens.Size.commandConfirmWidth)] } ?? []
-        let fold = openLanes > 1 && asking == nil ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
+        let fold = context.desk.canFold && asking == nil ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
         let plan = CommandBarEngine.plan(main: main, tail: tail, fan: [], fold: fold, staticMore: !moreOnly.isEmpty,
                                          width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
         return CommandHead(plan: plan, moreHelp: appearance.string("chrome.lane.more"), glyph: \.glyph, help: help, perform: perform,
@@ -336,7 +332,8 @@ struct SettingsCommandHead: View {
     }
 
     private func help(_ command: SettingsCommand) -> String {
-        appearance.string(command.key)
+        guard command != .fold else { return appearance.format("chrome.lane.fold.named", appearance.string("area.settings.lane.trailing")) }
+        return appearance.string(command.key)
     }
 
     private func perform(_ command: SettingsCommand) {
@@ -345,20 +342,22 @@ struct SettingsCommandHead: View {
             return
         }
         switch command {
-        case .connect: if let reading { context.flow.perform(reading.step, for: reading.info.id) }
+        case .connect: if let reading { context.perform(reading.step, for: reading.info.id) }
         case .check: check()
         case .renew:
             if let mailAccount {
-                context.flow.perform(.renew(mailAccount.id), for: SettingsEntry.mailAccount(mailAccount.id).id)
+                context.perform(.renew(mailAccount.id), for: SettingsEntry.mailAccount(mailAccount.id).id)
             } else if let reading {
-                context.flow.perform(reading.step, for: reading.info.id)
+                context.perform(reading.step, for: reading.info.id)
             } else if case .dataset(let area, let id) = entry, let link = context.areas.shelves[area]?.link(of: id) {
-                context.flow.perform(.renew(link.connector), for: link.kind)
+                context.perform(.renew(link.connector), for: link.kind)
                 state.show(.service(link.kind))
             }
         case .clearCache:
-            context.clearCache()
-            state.notify("settings.toast.cacheCleared")
+            Task { [context, state] in
+                await context.clearCache()
+                state.notify("settings.toast.cacheCleared")
+            }
         case .addTemplate: TemplatesCard.add(state: state)
         case .addFolder:
             FolderSchemeCard.run(state: state, appearance: appearance) {
@@ -411,10 +410,12 @@ struct SettingsCommandHead: View {
         switch entry {
         case .mailAccount:
             guard let mailAccount else { return }
+            guard !context.flow.busy else { return state.notify("settings.flow.busy") }
             context.flow.claim(SettingsEntry.mailAccount(mailAccount.id).id)
             Task { await context.flow.probe(mailAccount.id) }
         case .service:
             guard let reading, let lead = reading.lead else { return }
+            guard !context.flow.busy else { return state.notify("settings.flow.busy") }
             context.flow.claim(reading.info.id)
             Task { await context.flow.probe(lead.id) }
         case .section(.places): context.earth.check(state: state)

@@ -14,7 +14,6 @@ struct ProjectDetailLane: View {
     let desk: DeskState
     let cartLine: CartLineResolver
     @State private var preview: URL?
-    @State private var hot: String?
 
     var body: some View {
         GeometryReader { proxy in
@@ -32,7 +31,7 @@ struct ProjectDetailLane: View {
 
     private var overview: some View {
         let entries = projects.open.reversed().compactMap(entry)
-        return OverviewGrid(entries: entries, size: .medium, hot: hot, aim: { hot = $0 })
+        return OverviewGrid(entries: entries, size: .medium, hot: projects.overviewHot, aim: { projects.overviewHot = $0 })
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(appearance.color(\.lane))
     }
@@ -203,8 +202,7 @@ struct ProjectCommandHead: View {
         }
         let fan = !projects.open.isEmpty || projects.overview
             ? [CommandSlot<ProjectCommand>(id: "overview", action: projects.overview ? .backToStack : .overview)] : []
-        let open = desk.widths.all.filter { $0 > desk.measure.foldedWidth }.count
-        let fold = open > 1 ? [CommandSlot<ProjectCommand>(id: "fold", action: .fold)] : []
+        let fold = desk.canFold ? [CommandSlot<ProjectCommand>(id: "fold", action: .fold)] : []
         let plan = CommandBarEngine.plan(main: main, tail: [], fan: fan, fold: fold, staticMore: false,
                                          width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
         return CommandHead(plan: plan, moreHelp: appearance.string("chrome.lane.more"), glyph: glyph, help: help, perform: perform,
@@ -240,7 +238,7 @@ struct ProjectCommandHead: View {
         case .unarchive: appearance.string("projects.action.unarchive")
         case .overview: appearance.string("projects.action.overview")
         case .backToStack: appearance.string("projects.action.backToStack")
-        case .fold: appearance.string("chrome.lane.fold")
+        case .fold: appearance.format("chrome.lane.fold.named", appearance.string("area.projects.lane.trailing"))
         }
     }
 

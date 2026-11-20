@@ -111,13 +111,13 @@ struct DatasetCard: View {
     private func line(_ source: DatasetSource) -> String {
         var parts = [source.name]
         if !source.table.isEmpty, source.table != source.name { parts.append(source.table) }
-        if let read = source.read { parts.append(SettingsDates.day(read, appearance: appearance)) }
+        if let read = source.read { parts.append(RelativeDates.day(read, appearance: appearance)) }
         return Format.join(parts)
     }
 
     private var lastSync: Text {
         guard let last = shelf.checkpoint(of: dataset.id).lastPull else { return appearance.text("settings.sync.never") }
-        return Text(verbatim: appearance.format("settings.sync.last", SettingsDates.relative(last, appearance: appearance)))
+        return Text(verbatim: appearance.format("settings.sync.last", RelativeDates.relative(last, appearance: appearance)))
     }
 
     private func face(_ link: DatasetLink) -> LinkFace {

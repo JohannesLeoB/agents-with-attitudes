@@ -7,7 +7,9 @@ public struct CreatePackHandoutTool: ToolPort {
         self.packs = packs
     }
 
-    public var name: String { "create_pack_handout" }
+    public static let toolName = "create_pack_handout"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }

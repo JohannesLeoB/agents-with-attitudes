@@ -3,7 +3,7 @@ import Hub
 
 enum ProvenanceEngine {
     enum Field: String, Sendable, Equatable {
-        case to, cc, bcc, email, phone
+        case to, email, phone
 
         var textKey: String { "assistant.field." + rawValue }
     }
@@ -54,7 +54,7 @@ enum ProvenanceEngine {
     }
 
     static func subject(_ draft: MailDraft) -> Subject {
-        Subject(emails: [(.to, draft.to), (.cc, draft.cc), (.bcc, draft.bcc)], phone: nil)
+        Subject(emails: [(.to, draft.to)], phone: nil)
     }
 
     static func subject(_ draft: ContactDraft) -> Subject {

@@ -7,7 +7,9 @@ public struct ListReceiptsTool: ToolPort {
         self.receipts = receipts
     }
 
-    public var name: String { "list_receipts" }
+    public static let toolName = "list_receipts"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .files }

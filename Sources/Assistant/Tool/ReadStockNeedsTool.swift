@@ -11,7 +11,9 @@ public struct ReadStockNeedsTool: ToolPort {
         self.text = text
     }
 
-    public var name: String { "read_stock_needs" }
+    public static let toolName = "read_stock_needs"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }

@@ -65,7 +65,7 @@ public enum SidebarFilter: Hashable {
         case .status(let status): item.status == status
         case .withVoltage: item.voltageV != nil
         case .uncertainQuantity: !item.isQuantityConfirmed
-        case .lowConfidence: item.confidence == "niedrig"
+        case .lowConfidence: item.confidence == ItemConfidence.low.rawValue
         case .defect: item.isBroken
         case .belowMinimum: item.isBelowMinimum
         case .withoutPicture: item.imageFile.isEmpty

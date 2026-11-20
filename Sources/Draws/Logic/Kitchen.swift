@@ -108,7 +108,7 @@ public struct Kitchen: Sendable {
         return out
     }
 
-    static func size(_ value: Double?, _ fallback: Double, _ id: String, _ field: String) throws -> Double {
+    static func size(_ value: Double?, _ fallback: Double, _ id: String, _ field: KitchenError.Measure) throws -> Double {
         let v = value ?? fallback
         guard v.isFinite, v > 0 else { throw KitchenError.size(id, field) }
         return v
@@ -126,10 +126,10 @@ public struct Kitchen: Sendable {
                 guard let previous = slots.last, previous.kind.carries == true else { throw KitchenError.host(id) }
                 host = previous
             }
-            let w = try size(cab.width, host?.w ?? kind.width, id, "width")
-            let h = try size(cab.height, kind.height, id, "height")
+            let w = try size(cab.width, host?.w ?? kind.width, id, .width)
+            let h = try size(cab.height, kind.height, id, .height)
             let table = kind.cornerDepths?[String(format: "%g", w)]
-            let d = try size(cab.depth, table ?? kind.depth, id, "depth")
+            let d = try size(cab.depth, table ?? kind.depth, id, .depth)
             let z0: Double
             switch kind.mount {
             case .wall: z0 = hang
@@ -182,7 +182,7 @@ public struct Kitchen: Sendable {
             var weights = [1.0]
             if f.type == .drawers {
                 let names = f.drawers ?? pack.drawer.counts[String(f.count ?? 1)] ?? []
-                guard !names.isEmpty else { throw KitchenError.split(id, "drawers") }
+                guard !names.isEmpty else { throw KitchenError.noDrawers(id) }
                 weights = try names.map { name in
                     guard let share = pack.drawer.split[name], share > 0 else { throw KitchenError.unknown(id, name) }
                     return share
@@ -192,14 +192,14 @@ public struct Kitchen: Sendable {
             if span == nil, f.type == .appliance, let a = f.appliance, let own = pack.appliance[a.rawValue], own.height > 0 {
                 span = own.height
             }
-            if let span, !(span.isFinite && span > 0) { throw KitchenError.size(id, "front height") }
+            if let span, !(span.isFinite && span > 0) { throw KitchenError.size(id, .front) }
             blocks.append(Block(front: f, weights: weights, span: span))
         }
         let fixed = blocks.compactMap(\.span).reduce(0, +)
         let flex = blocks.filter { $0.span == nil }.count
-        guard fixed <= slot.h + 0.5 else { throw KitchenError.split(id, "fronts add up to \(fixed) in a cabinet \(slot.h) high") }
+        guard fixed <= slot.h + 0.5 else { throw KitchenError.frontsTooTall(id, fixed, slot.h) }
         let share = flex == 0 ? 0 : (slot.h - fixed) / Double(flex)
-        guard flex == 0 || share > 0 else { throw KitchenError.split(id, "no height left for the other fronts") }
+        guard flex == 0 || share > 0 else { throw KitchenError.noHeightLeft(id) }
         let count = blocks.reduce(0) { $0 + $1.weights.count }
         var cursor = slot.z0 + slot.h
         var index = 0
@@ -213,7 +213,7 @@ public struct Kitchen: Sendable {
                 let bottom = cursor - nominal + (index == count - 1 ? edge : gap / 2)
                 let height = top - bottom
                 let least = block.front.type == .drawers ? pack.drawer.min : 0
-                guard height > least else { throw KitchenError.split(id, "front \(index) is \(height) high") }
+                guard height > least else { throw KitchenError.frontTooLow(id, index, height) }
                 let side = block.front.side ?? (slot.w >= pack.door.pairFrom ? .pair : pack.door.side)
                 out.append(Leaf(front: block.front, side: side, height: height, top: top, index: index))
                 cursor -= nominal
@@ -278,7 +278,7 @@ public struct Kitchen: Sendable {
             }
             for (k, inlay) in inlays.enumerated() {
                 guard let a = inlay.appliance, let own = pack.appliance[a.rawValue], let spot = own.inlay else { continue }
-                guard spot.w <= slot.w, vf + spot.fromFront + spot.d <= V else { throw KitchenError.fit(id, a.rawValue) }
+                guard spot.w <= slot.w, vf + spot.fromFront + spot.d <= V else { throw KitchenError.fit(id, own.name) }
                 let top = z1 + (spec.worktop && slot.kind.worktop == true ? h.worktop : 0)
                 let mid = (slot.u0 + slot.u1) / 2
                 out.parts.append(box(id + "i\(k)", own.name, own.material, pack.roles["inlay"] ?? "", group, mid - spot.w / 2,
@@ -409,7 +409,7 @@ public struct Kitchen: Sendable {
             out.parts.append(leafBox("", u0, u1, name))
             let extra = dress("", u0, u1, nil)
             let travel = slot.d - pack.drawer.reserve
-            guard travel > 0 else { throw KitchenError.fit(id, "drawer") }
+            guard travel > 0 else { throw KitchenError.drawerFit(id) }
             unit("", .drawer, .slide(dx: f.s * travel, dy: -f.c * travel, dz: 0), extra)
             return
         }

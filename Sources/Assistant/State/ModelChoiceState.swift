@@ -20,12 +20,14 @@ public final class ModelChoiceState {
     public func load() async {
         guard let key = await keys.claudeKey() else {
             models = []
+            failed = false
             return
         }
         do {
             models = try await port.models(apiKey: key.apiKey, fresh: true)
             failed = false
         } catch {
+            models = []
             failed = true
         }
     }

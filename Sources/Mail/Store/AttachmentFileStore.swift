@@ -4,12 +4,6 @@ import GRDB
 import Hub
 import Storage
 
-public enum FileReader {
-    public static func data(at url: URL) async -> Data? {
-        await Task.detached { try? Data(contentsOf: url) }.value
-    }
-}
-
 @MainActor
 final class AttachmentFileStore {
     private let database: SQLiteStore
@@ -89,7 +83,7 @@ final class AttachmentFileStore {
     func data(_ connector: String, message: String, attachment: String) async -> Data? {
         guard let entry = file(connector, message, attachment), let folder = root() else { return nil }
         let url = folder.appendingPathComponent(entry.path)
-        let found = await FileReader.data(at: url)
+        let found = await BackgroundFileRead.data(at: url)
         if let found, found.count == entry.size { return found }
         if !moving { remove([entry]) }
         return nil

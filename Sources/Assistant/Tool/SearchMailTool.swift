@@ -9,7 +9,9 @@ public struct SearchMailTool: ToolPort {
         self.mail = mail
     }
 
-    public var name: String { "search_mail" }
+    public static let toolName = "search_mail"
+
+    public var name: String { Self.toolName }
     public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .mail }
@@ -32,7 +34,7 @@ public struct SearchMailTool: ToolPort {
             guard hits.isEmpty == false else { return ToolResult(.make("assistant.mail.empty", query)) }
             return ToolResult(lines: hits.map(Self.row))
         } catch PortFailure.notConnected {
-            return .failure("assistant.mail.notConnected")
+            return .notConnected("google")
         } catch {
             return .failure("assistant.mail.searchFailed", PortFailure.detail(of: error))
         }

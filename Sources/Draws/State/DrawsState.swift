@@ -22,9 +22,12 @@ public final class DrawsState {
     public internal(set) var selectedSegment = 0
     public private(set) var hidden: Set<String> = []
     public private(set) var hiddenParts: Set<String> = []
-    public internal(set) var failure: ProjectFailure?
+    public internal(set) var failure: DrawsFailure? {
+        didSet { if failure != nil { failureSerial += 1 } }
+    }
+    public private(set) var failureSerial = 0
+    public internal(set) var filing = false
     public private(set) var unreadable = 0
-    public private(set) var planFailure: String?
     public private(set) var projectFolder: URL?
     public private(set) var rolePath: String?
     public private(set) var photo: Data?
@@ -140,6 +143,16 @@ public final class DrawsState {
         return ProjectListEngine.filter(projects.projects, query: query, category: .active)
     }
 
+    public func followFolders() {
+        guard let projectID else { return load() }
+        if projects.project(projectID) == nil {
+            choose(project: nil)
+        } else {
+            held = projects.project(projectID)
+            load()
+        }
+    }
+
     @discardableResult
     public func choose(folder url: URL) -> Bool {
         let name = url.standardizedFileURL.lastPathComponent
@@ -161,7 +174,6 @@ public final class DrawsState {
         compareID = nil
         comparing = false
         failure = nil
-        planFailure = nil
         unreadable = 0
         taken = []
         filed = nil
@@ -187,7 +199,7 @@ public final class DrawsState {
             let files: [ProjectNode]
             do { files = try await port.entries(at: VariantEngine.folder, in: project) } catch {
                 guard let self, !Task.isCancelled, self.projectID == project.id else { return }
-                self.failure = error as? ProjectFailure ?? .unreadable
+                self.failure = .folder(error as? ProjectFailure ?? .unreadable)
                 return
             }
             for file in files where file.url.pathExtension == "json" && !file.folder {
@@ -210,7 +222,7 @@ public final class DrawsState {
             }
             self.taken = letters
             self.unreadable = skipped
-            if skipped > 0 { self.failure = .unreadable }
+            if skipped > 0 { self.failure = .folder(.unreadable) }
             if found.isEmpty && cloud.isEmpty { found = [Variant(letter: VariantEngine.nextLetter(taken: letters))] }
             self.variants = VariantEngine.sorted(found)
             self.currentID = self.variants.last?.id
@@ -230,7 +242,7 @@ public final class DrawsState {
     private func arrive(data: Data?) {
         guard let data, let variant = try? JSONDecoder().decode(Variant.self, from: data) else {
             unreadable += 1
-            failure = .unreadable
+            failure = .folder(.unreadable)
             return
         }
         guard !variants.contains(where: { $0.letter == variant.letter }) else { return }
@@ -338,11 +350,10 @@ public final class DrawsState {
 
     public func dismissFailure() {
         failure = nil
-        planFailure = nil
     }
 
-    public func failPlan(_ key: String) {
-        planFailure = key
+    public func fail(_ failure: DrawsFailure) {
+        self.failure = failure
     }
 
     private var nextLetter: String {
@@ -444,10 +455,14 @@ public final class DrawsState {
         }
     }
 
+    public func flush() async {
+        for task in writing.values { await task.value }
+    }
+
     private func store(_ variant: Variant) {
         guard projectID != nil else { return }
         guard let project, let port = port() else {
-            failure = .noRoot
+            failure = .folder(.noRoot)
             return
         }
         guard let data = try? JSONEncoder().encode(variant) else { return }
@@ -458,7 +473,11 @@ public final class DrawsState {
                 try await port.write(data, to: VariantEngine.path(variant.letter), in: project)
             } catch {
                 guard let self, self.projectID == project.id else { return }
-                self.failure = error as? ProjectFailure ?? .unwritable
+                if let failure = error as? ProjectFailure, failure != .unwritable {
+                    self.failure = .folder(failure)
+                } else {
+                    self.failure = .variantUnwritable
+                }
             }
         }
     }

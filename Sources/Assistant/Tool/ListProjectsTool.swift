@@ -7,7 +7,9 @@ public struct ListProjectsTool: ToolPort {
         self.projects = projects
     }
 
-    public var name: String { "list_projects" }
+    public static let toolName = "list_projects"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .projects }
     public var kit: ToolKit { .projects }

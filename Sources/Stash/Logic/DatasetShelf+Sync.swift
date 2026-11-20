@@ -211,10 +211,19 @@ extension DatasetShelf {
 
     @discardableResult
     public func apply(_ id: String, choices: SyncChoices = SyncChoices()) -> Bool {
-        guard let ready = prepared[id], let dataset = datasets.first(where: { $0.id == id }),
-              let host = try? host(for: id) else { return false }
+        guard let ready = prepared[id], let dataset = datasets.first(where: { $0.id == id }) else {
+            current.app.notify(Phrase("stash.syncSheet.changed"), failed: true)
+            return false
+        }
+        guard let host = try? host(for: id) else {
+            status[id] = .failed(.notFound, at: Date())
+            return false
+        }
         recheck(id)
-        guard prepared[id]?.plan == ready.plan else { return false }
+        guard prepared[id]?.plan == ready.plan else {
+            host.app.notify(Phrase("stash.syncSheet.changed"), failed: true)
+            return false
+        }
         let start = ContinuousClock.now
         let folders = folders(for: dataset)
         guard let applied = SourceSyncStore.apply(ready.plan, choices: choices, link: ready.link, images: folders.images,

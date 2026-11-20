@@ -1028,6 +1028,10 @@
   "chrome.selection.count": {
    "de": "{1} ausgewählt",
    "en": "{1} selected"
+  },
+  "area.mail.lane.trailing": {
+   "de": "Nachricht",
+   "en": "Message"
   }
  }
 }

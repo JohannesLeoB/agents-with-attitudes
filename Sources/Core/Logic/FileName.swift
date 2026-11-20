@@ -19,6 +19,22 @@ public enum FileName {
         return stem.isEmpty ? fallback + tail : stem + tail
     }
 
+    public static func slug(_ name: String, limit: Int = nameLimit) -> String {
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "_"))
+        let mapped = name.lowercased().unicodeScalars.map { allowed.contains($0) ? String($0) : "-" }.joined()
+        return String(mapped.split(separator: "-", omittingEmptySubsequences: true).joined(separator: "-").prefix(limit))
+    }
+
+    public static func unique(_ stem: String, ext: String = "", separator: String = " ", taken: (String) -> Bool) -> String {
+        func named(_ index: Int?) -> String {
+            stem + (index.map { separator + String($0) } ?? "") + (ext.isEmpty ? "" : "." + ext)
+        }
+        guard taken(named(nil)) else { return named(nil) }
+        var index = 2
+        while taken(named(index)) { index += 1 }
+        return named(index)
+    }
+
     public static func suffix(_ name: String) -> String {
         guard let dot = name.lastIndex(of: "."), dot != name.startIndex else { return "" }
         let suffix = name[dot...]

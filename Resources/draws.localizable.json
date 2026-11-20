@@ -1092,6 +1092,110 @@
   "draws.plan.noZone": {
    "de": "Noch keine Zone mit Korpussen",
    "en": "No zone with cabinets yet"
+  },
+  "draws.compile.filing": {
+   "de": "Wird abgelegt …",
+   "en": "Filing …"
+  },
+  "draws.kitchen.empty": {
+   "de": "Keine Zeile mit Korpussen",
+   "en": "No run with cabinets"
+  },
+  "draws.kitchen.turn": {
+   "de": "Drehung um {1}° geht nicht",
+   "en": "A turn of {1}° is not possible"
+  },
+  "draws.kitchen.join": {
+   "de": "Zeile {1} hat keinen Eckkorpus zum Anschließen",
+   "en": "Run {1} has no corner cabinet to join"
+  },
+  "draws.kitchen.size.width": {
+   "de": "{1}: Breite ungültig",
+   "en": "{1}: invalid width"
+  },
+  "draws.kitchen.size.height": {
+   "de": "{1}: Höhe ungültig",
+   "en": "{1}: invalid height"
+  },
+  "draws.kitchen.size.depth": {
+   "de": "{1}: Tiefe ungültig",
+   "en": "{1}: invalid depth"
+  },
+  "draws.kitchen.size.front": {
+   "de": "{1}: Fronthöhe ungültig",
+   "en": "{1}: invalid front height"
+  },
+  "draws.kitchen.host": {
+   "de": "{1}: kein tragender Korpus darunter",
+   "en": "{1}: no carrying cabinet below"
+  },
+  "draws.kitchen.unknown": {
+   "de": "{1}: „{2}“ kennt der Pack nicht",
+   "en": "{1}: the pack does not know “{2}”"
+  },
+  "draws.kitchen.noDrawers": {
+   "de": "{1}: keine Schubkasten-Aufteilung",
+   "en": "{1}: no drawer split"
+  },
+  "draws.kitchen.frontsTooTall": {
+   "de": "{1}: Fronten zusammen {2} mm, Korpus nur {3} mm hoch",
+   "en": "{1}: fronts add up to {2} mm, cabinet only {3} mm high"
+  },
+  "draws.kitchen.noHeightLeft": {
+   "de": "{1}: keine Höhe mehr für die übrigen Fronten",
+   "en": "{1}: no height left for the other fronts"
+  },
+  "draws.kitchen.frontTooLow": {
+   "de": "{1}: Front {2} ist nur {3} mm hoch",
+   "en": "{1}: front {2} is only {3} mm high"
+  },
+  "draws.kitchen.fit": {
+   "de": "{1}: {2} passt nicht hinein",
+   "en": "{1}: {2} does not fit"
+  },
+  "draws.kitchen.drawerFit": {
+   "de": "{1}: Schubkasten passt nicht hinein",
+   "en": "{1}: drawer does not fit"
+  },
+  "draws.kitchen.overlap": {
+   "de": "{1} und {2} überschneiden sich",
+   "en": "{1} and {2} overlap"
+  },
+  "draws.kitchen.noDrawerSplit": {
+   "de": "Für {1} Schubkästen gibt es keine Aufteilung",
+   "en": "No split for {1} drawers"
+  },
+  "draws.drawing.empty": {
+   "de": "Nichts zu zeichnen",
+   "en": "Nothing to draw"
+  },
+  "draws.drawing.duplicateID": {
+   "de": "„{1}“ kommt doppelt vor",
+   "en": "“{1}” appears twice"
+  },
+  "draws.drawing.unsupportedView": {
+   "de": "Ansicht „{1}“ gibt es nicht",
+   "en": "There is no view “{1}”"
+  },
+  "draws.drawing.invalidCamera": {
+   "de": "Kamera-Einstellung ungültig",
+   "en": "Invalid camera setting"
+  },
+  "draws.drawing.overflow": {
+   "de": "Passt nicht aufs Blatt",
+   "en": "Does not fit on the sheet"
+  },
+  "draws.drawing.packUnreadable": {
+   "de": "Pack-Datei {1} lässt sich nicht lesen",
+   "en": "Pack file {1} cannot be read"
+  },
+  "draws.drawing.invalidPart": {
+   "de": "Teil „{1}“ hat ungültige Maße",
+   "en": "Part “{1}” has invalid dimensions"
+  },
+  "draws.drawing.tooLarge": {
+   "de": "Teil „{1}“ ist zu groß",
+   "en": "Part “{1}” is too large"
   }
  }
 }

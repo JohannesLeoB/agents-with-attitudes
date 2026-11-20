@@ -7,7 +7,9 @@ public struct ListStockLinksTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "list_stock_links" }
+    public static let toolName = "list_stock_links"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }

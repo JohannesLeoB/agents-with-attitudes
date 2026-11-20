@@ -7,7 +7,9 @@ public struct ReadConfiguratorTool: ToolPort {
         self.draws = draws
     }
 
-    public var name: String { "read_configurator" }
+    public static let toolName = "read_configurator"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .projects }
     public var kit: ToolKit { .draws }

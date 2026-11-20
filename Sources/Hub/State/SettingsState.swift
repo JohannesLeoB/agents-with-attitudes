@@ -20,6 +20,7 @@ public final class SettingsState {
     public private(set) var destination: StartDestination = .mail
     public private(set) var lockOn = true
     public private(set) var lockDelay: LockDelay = .minutes5
+    @ObservationIgnored public var lockChanged: @MainActor () -> Void = {}
     public private(set) var drawsProjects = false
     public private(set) var drawsRecent: [String] = []
     public private(set) var privacy = PrivacyChoices()
@@ -155,6 +156,7 @@ public final class SettingsState {
     public func setLockOn(_ value: Bool) {
         guard save(SettingsKey.lockOn, value) else { return }
         lockOn = value
+        lockChanged()
     }
 
     public func setDrawsProjects(_ value: Bool) {
@@ -170,6 +172,7 @@ public final class SettingsState {
     public func setLockDelay(_ value: LockDelay) {
         guard save(SettingsKey.lockDelay, value.rawValue) else { return }
         lockDelay = value
+        lockChanged()
     }
 
     public func updatePrivacy(_ change: (inout PrivacyChoices) -> Void) {

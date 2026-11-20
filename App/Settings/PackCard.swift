@@ -16,7 +16,6 @@ struct PackCard: View {
                 DetailGrid(items: items(pack))
             }
         }
-        .onAppear { context.areas.refreshPacks() }
     }
 
     private func items(_ pack: PackInfo) -> [DetailGridItem] {

@@ -18,13 +18,7 @@ public enum FolderSourceStore {
 
     public static func freeName(_ title: String, id: String) -> String {
         let base = FileName.safe(title, replacement: "-", fallback: "Datensatz")
-        var name = base
-        var number = 2
-        while !free(root.appendingPathComponent(name, isDirectory: true), id: id) {
-            name = base + " " + String(number)
-            number += 1
-        }
-        return name
+        return FileName.unique(base) { !free(root.appendingPathComponent($0, isDirectory: true), id: id) }
     }
 
     public static func fingerprint(_ folder: URL) -> String? {
@@ -68,15 +62,34 @@ public enum FolderSourceStore {
     @discardableResult
     public static func mirror(_ names: [String], from source: URL, to target: URL) -> Int {
         var copied = 0
+        var failed: [String] = []
         for name in Set(names) where !name.isEmpty && !name.contains("/") {
             let from = source.appendingPathComponent(name)
             let to = target.appendingPathComponent(name)
-            guard let wanted = size(from), size(to) != wanted else { continue }
-            try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
-            try? FileManager.default.removeItem(at: to)
-            if (try? FileManager.default.copyItem(at: from, to: to)) != nil { copied += 1 }
+            guard let wanted = size(from), !same(from, to, size: wanted) else { continue }
+            let temp = target.appendingPathComponent("." + UUID().uuidString + "-" + name)
+            do {
+                try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+                try FileManager.default.copyItem(at: from, to: temp)
+                if FileManager.default.fileExists(atPath: to.path) {
+                    _ = try FileManager.default.replaceItemAt(to, withItemAt: temp)
+                } else {
+                    try FileManager.default.moveItem(at: temp, to: to)
+                }
+                copied += 1
+            } catch {
+                try? FileManager.default.removeItem(at: temp)
+                failed.append(name)
+            }
         }
+        if !failed.isEmpty { Log.failure("MirrorUncopied", detail: failed.sorted().joined(separator: ", ")) }
         return copied
+    }
+
+    private static func same(_ from: URL, _ to: URL, size wanted: Int) -> Bool {
+        guard size(to) == wanted else { return false }
+        guard let source = modified(from), let held = modified(to) else { return true }
+        return held >= source
     }
 
     public static func missing(_ names: [String], in folder: URL, present source: URL) -> [String] {
@@ -118,5 +131,9 @@ public enum FolderSourceStore {
 
     private static func size(_ url: URL) -> Int? {
         (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize
+    }
+
+    private static func modified(_ url: URL) -> Date? {
+        (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
     }
 }

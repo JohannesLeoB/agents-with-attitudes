@@ -17,7 +17,9 @@ public struct FillFormTool: ToolPort {
         self.text = text
     }
 
-    public var name: String { "fill_form" }
+    public static let toolName = "fill_form"
+
+    public var name: String { Self.toolName }
     public var readsForeignText: Bool { true }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .projects }

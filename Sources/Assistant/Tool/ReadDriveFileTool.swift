@@ -9,7 +9,9 @@ public struct ReadDriveFileTool: ToolPort {
         self.root = root
     }
 
-    public var name: String { "read_drive_file" }
+    public static let toolName = "read_drive_file"
+
+    public var name: String { Self.toolName }
     public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .drive }
@@ -21,7 +23,7 @@ public struct ReadDriveFileTool: ToolPort {
         let fileName = input.text("file")
         guard fileName.isEmpty == false else { return .failure("assistant.file.whichFile") }
         guard var folderID = DriveFolders.base(scope, root: root) else { return .failure("assistant.drive.noFolder") }
-        let query = input.text("project")
+        let query = input.optionalText("project") ?? scope.projectID ?? ""
         do {
             if query.isEmpty == false {
                 guard let folder = try await DriveFolders.child(query, in: folderID, drive: drive) else {
@@ -37,7 +39,7 @@ public struct ReadDriveFileTool: ToolPort {
             }
             return ToolResult(lines: [.make("assistant.file.content", file.name), .raw(""), .raw(text)])
         } catch PortFailure.notConnected {
-            return .failure("assistant.file.noAccess")
+            return .notConnected("google")
         } catch {
             return .failure("assistant.file.readFailed", PortFailure.detail(of: error))
         }

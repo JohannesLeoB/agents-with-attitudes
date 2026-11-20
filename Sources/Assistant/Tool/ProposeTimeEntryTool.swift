@@ -9,7 +9,9 @@ public struct ProposeTimeEntryTool: ToolPort {
         self.text = text
     }
 
-    public var name: String { "propose_time_entry" }
+    public static let toolName = "propose_time_entry"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .time }
     public var kit: ToolKit { .time }
@@ -24,7 +26,7 @@ public struct ProposeTimeEntryTool: ToolPort {
         do {
             choices = try await time.choices()
         } catch PortFailure.notConnected {
-            return .failure("assistant.time.notConnected")
+            return .notConnected("clockodo")
         } catch {
             return .failure("assistant.time.error", PortFailure.detail(of: error))
         }

@@ -42,37 +42,16 @@ public struct ReceiptStore: ReceiptPort {
         }
     }
 
-    public func merge(_ remote: Receipt) throws {
-        try database.write { db in
-            let stored = try Data.fetchOne(db, sql: "SELECT json FROM sevdeskReceipts WHERE orderID = ?", arguments: [remote.orderID])
-            guard let stored, var local = try? JSONDecoder().decode(Receipt.self, from: stored) else {
-                try db.execute(sql: "INSERT OR REPLACE INTO sevdeskReceipts (orderID, json) VALUES (?, ?)",
-                               arguments: [remote.orderID, try JSONEncoder().encode(remote)])
-                return
-            }
-            var changed = false
-            if remote.lastStatus > local.lastStatus {
-                local.lastStatus = remote.lastStatus
-                local.lastUpdate = remote.lastUpdate
-                changed = true
-            }
-            if remote.pdfStored && local.pdfStored == false {
-                local.pdfStored = true
-                changed = true
-            }
-            guard changed else { return }
-            try db.execute(sql: "UPDATE sevdeskReceipts SET json = ? WHERE orderID = ?",
-                           arguments: [try JSONEncoder().encode(local), remote.orderID])
-        }
-    }
-
     public func adopt(legacy defaults: UserDefaults) throws {
         guard let data = defaults.data(forKey: Self.legacyKey) else { return }
+        let legacy: [Receipt]
         do {
-            for receipt in try JSONDecoder().decode([Receipt].self, from: data) { try register(receipt) }
-        } catch let error as DecodingError {
+            legacy = try JSONDecoder().decode([Receipt].self, from: data)
+        } catch {
             Log.failure("LegacyReceiptsUnreadable", detail: String(describing: error))
+            return
         }
+        for receipt in legacy { try register(receipt) }
         defaults.removeObject(forKey: Self.legacyKey)
     }
 }

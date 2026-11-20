@@ -7,7 +7,9 @@ public struct LoadSkillTool: ToolPort {
         self.skills = skills
     }
 
-    public var name: String { "load_skill" }
+    public static let toolName = "load_skill"
+
+    public var name: String { Self.toolName }
     public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .earth }

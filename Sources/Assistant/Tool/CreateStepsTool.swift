@@ -7,7 +7,9 @@ public struct CreateStepsTool: ToolPort {
         self.store = store
     }
 
-    public var name: String { "create_steps" }
+    public static let toolName = "create_steps"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .earth }
     public var kit: ToolKit { .workbench }

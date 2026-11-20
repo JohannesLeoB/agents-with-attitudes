@@ -7,7 +7,9 @@ public struct ListWarehouseTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "list_warehouse" }
+    public static let toolName = "list_warehouse"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
@@ -19,7 +21,7 @@ public struct ListWarehouseTool: ToolPort {
         case .loading:
             return ToolResult(.make("assistant.stock.loading"))
         case .notConnected:
-            return .failure("assistant.stock.notConnected")
+            return .notConnected("airtable")
         case .failed(let message):
             return .failure("assistant.stock.failed", message)
         case .empty:

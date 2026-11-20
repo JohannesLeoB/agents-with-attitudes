@@ -46,16 +46,17 @@ public final class ConversationStore: MessagePort, ThreadPort, StepPort, Convers
 
     public func adopt(_ legacy: SQLiteMessageStore, area: String) {
         load()
-        guard conversations.isEmpty else { return }
         do {
-            try legacy.loadIfNeeded(.home)
-            let messages = legacy.messages(for: .home).map(ChatState.settled)
-            guard let first = messages.first else { return }
-            var conversation = Conversation(title: Conversation.title(from: first.text), created: first.createdAt, area: area,
-                                            messages: messages)
-            conversation.updated = messages.last?.createdAt ?? first.createdAt
-            try start(conversation)
-            try legacy.clear(.home)
+            for key in try legacy.storedKeys() {
+                let messages = try legacy.stored(key).map(ChatState.settled)
+                if let first = messages.first {
+                    var conversation = Conversation(title: Conversation.title(from: first.text), created: first.createdAt, area: area,
+                                                    messages: messages)
+                    conversation.updated = messages.last?.createdAt ?? first.createdAt
+                    try start(conversation)
+                }
+                try legacy.clear(key: key)
+            }
         } catch {
             Log.failure("ConversationUnadopted", detail: String(describing: error))
         }

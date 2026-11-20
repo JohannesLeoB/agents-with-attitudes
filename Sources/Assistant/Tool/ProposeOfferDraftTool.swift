@@ -10,7 +10,9 @@ public struct ProposeOfferDraftTool: ToolPort {
         self.text = text
     }
 
-    public var name: String { "propose_offer_draft" }
+    public static let toolName = "propose_offer_draft"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .estimate }

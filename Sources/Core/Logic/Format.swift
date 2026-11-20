@@ -35,6 +35,12 @@ public enum Format {
         return formatter.date(from: text)
     }
 
+    public static func isoString(_ date: Date, fractional: Bool = false) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = fractional ? [.withInternetDateTime, .withFractionalSeconds] : [.withInternetDateTime]
+        return formatter.string(from: date)
+    }
+
     public static func bytes(_ count: Int) -> String {
         let formatter = ByteCountFormatter()
         formatter.countStyle = .file

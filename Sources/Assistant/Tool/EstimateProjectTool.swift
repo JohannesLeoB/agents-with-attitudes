@@ -7,7 +7,9 @@ public struct EstimateProjectTool: ToolPort {
         self.estimates = estimates
     }
 
-    public var name: String { "estimate_project" }
+    public static let toolName = "estimate_project"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .estimate }
@@ -27,7 +29,7 @@ public struct EstimateProjectTool: ToolPort {
 
     public func promptKeys(available: Set<String>) -> [String] {
         var keys = [promptKey]
-        if available.contains(SearchCatalogTool.wireName) { keys.append(promptKey + ".catalog") }
+        if available.contains(SearchCatalogTool.toolName) { keys.append(promptKey + ".catalog") }
         return keys
     }
 

@@ -99,7 +99,7 @@ public enum ExportTable: String, CaseIterable, Hashable, Sendable {
         case .journal: ["id", "timestamp", "projectID", "kind", "text"]
         case .privacy:
             ["id", "shareMail", "shareCalendar", "shareContacts", "shareDrive", "shareClickUp", "shareNotes", "shareTasks",
-             "shareCatalogCalculation", "shareStudioKnowledge", "shareChat", "shareClockodo", "shareEarth", "assistantDisabled", "updatedAt"]
+             "shareCatalogCalculation", "shareStudioKnowledge", "shareChat", "shareClockodo", "shareEarth", "updatedAt"]
         case .audit: ["id", "timestamp", "actorUserID", "projectID", "action", "summary"]
         }
     }

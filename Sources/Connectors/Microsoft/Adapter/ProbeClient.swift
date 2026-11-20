@@ -36,7 +36,7 @@ struct ProbeClient: ProbePort {
 
     static func hint(_ error: any Error) -> Hint {
         let classification = MicrosoftFailureEngine.classify(error) ?? Classification.generic(error)
-        return Hint(text: tokenKey, detail: classification.detail ?? String(describing: error), kind: classification.kind,
+        return Hint(text: tokenKey, detail: classification.detail ?? error.localizedDescription, kind: classification.kind,
                     original: classification.original)
     }
 }

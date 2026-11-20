@@ -7,7 +7,9 @@ public struct ReadMailTool: ToolPort {
         self.mail = mail
     }
 
-    public var name: String { "read_mail" }
+    public static let toolName = "read_mail"
+
+    public var name: String { Self.toolName }
     public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .mail }
@@ -45,7 +47,7 @@ public struct ReadMailTool: ToolPort {
                 shown,
             ])
         } catch PortFailure.notConnected {
-            return .failure("assistant.mail.notConnected")
+            return .notConnected("google")
         } catch {
             return .failure("assistant.mail.readFailed", PortFailure.detail(of: error))
         }

@@ -31,7 +31,7 @@ public enum Split: Hashable, Sendable {
         case .door: return [Front(type: .door, side: pack.door.side)]
         case .pair: return [Front(type: .door, side: .pair)]
         case .drawers(let n):
-            guard pack.drawer.counts[String(n)] != nil else { throw KitchenError.edit("split", "no drawer split for \(n)") }
+            guard pack.drawer.counts[String(n)] != nil else { throw KitchenError.noDrawerSplit(n) }
             return [Front(type: .drawers, count: n)]
         case .drawerDoor: return [Front(type: .drawers, count: 1, height: 2 * pack.drawer.min), Front(type: .door)]
         case .appliance(let a): return [Front(type: .appliance, appliance: a)]

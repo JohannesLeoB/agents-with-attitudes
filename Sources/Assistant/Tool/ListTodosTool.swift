@@ -7,7 +7,9 @@ public struct ListTodosTool: ToolPort {
         self.todos = todos
     }
 
-    public var name: String { "list_todos" }
+    public static let toolName = "list_todos"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .todos }
     public var kit: ToolKit { .notes }

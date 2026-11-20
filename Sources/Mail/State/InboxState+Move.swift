@@ -20,13 +20,12 @@ extension InboxState {
     func checkPurge() async {
         guard let connector = selectedConnector, currentFolder?.role == .trash else { return }
         await mailbox.checkPurge(connector)
-        purgeChecks += 1
+        guard selectedConnector == connector else { return }
+        purgeable = mailbox.canPurge(connector)
     }
 
     public func canPurge(_ id: String) -> Bool {
-        _ = purgeChecks
-        guard let connector = selectedConnector, inTrash(id) else { return false }
-        return mailbox.canPurge(connector)
+        purgeable && inTrash(id)
     }
 
     func purge(_ id: String) async {

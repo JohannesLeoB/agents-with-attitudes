@@ -9,7 +9,9 @@ public struct CreateTodoTool: ToolPort {
         self.alarm = alarm
     }
 
-    public var name: String { "create_todo" }
+    public static let toolName = "create_todo"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .todos }
     public var kit: ToolKit { .notes }

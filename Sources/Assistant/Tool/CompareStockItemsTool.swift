@@ -7,7 +7,9 @@ public struct CompareStockItemsTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "compare_stock_items" }
+    public static let toolName = "compare_stock_items"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }

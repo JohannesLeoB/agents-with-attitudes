@@ -168,6 +168,9 @@ extension DatasetShelf {
 
     public func releaseSources() {
         for dataset in datasets { release(dataset.id, trashing: dataset.link) }
+        for state in media.values { state.close() }
+        media = [:]
+        for host in hosts.values { DiagnosticsRelay.shared.unregister(host.context) }
     }
 
     func release(_ id: String, trashing link: DatasetLink?) {
@@ -183,10 +186,14 @@ extension DatasetShelf {
         let id = host.dataset.id
         let identity = ObjectIdentifier(host.context)
         if let token = saves[id] { NotificationCenter.default.removeObserver(token) }
-        saves[id] = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] note in
+        host.app.review = SignalEngine.review(in: host.context)
+        saves[id] = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self, weak host] note in
             let sender = (note.object as AnyObject?).map(ObjectIdentifier.init)
             guard sender == nil || sender == identity else { return }
-            MainActor.assumeIsolated { self?.scheduleWriteBack(id) }
+            MainActor.assumeIsolated {
+                if let host { host.app.review = SignalEngine.review(in: host.context) }
+                self?.scheduleWriteBack(id)
+            }
         }
         guard isMirrored(id), checkpoint(of: id).rows > 0, (try? host.context.fetchCount(FetchDescriptor<Item>())) == 0 else { return }
         Task { @MainActor [weak self] in self?.pullFolder(id, manual: true) }

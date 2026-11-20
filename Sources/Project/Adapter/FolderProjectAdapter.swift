@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 public struct FolderProjectAdapter: FolderBundlePort {
@@ -348,7 +349,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
     }
 
     static func free(_ name: String, in folder: URL) -> URL {
-        let unique = FolderSchemeEngine.unique((name as NSString).deletingPathExtension, extension: (name as NSString).pathExtension) {
+        let unique = FileName.unique((name as NSString).deletingPathExtension, ext: (name as NSString).pathExtension) {
             FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path)
         }
         return folder.appendingPathComponent(unique)

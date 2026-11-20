@@ -120,7 +120,7 @@ struct AirtableDatasetAdapter: DatasetConnectorPort {
 
     static func failure(_ error: any Error) -> SourceFailure {
         if let failure = error as? SourceFailure { return failure }
-        guard let table = error as? TableFailure else { return .unreadable(String(describing: error)) }
+        guard let table = error as? TableFailure else { return .unreadable(error.localizedDescription) }
         switch table {
         case .notConnected: return .notConnected
         case .offline: return .offline

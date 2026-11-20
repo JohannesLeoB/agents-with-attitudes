@@ -9,7 +9,9 @@ public struct ListEventsTool: ToolPort {
         self.calendar = calendar
     }
 
-    public var name: String { "list_events" }
+    public static let toolName = "list_events"
+
+    public var name: String { Self.toolName }
     public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .calendar }
@@ -28,7 +30,7 @@ public struct ListEventsTool: ToolPort {
                 let across = try await acrossCalendars(query: query, days: days)
                 return result(across.entries, days: days, ownOnly: false, missing: across.missing)
             } catch PortFailure.notConnected {
-                return .failure("assistant.calendar.notConnected")
+                return .notConnected("google")
             } catch {
                 teamFailed = true
             }
@@ -37,7 +39,7 @@ public struct ListEventsTool: ToolPort {
             let events = try await calendar.events(calendarID: nil, query: query, withinDays: days)
             return result(events, days: days, ownOnly: teamFailed)
         } catch PortFailure.notConnected {
-            return .failure("assistant.calendar.notConnected")
+            return .notConnected("google")
         } catch {
             return .failure("assistant.calendar.failed", PortFailure.detail(of: error))
         }

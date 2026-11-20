@@ -39,10 +39,7 @@ struct AreaCard: View {
                 BlockNote(text: appearance.text("stash.area.broken"))
             }
         }
-        .onAppear {
-            draft = title
-            areas.shelves[id]?.refreshPacks()
-        }
+        .onAppear { draft = title }
         .onChange(of: title) { _, now in draft = now }
     }
 

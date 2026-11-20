@@ -9,7 +9,9 @@ public struct ProposeCartItemTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "propose_cart_item" }
+    public static let toolName = "propose_cart_item"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .projects }
     public var kit: ToolKit { .projects }

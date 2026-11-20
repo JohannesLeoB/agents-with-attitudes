@@ -7,7 +7,9 @@ public struct UpdateStepsTool: ToolPort {
         self.store = store
     }
 
-    public var name: String { "update_steps" }
+    public static let toolName = "update_steps"
+
+    public var name: String { Self.toolName }
     public var sharesPrompt: Bool { true }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .earth }

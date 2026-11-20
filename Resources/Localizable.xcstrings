@@ -129,6 +129,22 @@
         }
       }
     },
+    "area.mail.lane.trailing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        }
+      }
+    },
     "area.projects" : {
       "localizations" : {
         "de" : {
@@ -1497,22 +1513,6 @@
         }
       }
     },
-    "assistant.calendar.notConnected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalender ist nicht verbunden. Bitte Google in den Einstellungen verbinden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calendar is not connected. Please connect Google in Settings."
-          }
-        }
-      }
-    },
     "assistant.calendar.ownOnly" : {
       "localizations" : {
         "de" : {
@@ -1701,22 +1701,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No items found for \"{1}\" in the item database. Tip: shorter search term or manufacturer name."
-          }
-        }
-      }
-    },
-    "assistant.catalog.notConnected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Verbindung zur Artikeldatenbank. Bitte Verbindung prüfen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No connection to the item database. Please check the connection."
           }
         }
       }
@@ -2169,22 +2153,6 @@
         }
       }
     },
-    "assistant.contacts.google.notConnected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google ist nicht verbunden. Bitte in den Einstellungen verbinden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google is not connected. Please connect it in Settings."
-          }
-        }
-      }
-    },
     "assistant.draft.needContent" : {
       "localizations" : {
         "de" : {
@@ -2533,22 +2501,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Drive folder linked to this project."
-          }
-        }
-      }
-    },
-    "assistant.drive.notConnected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Drive nicht verbunden. In Einstellungen verbinden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Drive is not connected. Connect it in Settings."
           }
         }
       }
@@ -3353,38 +3305,6 @@
         }
       }
     },
-    "assistant.field.bcc" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BCC"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BCC"
-          }
-        }
-      }
-    },
-    "assistant.field.cc" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CC"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CC"
-          }
-        }
-      }
-    },
     "assistant.field.email" : {
       "localizations" : {
         "de" : {
@@ -3445,22 +3365,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Content of {1}:"
-          }
-        }
-      }
-    },
-    "assistant.file.noAccess" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drive-Lesezugriff fehlt. Google in den Einstellungen (neu) verbinden — der drive.readonly-Scope wird für Dateiinhalte gebraucht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drive read access is missing. Connect Google in Settings (again) — the drive.readonly scope is needed for file contents."
           }
         }
       }
@@ -4049,22 +3953,6 @@
         }
       }
     },
-    "assistant.mail.notConnected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gmail ist nicht verbunden. Bitte Google in den Einstellungen verbinden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gmail is not connected. Please connect Google in Settings."
-          }
-        }
-      }
-    },
     "assistant.mail.notFound" : {
       "localizations" : {
         "de" : {
@@ -4417,6 +4305,22 @@
         }
       }
     },
+    "assistant.notConnected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} ist nicht verbunden. Bitte in Einstellungen › Integrationen verbinden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} is not connected. Please connect it in Settings › Integrations."
+          }
+        }
+      }
+    },
     "assistant.notes.created" : {
       "localizations" : {
         "de" : {
@@ -4713,22 +4617,6 @@
         }
       }
     },
-    "assistant.offers.emptyCurrent" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Angebote/Rechnungen in dem aktuellen Projekt gefunden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No offers/invoices found in the current project."
-          }
-        }
-      }
-    },
     "assistant.offers.emptyNamed" : {
       "localizations" : {
         "de" : {
@@ -4757,22 +4645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Offer search failed: {1}"
-          }
-        }
-      }
-    },
-    "assistant.offers.headerCurrent" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angebote in dem aktuellen Projekt:"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offers in the current project:"
           }
         }
       }
@@ -6041,22 +5913,6 @@
         }
       }
     },
-    "assistant.proposal.notConnected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} ist nicht verbunden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} is not connected"
-          }
-        }
-      }
-    },
     "assistant.proposal.projectChanged" : {
       "localizations" : {
         "de" : {
@@ -6357,22 +6213,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Please give a tracking number."
-          }
-        }
-      }
-    },
-    "assistant.shipment.notConnected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Sendungsverfolgung ist nicht angebunden — DHL-Schlüssel fehlt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shipment tracking is not connected — DHL key missing."
           }
         }
       }
@@ -6805,22 +6645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1}: delete"
-          }
-        }
-      }
-    },
-    "assistant.stock.change.title.project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1}: {2}× ins Projekt „{3}“"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1}: {2}× into project “{3}”"
           }
         }
       }
@@ -7349,22 +7173,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No item found for “{1}”."
-          }
-        }
-      }
-    },
-    "assistant.stock.notConnected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Verbindung zur Lagerliste."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No connection to the stock list."
           }
         }
       }
@@ -7993,22 +7801,6 @@
         }
       }
     },
-    "assistant.tasks.notConnected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ClickUp ist nicht verbunden. Bitte in den Einstellungen verbinden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ClickUp is not connected. Please connect it in Settings."
-          }
-        }
-      }
-    },
     "assistant.tasks.overviewHeader" : {
       "localizations" : {
         "de" : {
@@ -8309,22 +8101,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No times booked for this period."
-          }
-        }
-      }
-    },
-    "assistant.time.notConnected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clockodo ist nicht verbunden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clockodo is not connected."
           }
         }
       }
@@ -13825,6 +13601,22 @@
         }
       }
     },
+    "draws.compile.filing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird abgelegt …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filing …"
+          }
+        }
+      }
+    },
     "draws.compile.mail" : {
       "localizations" : {
         "de" : {
@@ -13901,6 +13693,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show editors"
+          }
+        }
+      }
+    },
+    "draws.drawing.duplicateID" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ kommt doppelt vor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” appears twice"
+          }
+        }
+      }
+    },
+    "draws.drawing.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts zu zeichnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to draw"
+          }
+        }
+      }
+    },
+    "draws.drawing.invalidCamera" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera-Einstellung ungültig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid camera setting"
+          }
+        }
+      }
+    },
+    "draws.drawing.invalidPart" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teil „{1}“ hat ungültige Maße"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part “{1}” has invalid dimensions"
+          }
+        }
+      }
+    },
+    "draws.drawing.overflow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt nicht aufs Blatt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Does not fit on the sheet"
+          }
+        }
+      }
+    },
+    "draws.drawing.packUnreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pack-Datei {1} lässt sich nicht lesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pack file {1} cannot be read"
+          }
+        }
+      }
+    },
+    "draws.drawing.tooLarge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teil „{1}“ ist zu groß"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part “{1}” is too large"
+          }
+        }
+      }
+    },
+    "draws.drawing.unsupportedView" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht „{1}“ gibt es nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no view “{1}”"
           }
         }
       }
@@ -14757,6 +14677,278 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sink"
+          }
+        }
+      }
+    },
+    "draws.kitchen.drawerFit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: Schubkasten passt nicht hinein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: drawer does not fit"
+          }
+        }
+      }
+    },
+    "draws.kitchen.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Zeile mit Korpussen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No run with cabinets"
+          }
+        }
+      }
+    },
+    "draws.kitchen.fit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2} passt nicht hinein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2} does not fit"
+          }
+        }
+      }
+    },
+    "draws.kitchen.frontTooLow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: Front {2} ist nur {3} mm hoch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: front {2} is only {3} mm high"
+          }
+        }
+      }
+    },
+    "draws.kitchen.frontsTooTall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: Fronten zusammen {2} mm, Korpus nur {3} mm hoch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: fronts add up to {2} mm, cabinet only {3} mm high"
+          }
+        }
+      }
+    },
+    "draws.kitchen.host" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: kein tragender Korpus darunter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: no carrying cabinet below"
+          }
+        }
+      }
+    },
+    "draws.kitchen.join" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeile {1} hat keinen Eckkorpus zum Anschließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run {1} has no corner cabinet to join"
+          }
+        }
+      }
+    },
+    "draws.kitchen.noDrawerSplit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für {1} Schubkästen gibt es keine Aufteilung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No split for {1} drawers"
+          }
+        }
+      }
+    },
+    "draws.kitchen.noDrawers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: keine Schubkasten-Aufteilung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: no drawer split"
+          }
+        }
+      }
+    },
+    "draws.kitchen.noHeightLeft" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: keine Höhe mehr für die übrigen Fronten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: no height left for the other fronts"
+          }
+        }
+      }
+    },
+    "draws.kitchen.overlap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} und {2} überschneiden sich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} and {2} overlap"
+          }
+        }
+      }
+    },
+    "draws.kitchen.size.depth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: Tiefe ungültig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: invalid depth"
+          }
+        }
+      }
+    },
+    "draws.kitchen.size.front" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: Fronthöhe ungültig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: invalid front height"
+          }
+        }
+      }
+    },
+    "draws.kitchen.size.height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: Höhe ungültig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: invalid height"
+          }
+        }
+      }
+    },
+    "draws.kitchen.size.width" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: Breite ungültig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: invalid width"
+          }
+        }
+      }
+    },
+    "draws.kitchen.turn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehung um {1}° geht nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A turn of {1}° is not possible"
+          }
+        }
+      }
+    },
+    "draws.kitchen.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: „{2}“ kennt der Pack nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: the pack does not know “{2}”"
           }
         }
       }
@@ -29226,22 +29418,6 @@
         }
       }
     },
-    "settings.action.clear" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leeren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear"
-          }
-        }
-      }
-    },
     "settings.action.clearCache" : {
       "localizations" : {
         "de" : {
@@ -34001,13 +34177,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was die Integrationen lesen und schreiben"
+            "value" : "Was die Datensätze mit ihren Quellen austauschen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What the integrations read and write"
+            "value" : "What the datasets exchange with their sources"
           }
         }
       }
@@ -42393,22 +42569,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "View as CSV …"
-          }
-        }
-      }
-    },
-    "stash.export.done" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export abgeschlossen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export finished"
           }
         }
       }
@@ -51178,13 +51338,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geändert"
+            "value" : "Der Stand hat sich geändert. Bitte noch einmal prüfen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changed"
+            "value" : "The data has changed. Please check again."
           }
         }
       }
@@ -51657,6 +51817,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stock"
+          }
+        }
+      }
+    },
+    "stash.unit.Pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pack"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pack"
+          }
+        }
+      }
+    },
+    "stash.unit.Satz" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "set"
+          }
+        }
+      }
+    },
+    "stash.unit.Stk" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stk"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pcs"
+          }
+        }
+      }
+    },
+    "stash.unit.m" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "m"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "m"
           }
         }
       }

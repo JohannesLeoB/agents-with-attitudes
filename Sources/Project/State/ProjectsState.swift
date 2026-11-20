@@ -38,6 +38,7 @@ public final class ProjectsState {
     public private(set) var open: [ProjectCard] = []
     public private(set) var pinned: Set<String> = []
     public var overview = false
+    public var overviewHot: String?
     public var tiles = false
     public var searching = false
     public var editing = false
@@ -215,6 +216,7 @@ public final class ProjectsState {
             parentID = nil
         }
         if open.isEmpty { overview = false }
+        overviewHot = nil
         settle()
     }
 
@@ -247,6 +249,7 @@ public final class ProjectsState {
     }
 
     private func settle() {
+        if let hot = overviewHot, !open.contains(where: { $0.id == hot }) { overviewHot = nil }
         let id: String? = if case .project(let id) = open.last { id } else { nil }
         guard id != selectedID else { return }
         selectedID = id

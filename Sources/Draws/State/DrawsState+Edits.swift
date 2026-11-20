@@ -252,7 +252,7 @@ extension DrawsState {
                 self.show(photo: self.relative(placed) ?? placed.standardizedFileURL.path)
             } catch {
                 guard let self, self.projectID == project.id else { return }
-                self.failure = error as? ProjectFailure ?? .unwritable
+                self.failure = .folder(error as? ProjectFailure ?? .unwritable)
             }
         }
     }
@@ -270,17 +270,30 @@ extension DrawsState {
         }
     }
 
-    public var canFile: Bool { project != nil && port() != nil }
+    public var hasFolder: Bool { port() != nil }
+
+    public var canFile: Bool { project != nil && hasFolder }
+
+    public func startFiling(_ url: URL, of variant: Variant) {
+        guard !filing else { return }
+        filing = true
+        Task {
+            await file(url, of: variant)
+            filing = false
+        }
+    }
 
     @discardableResult
     public func file(_ url: URL, of variant: Variant) async -> URL? {
         guard let project, let port = port() else { return nil }
+        filing = true
+        defer { filing = false }
         do {
             let placed = try await port.place(url, as: .presentation, in: project)
             filed = FiledPlan(variant: variant, url: placed, label: [rolePath, placed.lastPathComponent].compactMap { $0 }.joined(separator: "/"))
             return placed
         } catch {
-            failure = error as? ProjectFailure ?? .unwritable
+            failure = .folder(error as? ProjectFailure ?? .unwritable)
             return nil
         }
     }

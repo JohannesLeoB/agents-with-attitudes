@@ -41,9 +41,6 @@ struct StashLeading: View {
                         projectLines: projectLines)
         }
         .readsScrollEdge($scrolled)
-        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave).map { _ in () }.prepend(())) {
-            app.review = SignalEngine.review(in: context)
-        }
         .sheet(isPresented: $scanning) {
             ScanSheet(items: items) { scanning = false }
                 .environment(app)

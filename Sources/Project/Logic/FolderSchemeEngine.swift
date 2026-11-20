@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 public struct SchemeLine: Identifiable, Equatable, Sendable {
@@ -14,16 +15,6 @@ public enum FolderSchemeEngine {
 
     public static func safeName(_ value: String) -> String {
         value.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: unsafe).joined(separator: "-")
-    }
-
-    public static func unique(_ stem: String, extension ext: String = "", taken: (String) -> Bool) -> String {
-        func named(_ index: Int?) -> String {
-            stem + (index.map { " " + String($0) } ?? "") + (ext.isEmpty ? "" : "." + ext)
-        }
-        guard taken(named(nil)) else { return named(nil) }
-        var index = 2
-        while taken(named(index)) { index += 1 }
-        return named(index)
     }
 
     public static func lines(_ folders: [SchemeFolder], level: Int = 0, prefix: String = "") -> [SchemeLine] {
@@ -52,7 +43,7 @@ public enum FolderSchemeEngine {
 
     public static func unique(_ name: String, among siblings: [SchemeFolder]) -> String {
         let taken = Set(siblings.map(\.name))
-        return unique(name, taken: taken.contains)
+        return FileName.unique(name, taken: taken.contains)
     }
 
     public static func adding(_ folder: SchemeFolder, under parent: String?, to folders: [SchemeFolder]) -> [SchemeFolder] {

@@ -136,11 +136,8 @@ struct DrawsToast: View {
 
     var body: some View {
         if let failure = draws.failure {
-            ToastView(message: appearance.text(failure == .unwritable ? "draws.failure.unwritable" : failure.key), failed: true) {
-                draws.dismissFailure()
-            }
-        } else if let key = draws.planFailure {
-            ToastView(message: appearance.text(key), failed: true) { draws.dismissFailure() }
+            ToastView(message: appearance.text(failure.key), failed: true) { draws.dismissFailure() }
+                .id(draws.failureSerial)
         } else if let removed = drag.removed {
             ToastView(message: Text(verbatim: appearance.format("draws.library.removed", removed)), undoLabel: appearance.text("shell.action.undo"),
                       onUndo: {

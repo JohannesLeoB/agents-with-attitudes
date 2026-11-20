@@ -18,7 +18,8 @@ public struct ConnectorCatalogStore: ConnectorCatalogPort {
             id: "google", access: .browser, companyOwned: false, fields: [],
             supplies: [.mail, .calendar, .contacts, .files],
             extras: [], listsAccounts: false, providers: ["google"], logo: ConnectorLogo(resource: "google", kind: .mark),
-            hosts: ["accounts.google.com", "oauth2.googleapis.com", "gmail.googleapis.com", "people.googleapis.com", "www.googleapis.com"]),
+            hosts: ["accounts.google.com", "oauth2.googleapis.com", "gmail.googleapis.com", "people.googleapis.com", "www.googleapis.com"],
+            setupFile: "google-client.json"),
         ConnectorInfo(
             id: "mailaccounts", access: .password, companyOwned: false, fields: [],
             supplies: [.mail], extras: [],
@@ -44,7 +45,7 @@ public struct ConnectorCatalogStore: ConnectorCatalogPort {
             id: "airtable", access: .key, companyOwned: true,
             fields: [ConnectorField(id: "base", secret: false), ConnectorField(id: "token", secret: true)],
             supplies: [.catalog, .stock, .customers],
-            extras: [ConnectorExtra(id: "cache", capability: nil, kind: .clear, actionKey: "settings.action.clear")],
+            extras: [.clear],
             listsAccounts: false,
             providers: ["airtable"], logo: ConnectorLogo(resource: "airtable", kind: .mark), hosts: ["api.airtable.com"]),
         ConnectorInfo(

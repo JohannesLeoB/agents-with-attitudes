@@ -11,7 +11,9 @@ public struct ListDriveFolderTool: ToolPort {
         self.root = root
     }
 
-    public var name: String { "list_drive_folder" }
+    public static let toolName = "list_drive_folder"
+
+    public var name: String { Self.toolName }
     public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .drive }
@@ -35,7 +37,7 @@ public struct ListDriveFolderTool: ToolPort {
             }
             return format(files, subfolder: subfolder)
         } catch PortFailure.notConnected {
-            return .failure("assistant.drive.notConnected")
+            return .notConnected("google")
         } catch {
             return .failure("assistant.drive.failed", PortFailure.detail(of: error))
         }

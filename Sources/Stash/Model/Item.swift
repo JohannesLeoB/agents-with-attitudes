@@ -60,12 +60,12 @@ public final class Item {
         modelType = ""
         manufacturerNumber = ""
         ean = ""
-        unit = "Stk"
+        unit = ItemUnit.piece.rawValue
         tags = ""
         productLink = ""
         datasheetLink = ""
-        condition = "neu"
-        confidence = "hoch"
+        condition = ItemCondition.new.rawValue
+        confidence = ItemConfidence.high.rawValue
         photoSource = ""
         sfSymbol = "shippingbox"
         referenceLink = ""
@@ -111,9 +111,7 @@ extension Item {
 
     public var isBelowMinimum: Bool { minQuantity > 0 && quantity < minQuantity }
 
-    public static let brokenCondition = "defekt"
-
-    public var isBroken: Bool { condition == Self.brokenCondition }
+    public var isBroken: Bool { condition == ItemCondition.broken.rawValue }
 
     public var tagList: [String] {
         tags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }

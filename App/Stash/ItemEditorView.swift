@@ -13,9 +13,9 @@ struct ItemEditorView: View {
 
     @Environment(StashState.self) private var app
 
-    private static let conditions = ["neu", "gebraucht", "defekt", "unbekannt"]
-    private static let confidences = ["hoch", "mittel", "niedrig"]
-    private static let units = ["Stk", "Satz", "Pack", "m"]
+    private static let conditions = ItemCondition.allCases.map(\.rawValue)
+    private static let confidences = ItemConfidence.allCases.map(\.rawValue)
+    private static let units = ItemUnit.allCases.map(\.rawValue)
 
     var body: some View {
         ScrollView {
@@ -44,7 +44,7 @@ struct ItemEditorView: View {
                 FieldRow(label: appearance.text("stash.editor.minimum")) {
                     QuantityStepper(value: $item.minQuantity, range: StockSteps.range)
                 }
-                choice("stash.editor.unit", item.unit, Self.units, prefix: nil) { item.unit = $0 }
+                choice("stash.editor.unit", item.unit, Self.units, prefix: "stash.unit.") { item.unit = $0 }
                 FieldRow(label: appearance.text("stash.editor.counted")) {
                     ToggleSwitch(isOn: Binding(get: { item.isQuantityConfirmed }, set: { item.setQuantityConfirmed($0) }), labelKey: "stash.editor.counted")
                 }
@@ -105,7 +105,7 @@ struct ItemEditorView: View {
     }
 
     private func label(_ value: String, prefix: String?) -> String {
-        guard let prefix, Self.conditions.contains(value) || Self.confidences.contains(value) else { return value }
+        guard let prefix, Self.conditions.contains(value) || Self.confidences.contains(value) || Self.units.contains(value) else { return value }
         return appearance.string(prefix + value)
     }
 

@@ -7,7 +7,9 @@ public struct DeleteNoteTool: ToolPort {
         self.notes = notes
     }
 
-    public var name: String { "delete_note" }
+    public static let toolName = "delete_note"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .notes }
     public var kit: ToolKit { .notes }

@@ -203,10 +203,6 @@
    "de": "alfa_earth · {1}",
    "en": "alfa_earth · {1}"
   },
-  "settings.action.clear": {
-   "de": "Leeren",
-   "en": "Clear"
-  },
   "settings.toast.cacheCleared": {
    "de": "Zwischenspeicher · geleert",
    "en": "Cache · cleared"
@@ -1440,8 +1436,8 @@
    "en": "Data Flows"
   },
   "settings.section.dataFlows.detail": {
-   "de": "Was die Integrationen lesen und schreiben",
-   "en": "What the integrations read and write"
+   "de": "Was die Datensätze mit ihren Quellen austauschen",
+   "en": "What the datasets exchange with their sources"
   },
   "settings.flows.connector": {
    "de": "Integration",

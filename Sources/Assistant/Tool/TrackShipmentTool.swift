@@ -7,9 +7,12 @@ public struct TrackShipmentTool: ToolPort {
         self.shipments = shipments
     }
 
-    public var name: String { "track_shipment" }
+    public static let toolName = "track_shipment"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .projects }
+    public var readsForeignText: Bool { true }
     public var kit: ToolKit { .projects }
     public var parameters: [ToolParameter] { [ToolParameter("tracking_number", required: true)] }
 
@@ -22,7 +25,7 @@ public struct TrackShipmentTool: ToolPort {
             if let detail = status.detail, detail.isEmpty == false { text += " \u{2014} \(detail)" }
             return ToolResult(.raw(text))
         } catch PortFailure.notConnected {
-            return .failure("assistant.shipment.notConnected")
+            return .notConnected("dhl")
         } catch let failure as PortFailure {
             return ToolResult(.raw(failure.detail), isError: true)
         } catch {

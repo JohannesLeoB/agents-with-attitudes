@@ -9,7 +9,9 @@ public struct ProposeClickUpChangeTool: ToolPort {
         self.lists = lists
     }
 
-    public var name: String { "propose_clickup_change" }
+    public static let toolName = "propose_clickup_change"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .clickUp }
     public var kit: ToolKit { .projects }
@@ -31,7 +33,7 @@ public struct ProposeClickUpChangeTool: ToolPort {
         guard taskName.isEmpty == false else { return .failure("assistant.change.noTaskName") }
 
         let project = input.text("project")
-        var listID = scope.taskListID ?? ""
+        var listID = lists.first(where: { $0.projectNumber == scope.projectID })?.listID ?? ""
         var projectNumber = scope.projectID ?? ""
         if project.isEmpty == false {
             let match = lists.filter {
@@ -62,7 +64,7 @@ public struct ProposeClickUpChangeTool: ToolPort {
         do {
             tasks = try await board.openTasks(listID: listID)
         } catch PortFailure.notConnected {
-            return .failure("assistant.tasks.notConnected")
+            return .notConnected("clickup")
         } catch {
             return .failure("assistant.tasks.failed", PortFailure.detail(of: error))
         }

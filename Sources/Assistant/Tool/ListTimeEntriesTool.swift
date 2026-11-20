@@ -7,9 +7,12 @@ public struct ListTimeEntriesTool: ToolPort {
         self.time = time
     }
 
-    public var name: String { "list_time_entries" }
+    public static let toolName = "list_time_entries"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .time }
+    public var readsForeignText: Bool { true }
     public var kit: ToolKit { .time }
     public var parameters: [ToolParameter] { [ToolParameter("period")] }
 

@@ -7,7 +7,9 @@ public struct ForgetFactTool: ToolPort {
         self.memory = memory
     }
 
-    public var name: String { "forget_fact" }
+    public static let toolName = "forget_fact"
+
+    public var name: String { Self.toolName }
     public var sharesPrompt: Bool { true }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .earth }

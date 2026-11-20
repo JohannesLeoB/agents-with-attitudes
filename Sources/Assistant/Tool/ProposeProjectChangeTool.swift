@@ -9,7 +9,9 @@ public struct ProposeProjectChangeTool: ToolPort {
         self.text = text
     }
 
-    public var name: String { "propose_project_change" }
+    public static let toolName = "propose_project_change"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .projects }
     public var kit: ToolKit { .projects }

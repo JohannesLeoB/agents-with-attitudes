@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 struct EntryParser: Decodable {
@@ -69,20 +70,16 @@ struct EntryParser: Decodable {
     }
 
     static func entries(_ items: [EntryParser]) -> [TimeEntry] {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
-        return items.map { item in
+        items.map { item in
             TimeEntry(
                 id: item.id, customerID: item.customersID, projectID: item.projectsID, activityID: item.servicesID,
-                text: item.text, start: item.timeSince.flatMap { formatter.date(from: $0) } ?? Date(timeIntervalSince1970: 0),
+                text: item.text, start: item.timeSince.flatMap(Format.isoDate) ?? Date(timeIntervalSince1970: 0),
                 seconds: item.duration ?? 0, billable: (item.billable ?? 1) >= 1)
         }
     }
 
     static func timestamp(_ date: Date) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter.string(from: date)
+        Format.isoString(date)
     }
 
     static func createBody(

@@ -6,7 +6,6 @@ import Mail
 
 public struct GoogleAccess: ConnectorProviderPort {
     public static let providerID = "google"
-    public static let clientFileName = "google-client.json"
     static let loopbackHost = "127.0.0.1"
 
     public let id: ID = GoogleAccess.providerID

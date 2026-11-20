@@ -1,7 +1,7 @@
 import Estimate
 
 public struct SearchCatalogTool: ToolPort {
-    static let wireName = "search_catalog"
+    public static let toolName = "search_catalog"
     static let hitLimit = 10
 
     private let catalog: any CatalogPort
@@ -10,7 +10,7 @@ public struct SearchCatalogTool: ToolPort {
         self.catalog = catalog
     }
 
-    public var name: String { Self.wireName }
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .estimate }
@@ -22,7 +22,7 @@ public struct SearchCatalogTool: ToolPort {
         guard query.isEmpty == false else { return .failure("assistant.catalog.emptyQuery") }
         switch await catalog.search(term: query, limit: Self.hitLimit) {
         case .notConnected:
-            return .failure("assistant.catalog.notConnected")
+            return .notConnected("airtable")
         case .failed(let message):
             return .failure("assistant.catalog.failed", message)
         case .empty:

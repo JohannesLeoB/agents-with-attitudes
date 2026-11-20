@@ -29,7 +29,6 @@ struct SettingsDetail: View {
         case .dataset(let area, let dataset):
             if let shelf = context.areas.shelves[area], let item = shelf.datasets.first(where: { $0.id == dataset }) {
                 DatasetCard(context: context, area: area, shelf: shelf, dataset: item, packs: context.packs, disconnecting: disconnecting)
-                    .onAppear { shelf.refreshPacks() }
             }
         case .pack(let pack): PackCard(context: context, id: pack)
         case .mailbox(let connector):
@@ -52,7 +51,6 @@ struct SettingsDetail: View {
         case .account: AccountCard(context: context)
         case .companyData:
             CompanyCard(state: context.state)
-                .onAppear { context.areas.refreshPacks() }
         case .contacts: ContactCard(context: context)
         case .newMailAccount: MailAccountSetupCard(context: context)
         case .allMailboxes: AllMailboxesCard(context: context)

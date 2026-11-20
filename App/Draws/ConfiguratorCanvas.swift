@@ -171,7 +171,7 @@ struct ConfiguratorCanvas: View {
             _ = try PlanEngine.parts(zone, setup: draws.setup, packs: draws.packs, library: draws.library())
             return nil
         } catch {
-            return appearance.format("draws.plan.drawingFailed", String(describing: error))
+            return DrawsText.drawingFailed(error, appearance)
         }
     }
 

@@ -7,7 +7,9 @@ public struct ChangePlanTool: ToolPort {
         self.draws = draws
     }
 
-    public var name: String { "change_plan" }
+    public static let toolName = "change_plan"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .projects }
     public var kit: ToolKit { .draws }

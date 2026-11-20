@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import GRDB
 
@@ -5,11 +6,11 @@ enum LearningRecord {
     private static let posix = Locale(identifier: "en_US_POSIX")
 
     static func string(from date: Date) -> String {
-        ISO8601DateFormatter().string(from: date)
+        Format.isoString(date)
     }
 
     static func date(from string: String) -> Date {
-        ISO8601DateFormatter().date(from: string) ?? Date(timeIntervalSince1970: 0)
+        Format.isoDate(string) ?? Date(timeIntervalSince1970: 0)
     }
 
     static func decimalString(from value: Decimal) -> String {

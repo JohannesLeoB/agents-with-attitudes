@@ -9,7 +9,9 @@ public struct VerifyCompatibilityTool: ToolPort {
         self.stock = stock
     }
 
-    public var name: String { "verify_compatibility" }
+    public static let toolName = "verify_compatibility"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }

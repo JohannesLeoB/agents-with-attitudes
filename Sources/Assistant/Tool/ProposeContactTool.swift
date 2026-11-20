@@ -1,7 +1,9 @@
 public struct ProposeContactTool: ToolPort {
     public init() {}
 
-    public var name: String { "propose_contact" }
+    public static let toolName = "propose_contact"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .contacts }
     public var kit: ToolKit { .contacts }

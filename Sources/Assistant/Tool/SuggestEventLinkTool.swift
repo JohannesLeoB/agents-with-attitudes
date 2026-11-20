@@ -3,7 +3,9 @@ import Foundation
 public struct SuggestEventLinkTool: ToolPort {
     public init() {}
 
-    public var name: String { "suggest_event_link" }
+    public static let toolName = "suggest_event_link"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .calendar }
     public var kit: ToolKit { .calendar }

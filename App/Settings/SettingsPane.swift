@@ -50,7 +50,7 @@ extension SettingsPane {
             roots: assembly.roots, areas: areas, folders: assembly.folders, form: assembly.form, lock: lock,
             account: AccountActions(exporter: ExportState(port: ExportStore(directory: assembly.directory, database: assembly.database),
                                                           contacts: { [inbox] in try? JSONEncoder().encode(inbox.contacts.items) })), earth: EarthPlace(changed: earthChanged), flows: DataFlowFeed(), tools: assembly.toolCounts, ask: SettingsAsk(),
-            clearCache: { assembly.reshelve() }))
+            clearCache: { await assembly.clearArticles() }))
     }
 }
 
@@ -162,7 +162,7 @@ struct SettingsContext {
     let flows: DataFlowFeed
     let tools: ToolCounts
     let ask: SettingsAsk
-    let clearCache: () -> Void
+    let clearCache: () async -> Void
 
     var readings: [ConnectorReading] { ConnectorReadEngine.readAll(catalog, setup: setup, rules: rules, wanted: flow.wanted) }
 

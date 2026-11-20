@@ -7,7 +7,9 @@ public struct UpdateNoteTool: ToolPort {
         self.notes = notes
     }
 
-    public var name: String { "update_note" }
+    public static let toolName = "update_note"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .notes }
     public var kit: ToolKit { .notes }

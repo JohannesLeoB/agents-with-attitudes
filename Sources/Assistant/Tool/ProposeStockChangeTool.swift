@@ -73,12 +73,11 @@ public struct ProposeStockChangeTool: ToolPort {
         let item = position.map { name.isEmpty ? "#\($0)" : "#\($0) \(name)" } ?? ""
         let count = amount ?? 1
         switch kind {
-        case .book: return say("assistant.stock.change.title.book", item, count > 0 ? "+\(count)" : String(count))
+        case .book, .project: return say("assistant.stock.change.title.book", item, count > 0 ? "+\(count)" : String(count))
         case .setStock: return say("assistant.stock.change.title.setStock", item, String(count))
         case .basket:
             return say("assistant.stock.change.title.basket", item, String(count),
                        target.isEmpty ? say("assistant.stock.change.title.basketDefault") : target)
-        case .project: return say("assistant.stock.change.title.project", item, String(count), target)
         case .create: return say("assistant.stock.change.title.create", fields["name"] ?? "")
         case .update:
             return say("assistant.stock.change.title.update", item,

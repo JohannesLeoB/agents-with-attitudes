@@ -2,7 +2,7 @@ import Foundation
 
 enum DriveFolders {
     static func base(_ scope: ToolScope, root: @Sendable () -> String?) -> String? {
-        scope.driveFolderID ?? root().flatMap { $0.isEmpty ? nil : $0 }
+        root().flatMap { $0.isEmpty ? nil : $0 }
     }
 
     static func child(_ query: String, in folderID: String, drive: any DrivePort) async throws -> DriveEntry? {

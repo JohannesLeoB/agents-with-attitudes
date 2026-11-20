@@ -49,9 +49,8 @@ extension AppSession {
         mailboxSwitching = true
         Task {
             try? await Task.sleep(for: .seconds(Tokens.Duration.switchIn + Tokens.Duration.glassDelay))
-            let swapped = inbox.swapAccount(id)
             mailboxSwitching = false
-            if swapped { await inbox.loadSelection() }
+            await inbox.selectAccount(id)
         }
     }
 
@@ -80,6 +79,7 @@ extension AppSession {
 extension AppSession {
     func help(_ action: Action, appearance: Appearance) -> String {
         if action == .overview { return appearance.count("mail.overview.tip", inbox.stackCount) }
+        if action == .foldColumn { return appearance.format("chrome.lane.fold.named", appearance.string("area.mail.lane.trailing")) }
         return appearance.string(action.key)
     }
 
@@ -96,7 +96,7 @@ extension AppSession {
         let inbox = self.inbox
         Task {
             for url in urls {
-                guard let data = await FileReader.data(at: url) else {
+                guard let data = await BackgroundFileRead.data(at: url) else {
                     inbox.announce(.attachmentFailed)
                     continue
                 }

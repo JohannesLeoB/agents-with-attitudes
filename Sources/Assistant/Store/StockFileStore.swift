@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 public struct StockFileStore: StockFilePort {
@@ -13,13 +14,7 @@ public struct StockFileStore: StockFilePort {
         await root().appendingPathComponent(kind.folderName, isDirectory: true)
     }
 
-    static func safeName(_ raw: String) -> String {
-        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
-        let mapped = raw.lowercased().unicodeScalars.map { allowed.contains($0) ? String($0) : "-" }.joined()
-        let parts = mapped.split(separator: "-", omittingEmptySubsequences: true)
-        let core = parts.joined(separator: "-")
-        return String(core.prefix(60))
-    }
+    static let nameLimit = 60
 
     public func save(_ content: String, name: String, kind: StockFileKind) async throws -> URL {
         let directory = await folder(for: kind)
@@ -27,14 +22,11 @@ public struct StockFileStore: StockFilePort {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyyMMdd-HHmmss"
-        let safe = Self.safeName(name)
+        let safe = FileName.slug(name, limit: Self.nameLimit)
         let base = safe.isEmpty ? formatter.string(from: clock()) : "\(formatter.string(from: clock()))_\(safe)"
-        var url = directory.appendingPathComponent(base + ".csv")
-        var counter = 2
-        while FileManager.default.fileExists(atPath: url.path) {
-            url = directory.appendingPathComponent("\(base)-\(counter).csv")
-            counter += 1
-        }
+        let url = directory.appendingPathComponent(FileName.unique(base, ext: "csv", separator: "-") {
+            FileManager.default.fileExists(atPath: directory.appendingPathComponent($0).path)
+        })
         try Data(("\u{FEFF}" + content + "\n").utf8).write(to: url)
         return url
     }

@@ -1,17 +1,31 @@
 import Foundation
 
-enum EarthFileText {
-    static func failure(_ failure: EarthFileFailure) -> ToolResult {
+public enum EarthFileText {
+    public static func key(_ failure: EarthFileFailure) -> String {
         switch failure {
-        case .outside(let path): .failure("assistant.earth.outside", path)
-        case .missing(let path): .failure("assistant.earth.missing", path)
-        case .folder(let path): .failure("assistant.earth.folder", path)
-        case .unreadable(let path): .failure("assistant.earth.unreadable", path)
-        case .unmatched(let path): .failure("assistant.earth.unmatched", path)
-        case .ambiguous(let path, let count): .failure("assistant.earth.ambiguous", path, String(count))
-        case .badPattern(let pattern): .failure("assistant.earth.badPattern", pattern)
-        case .failed(let detail): .failure("assistant.earth.failed", detail)
-        case .closed(let path): .failure("assistant.earth.closed", path)
+        case .outside: "assistant.earth.outside"
+        case .missing: "assistant.earth.missing"
+        case .folder: "assistant.earth.folder"
+        case .unreadable: "assistant.earth.unreadable"
+        case .unmatched: "assistant.earth.unmatched"
+        case .ambiguous: "assistant.earth.ambiguous"
+        case .badPattern: "assistant.earth.badPattern"
+        case .failed: "assistant.earth.failed"
+        case .closed: "assistant.earth.closed"
         }
+    }
+
+    public static func arguments(_ failure: EarthFileFailure) -> [String] {
+        switch failure {
+        case .outside(let path), .missing(let path), .folder(let path), .unreadable(let path), .unmatched(let path),
+             .closed(let path): [path]
+        case .ambiguous(let path, let count): [path, String(count)]
+        case .badPattern(let pattern): [pattern]
+        case .failed(let detail): [detail]
+        }
+    }
+
+    static func failure(_ failure: EarthFileFailure) -> ToolResult {
+        ToolResult(.key(key(failure), arguments(failure)), isError: true)
     }
 }

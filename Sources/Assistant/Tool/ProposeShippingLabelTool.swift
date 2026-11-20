@@ -5,7 +5,9 @@ public struct ProposeShippingLabelTool: ToolPort {
 
     public init() {}
 
-    public var name: String { "propose_shipping_label" }
+    public static let toolName = "propose_shipping_label"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .projects }
     public var kit: ToolKit { .projects }

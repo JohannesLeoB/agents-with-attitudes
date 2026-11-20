@@ -8,15 +8,16 @@ public struct ConnectorInfo: Identifiable, Equatable, Sendable {
     public let companyOwned: Bool
     public let fields: [ConnectorField]
     public let supplies: [Capability]
-    public let extras: [ConnectorExtra]
+    public let extras: [ConnectorExtraKind]
     public let listsAccounts: Bool
     public let providers: [String]
     public let logo: ConnectorLogo?
     public let hosts: [String]
+    public let setupFile: String?
 
     init(id: String, access: ConnectorAccess, companyOwned: Bool, fields: [ConnectorField],
-                supplies: [Capability], extras: [ConnectorExtra], listsAccounts: Bool, providers: [String],
-                logo: ConnectorLogo?, hosts: [String] = []) {
+                supplies: [Capability], extras: [ConnectorExtraKind], listsAccounts: Bool, providers: [String],
+                logo: ConnectorLogo?, hosts: [String] = [], setupFile: String? = nil) {
         self.id = id
         self.access = access
         self.companyOwned = companyOwned
@@ -27,6 +28,7 @@ public struct ConnectorInfo: Identifiable, Equatable, Sendable {
         self.providers = providers
         self.logo = logo
         self.hosts = hosts
+        self.setupFile = setupFile
     }
 
     public var nameKey: String { "settings.service." + id + ".name" }
@@ -41,20 +43,6 @@ public enum ConnectorAccess: String, Sendable {
     case emailKey
 
     public var key: String { "settings.access." + rawValue }
-}
-
-public struct ConnectorExtra: Equatable, Sendable {
-    public let id: String
-    public let capability: Capability?
-    public let kind: ConnectorExtraKind
-    public let actionKey: String
-
-    init(id: String, capability: Capability?, kind: ConnectorExtraKind, actionKey: String) {
-        self.id = id
-        self.capability = capability
-        self.kind = kind
-        self.actionKey = actionKey
-    }
 }
 
 public struct ConnectorField: Equatable, Sendable {

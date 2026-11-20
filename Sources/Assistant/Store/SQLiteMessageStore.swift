@@ -59,16 +59,26 @@ public final class SQLiteMessageStore: MessagePort {
     public func loadIfNeeded(_ scope: ConversationScope) throws {
         let key = scope.rawKey
         guard loadedScopes.contains(key) == false else { return }
+        byScope[key] = try stored(key)
+        loadedScopes.insert(key)
+    }
+
+    public func storedKeys() throws -> [String] {
         let owner = userID
-        let records = try database.read { db in
+        return try database.read { db in
+            try String.fetchAll(db, sql: "SELECT DISTINCT threadScopeKey FROM chatMessages WHERE userID IS ?", arguments: [owner])
+        }
+    }
+
+    public func stored(_ key: String) throws -> [Message] {
+        let owner = userID
+        return try database.read { db in
             try StoredMessage
                 .filter(Column("threadScopeKey") == key)
                 .filter(Column("userID") == owner)
                 .order(Column("sequence"))
                 .fetchAll(db)
-        }
-        byScope[key] = records.map(\.message)
-        loadedScopes.insert(key)
+        }.map(\.message)
     }
 
     public func append(_ message: Message, to scope: ConversationScope) throws {
@@ -157,7 +167,10 @@ public final class SQLiteMessageStore: MessagePort {
     }
 
     public func clear(_ scope: ConversationScope) throws {
-        let key = scope.rawKey
+        try clear(key: scope.rawKey)
+    }
+
+    public func clear(key: String) throws {
         let owner = userID
         saveState = .saving
         do {

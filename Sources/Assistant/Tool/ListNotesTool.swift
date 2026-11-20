@@ -7,7 +7,9 @@ public struct ListNotesTool: ToolPort {
         self.notes = notes
     }
 
-    public var name: String { "list_notes" }
+    public static let toolName = "list_notes"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .notes }
     public var kit: ToolKit { .notes }

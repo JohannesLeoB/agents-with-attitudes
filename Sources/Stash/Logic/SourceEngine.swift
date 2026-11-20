@@ -45,12 +45,8 @@ public enum SourceEngine {
         var found: [URL] = []
         var names = Set<String>()
         func unique(_ name: String) -> String {
-            var candidate = name
-            var number = 2
-            while names.contains(candidate.lowercased()) {
-                candidate = (name as NSString).deletingPathExtension + "-\(number)." + (name as NSString).pathExtension
-                number += 1
-            }
+            let candidate = FileName.unique((name as NSString).deletingPathExtension, ext: (name as NSString).pathExtension,
+                                            separator: "-") { names.contains($0.lowercased()) }
             names.insert(candidate.lowercased())
             return candidate
         }

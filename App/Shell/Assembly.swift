@@ -24,7 +24,6 @@ final class Assembly {
     static let legacyHubFile = "hub.sqlite"
     static let attachmentsFolder = "attachments"
     static let assistantArea = "assistant"
-    static let workshopFactorsKey = AppIdentity.estimateStoredName + ".workshopFactors"
     static let localPerson = Person(id: "local", name: "local")
     static let cadences: [Capability: Cadence] = [.mail: .push]
     static let companySeeds: [(CompanyEntry, String)] = [
@@ -48,6 +47,7 @@ final class Assembly {
     let usage: UsageState
     let models: ModelChoiceState
     let shelf: ToolShelf
+    private(set) var articles: ArticleStore?
     let toolCounts = ToolCounts()
     let stash: DatasetShelf?
     let stashFailed: Bool
@@ -92,11 +92,12 @@ final class Assembly {
         let catalog = ConnectorCatalogStore.standard
         let http = URLSession.shared
         let models = ServerModels(http: http)
-        let roots = DriveRootStore(settings: settingStore, configured: DriveConfigStore.load(in: directory).projectsRoot)
+        let drive = DriveConfigStore.load(in: directory)
+        let roots = DriveRootStore(settings: settingStore, configured: drive.projectsRoot)
         let configuration = Configuration(
             person: Self.localPerson, company: CompanySetup(),
             providers: Self.providers(directory: directory, catalog: catalog, http: http, models: models,
-                                      roots: roots,
+                                      roots: roots, drive: drive,
                                       database: database,
                                       openBrowser: openBrowser),
             keychain: keychain, cadence: TimerCadence(), cost: CostStore(database: database), catalog: Self.ports(),
@@ -143,9 +144,6 @@ final class Assembly {
         let person = Self.localPerson
         let receipts = seed.receipts
         roots = seed.roots
-        let stored = try settingStore.value(Self.workshopFactorsKey, as: [String: Double].self)
-        let workshop = WorkshopFactors(stored ?? [:])
-        if stored == nil { try settingStore.store(workshop.values, forKey: Self.workshopFactorsKey) }
 
         let text = TextStore()
         let credential = ClaudeCredential(setup: connections.setup, keychain: keychain)
@@ -169,7 +167,6 @@ final class Assembly {
         let memory = MemoryStore(earth: seed.earth)
         skills.prepare()
         memory.prepare()
-        folders.changed = { [projects] in Task { await projects.reload() } }
         let form = ProjectFormState(store: ProjectFormStore(settings: settingStore, preset: Bundle.main.url(forResource: "project_form", withExtension: "json")))
         let projectList = ProjectListAdapter(state: projects, form: form, text: text)
         let files = EarthFileStore(root: seed.earth)
@@ -177,7 +174,7 @@ final class Assembly {
             access: connections.access, setup: connections.setup, keychain: keychain, http: http, text: text,
             notes: NoteStore(database: database, userID: person.id), todos: TodoStore(database: database, userID: person.id),
             journal: JournalStore(database: database), alarm: TodoAlarmClient(text: text), receipts: receipts,
-            learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
+            learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: WorkshopFactors(),
             personID: person.id, stock: stock, packs: packs, projects: projectList, folders: projectList,
             driveRoot: { [roots] in roots.current()?.id }, draws: drawsTools,
             stockFiles: StockFileStore(root: { [fallback = stash?.first.supportDirectory ?? directory] in
@@ -185,7 +182,7 @@ final class Assembly {
             }),
             files: files, chatFiles: ConversationFileStore(attachments: attachments, files: files, cards: conversationStore), cards: conversationStore,
             steps: conversationStore, skills: skills, memory: memory,
-            anchorsFailed: { [settings] in settings.failed() })
+            toolFailed: { [settings] in settings.failed() })
 
         self.folders = folders
         self.projects = projects
@@ -200,6 +197,12 @@ final class Assembly {
         let packLibrary = PlanEngine.packLibrary(draws.packs.kitchen)
         draws.library = { [stash] in packLibrary + DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) }
         self.draws = draws
+        folders.changed = { [projects, draws] in
+            Task { @MainActor in
+                await projects.reload()
+                draws.followFolders()
+            }
+        }
         drawsTools.draws = draws
         self.form = form
         self.attachments = attachments
@@ -217,7 +220,9 @@ final class Assembly {
         let privacyStore = PrivacyStore(database: database)
         self.privacyStore = privacyStore
         self.shelf = shelf
-        let groups = shelf.groups()
+        let articles = shelf.articles()
+        self.articles = articles
+        let groups = shelf.groups(articles: articles)
         toolCounts.count(groups)
         let conversationEngine = ConversationEngine(
             messages: conversationStore, provider: seed.provider ?? claude, registry: shelf.registry(groups), text: text,
@@ -240,10 +245,15 @@ final class Assembly {
     }
 
     func reshelve() {
-        let groups = shelf.groups()
+        articles = shelf.articles()
+        let groups = shelf.groups(articles: articles)
         toolCounts.count(groups)
         conversationEngine.update(registry: shelf.registry(groups))
         refreshContacts()
+    }
+
+    func clearArticles() async {
+        await articles?.reset()
     }
 
     func refreshContacts() {
@@ -253,7 +263,7 @@ final class Assembly {
     }
 
     private static func providers(directory: URL, catalog: ConnectorCatalogStore, http: URLSession, models: ServerModels,
-                                  roots: DriveRootStore,
+                                  roots: DriveRootStore, drive: DriveConfig,
                                   database: SQLiteStore,
                                   openBrowser: @escaping @Sendable (URL) async -> Bool) -> [any ConnectorProviderPort] {
         let checks: [any ConnectionCheckPort] = [
@@ -261,17 +271,18 @@ final class Assembly {
             ClockodoCheck(http: http), ShippingCheck(http: http), ClaudeCheck(models: models),
         ]
         var providers: [any ConnectorProviderPort] = []
-        if let google = google(directory: directory, http: http, roots: roots, openBrowser: openBrowser) { providers.append(google) }
+        if let google = google(directory: directory, http: http, roots: roots, drive: drive, openBrowser: openBrowser) { providers.append(google) }
         if let outlook = outlook(directory: directory, http: http, openBrowser: openBrowser) { providers.append(outlook) }
         providers.append(IMAPAccess(database: database))
         return providers + KeyAccess.all(checks: checks, catalog: catalog)
     }
 
-    private static func google(directory: URL, http: URLSession, roots: DriveRootStore,
+    private static func google(directory: URL, http: URLSession, roots: DriveRootStore, drive: DriveConfig,
                                openBrowser: @escaping @Sendable (URL) async -> Bool) -> GoogleAccess? {
-        guard let config = clientConfig(directory, GoogleAccess.clientFileName, failure: "GoogleConfigUnread") else { return nil }
+        guard let file = ConnectorCatalogStore.standard.info("google")?.setupFile,
+              let config = clientConfig(directory, file, failure: "GoogleConfigUnread") else { return nil }
         return GoogleAccess(
-            config: config, drive: DriveConfigStore.load(in: directory), http: http, openBrowser: openBrowser,
+            config: config, drive: drive, http: http, openBrowser: openBrowser,
             acceptedPage: signInPage(title: String(localized: String.LocalizationValue("google.oauth.accepted")), accepted: true),
             unreadablePage: signInPage(title: String(localized: String.LocalizationValue("google.oauth.unreadable")), accepted: false),
             roots: roots)

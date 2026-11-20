@@ -25,14 +25,10 @@ struct StackLane: View {
         return false
     }
 
-    private var canFold: Bool {
-        desk.widths.all.filter { $0 > desk.measure.foldedWidth }.count > 1
-    }
-
     var body: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
-            let commands = inbox.commands(confirmDiscard: confirming, canFold: canFold,
+            let commands = inbox.commands(confirmDiscard: confirming, canFold: desk.canFold,
                                           sendLabelled: width - Tokens.Size.edge >= Tokens.Size.breakpointSendLabel)
             VStack(spacing: 0) {
                 head(commands, width: width)

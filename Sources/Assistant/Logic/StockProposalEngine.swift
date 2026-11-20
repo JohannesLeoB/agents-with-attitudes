@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 struct StockProposalLine: Equatable {
@@ -43,8 +44,6 @@ enum StockProposalEngine {
     }
 
     static func fileName(_ name: String, prefix: String, unnamed: String) -> String {
-        let base = name.lowercased().map { $0.isLetter || $0.isNumber ? String($0) : "-" }.joined()
-            .split(separator: "-", omittingEmptySubsequences: true).joined(separator: "-")
-        return prefix + (base.isEmpty ? unnamed : String(base.prefix(40)))
+        prefix + (FileName.slug(name).isEmpty ? unnamed : name)
     }
 }

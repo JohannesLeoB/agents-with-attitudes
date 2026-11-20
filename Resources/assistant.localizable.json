@@ -481,10 +481,6 @@
    "de": "Kalender-Abruf fehlgeschlagen: {1}",
    "en": "Calendar request failed: {1}"
   },
-  "assistant.calendar.notConnected": {
-   "de": "Kalender ist nicht verbunden. Bitte Google in den Einstellungen verbinden.",
-   "en": "Calendar is not connected. Please connect Google in Settings."
-  },
   "assistant.calendar.ownOnly": {
    "de": "WICHTIG: Es konnte NUR der eigene Kalender gelesen werden — die Team-Kalender nicht (die Kalenderlisten-Freigabe fehlt; in den Einstellungen erneut mit Google verbinden). Sage das dem Nutzer dazu. Behaupte NICHT, es gebe keine weiteren Termine.",
    "en": "IMPORTANT: ONLY the own calendar could be read — not the team calendars (the calendar list permission is missing; connect with Google again in Settings). Tell the user this as well. Do NOT claim there are no further appointments."
@@ -524,10 +520,6 @@
   "assistant.catalog.noHits": {
    "de": "Keine Artikel für „{1}“ in der Artikeldatenbank gefunden. Tipp: kürzerer Suchbegriff oder Herstellername.",
    "en": "No items found for \"{1}\" in the item database. Tip: shorter search term or manufacturer name."
-  },
-  "assistant.catalog.notConnected": {
-   "de": "Keine Verbindung zur Artikeldatenbank. Bitte Verbindung prüfen.",
-   "en": "No connection to the item database. Please check the connection."
   },
   "assistant.catalog.purchase": {
    "de": " | EK {1}",
@@ -645,10 +637,6 @@
    "de": "Kontaktsuche fehlgeschlagen: {1}",
    "en": "Contact search failed: {1}"
   },
-  "assistant.contacts.google.notConnected": {
-   "de": "Google ist nicht verbunden. Bitte in den Einstellungen verbinden.",
-   "en": "Google is not connected. Please connect it in Settings."
-  },
   "assistant.draft.needContent": {
    "de": "Für einen Entwurf brauche ich mindestens Betreff oder Text.",
    "en": "For a draft I need at least a subject or text."
@@ -688,10 +676,6 @@
   "assistant.drive.noFolder": {
    "de": "Kein Drive-Ordner für dieses Projekt verknüpft.",
    "en": "No Drive folder linked to this project."
-  },
-  "assistant.drive.notConnected": {
-   "de": "Google Drive nicht verbunden. In Einstellungen verbinden.",
-   "en": "Google Drive is not connected. Connect it in Settings."
   },
   "assistant.drive.subfolderMissing": {
    "de": "Unterordner '{1}' nicht gefunden. Vorhandene Ordner: {2}",
@@ -789,14 +773,6 @@
    "de": "Zu viele Anfragen — bitte kurz warten und erneut versuchen.",
    "en": "Too many requests — please wait briefly and try again."
   },
-  "assistant.field.bcc": {
-   "de": "BCC",
-   "en": "BCC"
-  },
-  "assistant.field.cc": {
-   "de": "CC",
-   "en": "CC"
-  },
   "assistant.field.email": {
    "de": "E-Mail",
    "en": "Email"
@@ -812,10 +788,6 @@
   "assistant.file.content": {
    "de": "Inhalt von {1}:",
    "en": "Content of {1}:"
-  },
-  "assistant.file.noAccess": {
-   "de": "Drive-Lesezugriff fehlt. Google in den Einstellungen (neu) verbinden — der drive.readonly-Scope wird für Dateiinhalte gebraucht.",
-   "en": "Drive read access is missing. Connect Google in Settings (again) — the drive.readonly scope is needed for file contents."
   },
   "assistant.file.noText": {
    "de": "{1}: kein lesbarer Textinhalt (Bild/Binärformat).",
@@ -908,10 +880,6 @@
   "assistant.mail.noSuchHit": {
    "de": "Nur {1} Treffer — Nummer {2} gibt es nicht.",
    "en": "Only {1} hits — number {2} does not exist."
-  },
-  "assistant.mail.notConnected": {
-   "de": "Gmail ist nicht verbunden. Bitte Google in den Einstellungen verbinden.",
-   "en": "Gmail is not connected. Please connect Google in Settings."
   },
   "assistant.mail.notFound": {
    "de": "Keine Mail für „{1}“ gefunden.",
@@ -1013,10 +981,6 @@
    "de": "Welche Notiz? Nenne Kurzbezug oder Textausschnitt.",
    "en": "Which note? Give the short reference or a text excerpt."
   },
-  "assistant.offers.emptyCurrent": {
-   "de": "Keine Angebote/Rechnungen in dem aktuellen Projekt gefunden.",
-   "en": "No offers/invoices found in the current project."
-  },
   "assistant.offers.emptyNamed": {
    "de": "Keine Angebote/Rechnungen in {1} gefunden.",
    "en": "No offers/invoices found in {1}."
@@ -1024,10 +988,6 @@
   "assistant.offers.failed": {
    "de": "Angebots-Suche fehlgeschlagen: {1}",
    "en": "Offer search failed: {1}"
-  },
-  "assistant.offers.headerCurrent": {
-   "de": "Angebote in dem aktuellen Projekt:",
-   "en": "Offers in the current project:"
   },
   "assistant.offers.headerNamed": {
    "de": "Angebote in {1}:",
@@ -1193,10 +1153,6 @@
    "de": "Bitte eine Sendungsnummer angeben.",
    "en": "Please give a tracking number."
   },
-  "assistant.shipment.notConnected": {
-   "de": "Die Sendungsverfolgung ist nicht angebunden — DHL-Schlüssel fehlt.",
-   "en": "Shipment tracking is not connected — DHL key missing."
-  },
   "assistant.source.userMessage": {
    "de": "Deine Nachricht",
    "en": "Your message"
@@ -1216,10 +1172,6 @@
   "assistant.stock.noMatch": {
    "de": "Nichts im Lager passt auf „{1}“.",
    "en": "Nothing in stock matches \"{1}\"."
-  },
-  "assistant.stock.notConnected": {
-   "de": "Keine Verbindung zur Lagerliste.",
-   "en": "No connection to the stock list."
   },
   "assistant.stock.quantity": {
    "de": " | Bestand {1}",
@@ -1613,10 +1565,6 @@
    "de": "Keine offenen Aufgaben über alle verknüpften Projekte.",
    "en": "No open tasks across all linked projects."
   },
-  "assistant.tasks.notConnected": {
-   "de": "ClickUp ist nicht verbunden. Bitte in den Einstellungen verbinden.",
-   "en": "ClickUp is not connected. Please connect it in Settings."
-  },
   "assistant.tasks.overviewHeader": {
    "de": "Offene Aufgaben: {1}, Projekte: {2}.",
    "en": "Open tasks: {1}, projects: {2}."
@@ -1648,10 +1596,6 @@
   "assistant.time.none": {
    "de": "Für diesen Zeitraum sind keine Zeiten gebucht.",
    "en": "No times booked for this period."
-  },
-  "assistant.time.notConnected": {
-   "de": "Clockodo ist nicht verbunden.",
-   "en": "Clockodo is not connected."
   },
   "assistant.time.entry.project.none": {
    "de": "Kein Clockodo-Projekt passt auf „{1}“. Vorhanden: {2}",
@@ -2739,10 +2683,6 @@
    "de": "im Warenkorb von {1}",
    "en": "in the cart of {1}"
   },
-  "assistant.proposal.notConnected": {
-   "de": "{1} ist nicht verbunden",
-   "en": "{1} is not connected"
-  },
   "assistant.proposal.booked": {
    "de": "in Clockodo gebucht, Eintrag {1}",
    "en": "booked in Clockodo, entry {1}"
@@ -3087,10 +3027,6 @@
    "de": "Assistent",
    "en": "Assistant"
   },
-  "assistant.stock.change.title.project": {
-   "de": "{1}: {2}× ins Projekt „{3}“",
-   "en": "{1}: {2}× into project “{3}”"
-  },
   "assistant.stock.change.title.create": {
    "de": "Neu anlegen: {1}",
    "en": "Create: {1}"
@@ -3186,6 +3122,10 @@
   "assistant.time.minutes": {
    "de": "{1} min",
    "en": "{1} min"
+  },
+  "assistant.notConnected": {
+   "de": "{1} ist nicht verbunden. Bitte in Einstellungen › Integrationen verbinden.",
+   "en": "{1} is not connected. Please connect it in Settings › Integrations."
   }
  }
 }

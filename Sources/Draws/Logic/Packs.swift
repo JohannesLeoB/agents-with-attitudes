@@ -107,7 +107,7 @@ final class Reader {
 
     init(_ data: Data, prefix: String) throws {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw DrawingError.pack(["\(prefix): no object"])
+            throw DrawingError.packUnreadable(prefix)
         }
         self.root = root
         self.prefix = prefix

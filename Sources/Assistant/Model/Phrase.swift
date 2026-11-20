@@ -6,6 +6,7 @@ indirect enum Phrase: Codable, Sendable, Equatable {
     case raw(String)
     case notice(EstimateNote)
     case join([Phrase], String)
+    case nested(String, [Phrase])
 
     static func make(_ key: String, _ arguments: String...) -> Phrase {
         .key(key, arguments)
@@ -17,6 +18,7 @@ indirect enum Phrase: Codable, Sendable, Equatable {
         case .raw(let value): value
         case .notice(let notice): Self.render(notice, text)
         case .join(let parts, let separator): parts.map { $0.render(text) }.joined(separator: separator)
+        case .nested(let key, let arguments): text.text(key, arguments.map { $0.render(text) })
         }
     }
 

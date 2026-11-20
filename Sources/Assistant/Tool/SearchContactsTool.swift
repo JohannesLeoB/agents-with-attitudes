@@ -7,9 +7,12 @@ public struct SearchContactsTool: ToolPort {
         self.contacts = contacts
     }
 
-    public var name: String { "search_contacts" }
+    public static let toolName = "search_contacts"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .contacts }
+    public var readsForeignText: Bool { true }
     public var kit: ToolKit { .contacts }
     public var manifestID: String { "CONTACTS_QUERY" }
     public var parameters: [ToolParameter] { [ToolParameter("query", required: true)] }
@@ -22,7 +25,7 @@ public struct SearchContactsTool: ToolPort {
             guard found.isEmpty == false else { return ToolResult(.make("assistant.contacts.google.empty", query)) }
             return ToolResult(lines: found.prefix(Self.rowLimit).map(Self.row))
         } catch PortFailure.notConnected {
-            return .failure("assistant.contacts.google.notConnected")
+            return .notConnected("google")
         } catch {
             return .failure("assistant.contacts.google.failed", PortFailure.detail(of: error))
         }

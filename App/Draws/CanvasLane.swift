@@ -234,27 +234,28 @@ struct CanvasLane: View {
         let missing = draws.planGap.map { appearance.text($0.key) }
         return [
             .row(MenuItem(id: "plan.pdf", label: appearance.text("draws.compile.pdf"),
-                          meta: draws.canFile ? missing : appearance.text("draws.compile.noProject")) { PlanExport.file(draws) }),
+                          meta: draws.filing ? appearance.text("draws.compile.filing")
+                              : PlanExport.blocked(draws).map { appearance.text($0.key) } ?? missing) { PlanExport.file(draws) }),
             .row(MenuItem(id: "plan.mail", label: appearance.text("draws.compile.mail"),
                           meta: canMail() ? missing : appearance.text("draws.mail.none")) { mailPlan() }),
         ]
     }
 
     private func mailPlan() {
-        guard canMail() else { return draws.failPlan("draws.mail.none") }
-        guard let variant = draws.current else { return draws.failPlan(PlanExport.noProject) }
-        if draws.filedFile == nil, let gap = draws.planGap { return draws.failPlan(gap.key) }
+        guard canMail() else { return draws.fail(.plan("draws.mail.none")) }
+        guard let variant = draws.current else { return draws.fail(.plan(PlanGap.noZone.key)) }
+        if draws.filedFile == nil, let gap = draws.planGap { return draws.fail(.plan(gap.key)) }
         let filed = draws.filedFile
         let rendered = filed == nil ? PlanExport.render(draws) : nil
-        guard filed != nil || rendered != nil else { return draws.failPlan(PlanExport.unrendered) }
+        guard filed != nil || rendered != nil else { return draws.fail(.plan(PlanExport.unrendered)) }
         Task {
             var attached = filed ?? rendered
             if let rendered, draws.canFile, let placed = await draws.file(rendered, of: variant) { attached = placed }
             let text = DrawsText.mail(draws, variant, file: attached?.lastPathComponent, appearance)
             switch mail(text.subject, text.body, attached) {
             case .drafted: break
-            case .unreadable: draws.failPlan("draws.failure.unmailed")
-            case .noAccount: draws.failPlan("draws.mail.none")
+            case .unreadable: draws.fail(.plan("draws.failure.unmailed"))
+            case .noAccount: draws.fail(.plan("draws.mail.none"))
             }
         }
     }

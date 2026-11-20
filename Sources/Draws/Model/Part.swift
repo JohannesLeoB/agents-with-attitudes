@@ -1,16 +1,6 @@
 import CoreGraphics
 import Foundation
 
-public enum DrawingError: Error, Equatable, Sendable {
-    case empty
-    case duplicateID(String)
-    case invalidPart(String)
-    case tooLarge(String)
-    case unsupportedView(String)
-    case invalidCamera
-    case overflow
-    case pack([String])
-}
 
 public struct Part: Hashable, Sendable {
     public var id: String

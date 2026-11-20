@@ -88,7 +88,7 @@ struct PlanSheet: View {
         case .success(nil):
             Color.clear
         case .failure(let error):
-            note(appearance.format("draws.plan.drawingFailed", String(describing: error)), size: sheet.textSize, weight: Tokens.Weight.regular,
+            note(DrawsText.drawingFailed(error, appearance), size: sheet.textSize, weight: Tokens.Weight.regular,
                  tone: \.sheetInkTertiary)
         }
     }

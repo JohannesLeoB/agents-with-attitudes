@@ -76,29 +76,29 @@ final class ProposalAdapter: ProposalPort {
     }
 
     private func book(_ entry: TimeEntryDraft) async -> ProposalOutcome {
-        guard let port = time() else { return .failed(say("assistant.proposal.notConnected", connectorName("clockodo"))) }
+        guard let port = time() else { return .failed(say(ToolResult.notConnectedKey, connectorName("clockodo"))) }
         do {
             return .done(say("assistant.proposal.booked", try await port.book(entry)))
         } catch PortFailure.notConnected {
-            return .failed(say("assistant.proposal.notConnected", connectorName("clockodo")))
+            return .failed(say(ToolResult.notConnectedKey, connectorName("clockodo")))
         } catch {
             return .failed(PortFailure.detail(of: error))
         }
     }
 
     private func offer(_ draft: OfferDraft) async -> ProposalOutcome {
-        guard let port = offers() else { return .failed(say("assistant.proposal.notConnected", connectorName("sevdesk"))) }
+        guard let port = offers() else { return .failed(say(ToolResult.notConnectedKey, connectorName("sevdesk"))) }
         do {
             return .done(try await port.save(draft))
         } catch PortFailure.notConnected {
-            return .failed(say("assistant.proposal.notConnected", connectorName("sevdesk")))
+            return .failed(say(ToolResult.notConnectedKey, connectorName("sevdesk")))
         } catch {
             return .failed(PortFailure.detail(of: error))
         }
     }
 
     private func mail(_ draft: MailDraft) async -> ProposalOutcome {
-        let stored = Draft(to: draft.to, cc: draft.cc, bcc: draft.bcc, subject: draft.subject, body: draft.body)
+        let stored = Draft(to: draft.to, subject: draft.subject, body: draft.body)
         guard let mailbox = await inbox.storeDraft(stored) else { return .failed(say("assistant.proposal.mailUnsaved")) }
         return .done(say("assistant.proposal.mailSaved", mailbox))
     }
@@ -117,7 +117,7 @@ final class ProposalAdapter: ProposalPort {
             _ = try files.write(path, data: data)
             return .done(say("assistant.proposal.formSaved", path))
         } catch {
-            return .failed(say("assistant.earth.failed", String(describing: error)))
+            return .failed(text.text(EarthFileText.key(error), EarthFileText.arguments(error)))
         }
     }
 }

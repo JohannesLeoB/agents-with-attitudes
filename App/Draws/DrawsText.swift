@@ -11,6 +11,15 @@ struct PlanList: Identifiable {
 
 @MainActor
 enum DrawsText {
+    static func drawingFailed(_ error: any Error, _ appearance: Appearance) -> String {
+        let reason = switch error {
+        case let kitchen as KitchenError: appearance.format(kitchen.key, arguments: kitchen.arguments)
+        case let drawing as DrawingError: appearance.format(drawing.key, arguments: drawing.arguments)
+        default: error.localizedDescription
+        }
+        return appearance.format("draws.plan.drawingFailed", reason)
+    }
+
     static let dash = "\u{2013}"
 
     static func kind(_ segment: Segment, _ appearance: Appearance) -> String {

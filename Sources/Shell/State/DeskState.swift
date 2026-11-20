@@ -78,6 +78,8 @@ public final class DeskState {
 
     public var laneDragging: Bool { draggedLane != nil }
 
+    public var canFold: Bool { widths.all.filter { $0 > measure.foldedWidth }.count > 1 }
+
     public var widths: LaneWidths {
         let key = LayoutKey(window: window.width, mode: laneMode(currentID), rules: rules, foldTrailing: stackEmpty == true && ebb)
         if let laid, laid.key == key { return laid.widths }

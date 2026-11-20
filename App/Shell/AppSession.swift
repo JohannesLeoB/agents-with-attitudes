@@ -80,6 +80,8 @@ final class AppSession {
         }
         mountAreas()
         areas.changed = { [weak self] in self?.areasChanged() }
+        settings.lockChanged = { [weak self] in self?.followLockSettings() }
+        nameAreas()
         lock.launch()
         releaseNotes.launch()
         search.quick = { [weak self] in self?.quickFind($0) ?? [] }
@@ -127,6 +129,7 @@ final class AppSession {
 
     func areaShown() {
         (panes[desk.currentID] as? StashPane)?.shelf.activate()
+        if panes[desk.currentID] is SettingsPane { areas.refreshPacks() }
     }
 
     func areasChanged() {
@@ -136,6 +139,12 @@ final class AppSession {
         }
         mountAreas()
         desk.adopt(next)
+        nameAreas()
+    }
+
+    private func nameAreas() {
+        let texts = Texts()
+        chat.areas = desk.directory.areas.map { $0.label(texts.string) }
     }
 
     private func mountAreas() {
@@ -211,7 +220,7 @@ final class AppSession {
 
     var lockInitials: String { Initials.avatar(code: settings.profile.code, name: settings.profile.name) }
 
-    func followLockSettings() {
+    private func followLockSettings() {
         lock.configure(on: settings.lockOn, pause: Self.pause(settings.lockDelay))
     }
 
@@ -271,6 +280,7 @@ extension AppSession {
     func flushOnQuit() async {
         for shelf in areas.shelves.values { shelf.flushWrites() }
         await inbox.flushDrafts()
+        await assembly.draws.flush()
     }
 
     func seeAssistant() {

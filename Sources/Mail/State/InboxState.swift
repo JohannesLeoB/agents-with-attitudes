@@ -38,7 +38,7 @@ public final class InboxState {
     var picked: [String] = []
     public var searchScope = MailSearchScope.all
     public var searching = false
-    var purgeChecks = 0
+    var purgeable = false
     public var overview = Overview()
     public var tiles = false
     public var tileHot: String?
@@ -208,6 +208,7 @@ public final class InboxState {
             filter = .all
             tileHot = nil
         }
+        purgeable = id.map(mailbox.canPurge) ?? false
         searchTask?.cancel()
         generation += 1
         typeGeneration += 1
@@ -247,7 +248,7 @@ public final class InboxState {
     }
 
     @discardableResult
-    public func swapAccount(_ id: Connector.ID) -> Bool {
+    func swapAccount(_ id: Connector.ID) -> Bool {
         guard id != selectedConnector, accounts.contains(where: { $0.id == id }) else { return false }
         enter(id, parking: true)
         return true

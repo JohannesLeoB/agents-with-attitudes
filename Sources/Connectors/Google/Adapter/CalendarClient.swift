@@ -1,3 +1,4 @@
+import Core
 import Assistant
 import Foundation
 import PDFKit
@@ -29,13 +30,11 @@ struct CalendarClient: CalendarFetchPort {
     func upcomingEvents(calendarID: String?, query: String?, withinDays: Int) async throws -> [CalendarEvent] {
         let id = calendarID ?? Self.primary
         let now = clock()
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
         var items = [
             URLQueryItem(name: "singleEvents", value: "true"),
             URLQueryItem(name: "orderBy", value: "startTime"),
-            URLQueryItem(name: "timeMin", value: formatter.string(from: now)),
-            URLQueryItem(name: "timeMax", value: formatter.string(from: now.addingTimeInterval(TimeInterval(withinDays) * Self.secondsPerDay))),
+            URLQueryItem(name: "timeMin", value: Format.isoString(now)),
+            URLQueryItem(name: "timeMax", value: Format.isoString(now.addingTimeInterval(TimeInterval(withinDays) * Self.secondsPerDay))),
             URLQueryItem(name: "maxResults", value: Self.upcomingLimit),
         ]
         if let query, !query.isEmpty { items.append(URLQueryItem(name: "q", value: query)) }

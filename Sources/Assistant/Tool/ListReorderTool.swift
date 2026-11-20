@@ -11,7 +11,9 @@ public struct ListReorderTool: ToolPort {
         self.text = text
     }
 
-    public var name: String { "list_reorder" }
+    public static let toolName = "list_reorder"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }

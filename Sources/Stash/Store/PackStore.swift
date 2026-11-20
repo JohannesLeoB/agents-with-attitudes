@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 public struct PackProfile: Equatable, Sendable {
@@ -84,12 +85,8 @@ public enum PackStore {
     }
 
     public static func unique(_ name: String, among taken: inout Set<String>) -> String {
-        var candidate = name
-        var count = 1
-        while !taken.insert(candidate).inserted {
-            count += 1
-            candidate = name + "-" + String(count)
-        }
+        let candidate = FileName.unique(name, separator: "-", taken: taken.contains)
+        taken.insert(candidate)
         return candidate
     }
 

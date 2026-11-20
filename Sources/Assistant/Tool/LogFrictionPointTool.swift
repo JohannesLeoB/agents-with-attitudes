@@ -7,7 +7,9 @@ public struct LogFrictionPointTool: ToolPort {
         self.journal = journal
     }
 
-    public var name: String { "log_friction_point" }
+    public static let toolName = "log_friction_point"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .chat }
     public var kit: ToolKit { .notes }

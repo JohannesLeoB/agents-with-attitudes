@@ -143,11 +143,8 @@ public enum SourceImportStore {
         let base = FileName.safe(original, fallback: "bild")
         let stem = (base as NSString).deletingPathExtension
         let ext = (base as NSString).pathExtension
-        var candidate = base
-        var number = 2
-        while taken.contains(candidate.lowercased()) || FileManager.default.fileExists(atPath: folder.appendingPathComponent(candidate).path) {
-            candidate = ext.isEmpty ? "\(stem)-\(number)" : "\(stem)-\(number).\(ext)"
-            number += 1
+        let candidate = FileName.unique(stem, ext: ext, separator: "-") { [taken] name in
+            taken.contains(name.lowercased()) || FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path)
         }
         taken.insert(candidate.lowercased())
         return candidate

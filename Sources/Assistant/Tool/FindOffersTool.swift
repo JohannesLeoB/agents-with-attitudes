@@ -12,7 +12,9 @@ public struct FindOffersTool: ToolPort {
         self.root = root
     }
 
-    public var name: String { "find_offers" }
+    public static let toolName = "find_offers"
+
+    public var name: String { Self.toolName }
     public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .drive }
@@ -21,33 +23,26 @@ public struct FindOffersTool: ToolPort {
     public var parameters: [ToolParameter] { [ToolParameter("project")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        guard var folderID = DriveFolders.base(scope, root: root) else { return .failure("assistant.drive.noFolder") }
-        var label: String?
-        let query = input.text("project")
+        guard let base = DriveFolders.base(scope, root: root) else { return .failure("assistant.drive.noFolder") }
+        let query = input.optionalText("project") ?? scope.projectID ?? ""
+        guard query.isEmpty == false else { return .failure("assistant.offers.whichProject") }
         do {
-            if query.isEmpty == false {
-                guard let folder = try await DriveFolders.child(query, in: folderID, drive: drive) else {
-                    return .failure("assistant.offers.projectMissing", query)
-                }
-                folderID = folder.id
-                label = folder.name
-            } else if scope.driveFolderID == nil {
-                return .failure("assistant.offers.whichProject")
+            guard let folder = try await DriveFolders.child(query, in: base, drive: drive) else {
+                return .failure("assistant.offers.projectMissing", query)
             }
-            let listing = try await drive.offers(folderID: folderID)
-            return Self.result(listing, label: label)
+            return Self.result(try await drive.offers(folderID: folder.id), label: folder.name)
         } catch PortFailure.notConnected {
-            return .failure("assistant.drive.notConnected")
+            return .notConnected("google")
         } catch {
             return .failure("assistant.offers.failed", PortFailure.detail(of: error))
         }
     }
 
-    static func result(_ listing: OfferListing, label: String?) -> ToolResult {
+    static func result(_ listing: OfferListing, label: String) -> ToolResult {
         guard listing.incoming.isEmpty == false || listing.outgoing.isEmpty == false else {
-            return ToolResult(label.map { .make("assistant.offers.emptyNamed", $0) } ?? .make("assistant.offers.emptyCurrent"))
+            return ToolResult(.make("assistant.offers.emptyNamed", label))
         }
-        var lines: [Phrase] = [label.map { .make("assistant.offers.headerNamed", $0) } ?? .make("assistant.offers.headerCurrent")]
+        var lines: [Phrase] = [.make("assistant.offers.headerNamed", label)]
         if listing.outgoing.isEmpty == false {
             lines += [.raw(""), .make("assistant.offers.outgoingHeader", String(listing.outgoing.count))]
             lines += rows(listing.outgoing)

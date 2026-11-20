@@ -162,9 +162,7 @@ public struct TableClient: Sendable {
     }
 
     static func formula(since: Date) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return "IS_AFTER(LAST_MODIFIED_TIME(),'\(formatter.string(from: since))')"
+        "IS_AFTER(LAST_MODIFIED_TIME(),'\(Format.isoString(since, fractional: true))')"
     }
 
     private func send(_ url: URL?, base: String, meta: Bool, body: [String: Any]? = nil) async throws -> Data {
@@ -202,7 +200,7 @@ public struct TableClient: Sendable {
 
     static func translate(_ error: any Error) -> TableFailure {
         if error is CancellationError { return .offline }
-        guard let url = error as? URLError else { return .unreadable(String(describing: error)) }
+        guard let url = error as? URLError else { return .unreadable(error.localizedDescription) }
         switch url.code {
         case .notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
             return .offline

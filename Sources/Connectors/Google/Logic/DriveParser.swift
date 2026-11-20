@@ -35,11 +35,9 @@ enum DriveParser {
         guard let decoded = try? JSONDecoder().decode(FileList.self, from: data) else {
             throw GoogleFailure.decodingFailed
         }
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let files = decoded.files.map { entry in
             DriveFile(id: entry.id, name: entry.name, mimeType: entry.mimeType,
-                      modifiedAt: entry.modifiedTime.flatMap { formatter.date(from: $0) },
+                      modifiedAt: entry.modifiedTime.flatMap(Format.isoDate),
                       webViewLink: entry.webViewLink, size: entry.size.flatMap { Int($0) })
         }
         return (files, decoded.nextPageToken)

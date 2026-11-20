@@ -20,9 +20,15 @@ public struct ToolResult: Sendable, Equatable {
         ToolResult(.key(key, arguments), isError: true)
     }
 
+    static func notConnected(_ connector: String) -> ToolResult {
+        ToolResult(.nested(notConnectedKey, [.key("settings.service." + connector + ".name", [])]), isError: true)
+    }
+
+    public static let notConnectedKey = "assistant.notConnected"
+
     func render(_ text: any TextPort) -> String {
         let body = lines.map { $0.render(text) }.joined(separator: "\n")
-        guard let foreignSource, !isError else { return body }
+        guard let foreignSource else { return body }
         return ForeignText.wrap(body, source: foreignSource)
     }
 }

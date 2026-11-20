@@ -8,10 +8,18 @@ enum PlanExport {
     static let folder = "alfa_draws"
 
     static func file(_ draws: DrawsState) {
-        guard draws.canFile, let variant = draws.current else { return draws.failPlan(noProject) }
-        if let gap = draws.planGap { return draws.failPlan(gap.key) }
-        guard let url = render(draws) else { return draws.failPlan(unrendered) }
-        Task { await draws.file(url, of: variant) }
+        guard !draws.filing else { return }
+        if let failure = blocked(draws) { return draws.fail(failure) }
+        guard let variant = draws.current else { return draws.fail(.plan(PlanGap.noZone.key)) }
+        if let gap = draws.planGap { return draws.fail(.plan(gap.key)) }
+        guard let url = render(draws) else { return draws.fail(.plan(unrendered)) }
+        draws.startFiling(url, of: variant)
+    }
+
+    static func blocked(_ draws: DrawsState) -> DrawsFailure? {
+        if draws.project == nil { return .plan(noProject) }
+        if !draws.hasFolder { return .folder(.noRoot) }
+        return nil
     }
 
     static let unrendered = "draws.failure.unrendered"

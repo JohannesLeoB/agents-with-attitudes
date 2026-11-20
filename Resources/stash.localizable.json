@@ -841,10 +841,6 @@
    "de": "Ansicht als CSV …",
    "en": "View as CSV …"
   },
-  "stash.export.done": {
-   "de": "Export abgeschlossen",
-   "en": "Export finished"
-  },
   "stash.export.failed": {
    "de": "Export fehlgeschlagen",
    "en": "Export failed"
@@ -2728,8 +2724,8 @@
    "en": "{1}: {2} → {3}"
   },
   "stash.syncSheet.changed": {
-   "de": "Geändert",
-   "en": "Changed"
+   "de": "Der Stand hat sich geändert. Bitte noch einmal prüfen.",
+   "en": "The data has changed. Please check again."
   },
   "stash.syncSheet.columns": {
    "de": "Spalten",
@@ -2900,6 +2896,22 @@
   "stash.handout.copyValues": {
    "de": "Trage diese Werte unverändert in kassette.json ein.",
    "en": "Enter these values unchanged in kassette.json."
+  },
+  "stash.unit.Stk": {
+   "de": "Stk",
+   "en": "pcs"
+  },
+  "stash.unit.Satz": {
+   "de": "Satz",
+   "en": "set"
+  },
+  "stash.unit.Pack": {
+   "de": "Pack",
+   "en": "pack"
+  },
+  "stash.unit.m": {
+   "de": "m",
+   "en": "m"
   }
  }
 }

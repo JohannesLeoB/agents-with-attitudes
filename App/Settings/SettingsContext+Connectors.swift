@@ -12,7 +12,7 @@ extension SettingsContext {
             reason: Self.reason(reading.hint, appearance: appearance),
             body: reading.info.id == ClaudeCredential.provider ? appearance.text("settings.failed.body") : nil,
             fixKey: reading.state == .unreadable ? "settings.action.reenter" : "common.reconnect",
-            fix: { [flow] in flow.perform(step, for: reading.info.id) })
+            fix: { [self] in perform(step, for: reading.info.id) })
     }
 
     func face(mailAccount connector: Connector, appearance: Appearance) -> LinkFace {
@@ -23,7 +23,12 @@ extension SettingsContext {
             state: LinkState(connector.state), line: Self.note(checked, appearance: appearance),
             reason: Self.reason(hint, appearance: appearance),
             fixKey: LinkState(connector.state) == .unreadable ? "settings.action.reenter" : "common.reconnect",
-            fix: { [flow] in flow.perform(.renew(connector.id), for: id) })
+            fix: { [self] in perform(.renew(connector.id), for: id) })
+    }
+
+    func perform(_ step: ConnectorStep, for id: String) {
+        guard !flow.busy else { return state.notify("settings.flow.busy") }
+        flow.perform(step, for: id)
     }
 
     static func reason(_ hint: Hint?, appearance: Appearance) -> String {
@@ -35,7 +40,7 @@ extension SettingsContext {
 
     static func note(_ note: LinkNote?, appearance: Appearance) -> Text? {
         switch note {
-        case .checked(let date): Text(verbatim: appearance.format("settings.note.checked", SettingsDates.relative(date, appearance: appearance)))
+        case .checked(let date): Text(verbatim: appearance.format("settings.note.checked", RelativeDates.relative(date, appearance: appearance)))
         case .signingIn: appearance.text("settings.note.signingIn")
         case .working(let capability, let done, let total):
             Text(verbatim: appearance.format("settings.note.working", appearance.string(capability.key),
@@ -44,10 +49,10 @@ extension SettingsContext {
         case .failed(let at, let lastOK):
             switch (at, lastOK) {
             case (let at?, let ok?):
-                Text(verbatim: appearance.format("settings.note.failed", SettingsDates.relative(at, appearance: appearance),
-                                                 SettingsDates.day(ok, appearance: appearance)))
+                Text(verbatim: appearance.format("settings.note.failed", RelativeDates.relative(at, appearance: appearance),
+                                                 RelativeDates.day(ok, appearance: appearance)))
             case (let at?, nil):
-                Text(verbatim: appearance.format("settings.note.failedOnly", SettingsDates.relative(at, appearance: appearance)))
+                Text(verbatim: appearance.format("settings.note.failedOnly", RelativeDates.relative(at, appearance: appearance)))
             default: nil
             }
         case nil: nil
@@ -100,7 +105,7 @@ extension SettingsContext {
     private func syncLine(_ supply: SupplyReading, state: LinkState, hint: Hint?, appearance: Appearance) -> Text {
         if supply.running { return appearance.text("settings.link.working") }
         guard let last = supply.lastSync else { return appearance.text("settings.sync.never") }
-        let when = SettingsDates.relative(last, appearance: appearance)
+        let when = RelativeDates.relative(last, appearance: appearance)
         switch state {
         case .failed: return Text(verbatim: appearance.format("settings.sync.lastFailed", Self.reason(hint, appearance: appearance), when))
         case .connected: return Text(verbatim: appearance.format("settings.sync.lastOK", when))
@@ -110,7 +115,9 @@ extension SettingsContext {
 
     private func startSync(_ connector: Connector.ID, _ capability: Capability) {
         Task {
-            if case .failed = await syncNow(connector, capability) { state.notify("settings.toast.syncFailed") }
+            if case .failed = await syncNow(connector, capability) {
+                state.notify("settings.toast.syncFailed", failed: true, retry: { startSync(connector, capability) })
+            }
         }
     }
 
@@ -136,6 +143,7 @@ extension SettingsContext {
             guard let widened = SupplyEngine.widened(renewal, to: next, among: reading.sockets) else {
                 return state.failed()
             }
+            guard !flow.busy else { return state.notify("settings.flow.busy") }
             flow.claim(reading.info.id)
             Task { [flow] in await flow.choose(widened.socket, values: widened.values) }
             return

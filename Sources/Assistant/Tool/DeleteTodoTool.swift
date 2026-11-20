@@ -9,7 +9,9 @@ public struct DeleteTodoTool: ToolPort {
         self.alarm = alarm
     }
 
-    public var name: String { "delete_todo" }
+    public static let toolName = "delete_todo"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .todos }
     public var kit: ToolKit { .notes }

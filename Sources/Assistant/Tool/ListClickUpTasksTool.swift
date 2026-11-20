@@ -13,9 +13,12 @@ public struct ListClickUpTasksTool: ToolPort {
         self.lists = lists
     }
 
-    public var name: String { "list_clickup_tasks" }
+    public static let toolName = "list_clickup_tasks"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .clickUp }
+    public var readsForeignText: Bool { true }
     public var kit: ToolKit { .projects }
     public var manifestID: String { "CLICKUP_TASKS" }
     public var parameters: [ToolParameter] { [ToolParameter("project"), ToolParameter("all", kind: .boolean)] }
@@ -28,13 +31,15 @@ public struct ListClickUpTasksTool: ToolPort {
     }
 
     private func focused(_ scope: ToolScope) async -> ToolResult {
-        guard let listID = scope.taskListID else { return .failure("assistant.tasks.noList") }
+        guard let listID = lists.first(where: { $0.projectNumber == scope.projectID })?.listID else {
+            return .failure("assistant.tasks.noList")
+        }
         do {
             let tasks = try await board.openTasks(listID: listID)
             guard tasks.isEmpty == false else { return ToolResult(.make("assistant.tasks.noneInList")) }
             return ToolResult(lines: tasks.prefix(Self.focusedLimit).map { Self.row($0, indent: "", assignee: true) })
         } catch PortFailure.notConnected {
-            return .failure("assistant.tasks.notConnected")
+            return .notConnected("clickup")
         } catch {
             return .failure("assistant.tasks.failed", PortFailure.detail(of: error))
         }
@@ -60,7 +65,7 @@ public struct ListClickUpTasksTool: ToolPort {
                 blocks.append(.raw("\(ref.projectNumber) \(ref.title) (\(tasks.count)):"))
                 blocks += tasks.prefix(Self.overviewLimit).map { Self.row($0, indent: "  ", assignee: false) }
             } catch PortFailure.notConnected {
-                return .failure("assistant.tasks.notConnected")
+                return .notConnected("clickup")
             } catch {
                 failed += 1
             }

@@ -7,7 +7,9 @@ public struct GrepFilesTool: ToolPort {
         self.files = files
     }
 
-    public var name: String { "grep_files" }
+    public static let toolName = "grep_files"
+
+    public var name: String { Self.toolName }
     public var readsForeignText: Bool { true }
     public var sharesPrompt: Bool { true }
     public var access: ToolAccess { .read }

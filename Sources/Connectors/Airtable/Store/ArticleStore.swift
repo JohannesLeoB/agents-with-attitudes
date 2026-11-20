@@ -26,6 +26,12 @@ public actor ArticleStore: CatalogPort, ArticlePricePort {
         self.saleField = saleField
     }
 
+    public func reset() {
+        loading?.cancel()
+        loading = nil
+        entries = nil
+    }
+
     public func search(term: String, limit: Int) async -> CatalogResult {
         do {
             let loaded = try await load()

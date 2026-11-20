@@ -7,7 +7,9 @@ public struct ListFilesTool: ToolPort {
         self.files = files
     }
 
-    public var name: String { "list_files" }
+    public static let toolName = "list_files"
+
+    public var name: String { Self.toolName }
     public var sharesPrompt: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .earth }

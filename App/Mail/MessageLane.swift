@@ -14,12 +14,6 @@ struct MessageLane: View {
     @State private var filterAnchor = AnchorBox()
     @State private var window = Tokens.Count.listWindow
 
-    private static let relative: RelativeDateTimeFormatter = {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .full
-        return formatter
-    }()
-
     private var inbox: InboxState { session.inbox }
 
     private var desk: DeskState { session.desk }
@@ -258,7 +252,7 @@ struct MessageLane: View {
     private func failedText(_ last: Date?) -> Text {
         guard let last else { return appearance.text("mail.list.failed.text") }
         let now = inbox.now
-        let relative = Self.relative.localizedString(for: min(last, now.addingTimeInterval(-1)), relativeTo: now)
+        let relative = RelativeDates.relative(last, appearance: appearance, now: now)
         return Text(verbatim: appearance.string("mail.list.failed.text") + " " + appearance.format("mail.list.failed.last", relative))
     }
 }

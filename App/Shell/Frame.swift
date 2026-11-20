@@ -96,8 +96,6 @@ struct Frame: View {
             session.lock.touch()
             return false
         }
-        .onChange(of: session.settings.lockOn) { session.followLockSettings() }
-        .onChange(of: session.settings.lockDelay) { session.followLockSettings() }
         .onChange(of: shut) { _, now in
             if now {
                 desk.close()
@@ -121,11 +119,7 @@ struct Frame: View {
             session.areaShown()
         }
         .onChange(of: session.assistantGrowth) { grow(appearance) }
-        .onChange(of: desk.directory, initial: true) { nameAreas(appearance) }
-        .onChange(of: locale) {
-            measureLabel(appearance)
-            nameAreas(appearance)
-        }
+        .onChange(of: locale) { measureLabel(appearance) }
         .onChange(of: desk.current?.title) { measureLabel(appearance) }
         .onChange(of: desk.telling) { measureLabel(appearance) }
         .onChange(of: session.stackReport, initial: true) { _, report in desk.stack(empty: report, still: appearance.still) }
@@ -147,10 +141,6 @@ struct Frame: View {
     private func measureLabel(_ appearance: Appearance) {
         desk.labelWidth = Typeface.width(desk.telling ?? desk.current?.label(appearance.string) ?? "", size: Tokens.TextSize.body,
                                          weight: Tokens.Weight.medium)
-    }
-
-    private func nameAreas(_ appearance: Appearance) {
-        session.chat.areas = desk.directory.areas.map { $0.label(appearance.string) }
     }
 
     private func grow(_ appearance: Appearance) {

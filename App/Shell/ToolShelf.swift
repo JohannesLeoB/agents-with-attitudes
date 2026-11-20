@@ -48,11 +48,14 @@ struct ToolShelf {
     let steps: any StepPort
     let skills: SkillStore
     let memory: MemoryStore
-    let anchorsFailed: @MainActor () -> Void
+    let toolFailed: @MainActor () -> Void
 
-    func groups() -> [ToolGroup] {
+    func articles() -> ArticleStore? {
+        airtableClient(connector("airtable", .catalog)).map { ArticleStore(fetch: $0) }
+    }
+
+    func groups(articles: ArticleStore?) -> [ToolGroup] {
         let catalog = connector("airtable", .catalog)
-        let articles = airtableClient(catalog).map { ArticleStore(fetch: $0) }
         return [ToolGroup(user: .earth, tools: workbench()), ToolGroup(user: .projectFolder, tools: projectFolder()), ToolGroup(user: nil, tools: local()),
                 estimate(catalog, articles: articles)] + google() + clickUp() + clockodo() + sevdesk() + shipping() + airtable(articles: articles)
     }
@@ -62,16 +65,16 @@ struct ToolShelf {
     }
 
     static let waitingTools: [(provider: String, capability: Capability, tools: [String])] = [
-        ("google", .mail, ["read_mail", "search_mail"]),
-        ("google", .calendar, ["list_events", "propose_event", "suggest_event_link"]),
-        ("google", .contacts, ["search_contacts", "propose_contact"]),
-        ("google", .files, ["list_drive_folder", "read_drive_file", "find_offers"]),
-        ("clickup", .tasks, ["list_clickup_tasks", "propose_clickup_change"]),
-        ("clockodo", .time, ["list_time_entries", "propose_time_entry"]),
-        ("sevdesk", .documents, ["list_receipts", "propose_offer_draft"]),
-        ("dhl", .shipping, ["track_shipment"]),
-        ("airtable", .catalog, ["search_catalog"]),
-        ("airtable", .stock, ["list_warehouse"]),
+        ("google", .mail, [ReadMailTool.toolName, SearchMailTool.toolName]),
+        ("google", .calendar, [ListEventsTool.toolName, ProposeEventTool.toolName, SuggestEventLinkTool.toolName]),
+        ("google", .contacts, [SearchContactsTool.toolName, ProposeContactTool.toolName]),
+        ("google", .files, [ListDriveFolderTool.toolName, ReadDriveFileTool.toolName, FindOffersTool.toolName]),
+        ("clickup", .tasks, [ListClickUpTasksTool.toolName, ProposeClickUpChangeTool.toolName]),
+        ("clockodo", .time, [ListTimeEntriesTool.toolName, ProposeTimeEntryTool.toolName]),
+        ("sevdesk", .documents, [ListReceiptsTool.toolName, ProposeOfferDraftTool.toolName]),
+        ("dhl", .shipping, [TrackShipmentTool.toolName]),
+        ("airtable", .catalog, [SearchCatalogTool.toolName]),
+        ("airtable", .stock, [ListWarehouseTool.toolName]),
     ]
 
     private func waiting() -> [WaitingTools] {
@@ -133,23 +136,34 @@ struct ToolShelf {
 
     private func google() -> [ToolGroup] {
         var groups: [ToolGroup] = []
-        if let mail = connector("google", .mail), let port = try? access.port((any MailSearchPort).self, for: mail.id) {
+        if let port = googlePort((any MailSearchPort).self, .mail) {
             groups.append(ToolGroup(user: .connector("google", .mail), tools: [ReadMailTool(mail: port), SearchMailTool(mail: port)]))
         }
-        if let calendar = connector("google", .calendar), let port = try? access.port((any CalendarPort).self, for: calendar.id) {
+        if let port = googlePort((any CalendarPort).self, .calendar) {
             groups.append(ToolGroup(user: .connector("google", .calendar),
                                     tools: [ListEventsTool(calendar: port), ProposeEventTool(), SuggestEventLinkTool()]))
         }
-        if let contacts = connector("google", .contacts), let port = try? access.port((any GoogleContactsPort).self, for: contacts.id) {
+        if let port = googlePort((any GoogleContactsPort).self, .contacts) {
             groups.append(ToolGroup(user: .connector("google", .contacts),
                                     tools: [SearchContactsTool(contacts: port), ProposeContactTool()]))
         }
-        if let files = connector("google", .files), let port = try? access.port((any Assistant.DrivePort).self, for: files.id) {
+        if let port = googlePort((any Assistant.DrivePort).self, .files) {
             groups.append(ToolGroup(user: .connector("google", .files),
                                     tools: [ListDriveFolderTool(drive: port, root: driveRoot), ReadDriveFileTool(drive: port, root: driveRoot),
                                             FindOffersTool(drive: port, root: driveRoot)]))
         }
         return groups
+    }
+
+    private func googlePort<P>(_ type: P.Type, _ capability: Capability) -> P? {
+        guard let found = connector("google", capability) else { return nil }
+        do {
+            return try access.port(type, for: found.id)
+        } catch {
+            Log.failure("ToolPortUnbuilt", detail: "google." + capability.rawValue + ": " + String(describing: error))
+            toolFailed()
+            return nil
+        }
     }
 
     private func clickUp() -> [ToolGroup] {
@@ -212,7 +226,7 @@ struct ToolShelf {
         if let client {
             let anchors = AnchorStore(source: AnchorRowStore(fetch: client), fallback: SeedAnchors())
             Task {
-                do { _ = try await anchors.warmUp() } catch { anchorsFailed() }
+                do { _ = try await anchors.warmUp() } catch { toolFailed() }
             }
             primary = anchors
         }

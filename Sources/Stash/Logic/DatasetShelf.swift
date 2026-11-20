@@ -180,7 +180,7 @@ public final class DatasetShelf {
         media.removeValue(forKey: id)?.close()
         status[id] = nil
         prepared[id] = nil
-        hosts[id] = nil
+        if let host = hosts.removeValue(forKey: id) { DiagnosticsRelay.shared.unregister(host.context) }
         datasets.removeAll { $0.id == id }
         signals[id] = nil
         saveSignals()

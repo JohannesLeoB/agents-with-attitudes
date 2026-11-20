@@ -89,7 +89,7 @@ struct ConnectorCard: View {
                     }
             }
         }
-        .task(id: connector.id) { await choice.load() }
+        .task(id: reading.state.rawValue + reading.heldSlots.sorted().joined()) { await choice.load() }
     }
 
     private func value(of field: ConnectorField, _ reading: ConnectorReading) -> (text: Text, tone: KeyPath<Colors, ColorValue>) {
@@ -142,24 +142,6 @@ struct ConnectorProgress: View {
     }
 }
 
-enum SettingsDates {
-    static func relative(_ date: Date, appearance: Appearance, now: Date = Date()) -> String {
-        let span = DateInterval(start: min(date, now), end: max(date, now))
-        if Calendar.current.dateComponents([.minute], from: span.start, to: span.end).minute == 0 {
-            return appearance.string("settings.date.justNow")
-        }
-        if date > now { return day(date, appearance: appearance, now: now) }
-        let formatter = RelativeDateTimeFormatter()
-        formatter.locale = appearance.locale
-        formatter.unitsStyle = .full
-        return formatter.localizedString(for: date, relativeTo: now)
-    }
-
-    static func day(_ date: Date, appearance: Appearance, now: Date = Date()) -> String {
-        Format.day(date, locale: appearance.locale, now: now)
-    }
-}
-
 extension Hint {
     func line(_ appearance: Appearance) -> String {
         appearance.string(text)
@@ -206,7 +188,7 @@ struct UsageBlock: View {
     private var tokensLabel: Text {
         guard let since = usage.totals.since, let days = usage.days else { return appearance.text("settings.usage.tokens.none") }
         let span = appearance.count("settings.usage.day", days)
-        return Text(verbatim: appearance.format("settings.usage.tokens", SettingsDates.day(since, appearance: appearance), span))
+        return Text(verbatim: appearance.format("settings.usage.tokens", RelativeDates.day(since, appearance: appearance), span))
     }
 
     private func scaled(_ tokens: Int) -> String {

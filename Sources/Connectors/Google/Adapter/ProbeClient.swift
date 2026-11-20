@@ -60,7 +60,7 @@ struct ProbeClient: ProbePort {
         switch error {
         case GoogleFailure.api: classification.detail ?? "HTTP \(classification.original.status ?? 0)"
         case GoogleFailure.notConnected: unauthorizedDetail
-        default: String(describing: error)
+        default: error.localizedDescription
         }
     }
 }

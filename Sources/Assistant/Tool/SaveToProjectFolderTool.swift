@@ -11,7 +11,9 @@ public struct SaveToProjectFolderTool: ToolPort {
         self.files = files
     }
 
-    public var name: String { "save_to_project_folder" }
+    public static let toolName = "save_to_project_folder"
+
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .projects }
     public var kit: ToolKit { .projects }
