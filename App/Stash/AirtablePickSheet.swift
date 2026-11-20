@@ -95,7 +95,7 @@ struct AirtablePickSheet: View {
             .padding(.top, CGFloat(Tokens.Spacing.step12))
         }
         .padding(.vertical, CGFloat(Tokens.Spacing.step20))
-        .frame(minWidth: CGFloat(Tokens.Size.wideSheetMinWidth), alignment: .topLeading)
+        .frame(minWidth: CGFloat(Tokens.Size.dialogWidthMedium), alignment: .topLeading)
         .background(appearance.color(\.lane))
     }
 

@@ -17,7 +17,7 @@ struct AssistantMentions: View {
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
             if query != nil, !chat.suggestions.isEmpty {
                 VStack(spacing: 0) {
-                    ForEach(chat.suggestions.prefix(Tokens.Count.mentionSuggestions)) { mention in
+                    ForEach(chat.suggestions.prefix(Tokens.Count.suggestionsWhileTyping)) { mention in
                         MenuRow(row: row(mention), highlighted: mention.id == chat.suggestions.first?.id, inverted: surface == .panel)
                     }
                 }

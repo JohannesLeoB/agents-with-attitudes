@@ -48,7 +48,7 @@ enum SignInStyle {
             ("motion-duration-blobBlinkClose", seconds(Tokens.Duration.blobBlinkClose)),
             ("motion-duration-blobEyes", seconds(Tokens.Duration.blobEyes)),
             ("motion-duration-toggle", seconds(Tokens.Duration.toggle)),
-            ("motion-duration-chevron", seconds(Tokens.Duration.chevron)),
+            ("motion-duration-expand", seconds(Tokens.Duration.expand)),
             ("motion-duration-overviewEnter", seconds(Tokens.Duration.overviewEnter)),
         ]
         let plain = plainEntries.map { name, value in "--\(name):\(value);" }

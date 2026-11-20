@@ -45,7 +45,7 @@ public struct GlassSheet<Content: View>: View {
                 }
             }
             .padding(CGFloat(Tokens.Spacing.step24))
-            .frame(width: CGFloat(Tokens.Size.glassSheetWidth))
+            .frame(width: CGFloat(Tokens.Size.dialogWidthSmall))
             .frame(maxHeight: CGFloat(Tokens.Size.glassSheetMaxHeight))
             .glassEffect(.regular, in: shape)
             .shadowLayers(shape)

@@ -44,7 +44,7 @@ extension InboxState {
         let have = Set(card.people(field).map { $0.address.lowercased() })
         return Array(pool(own: accountAddress(card.connector))
             .filter { !have.contains($0.address.lowercased()) && ($0.name + " " + $0.address).lowercased().contains(needle) }
-            .prefix(Tokens.Count.contactSuggestions))
+            .prefix(Tokens.Count.suggestionsWhileTyping))
     }
 
     public func setFrom(_ id: UUID, connector: Connector.ID, sender: Participant? = nil) async {
@@ -117,7 +117,7 @@ extension InboxState {
 
     public var senderSuggestions: [Suggestion] {
         Array(pool(own: selectedAccount?.account.lowercased() ?? "").filter { $0.tag == .sender }
-            .prefix(Tokens.Count.senderSuggestions))
+            .prefix(Tokens.Count.suggestionsListed))
     }
 
     func pool(own: String) -> [Suggestion] {

@@ -27,6 +27,6 @@ public struct Disclosure<Content: View>: View {
         }
         .padding(.leading, -CGFloat(Tokens.Spacing.step8))
         .help(Text(verbatim: help))
-        .animation(appearance.ease(Tokens.Duration.chevron), value: open)
+        .animation(appearance.ease(Tokens.Duration.expand), value: open)
     }
 }

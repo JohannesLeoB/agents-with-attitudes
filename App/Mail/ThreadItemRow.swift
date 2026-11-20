@@ -116,7 +116,7 @@ struct ThreadItemRow: View {
                 recipientGroup("mail.read.cc", people.cc)
             }
         }
-        .animation(appearance.ease(Tokens.Duration.recipientList), value: recipientsOpen)
+        .animation(appearance.ease(Tokens.Duration.expand), value: recipientsOpen)
     }
 
     @ViewBuilder

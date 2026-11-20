@@ -73,7 +73,7 @@ public struct CitedSources: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(appearance.ease(Tokens.Duration.chevron), value: open)
+        .animation(appearance.ease(Tokens.Duration.expand), value: open)
         .animation(appearance.ease(Tokens.Duration.hover), value: lit)
     }
 
@@ -89,7 +89,7 @@ public struct CitedSources: View {
     private func chip(_ source: Source) -> some View {
         let shining = lit == source.number
         return Button { pick(source.number) } label: {
-            HStack(spacing: CGFloat(Tokens.Spacing.step6)) {
+            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
                 mark(source.number)
                 Text(verbatim: source.short)
                     .lineLimit(1)
@@ -98,7 +98,7 @@ public struct CitedSources: View {
             .typeStyle(Tokens.TextStyle.caption)
             .foregroundStyle(appearance.color(shining ? ink.primary : ink.secondary))
             .padding(.leading, CGFloat(Tokens.Spacing.step4))
-            .padding(.trailing, CGFloat(Tokens.Spacing.step10))
+            .padding(.trailing, CGFloat(Tokens.Spacing.step8))
             .frame(height: CGFloat(Tokens.Size.chipHeight))
             .background(Capsule().fill(shining ? appearance.color(hot) : Color.clear))
             .ring(Capsule(), appearance.color(ink.line))

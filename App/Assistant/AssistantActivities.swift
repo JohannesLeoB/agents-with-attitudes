@@ -18,8 +18,8 @@ struct AssistantActivities: View {
         if failed > 0 { parts.append(appearance.count("shell.assistantActivities.failed", failed)) }
         let topics = ActivityEngine.topics(activities)
         if !topics.isEmpty {
-            let shown = topics.prefix(Tokens.Count.activityTopics).joined(separator: ", ")
-            parts.append(topics.count > Tokens.Count.activityTopics ? appearance.format("shell.join.more", shown) : shown)
+            let shown = topics.prefix(Tokens.Count.namedInline).joined(separator: ", ")
+            parts.append(topics.count > Tokens.Count.namedInline ? appearance.format("shell.join.more", shown) : shown)
         }
         return parts.dropFirst().reduce(parts[0]) { appearance.format("shell.join.pair", $0, $1) }
     }

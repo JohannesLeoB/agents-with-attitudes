@@ -187,10 +187,10 @@ public struct OverviewTile: View {
         .contentShape(shape)
         .shadowLayers(shape, \.overviewHover, shown: hot && pops)
         .opacity(shown ? (dimmed && pops ? Tokens.Opacity.overviewOther : 1) : 0)
-        .animation(appearance.ease(Tokens.Duration.tileHover, Tokens.Easing.ease, delay: enterDelay), value: entered)
+        .animation(appearance.ease(Tokens.Duration.overviewEnterFade, Tokens.Easing.ease, delay: enterDelay), value: entered)
         .scaleEffect(shown && pops ? (hot ? Tokens.Scale.overviewHot : dimmed ? Tokens.Scale.overviewOther : 1) : 1)
         .offset(y: shown ? (hot ? -lift : 0) : Tokens.Size.overviewTileEnter)
-        .animation(appearance.ease(Tokens.Duration.rowSequence, delay: enterDelay), value: entered)
+        .animation(appearance.ease(Tokens.Duration.overviewEnterSlide, delay: enterDelay), value: entered)
         .onAppear { if entrance { entered = true } }
         .onHover { inside in
             if inside { aim(entry.id) } else if hot { aim(nil) }
@@ -271,7 +271,7 @@ public struct OverviewTile: View {
             }
             .padding(CGFloat(Tokens.Spacing.step8))
             .opacity(hot ? 1 : 0)
-            .animation(appearance.ease(Tokens.Duration.chevron, Tokens.Easing.ease), value: hot)
+            .animation(appearance.ease(Tokens.Duration.expand, Tokens.Easing.ease), value: hot)
             .offset(y: hot ? 0 : Tokens.Size.overviewActionsOffset)
             .animation(appearance.ease(Tokens.Duration.tileHover), value: hot)
             .allowsHitTesting(hot)

@@ -119,7 +119,7 @@ public struct SourceSetupView: View {
             }
         }
         .padding(CGFloat(Tokens.Spacing.step20))
-        .frame(minWidth: CGFloat(Tokens.Size.sheetSetupWidth), minHeight: CGFloat(Tokens.Size.sheetSetupHeight))
+        .frame(minWidth: CGFloat(Tokens.Size.dialogWidthLarge), minHeight: CGFloat(Tokens.Size.dialogHeightLarge))
         .background(appearance.color(\.lane))
         .task(id: attempt) { await load() }
     }

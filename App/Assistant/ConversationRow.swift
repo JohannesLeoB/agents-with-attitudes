@@ -45,11 +45,11 @@ struct ConversationRow: View {
                 .frame(height: Raster.line, alignment: .leading)
             if !conversation.mentions.isEmpty {
                 HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-                    ForEach(conversation.mentions.prefix(Tokens.Count.mentionChipsInRow)) { mention in
+                    ForEach(conversation.mentions.prefix(Tokens.Count.namedInline)) { mention in
                         MentionChip(glyph: MentionGlyph.of(mention.kind), name: mention.name, detail: mention.detail, inverted: selected)
                     }
-                    if conversation.mentions.count > Tokens.Count.mentionChipsInRow {
-                        Text(verbatim: "+" + Format.number(conversation.mentions.count - Tokens.Count.mentionChipsInRow))
+                    if conversation.mentions.count > Tokens.Count.namedInline {
+                        Text(verbatim: "+" + Format.number(conversation.mentions.count - Tokens.Count.namedInline))
                             .designText(tone.tertiary, Tokens.TextStyle.caption)
                             .fixedSize()
                     }

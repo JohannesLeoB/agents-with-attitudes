@@ -141,6 +141,7 @@ struct PartsSample: Decodable {
     let heroMark: String
     let segments: [String]
     let segmentWidth: Double
+    let segmentHeight: Double
     let drawers: Int
     let plan: Plan
     let iso: Iso

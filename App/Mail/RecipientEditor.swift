@@ -17,7 +17,7 @@ struct RecipientEditor: View {
     @FocusState private var focused: Bool
 
     private var people: [Participant] { card.people(field) }
-    private var inline: Bool { people.count <= NameLimit.recipientsInline }
+    private var inline: Bool { people.count <= Tokens.Count.namedInline }
     private var label: Text { appearance.text("mail.compose." + field.rawValue) }
 
     private var placeholder: Text {
@@ -33,7 +33,7 @@ struct RecipientEditor: View {
         VStack(spacing: 0) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 label.designText(\.inkTertiary, Tokens.TextStyle.caption)
-                    .frame(width: CGFloat(Tokens.Size.recipientLabelColumn), alignment: .leading)
+                    .frame(width: CGFloat(Tokens.Size.shortLabelWidth), alignment: .leading)
                 if inline || !expanded {
                     summaryOrChips
                 } else {
@@ -51,12 +51,12 @@ struct RecipientEditor: View {
             .padding(.vertical, inline && !people.isEmpty ? CGFloat(Tokens.Spacing.step8) : 0)
             .padding(.leading, CGFloat(Tokens.Size.edge))
             .padding(.trailing, CGFloat(Tokens.Spacing.step8))
-            .frame(minHeight: CGFloat(Tokens.Size.composeFieldHeight))
+            .frame(minHeight: CGFloat(Tokens.Size.formRowHeight))
             if !found.isEmpty { suggestions(found) }
             if !inline && expanded { list }
         }
         .overlay(alignment: .bottom) { Hairline().padding(.horizontal, CGFloat(Tokens.Size.edge)) }
-        .animation(appearance.ease(Tokens.Duration.recipientList), value: expanded)
+        .animation(appearance.ease(Tokens.Duration.expand), value: expanded)
     }
 
     @ViewBuilder
@@ -158,7 +158,7 @@ struct RecipientEditor: View {
                     }
                 }
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    Color.clear.frame(width: CGFloat(Tokens.Size.recipientLabelColumn))
+                    Color.clear.frame(width: CGFloat(Tokens.Size.shortLabelWidth))
                     Glyph.tiny(.plus)
                         .foregroundStyle(appearance.color(\.inkTertiary))
                         .frame(width: CGFloat(Tokens.Size.recipientMarkColumn), height: CGFloat(Tokens.Size.recipientMarkColumn))
@@ -197,7 +197,7 @@ struct RecipientRow<Trailing: View>: View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             label
                 .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                .frame(width: CGFloat(Tokens.Size.recipientLabelColumn), alignment: .leading)
+                .frame(width: CGFloat(Tokens.Size.shortLabelWidth), alignment: .leading)
             Mark(size: .small) {
                 if initials.isEmpty { Glyph.small(.person) } else { Text(verbatim: initials) }
             }
@@ -246,7 +246,7 @@ struct RecipientDetail: View {
                         appearance.text("mail.read.to").designText(\.inkTertiary, Tokens.TextStyle.caption)
                     }
                 }
-                .frame(width: CGFloat(Tokens.Size.recipientLabelColumn), alignment: .leading)
+                .frame(width: CGFloat(Tokens.Size.shortLabelWidth), alignment: .leading)
                 Disclosure(open: open, help: appearance.string(open ? "mail.read.less" : "mail.read.all")) {
                     if open {
                         Text(verbatim: appearance.count("mail.read.count", people.all.count)).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
@@ -283,7 +283,7 @@ struct RecipientDetail: View {
             }
         }
         .padding(.vertical, CGFloat(Tokens.Spacing.step4))
-        .animation(appearance.ease(Tokens.Duration.recipientList), value: open)
+        .animation(appearance.ease(Tokens.Duration.expand), value: open)
         .accessibilityElement(children: .contain)
     }
 }

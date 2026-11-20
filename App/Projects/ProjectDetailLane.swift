@@ -126,7 +126,7 @@ struct ProjectStackCard: View {
                         ProjectFactsCard(projects: projects, form: form, project: project, cartLine: cartLine)
                         contributions
                     }
-                    .padding(.bottom, CGFloat(Tokens.Spacing.step16))
+                    .padding(.bottom, Raster.listInset)
                 }
                 .scrollIndicators(.never)
                 .id(project.id)

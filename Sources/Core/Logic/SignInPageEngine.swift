@@ -88,7 +88,7 @@ public enum SignInPageEngine {
       font-weight:var(--typography-weight-regular)}
     body[data-state="accepted"] .mark{animation:enter var(--motion-duration-blobFlight) var(--motion-easing-blobFlight) 200ms both,
       wake var(--motion-duration-blobWidth) var(--motion-easing-standard) 900ms forwards}
-    body[data-state="accepted"] .label{animation:label var(--motion-duration-chevron) var(--motion-easing-standard) 980ms forwards,
+    body[data-state="accepted"] .label{animation:label var(--motion-duration-expand) var(--motion-easing-standard) 980ms forwards,
       labelFade var(--motion-duration-toggle) var(--motion-easing-standard) 1060ms forwards}
     body[data-state="accepted"] .lids{animation:open var(--motion-duration-blobEyes) var(--motion-easing-standard) 900ms forwards,
       blink var(--motion-duration-blobBlinkClose) var(--motion-easing-standard) 1700ms 1}

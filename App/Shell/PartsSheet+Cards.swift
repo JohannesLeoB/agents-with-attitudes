@@ -252,7 +252,7 @@ extension PartsSheet {
 
     private var glassSheet: Part {
         Part(name: "GlassSheet", group: "cards", variants: [
-            variant("rest", ["mark": sample.glassMark, "action": sample.button], width: Tokens.Size.glassSheetWidth + Tokens.Spacing.step24 * 2,
+            variant("rest", ["mark": sample.glassMark, "action": sample.button], width: Tokens.Size.dialogWidthSmall + Tokens.Spacing.step24 * 2,
                     ground: \.ground) {
                 GlassSheet(mark: text(sample.glassMark), title: text(sample.glassTitle), action: text(sample.button), onAction: {}) {
                     text(sample.glassText).designText(\.ink).fixedSize(horizontal: false, vertical: true)
@@ -262,7 +262,7 @@ extension PartsSheet {
     }
 
     private var glassSearch: Part {
-        let width = Tokens.Size.glassSearchWidth + Tokens.Spacing.step24 * 2
+        let width = Tokens.Size.dialogWidthMedium + Tokens.Spacing.step24 * 2
         let hits = sample.projects.prefix(2).map { title in
             FindHit(id: title, kind: .project, face: .letters(Initials.from(title)), title: title, meta: sample.time,
                     line: sample.person) {}
