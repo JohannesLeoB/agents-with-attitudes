@@ -6,6 +6,7 @@ Wie hier gebaut wird. Wörter: [GLOSSARY.md](GLOSSARY.md). Prüfregeln für Code
 
 - Eine App für viele Firmen. Das Studio ist der erste Anwender, nicht der einzige.
 - Drei Schichten: Maschine (Code, für alle gleich) · Einstellungen (je Firma) · Pack (Branchenwissen, austauschbar).
+- Der Code beschreibt Mechanik, nicht Haltung. Er lebt keine Nutzerwelt vor: Ton, Sprache, Vorlieben und Geschäftsregeln des Assistenten kommen aus den Einstellungen des Nutzers, der Firma, einem Pack, dem Gedächtnis oder vom Modell selbst. Im Code steht nur, was ein Werkzeug technisch tut und welche Bestätigung die App erzwingt.
 - Tabellen rein, Tabellenarbeiten, Tabellen raus: Die App arbeitet an angeschlossenen Tabellen, den Datensätzen.
 - Daten gehören ihren Quellen. Die App hält einen kleinen eigenen Speicher: Cache je Quelle (wegwerfbar, neu aufbaubar, Änderungen gehen an die Quelle zurück), Sachen des Assistenten, Einstellungen, das Lernbuch des Schätzers.
 - Eine Bedeutung braucht nur der Bereich, der mit einer Spalte rechnet oder handelt.
