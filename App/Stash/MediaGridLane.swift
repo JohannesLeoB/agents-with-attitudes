@@ -14,7 +14,7 @@ struct MediaGridLane: View {
     @Environment(\.desk) private var desk
     @State private var scrolled = false
     @State private var arrange = AnchorBox()
-    @State private var window = SheetValues.listWindow
+    @State private var window = Tokens.Count.listWindow
     @State private var preview: URL?
 
     private var title: String {
@@ -33,7 +33,7 @@ struct MediaGridLane: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .quickLookPreview($preview, in: previewed)
         .onChange(of: preview) { _, url in follow(url) }
-        .onChange(of: media.query) { window = SheetValues.listWindow }
+        .onChange(of: media.query) { window = Tokens.Count.listWindow }
         .onChange(of: media.selected?.id) { _, _ in keepSelectionInWindow() }
         .eventMonitor(.keyDown) { sample in key(sample) }
     }
@@ -136,7 +136,7 @@ struct MediaGridLane: View {
         let grouped = media.query.folder.map { folder in shown.contains { $0.folder != folder } } ?? true
         return RowsOrTiles(items: shown, layout: media.tiles ? .tiles : .rows,
                            window: RowsWindow(shown: window, rowEstimate: Tokens.Size.mediaRowEstimate, tileEstimate: Tokens.Size.mediaTileEstimate) {
-                               window += SheetValues.listWindowStep
+                               window += Tokens.Count.listWindowStep
                            }) { file in
             MediaRow(media: media, file: file, showsFolder: grouped, choose: { choose(file) }, open: { open(file) })
         } tile: { file in
@@ -166,7 +166,7 @@ struct MediaGridLane: View {
 
     private func keepSelectionInWindow() {
         guard let id = media.selected?.id, let at = media.listing.shown.firstIndex(where: { $0.id == id }), at >= window else { return }
-        window = at + SheetValues.listWindowStep
+        window = at + Tokens.Count.listWindowStep
     }
 
     private func key(_ sample: EventSample) -> Bool {

@@ -151,7 +151,7 @@ struct PartsTab: View {
             }
             ForEach(entries) { entry in
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    Glyph(entry.icon, size: SheetValues.smallIcon, stroke: SheetValues.smallIconStroke)
+                    Glyph(entry.icon, size: Tokens.Size.iconSmall, stroke: Tokens.Size.iconSmallStroke)
                         .foregroundStyle(appearance.color(\.inkTertiary))
                     Text(verbatim: entry.label)
                         .designText(\.inkTertiary, size: Tokens.TextSize.small)

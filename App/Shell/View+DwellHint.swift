@@ -69,7 +69,7 @@ private struct DwellHint: ViewModifier {
 
     private func move(_ point: CGPoint) {
         pointer = point
-        guard let anchor, hypot(point.x - anchor.x, point.y - anchor.y) <= CGFloat(Tokens.Size.hintRadius) else {
+        guard let anchor, hypot(point.x - anchor.x, point.y - anchor.y) <= CGFloat(Tokens.Size.hintReach) else {
             anchor = point
             dwelling += 1
             return

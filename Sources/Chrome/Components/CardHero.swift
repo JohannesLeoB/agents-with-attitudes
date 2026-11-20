@@ -31,7 +31,7 @@ public struct CardHero: View {
     public var body: some View {
         HStack(spacing: Raster.markEdge) {
             if let logo {
-                let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.contextMenu))
+                let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.mark))
                 Image(nsImage: logo.image)
                     .resizable()
                     .scaledToFit()

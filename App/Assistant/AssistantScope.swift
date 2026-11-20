@@ -14,7 +14,7 @@ struct AssistantScope: View {
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             TextButton(label: appearance.text("shell.assistantScope.open"), kind: .inverse, size: .compact, action: open) {
-                Glyph(.expand, size: SheetValues.smallIcon)
+                Glyph(.expand, size: Tokens.Size.iconSmall)
             }
             Spacer(minLength: 0)
             SymbolButton(help: appearance.string("shell.symbolButton.assistantNew.tooltip"), glyph: .compose, tone: nil, hoverTone: nil, ringed: false,

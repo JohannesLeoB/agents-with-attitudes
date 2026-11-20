@@ -5,7 +5,7 @@ Wo was liegt. Zeiger, kein Stand.
 ## Im Repo
 
 - `Resources/tokens.json`: alle Werte. `Resources/tokens.css` und der Swift-Zugriff in `Sources/Design/Model` werden daraus erzeugt (`utils/generate_tokens.py`).
-- `Sources/Chrome`: gemeinsame Bauteile. `Sources/Chrome/Design/Raster.swift`: das Raster. `Sources/Chrome/Design/SheetValues.swift`: Werte im Code ohne Token.
+- `Sources/Chrome`: gemeinsame Bauteile. `Sources/Chrome/Design/Raster.swift`: das Raster. Werte ohne Token gibt es nicht mehr; nur Glyphen-Geometrie steht als `private static let` neben der Glyphe.
 - `App/Settings`, `App/Mail`, `App/Shell`: die Referenzbereiche und die Hülle. `App/Shell/Frame.swift`: Fenster, Spalten, Griffe. `App/Shell/Blob.swift`: Blob.
 - `Sources/Stash`: Stash.
 - `Sources/Shell/Model/AreaDirectory.swift`: die Symbole (`Icon`) als Pfade.

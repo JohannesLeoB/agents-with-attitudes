@@ -6,7 +6,7 @@ public enum Deck {
 
     public static var inset: CGFloat { Raster.markEdge }
 
-    public static var toggleRoom: CGFloat { CGFloat(Tokens.Spacing.step28 + Tokens.Spacing.step20) }
+    public static var toggleRoom: CGFloat { CGFloat(Tokens.Size.controlHeight + Tokens.Spacing.step20) }
 
     public static func height(_ rows: Int) -> CGFloat { row + row * CGFloat(rows) }
 

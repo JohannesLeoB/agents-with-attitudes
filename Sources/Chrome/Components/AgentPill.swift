@@ -27,7 +27,7 @@ public struct AgentPill: View {
 
     private func pill(elapsed: Double) -> some View {
         let dot = CGFloat(Tokens.Size.agentPillDot)
-        let count = SheetValues.orbCount
+        let count = Tokens.Count.agentPillDots
         let width = CGFloat(Tokens.Size.agentPillWidth)
         let step = (width - dot * 2) / CGFloat(count - 1)
         let colors = [appearance.mood(\.coral), appearance.mood(\.apricot), appearance.mood(\.rose)]

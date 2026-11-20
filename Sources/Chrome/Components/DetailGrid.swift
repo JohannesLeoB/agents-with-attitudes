@@ -1,7 +1,7 @@
 import Design
 import SwiftUI
 
-public struct FactGridItem: Identifiable {
+public struct DetailGridItem: Identifiable {
     public let id: String
     let label: Text
     let value: Text
@@ -13,11 +13,11 @@ public struct FactGridItem: Identifiable {
     }
 }
 
-public struct FactGrid: View {
+public struct DetailGrid: View {
     @Environment(\.appearance) private var appearance
-    let items: [FactGridItem]
+    let items: [DetailGridItem]
 
-    public init(items: [FactGridItem]) {
+    public init(items: [DetailGridItem]) {
         self.items = items
     }
 

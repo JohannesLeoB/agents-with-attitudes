@@ -6,6 +6,8 @@ import SwiftUI
 public enum Typeface {
     private final class Anchor {}
 
+    private static let weightAxis = 0x7767_6874
+
     private static let ready: Bool = {
         guard let url = Bundle(for: Anchor.self).url(forResource: "Geist-VariableFont_wght", withExtension: "ttf") else { return false }
         return CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
@@ -16,7 +18,7 @@ public enum Typeface {
         let size = CGFloat(size)
         if let family = Tokens.Family.text.first {
             let variation = NSFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String)
-            let descriptor = NSFontDescriptor(fontAttributes: [.family: family, variation: [SheetValues.weightAxis: weight]])
+            let descriptor = NSFontDescriptor(fontAttributes: [.family: family, variation: [Self.weightAxis: weight]])
             if let font = NSFont(descriptor: descriptor, size: size), font.familyName == family { return font }
         }
         return NSFont.systemFont(ofSize: size, weight: systemWeight(weight))

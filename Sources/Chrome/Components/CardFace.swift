@@ -167,7 +167,7 @@ public struct CardHeadButton: View {
             Glyph(glyph)
                 .frame(width: side, height: side)
                 .foregroundStyle(ink)
-                .opacity(disabled ? Tokens.Opacity.disabled : hovering || !dim ? 1 : SheetValues.closeOpacity)
+                .opacity(disabled ? Tokens.Opacity.disabled : hovering || !dim ? 1 : Tokens.Opacity.closeRest)
                 .background(Circle().fill(hovering && fills ? appearance.color(\.hover) : Color.clear))
                 .contentShape(Circle())
         }
@@ -213,9 +213,7 @@ public struct CardStack<Item: Hashable, Card: View, Over: View>: View {
                             .offset(y: CGFloat(tops[index]))
                             .zIndex(Double(index))
                             .opacity(overviewOpen ? 0 : 1)
-                            .animation(overviewOpen ? appearance.ease(Tokens.Duration.toggle, SheetValues.cssEase)
-                                       : appearance.ease(Tokens.Duration.overviewDelay, SheetValues.cssEase, delay: Tokens.Duration.reelStagger),
-                                       value: overviewOpen)
+                            .animation(appearance.ease(overviewOpen ? Tokens.Transition.stackHide : Tokens.Transition.stackShow), value: overviewOpen)
                             .offset(y: overviewOpen ? CGFloat(Tokens.Spacing.step8) : 0)
                             .animation(appearance.ease(Tokens.Duration.stackLift), value: overviewOpen)
                             .allowsHitTesting(!overviewOpen)

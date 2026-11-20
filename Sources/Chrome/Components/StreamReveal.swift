@@ -45,7 +45,7 @@ public struct StreamReveal: TextRenderer {
             }
         }
         guard let caret, let end else { return }
-        let width = CGFloat(Tokens.Size.handleThicknessActive)
+        let width = CGFloat(Tokens.Size.caret)
         let bar = CGRect(x: end.maxX + width, y: end.minY, width: width, height: end.height)
         context.fill(Path(roundedRect: bar, cornerRadius: CGFloat(Tokens.Radius.stroke)), with: .color(caret))
     }

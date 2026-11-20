@@ -211,10 +211,10 @@ public struct Disclosure<Content: View>: View {
                 content
                 Glyph.small(.chevron)
                     .foregroundStyle(appearance.color(\.inkTertiary))
-                    .rotationEffect(.degrees(open ? SheetValues.halfTurn : 0))
+                    .rotationEffect(.radians(open ? .pi : 0))
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .frame(height: CGFloat(Tokens.Spacing.step28))
+            .frame(height: CGFloat(Tokens.Size.controlHeight))
             .background(Capsule().fill(hovering ? appearance.color(\.hover) : Color.clear))
             .contentShape(Capsule())
         }

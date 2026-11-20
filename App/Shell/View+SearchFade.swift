@@ -11,7 +11,7 @@ private struct SearchFade: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
-        let start = SheetValues.tapeFadeAt
+        let start = Tokens.Ratio.tapeFade
         content.opacity(progress < start ? 0 : (progress - start) / (1 - start))
     }
 }

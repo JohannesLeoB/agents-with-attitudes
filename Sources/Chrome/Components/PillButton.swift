@@ -16,7 +16,7 @@ public struct PillButton<Label: View>: View {
         Button(action: action) {
             label
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                .frame(height: CGFloat(Tokens.Spacing.step28))
+                .frame(height: CGFloat(Tokens.Size.controlHeight))
                 .background(Capsule().fill(hovering ? appearance.color(\.hover) : Color.clear))
                 .contentShape(Capsule())
         }

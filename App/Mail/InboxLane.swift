@@ -52,7 +52,7 @@ extension View {
 extension InboxState {
     func extend(_ window: inout Int, total: Int) {
         if window < total {
-            window += SheetValues.listWindowStep
+            window += Tokens.Count.listWindowStep
         } else if listTail != nil {
             Task { await loadTail() }
         }

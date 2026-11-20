@@ -72,7 +72,7 @@ public struct AddTile: View {
             if size.fitsContent {
                 Text(verbatim: "")
                     .designText(size: Tokens.TextSize.body)
-                    .lineLimit(SheetValues.overviewTitleLines, reservesSpace: true)
+                    .lineLimit(Tokens.Count.overviewTitleLines, reservesSpace: true)
                     .padding(.top, CGFloat(Tokens.Spacing.step4))
                     .padding(.bottom, CGFloat(Tokens.Size.edge))
                     .accessibilityHidden(true)

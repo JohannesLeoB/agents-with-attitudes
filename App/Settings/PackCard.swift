@@ -13,13 +13,13 @@ struct PackCard: View {
     var body: some View {
         VStack(spacing: 0) {
             if let pack = context.packs.first(where: { $0.id == id }) {
-                FactGrid(items: items(pack))
+                DetailGrid(items: items(pack))
             }
         }
         .onAppear { context.areas.refreshPacks() }
     }
 
-    private func items(_ pack: PackInfo) -> [FactGridItem] {
+    private func items(_ pack: PackInfo) -> [DetailGridItem] {
         var items = [fact("version", Text(verbatim: pack.version)),
                      fact("fields", Text(verbatim: Format.number(pack.fields))),
                      fact("rules", Text(verbatim: Format.number(pack.rules)))]
@@ -29,8 +29,8 @@ struct PackCard: View {
         return items
     }
 
-    private func fact(_ name: String, _ value: Text) -> FactGridItem {
-        FactGridItem(id: name, label: appearance.text("settings.pack." + name), value: value)
+    private func fact(_ name: String, _ value: Text) -> DetailGridItem {
+        DetailGridItem(id: name, label: appearance.text("settings.pack." + name), value: value)
     }
 
     static func reveal(_ pack: PackInfo) {

@@ -12,7 +12,7 @@ private struct BlobPress {
 
     var velocity: PlanePoint {
         guard let first = history.first, let last = history.last else { return PlanePoint(x: 0, y: 0) }
-        let span = max(SheetValues.releaseSpan, last.time - first.time)
+        let span = max(Tokens.Duration.blobReleaseSpan, last.time - first.time)
         return PlanePoint(x: (last.point.x - first.point.x) / span, y: (last.point.y - first.point.y) / span)
     }
 }
@@ -58,7 +58,7 @@ private struct BlobPressing: ViewModifier {
                     current.moved = true
                     desk.beginBlobDrag()
                 }
-                current.history = Array((current.history + [sample(value, now)]).suffix(SheetValues.releaseSamples))
+                current.history = Array((current.history + [sample(value, now)]).suffix(Tokens.Count.blobReleaseSamples))
                 press = current
                 held = CGPoint(x: current.origin.x + dx, y: current.origin.y + dy)
                 squeezed = false

@@ -90,11 +90,11 @@ public struct CardDeck<Head: View, Glyph: View>: View {
         arrived = false
         flying = (entry, level)
         flight = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(SheetValues.flightStart))
+            try? await Task.sleep(for: .seconds(Tokens.Duration.flightStart))
             guard !Task.isCancelled else { return }
             lifted = true
             withAnimation(appearance.ease(Tokens.Duration.switchContentFade, Tokens.Easing.glassOut, delay: Tokens.Duration.switchFade)) { arrived = true }
-            try? await Task.sleep(for: .seconds(SheetValues.flightLife))
+            try? await Task.sleep(for: .seconds(Tokens.Duration.flightLife))
             guard !Task.isCancelled else { return }
             flying = nil
             lifted = false

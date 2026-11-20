@@ -12,7 +12,7 @@ public struct AlertDot: View {
     }
 
     public var body: some View {
-        let side = CGFloat(Tokens.Spacing.statusDot)
+        let side = CGFloat(Tokens.Size.statusDot)
         let line = CGFloat(Tokens.Size.hairline)
         Circle()
             .fill(appearance.color(tone))

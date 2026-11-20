@@ -12,7 +12,7 @@ struct MessageLane: View {
     @State private var scrolled = false
     @State private var text = ""
     @State private var filterAnchor = AnchorBox()
-    @State private var window = SheetValues.listWindow
+    @State private var window = Tokens.Count.listWindow
 
     private static let relative: RelativeDateTimeFormatter = {
         let formatter = RelativeDateTimeFormatter()
@@ -45,20 +45,20 @@ struct MessageLane: View {
         }
         .onChange(of: inbox.selectedFolder) {
             text = ""
-            window = SheetValues.listWindow
+            window = Tokens.Count.listWindow
         }
-        .onChange(of: inbox.selectedConnector) { window = SheetValues.listWindow }
+        .onChange(of: inbox.selectedConnector) { window = Tokens.Count.listWindow }
         .onChange(of: inbox.searching) { _, on in if !on { text = "" } }
         .onChange(of: text) { Task { await inbox.type(text) } }
     }
 
     private func header(width: Double) -> some View {
         let maxed = desk.laneMode(desk.currentID).maximized == .center
-        let tilesShown = inbox.offersTiles && (width >= SheetValues.tilesBreakpoint || inbox.tiles)
+        let tilesShown = inbox.offersTiles && (width >= Tokens.Size.tilesBreakpoint || inbox.tiles)
         let picking = inbox.picking
         return LaneHead(scrolled: scrolled, search: picking ? nil : search, filter: picking ? nil : filter(width: width),
                         view: tilesShown ? tilesTool : nil,
-                        fold: LaneFold(desk: desk, lane: .center, name: title, grows: !(width < SheetValues.tilesBreakpoint && inbox.tiles && !maxed))) {
+                        fold: LaneFold(desk: desk, lane: .center, name: title, grows: !(width < Tokens.Size.tilesBreakpoint && inbox.tiles && !maxed))) {
             HeaderTitle(text: Text(verbatim: title), count: folderCount)
         } actions: {
             if picking { pickTools }

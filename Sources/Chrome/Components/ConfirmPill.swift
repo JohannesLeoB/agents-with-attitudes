@@ -58,7 +58,7 @@ public struct ConfirmPill<Glyph: View>: View {
         } else {
             restContent
                 .padding(CGFloat(Tokens.Spacing.step4))
-                .frame(height: CGFloat(Tokens.Spacing.step28))
+                .frame(height: CGFloat(Tokens.Size.controlHeight))
                 .hidden()
                 .overlay(alignment: .trailing) { bounded }
         }
@@ -88,7 +88,7 @@ public struct ConfirmPill<Glyph: View>: View {
         .lineHeight(Tokens.LineHeight.control, size: Tokens.TextSize.body)
         .foregroundStyle(appearance.color(\.ink))
         .padding(CGFloat(Tokens.Spacing.step4))
-        .frame(height: CGFloat(Tokens.Spacing.step28))
+        .frame(height: CGFloat(Tokens.Size.controlHeight))
         .background(Capsule().fill(asking ? appearance.color(\.well) : Color.clear))
         .ring(Capsule(), asking ? appearance.color(\.line) : nil)
         .onDisappear { job?.cancel() }
@@ -123,7 +123,7 @@ public struct ConfirmPill<Glyph: View>: View {
                 .typeStyle(Tokens.TextStyle.captionEmphasis)
                 .foregroundStyle(appearance.color(\.signal))
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                .frame(height: CGFloat(Tokens.Spacing.step20))
+                .frame(height: CGFloat(Tokens.Size.controlHeightSmall))
                 .ring(Capsule(), appearance.color(\.signal))
                 .contentShape(Capsule())
                 .mask { erase(fill) }
@@ -149,7 +149,7 @@ public struct ConfirmPill<Glyph: View>: View {
 
     private var runningContent: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Spinner(side: Tokens.Spacing.step12, arc: SheetValues.confirmSpinnerArc, stroke: Tokens.Size.spinnerStroke,
+            Spinner(side: Tokens.Size.iconSmall, arc: .quarter, stroke: Tokens.Size.spinnerStroke,
                     duration: Tokens.Duration.spinner, tone: \.ink, track: \.lineStrong)
             if let running { running }
         }
@@ -181,7 +181,7 @@ public struct ConfirmPill<Glyph: View>: View {
 
     private func erase(_ fill: Double) -> LinearGradient {
         let stops = HoldEngine.eraseStops(fill: fill).map {
-            Gradient.Stop(color: appearance.color(\.safeArea).opacity($0.opacity), location: $0.location)
+            Gradient.Stop(color: Color.black.opacity($0.opacity), location: $0.location)
         }
         return LinearGradient(stops: stops, startPoint: .leading, endPoint: .trailing)
     }
@@ -259,7 +259,7 @@ private struct InnerButton<Label: View>: View {
                 .typeStyle(Tokens.TextStyle.captionEmphasis)
                 .foregroundStyle(appearance.color(hovering ? \.ink : \.inkSecondary))
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                .frame(height: CGFloat(Tokens.Spacing.step20))
+                .frame(height: CGFloat(Tokens.Size.controlHeightSmall))
                 .background(Capsule().fill(hovering ? appearance.color(\.hover) : Color.clear))
                 .contentShape(Capsule())
         }
@@ -334,7 +334,7 @@ public struct ConnectionStatus: View {
     private var spins: Bool { state == .connecting || state == .working }
 
     public var body: some View {
-        let dot = CGFloat(Tokens.Spacing.statusDot)
+        let dot = CGFloat(Tokens.Size.statusDot)
         let line = CGFloat(Tokens.Size.hairline)
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             ZStack {
@@ -348,7 +348,7 @@ public struct ConnectionStatus: View {
             }
             .overlay {
                 if spins {
-                    Spinner(side: SheetValues.statusArcBox, arc: SheetValues.statusArc, stroke: SheetValues.iconStroke,
+                    Spinner(side: Tokens.Size.iconSmall, arc: .status, stroke: Tokens.Size.iconStroke,
                             tone: nil, round: true)
                 }
             }
@@ -362,10 +362,28 @@ public struct ConnectionStatus: View {
     }
 }
 
+public enum SpinnerArc: Sendable {
+    case thin
+    case quarter
+    case status
+
+    private static let thinShare = 0.22
+    private static let quarterShare = 0.25
+    private static let statusShare = 0.3
+
+    var share: Double {
+        switch self {
+        case .thin: Self.thinShare
+        case .quarter: Self.quarterShare
+        case .status: Self.statusShare
+        }
+    }
+}
+
 public struct Spinner: View {
     @Environment(\.appearance) private var appearance
     let side: Double
-    let arc: Double
+    let arc: SpinnerArc
     let stroke: Double
     let duration: Double
     let tone: KeyPath<Colors, ColorValue>?
@@ -373,7 +391,7 @@ public struct Spinner: View {
     let round: Bool
     @State private var turn = 0.0
 
-    public init(side: Double = Tokens.Size.symbolSize, arc: Double = SheetValues.spinnerArc, stroke: Double = Tokens.Size.hairline,
+    public init(side: Double = Tokens.Size.symbolSize, arc: SpinnerArc = .thin, stroke: Double = Tokens.Size.hairline,
                 duration: Double = Tokens.Duration.thinking, tone: KeyPath<Colors, ColorValue>? = \.ink,
                 track: KeyPath<Colors, ColorValue>? = nil, round: Bool = false) {
         self.side = side
@@ -394,14 +412,14 @@ public struct Spinner: View {
             }
             Circle()
                 .inset(by: line / 2)
-                .trim(from: 0, to: CGFloat(arc))
+                .trim(from: 0, to: CGFloat(arc.share))
                 .stroke(style, style: StrokeStyle(lineWidth: line, lineCap: round ? .round : .butt))
         }
         .frame(width: CGFloat(side), height: CGFloat(side))
-        .rotationEffect(.degrees(turn))
+        .rotationEffect(.radians(turn))
         .task {
             guard !appearance.still else { return }
-            withAnimation(.linear(duration: duration).repeatForever(autoreverses: false)) { turn = SheetValues.fullTurn }
+            withAnimation(.linear(duration: duration).repeatForever(autoreverses: false)) { turn = 2 * .pi }
         }
     }
 }

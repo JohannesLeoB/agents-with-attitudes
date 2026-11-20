@@ -84,7 +84,7 @@ public struct TextButton<Glyph: View>: View {
     }
 
     private var height: CGFloat {
-        CGFloat(size == .regular ? Tokens.Spacing.step28 : Tokens.Size.chipHeight)
+        CGFloat(size == .regular ? Tokens.Size.controlHeight : Tokens.Size.chipHeight)
     }
 
     public var body: some View {
@@ -149,7 +149,7 @@ public struct SymbolButton: View {
     @State private var hovering = false
 
     public init(help: String, glyph: Icon, customPath: IconPath? = nil, selected: Bool = false, disabled: Bool = false,
-                dimmed: Bool? = nil, side: Double = Tokens.Size.symbolSize, glyphSize: Double = SheetValues.iconSize,
+                dimmed: Bool? = nil, side: Double = Tokens.Size.symbolSize, glyphSize: Double = Tokens.Size.icon,
                 tone: KeyPath<Colors, ColorValue>? = \.inkTertiary, hoverTone: KeyPath<Colors, ColorValue>? = \.ink,
                 ringed: Bool = true, plate: KeyPath<Colors, ColorValue>? = nil, ringTone: KeyPath<Colors, ColorValue> = \.lineStrong,
                 hover: SymbolHover = .ring, hoverFill: KeyPath<Colors, ColorValue> = \.hover, pressed: Bool = true,
@@ -222,11 +222,11 @@ public struct Glyph: View {
     let size: Double
     let stroke: Double
 
-    public init(_ glyph: Icon, size: Double = SheetValues.iconSize, stroke: Double = SheetValues.iconStroke) {
+    public init(_ glyph: Icon, size: Double = Tokens.Size.icon, stroke: Double = Tokens.Size.iconStroke) {
         self.init(path: glyph.path, size: size, stroke: stroke)
     }
 
-    public init(path: IconPath, size: Double = SheetValues.iconSize, stroke: Double = SheetValues.iconStroke) {
+    public init(path: IconPath, size: Double = Tokens.Size.icon, stroke: Double = Tokens.Size.iconStroke) {
         self.path = path
         self.size = size
         self.stroke = stroke
@@ -234,18 +234,18 @@ public struct Glyph: View {
 
     public var body: some View {
         GlyphOutline(icon: path)
-            .stroke(style: StrokeStyle(lineWidth: CGFloat(stroke * size / SheetValues.iconBox), lineCap: .round, lineJoin: .round))
+            .stroke(style: StrokeStyle(lineWidth: CGFloat(stroke * size / Tokens.Size.iconBox), lineCap: .round, lineJoin: .round))
             .frame(width: CGFloat(size), height: CGFloat(size))
     }
 }
 
 extension Glyph {
     public static func small(_ glyph: Icon) -> Glyph {
-        Glyph(glyph, size: SheetValues.smallIcon, stroke: SheetValues.smallIconStroke)
+        Glyph(glyph, size: Tokens.Size.iconSmall, stroke: Tokens.Size.iconSmallStroke)
     }
 
     public static func tiny(_ glyph: Icon) -> Glyph {
-        Glyph(glyph, size: SheetValues.tinyIcon, stroke: SheetValues.tinyIconStroke)
+        Glyph(glyph, size: Tokens.Size.iconTiny, stroke: Tokens.Size.iconTinyStroke)
     }
 }
 
@@ -257,7 +257,7 @@ public struct GlyphOutline: Shape {
     }
 
     public func path(in rect: CGRect) -> Path {
-        let scale = rect.width / CGFloat(SheetValues.iconBox)
+        let scale = rect.width / CGFloat(Tokens.Size.iconBox)
         func point(_ x: Double, _ y: Double) -> CGPoint {
             CGPoint(x: rect.minX + CGFloat(x) * scale, y: rect.minY + CGFloat(y) * scale)
         }
@@ -307,13 +307,13 @@ public struct ChoiceButton: View {
         Button(action: open) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 label.lineLimit(1).truncationMode(truncation)
-                Glyph(.chevron, size: Tokens.Spacing.step12, stroke: SheetValues.smallIconStroke)
+                Glyph(.chevron, size: Tokens.Size.iconSmall, stroke: Tokens.Size.iconSmallStroke)
             }
             .font(.face(Tokens.TextSize.body))
             .foregroundStyle(appearance.color(\.ink))
             .padding(.leading, CGFloat(Tokens.Spacing.step12))
             .padding(.trailing, CGFloat(Tokens.Spacing.step8))
-            .frame(height: CGFloat(Tokens.Spacing.step28))
+            .frame(height: CGFloat(Tokens.Size.controlHeight))
             .ring(Capsule(), appearance.color(\.lineStrong))
             .contentShape(Capsule())
         }

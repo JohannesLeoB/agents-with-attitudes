@@ -33,7 +33,7 @@ public struct LaneRail: View {
     }
 
     public static func room(height: Double) -> Int {
-        max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
+        max(1, Int((height - Tokens.Size.railReserveTop - Tokens.Size.railReserveBottom) / Tokens.Size.rowHeight))
     }
 
     public var body: some View {

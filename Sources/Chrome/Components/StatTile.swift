@@ -23,7 +23,7 @@ public struct StatTile<Symbol: View>: View {
                     .lineLimit(1)
                 label
                     .designText(\.inkTertiary, size: Tokens.TextSize.small)
-                    .lineLimit(SheetValues.statLabelLines)
+                    .lineLimit(Tokens.Count.statLabelLines)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

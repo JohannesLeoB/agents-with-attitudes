@@ -23,11 +23,11 @@ enum BlobMood: Equatable {
         }
     }
 
-    var orbLook: CGSize {
+    var orbLook: OrbLook {
         switch self {
-        case .working: SheetValues.orbLookWork
-        case .notice: SheetValues.orbLookNotice
-        default: .zero
+        case .working: .work
+        case .notice: .notice
+        default: .ahead
         }
     }
 

@@ -244,7 +244,7 @@ public struct Counter: View {
 
     public var body: some View {
         let ringed = ringTone != nil
-        let side = CGFloat(ringed ? Tokens.Size.chipHeight : Tokens.Spacing.step20)
+        let side = CGFloat(ringed ? Tokens.Size.chipHeight : Tokens.Size.controlHeightSmall)
         Text(verbatim: value)
             .typeStyle(Tokens.TextStyle.caption)
             .lineHeight(Tokens.LineHeight.counter * Tokens.TextStyle.caption.size, size: Tokens.TextStyle.caption.size)
@@ -262,7 +262,7 @@ extension View {
     public func loadsAhead(spacer: Double = 0, perform: @escaping () -> Void) -> some View {
         onScrollGeometryChange(for: Bool.self) { geometry in
             ListWindowEngine.remaining(content: Double(geometry.contentSize.height), offset: Double(geometry.contentOffset.y),
-                                       container: Double(geometry.containerSize.height), spacer: spacer) < SheetValues.listLoadAhead
+                                       container: Double(geometry.containerSize.height), spacer: spacer) < Tokens.Size.listLoadAhead
         } action: { was, near in
             if !was, near { perform() }
         }

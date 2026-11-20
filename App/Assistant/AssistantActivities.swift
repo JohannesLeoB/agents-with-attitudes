@@ -26,7 +26,7 @@ struct AssistantActivities: View {
 
     private var rows: [StepTimeline.Step] {
         activities.enumerated().map { index, activity in
-            let state: StepTimeline.State = switch activity.state {
+            let state: StepTimeline.Phase = switch activity.state {
             case .done: .done
             case .running: .running
             case .failed: .failed

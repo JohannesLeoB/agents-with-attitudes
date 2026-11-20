@@ -25,7 +25,7 @@ public struct InputField<Trailing: View>: View {
             field
             trailing
         }
-        .frame(height: CGFloat(Tokens.Spacing.step28))
+        .frame(height: CGFloat(Tokens.Size.controlHeight))
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(appearance.color(\.ink))
@@ -50,7 +50,7 @@ private struct FieldLayout: Layout {
         var width: CGFloat = 0
         if subviews.count > 1 {
             let trailing = subviews[1]
-            width = min(trailing.sizeThatFits(.unspecified).width, bounds.width * SheetValues.fieldTrailingMaxShare)
+            width = min(trailing.sizeThatFits(.unspecified).width, bounds.width * Tokens.Ratio.fieldTrailingMax)
             if width > 0 {
                 trailing.place(at: CGPoint(x: bounds.maxX - width, y: bounds.midY), anchor: .leading,
                                proposal: ProposedViewSize(width: width, height: bounds.height))
@@ -78,7 +78,7 @@ public struct ToggleSwitch: View {
     }
 
     public var body: some View {
-        let height = Tokens.Spacing.step20
+        let height = Tokens.Size.controlHeightSmall
         let knob = Tokens.Spacing.step16
         Button(action: { isOn.toggle() }) {
             ZStack(alignment: .topLeading) {
@@ -310,7 +310,7 @@ public struct ValueField: View {
                 line
             }
         }
-        .frame(minHeight: CGFloat(Tokens.Spacing.step28))
+        .frame(minHeight: CGFloat(Tokens.Size.controlHeight))
     }
 
     private var resting: Bool { !focused && !text.isEmpty }

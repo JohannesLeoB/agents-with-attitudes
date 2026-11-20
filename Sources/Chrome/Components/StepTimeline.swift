@@ -3,7 +3,7 @@ import Shell
 import SwiftUI
 
 public struct StepTimeline: View {
-    public enum State: Equatable, Sendable {
+    public enum Phase: Equatable, Sendable {
         case done
         case running
         case failed
@@ -13,10 +13,10 @@ public struct StepTimeline: View {
         public let id: Int
         public let name: String
         public let detail: String?
-        public let state: State
+        public let state: Phase
         public let time: String?
 
-        public init(id: Int, name: String, detail: String?, state: State, time: String?) {
+        public init(id: Int, name: String, detail: String?, state: Phase, time: String?) {
             self.id = id
             self.name = name
             self.detail = detail
@@ -33,7 +33,7 @@ public struct StepTimeline: View {
     let ink: InkSet
     let field: KeyPath<Colors, ColorValue>
     let hot: KeyPath<Colors, ColorValue>
-    @SwiftUI.State private var open = false
+    @State private var open = false
 
     public init(steps: [Step], summary: String, showHelp: String, hideHelp: String, ink: InkSet = .lane,
                 field: KeyPath<Colors, ColorValue> = \.well, hot: KeyPath<Colors, ColorValue> = \.hover) {
@@ -54,7 +54,7 @@ public struct StepTimeline: View {
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
             if let current {
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    Spinner(side: SheetValues.smallIcon, stroke: Tokens.Size.spinnerStroke, duration: Tokens.Duration.spinner, tone: ink.primary)
+                    Spinner(side: Tokens.Size.iconSmall, stroke: Tokens.Size.spinnerStroke, duration: Tokens.Duration.spinner, tone: ink.primary)
                     TextShimmer(text: Text(verbatim: current.detail.map { appearance.format("shell.join.pair", current.name, $0) } ?? current.name), ink: ink)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -105,7 +105,7 @@ public struct StepTimeline: View {
         }
     }
 
-    private func dot(_ state: State) -> some View {
+    private func dot(_ state: Phase) -> some View {
         let side = CGFloat(Tokens.Size.stepDot)
         let tone: KeyPath<Colors, ColorValue> = switch state {
         case .done: ink.tertiary
@@ -158,7 +158,7 @@ public struct StepTimeline: View {
     private func trailing(_ step: Step) -> some View {
         switch step.state {
         case .running:
-            Spinner(side: SheetValues.smallIcon, stroke: Tokens.Size.spinnerStroke, duration: Tokens.Duration.spinner, tone: ink.primary)
+            Spinner(side: Tokens.Size.iconSmall, stroke: Tokens.Size.spinnerStroke, duration: Tokens.Duration.spinner, tone: ink.primary)
         case .failed:
             Glyph.small(.alert)
                 .foregroundStyle(appearance.color(\.signal))

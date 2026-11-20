@@ -459,7 +459,7 @@ struct BlobMenu: View {
                     everywhere
                 } else if lines.isEmpty {
                     appearance.text("menu.empty")
-                        .opacity(SheetValues.mutedOpacity)
+                        .opacity(Tokens.Opacity.muted)
                         .padding(.horizontal, CGFloat(Tokens.Size.menuRowPadding))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .frame(height: CGFloat(Tokens.Size.menuRowHeight))
@@ -574,7 +574,7 @@ struct BlobSearch: View {
                 if open {
                     if desk.query.isEmpty {
                         appearance.text("menu.search")
-                            .opacity(SheetValues.placeholderOpacity)
+                            .opacity(Tokens.Opacity.placeholder)
                             .allowsHitTesting(false)
                     }
                     TextField("", text: $desk.query)
@@ -601,7 +601,7 @@ struct BlobSearch: View {
             .searchFade(progress: roll)
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: unroll) {
-                Color.clear.frame(width: CGFloat(SheetValues.iconSize), height: CGFloat(SheetValues.iconSize))
+                Color.clear.frame(width: CGFloat(Tokens.Size.icon), height: CGFloat(Tokens.Size.icon))
             }
             .buttonStyle(.plain)
             .contentShape(Rectangle())
@@ -611,9 +611,9 @@ struct BlobSearch: View {
         .frame(maxWidth: .infinity)
         .frame(height: CGFloat(Tokens.Size.symbolSize))
         .overlay {
-            SearchTape(progress: roll, lens: SheetValues.iconSize)
+            SearchTape(progress: roll, lens: Tokens.Size.icon)
                 .stroke(style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline), lineCap: .round))
-                .opacity(open ? 1 : SheetValues.iconOpacity)
+                .opacity(open ? 1 : Tokens.Opacity.icon)
                 .allowsHitTesting(false)
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
@@ -644,6 +644,10 @@ struct BlobSearch: View {
 }
 
 private struct LidEffect: ViewModifier, Animatable {
+    private static let middle = 0.5
+    private static let winkClose = 0.44
+    private static let winkOpen = 0.68
+
     var progress: Double
     let kind: LidKind?
     var scale: Double
@@ -671,12 +675,12 @@ private struct LidEffect: ViewModifier, Animatable {
         switch kind {
         case .blink:
             let low = Tokens.Scale.blobBlink
-            let mid = SheetValues.keyframeMiddle
+            let mid = Self.middle
             return p < mid ? 1 - (1 - low) * p / mid : low + (1 - low) * (p - mid) / (1 - mid)
         case .wink:
-            let low = SheetValues.winkScale
-            let close = SheetValues.winkCloseAt
-            let open = SheetValues.winkOpenAt
+            let low = Tokens.Scale.blobWink
+            let close = Self.winkClose
+            let open = Self.winkOpen
             if p < close { return 1 - (1 - low) * p / close }
             if p < open { return low }
             return low + (1 - low) * (p - open) / (1 - open)
@@ -704,7 +708,7 @@ private struct ReelEffect: GeometryEffect {
         let pivotY = bottom ? size.height : 0
         var form = CATransform3DIdentity
         form.m34 = -1 / CGFloat(Tokens.Size.menuReelPerspective)
-        form = CATransform3DRotate(form, CGFloat(angle * .pi / SheetValues.halfTurn), 1, 0, 0)
+        form = CATransform3DRotate(form, CGFloat(Angle.degrees(angle).radians), 1, 0, 0)
         let toPivot = CATransform3DMakeTranslation(-pivotX, -pivotY, 0)
         let back = CATransform3DMakeTranslation(pivotX, pivotY, 0)
         return ProjectionTransform(CATransform3DConcat(CATransform3DConcat(toPivot, form), back))
@@ -718,6 +722,8 @@ extension View {
 }
 
 private struct PulseEffect: ViewModifier, Animatable {
+    private static let middle = 0.5
+
     var progress: Double
 
     nonisolated var animatableData: Double {
@@ -726,9 +732,9 @@ private struct PulseEffect: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
-        let peak = SheetValues.pulseScale
+        let peak = Tokens.Scale.blobPulse
         let p = min(1, max(0, progress))
-        let mid = SheetValues.keyframeMiddle
+        let mid = Self.middle
         let scale = p < mid ? 1 + (peak - 1) * p / mid : peak - (peak - 1) * (p - mid) / (1 - mid)
         content.scaleEffect(CGFloat(scale))
     }

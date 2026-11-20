@@ -32,14 +32,14 @@ public struct TreeLine<Trailing: View>: View {
             Color.clear.frame(width: Raster.indent(level), height: 0)
             Group {
                 if let open {
-                    Glyph(.chevron, size: Tokens.Spacing.step12, stroke: SheetValues.smallIconStroke)
-                        .rotationEffect(.degrees(open ? 0 : -90))
+                    Glyph(.chevron, size: Tokens.Size.iconSmall, stroke: Tokens.Size.iconSmallStroke)
+                        .rotationEffect(.radians(open ? 0 : -.pi / 2))
                         .animation(appearance.ease(Tokens.Duration.chevron), value: open)
                 }
             }
-            .frame(width: CGFloat(Tokens.Spacing.step12))
+            .frame(width: CGFloat(Tokens.Size.iconSmall))
             .foregroundStyle(appearance.color(\.inkTertiary))
-            Glyph(glyph, size: Tokens.Spacing.step16)
+            Glyph(glyph, size: Tokens.Size.iconBox)
                 .foregroundStyle(appearance.color(faint ? \.inkTertiary : \.inkSecondary))
             label
                 .designText(faint ? \.inkTertiary : \.ink, size: Tokens.TextSize.body)
@@ -93,7 +93,7 @@ public struct TreeField<Field: View, Trailing: View>: View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             Color.clear.frame(width: Raster.indent(level), height: 0)
             Color.clear.frame(width: CGFloat(Tokens.Spacing.step12), height: 0)
-            Glyph(glyph, size: Tokens.Spacing.step16)
+            Glyph(glyph, size: Tokens.Size.iconBox)
                 .foregroundStyle(appearance.color(\.inkSecondary))
             field
                 .frame(maxWidth: .infinity, alignment: .leading)

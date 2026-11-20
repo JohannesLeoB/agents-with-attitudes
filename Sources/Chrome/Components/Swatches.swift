@@ -23,7 +23,7 @@ public struct Swatches: View {
                 Button(action: { choose(index) }) {
                     Circle()
                         .fill(colors[index])
-                        .frame(width: CGFloat(Tokens.Spacing.step20), height: CGFloat(Tokens.Spacing.step20))
+                        .frame(width: CGFloat(Tokens.Size.controlHeightSmall), height: CGFloat(Tokens.Size.controlHeightSmall))
                         .ring(Circle(), appearance.color(\.lineStrong))
                         .padding(on ? ring : 0)
                         .ring(Circle(), on ? appearance.color(\.ink) : nil)

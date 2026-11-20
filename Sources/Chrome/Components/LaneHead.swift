@@ -118,7 +118,7 @@ public struct HeadSlots<Title: View, Actions: View>: View {
         }
         let gap = Tokens.Size.headGap
         let need = ((search?.active ?? false) ? nil : titleWidth) ?? Tokens.Size.headTitleMinWidth
-        let width = room.map { $0 - need - actionsWidth - (foldWidth > 0 ? foldWidth + gap : 0) - 3 * gap } ?? .infinity
+        let width = room.map { $0 - need - actionsWidth - (foldWidth > 0 ? foldWidth + gap : 0) - Double(HeadSlot.partGaps) * gap } ?? .infinity
         return CommandBarEngine.plan(main: slots, tail: [], fan: [], fold: [], staticMore: false, width: width)
     }
 
@@ -142,6 +142,8 @@ enum HeadSlot: String, Equatable, Sendable {
     case search
     case filter
     case view
+
+    fileprivate static let partGaps = 3
 
     var priority: Int {
         switch self {

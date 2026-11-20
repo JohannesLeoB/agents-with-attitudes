@@ -140,7 +140,7 @@ struct InboxRow: View {
                 appearance.text("mail.row.noText").designText(tone.tertiary, size: Tokens.TextSize.body, weight: .light)
             }
         }
-        .lineLimit(SheetValues.previewLines)
+        .lineLimit(Tokens.Count.previewLines)
         .multilineTextAlignment(.leading)
         .lineHeight(Tokens.Size.textLine, size: Tokens.TextSize.body)
         .frame(maxWidth: .infinity, alignment: .leading)

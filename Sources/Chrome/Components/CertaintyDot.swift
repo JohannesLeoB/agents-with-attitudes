@@ -26,7 +26,7 @@ public struct CertaintyDot: View {
     }
 
     public var body: some View {
-        let side = CGFloat(Tokens.Spacing.statusDot)
+        let side = CGFloat(Tokens.Size.statusDot)
         ZStack {
             if let fill { Circle().fill(appearance.color(fill)) }
         }

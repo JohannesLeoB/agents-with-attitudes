@@ -137,7 +137,7 @@ extension PartsSheet {
             VStack(alignment: .leading, spacing: 0) {
                 text(sample.subject).designText(selected ? \.onInverse : \.ink, size: Tokens.TextSize.body).lineLimit(1)
                 text(sample.preview).designText(selected ? \.onInverseSecondary : \.inkTertiary, size: Tokens.TextSize.body)
-                    .lineLimit(SheetValues.previewLines)
+                    .lineLimit(Tokens.Count.previewLines)
             }
         }
     }

@@ -122,7 +122,7 @@ struct ProjectFactsCard: View {
         let empty = fields.filter { value($0) == nil }
         BlockHead(text: section.name.map { Text(verbatim: $0) } ?? appearance.text(section.key))
         if !filled.isEmpty {
-            FactGrid(items: filled.map { FactGridItem(id: $0.0.id, label: label($0.0), value: Text(verbatim: $0.1)) })
+            DetailGrid(items: filled.map { DetailGridItem(id: $0.0.id, label: label($0.0), value: Text(verbatim: $0.1)) })
         }
         if !empty.isEmpty {
             BlockNote(text: Text(verbatim: appearance.format("projects.fields.empty", empty.map(name).joined(separator: ", "))))

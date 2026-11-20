@@ -216,9 +216,9 @@ extension PartsSheet {
     }
 
     private var factGrid: Part {
-        let items = sample.facts.enumerated().map { FactGridItem(id: String($0.offset), label: text($0.element.label), value: text($0.element.value)) }
-        return Part(name: "FactGrid", group: "fields", variants: [
-            variant("rest", ["items": String(items.count)], width: lane) { FactGrid(items: items) }
+        let items = sample.facts.enumerated().map { DetailGridItem(id: String($0.offset), label: text($0.element.label), value: text($0.element.value)) }
+        return Part(name: "DetailGrid", group: "fields", variants: [
+            variant("rest", ["items": String(items.count)], width: lane) { DetailGrid(items: items) }
         ])
     }
 

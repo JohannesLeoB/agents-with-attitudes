@@ -11,6 +11,10 @@ struct SyncButton: View {
     @Environment(\.appearance) private var appearance
     @State private var turn = 0.0
 
+    private static let arcStart = -90.0
+    private static let sweep = 720.0
+    private static let errorArc = 0.25
+
     var body: some View {
         let failed = session.syncFailed
         let profile = session.settings.profile
@@ -27,9 +31,9 @@ struct SyncButton: View {
                     .opacity(Tokens.Opacity.ringOnColor)
                 Circle()
                     .inset(by: line / 2)
-                    .trim(from: 0, to: failed ? CGFloat(SheetValues.syncErrorArc) : 1)
+                    .trim(from: 0, to: failed ? CGFloat(Self.errorArc) : 1)
                     .stroke(failed ? AnyShapeStyle(appearance.color(\.signal)) : AnyShapeStyle(.foreground), lineWidth: line)
-                    .rotationEffect(.degrees(SheetValues.syncArcStart + turn))
+                    .rotationEffect(.degrees(Self.arcStart + turn))
             }
             .frame(width: ring, height: ring)
             .padding(.horizontal, CGFloat(Tokens.Spacing.blobInset))
@@ -54,7 +58,7 @@ struct SyncButton: View {
     private func run() {
         guard !session.syncing else { return }
         if let spin = appearance.ease(Tokens.Duration.syncSpin) {
-            withAnimation(spin) { turn += SheetValues.syncSweep }
+            withAnimation(spin) { turn += Self.sweep }
         }
         Task { await session.sync() }
     }

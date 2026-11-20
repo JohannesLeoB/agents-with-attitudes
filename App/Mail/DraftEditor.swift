@@ -61,7 +61,7 @@ struct DraftEditor: View {
         .background(shape.fill(appearance.color(\.well)))
         .overlay(shape.strokeBorder(appearance.color(\.inkTertiary),
                                     style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline),
-                                                       dash: SheetValues.dashedLine.map { CGFloat($0) })))
+                                                       dash: [Tokens.Size.dash, Tokens.Size.dash].map { CGFloat($0) })))
         .padding(CGFloat(Tokens.Spacing.step8))
         .allowsHitTesting(false)
     }
@@ -280,7 +280,7 @@ struct FormatRow: View {
         alert.messageText = appearance.string("mail.format.link")
         let field = NSTextField(string: "")
         field.placeholderString = appearance.string("mail.format.linkPlaceholder")
-        field.frame.size.width = CGFloat(SheetValues.linkFieldWidth)
+        field.frame.size.width = CGFloat(Tokens.Size.linkFieldWidth)
         alert.accessoryView = field
         alert.addButton(withTitle: appearance.string("mail.format.linkApply"))
         alert.addButton(withTitle: appearance.string("common.cancel"))

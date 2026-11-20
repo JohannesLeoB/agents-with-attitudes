@@ -13,6 +13,8 @@ CONNECTORS = {"Airtable", "ClickUp", "Sevdesk", "Clockodo", "Shipping", "Google"
 FOLDERS = {"Model", "Logic", "Port", "Adapter", "State", "Store", "Tool"}
 MODULE_FOLDERS = {"Chrome": {"Components", "Design"}}
 COMPONENT_FOLDER = os.path.join("Sources", "Chrome", "Components")
+CHROME_FOLDER = os.path.join("Sources", "Chrome") + os.sep
+PRIVATE_CONSTANT = re.compile(r"^\s*(?:private|fileprivate)\s+static\s+let\s+\w+\s*=")
 FORBIDDEN = {"Manager", "Helper", "Helpers", "Util", "Utils", "Utility", "Utilities", "Service", "Services", "Handler",
              "Impl", "Base", "Common", "Misc", "New", "Old"}
 FOLDER_SUFFIX = {"Port": ("Port",), "Tool": ("Tool", "Registry"), "Store": ("Store",), "State": ("State",)}
@@ -288,9 +290,11 @@ def check_code(path, text, top):
             report(path, number, "non-ASCII character outside a string")
     if top != "Tests":
         check_names(path, code, top)
-    if top == "App":
+    if top == "App" or path.startswith(CHROME_FOLDER):
         for number, line in enumerate(code.split("\n"), 1):
             line = AVAILABLE.sub("", line)
+            if PRIVATE_CONSTANT.match(line):
+                continue
             if COLOR.search(line):
                 report(path, number, "literal colour")
             for match in NUMBER.finditer(line):

@@ -150,7 +150,7 @@ struct RecipientEditor: View {
                     RecipientRow(label: Text(verbatim: ""), initials: person.initials, title: person.label, detail: person.detail,
                                  help: person.full) {
                         SymbolButton(help: appearance.string("mail.compose.remove"), glyph: .close, side: Tokens.Size.removeButtonSide,
-                                     glyphSize: SheetValues.tinyIcon, ringed: false, hover: .fill, hoverFill: \.selection) {
+                                     glyphSize: Tokens.Size.iconTiny, ringed: false, hover: .fill, hoverFill: \.selection) {
                             inbox.removeRecipient(card.id, field, at: person.id)
                         }
                     }
@@ -162,7 +162,7 @@ struct RecipientEditor: View {
                         .frame(width: CGFloat(Tokens.Size.recipientMarkColumn), height: CGFloat(Tokens.Size.recipientMarkColumn))
                         .overlay(Circle().strokeBorder(appearance.color(\.lineStrong),
                                                        style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline),
-                                                                          dash: SheetValues.dashedLine.map { CGFloat($0) })))
+                                                                          dash: [Tokens.Size.dash, Tokens.Size.dash].map { CGFloat($0) })))
                     TextField(text: $input, prompt: appearance.text("mail.compose.add")) { appearance.text("mail.compose.add") }
                         .textFieldStyle(.plain)
                         .designText(\.ink, size: Tokens.TextSize.body)
@@ -201,10 +201,10 @@ struct RecipientRow<Trailing: View>: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: title).designText().lineLimit(1).truncationMode(detail.isEmpty ? .middle : .tail)
-                    .frame(height: CGFloat(SheetValues.conversationLine))
+                    .frame(height: CGFloat(Tokens.Size.recipientLine))
                 if !detail.isEmpty {
                     Text(verbatim: detail).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1).truncationMode(.middle)
-                        .frame(height: CGFloat(SheetValues.conversationLine))
+                        .frame(height: CGFloat(Tokens.Size.recipientLine))
                 }
             }
             Spacer(minLength: 0)
@@ -241,9 +241,9 @@ struct SuggestionRow: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: item.name.isEmpty ? item.address : item.name).designText().lineLimit(1)
                         .truncationMode(item.name.isEmpty ? .middle : .tail)
-                        .frame(height: CGFloat(SheetValues.conversationLine))
+                        .frame(height: CGFloat(Tokens.Size.recipientLine))
                     Text(verbatim: item.address).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1).truncationMode(.middle)
-                        .frame(height: CGFloat(SheetValues.conversationLine))
+                        .frame(height: CGFloat(Tokens.Size.recipientLine))
                 }
                 Spacer(minLength: 0)
                 appearance.text(item.tag.key).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)

@@ -47,7 +47,6 @@ public enum Tokens {
         public static let menuSeparatorSpace = 4.0
         public static let assistantFieldHeight = 40.0
         public static let assistantScopeHeight = 28.0
-        public static let blobStretchMax = 0.16
         public static let blobWakeDistance = 212.0
         public static let laneMinimumLeft = 280.0
         public static let trailingTextInset = 12.0
@@ -112,8 +111,8 @@ public enum Tokens {
         public static let columnNumber = 70.0
         public static let columnWide = 180.0
         public static let itemRowEstimate = 60.0
-        public static let stripReserveTop = 24.0
-        public static let stripReserveBottom = 96.0
+        public static let railReserveTop = 24.0
+        public static let railReserveBottom = 96.0
         public static let overviewActionsOffset = 6.0
         public static let focusRingWidth = 2.0
         public static let focusRingOffset = 1.0
@@ -143,12 +142,12 @@ public enum Tokens {
         public static let textAreaMinHeight = 144.0
         public static let lockMarkSize = 56.0
         public static let imageTileStripe = 8.0
-        public static let hintRadius = 7.0
+        public static let hintReach = 7.0
         public static let overviewTileEnter = 10.0
         public static let listLaneMaximum = 280.0
         public static let previewMinWidth = 640.0
         public static let previewMinHeight = 480.0
-        public static let envelopeStroke = 1.15
+        public static let stackGlyphStroke = 1.15
         public static let listLaneMinimum = 224.0
         public static let hintMaxWidth = 240.0
         public static let dragStart = 4.0
@@ -223,6 +222,25 @@ public enum Tokens {
         public static let commandSlack = 12.0
         public static let syncButtonWidth = 56.0
         public static let syncButtonHeight = 40.0
+        public static let icon = 14.0
+        public static let iconBox = 16.0
+        public static let iconStroke = 1.3
+        public static let iconSmall = 12.0
+        public static let iconSmallStroke = 1.5
+        public static let iconTiny = 10.0
+        public static let iconTinyStroke = 1.8
+        public static let controlHeight = 28.0
+        public static let controlHeightSmall = 20.0
+        public static let markLarge = 56.0
+        public static let sliderTrack = 2.0
+        public static let caret = 2.0
+        public static let dash = 2.0
+        public static let tilesBreakpoint = 320.0
+        public static let listLoadAhead = 1200.0
+        public static let recipientLine = 16.0
+        public static let linkFieldWidth = 240.0
+        public static let laneShiftStep = 8.0
+        public static let statusDot = 8.0
     }
     public enum Spacing {
         public static let step2 = 2.0
@@ -240,7 +258,6 @@ public enum Tokens {
         public static let step40 = 40.0
         public static let step44 = 44.0
         public static let step56 = 56.0
-        public static let statusDot = 8.0
         public static let blobInset = 6.0
     }
     public enum Radius {
@@ -256,6 +273,7 @@ public enum Tokens {
         public static let stroke = 2.0
         public static let capsule = 999.0
         public static let cardBottom = 0.0
+        public static let mark = 16.0
     }
     public enum Duration {
         public static let hover = 0.16
@@ -316,12 +334,12 @@ public enum Tokens {
         public static let deckOpen = 0.56
         public static let deckOpenStagger = 0.045
         public static let deckCloseStagger = 0.03
-        public static let envelopeFirst = 0.42
-        public static let envelopeSecond = 0.48
-        public static let envelopeThird = 0.54
-        public static let envelopeSecondDelayOpen = 0.04
-        public static let envelopeThirdDelayOpen = 0.08
-        public static let envelopeSecondDelayClose = 0.02
+        public static let stackGlyphFirst = 0.42
+        public static let stackGlyphSecond = 0.48
+        public static let stackGlyphThird = 0.54
+        public static let stackGlyphSecondDelayOpen = 0.04
+        public static let stackGlyphThirdDelayOpen = 0.08
+        public static let stackGlyphSecondDelayClose = 0.02
         public static let flapOpen = 0.52
         public static let flapOpenDelay = 0.12
         public static let flapClose = 0.26
@@ -335,6 +353,11 @@ public enum Tokens {
         public static let textShimmer = 2.0
         public static let orbSleep = 60.0
         public static let orbPeek = 1.8
+        public static let deckLift = 0.32
+        public static let flightStart = 0.02
+        public static let flightLife = 1.2
+        public static let overviewTileStagger = 0.024
+        public static let blobReleaseSpan = 0.016
     }
     public enum Easing {
         public static let standard = CubicBezier(x1: 0.2, y1: 0.8, x2: 0.2, y2: 1.0)
@@ -343,13 +366,14 @@ public enum Tokens {
         public static let fold = CubicBezier(x1: 0.65, y1: 0.0, x2: 0.25, y2: 1.0)
         public static let deckOpen = CubicBezier(x1: 0.3, y1: 1.32, x2: 0.5, y2: 1.0)
         public static let deckClose = CubicBezier(x1: 0.4, y1: 0.0, x2: 0.2, y2: 1.0)
-        public static let envelopeSpring = CubicBezier(x1: 0.34, y1: 1.56, x2: 0.64, y2: 1.0)
+        public static let stackGlyphSpring = CubicBezier(x1: 0.34, y1: 1.56, x2: 0.64, y2: 1.0)
         public static let glassIn = CubicBezier(x1: 0.37, y1: 0.0, x2: 0.63, y2: 1.0)
         public static let glassOut = CubicBezier(x1: 0.33, y1: 0.0, x2: 0.15, y2: 1.0)
         public static let easeOut = CubicBezier(x1: 0.0, y1: 0.0, x2: 0.58, y2: 1.0)
         public static let easeIn = CubicBezier(x1: 0.42, y1: 0.0, x2: 1.0, y2: 1.0)
         public static let easeInOut = CubicBezier(x1: 0.42, y1: 0.0, x2: 0.58, y2: 1.0)
         public static let linear = CubicBezier(x1: 0.0, y1: 0.0, x2: 1.0, y2: 1.0)
+        public static let ease = CubicBezier(x1: 0.25, y1: 0.1, x2: 0.25, y2: 1.0)
     }
     public enum TextSize {
         public static let small = 11.5
@@ -357,6 +381,7 @@ public enum Tokens {
         public static let title = 18.0
         public static let blobFace = 9.0
         public static let display = 34.0
+        public static let compact = 12.0
     }
     public enum Weight {
         public static let light = 300
@@ -402,6 +427,15 @@ public enum Tokens {
         public static let sliderCoarseStep = 5
         public static let sliderScaleStep = 10
         public static let sliderScaleMinimum = 20
+        public static let overviewStaggerCap = 8
+        public static let overviewTitleLines = 2
+        public static let statLabelLines = 2
+        public static let previewLines = 2
+        public static let listWindow = 60
+        public static let listWindowStep = 120
+        public static let agentPillDots = 3
+        public static let orbDots = 3
+        public static let blobReleaseSamples = 6
     }
     public enum Opacity {
         public static let ringOnColor = 0.3
@@ -427,6 +461,10 @@ public enum Tokens {
         public static let sliderFloor = 0.35
         public static let sliderBand = 0.18
         public static let sliderUnset = 0.5
+        public static let icon = 0.8
+        public static let placeholder = 0.45
+        public static let muted = 0.6
+        public static let closeRest = 0.7
     }
     public enum Confirm {
         public static let eraseEdge = 0.2
@@ -475,6 +513,8 @@ public enum Tokens {
         public static let settle = 1.12
         public static let sliderKnobLifted = 1.18
         public static let blobBlink = 0.1
+        public static let blobWink = 0.08
+        public static let blobPulse = 2.0
     }
     public enum Ratio {
         public static let imageTile = 1.3333
@@ -507,6 +547,10 @@ public enum Tokens {
         public static let video = 1.7778
         public static let sliderHeadroom = 1.25
         public static let dragAcceleration = 1.35
+        public static let blobStretchMax = 0.16
+        public static let fieldTrailingMax = 0.5
+        public static let overviewTileLine = 1.5
+        public static let tapeFade = 0.4
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)
@@ -525,6 +569,8 @@ public enum Tokens {
         public static let fold = Timing(duration: Duration.fold, delay: 0.0, easing: Easing.fold)
         public static let deckClose = Timing(duration: Duration.deckClose, delay: 0.0, easing: Easing.deckClose)
         public static let deckOpen = Timing(duration: Duration.deckOpen, delay: 0.0, easing: Easing.deckOpen)
+        public static let stackHide = Timing(duration: Duration.toggle, delay: 0.0, easing: Easing.ease)
+        public static let stackShow = Timing(duration: Duration.overviewDelay, delay: Duration.reelStagger, easing: Easing.ease)
     }
     public enum Spring {
         public static let follow = SpringMotion(response: 0.06, dampingFraction: 1.0)

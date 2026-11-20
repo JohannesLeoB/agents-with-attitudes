@@ -7,7 +7,7 @@ public enum RowsLayout: Sendable {
     case rows
     case tiles
 
-    public static func offered(width: Double) -> Bool { width >= SheetValues.tilesBreakpoint }
+    public static func offered(width: Double) -> Bool { width >= Tokens.Size.tilesBreakpoint }
 
     public var toggled: RowsLayout { self == .rows ? .tiles : .rows }
 }

@@ -54,6 +54,6 @@ public struct DeckLeaf: View {
         .accessibilityAction(named: Text(verbatim: entry.menuTitle)) {
             if let menu { anchor.showMenu(menu()) }
         }
-        .animation(appearance.ease(SheetValues.deckLift, Tokens.Easing.envelopeSpring), value: hovering)
+        .animation(appearance.ease(Tokens.Duration.deckLift, Tokens.Easing.stackGlyphSpring), value: hovering)
     }
 }

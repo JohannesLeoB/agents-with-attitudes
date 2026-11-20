@@ -12,7 +12,7 @@ public enum MarkSize {
         switch self {
         case .small: CGFloat(Tokens.Size.chipHeight)
         case .regular: CGFloat(Tokens.Size.symbolSize)
-        case .large: CGFloat(Tokens.Spacing.step56)
+        case .large: CGFloat(Tokens.Size.markLarge)
         }
     }
 }
@@ -52,7 +52,7 @@ public struct Mark<Content: View>: View {
     private var set: InkSet { .of(inverted) }
 
     private var outline: RoundedRectangle {
-        RoundedRectangle(cornerRadius: shape == .circle ? size.side / 2 : CGFloat(Tokens.Radius.contextMenu))
+        RoundedRectangle(cornerRadius: shape == .circle ? size.side / 2 : CGFloat(Tokens.Radius.mark))
     }
 
     private var background: Color {

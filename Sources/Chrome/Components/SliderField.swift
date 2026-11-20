@@ -36,10 +36,10 @@ public struct SliderField: View {
                 ZStack(alignment: .leading) {
                     Capsule()
                         .fill(appearance.color(\.lineStrong))
-                        .frame(height: CGFloat(Tokens.Radius.stroke))
+                        .frame(height: CGFloat(Tokens.Size.sliderTrack))
                     Capsule()
                         .fill(appearance.color(\.ink))
-                        .frame(width: CGFloat(x), height: CGFloat(Tokens.Radius.stroke))
+                        .frame(width: CGFloat(x), height: CGFloat(Tokens.Size.sliderTrack))
                     Circle()
                         .fill(appearance.color(\.lane))
                         .frame(width: CGFloat(knob), height: CGFloat(knob))
@@ -47,13 +47,13 @@ public struct SliderField: View {
                         .shadowLayers(Circle(), \.knob)
                         .offset(x: CGFloat(x - knob / 2))
                 }
-                .frame(height: CGFloat(Tokens.Spacing.step20))
+                .frame(height: CGFloat(Tokens.Size.controlHeightSmall))
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
                     set(Double(drag.location.x) / max(1, width))
                 })
             }
-            .frame(height: CGFloat(Tokens.Spacing.step20))
+            .frame(height: CGFloat(Tokens.Size.controlHeightSmall))
         }
         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
         .padding(.top, CGFloat(Tokens.Spacing.step8))

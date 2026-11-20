@@ -16,7 +16,7 @@ struct SheetHead: View {
                 .font(.face(Tokens.TextStyle.title.size, weight: Tokens.Weight.medium))
                 .tracking(CGFloat(Tokens.TextStyle.title.tracking * Tokens.TextStyle.title.size))
                 .lineHeight(Tokens.TextStyle.title.lineHeight, size: Tokens.TextStyle.title.size)
-                .lineLimit(SheetValues.overviewTitleLines)
+                .lineLimit(Tokens.Count.overviewTitleLines)
                 .fixedSize(horizontal: false, vertical: true)
             if card.hasConversation {
                 Text(verbatim: appearance.count("mail.read.conversation", card.conversation.count))

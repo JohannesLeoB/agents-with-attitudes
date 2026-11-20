@@ -135,7 +135,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Eigene Reihenfolge | Reihenfolge von Hand, durch Ziehen der Kacheln | `SortOption.custom`, `customRank`, `CustomOrderEngine` |
 | Auswahl, Auswahlleiste | mehrere Einträge zugleich gewählt, mit ⌘- oder ⇧-Klick oder vom Assistenten; die Leiste unten trägt, was mit allen geht | `picked` in `InboxState` und `StashState`; `SelectionBar` |
 | Buchung, Buchungsgrund | Änderung des Bestands: Zugang, Abgang, Korrektur, Projekt; alter freier Text bleibt lesbar | `StockEntry`, `StockReason`, `StockEngine.adjust` |
-| Feder | Bewegung ohne Nachschwingen, Tempo natürlich (verspielt) oder flink (nüchtern) | `motion.spring` in Tokens, `SpringMotion`, `DragTempo` |
+| Feder | Bewegung ohne Nachschwingen, Tempo natürlich (verspielt) oder flink (nüchtern) | `motion.spring` in Tokens, `SpringMotion`, `Appearance.spring` |
 | Mengen-Schieber | Menge ziehen; ziehen heißt gezählt | `QuantityScrubber`, `RangeSlider`, `StockRange` |
 | geschätzt ≈ | Menge ohne Zählung; ≈ steht vor der Menge | `Item.countText` |
 | Abzug | Bildschirmfoto mit Maßen | `WindowSnapshot` |

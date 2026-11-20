@@ -24,12 +24,12 @@ public struct PictureMark: View {
     }
 
     private var glyph: Glyph {
-        side > Tokens.Size.symbolSize ? Glyph(path: path) : Glyph(path: path, size: SheetValues.smallIcon, stroke: SheetValues.smallIconStroke)
+        side > Tokens.Size.symbolSize ? Glyph(path: path) : Glyph(path: path, size: Tokens.Size.iconSmall, stroke: Tokens.Size.iconSmallStroke)
     }
 
     public var body: some View {
         let side = CGFloat(side)
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.contextMenu), style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.mark), style: .continuous)
         ZStack {
             shape.fill(appearance.color(inverted ? \.onInverseLine : \.well))
             if let image {

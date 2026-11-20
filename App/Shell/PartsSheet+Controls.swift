@@ -57,15 +57,15 @@ extension PartsSheet {
     private var glyph: Part {
         let columns = Array(repeating: GridItem(.fixed(CGFloat(Raster.mark)), spacing: 0), count: Int(lane / Raster.mark))
         return Part(name: "Glyph", group: "marks", variants: [
-            variant("all", ["icons": String(Icon.allCases.count), "size": PartsSheet.points(SheetValues.iconSize)], width: lane) {
+            variant("all", ["icons": String(Icon.allCases.count), "size": PartsSheet.points(Tokens.Size.icon)], width: lane) {
                 LazyVGrid(columns: columns, spacing: 0) {
                     ForEach(Icon.allCases, id: \.self) { icon in
                         Themed { Glyph(icon).foregroundStyle($0.color(\.ink)).frame(width: CGFloat(Raster.mark), height: CGFloat(Raster.mark)).help(icon.rawValue) }
                     }
                 }
             },
-            variant("small", ["size": PartsSheet.points(SheetValues.smallIcon)]) { Themed { Glyph.small(.inbox).foregroundStyle($0.color(\.ink)) } },
-            variant("tiny", ["size": PartsSheet.points(SheetValues.tinyIcon)]) { Themed { Glyph.tiny(.inbox).foregroundStyle($0.color(\.ink)) } }
+            variant("small", ["size": PartsSheet.points(Tokens.Size.iconSmall)]) { Themed { Glyph.small(.inbox).foregroundStyle($0.color(\.ink)) } },
+            variant("tiny", ["size": PartsSheet.points(Tokens.Size.iconTiny)]) { Themed { Glyph.tiny(.inbox).foregroundStyle($0.color(\.ink)) } }
         ])
     }
 
@@ -333,7 +333,7 @@ extension PartsSheet {
         Part(name: "Spinner", group: "notices", variants: [
             variant("rest", ["side": PartsSheet.points(Tokens.Size.symbolSize)]) { Spinner() },
             variant("track", ["side": PartsSheet.points(Tokens.Spacing.step12), "track": "lineStrong"]) {
-                Spinner(side: Tokens.Spacing.step12, arc: SheetValues.confirmSpinnerArc, stroke: Tokens.Size.spinnerStroke, track: \.lineStrong)
+                Spinner(side: Tokens.Size.iconSmall, arc: .quarter, stroke: Tokens.Size.spinnerStroke, track: \.lineStrong)
             }
         ])
     }

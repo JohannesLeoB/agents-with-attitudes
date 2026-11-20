@@ -146,7 +146,7 @@ public struct OverviewTile: View {
 
     private var pops: Bool { hover == .pop }
     private var shown: Bool { entered || !entrance }
-    private var enterDelay: Double { Double(min(index, SheetValues.overviewStaggerCap)) * SheetValues.overviewTileStagger }
+    private var enterDelay: Double { Double(min(index, Tokens.Count.overviewStaggerCap)) * Tokens.Duration.overviewTileStagger }
     private var lift: Double { pops ? Tokens.Size.overviewHoverLift : Tokens.Spacing.step2 }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)) }
@@ -163,14 +163,14 @@ public struct OverviewTile: View {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                 Text(verbatim: entry.body)
                     .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
-                    .lineLimit(SheetValues.overviewTitleLines, reservesSpace: fits)
+                    .lineLimit(Tokens.Count.overviewTitleLines, reservesSpace: fits)
                     .lineHeight(Tokens.LineHeight.body * Tokens.TextSize.body, size: Tokens.TextSize.body)
                     .fixedSize(horizontal: false, vertical: fits)
                 if !entry.preview.isEmpty {
                     Text(verbatim: entry.preview)
                         .designText(\.inkSecondary, size: Tokens.TextSize.body)
                         .lineLimit(size.lines)
-                        .lineHeight(SheetValues.overviewTileTextLine * Tokens.TextSize.body, size: Tokens.TextSize.body)
+                        .lineHeight(Tokens.Ratio.overviewTileLine * Tokens.TextSize.body, size: Tokens.TextSize.body)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -189,7 +189,7 @@ public struct OverviewTile: View {
         .contentShape(shape)
         .shadowLayers(shape, \.overviewHover, shown: hot && pops)
         .opacity(shown ? (dimmed && pops ? Tokens.Opacity.overviewOther : 1) : 0)
-        .animation(appearance.ease(Tokens.Duration.tileHover, SheetValues.cssEase, delay: enterDelay), value: entered)
+        .animation(appearance.ease(Tokens.Duration.tileHover, Tokens.Easing.ease, delay: enterDelay), value: entered)
         .scaleEffect(shown && pops ? (hot ? Tokens.Scale.overviewHot : dimmed ? Tokens.Scale.overviewOther : 1) : 1)
         .offset(y: shown ? (hot ? -lift : 0) : Tokens.Size.overviewTileEnter)
         .animation(appearance.ease(Tokens.Duration.rowSequence, delay: enterDelay), value: entered)
@@ -232,7 +232,7 @@ public struct OverviewTile: View {
             VStack(alignment: .leading, spacing: 0) {
                 entry.headline
                     .designText(size: Tokens.TextSize.body, weight: .medium)
-                    .lineLimit(SheetValues.overviewTitleLines)
+                    .lineLimit(Tokens.Count.overviewTitleLines)
                     .truncationMode(entry.headlineTruncation)
                     .fixedSize(horizontal: false, vertical: true)
                 entry.meta?
@@ -273,7 +273,7 @@ public struct OverviewTile: View {
             }
             .padding(CGFloat(Tokens.Spacing.step8))
             .opacity(hot ? 1 : 0)
-            .animation(appearance.ease(Tokens.Duration.chevron, SheetValues.cssEase), value: hot)
+            .animation(appearance.ease(Tokens.Duration.chevron, Tokens.Easing.ease), value: hot)
             .offset(y: hot ? 0 : Tokens.Size.overviewActionsOffset)
             .animation(appearance.ease(Tokens.Duration.tileHover), value: hot)
             .allowsHitTesting(hot)

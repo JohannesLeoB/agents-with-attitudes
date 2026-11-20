@@ -26,7 +26,7 @@ struct LaneHandle: View {
         let thick = CGFloat(active ? Tokens.Size.handleThicknessActive : Tokens.Size.hairline)
         let long = CGFloat(active ? Tokens.Size.handleLengthActive : Tokens.Size.handleLength)
         let tone = appearance.color(active ? \.ink : \.inkTertiary)
-        let plain = appearance.ease(Tokens.Duration.short, SheetValues.cssEase)
+        let plain = appearance.ease(Tokens.Duration.short, Tokens.Easing.ease)
         ZStack {
             RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.stroke))
                 .animation(plain) { $0.foregroundStyle(tone) }
@@ -97,7 +97,7 @@ struct LaneHandle: View {
             desk.resetLane()
             return .handled
         }
-        let size = press.modifiers.contains(.shift) ? SheetValues.laneShiftStep : desk.measure.foldedWidth
+        let size = press.modifiers.contains(.shift) ? Tokens.Size.laneShiftStep : desk.measure.foldedWidth
         let direction: Double = press.key == .leftArrow ? -1 : 1
         desk.stepLane(lane, by: size * direction * (lane == .leading ? 1 : -1))
         return .handled

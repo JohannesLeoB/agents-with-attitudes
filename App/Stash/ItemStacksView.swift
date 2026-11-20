@@ -77,7 +77,7 @@ struct ItemStacksView: View {
                 Counter(value: Format.number(count))
                 Glyph.small(.chevron)
                     .foregroundStyle(appearance.color(\.inkTertiary))
-                    .rotationEffect(.degrees(isOpen ? SheetValues.halfTurn : 0))
+                    .rotationEffect(.radians(isOpen ? .pi : 0))
             }
             .padding(.horizontal, Raster.rowInset)
             .frame(height: Raster.head)

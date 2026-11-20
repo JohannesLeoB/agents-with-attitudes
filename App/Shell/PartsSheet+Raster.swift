@@ -77,11 +77,11 @@ private struct RasterDesk: View {
                 line(from: point(left + Raster.textEdge, top), to: point(left + Raster.textEdge, reach ? height - measure.edge : top + laneHeight),
                      guide, dashed: true)
                 Circle()
-                    .stroke(guide, style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline), dash: SheetValues.dashedLine.map { CGFloat($0) }))
+                    .stroke(guide, style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline), dash: [Tokens.Size.dash, Tokens.Size.dash].map { CGFloat($0) }))
                     .frame(width: CGFloat(Raster.mark), height: CGFloat(Raster.mark))
                     .offset(x: CGFloat(left + Raster.markEdge), y: CGFloat(top + firstRow + (Raster.row - Raster.mark) / 2))
                 Rectangle()
-                    .stroke(guide, style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline), dash: SheetValues.dashedLine.map { CGFloat($0) }))
+                    .stroke(guide, style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline), dash: [Tokens.Size.dash, Tokens.Size.dash].map { CGFloat($0) }))
                     .frame(width: CGFloat(widths.width(kind) - Raster.textEdge - Raster.rowInset - Raster.listInset), height: CGFloat(Raster.line))
                     .offset(x: CGFloat(left + Raster.textEdge), y: CGFloat(top + firstRow + Raster.lineTop))
             }
@@ -104,7 +104,7 @@ private struct RasterDesk: View {
             path.move(to: start)
             path.addLine(to: end)
         }
-        .stroke(color, style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline), dash: dashed ? SheetValues.dashedLine.map { CGFloat($0) } : []))
+        .stroke(color, style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline), dash: dashed ? [Tokens.Size.dash, Tokens.Size.dash].map { CGFloat($0) } : []))
     }
 
     private func label(_ key: String, _ value: Double, x: Double, y: Double) -> some View {

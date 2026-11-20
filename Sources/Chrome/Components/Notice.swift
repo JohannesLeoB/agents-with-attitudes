@@ -138,7 +138,7 @@ public struct ToastView: View {
                         .fixedSize()
                         .typeStyle(Tokens.TextStyle.control)
                         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                        .frame(height: CGFloat(Tokens.Spacing.step20))
+                        .frame(height: CGFloat(Tokens.Size.controlHeightSmall))
                         .ring(Capsule(), appearance.color(\.onInverse))
                         .contentShape(Capsule())
                 }
@@ -149,7 +149,7 @@ public struct ToastView: View {
         .font(.face(Tokens.TextSize.small))
         .foregroundStyle(appearance.color(\.onInverse))
         .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
-        .frame(height: CGFloat(Tokens.Spacing.step28))
+        .frame(height: CGFloat(Tokens.Size.controlHeight))
         .background(Capsule().fill(appearance.color(\.inverse)))
         .shadowLayers(Capsule())
         .task(id: stay) {

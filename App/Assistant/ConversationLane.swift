@@ -57,12 +57,12 @@ struct ConversationLane: View {
         }
     }
 
-    private var orbLook: CGSize {
-        if peeking { return SheetValues.orbLookFile }
+    private var orbLook: OrbLook {
+        if peeking { return .file }
         switch phase {
-        case .listening: return SheetValues.orbLookTyping
-        case .thinking: return SheetValues.orbLookThink
-        case .ready, .answering, .failed: return .zero
+        case .listening: return .typing
+        case .thinking: return .think
+        case .ready, .answering, .failed: return .ahead
         }
     }
 

@@ -22,6 +22,6 @@ public struct BlobStretch: Equatable, Sendable {
         let vx = (b.point.x - a.point.x) / span
         let vy = (b.point.y - a.point.y) / span
         angle = atan2(vy, vx)
-        amount = min(Tokens.Size.blobStretchMax, hypot(vx, vy) * Tokens.Motion.blobStretchPerSpeed)
+        amount = min(Tokens.Ratio.blobStretchMax, hypot(vx, vy) * Tokens.Motion.blobStretchPerSpeed)
     }
 }
