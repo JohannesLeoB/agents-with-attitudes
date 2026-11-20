@@ -34,9 +34,14 @@ extension DatasetShelf {
             try remove(dataset.id)
             return nil
         }
-        try setLink(dataset.id, link)
-        try SourceSyncStore.save(SyncCheckpoint(lastPull: at, cursor: nil, rows: table.rows.count),
-                                 in: SourceSyncStore.folder(for: dataset, in: space.root))
+        do {
+            try setLink(dataset.id, link)
+            try SourceSyncStore.save(SyncCheckpoint(lastPull: at, cursor: nil, rows: table.rows.count),
+                                     in: SourceSyncStore.folder(for: dataset, in: space.root))
+        } catch {
+            try? remove(dataset.id)
+            throw error
+        }
         status[dataset.id] = .idle(last: at)
         return result
     }

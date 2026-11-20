@@ -35,22 +35,26 @@ public enum StashFieldEngine {
     public static func write(_ fields: [String: String], to item: Item) throws {
         var unknown: [String] = []
         for (key, value) in fields {
-            if let path = texts[key] {
-                item[keyPath: path] = value
-            } else if let path = counts[key] {
-                guard let number = Int(value) else { throw StashError("stash.error.fieldWhole", key) }
-                item[keyPath: path] = number
-            } else if let path = measures[key] {
-                let number = Double(value.replacingOccurrences(of: ",", with: "."))
-                guard value.isEmpty || number != nil else { throw StashError("stash.error.fieldNumber", key) }
-                item[keyPath: path] = number
-            } else if key != quantity {
+            if counts[key] != nil {
+                guard Int(value) != nil else { throw StashError("stash.error.fieldWhole", key) }
+            } else if measures[key] != nil {
+                guard value.isEmpty || Double(value.replacingOccurrences(of: ",", with: ".")) != nil else { throw StashError("stash.error.fieldNumber", key) }
+            } else if texts[key] == nil, key != quantity {
                 unknown.append(key)
             }
         }
         guard unknown.isEmpty else {
             let known = (Array(texts.keys) + Array(counts.keys) + Array(measures.keys)).sorted().joined(separator: ", ")
             throw StashError("stash.error.fieldsUnknown", unknown.sorted().joined(separator: ", "), known)
+        }
+        for (key, value) in fields {
+            if let path = texts[key] {
+                item[keyPath: path] = value
+            } else if let path = counts[key], let number = Int(value) {
+                item[keyPath: path] = number
+            } else if let path = measures[key] {
+                item[keyPath: path] = Double(value.replacingOccurrences(of: ",", with: "."))
+            }
         }
     }
 }

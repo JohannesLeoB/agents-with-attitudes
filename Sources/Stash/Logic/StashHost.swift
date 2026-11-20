@@ -13,6 +13,7 @@ public final class StashHost {
     public let dataset: Dataset
     public let root: URL
     public let app: StashState
+    private var rescued: RescuedEntities?
 
     public init(dataset: Dataset, root: URL, defaults: UserDefaults = .standard) throws {
         self.dataset = dataset
@@ -26,9 +27,13 @@ public final class StashHost {
         StashSettings.migrate(defaults)
         let schema = DatasetFileEngine.schema
         let configuration = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
-        let rescued = EntityRescueStore.read(storeURL: storeURL)
+        rescued = EntityRescueStore.read(storeURL: storeURL)
         container = try ModelContainer(for: schema, configurations: [configuration])
-        EntityRescueStore.restore(rescued, into: container.mainContext)
+    }
+
+    func restoreRescued() {
+        guard let rescued = rescued.take() else { return }
+        EntityRescueStore.restore(rescued, into: context)
     }
 
     public var context: ModelContext { container.mainContext }
@@ -122,21 +127,20 @@ extension StashHost {
             try StashFieldEngine.write(fields, to: item)
             if let source { OriginEngine.take(fields.keys, from: source, into: item) }
             item.quantity = max(0, quantity ?? 0)
-            context.insert(item)
-            try context.save()
+            try context.change { context.insert(item) }
             app.select(item.position)
             return Phrase("stash.assistant.created", String(item.position), item.name)
         case .update(let position, let fields, let source):
             let item = try item(position)
-            try StashFieldEngine.write(fields, to: item)
-            if let source { OriginEngine.take(fields.keys, from: source, into: item) }
-            try context.save()
+            try context.change {
+                try StashFieldEngine.write(fields, to: item)
+                if let source { OriginEngine.take(fields.keys, from: source, into: item) }
+            }
             return Phrase("stash.assistant.updated", String(position), fields.keys.sorted().joined(separator: ", "))
         case .status(let position, let raw):
             let item = try item(position)
             guard let status = ItemStatus(stored: raw.lowercased()) else { throw StashError("stash.error.statusUnknown", raw) }
-            item.status = status
-            try context.save()
+            try context.change { item.status = status }
             return Phrase("stash.assistant.status." + status.rawValue, String(position))
         case .delete(let position):
             let item = try item(position)

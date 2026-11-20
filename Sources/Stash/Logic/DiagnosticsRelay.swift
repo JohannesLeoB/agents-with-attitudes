@@ -55,4 +55,20 @@ extension ModelContext {
             return false
         }
     }
+
+    public func savePending(_ id: String = "save") -> Bool {
+        !hasChanges || saveLogged(id)
+    }
+
+    public func change<T>(_ body: () throws -> T) throws -> T {
+        if hasChanges { try save() }
+        do {
+            let result = try body()
+            try save()
+            return result
+        } catch {
+            rollback()
+            throw error
+        }
+    }
 }

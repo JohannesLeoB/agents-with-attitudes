@@ -30,10 +30,11 @@ public enum AssemblyEngine {
             }
             needs.append((child, need))
         }
-        for (child, need) in needs {
-            try StockEngine.apply(child, delta: -need, reason: .outgoing, text: StashText.string("stash.history.assemblyUsed", String(parent.position)), context: context)
+        try context.change {
+            for (child, need) in needs {
+                try StockEngine.apply(child, delta: -need, reason: .outgoing, text: StashText.string("stash.history.assemblyUsed", String(parent.position)), context: context)
+            }
+            try StockEngine.apply(parent, delta: count, reason: .incoming, text: StashText.string("stash.history.assemblyBuilt", String(count)), context: context)
         }
-        try StockEngine.apply(parent, delta: count, reason: .incoming, text: StashText.string("stash.history.assemblyBuilt", String(count)), context: context)
-        try context.save()
     }
 }
