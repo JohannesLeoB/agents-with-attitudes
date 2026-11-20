@@ -23,7 +23,7 @@ Die [Blob-Karte](https://claude.ai/artifact/5MbY62vCtXz3ZpemUxkqoH) listet rund 
 
 ## Ansichten ohne Entwurf
 
-- Globale Suche: gebaut, ohne Entwurf.
+- Globale Suche.
 - Kontakte, Kalender, Galerie, Aufgaben, Files und Folder, Datenbanken, Verwaltung, Team: nur leere Blätter.
 - Einstellungen · Daten: nur das Konzept im Datenwerk.
 - Dunkelfassungen von Mail, Projekten und Stash.
@@ -32,7 +32,7 @@ Die [Blob-Karte](https://claude.ai/artifact/5MbY62vCtXz3ZpemUxkqoH) listet rund 
 
 ## Noch kein Bauteil
 
-Gebaut, aber nur in einer Ansicht, noch nicht in `Sources/Chrome` angemeldet. Design gleicht an, der Bau meldet das Teil an und benutzt es dort, wo es passt.
+Diese Teile kommen als Bauteil nach `Sources/Chrome`: Design gleicht an, der Bau meldet das Teil an und benutzt es dort, wo es passt.
 
 - Einstellungs-Karten für Bereich, Datensatz und Pack (`AreaCard`, `DatasetCard`, `PackCard`).
 - Quellprofil-Blatt: Spalte, Sicherheitspunkt, Rolle (`SourceProfileEditor`).

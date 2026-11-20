@@ -32,13 +32,13 @@ Systemtext und Werkzeugbeschreibungen liegen getrennt von den Texten der Oberfl�
 
 ## Versandetikett
 
-Ein DHL-Etikett bereitet der Assistent als Karte vor; gekauft wird es auf den Klick des Nutzers über seine DHL-Integration. Die Etiketten-Kette kommt dafür zurück und wird angeschlossen, dazu ein Sendungen-Widget. Plan und Entwürfe: `~/alfa_earth/Eingang/widgets/`.
+Ein DHL-Etikett bereitet der Assistent als Karte vor; gekauft wird es auf den Klick des Nutzers über seine DHL-Integration. Dazu gehören die Etiketten-Kette und ein Sendungen-Widget. Plan und Entwürfe: `~/alfa_earth/Eingang/widgets/`.
 
 ## Schätzen
 
-Der Assistent schätzt Kosten auf Zuruf und wird mit jedem Projekt genauer ([alfa_can_estimate](../GLOSSARY.md#app-und-bereiche)). Draws benutzt ihn für den Schätzpreis.
+Der Assistent schätzt Kosten auf Zuruf und wird mit jedem Projekt genauer ([alfa_can_estimate](../GLOSSARY.md#app-und-bereiche)). Draws soll ihn für den Schätzpreis nutzen ([alfa_draws.md](alfa_draws.md#editoren)).
 
-- Gelernt wird zuerst aus dem alten Schätzwissen der Vorgänger (`~/alfa_earth/Eingang/ahnen/wissen_befund.md`), danach aus Kalibrier-Paaren: Anfrage mit Zeichnung und das fertige Angebot. Der Schätzer rechnet das eine aus dem anderen und gleicht sich ab.
+- Gelernt wird zuerst aus dem alten Schätzwissen der Vorgänger (`~/alfa_earth/Eingang/ahnen/wissen_befund.md`), danach aus Kalibrier-Paaren ([Glossar](../GLOSSARY.md)).
 - Positionen aus Angeboten kommen über das Herauslösen mit Seitenbeleg ins Lernbuch.
 - Herstellerwissen kommt aus dem kitchenpack ([pack.md](pack.md)).
 - Ein geschätzter Wert trägt „≈“ und seinen Sicherheitspunkt.

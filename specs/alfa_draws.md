@@ -22,7 +22,7 @@ Die linke Spalte der Editoren bekommt einen Port: oben „Hereingeschickt“ (Te
 
 ## Dokumente und Vorlagen
 
-- Vorlagen sind Musterseiten wie in InDesign: Blatt, Plankopf, Briefpapier, Moodboard-Layout liegen unter dem Inhalt. Sie kommen aus dem Kundensetup als [Pack](pack.md); das Kundensetup wird aus einem installierten Pack gelesen statt aus der Datei in der App, das Logo ist eine Datei des Packs.
+- Vorlagen (Musterseiten, Glossar) kommen aus dem Kundensetup als [Pack](pack.md); das Kundensetup wird aus einem installierten Pack gelesen statt aus der Datei in der App, das Logo ist eine Datei des Packs.
 - Vorlagen und Dokumente lassen sich in der App selbst bearbeiten und bauen: Mustache, HTML, PDF. alfa_os erkennt den Input, macht ihn nach und daraus etwas Editierbares.
 - Die Projekt-Ebene des Küchen-Packs kommt aus dem Projektordner; Werte werden in der App freigegeben.
 - Vorlagen für den Assistenten vorbereiten wie in DrawingDude: Farbpalette aus Moodboards, Text und Rahmen aus Musterseiten, DXF und IDML.
@@ -36,4 +36,4 @@ Funktionsvorlage, nicht Code-Quelle ([BAUWEISE.md](../BAUWEISE.md)).
 - Paket „DrawingDude“ im Drive: `Meine Ablage/AGENTS ALLSTARS/agents allstars/10_apps /alfa_os os draws creative/draws anatomy`, mit Originalen in `inputs/`. Das Blatt sieht aus wie dort.
 - Vorlagen des Studios im Drive unter `MYKILOS Team/mykilOS/mykilOS Papers/Vorlagen/`: Aufmaß-Vorlage A3, Moodboard-Vorlagen, `VECTORWORKS PLÄNE`, `SEVDESK` (HTML-Vorlagen für Angebot bis Mahnung), `SVG-Planbibliothek` (Blattvorlagen mit `templates.json`, `page.schema.json`, `pages.json`). Plankopf-Schema: `Standards/MYKILOS_plankopf_schema.csv`. CI: `mykilOS/Briefpapier/CI FONT LOGO`.
 - mykilOS Alpha mit Aufmaß, Konfigurator, Moodboard, Plan und Atelier; Alphas Konfigurator ist Vorbild für den Ablauf bis zum PDF im Projektordner.
-- Im Eingang unter `draws/`: Inspiration aus IKEA-Planer und horaXpress, die METOD-Kaufhilfe als Standardsatz für die unterste Ebene des Küchen-Packs.
+- Im Eingang unter `draws/`: Inspiration aus IKEA-Planer und horaXpress, die METOD-Kaufhilfe als Standardsatz für die unterste Ebene des Küchen-Packs, nicht freigegeben.

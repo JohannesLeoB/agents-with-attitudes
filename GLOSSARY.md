@@ -2,7 +2,7 @@
 
 Die Wörter von alfa_os an einem Ort. Vor einem neuen Namen erst nachsehen, was es schon gibt, und lieber ergänzen. Wie Namen gebildet werden: [BAUWEISE.md](BAUWEISE.md#namen).
 
-Jede Zeile verbindet die Sprache des Bauherrn mit dem Code: **Wort** (wie er es sagt) · **was er meint** · **im Code** (Typ, Modul, Werkzeug; – wenn es keins gibt). Im Gespräch gilt das Wort, im Code und auf Bauaufträgen der Code-Name.
+Jede Zeile verbindet die Sprache des Bauherrn mit dem Code: **Wort** (wie er es sagt) · **was er meint** · **im Code** (Typ, Modul, Werkzeug; bei den Akteuren „im Repo“; – wenn es keins gibt). Im Gespräch gilt das Wort, im Code und auf Bauaufträgen der Code-Name.
 
 - Hausnummern, gespeicherte Namen, die bleiben: `DIYStash/`, `Stash.store`, der Schlüssel `stash.dataset.current`, `calculation` beim Schätzen, das Präfix im Schlüsselbund, die App-Kennung, der Schlüssel `vehikel` in pack.json, `inlet` in Tabellen und Dateien der Stecker, `carcass` in Draws und beim Schätzen, `plan` im gespeicherten Gespräch, der alte Pack-Name `kueche`, `offer.…` als Titel gespeicherter Stecker, die Datei stand.json im Abgleich-Ordner. Im Code stehen sie in `AppIdentity` oder als Rohwert in `CodingKeys`.
 
@@ -12,17 +12,17 @@ Jede Zeile verbindet die Sprache des Bauherrn mit dem Code: **Wort** (wie er es 
 |---|---|---|
 | alfa_os | die ganze App; zugleich der Bereich mit Hülle, Hub und Einstellungen | `AppIdentity`; `Shell`, `Hub`, `Chrome` |
 | alfa_mails | Mail mit mehreren Konten. [Spec](specs/alfa_mails.md) | `Sources/Mail`, `App/Mail` |
-| alfa_stash | Bereich der Bauart Stash, erstes Beispiel DIY Stash | `Sources/Stash`, `App/Stash` |
+| alfa_stash | Bereich der Bauart Stash, erstes Beispiel DIY Stash. [Spec](specs/pack.md) | `Sources/Stash`, `App/Stash` |
 | alfa_assists | der Assistent in der App, eigener Bereich im Blobmenü nach Mail; dazu der Blobassistent für schnelle Fragen | `Sources/Assistant`, `App/Assistant` |
-| alfa_can_estimate, schätzen | Kosten schätzen: Werkzeug des Assistenten mit eigenem Lernbuch im Speicher der App; Draws holt so den Schätzpreis, Herstellerwissen kommt aus dem kitchenpack. [Spec](specs/alfa_assists.md#schätzen) | `Sources/Estimate`; `EstimateProjectTool` (`estimate_project`) |
-| alfa_draws | Vorplanung zum Gewinnen: Linienzeichnung, Eindruck, Moodboard und Schätzpreis an einem Tag. Fünf Editoren: Zeichnen, Konfigurator, Plan mit Planvergleich, Moodboard, Rendern. [Spec](specs/alfa_draws.md) | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Variant`, `PlanEngine`, `DrawingSetup` |
+| alfa_can_estimate, schätzen | Kosten schätzen: Werkzeug des Assistenten mit eigenem Lernbuch im Speicher der App; Herstellerwissen kommt aus dem kitchenpack. [Spec](specs/alfa_assists.md#schätzen) | `Sources/Estimate`; `EstimateProjectTool` (`estimate_project`) |
+| alfa_draws | Vorplanung zum Gewinnen, in fünf Editoren. [Spec](specs/alfa_draws.md) | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Variant`, `PlanEngine`, `DrawingSetup` |
 | alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt beschreibt den Zustand eines Bündels aus Teilen und ihren Verbindungen; was dazugehört, tragen Stecker bei. [Spec](specs/alfa_works.md) | `Sources/Project`, `App/Projects`; `Project`, `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` |
 | alfa_data, Katalog | Lieferantenkataloge und Artikeldaten; mit Katalog sind hier in der Regel sie gemeint. In der App die Artikeldatenbank | `CatalogPort`, `search_catalog`; Airtable-Artikel `ArticleStore` |
 | alfa_sells | Shop, Showroom, eigene Produkte (Idee) | – |
 | alfa_team | Team (Idee) | – |
 | alfa_anything | Ablage für Material, kein Auftrag | Zweig `alfa_anything` |
 | alfa_pluto | iOS-Auskopplung (Idee) | Pakete ohne AppKit; `Package.swift` nennt iOS |
-| alfa_earth | Dateiordner von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Im Finder sichtbar; eine eigene Ansicht in der App gibt es bisher nicht | `EarthFolderStore`; Lesezeichen `FolderBookmarkStore` |
+| alfa_earth | Dateiordner von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Standard `~/alfa_earth`, der Ort wird unter Einstellungen › System › Speicherorte gewählt; ob er in einer Cloud liegt, bestimmt der Nutzer. Im Finder sichtbar; eine eigene Ansicht in der App gibt es bisher nicht | `EarthFolderStore`; Lesezeichen `FolderBookmarkStore` |
 | alfa_can_inventory | Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen; kommt aus einem Pack. [Spec](specs/pack.md) | – (geplant; Codes scannen heute `ScanSheet`) |
 | alfa_alcatraz | Schlüssel und Zugänge der App im Schlüsselbund von macOS, die Lizenz und eine Karte dazu unter Verbindungen (Idee). [Spec](specs/alfa_alcatraz.md) | `KeychainPort`, `KeychainStore`, `ConnectorStore` |
 | alfa_os als Stecker | die App bietet Datensätze, Kassetten und Packs als MCP-Server an, damit Claude-Werkzeuge damit arbeiten (Idee) | – |
@@ -35,7 +35,7 @@ Jede Zeile verbindet die Sprache des Bauherrn mit dem Code: **Wort** (wie er es 
 | Bauart | fertige Zusammenstellung aus Bausteinen, etwa Stash; Bereiche sind Instanzen davon. Bereiche des Nutzers stehen hinter der Vorlage ihrer Bauart | Feld `kind` in `Resources/areas.json` |
 | Stash | Bauart der Bereiche, die Datensätze zeigen; es gibt mehrere davon | `kind: "stash"` |
 | Datensatz, Tabelle | angeschlossene Tabelle, ganze Sammlung in einem Bereich. Die Daten gehören der Quelle hinter seinem Stecker; der Speicher in der App ist in der Regel ihr Cache | `Dataset`, `DatasetShelf` |
-| Ordner-Quelle | Quelle eines von Hand angelegten Datensatzes: ein Ordner unter alfa_earth › Datensätze mit datensatz.json, Bildern und Anhängen; reine CSV- oder JSON-Listen werden als Artikel gelesen. Änderungen gehen in beide Richtungen sofort durch | `FolderSourceStore`, `DatasetFile`, `DatasetFileEngine` |
+| Ordner-Quelle | Quelle eines Datensatzes ohne andere Quelle, von Hand angelegt oder eingelesen: ein Ordner unter alfa_earth › Datensätze mit datensatz.json, Bildern und Anhängen; reine CSV- oder JSON-Listen werden als Artikel gelesen. Änderungen gehen in beide Richtungen sofort durch | `FolderSourceStore`, `DatasetFile`, `DatasetFileEngine` |
 | Cache, gespiegelt am, Fingerabdruck | Speicher eines Datensatzes in der App: schnell, offline, wegwerfbar, aus der Quelle neu aufbaubar. Gespiegelt am ist der letzte gemeinsame Stand; bleibt der Fingerabdruck gleich, wird nicht neu geladen | `SyncCheckpoint.lastPull`, `SyncCheckpoint.fingerprint`, `Fingerprint` |
 | Datenstrom-Protokoll, Schattenprotokoll | was die Stecker lesen und schreiben, je Monat eine Datei unter alfa_earth › Protokoll; jedes Zurückschreiben trägt die Werte davor mit, damit es rückgängig geht. In den Einstellungen unter System | `DataFlowStore`, `DataFlowEntry`, `DataFlowShadow`, `DataFlowCard` |
 | Stapel | Kartenstapel in der mittleren Bahn | `CardStack` |
@@ -52,7 +52,7 @@ Jede Zeile verbindet die Sprache des Bauherrn mit dem Code: **Wort** (wie er es 
 | Hülle | Fensterrahmen mit Blob und Bahnen | `Shell` |
 | Fensterrahmen, Knöpfe, Bedienteile | Bauteile der Oberfläche | `Chrome` |
 | Baukasten, Tokens | Maße, Farben, Schrift, Bewegung für alle | `Resources/tokens.json` → `Tokens` in `Sources/Design` und `Resources/tokens.css`, erzeugt von `utils/generate_tokens.py` |
-| Gangart | Schalter unter Darstellung: verspielt (Kacheln zuerst, volle Bewegung) oder nüchtern (Tabelle zuerst, knappe Bewegung), gilt für die ganze App; Gesten bleiben dieselben | `Gait` (`playful`, `sober`), `SettingsState.gait` |
+| Gangart | Schalter unter Darstellung: verspielt (Kacheln zuerst, volle Bewegung) oder nüchtern (Tabelle zuerst, knappe Bewegung), gilt für die ganze App; Gesten bleiben dieselben; Bewegung reduzieren des Systems wirkt in beiden | `Gait` (`playful`, `sober`), `SettingsState.gait` |
 | Insel | Web-Ansicht in der App (Idee) | – |
 | Einstellungen, plumbing | alles rein und raus | `Hub` |
 | Steckdose | Anschluss, den die App anbietet, noch nicht eingerichtet; unter Verbindungen | `Socket` |
@@ -77,8 +77,8 @@ Jede Zeile verbindet die Sprache des Bauherrn mit dem Code: **Wort** (wie er es 
 | Technik eines Anbieters | wie ein Anbieter technisch angesprochen wird | Ordner `Adapter` |
 | Schaltkasten, Wandler, Sicherung, Verteiler | je Stecker im Hub, in beide Richtungen: herein umformen, zuordnen, absichern, verteilen; hinaus ins Schema des Ziels übersetzen (Idee) | – |
 | Beipackzettel, Quellprofil | gespeicherte Zuordnung einer Quelle, als Daten | `SourceMapping` |
-| Kassette | ZIP aus Daten, Bildern und Beipackzettel. [Spec](specs/pack.md#kassette) | `SourceEngine` liest ein |
-| Zuordnungs-Assistent | führt eine Quelle ohne Beipackzettel Schritt für Schritt in einen neuen Datensatz und schreibt den Beipackzettel | `SourceSetupView` |
+| Kassette | ZIP aus Daten, Bildern und Beipackzettel; ein fremdes ZIP ist eine Kassette ohne Beipackzettel. [Spec](specs/pack.md#kassette) | `SourceEngine` liest ein |
+| Zuordnungs-Assistent | führt eine Quelle ohne Beipackzettel Schritt für Schritt in einen neuen Datensatz; jede Zuordnung trägt ihren Sicherheitspunkt, Geratenes bleibt sichtbar | `SourceSetupView` |
 | Sicherheitspunkt | Zeichen an einer Zuordnung oder einem Wert: sicher, wahrscheinlich, geraten. [Grundsatz](BAUWEISE.md#grundsätze) | `CertaintyDot` |
 | Herkunft | woher ein Wert kommt, wie sicher er ist und mit welchem Spielraum. [Grundsatz](BAUWEISE.md#grundsätze) | `originJSON` am Eintrag, `OriginEngine` |
 | Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen; je Datensatz eingeschaltet. [Spec](specs/pack.md) | `Pack`, `PackInfo`, `PackStore`; Feld `packs` am `Dataset` |
@@ -95,14 +95,14 @@ Jede Zeile verbindet die Sprache des Bauherrn mit dem Code: **Wort** (wie er es 
 | Lizenz | signierter Ausweis: wer, welche Firma, welche Bereiche, wie lange; die App prüft die Unterschrift (Idee). [Spec](specs/alfa_alcatraz.md) | – |
 | Assistent | der Assistent in der App. Claude ist nur der Anbieter des Modells | `Assistant` |
 | Werkzeug | was der Assistent selbst aufrufen kann, englisch Verb und Gegenstand | `ToolPort`, angemeldet in `ToolShelf`; etwa `list_events`, `propose_stock_change` |
-| Vorschlag, Bestätigungskarte | was ein Werkzeug propose_… vorlegt: Karte mit Ja, Ändern, Abbrechen; ausgeführt erst nach Ja. Beim Versandetikett kauft der Nutzer selbst | `Proposal`, `ProposalPort`, `ProposalAdapter`, `ProposalCard`, `DecisionCard`; Bestand `StockChange` |
+| Vorschlag, Bestätigungskarte | was ein Werkzeug propose_… vorlegt: Karte mit Ja, Ändern, Abbrechen; ausgeführt erst nach Ja. Das Versandetikett kauft der Nutzer bisher selbst bei DHL ([Spec](specs/alfa_assists.md#versandetikett)) | `Proposal`, `ProposalPort`, `ProposalAdapter`, `ProposalCard`, `DecisionCard`; Bestand `StockChange` |
 | Arbeitsanzeige | zeigt, dass der Assistent gerade ein Werkzeug benutzt: dunkle Pille mit drei Farbtupfen und schimmerndem Text; im Kopf der Mitte Assistent mit Bereit oder Arbeitet | `AgentPill`, `TextShimmer`; `ToolPort.runningKey` |
 | Rolle und Werkzeugauswahl | was ein Bereich dem Gespräch mitgibt: eine Zeile Rolle und die Werkzeug-Gruppen, die dort gelten | `AreaBrief`, `ToolKit`, `Pane.brief` |
 | Gespräch | eine Unterhaltung mit dem Assistenten, je eine Datei unter alfa_earth › Assistent; anheftbar, nach Zeit geordnet. Wird es lang, fasst das Modell Älteres zusammen | `Conversation`, `ConversationStore`, `ChatState`; `SummaryEngine`, `SummaryStore` |
 | Erwähnung | Ding, auf das der Nutzer im Eingabefeld mit @ zeigt oder das er hineinzieht: Projekt, Kunde, Kontakt, Artikel, Mail, Datei, Datensatz, Notiz; bleibt am Gespräch und gibt Rolle und Werkzeugauswahl mit | `Mention`, `AssistantMentions`, `MentionChip` |
 | Belege | was der Assistent in einem Gespräch gelesen, vorgeschlagen, benutzt und geschätzt hat, dazu seine Schritte, als Karten rechts. Mit Belege ist hier in der Regel dies gemeint | `Evidence`, `EvidenceEngine`, `EvidenceLane` |
 | Dateien einer Antwort | Dateien, die der Assistent für eine Antwort gelesen, geschrieben oder ausgefüllt hat, als Chips unter der Antwort; Antippen zeigt sie rechts, Groß ansehen stellt Chat und Datei nebeneinander | `AnswerFile`, `AnswerFileCard`, `DeskState.spread` |
-| Werkbank | Werkzeuge, die in jedem Bereich gelten: Dateien in alfa_earth lesen, schreiben, ändern, auflisten, durchsuchen; dazu Schritte, Skills und Gedächtnis. Hängt an der Freigabe alfa_earth | `ToolKit.workbench`, `EarthFileStore`; `read_file`, `write_file`, `edit_file`, `list_files`, `grep_files` |
+| Werkbank | Werkzeuge, die in jedem Bereich gelten: Dateien in alfa_earth lesen, schreiben, ändern, auflisten, durchsuchen; dazu Schritte, Skills und Gedächtnis. Hängt an der Freigabe alfa_earth; dort liest, schreibt und ändert der Assistent bis auf Weiteres ohne Rückfrage, außerhalb legt er Änderungen in der Regel als Karte vor. Eine Höchstzahl an Schritten oder eine Zeitgrenze gibt es nicht | `ToolKit.workbench`, `EarthFileStore`; `read_file`, `write_file`, `edit_file`, `list_files`, `grep_files` |
 | Schritte | was sich der Assistent für eine Aufgabe in einem Gespräch vornimmt und abhakt; Karte unter Belege. Plan heißt nur der Plan in Draws | `Step`, `StepPort`; `create_steps`, `update_steps` |
 | Skill | Anleitung als md-Datei unter alfa_earth › Assistent › Skills; Name und Beschreibung stehen im Systemtext, den Text lädt der Assistent bei Bedarf | `SkillStore`, `load_skill` |
 | Gedächtnis | was der Assistent über Gespräche hinweg behält, ein Fakt je Datei; auch die Rückmeldung Hilfreich oder Nicht hilfreich mit Grund | `MemoryStore`; `remember_fact`, `forget_fact`; `Feedback` |
@@ -145,8 +145,8 @@ Jede Zeile verbindet die Sprache des Bauherrn mit dem Code: **Wort** (wie er es 
 | Wort | was er meint | im Code |
 |---|---|---|
 | Zeichnen, Aufmaß, Skizze, Atelier, Skizzenbuch | Editor: Foto oder Plan als Unterlage, darauf Maße, Symbole, Linien, Ebenen; Ergebnis ein Aufmaß-Plan (Idee) | `EditorKind.draw` |
-| Moodboard | Seiten aus Bild, Material, Text (Idee) | `board` |
-| Rendern | Editor in Draws für den Eindruck im Raum (Idee) | – |
+| Moodboard | Seiten aus Bild, Material, Text (Idee) | `EditorKind.board` |
+| Rendern | Editor in Draws für den Eindruck im Raum (Idee) | `EditorKind.render` |
 | Port | Spalte links in den Draws-Editoren: oben Hereingeschickt, unten Weitergeben; später in jedem Bereich gleich (Idee). [Spec](specs/alfa_draws.md#port) | – |
 | Portalfläche, Beam me | Fläche, die beim Ziehen erscheint und ein Teil direkt in ein Ziel legt, etwa ins Moodboard (Idee) | – |
 | Konfigurator | Möbel aus Zonen, Segmenten und Fächern, Material je Teil, Raum-Quelle | `EditorKind.configurator`, `ConfiguratorCanvas`, `SegmentPanel` |
@@ -193,10 +193,10 @@ Jede Zeile verbindet die Sprache des Bauherrn mit dem Code: **Wort** (wie er es 
 | Leiter | Ordner in einem Modul: Model, Logic, Port, Adapter, State, Store, Tool; Bauteile in Chrome › Components | `utils/check.py` |
 | Scheibe | etwas, das der Bauherr sehen und benutzen kann, bis in die Tiefe gebaut | – |
 | Bauauftrag, Schild | Ziel, Wo, Fertig wenn, Nicht | Label `bauauftrag` |
-| Spec | was je Bereich geplant oder offen ist | `specs/` |
+| Spec | was je Bereich geplant und noch nicht gebaut ist | `specs/` |
 | Abnahme | die Maschinen-Abnahme: ein Szenario, das die echte App abspielt, Foto je Schritt, Prüfung am Zustand | `AcceptanceScenario`, `abnahmen/`, `utils/abnahme.sh` |
 | Richtfest | ein Meilenstein ist erreicht | – |
-| Teppich-Probe | Ergäbe der Code für eine Teppich- und Seifenfirma Sinn? | – |
+| Teppich-Probe | die Probe aus [BAUWEISE.md](BAUWEISE.md#grundsätze) | – |
 | Baukonto | Konto der Agenten | `bergerjohannesleo-dot` |
 
 ## Doppelt oder strittig

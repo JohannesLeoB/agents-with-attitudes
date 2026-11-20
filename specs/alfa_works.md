@@ -11,17 +11,17 @@ Ein Projekt ist ein Verbund ([BAUWEISE.md](../BAUWEISE.md)): Mails, Dateien, Kon
 - Jeder Preis kommt aus seiner Quelle (Stashes, Preise von Tischlern und Gewerken, Fahrt- und Reisekosten, Schätzpreise, Stundensätze, Angebote in den Projektdateien) und trägt seine Herkunft; ein Preisband zeigt, woraus es sich zusammensetzt.
 - Phase, Art und ähnliche Angaben können aus anderen Quellen kommen (Team-Bereich, Tracker, Stash, ClickUp, Asana); dafür braucht es Stecker, die Angaben liefern, und eine Antwort, welcher führt, wenn zwei liefern. Wo eine Angabe keine Quelle hat, ist ihr Ort offen.
 - Lokaler Ordner und Drive sind beide Quellen hinter Steckern; welche führt, ist offen.
-- Ob Projekte eine Bauart aus denselben Bausteinen wie der Stash werden (Stapel, Bahnen, Karten, Stecker), klärt sich nach der ersten Fassung.
+- Projekte sind fast wie ein Stash, nur leicht andersrum: Ein Datensatz holt über seinen Stecker Zeilen herein, ein Projekt bündelt, was draußen liegt, und bildet es dort, etwa seinen Ordner. Fest ist die Richtung bei keinem; alles fließt hin und her, wie in einer großen Matrix. Ob Projekte eine Bauart aus denselben Bausteinen werden (Stapel, Bahnen, Karten, Stecker), klärt sich nach der ersten Fassung.
 
 ## Projektmanagement
 
-Projektmanagement kommt voll mit ins Projekte-Modul: Aufgaben, Zuständigkeiten, Kanban, Meilensteine und Vorgänge über Integrationen. Quelle bleibt möglichst das Werkzeug dahinter; geschrieben wird je ein Feld, danach wird neu gelesen.
+Projektmanagement kommt voll mit ins Projekte-Modul: Aufgaben, Zuständigkeiten, Kanban, Meilensteine und Vorgänge über Integrationen wie ClickUp, Slack, Asana. Quelle bleibt möglichst das Werkzeug dahinter.
 
-- Reihenfolge: ClickUp, Asana, Apple Erinnerungen; Slack zunächst für Gespräche.
-- Gemeinsame Aufgabenform: Titel, Status der Quelle plus eine von fünf Statusgruppen, Spalte der Quelle, Zuständige als Liste, Fälligkeit, weitere Felder der Quelle durchgereicht mit „änderbar ja/nein“.
+- Reihenfolge: ClickUp, Asana, Apple Erinnerungen.
+- Gemeinsame Aufgabenform: Titel, Status der Quelle, Spalte der Quelle, Zuständige als Liste, Fälligkeit, weitere Felder der Quelle durchgereicht mit „änderbar ja/nein“.
 - Zuständigkeit (wer macht was) ja, ein Rechte-System (wer darf was) vorerst nicht.
 
-Fertig wenn der Status einer Aufgabe aus ClickUp im Projekt erscheint und eine Änderung des Status an ClickUp zurückgeht.
+Fertig wenn Aufgaben aus ClickUp im Projekt erscheinen und eine Änderung an ClickUp zurückgeht.
 
 ## Am Projekt
 
@@ -33,7 +33,3 @@ Fertig wenn der Status einer Aufgabe aus ClickUp im Projekt erscheint und eine �
 ## Kontakte
 
 Kontakte sind eine eigene Quelle und eine weitere Stash-Ansicht wert. Jede Quelle hängt über ihren Stecker: Google Kontakte, Kontakte von macOS, Outlook, sevDesk-Kunden, eine Airtable-Tabelle, vCards in einem Ordner, Absender aus Mails als Vorschlag. Derselbe Mensch aus zwei Quellen ist ein Teil mit zwei Herkünften. Die Ansicht wird aus den Stash-Bausteinen gebaut und mit dem gefüllt, was zu Menschen gehört: Aufgaben, Zeiten, Team. Bis sie steht, liegen eigene Kontakte, Vorschläge aus Absendern und die Kontaktquellen als ein Eintrag „Kontakte“ unter Verbindungen. Anlegen eines Kontakts aus Projekte wartet auf einen Kontakt-Stecker, der schreiben kann.
-
-## Offen
-
-- „Zuletzt geändert“ durchläuft den ganzen Projektordner; ob das bei großen Ordnern in Google Drive trägt, zeigt der Gebrauch.

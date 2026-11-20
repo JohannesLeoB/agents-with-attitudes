@@ -10,11 +10,11 @@ Die Einstellungen sind die Schalttafel von alfa_os: Hier sieht man, was die App 
   3. **Nach Verbünden:** Projekt, Team, Kosten, Korb, Termin, Angebot, Moodboard, Gespräch.
 - Zustände einer Integration, überall gleich: Verbunden · Verbindet … · Gleicht ab · Versucht es wieder · Du bist dran (Anmeldung oder Freigabe fehlt) · Läuft ab · Fehler mit Grund und einem Knopf · Nicht verbunden. Je Teil, das sie liefert, ein Merker „bis hierhin gelesen“.
 - Teil, Fact und Verbund (Glossar) tragen alles. Beispiele für Facts: Stunde + Person + Projekt = Zeitbuchung; Artikel + Menge + Preis = Kostenposten; Aufgabe + Person + Fälligkeit = Zuständigkeit. Ein Fact kommt aus einer Quelle, aus einer Regel oder von Hand; es wird nur angefügt oder zurückgenommen. Inhalte bleiben in den Quellen; in alfa_os liegen dazu vor allem Adressen, Anker und von Hand gesetzte Facts. „Genutzt von“ ist dieselbe Abfrage andersherum: was hängt an diesem Teil.
-- Ebenen bleiben sichtbar: Maschine, Firma, Pack, Nutzer. „Mein Zustand“ (Ansichten, Ordnung) und „Firma“ werden getrennt gespeichert und exportiert; ein zweiter Nutzer kommt später. Die Firmen-Datei mit Airtable-Basen, Tabellen und Feldern wird unter Firma sichtbar.
+- Ebenen bleiben sichtbar: Maschine, Firma, Pack, Nutzer, also die Schichten aus [BAUWEISE.md](../BAUWEISE.md#grundsätze) mit Einstellungen nach Firma und Nutzer getrennt. „Mein Zustand“ (Ansichten, Ordnung) und „Firma“ werden getrennt gespeichert und exportiert; ein zweiter Nutzer kommt später. Die Firmen-Datei mit Airtable-Basen, Tabellen und Feldern wird unter Firma sichtbar.
 - Team und Firma bleiben: Personen, Zuständigkeit, Firmendaten, Quellen der Firma. Telefon und Geburtstag im Profil und das Impressum der Firma haben noch keinen Abnehmer (Team, Plansatz, Angebot).
 - Mehrere Konten je Art (zwei Google-Konten, zwei Airtable-Basen) als eigene Kacheln mit „+“.
 - KI-Anbieter sind Integrationen wie andere; Modell je Bereich aus der Liste des Anbieters.
-- Gangart: Was „Tastatur“ bei Nüchtern heißt, ist offen.
+- Die Gangart Nüchtern lässt sich auch über die Tastatur bedienen.
 - Projektmanagement im Projekte-Modul: [alfa_works.md](alfa_works.md#projektmanagement).
 
 ## Wo
@@ -29,6 +29,4 @@ Die Einstellungen sind die Schalttafel von alfa_os: Hier sieht man, was die App 
 
 ## Nicht
 
-- Vorerst kein Rechte-System (wer darf was).
 - Vorerst keine eigene Datenhaltung für Inhalte neben der Quelle, kein eigener Sammeldienst oder Webhook-Server.
-- Zahlen auf den Cent machen Buchhaltung und die Werkzeuge dahinter.

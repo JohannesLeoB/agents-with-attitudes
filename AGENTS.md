@@ -12,7 +12,7 @@ Der Bauherr arbeitet mit einer bauenden Sitzung zu zweit, `awa_coder`. Andere Si
 
 - Gebaut wird in der Regel auf `main`, Commit für Commit, und nach einer fertigen Scheibe hochgeladen. Zweige sind vor allem für Experimente und für Agenten in eigener Arbeitskopie gedacht.
 - `awa_oma` läuft hinter der bauenden Sitzung her, zieht die Unterlagen nach und sagt an, was zu entscheiden ist. Bauen ist nicht ihre Aufgabe.
-- Der Kran sind Claude-Sitzungen in Chrome des Bauherrn. Wie man ihm einen Auftrag gibt, steht in `awa-navi`.
+- Wie man dem Kran (Glossar) einen Auftrag gibt, steht in `awa-navi`.
 - Die bauende Sitzung bleibt im Sattel: Bauen, Durchsichten und Recherche gehen an Agenten mit klarem Auftrag; sie prüft, was zurückkommt.
 - Neues wird möglichst bald sichtbar gemacht, etwa im Bau (`utils/build_app.sh`) oder als Wegwerf-Prototyp. Der Bauherr beurteilt das Ganze, nicht jede Kleinigkeit.
 - Neue Unit-Tests schreibt die bauende Sitzung bis auf Weiteres nicht. Geprüft wird durch Bauen, Hinsehen und die Abnahmen in `abnahmen/`; `utils/abnahme.sh` spielt sie in der echten App ab, in der Regel auch vor dem Hochladen. Abnahmen ändert die Hauptsitzung, nicht ein Agent.
