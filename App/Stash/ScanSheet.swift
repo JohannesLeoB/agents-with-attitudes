@@ -146,7 +146,7 @@ struct ScanSheet: View {
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return }
         do {
             guard let code = try BarcodeScan.decode(image).first else {
-                app.alert = AlertMessage(title: Phrase("stash.scan.noCode.title"), text: Phrase("stash.scan.noCode.text"))
+                app.notify(.joined([Phrase("stash.scan.noCode.title"), Phrase("stash.scan.noCode.text")], separator: " \u{00B7} "))
                 return
             }
             handle(code.payload)

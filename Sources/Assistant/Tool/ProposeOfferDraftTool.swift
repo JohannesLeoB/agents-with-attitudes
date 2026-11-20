@@ -44,7 +44,7 @@ public struct ProposeOfferDraftTool: ToolPort {
         let draft = OfferDraft(customer: customer, title: title, positions: positions)
         let total = ListingEngine.wholeNumber(draft.totalNet)
         let card = Proposal(action: .offerDraft(draft), title: "\(title) \u{00B7} \(customer)",
-                            detail: text.text("assistant.offer.detail", [String(positions.count), total]))
+                            detail: text.count("assistant.offer.detail", positions.count, [total]))
         return ToolResult(.make("assistant.offer.waiting", title, customer, total), cards: [.proposal(card)])
     }
 }

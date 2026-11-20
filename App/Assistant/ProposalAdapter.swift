@@ -1,5 +1,6 @@
 import Assistant
 import Foundation
+import Hub
 import Mail
 import Project
 
@@ -70,23 +71,27 @@ final class ProposalAdapter: ProposalPort {
         return written(ok, say("assistant.proposal.carted", item.projectName))
     }
 
+    private func connectorName(_ provider: String) -> String {
+        text.text(ConnectorCatalogStore.standard.info(forProvider: provider)?.nameKey ?? provider, [])
+    }
+
     private func book(_ entry: TimeEntryDraft) async -> ProposalOutcome {
-        guard let port = time() else { return .failed(say("assistant.proposal.notConnected", "Clockodo")) }
+        guard let port = time() else { return .failed(say("assistant.proposal.notConnected", connectorName("clockodo"))) }
         do {
             return .done(say("assistant.proposal.booked", try await port.book(entry)))
         } catch PortFailure.notConnected {
-            return .failed(say("assistant.proposal.notConnected", "Clockodo"))
+            return .failed(say("assistant.proposal.notConnected", connectorName("clockodo")))
         } catch {
             return .failed(PortFailure.detail(of: error))
         }
     }
 
     private func offer(_ draft: OfferDraft) async -> ProposalOutcome {
-        guard let port = offers() else { return .failed(say("assistant.proposal.notConnected", "sevDesk")) }
+        guard let port = offers() else { return .failed(say("assistant.proposal.notConnected", connectorName("sevdesk"))) }
         do {
             return .done(try await port.save(draft))
         } catch PortFailure.notConnected {
-            return .failed(say("assistant.proposal.notConnected", "sevDesk"))
+            return .failed(say("assistant.proposal.notConnected", connectorName("sevdesk")))
         } catch {
             return .failed(PortFailure.detail(of: error))
         }

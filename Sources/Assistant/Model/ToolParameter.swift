@@ -1,6 +1,4 @@
-import Estimate
 import Foundation
-import Hub
 
 public struct ToolParameter: Sendable, Equatable {
     public enum Kind: String, Sendable, Equatable {

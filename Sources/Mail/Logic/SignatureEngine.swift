@@ -45,7 +45,7 @@ enum SignatureEngine {
     }
 
     static func htmlBlock(_ signature: String) -> String {
-        signature.components(separatedBy: "\n").map { "<div>" + ($0.isEmpty ? "<br>" : HTMLEngine.escaped($0)) + "</div>" }.joined()
+        signature.components(separatedBy: "\n").map { "<div>" + ($0.isEmpty ? "<br>" : HTMLText.escaped($0)) + "</div>" }.joined()
     }
 
     static func htmlInserted(_ signature: String, into html: String) -> String {

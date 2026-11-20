@@ -420,7 +420,7 @@ public final class MailboxStore: MailboxPort {
 
     private func mirrorDeliveredFolders(_ connector: Connector.ID) throws(HubFailure) {
         let prefix = connector + "/"
-        let folders = access.stock(.mailboxes, as: Mailbox.self).items.filter { $0.connector == connector }.map {
+        let folders = access.records(.mailboxes, as: Mailbox.self).items.filter { $0.connector == connector }.map {
             Folder(id: $0.id.replacingOccurrences(of: prefix, with: "", options: .anchored), name: $0.name,
                    role: FolderRole(rawValue: $0.role) ?? .other)
         }

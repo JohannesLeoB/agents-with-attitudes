@@ -1,6 +1,4 @@
-import Estimate
 import Foundation
-import Hub
 
 public struct ToolScope: Sendable, Equatable {
     var projectID: String?

@@ -9,7 +9,8 @@ public struct ToolRegistry: Sendable {
         self.waiting = waiting
     }
 
-    static let renamedTools = ["create_plan": "create_steps", "update_plan": "update_steps", "read_stock_plan": "read_stock_needs"]
+    static let renamedTools = ["create_plan": "create_steps", "update_plan": "update_steps", "read_stock_plan": "read_stock_needs",
+                                "propose_stock_project": "save_stock_project_file"]
 
     static func currentName(_ stored: String) -> String {
         renamedTools[stored] ?? stored

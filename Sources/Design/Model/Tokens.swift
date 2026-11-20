@@ -226,6 +226,10 @@ public enum Tokens {
         public static let iconTiny = 10.0
         public static let iconTinyStroke = 1.8
         public static let controlHeight = 28.0
+        public static let feedbackSide = 24.0
+        public static let historyDeltaWidth = 44.0
+        public static let overviewBarHeight = 12.0
+        public static let switchWidth = 32.0
         public static let controlHeightSmall = 20.0
         public static let markLarge = 56.0
         public static let sliderTrack = 2.0
@@ -437,9 +441,10 @@ public enum Tokens {
         public static let cardMetaDeep = 0.95
         public static let switchGlass = 0.72
         public static let disabled = 0.4
+        public static let settled = 0.4
         public static let overviewOther = 0.55
         public static let dragSource = 0.3
-        public static let layerHidden = 0.45
+        public static let faint = 0.45
         public static let canvasHidden = 0.12
         public static let segmentShelf = 0.5
         public static let canvasUnderlay = 0.35
@@ -455,7 +460,6 @@ public enum Tokens {
         public static let sliderBand = 0.18
         public static let sliderUnset = 0.5
         public static let icon = 0.8
-        public static let placeholder = 0.45
         public static let muted = 0.6
         public static let closeRest = 0.7
     }

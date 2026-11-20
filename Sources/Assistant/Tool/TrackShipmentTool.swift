@@ -9,8 +9,8 @@ public struct TrackShipmentTool: ToolPort {
 
     public var name: String { "track_shipment" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .catalogEstimate }
-    public var kit: ToolKit { .estimate }
+    public var privacy: PrivacyCategory { .projects }
+    public var kit: ToolKit { .projects }
     public var parameters: [ToolParameter] { [ToolParameter("tracking_number", required: true)] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {

@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Hub
 
@@ -279,7 +280,7 @@ extension InboxState {
             return nil
         }
         let title = card.summary.subject.isEmpty ? card.id : card.summary.subject
-        let name = title.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-") + ".pdf"
+        let name = FileName.safe(title, replacement: "-", fallback: card.id) + ".pdf"
         return MessageDocument(name: name, data: data)
     }
 
@@ -294,7 +295,7 @@ extension InboxState {
             return nil
         }
         let title = card.draft.subject.isEmpty ? id.uuidString : card.draft.subject
-        return MessageDocument(name: title.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-") + ".pdf", data: data)
+        return MessageDocument(name: FileName.safe(title, replacement: "-", fallback: id.uuidString) + ".pdf", data: data)
     }
 
     public func documentFailed(_ id: String) {

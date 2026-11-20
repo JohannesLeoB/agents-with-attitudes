@@ -99,7 +99,7 @@ extension MessageCard {
                     .opacity(CardStackEngine.metaOpacity(depth: depth))
             } trailing: {
                 if case .message(let id) = ref, inbox.card(id)?.pinned == false {
-                    CardHeadButton(help: appearance.string("mail.card.pin.tip"), glyph: .pin, ink: ink) { inbox.pin(id) }
+                    CardHeadButton(help: appearance.string("card.pin"), glyph: .pin, ink: ink) { inbox.pin(id) }
                 }
                 CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, fills: false, disabled: saving) { close() }
             }

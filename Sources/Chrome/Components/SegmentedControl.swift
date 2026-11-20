@@ -31,7 +31,7 @@ public struct SegmentedControl<ID: Hashable>: View {
                         .typeStyle(Tokens.TextStyle.control)
                         .foregroundStyle(appearance.color(on ? \.onInverse : \.inkSecondary))
                         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                        .frame(height: CGFloat(Tokens.Spacing.step24))
+                        .frame(height: CGFloat(Tokens.Size.chipHeight))
                         .background(Capsule().fill(on ? appearance.color(\.inverse) : Color.clear))
                         .contentShape(Capsule())
                 }

@@ -14,7 +14,7 @@ struct MaterialList: View {
         ForEach(MaterialPart.allCases) { part in
             FieldRow(label: appearance.text(part.key)) {
                 ChoiceButton(label: Text(verbatim: label(part)), truncation: .middle, entries: { entries(part) })
-                    .opacity(draws.material(part) == nil ? Tokens.Opacity.disabled : 1)
+                    .opacity(draws.material(part) == nil ? Tokens.Opacity.settled : 1)
             }
         }
     }

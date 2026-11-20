@@ -15,7 +15,7 @@ struct StashToast: View {
         if let phrase = app.toast {
             let serial = app.toastSerial
             ToastView(message: Text(verbatim: appearance.say(phrase)), undoLabel: app.toastUndo == nil ? nil : appearance.text("shell.action.undo"),
-                      onUndo: app.toastUndo == nil ? nil : { _ = app.undoLast() }, onDismiss: { app.dismissToast(serial) })
+                      onUndo: app.toastUndo == nil ? nil : { _ = app.undoLast() }, failed: app.toastFailed, onDismiss: { app.dismissToast(serial) })
                 .id(serial)
         }
     }

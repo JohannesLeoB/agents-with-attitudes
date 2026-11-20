@@ -472,7 +472,7 @@ struct AddEditor: View {
                     submit()
                 }
             }
-            .frame(height: CGFloat(Tokens.Spacing.step28))
+            .frame(height: CGFloat(Tokens.Size.controlHeight))
         }
     }
 

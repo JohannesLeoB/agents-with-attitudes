@@ -227,6 +227,10 @@
     --size-iconTiny: 10px;
     --size-iconTinyStroke: 1.8px;
     --size-controlHeight: 28px;
+    --size-feedbackSide: 24px;
+    --size-historyDeltaWidth: 44px;
+    --size-overviewBarHeight: 12px;
+    --size-switchWidth: 32px;
     --size-controlHeightSmall: 20px;
     --size-markLarge: 56px;
     --size-sliderTrack: 2px;
@@ -554,9 +558,10 @@
     --opacity-cardMetaDeep: 0.95;
     --opacity-switchGlass: 0.72;
     --opacity-disabled: 0.4;
+    --opacity-settled: 0.4;
     --opacity-overviewOther: 0.55;
     --opacity-dragSource: 0.3;
-    --opacity-layerHidden: 0.45;
+    --opacity-faint: 0.45;
     --opacity-canvasHidden: 0.12;
     --opacity-segmentShelf: 0.5;
     --opacity-canvasUnderlay: 0.35;
@@ -572,7 +577,6 @@
     --opacity-sliderBand: 0.18;
     --opacity-sliderUnset: 0.5;
     --opacity-icon: 0.8;
-    --opacity-placeholder: 0.45;
     --opacity-muted: 0.6;
     --opacity-closeRest: 0.7;
     --layer-lane: 1;

@@ -27,25 +27,18 @@ public enum SignInPageEngine {
         render(texts, animated: false)
     }
 
-    static func escape(_ text: String) -> String {
-        text.replacingOccurrences(of: "&", with: "&amp;")
-            .replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;")
-            .replacingOccurrences(of: "\"", with: "&quot;")
-    }
-
     private static func markOpen(_ texts: Texts) -> String {
         texts.openURL.isEmpty
             ? "<div class=\"mark\">"
-            : "<a class=\"mark\" href=\"\(escape(texts.openURL))\" aria-label=\"\(escape(texts.wordmark))\">"
+            : "<a class=\"mark\" href=\"\(HTMLText.escaped(texts.openURL))\" aria-label=\"\(HTMLText.escaped(texts.wordmark))\">"
     }
 
     private static func render(_ texts: Texts, animated: Bool) -> String {
         let replacements: [(String, String)] = [
-            ("{{language}}", escape(texts.language)),
-            ("{{wordmark}}", escape(texts.wordmark)),
-            ("{{title}}", escape(texts.title)),
-            ("{{line}}", escape(texts.line)),
+            ("{{language}}", HTMLText.escaped(texts.language)),
+            ("{{wordmark}}", HTMLText.escaped(texts.wordmark)),
+            ("{{title}}", HTMLText.escaped(texts.title)),
+            ("{{line}}", HTMLText.escaped(texts.line)),
             ("{{style}}", texts.style),
             ("{{markOpen}}", markOpen(texts)),
             ("{{markClose}}", texts.openURL.isEmpty ? "</div>" : "</a>"),

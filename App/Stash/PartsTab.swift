@@ -43,12 +43,7 @@ struct PartsTab: View {
     }
 
     private func link(_ position: Int, _ name: String?) -> some View {
-        Button { app.select(position) } label: {
-            Text(verbatim: "#" + String(position) + " " + (name ?? appearance.string("stash.part.missing")))
-                .typeStyle(Tokens.TextStyle.body)
-                .lineLimit(1)
-        }
-        .buttonStyle(.link)
+        LinkLine(number: position, title: name ?? appearance.string("stash.part.missing"), action: { app.select(position) })
     }
 
     @ViewBuilder

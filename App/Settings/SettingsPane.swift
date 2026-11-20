@@ -49,7 +49,7 @@ extension SettingsPane {
             chat: assembly.chat, usage: assembly.usage, models: assembly.models, center: CenterChoice(), access: assembly.connections.access,
             roots: assembly.roots, areas: areas, folders: assembly.folders, form: assembly.form, lock: lock,
             account: AccountActions(exporter: ExportState(port: ExportStore(directory: assembly.directory, database: assembly.database),
-                                                          contacts: { [inbox] in try? JSONEncoder().encode(inbox.contacts.items) })), earth: EarthPlace(changed: earthChanged), flows: DataFlowFeed(), tools: assembly.toolUse, ask: SettingsAsk(),
+                                                          contacts: { [inbox] in try? JSONEncoder().encode(inbox.contacts.items) })), earth: EarthPlace(changed: earthChanged), flows: DataFlowFeed(), tools: assembly.toolCounts, ask: SettingsAsk(),
             clearCache: { assembly.reshelve() }))
     }
 }
@@ -160,7 +160,7 @@ struct SettingsContext {
     let account: AccountActions
     let earth: EarthPlace
     let flows: DataFlowFeed
-    let tools: ToolUse
+    let tools: ToolCounts
     let ask: SettingsAsk
     let clearCache: () -> Void
 

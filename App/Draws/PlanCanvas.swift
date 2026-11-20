@@ -28,8 +28,7 @@ struct PlanCanvas: View {
     }
 
     private func empty(_ key: String) -> some View {
-        Text(verbatim: appearance.string(key))
-            .designText(\.inkTertiary)
+        ContentPlaceholder(kind: .empty, text: appearance.text(key), glyph: { EmptyView() }, action: { EmptyView() })
     }
 
     @ViewBuilder

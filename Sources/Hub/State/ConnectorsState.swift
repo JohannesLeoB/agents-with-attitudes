@@ -23,8 +23,8 @@ final class ConnectorsState: RulesPort {
     @ObservationIgnored var tracking: [String: Int] = [:]
     @ObservationIgnored var resting: [Connector.ID: ConnectorState] = [:]
     @ObservationIgnored var probes: Set<Connector.ID> = []
-    @ObservationIgnored var feeds: [DataKind: [any StockFeedPort]] = [:]
-    @ObservationIgnored var stocks: [String: AnyObject] = [:]
+    @ObservationIgnored var feeds: [DataKind: [any RecordFeedPort]] = [:]
+    @ObservationIgnored var recordFeeds: [String: AnyObject] = [:]
     @ObservationIgnored var delivered: [DataKind: [Connector.ID: (records: [any SyncRecord], at: Date)]] = [:]
     @ObservationIgnored let broadcast = Broadcast<ConnectorEvent>()
     @ObservationIgnored var cadences: [String: Cadence] = [:]
@@ -290,11 +290,11 @@ extension ConnectorsState {
 extension ConnectorsState: AccessPort {
     var events: AsyncStream<ConnectorEvent> { broadcast.stream }
 
-    func stock<T: SyncRecord>(_ kind: DataKind, as type: T.Type) -> StockState<T> {
+    func records<T: SyncRecord>(_ kind: DataKind, as type: T.Type) -> RecordFeedState<T> {
         let key = kind.rawValue + "|" + String(describing: ObjectIdentifier(T.self))
-        if let existing = stocks[key] as? StockState<T> { return existing }
-        let made = StockState<T> { [weak self] in await self?.refresh(kind) }
-        stocks[key] = made
+        if let existing = recordFeeds[key] as? RecordFeedState<T> { return existing }
+        let made = RecordFeedState<T> { [weak self] in await self?.refresh(kind) }
+        recordFeeds[key] = made
         feeds[kind, default: []].append(made)
         for (connector, last) in delivered[kind] ?? [:] { made.apply(connector: connector, records: last.records, at: last.at) }
         return made
@@ -456,52 +456,4 @@ extension ConnectorsState: AccessPort {
         logFailure(connectorID, .renewal, failure)
         rest(connectorID, as: .failed(failure), persist: .changed)
     }
-}
-
-@MainActor @Observable
-public final class StockState<T: SyncRecord>: StockFeedPort {
-    public private(set) var items: [T] = []
-    public private(set) var phase: StockPhase = .empty
-
-    @ObservationIgnored private var refresher: (@MainActor () async -> Void)?
-    @ObservationIgnored private var before: StockPhase?
-
-    public init(refresher: @escaping @MainActor () async -> Void) {
-        self.refresher = refresher
-    }
-
-    public func refresh() async {
-        await refresher?()
-    }
-
-    func begin() {
-        before = phase
-        phase = .loading
-    }
-
-    func end() {
-        if phase == .loading, let before { phase = before }
-        before = nil
-    }
-
-    public func apply(connector: Connector.ID, records: [any SyncRecord], at: Date) {
-        items = items.filter { $0.connector != connector } + records.compactMap { $0 as? T }
-        phase = .current(since: at)
-    }
-
-    func drop(connector: Connector.ID) {
-        items = items.filter { $0.connector != connector }
-        if items.isEmpty, case .current = phase { phase = .empty }
-    }
-
-    func disturb(_ hint: Hint) {
-        phase = .disturbed(hint)
-    }
-}
-
-public enum StockPhase: Equatable, Sendable {
-    case empty
-    case loading
-    case current(since: Date)
-    case disturbed(Hint)
 }

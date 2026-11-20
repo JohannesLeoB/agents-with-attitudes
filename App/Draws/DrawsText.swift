@@ -176,7 +176,7 @@ enum DrawsText {
         let accessories = [cabinets(inventory.cabinets, appearance)]
             + inventory.accessories.map { appearance.format("draws.plan.accessory." + $0.key, String($0.count)) }
         let materials = MaterialPart.allCases.compactMap { part in
-            material(part, in: variant, setup: setup, appearance).map { appearance.string(part.key) + ": " + $0 }
+            material(part, in: variant, setup: setup, appearance).map { appearance.format("draws.compare.change", appearance.string(part.key), $0) }
         }
         return [
             PlanList(id: "devices", title: appearance.string("draws.plan.devices"), lines: devices),
@@ -216,7 +216,7 @@ enum DrawsText {
         }
         if inventory.cabinets > 0 { lines.append(appearance.format("draws.mail.cabinets", String(inventory.cabinets))) }
         let materials = MaterialPart.allCases.compactMap { part in
-            material(part, in: variant, setup: draws.setup, appearance).map { "- " + appearance.string(part.key) + ": " + $0 }
+            material(part, in: variant, setup: draws.setup, appearance).map { "- " + appearance.format("draws.compare.change", appearance.string(part.key), $0) }
         }
         if !materials.isEmpty {
             lines += ["", appearance.string("draws.mail.materials")] + materials

@@ -2,7 +2,7 @@ import Observation
 
 @MainActor
 @Observable
-final class ToolUse {
+final class ToolCounts {
     private(set) var counts: [ToolUser: Int] = [:]
 
     func count(_ groups: [ToolGroup]) {

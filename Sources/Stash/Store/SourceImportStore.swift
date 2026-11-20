@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import SwiftData
 
@@ -139,10 +140,7 @@ public enum SourceImportStore {
     }
 
     public static func freeImageName(_ original: String, taken: inout Set<String>, in folder: URL) -> String {
-        let blocked = CharacterSet(charactersIn: "/\\:").union(.controlCharacters)
-        var base = original.components(separatedBy: blocked).joined(separator: "_").trimmingCharacters(in: .whitespaces)
-        while base.hasPrefix(".") { base.removeFirst() }
-        if base.isEmpty { base = "bild" }
+        let base = FileName.safe(original, fallback: "bild")
         let stem = (base as NSString).deletingPathExtension
         let ext = (base as NSString).pathExtension
         var candidate = base

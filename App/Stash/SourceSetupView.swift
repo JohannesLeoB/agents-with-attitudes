@@ -157,7 +157,7 @@ public struct SourceSetupView: View {
                 ChoiceButton(label: Text(verbatim: tableName)) {
                     tables.map { table in
                         .row(MenuItem(id: "table." + table.name, label: Text(verbatim: table.name),
-                                      meta: Text(verbatim: appearance.format("stash.source.rows", Format.number(table.rows.count))),
+                                      meta: Text(verbatim: appearance.count("stash.source.rows", table.rows.count)),
                                       checked: table.name == tableName) {
                             tableName = table.name
                             suggest()

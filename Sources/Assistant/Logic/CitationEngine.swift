@@ -66,6 +66,7 @@ public enum CitationEngine {
             let detail = switch file.place {
             case .earth(let path): path
             case .attachment(let ref): ref.fileName
+            case .saved(let path): path
             }
             found.append(CitedSource(number: found.count + 1, title: file.name, short: file.name, detail: detail, place: .file(file)))
         }

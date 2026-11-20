@@ -25,7 +25,7 @@ struct RoomChoice: View {
             FieldRow(label: appearance.text("draws.room.photo"), line: false) {
                 TextButton(label: Text(verbatim: name), truncates: true, action: choose)
                     .help(Text(verbatim: room.photo.isEmpty ? name : room.photo))
-                    .opacity(!room.photo.isEmpty && draws.photo == nil ? Tokens.Opacity.disabled : 1)
+                    .opacity(!room.photo.isEmpty && draws.photo == nil ? Tokens.Opacity.settled : 1)
             }
         case .free:
             ForEach(RoomMeasure.allCases) { measure in

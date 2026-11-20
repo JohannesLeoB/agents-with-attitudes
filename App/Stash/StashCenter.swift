@@ -43,6 +43,5 @@ struct StashCenter: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .modifier(StashAlerts())
     }
 }

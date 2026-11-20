@@ -186,8 +186,8 @@ struct ItemDetailView: View {
             context.saveLogged()
             let twins = DuplicateEngine.matches(for: item, in: allItems)
             if !twins.isEmpty {
-                let list = twins.map { appearance.item($0.position, $0.name) }.joined(separator: "\n")
-                app.alert = AlertMessage(title: Phrase("stash.item.twin.title"), text: Phrase("stash.item.twin.text", list))
+                let list = twins.map { appearance.item($0.position, $0.name) }.joined(separator: ", ")
+                app.notify(.joined([Phrase("stash.item.twin.title"), Phrase("stash.item.twin.text", list)], separator: " \u{00B7} "))
             }
         }
         app.isEditing.toggle()

@@ -25,7 +25,7 @@ public struct ToggleSwitch: View {
                         y: CGFloat(Tokens.Spacing.step2)
                     )
             }
-            .frame(width: CGFloat(Tokens.Spacing.step32), height: CGFloat(height))
+            .frame(width: CGFloat(Tokens.Size.switchWidth), height: CGFloat(height))
             .ring(Capsule(), isOn ? nil : appearance.color(\.lineStrong))
             .contentShape(Capsule())
         }

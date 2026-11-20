@@ -574,7 +574,7 @@ struct BlobSearch: View {
                 if open {
                     if desk.query.isEmpty {
                         appearance.text("menu.search")
-                            .opacity(Tokens.Opacity.placeholder)
+                            .opacity(Tokens.Opacity.faint)
                             .allowsHitTesting(false)
                     }
                     TextField("", text: $desk.query)

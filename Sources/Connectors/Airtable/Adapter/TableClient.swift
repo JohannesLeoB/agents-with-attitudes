@@ -256,12 +256,6 @@ public struct TableClient: Sendable {
         let records: [Entry]
         let offset: String?
 
-        static func date(_ text: String) -> Date? {
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            if let date = formatter.date(from: text) { return date }
-            formatter.formatOptions = [.withInternetDateTime]
-            return formatter.date(from: text)
-        }
+        static func date(_ text: String) -> Date? { Format.isoDate(text) }
     }
 }

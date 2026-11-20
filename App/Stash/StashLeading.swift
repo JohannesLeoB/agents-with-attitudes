@@ -117,7 +117,7 @@ struct StashLeading: View {
         app.trace("import.apply")
         do {
             let summary = try InventoryStore.importFiles(shown.urls, into: context, images: app.images)
-            app.alert = AlertMessage(title: Phrase("stash.import.done"), text: summary.phrase)
+            app.notify(.joined([Phrase("stash.import.done"), summary.phrase], separator: " \u{00B7} "))
         } catch {
             app.fail(error, title: Phrase("stash.import.failed"))
         }
@@ -135,8 +135,9 @@ struct StashLeading: View {
         do {
             let images = try InventoryStore.export(to: folder, items: items, relations: relations, projects: projects, projectLines: projectLines,
                                                    images: app.images)
-            app.alert = AlertMessage(title: Phrase("stash.export.done"),
-                                     text: Phrase("stash.export.summary", String(items.count), String(relations.count), String(images), folder.lastPathComponent))
+            app.notify(.joined([Phrase("stash.export.summary", folder.lastPathComponent),
+                                .joined([Phrase("stash.export.items", count: items.count), Phrase("stash.export.relations", count: relations.count),
+                                         Phrase("stash.export.pictures", count: images)])], separator: " "))
         } catch {
             app.fail(error, title: Phrase("stash.export.failed"))
         }

@@ -1,6 +1,4 @@
-import Estimate
 import Foundation
-import Hub
 
 struct ToolDefinition: Encodable, Equatable, Sendable {
     struct Property: Encodable, Equatable, Sendable {

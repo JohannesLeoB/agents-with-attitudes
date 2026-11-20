@@ -28,7 +28,7 @@ struct AssistantInput: View {
                 if chat.draft.isEmpty {
                     appearance.text("shell.assistantInput.field")
                         .lineLimit(1)
-                        .opacity(Tokens.Opacity.placeholder)
+                        .opacity(Tokens.Opacity.faint)
                         .allowsHitTesting(false)
                 }
                 TextField("", text: $chat.draft)

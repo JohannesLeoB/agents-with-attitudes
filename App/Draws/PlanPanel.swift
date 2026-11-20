@@ -20,7 +20,7 @@ struct PlanPanel: View {
         fact("draws.plan.fields", Format.number(sheet.fields.count))
         BlockHead(text: appearance.text("draws.plan.filing"))
         FieldRow(label: Text(verbatim: draws.rolePath ?? appearance.string("draws.plan.noRole")), line: false) { EmptyView() }
-            .opacity(draws.rolePath == nil ? Tokens.Opacity.disabled : 1)
+            .opacity(draws.rolePath == nil ? Tokens.Opacity.settled : 1)
     }
 
     private func fact(_ key: String, _ value: String) -> some View {

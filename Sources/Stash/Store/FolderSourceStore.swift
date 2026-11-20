@@ -17,9 +17,7 @@ public enum FolderSourceStore {
     }
 
     public static func freeName(_ title: String, id: String) -> String {
-        let cleaned = title.components(separatedBy: CharacterSet(charactersIn: "/:")).joined(separator: "-")
-            .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".")))
-        let base = cleaned.isEmpty ? "Datensatz" : cleaned
+        let base = FileName.safe(title, replacement: "-", fallback: "Datensatz")
         var name = base
         var number = 2
         while !free(root.appendingPathComponent(name, isDirectory: true), id: id) {

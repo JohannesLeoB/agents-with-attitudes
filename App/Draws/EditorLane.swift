@@ -71,7 +71,7 @@ struct LayerList: View {
             LaneRow(glyph: visible ? .eye : .eyeOff, ink: DrawsIcon.tone(layer.tone, appearance), label: Text(verbatim: name), selected: false) {
                 draws.toggle(layer)
             }
-            .opacity(visible ? 1 : Tokens.Opacity.layerHidden)
+            .opacity(visible ? 1 : Tokens.Opacity.faint)
             .help(Text(verbatim: appearance.format(visible ? "draws.layer.hide" : "draws.layer.show", name)))
             .animation(appearance.ease(Tokens.Duration.toggle), value: visible)
         }

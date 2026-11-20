@@ -9,7 +9,13 @@ public enum ViewMode: String, CaseIterable, Identifiable {
     case stacks = "stapel"
     public var id: String { rawValue }
 
-    public var key: String { "stash.view." + rawValue }
+    public var key: String {
+        switch self {
+        case .table: "stash.view.table"
+        case .tiles: "stash.view.tiles"
+        case .stacks: "stash.view.stacks"
+        }
+    }
 
     public var glyph: Icon {
         switch self {

@@ -1,0 +1,254 @@
+import Airtable
+import Assistant
+import Chrome
+import ClickUp
+import Clockodo
+import Core
+import Design
+import Draws
+import Estimate
+import Foundation
+import Google
+import Hub
+import Mail
+import Microsoft
+import Observation
+import Project
+import Sevdesk
+import Shipping
+import Stash
+import Storage
+
+@MainActor
+struct ToolShelf {
+    let access: any AccessPort
+    let setup: any SetupPort
+    let keychain: any KeychainPort
+    let http: any Core.HttpPort
+    let text: any TextPort
+    let notes: NoteStore
+    let todos: TodoStore
+    let journal: JournalStore
+    let alarm: any AlarmPort
+    let receipts: ReceiptStore
+    let learning: LearningStore
+    let audit: AuditStore
+    let workshop: WorkshopFactors
+    let personID: String
+    let stock: (any StashStockPort)?
+    let packs: (any PackPort)?
+    let projects: any ProjectListPort
+    let folders: any ProjectFolderPort
+    let driveRoot: @Sendable () -> String?
+    let draws: (any DrawsPort)?
+    let stockFiles: any StockFilePort
+    let files: EarthFileStore
+    let chatFiles: ConversationFileStore
+    let cards: any ConversationCardsPort
+    let steps: any StepPort
+    let skills: SkillStore
+    let memory: MemoryStore
+    let anchorsFailed: @MainActor () -> Void
+
+    func groups() -> [ToolGroup] {
+        let catalog = connector("airtable", .catalog)
+        let articles = airtableClient(catalog).map { ArticleStore(fetch: $0) }
+        return [ToolGroup(user: .earth, tools: workbench()), ToolGroup(user: .projectFolder, tools: projectFolder()), ToolGroup(user: nil, tools: local()),
+                estimate(catalog, articles: articles)] + google() + clickUp() + clockodo() + sevdesk() + shipping() + airtable(articles: articles)
+    }
+
+    func registry(_ groups: [ToolGroup]) -> ToolRegistry {
+        ToolRegistry(tools: groups.flatMap(\.tools), waiting: waiting())
+    }
+
+    static let waitingTools: [(provider: String, capability: Capability, tools: [String])] = [
+        ("google", .mail, ["read_mail", "search_mail"]),
+        ("google", .calendar, ["list_events", "propose_event", "suggest_event_link"]),
+        ("google", .contacts, ["search_contacts", "propose_contact"]),
+        ("google", .files, ["list_drive_folder", "read_drive_file", "find_offers"]),
+        ("clickup", .tasks, ["list_clickup_tasks", "propose_clickup_change"]),
+        ("clockodo", .time, ["list_time_entries", "propose_time_entry"]),
+        ("sevdesk", .documents, ["list_receipts", "propose_offer_draft"]),
+        ("dhl", .shipping, ["track_shipment"]),
+        ("airtable", .catalog, ["search_catalog"]),
+        ("airtable", .stock, ["list_warehouse"]),
+    ]
+
+    private func waiting() -> [WaitingTools] {
+        let missing = Self.waitingTools.filter { connector($0.provider, $0.capability) == nil }
+        var found: [WaitingTools] = []
+        for entry in missing {
+            let name = text.text(ConnectorCatalogStore.standard.info(forProvider: entry.provider)?.nameKey ?? entry.provider, [])
+            if let index = found.firstIndex(where: { $0.connector == name }) {
+                found[index] = WaitingTools(connector: name, tools: found[index].tools + entry.tools)
+            } else {
+                found.append(WaitingTools(connector: name, tools: entry.tools))
+            }
+        }
+        return found
+    }
+
+    func connector(_ provider: String, _ capability: Capability? = nil) -> Connector? {
+        setup.connectors.first { connector in
+            connector.provider == provider && connector.state.isConnected && (capability.map { connector.capabilities.contains($0) } ?? true)
+        }
+    }
+
+    private func workbench() -> [any ToolPort] {
+        [
+            ReadFileTool(files: files), WriteFileTool(files: files), EditFileTool(files: files), ListFilesTool(files: files),
+            GrepFilesTool(files: files), CreateStepsTool(store: steps), UpdateStepsTool(store: steps), LoadSkillTool(skills: skills),
+            RememberFactTool(memory: memory), ForgetFactTool(memory: memory),
+        ]
+    }
+
+    private func local() -> [any ToolPort] {
+        [
+            CreateNoteTool(notes: notes), UpdateNoteTool(notes: notes), DeleteNoteTool(notes: notes), ListNotesTool(notes: notes),
+            CreateTodoTool(todos: todos, alarm: alarm), CompleteTodoTool(todos: todos, alarm: alarm),
+            DeleteTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
+            LogFrictionPointTool(journal: journal), ListProjectsTool(projects: projects),
+            ProposeProjectChangeTool(projects: projects, text: text),
+            ProposeShippingLabelTool(), ProposeMailDraftTool(),
+        ] + (stock.map { stock in
+            [SearchStockTool(stock: stock), ListLowStockTool(stock: stock), ReadStockItemTool(stock: stock), ListStockLinksTool(stock: stock),
+             CompareStockItemsTool(stock: stock), ListReorderTool(stock: stock, files: stockFiles, text: text), ListStockProjectsTool(stock: stock),
+             ReadStockNeedsTool(stock: stock, files: stockFiles, text: text),
+             SaveStockProjectFileTool(stock: stock, files: stockFiles, text: text),
+             ShowStockItemsTool(stock: stock), ProposeStockChangeTool(stock: stock, text: text), VerifyCompatibilityTool(stock: stock),
+             ProposeCartItemTool(projects: projects, stock: stock)]
+        } ?? []) + (packs.map { [CreatePackHandoutTool(packs: $0)] } ?? [])
+            + (draws.map { [ReadConfiguratorTool(draws: $0), ChangeConfiguratorTool(draws: $0), ReadPlanTool(draws: $0), ChangePlanTool(draws: $0)] } ?? [])
+    }
+
+    private func projectFolder() -> [any ToolPort] {
+        [SaveToProjectFolderTool(projects: projects, folders: folders, files: chatFiles),
+         FillFormTool(files: chatFiles, projects: projects, folders: folders, text: text)]
+    }
+
+    private func estimate(_ airtable: Connector?, articles: ArticleStore?) -> ToolGroup {
+        ToolGroup(user: airtable == nil ? nil : .connector("airtable", .catalog),
+                  tools: [EstimateProjectTool(estimates: estimateEngine(airtable, articles: articles))])
+    }
+
+    private func google() -> [ToolGroup] {
+        var groups: [ToolGroup] = []
+        if let mail = connector("google", .mail), let port = try? access.port((any MailSearchPort).self, for: mail.id) {
+            groups.append(ToolGroup(user: .connector("google", .mail), tools: [ReadMailTool(mail: port), SearchMailTool(mail: port)]))
+        }
+        if let calendar = connector("google", .calendar), let port = try? access.port((any CalendarPort).self, for: calendar.id) {
+            groups.append(ToolGroup(user: .connector("google", .calendar),
+                                    tools: [ListEventsTool(calendar: port), ProposeEventTool(), SuggestEventLinkTool()]))
+        }
+        if let contacts = connector("google", .contacts), let port = try? access.port((any GoogleContactsPort).self, for: contacts.id) {
+            groups.append(ToolGroup(user: .connector("google", .contacts),
+                                    tools: [SearchContactsTool(contacts: port), ProposeContactTool()]))
+        }
+        if let files = connector("google", .files), let port = try? access.port((any Assistant.DrivePort).self, for: files.id) {
+            groups.append(ToolGroup(user: .connector("google", .files),
+                                    tools: [ListDriveFolderTool(drive: port, root: driveRoot), ReadDriveFileTool(drive: port, root: driveRoot),
+                                            FindOffersTool(drive: port, root: driveRoot)]))
+        }
+        return groups
+    }
+
+    private func clickUp() -> [ToolGroup] {
+        guard let connector = connector("clickup", .tasks) else { return [] }
+        let client = ClickUp.ClickUpClient(credentials: ClickUp.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
+        let board = TaskBoardClient(read: client, write: client)
+        return [ToolGroup(user: .connector("clickup", .tasks), tools: [ListClickUpTasksTool(board: board, lists: []), ProposeClickUpChangeTool(board: board, lists: [])])]
+    }
+
+    private func clockodo() -> [ToolGroup] {
+        guard let connector = connector("clockodo", .time) else { return [] }
+        let client = ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
+        return [ToolGroup(user: .connector("clockodo", .time), tools: [ListTimeEntriesTool(time: client), ProposeTimeEntryTool(time: client, text: text)])]
+    }
+
+    func timeBooking() -> (any TimeBookingPort)? {
+        connector("clockodo", .time).map { ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, connector: $0.id), http: http) }
+    }
+
+    private func sevdesk() -> [ToolGroup] {
+        connector("sevdesk", .documents) == nil ? []
+            : [ToolGroup(user: .connector("sevdesk", .documents), tools: [ListReceiptsTool(receipts: receipts), ProposeOfferDraftTool(cards: cards, text: text)])]
+    }
+
+    func offerDrafts() -> (any OfferDraftPort)? {
+        connector("sevdesk", .documents).map { OfferDraftClient(credentials: Sevdesk.CredentialsStore(keychain: keychain, connector: $0.id), http: http, text: text) }
+    }
+
+    private func shipping() -> [ToolGroup] {
+        guard let connector = connector("dhl", .shipping) else { return [] }
+        let key = (try? keychain.get(KeySlot(connector: connector.id, name: "key"))) ?? nil
+        return [ToolGroup(user: .connector("dhl", .shipping),
+                          tools: [TrackShipmentTool(shipments: ShipmentClient(tracking: TrackingClient(apiKey: key, http: http), text: text))])]
+    }
+
+    func airtableClient(_ connector: Connector?) -> Airtable.AirtableClient? {
+        connector.map { Airtable.AirtableClient(credentials: Airtable.CredentialsStore(keychain: keychain, connector: $0.id), http: http) }
+    }
+
+    func datasetPorts() -> [any DatasetConnectorPort] {
+        setup.connectors.filter { $0.provider == AirtableDatasetAdapter.kind && $0.state.isConnected }
+            .map { AirtableDatasetAdapter(connector: $0, keychain: keychain, http: http) }
+    }
+
+    private func airtable(articles: ArticleStore?) -> [ToolGroup] {
+        let catalog = articles.map {
+            ToolGroup(user: .connector("airtable", .catalog), tools: [SearchCatalogTool(catalog: $0)])
+        }
+        let stock = airtableClient(connector("airtable", .stock)).map {
+            ToolGroup(user: .connector("airtable", .stock), tools: [ListWarehouseTool(stock: StockStore(fetch: $0))])
+        }
+        return [catalog, stock].compactMap { $0 }
+    }
+
+    private func estimateEngine(_ airtable: Connector?, articles: ArticleStore?) -> EstimateEngine {
+        let client = airtableClient(airtable)
+        let learned = LearnedAnchorStore(store: learning)
+        let pdf = PdfAnchorStore(store: learning)
+        var primary: any PriceAnchorPort = SeedAnchors()
+        if let client {
+            let anchors = AnchorStore(source: AnchorRowStore(fetch: client), fallback: SeedAnchors())
+            Task {
+                do { _ = try await anchors.warmUp() } catch { anchorsFailed() }
+            }
+            primary = anchors
+        }
+        return learning.estimateEngine(
+            anchors: CompositeAnchorStore(primary: primary, learned: learned, pdfLearned: pdf),
+            articlePrices: articles,
+            auditStore: audit,
+            parameterPort: client.map { EstimateParameterStore(fetch: $0) },
+            workshopFactors: workshop,
+            actorUserID: personID)
+    }
+}
+
+extension ToolShelf {
+    func contactFeeds() -> [ContactFeed] {
+        var feeds: [ContactFeed] = []
+        for connector in setup.connectors where connector.provider == "google" && connector.state.isConnected && connector.capabilities.contains(.contacts) {
+            guard let port = try? access.port((any GoogleContactsPort).self, for: connector.id),
+                  let feed = port as? any ContactFeedPort else { continue }
+            feeds.append(ContactFeed(source: .google(connector), port: feed))
+        }
+        if let client = airtableClient(connector("airtable", .customers)) {
+            let customers = CustomerContactStore(fetch: client)
+            if customers.configured { feeds.append(ContactFeed(source: .airtable, port: customers)) }
+        }
+        return feeds
+    }
+}
+
+enum ToolUser: Hashable {
+    case connector(String, Capability)
+    case projectFolder
+    case earth
+}
+
+struct ToolGroup {
+    let user: ToolUser?
+    let tools: [any ToolPort]
+}

@@ -17,7 +17,7 @@ struct ItemDragImage: View {
                 Text(verbatim: item.title(appearance))
                     .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                     .lineLimit(1)
-                Text(verbatim: Format.join(["#" + String(item.position), item.quantityText]))
+                Text(verbatim: Format.join([appearance.item(item.position, ""), item.quantityText]))
                     .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .lineLimit(1)
             }

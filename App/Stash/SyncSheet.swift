@@ -216,11 +216,11 @@ public struct SyncSheet: View {
 
     private var standText: String {
         if let plan {
-            return appearance.format("stash.syncSheet.stand", sourceName, SyncStatus.clock(plan.fetched), Format.number(plan.rows))
+            return appearance.count("stash.syncSheet.stand", plan.rows, sourceName, SyncStatus.clock(plan.fetched))
         }
         let checkpoint = shelf.checkpoint(of: id)
         guard let last = checkpoint.lastPull else { return "" }
-        return appearance.format("stash.syncSheet.stand", sourceName, SyncStatus.clock(last), Format.number(checkpoint.rows))
+        return appearance.count("stash.syncSheet.stand", checkpoint.rows, sourceName, SyncStatus.clock(last))
     }
 
     private func start() {

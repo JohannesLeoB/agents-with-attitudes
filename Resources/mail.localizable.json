@@ -285,10 +285,6 @@
    "de": "Mail schreiben",
    "en": "New Message"
   },
-  "mail.card.pin.tip": {
-   "de": "Anheften · bleibt im Stapel",
-   "en": "Pin · stays in the stack"
-  },
   "mail.compose.add": {
    "de": "Empfänger hinzufügen",
    "en": "Add recipient"

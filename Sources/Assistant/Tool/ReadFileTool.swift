@@ -7,7 +7,8 @@ public struct ReadFileTool: ToolPort {
         self.files = files
     }
 
-    public var name: String { "read_file" }
+    public static let toolName = "read_file"
+    public var name: String { Self.toolName }
     public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .earth }

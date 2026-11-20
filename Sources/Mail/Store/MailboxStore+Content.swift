@@ -205,7 +205,7 @@ extension MailboxStore {
 extension MailboxStore {
     public func projectFolders() async throws(HubFailure) -> [ProjectFolder] {
         guard hasFiles else { throw HubFailure.provider(Hint(text: MessageTextKey.noConnector.rawValue)) }
-        let stock = access.stock(.files, as: ProjectFolder.self)
+        let stock = access.records(.files, as: ProjectFolder.self)
         if stock.items.isEmpty { await stock.refresh() }
         if stock.items.isEmpty, case .disturbed(let hint) = stock.phase { throw HubFailure.provider(hint) }
         return stock.items

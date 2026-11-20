@@ -1,3 +1,4 @@
+import Core
 import Design
 import Foundation
 
@@ -164,14 +165,9 @@ public enum HTMLEngine {
         guard let pattern = try? NSRegularExpression(pattern: #"<img\b[^>]*\bsrc\s*=\s*["']?https?:[^>]*>"#, options: [.caseInsensitive]) else {
             return html
         }
-        let tile = "<span class=\"alfa-blocked\">" + escaped(label) + "</span>"
+        let tile = "<span class=\"alfa-blocked\">" + HTMLText.escaped(label) + "</span>"
         return pattern.stringByReplacingMatches(in: html, range: NSRange(html.startIndex..., in: html),
                                                 withTemplate: NSRegularExpression.escapedTemplate(for: tile))
-    }
-
-    static func escaped(_ text: String) -> String {
-        text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
     }
 
     public static func document(_ body: String, theme: HTMLTheme, locale: Locale) -> String {

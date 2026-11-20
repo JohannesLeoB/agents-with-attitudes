@@ -1,6 +1,4 @@
-import Estimate
 import Foundation
-import Hub
 
 public struct AttachmentRef: Codable, Sendable, Equatable, Hashable {
     public var fileName: String

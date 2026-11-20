@@ -21,5 +21,5 @@ extension Item {
 
     func pictureURL(_ images: ImageStore) -> URL? { imageFile.isEmpty ? nil : images.url(of: imageFile) }
 
-    var placeLine: String { Format.join(["#" + String(position), container, mainCategory]) }
+    func placeLine(_ appearance: Appearance) -> String { Format.join([appearance.item(position, ""), container, mainCategory]) }
 }

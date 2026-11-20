@@ -362,6 +362,7 @@ extension AppSession {
         switch file.place {
         case .earth(let path): try? assembly.shelf.files.url(path)
         case .attachment(let ref): assembly.attachments.url(for: ref)
+        case .saved(let path): URL(fileURLWithPath: path)
         }
     }
 

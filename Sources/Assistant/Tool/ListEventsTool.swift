@@ -10,6 +10,7 @@ public struct ListEventsTool: ToolPort {
     }
 
     public var name: String { "list_events" }
+    public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .calendar }
     public var kit: ToolKit { .calendar }

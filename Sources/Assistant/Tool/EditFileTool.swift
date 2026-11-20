@@ -7,7 +7,8 @@ public struct EditFileTool: ToolPort {
         self.files = files
     }
 
-    public var name: String { "edit_file" }
+    public static let toolName = "edit_file"
+    public var name: String { Self.toolName }
     public var sharesPrompt: Bool { true }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .earth }

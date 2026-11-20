@@ -27,98 +27,19 @@ public enum Format {
         return date.formatted(style)
     }
 
+    public static func isoDate(_ text: String) -> Date? {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = formatter.date(from: text) { return date }
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter.date(from: text)
+    }
+
     public static func bytes(_ count: Int) -> String {
         let formatter = ByteCountFormatter()
         formatter.countStyle = .file
         formatter.allowedUnits = [.useBytes, .useKB, .useMB, .useGB]
         formatter.zeroPadsFractionDigits = false
         return formatter.string(fromByteCount: Int64(count))
-    }
-}
-
-public enum Initials {
-    public static let codeLength = 3
-
-    private static let particles: Set<String> = [
-        "ii", "iii", "iv", "jr", "jr.", "sr", "sr.", "de", "la", "del", "y", "von", "van", "der", "den", "da", "di", "du"
-    ]
-
-    private static let titles: Set<String> = [
-        "prof", "prof.", "dr", "dr.", "dr.-ing.", "dr.-ing", "dipl.-ing.", "dipl.-ing", "dipl.", "ing.", "mag.", "mag", "med.", "rer.", "nat.",
-        "herr", "frau", "mr", "mr.", "mrs", "mrs.", "ms", "ms.", "mme", "mme."
-    ]
-
-    private static let companyForms: Set<String> = [
-        "gmbh", "mbh", "ag", "kg", "co", "co.", "ohg", "gbr", "ug", "e.k.", "e.v.", "se", "ltd", "ltd.", "inc", "inc.", "llc", "plc", "sa", "s.a."
-    ]
-
-    private static func isLetter(_ scalar: Unicode.Scalar) -> Bool {
-        switch scalar.properties.generalCategory {
-        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter: true
-        default: false
-        }
-    }
-
-    private static func face(_ word: Substring) -> String {
-        guard let letter = word.first(where: { $0.unicodeScalars.first.map(isLetter) ?? false }) else { return "" }
-        return String(letter).uppercased()
-    }
-
-    private static func cased(_ letter: String) -> Bool {
-        letter.lowercased() != letter.uppercased()
-    }
-
-    private static func cleaned(_ name: String) -> String {
-        var text = name.replacingOccurrences(of: #"\([^)]*\)?|\[[^\]]*\]?"#, with: " ", options: .regularExpression)
-        text = text.filter { !"\"'\u{201C}\u{201D}\u{201E}\u{00AB}\u{00BB}".contains($0) }
-        let parts = text.split(separator: ",", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
-        if parts.count == 2, !parts[1].isEmpty, parts[0].split(separator: " ").count <= 2, !companyForms.contains(parts[1].lowercased()) {
-            text = parts[1] + " " + parts[0]
-        }
-        return text.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    public static func from(_ name: String) -> String {
-        var text = cleaned(name)
-        if let range = text.range(of: #"^An\s+(?=\S+\s+\S)"#, options: .regularExpression) {
-            text.removeSubrange(range)
-        }
-        let words = text.split(whereSeparator: \.isWhitespace).filter { word in
-            let lower = word.lowercased()
-            return word.unicodeScalars.contains(where: isLetter) && !particles.contains(lower) && !titles.contains(lower)
-                && !companyForms.contains(lower) && !companyForms.contains(lower.trimmingCharacters(in: CharacterSet(charactersIn: ",.")))
-        }
-        guard let first = words.first, let last = words.last else { return "" }
-        let lead = face(first)
-        guard words.count > 1, cased(lead) else { return lead }
-        return lead + face(last)
-    }
-
-    public static func avatar(code: String, name: String) -> String {
-        let own = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        return own.isEmpty ? from(name) : String(own.prefix(codeLength))
-    }
-}
-
-public enum PlaceholderEngine {
-    public static func fill(_ template: String, _ values: [String]) -> String {
-        var result = ""
-        var index = template.startIndex
-        while index < template.endIndex {
-            if template[index] == "{", let close = template[index...].firstIndex(of: "}"),
-               let number = position(template[template.index(after: index)..<close]), values.indices.contains(number - 1) {
-                result += values[number - 1]
-                index = template.index(after: close)
-            } else {
-                result.append(template[index])
-                index = template.index(after: index)
-            }
-        }
-        return result
-    }
-
-    private static func position(_ digits: Substring) -> Int? {
-        guard !digits.isEmpty, digits.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
-        return Int(digits)
     }
 }

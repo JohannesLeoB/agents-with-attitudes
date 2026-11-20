@@ -68,7 +68,7 @@ struct OverviewView: View {
                             .fill(appearance.color(\.inkSecondary))
                             .frame(width: max(Tokens.Size.hairline, proxy.size.width * CGFloat(entry.count) / CGFloat(maximum)))
                     }
-                    .frame(height: CGFloat(Tokens.Spacing.step12))
+                    .frame(height: CGFloat(Tokens.Size.overviewBarHeight))
                     Counter(value: Format.number(entry.count))
                 }
             }

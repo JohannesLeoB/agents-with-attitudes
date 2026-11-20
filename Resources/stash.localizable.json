@@ -91,10 +91,6 @@
    "de": "Das hat nicht geklappt",
    "en": "That didn’t work"
   },
-  "stash.alert.ok": {
-   "de": "OK",
-   "en": "OK"
-  },
   "stash.area.broken": {
    "de": "Der Ordner dieses Bereichs lässt sich nicht öffnen.",
    "en": "This area’s folder can’t be opened."
@@ -890,8 +886,38 @@
    "en": "{1} saved"
   },
   "stash.export.summary": {
-   "de": "{1} Artikel, {2} Beziehungen und {3} Bilder wurden nach „{4}“ geschrieben.",
-   "en": "{1} items, {2} relations and {3} pictures were written to “{4}”."
+   "de": "Nach „{1}“ geschrieben:",
+   "en": "Written to “{1}”:"
+  },
+  "stash.export.items": {
+   "de": {
+    "one": "%lld Artikel",
+    "other": "%lld Artikel"
+   },
+   "en": {
+    "one": "%lld item",
+    "other": "%lld items"
+   }
+  },
+  "stash.export.relations": {
+   "de": {
+    "one": "%lld Beziehung",
+    "other": "%lld Beziehungen"
+   },
+   "en": {
+    "one": "%lld relation",
+    "other": "%lld relations"
+   }
+  },
+  "stash.export.pictures": {
+   "de": {
+    "one": "%lld Bild",
+    "other": "%lld Bilder"
+   },
+   "en": {
+    "one": "%lld picture",
+    "other": "%lld pictures"
+   }
   },
   "stash.fact.barcode": {
    "de": "EAN",
@@ -1360,8 +1386,8 @@
    "en": "Status not changed"
   },
   "stash.item.twin.text": {
-   "de": "Gleiche Bezeichnung, EAN oder Hersteller-Nr. wie:\n{1}\n\nGespeichert ist trotzdem.",
-   "en": "Same name, EAN or maker number as:\n{1}\n\nSaved anyway."
+   "de": "Gleiche Bezeichnung, EAN oder Hersteller-Nr. wie {1}. Gespeichert ist trotzdem.",
+   "en": "Same name, EAN or maker number as {1}. Saved anyway."
   },
   "stash.item.twin.title": {
    "de": "Mögliche Dublette",
@@ -2472,8 +2498,14 @@
    "en": "are taken along"
   },
   "stash.source.rows": {
-   "de": "{1} Zeilen",
-   "en": "{1} rows"
+   "de": {
+    "one": "%lld Zeile",
+    "other": "%lld Zeilen"
+   },
+   "en": {
+    "one": "%lld row",
+    "other": "%lld rows"
+   }
   },
   "stash.source.skipped": {
    "de": "{1} übersprungen",
@@ -2792,8 +2824,14 @@
    "en": "Source"
   },
   "stash.syncSheet.stand": {
-   "de": "Stand {1} {2} · {3} Zeilen",
-   "en": "{1} as of {2} · {3} rows"
+   "de": {
+    "one": "Stand {1} {2} · %lld Zeile",
+    "other": "Stand {1} {2} · %lld Zeilen"
+   },
+   "en": {
+    "one": "{1} as of {2} · %lld row",
+    "other": "{1} as of {2} · %lld rows"
+   }
   },
   "stash.syncSheet.title": {
    "de": "Abgleich mit {1}",
@@ -2839,7 +2877,7 @@
    "de": "Ohne Namen",
    "en": "Untitled"
   },
-  "stash.view.kacheln": {
+  "stash.view.tiles": {
    "de": "Kacheln",
    "en": "Tiles"
   },
@@ -2847,11 +2885,11 @@
    "de": "Ansicht: {1}",
    "en": "View: {1}"
   },
-  "stash.view.stapel": {
+  "stash.view.stacks": {
    "de": "Stapel",
    "en": "Stacks"
   },
-  "stash.view.tabelle": {
+  "stash.view.table": {
    "de": "Liste",
    "en": "List"
   },

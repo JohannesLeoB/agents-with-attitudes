@@ -1,39 +1,35 @@
+import Core
 import Foundation
 
 enum ListingEngine {
     static let rowLimit = 40
-    static let timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+    static var timeZone: TimeZone { .current }
+
+    static var locale: Locale { Format.locale(of: .main) }
 
     static func money(_ value: Double?) -> String? {
         guard let value else { return nil }
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.locale = Locale(identifier: "de_DE")
-        formatter.maximumFractionDigits = 2
-        return formatter.string(from: value as NSNumber)
+        guard let currency = Locale.current.currency?.identifier else { return Format.amount(value, digits: 2, locale: locale) }
+        return value.formatted(.currency(code: currency).precision(.fractionLength(0...2)).locale(locale))
     }
 
     static func wholeNumber(_ value: Double) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.locale = Locale(identifier: "de_DE")
-        formatter.maximumFractionDigits = 0
-        return formatter.string(from: NSNumber(value: value)) ?? String(Int(value))
+        Format.amount(value, digits: 0, locale: locale)
     }
 
-    static func format(_ date: Date, _ pattern: String, locale: String = "de_DE") -> String {
+    static func format(_ date: Date, _ template: String) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: locale)
+        formatter.locale = locale
         formatter.timeZone = timeZone
-        formatter.dateFormat = pattern
+        formatter.setLocalizedDateFormatFromTemplate(template)
         return formatter.string(from: date)
     }
 
-    static func day(_ date: Date) -> String { format(date, "dd.MM.yyyy") }
+    static func day(_ date: Date) -> String { format(date, "ddMMyyyy") }
 
-    static func shortDay(_ date: Date) -> String { format(date, "dd.MM.yy") }
+    static func shortDay(_ date: Date) -> String { format(date, "ddMMyy") }
 
-    static func dateTime(_ date: Date) -> String { format(date, "EEE d. MMM yyyy, HH:mm") }
+    static func dateTime(_ date: Date) -> String { format(date, "EEEdMMMyyyyHHmm") }
 
     static func clip(_ rows: [Phrase], total: Int) -> [Phrase] {
         guard total > rows.count else { return rows }

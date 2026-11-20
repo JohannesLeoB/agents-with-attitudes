@@ -4,11 +4,8 @@ import Design
 import Foundation
 
 enum AttachmentFileEngine {
-    static let nameLimit = 96
-    static let extensionLimit = 16
     static let digestBytes = 8
     static let fallbackName = "attachment"
-    private static let forbidden = CharacterSet(charactersIn: "/:\\").union(.controlCharacters)
 
     static func total(_ files: [StoredAttachment]) -> Int {
         files.reduce(0) { $0 + $1.size }
@@ -51,15 +48,6 @@ enum AttachmentFileEngine {
     }
 
     static func safeName(_ name: String) -> String {
-        let replaced = String(String.UnicodeScalarView(name.unicodeScalars.map { forbidden.contains($0) ? "_" : $0 }))
-        var cleaned = replaced.trimmingCharacters(in: .whitespacesAndNewlines)
-        while cleaned.hasPrefix(".") { cleaned.removeFirst() }
-        if cleaned.isEmpty { return fallbackName }
-        guard cleaned.utf8.count > nameLimit else { return cleaned }
-        let suffix = (cleaned as NSString).pathExtension
-        let tail = suffix.isEmpty || suffix.utf8.count > extensionLimit ? "" : "." + suffix
-        var stem = String(cleaned.dropLast(tail.count))
-        while !stem.isEmpty, stem.utf8.count + tail.utf8.count > nameLimit { stem.removeLast() }
-        return stem.isEmpty ? fallbackName + tail : stem + tail
+        FileName.safe(name, fallback: fallbackName)
     }
 }

@@ -148,7 +148,7 @@ struct EvidenceCard: View {
     private var steps: some View {
         ForEach(Array(evidence.steps.enumerated()), id: \.offset) { _, step in
             LinkLine(glyph: Self.glyph(step.state), title: step.text)
-                .opacity(step.state == .done ? Tokens.Opacity.disabled : 1)
+                .opacity(step.state == .done ? Tokens.Opacity.settled : 1)
                 .help(Text(verbatim: step.text))
         }
     }

@@ -125,7 +125,9 @@ enum Grounding {
         if input.skills.isEmpty == false {
             lines.append("")
             lines.append(text.text("assistant.prompt.skills", []))
-            lines += input.skills.map { $0.description.isEmpty ? "- \($0.name)" : "- \($0.name): \($0.description)" }
+            lines += input.skills.map { skill in
+                "- " + ForeignText.wrap(skill.description.isEmpty ? skill.name : skill.name + ": " + skill.description, source: ForeignText.skill)
+            }
         }
         if let memory = input.memory {
             lines.append("")

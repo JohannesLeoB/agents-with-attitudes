@@ -42,7 +42,7 @@ struct LaneHandle: View {
                     .lineLimit(1)
                     .fixedSize()
                     .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
-                    .frame(height: CGFloat(Tokens.Spacing.step24))
+                    .frame(height: CGFloat(Tokens.Size.chipHeight))
                     .foregroundStyle(appearance.color(\.onInverse))
                     .background(Capsule().fill(appearance.color(\.inverse)))
                     .padding(.top, CGFloat(Tokens.Spacing.step12))

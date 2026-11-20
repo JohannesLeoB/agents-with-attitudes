@@ -4,7 +4,7 @@ Die Wörter von alfa_os an einem Ort. Vor einem neuen Namen erst nachsehen, was 
 
 Jede Zeile verbindet die Sprache des Bauherrn mit dem Code: **Wort** (wie er es sagt) · **was er meint** · **im Code** (Typ, Modul, Werkzeug; bei den Akteuren „im Repo“; – wenn es keins gibt). Im Gespräch gilt das Wort, im Code und auf Bauaufträgen der Code-Name.
 
-- Hausnummern, gespeicherte Namen, die bleiben: `DIYStash/`, `Stash.store`, der Schlüssel `stash.dataset.current`, `calculation` beim Schätzen, das Präfix im Schlüsselbund, die App-Kennung, der Schlüssel `vehikel` in pack.json, `inlet` in Tabellen und Dateien der Stecker, `carcass` in Draws und beim Schätzen, `plan` im gespeicherten Gespräch, der alte Pack-Name `kueche`, `offer.…` als Titel gespeicherter Stecker, die Datei stand.json im Abgleich-Ordner. Im Code stehen sie in `AppIdentity` oder als Rohwert in `CodingKeys`.
+- Hausnummern, gespeicherte Namen, die bleiben: `DIYStash/`, `Stash.store`, der Schlüssel `stash.dataset.current`, `calculation` beim Schätzen, das Präfix im Schlüsselbund, die App-Kennung, der Schlüssel `vehikel` in pack.json, `inlet` in Tabellen und Dateien der Stecker, `carcass` in Draws und beim Schätzen, `plan` im gespeicherten Gespräch, der alte Pack-Name `kueche`, `offer.…` als Titel gespeicherter Stecker, die Datei stand.json im Abgleich-Ordner, die Rohwerte von `ViewMode` (`tabelle`, `kacheln`, `stapel`) und `GroupBy` (`kategorie`, `unterkategorie`, `hersteller`, `gruppe`) sowie die alten Werte von `ProjectStatus` (`offen`, `laufend`, `abgeschlossen`). Im Code stehen sie in `AppIdentity` oder als Rohwert in `CodingKeys`.
 
 ## App und Bereiche
 

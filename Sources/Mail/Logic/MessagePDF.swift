@@ -33,7 +33,7 @@ public enum MessagePDF {
         ]
         var filled = template
         for (name, value) in values {
-            let escaped = HTMLEngine.escaped(value).replacingOccurrences(of: "\n", with: "<br>")
+            let escaped = HTMLText.escaped(value).replacingOccurrences(of: "\n", with: "<br>")
             for marker in ["{{{\(name)}}}", "{{\(name)}}", "{{ \(name) }}"] {
                 filled = filled.replacingOccurrences(of: marker, with: escaped)
             }

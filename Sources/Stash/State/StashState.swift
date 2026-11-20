@@ -45,7 +45,7 @@ public final class StashState {
     public var toast: Phrase?
     public var toastSerial = 0
     public var toastUndo: (() -> Void)?
-    public var alert: AlertMessage?
+    public var toastFailed = false
     public let stage = DragStage()
     public let images: ImageStore
     public let attachments: ItemFileStore
@@ -122,9 +122,10 @@ public final class StashState {
         }
     }
 
-    public func notify(_ phrase: Phrase, undo: (() -> Void)? = nil) {
+    public func notify(_ phrase: Phrase, undo: (() -> Void)? = nil, failed: Bool = false) {
         toast = phrase
         toastUndo = undo
+        toastFailed = failed
         toastSerial += 1
     }
 
@@ -148,6 +149,6 @@ public final class StashState {
 
     public func fail(_ error: any Error, title: Phrase = Phrase("stash.alert.failed")) {
         diagnostics?.record(.error, "alert", code: DiagnosticsRelay.code(for: error))
-        alert = AlertMessage(title: title, text: Phrase(error))
+        notify(.joined([title, Phrase(error)], separator: " \u{00B7} "), failed: true)
     }
 }

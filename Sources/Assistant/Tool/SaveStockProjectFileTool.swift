@@ -1,6 +1,6 @@
 import Foundation
 
-public struct ProposeStockProjectTool: ToolPort {
+public struct SaveStockProjectFileTool: ToolPort {
     private let stock: any StockDetailPort
     private let files: any StockFilePort
     private let text: any TextPort
@@ -11,7 +11,8 @@ public struct ProposeStockProjectTool: ToolPort {
         self.text = text
     }
 
-    public var name: String { "propose_stock_project" }
+    public static let toolName = "save_stock_project_file"
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }

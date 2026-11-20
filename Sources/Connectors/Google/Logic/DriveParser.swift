@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 enum DriveParser {
@@ -108,13 +109,7 @@ enum CalendarParser {
     }
 
     private static func date(_ time: EventTime?) -> Date? {
-        if let raw = time?.dateTime {
-            let fractional = ISO8601DateFormatter()
-            fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            let plain = ISO8601DateFormatter()
-            plain.formatOptions = [.withInternetDateTime]
-            return fractional.date(from: raw) ?? plain.date(from: raw)
-        }
+        if let raw = time?.dateTime { return Format.isoDate(raw) }
         if let raw = time?.date {
             let formatter = DateFormatter()
             formatter.dateFormat = "yyyy-MM-dd"

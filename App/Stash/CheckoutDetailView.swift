@@ -66,7 +66,7 @@ struct CheckoutDetailView: View {
         output.append("")
         for line in myLines.sorted(by: { $0.position < $1.position }) {
             let unit = items.first { $0.position == line.position }?.unit ?? ""
-            output.append(Format.join([Format.join([Format.number(line.qty), unit], separator: " "), "#" + String(line.position), line.name]))
+            output.append(Format.join([Format.join([Format.number(line.qty), unit], separator: " "), appearance.item(line.position, line.name)]))
         }
         if checkout.reverted, let date = checkout.revertedDate {
             output.append("")

@@ -32,7 +32,7 @@ struct ReleaseNotesCard: View {
     }
 
     private func heading(_ note: ReleaseNote) -> String {
-        appearance.format("shell.releaseNotes.title", String(note.build), note.day?.formatted(date: .long, time: .omitted) ?? note.date)
+        appearance.format("shell.releaseNotes.title", String(note.build), note.day.map { Format.day($0, locale: appearance.locale) } ?? note.date)
     }
 
     private func entry(_ item: ReleaseItem) -> some View {

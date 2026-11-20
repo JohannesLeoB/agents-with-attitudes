@@ -35,11 +35,11 @@ public enum RichTextEngine {
     }
 
     private static func run(_ run: RichRun) -> String {
-        var text = HTMLEngine.escaped(run.text)
+        var text = HTMLText.escaped(run.text)
         if run.underline { text = "<u>" + text + "</u>" }
         if run.italic { text = "<i>" + text + "</i>" }
         if run.bold { text = "<b>" + text + "</b>" }
-        if let link = run.link { text = "<a href=\"" + HTMLEngine.escaped(link) + "\">" + text + "</a>" }
+        if let link = run.link { text = "<a href=\"" + HTMLText.escaped(link) + "\">" + text + "</a>" }
         return text
     }
 }

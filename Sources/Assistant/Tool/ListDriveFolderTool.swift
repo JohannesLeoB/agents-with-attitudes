@@ -12,6 +12,7 @@ public struct ListDriveFolderTool: ToolPort {
     }
 
     public var name: String { "list_drive_folder" }
+    public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .drive }
     public var kit: ToolKit { .files }

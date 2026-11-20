@@ -1,6 +1,4 @@
-import Estimate
 import Foundation
-import Hub
 
 struct ToolManifest: Sendable, Equatable {
     static let version = 2

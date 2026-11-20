@@ -49,7 +49,7 @@ struct AssistantFeedback: View {
     }
 
     private func symbol(_ glyph: Icon, help: String, action: @escaping () -> Void) -> some View {
-        SymbolButton(help: appearance.string(help), glyph: glyph, side: Tokens.Spacing.step24, glyphSize: Tokens.Size.iconSmall, tone: surface.ink.tertiary,
+        SymbolButton(help: appearance.string(help), glyph: glyph, side: Tokens.Size.feedbackSide, glyphSize: Tokens.Size.iconSmall, tone: surface.ink.tertiary,
                      hoverTone: surface.ink.primary, ringed: false, hover: .fill, hoverFill: surface.hot, pressed: false, action: action)
     }
 

@@ -9,7 +9,7 @@ public struct ListReceiptsTool: ToolPort {
 
     public var name: String { "list_receipts" }
     public var access: ToolAccess { .read }
-    public var privacy: PrivacyCategory { .drive }
+    public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .files }
     public var parameters: [ToolParameter] { [ToolParameter("project")] }
 

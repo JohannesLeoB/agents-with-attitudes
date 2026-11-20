@@ -51,8 +51,8 @@ struct CanvasLane: View {
                 case .configurator: ConfiguratorCanvas(draws: draws, drag: drag)
                 case .plan: PlanCanvas(draws: draws, drag: drag)
                 case .draw, .board, .render:
-                    Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key)))
-                        .designText(\.inkTertiary)
+                    ContentPlaceholder(kind: .empty, text: Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key))),
+                                       glyph: { EmptyView() }, action: { EmptyView() })
                 }
             }
             .padding(Raster.listInset)

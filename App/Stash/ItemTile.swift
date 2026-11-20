@@ -12,7 +12,7 @@ struct ItemTile: View {
 
     var body: some View {
         PictureTile(image: item.picture(images), path: item.glyph, title: Text(verbatim: item.title(appearance)),
-                    meta: Text(verbatim: Format.join(["#" + String(item.position), item.container])),
+                    meta: Text(verbatim: Format.join([appearance.item(item.position, ""), item.container])),
                     badge: Text(verbatim: item.countText(appearance)), selected: selected)
             .help(Text(verbatim: item.title(appearance)))
     }

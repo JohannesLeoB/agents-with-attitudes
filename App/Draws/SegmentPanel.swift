@@ -136,7 +136,7 @@ struct SegmentPanel: View {
                             draws.toggle(part: part.id)
                         }
                     }
-                    .opacity(off ? Tokens.Opacity.layerHidden : 1)
+                    .opacity(off ? Tokens.Opacity.faint : 1)
                     .animation(appearance.ease(Tokens.Duration.toggle), value: off)
                 }
             }

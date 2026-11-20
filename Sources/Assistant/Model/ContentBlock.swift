@@ -1,6 +1,5 @@
 import Estimate
 import Foundation
-import Hub
 
 public enum ContentBlock: Codable, Sendable, Equatable {
     case text(String)

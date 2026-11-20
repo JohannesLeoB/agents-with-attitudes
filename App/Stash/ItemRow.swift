@@ -39,7 +39,7 @@ struct ItemRow: View {
                 .lineLimit(1)
                 .fixedSize()
         } lines: {
-            Text(verbatim: item.placeLine)
+            Text(verbatim: item.placeLine(appearance))
                 .designText(tone.secondary, Tokens.TextStyle.caption)
                 .lineLimit(1)
                 .truncationMode(.tail)

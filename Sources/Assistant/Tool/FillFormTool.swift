@@ -18,6 +18,7 @@ public struct FillFormTool: ToolPort {
     }
 
     public var name: String { "fill_form" }
+    public var readsForeignText: Bool { true }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .projects }
     public var kit: ToolKit { .projects }
@@ -54,7 +55,7 @@ public struct FillFormTool: ToolPort {
         let empty = Array(Set(fields.filter { Self.current($0) == nil }.compactMap(\.fieldName))).sorted()
         guard let data = document.dataRepresentation() else { return .failure("assistant.form.notPDF", picked.name) }
         let stem = (picked.name as NSString).deletingPathExtension
-        let output = (input.optionalText("name") ?? text.text("assistant.form.filledName", [stem])).replacingOccurrences(of: "/", with: "-")
+        let output = FileName.safe(input.optionalText("name") ?? text.text("assistant.form.filledName", [stem]), replacement: "-", fallback: stem)
         let fileName = output.lowercased().hasSuffix(".pdf") ? output : output + ".pdf"
         let target: (project: String?, role: String?, earth: String?, label: String)
         if let query = input.optionalText("project") {
@@ -78,7 +79,7 @@ public struct FillFormTool: ToolPort {
             return EarthFileText.failure(.failed(fileName))
         }
         let filled = values.count - unknown.count
-        let detail = text.text("assistant.form.detail", [String(filled), String(empty.count), target.label])
+        let detail = text.count("assistant.form.detail", filled, [String(empty.count), target.label])
         let card = Proposal(action: .formFill(FormFill(file: ref, project: target.project, role: target.role, earthPath: target.earth)),
                             title: fileName, detail: detail)
         var lines: [Phrase] = [.make("assistant.form.waiting", fileName, String(filled), target.label)]

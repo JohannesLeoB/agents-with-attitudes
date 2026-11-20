@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 public struct ConversationRequest: Sendable {
     var messages: [Message]
