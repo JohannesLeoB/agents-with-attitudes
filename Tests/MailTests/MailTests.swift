@@ -311,7 +311,7 @@ private final class FakeAccess: AccessPort {
     var transport: (any MailTransportPort)?
     var transports: [Connector.ID: any MailTransportPort] = [:]
     var connected = true
-    var records = [Connector(id: "a", provider: "imap", capabilities: [.mail], owner: .company, title: "A",
+    var connectorList = [Connector(id: "a", provider: "imap", capabilities: [.mail], owner: .company, title: "A",
                          account: "me@example.com", state: .connected(probed: Date()))]
     private var stocks: [String: Any] = [:]
     private var listeners: [AsyncStream<ConnectorEvent>.Continuation] = []
@@ -327,10 +327,10 @@ private final class FakeAccess: AccessPort {
         return await body(SyncReporter { progress in sink.with { $0.append(progress) } })
     }
 
-    func stock<T: Item>(_ kind: DataKind, as type: T.Type) -> StockState<T> {
+    func records<T: SyncRecord>(_ kind: DataKind, as type: T.Type) -> RecordFeedState<T> {
         let key = kind.rawValue
-        if let existing = stocks[key] as? StockState<T> { return existing }
-        let made = StockState<T> {}
+        if let existing = stocks[key] as? RecordFeedState<T> { return existing }
+        let made = RecordFeedState<T>(refresher: {})
         stocks[key] = made
         return made
     }
@@ -340,7 +340,7 @@ private final class FakeAccess: AccessPort {
         return typed
     }
 
-    func connectors(for capability: Capability) -> [Connector] { records.filter { $0.capabilities.contains(capability) } }
+    func connectors(for capability: Capability) -> [Connector] { connectorList.filter { $0.capabilities.contains(capability) } }
     func configured(for capability: Capability) -> [Connector] { connectors(for: capability) }
     func classify(_ error: any Error, connector: Connector.ID) -> Classification { MailFailureEngine.classify(error) }
 
@@ -366,7 +366,7 @@ private struct Rig {
     init(range: MailboxRange = .standard, now: @escaping @Sendable () -> Date = { Date() }) throws {
         let chosen = Locked(range)
         self.chosen = chosen
-        database = try SQLiteStore.inMemory()
+        database = try SQLiteStore(path: ":memory:")
         access.transport = transport
         outbox = OutboxStore(access: access, database: database, events: events)
         mailbox = MailboxStore(access: access, database: database, outbox: outbox, events: events, now: now,
@@ -387,7 +387,7 @@ private struct Rig {
     func addMailbox(_ id: Connector.ID, prefix: String) -> TransportDouble {
         let other = TransportDouble(prefix: prefix)
         access.transports[id] = other
-        access.records.append(Connector(id: id, provider: "imap", capabilities: [.mail], owner: .company, title: id.uppercased(),
+        access.connectorList.append(Connector(id: id, provider: "imap", capabilities: [.mail], owner: .company, title: id.uppercased(),
                                     account: id + "@example.com", state: .connected(probed: Date())))
         return other
     }
@@ -419,7 +419,7 @@ final class MailTests: XCTestCase {
 
     func testFromHeaderCarriesTheEncodedNameInBothBuilders() throws {
         let account = Account(id: "a", displayName: "Konto", address: "me@example.com",
-                              incoming: ServerSettings(), outgoing: ServerSettings())
+                              incoming: ServerSettings(host: "", port: 0, security: .ssl, username: ""), outgoing: ServerSettings(host: "", port: 0, security: .ssl, username: ""))
         let draft = Draft(to: "x@example.com", subject: "S", body: "b",
                           from: Participant(name: "J\u{F6}rg M\u{FC}ller", address: "alias@example.com"))
         let built = try MessageEngine.build(draft, account: account)
@@ -517,7 +517,7 @@ final class MailTests: XCTestCase {
         XCTAssertEqual(state.frontRef, .draft(id))
         await state.refreshSenders()
         XCTAssertEqual(state.senderChoices.map(\.connector), ["a", "b"])
-        rig.access.records[1].state = .failed(Hint(text: "x"))
+        rig.access.connectorList[1].state = .failed(Hint(text: "x"))
         await state.refreshAccounts()
         XCTAssertEqual(state.senderChoices.map(\.connector), ["a"])
     }
@@ -734,7 +734,7 @@ final class MailTests: XCTestCase {
     }
 
     func testReadReceiptHeaderOnlyWhenAsked() throws {
-        let account = Account(id: "a", displayName: "Me", address: "me@example.com", incoming: ServerSettings(), outgoing: ServerSettings())
+        let account = Account(id: "a", displayName: "Me", address: "me@example.com", incoming: ServerSettings(host: "", port: 0, security: .ssl, username: ""), outgoing: ServerSettings(host: "", port: 0, security: .ssl, username: ""))
         let plain = Draft(to: "x@example.com", subject: "s", body: "b")
         var asked = plain
         asked.receiptTo = "me@example.com"
@@ -750,7 +750,7 @@ final class MailTests: XCTestCase {
     }
 
     func testBuilderRejectsMissingRecipientsExceptForDrafts() throws {
-        let account = Account(id: "a", displayName: "", address: "me@example.com", incoming: ServerSettings(), outgoing: ServerSettings())
+        let account = Account(id: "a", displayName: "", address: "me@example.com", incoming: ServerSettings(host: "", port: 0, security: .ssl, username: ""), outgoing: ServerSettings(host: "", port: 0, security: .ssl, username: ""))
         XCTAssertThrowsError(try MessageEngine.build(Draft(subject: "s", body: "b"), account: account)) {
             XCTAssertEqual($0 as? MailFailure, .noRecipients)
         }
@@ -828,7 +828,7 @@ final class MailTests: XCTestCase {
         }
         let settings = ServerSettings(host: "h", port: 465, security: .ssl, username: "u")
         let session = try await SMTPSession.open(settings: settings, opener: { _, _, _ in stream })
-        try await session.authenticate(user: "u", secret: "s")
+        try await session.authenticate(user: "u", credential: .password("s"))
         try await session.send(from: "a@b.c", recipients: ["d@e.f"], message: Data("Hi\r\n.x\r\n".utf8))
         let wire = stream.sent.with { $0.map { String(decoding: $0, as: UTF8.self) }.joined() }
         XCTAssertTrue(wire.contains("..x"))
@@ -845,16 +845,16 @@ final class MailTests: XCTestCase {
 
     func testConnectionValuesAreValidated() throws {
         let base = ["address": "jo@example.test", "password": "pw", "incomingHost": "imap.example.test", "outgoingHost": "smtp.example.test"]
-        let connection = try ConnectionEngine(values: base)
+        let connection = try ConnectionSettings(values: base)
         XCTAssertEqual(connection.incoming.port, 993)
         XCTAssertEqual(connection.outgoing.port, 465)
         XCTAssertEqual(connection.username, "jo@example.test")
-        XCTAssertThrowsError(try ConnectionEngine(values: base.merging(["incomingSecurity": "none"]) { $1 })) {
+        XCTAssertThrowsError(try ConnectionSettings(values: base.merging(["incomingSecurity": "none"]) { $1 })) {
             XCTAssertEqual($0 as? ConnectionFailure, .insecure(field: "incomingSecurity"))
         }
-        XCTAssertThrowsError(try ConnectionEngine(values: base.merging(["outgoingPort": "70000"]) { $1 }))
-        XCTAssertThrowsError(try ConnectionEngine(values: base.merging(["address": "nope"]) { $1 }))
-        XCTAssertEqual(try ConnectionEngine(values: connection.values), connection)
+        XCTAssertThrowsError(try ConnectionSettings(values: base.merging(["outgoingPort": "70000"]) { $1 }))
+        XCTAssertThrowsError(try ConnectionSettings(values: base.merging(["address": "nope"]) { $1 }))
+        XCTAssertEqual(try ConnectionSettings(values: connection.values), connection)
     }
 
     private func scriptedServer(capabilities: String = "", _ answer: @escaping @Sendable (String, String) -> [String]?) -> ScriptedStream {
@@ -875,7 +875,7 @@ final class MailTests: XCTestCase {
         let session = try await IMAPClient.open(settings: settings, opener: { _, _, _ in stream })
         let plain = await session.has("AUTH=PLAIN")
         XCTAssertTrue(plain)
-        try await session.authenticate(user: "u", secret: "s")
+        try await session.authenticate(user: "u", credential: .password("s"))
         let uidplus = await session.has("UIDPLUS")
         XCTAssertTrue(uidplus)
         let wire = stream.sent.with { $0.map { String(decoding: $0, as: UTF8.self) }.joined() }
@@ -997,10 +997,10 @@ final class MailTests: XCTestCase {
     }
 
     func testSizeRejectionsBecomeTooLarge() {
-        XCTAssertTrue(DeliveryEngine.tooLarge(Original(provider: "smtp", status: 552, code: "5.3.4")))
-        XCTAssertTrue(DeliveryEngine.tooLarge(Original(provider: "smtp", status: 550, code: "5.2.3")))
-        XCTAssertTrue(DeliveryEngine.tooLarge(Original(provider: "gmail", status: 413)))
-        XCTAssertFalse(DeliveryEngine.tooLarge(Original(provider: "smtp", status: 550, code: "5.1.1")))
+        XCTAssertTrue(MailFailureEngine.tooLarge(Original(provider: "smtp", status: 552, code: "5.3.4")))
+        XCTAssertTrue(MailFailureEngine.tooLarge(Original(provider: "smtp", status: 550, code: "5.2.3")))
+        XCTAssertTrue(MailFailureEngine.tooLarge(Original(provider: "gmail", status: 413)))
+        XCTAssertFalse(MailFailureEngine.tooLarge(Original(provider: "smtp", status: 550, code: "5.1.1")))
         let attachment = Attachment(filename: "a", mimeType: "application/pdf", data: Data(count: 300))
         XCTAssertEqual(MessageEngine.encodedSize(Draft(subject: "", body: "ab", attachments: [attachment])), 2 + 400 + 10)
     }
@@ -1152,11 +1152,10 @@ final class MailTests: XCTestCase {
         }
         let found = try await imapClient(stream).fetchSummaries(folderID: "INBOX", ids: ["7:5:INBOX", "7:6:INBOX"])
         XCTAssertEqual(found.first { $0.id == "7:5:INBOX" }?.snippet, "Hallo Welt, sch\u{F6}n da")
-        XCTAssertEqual(found.first { $0.id == "7:6:INBOX" }?.snippet, IMAPSMTPClient.previewEmpty)
+        XCTAssertEqual(found.first { $0.id == "7:6:INBOX" }?.snippet, "")
         let fetches = seen.with { $0.filter { $0.contains("BODY.PEEK[1]") } }
         XCTAssertEqual(fetches.count, 1)
         XCTAssertTrue(fetches[0].contains("<0.4096>"))
-        XCTAssertEqual(PreviewEngine.text(IMAPSMTPClient.previewEmpty), "")
         XCTAssertEqual(IMAPSMTPClient.snippet("<style>p{}</style><p>Hallo</p><p>Welt</p>", html: true), "Hallo\n\nWelt")
     }
 
@@ -1302,11 +1301,11 @@ final class MailTests: XCTestCase {
         } catch {
             let reply = MailFailureEngine.classify(error)
             XCTAssertEqual(reply.kind, .rejected)
-            XCTAssertTrue(DeliveryEngine.mailboxFull(reply.original))
+            XCTAssertTrue(MailFailureEngine.mailboxFull(reply.original))
         }
-        XCTAssertTrue(DeliveryEngine.mailboxFull(MailFailureEngine.classify(MailFailure.serverRejected("NO Quota exceeded")).original))
-        XCTAssertFalse(DeliveryEngine.mailboxFull(MailFailureEngine.classify(MailFailure.serverRejected("NO [CANNOT] not here")).original))
-        XCTAssertFalse(DeliveryEngine.mailboxFull(MailFailureEngine.classify(MailFailure.timeout).original))
+        XCTAssertTrue(MailFailureEngine.mailboxFull(MailFailureEngine.classify(MailFailure.serverRejected("NO Quota exceeded")).original))
+        XCTAssertFalse(MailFailureEngine.mailboxFull(MailFailureEngine.classify(MailFailure.serverRejected("NO [CANNOT] not here")).original))
+        XCTAssertFalse(MailFailureEngine.mailboxFull(MailFailureEngine.classify(MailFailure.timeout).original))
     }
 
     @MainActor
@@ -1377,7 +1376,7 @@ final class MailTests: XCTestCase {
     @MainActor
     func testQueuedMailLeavesEvenWhenTheMirrorPassFails() async throws {
         let rig = try Rig()
-        let stock = rig.access.stock(.mailboxes, as: Mailbox.self)
+        let stock = rig.access.records(.mailboxes, as: Mailbox.self)
         stock.apply(connector: "a", records: [Mailbox(id: "a/INBOX", connector: "a", name: "INBOX", role: "inbox")], at: Date())
         rig.transport.failure.with { $0 = MailFailure.connectionClosed }
         guard case .queued = await rig.outbox.send("a", Draft(to: "x@y.de", subject: "s", body: "b")) else { return XCTFail() }
@@ -1395,7 +1394,7 @@ final class MailTests: XCTestCase {
     @MainActor
     func testSyncEventsFillFoldersAndRemovalPurges() async throws {
         let rig = try Rig()
-        let stock = rig.access.stock(.mailboxes, as: Mailbox.self)
+        let stock = rig.access.records(.mailboxes, as: Mailbox.self)
         stock.apply(connector: "a", records: [Mailbox(id: "a/INBOX", connector: "a", name: "INBOX", role: "inbox")], at: Date())
         try await Task.sleep(for: .milliseconds(100))
         rig.access.emit(.syncFinished(.mail, "a"))
@@ -1526,7 +1525,7 @@ final class MailTests: XCTestCase {
         await state.open("2:1:INBOX")
         let id = try XCTUnwrap(state.compose())
         state.edit(id) { $0.subject = "Kept" }
-        rig.access.records.removeAll { $0.id == "b" }
+        rig.access.connectorList.removeAll { $0.id == "b" }
         await state.refreshAccounts()
         XCTAssertEqual(state.selectedConnector, "a")
         XCTAssertEqual(state.stackOrder, [.message("1:1:INBOX")])
@@ -1739,7 +1738,7 @@ final class MailTests: XCTestCase {
         let rig = try mirrored()
         let other = rig.addMailbox("b", prefix: "2")
         rig.fill("INBOX", count: 5, from: Self.epoch)
-        let stock = rig.access.stock(.mailboxes, as: Mailbox.self)
+        let stock = rig.access.records(.mailboxes, as: Mailbox.self)
         stock.apply(connector: "a", records: [Mailbox(id: "a/INBOX", connector: "a", name: "INBOX", role: "inbox")], at: Date())
         stock.apply(connector: "b", records: [Mailbox(id: "b/INBOX", connector: "b", name: "INBOX", role: "inbox")], at: Date())
         try await Task.sleep(for: .milliseconds(100))
@@ -2237,7 +2236,7 @@ final class MailTests: XCTestCase {
             XCTAssertEqual(state.rows.count, 4)
             XCTAssertFalse(state.rows.contains { $0.id == first })
             XCTAssertEqual(rig.transport.listings.with { $0.count }, listed)
-            let shown = state.rowPresentations.first { $0.id == second }
+            let shown = state.rowWindow(limit: Int.max).items.first { $0.id == second }
             XCTAssertEqual(shown?.sender, "h@x.de")
             XCTAssertEqual(shown?.subject, "Neu 2")
         }
@@ -2653,7 +2652,7 @@ extension MailTests {
 
     func testRawMessageReadsBackWhatALFASends() throws {
         let account = Account(id: "a", displayName: "Anna", address: "a@x.de",
-                              incoming: ServerSettings(host: "h"), outgoing: ServerSettings(host: "h"))
+                              incoming: ServerSettings(host: "h", port: 0, security: .ssl, username: ""), outgoing: ServerSettings(host: "h", port: 0, security: .ssl, username: ""))
         let draft = Draft(to: "b@y.de", subject: "Grüße", body: "Hallo Welt", attachments: [
             Attachment(filename: "plan.pdf", mimeType: "application/pdf", data: Data(repeating: 7, count: 3_000))
         ], bodyHTML: "<p>Hallo <b>Welt</b></p>")
@@ -2694,7 +2693,7 @@ extension MailTests {
     func testPOPMailboxKeepsMailLocallyAndRemovesServerCopiesByTheSetting() async throws {
         let server = POPServer()
         server.mails.with { $0 = [("a1", Self.outlookShaped), ("b2", "Subject: zwei\r\nFrom: b@y.de\r\n\r\nTag")] }
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let clock = Locked(Date(timeIntervalSince1970: 1_800_000_000))
         let account = Account(id: "p", displayName: "P", address: "u@x.de",
                               incoming: ServerSettings(host: "pop", port: 995, security: .ssl, username: "u@x.de"),
@@ -2746,6 +2745,7 @@ extension MailTests {
         let awaited7 = try await pop.listIDs(folderID: POPSMTPClient.inboxID, since: nil, limit: nil).ids
         XCTAssertEqual(awaited7, ["b2"])
         try await pop.send(Draft(to: "c@z.de", subject: "Antwort", body: "ok", messageID: "s1"))
+        try await pop.fileSent(Draft(to: "c@z.de", subject: "Antwort", body: "ok", messageID: "s1"), into: nil)
         let awaited8 = try await pop.listIDs(folderID: POPSMTPClient.sentID, since: nil, limit: nil).ids
         XCTAssertEqual(awaited8, ["sent:s1"])
         let wasSent = try await pop.wasSent(messageID: "s1", in: nil)
@@ -2799,13 +2799,13 @@ final class AttachmentFileTests: XCTestCase {
         XCTAssertEqual(AttachmentFileEngine.safeName("..."), AttachmentFileEngine.fallbackName)
         XCTAssertEqual(AttachmentFileEngine.safeName("   "), AttachmentFileEngine.fallbackName)
         let long = AttachmentFileEngine.safeName(String(repeating: "\u{E4}", count: 200) + ".pdf")
-        XCTAssertLessThanOrEqual(long.utf8.count, AttachmentFileEngine.nameLimit)
+        XCTAssertLessThanOrEqual(long.utf8.count, FileName.nameLimit)
         XCTAssertTrue(long.hasSuffix(".pdf"))
     }
 
     @MainActor
     private func rig(_ setting: Setting, base: URL) throws -> (store: AttachmentFileStore, database: SQLiteStore) {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let store = AttachmentFileStore(database: database, directory: base, now: { Self.epoch }, settings: { setting.value },
                                         cap: { _ in setting.cap },
                                         resolve: { RememberedFolder(url: URL(fileURLWithPath: String(decoding: $0, as: UTF8.self), isDirectory: true)) })
@@ -2947,7 +2947,7 @@ final class AttachmentFileTests: XCTestCase {
         let setting = Setting()
         setting.value.folder = stale
         var renewed: [Data] = []
-        let store = AttachmentFileStore(database: try SQLiteStore.inMemory(), directory: base, now: { Self.epoch }, settings: { setting.value },
+        let store = AttachmentFileStore(database: try SQLiteStore(path: ":memory:"), directory: base, now: { Self.epoch }, settings: { setting.value },
                                         cap: { _ in setting.cap },
                                         resolve: { bookmark in
                                             RememberedFolder(url: target, renewed: bookmark == stale ? fresh : nil)
@@ -2961,7 +2961,7 @@ final class AttachmentFileTests: XCTestCase {
         XCTAssertNotNil(store.root())
         let moved = await store.move(to: nil) { setting.value.folder = nil }
         XCTAssertTrue(moved)
-        let refused = AttachmentFileStore(database: try SQLiteStore.inMemory(), directory: base, settings: { MailStoreSettings(folder: fresh) },
+        let refused = AttachmentFileStore(database: try SQLiteStore(path: ":memory:"), directory: base, settings: { MailStoreSettings(folder: fresh) },
                                           resolve: { _ in nil })
         XCTAssertNil(refused.root())
     }

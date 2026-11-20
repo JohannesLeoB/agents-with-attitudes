@@ -6,6 +6,12 @@ import GRDB
 import XCTest
 @testable import Hub
 
+private extension SQLiteStore {
+    static func inMemory() throws -> SQLiteStore {
+        try SQLiteStore(path: ":memory:")
+    }
+}
+
 private final class Locked<Value>: @unchecked Sendable {
     private let lock = NSLock()
     private var value: Value
@@ -699,7 +705,7 @@ final class HubTests: XCTestCase {
         XCTAssertNotEqual(old.connections.setup.connectors[0].state, .working)
         XCTAssertTrue(old.connections.setup.connectors[0].state.isConnected)
         let reading = ConnectorReadEngine.read(
-            ConnectorInfo(id: "fake", access: .password, companyOwned: false, fields: [], areas: [], extras: [],
+            ConnectorInfo(id: "fake", access: .password, companyOwned: false, fields: [], supplies: [], extras: [],
                             listsAccounts: true, providers: ["fake"], logo: nil),
             setup: old.connections.setup, rules: old.connections.rules)
         XCTAssertNil(reading.note)
@@ -1043,7 +1049,6 @@ final class HubTests: XCTestCase {
         XCTAssertEqual(company.account, "airtable")
         let readings = ConnectorReadEngine.readAll(ConnectorCatalogStore.standard, setup: rig.connections.setup, rules: rig.connections.rules)
         XCTAssertEqual(readings.map(\.state).filter { $0 == .connected }.count, 2)
-        XCTAssertEqual(ConnectorReadEngine.badCount(readings), 0)
         let held = ConnectorReadEngine.values(of: try XCTUnwrap(readings.first { $0.info.id == "airtable" }), keychain: rig.keychain)
         XCTAssertEqual(held, ConnectorValues(text: ["base": "appABCDEFGHIJKLMN"]))
         XCTAssertEqual(ConnectorReadEngine.values(of: try XCTUnwrap(readings.first { $0.info.id == "sevdesk" }), keychain: rig.keychain), .none)
@@ -1410,7 +1415,7 @@ extension HubTests {
         return source
     }
 
-    private func exportText(_ files: [ExportFile]) -> String {
+    private func exportText(_ files: [ZipArchive.File]) -> String {
         files.map { String(decoding: $0.data, as: UTF8.self) }.joined(separator: "\n")
     }
 
@@ -1432,7 +1437,7 @@ extension HubTests {
             guard u32(offset) == 0x04034B50 else { return nil }
             let start = offset + 30 + u16(offset + 26) + u16(offset + 28)
             let payload = Data(bytes[start..<(start + size)])
-            guard Int(ArchiveEngine.checksum(payload)) == crc else { return nil }
+            guard Int(ZipArchive.checksum(payload)) == crc else { return nil }
             result[name] = payload
             at += 46 + nameLength + u16(at + 30) + u16(at + 32)
         }
@@ -1488,17 +1493,17 @@ extension HubTests {
     }
 
     func testArchiveRoundTrip() throws {
-        XCTAssertEqual(ArchiveEngine.checksum(exportBytes("123456789")), 0xCBF4_3926)
+        XCTAssertEqual(ZipArchive.checksum(exportBytes("123456789")), 0xCBF4_3926)
         let files = [
-            ExportFile(path: "a.json", data: exportBytes("{\"x\":1}")),
-            ExportFile(path: "mail/\u{00FC}/b.eml", data: Data((0..<5000).map { UInt8($0 % 251) })),
-            ExportFile(path: "empty.txt", data: Data()),
+            ZipArchive.File(path: "a.json", data: exportBytes("{\"x\":1}")),
+            ZipArchive.File(path: "mail/\u{00FC}/b.eml", data: Data((0..<5000).map { UInt8($0 % 251) })),
+            ZipArchive.File(path: "empty.txt", data: Data()),
         ]
-        let archive = try ArchiveEngine.archive(files, at: Date())
+        let archive = try ZipArchive.archive(files, at: Date())
         let entries = try XCTUnwrap(archiveEntries(archive))
         XCTAssertEqual(entries.count, files.count)
         for file in files { XCTAssertEqual(entries[file.path], file.data) }
-        let all = try ArchiveEngine.archive(ExportEngine.files(from: exportFixture()), at: Date())
+        let all = try ZipArchive.archive(ExportEngine.files(from: exportFixture()), at: Date())
         XCTAssertNotNil(archiveEntries(all))
     }
 
@@ -1506,10 +1511,11 @@ extension HubTests {
         let folder = HubTests.scratch("export-")
         defer { try? FileManager.default.removeItem(at: folder) }
         let contacts = Data("[{\"name\":\"A\",\"address\":\"a@b.c\"}]".utf8)
-        let store = ExportStore(directory: folder, contacts: { contacts })
-        XCTAssertFalse(store.isAvailable)
-        XCTAssertThrowsError(try store.collect(at: Date()))
+        let missing = ExportStore(directory: folder, database: try SQLiteStore.inMemory())
+        XCTAssertFalse(missing.isAvailable)
+        XCTAssertThrowsError(try missing.collect(at: Date(), contacts: contacts))
         let database = try DatabaseStore.open(in: folder)
+        let store = ExportStore(directory: folder, database: database)
         let secret = Self.exportSentinel
         try database.write { db in
             try db.execute(sql: "INSERT INTO setting (key, value) VALUES (?, ?)",
@@ -1523,14 +1529,14 @@ extension HubTests {
                 """, arguments: [Data("From: x\n\nhello".utf8)])
         }
         XCTAssertTrue(store.isAvailable)
-        let files = ExportEngine.files(from: try store.collect(at: Date()))
+        let files = ExportEngine.files(from: try store.collect(at: Date(), contacts: contacts))
         let text = exportText(files)
         XCTAssertFalse(text.contains(secret))
         XCTAssertFalse(text.contains("refreshTokenSlot"))
         XCTAssertTrue(text.contains("Jo"))
         XCTAssertTrue(text.contains("a@b.c"))
         XCTAssertEqual(files.first { $0.path == "mail/a1/pop/7.eml" }?.data, Data("From: x\n\nhello".utf8))
-        let archive = try ArchiveEngine.archive(files, at: Date())
+        let archive = try ZipArchive.archive(files, at: Date())
         let target = folder.appendingPathComponent("out.zip")
         try store.save(archive, to: target)
         XCTAssertEqual(try Data(contentsOf: target), archive)

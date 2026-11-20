@@ -78,12 +78,12 @@ private func lockState(_ port: FakeUnlock, _ clock: FakeClock, on: Bool = true, 
 
 final class ShellTests: XCTestCase {
     private let measure = Measure()
-    private let screen = BlobSize(width: 1512, height: 982)
+    private let screen = PlaneSize(width: 1512, height: 982)
 
     @MainActor
     func testAssistantExcludesMenuAndSnapshotRoundTrips() throws {
         let directory = try loadDirectory()
-        let stale = try JSONDecoder().decode(Snapshot.self, from: Data(#"{"currentID":"gone","lanes":{},"blob":{"edge":"top","offset":3}}"#.utf8))
+        let stale = try JSONDecoder().decode(DeskSnapshot.self, from: Data(#"{"currentID":"gone","lanes":{},"blob":{"edge":"top","offset":3}}"#.utf8))
         XCTAssertEqual(DeskState(directory: directory, measure: measure, window: screen, snapshot: stale).currentID, "mail")
     }
 
@@ -92,7 +92,7 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(directory.areas.map(\.id), ["mail", "settings"])
         XCTAssertNil(directory.area("mail")?.kind)
         XCTAssertNil(directory.area("mail")?.title)
-        XCTAssertEqual(directory.area("mail")?.label { "<" + $0 + ">" }, "<app.mail>")
+        XCTAssertEqual(directory.area("mail")?.label { "<" + $0 + ">" }, "<area.mail>")
         XCTAssertEqual(directory.adding([area("stash-1a2b3c4d", "stash", "Teppichlager")]), directory)
     }
 
@@ -139,7 +139,7 @@ final class ShellTests: XCTestCase {
         let bundled = try AreaDirectory(data: Data(kindJSON.utf8))
         let grown = bundled.adding([area("stash-1a2b3c4d", "stash", "Teppichlager")])
         let mail = DeskState(directory: bundled, measure: measure, window: screen)
-        var saved: [Snapshot] = []
+        var saved: [DeskSnapshot] = []
         mail.onChange = { saved.append($0) }
         mail.adopt(grown)
         XCTAssertEqual(mail.currentID, "mail")
@@ -175,13 +175,13 @@ final class ShellTests: XCTestCase {
         let folder = try temporaryFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
         let store = AreaStore(folder: folder.appendingPathComponent("alfa_os", isDirectory: true))
-        XCTAssertEqual(store.load(), [])
+        XCTAssertEqual(try store.load().records, [])
         XCTAssertEqual(store.areasFolder.lastPathComponent, "areas")
         let records = [area("stash-1a2b3c4d", "stash", "Teppichlager"), AreaRecord.make(kind: "stash", title: "Seifen", existing: [])]
-        store.save(records)
-        XCTAssertEqual(AreaStore(folder: store.folder).load(), records)
-        store.save(Array(records.prefix(1)))
-        XCTAssertEqual(store.load(), Array(records.prefix(1)))
+        try store.save(records)
+        XCTAssertEqual(try AreaStore(folder: store.folder).load().records, records)
+        try store.save(Array(records.prefix(1)))
+        XCTAssertEqual(try store.load().records, Array(records.prefix(1)))
         let text = try String(contentsOf: store.url, encoding: .utf8)
         XCTAssertTrue(text.contains("\"created\" : \"2027-01-15T08:00:00Z\""))
         let names = try FileManager.default.contentsOfDirectory(atPath: store.folder.path)
