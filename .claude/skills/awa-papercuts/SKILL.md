@@ -11,7 +11,7 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 
 ## Git
 
-- Wenn eine md-Datei mit einem Kopf `---` und `stale-refs:` beginnt → das schreibt das md-linker-Plugin. Nie committen, den Kopf nicht wieder einsetzen.
+- Wenn eine md-Datei mit einem Kopf `---` und `stale-refs:` beginnt → das md-linker-Plugin meldet, dass sich ein verlinktes Dokument geändert hat. /md-linker:status ansehen, die betroffenen Dateien inhaltlich nachziehen, dann /md-linker:resolve. Den Kopf selbst nicht committen.
 - Wenn Zweige zusammengeführt werden → vorher die md-Arbeitsdateien auf HEAD setzen (`git checkout -- <md>`), dann mergen.
 - Wenn ein Commit md-Dateien enthält → `git show HEAD:<f> | head -1` prüfen. Die erste Zeile ist eine Überschrift, kein `---`.
 - Wenn `git revert` oder `git commit --amend` ansteht und der Baum nicht sauber ist → erst den Baum sauber machen (md-Dateien auf HEAD). Nach einem gescheiterten Revert nie `--amend`, sonst wird der falsche Commit umgeschrieben.
@@ -34,6 +34,7 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 
 ## Bauen und Installieren
 
+- Wenn `swift build`, `xcodebuild` oder `gh` in der Sandbox scheitern → ohne Sandbox laufen lassen.
 - Wenn `utils/check.py` etwas in dist/ meldet → dort liegt etwas anderes als .app oder .dmg. Wegräumen.
 - Wenn ein Probebau ansteht → `-scheme alfa_os` ausdrücklich nennen. Das erste Schema der Liste ist ein einzelnes Modul (Airtable) und prüft die App nicht.
 - Wenn ein Push angehalten wird → der Hook vor `git push` hat alfa_os nicht bauen können oder eine Abnahme ist rot. Die Fehler stehen in vor-push.log oder abnahme.log im Ordner .build.

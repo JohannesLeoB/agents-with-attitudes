@@ -6,7 +6,7 @@ Ein Prüfblick für jede Ansicht. Erst schauen, dann urteilen, dann im Code nach
 
 - Im Code nachsehen, wo das Ding überall vorkommt. Eine Regel aus einem Bildschirm ist eine Vermutung.
 - Beispiel: `inverse` heißt nicht nur „gewählt“. Es trägt auch die Hauptaktion, schwebende Teile der Hülle und „ungelesen“.
-- Rollen nach Token nennen, nie nach Farbe: `inverse`, `ink`, `well`, nicht „schwarz“, „grau“. Dann gelten sie in jeder Erscheinung.
+- Rollen nach Token nennen, nicht nach Farbe: `inverse`, `ink`, `well`, nicht „schwarz“, „grau“. Dann gelten sie in jeder Erscheinung.
 - Eine Regel, die sich bestätigt, wird am liebsten ein Bauteil oder ein Issue (`awa-navi`).
 
 ## Die Reihe der Fragen

@@ -32,8 +32,8 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Code und auf dem Bauteilbog
 
 ## Arbeitsweise
 
-- **Bauteilbogen.** Alle Bauteile aus `Sources/Chrome` in jedem Zustand, hell und dunkel, mit Raster und `tokens.css`. Er wird aus dem Bau gezogen. Gezeichnet wird zuerst mit seinen Teilen und Werten; was fehlt, kommt als neues Bauteil dazu.
-- **Nachplanung.** Jede Ansicht der App, aus dem Code erfasst, mit den Fragen ans Design. Ein Entwurf gestaltet eine Ansicht aus dem, was sie braucht, und beantwortet ihre Fragen.
+- **Bauteilbogen** (`references/canvas.md`). Gezeichnet wird zuerst mit seinen Teilen und Werten; was fehlt, kommt als neues Bauteil dazu.
+- **Nachplanung** (`references/canvas.md`). Ein Entwurf gestaltet eine Ansicht aus dem, was sie braucht, und beantwortet ihre Fragen.
 - **Neues Bauteil.** Wie in `BAUWEISE.md`, mit allen Zuständen nach `references/sehen.md`.
 - **Rollen der Felder.** Eine Ansicht auf eine Tabelle zeichnet Rollen, keine festen Spalten (`references/archetyp.md`).
 - **Nachmessen.** Am Bild der laufenden App prüfen, ob die Anordnung stimmt. Aus Bildern werden keine Werte abgelesen.
@@ -58,13 +58,7 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Code und auf dem Bauteilbog
 
 ## Pflege
 
-Dieser Skill wird gepflegt, nicht gefüllt.
-
-- **Wann:** vor jedem Commit an diesem Skill, nach jeder Runde an einem Bereich, wenn sich eine Regel als falsch erwiesen hat.
-- **Wie:** jede Zeile fragen: Gilt das noch? Steht es schon woanders? Braucht es die nächste Sitzung?
-- **Streichen vor Ergänzen.** Eine neue Lehre ersetzt oder schärft eine Zeile. Überholtes fällt weg, auch Verweise auf geschlossene Issues.
-- **Ort nach Gebrauch.** `SKILL.md` trägt, was jede Sitzung braucht, und bleibt unter 80 Zeilen. Tiefe steht in `references/`.
-- **Prüfen:** `python3 -I utils/team.py --check` meldet tote Pfade und geschlossene Issues.
+Wie Unterlagen gepflegt werden, steht in `awa-navi`. Für diesen Skill: `SKILL.md` trägt, was jede Sitzung braucht; Tiefe steht in `references/`. Eine neue Lehre ersetzt am liebsten eine Zeile, statt eine anzuhängen.
 
 ## Unterlagen
 

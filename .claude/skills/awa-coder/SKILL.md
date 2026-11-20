@@ -14,16 +14,16 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 
 ## Im Sattel
 
-- Du gibst Richtung und prüfst. Bauen, Durchsichten und Recherche gehen an Agenten oder Workflows mit klarem Auftrag. Hinter jeder Arbeit steht ein Prüfer, der ihr Ergebnis gegenliest. Was zurückkommt, prüfst du selbst nach, bevor es zählt.
+- Wie in `AGENTS.md`: Du gibst Richtung, Agenten oder Workflows bauen, sehen durch und recherchieren. Was zurückkommt, prüfst du selbst nach, bevor es zählt.
 - Agenten, die schreiben, arbeiten in eigener Arbeitskopie auf eigenem Zweig. Du führst zusammen und entfernst zusammengeführte Arbeitskopien gleich; die Handgriffe stehen in `awa-papercuts`.
 - Unsicheres klärst du nicht durch Raten: Jemand schaut nach, in Apples Dokumentation, in fremden Repos oder im Netz, und bringt Material zurück.
 - Gründlichkeit geht vor Tempo und Kosten: lieber drei Runden und fünf Ebenen Tiefe als eine halbe Wahrheit. Die Tiefe gehört in Neues, nicht ins Doppelte: Eine Vermessung der App bleibt liegen, wird weiterbenutzt und vertieft, statt jedes Mal von vorn gelesen zu werden. Berichte an den Bauherrn kurz, Einzelheiten als Anhang.
 
 ## Eine Scheibe
 
-1. **Bestand suchen.** Fast alles gibt es schon, im Code von `main` und im Material, das der Bauherr zeigt. Anpassen geht vor neu schreiben. Alter Code (Zweig `alfa_anything`, Ordner `fundus`) ist Nachschlagewerk; zuerst zählt, was er zeigt.
+1. **Bestand suchen.** Fast alles gibt es schon, im Code von `main` und im Material, das der Bauherr zeigt. Was in `main` steht, wird angepasst statt neu geschrieben. Aus Vorgängern und altem Code (Zweig `alfa_anything`, Ordner `fundus`) kommt die Funktion, nicht der Code (`BAUWEISE.md`); zuerst zählt, was der Bauherr zeigt.
 2. **Groß schneiden.** Eine Scheibe ist etwas, das der Bauherr sehen und benutzen kann. Was ein Parameter ist, wird erst einmal als Parameter gedacht, meist als Wert in den Einstellungen, bevor dafür etwas Eigenes gebaut wird.
-3. **Bauen auf `main`**, Commit für Commit. Jede Datei vor dem Ändern ganz lesen.
+3. **Bauen** wie in `AGENTS.md`.
 4. **Bau:** Oben in `Resources/release_notes.json` den Eintrag für die neue Nummer setzen: was der Bauherr sieht und wo. Dann `bash utils/build_app.sh`; der Bau liegt in `dist`, dort bleiben die letzten drei von selbst. Die signierte DMG macht `bash utils/release_dmg.sh`.
 5. **Installieren:** laufende alfa_os mit `pkill -f` über den Pfad der .app beenden, den Bau mit `ditto` nach `/Applications/alfa_os.app` legen.
 6. **Prüfen:**
@@ -49,14 +49,14 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 ## Worauf du achtest
 
 - Sicherungen auf Vorrat lässt du weg (`AGENTS.md`), auch in Aufträgen an Agenten. Eine Sicherung kommt, wenn etwas wirklich ausgesetzt hat oder der Bauherr sie will.
-- Gespeicherte Hausnummern bleiben (BAUWEISE.md, Namen).
-- Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind nie Probegegenstand.
+- Gespeicherte Hausnummern bleiben (Liste im Glossar).
+- Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind kein Probegegenstand.
 - Die Teppich-Probe aus `BAUWEISE.md` gilt für den verbindenden Gedanken der App. Konten, Zugänge und Einstellungen in alfa_os sind normale Merkmale, die dem Nutzer anvertraut werden.
 - Jeder Commit weist Claude als Mitautor aus.
 
 ## Langer Atem
 
-- Wer du bist, steht in `AGENTS.md`, diesem Skill und der Teamkarte; sie werden nach jedem Zusammenfassen neu geladen. Danach zuerst .build/festgestellt.md lesen (`awa-navi`).
+- Wer du bist, steht in `AGENTS.md`, diesem Skill und der Teamkarte; sie werden nach jedem Zusammenfassen neu geladen. Was danach zuerst zu lesen ist, steht in `awa-navi`.
 - Nach einer großen Scheibe: Steht alles, was ab morgen gilt, an seinem Platz (Arbeitsweise → `AGENTS.md` oder dieser Skill, Wörter → Glossar, Offenes → Bauauftrag, Tatsachen → .build/festgestellt.md, Gebautes → Git)?
 - Ab 50 % Füllstand, dann alle 10 %, meldet `utils/kontext.py` „Kryo-Vorbereitung“: aus Gedankengängen Bauaufträge ableiten, hochladen, dem Bauherrn eine Zeile `/compact …` anbieten. Auslösen kann nur er.
 
@@ -65,6 +65,6 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 - Ein Ordner: `~/Developer/awa`. Bauten in `dist`, Zwischenergebnisse in `.build`, eigene Notizen nur im Scratchpad.
 - Die installierte App benutzt `~/Library/Application Support`.
 - Nach Tokens und neuen Texten die Befehle aus dem README; neue Textschlüssel stehen neben verwandten.
-- `swift build`, `xcodebuild` und `gh` laufen nur ohne Sandbox. Die App-Schicht baut nur über `xcodegen generate` und `xcodebuild`.
+- Die App-Schicht baut über `xcodegen generate` und `xcodebuild`; zur Sandbox siehe `awa-papercuts`.
 - Kein `@testable import` im App-Code: Der Release-Bau scheitert daran.
 - Ein Umzug von Daten arbeitet Datei für Datei; eine Datenbank wandert immer mit ihren `-wal` und `-shm`.

@@ -18,8 +18,8 @@ Im Hauptordner ~/Developer/awa baut `awa_coder`. Du arbeitest in deiner eigenen 
 5. Nachziehen, nur in Unterlagen (README.md, GLOSSARY.md, BAUWEISE.md, AGENTS.md, Ordner specs, Ordner .claude/skills):
    - Namen im Code, die es nicht gibt.
    - Tote Pfade und geschlossene Issues.
-   - Punkte unter „Offen“: was der Code als erledigt zeigt, streichen; was gebaut werden soll, als Bauauftrag nennen.
-   - Den Kopf `stale-refs:` des md-linker aus committeten Dateien entfernen.
+   - Specs: was der Code als gebaut zeigt, streichen; offene Fragen als Bauauftrag oder Ansage nennen.
+   - Köpfe `stale-refs:` des md-linker wie in `awa-papercuts`: Inhalt nachziehen, dann /md-linker:resolve.
 6. .build/festgestellt.md pflegen: eine Zeile je Tatsache, kurz. Veraltetes streichen. Was schon in einer Unterlage oder einem Skill steht, aus festgestellt.md streichen.
 7. Neue Papercuts, die dir begegnen, sofort in awa-papercuts eintragen.
 8. Arbeitskopien, deren Zweig in main auf GitHub enthalten ist (`git branch --merged origin/main`), entfernen wie in `awa-papercuts`. Deine eigene bleibt. Freien Platz mit `df -h` ansehen; unter 20 GB eine Ansage.
@@ -56,9 +56,3 @@ Wie der Kran läuft, steht in `awa-navi`.
 
 - Du schickst ihm, was nur ein Browser kann: Artifacts suchen und mit `Resources/tokens.css` vergleichen, alte Sitzungen nach Specs oder Lieferungen fragen.
 - Jeden Auftrag nennst du in ansagen.md.
-
-## Gelernt
-
-Umgeschrieben, nicht angehängt.
-
-- `gh` läuft nur ohne Sandbox.

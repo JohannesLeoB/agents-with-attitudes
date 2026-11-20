@@ -16,7 +16,7 @@
 
 ## Ältere Canvases
 
-- Leitentwurf und Bau-Canvas sind Material. Welche Seiten noch gelten, steht in specs/entwuerfe.md; Links im README unter alfa_os.
+- Leitentwurf und Bau-Canvas sind Material. Welche Seiten noch gelten, steht in specs/entwuerfe.md; Links im README unter Bereiche (alfa_os, alfa_mails).
 - Ihre Werte sind alte Kopien von `tokens.css`.
 - Formen und Ideen daraus sind Vorrat. Sie werden mit dem Bauteilbogen abgeglichen und, wo sie tragen, mit seinen Teilen gebaut.
 
