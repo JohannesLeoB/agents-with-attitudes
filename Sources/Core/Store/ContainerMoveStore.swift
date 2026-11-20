@@ -4,6 +4,7 @@ public struct ContainerMoveReport: Equatable, Sendable {
     public var copied: [String] = []
     public var kept: [String] = []
     public var replaced: [String] = []
+    public var failed: [String] = []
     public var settings = 0
     public var ran = false
 }
@@ -43,7 +44,7 @@ public enum ContainerMoveStore {
         }
         report.ran = true
         try? files.createDirectory(at: marker.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let line = "kopiert: \(report.copied.joined(separator: ", "))\nersetzt: \(report.replaced.joined(separator: ", "))\nbehalten: \(report.kept.joined(separator: ", "))\neinstellungen: \(report.settings)\n"
+        let line = "kopiert: \(report.copied.joined(separator: ", "))\nersetzt: \(report.replaced.joined(separator: ", "))\nbehalten: \(report.kept.joined(separator: ", "))\nfehlgeschlagen: \(report.failed.joined(separator: ", "))\neinstellungen: \(report.settings)\n"
         try? line.write(to: marker, atomically: true, encoding: .utf8)
         return report
     }
@@ -70,19 +71,50 @@ public enum ContainerMoveStore {
             return
         }
         let parked = aside.appendingPathComponent(path)
-        try? files.createDirectory(at: parked.deletingLastPathComponent(), withIntermediateDirectories: true)
-        guard (try? files.moveItem(at: target, to: parked)) != nil else {
+        let fresh = target.deletingLastPathComponent().appendingPathComponent("." + target.lastPathComponent + ".neu")
+        try? files.removeItem(at: fresh)
+        do {
+            try files.copyItem(at: source, to: fresh)
+        } catch {
+            try? files.removeItem(at: fresh)
+            report.failed.append(path)
+            return
+        }
+        do {
+            try files.createDirectory(at: parked.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try files.moveItem(at: target, to: parked)
+        } catch {
+            try? files.removeItem(at: fresh)
             report.kept.append(path)
             return
         }
-        if (try? files.copyItem(at: source, to: target)) != nil { report.replaced.append(path) }
-        for suffix in ["-wal", "-shm", "-journal"] {
-            let partner = URL(fileURLWithPath: target.path + suffix)
-            guard files.fileExists(atPath: partner.path), !files.fileExists(atPath: source.path + suffix) else { continue }
-            let born = (try? partner.resourceValues(forKeys: [.creationDateKey]))?.creationDate
-            guard let born, born >= since else { continue }
-            try? files.moveItem(at: partner, to: URL(fileURLWithPath: parked.path + suffix))
-            report.replaced.append(path + suffix)
+        var partners: [String] = []
+        do {
+            for suffix in ["-wal", "-shm", "-journal"] {
+                let partner = URL(fileURLWithPath: target.path + suffix)
+                guard files.fileExists(atPath: partner.path), !files.fileExists(atPath: source.path + suffix) else { continue }
+                try files.moveItem(at: partner, to: URL(fileURLWithPath: parked.path + suffix))
+                partners.append(suffix)
+            }
+            try files.moveItem(at: fresh, to: target)
+        } catch {
+            restore(parked, to: target, partners: partners)
+            try? files.removeItem(at: fresh)
+            report.failed.append(path)
+            return
+        }
+        report.replaced.append(path)
+        report.replaced += partners.map { path + $0 }
+    }
+
+    private static func restore(_ parked: URL, to target: URL, partners: [String]) {
+        let files = FileManager.default
+        for suffix in [""] + partners {
+            do {
+                try files.moveItem(at: URL(fileURLWithPath: parked.path + suffix), to: URL(fileURLWithPath: target.path + suffix))
+            } catch {
+                Log.failure("ContainerMoveRestore", detail: String(describing: error))
+            }
         }
     }
 }

@@ -182,6 +182,8 @@ struct MeteredMail: MailTransportPort, PurgePort, SourcePort, MirrorPort, Everyw
         try await wrapped.purge(messageID: messageID)
     }
 
+    var untrashes: Bool { (wrapped as? any UntrashPort)?.untrashes ?? false }
+
     func untrash(messageID: String) async throws {
         guard let wrapped = wrapped as? any UntrashPort else { return }
         meter.record()

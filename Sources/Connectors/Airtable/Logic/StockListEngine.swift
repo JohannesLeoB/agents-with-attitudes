@@ -20,7 +20,7 @@ enum StockListEngine {
                 manufacturer: fields[manufacturerField]?.stringValue,
                 category: fields[categoryField]?.stringValue,
                 articleNumber: fields[numberField]?.stringValue,
-                quantity: fields[quantityField]?.numberValue.map { Int($0) },
+                quantity: fields[quantityField]?.numberValue.flatMap { Int(exactly: $0.rounded(.towardZero)) },
                 purchaseNet: fields[purchaseField]?.numberValue,
                 saleNet: fields[saleField]?.numberValue)
         }

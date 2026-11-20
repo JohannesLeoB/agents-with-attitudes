@@ -127,17 +127,27 @@ struct WebBody: NSViewRepresentable {
             pending = Task { [weak self, weak webView] in
                 let list = await self?.rules()
                 guard self != nil, let webView, !Task.isCancelled else { return }
-                if let list { webView.configuration.userContentController.add(list) }
+                guard let list else {
+                    webView.loadHTMLString("<pre style=\"white-space: pre-wrap; font: -apple-system-body\">"
+                                           + HTMLText.escaped(HTMLEngine.plain(blocked)) + "</pre>", baseURL: nil)
+                    return
+                }
+                webView.configuration.userContentController.add(list)
                 webView.loadHTMLString(blocked, baseURL: nil)
             }
         }
 
         private func rules() async -> WKContentRuleList? {
             if let ruleList { return ruleList }
-            let list = try? await WKContentRuleListStore.default().compileContentRuleList(
-                forIdentifier: HTMLEngine.ruleListID, encodedContentRuleList: HTMLEngine.blockRemoteRules)
-            ruleList = list
-            return list
+            do {
+                let list = try await WKContentRuleListStore.default().compileContentRuleList(
+                    forIdentifier: HTMLEngine.ruleListID, encodedContentRuleList: HTMLEngine.blockRemoteRules)
+                ruleList = list
+                return list
+            } catch {
+                Log.failure("MailRuleListUncompiled", detail: String(describing: error))
+                return nil
+            }
         }
 
         func measure() {

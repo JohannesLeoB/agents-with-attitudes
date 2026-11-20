@@ -145,7 +145,8 @@ struct GmailClient: GmailFetchPort, GmailWritePort, GmailDraftPort, GmailLabelPo
         guard let body = try? JSONDecoder().decode(Body.self, from: data), let raw = body.data else {
             throw GoogleFailure.decodingFailed
         }
-        return URLSafeEngine.decodeURL(raw) ?? Data()
+        guard let bytes = URLSafeEngine.decodeURL(raw) else { throw GoogleFailure.decodingFailed }
+        return bytes
     }
 
     func createDraft(_ draft: Draft) async throws -> SavedDraft {

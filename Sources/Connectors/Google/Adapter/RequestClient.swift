@@ -22,6 +22,8 @@ struct RequestClient: Sendable {
             token = try await tokens.accessToken()
         } catch is CancellationError {
             throw CancellationError()
+        } catch where GoogleFailureEngine.classify(error).kind == .signIn {
+            throw error
         } catch {
             throw GoogleFailure.notConnected(product)
         }

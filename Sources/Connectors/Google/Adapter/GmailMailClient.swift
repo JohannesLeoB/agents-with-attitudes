@@ -112,7 +112,13 @@ struct GmailMailClient: GmailPort, SourcePort, LabelPort, SenderPort, UntrashPor
     }
 
     func saveDraft(_ draft: Draft, replacing draftID: String?, into folderID: String?) async throws -> SavedDraft {
-        if let draftID { return try await gmail.updateDraft(id: draftID, draft: draft) }
+        if let draftID {
+            do {
+                return try await gmail.updateDraft(id: draftID, draft: draft)
+            } catch GoogleFailure.api(_, let fault) where fault.status == 404 {
+                return try await gmail.createDraft(draft)
+            }
+        }
         return try await gmail.createDraft(draft)
     }
 

@@ -3,7 +3,7 @@ import Foundation
 import Hub
 import Storage
 
-struct POPSMTPClient: MailTransportPort, SourcePort, InboxOnlyPort, ServerCopyPort, PurgePort, SendLimitPort {
+struct POPSMTPClient: MailTransportPort, SourcePort, InboxOnlyPort, ServerCopyPort, PurgePort, SendLimitPort, SentCopyPort {
     static let inboxID = "INBOX"
     static let sentID = "pop:sent"
     static let draftsID = "pop:drafts"
@@ -26,6 +26,7 @@ struct POPSMTPClient: MailTransportPort, SourcePort, InboxOnlyPort, ServerCopyPo
     }
 
     var inboxOnly: Bool { true }
+    var filesSentCopy: Bool { true }
     var offersSource: Bool { true }
 
     func listFolders() async throws -> [Folder] {
@@ -68,7 +69,12 @@ struct POPSMTPClient: MailTransportPort, SourcePort, InboxOnlyPort, ServerCopyPo
         let outgoing = try MessageEngine.build(draft, account: account, messageID: messageID)
         try await SMTPSession.deliver(outgoing, settings: account.outgoing, user: user(account.outgoing),
                                       credential: .password(try await secret()), opener: opener)
-        try? keep(outgoing.data, uid: "sent:" + messageID, folder: Self.sentID, seen: true, onServer: false)
+    }
+
+    func fileSent(_ draft: Draft, into folderID: String?) async throws {
+        let messageID = draft.messageID ?? UUID().uuidString.lowercased()
+        let outgoing = try MessageEngine.build(draft, account: account, messageID: messageID)
+        try keep(outgoing.data, uid: "sent:" + messageID, folder: Self.sentID, seen: true, onServer: false)
     }
 
     func sendLimit() async throws -> Int? {
@@ -144,8 +150,12 @@ struct POPSMTPClient: MailTransportPort, SourcePort, InboxOnlyPort, ServerCopyPo
 
     func sendDraft(id: String) async throws -> String? {
         try await send(try await fetchDraft(messageID: id).draft)
-        try store.remove(id)
-        return nil
+        do {
+            try store.remove(id)
+            return nil
+        } catch {
+            return id
+        }
     }
 
     func wasSent(messageID: String, in folderID: String?) async throws -> Bool {
@@ -162,7 +172,7 @@ struct POPSMTPClient: MailTransportPort, SourcePort, InboxOnlyPort, ServerCopyPo
             }
         }.map(\.uid)
         guard !due.isEmpty else { return }
-        try await withSession { session in
+        try await withSession(commit: true) { session in
             let numbers = Dictionary(try await session.identifiers().map { ($0.uid, $0.number) }) { first, _ in first }
             for uid in due {
                 if let number = numbers[uid] { try await session.delete(number) }
@@ -188,7 +198,7 @@ struct POPSMTPClient: MailTransportPort, SourcePort, InboxOnlyPort, ServerCopyPo
         let head = Data(data.prefix(Self.headEnd(data)))
         let entry = POPEntry(uid: uid, folder: folder, head: head, snippet: summary.snippet, attachments: summary.attachments,
                              seen: seen, flagged: false, hidden: false, onServer: onServer,
-                             receivedAt: summary.receivedAt ?? now(), fetchedAt: now())
+                             receivedAt: folder == Self.inboxID ? now() : (summary.receivedAt ?? now()), fetchedAt: now())
         try store.insert(entry, raw: data)
     }
 
@@ -218,14 +228,18 @@ struct POPSMTPClient: MailTransportPort, SourcePort, InboxOnlyPort, ServerCopyPo
         return data
     }
 
-    func withSession<T: Sendable>(_ body: @Sendable (POPSession) async throws -> T) async throws -> T {
+    func withSession<T: Sendable>(commit: Bool = false, _ body: @Sendable (POPSession) async throws -> T) async throws -> T {
         guard account.incoming.isComplete else { throw MailFailure.accountIncomplete("incoming") }
         let secret = try await secret()
         let session = try await POPSession.open(settings: account.incoming, opener: opener)
         do {
             try await session.authenticate(user: user(account.incoming), secret: secret)
             let result = try await body(session)
-            await session.quit()
+            if commit {
+                try await session.commit()
+            } else {
+                await session.quit()
+            }
             return result
         } catch {
             await session.close()
@@ -359,6 +373,11 @@ actor POPSession {
 
     func quit() async {
         _ = try? await command("QUIT")
+        await close()
+    }
+
+    func commit() async throws {
+        _ = try await command("QUIT")
         await close()
     }
 

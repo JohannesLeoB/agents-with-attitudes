@@ -161,6 +161,8 @@ extension ClockodoClient: TimeBookingPort {
         do {
             return try await createEntry(customerID: entry.customerID, activityID: entry.serviceID, projectID: entry.projectID,
                                          since: entry.start, until: entry.end, billable: entry.billable, text: entry.text)
+        } catch ClockodoFailure.notConnected {
+            throw PortFailure.notConnected
         } catch {
             throw PortFailure.failed(Self.detail(error))
         }
