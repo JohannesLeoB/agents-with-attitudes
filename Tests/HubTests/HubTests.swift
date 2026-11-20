@@ -455,7 +455,7 @@ final class HubTests: XCTestCase {
             XCTAssertEqual($0 as? HubFailure, .capabilityMissing(connector.id, .files))
         }
         XCTAssertThrowsError(try rig.connections.access.port((any ChangePort).self, for: connector.id)) {
-            XCTAssertEqual($0 as? HubFailure, .provider(Hint(text: "hint.port.unknown", detail: String(describing: (any ChangePort).self))))
+            XCTAssertEqual($0 as? HubFailure, .provider(Hint(text: "hub.hint.port.unknown", detail: String(describing: (any ChangePort).self))))
         }
         XCTAssertThrowsError(try rig.connections.access.port((any PingPort).self, for: "nobody")) {
             XCTAssertEqual($0 as? HubFailure, .notConnected("nobody"))
@@ -567,6 +567,7 @@ final class HubTests: XCTestCase {
         settings.setDisplay(.domain, for: a.id)
         settings.setDisplay(.localPart, for: b.id)
         try await rig.connections.setup.remove(a.id)
+        settings.forget(a.id)
         let after = try SettingsState(settings: SettingStore(database: rig.database), templates: emptyTemplates())
         XCTAssertEqual(after.display(a.id), .ownName)
         XCTAssertEqual(after.display(b.id), .localPart)
@@ -618,6 +619,7 @@ final class HubTests: XCTestCase {
         try settings.store(MailboxDisplay.domain.rawValue, forKey: SettingsKey.mailboxDisplay(a.id))
         try settings.store(MailboxDisplay.domain.rawValue, forKey: sibling)
         try await rig.connections.setup.remove(a.id)
+        try SettingsState(settings: settings, templates: emptyTemplates()).forget(a.id)
         XCTAssertEqual(rig.cadence.planned(a.id, .mail), .off)
         XCTAssertEqual(rig.connections.rules.cadence(a.id, .mail), .manual)
         let remaining = try rig.database.read { db in try String.fetchAll(db, sql: "SELECT key FROM setting WHERE instr(key, ?) > 0", arguments: [a.id]) }
@@ -774,7 +776,7 @@ final class HubTests: XCTestCase {
             _ = try await rig.connections.setup.add(stranger, input: .none)
             XCTFail("add must throw")
         } catch {
-            XCTAssertEqual(error, .probeFailed(Hint(text: "hint.provider.unknown", detail: "none")))
+            XCTAssertEqual(error, .probeFailed(Hint(text: "hub.hint.provider.unknown", detail: "none")))
         }
         rig.keychain.setFailing(true)
         do {
@@ -834,7 +836,7 @@ final class HubTests: XCTestCase {
             XCTFail("probe must throw")
         } catch {
             guard case .probeFailed(let hint) = error else { return XCTFail("error \(error)") }
-            XCTAssertEqual(hint.text, "hint.probe.timeout")
+            XCTAssertEqual(hint.text, "hub.hint.probe.timeout")
             XCTAssertEqual(hint.kind, .transient)
         }
         XCTAssertTrue(rig.connections.setup.connectors[0].state.isConnected)
@@ -876,13 +878,13 @@ final class HubTests: XCTestCase {
             _ = try await lost.connections.setup.probe(connector.id)
             XCTFail("probe must throw")
         } catch {
-            XCTAssertEqual(error, .probeFailed(Hint(text: "hint.keychain.unreadable", fixIn: .connector(connector.id))))
+            XCTAssertEqual(error, .probeFailed(Hint(text: "hub.hint.keychain.unreadable", fixIn: .connector(connector.id))))
         }
         do {
             _ = try await lost.connections.setup.probe("nobody")
             XCTFail("probe must throw")
         } catch {
-            XCTAssertEqual(error, .probeFailed(Hint(text: "hint.inlet.unknown", detail: "nobody")))
+            XCTAssertEqual(error, .probeFailed(Hint(text: "hub.hint.connector.unknown", detail: "nobody")))
         }
     }
 
@@ -970,20 +972,20 @@ final class HubTests: XCTestCase {
         let unnamed = try await provider { _ in nil }.probe.probe(connector, grant)
         XCTAssertEqual(unnamed.account, "clickup")
         let missing = try await provider { _ in "x" }.probe.probe(connector, Grant(values: [:]))
-        XCTAssertEqual(missing.rejection, Hint(text: "hint.key.fields.invalid", fixIn: .connector("i")))
+        XCTAssertEqual(missing.rejection, Hint(text: "hub.hint.key.fields.invalid", fixIn: .connector("i")))
         let denied = try await provider { _ in throw StatusFailure(status: 401) }.probe.probe(connector, grant)
-        XCTAssertEqual(denied.rejection?.text, "hint.key.rejected")
+        XCTAssertEqual(denied.rejection?.text, "hub.hint.key.rejected")
         XCTAssertEqual(denied.rejection?.kind, .signIn)
         XCTAssertEqual(denied.rejection?.original?.status, 401)
         let absent = try await provider { _ in throw StatusFailure(status: 404) }.probe.probe(connector, grant)
-        XCTAssertEqual(absent.rejection?.text, "hint.key.failed")
+        XCTAssertEqual(absent.rejection?.text, "hub.hint.key.failed")
         XCTAssertEqual(absent.rejection?.kind, .rejected)
         XCTAssertEqual(absent.rejection?.detail, "HTTP 404")
         let told = try await provider { _ in throw ReasonedFailure(status: 400, reason: "credit balance too low") }.probe.probe(connector, grant)
-        XCTAssertEqual(told.rejection?.text, "hint.key.failed")
+        XCTAssertEqual(told.rejection?.text, "hub.hint.key.failed")
         XCTAssertEqual(told.rejection?.detail, "credit balance too low")
         let shape = try await provider { _ in throw ShapeFailure() }.probe.probe(connector, grant)
-        XCTAssertEqual(shape.rejection?.text, "hint.key.failed")
+        XCTAssertEqual(shape.rejection?.text, "hub.hint.key.failed")
         let field = try await provider { _ in throw KeyFieldFailure(field: "user") }.probe.probe(connector, grant)
         XCTAssertEqual(field.rejection?.detail, "user")
         let busy = try provider { _ in throw StatusFailure(status: 503) }
@@ -1029,7 +1031,7 @@ final class HubTests: XCTestCase {
         XCTAssertEqual(providers.map(\.id), ["airtable", "clickup"])
         let rig = try Rig.make(sockets: [], providers: providers)
         let sockets = rig.connections.setup.sockets
-        XCTAssertEqual(sockets.map(\.id), ["offer.airtable", "offer.clickup"])
+        XCTAssertEqual(sockets.map(\.id), ["socket.airtable", "socket.clickup"])
         XCTAssertEqual(sockets.map(\.owner), [.company, .person("p1")])
         guard case .key(let fields) = sockets[1].way else { return XCTFail("way") }
         XCTAssertEqual(fields, [Field(id: "token", title: "settings.service.clickup.field.token", secret: true)])
@@ -1041,7 +1043,7 @@ final class HubTests: XCTestCase {
             XCTFail("add must throw")
         } catch {
             guard case .probeFailed(let hint) = error else { return XCTFail("error \(error)") }
-            XCTAssertEqual(hint.text, "hint.key.fields.invalid")
+            XCTAssertEqual(hint.text, "hub.hint.key.fields.invalid")
             XCTAssertEqual(hint.detail, "base")
         }
         let company = try await rig.connections.setup.add(sockets[0], input: .fields(["base": "appABCDEFGHIJKLMN", "token": "t"]))
@@ -1604,7 +1606,7 @@ extension HubTests {
         XCTAssertEqual(try decode(#"{"signedIn":{}}"#), .connected(probed: .distantPast))
         XCTAssertTrue(try decode(#"{"orphaned":{}}"#).canRenew)
         let states: [ConnectorState] = [.created, .connecting, .connected(probed: Date(timeIntervalSince1970: 5)), .working,
-                                    .failed(Hint(text: "hint.x", detail: "d")), .keychainUnreadable]
+                                    .failed(Hint(text: "hub.hint.x", detail: "d")), .keychainUnreadable]
         for state in states {
             let data = try JSONEncoder().encode(state)
             XCTAssertEqual(try JSONDecoder().decode(ConnectorState.self, from: data), state)
