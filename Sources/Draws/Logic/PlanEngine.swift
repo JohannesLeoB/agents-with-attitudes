@@ -77,10 +77,17 @@ public enum PlanEngine {
         return found
     }
 
-    public static func inventory(_ variant: Variant) -> PlanInventory {
+    public static func inventory(_ variant: Variant, packs: DrawingPacks = .empty, library: [LibraryCabinet] = []) -> PlanInventory {
         var inventory = PlanInventory()
         for zone in variant.zones {
             for (index, segment) in zone.parsed.enumerated() {
+                let override = zone.override(at: index)
+                let own = !segment.code.isEmpty && library.contains { $0.code == segment.code }
+                if let pack = packs.kitchen, override.split != nil || override.kind != nil || own {
+                    let made = cabinet(segment, fits: zone.compartments(at: index), override: override, library: library, pack: pack)
+                    tally(made.fronts ?? Kitchen.make(pack.kinds[made.kind.rawValue]?.front ?? "").map { [$0] } ?? [], into: &inventory)
+                    continue
+                }
                 switch segment.kind {
                 case .sink: inventory.sinks += 1
                 case .dishwasher: inventory.dishwashers += 1
@@ -100,5 +107,22 @@ public enum PlanEngine {
             }
         }
         return inventory
+    }
+
+    static func tally(_ fronts: [Front], into inventory: inout PlanInventory) {
+        if fronts.count != 1 || fronts[0].appliance != .dishwasher { inventory.cabinets += 1 }
+        for front in fronts {
+            switch front.type {
+            case .drawers: inventory.drawers += front.drawers?.count ?? front.count ?? 1
+            case .open: inventory.open += 1
+            case .door, .glass: break
+            case .appliance:
+                switch front.appliance {
+                case .sink: inventory.sinks += 1
+                case .dishwasher: inventory.dishwashers += 1
+                default: inventory.appliances += 1
+                }
+            }
+        }
     }
 }

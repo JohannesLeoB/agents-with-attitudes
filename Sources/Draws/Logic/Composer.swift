@@ -25,7 +25,7 @@ struct Composer {
         func paper(_ rect: CGRect) -> CGRect {
             CGRect(x: px(rect.minX), y: py(rect.maxY), width: rect.width / n, height: rect.height / n)
         }
-        let material = Dictionary(uniqueKeysWithValues: r.parts.map { ($0.id, $0.material) })
+        let material = Dictionary(r.parts.map { ($0.id, $0.material) }, uniquingKeysWith: { first, _ in first })
         if Projection.hulls(r.parts) {
             for f in try Projection.faces(r.parts, spec: Projection.spec(k), flat: true) {
                 let poly = f.poly.map { CGPoint(x: px(Double($0.x)), y: py(Double($0.y))) }
@@ -131,7 +131,7 @@ struct Composer {
         guard let n = found ?? sorted.last else { throw DrawingError.overflow }
         let cx = room.minX + room.width / 2, cy = room.minY + room.height / 2
         let mx = (x0 + x1) / 2, my = (y0 + y1) / 2
-        let material = Dictionary(uniqueKeysWithValues: r.parts.map { ($0.id, $0.material) })
+        let material = Dictionary(r.parts.map { ($0.id, $0.material) }, uniquingKeysWith: { first, _ in first })
         func paper(_ f: Face2D) -> [CGPoint] {
             f.poly.map { CGPoint(x: cx + (Double($0.x) - mx) / n, y: cy - (Double($0.y) - my) / n) }
         }

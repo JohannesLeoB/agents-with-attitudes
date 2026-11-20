@@ -39,6 +39,20 @@ public struct Zone: Codable, Identifiable, Hashable, Sendable {
         overrides.indices.contains(index) ? overrides[index] : CabinetOverride()
     }
 
+    public mutating func retype(_ text: String) {
+        let origins = SegmentParser.origins(from: segments, to: text)
+        let before = self
+        segments = text
+        compartments = Self.trimmed(origins.map { $0.map(before.compartments(at:)) ?? [] }) { $0.isEmpty }
+        overrides = Self.trimmed(origins.map { $0.map(before.override(at:)) ?? CabinetOverride() }) { $0.isEmpty }
+    }
+
+    static func trimmed<Value>(_ values: [Value], empty: (Value) -> Bool) -> [Value] {
+        var values = values
+        while let last = values.last, empty(last) { values.removeLast() }
+        return values
+    }
+
     public func duplicate() -> Zone {
         Zone(name: name, segments: segments, compartments: compartments, overrides: overrides)
     }

@@ -124,7 +124,7 @@ struct PlanSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: CGFloat(sheet.logoHeight * unit))
             VStack(alignment: .leading, spacing: CGFloat(gap)) {
-                ForEach(DrawsText.lists(variant, setup: draws.setup, appearance).filter { !$0.lines.isEmpty }) { list in
+                ForEach(DrawsText.lists(variant, draws, appearance).filter { !$0.lines.isEmpty }) { list in
                     VStack(alignment: .leading, spacing: CGFloat(gap / 2)) {
                         Text(verbatim: list.title.uppercased(with: appearance.locale))
                             .font(.face(sheet.labelSize * type, weight: Tokens.Weight.medium))

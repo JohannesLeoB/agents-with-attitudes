@@ -170,8 +170,9 @@ enum DrawsText {
         appearance.string(stage.key).uppercased(with: appearance.locale)
     }
 
-    static func lists(_ variant: Variant, setup: DrawingSetup, _ appearance: Appearance) -> [PlanList] {
-        let inventory = PlanEngine.inventory(variant)
+    static func lists(_ variant: Variant, _ draws: DrawsState, _ appearance: Appearance) -> [PlanList] {
+        let setup = draws.setup
+        let inventory = PlanEngine.inventory(variant, packs: draws.packs, library: draws.library())
         let devices = inventory.devices.map { appearance.format("draws.plan.device." + $0.key, String($0.count)) }
         let accessories = [cabinets(inventory.cabinets, appearance)]
             + inventory.accessories.map { appearance.format("draws.plan.accessory." + $0.key, String($0.count)) }
@@ -201,7 +202,7 @@ enum DrawsText {
     static func mail(_ draws: DrawsState, _ variant: Variant, file: String?, _ appearance: Appearance) -> (subject: String, body: String) {
         let project = draws.project?.title ?? ""
         let subject = appearance.format(project.isEmpty ? "draws.mail.subject.bare" : "draws.mail.subject", variant.letter, project)
-        let inventory = PlanEngine.inventory(variant)
+        let inventory = PlanEngine.inventory(variant, packs: draws.packs, library: draws.library())
         var lines = [appearance.format("draws.mail.head", variant.letter, appearance.string(variant.stage.key)), ""]
         let drawn = variant.zones.enumerated().filter { !$0.element.parsed.isEmpty }
         if !drawn.isEmpty { lines.append(appearance.string("draws.mail.zones")) }
@@ -210,7 +211,8 @@ enum DrawsText {
             lines.append(appearance.count("draws.mail.zone", zone.parsed.count, name, Format.number(zone.total)))
             for (position, segment) in zone.parsed.enumerated() {
                 let fits = zone.compartments(at: position).map { fit($0, appearance) }
-                let what = fits.isEmpty ? kind(segment, appearance) : fits.joined(separator: ", ")
+                let what = zone.override(at: position).split.map { split($0, pack: draws.packs.kitchen, appearance) }
+                    ?? (fits.isEmpty ? kind(segment, appearance) : fits.joined(separator: ", "))
                 lines.append(appearance.format("draws.mail.line", String(position + 1), Format.number(segment.width), what))
             }
         }

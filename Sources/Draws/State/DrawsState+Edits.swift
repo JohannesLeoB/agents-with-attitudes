@@ -14,10 +14,11 @@ extension DrawsState {
     }
 
     public func replaceSegments(_ text: String) {
-        changeZone { $0.segments = text }
+        changeZone { $0.retype(text) }
     }
 
     public func setWidth(_ width: Int, at index: Int) {
+        guard width >= SegmentParser.segmentMinimum else { return }
         changeZone { $0.segments = SegmentParser.replacingWidth(in: $0.segments, at: index, with: width) }
     }
 
@@ -77,7 +78,7 @@ extension DrawsState {
     }
 
     public func insertSegment(width: Int, code: String, at index: Int, override: CabinetOverride = CabinetOverride()) {
-        guard width > 0 else { return }
+        guard width >= SegmentParser.segmentMinimum else { return }
         reshape { pieces in
             let target = min(max(index, 0), pieces.count)
             pieces.insert(Piece(token: String(width) + CabinetWords.code(code), fits: [], override: override), at: target)
@@ -124,16 +125,10 @@ extension DrawsState {
         guard let chosen = edit(&pieces) else { return }
         changeZone {
             $0.segments = SegmentParser.joined(lead: parts.lead, groups: pieces.map(\.token))
-            $0.compartments = Self.trimmed(pieces.map(\.fits)) { $0.isEmpty }
-            $0.overrides = Self.trimmed(pieces.map(\.override)) { $0.isEmpty }
+            $0.compartments = Zone.trimmed(pieces.map(\.fits)) { $0.isEmpty }
+            $0.overrides = Zone.trimmed(pieces.map(\.override)) { $0.isEmpty }
         }
         selectSegment(chosen)
-    }
-
-    private static func trimmed<Value>(_ values: [Value], empty: (Value) -> Bool) -> [Value] {
-        var values = values
-        while let last = values.last, empty(last) { values.removeLast() }
-        return values
     }
 
     public var override: CabinetOverride { zone?.override(at: selectedSegment) ?? CabinetOverride() }
@@ -187,10 +182,10 @@ extension DrawsState {
         changeZone(key: key.map { $0 + "." + String(index) }) { zone in
             while zone.overrides.count <= index { zone.overrides.append(CabinetOverride()) }
             edit(&zone.overrides[index])
-            zone.overrides = Self.trimmed(zone.overrides) { $0.isEmpty }
+            zone.overrides = Zone.trimmed(zone.overrides) { $0.isEmpty }
             if clearsFits, zone.compartments.indices.contains(index) {
                 zone.compartments[index] = []
-                zone.compartments = Self.trimmed(zone.compartments) { $0.isEmpty }
+                zone.compartments = Zone.trimmed(zone.compartments) { $0.isEmpty }
             }
         }
         selectSegment(index)
@@ -275,9 +270,10 @@ extension DrawsState {
     @discardableResult
     public func file(_ url: URL, of variant: Variant) async -> URL? {
         guard let project, let port = port() else { return nil }
+        let look = (style: style, layout: layout)
         do {
             let placed = try await port.place(url, as: .presentation, in: project)
-            filed = FiledPlan(variant: variant, url: placed, label: [rolePath, placed.lastPathComponent].compactMap { $0 }.joined(separator: "/"))
+            filed = FiledPlan(variant: variant, style: look.style, layout: look.layout, url: placed, label: [rolePath, placed.lastPathComponent].compactMap { $0 }.joined(separator: "/"))
             return placed
         } catch {
             failure = error as? ProjectFailure ?? .unwritable
@@ -291,10 +287,10 @@ extension DrawsState {
         changeZone { zone in
             while zone.compartments.count <= index { zone.compartments.append([]) }
             edit(&zone.compartments[index])
-            zone.compartments = Self.trimmed(zone.compartments) { $0.isEmpty }
+            zone.compartments = Zone.trimmed(zone.compartments) { $0.isEmpty }
             if zone.overrides.indices.contains(index) {
                 zone.overrides[index].split = nil
-                zone.overrides = Self.trimmed(zone.overrides) { $0.isEmpty }
+                zone.overrides = Zone.trimmed(zone.overrides) { $0.isEmpty }
             }
         }
     }

@@ -336,7 +336,7 @@ struct ConfiguratorCanvas: View {
                 .onChanged { value in
                     guard scale > 0 else { return }
                     let free = Int((Double(base) + Double(value.translation.width) / scale).rounded())
-                    resizing = Resize(index: index, width: snapped(max(free, 1), scale: scale))
+                    resizing = Resize(index: index, width: snapped(max(free, SegmentParser.segmentMinimum), scale: scale))
                 }
                 .onEnded { _ in
                     if let resizing { draws.setWidth(resizing.width, at: resizing.index) }

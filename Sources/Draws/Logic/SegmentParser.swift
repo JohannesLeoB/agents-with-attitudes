@@ -1,7 +1,7 @@
 import Foundation
 
 public enum SegmentParser {
-    static let segmentMinimum = 100
+    public static let segmentMinimum = 100
     static let grouping: Set<Character> = [".", "\u{00A0}", "\u{202F}", "'"]
 
     public static func parse(_ text: String) -> [Segment] {
@@ -56,6 +56,33 @@ public enum SegmentParser {
             }
         }
         return (lead.joined(separator: " "), groups.map { $0.joined(separator: " ") })
+    }
+
+    static func origins(from old: String, to new: String) -> [Int?] {
+        let before = groups(old).groups.map(key)
+        let after = groups(new).groups.map(key)
+        var removed = Set<Int>()
+        var inserted = Set<Int>()
+        for change in after.difference(from: before) {
+            switch change {
+            case .remove(let offset, _, _): removed.insert(offset)
+            case .insert(let offset, _, _): inserted.insert(offset)
+            }
+        }
+        let kept = before.indices.filter { !removed.contains($0) } + [before.count]
+        let placed = after.indices.filter { !inserted.contains($0) } + [after.count]
+        var origins = [Int?](repeating: nil, count: after.count)
+        var start = (old: 0, new: 0)
+        for (old, new) in zip(kept, placed) {
+            for step in 0..<min(old - start.old, new - start.new) { origins[start.new + step] = start.old + step }
+            if new < after.count { origins[new] = old }
+            start = (old + 1, new + 1)
+        }
+        return origins
+    }
+
+    private static func key(_ group: String) -> String {
+        String(group.lowercased().split(whereSeparator: separates).first ?? "")
     }
 
     public static func joined(lead: String, groups: [String]) -> String {
