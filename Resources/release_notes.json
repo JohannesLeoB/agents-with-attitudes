@@ -1,5 +1,36 @@
 [
  {
+  "build": 1059,
+  "date": "2026-11-20",
+  "items": [
+   {
+    "title": "Draws: Einstellungen bleiben am richtigen Korpus",
+    "text": "Typ, Höhe, Tiefe, Teilung und Fächer wandern nicht mehr zum Nachbarn, wenn Breiten oder der Segmenttext geändert werden. Breiten unter 100 mm werden abgelehnt. Legende und Mail zählen Schubladen aus der Teilung.",
+    "where": "Draws › Konfigurator und Plan"
+   },
+   {
+    "title": "Schätzer rechnet richtig",
+    "text": "„6 Schubladen Legrabox“ zählt 6, nicht 12. Massivholz bekommt massive Schubladen. Gelernte Werkstattfaktoren wirken. Mit Airtable-Ankern bleiben die Schubladen-Zuschläge erhalten.",
+    "where": "Assistent › Schätzen"
+   },
+   {
+    "title": "Keine stillen Datenverluste mehr",
+    "text": "Stash: Änderungen in der App überleben den Ordnerabgleich, eine abgelehnte Buchung nimmt nur sich selbst zurück. Assistent: eine Karte lässt sich nicht doppelt bestätigen, abgebrochene Antworten hängen nicht mehr, das Gedächtnis-Verzeichnis bleibt. Projekte: Liste ab Start da und bleibt bei kurzem Ordner-Aussetzer. Mail: keine doppelten Entwürfe, POP sendet nicht doppelt.",
+    "where": "Stash, Assistent, Projekte, Mail"
+   },
+   {
+    "title": "Gleiche Maße wie Mail",
+    "text": "Chips sind überall 24 hoch, Auf- und Zuklappen gleich schnell, Dialoge in drei Größen (klein, mittel, groß).",
+    "where": "überall"
+   },
+   {
+    "title": "Beträge in Euro",
+    "text": "Der Assistent zeigt Preise immer in Euro, unabhängig von der Region des Macs.",
+    "where": "Assistent"
+   }
+  ]
+ },
+ {
   "build": 1058,
   "date": "2026-11-20",
   "items": [
