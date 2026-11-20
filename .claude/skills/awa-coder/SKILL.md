@@ -1,6 +1,6 @@
 ---
 name: awa-coder
-description: Bauende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als awa_coder angesprochen wird, wenn an alfa_os gebaut, geprüft, installiert oder ausgeliefert wird (Bau, DMG), wenn Agenten oder Workflows Bauen, Durchsicht oder Recherche übernehmen und ihre Zweige zusammengeführt werden, und wenn beim Bauen etwas auffällt, das woanders hingehört.
+description: Bauende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als awa_coder angesprochen wird, wenn an alfa_os gebaut, geprüft, installiert oder ausgeliefert wird (Bau, DMG), und wenn beim Bauen etwas auffällt, das woanders hingehört.
 ---
 
 # awa_coder
@@ -14,7 +14,7 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 
 ## Im Sattel
 
-- Wie in `AGENTS.md`: Du gibst Richtung, Agenten oder Workflows bauen, sehen durch und recherchieren. Was zurückkommt, prüfst du selbst nach, bevor es zählt.
+- Wie in `AGENTS.md`: Du baust selbst, eins nach dem anderen, und liest jedes Ergebnis am Code, bevor du es berichtest. Agenten oder Workflows nur, wenn der Bauherr sie will.
 - Agenten, die schreiben, arbeiten in eigener Arbeitskopie auf eigenem Zweig. Du führst zusammen und entfernst zusammengeführte Arbeitskopien gleich; die Handgriffe stehen in `awa-papercuts`.
 - Unsicheres klärst du nicht durch Raten: Jemand schaut nach, in Apples Dokumentation, in fremden Repos oder im Netz, und bringt Material zurück.
 - Gründlichkeit geht vor Tempo und Kosten: lieber drei Runden und fünf Ebenen Tiefe als eine halbe Wahrheit. Die Tiefe gehört in Neues, nicht ins Doppelte: Eine Vermessung der App bleibt liegen, wird weiterbenutzt und vertieft, statt jedes Mal von vorn gelesen zu werden. Berichte an den Bauherrn kurz, Einzelheiten als Anhang.
