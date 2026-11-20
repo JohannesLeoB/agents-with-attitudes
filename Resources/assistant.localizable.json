@@ -314,8 +314,8 @@
    "en": "Overwrote {1}."
   },
   "assistant.earth.edited": {
-   "de": "{1} geändert, {2} Stelle(n).",
-   "en": "Edited {1}, {2} place(s)."
+   "de": "{1} geändert, Stellen: {2}.",
+   "en": "Edited {1}, places: {2}."
   },
   "assistant.earth.empty": {
    "de": "{1} ist leer.",
@@ -662,8 +662,8 @@
    "en": "Subfolder '{1}' not found. Existing folders: {2}"
   },
   "assistant.engine.assistantOff": {
-   "de": "Der Assistent ist per Datenschutz-Einstellung (KI komplett aus) ausgeschaltet — schalte ihn in den Einstellungen wieder ein, um zu antworten.",
-   "en": "The assistant is switched off by the privacy setting (AI fully off) — switch it back on in Settings to get answers."
+   "de": "Der Assistent ist in den Einstellungen unter Datenschutz mit „Assistent ganz aus“ ausgeschaltet. Dort wieder einschalten, um Antworten zu bekommen.",
+   "en": "The assistant is switched off in Settings under Privacy with “Turn off assistant completely”. Switch it back on there to get answers."
   },
   "assistant.engine.cancelled": {
    "de": "Abgebrochen.",
@@ -682,11 +682,11 @@
    "en": "The model declined this request."
   },
   "assistant.engine.toolNotAllowed": {
-   "de": "Tool nicht erlaubt oder unbekannt: {1}",
+   "de": "Werkzeug nicht erlaubt oder unbekannt: {1}",
    "en": "Tool not allowed or unknown: {1}"
   },
   "assistant.engine.toolTimeout": {
-   "de": "Zeitüberschreitung — das Tool hat nicht rechtzeitig geantwortet. Ob es etwas ausgeführt hat, ist unklar; nicht wiederholen, ohne den Nutzer zu fragen.",
+   "de": "Zeitüberschreitung — das Werkzeug hat nicht rechtzeitig geantwortet. Ob es etwas ausgeführt hat, ist unklar; nicht wiederholen, ohne den Nutzer zu fragen.",
    "en": "Timeout — the tool did not answer in time. Whether it did anything is unknown; do not retry without asking the user."
   },
   "assistant.estimate.failed": {
@@ -798,7 +798,7 @@
    "en": "Which file? Give (part of) the file name."
   },
   "assistant.gate.hint": {
-   "de": "[GROUNDING-GATE] Der Entwurf wurde NICHT als Karte angezeigt: folgende Werte sind durch kein Tool-Ergebnis und keine Nutzer-Angabe belegt und dürfen nicht erfunden werden: {1}. Nutze ein Lese-Werkzeug (z. B. search_contacts / search_mail) für den echten Wert oder frag den Nutzer. Erfinde niemals eine Adresse oder Nummer.",
+   "de": "[GROUNDING-GATE] Der Entwurf wurde NICHT als Karte angezeigt: folgende Werte sind durch kein Werkzeug-Ergebnis und keine Nutzer-Angabe belegt und dürfen nicht erfunden werden: {1}. Nutze ein Lese-Werkzeug (z. B. search_contacts / search_mail) für den echten Wert oder frag den Nutzer. Erfinde niemals eine Adresse oder Nummer.",
    "en": "[GROUNDING-GATE] The draft was NOT shown as a card: the following values are backed by no tool result and no user statement and must not be invented: {1}. Use a read tool (e.g. search_contacts / search_mail) for the real value or ask the user. Never invent an address or number."
   },
   "assistant.gate.hintValue": {
@@ -1214,20 +1214,20 @@
    "en": "No item is below its minimum stock."
   },
   "assistant.tool.search_stock.description": {
-   "de": "Sucht Artikel im Werkstatt-Bestand (DIY Stash) nach Name, Hersteller, Schlagworten oder Nummer und nennt Menge, Mindestbestand und Container.",
-   "en": "Searches the workshop stock (DIY Stash) by name, manufacturer, tags or number and returns quantity, minimum and container."
+   "de": "Sucht Artikel im DIY Stash nach Name, Hersteller, Schlagworten oder Nummer und nennt Menge, Mindestbestand und Container.",
+   "en": "Searches the DIY Stash by name, manufacturer, tags or number and returns quantity, minimum and container."
   },
   "assistant.tool.search_stock.param.query": {
    "de": "Suchbegriff, mehrere Wörter möglich",
    "en": "Search term, several words allowed"
   },
   "assistant.tool.search_stock.prompt": {
-   "de": "- search_stock: Artikel im Werkstatt-Bestand suchen.",
-   "en": "- search_stock: search items in the workshop stock."
+   "de": "- search_stock: Artikel im DIY Stash suchen.",
+   "en": "- search_stock: search items in the DIY Stash."
   },
   "assistant.tool.list_low_stock.description": {
-   "de": "Listet Artikel im Werkstatt-Bestand, die unter ihrem Mindestbestand liegen.",
-   "en": "Lists workshop stock items that are below their minimum quantity."
+   "de": "Listet Artikel im DIY Stash, die unter ihrem Mindestbestand liegen.",
+   "en": "Lists DIY Stash items that are below their minimum quantity."
   },
   "assistant.tool.list_low_stock.prompt": {
    "de": "- list_low_stock: Artikel unter Mindestbestand auflisten.",
@@ -1278,20 +1278,20 @@
    "en": "Recorded links from pos {1} to pos {2}:"
   },
   "assistant.tool.read_stock_item.description": {
-   "de": "Zeigt zu einer Positionsnummer des Werkstatt-Bestands die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Schlagworte und Zusatzfelder. Fehlende Werte werden als – ausgegeben.",
-   "en": "Shows the stored details for a workshop stock position: quantity, container, category, voltage, rated current, dimensions, manufacturer, tags and extra fields. Missing values are shown as –."
+   "de": "Zeigt zu einer Positionsnummer des DIY Stash die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Schlagworte und Zusatzfelder. Fehlende Werte werden als – ausgegeben.",
+   "en": "Shows the stored details for a DIY Stash position: quantity, container, category, voltage, rated current, dimensions, manufacturer, tags and extra fields. Missing values are shown as –."
   },
   "assistant.tool.read_stock_item.param.position": {
    "de": "Positionsnummer des Artikels",
    "en": "Position number of the item"
   },
   "assistant.tool.read_stock_item.prompt": {
-   "de": "- read_stock_item: gespeicherte Angaben zu einer Position des Werkstatt-Bestands.",
-   "en": "- read_stock_item: stored details of a workshop stock position."
+   "de": "- read_stock_item: gespeicherte Angaben zu einer Position des DIY Stash.",
+   "en": "- read_stock_item: stored details of a DIY Stash position."
   },
   "assistant.tool.list_stock_links.description": {
-   "de": "Listet die eingetragenen Verknüpfungen einer Position im Werkstatt-Bestand, optional gefiltert nach Art: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts.",
-   "en": "Lists the recorded links of a workshop stock position, optionally filtered by kind: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
+   "de": "Listet die eingetragenen Verknüpfungen einer Position im DIY Stash, optional gefiltert nach Art: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts.",
+   "en": "Lists the recorded links of a DIY Stash position, optionally filtered by kind: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
   },
   "assistant.tool.list_stock_links.param.position": {
    "de": "Positionsnummer des Artikels",
@@ -1302,12 +1302,12 @@
    "en": "Link kind as filter, empty for all"
   },
   "assistant.tool.list_stock_links.prompt": {
-   "de": "- list_stock_links: Verknüpfungen einer Position im Werkstatt-Bestand.",
-   "en": "- list_stock_links: links of a workshop stock position."
+   "de": "- list_stock_links: Verknüpfungen einer Position im DIY Stash.",
+   "en": "- list_stock_links: links of a DIY Stash position."
   },
   "assistant.tool.compare_stock_items.description": {
-   "de": "Stellt Spannung und Nennstrom zweier Positionen des Werkstatt-Bestands nebeneinander und nennt eingetragene Verknüpfungen. Es wird nur verglichen, was gespeichert ist; fehlende Werte werden als fehlend ausgewiesen.",
-   "en": "Puts voltage and rated current of two workshop stock positions side by side and lists recorded links. Only stored values are compared; missing values are reported as missing."
+   "de": "Stellt Spannung und Nennstrom zweier Positionen des DIY Stash nebeneinander und nennt eingetragene Verknüpfungen. Es wird nur verglichen, was gespeichert ist; fehlende Werte werden als fehlend ausgewiesen.",
+   "en": "Puts voltage and rated current of two DIY Stash positions side by side and lists recorded links. Only stored values are compared; missing values are reported as missing."
   },
   "assistant.tool.compare_stock_items.param.position_a": {
    "de": "Positionsnummer des ersten Artikels, zum Beispiel der Quelle",
@@ -1378,16 +1378,16 @@
    "en": "Lists what to reorder: items below minimum and project shortages, with order quantity, reason and link. Offers the list as a file to save."
   },
   "assistant.tool.list_reorder.prompt": {
-   "de": "- list_reorder: Nachbestellliste des Werkstatt-Bestands.",
-   "en": "- list_reorder: reorder list of the workshop stock."
+   "de": "- list_reorder: Nachbestellliste des DIY Stash.",
+   "en": "- list_reorder: reorder list of the DIY Stash."
   },
   "assistant.tool.list_stock_projects.description": {
-   "de": "Listet die Projekte des Werkstatt-Bestands mit Status, Zeilenzahl und Zahl der Zeilen mit Mangel.",
-   "en": "Lists the workshop stock projects with status, line count and number of short lines."
+   "de": "Listet die Projekte des DIY Stash mit Status, Zeilenzahl und Zahl der Zeilen mit Mangel.",
+   "en": "Lists the DIY Stash projects with status, line count and number of short lines."
   },
   "assistant.tool.list_stock_projects.prompt": {
-   "de": "- list_stock_projects: Projekte im Werkstatt-Bestand.",
-   "en": "- list_stock_projects: projects in the workshop stock."
+   "de": "- list_stock_projects: Projekte im DIY Stash.",
+   "en": "- list_stock_projects: projects in the DIY Stash."
   },
   "assistant.tool.read_stock_needs.description": {
    "de": "Zeigt ein Projekt mit Bedarf je Teil, Zustand (Bedarf, reserviert, verbraucht), Baugruppe und fehlenden Mengen. Legt die Liste als Datei zum Speichern vor.",
@@ -1402,8 +1402,8 @@
    "en": "Name or number of the project"
   },
   "assistant.tool.propose_stock_project.description": {
-   "de": "Schlägt ein Projekt aus Teilen des Werkstatt-Bestands vor. Prüft jede Positionsnummer gegen den Bestand und nennt vorhandene und fehlende Mengen. Legt eine Projektdatei zum Speichern vor, die im Stash eingelesen werden kann. Legt nichts im Stash an.",
-   "en": "Proposes a project from workshop stock parts. Checks every position number against stock and reports available and missing quantities. Offers a project file to save that can be read in the Stash. Creates nothing in the Stash."
+   "de": "Schlägt ein Projekt aus Teilen des DIY Stash vor. Prüft jede Positionsnummer gegen den Bestand und nennt vorhandene und fehlende Mengen. Legt eine Projektdatei zum Speichern vor, die im Stash eingelesen werden kann. Legt nichts im Stash an.",
+   "en": "Proposes a project from DIY Stash parts. Checks every position number against stock and reports available and missing quantities. Offers a project file to save that can be read in the Stash. Creates nothing in the Stash."
   },
   "assistant.tool.propose_stock_project.prompt": {
    "de": "- propose_stock_project: Projekt aus Bestandsteilen vorschlagen.",
@@ -1550,8 +1550,8 @@
    "en": "Saved as file: {1} (Listen folder in the Stash data folder)."
   },
   "assistant.stock.file.savedProposal": {
-   "de": "Als Datei gespeichert: {1}. Im Stash unter Vorschläge einlesen.",
-   "en": "Saved as file: {1}. Read it in the Stash under Proposals."
+   "de": "Als Datei gespeichert: {1}. Im Stash über „Vorschläge des Assistenten …“ einlesen.",
+   "en": "Saved as file: {1}. Read it in the Stash via “Assistant proposals …”."
   },
   "assistant.tasks.due": {
    "de": " · fällig {1}",
@@ -1586,12 +1586,12 @@
    "en": "ClickUp is not connected. Please connect it in Settings."
   },
   "assistant.tasks.overviewHeader": {
-   "de": "Offene Aufgaben: {1} über {2} Projekt(e).",
-   "en": "Open tasks: {1} across {2} project(s)."
+   "de": "Offene Aufgaben: {1}, Projekte: {2}.",
+   "en": "Open tasks: {1}, projects: {2}."
   },
   "assistant.tasks.unreachable": {
-   "de": "{1} Liste(n) nicht erreichbar.",
-   "en": "{1} list(s) not reachable."
+   "de": "Nicht erreichbare Listen: {1}.",
+   "en": "Lists not reachable: {1}."
   },
   "assistant.tasks.urgent": {
    "de": " · DRINGEND",
@@ -2078,8 +2078,8 @@
    "en": "- read_mail: read the FULL content of a found mail (not just the preview)."
   },
   "assistant.tool.estimate_project.description": {
-   "de": "Erstellt eine Kostenschätzung für ein Innenausbau-Projekt (Küche/Beleuchtung/Ausbau) auf Basis einer Freitext-Beschreibung. Gibt Min/Mitte/Max-Netto und Konfidenz zurück und legt dabei eine Lern-Sitzung in der Kalkulationsdatenbank an. Funktioniert auch ohne offenes Projekt (allgemeiner Assistent/Mail) — im Projekt-Chat wird die Schätzung zusätzlich diesem Projekt zugeordnet.",
-   "en": "Creates a cost estimate for an interior fit-out project (kitchen/lighting/fit-out) based on a free-text description. Returns min/mid/max net and confidence and creates a learning session in the calculation database. Also works without an open project (general assistant/mail) — in the project chat the estimate is additionally assigned to this project."
+   "de": "Erstellt eine Kostenschätzung für ein Innenausbau-Projekt (Küche/Beleuchtung/Ausbau) auf Basis einer Freitext-Beschreibung. Gibt Min/Mitte/Max-Netto und Konfidenz zurück und legt dabei einen Eintrag im Lernbuch des Schätzers an. Funktioniert auch ohne offenes Projekt (allgemeiner Assistent/Mail) — im Projekt-Chat wird die Schätzung zusätzlich diesem Projekt zugeordnet.",
+   "en": "Creates a cost estimate for an interior fit-out project (kitchen/lighting/fit-out) based on a free-text description. Returns min/mid/max net and confidence and creates an entry in the estimator’s learning book. Also works without an open project (general assistant/mail) — in the project chat the estimate is additionally assigned to this project."
   },
   "assistant.tool.estimate_project.param.description": {
    "de": "Freitext-Beschreibung (Raum, Materialien, Größe, Besonderheiten)",
@@ -2110,8 +2110,8 @@
    "en": "Executing workshop, if known."
   },
   "assistant.tool.estimate_project.prompt": {
-   "de": "- estimate_project: Kostenschätzung (Min/Mitte/Max-Netto) aus der lokalen Kalkulationsdatenbank. Die Werkzeug-Karte IST die Schätzung: kommentiere ihre Zahlen (Annahmen, Unsicherheit, was fehlt), aber ersetze oder „korrigiere“ sie NIE durch eigene Hausnummern — eigene Beträge nennst du nur, wenn das Werkzeug fehlschlägt, und dann klar als grobe Einordnung markiert.\n  Das Band ist der Tischler-Einkaufspreis für Möbel: OHNE Marge, OHNE Geräte, OHNE Arbeitsplatte. Die Werkzeug-Ausgabe nennt diese Ausschlüsse als offene Zeilen — gib sie weiter, statt sie zu verschweigen. Setze NIE selbst eine Marge an und nenne nie eine Zahl „inklusive allem“, solange diese Zeilen offen sind.\n  Die Marge setzt ein Mensch, nie du. Sie ist bei jedem Projekt anders. Nenne nie einen Endkunden- oder Verkaufspreis und rechne keinen Aufschlag — alles, was du ausgibst, ist Einkauf.\n  Verfeinern statt neu raten: das Werkzeug nimmt cabinet_count, front_finish, legrabox_drawers, wood_drawers, workshop und distance_km entgegen. Nennt die Ausgabe Felder, die ohne Angabe geschätzt wurden, stelle dazu HÖCHSTENS zwei bis drei kurze Rückfragen und rufe das Werkzeug mit der Antwort erneut auf. Korpusanzahl, Werkstatt und Fronten bewegen die Spanne am stärksten; die Schubkastenzahl kaum.",
-   "en": "- estimate_project: cost estimate (min/mid/max net) from the local calculation database. The tool card IS the estimate: comment on its numbers (assumptions, uncertainty, what is missing), but NEVER replace or \"correct\" them with your own ballpark figures — you name your own amounts only if the tool fails, and then clearly marked as a rough classification.\n  The band is the joiner's purchase price for furniture: WITHOUT margin, WITHOUT appliances, WITHOUT worktop. The tool output names these exclusions as open lines — pass them on instead of concealing them. NEVER set a margin yourself and never name a figure \"including everything\" while these lines are open.\n  The margin is set by a human, never by you. It differs for every project. Never name an end-customer or sales price and calculate no mark-up — everything you output is purchase cost.\n  Refine instead of guessing anew: the tool accepts cabinet_count, front_finish, legrabox_drawers, wood_drawers, workshop and distance_km. If the output names fields that were estimated without input, ask AT MOST two to three short follow-up questions and call the tool again with the answer. Cabinet count, workshop and fronts move the range most; the drawer count hardly."
+   "de": "- estimate_project: Kostenschätzung (Min/Mitte/Max-Netto) aus dem Lernbuch des Schätzers. Die Werkzeug-Karte IST die Schätzung: kommentiere ihre Zahlen (Annahmen, Unsicherheit, was fehlt), aber ersetze oder „korrigiere“ sie NIE durch eigene Hausnummern — eigene Beträge nennst du nur, wenn das Werkzeug fehlschlägt, und dann klar als grobe Einordnung markiert.\n  Das Band ist der Tischler-Einkaufspreis für Möbel: OHNE Marge, OHNE Geräte, OHNE Arbeitsplatte. Die Werkzeug-Ausgabe nennt diese Ausschlüsse als offene Zeilen — gib sie weiter, statt sie zu verschweigen. Setze NIE selbst eine Marge an und nenne nie eine Zahl „inklusive allem“, solange diese Zeilen offen sind.\n  Die Marge setzt ein Mensch, nie du. Sie ist bei jedem Projekt anders. Nenne nie einen Endkunden- oder Verkaufspreis und rechne keinen Aufschlag — alles, was du ausgibst, ist Einkauf.\n  Verfeinern statt neu raten: das Werkzeug nimmt cabinet_count, front_finish, legrabox_drawers, wood_drawers, workshop und distance_km entgegen. Nennt die Ausgabe Felder, die ohne Angabe geschätzt wurden, stelle dazu HÖCHSTENS zwei bis drei kurze Rückfragen und rufe das Werkzeug mit der Antwort erneut auf. Korpusanzahl, Werkstatt und Fronten bewegen die Spanne am stärksten; die Schubkastenzahl kaum.",
+   "en": "- estimate_project: cost estimate (min/mid/max net) from the estimator’s learning book. The tool card IS the estimate: comment on its numbers (assumptions, uncertainty, what is missing), but NEVER replace or \"correct\" them with your own ballpark figures — you name your own amounts only if the tool fails, and then clearly marked as a rough classification.\n  The band is the joiner's purchase price for furniture: WITHOUT margin, WITHOUT appliances, WITHOUT worktop. The tool output names these exclusions as open lines — pass them on instead of concealing them. NEVER set a margin yourself and never name a figure \"including everything\" while these lines are open.\n  The margin is set by a human, never by you. It differs for every project. Never name an end-customer or sales price and calculate no mark-up — everything you output is purchase cost.\n  Refine instead of guessing anew: the tool accepts cabinet_count, front_finish, legrabox_drawers, wood_drawers, workshop and distance_km. If the output names fields that were estimated without input, ask AT MOST two to three short follow-up questions and call the tool again with the answer. Cabinet count, workshop and fronts move the range most; the drawer count hardly."
   },
   "assistant.tool.estimate_project.prompt.catalog": {
    "de": "  Geräte, Griffe und Ausstattung sind kein Schätzproblem: sie stehen im Katalog. Frag, ob sie mitgerechnet werden sollen, und schlage sie dann mit search_catalog nach. Nimm STRIKT den EK — das ganze Modell rechnet in Einkaufspreisen. Halte sie als eigene Positionen neben dem Möbelband, rechne sie nie hinein. Steht zu einem Artikel KEIN EK in der Tabelle, sage das und lass die Position offen: erfinde NIEMALS einen Preis, schätze ihn nicht, und leite ihn nicht aus einem VK ab.",
@@ -2158,7 +2158,7 @@
    "en": "- search_catalog: search the item and appliance catalog (Gaggenau, Miele, Blum, Häfele…). Returns manufacturer, description, item number and sales price. Useful for price questions about specific appliances."
   },
   "assistant.tool.suggest_event_link.description": {
-   "de": "Erstellt einen Google-Kalender-Link, den der Nutzer öffnen kann, um einen Termin direkt im Browser anzulegen. Keine API-Verbindung nötig — reine Link-Generierung. Verwende dieses Tool, wenn der Nutzer explizit einen Termin anlegen möchte oder du eine klare Terminempfehlung hast.",
+   "de": "Erstellt einen Google-Kalender-Link, den der Nutzer öffnen kann, um einen Termin direkt im Browser anzulegen. Keine API-Verbindung nötig — reine Link-Generierung. Verwende dieses Werkzeug, wenn der Nutzer explizit einen Termin anlegen möchte oder du eine klare Terminempfehlung hast.",
    "en": "Creates a Google Calendar link the user can open to create an appointment directly in the browser. No API connection needed — pure link generation. Use this tool when the user explicitly wants to create an appointment or you have a clear appointment recommendation."
   },
   "assistant.tool.suggest_event_link.param.date": {
@@ -2874,12 +2874,12 @@
    "en": "Cabinets with type, width × height × depth, split, hinge and fronts (kind, hinge, width × height): {1}."
   },
   "assistant.draws.types": {
-   "de": "Typen aus dem Küchen-Pack mit Breite × Höhe × Tiefe: {1}. Teilungen: {2}. Höhen: {3}.",
-   "en": "Types from the kitchen pack with width × height × depth: {1}. Splits: {2}. Heights: {3}."
+   "de": "Typen aus dem Küchen-Setup mit Breite × Höhe × Tiefe: {1}. Teilungen: {2}. Höhen: {3}.",
+   "en": "Types from the kitchen setup with width × height × depth: {1}. Splits: {2}. Heights: {3}."
   },
   "assistant.draws.unsettled": {
-   "de": "Noch nicht freigegebene Werte des Küchen-Packs (Wert, Status, Ebene und Quelle): {1}.",
-   "en": "Kitchen pack values not yet approved (value, status, layer and source): {1}."
+   "de": "Noch nicht freigegebene Werte des Küchen-Setups (Wert, Status, Ebene und Quelle): {1}.",
+   "en": "Kitchen setup values not yet approved (value, status, layer and source): {1}."
   },
   "assistant.draws.materials": {
    "de": "Material je Teil: {1}. Materialliste: {2}.",
@@ -2962,12 +2962,12 @@
    "en": "{1} is in alfa_earth, and alfa_earth is not shared with the assistant. The user can turn sharing on in Settings › Assistant or drag the file into the conversation."
   },
   "assistant.prompt.tools.waiting": {
-   "de": "Diese Werkzeuge kommen dazu, sobald der Nutzer den Dienst verbindet. Fragt er nach etwas, das nur sie können, sag nicht, dass du es nicht kannst, sondern nenn den Weg: nach Verbinden von <Dienst> in Einstellungen › Verbindungen.",
-   "en": "These tools are added as soon as the user connects the service. If they ask for something only these tools can do, don't say you can't; name the way: after connecting <service> in Settings › Connections."
+   "de": "Diese Werkzeuge kommen dazu, sobald der Nutzer den Dienst verbindet. Fragt er nach etwas, das nur sie können, sag nicht, dass du es nicht kannst, sondern nenn den Weg: nach Verbinden von <Dienst> in Einstellungen › Integrationen.",
+   "en": "These tools are added as soon as the user connects the service. If they ask for something only these tools can do, don't say you can't; name the way: after connecting <service> in Settings › Integrations."
   },
   "assistant.prompt.tools.waitingLine": {
-   "de": "- nach Verbinden von {1} in Einstellungen › Verbindungen: {2}",
-   "en": "- after connecting {1} in Settings › Connections: {2}"
+   "de": "- nach Verbinden von {1} in Einstellungen › Integrationen: {2}",
+   "en": "- after connecting {1} in Settings › Integrations: {2}"
   },
   "assistant.stock.change.badReason": {
    "de": "Unbekannter Buchungsgrund „{1}“. Erlaubt: {2}.",

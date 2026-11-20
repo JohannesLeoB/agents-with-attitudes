@@ -11,7 +11,7 @@ extension SettingsContext {
             state: reading.state, share: ConnectorWords.share(reading.note), line: Self.note(reading.note, appearance: appearance),
             reason: Self.reason(reading.hint, appearance: appearance),
             body: reading.info.id == ClaudeCredential.provider ? appearance.text("settings.failed.body") : nil,
-            fixKey: reading.state == .unreadable ? ConnectorWords.reenter : ConnectorWords.reconnect,
+            fixKey: reading.state == .unreadable ? "settings.action.reenter" : "common.reconnect",
             fix: { [flow] in flow.perform(step, for: reading.info.id) })
     }
 
@@ -22,7 +22,7 @@ extension SettingsContext {
         return LinkFace(
             state: LinkState(connector.state), line: Self.note(checked, appearance: appearance),
             reason: Self.reason(hint, appearance: appearance),
-            fixKey: LinkState(connector.state) == .unreadable ? ConnectorWords.reenter : ConnectorWords.reconnect,
+            fixKey: LinkState(connector.state) == .unreadable ? "settings.action.reenter" : "common.reconnect",
             fix: { [flow] in flow.perform(.renew(connector.id), for: id) })
     }
 
@@ -64,14 +64,14 @@ extension SettingsContext {
         let state = connector.map { LinkState($0.state) } ?? reading.state
         let hint: Hint? = if case .failed(let hint)? = connector?.state { hint } else { reading.hint }
         let switchable = connector != nil || reading.info.supplies.count > 1
-        let asked = reading.info.access == .browser ? ConnectorWords.supplyAsked : ConnectorWords.supplyKeyed
+        let asked = reading.info.access == .browser ? "settings.socket.asked" : "settings.socket.keyed"
         let asks = connector.flatMap { setup.renewal(of: $0.id) }.map { renewal in
             if case .signIn = renewal.socket.way { return true }
             return false
         } ?? false
         return reading.supplies.filter { $0.connector == connector?.id }.map { supply in
             let sub: Text? = if !supply.on {
-                appearance.text(connector != nil && asks ? ConnectorWords.supplyAsksPermission : ConnectorWords.supplyOff)
+                appearance.text(connector != nil && asks ? "settings.socket.permission" : "settings.socket.off")
             } else if connector == nil {
                 appearance.text(asked)
             } else if supply.syncs {
@@ -98,13 +98,13 @@ extension SettingsContext {
     }
 
     private func syncLine(_ supply: SupplyReading, state: LinkState, hint: Hint?, appearance: Appearance) -> Text {
-        if supply.running { return appearance.text(ConnectorWords.syncing) }
-        guard let last = supply.lastSync else { return appearance.text(ConnectorWords.syncNever) }
+        if supply.running { return appearance.text("settings.link.working") }
+        guard let last = supply.lastSync else { return appearance.text("settings.sync.never") }
         let when = SettingsDates.relative(last, appearance: appearance)
         switch state {
-        case .failed: return Text(verbatim: appearance.format(ConnectorWords.syncLastFailed, Self.reason(hint, appearance: appearance), when))
-        case .connected: return Text(verbatim: appearance.format(ConnectorWords.syncLastOK, when))
-        default: return Text(verbatim: appearance.format(ConnectorWords.syncLast, when))
+        case .failed: return Text(verbatim: appearance.format("settings.sync.lastFailed", Self.reason(hint, appearance: appearance), when))
+        case .connected: return Text(verbatim: appearance.format("settings.sync.lastOK", when))
+        default: return Text(verbatim: appearance.format("settings.sync.last", when))
         }
     }
 
@@ -118,7 +118,7 @@ extension SettingsContext {
         guard let connector else {
             var wanted = reading.on
             if on { wanted.insert(capability) } else { wanted.remove(capability) }
-            guard !wanted.isEmpty else { return state.notify(ConnectorWords.supplyLastOn) }
+            guard !wanted.isEmpty else { return state.notify("settings.socket.lastOn") }
             flow.wanted[reading.info.id] = wanted
             return
         }
@@ -159,7 +159,7 @@ extension SettingsContext {
             }
         }
         let tools = reading.info.providers.reduce(0) { sum, provider in
-            on.reduce(sum) { $0 + self.tools.count(.socket(provider, $1)) }
+            on.reduce(sum) { $0 + self.tools.count(.connector(provider, $1)) }
         }
         if tools > 0 { uses.append(assistantTools(tools, appearance: appearance)) }
         if reading.info.id == AirtableDatasetAdapter.kind, only == nil {
@@ -192,7 +192,7 @@ extension SettingsContext {
         return DisconnectNotice(name: appearance.string(off.capability.key),
                                 extra: off.capability == .mail ? MailAccountCard.waiting([connector.id], context: self, appearance: appearance) : nil,
                                 uses: uses(reading, connector: connector, only: [off.capability], appearance: appearance),
-                                key: ConnectorWords.supplyOffText)
+                                key: "settings.socket.offText")
     }
 
     func datasetUses(area: String, appearance: Appearance) -> [ConnectorUse] {
@@ -209,7 +209,7 @@ extension SettingsContext {
 
     private func assistantTools(_ count: Int, appearance: Appearance) -> ConnectorUse {
         ConnectorUse(id: "tools", title: appearance.string("area.assistant"),
-                     detail: count == 1 ? appearance.string(ConnectorWords.toolsOne) : appearance.format(ConnectorWords.toolsOther, Format.number(count))) {
+                     detail: count == 1 ? appearance.string("settings.connector.tools.one") : appearance.format("settings.connector.tools.other", Format.number(count))) {
             [state] in state.show(.section(.assistant))
         }
     }

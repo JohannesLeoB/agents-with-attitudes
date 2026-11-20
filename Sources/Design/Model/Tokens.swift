@@ -22,7 +22,7 @@ public enum Tokens {
         public static let cardInset = 0.0
         public static let laneRestWidth = 280.0
         public static let laneMinimumRight = 280.0
-        public static let blobPopupFallbackWidth = 280.0
+        public static let blobPanelWidth = 280.0
         public static let blobEyeWidth = 4.0
         public static let blobEyeHeight = 8.0
         public static let blobEyeGap = 4.0
@@ -154,8 +154,6 @@ public enum Tokens {
         public static let stackFlatFrontSpread = -12.0
         public static let overviewTileEnter = 10.0
         public static let listLaneMaximum = 280.0
-        public static let previewWindowWidth = 1512.0
-        public static let previewWindowHeight = 982.0
         public static let previewMinWidth = 640.0
         public static let previewMinHeight = 480.0
         public static let dragImageShadowOffset = 8.0
@@ -230,6 +228,14 @@ public enum Tokens {
         public static let sliderDashStroke = 1.5
         public static let sliderDashGap = 3.0
         public static let dragStep = 6.0
+        public static let blobLabelMaxWidth = 200.0
+        public static let blobDockHoverGrow = 4.0
+        public static let commandSendWidth = 92.0
+        public static let commandConfirmWidth = 290.0
+        public static let commandLabelWidth = 140.0
+        public static let commandSlack = 12.0
+        public static let syncButtonWidth = 56.0
+        public static let syncButtonHeight = 40.0
     }
     public enum Spacing {
         public static let step2 = 2.0
@@ -306,9 +312,7 @@ public enum Tokens {
         public static let blobBlinkInterval = 3.0
         public static let syncSpin = 2.0
         public static let menuReelDelay = 0.034
-        public static let menuFocusDelay = 0.08
         public static let menuHoverDelay = 0.16
-        public static let clickGuard = 0.05
         public static let toast = 1.8
         public static let searchFocusDelay = 0.04
         public static let confirmDoneDelay = 0.9
@@ -355,6 +359,10 @@ public enum Tokens {
         public static let envelopeSpring = CubicBezier(x1: 0.34, y1: 1.56, x2: 0.64, y2: 1.0)
         public static let glassIn = CubicBezier(x1: 0.37, y1: 0.0, x2: 0.63, y2: 1.0)
         public static let glassOut = CubicBezier(x1: 0.33, y1: 0.0, x2: 0.15, y2: 1.0)
+        public static let easeOut = CubicBezier(x1: 0.0, y1: 0.0, x2: 0.58, y2: 1.0)
+        public static let easeIn = CubicBezier(x1: 0.42, y1: 0.0, x2: 1.0, y2: 1.0)
+        public static let easeInOut = CubicBezier(x1: 0.42, y1: 0.0, x2: 0.58, y2: 1.0)
+        public static let linear = CubicBezier(x1: 0.0, y1: 0.0, x2: 1.0, y2: 1.0)
     }
     public enum TextSize {
         public static let small = 11.5
@@ -446,6 +454,7 @@ public enum Tokens {
         public static let deceleration = 0.998
         public static let menuReelTilt = 60.0
         public static let blobFlingSpeed = 900.0
+        public static let blobStretchPerSpeed = 0.00012
     }
     public enum Layer {
         public static let lane = 1
@@ -480,6 +489,7 @@ public enum Tokens {
         public static let grab = 1.06
         public static let settle = 1.12
         public static let sliderKnobLifted = 1.18
+        public static let blobBlink = 0.1
     }
     public enum Ratio {
         public static let imageTile = 1.3333

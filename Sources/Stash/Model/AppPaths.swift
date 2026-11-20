@@ -3,8 +3,7 @@ import Foundation
 import AppKit
 
 public enum AppPaths {
-    public static let supportURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent(Core.AppIdentity.stashFolder, isDirectory: true)
+    public static let supportURL = AppFolders.system.appendingPathComponent(Core.AppIdentity.stashFolder, isDirectory: true)
 
     public static let supportDir: URL = {
         try? FileManager.default.createDirectory(at: supportURL, withIntermediateDirectories: true)
@@ -17,7 +16,7 @@ public enum AppPaths {
         return dir
     }()
 
-    public static var packsDir: URL { supportURL.deletingLastPathComponent().appendingPathComponent(Core.AppIdentity.folder, isDirectory: true).appendingPathComponent("packs", isDirectory: true) }
+    public static var packsDir: URL { AppFolders.support.appendingPathComponent("packs", isDirectory: true) }
 
     public static var proposalsDir: URL { supportDir.appendingPathComponent("Vorschlaege", isDirectory: true) }
 

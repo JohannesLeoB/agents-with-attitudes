@@ -16,10 +16,10 @@ public struct LaneHead<Content: View>: View {
     }
 
     public var body: some View {
-        HStack(spacing: CGFloat(lane.headGap)) { content }
+        HStack(spacing: CGFloat(Tokens.Size.headGap)) { content }
             .environment(\.headTool, true)
-            .padding(.leading, CGFloat(lane.headLeading))
-            .padding(.trailing, CGFloat(lane.headTrailing))
+            .padding(.leading, CGFloat(Tokens.Size.markEdge))
+            .padding(.trailing, CGFloat(Tokens.Size.headPadRight))
             .frame(height: Raster.head)
             .frame(maxWidth: .infinity)
             .background(appearance.color(\.lane))
@@ -74,7 +74,7 @@ public struct HeadSlots<Title: View, Actions: View>: View {
         let tools = self.tools
         let plan = plan(tools)
         let spilled = plan.overflow.compactMap { slot in tools.first { $0.slot == slot.action } }
-        let lone = spilled.count == 1 && (toolWidths[spilled[0].slot] ?? ShellValues.commandIconCost) <= ShellValues.commandIconCost
+        let lone = spilled.count == 1 && (toolWidths[spilled[0].slot] ?? Tokens.Size.symbolSize) <= Tokens.Size.symbolSize
         let shown = plan.main.compactMap { slot in tools.first { $0.slot == slot.action } } + (lone ? spilled : [])
         let hidden = lone ? [] : spilled
         HStack(spacing: Raster.gap) {
@@ -105,7 +105,7 @@ public struct HeadSlots<Title: View, Actions: View>: View {
     private var tools: [HeadSlotTool] {
         var result: [HeadSlotTool] = []
         if let search {
-            result.append(HeadSlotTool(slot: .search, tool: HeadTool(help: search.active ? search.closeHelp : search.openHelp, glyph: .search,
+            result.append(HeadSlotTool(slot: .search, tool: HeadTool(help: appearance.string(search.active ? "chrome.search.close" : search.labelKey), glyph: .search,
                                                                      selected: search.active, action: search.toggle)))
         }
         if let filter { result.append(HeadSlotTool(slot: .filter, tool: filter)) }
@@ -116,7 +116,7 @@ public struct HeadSlots<Title: View, Actions: View>: View {
     private func plan(_ tools: [HeadSlotTool]) -> CommandPlan<HeadSlot> {
         let slots = tools.map { tool in
             CommandSlot(id: tool.slot.rawValue, action: tool.slot, priority: tool.slot.priority,
-                        cost: toolWidths[tool.slot] ?? ShellValues.commandIconCost)
+                        cost: toolWidths[tool.slot] ?? Tokens.Size.symbolSize)
         }
         let gap = Tokens.Size.headGap
         let need = ((search?.active ?? false) ? nil : titleWidth) ?? Tokens.Size.headTitleMinWidth
@@ -125,10 +125,9 @@ public struct HeadSlots<Title: View, Actions: View>: View {
     }
 
     private func more(_ hidden: [HeadSlotTool]) -> some View {
-        let check = appearance.text("lane.check")
         return SymbolButton(help: appearance.string("lane.more"), glyph: .more) {
             moreAnchor.showMenu(hidden.map { tool in
-                .row(MenuItem(id: "head." + tool.slot.rawValue, label: Text(verbatim: tool.tool.help), check: tool.tool.selected ? check : nil,
+                .row(MenuItem(id: "head." + tool.slot.rawValue, label: Text(verbatim: tool.tool.help), checked: tool.tool.selected,
                               action: tool.tool.action))
             })
         }
@@ -255,20 +254,16 @@ public struct HeadSearch {
     let active: Bool
     let placeholder: Text
     let labelKey: String
-    let openHelp: String
-    let closeHelp: String
     let scope: SearchScope?
     let toggle: () -> Void
     let submit: () -> Void
 
-    public init(query: Binding<String>, active: Bool, placeholder: Text, labelKey: String, openHelp: String, closeHelp: String,
+    public init(query: Binding<String>, active: Bool, placeholder: Text, labelKey: String,
                 scope: SearchScope? = nil, toggle: @escaping () -> Void, submit: @escaping () -> Void) {
         self.query = query
         self.active = active
         self.placeholder = placeholder
         self.labelKey = labelKey
-        self.openHelp = openHelp
-        self.closeHelp = closeHelp
         self.scope = scope
         self.toggle = toggle
         self.submit = submit

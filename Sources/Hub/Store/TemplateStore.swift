@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Storage
 
@@ -6,7 +7,7 @@ public struct TemplateStore: TemplatePort {
 
     private let directory: URL
 
-    public init(directory: URL = DatabaseStore.directory().appendingPathComponent("templates", isDirectory: true)) {
+    public init(directory: URL = AppFolders.support.appendingPathComponent("templates", isDirectory: true)) {
         self.directory = directory
     }
 

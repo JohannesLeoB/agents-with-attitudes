@@ -61,7 +61,7 @@ extension Acceptance {
             return verdict(expected, desk.currentID + Self.gap + String(shades), shown && shades >= Tokens.Count.acceptanceShades)
         case "laneWidths":
             let all = LaneKind.allCases.map { narrowest[$0] ?? desk.widths.width($0) }
-            let floor = desk.measure.laneFolded
+            let floor = desk.measure.foldedWidth
             return verdict(Format.number(Int(floor)), all.map { Format.number(Int($0.rounded())) }.joined(separator: Self.gap),
                            all.allSatisfy { $0.rounded() >= floor.rounded() })
         case "headTitles":
@@ -98,7 +98,7 @@ extension Acceptance {
     }
 
     private func rail() -> String {
-        guard desk.widths.width(.trailing) < desk.measure.foldAt else { return Self.no }
+        guard desk.widths.width(.trailing) < desk.measure.foldThreshold else { return Self.no }
         let height = desk.measure.laneHeight(desk.window)
         let rail = AssistantRail(session: session, lane: .trailing, height: height)
         return rail.marks.first { $0.id == Self.filesMark }?.count ?? Self.no
@@ -107,7 +107,7 @@ extension Acceptance {
     private func headTitles() -> [String?] {
         let pane = session.panes[desk.currentID]
         return LaneKind.allCases.map { lane in
-            guard desk.widths.width(lane) >= desk.measure.foldAt else { return nil }
+            guard desk.widths.width(lane) >= desk.measure.foldThreshold else { return nil }
             guard !(pane?.ownsHead(lane) ?? false) else { return Self.ownHead }
             guard let title = DeskLane.headTitle(pane, lane: lane, key: DeskLane.titleKey(desk.current, lane: lane)) else { return nil }
             let text = title.string(texts)

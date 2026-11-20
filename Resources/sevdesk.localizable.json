@@ -2,40 +2,40 @@
  "_rule": "Keys used by the Sevdesk module; text is resolved by the app.",
  "keys": {
   "sevdesk.gap.addressCountryMissing": {
-   "de": "addressCountry (StaticCountry-ID) fehlt im Vorlage-Angebot.",
-   "en": "addressCountry (StaticCountry ID) is missing in the template offer."
+   "de": "Im Vorlage-Angebot fehlt das Land der Anschrift.",
+   "en": "The template offer has no country in its address."
   },
   "sevdesk.gap.contactPersonMissing": {
-   "de": "contactPerson (SevUser-ID) fehlt im Vorlage-Angebot.",
-   "en": "contactPerson (SevUser ID) is missing in the template offer."
+   "de": "Im Vorlage-Angebot fehlt die zuständige Person aus sevDesk.",
+   "en": "The template offer names no responsible sevDesk user."
   },
   "sevdesk.gap.nextNumberUnavailable": {
-   "de": "Nächste Belegnummer nicht ermittelbar (Order/Factory/getNextOrderNumber) — sevDesk verlangt aber eine Angebotsnummer. Ohne sie kein Entwurf.",
-   "en": "Next document number cannot be determined (Order/Factory/getNextOrderNumber) — but sevDesk requires an offer number. Without it, no draft."
+   "de": "sevDesk nennt keine nächste Angebotsnummer. Ohne Nummer entsteht kein Entwurf.",
+   "en": "sevDesk gives no next offer number. Without a number no draft is created."
   },
   "sevdesk.gap.noOffer": {
-   "de": "sevDesk liefert kein Angebot (orderType „AN“) — ohne Vorlage bleiben contactPerson/addressCountry unbekannt.",
-   "en": "sevDesk returns no offer (orderType “AN”) — without a template contactPerson/addressCountry stay unknown."
+   "de": "In sevDesk gibt es noch kein Angebot. Ohne Vorlage bleiben zuständige Person und Land der Anschrift unbekannt.",
+   "en": "There is no offer in sevDesk yet. Without a template the responsible user and the address country stay unknown."
   },
   "sevdesk.gap.noOfferForNumber": {
    "de": "Kein Angebot mit dieser Nummer gefunden — Feld leer lassen nimmt das erste vorhandene.",
    "en": "No offer with this number found — leaving the field empty takes the first one available."
   },
   "sevdesk.gap.positionTaxRateMissing": {
-   "de": "Kein Steuersatz in den Positionen lesbar — der Kopf-Wert allein ist in Version 2.0 unzuverlässig (dort steht 0).",
-   "en": "No tax rate readable in the items — the header value alone is unreliable in version 2.0 (it holds 0)."
+   "de": "In den Positionen ist kein Steuersatz lesbar. Der Satz im Kopf des Belegs reicht in sevDesk 2.0 nicht, dort steht 0.",
+   "en": "No tax rate readable in the items. The rate in the document header is not enough in sevDesk 2.0, it holds 0."
   },
   "sevdesk.gap.taxRateMismatch": {
-   "de": "Hinweis: Beleg-Kopf meldet {1} %, die Positionen führen {2} % — für neue Positionen gilt {2} % (in Version 2.0 führt taxRule, nicht der Kopf-Satz).",
-   "en": "Note: document header reports {1} %, the items carry {2} % — {2} % applies to new items (in version 2.0 taxRule leads, not the header rate)."
+   "de": "Hinweis: Der Kopf des Belegs nennt {1} %, die Positionen {2} %. Für neue Positionen gilt {2} %, denn in sevDesk 2.0 zählt die Steuerregel, nicht der Satz im Kopf.",
+   "en": "Note: the document header says {1} %, the items {2} %. New items get {2} %, because in sevDesk 2.0 the tax rule counts, not the header rate."
   },
   "sevdesk.gap.taxRateMissing": {
-   "de": "taxRate fehlt im Vorlage-Angebot.",
-   "en": "taxRate is missing in the template offer."
+   "de": "Im Vorlage-Angebot fehlt der Steuersatz.",
+   "en": "The template offer has no tax rate."
   },
   "sevdesk.gap.unitsMissing": {
-   "de": "Keine Einheit (unity) in den Positionen des Vorlage-Angebots lesbar.",
-   "en": "No unit (unity) readable in the items of the template offer."
+   "de": "In den Positionen des Vorlage-Angebots ist keine Einheit lesbar.",
+   "en": "No unit readable in the items of the template offer."
   },
   "sevdesk.gap.versionUnreadable": {
    "de": "Buchhaltungs-Version nicht lesbar — Antwort hatte ein unerwartetes Format.",

@@ -18,16 +18,16 @@
    "en": "Continue"
   },
   "stash.airtable.noBase.text": {
-   "de": "Der Zugriffsschlüssel sieht keine Basis. Basis-ID oben eintragen oder unter Verbindungen › Airtable hinterlegen.",
-   "en": "The access key sees no base. Enter the base ID above or set it under Connections › Airtable."
+   "de": "Der Zugriffsschlüssel sieht keine Basis. Basis-ID oben eintragen oder unter Integrationen › Airtable hinterlegen.",
+   "en": "The access key sees no base. Enter the base ID above or set it under Integrations › Airtable."
   },
   "stash.airtable.noBase.title": {
    "de": "Keine Basis gefunden",
    "en": "No base found"
   },
   "stash.airtable.noConnection.text": {
-   "de": "Unter Verbindungen › Airtable Zugriffsschlüssel und Basis eintragen. Danach geht es hier weiter.",
-   "en": "Enter the access key and base under Connections › Airtable. Then continue here."
+   "de": "Unter Integrationen › Airtable Zugriffsschlüssel und Basis eintragen. Danach geht es hier weiter.",
+   "en": "Enter the access key and base under Integrations › Airtable. Then continue here."
   },
   "stash.airtable.noConnection.title": {
    "de": "Keine Verbindung zu Airtable",
@@ -76,8 +76,8 @@
    "en": "New dataset from Airtable"
   },
   "stash.airtable.toConnections": {
-   "de": "Zu den Verbindungen",
-   "en": "Go to Connections"
+   "de": "Zu den Integrationen",
+   "en": "Go to Integrations"
   },
   "stash.airtable.view": {
    "de": "Ansicht",
@@ -330,11 +330,11 @@
    "en": "Hand out"
   },
   "stash.checkout.save": {
-   "de": "Ausgabeschein speichern …",
+   "de": "Ausgabeschein sichern …",
    "en": "Save checkout …"
   },
   "stash.checkout.saved": {
-   "de": "Ausgabeschein gespeichert",
+   "de": "Ausgabeschein gesichert",
    "en": "Checkout saved"
   },
   "stash.checkout.sheet": {
@@ -1571,14 +1571,6 @@
    "de": "Neuer Korb",
    "en": "New basket"
   },
-  "stash.picked.clear": {
-   "de": "Abwählen",
-   "en": "Deselect"
-  },
-  "stash.picked.count": {
-   "de": "{1} ausgewählt",
-   "en": "{1} selected"
-  },
   "stash.picked.export": {
    "de": "Export",
    "en": "Export"
@@ -1970,11 +1962,11 @@
    "en": "project need"
   },
   "stash.reorder.save": {
-   "de": "Liste speichern …",
+   "de": "Liste sichern …",
    "en": "Save list …"
   },
   "stash.reorder.saveTitle": {
-   "de": "Nachbestellliste speichern",
+   "de": "Nachbestellliste sichern",
    "en": "Save reorder list"
   },
   "stash.reorder.title": {
@@ -2142,7 +2134,7 @@
    "en": "Width (mm)"
   },
   "stash.save.failed": {
-   "de": "Speichern fehlgeschlagen",
+   "de": "Sichern fehlgeschlagen",
    "en": "Saving failed"
   },
   "stash.scan.again": {
@@ -2225,17 +2217,9 @@
    "de": "Bestand ist gesperrt",
    "en": "Stock is locked"
   },
-  "stash.search.close": {
-   "de": "Suche schließen",
-   "en": "Close search"
-  },
   "stash.search.label": {
    "de": "Artikel suchen",
    "en": "Search items"
-  },
-  "stash.search.open": {
-   "de": "Suchen",
-   "en": "Search"
   },
   "stash.search.placeholder": {
    "de": "Name, Schlagwort, Hersteller, EAN …",
@@ -2320,16 +2304,16 @@
    }
   },
   "stash.source.failure.denied": {
-   "de": "Die Quelle hat den Zugang abgelehnt. Schlüssel unter Verbindungen prüfen.",
-   "en": "The source refused access. Check the key under Connections."
+   "de": "Die Quelle hat den Zugang abgelehnt. Schlüssel unter Integrationen prüfen.",
+   "en": "The source refused access. Check the key under Integrations."
   },
   "stash.source.failure.files": {
    "de": "Anhänge nicht geladen: {1}. Später erneut versuchen; schon geladene bleiben liegen.",
    "en": "Attachments not loaded: {1}. Try again later; loaded ones stay."
   },
   "stash.source.failure.notConnected": {
-   "de": "Die Quelle ist nicht verbunden. Zugang unter Verbindungen eintragen.",
-   "en": "The source isn’t connected. Add access under Connections."
+   "de": "Die Quelle ist nicht verbunden. Zugang unter Integrationen eintragen.",
+   "en": "The source isn’t connected. Add access under Integrations."
   },
   "stash.source.failure.notFound": {
    "de": "Basis oder Tabelle der Quelle wurde nicht gefunden.",

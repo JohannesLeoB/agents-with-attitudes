@@ -543,10 +543,6 @@
    "de": "Anmeldung abgelaufen. Die zuletzt geladenen Mails bleiben lesbar; Gesendetes wartet im Postausgang.",
    "en": "Sign-in expired. The most recently loaded mails stay readable; sent mail waits in the outbox."
   },
-  "mail.menu.check": {
-   "de": "✓",
-   "en": "✓"
-  },
   "mail.overview.tip": {
    "de": {
     "one": "Übersicht · %lld Karte",
@@ -564,18 +560,6 @@
   "mail.pick.all": {
    "de": "Alle wählen",
    "en": "Select all"
-  },
-  "mail.pick.clear": {
-   "de": "Auswahl aufheben",
-   "en": "Deselect"
-  },
-  "mail.pick.count": {
-   "de": "{1} gewählt",
-   "en": "{1} selected"
-  },
-  "mail.pick.none": {
-   "de": "Auswahl leeren",
-   "en": "Clear selection"
   },
   "mail.pick.read": {
    "de": "Gelesen / ungelesen",
@@ -708,10 +692,6 @@
   "mail.row.unread": {
    "de": "Ungelesen",
    "en": "Unread"
-  },
-  "mail.search.close": {
-   "de": "Suche schließen",
-   "en": "Close search"
   },
   "mail.search.label": {
    "de": "Liste durchsuchen",
@@ -918,14 +898,6 @@
   "mail.toast.searchPartial": {
    "de": "Einige Ordner konnten nicht durchsucht werden",
    "en": "Some folders could not be searched"
-  },
-  "mail.tiles.grid": {
-   "de": "Als Kacheln",
-   "en": "As tiles"
-  },
-  "mail.tiles.list": {
-   "de": "Als Liste",
-   "en": "As list"
   },
   "mail.list.loadingMore": {
    "de": "Lädt …",

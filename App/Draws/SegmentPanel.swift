@@ -20,7 +20,6 @@ struct SegmentPanel: View {
             let kind = draws.cabinet(at: index)?.kind ?? .base
             let box = draws.box(at: index)
             let stock = override.kind == nil ? draws.cabinet(segment) : nil
-            let check = appearance.text(SettingsKeys.menuCheck)
             SectionHead(text: Text(verbatim: appearance.format("draws.inspector.segment", String(index + 1))))
                 .padding(.horizontal, Raster.listInset)
             FieldRow(label: appearance.text("draws.field.width")) {
@@ -28,7 +27,7 @@ struct SegmentPanel: View {
                 dot(.sure)
             }
             FieldRow(label: appearance.text("draws.field.type")) {
-                ChoiceButton(label: Text(verbatim: DrawsText.type(draws, at: index)), entries: { CabinetMenu.types(draws, at: index, check: check) })
+                ChoiceButton(label: Text(verbatim: DrawsText.type(draws, at: index)), entries: { CabinetMenu.types(draws, at: index) })
                 dot(override.kind != nil || stock == nil ? .sure : .likely)
             }
             measure("draws.field.height", given: override.height, stock: stock?.height, shown: box?.height, path: "kinds." + kind.rawValue + ".height") {
@@ -39,7 +38,7 @@ struct SegmentPanel: View {
             }
             FieldRow(label: appearance.text("draws.field.split")) {
                 ChoiceButton(label: Text(verbatim: DrawsText.split(draws, at: index, appearance)),
-                             entries: { CabinetMenu.splits(draws, at: index, check: check, appearance: appearance) })
+                             entries: { CabinetMenu.splits(draws, at: index, appearance: appearance) })
             }
             if let hinge = draws.hinge(at: index) {
                 FieldRow(label: appearance.text("draws.field.hinge")) {
@@ -177,10 +176,9 @@ struct SegmentPanel: View {
     }
 
     private func widths(_ segment: Segment) -> [MenuEntry] {
-        let check = appearance.text(SettingsKeys.menuCheck)
         return draws.setup.widths.map { width in
             .row(MenuItem(id: String(width), label: Text(verbatim: appearance.format("draws.value.mm", Format.number(width))),
-                          check: segment.width == width ? check : nil) {
+                          checked: segment.width == width) {
                 draws.setWidth(width, at: draws.selectedSegment)
             })
         }

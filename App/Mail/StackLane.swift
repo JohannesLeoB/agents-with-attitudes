@@ -26,7 +26,7 @@ struct StackLane: View {
     }
 
     private var canFold: Bool {
-        desk.widths.all.filter { $0 > desk.measure.laneFolded }.count > 1
+        desk.widths.all.filter { $0 > desk.measure.foldedWidth }.count > 1
     }
 
     var body: some View {
@@ -53,8 +53,8 @@ struct StackLane: View {
 
     private func head(_ commands: CommandSet, width: Double) -> some View {
         let plan = CommandBarEngine.plan(main: commands.main, tail: commands.tail, fan: commands.fan, fold: commands.fold,
-                                         staticMore: false, width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
-        return CommandHead(plan: plan, moreHelp: appearance.string("text.common.more"), glyph: { $0.glyph },
+                                         staticMore: false, width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
+        return CommandHead(plan: plan, moreHelp: appearance.string("common.more"), glyph: { $0.glyph },
                            help: { session.help($0, appearance: appearance) }, shortcut: { $0.shortcut }, perform: perform,
                            more: { actions in
                                MenuLine.entries(actions.map { MenuLine.item($0) }, appearance: appearance, warns: false) { perform($0) }

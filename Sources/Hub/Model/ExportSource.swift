@@ -100,7 +100,7 @@ public enum ExportTable: String, CaseIterable, Hashable, Sendable {
         case .privacy:
             ["id", "shareMail", "shareCalendar", "shareContacts", "shareDrive", "shareClickUp", "shareNotes", "shareTasks",
              "shareCatalogCalculation", "shareStudioKnowledge", "shareChat", "shareClockodo", "shareEarth", "assistantDisabled", "updatedAt"]
-        case .audit: ["id", "timestamp", "actorUserID", "projectID", "action", "summary", "source"]
+        case .audit: ["id", "timestamp", "actorUserID", "projectID", "action", "summary"]
         }
     }
 

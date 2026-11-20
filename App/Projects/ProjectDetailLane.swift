@@ -49,12 +49,8 @@ struct ProjectDetailLane: View {
                                  close: { projects.close(card) }, choose: choose)
         case .project(let id):
             guard let project = projects.project(id) else { return nil }
-            return OverviewEntry(id: card.id, mark: .text(Initials.from(project.title)), headline: Text(verbatim: project.title),
-                                 meta: Text(verbatim: ProjectText.date(project.modified, appearance: appearance)),
-                                 highlighted: project.facts.favorite, body: ProjectText.subject(project), preview: ProjectText.details(project),
-                                 badge: Text(verbatim: ProjectText.badge(project, appearance: appearance)), current: projects.front == card,
-                                 close: { projects.close(card) },
-                                 commands: ProjectActions.commands(project, projects: projects, appearance: appearance), choose: choose)
+            return ProjectText.entry(project, projects: projects, appearance: appearance, current: projects.front == card,
+                                     close: { projects.close(card) }, choose: choose)
         }
     }
 }
@@ -101,7 +97,7 @@ struct ProjectStackCard: View {
                 .opacity(CardStackEngine.metaOpacity(depth: depth))
         } trailing: {
             if let project, !projects.pinned.contains(project.id) {
-                CardHeadButton(help: appearance.string("projects.card.pin"), glyph: .pin, ink: ink) { projects.pin(project.id) }
+                CardHeadButton(help: appearance.string("card.pin"), glyph: .pin, ink: ink) { projects.pin(project.id) }
             }
             CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, fills: false) { projects.close(card) }
         }
@@ -114,9 +110,8 @@ struct ProjectStackCard: View {
 
     private var meta: String {
         guard let project else { return "" }
-        if depth > 0 { return ProjectText.date(project.modified, appearance: appearance) }
-        let first = project.lead ? appearance.string("projects.card.lead") : project.number
-        return [first, ProjectText.subject(project)].filter { !$0.isEmpty }.joined(separator: " · ")
+        if depth > 0 { return ProjectText.day(project.modified, appearance: appearance) }
+        return [ProjectText.label(project, appearance: appearance), ProjectText.subject(project)].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     @ViewBuilder
@@ -202,7 +197,7 @@ struct ProjectCommandHead: View {
             main.append(CommandSlot(id: "edit", action: .edit, priority: 1, off: !project.factsLoaded, accent: projects.editing))
             main.append(CommandSlot(id: "archive", action: facts.archived ? .unarchive : .archive, priority: 1))
             if facts.lead && !facts.archived {
-                main.append(CommandSlot(id: "promote", action: .promote, kind: .pill, cost: ShellValues.commandLabelCost))
+                main.append(CommandSlot(id: "promote", action: .promote, kind: .pill, cost: Tokens.Size.commandLabelWidth))
             }
             if !facts.lead && !facts.archived && form.form.starts.contains(.supplement) {
                 main.append(CommandSlot(id: "supplement", action: .supplement, priority: 2))
@@ -210,10 +205,10 @@ struct ProjectCommandHead: View {
         }
         let fan = !projects.open.isEmpty || projects.overview
             ? [CommandSlot<ProjectCommand>(id: "overview", action: projects.overview ? .backToStack : .overview)] : []
-        let open = desk.widths.all.filter { $0 > desk.measure.laneFolded }.count
+        let open = desk.widths.all.filter { $0 > desk.measure.foldedWidth }.count
         let fold = open > 1 ? [CommandSlot<ProjectCommand>(id: "fold", action: .fold)] : []
         let plan = CommandBarEngine.plan(main: main, tail: [], fan: fan, fold: fold, staticMore: false,
-                                         width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
+                                         width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
         return CommandHead(plan: plan, moreHelp: appearance.string("projects.action.more"), glyph: glyph, help: help, perform: perform,
                            more: more) {
             TextButton(label: appearance.text("projects.action.promote"), kind: .neutral) { perform(.promote) } glyph: {

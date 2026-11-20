@@ -11,18 +11,16 @@ struct ProjectFactsCard: View {
     let form: ProjectFormState
     let project: Project
     @State private var drafts: [String: String] = [:]
+    @State private var note = ""
 
     var body: some View {
         let facts = project.facts
         VStack(alignment: .leading, spacing: 0) {
             if !project.factsLoaded {
-                BlockNote(text: appearance.text(project.factsStatus == .cloud ? "projects.facts.cloud" : ProjectFailure.factsUnreadable.key))
-                HStack {
-                    Spacer(minLength: 0)
+                BlockNotice(kind: .warning,
+                            title: appearance.text(project.factsStatus == .cloud ? "projects.facts.cloud" : ProjectFailure.factsUnreadable.key)) {
                     TextButton(label: appearance.text("projects.retry"), kind: .neutral) { Task { await projects.reload() } }
                 }
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             }
             FieldRow(label: appearance.text("projects.phase")) {
                 pill(facts.phase, among: form.form.phases) { value in Task { await projects.change(project.id) { $0.phase = value } } }
@@ -36,6 +34,15 @@ struct ProjectFactsCard: View {
                     if projects.editing { editBlock(section, fields) } else { block(section, fields) }
                 }
             }
+            if projects.editing {
+                BlockHead(key: "projects.note")
+                FieldRow(label: appearance.text("projects.note"), line: false) {
+                    ValueField(text: $note, labelKey: "projects.note") { saveNote() }
+                }
+            } else if !facts.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                BlockHead(key: "projects.note")
+                BlockNote(text: Text(verbatim: facts.note))
+            }
             if !facts.cart.isEmpty { cart(facts.cart) }
         }
         .onChange(of: projects.editing, initial: true) { _, on in if on { fill() } }
@@ -43,7 +50,7 @@ struct ProjectFactsCard: View {
 
     @ViewBuilder
     private func editBlock(_ section: ProjectFormSection, _ fields: [ProjectFormField]) -> some View {
-        SectionHead(text: section.name.map { Text(verbatim: $0) } ?? appearance.text(section.key)).padding(.horizontal, Raster.listInset)
+        BlockHead(text: section.name.map { Text(verbatim: $0) } ?? appearance.text(section.key))
         ForEach(Array(fields.enumerated()), id: \.element.id) { index, field in
             FieldRow(label: label(field), line: index < fields.count - 1) {
                 if editable(field) {
@@ -75,6 +82,7 @@ struct ProjectFactsCard: View {
             }
         }
         drafts = next
+        note = project.facts.note
     }
 
     private func stored(_ field: ProjectFormField) -> String {
@@ -102,11 +110,16 @@ struct ProjectFactsCard: View {
         }
     }
 
+    private func saveNote() {
+        let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        Task { await projects.change(project.id) { $0.note = text } }
+    }
+
     @ViewBuilder
     private func block(_ section: ProjectFormSection, _ fields: [ProjectFormField]) -> some View {
         let filled = fields.compactMap { field in value(field).map { (field, $0) } }
         let empty = fields.filter { value($0) == nil }
-        SectionHead(text: section.name.map { Text(verbatim: $0) } ?? appearance.text(section.key)).padding(.horizontal, Raster.listInset)
+        BlockHead(text: section.name.map { Text(verbatim: $0) } ?? appearance.text(section.key))
         if !filled.isEmpty {
             FactGrid(items: filled.map { FactGridItem(id: $0.0.id, label: label($0.0), value: Text(verbatim: $0.1)) })
         }
@@ -117,8 +130,7 @@ struct ProjectFactsCard: View {
 
     @ViewBuilder
     private func cart(_ items: [CartItem]) -> some View {
-        SectionHead(text: appearance.text("projects.cart"), detail: Text(verbatim: Format.number(items.count)))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(key: "projects.cart", detail: Text(verbatim: Format.number(items.count)))
         VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 if let line = projects.cartLine(item) {
@@ -132,11 +144,10 @@ struct ProjectFactsCard: View {
     }
 
     private func pill(_ current: String, among values: [String], set: @escaping (String) -> Void) -> some View {
-        let check = appearance.text(SettingsKeys.menuCheck)
         let choices = values.contains(current) || current.isEmpty ? values : [current] + values
         return ChoiceButton(label: current.isEmpty ? appearance.text("projects.choose") : Text(verbatim: current)) {
             choices.map { value in
-                .row(MenuItem(id: value, label: Text(verbatim: value), check: value == current ? check : nil) {
+                .row(MenuItem(id: value, label: Text(verbatim: value), checked: value == current) {
                     set(value == current ? "" : value)
                 })
             }
@@ -169,6 +180,6 @@ struct ProjectFactsCard: View {
         let id = project.facts.supplementTo
         guard !id.isEmpty else { return "" }
         guard let parent = projects.project(id) else { return id }
-        return [parent.title, parent.number].filter { !$0.isEmpty }.joined(separator: " · ")
+        return ProjectText.parent(parent)
     }
 }

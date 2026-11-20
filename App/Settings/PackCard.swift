@@ -38,7 +38,8 @@ struct PackCard: View {
     }
 
     static func summary(_ pack: PackInfo, appearance: Appearance) -> String {
-        appearance.format("settings.packs.line", pack.version, Format.number(pack.fields), Format.number(pack.rules))
+        appearance.format("settings.packs.line", pack.version, appearance.count("settings.packs.fields", pack.fields),
+                          appearance.count("settings.packs.rules", pack.rules))
     }
 
     @MainActor

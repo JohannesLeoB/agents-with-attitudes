@@ -64,21 +64,22 @@ private struct StartScreen: View {
 
     var body: some View {
         ContentPlaceholder(kind: .failed,
-                           title: problem.resources ? appearance.text("error.resources") : Text(verbatim: appearance.format("settings.failed.title", problem.code)),
+                           title: problem.resources ? appearance.text("error.resources") : Text(verbatim: appearance.format("shell.start.failed", problem.code)),
                            text: Text(verbatim: problem.reading),
                            glyph: { Glyph(.alert) },
-                           action: { TextButton(label: appearance.text("card.close")) { NSApplication.shared.terminate(nil) } })
+                           action: { TextButton(label: appearance.text("shell.start.quit")) { NSApplication.shared.terminate(nil) } })
     }
 }
 
 struct WindowContent: View {
     let session: AppSession
 
-    private var minimum: BlobSize {
-        let measure = session.desk.measure
-        guard let frame = NSScreen.main?.frame else { return measure.windowMin }
-        return measure.windowMin(screen: BlobSize(width: Double(frame.width), height: Double(frame.height)))
+    static var screen: PlaneSize {
+        let frame = NSScreen.main?.frame ?? .zero
+        return PlaneSize(width: Double(frame.width), height: Double(frame.height))
     }
+
+    private var minimum: PlaneSize { session.desk.measure.windowMin(screen: Self.screen) }
 
     var body: some View {
         Frame(session: session)

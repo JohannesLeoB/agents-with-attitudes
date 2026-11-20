@@ -115,7 +115,7 @@ struct ItemEditorView: View {
             ChoiceButton(label: Text(verbatim: current.isEmpty ? "\u{2013}" : label(current, prefix: prefix))) {
                 options.map { option in
                     .row(MenuItem(id: key + "." + option, label: Text(verbatim: label(option, prefix: prefix)),
-                                  check: option == current ? appearance.text("lane.check") : nil) { pick(option) })
+                                  checked: option == current) { pick(option) })
                 }
             }
         }
@@ -124,7 +124,7 @@ struct ItemEditorView: View {
     private func entries(_ names: [String], pick: @escaping (String) -> Void) -> [MenuEntry] {
         names.map { name in
             .row(MenuItem(id: "group." + name, label: Text(verbatim: name),
-                          check: name == item.mainCategory ? appearance.text("lane.check") : nil) { pick(name) })
+                          checked: name == item.mainCategory) { pick(name) })
         }
     }
 

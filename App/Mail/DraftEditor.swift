@@ -89,7 +89,7 @@ struct DraftEditor: View {
                        placement: .lane, glyph: { Glyph(.alert) },
                        actions: {
                     if card.saveNeedsSignIn {
-                        TextButton(label: appearance.text("text.common.reconnect"), kind: .accent) { session.openMailCard(of: account) }
+                        TextButton(label: appearance.text("common.reconnect"), kind: .accent) { session.openMailCard(of: account) }
                     } else {
                         TextButton(label: appearance.text("mail.draft.saveFailed.retry"), kind: .accent) { Task { await inbox.save(card.id) } }
                     }
@@ -193,7 +193,7 @@ struct FromButton: View {
     private func open() {
         var entries = inbox.senderChoices.map { choice in
             MenuEntry.row(MenuItem(id: choice.id, label: Text(verbatim: choice.sender.address),
-                                   check: isCurrent(choice) ? appearance.text("mail.menu.check") : nil) {
+                                   checked: isCurrent(choice)) {
                 Task { await inbox.setFrom(card.id, connector: choice.connector, sender: choice.sender) }
             })
         }
@@ -207,11 +207,11 @@ struct FromButton: View {
         var entries: [MenuEntry] = [
             .separator(id: "signature.separator"),
             .row(MenuItem(id: "signature.none", label: appearance.text("mail.compose.signature.none"),
-                          check: applied ? nil : appearance.text("mail.menu.check")) { inbox.useSignature(card.id, false) }),
+                          checked: !applied) { inbox.useSignature(card.id, false) }),
         ]
         if let name = inbox.signatureName(card.id) {
             entries.append(.row(MenuItem(id: "signature.use", label: Text(verbatim: name),
-                                         check: applied ? appearance.text("mail.menu.check") : nil) { inbox.useSignature(card.id, true) }))
+                                         checked: applied) { inbox.useSignature(card.id, true) }))
         }
         entries.append(.row(MenuItem(id: "signature.edit", label: appearance.text("mail.compose.signature.edit")) {
             session.openMailboxCard(of: sender)
@@ -244,7 +244,7 @@ private struct PlanNotice: View {
                     TextButton(label: appearance.text("mail.later.plan"), kind: .accent, disabled: date <= inbox.now) {
                         Task { await inbox.plan(card, at: date) }
                     }
-                    TextButton(label: appearance.text("text.common.cancel"), kind: .plain) { inbox.cancelPlan() }
+                    TextButton(label: appearance.text("common.cancel"), kind: .plain) { inbox.cancelPlan() }
                 }
             }
         })
@@ -283,7 +283,7 @@ struct FormatRow: View {
         field.frame.size.width = CGFloat(SheetValues.linkFieldWidth)
         alert.accessoryView = field
         alert.addButton(withTitle: appearance.string("mail.format.linkApply"))
-        alert.addButton(withTitle: appearance.string("text.common.cancel"))
+        alert.addButton(withTitle: appearance.string("common.cancel"))
         alert.window.initialFirstResponder = field
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         rich.link(field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines))

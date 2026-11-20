@@ -1,8 +1,6 @@
 import Foundation
 
 public struct FolderProjectAdapter: FolderBundlePort {
-    public static let kind = "folder"
-
     static let downloadPause: Duration = .seconds(2)
 
     static let keys: [URLResourceKey] = [
@@ -17,9 +15,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
         self.scheme = scheme
     }
 
-    public var kind: String { Self.kind }
-
-    public var connector: String { Self.kind }
+    public let connector = "folder"
 
     public func projects() async throws -> [Project] {
         try located().map(\.project)
@@ -125,17 +121,36 @@ public struct FolderProjectAdapter: FolderBundlePort {
     }
 
     public func place(_ file: URL, as role: ProjectRole, in project: Project) async throws -> URL {
-        guard let path = scheme.path(for: role) else { throw ProjectFailure.noRoleFolder }
-        let target = try await folder(of: project).appendingPathComponent(path, isDirectory: true)
-        let manager = FileManager.default
+        let target = try await roleFolder(role, in: project)
         do {
-            try manager.createDirectory(at: target, withIntermediateDirectories: true)
             let destination = Self.free(file.lastPathComponent, in: target)
-            try manager.copyItem(at: file, to: destination)
+            try FileManager.default.copyItem(at: file, to: destination)
             return destination
         } catch {
             throw ProjectFailure.unwritable
         }
+    }
+
+    public func place(_ data: Data, named name: String, as role: ProjectRole, in project: Project) async throws -> URL {
+        let target = try await roleFolder(role, in: project)
+        do {
+            let destination = Self.free(FolderSchemeEngine.safeName(name), in: target)
+            try data.write(to: destination, options: .withoutOverwriting)
+            return destination
+        } catch {
+            throw ProjectFailure.unwritable
+        }
+    }
+
+    private func roleFolder(_ role: ProjectRole, in project: Project) async throws -> URL {
+        guard let path = scheme.path(for: role) else { throw ProjectFailure.noRoleFolder }
+        let target = try await folder(of: project).appendingPathComponent(path, isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        } catch {
+            throw ProjectFailure.unwritable
+        }
+        return target
     }
 
     public func entries(at path: String, in project: Project) async throws -> [ProjectNode] {
@@ -213,7 +228,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
     }
 
     static func leadName(_ draft: ProjectDraft) -> String {
-        [draft.customer, draft.title].map(RootNameParser.clean).filter { !$0.isEmpty }.joined(separator: " ")
+        [draft.customer, draft.title].map(FolderSchemeEngine.safeName).filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     static func isFolder(_ url: URL) -> Bool {
@@ -333,17 +348,9 @@ public struct FolderProjectAdapter: FolderBundlePort {
     }
 
     static func free(_ name: String, in folder: URL) -> URL {
-        let manager = FileManager.default
-        let candidate = folder.appendingPathComponent(name)
-        guard manager.fileExists(atPath: candidate.path) else { return candidate }
-        let stem = (name as NSString).deletingPathExtension
-        let ext = (name as NSString).pathExtension
-        var index = 2
-        while true {
-            let next = stem + " " + String(index) + (ext.isEmpty ? "" : "." + ext)
-            let url = folder.appendingPathComponent(next)
-            if !manager.fileExists(atPath: url.path) { return url }
-            index += 1
+        let unique = FolderSchemeEngine.unique((name as NSString).deletingPathExtension, extension: (name as NSString).pathExtension) {
+            FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path)
         }
+        return folder.appendingPathComponent(unique)
     }
 }

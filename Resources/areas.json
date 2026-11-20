@@ -2,7 +2,6 @@
   "groups": [
     {
       "id": "communication",
-      "titleKey": "group.communication",
       "areas": [
         {
           "id": "mail",
@@ -23,7 +22,6 @@
     },
     {
       "id": "work",
-      "titleKey": "group.work",
       "areas": [
         {
           "id": "projects",
@@ -54,7 +52,6 @@
     },
     {
       "id": "core",
-      "titleKey": "group.core",
       "areas": [
         {
           "id": "settings",

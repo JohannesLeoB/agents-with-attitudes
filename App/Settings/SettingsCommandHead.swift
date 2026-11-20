@@ -88,10 +88,10 @@ enum SettingsCommand: Equatable, Sendable {
 
     var key: String {
         switch self {
-        case .connect: ConnectorWords.connect
-        case .disconnect: ConnectorWords.disconnect
-        case .check: ConnectorWords.check
-        case .renew: ConnectorWords.reconnect
+        case .connect: "settings.action.connect"
+        case .disconnect: "settings.action.disconnect"
+        case .check: "settings.action.check"
+        case .renew: "common.reconnect"
         case .resetUsage: "settings.usage.reset"
         case .clearCache: "settings.action.clearCache"
         case .addTemplate: "settings.templates.create"
@@ -111,17 +111,17 @@ enum SettingsCommand: Equatable, Sendable {
         case .revealPack: "settings.finder"
         case .addSignature: "settings.signature.create"
         case .removeSignature: "settings.signature.remove"
-        case .toConnection: ConnectorWords.toConnection
-        case .chooseRoot: ConnectorWords.folderConnect
-        case .forgetRoot: ConnectorWords.folderDisconnect
-        case .chooseEarth: ConnectorWords.folderConnect
+        case .toConnection: "settings.mailbox.connection"
+        case .chooseRoot: "settings.projectFolder.choose"
+        case .forgetRoot: "settings.projectFolder.forget"
+        case .chooseEarth: "settings.projectFolder.choose"
         case .revealEarth: "settings.finder"
         case .revealFlows, .revealSource: "settings.finder"
         case .resetForm: "settings.form.reset"
         case .openDataset: "settings.dataset.open"
         case .removeDataset: "settings.datasets.removeRow"
         case .fold: "settings.action.foldColumn"
-        case .switchOff: ConnectorWords.supplySwitchOff
+        case .switchOff: "settings.socket.switchOff"
         }
     }
 }
@@ -187,7 +187,7 @@ struct SettingsCommandHead: View {
     }
 
     private var openLanes: Int {
-        context.desk.widths.all.filter { $0 > context.desk.measure.laneFolded }.count
+        context.desk.widths.all.filter { $0 > context.desk.measure.foldedWidth }.count
     }
 
     private var commands: [SettingsCommand] {
@@ -254,11 +254,11 @@ struct SettingsCommandHead: View {
                             signal: command.signal)
             }
             : []
-        let tail = asking.map { [CommandSlot<SettingsCommand>(id: "pill", action: $0, kind: .pill, cost: ShellValues.commandConfirmCost)] } ?? []
+        let tail = asking.map { [CommandSlot<SettingsCommand>(id: "pill", action: $0, kind: .pill, cost: Tokens.Size.commandConfirmWidth)] } ?? []
         let fold = openLanes > 1 && asking == nil ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
         let plan = CommandBarEngine.plan(main: main, tail: tail, fan: [], fold: fold, staticMore: !moreOnly.isEmpty,
-                                         width: width - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
-        return CommandHead(plan: plan, moreHelp: appearance.string("text.common.more"), glyph: \.glyph, help: help, perform: perform,
+                                         width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
+        return CommandHead(plan: plan, moreHelp: appearance.string("common.more"), glyph: \.glyph, help: help, perform: perform,
                            more: more) {
             pill
         }
@@ -277,18 +277,18 @@ struct SettingsCommandHead: View {
                     Task { await context.flow.remove([mailAccount.id]) }
                 }
             } else if case .dataset(let area, let id) = entry, let shelf = context.areas.shelves[area], let link = shelf.link(of: id) {
-                confirm(.disconnect, question: Text(verbatim: appearance.format(ConnectorWords.disconnectAsk, link.title(appearance)))) {
+                confirm(.disconnect, question: Text(verbatim: appearance.format("settings.disconnect.ask", link.title(appearance)))) {
                     shelf.unlink(id)
                 }
             }
         case .switchOff:
             if let off = context.ask.off, let connector = context.setup.connectors.first(where: { $0.id == off.connector }) {
-                confirm(.switchOff, question: Text(verbatim: appearance.format(ConnectorWords.supplyOffAsk, appearance.string(off.capability.key)))) {
+                confirm(.switchOff, question: Text(verbatim: appearance.format("settings.socket.offAsk", appearance.string(off.capability.key)))) {
                     context.setup.setCapabilities(connector.id, connector.capabilities.subtracting([off.capability]))
                 }
             }
         case .forgetRoot:
-            confirm(.forgetRoot, question: Text(verbatim: appearance.format(ConnectorWords.disconnectAsk,
+            confirm(.forgetRoot, question: Text(verbatim: appearance.format("settings.disconnect.ask",
                                                                            context.folders.root?.lastPathComponent
                                                                                ?? appearance.string("settings.section.projectFolder")))) {
                 ProjectFolderCard.forget(folders: context.folders, state: state)
@@ -330,8 +330,8 @@ struct SettingsCommandHead: View {
 
     private func confirm(_ command: SettingsCommand, question: Text, hold: Text? = nil, onYes: @escaping () -> Void) -> some View {
         let label = appearance.string(command.key)
-        return ConfirmPill(question: question, yes: Text(verbatim: label), no: appearance.text("confirm.no"),
-                           holdHint: hold ?? Text(verbatim: appearance.format("text.common.holdTo", label)), startsAsking: true, showsProgress: false,
+        return ConfirmPill(question: question, yes: Text(verbatim: label),
+                           holdHint: hold ?? Text(verbatim: appearance.format("common.holdTo", label)), startsAsking: true, showsProgress: false,
                            onYes: {
                                asking = nil
                                onYes()
@@ -342,7 +342,7 @@ struct SettingsCommandHead: View {
 
     private func disconnectPill(_ reading: ConnectorReading) -> some View {
         let target = reading.leadAddress ?? appearance.string(reading.info.nameKey)
-        return confirm(.disconnect, question: Text(verbatim: appearance.format(ConnectorWords.disconnectAsk, target))) {
+        return confirm(.disconnect, question: Text(verbatim: appearance.format("settings.disconnect.ask", target))) {
             let removed = reading.removedOnDisconnect
             context.flow.claim(reading.info.id)
             Task { await context.flow.remove(removed) }
@@ -429,7 +429,7 @@ struct SettingsCommandHead: View {
         case .dataset(let area, let id):
             guard let shelf = context.areas.shelves[area] else { return }
             Task { [state] in
-                if await shelf.check(id) { state.notify(ConnectorWords.checked) } else { state.notify(SettingsKeys.failedUnknown, failed: true) }
+                if await shelf.check(id) { state.notify("settings.check.ok.title") } else { state.notify(SettingsKeys.failedUnknown, failed: true) }
             }
         default: break
         }

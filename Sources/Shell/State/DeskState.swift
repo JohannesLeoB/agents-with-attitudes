@@ -2,23 +2,6 @@ import Design
 import Foundation
 import Observation
 
-public struct Snapshot: Sendable, Codable, Equatable {
-    public var currentID: String
-    public var lanes: [String: LaneMode]
-    public var blob: BlobPlacement
-    public var face: AssistantFace?
-}
-
-public enum AssistantFace: String, Sendable, Codable, CaseIterable {
-    case eyes
-    case orb
-}
-
-public enum BlobMode: String, Sendable, Codable {
-    case menu
-    case assistant
-}
-
 @MainActor
 @Observable
 public final class DeskState {
@@ -27,7 +10,7 @@ public final class DeskState {
     @ObservationIgnored private let startID: String?
     public private(set) var face: AssistantFace
     public private(set) var currentID: String
-    public private(set) var window: BlobSize
+    public private(set) var window: PlaneSize
     private(set) var lanes: [String: LaneMode]
     private var limits: [String: AreaLimits] = [:]
     private var spreadFrom: [String: LaneMode] = [:]
@@ -47,15 +30,15 @@ public final class DeskState {
     public private(set) var slowLane = false
     private(set) var stackEmpty: Bool?
     public var labelWidth = 0.0
-    public var telling: String?
+    @ObservationIgnored public var narration: @MainActor () -> String? = { nil }
     public var query = "" {
         didSet { if query != oldValue { hot = -1 } }
     }
     @ObservationIgnored private var ebbTask: Task<Void, Never>?
     @ObservationIgnored private var slowTask: Task<Void, Never>?
-    @ObservationIgnored public var onChange: (@MainActor (Snapshot) -> Void)?
+    @ObservationIgnored public var onChange: (@MainActor (DeskSnapshot) -> Void)?
 
-    public init(directory: AreaDirectory, measure: Measure, window: BlobSize, snapshot: Snapshot? = nil, startID: String? = nil) {
+    public init(directory: AreaDirectory, measure: Measure, window: PlaneSize, snapshot: DeskSnapshot? = nil, startID: String? = nil) {
         self.directory = directory
         self.measure = measure
         self.startID = startID
@@ -75,14 +58,16 @@ public final class DeskState {
 
     public var docked: Bool { blob.isDocked && mode == nil && !dragging }
 
+    public var telling: String? { narration() }
+
     public var blobWidth: Double {
-        if mode != nil { return measure.menuWidth }
-        if docked { return measure.blobDock + (hovering ? ShellValues.dockHoverGrow : 0) }
+        if mode != nil { return measure.blobPanelWidth }
+        if docked { return measure.blobDockDistance + (hovering ? Tokens.Size.blobDockHoverGrow : 0) }
         return awake || telling != nil ? BlobPlacement.awakeWidth(label: labelWidth) : measure.blobWidth
     }
 
     public func laneMode(_ id: String) -> LaneMode {
-        lanes[id] ?? LaneMode(rest: measure.laneRest)
+        lanes[id] ?? LaneMode(rest: measure.laneRestWidth)
     }
 
     var rules: AreaRules {
@@ -105,7 +90,7 @@ public final class DeskState {
         limits[id] = value
     }
 
-    public var blobOrigin: BlobPoint {
+    public var blobOrigin: PlanePoint {
         blob.origin(window: window, measure: measure)
     }
 
@@ -113,13 +98,13 @@ public final class DeskState {
         blob.opensUpward(window: window, measure: measure)
     }
 
-    var snapshot: Snapshot {
-        Snapshot(currentID: currentID, lanes: lanes, blob: blob, face: face)
+    var snapshot: DeskSnapshot {
+        DeskSnapshot(currentID: currentID, lanes: lanes, blob: blob, face: face)
     }
 
     private func changed() { onChange?(snapshot) }
 
-    public func resize(_ size: BlobSize) {
+    public func resize(_ size: PlaneSize) {
         guard size != window else { return }
         window = size
     }
@@ -200,7 +185,7 @@ public final class DeskState {
         close()
     }
 
-    public func dropBlob(center: BlobPoint, velocity: BlobPoint) {
+    public func dropBlob(center: PlanePoint, velocity: PlanePoint) {
         dragging = false
         blob = BlobPlacement.settle(dropAt: center, velocity: velocity, window: window, measure: measure)
         changed()
@@ -243,7 +228,7 @@ public final class DeskState {
     }
 
     public func resetLane() {
-        lanes[currentID] = LaneMode(rest: measure.laneRest)
+        lanes[currentID] = LaneMode(rest: measure.laneRestWidth)
         changed()
     }
 
@@ -252,16 +237,16 @@ public final class DeskState {
         changed()
     }
 
-    public func restLane(_ lane: LaneKind) {
-        let recent = unfoldedStrip.map { $0.lane == lane && uptime() - $0.at < ShellValues.stripDoubleClickWindow } ?? false
-        guard recent || widths.width(lane) <= measure.laneFolded else { return }
+    public func restLane(_ lane: LaneKind, doubleClick: Double) {
+        let recent = unfoldedStrip.map { $0.lane == lane && uptime() - $0.at < doubleClick } ?? false
+        guard recent || widths.width(lane) <= measure.foldedWidth else { return }
         unfoldedStrip = nil
         let others = LaneKind.allCases.filter { $0 != lane }
-        let alone = lane != .center && others.allSatisfy { laneMode(currentID).maximized != nil || widths.width($0) <= measure.laneFolded }
+        let alone = lane != .center && others.allSatisfy { laneMode(currentID).maximized != nil || widths.width($0) <= measure.foldedWidth }
         var state = laneMode(currentID)
         state.maximized = nil
         state.folded[lane.index] = false
-        state.preferred[lane.index] = lane == .center ? 0 : measure.laneRest
+        state.preferred[lane.index] = lane == .center ? 0 : measure.laneRestWidth
         if alone { state.folded[LaneKind.center.index] = false }
         lanes[currentID] = state
         changed()
@@ -305,7 +290,7 @@ public final class DeskState {
         state.maximized = nil
         state.folded[LaneKind.leading.index] = lane != .leading
         state.folded[lane.index] = false
-        state.preferred[lane.index] = max(measure.laneRest, window.width * Tokens.Ratio.spreadLane)
+        state.preferred[lane.index] = max(measure.laneRestWidth, window.width * Tokens.Ratio.spreadLane)
         lanes[currentID] = state
         changed()
     }

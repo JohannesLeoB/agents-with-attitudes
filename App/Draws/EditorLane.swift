@@ -48,7 +48,6 @@ struct EditorLane: View {
 extension EditorLane {
     private var search: HeadSearch {
         HeadSearch(query: $query, active: searching, placeholder: appearance.text("draws.library.search.prompt"), labelKey: "draws.library.search",
-                   openHelp: appearance.string("draws.library.search"), closeHelp: appearance.string("draws.library.search.close"),
                    toggle: {
                        searching.toggle()
                        if !searching { query = "" }

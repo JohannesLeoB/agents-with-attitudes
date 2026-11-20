@@ -24,7 +24,7 @@ struct AddRelationSheet: View {
                     ChoiceButton(label: appearance.text(type.key)) {
                         RelationType.allCases.map { option in
                             .row(MenuItem(id: "relation." + option.rawValue, label: appearance.text(option.key),
-                                          check: option == type ? appearance.text("lane.check") : nil) { type = option })
+                                          checked: option == type) { type = option })
                         }
                     }
                 }

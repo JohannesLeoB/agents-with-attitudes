@@ -111,7 +111,7 @@ public struct SourceSetupView: View {
             Spacer(minLength: 0)
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 Spacer(minLength: 0)
-                TextButton(label: appearance.text("text.common.cancel"), kind: .quiet) { finish() }
+                TextButton(label: appearance.text("common.cancel"), kind: .quiet) { finish() }
                     .keyboardShortcut(.cancelAction)
                 TextButton(label: appearance.text("stash.source.readNow"), kind: .accent) { importNow() }
                     .keyboardShortcut(.defaultAction)
@@ -158,7 +158,7 @@ public struct SourceSetupView: View {
                     tables.map { table in
                         .row(MenuItem(id: "table." + table.name, label: Text(verbatim: table.name),
                                       meta: Text(verbatim: appearance.format("stash.source.rows", Format.number(table.rows.count))),
-                                      check: table.name == tableName ? appearance.text("lane.check") : nil) {
+                                      checked: table.name == tableName) {
                             tableName = table.name
                             suggest()
                         })

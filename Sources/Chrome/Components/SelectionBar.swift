@@ -20,13 +20,11 @@ public struct SelectionBar: View {
     @Environment(\.appearance) private var appearance
     let count: Text
     let actions: [SelectionBarAction]
-    let clear: Text
     let onClear: () -> Void
 
-    public init(count: Text, actions: [SelectionBarAction], clear: Text, onClear: @escaping () -> Void) {
+    public init(count: Text, actions: [SelectionBarAction], onClear: @escaping () -> Void) {
         self.count = count
         self.actions = actions
-        self.clear = clear
         self.onClear = onClear
     }
 
@@ -43,7 +41,7 @@ public struct SelectionBar: View {
             ForEach(actions) { action in
                 SelectionBarEntry(action: action)
             }
-            TextButton(label: clear, kind: .inverse, size: .compact, action: onClear)
+            TextButton(label: appearance.text("chrome.selection.clear"), kind: .inverse, size: .compact, action: onClear)
                 .keyboardShortcut(.cancelAction)
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step16))

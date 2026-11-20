@@ -49,9 +49,12 @@ final class AppSession {
         let store = ShellStore(defaults: defaults)
         let measure = Measure()
         let desk = DeskState(
-            directory: areas.directory(directory), measure: measure, window: measure.windowMin, snapshot: store.load(),
+            directory: areas.directory(directory), measure: measure, window: measure.windowMin(screen: WindowContent.screen), snapshot: store.load(),
             startID: assembly.settings.destination.appID)
         desk.onChange = { store.save($0) }
+        desk.narration = { [chat = assembly.chat] in
+            chat.busy ? chat.runningLabel ?? Appearance(dark: false, still: true).string("shell.assistantMessage.thinking") : nil
+        }
         self.desk = desk
         lock = LockState(port: UnlockClient(), on: assembly.settings.lockOn, pause: Self.pause(assembly.settings.lockDelay),
                          reason: String(localized: String.LocalizationValue("shell.lock.reason")),
@@ -227,24 +230,6 @@ extension EnvironmentValues {
     var session: AppSession? {
         get { self[SessionKey.self] }
         set { self[SessionKey.self] = newValue }
-    }
-}
-
-struct ResourcesMissing: Error {
-    let underlying: any Error
-}
-
-struct ShellResources {
-    static let directoryName = "areas"
-
-    let directory: AreaDirectory
-
-    init(bundle: Bundle) throws {
-        do {
-            directory = try AreaDirectory(data: BundleResourceStore(bundle: bundle).data(forResource: Self.directoryName, withExtension: "json"))
-        } catch {
-            throw ResourcesMissing(underlying: error)
-        }
     }
 }
 
@@ -445,24 +430,5 @@ extension AppSession {
             ? String(localized: String.LocalizationValue("shell.attention.newMail.one"))
             : PlaceholderEngine.fill(String(localized: String.LocalizationValue("shell.attention.newMail.many")), [String(count)])
         await attention.announce(title: title)
-    }
-}
-
-enum ToastSource {
-    case assistant
-    case mail
-    case settings
-}
-
-struct HintPreference: PreferenceKey {
-    struct Hint: Equatable {
-        let key: String
-        let point: CGPoint
-    }
-
-    static let defaultValue: Hint? = nil
-
-    static func reduce(value: inout Hint?, nextValue: () -> Hint?) {
-        value = value ?? nextValue()
     }
 }

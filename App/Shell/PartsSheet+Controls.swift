@@ -221,7 +221,7 @@ extension PartsSheet {
             },
             variant("confirm", ["trailing": "ConfirmPill"], width: lane) {
                 FieldRow(label: text(sample.fieldLabel)) {
-                    ConfirmPill(label: text(sample.yes), question: text(sample.question), yes: text(sample.yes), no: text(sample.no),
+                    ConfirmPill(label: text(sample.yes), question: text(sample.question), yes: text(sample.yes),
                                 holdHint: text(sample.hold), onYes: {})
                 }
             }
@@ -231,11 +231,11 @@ extension PartsSheet {
     private var confirmPill: Part {
         Part(name: "ConfirmPill", group: "buttons", variants: [
             variant("rest", ["label": sample.yes, "glyph": "trash"]) {
-                ConfirmPill(label: text(sample.yes), question: text(sample.question), yes: text(sample.yes), no: text(sample.no), holdHint: text(sample.hold),
+                ConfirmPill(label: text(sample.yes), question: text(sample.question), yes: text(sample.yes), holdHint: text(sample.hold),
                             onYes: {}) { Glyph(.trash) }
             },
             variant("ask", ["startsAsking": "true"]) {
-                ConfirmPill(label: text(sample.yes), question: text(sample.question), yes: text(sample.yes), no: text(sample.no), holdHint: text(sample.hold),
+                ConfirmPill(label: text(sample.yes), question: text(sample.question), yes: text(sample.yes), holdHint: text(sample.hold),
                             startsAsking: true, onYes: {})
             }
         ])
@@ -299,10 +299,10 @@ extension PartsSheet {
         Part(name: "MentionChip", group: "marks", variants: [
             variant("rest", ["glyph": "folder"]) { MentionChip(glyph: .folder, name: sample.mention) },
             variant("removable", ["remove": "true"]) {
-                MentionChip(glyph: .doc, name: sample.file, removeHelp: sample.selectionClear, onRemove: {})
+                MentionChip(glyph: .doc, name: sample.file, onRemove: {})
             },
             variant("inverted", ["inverted": "true"], ground: \.inverse) {
-                MentionChip(glyph: .envelope, name: sample.mention, inverted: true, removeHelp: sample.selectionClear, onRemove: {})
+                MentionChip(glyph: .envelope, name: sample.mention, inverted: true, onRemove: {})
             }
         ])
     }
@@ -375,16 +375,16 @@ extension PartsSheet {
         }
         return Part(name: "SelectionBar", group: "notices", variants: [
             variant("rest", ["count": sample.selection], width: lane) {
-                SelectionBar(count: text(sample.selection), actions: actions, clear: text(sample.selectionClear), onClear: {})
+                SelectionBar(count: text(sample.selection), actions: actions, onClear: {})
             },
             variant("one", ["count": sample.selectionOne], width: lane) {
-                SelectionBar(count: text(sample.selectionOne), actions: actions, clear: text(sample.selectionClear), onClear: {})
+                SelectionBar(count: text(sample.selectionOne), actions: actions, onClear: {})
             },
             variant("disabled", ["disabled": sample.selectionActions.first ?? ""], width: lane) {
-                SelectionBar(count: text(sample.selection), actions: held, clear: text(sample.selectionClear), onClear: {})
+                SelectionBar(count: text(sample.selection), actions: held, onClear: {})
             },
             variant("bare", ["actions": "0"], width: lane) {
-                SelectionBar(count: text(sample.selection), actions: [], clear: text(sample.selectionClear), onClear: {})
+                SelectionBar(count: text(sample.selection), actions: [], onClear: {})
             }
         ])
     }

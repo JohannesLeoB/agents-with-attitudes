@@ -22,18 +22,18 @@ struct FolderContributionCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let recent = projects.recent[connector], !recent.isEmpty {
-                SectionHead(text: appearance.text("projects.recent")).padding(.horizontal, Raster.listInset)
+                BlockHead(key: "projects.recent")
                 ForEach(recent) { node in
-                    TreeLine(level: 0, glyph: .doc, label: Text(verbatim: node.name), meta: Text(verbatim: when(node.modified)),
+                    TreeLine(level: 0, glyph: .doc, label: Text(verbatim: node.name), meta: Text(verbatim: ProjectText.day(node.modified, appearance: appearance)),
                              faint: node.cloud, action: { preview = node.url }) {
                         fileActions(node)
                     }
                     .help(Text(verbatim: node.path))
                 }
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+                .padding(.horizontal, Raster.listInset)
             }
             if showsTree {
-                SectionHead(text: appearance.text("projects.tree")).padding(.horizontal, Raster.listInset)
+                BlockHead(key: "projects.tree")
                 VStack(spacing: 0) {
                     ForEach(lines) { entry in
                         line(entry)
@@ -42,10 +42,10 @@ struct FolderContributionCard: View {
                         }
                     }
                 }
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+                .padding(.horizontal, Raster.listInset)
             }
             if !contribution.missing.isEmpty {
-                SectionHead(text: appearance.text("projects.missing")).padding(.horizontal, Raster.listInset)
+                BlockHead(key: "projects.missing")
                 ForEach(Array(contribution.missing.enumerated()), id: \.element) { index, path in
                     FieldRow(label: Text(verbatim: path), line: index < contribution.missing.count - 1) {
                         TextButton(label: appearance.text("projects.missing.create"), kind: .neutral) {
@@ -54,7 +54,7 @@ struct FolderContributionCard: View {
                     }
                 }
             }
-            SectionHead(text: appearance.text("projects.roles")).padding(.horizontal, Raster.listInset)
+            BlockHead(key: "projects.roles")
             BlockNote(text: appearance.text("projects.roles.note"))
             ForEach(Array(ProjectRole.allCases.enumerated()), id: \.element) { index, role in
                 roleRow(role, line: index < ProjectRole.allCases.count - 1)
@@ -105,17 +105,17 @@ struct FolderContributionCard: View {
     private func tradeField(level: Int) -> some View {
         let name = trade.trimmingCharacters(in: .whitespacesAndNewlines)
         return HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Color.clear.frame(width: CGFloat(Tokens.Size.indentStep * Double(level) + Tokens.Spacing.step12), height: 0)
+            Color.clear.frame(width: Raster.indent(level) + CGFloat(Tokens.Spacing.step12), height: 0)
             InputField(text: $trade, placeholder: appearance.text("projects.trade.prompt"), labelKey: "projects.trade.prompt")
             TextButton(label: appearance.text("projects.trade.create"), kind: .accent, size: .compact, disabled: name.isEmpty) {
                 addTrade(name)
             }
-            TextButton(label: appearance.text("text.common.cancel"), kind: .plain, size: .compact) {
+            TextButton(label: appearance.text("common.cancel"), kind: .plain, size: .compact) {
                 trade = ""
                 addingTrade = false
             }
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+        .padding(.horizontal, Raster.listInset)
         .padding(.vertical, CGFloat(Tokens.Spacing.step4))
     }
 
@@ -134,9 +134,9 @@ struct FolderContributionCard: View {
 
     private func addTrade(_ name: String) {
         guard let tradesPath, !name.isEmpty else { return }
-        let clean = name.components(separatedBy: CharacterSet(charactersIn: FolderSchemeEngine.separator)).joined(separator: " ")
         Task {
-            guard await projects.add(folder: tradesPath + FolderSchemeEngine.separator + clean, connector: connector) else { return }
+            guard await projects.add(folder: tradesPath + FolderSchemeEngine.separator + FolderSchemeEngine.safeName(name),
+                                     connector: connector) else { return }
             trade = ""
             addingTrade = false
         }
@@ -144,16 +144,12 @@ struct FolderContributionCard: View {
 
     private func meta(_ node: ProjectNode) -> String {
         let size = node.size.map { Format.bytes($0) }
-        switch (size, node.modified) {
-        case (let size?, _?): return appearance.format("projects.file.meta", size, when(node.modified))
-        case (let size?, nil): return size
-        case (nil, _?): return when(node.modified)
-        case (nil, nil): return ""
+        let day = ProjectText.day(node.modified, appearance: appearance)
+        switch (size, day.isEmpty) {
+        case (let size?, false): return appearance.format("projects.file.meta", size, day)
+        case (let size?, true): return size
+        case (nil, _): return day
         }
-    }
-
-    private func when(_ date: Date?) -> String {
-        date.map { $0.formatted(.dateTime.day().month(.abbreviated).year().locale(appearance.locale)) } ?? ""
     }
 
     private func reveal(_ url: URL) {

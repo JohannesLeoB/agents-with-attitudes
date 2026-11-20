@@ -15,7 +15,7 @@ struct PlacesCard: View {
         VStack(spacing: 0) {
             BlockNote(text: appearance.text("settings.places.note"))
             LinkStateRows(face: LinkFace(state: earth.state, reason: appearance.string("settings.places.missing"),
-                                         fixKey: ConnectorWords.folderConnect, fix: { earth.choose(state: context.state) }))
+                                         fixKey: "settings.projectFolder.choose", fix: { earth.choose(state: context.state) }))
             FieldRow(label: appearance.text("settings.places.earth"), sub: Text(verbatim: earth.folder.path)) {
                 ValueText(text: Text(verbatim: earth.folder.lastPathComponent), tone: \.inkSecondary)
             }
@@ -44,7 +44,7 @@ final class EarthPlace {
     }
 
     func check(state: SettingsState) {
-        if reachable { state.notify(ConnectorWords.checked) } else { state.notify("settings.places.missing", failed: true) }
+        if reachable { state.notify("settings.check.ok.title") } else { state.notify("settings.places.missing", failed: true) }
     }
 
     func reveal() {

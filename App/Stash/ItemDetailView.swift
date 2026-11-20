@@ -120,7 +120,7 @@ struct ItemDetailView: View {
                         label: appearance.text(tab.key), anchor: tabAnchor) {
             tabAnchor.showMenu(DetailTab.allCases.map { option in
                 .row(MenuItem(id: "tab." + option.rawValue, label: appearance.text(option.key),
-                              check: app.detailTab == option ? appearance.text("lane.check") : nil) { app.detailTab = option })
+                              checked: app.detailTab == option) { app.detailTab = option })
             })
         }
     }
@@ -128,7 +128,7 @@ struct ItemDetailView: View {
     private var statusEntries: [MenuEntry] {
         [.head(id: "status.head", label: appearance.text("stash.item.status"))] + ItemStatus.allCases.map { status in
             .row(MenuItem(id: "status." + status.rawValue, label: Text(verbatim: appearance.string(status.key)),
-                          check: item.status == status ? appearance.text("lane.check") : nil) {
+                          checked: item.status == status) {
                 ItemStore.setStatus(item, to: status, context: context, app: app)
             })
         }

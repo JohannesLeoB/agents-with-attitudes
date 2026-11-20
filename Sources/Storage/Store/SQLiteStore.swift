@@ -5,23 +5,15 @@ import GRDB
 public final class SQLiteStore: Sendable {
     private let queue: DatabaseQueue
 
-    init(path: String? = nil) throws {
+    init(path: String) throws {
         var configuration = Configuration()
         configuration.label = AppIdentity.name
         configuration.prepareDatabase { db in
             try db.execute(sql: "PRAGMA journal_mode = WAL")
             try db.execute(sql: "PRAGMA foreign_keys = ON")
         }
-        if let path {
-            queue = try DatabaseQueue(path: path, configuration: configuration)
-        } else {
-            queue = try DatabaseQueue(configuration: configuration)
-        }
+        queue = try DatabaseQueue(path: path, configuration: configuration)
         try Self.migrator().migrate(queue)
-    }
-
-    static func inMemory() throws -> SQLiteStore {
-        try SQLiteStore()
     }
 
     public func read<T: Sendable>(_ block: @Sendable (Database) throws -> T) throws -> T {
@@ -37,20 +29,12 @@ public final class SQLiteStore: Sendable {
 public enum DatabaseStore {
     static let fileName = "alfa.sqlite"
 
-    public static func directory() -> URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? FileManager.default.temporaryDirectory
-        return base.appendingPathComponent(AppIdentity.folder, isDirectory: true)
-    }
-
-    public static func size(in directory: URL? = nil) -> Int? {
-        let folder = directory ?? Self.directory()
+    public static func size(in folder: URL = AppFolders.support) -> Int? {
         let attributes = try? FileManager.default.attributesOfItem(atPath: folder.appendingPathComponent(fileName).path)
         return (attributes?[.size] as? NSNumber)?.intValue
     }
 
-    public static func open(in directory: URL? = nil) throws -> SQLiteStore {
-        let folder = directory ?? Self.directory()
+    public static func open(in folder: URL = AppFolders.support) throws -> SQLiteStore {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return try SQLiteStore(path: folder.appendingPathComponent(fileName).path)
     }
@@ -302,6 +286,19 @@ extension SQLiteStore {
         }
         migrator.registerMigration("clockodoBookedRowsDropped") { db in
             try db.execute(sql: "DROP TABLE IF EXISTS bookedRows")
+        }
+        migrator.registerMigration("unusedTablesDropped") { db in
+            try db.execute(sql: "DROP TABLE IF EXISTS samples")
+            try db.execute(sql: "DROP TABLE IF EXISTS articleCatalogFTS")
+            try db.execute(sql: "DROP TABLE IF EXISTS articleCatalog")
+            try db.execute(sql: "DROP TABLE IF EXISTS articleCatalogSync")
+            try db.execute(sql: "DROP INDEX IF EXISTS idx_auditEntries_idempotencyKey")
+            for column in ["source", "idempotencyKey"] {
+                try db.execute(sql: "ALTER TABLE auditEntries DROP COLUMN \(column)")
+            }
+            for column in ["recordsRead", "recordsWritten", "httpStatus", "durationMs"] {
+                try db.execute(sql: "ALTER TABLE integrationLog DROP COLUMN \(column)")
+            }
         }
         return migrator
     }

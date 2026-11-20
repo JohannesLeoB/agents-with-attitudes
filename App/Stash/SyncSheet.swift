@@ -199,7 +199,7 @@ public struct SyncSheet: View {
                 TextButton(label: appearance.text("stash.syncSheet.undo"), kind: .quiet) { shelf.undo(id) }
             }
             TextButton(label: appearance.text("stash.syncSheet.again"), kind: .neutral) { Task { await shelf.pull(id) } }
-            TextButton(label: appearance.text("text.common.cancel"), kind: .quiet) { close() }
+            TextButton(label: appearance.text("common.cancel"), kind: .quiet) { close() }
                 .keyboardShortcut(.cancelAction)
             TextButton(label: appearance.text("stash.syncSheet.apply"), kind: .accent) {
                 if shelf.apply(id, choices: SyncChoices(keepLocal: keepLocal, archiveGone: archiveGone, revive: revive)) { close() }

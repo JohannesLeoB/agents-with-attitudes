@@ -289,18 +289,6 @@
    "de": "Marge",
    "en": "Margin"
   },
-  "estimate.hint.excluded.worktop": {
-   "de": "Nicht enthalten: Arbeitsplatte (eigene Rechnung: Steinmetz, Edelstahl oder Tischler, je m² × Material)",
-   "en": "Not included: worktop (calculated separately: stonemason, stainless steel or joiner, per m² × material)"
-  },
-  "estimate.hint.excluded.appliances": {
-   "de": "Nicht enthalten: Geräte (Preis aus der Artikeldatenbank, nicht geschätzt)",
-   "en": "Not included: appliances (price from the item database, not estimated)"
-  },
-  "estimate.hint.excluded.margin": {
-   "de": "Nicht enthalten: Marge (eigene Ebene, je Projekt verschieden)",
-   "en": "Not included: margin (separate level, varies by project)"
-  },
   "estimate.field.cabinetCount": {
    "de": "Korpusanzahl",
    "en": "Carcass count"
@@ -321,8 +309,8 @@
    "en": "Estimated without input: {*} — a follow-up question on this narrows the range noticeably."
   },
   "estimate.hint.sizeMissing": {
-   "de": "⚠️ Größe fehlt — als typische mittlere Küche (~7 Korpusse) angenommen. Bitte Laufmeter oder Korpuszahl nennen für eine belastbare Schätzung.",
-   "en": "⚠️ Size missing — assumed a typical medium kitchen (~7 cabinets). Please give running metres or cabinet count for a reliable estimate."
+   "de": "Größe fehlt — als typische mittlere Küche (~7 Korpusse) angenommen. Bitte Laufmeter oder Korpuszahl nennen für eine belastbare Schätzung.",
+   "en": "Size missing — assumed a typical medium kitchen (~7 cabinets). Please give running metres or cabinet count for a reliable estimate."
   },
   "estimate.line.furniture": {
    "de": "Möbel ohne Montage (Tischler-EK)",
@@ -471,11 +459,11 @@
    "en": "Unrealistic size for {1} — estimate capped, please check."
   },
   "estimate.gap.missingComponents": {
-   "de": "{1} Komponente(n) ohne Beleg — Gesamtschätzung unvollständig (wahrscheinlich zu niedrig).",
+   "de": "Komponenten ohne Beleg: {1} — Gesamtschätzung unvollständig (wahrscheinlich zu niedrig).",
    "args": [
     "count"
    ],
-   "en": "{1} component(s) without evidence — overall estimate incomplete (probably too low)."
+   "en": "Components without evidence: {1} — overall estimate incomplete (probably too low)."
   },
   "estimate.gap.belowFloor": {
    "de": "Schätzung liegt unter dem Material+Lohn-Bodenpreis ({1} €) — möglicherweise zu niedrig; Umfang prüfen.",
@@ -641,6 +629,10 @@
   "estimate.installation.unknown": {
    "de": "offen",
    "en": "open"
+  },
+  "estimate.hint.excluded": {
+   "de": "Nicht enthalten: {1}",
+   "en": "Not included: {1}"
   }
  }
 }

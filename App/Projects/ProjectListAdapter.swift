@@ -27,8 +27,9 @@ final class ProjectListAdapter: ProjectListPort, ProjectFolderPort, @unchecked S
         await MainActor.run { form.form.phases }
     }
 
-    func fieldIDs() async -> [String] {
-        await MainActor.run { form.form.sections.flatMap(\.fields).filter { $0.builtin == nil }.map(\.id) }
+    func fields() async -> [ProjectFieldEntry] {
+        let fields = await MainActor.run { form.form.sections.flatMap(\.fields).filter { $0.builtin == nil } }
+        return fields.map { ProjectFieldEntry(id: $0.id, name: $0.name ?? text.text($0.key, [])) }
     }
 
     func roles() async -> [String] {
@@ -39,17 +40,8 @@ final class ProjectListAdapter: ProjectListPort, ProjectFolderPort, @unchecked S
         guard let chosen = ProjectRole.allCases.first(where: { Self.wire($0) == role }) else {
             throw PortFailure.failed(text.text("projects.failure.noRoleFolder", []))
         }
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        let file = folder.appendingPathComponent(name.replacingOccurrences(of: "/", with: "-"))
-        defer { try? FileManager.default.removeItem(at: folder) }
         do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try data.write(to: file)
-        } catch {
-            throw PortFailure.failed(text.text("projects.failure.unwritable", []))
-        }
-        do {
-            let placed = try await state.place(file, as: chosen, into: project)
+            let placed = try await state.place(data, named: name, as: chosen, into: project)
             return placed.lastPathComponent
         } catch let failure as ProjectFailure {
             throw PortFailure.failed(text.text(failure.key, []))

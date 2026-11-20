@@ -9,7 +9,7 @@ public final class ExportStore: ExportPort {
     private let directory: URL
     private let contacts: @Sendable () -> Data?
 
-    public init(directory: URL = DatabaseStore.directory(),
+    public init(directory: URL = AppFolders.support,
                 contacts: @escaping @Sendable () -> Data? = { UserDefaults.standard.data(forKey: ExportStore.contactsKey) }) {
         self.directory = directory
         self.contacts = contacts

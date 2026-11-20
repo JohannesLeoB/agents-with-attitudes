@@ -3,7 +3,7 @@ import Foundation
 public struct ProjectOrderStore {
     static let sortKey = "projects.list.sort"
     static let groupKey = "projects.list.group"
-    static let manualKey = "projects.list.manual"
+    static let customOrderKey = "projects.list.manual"
 
     private let defaults: UserDefaults
 
@@ -21,11 +21,11 @@ public struct ProjectOrderStore {
         defaults.set(order.group.rawValue, forKey: Self.groupKey)
     }
 
-    public func manual() -> [String] {
-        defaults.stringArray(forKey: Self.manualKey) ?? []
+    public func customOrder() -> [String] {
+        defaults.stringArray(forKey: Self.customOrderKey) ?? []
     }
 
-    public func save(manual: [String]) {
-        defaults.set(manual, forKey: Self.manualKey)
+    public func save(customOrder: [String]) {
+        defaults.set(customOrder, forKey: Self.customOrderKey)
     }
 }

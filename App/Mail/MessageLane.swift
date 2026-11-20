@@ -71,7 +71,7 @@ struct MessageLane: View {
     }
 
     private var tilesTool: HeadTool {
-        HeadTool(help: appearance.string(inbox.tiles ? "mail.tiles.list" : "mail.tiles.grid"), glyph: .grid, selected: inbox.tiles) {
+        HeadTool.layout(inbox.tiles ? .tiles : .rows, appearance: appearance) {
             inbox.toggleTiles()
         }
     }
@@ -84,7 +84,6 @@ struct MessageLane: View {
             Task { await inbox.toggleScope() }
         }
         return HeadSearch(query: $text, active: inbox.searching, placeholder: Text(verbatim: placeholder), labelKey: "mail.search.label",
-                          openHelp: appearance.string("mail.search.open"), closeHelp: appearance.string("mail.search.close"),
                           scope: inbox.offersScope ? scope : nil,
                           toggle: { Task { await inbox.setSearching(!inbox.searching) } },
                           submit: { Task { await inbox.submit(text) } })
@@ -109,19 +108,19 @@ struct MessageLane: View {
     private func openFilter() {
         let entries = InboxFilter.allCases.map { option in
             MenuEntry.row(MenuItem(id: filterName(option), label: Text(verbatim: filterName(option)),
-                                   check: inbox.filter == option ? appearance.text("mail.menu.check") : nil) { inbox.setFilter(option) })
+                                   checked: inbox.filter == option) { inbox.setFilter(option) })
         }
         filterAnchor.showMenu(entries)
     }
 
     private var pickTools: some View {
         let all = inbox.pickedInList.count == inbox.rows.count
-        return SymbolButton(help: appearance.string(all ? "mail.pick.none" : "mail.pick.all"), glyph: .list) { inbox.pickAllToggle() }
+        return SymbolButton(help: appearance.string(all ? "chrome.selection.clear" : "mail.pick.all"), glyph: .list) { inbox.pickAllToggle() }
     }
 
     private var bar: some View {
-        SelectionBar(count: Text(verbatim: appearance.format("mail.pick.count", Format.number(inbox.pickedInList.count))),
-                     actions: bulkActions, clear: appearance.text("mail.pick.clear")) { inbox.clearPicked() }
+        SelectionBar(count: Text(verbatim: appearance.format("chrome.selection.count", Format.number(inbox.pickedInList.count))),
+                     actions: bulkActions) { inbox.clearPicked() }
             .padding(.horizontal, Raster.listInset)
             .padding(.bottom, Raster.listInset)
     }
@@ -160,7 +159,7 @@ struct MessageLane: View {
         Notice(kind: .failure, title: Text(verbatim: appearance.format("mail.list.signInExpired", address)),
                text: appearance.text("mail.list.signInExpired.text"),
                placement: .lane, glyph: { Glyph(.alert) },
-               actions: { TextButton(label: appearance.text("text.common.reconnect"), kind: .accent) { openExpired() } })
+               actions: { TextButton(label: appearance.text("common.reconnect"), kind: .accent) { openExpired() } })
     }
 
     private func openExpired() {

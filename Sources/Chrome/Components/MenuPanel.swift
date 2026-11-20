@@ -28,7 +28,7 @@ public final class MenuPanel {
         let margin = CGFloat(ShadowLayer.reach(appearance.shadows.floating))
         let wrapped = entries.map { entry -> MenuEntry in
             guard case .row(let row) = entry else { return entry }
-            return .row(MenuItem(id: row.id, label: row.label, meta: row.meta, check: row.check, danger: row.danger) { [weak self] in
+            return .row(MenuItem(id: row.id, label: row.label, meta: row.meta, checked: row.checked, danger: row.danger) { [weak self] in
                 self?.close()
                 row.action()
             })
@@ -109,17 +109,17 @@ public struct MenuItem: Identifiable {
     public let id: String
     let label: Text
     let meta: Text?
-    let check: Text?
+    let checked: Bool
     let glyph: Icon?
     let danger: Bool
     let action: () -> Void
 
-    public init(id: String, label: Text, meta: Text? = nil, check: Text? = nil, glyph: Icon? = nil, danger: Bool = false,
+    public init(id: String, label: Text, meta: Text? = nil, checked: Bool = false, glyph: Icon? = nil, danger: Bool = false,
                 action: @escaping () -> Void) {
         self.id = id
         self.label = label
         self.meta = meta
-        self.check = check
+        self.checked = checked
         self.glyph = glyph
         self.danger = danger
         self.action = action
@@ -206,7 +206,7 @@ public struct MenuRow: View {
                         Glyph.small(glyph)
                             .foregroundStyle(appearance.color(ink.tertiary))
                     } else {
-                        (row.check ?? Text(verbatim: ""))
+                        (row.checked ? appearance.text("chrome.menu.check") : Text(verbatim: ""))
                             .font(.face(Tokens.TextSize.small))
                     }
                 }
@@ -340,8 +340,8 @@ struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
             group(plan.end)
         }
         .environment(\.headTool, !foot)
-        .padding(.leading, CGFloat(LaneKind.trailing.headLeading))
-        .padding(.trailing, CGFloat(LaneKind.trailing.headTrailing))
+        .padding(.leading, CGFloat(Tokens.Size.markEdge))
+        .padding(.trailing, CGFloat(Tokens.Size.headPadRight))
         .frame(height: Raster.head)
         .frame(maxWidth: .infinity)
         .background(appearance.color(\.lane))
@@ -372,7 +372,7 @@ struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
         case .button:
             if let action = slot.action, let icon = glyph(action) {
                 Anchored { anchor in
-                    if let text = label(action), slot.cost > ShellValues.commandIconCost {
+                    if let text = label(action), slot.cost > Tokens.Size.symbolSize {
                         TextButton(label: text, kind: .accent, disabled: slot.off) { perform(action, anchor) } glyph: { Glyph(icon) }
                             .keyboardShortcut(shortcut(action))
                     } else {

@@ -47,7 +47,7 @@ struct ProjectCreateCard: View {
     }
 
     private func foot(possible: Bool, width: Double) -> some View {
-        let create = CommandSlot<ProjectCreateCommand>(id: "create", action: .create, cost: ShellValues.commandSendCost, off: !possible,
+        let create = CommandSlot<ProjectCreateCommand>(id: "create", action: .create, cost: Tokens.Size.commandSendWidth, off: !possible,
                                                        accent: true)
         let plan = CommandBarEngine.plan(main: [], tail: [create], fan: [], fold: [], staticMore: false, width: width)
         return CommandFoot(plan: plan, moreHelp: appearance.string("projects.action.more"), glyph: { _ in .check },
@@ -77,20 +77,19 @@ struct ProjectCreateCard: View {
             }
             switch proposal {
             case .success(let next):
-                SectionHead(text: appearance.text("projects.new.create")).padding(.horizontal, Raster.listInset)
+                BlockHead(key: "projects.new.create")
                 FieldRow(label: appearance.text("projects.new.number")) {
                     ValueText(text: next.id.map { Text(verbatim: $0) } ?? appearance.text("projects.new.number.none"))
                 }
                 FieldRow(label: appearance.text("projects.new.name")) {
                     ValueText(text: Text(verbatim: next.name))
-                        .monospaced()
                 }
                 if next.folders.isEmpty {
                     FieldRow(label: appearance.text("projects.new.tree"), line: false) {
                         ValueText(text: appearance.text("projects.new.tree.none"))
                     }
                 } else {
-                    SectionHead(text: appearance.text("projects.new.tree")).padding(.horizontal, Raster.listInset)
+                    BlockHead(key: "projects.new.tree")
                     ForEach(next.folders, id: \.self) { folder in
                         TreeLine(level: 0, glyph: .folder, label: Text(verbatim: folder)) { EmptyView() }
                     }
@@ -99,9 +98,6 @@ struct ProjectCreateCard: View {
                 BlockNote(text: appearance.text(note))
             case .failure(let failure):
                 BlockNotice(kind: .warning, title: appearance.text(failure.key))
-            }
-            if let failure = projects.failure {
-                BlockNotice(kind: .failure, title: appearance.text(failure.key))
             }
         }
     }
@@ -116,14 +112,13 @@ struct ProjectCreateCard: View {
 
     private var parentLabel: Text {
         guard let chosen = projects.project(parent) else { return appearance.text("projects.choose") }
-        return Text(verbatim: [chosen.title, chosen.number].filter { !$0.isEmpty }.joined(separator: " · "))
+        return Text(verbatim: ProjectText.parent(chosen))
     }
 
     private var parents: [MenuEntry] {
-        let check = appearance.text(SettingsKeys.menuCheck)
         return projects.projects.filter { !$0.lead && !$0.facts.archived }.map { project in
             .row(MenuItem(id: project.id, label: Text(verbatim: project.title), meta: Text(verbatim: project.number),
-                          check: project.id == parent ? check : nil) { choose(project.id) })
+                          checked: project.id == parent) { choose(project.id) })
         }
     }
 

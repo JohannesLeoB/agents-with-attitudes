@@ -273,8 +273,8 @@ struct InboxRow: View {
 extension ConfirmPill {
     init(question: String, yes: String, appearance: Appearance, startsAsking: Bool = false, onYes: @escaping () -> Void,
          onNo: @escaping () -> Void = {}, @ViewBuilder glyph: () -> Glyph) {
-        self.init(label: nil, question: appearance.text(question), yes: appearance.text(yes), no: appearance.text("confirm.no"),
-                  holdHint: Text(verbatim: appearance.format("text.common.holdTo", appearance.string(yes))),
+        self.init(label: nil, question: appearance.text(question), yes: appearance.text(yes),
+                  holdHint: Text(verbatim: appearance.format("common.holdTo", appearance.string(yes))),
                   startsAsking: startsAsking, showsProgress: false, onYes: onYes, onNo: onNo, glyph: glyph)
     }
 }

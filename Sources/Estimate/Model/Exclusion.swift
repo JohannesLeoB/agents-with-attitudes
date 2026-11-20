@@ -7,5 +7,5 @@ enum Exclusion: String, CaseIterable, Sendable {
 
     var detail: Notice { Notice("estimate.exclude.\(rawValue)") }
     var label: Notice { Notice("estimate.exclude.\(rawValue).label") }
-    var hint: Notice { Notice("estimate.hint.excluded.\(rawValue)") }
+    var hint: Notice { Notice("estimate.hint.excluded", [detail.key]) }
 }

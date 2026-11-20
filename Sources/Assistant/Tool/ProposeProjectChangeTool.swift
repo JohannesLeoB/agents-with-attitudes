@@ -28,26 +28,28 @@ public struct ProposeProjectChangeTool: ToolPort {
                 return .failure("assistant.project.change.badPhase", phase, phases.joined(separator: ", "))
             }
         }
-        let known = await projects.fieldIDs()
+        let known = await projects.fields()
         var fields: [String: String] = [:]
+        var names: [String: String] = [:]
         for (key, value) in ProposeStockChangeTool.fields(in: input.text("fields")) {
-            guard let id = known.first(where: { $0.lowercased() == key }) else {
-                return .failure("assistant.project.change.badField", key, known.joined(separator: ", "))
+            guard let field = known.first(where: { $0.name.lowercased() == key }) ?? known.first(where: { $0.id.lowercased() == key }) else {
+                return .failure("assistant.project.change.badField", key, known.map(\.name).joined(separator: ", "))
             }
-            fields[id] = value
+            fields[field.id] = value
+            names[field.id] = field.name
         }
         let note = input.values["note"].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         guard phase != nil || fields.isEmpty == false || note != nil else { return .failure("assistant.project.change.nothing") }
         let change = ProjectChange(project: entry.id, projectName: entry.title, phase: phase, fields: fields, note: note)
-        let title = title(change)
+        let title = title(change, names: names)
         return ToolResult(.make("assistant.project.change.waiting", title),
                           cards: [.proposal(Proposal(action: .projectChange(change), title: title, detail: entry.projectNumber))])
     }
 
-    func title(_ change: ProjectChange) -> String {
+    func title(_ change: ProjectChange, names: [String: String]) -> String {
         var parts: [String] = []
         if let phase = change.phase { parts.append(text.text("assistant.project.change.phase", [phase])) }
-        parts += change.fields.keys.sorted().map { "\($0) \u{2192} \(change.fields[$0] ?? "")" }
+        parts += change.fields.keys.sorted().map { "\(names[$0] ?? $0) \u{2192} \(change.fields[$0] ?? "")" }
         if let note = change.note {
             parts.append(note.isEmpty ? text.text("assistant.project.change.noteCleared", []) : text.text("assistant.project.change.note", [note]))
         }

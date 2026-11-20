@@ -48,7 +48,7 @@ public struct DialogSheet<Content: View>: View {
                 .frame(maxWidth: .infinity, maxHeight: tall ? .infinity : nil, alignment: .topLeading)
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 Spacer(minLength: 0)
-                TextButton(label: appearance.text(close == .cancel ? "text.common.cancel" : "text.common.done"), kind: .quiet, action: onClose)
+                TextButton(label: appearance.text(close == .cancel ? "common.cancel" : "common.done"), kind: .quiet, action: onClose)
                     .keyboardShortcut(.cancelAction)
                 if let action {
                     TextButton(label: action, kind: .accent, action: onAction)

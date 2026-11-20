@@ -42,10 +42,9 @@ struct PlanPanel: View {
         if let other = draws.compared, let current = draws.current {
             FieldRow(label: appearance.text("draws.compare.with")) {
                 ChoiceButton(label: Text(verbatim: appearance.format("draws.compare.pair", other.letter, current.letter)), entries: {
-                    let check = appearance.text(SettingsKeys.menuCheck)
                     return draws.others.map { variant in
                         .row(MenuItem(id: variant.id, label: Text(verbatim: DrawsText.variant(variant.letter, appearance)),
-                                      meta: appearance.text(variant.stage.key), check: variant.id == other.id ? check : nil) {
+                                      meta: appearance.text(variant.stage.key), checked: variant.id == other.id) {
                             draws.compare(with: variant.id)
                         })
                     }

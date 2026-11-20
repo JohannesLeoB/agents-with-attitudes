@@ -3,7 +3,7 @@ import Foundation
 
 enum LaneLayoutEngine {
     static func available(_ windowWidth: Double, _ g: Measure) -> Double {
-        windowWidth - 2 * g.margin - 2 * g.gap
+        windowWidth - 2 * g.edge - 2 * g.gutter
     }
 
     static func fits(_ folded: [Bool], preferred: [Double], limit: [Double], avail: Double, fold: Double) -> Bool {
@@ -15,7 +15,7 @@ enum LaneLayoutEngine {
 
     static func widths(windowWidth: Double, mode: LaneMode, measure g: Measure, rules: AreaRules, foldTrailing: Bool = false) -> LaneWidths {
         let avail = available(windowWidth, g)
-        let fold = g.laneFolded
+        let fold = g.foldedWidth
         if let maximized = mode.maximized {
             var w = [fold, fold, fold]
             w[maximized.index] = avail - 2 * fold
@@ -87,12 +87,12 @@ enum LaneLayoutEngine {
 
     static func drag(lane: LaneKind, proposed: Double, start: [Double], mode: LaneMode, measure g: Measure, rules: AreaRules) -> LaneMode {
         guard lane != .center else { return mode }
-        let fold = g.laneFolded
+        let fold = g.foldedWidth
         let limit = rules.minimum
         let o = lane.index
         var next = mode
         next.maximized = nil
-        if proposed < g.foldAt {
+        if proposed < g.foldThreshold {
             next.folded[o] = true
             next.squeezed[o] = false
             return next
@@ -163,19 +163,5 @@ enum LaneLayoutEngine {
         var next = mode
         next.maximized = mode.maximized == lane ? nil : lane
         return next
-    }
-}
-
-public enum MenuAlignEngine {
-    public static func left(anchor: Double, anchorWidth: Double, width: Double, lanes: LaneWidths, measure: Measure, windowWidth: Double) -> Double {
-        let all = lanes.all
-        let lefts = measure.lefts(lanes)
-        let index = measure.lane(at: anchor, lanes).index
-        let start = lefts[index]
-        let end = start + all[index]
-        var x = anchor + anchorWidth / 2 < (start + end) / 2 ? anchor : anchor + anchorWidth - width
-        if x < start && start + width <= end { x = start }
-        if x + width > end && end - width >= start { x = end - width }
-        return max(measure.margin, min(x, windowWidth - width - measure.margin))
     }
 }

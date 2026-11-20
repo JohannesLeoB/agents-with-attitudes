@@ -53,7 +53,7 @@ struct AllMailboxesCard: View {
             ChoiceButton(label: Text(verbatim: label(current))) {
                 UndoSend.allCases.map { option in
                     .row(MenuItem(id: option.rawValue, label: Text(verbatim: label(option)),
-                                  check: option == current ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                                  checked: option == current) {
                         state.setUndoSend(option)
                     })
                 }

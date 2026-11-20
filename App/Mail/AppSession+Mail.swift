@@ -135,7 +135,7 @@ extension MenuLine {
             case .separator: return .separator(id: id)
             case .head(let text): return .head(id: id, label: Text(verbatim: text))
             case .item(let action, let checked):
-                return .row(MenuItem(id: id, label: appearance.text(action.key), check: checked ? appearance.text("mail.menu.check") : nil,
+                return .row(MenuItem(id: id, label: appearance.text(action.key), checked: checked,
                                      danger: warns && action.danger) { run(action) })
             }
         }

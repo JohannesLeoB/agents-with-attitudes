@@ -51,10 +51,10 @@ public struct ProjectFormField: Codable, Equatable, Sendable, Identifiable {
 
     public var key: String { "projects.field." + id }
 
-    public var builtin: ProjectFieldKey? { name == nil ? ProjectFieldKey(rawValue: id) : nil }
+    public var builtin: ProjectBuiltinField? { name == nil ? ProjectBuiltinField(rawValue: id) : nil }
 }
 
-public enum ProjectFieldKey: String, CaseIterable, Sendable {
+public enum ProjectBuiltinField: String, CaseIterable, Sendable {
     case number
     case customer
     case title
@@ -87,9 +87,9 @@ public enum ProjectSort: String, CaseIterable, Codable, Sendable {
     case name
     case date
     case kind
-    case manual
+    case custom = "manual"
 
-    public var key: String { "projects.sort." + rawValue }
+    public var key: String { "projects.sort." + String(describing: self) }
 }
 
 public enum ProjectGrouping: String, CaseIterable, Codable, Sendable {

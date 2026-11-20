@@ -104,11 +104,10 @@ struct InspectorLane: View {
         let name = draws.zone.map { DrawsText.zone($0, at: draws.selectedZone, appearance) } ?? ""
         return FieldRow(label: appearance.text("draws.zone")) {
             ChoiceButton(label: Text(verbatim: name), truncation: .middle, entries: {
-                let check = appearance.text(SettingsKeys.menuCheck)
                 var entries: [MenuEntry] = zones.enumerated().map { index, zone in
                     .row(MenuItem(id: zone.id, label: Text(verbatim: DrawsText.zone(zone, at: index, appearance)),
                                   meta: Text(verbatim: appearance.format("draws.value.mm", Format.number(zone.total))),
-                                  check: index == draws.selectedZone ? check : nil) { draws.selectZone(index) })
+                                  checked: index == draws.selectedZone) { draws.selectZone(index) })
                 }
                 entries.append(.separator(id: "zone.edit"))
                 entries.append(.row(MenuItem(id: "zone.add", label: appearance.text("draws.zone.add")) { draws.addZone() }))

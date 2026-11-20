@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import GRDB
 
@@ -19,36 +20,20 @@ private struct AuditRecord: Codable, FetchableRecord, PersistableRecord {
         action = entry.action.rawValue
         summary = entry.summary
     }
-
-    var entry: AuditEntry? {
-        guard let id = UUID(uuidString: id), let action = AuditAction(rawValue: action) else { return nil }
-        return AuditEntry(id: id, timestamp: Date(timeIntervalSince1970: timestamp), actorUserID: actorUserID,
-                          projectID: projectID, action: action, summary: summary)
-    }
 }
 
 @MainActor
 public final class AuditStore: AuditPort {
-    public private(set) var entries: [AuditEntry] = []
-
     private let database: SQLiteStore
 
     public init(database: SQLiteStore) {
         self.database = database
     }
 
-    public func load() throws {
-        let records = try database.read { db in
-            try AuditRecord.order(Column("timestamp").desc).fetchAll(db)
-        }
-        entries = records.compactMap(\.entry)
-    }
-
     public func append(_ entry: AuditEntry) throws {
         try database.write { db in
             try AuditRecord(entry).insert(db)
         }
-        entries.insert(entry, at: 0)
     }
 }
 
@@ -77,13 +62,8 @@ private struct ConnectorLogRecord: Codable, FetchableRecord, PersistableRecord {
     }
 }
 
-private let connectorLogLimit = 500
-
 @MainActor
 public final class ConnectorLogStore {
-    public private(set) var entries: [ConnectorLogEntry] = []
-    public private(set) var writeFailed = false
-
     private let database: SQLiteStore
 
     public init(database: SQLiteStore) {
@@ -97,11 +77,8 @@ public final class ConnectorLogStore {
             try database.write { db in
                 try ConnectorLogRecord(entry).insert(db)
             }
-            writeFailed = false
         } catch {
-            writeFailed = true
+            Log.failure("ConnectorLogUnwritten", detail: String(describing: error))
         }
-        entries.insert(entry, at: 0)
-        if entries.count > connectorLogLimit { entries.removeLast(entries.count - connectorLogLimit) }
     }
 }

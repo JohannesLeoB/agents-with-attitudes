@@ -9,6 +9,7 @@ public protocol FolderBundlePort: ProjectConnectorPort {
     func promote(_ lead: Project, year: Int, among projects: [Project]) async throws -> Project
     func add(folder path: String, in project: Project) async throws
     func place(_ file: URL, as role: ProjectRole, in project: Project) async throws -> URL
+    func place(_ data: Data, named name: String, as role: ProjectRole, in project: Project) async throws -> URL
     func entries(at path: String, in project: Project) async throws -> [ProjectNode]
     func read(_ path: String, in project: Project) async throws -> Data?
     func write(_ data: Data, to path: String, in project: Project) async throws

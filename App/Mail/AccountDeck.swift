@@ -71,7 +71,7 @@ enum MailboxMenu {
             case .domain: label = Text(verbatim: MailboxDisplay.domain(account.account))
             }
             return .row(MenuItem(id: option.rawValue, label: label, meta: meta,
-                                 check: option == current ? appearance.text("mail.menu.check") : nil) { choose(option) })
+                                 checked: option == current) { choose(option) })
         }
     }
 }

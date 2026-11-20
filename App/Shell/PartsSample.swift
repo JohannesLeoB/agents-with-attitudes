@@ -64,6 +64,12 @@ struct PartsSample: Decodable {
         let pad: Double
     }
 
+    struct Window: Decodable {
+        let width: Double
+        let height: Double
+    }
+
+    let window: Window
     let area: String
     let count: String
     let smallCount: String
@@ -94,7 +100,6 @@ struct PartsSample: Decodable {
     let action: String
     let question: String
     let yes: String
-    let no: String
     let hold: String
     let noticeTitle: String
     let noticeText: String
@@ -107,7 +112,6 @@ struct PartsSample: Decodable {
     let selection: String
     let selectionOne: String
     let selectionActions: [String]
-    let selectionClear: String
     let file: String
     let fileSize: String
     let address: String
@@ -124,7 +128,6 @@ struct PartsSample: Decodable {
     let menuHead: String
     let menu: [String]
     let menuMeta: String
-    let check: String
     let options: [String]
     let tree: [String]
     let facts: [Fact]

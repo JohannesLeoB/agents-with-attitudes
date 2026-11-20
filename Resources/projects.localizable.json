@@ -57,9 +57,9 @@
    "de": "Art",
    "en": "Kind"
   },
-  "projects.sort.manual": {
-   "de": "Von Hand",
-   "en": "By hand"
+  "projects.sort.custom": {
+   "de": "Eigene Reihenfolge",
+   "en": "Custom order"
   },
   "projects.group.none": {
    "de": "Nicht gruppieren",
@@ -85,10 +85,6 @@
    "de": "Lead",
    "en": "Lead"
   },
-  "projects.card.pin": {
-   "de": "Anheften · bleibt im Stapel",
-   "en": "Pin · stays in the stack"
-  },
   "projects.card.favorite": {
    "de": "Favorit",
    "en": "Favorite"
@@ -100,6 +96,10 @@
   "projects.kind": {
    "de": "Art",
    "en": "Kind"
+  },
+  "projects.note": {
+   "de": "Notiz",
+   "en": "Note"
   },
   "projects.choose": {
    "de": "Wählen",
@@ -322,8 +322,8 @@
    "en": "No project folder"
   },
   "projects.none.text": {
-   "de": "Projekte kommen aus einem Ordner. Er wird in den Einstellungen unter Verbindungen gewählt.",
-   "en": "Projects come from a folder. It is chosen in Settings under Connections."
+   "de": "Projekte kommen aus einem Ordner. Er wird in den Einstellungen unter Integrationen gewählt.",
+   "en": "Projects come from a folder. It is chosen in Settings under Integrations."
   },
   "projects.loading": {
    "de": "Projekte werden gelesen …",
@@ -348,10 +348,6 @@
   "projects.noResults": {
    "de": "Keine Projekte passen.",
    "en": "No matching projects."
-  },
-  "projects.detail.none": {
-   "de": "Projekt wählen",
-   "en": "Choose a project"
   },
   "projects.detail.loading": {
    "de": "Wird gelesen …",
@@ -442,8 +438,8 @@
    "en": "Open"
   },
   "projects.file.preview": {
-   "de": "Übersicht",
-   "en": "Quick Look"
+   "de": "Vorschau",
+   "en": "Preview"
   },
   "projects.file.finder": {
    "de": "Im Finder zeigen",
@@ -552,10 +548,6 @@
   "projects.form.note": {
    "de": "Gilt für alle in der Firma. Die Angaben selbst liegen beim Projekt, in seiner Quelle.",
    "en": "Applies to everyone in the company. The details themselves stay with the project, in its source."
-  },
-  "projects.form.starts": {
-   "de": "Anlegen",
-   "en": "Create"
   },
   "projects.form.phases": {
    "de": "Phasen",
@@ -680,22 +672,6 @@
   "projects.search.placeholder": {
    "de": "Projekte durchsuchen",
    "en": "Search projects"
-  },
-  "projects.search.open": {
-   "de": "Suchen",
-   "en": "Search"
-  },
-  "projects.search.close": {
-   "de": "Suche schließen",
-   "en": "Close search"
-  },
-  "projects.layout.rows": {
-   "de": "Als Liste zeigen",
-   "en": "Show as list"
-  },
-  "projects.layout.tiles": {
-   "de": "Als Karten zeigen",
-   "en": "Show as cards"
   },
   "projects.card.latest": {
    "de": "Zuletzt: {1}",

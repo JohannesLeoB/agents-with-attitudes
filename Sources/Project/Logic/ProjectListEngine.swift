@@ -37,15 +37,15 @@ public enum ProjectListEngine {
         }
     }
 
-    public static func sorted(_ projects: [Project], by sort: ProjectSort, manual: [String] = []) -> [Project] {
+    public static func sorted(_ projects: [Project], by sort: ProjectSort, customOrder: [String] = []) -> [Project] {
         let numbered = sorted(projects)
         let rank = Dictionary(uniqueKeysWithValues: numbered.enumerated().map { ($1.id, $0) })
         func byNumber(_ left: Project, _ right: Project) -> Bool { (rank[left.id] ?? 0) < (rank[right.id] ?? 0) }
         switch sort {
         case .number:
             return numbered
-        case .manual:
-            let placed = Dictionary(manual.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        case .custom:
+            let placed = Dictionary(customOrder.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
             return numbered.sorted { left, right in
                 switch (placed[left.id], placed[right.id]) {
                 case let (l?, r?): return l < r
@@ -78,8 +78,8 @@ public enum ProjectListEngine {
         }
     }
 
-    public static func arranged(_ projects: [Project], order: ProjectOrder, manual: [String] = []) -> [ProjectGroup] {
-        let list = sorted(projects, by: order.sort, manual: manual)
+    public static func arranged(_ projects: [Project], order: ProjectOrder, customOrder: [String] = []) -> [ProjectGroup] {
+        let list = sorted(projects, by: order.sort, customOrder: customOrder)
         guard order.group != .none else { return [ProjectGroup(id: "", label: nil, projects: list)] }
         var groups: [String: [Project]] = [:]
         for project in list { groups[value(project, by: order.group), default: []].append(project) }

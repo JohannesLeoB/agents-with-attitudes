@@ -21,7 +21,7 @@ struct StashExport {
     }
 
     func entries(picked: [Item]) -> [MenuEntry] {
-        let title = appearance.format("stash.picked.count", Format.number(picked.count))
+        let title = appearance.format("chrome.selection.count", Format.number(picked.count))
         return [
             .row(MenuItem(id: "export.csv.picked", label: appearance.text("stash.export.csvPicked")) { csv(picked, name: title) }),
             .row(MenuItem(id: "export.pdf.picked", label: appearance.text("stash.export.pdfPicked")) { pdf(picked, title: title) }),

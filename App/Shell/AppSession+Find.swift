@@ -28,8 +28,8 @@ extension AppSession {
 
     func dropped(_ data: Data) -> [Mention] {
         let decoder = JSONDecoder()
-        if let payload = try? decoder.decode(ProjectDragPayload.self, from: data), payload.valid, let project = assembly.projects.project(payload.id) {
-            return [Mention(kind: .project, key: project.number.isEmpty ? project.id : project.number, name: project.title, detail: project.number)]
+        if let payload = try? decoder.decode(ProjectDragPayload.self, from: data), payload.isValid, let project = assembly.projects.project(payload.id) {
+            return [Mention(kind: .project, key: project.id, name: project.title, detail: project.number)]
         }
         guard let payload = try? decoder.decode(ItemDragPayload.self, from: data), payload.isValid, let shelf = DatasetShelf.active,
               let area = areas.shelves.first(where: { $0.value === shelf })?.key else { return [] }
@@ -53,7 +53,7 @@ extension AppSession {
         let mails = await inbox.find(text, limit: Tokens.Count.findPerKind).map { found in
             let sender = inbox.party(found.summary)
             let name = sender.name.isEmpty ? sender.address : sender.name
-            return FindHit(id: "mail." + found.id, kind: .mail, face: .letters(Initials.from(name)), title: found.summary.subject, meta: ProjectText.date(found.summary.receivedAt, appearance: texts),
+            return FindHit(id: "mail." + found.id, kind: .mail, face: .letters(Initials.from(name)), title: found.summary.subject, meta: ProjectText.day(found.summary.receivedAt, appearance: texts),
                            line: name, mention: Mention(kind: .mail, key: found.id, name: found.summary.subject, detail: name)) { [weak self] in
                 guard let self else { return }
                 self.desk.select("mail")
@@ -81,8 +81,7 @@ extension AppSession {
             .prefix(limit).map { project in
                 FindHit(id: "project." + project.id, kind: .project, face: .letters(Initials.from(project.title)), title: project.title,
                         meta: project.number, line: ProjectText.subject(project),
-                        mention: Mention(kind: .project, key: project.number.isEmpty ? project.id : project.number, name: project.title,
-                                         detail: project.number)) { [weak self] in
+                        mention: Mention(kind: .project, key: project.id, name: project.title, detail: project.number)) { [weak self] in
                     self?.desk.select("projects")
                     projects.select(project.id)
                 }
@@ -178,7 +177,7 @@ extension AppSession {
             let lines = note.body.split(whereSeparator: \.isNewline).map(String.init)
             let project = note.projectID.flatMap { projects.project($0) }
             return FindHit(id: "note." + note.id, kind: .note, face: .glyph(.docText), title: lines.first ?? note.body,
-                           meta: ProjectText.date(note.updatedAt, appearance: texts),
+                           meta: ProjectText.day(note.updatedAt, appearance: texts),
                            line: project?.title ?? lines.dropFirst().joined(separator: " "),
                            mention: Mention(kind: .note, key: note.id, name: lines.first ?? note.body, detail: project?.title ?? "")) { [weak self] in
                 guard let self else { return }

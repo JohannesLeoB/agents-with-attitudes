@@ -23,7 +23,7 @@
     --size-cardInset: 0px;
     --size-laneRestWidth: 280px;
     --size-laneMinimumRight: 280px;
-    --size-blobPopupFallbackWidth: 280px;
+    --size-blobPanelWidth: 280px;
     --size-blobEyeWidth: 4px;
     --size-blobEyeHeight: 8px;
     --size-blobEyeGap: 4px;
@@ -155,8 +155,6 @@
     --size-stackFlatFrontSpread: -12px;
     --size-overviewTileEnter: 10px;
     --size-listLaneMaximum: 280px;
-    --size-previewWindowWidth: 1512px;
-    --size-previewWindowHeight: 982px;
     --size-previewMinWidth: 640px;
     --size-previewMinHeight: 480px;
     --size-dragImageShadowOffset: 8px;
@@ -231,6 +229,14 @@
     --size-sliderDashStroke: 1.5px;
     --size-sliderDashGap: 3px;
     --size-dragStep: 6px;
+    --size-blobLabelMaxWidth: 200px;
+    --size-blobDockHoverGrow: 4px;
+    --size-commandSendWidth: 92px;
+    --size-commandConfirmWidth: 290px;
+    --size-commandLabelWidth: 140px;
+    --size-commandSlack: 12px;
+    --size-syncButtonWidth: 56px;
+    --size-syncButtonHeight: 40px;
     --radius-lane: 20px;
     --radius-blob: 20px;
     --radius-contextMenu: 16px;
@@ -366,9 +372,7 @@
     --motion-duration-blobBlinkInterval: 3000ms;
     --motion-duration-syncSpin: 2000ms;
     --motion-duration-menuReelDelay: 34ms;
-    --motion-duration-menuFocusDelay: 80ms;
     --motion-duration-menuHoverDelay: 160ms;
-    --motion-duration-clickGuard: 50ms;
     --motion-duration-toast: 1800ms;
     --motion-duration-searchFocusDelay: 40ms;
     --motion-duration-confirmDoneDelay: 900ms;
@@ -413,9 +417,14 @@
     --motion-easing-envelopeSpring: cubic-bezier(0.34, 1.56, 0.64, 1.0);
     --motion-easing-glassIn: cubic-bezier(0.37, 0.0, 0.63, 1.0);
     --motion-easing-glassOut: cubic-bezier(0.33, 0.0, 0.15, 1.0);
+    --motion-easing-easeOut: cubic-bezier(0.0, 0.0, 0.58, 1.0);
+    --motion-easing-easeIn: cubic-bezier(0.42, 0.0, 1.0, 1.0);
+    --motion-easing-easeInOut: cubic-bezier(0.42, 0.0, 0.58, 1.0);
+    --motion-easing-linear: cubic-bezier(0.0, 0.0, 1.0, 1.0);
     --motion-deceleration: 0.998;
     --motion-menuReelTilt: 60;
     --motion-blobFlingSpeed: 900;
+    --motion-blobStretchPerSpeed: 0.00012;
     --motion-transition-blobFlight: var(--motion-duration-blobFlight) var(--motion-easing-blobFlight) 0ms;
     --motion-transition-stack: var(--motion-duration-stack) var(--motion-easing-stack) 0ms;
     --motion-transition-fold: var(--motion-duration-fold) var(--motion-easing-fold) 0ms;
@@ -463,7 +472,7 @@
     --component-capsuleRadius: var(--radius-capsule);
     --component-laneRestWidth: var(--size-laneRestWidth);
     --component-laneMinimumRightWidth: var(--size-laneMinimumRight);
-    --component-blobPopupFallbackWidth: var(--size-blobPopupFallbackWidth);
+    --component-blobPanelWidth: var(--size-blobPanelWidth);
     --component-cardFooterHeight: var(--size-headerHeight);
     --component-cardRadiusBottom: var(--radius-cardBottom);
     --component-blobEyeWidth: var(--size-blobEyeWidth);
@@ -554,6 +563,7 @@
     --scale-grab: 1.06;
     --scale-settle: 1.12;
     --scale-sliderKnobLifted: 1.18;
+    --scale-blobBlink: 0.1;
     --ratio-imageTile: 1.3333;
     --ratio-fieldValueMax: 0.6;
     --ratio-dragTether: 0.3;

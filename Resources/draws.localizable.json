@@ -436,8 +436,8 @@
    "en": "Remove"
   },
   "draws.pack.values": {
-   "de": "Küchen-Pack",
-   "en": "Kitchen pack"
+   "de": "Küchen-Setup",
+   "en": "Kitchen setup"
   },
   "draws.pack.unconfirmed": {
    "de": "Werte noch nicht freigegeben",
@@ -675,10 +675,6 @@
    "de": "Keine Musterseite im Kundensetup",
    "en": "No master page in the customer setup"
   },
-  "draws.plan.scale": {
-   "de": "M {1}",
-   "en": "Scale {1}"
-  },
   "draws.plan.devices": {
    "de": "Geräte",
    "en": "Appliances"
@@ -859,10 +855,6 @@
    "de": "Projekt, Kunde oder Nummer",
    "en": "Project, customer or number"
   },
-  "draws.project.search.close": {
-   "de": "Suche schließen",
-   "en": "Close search"
-  },
   "draws.project.search.none": {
    "de": "Kein Projekt gefunden",
    "en": "No project found"
@@ -902,10 +894,6 @@
   "draws.library.search.prompt": {
    "de": "Name, Art oder Kürzel",
    "en": "Name, kind or code"
-  },
-  "draws.library.search.close": {
-   "de": "Suche schließen",
-   "en": "Close search"
   },
   "draws.library.removed": {
    "de": "{1} entfernt",

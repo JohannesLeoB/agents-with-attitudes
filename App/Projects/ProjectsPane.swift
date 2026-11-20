@@ -23,7 +23,7 @@ struct ProjectsPane: Pane {
 
     var mention: Mention? {
         projects.selected.map { project in
-            Mention(kind: .project, key: project.number.isEmpty ? project.id : project.number, name: project.title, detail: project.number)
+            Mention(kind: .project, key: project.id, name: project.title, detail: project.number)
         }
     }
 

@@ -1,5 +1,6 @@
 {
   "_rule": "Neutral sample content for the hidden --bauteilbogen mode (App/Shell/PartsSheet*.swift). Invented names only, no real people or companies.",
+  "window": {"width": 1512, "height": 982},
   "area": "Beispielbereich",
   "count": "12",
   "smallCount": "3",
@@ -30,7 +31,6 @@
   "action": "Senden",
   "question": "Wirklich löschen?",
   "yes": "Löschen",
-  "no": "Behalten",
   "hold": "Gedrückt halten",
   "noticeTitle": "Verbindung unterbrochen",
   "noticeText": "Die letzte Abfrage ist fehlgeschlagen. Es wird gleich erneut versucht.",
@@ -43,7 +43,6 @@
   "selection": "3 ausgewählt",
   "selectionOne": "1 ausgewählt",
   "selectionActions": ["In Korb", "Status", "Export"],
-  "selectionClear": "Abwählen",
   "file": "Grundriss_EG.pdf",
   "fileSize": "2,4 MB",
   "address": "erika@example.org",
@@ -60,7 +59,6 @@
   "menuHead": "Ablage",
   "menu": ["Öffnen", "Umbenennen", "Duplizieren", "Löschen"],
   "menuMeta": "⌘D",
-  "check": "✓",
   "options": ["Zeilen", "Kacheln", "Plan"],
   "tree": ["Projekte", "Küche Altbau", "Pläne", "Grundriss_EG.pdf"],
   "facts": [

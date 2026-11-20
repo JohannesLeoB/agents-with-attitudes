@@ -73,12 +73,11 @@ struct StylePanel: View {
     private func accentChoice(_ style: DrawingStyle) -> some View {
         let fronts = draws.current.map { PlanEngine.fronts($0, setup: draws.setup, packs: draws.packs, library: draws.library()) } ?? []
         let chosen = fronts.first { $0.id == style.accent }
-        let check = appearance.text(SettingsKeys.menuCheck)
         return ChoiceButton(label: Text(verbatim: chosen.map(name) ?? appearance.string("draws.style.accentNone")), entries: {
-            [.row(MenuItem(id: "", label: appearance.text("draws.style.accentNone"), check: chosen == nil ? check : nil) {
+            [.row(MenuItem(id: "", label: appearance.text("draws.style.accentNone"), checked: chosen == nil) {
                 change { $0.accent = nil }
             })] + fronts.map { front in
-                .row(MenuItem(id: front.id, label: Text(verbatim: name(front)), check: front.id == style.accent ? check : nil) {
+                .row(MenuItem(id: front.id, label: Text(verbatim: name(front)), checked: front.id == style.accent) {
                     change { $0.accent = front.id }
                 })
             }

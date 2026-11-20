@@ -121,7 +121,6 @@ struct FolderRolesCard: View {
 
     private func roleRow(_ role: ProjectRole, dangling: Bool, paths: [String], last: Bool) -> some View {
         let current = folders.path(for: role)
-        let check = appearance.text(SettingsKeys.menuCheck)
         let label: Text = switch current {
         case .some(let path) where dangling: Text(verbatim: appearance.format("projects.folder.role.missing", path))
         case .some(let path): Text(verbatim: path)
@@ -132,11 +131,11 @@ struct FolderRolesCard: View {
                 Glyph(.alert).foregroundStyle(appearance.color(\.signal))
             }
             ChoiceButton(label: label, truncation: .middle) {
-                [.row(MenuItem(id: "none", label: appearance.text("projects.role.none"), check: current == nil ? check : nil) {
+                [.row(MenuItem(id: "none", label: appearance.text("projects.role.none"), checked: current == nil) {
                     done(folders.assign(role, to: nil))
                 })]
                     + paths.map { path in
-                        .row(MenuItem(id: path, label: Text(verbatim: path), check: current == path ? check : nil) {
+                        .row(MenuItem(id: path, label: Text(verbatim: path), checked: current == path) {
                             done(folders.assign(role, to: path))
                         })
                     }

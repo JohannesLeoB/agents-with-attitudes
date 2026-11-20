@@ -35,7 +35,7 @@ extension Acceptance {
             session.openConversationFiles()
         case "fold":
             let lane = try lane(step)
-            if desk.widths.width(lane) > desk.measure.laneFolded { desk.toggleFold(lane) }
+            if desk.widths.width(lane) > desk.measure.foldedWidth { desk.toggleFold(lane) }
         case "unfold":
             desk.unfold(try lane(step))
         case "wait":

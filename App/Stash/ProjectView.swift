@@ -138,7 +138,7 @@ struct ProjectView: View {
         entries.append(.head(id: "project.status", label: appearance.text("stash.project.status")))
         entries += ProjectStatus.allCases.map { status in
             .row(MenuItem(id: "project.status." + status.rawValue, label: Text(verbatim: appearance.string(status.key)),
-                          check: project.status == status ? appearance.text("lane.check") : nil) {
+                          checked: project.status == status) {
                 project.status = status
                 context.saveLogged()
             })
@@ -148,7 +148,7 @@ struct ProjectView: View {
             entries.append(.head(id: "project.reference", label: appearance.text("stash.project.reference")))
             entries += references.map { reference in
                 .row(MenuItem(id: "project.reference." + reference.id, label: Text(verbatim: reference.label),
-                              check: project.reference == reference.id ? appearance.text("lane.check") : nil) { refer(to: reference.id) })
+                              checked: project.reference == reference.id) { refer(to: reference.id) })
             }
             if !project.reference.isEmpty {
                 entries.append(.row(MenuItem(id: "project.reference.none", label: appearance.text("stash.project.referenceNone")) { refer(to: "") }))

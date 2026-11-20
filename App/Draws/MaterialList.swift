@@ -29,21 +29,20 @@ struct MaterialList: View {
     }
 
     private func entries(_ part: MaterialPart) -> [MenuEntry] {
-        let check = appearance.text(SettingsKeys.menuCheck)
         let chosen = part == .plinth && draws.plinthLikeFront ? nil : draws.current?.material(part)
         var entries: [MenuEntry] = []
         if part == .plinth {
             entries.append(.row(MenuItem(id: "likeFront", label: appearance.text("draws.material.likeFront"),
-                                         check: draws.plinthLikeFront ? check : nil) { draws.followFront() }))
+                                         checked: draws.plinthLikeFront) { draws.followFront() }))
         }
         entries.append(.row(MenuItem(id: "none", label: appearance.text("draws.material.none"),
-                                     check: chosen == nil && !(part == .plinth && draws.plinthLikeFront) ? check : nil) {
+                                     checked: chosen == nil && !(part == .plinth && draws.plinthLikeFront)) {
             draws.choose(part, material: nil)
         }))
         if !draws.setup.materials.isEmpty { entries.append(.separator(id: "materials")) }
         entries += draws.setup.materials.map { option in
             .row(MenuItem(id: option.id, label: Text(verbatim: option.name), meta: option.note.isEmpty ? nil : Text(verbatim: option.note),
-                          check: chosen == option.id ? check : nil) {
+                          checked: chosen == option.id) {
                 draws.choose(part, material: option.id)
             })
         }

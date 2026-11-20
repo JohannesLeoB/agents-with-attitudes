@@ -10,10 +10,10 @@ private struct BlobPress {
     var moved: Bool
     var history: [PointerSample]
 
-    var velocity: BlobPoint {
-        guard let first = history.first, let last = history.last else { return BlobPoint(x: 0, y: 0) }
+    var velocity: PlanePoint {
+        guard let first = history.first, let last = history.last else { return PlanePoint(x: 0, y: 0) }
         let span = max(SheetValues.releaseSpan, last.time - first.time)
-        return BlobPoint(x: (last.point.x - first.point.x) / span, y: (last.point.y - first.point.y) / span)
+        return PlanePoint(x: (last.point.x - first.point.x) / span, y: (last.point.y - first.point.y) / span)
     }
 }
 
@@ -27,7 +27,7 @@ private struct BlobPressing: ViewModifier {
     @Environment(\.appearance) private var appearance
     @Environment(\.appLocked) private var locked
     @State private var press: BlobPress?
-    @State private var justDragged = false
+    @State private var dropEvent: TimeInterval?
 
     func body(content: Content) -> some View {
         content
@@ -37,7 +37,7 @@ private struct BlobPressing: ViewModifier {
     }
 
     private func sample(_ value: DragGesture.Value, _ now: Double) -> PointerSample {
-        PointerSample(point: BlobPoint(x: Double(value.location.x), y: Double(value.location.y)), time: now)
+        PointerSample(point: PlanePoint(x: Double(value.location.x), y: Double(value.location.y)), time: now)
     }
 
     private var drag: some Gesture {
@@ -75,19 +75,16 @@ private struct BlobPressing: ViewModifier {
         pressing = false
         guard current.moved, let spot = held else {
             guard ended else { return }
-            let count = NSApp.currentEvent?.clickCount ?? 1
-            if count == 2 || !justDragged { tap(count) }
+            let event = NSApp.currentEvent
+            let count = event?.clickCount ?? 1
+            if count == 2 || event?.timestamp != dropEvent { tap(count) }
             return
         }
-        justDragged = true
-        Task {
-            try? await Task.sleep(for: .seconds(Tokens.Duration.clickGuard))
-            justDragged = false
-        }
+        dropEvent = NSApp.currentEvent?.timestamp
         held = nil
         desk.dropBlob(
-            center: BlobPoint(x: Double(spot.x) + desk.measure.blobWidth / 2, y: Double(spot.y) + desk.measure.blobHeight / 2),
-            velocity: ended ? current.velocity : BlobPoint(x: 0, y: 0)
+            center: PlanePoint(x: Double(spot.x) + desk.measure.blobWidth / 2, y: Double(spot.y) + desk.measure.blobHeight / 2),
+            velocity: ended ? current.velocity : PlanePoint(x: 0, y: 0)
         )
     }
 }

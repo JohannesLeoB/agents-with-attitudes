@@ -111,9 +111,8 @@ struct CanvasLane: View {
     }
 
     private var layerEntries: [MenuEntry] {
-        let check = appearance.text(SettingsKeys.menuCheck)
         return draws.editor.layers.map { layer in
-            .row(MenuItem(id: layer.id, label: appearance.text(layer.key), check: draws.isHidden(layer) ? nil : check) { draws.toggle(layer) })
+            .row(MenuItem(id: layer.id, label: appearance.text(layer.key), checked: !draws.isHidden(layer)) { draws.toggle(layer) })
         }
     }
 
@@ -122,16 +121,15 @@ struct CanvasLane: View {
     }
 
     private var layoutEntries: [MenuEntry] {
-        let check = appearance.text(SettingsKeys.menuCheck)
         let chosen = draws.packs.layout(draws.layout)?.id
         let layouts: [MenuEntry] = draws.packs.layouts.map { layout in
             .row(MenuItem(id: "layout." + layout.id, label: appearance.text(layoutKey(layout.id)),
-                          check: !draws.comparing && layout.id == chosen ? check : nil) {
+                          checked: !draws.comparing && layout.id == chosen) {
                 draws.choose(layout: layout.id)
             })
         }
         return layouts + [.separator(id: "layout.compare.line"),
-                          .row(MenuItem(id: "layout.compare", label: appearance.text("draws.compare.mode"), check: draws.comparing ? check : nil) {
+                          .row(MenuItem(id: "layout.compare", label: appearance.text("draws.compare.mode"), checked: draws.comparing) {
                               draws.comparing.toggle()
                           })]
     }
@@ -166,9 +164,8 @@ struct CanvasLane: View {
     }
 
     private func projectEntries() -> [MenuEntry] {
-        let check = appearance.text(SettingsKeys.menuCheck)
         var entries: [MenuEntry] = [
-            .row(MenuItem(id: "none", label: appearance.text("draws.project.without"), check: draws.projectID == nil ? check : nil) {
+            .row(MenuItem(id: "none", label: appearance.text("draws.project.without"), checked: draws.projectID == nil) {
                 draws.choose(project: nil)
             }),
         ]
@@ -176,7 +173,7 @@ struct CanvasLane: View {
         if !recent.isEmpty { entries.append(.separator(id: "recent")) }
         entries += recent.map { project in
             .row(MenuItem(id: project.id, label: Text(verbatim: project.title), meta: project.number.isEmpty ? nil : Text(verbatim: project.number),
-                          check: draws.projectID == project.id ? check : nil) {
+                          checked: draws.projectID == project.id) {
                 draws.choose(project: project.id)
             })
         }
@@ -189,8 +186,7 @@ struct CanvasLane: View {
     private var projectSearch: HeadSearch {
         @Bindable var draws = draws
         return HeadSearch(query: $draws.projectQuery, active: draws.searchingProjects, placeholder: appearance.text("draws.project.search.prompt"),
-                          labelKey: "draws.project.search", openHelp: appearance.string("draws.project.search"),
-                          closeHelp: appearance.string("draws.project.search.close"),
+                          labelKey: "draws.project.search",
                           toggle: {
                               notProject = false
                               draws.searchingProjects.toggle()

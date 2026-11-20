@@ -219,7 +219,7 @@ indirect enum Phrase: Codable, Sendable, Equatable {
         switch self {
         case .key(let key, let arguments): text.text(key, arguments)
         case .raw(let value): value
-        case .notice(let notice): text.text(notice.key, notice.arguments)
+        case .notice(let notice): text.text(notice.key, notice.arguments.map { $0.hasPrefix("estimate.") ? text.text($0, []) : $0 })
         case .join(let parts, let separator): parts.map { $0.render(text) }.joined(separator: separator)
         }
     }

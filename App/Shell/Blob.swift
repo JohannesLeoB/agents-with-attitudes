@@ -43,11 +43,6 @@ struct Blob: View {
         return .rest
     }
 
-    private var telling: String? {
-        let chat = session.chat
-        return chat.busy ? chat.runningLabel ?? appearance.string("shell.assistantMessage.thinking") : nil
-    }
-
     private var look: CGSize {
         switch mood {
         case .working: CGSize(width: 0, height: Tokens.Size.blobEyeTravelY)
@@ -99,7 +94,6 @@ struct Blob: View {
         }
         .onChange(of: place, initial: true) { _, next in anchor = next }
         .onChange(of: pointer) { _, next in follow(next) }
-        .onChange(of: telling, initial: true) { _, next in desk.telling = next }
         .onChange(of: session.chat.busy) { was, now in if was && !now { settle() } }
         .task { await blinkLoop() }
         .task(id: mood == .rest || mood == .sleep) { await breathe(mood == .rest || mood == .sleep) }
@@ -122,9 +116,9 @@ struct Blob: View {
 
     private func hop() async {
         let half = Tokens.Duration.blobHop / 2
-        withAnimation(.easeOut(duration: half)) { jolt = CGSize(width: 0, height: -Tokens.Size.blobHop) }
-        try? await Task.sleep(for: .seconds(half))
-        withAnimation(.easeIn(duration: half)) { jolt = .zero }
+        withAnimation(appearance.ease(half, Tokens.Easing.easeOut)) { jolt = CGSize(width: 0, height: -Tokens.Size.blobHop) }
+        try? await Task.sleep(for: .seconds(half * appearance.tempo))
+        withAnimation(appearance.ease(half, Tokens.Easing.easeIn)) { jolt = .zero }
     }
 
     private func shake() async {
@@ -132,10 +126,10 @@ struct Blob: View {
         let step = Tokens.Duration.blobShake / Double(swings + 1)
         for index in 0..<swings {
             let side = index.isMultiple(of: 2) ? Tokens.Size.blobShake : -Tokens.Size.blobShake
-            withAnimation(.easeInOut(duration: step)) { jolt = CGSize(width: side, height: 0) }
-            try? await Task.sleep(for: .seconds(step))
+            withAnimation(appearance.ease(step, Tokens.Easing.easeInOut)) { jolt = CGSize(width: side, height: 0) }
+            try? await Task.sleep(for: .seconds(step * appearance.tempo))
         }
-        withAnimation(.easeOut(duration: step)) { jolt = .zero }
+        withAnimation(appearance.ease(step, Tokens.Easing.easeOut)) { jolt = .zero }
     }
 
     private func doze(_ resting: Bool) async {
@@ -153,11 +147,11 @@ struct Blob: View {
         }
         let half = Tokens.Duration.blobBreath / 2
         while !Task.isCancelled {
-            withAnimation(.easeInOut(duration: half)) { breath = Tokens.Scale.blobBreath }
-            try? await Task.sleep(for: .seconds(half))
+            withAnimation(appearance.ease(half, Tokens.Easing.easeInOut)) { breath = Tokens.Scale.blobBreath }
+            try? await Task.sleep(for: .seconds(half * appearance.tempo))
             guard !Task.isCancelled else { return }
-            withAnimation(.easeInOut(duration: half)) { breath = 1 }
-            try? await Task.sleep(for: .seconds(half))
+            withAnimation(appearance.ease(half, Tokens.Easing.easeInOut)) { breath = 1 }
+            try? await Task.sleep(for: .seconds(half * appearance.tempo))
         }
     }
 
@@ -179,7 +173,7 @@ struct Blob: View {
     }
 
     private func padding(origin: CGPoint, open: Bool, docked: Bool, up: Bool, right: Bool) -> EdgeInsets {
-        let margin = CGFloat(desk.measure.margin)
+        let margin = CGFloat(desk.measure.edge)
         let top = up ? 0 : origin.y
         let bottom = up ? CGFloat(desk.window.height) - origin.y - CGFloat(desk.measure.blobHeight) : 0
         if open { return EdgeInsets(top: top, leading: right ? 0 : margin, bottom: bottom, trailing: right ? margin : 0) }
@@ -204,7 +198,7 @@ struct Blob: View {
                 .fixedSize()
                 .opacity(label ? 1 : 0)
                 .animation(appearance.ease(Tokens.Duration.toggle, delay: Tokens.Duration.labelDelay), value: label)
-                .frame(maxWidth: label ? SheetValues.labelMaxWidth : 0, alignment: .leading)
+                .frame(maxWidth: label ? CGFloat(Tokens.Size.blobLabelMaxWidth) : 0, alignment: .leading)
                 .clipped()
                 .animation(appearance.ease(Tokens.Duration.blobWidth), value: label)
                 .padding(.leading, label ? CGFloat(Tokens.Size.menuRowGap) : 0)
@@ -289,7 +283,7 @@ struct Blob: View {
         let cy = origin.y + measure.blobHeight / 2
         let dist = hypot(Double(point.x) - cx, Double(point.y) - cy)
         let now = Date.timeIntervalSinceReferenceDate
-        let here = BlobPoint(x: Double(point.x), y: Double(point.y))
+        let here = PlanePoint(x: Double(point.x), y: Double(point.y))
         let last = sample ?? PointerSample(point: here, time: now)
         let speed = hypot(here.x - last.point.x, here.y - last.point.y) / max(ShellValues.pointerStep, now - last.time)
         sample = PointerSample(point: here, time: now)
@@ -413,9 +407,9 @@ struct BlobEyes: View {
         var reset = Transaction()
         reset.disablesAnimations = true
         withTransaction(reset) { progress = 0 }
-        let animation: Animation = kind == .blink
-            ? .linear(duration: Tokens.Duration.blobBlinkClose)
-            : .timingCurve(Tokens.Easing.standard.x1, Tokens.Easing.standard.y1, Tokens.Easing.standard.x2, Tokens.Easing.standard.y2, duration: Tokens.Duration.blink)
+        let animation = kind == .blink
+            ? appearance.ease(Tokens.Duration.blobBlinkClose, Tokens.Easing.linear)
+            : appearance.ease(Tokens.Duration.blink)
         Task { @MainActor in
             withAnimation(animation) { progress = 1 }
         }
@@ -586,6 +580,7 @@ struct BlobSearch: View {
                     TextField("", text: $desk.query)
                         .textFieldStyle(.plain)
                         .focused($focused)
+                        .onAppear { focused = true }
                         .onKeyPress(.downArrow) { step(down: true) }
                         .onKeyPress(.upArrow) { step(down: false) }
                         .onKeyPress(.escape) {
@@ -634,10 +629,6 @@ struct BlobSearch: View {
         } else {
             withAnimation(.spring(duration: Tokens.Duration.searchUnroll, bounce: 0)) { roll = 1 }
         }
-        Task {
-            try? await Task.sleep(for: .seconds(Tokens.Duration.menuFocusDelay))
-            focused = true
-        }
     }
 
     private var entries: [AreaEntry] {
@@ -679,7 +670,7 @@ private struct LidEffect: ViewModifier, Animatable {
         let p = min(1, max(0, t))
         switch kind {
         case .blink:
-            let low = SheetValues.blinkScale
+            let low = Tokens.Scale.blobBlink
             let mid = SheetValues.keyframeMiddle
             return p < mid ? 1 - (1 - low) * p / mid : low + (1 - low) * (p - mid) / (1 - mid)
         case .wink:

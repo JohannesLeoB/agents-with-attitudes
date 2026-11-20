@@ -79,7 +79,7 @@ final class Assembly {
     }
 
     convenience init(openBrowser: @escaping @Sendable (URL) async -> Bool) throws {
-        let directory = DatabaseStore.directory()
+        let directory = AppFolders.support
         let database = try DatabaseStore.open(in: directory)
         let defaults = UserDefaults.standard
         try LegacyImportStore(database: database, defaults: defaults, legacyFile: directory.appendingPathComponent(Self.legacyHubFile)).run()
@@ -424,25 +424,25 @@ struct ToolShelf {
 
     private func estimate() -> ToolGroup {
         let airtable = connector("airtable", .catalog)
-        return ToolGroup(user: airtable == nil ? nil : .socket("airtable", .catalog),
+        return ToolGroup(user: airtable == nil ? nil : .connector("airtable", .catalog),
                          tools: [EstimateProjectTool(estimates: estimateEngine(airtable))])
     }
 
     private func google() -> [ToolGroup] {
         var groups: [ToolGroup] = []
         if let mail = connector("google", .mail), let port = try? access.port((any MailSearchPort).self, for: mail.id) {
-            groups.append(ToolGroup(user: .socket("google", .mail), tools: [ReadMailTool(mail: port), SearchMailTool(mail: port)]))
+            groups.append(ToolGroup(user: .connector("google", .mail), tools: [ReadMailTool(mail: port), SearchMailTool(mail: port)]))
         }
         if let calendar = connector("google", .calendar), let port = try? access.port((any CalendarPort).self, for: calendar.id) {
-            groups.append(ToolGroup(user: .socket("google", .calendar),
+            groups.append(ToolGroup(user: .connector("google", .calendar),
                                     tools: [ListEventsTool(calendar: port), ProposeEventTool(), SuggestEventLinkTool()]))
         }
         if let contacts = connector("google", .contacts), let port = try? access.port((any GoogleContactsPort).self, for: contacts.id) {
-            groups.append(ToolGroup(user: .socket("google", .contacts),
+            groups.append(ToolGroup(user: .connector("google", .contacts),
                                     tools: [SearchContactsTool(contacts: port), ProposeContactTool()]))
         }
         if let files = connector("google", .files), let port = try? access.port((any Assistant.DrivePort).self, for: files.id) {
-            groups.append(ToolGroup(user: .socket("google", .files),
+            groups.append(ToolGroup(user: .connector("google", .files),
                                     tools: [ListDriveFolderTool(drive: port, root: driveRoot), ReadDriveFileTool(drive: port, root: driveRoot),
                                             FindOffersTool(drive: port, root: driveRoot)]))
         }
@@ -453,13 +453,13 @@ struct ToolShelf {
         guard let connector = connector("clickup", .tasks) else { return [] }
         let client = ClickUp.ClickUpClient(credentials: ClickUp.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
         let board = TaskBoardClient(read: client, write: client)
-        return [ToolGroup(user: .socket("clickup", .tasks), tools: [ListClickUpTasksTool(board: board, lists: []), ProposeClickUpChangeTool(board: board, lists: [])])]
+        return [ToolGroup(user: .connector("clickup", .tasks), tools: [ListClickUpTasksTool(board: board, lists: []), ProposeClickUpChangeTool(board: board, lists: [])])]
     }
 
     private func clockodo() -> [ToolGroup] {
         guard let connector = connector("clockodo", .time) else { return [] }
         let client = ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
-        return [ToolGroup(user: .socket("clockodo", .time), tools: [ListTimeEntriesTool(time: client), ProposeTimeEntryTool(time: client, text: text)])]
+        return [ToolGroup(user: .connector("clockodo", .time), tools: [ListTimeEntriesTool(time: client), ProposeTimeEntryTool(time: client, text: text)])]
     }
 
     func timeBooking() -> (any TimeBookingPort)? {
@@ -468,7 +468,7 @@ struct ToolShelf {
 
     private func sevdesk() -> [ToolGroup] {
         connector("sevdesk", .documents) == nil ? []
-            : [ToolGroup(user: .socket("sevdesk", .documents), tools: [ListReceiptsTool(receipts: receipts), ProposeOfferDraftTool(cards: cards, text: text)])]
+            : [ToolGroup(user: .connector("sevdesk", .documents), tools: [ListReceiptsTool(receipts: receipts), ProposeOfferDraftTool(cards: cards, text: text)])]
     }
 
     func offerDrafts() -> (any OfferDraftPort)? {
@@ -478,7 +478,7 @@ struct ToolShelf {
     private func shipping() -> [ToolGroup] {
         guard let connector = connector("dhl", .shipping) else { return [] }
         let key = (try? keychain.get(KeySlot(connector: connector.id, name: "key"))) ?? nil
-        return [ToolGroup(user: .socket("dhl", .shipping),
+        return [ToolGroup(user: .connector("dhl", .shipping),
                           tools: [TrackShipmentTool(shipments: ShipmentClient(tracking: TrackingClient(apiKey: key, http: http), text: text))])]
     }
 
@@ -493,10 +493,10 @@ struct ToolShelf {
 
     private func airtable() -> [ToolGroup] {
         let catalog = airtableClient(connector("airtable", .catalog)).map {
-            ToolGroup(user: .socket("airtable", .catalog), tools: [SearchCatalogTool(catalog: ArticleStore(fetch: $0))])
+            ToolGroup(user: .connector("airtable", .catalog), tools: [SearchCatalogTool(catalog: ArticleStore(fetch: $0))])
         }
         let stock = airtableClient(connector("airtable", .stock)).map {
-            ToolGroup(user: .socket("airtable", .stock), tools: [ListWarehouseTool(stock: StockStore(fetch: $0))])
+            ToolGroup(user: .connector("airtable", .stock), tools: [ListWarehouseTool(stock: StockStore(fetch: $0))])
         }
         return [catalog, stock].compactMap { $0 }
     }
@@ -540,7 +540,7 @@ extension ToolShelf {
 }
 
 enum ToolUser: Hashable {
-    case socket(String, Capability)
+    case connector(String, Capability)
     case projectFolder
     case earth
 }

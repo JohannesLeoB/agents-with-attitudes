@@ -590,8 +590,8 @@
    "en": "Company"
   },
   "settings.group.connections": {
-   "de": "Verbindungen",
-   "en": "Connections"
+   "de": "Integrationen",
+   "en": "Integrations"
   },
   "settings.group.mail": {
    "de": "Mail",
@@ -1094,8 +1094,8 @@
    "en": "Packs"
   },
   "settings.packs.line": {
-   "de": "Version {1} · {2} Felder · {3} Regeln",
-   "en": "Version {1} · {2} fields · {3} rules"
+   "de": "Version {1} · {2} · {3}",
+   "en": "Version {1} · {2} · {3}"
   },
   "settings.profile.title": {
    "de": "Quellprofil · {1}",
@@ -1177,38 +1177,6 @@
    "de": "Clockodo",
    "en": "Clockodo"
   },
-  "settings.service.dhlship.field.billing": {
-   "de": "Abrechnungsnummer",
-   "en": "Billing number"
-  },
-  "settings.service.dhlship.field.key": {
-   "de": "Schlüssel",
-   "en": "Keys"
-  },
-  "settings.service.dhlship.field.password": {
-   "de": "Passwort",
-   "en": "Password"
-  },
-  "settings.service.dhlship.field.secret": {
-   "de": "Geheimnis",
-   "en": "Secret"
-  },
-  "settings.service.dhlship.field.sender": {
-   "de": "Absender",
-   "en": "Sender"
-  },
-  "settings.service.dhlship.field.user": {
-   "de": "Benutzer",
-   "en": "User"
-  },
-  "settings.service.dhlship.name": {
-   "de": "DHL Versand",
-   "en": "DHL Shipping"
-  },
-  "settings.service.dhlship.use": {
-   "de": "Etiketten erstellen",
-   "en": "Create labels"
-  },
   "settings.service.google.name": {
    "de": "Google",
    "en": "Google"
@@ -1220,18 +1188,6 @@
   "settings.service.group.personal": {
    "de": "Persönlich",
    "en": "Personal"
-  },
-  "settings.service.happa.field.key": {
-   "de": "Schlüssel",
-   "en": "Keys"
-  },
-  "settings.service.happa.name": {
-   "de": "Happa Happa",
-   "en": "Happa Happa"
-  },
-  "settings.service.happa.use": {
-   "de": "Speiseplan",
-   "en": "Meal plan"
   },
   "settings.service.mailaccounts.name": {
    "de": "Mail-Konten",
@@ -1296,14 +1252,6 @@
   "settings.templates.none": {
    "de": "Noch keine Vorlage.",
    "en": "No template yet."
-  },
-  "settings.view.rows": {
-   "de": "Als Liste",
-   "en": "As list"
-  },
-  "settings.view.tiles": {
-   "de": "Als Kacheln",
-   "en": "As tiles"
   },
   "settings.toast.copied": {
    "de": "In die Zwischenablage kopiert",
@@ -1762,6 +1710,26 @@
   "settings.link.working.share": {
    "de": "Gleicht ab · {1}",
    "en": "Syncing · {1}"
+  },
+  "settings.packs.fields": {
+   "de": {
+    "one": "%lld Feld",
+    "other": "%lld Felder"
+   },
+   "en": {
+    "one": "%lld field",
+    "other": "%lld fields"
+   }
+  },
+  "settings.packs.rules": {
+   "de": {
+    "one": "%lld Regel",
+    "other": "%lld Regeln"
+   },
+   "en": {
+    "one": "%lld rule",
+    "other": "%lld rules"
+   }
   }
  }
 }

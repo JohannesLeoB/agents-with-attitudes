@@ -46,7 +46,7 @@ struct SourceProfileEditor: View {
             BlockNote(text: appearance.text("settings.profile.note"))
             HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                 Spacer(minLength: 0)
-                TextButton(label: appearance.text("text.common.cancel"), kind: .plain, action: close)
+                TextButton(label: appearance.text("common.cancel"), kind: .plain, action: close)
                 TextButton(label: appearance.text("settings.profile.save"), kind: .accent, disabled: mapping == original) {
                     if let mapping { shelf.saveProfile(mapping, for: id) }
                     close()

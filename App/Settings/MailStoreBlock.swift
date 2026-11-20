@@ -42,7 +42,7 @@ struct MailStoreBlock: View {
             ChoiceButton(label: appearance.text(current.key)) {
                 MailStoreLimit.allCases.map { option in
                     .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
-                                  check: option == current ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                                  checked: option == current) {
                         state.setStoreLimit(option)
                         settle()
                     })
@@ -58,9 +58,9 @@ struct MailStoreBlock: View {
             ChoiceButton(label: appearance.text(custom ? "settings.mailStore.folder.custom" : "settings.value.default")) {
                 [
                     .row(MenuItem(id: "folder.default", label: appearance.text("settings.value.default"),
-                                  check: custom ? nil : appearance.text(SettingsKeys.menuCheck)) { relocate(to: nil) }),
+                                  checked: !custom) { relocate(to: nil) }),
                     .row(MenuItem(id: "folder.custom", label: appearance.text("settings.mailStore.folder.custom"),
-                                  check: custom ? appearance.text(SettingsKeys.menuCheck) : nil) { choose() }),
+                                  checked: custom) { choose() }),
                 ]
             }
         }
@@ -139,7 +139,7 @@ struct MailboxRangeRow: View {
                 ChoiceButton(label: appearance.text(current.key)) {
                     offered.map { option in
                         .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
-                                      check: option == current ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                                      checked: option == current) {
                             choose(option)
                         })
                     }
@@ -167,7 +167,7 @@ struct MailboxServerCopyRow: View {
                 ChoiceButton(label: appearance.text(current.key)) {
                     ServerCopy.allCases.map { option in
                         .row(MenuItem(id: option.rawValue, label: appearance.text(option.key),
-                                      check: option == current ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                                      checked: option == current) {
                             state.setServerCopy(option, for: connector.id)
                         })
                     }

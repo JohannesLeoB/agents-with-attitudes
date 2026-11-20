@@ -15,11 +15,19 @@ public struct Notice: Codable, Equatable, Sendable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        key = Self.currentKey(try container.decode(String.self, forKey: .key))
-        arguments = try container.decode([String].self, forKey: .arguments).map(Self.currentKey)
+        let stored = Self.currentKey(try container.decode(String.self, forKey: .key))
+        let arguments = try container.decode([String].self, forKey: .arguments).map(Self.currentKey)
+        if stored.hasPrefix(Self.excludedHint + ".") {
+            key = Self.excludedHint
+            self.arguments = ["estimate.exclude." + stored.dropFirst(Self.excludedHint.count + 1)]
+        } else {
+            key = stored
+            self.arguments = arguments
+        }
     }
 
     static let storedWord = "calc"
+    static let excludedHint = "estimate.hint.excluded"
     static let currentWord = "estimate"
     static let renamedWords = [("carcass", "cabinet"), ("Carcass", "Cabinet")]
 

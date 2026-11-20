@@ -289,7 +289,7 @@ extension PartsSheet {
     private var menuEntries: [MenuEntry] {
         let rows = sample.menu.enumerated().map { index, label in
             MenuEntry.row(MenuItem(id: String(index), label: text(label), meta: index == 1 ? text(sample.menuMeta) : nil,
-                                   check: index == 0 ? text(sample.check) : nil, danger: index == sample.menu.count - 1, action: {}))
+                                   checked: index == 0, danger: index == sample.menu.count - 1, action: {}))
         }
         return [.head(id: "head", label: text(sample.menuHead))] + rows.dropLast() + [.separator(id: "line")] + rows.suffix(1)
     }
@@ -329,7 +329,7 @@ extension PartsSheet {
     }
 
     private func foot(width: Double) -> some View {
-        let send = CommandSlot(id: Command.send.rawValue, action: Command.send, priority: 0, cost: ShellValues.commandIconCost + Tokens.Size.headGap)
+        let send = CommandSlot(id: Command.send.rawValue, action: Command.send, priority: 0, cost: Tokens.Size.symbolSize + Tokens.Size.headGap)
         let plan = CommandBarEngine.foot(start: [send] + slots([.reply, .forward, .archive, .flag, .print], off: .print),
                                          end: slots([.trash], signal: .trash), width: width)
         return CommandFoot(plan: plan, moreHelp: Icon.more.rawValue, glyph: { $0.glyph }, help: { $0.rawValue },

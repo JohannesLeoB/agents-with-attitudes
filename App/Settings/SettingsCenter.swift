@@ -74,7 +74,7 @@ struct SettingsCenter: View {
     private var name: String { context.groupTitle.string(appearance) }
 
     private func head(shown: Bool, layout: RowsLayout, bad: Int) -> some View {
-        let view = HeadTool.layout(layout, help: appearance.string(layout == .tiles ? "settings.view.rows" : "settings.view.tiles")) {
+        let view = HeadTool.layout(layout, appearance: appearance) {
             context.center.toggle(state.group, gait: state.gait)
         }
         return LaneHead(scrolled: scrolled, lane: .center, view: shown ? view : nil,

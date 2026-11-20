@@ -70,7 +70,6 @@ struct ConnectorCard: View {
         let current = list.first { $0.id == held.text[field.id] }
         let standard = choice.standard.map { appearance.format("settings.model.standard", $0.name) }
             ?? appearance.string("settings.value.default")
-        let check = appearance.text(SettingsKeys.menuCheck)
         func pick(_ id: String?) {
             do {
                 try context.setup.setValue(id, for: field.id, of: connector.id)
@@ -82,9 +81,9 @@ struct ConnectorCard: View {
         return FieldRow(label: appearance.text(info.fieldKey(field)),
                            sub: choice.failed ? appearance.text("settings.model.unlisted") : nil) {
             ChoiceButton(label: Text(verbatim: current?.name ?? standard)) {
-                [.row(MenuItem(id: "", label: Text(verbatim: standard), check: current == nil ? check : nil) { pick(nil) })]
+                [.row(MenuItem(id: "", label: Text(verbatim: standard), checked: current == nil) { pick(nil) })]
                     + list.map { model in
-                        .row(MenuItem(id: model.id, label: Text(verbatim: model.name), check: model == current ? check : nil) {
+                        .row(MenuItem(id: model.id, label: Text(verbatim: model.name), checked: model == current) {
                             pick(model.id)
                         })
                     }
@@ -131,14 +130,14 @@ struct ConnectorProgress: View {
         if flow.busy {
             BlockNotice(kind: .warning, title: appearance.text("settings.link.connecting")) {
                 if flow.canCancel {
-                    TextButton(label: appearance.text("text.common.cancel"), kind: .plain) { flow.cancel() }
+                    TextButton(label: appearance.text("common.cancel"), kind: .plain) { flow.cancel() }
                 }
             }
         } else if let failure = flow.failure {
-            BlockNotice(kind: .failure, title: Text(verbatim: appearance.format(ConnectorWords.failedTitle, failure.line(appearance))))
+            BlockNotice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title", failure.line(appearance))))
                 .help(failure.detail ?? "")
         } else if checked {
-            BlockNotice(kind: .success, title: appearance.text(ConnectorWords.checked))
+            BlockNotice(kind: .success, title: appearance.text("settings.check.ok.title"))
         }
     }
 }

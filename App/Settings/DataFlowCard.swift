@@ -22,7 +22,7 @@ struct DataFlowCard: View {
                 ChoiceButton(label: Text(verbatim: Self.connector(feed.connector, appearance: appearance))) {
                     choices.map { choice in
                         .row(MenuItem(id: choice ?? "all", label: Text(verbatim: Self.connector(choice, appearance: appearance)),
-                                      check: choice == feed.connector ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                                      checked: choice == feed.connector) {
                             feed.connector = choice
                             shown = DataFlowStore.page
                         })

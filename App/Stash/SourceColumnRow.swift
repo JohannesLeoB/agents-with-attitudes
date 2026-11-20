@@ -29,7 +29,7 @@ struct SourceColumnRow: View {
             let head = MenuEntry.head(id: group.key, label: appearance.text(group.key))
             let rows = group.roles.map { role in
                 MenuEntry.row(MenuItem(id: role.rawValue, label: appearance.text(role.key),
-                                       check: role == column.role ? appearance.text("lane.check") : nil) { pick(role) })
+                                       checked: role == column.role) { pick(role) })
             }
             return [head] + rows
         }

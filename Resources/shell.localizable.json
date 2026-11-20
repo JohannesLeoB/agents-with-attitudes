@@ -479,10 +479,6 @@
    "de": "Einstellungen …",
    "en": "Settings…"
   },
-  "shell.safeArea.tooltip": {
-   "de": "Kamera-Aussparung: der Sichtbereich beginnt darunter",
-   "en": "Camera housing: the visible area starts below"
-  },
   "shell.symbolButton.assistantAttachOff.tooltip": {
    "de": "Dateien im Chat sind aus",
    "en": "Files in chat are off"
@@ -550,14 +546,6 @@
   "assistant.area.search.placeholder": {
    "de": "Gespräche durchsuchen",
    "en": "Search conversations"
-  },
-  "assistant.area.search.open": {
-   "de": "Suchen",
-   "en": "Search"
-  },
-  "assistant.area.search.close": {
-   "de": "Suche schließen",
-   "en": "Close search"
   },
   "assistant.area.empty": {
    "de": "Noch keine Gespräche. Frag unten oder doppelklicke den Blob.",
@@ -693,14 +681,6 @@
    "de": "Die Gestaltungswerte fehlen im Bau.",
    "en": "The design values are missing from the build."
   },
-  "group.communication": {
-   "de": "Kommunikation",
-   "en": "Communication"
-  },
-  "group.core": {
-   "de": "Kern",
-   "en": "Core"
-  },
   "lane.handle.leading": {
    "de": "Breite der linken Bahn",
    "en": "Width of left lane"
@@ -729,10 +709,6 @@
    "de": "Mehr",
    "en": "More"
   },
-  "lane.check": {
-   "de": "✓",
-   "en": "✓"
-  },
   "menu.empty": {
    "de": "Nichts gefunden",
    "en": "Nothing found"
@@ -744,18 +720,6 @@
   "menu.findEverywhere": {
    "de": "Überall suchen nach „{1}“",
    "en": "Search everywhere for “{1}”"
-  },
-  "overview.large": {
-   "de": "Groß",
-   "en": "Large"
-  },
-  "overview.medium": {
-   "de": "Mittel",
-   "en": "Medium"
-  },
-  "overview.small": {
-   "de": "Klein",
-   "en": "Small"
   },
   "stack.empty": {
    "de": "Leere Karte",
@@ -769,11 +733,15 @@
    "de": "Neu laden · Gerade abgeglichen",
    "en": "Reload · Just synced"
   },
-  "text.common.cancel": {
+  "sync.working": {
+   "de": "Gleicht ab …",
+   "en": "Syncing …"
+  },
+  "common.cancel": {
    "de": "Abbrechen",
    "en": "Cancel"
   },
-  "text.common.done": {
+  "common.done": {
    "de": "Fertig",
    "en": "Done"
   },
@@ -784,10 +752,6 @@
   "shell.signin.retry": {
    "de": "Bitte in alfa_os erneut anmelden.",
    "en": "Please sign in again in alfa_os."
-  },
-  "group.work": {
-   "de": "Werkstatt",
-   "en": "Workshop"
   },
   "area.projects": {
    "de": "Projekte",
@@ -979,15 +943,15 @@
    "de": "In welches Projekt?",
    "en": "Into which project?"
   },
-  "text.common.more": {
+  "common.more": {
    "de": "Mehr",
    "en": "More"
   },
-  "text.common.holdTo": {
+  "common.holdTo": {
    "de": "Halten zum {1}",
    "en": "Hold to {1}"
   },
-  "text.common.reconnect": {
+  "common.reconnect": {
    "de": "Erneut verbinden",
    "en": "Reconnect"
   },
@@ -1030,6 +994,38 @@
   "shell.assistantPanel.notConnected": {
    "de": "Der Assistent ist noch nicht verbunden. In den Einstellungen verbinden.",
    "en": "The assistant isn’t connected yet. Connect in Settings."
+  },
+  "shell.start.failed": {
+   "de": "Fehler · {1}",
+   "en": "Error · {1}"
+  },
+  "shell.start.quit": {
+   "de": "Beenden",
+   "en": "Quit"
+  },
+  "chrome.menu.check": {
+   "de": "✓",
+   "en": "✓"
+  },
+  "chrome.search.close": {
+   "de": "Suche schließen",
+   "en": "Close search"
+  },
+  "chrome.layout.rows": {
+   "de": "Als Liste",
+   "en": "As list"
+  },
+  "chrome.layout.tiles": {
+   "de": "Als Kacheln",
+   "en": "As tiles"
+  },
+  "chrome.selection.clear": {
+   "de": "Auswahl aufheben",
+   "en": "Deselect"
+  },
+  "chrome.selection.count": {
+   "de": "{1} ausgewählt",
+   "en": "{1} selected"
   }
  }
 }

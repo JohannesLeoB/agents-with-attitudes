@@ -13,8 +13,9 @@ public enum RowsLayout: Sendable {
 }
 
 extension HeadTool {
-    public static func layout(_ layout: RowsLayout, help: String, toggle: @escaping () -> Void) -> HeadTool {
-        HeadTool(help: help, glyph: .grid, selected: layout == .tiles, action: toggle)
+    public static func layout(_ layout: RowsLayout, appearance: Appearance, toggle: @escaping () -> Void) -> HeadTool {
+        HeadTool(help: appearance.string(layout == .tiles ? "chrome.layout.rows" : "chrome.layout.tiles"), glyph: .grid, selected: layout == .tiles,
+                 action: toggle)
     }
 }
 

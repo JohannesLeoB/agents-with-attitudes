@@ -41,7 +41,7 @@ struct MailAccountCard: View {
     }
 
     static func question(_ connector: Connector, appearance: Appearance) -> String {
-        appearance.format(ConnectorWords.disconnectAsk, connector.account.isEmpty ? appearance.string(connector.title) : connector.account)
+        appearance.format("settings.disconnect.ask", connector.account.isEmpty ? appearance.string(connector.title) : connector.account)
     }
 
     static func waiting(_ connectors: [Connector.ID], context: SettingsContext, appearance: Appearance) -> String? {

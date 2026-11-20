@@ -75,7 +75,7 @@ struct ProjectFilterLane: View {
                     projects.facet = selected ? nil : value
                 }
                 .dropSpot(ProjectDragPayload.self) { payload, _ in
-                    guard payload.valid else { return }
+                    guard payload.isValid else { return }
                     Task { await projects.assign(payload.id, value) }
                 }
             }
@@ -83,7 +83,7 @@ struct ProjectFilterLane: View {
     }
 
     private func drop(_ payload: ProjectDragPayload, on category: ProjectCategory) {
-        guard payload.valid else { return }
+        guard payload.isValid else { return }
         switch category {
         case .favorites: Task { await projects.change(payload.id) { $0.favorite = true } }
         case .archived:

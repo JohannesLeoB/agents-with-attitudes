@@ -367,7 +367,7 @@ struct AddEditor: View {
                 ChoiceButton(label: appearance.text(socket.title)) {
                     sockets.map { choice in
                         .row(MenuItem(id: choice.id, label: appearance.text(choice.title),
-                                      check: choice.id == socket.id ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                                      checked: choice.id == socket.id) {
                             flow.select(choice)
                         })
                     }
@@ -403,7 +403,7 @@ struct AddEditor: View {
     }
 
     private var cancelButton: some View {
-        TextButton(label: appearance.text("text.common.cancel"), kind: .plain) {
+        TextButton(label: appearance.text("common.cancel"), kind: .plain) {
             if flow.busy {
                 flow.cancel()
             } else {
@@ -432,7 +432,7 @@ struct AddEditor: View {
             ChoiceButton(label: appearance.text(ProviderPresets.choiceKey(field: field.id, option: current))) {
                 options.map { option in
                     .row(MenuItem(id: option, label: appearance.text(ProviderPresets.choiceKey(field: field.id, option: option)),
-                                  check: option == current ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                                  checked: option == current) {
                         flow.values[field.id] = option
                     })
                 }

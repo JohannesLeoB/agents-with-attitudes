@@ -9,11 +9,11 @@ public struct ShellStore {
         self.defaults = defaults
     }
 
-    public func load() -> Snapshot? {
-        defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) }
+    public func load() -> DeskSnapshot? {
+        defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(DeskSnapshot.self, from: $0) }
     }
 
-    public func save(_ snapshot: Snapshot) {
+    public func save(_ snapshot: DeskSnapshot) {
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: Self.key)
         }

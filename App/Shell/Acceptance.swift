@@ -86,7 +86,7 @@ final class Acceptance {
         let real = URL(fileURLWithPath: String(cString: owner)).resolvingSymlinksInPath()
         let home = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath()
         let files = FileManager.default
-        let places = [files.homeDirectoryForCurrentUser, files.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]]
+        let places = [files.homeDirectoryForCurrentUser, AppFolders.system]
         guard home.path != real.path, places.allSatisfy({ $0.resolvingSymlinksInPath().path.hasPrefix(home.path) }) else { return nil }
         return home
     }

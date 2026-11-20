@@ -21,7 +21,7 @@ public enum RootNameParser {
     }
 
     static let fence = CharacterSet(charactersIn: "<>").union(.whitespacesAndNewlines)
-    static let unsafe = CharacterSet(charactersIn: "/:")
+    static let serialWidth = 3
 
     static func pieces(_ pattern: String) -> [Piece] {
         var rest = Substring(pattern.trimmingCharacters(in: fence))
@@ -98,23 +98,19 @@ public enum RootNameParser {
             case .literal(let text): text
             case .part(.year, _): String(year)
             case .part(.serial, let width): number(serial, width: width)
-            case .part(.customer, _): clean(customer)
-            case .part(.code, _): clean(code)
+            case .part(.customer, _): FolderSchemeEngine.safeName(customer)
+            case .part(.code, _): FolderSchemeEngine.safeName(code)
             }
         }
         .joined()
     }
 
     public static func id(year: Int, serial: Int) -> String {
-        String(year) + "-" + number(serial, width: RootNamePart.serial.rawValue.count)
+        String(year) + "-" + number(serial, width: serialWidth)
     }
 
     static func number(_ serial: Int, width: Int) -> String {
         let digits = String(serial)
         return String(repeating: "0", count: max(0, width - digits.count)) + digits
-    }
-
-    static func clean(_ value: String) -> String {
-        value.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: unsafe).joined(separator: "-")
     }
 }

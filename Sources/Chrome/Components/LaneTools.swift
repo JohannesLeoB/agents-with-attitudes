@@ -17,7 +17,7 @@ public struct LaneTools: View {
     }
 
     public var body: some View {
-        let open = desk.widths.all.filter { $0 > desk.measure.laneFolded }.count
+        let open = desk.widths.all.filter { $0 > desk.measure.foldedWidth }.count
         HeadTools {
             if lane == .center && grows {
                 let maxed = desk.laneMode(desk.currentID).maximized == .center

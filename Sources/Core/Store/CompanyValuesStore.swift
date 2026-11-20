@@ -8,8 +8,7 @@ public enum CompanyValuesStore {
     }
 
     private static func load() -> [String: String] {
-        guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return [:] }
-        let url = base.appendingPathComponent(AppIdentity.folder, isDirectory: true).appendingPathComponent("company.json")
+        let url = AppFolders.support.appendingPathComponent("company.json")
         guard FileManager.default.fileExists(atPath: url.path) else { return [:] }
         do {
             let data = try Data(contentsOf: url)

@@ -320,7 +320,6 @@ struct SettingsBlock {
 enum SettingsKeys {
     static let failedUnknown = "settings.failed.unknown"
     static let valueEmpty = "settings.value.empty"
-    static let menuCheck = "lane.check"
 }
 
 struct SettingsToast: View {

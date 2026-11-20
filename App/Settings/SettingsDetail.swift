@@ -85,8 +85,7 @@ struct TemplatesCard: View {
                         label: appearance.text("shell.action.remove"),
                         question: appearance.text("settings.templates.remove.question"),
                         yes: appearance.text("shell.action.remove"),
-                        no: appearance.text("confirm.no"),
-                        holdHint: Text(verbatim: appearance.format("text.common.holdTo", appearance.string("shell.action.remove"))),
+                        holdHint: Text(verbatim: appearance.format("common.holdTo", appearance.string("shell.action.remove"))),
                         showsProgress: false,
                         onYes: { if !state.removeTemplate(template) { state.notify(SettingsKeys.failedUnknown, failed: true) } }
                     )
@@ -241,7 +240,7 @@ struct ChoiceRow<Choice: Hashable>: View {
             ChoiceButton(label: appearance.text(key(current))) {
                 choices.map { choice in
                     .row(MenuItem(id: key(choice), label: appearance.text(key(choice)),
-                                  check: choice == current ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                                  checked: choice == current) {
                         pick(choice)
                     })
                 }

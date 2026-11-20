@@ -17,7 +17,6 @@ public struct ConfirmPill<Glyph: View>: View {
     let label: Text?
     let question: Text
     let yes: Text
-    let no: Text
     let running: Text?
     let done: Text?
     let undo: Text?
@@ -33,13 +32,12 @@ public struct ConfirmPill<Glyph: View>: View {
     @State private var hold: HoldEngine?
     @State private var job: Task<Void, Never>?
 
-    public init(label: Text? = nil, question: Text, yes: Text, no: Text, running: Text? = nil, done: Text? = nil, undo: Text? = nil,
+    public init(label: Text? = nil, question: Text, yes: Text, running: Text? = nil, done: Text? = nil, undo: Text? = nil,
                 holdHint: Text, startsAsking: Bool = false, showsProgress: Bool = true, onYes: @escaping () -> Void,
                 onNo: @escaping () -> Void = {}, onUndo: @escaping () -> Void = {}, @ViewBuilder glyph: () -> Glyph) {
         self.label = label
         self.question = question
         self.yes = yes
-        self.no = no
         self.running = running
         self.done = done
         self.undo = undo
@@ -112,7 +110,7 @@ public struct ConfirmPill<Glyph: View>: View {
                 .help(question)
                 .layoutPriority(-1)
                 .foregroundStyle(appearance.color(\.ink))
-            InnerButton(action: decline) { no }
+            InnerButton(action: decline) { appearance.text("confirm.no") }
             yesButton
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
@@ -244,8 +242,8 @@ public struct ConfirmPill<Glyph: View>: View {
 }
 
 extension ConfirmPill where Glyph == EmptyView {
-    public init(label: Text?, question: Text, yes: Text, no: Text, running: Text? = nil, done: Text? = nil, undo: Text? = nil, holdHint: Text, startsAsking: Bool = false, showsProgress: Bool = true, onYes: @escaping () -> Void, onNo: @escaping () -> Void = {}, onUndo: @escaping () -> Void = {}) {
-        self.init(label: label, question: question, yes: yes, no: no, running: running, done: done, undo: undo, holdHint: holdHint, startsAsking: startsAsking, showsProgress: showsProgress, onYes: onYes, onNo: onNo, onUndo: onUndo) { EmptyView() }
+    public init(label: Text?, question: Text, yes: Text, running: Text? = nil, done: Text? = nil, undo: Text? = nil, holdHint: Text, startsAsking: Bool = false, showsProgress: Bool = true, onYes: @escaping () -> Void, onNo: @escaping () -> Void = {}, onUndo: @escaping () -> Void = {}) {
+        self.init(label: label, question: question, yes: yes, running: running, done: done, undo: undo, holdHint: holdHint, startsAsking: startsAsking, showsProgress: showsProgress, onYes: onYes, onNo: onNo, onUndo: onUndo) { EmptyView() }
     }
 }
 

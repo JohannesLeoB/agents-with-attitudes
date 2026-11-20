@@ -15,8 +15,7 @@ extension PartsSheet {
     }
 
     private func search(active: Bool) -> HeadSearch {
-        HeadSearch(query: .constant(active ? sample.query : ""), active: active, placeholder: text(sample.placeholder), labelKey: "mail.search.label",
-                   openHelp: sample.placeholder, closeHelp: sample.placeholder, toggle: {}, submit: {})
+        HeadSearch(query: .constant(active ? sample.query : ""), active: active, placeholder: text(sample.placeholder), labelKey: "mail.search.label", toggle: {}, submit: {})
     }
 
     private func tool(_ glyph: Icon, selected: Bool = false, label: String? = nil) -> HeadTool {

@@ -26,7 +26,7 @@ struct ProjectFolderCard: View {
         let uses = context.folderUses(appearance: appearance)
         VStack(spacing: 0) {
             LinkStateRows(face: LinkFace(state: folders.linkState, reason: appearance.string("projects.folder.state.unreachable"),
-                                         fixKey: ConnectorWords.folderConnect, fix: { Self.choose(folders: folders, state: context.state) }))
+                                         fixKey: "settings.projectFolder.choose", fix: { Self.choose(folders: folders, state: context.state) }))
             if disconnecting {
                 DisconnectNotice(name: folders.root?.lastPathComponent ?? appearance.string("settings.section.projectFolder"), uses: uses)
             }
@@ -44,7 +44,7 @@ struct ProjectFolderCard: View {
             } else {
                 FieldRow(label: appearance.text("settings.projectFolder.drive.folder"), line: false) {
                     ValueText(text: appearance.text("settings.projectFolder.drive.none"), tone: \.inkTertiary)
-                    TextButton(label: appearance.text(ConnectorWords.toConnection), kind: .neutral) {
+                    TextButton(label: appearance.text("settings.mailbox.connection"), kind: .neutral) {
                         context.state.show(.service(ProjectFolderCard.driveService))
                     }
                 }
@@ -57,7 +57,7 @@ struct ProjectFolderCard: View {
     private var supply: SupplyRow {
         let on = folders.connected || folders.unreachable
         let sub: Text? = if !on {
-            appearance.text(ConnectorWords.supplyOff)
+            appearance.text("settings.socket.off")
         } else if folders.unreachable {
             appearance.text("projects.folder.state.unreachable")
         } else {
@@ -72,7 +72,7 @@ struct ProjectFolderCard: View {
     }
 
     static func check(folders: FolderConnectorState, state: SettingsState) {
-        if folders.recheck() { state.notify(ConnectorWords.checked) } else { state.notify("projects.folder.state.unreachable", failed: true) }
+        if folders.recheck() { state.notify("settings.check.ok.title") } else { state.notify("projects.folder.state.unreachable", failed: true) }
     }
 
     static func choose(folders: FolderConnectorState, state: SettingsState) {
@@ -142,7 +142,7 @@ struct DriveRootRow: View {
             }
             for folder in folders {
                 result.append(.row(MenuItem(id: folder.id, label: Text(verbatim: folder.name),
-                                            check: folder.id == root?.id ? appearance.text(SettingsKeys.menuCheck) : nil) {
+                                            checked: folder.id == root?.id) {
                     choose(folder, in: drive)
                 }))
             }

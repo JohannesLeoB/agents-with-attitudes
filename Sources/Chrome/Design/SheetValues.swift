@@ -5,11 +5,9 @@ public enum SheetValues {
     public static let weightAxis = 0x7767_6874
     public static let releaseSamples = 6
     public static let releaseSpan = 0.016
-    public static let blinkScale = 0.1
     public static let winkScale = 0.08
     public static let winkCloseAt = 0.44
     public static let winkOpenAt = 0.68
-    public static let labelMaxWidth = 200.0
     public static let pulseScale = 2.0
     public static let orbSpot = 0.58
     public static let orbOrbit = 0.24
@@ -62,7 +60,6 @@ public enum SheetValues {
     public static let listWindowStep = 120
     public static let listLoadAhead = 1200.0
     public static let conversationLine = 16.0
-    public static let hintTick = 0.1
     public static let linkFieldWidth = 240.0
     public static let deckLift = 0.32
     public static let stackGlossLightFrom = 0.7529

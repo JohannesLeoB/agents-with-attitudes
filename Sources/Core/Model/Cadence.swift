@@ -5,5 +5,4 @@ public enum Cadence: Codable, Equatable, Sendable {
     case manual
     case every(Duration)
     case push
-    case hook
 }

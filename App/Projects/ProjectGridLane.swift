@@ -44,8 +44,7 @@ struct ProjectGridLane: View {
     private var search: HeadSearch {
         @Bindable var projects = projects
         return HeadSearch(query: $projects.query, active: projects.searching, placeholder: appearance.text("projects.search.placeholder"),
-                          labelKey: "projects.search", openHelp: appearance.string("projects.search.open"),
-                          closeHelp: appearance.string("projects.search.close"),
+                          labelKey: "projects.search",
                           toggle: {
                               projects.searching.toggle()
                               if !projects.searching { projects.query = "" }
@@ -59,7 +58,7 @@ struct ProjectGridLane: View {
     }
 
     private var layoutTool: HeadTool {
-        HeadTool.layout(projects.tiles ? .tiles : .rows, help: appearance.string(projects.tiles ? "projects.layout.rows" : "projects.layout.tiles")) {
+        HeadTool.layout(projects.tiles ? .tiles : .rows, appearance: appearance) {
             projects.tiles.toggle()
         }
     }
@@ -119,7 +118,7 @@ struct ProjectGridLane: View {
     }
 
     private func drop(_ payload: ProjectDragPayload, on project: Project, _ place: DropPlace) {
-        guard payload.valid else { return }
+        guard payload.isValid else { return }
         Task { await projects.drop(payload.id, on: project.id, after: place == .after) }
     }
 
@@ -141,34 +140,20 @@ struct ProjectGridLane: View {
     }
 
     private func entry(_ project: Project) -> OverviewEntry {
-        let latest = projects.latest[project.id]
-        let details = ProjectText.details(project)
-        return OverviewEntry(
-            id: project.id, mark: .text(Initials.from(project.title)), headline: Text(verbatim: project.title),
-            meta: Text(verbatim: ProjectText.date(latest?.modified ?? project.modified, appearance: appearance)),
-            highlighted: project.facts.favorite,
-            body: ProjectText.subject(project),
-            preview: [details.isEmpty ? appearance.string("projects.card.noDetails") : details, latest.map { appearance.format("projects.card.latest", $0.name) } ?? ""].filter { !$0.isEmpty }
-                .joined(separator: "\n"),
-            badge: Text(verbatim: ProjectText.badge(project, appearance: appearance)),
-            current: project.id == projects.selectedID,
-            commands: ProjectActions.commands(project, projects: projects, appearance: appearance)) {
-                open(project)
-            }
+        ProjectText.entry(project, projects: projects, appearance: appearance, current: project.id == projects.selectedID) { open(project) }
     }
 
     private func arrangeMenu() {
-        let check = appearance.text(SettingsKeys.menuCheck)
         let current = order
         var entries: [MenuEntry] = [.head(id: "sort", label: appearance.text("projects.order.sort"))]
         entries += ProjectSort.allCases.map { sort in
-            .row(MenuItem(id: "sort." + sort.rawValue, label: appearance.text(sort.key), check: current.sort == sort ? check : nil) {
+            .row(MenuItem(id: "sort." + sort.rawValue, label: appearance.text(sort.key), checked: current.sort == sort) {
                 projects.sort(by: sort)
             })
         }
         entries += [.separator(id: "between"), .head(id: "group", label: appearance.text("projects.order.group"))]
         entries += ProjectGrouping.allCases.map { group in
-            .row(MenuItem(id: "group." + group.rawValue, label: appearance.text(group.key), check: current.group == group ? check : nil) {
+            .row(MenuItem(id: "group." + group.rawValue, label: appearance.text(group.key), checked: current.group == group) {
                 projects.order.group = group
             })
         }
@@ -200,7 +185,7 @@ struct ProjectRow: View {
             if project.facts.favorite {
                 Glyph.small(.flag).foregroundStyle(appearance.color(tone.secondary))
             }
-            Text(verbatim: ProjectText.date(project.modified, appearance: appearance))
+            Text(verbatim: ProjectText.day(project.modified, appearance: appearance))
                 .designText(tone.tertiary, size: Tokens.TextSize.small)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -232,37 +217,6 @@ struct ProjectRow: View {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { choose() }
-    }
-}
-
-@MainActor
-enum ProjectText {
-    static func subject(_ project: Project) -> String {
-        !project.customer.isEmpty && project.customer != project.title ? project.customer : project.name
-    }
-
-    static func details(_ project: Project) -> String {
-        [project.facts.phase, project.facts.kind].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-            .joined(separator: " · ")
-    }
-
-    static func badge(_ project: Project, appearance: Appearance) -> String {
-        let first = project.lead ? appearance.string("projects.card.lead") : project.number
-        let tag: String? = switch project.factsStatus {
-        case .cloud: appearance.string("projects.card.cloud")
-        case .unreadable: appearance.string("projects.card.unreadable")
-        case .loaded: project.facts.favorite ? appearance.string("projects.card.favorite") : nil
-        }
-        return [first, tag ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-
-    static func date(_ date: Date?, appearance: Appearance) -> String {
-        guard let date else { return "" }
-        let calendar = Calendar.current
-        let locale = appearance.locale
-        if calendar.isDateInToday(date) { return date.formatted(.dateTime.hour().minute().locale(locale)) }
-        if calendar.isDate(date, equalTo: Date(), toGranularity: .year) { return date.formatted(.dateTime.day().month(.abbreviated).locale(locale)) }
-        return date.formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
     }
 }
 

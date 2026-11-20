@@ -116,8 +116,8 @@ struct DatasetCard: View {
     }
 
     private var lastSync: Text {
-        guard let last = shelf.checkpoint(of: dataset.id).lastPull else { return appearance.text(ConnectorWords.syncNever) }
-        return Text(verbatim: appearance.format(ConnectorWords.syncLast, SettingsDates.relative(last, appearance: appearance)))
+        guard let last = shelf.checkpoint(of: dataset.id).lastPull else { return appearance.text("settings.sync.never") }
+        return Text(verbatim: appearance.format("settings.sync.last", SettingsDates.relative(last, appearance: appearance)))
     }
 
     private func face(_ link: DatasetLink) -> LinkFace {
@@ -129,14 +129,14 @@ struct DatasetCard: View {
         }
         let id = dataset.id
         if case .failed(.notConnected, _)? = status {
-            return LinkFace(state: state, line: lastSync, reason: status?.hint(appearance), fixKey: ConnectorWords.toConnection,
+            return LinkFace(state: state, line: lastSync, reason: status?.hint(appearance), fixKey: "settings.mailbox.connection",
                             fix: { [context] in context.state.show(.service(link.kind)) })
         }
         let line: Text = switch status {
         case .ready?, .applied?, .offline?, .waiting?: status?.hint(appearance).map { Text(verbatim: $0) } ?? lastSync
         default: lastSync
         }
-        return LinkFace(state: state, line: line, reason: status?.hint(appearance), fixKey: ConnectorWords.syncNow,
+        return LinkFace(state: state, line: line, reason: status?.hint(appearance), fixKey: "settings.sync.now",
                         fix: { [shelf] in Task { await shelf.pull(id) } })
     }
 
@@ -145,10 +145,10 @@ struct DatasetCard: View {
         let running = shelf.status[id]?.isPulling ?? false
         let label = Text(verbatim: link.tableName.isEmpty ? link.kindTitle(appearance) : link.tableName)
         guard link.kind != FolderSourceStore.kind else {
-            return SupplyRow(id: id, label: label, sub: running ? appearance.text(ConnectorWords.syncing) : lastSync,
+            return SupplyRow(id: id, label: label, sub: running ? appearance.text("settings.link.working") : lastSync,
                              fixed: appearance.text(CadenceChoice.automatic.key))
         }
-        var row = SupplyRow(id: id, label: label, sub: running ? appearance.text(ConnectorWords.syncing) : lastSync,
+        var row = SupplyRow(id: id, label: label, sub: running ? appearance.text("settings.link.working") : lastSync,
                             cadence: CadenceChoice(link.cadence) ?? .manual, cadences: DatasetLink.choices, running: running)
         row.pick = { [shelf] choice in shelf.setCadence(id, choice.cadence) }
         row.syncNow = { [shelf] in Task { await shelf.pull(id) } }

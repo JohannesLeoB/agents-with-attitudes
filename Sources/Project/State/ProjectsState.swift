@@ -29,7 +29,7 @@ public final class ProjectsState {
             if oldValue.group != order.group { chosenFacet = nil }
         }
     }
-    public private(set) var manual: [String]
+    public private(set) var customOrder: [String]
     private var chosenFacet: String?
     public private(set) var creating: ProjectStart?
     public private(set) var parentID: String?
@@ -61,7 +61,7 @@ public final class ProjectsState {
         self.connectors = connectors
         self.orderStore = orderStore
         order = orderStore.order()
-        manual = orderStore.manual()
+        customOrder = orderStore.customOrder()
     }
 
     public var facet: String? {
@@ -87,18 +87,20 @@ public final class ProjectsState {
     }
 
     public func sort(by sort: ProjectSort) {
-        if sort == .manual, order.sort != .manual, manual.isEmpty { keep(ProjectListEngine.sorted(projects, by: order.sort, manual: manual).map(\.id)) }
+        if sort == .custom, order.sort != .custom, customOrder.isEmpty {
+            keep(ProjectListEngine.sorted(projects, by: order.sort, customOrder: customOrder).map(\.id))
+        }
         order.sort = sort
     }
 
     public func move(_ id: String, to target: String, after: Bool) {
         guard id != target else { return }
-        var list = ProjectListEngine.sorted(projects, by: order.sort, manual: manual).map(\.id)
+        var list = ProjectListEngine.sorted(projects, by: order.sort, customOrder: customOrder).map(\.id)
         list.removeAll { $0 == id }
         guard let index = list.firstIndex(of: target) else { return }
         list.insert(id, at: after ? index + 1 : index)
         keep(list)
-        order.sort = .manual
+        order.sort = .custom
     }
 
     public func drop(_ id: String, on target: String, after: Bool) async {
@@ -109,7 +111,7 @@ public final class ProjectsState {
             move(id, to: target, after: after)
             return
         }
-        if order.sort == .manual { move(id, to: target, after: after) }
+        if order.sort == .custom { move(id, to: target, after: after) }
         await assign(id, value)
     }
 
@@ -122,14 +124,14 @@ public final class ProjectsState {
     }
 
     private func keep(_ list: [String]) {
-        manual = list
-        orderStore.save(manual: list)
+        customOrder = list
+        orderStore.save(customOrder: list)
     }
 
     public var front: ProjectCard? { open.last }
 
     public var groups: [ProjectGroup] {
-        ProjectListEngine.arranged(visible, order: order, manual: manual)
+        ProjectListEngine.arranged(visible, order: order, customOrder: customOrder)
     }
 
     public func project(_ id: String) -> Project? {
@@ -376,6 +378,14 @@ public final class ProjectsState {
         guard let project = project(id) else { throw ProjectFailure.unknownProject }
         guard let port = project.connectors.lazy.compactMap({ self.folderPort($0) }).first else { throw ProjectFailure.noRoot }
         let placed = try await port.place(file, as: role, in: project)
+        if selectedID == id { refreshDetail() }
+        return placed
+    }
+
+    public func place(_ data: Data, named name: String, as role: ProjectRole, into id: String) async throws -> URL {
+        guard let project = project(id) else { throw ProjectFailure.unknownProject }
+        guard let port = project.connectors.lazy.compactMap({ self.folderPort($0) }).first else { throw ProjectFailure.noRoot }
+        let placed = try await port.place(data, named: name, as: role, in: project)
         if selectedID == id { refreshDetail() }
         return placed
     }

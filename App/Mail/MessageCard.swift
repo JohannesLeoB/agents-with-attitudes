@@ -219,8 +219,8 @@ extension MessageCard {
         var body: some View {
             GeometryReader { proxy in
                 let plan = CommandBarEngine.foot(start: commands.footLeft, end: commands.footRight,
-                                                 width: Double(proxy.size.width) - LaneKind.trailing.headLeading - LaneKind.trailing.headTrailing)
-                CommandFoot(plan: plan, moreHelp: appearance.string("text.common.more"), glyph: { $0.glyph },
+                                                 width: Double(proxy.size.width) - Tokens.Size.markEdge - Tokens.Size.headPadRight)
+                CommandFoot(plan: plan, moreHelp: appearance.string("common.more"), glyph: { $0.glyph },
                             help: { session.help($0, appearance: appearance) },
                             label: { $0 == .send ? appearance.text("mail.action.send") : nil },
                             shortcut: { $0 == .send || $0.opensProjects ? nil : $0.shortcut },

@@ -92,8 +92,8 @@ struct SheetDetail: View {
     private func listAction(_ list: ListUnsubscribe) -> some View {
         if list.unsubscribes {
             ConfirmPill(label: appearance.text("mail.list.unsubscribe"), question: appearance.text("mail.list.unsubscribeQuestion"),
-                        yes: appearance.text("mail.list.unsubscribe"), no: appearance.text("confirm.no"),
-                        holdHint: Text(verbatim: appearance.format("text.common.holdTo", appearance.string("mail.list.unsubscribe"))),
+                        yes: appearance.text("mail.list.unsubscribe"),
+                        holdHint: Text(verbatim: appearance.format("common.holdTo", appearance.string("mail.list.unsubscribe"))),
                         showsProgress: false,
                         onYes: {
                 Task {

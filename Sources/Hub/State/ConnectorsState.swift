@@ -65,7 +65,7 @@ final class ConnectorsState: RulesPort {
         case .every, .push:
             let port = configuration.cadence
             Task { await port.trigger(connector, capability) }
-        case .off, .manual, .hook:
+        case .off, .manual:
             break
         }
     }
@@ -75,7 +75,7 @@ final class ConnectorsState: RulesPort {
         watchers.stop(key)
         switch value {
         case .every, .push: break
-        case .off, .manual, .hook: return
+        case .off, .manual: return
         }
         guard let connector = record(connectorID), connector.state.isConnected, connector.capabilities.contains(capability) else { return }
         guard let provider = router.provider(connector.provider), let grant = grant(for: connector),

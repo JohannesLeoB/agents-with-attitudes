@@ -71,7 +71,6 @@ struct MiddleLane: View {
         @Bindable var app = app
         return HeadSearch(query: $app.search, active: searching || !app.search.isEmpty,
                           placeholder: appearance.text("stash.search.placeholder"), labelKey: "stash.search.label",
-                          openHelp: appearance.string("stash.search.open"), closeHelp: appearance.string("stash.search.close"),
                           toggle: { searching || !app.search.isEmpty ? closeSearch() : (searching = true) }, submit: {})
     }
 
@@ -91,14 +90,14 @@ struct MiddleLane: View {
         var entries: [MenuEntry] = [.head(id: "sort.head", label: appearance.text("stash.sort"))]
         entries += SortOption.allCases.map { option in
             .row(MenuItem(id: "sort." + option.rawValue, label: appearance.text(option.key),
-                          check: app.sortOption == option ? appearance.text("lane.check") : nil) { app.sortOption = option })
+                          checked: app.sortOption == option) { app.sortOption = option })
         }
         if app.viewMode == .stacks {
             entries.append(.separator(id: "group.separator"))
             entries.append(.head(id: "group.head", label: appearance.text("stash.group")))
             entries += GroupBy.allCases.map { option in
                 .row(MenuItem(id: "group." + option.rawValue, label: appearance.text(option.key),
-                              check: app.groupBy == option ? appearance.text("lane.check") : nil) { app.groupBy = option })
+                              checked: app.groupBy == option) { app.groupBy = option })
             }
         }
         return entries
@@ -108,7 +107,7 @@ struct MiddleLane: View {
         HeadTool(help: appearance.format("stash.view.named", appearance.string(app.viewMode.key)), glyph: app.viewMode.glyph, anchor: viewAnchor) {
             viewAnchor.showMenu(ViewMode.allCases.map { mode in
                 .row(MenuItem(id: "view." + mode.rawValue, label: appearance.text(mode.key),
-                              check: app.viewMode == mode ? appearance.text("lane.check") : nil) { app.viewMode = mode })
+                              checked: app.viewMode == mode) { app.viewMode = mode })
             })
         }
     }
@@ -125,13 +124,13 @@ struct MiddleLane: View {
     }
 
     private var bar: some View {
-        SelectionBar(count: Text(verbatim: appearance.format("stash.picked.count", Format.number(app.picked.count))), actions: [
+        SelectionBar(count: Text(verbatim: appearance.format("chrome.selection.count", Format.number(app.picked.count))), actions: [
             SelectionBarAction(id: "less", label: appearance.text("stash.picked.less")) { _ in book(-1) },
             SelectionBarAction(id: "more", label: appearance.text("stash.picked.more")) { _ in book(1) },
             SelectionBarAction(id: "basket", label: appearance.text("stash.picked.basket")) { $0.showMenu(basketEntries) },
             SelectionBarAction(id: "status", label: appearance.text("stash.picked.status")) { $0.showMenu(statusEntries) },
             SelectionBarAction(id: "export", label: appearance.text("stash.picked.export")) { $0.showMenu(export.entries(picked: picked)) },
-        ], clear: appearance.text("stash.picked.clear")) { app.clearPicked() }
+        ]) { app.clearPicked() }
         .padding(.horizontal, Raster.listInset)
         .padding(.bottom, Raster.listInset)
     }

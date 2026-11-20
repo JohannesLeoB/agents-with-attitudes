@@ -1,3 +1,4 @@
+import Design
 import Foundation
 import Shell
 
@@ -35,7 +36,7 @@ enum CommandEngine {
         } else if case .draft(let canSend) = front {
             if confirmDiscard {
                 state = .confirm
-                tail = [Slot(id: "discardPill", action: .discardDraft, kind: .pill, cost: ShellValues.commandConfirmCost)]
+                tail = [Slot(id: "discardPill", action: .discardDraft, kind: .pill, cost: Tokens.Size.commandConfirmWidth)]
             } else {
                 state = .draft
                 main = [
@@ -49,7 +50,7 @@ enum CommandEngine {
                 right = [
                     Slot.more,
                     Slot(id: "send", action: .send,
-                         cost: sendLabelled ? ShellValues.commandSendCost : ShellValues.commandIconCost,
+                         cost: sendLabelled ? Tokens.Size.commandSendWidth : Tokens.Size.symbolSize,
                          off: !canSend, accent: true)
                 ]
             }

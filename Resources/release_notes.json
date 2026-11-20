@@ -4,19 +4,19 @@
   "date": "2026-11-20",
   "items": [
    {
-    "title": "Eine Karte für alle Verbindungen",
+    "title": "Eine Karte für alle Integrationen",
     "text": "Google, Mail-Konten, Claude, Airtable, sevDesk, ClickUp, Clockodo, DHL, Projektordner, Datensätze und alfa_earth zeigen jetzt dieselbe Karte: gleicher Zustand mit Punkt, gleiche Knöpfe (Verbinden, Prüfen, Erneut verbinden, Trennen), bei Fehlern der Grund und genau ein Knopf zum Beheben.",
-    "where": "Einstellungen › Verbindungen"
+    "where": "Einstellungen › Integrationen"
    },
    {
     "title": "Liefert und Genutzt von",
     "text": "Jede Karte zeigt, was die Verbindung liefert (je Teil eine Zeile mit Schalter und Takt Live oder Auf Abruf) und wer sie nutzt, mit Sprung dorthin. Wer etwas abschaltet oder trennt, sieht vorher, was betroffen ist.",
-    "where": "Einstellungen › Verbindungen"
+    "where": "Einstellungen › Integrationen"
    },
    {
     "title": "Google ganz",
     "text": "Google verbindet jetzt Mail, Kalender, Kontakte und Dateien, nicht nur Gmail. Jedes Teil lässt sich einzeln schalten, beim Einschalten fragt Google nach der Erlaubnis.",
-    "where": "Einstellungen › Verbindungen › Google"
+    "where": "Einstellungen › Integrationen › Google"
    }
   ]
  },
@@ -26,7 +26,7 @@
   "items": [
    {
     "title": "Aufgeräumte Namen",
-    "text": "Unter der Haube heißt jetzt jedes Ding im Code einmal und englisch, nach seiner Aufgabe. Deine Wörter stehen im Glossar mit dem Namen im Code. Sichtbar ändert sich nichts, gespeicherte Daten, Gespräche und das Küchen-Pack laufen weiter.",
+    "text": "Unter der Haube heißt jetzt jedes Ding im Code einmal und englisch, nach seiner Aufgabe. Deine Wörter stehen im Glossar mit dem Namen im Code. Sichtbar ändert sich nichts, gespeicherte Daten, Gespräche und das Küchen-Setup laufen weiter.",
     "where": "Hintergrund"
    },
    {
@@ -177,12 +177,12 @@
    },
    {
     "title": "Assistent zeigt, was er tut",
-    "text": "Im Kopf „Claude · Bereit“ oder „Arbeitet …“, eine Pille mit schimmerndem Text wie „Schätzt …“. Schätzungen zeigen Mitte, Spanne, Konfidenz und Preisbelege. Dateien, Bilder, Links und HTML lassen sich hineinziehen oder mit ⌘V einfügen.",
+    "text": "Im Kopf „Assistent · Bereit“ oder „Arbeitet …“, eine Pille mit schimmerndem Text wie „Schätzt …“. Schätzungen zeigen Mitte, Spanne, Konfidenz und Preisbelege. Dateien, Bilder, Links und HTML lassen sich hineinziehen oder mit ⌘V einfügen.",
     "where": "Assistent"
    },
    {
     "title": "Stash: mehrere Artikel auf einmal",
-    "text": "⌘-Klick und ⇧-Klick wählen aus, unten erscheint eine Leiste mit In Korb, Status, Export und Abwählen. ± in der Zeile und die Tasten + und − buchen. Neu: Filter „Ohne Bild“, Sortierung nach Hersteller, Buchungsgrund als Wahl (Zugang, Abgang, Korrektur, Projekt).",
+    "text": "⌘-Klick und ⇧-Klick wählen aus, unten erscheint eine Leiste mit In Korb, Status, Export und Auswahl aufheben. ± in der Zeile und die Tasten + und − buchen. Neu: Filter „Ohne Bild“, Sortierung nach Hersteller, Buchungsgrund als Wahl (Zugang, Abgang, Korrektur, Projekt).",
     "where": "Stash"
    },
    {
@@ -364,7 +364,7 @@
    {
     "title": "Verbindungen lesbar",
     "text": "Namen und Beschreibung brechen um statt abzuschneiden, Kacheln sind so hoch wie ihr Inhalt.",
-    "where": "Einstellungen › Verbindungen"
+    "where": "Einstellungen › Integrationen"
    },
    {
     "title": "Stash-Übersicht und Leiste",
@@ -430,13 +430,13 @@
    },
    {
     "title": "Airtable sagt, was fehlt",
-    "text": "Statt eines Schlüssels steht „Airtable“ im Titel. Fehlt die Verbindung oder die Basis, sagt das Blatt das und führt zu den Verbindungen. Beim Einlesen steht unter dem Kreis, wie weit es ist.",
+    "text": "Statt eines Schlüssels steht „Airtable“ im Titel. Fehlt die Verbindung oder die Basis, sagt das Blatt das und führt zu den Integrationen. Beim Einlesen steht unter dem Kreis, wie weit es ist.",
     "where": "Einstellungen › Bereiche, Stash"
    },
    {
     "title": "Eine Wurzel für Projekte",
     "text": "Dateiordner zeigt den Ordner, aus dem Projekte wirklich liest. Das Ordnerschema gilt sofort, Akte und Karte zeigen dasselbe; der Ordnerbaum steht in der Akte nur noch einmal.",
-    "where": "Projekte, Einstellungen › Dateiordner"
+    "where": "Projekte, Einstellungen › Projekte"
    },
    {
     "title": "Ich wie Firma",
@@ -499,12 +499,12 @@
    {
     "title": "Projektformular der Firma",
     "text": "Phasen, Arten und das Formular mit Feldern an/aus stellst du unter Firma ein. Angaben liegen als projekt.json im Projektordner.",
-    "where": "Einstellungen › Firma › Projekte"
+    "where": "Einstellungen › Projekte"
    },
    {
     "title": "Gangart ist ein Schalter",
     "text": "Verspielt oder Nüchtern, sonst nichts. Der Block Bedienung auf der Bereiche-Karte ist weg.",
-    "where": "Einstellungen › Darstellung"
+    "where": "Einstellungen › Ich › Darstellung"
    }
   ]
  },
@@ -518,9 +518,9 @@
     "where": "Blobmenü › Projekte"
    },
    {
-    "title": "Ordner-Stecker",
-    "text": "Der Projektordner ist ein Stecker: Wurzelordner wählen, Wurzelname, Ordnerbaum und Anschlüsse frei einstellen. Das Schema beginnt leer; „Aus Beispielordner lesen“ übernimmt einen bestehenden Projektordner.",
-    "where": "Einstellungen › Verbindungen › Projektordner"
+    "title": "Projektordner als Integration",
+    "text": "Der Projektordner ist eine Integration: Wurzelordner wählen, Wurzelname, Ordnerbaum und Anschlüsse frei einstellen. Das Schema beginnt leer; „Aus Beispielordner lesen“ übernimmt einen bestehenden Projektordner.",
+    "where": "Einstellungen › Projekte"
    },
    {
     "title": "Neu in diesem Bau",

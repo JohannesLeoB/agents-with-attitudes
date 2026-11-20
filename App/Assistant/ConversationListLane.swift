@@ -47,8 +47,7 @@ struct ConversationListLane: View {
     private var search: HeadSearch {
         @Bindable var chat = chat
         return HeadSearch(query: $chat.query, active: searching, placeholder: appearance.text("assistant.area.search.placeholder"),
-                          labelKey: "assistant.area.search", openHelp: appearance.string("assistant.area.search.open"),
-                          closeHelp: appearance.string("assistant.area.search.close"),
+                          labelKey: "assistant.area.search",
                           toggle: {
                               searching.toggle()
                               if !searching { chat.query = "" }

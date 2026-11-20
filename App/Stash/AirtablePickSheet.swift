@@ -70,7 +70,7 @@ struct AirtablePickSheet: View {
                 BlockNotice(kind: .warning, title: appearance.text("stash.airtable.noConnection.title"),
                             text: appearance.text("stash.airtable.noConnection.text"))
             } actions: {
-                TextButton(label: appearance.text("text.common.cancel"), kind: .plain, action: close)
+                TextButton(label: appearance.text("common.cancel"), kind: .plain, action: close)
                 TextButton(label: appearance.text("stash.airtable.toConnections"), kind: .accent, action: openConnections)
             }
         } else {
@@ -105,7 +105,7 @@ struct AirtablePickSheet: View {
                 FieldRow(label: appearance.text("stash.airtable.connector")) {
                     ChoiceButton(label: appearance.text(port.titleKey)) {
                         ports.map { option in
-                            .row(MenuItem(id: option.connector, label: appearance.text(option.titleKey), check: check(option.connector == connectorID)) {
+                            .row(MenuItem(id: option.connector, label: appearance.text(option.titleKey), checked: option.connector == connectorID) {
                                 connectorID = option.connector
                             })
                         }
@@ -117,7 +117,7 @@ struct AirtablePickSheet: View {
                     ChoiceButton(label: spaceLabel) {
                         spaces.map { option in
                             .row(MenuItem(id: option.id, label: Text(verbatim: option.name), meta: Text(verbatim: option.id),
-                                          check: check(option.id == space)) {
+                                          checked: option.id == space) {
                                 spaceID = option.id
                                 Task { await loadSheets() }
                             })
@@ -136,7 +136,7 @@ struct AirtablePickSheet: View {
                         sheets.map { option in
                             .row(MenuItem(id: option.id, label: Text(verbatim: option.name),
                                           meta: Text(verbatim: appearance.count("stash.airtable.table.fields", option.fieldCount)),
-                                          check: check(option.id == tableID)) {
+                                          checked: option.id == tableID) {
                                 tableID = option.id
                                 viewID = nil
                             })
@@ -147,9 +147,9 @@ struct AirtablePickSheet: View {
             if let sheet, !sheet.views.isEmpty {
                 FieldRow(label: appearance.text("stash.airtable.view")) {
                     ChoiceButton(label: sheet.views.first { $0.id == viewID }.map { Text(verbatim: $0.name) } ?? appearance.text("stash.airtable.view.all")) {
-                        [.row(MenuItem(id: "view.all", label: appearance.text("stash.airtable.view.all"), check: check(viewID == nil)) { viewID = nil })]
+                        [.row(MenuItem(id: "view.all", label: appearance.text("stash.airtable.view.all"), checked: viewID == nil) { viewID = nil })]
                             + sheet.views.map { option in
-                                .row(MenuItem(id: option.id, label: Text(verbatim: option.name), check: check(option.id == viewID)) {
+                                .row(MenuItem(id: option.id, label: Text(verbatim: option.name), checked: option.id == viewID) {
                                     viewID = option.id
                                 })
                             }
@@ -159,7 +159,7 @@ struct AirtablePickSheet: View {
             FieldRow(label: appearance.text("stash.airtable.cadence"), line: false) {
                 ChoiceButton(label: appearance.text(cadence.key)) {
                     DatasetLink.choices.map { option in
-                        .row(MenuItem(id: option.rawValue, label: appearance.text(option.key), check: check(option == cadence)) {
+                        .row(MenuItem(id: option.rawValue, label: appearance.text(option.key), checked: option == cadence) {
                             cadence = option
                         })
                     }
@@ -170,7 +170,7 @@ struct AirtablePickSheet: View {
             if showsWayToConnections {
                 TextButton(label: appearance.text("stash.airtable.toConnections"), kind: .neutral, action: openConnections)
             }
-            TextButton(label: appearance.text("text.common.cancel"), kind: .plain, action: close)
+            TextButton(label: appearance.text("common.cancel"), kind: .plain, action: close)
             TextButton(label: appearance.text("stash.airtable.next"), kind: .accent, disabled: sheet == nil || space != loadedSpace) { proceed() }
         }
         .task(id: connectorID) { await loadSpaces() }
@@ -192,10 +192,6 @@ struct AirtablePickSheet: View {
         } else {
             BlockNote(text: appearance.text("stash.airtable.readOnly"))
         }
-    }
-
-    private func check(_ on: Bool) -> Text? {
-        on ? appearance.text("lane.check") : nil
     }
 
     private func loadSpaces() async {

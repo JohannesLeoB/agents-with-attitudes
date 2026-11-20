@@ -1361,38 +1361,6 @@
         }
       }
     },
-    "assistant.area.search.close" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suche schließen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close search"
-          }
-        }
-      }
-    },
-    "assistant.area.search.open" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suchen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
-          }
-        }
-      }
-    },
     "assistant.area.search.placeholder" : {
       "localizations" : {
         "de" : {
@@ -2342,13 +2310,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Typen aus dem Küchen-Pack mit Breite × Höhe × Tiefe: {1}. Teilungen: {2}. Höhen: {3}."
+            "value" : "Typen aus dem Küchen-Setup mit Breite × Höhe × Tiefe: {1}. Teilungen: {2}. Höhen: {3}."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Types from the kitchen pack with width × height × depth: {1}. Splits: {2}. Heights: {3}."
+            "value" : "Types from the kitchen setup with width × height × depth: {1}. Splits: {2}. Heights: {3}."
           }
         }
       }
@@ -2390,13 +2358,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch nicht freigegebene Werte des Küchen-Packs (Wert, Status, Ebene und Quelle): {1}."
+            "value" : "Noch nicht freigegebene Werte des Küchen-Setups (Wert, Status, Ebene und Quelle): {1}."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kitchen pack values not yet approved (value, status, layer and source): {1}."
+            "value" : "Kitchen setup values not yet approved (value, status, layer and source): {1}."
           }
         }
       }
@@ -2630,13 +2598,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1} geändert, {2} Stelle(n)."
+            "value" : "{1} geändert, Stellen: {2}."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edited {1}, {2} place(s)."
+            "value" : "Edited {1}, places: {2}."
           }
         }
       }
@@ -2838,13 +2806,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Assistent ist per Datenschutz-Einstellung (KI komplett aus) ausgeschaltet — schalte ihn in den Einstellungen wieder ein, um zu antworten."
+            "value" : "Der Assistent ist in den Einstellungen unter Datenschutz mit „Assistent ganz aus“ ausgeschaltet. Dort wieder einschalten, um Antworten zu bekommen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The assistant is switched off by the privacy setting (AI fully off) — switch it back on in Settings to get answers."
+            "value" : "The assistant is switched off in Settings under Privacy with “Turn off assistant completely”. Switch it back on there to get answers."
           }
         }
       }
@@ -2918,7 +2886,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tool nicht erlaubt oder unbekannt: {1}"
+            "value" : "Werkzeug nicht erlaubt oder unbekannt: {1}"
           }
         },
         "en" : {
@@ -2934,7 +2902,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeitüberschreitung — das Tool hat nicht rechtzeitig geantwortet. Ob es etwas ausgeführt hat, ist unklar; nicht wiederholen, ohne den Nutzer zu fragen."
+            "value" : "Zeitüberschreitung — das Werkzeug hat nicht rechtzeitig geantwortet. Ob es etwas ausgeführt hat, ist unklar; nicht wiederholen, ohne den Nutzer zu fragen."
           }
         },
         "en" : {
@@ -3718,7 +3686,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "[GROUNDING-GATE] Der Entwurf wurde NICHT als Karte angezeigt: folgende Werte sind durch kein Tool-Ergebnis und keine Nutzer-Angabe belegt und dürfen nicht erfunden werden: {1}. Nutze ein Lese-Werkzeug (z. B. search_contacts / search_mail) für den echten Wert oder frag den Nutzer. Erfinde niemals eine Adresse oder Nummer."
+            "value" : "[GROUNDING-GATE] Der Entwurf wurde NICHT als Karte angezeigt: folgende Werte sind durch kein Werkzeug-Ergebnis und keine Nutzer-Angabe belegt und dürfen nicht erfunden werden: {1}. Nutze ein Lese-Werkzeug (z. B. search_contacts / search_mail) für den echten Wert oder frag den Nutzer. Erfinde niemals eine Adresse oder Nummer."
           }
         },
         "en" : {
@@ -5782,13 +5750,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Werkzeuge kommen dazu, sobald der Nutzer den Dienst verbindet. Fragt er nach etwas, das nur sie können, sag nicht, dass du es nicht kannst, sondern nenn den Weg: nach Verbinden von <Dienst> in Einstellungen › Verbindungen."
+            "value" : "Diese Werkzeuge kommen dazu, sobald der Nutzer den Dienst verbindet. Fragt er nach etwas, das nur sie können, sag nicht, dass du es nicht kannst, sondern nenn den Weg: nach Verbinden von <Dienst> in Einstellungen › Integrationen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These tools are added as soon as the user connects the service. If they ask for something only these tools can do, don't say you can't; name the way: after connecting <service> in Settings › Connections."
+            "value" : "These tools are added as soon as the user connects the service. If they ask for something only these tools can do, don't say you can't; name the way: after connecting <service> in Settings › Integrations."
           }
         }
       }
@@ -5798,13 +5766,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- nach Verbinden von {1} in Einstellungen › Verbindungen: {2}"
+            "value" : "- nach Verbinden von {1} in Einstellungen › Integrationen: {2}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- after connecting {1} in Settings › Connections: {2}"
+            "value" : "- after connecting {1} in Settings › Integrations: {2}"
           }
         }
       }
@@ -6910,13 +6878,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als Datei gespeichert: {1}. Im Stash unter Vorschläge einlesen."
+            "value" : "Als Datei gespeichert: {1}. Im Stash über „Vorschläge des Assistenten …“ einlesen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saved as file: {1}. Read it in the Stash under Proposals."
+            "value" : "Saved as file: {1}. Read it in the Stash via “Assistant proposals …”."
           }
         }
       }
@@ -7966,13 +7934,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Offene Aufgaben: {1} über {2} Projekt(e)."
+            "value" : "Offene Aufgaben: {1}, Projekte: {2}."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open tasks: {1} across {2} project(s)."
+            "value" : "Open tasks: {1}, projects: {2}."
           }
         }
       }
@@ -7982,13 +7950,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1} Liste(n) nicht erreichbar."
+            "value" : "Nicht erreichbare Listen: {1}."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1} list(s) not reachable."
+            "value" : "Lists not reachable: {1}."
           }
         }
       }
@@ -8894,13 +8862,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stellt Spannung und Nennstrom zweier Positionen des Werkstatt-Bestands nebeneinander und nennt eingetragene Verknüpfungen. Es wird nur verglichen, was gespeichert ist; fehlende Werte werden als fehlend ausgewiesen."
+            "value" : "Stellt Spannung und Nennstrom zweier Positionen des DIY Stash nebeneinander und nennt eingetragene Verknüpfungen. Es wird nur verglichen, was gespeichert ist; fehlende Werte werden als fehlend ausgewiesen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puts voltage and rated current of two workshop stock positions side by side and lists recorded links. Only stored values are compared; missing values are reported as missing."
+            "value" : "Puts voltage and rated current of two DIY Stash positions side by side and lists recorded links. Only stored values are compared; missing values are reported as missing."
           }
         }
       }
@@ -9438,13 +9406,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstellt eine Kostenschätzung für ein Innenausbau-Projekt (Küche/Beleuchtung/Ausbau) auf Basis einer Freitext-Beschreibung. Gibt Min/Mitte/Max-Netto und Konfidenz zurück und legt dabei eine Lern-Sitzung in der Kalkulationsdatenbank an. Funktioniert auch ohne offenes Projekt (allgemeiner Assistent/Mail) — im Projekt-Chat wird die Schätzung zusätzlich diesem Projekt zugeordnet."
+            "value" : "Erstellt eine Kostenschätzung für ein Innenausbau-Projekt (Küche/Beleuchtung/Ausbau) auf Basis einer Freitext-Beschreibung. Gibt Min/Mitte/Max-Netto und Konfidenz zurück und legt dabei einen Eintrag im Lernbuch des Schätzers an. Funktioniert auch ohne offenes Projekt (allgemeiner Assistent/Mail) — im Projekt-Chat wird die Schätzung zusätzlich diesem Projekt zugeordnet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Creates a cost estimate for an interior fit-out project (kitchen/lighting/fit-out) based on a free-text description. Returns min/mid/max net and confidence and creates a learning session in the calculation database. Also works without an open project (general assistant/mail) — in the project chat the estimate is additionally assigned to this project."
+            "value" : "Creates a cost estimate for an interior fit-out project (kitchen/lighting/fit-out) based on a free-text description. Returns min/mid/max net and confidence and creates an entry in the estimator’s learning book. Also works without an open project (general assistant/mail) — in the project chat the estimate is additionally assigned to this project."
           }
         }
       }
@@ -9566,13 +9534,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- estimate_project: Kostenschätzung (Min/Mitte/Max-Netto) aus der lokalen Kalkulationsdatenbank. Die Werkzeug-Karte IST die Schätzung: kommentiere ihre Zahlen (Annahmen, Unsicherheit, was fehlt), aber ersetze oder „korrigiere“ sie NIE durch eigene Hausnummern — eigene Beträge nennst du nur, wenn das Werkzeug fehlschlägt, und dann klar als grobe Einordnung markiert.\n  Das Band ist der Tischler-Einkaufspreis für Möbel: OHNE Marge, OHNE Geräte, OHNE Arbeitsplatte. Die Werkzeug-Ausgabe nennt diese Ausschlüsse als offene Zeilen — gib sie weiter, statt sie zu verschweigen. Setze NIE selbst eine Marge an und nenne nie eine Zahl „inklusive allem“, solange diese Zeilen offen sind.\n  Die Marge setzt ein Mensch, nie du. Sie ist bei jedem Projekt anders. Nenne nie einen Endkunden- oder Verkaufspreis und rechne keinen Aufschlag — alles, was du ausgibst, ist Einkauf.\n  Verfeinern statt neu raten: das Werkzeug nimmt cabinet_count, front_finish, legrabox_drawers, wood_drawers, workshop und distance_km entgegen. Nennt die Ausgabe Felder, die ohne Angabe geschätzt wurden, stelle dazu HÖCHSTENS zwei bis drei kurze Rückfragen und rufe das Werkzeug mit der Antwort erneut auf. Korpusanzahl, Werkstatt und Fronten bewegen die Spanne am stärksten; die Schubkastenzahl kaum."
+            "value" : "- estimate_project: Kostenschätzung (Min/Mitte/Max-Netto) aus dem Lernbuch des Schätzers. Die Werkzeug-Karte IST die Schätzung: kommentiere ihre Zahlen (Annahmen, Unsicherheit, was fehlt), aber ersetze oder „korrigiere“ sie NIE durch eigene Hausnummern — eigene Beträge nennst du nur, wenn das Werkzeug fehlschlägt, und dann klar als grobe Einordnung markiert.\n  Das Band ist der Tischler-Einkaufspreis für Möbel: OHNE Marge, OHNE Geräte, OHNE Arbeitsplatte. Die Werkzeug-Ausgabe nennt diese Ausschlüsse als offene Zeilen — gib sie weiter, statt sie zu verschweigen. Setze NIE selbst eine Marge an und nenne nie eine Zahl „inklusive allem“, solange diese Zeilen offen sind.\n  Die Marge setzt ein Mensch, nie du. Sie ist bei jedem Projekt anders. Nenne nie einen Endkunden- oder Verkaufspreis und rechne keinen Aufschlag — alles, was du ausgibst, ist Einkauf.\n  Verfeinern statt neu raten: das Werkzeug nimmt cabinet_count, front_finish, legrabox_drawers, wood_drawers, workshop und distance_km entgegen. Nennt die Ausgabe Felder, die ohne Angabe geschätzt wurden, stelle dazu HÖCHSTENS zwei bis drei kurze Rückfragen und rufe das Werkzeug mit der Antwort erneut auf. Korpusanzahl, Werkstatt und Fronten bewegen die Spanne am stärksten; die Schubkastenzahl kaum."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- estimate_project: cost estimate (min/mid/max net) from the local calculation database. The tool card IS the estimate: comment on its numbers (assumptions, uncertainty, what is missing), but NEVER replace or \"correct\" them with your own ballpark figures — you name your own amounts only if the tool fails, and then clearly marked as a rough classification.\n  The band is the joiner's purchase price for furniture: WITHOUT margin, WITHOUT appliances, WITHOUT worktop. The tool output names these exclusions as open lines — pass them on instead of concealing them. NEVER set a margin yourself and never name a figure \"including everything\" while these lines are open.\n  The margin is set by a human, never by you. It differs for every project. Never name an end-customer or sales price and calculate no mark-up — everything you output is purchase cost.\n  Refine instead of guessing anew: the tool accepts cabinet_count, front_finish, legrabox_drawers, wood_drawers, workshop and distance_km. If the output names fields that were estimated without input, ask AT MOST two to three short follow-up questions and call the tool again with the answer. Cabinet count, workshop and fronts move the range most; the drawer count hardly."
+            "value" : "- estimate_project: cost estimate (min/mid/max net) from the estimator’s learning book. The tool card IS the estimate: comment on its numbers (assumptions, uncertainty, what is missing), but NEVER replace or \"correct\" them with your own ballpark figures — you name your own amounts only if the tool fails, and then clearly marked as a rough classification.\n  The band is the joiner's purchase price for furniture: WITHOUT margin, WITHOUT appliances, WITHOUT worktop. The tool output names these exclusions as open lines — pass them on instead of concealing them. NEVER set a margin yourself and never name a figure \"including everything\" while these lines are open.\n  The margin is set by a human, never by you. It differs for every project. Never name an end-customer or sales price and calculate no mark-up — everything you output is purchase cost.\n  Refine instead of guessing anew: the tool accepts cabinet_count, front_finish, legrabox_drawers, wood_drawers, workshop and distance_km. If the output names fields that were estimated without input, ask AT MOST two to three short follow-up questions and call the tool again with the answer. Cabinet count, workshop and fronts move the range most; the drawer count hardly."
           }
         }
       }
@@ -10078,13 +10046,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listet Artikel im Werkstatt-Bestand, die unter ihrem Mindestbestand liegen."
+            "value" : "Listet Artikel im DIY Stash, die unter ihrem Mindestbestand liegen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lists workshop stock items that are below their minimum quantity."
+            "value" : "Lists DIY Stash items that are below their minimum quantity."
           }
         }
       }
@@ -10254,13 +10222,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- list_reorder: Nachbestellliste des Werkstatt-Bestands."
+            "value" : "- list_reorder: Nachbestellliste des DIY Stash."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- list_reorder: reorder list of the workshop stock."
+            "value" : "- list_reorder: reorder list of the DIY Stash."
           }
         }
       }
@@ -10270,13 +10238,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listet die eingetragenen Verknüpfungen einer Position im Werkstatt-Bestand, optional gefiltert nach Art: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
+            "value" : "Listet die eingetragenen Verknüpfungen einer Position im DIY Stash, optional gefiltert nach Art: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lists the recorded links of a workshop stock position, optionally filtered by kind: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
+            "value" : "Lists the recorded links of a DIY Stash position, optionally filtered by kind: gehoert_zu, ergaenzt, alternative, teil_von_set, ersetzt, requires_limit, mates_with, drives_load, mechanically_hosts."
           }
         }
       }
@@ -10318,13 +10286,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- list_stock_links: Verknüpfungen einer Position im Werkstatt-Bestand."
+            "value" : "- list_stock_links: Verknüpfungen einer Position im DIY Stash."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- list_stock_links: links of a workshop stock position."
+            "value" : "- list_stock_links: links of a DIY Stash position."
           }
         }
       }
@@ -10334,13 +10302,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listet die Projekte des Werkstatt-Bestands mit Status, Zeilenzahl und Zahl der Zeilen mit Mangel."
+            "value" : "Listet die Projekte des DIY Stash mit Status, Zeilenzahl und Zahl der Zeilen mit Mangel."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lists the workshop stock projects with status, line count and number of short lines."
+            "value" : "Lists the DIY Stash projects with status, line count and number of short lines."
           }
         }
       }
@@ -10350,13 +10318,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- list_stock_projects: Projekte im Werkstatt-Bestand."
+            "value" : "- list_stock_projects: Projekte im DIY Stash."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- list_stock_projects: projects in the workshop stock."
+            "value" : "- list_stock_projects: projects in the DIY Stash."
           }
         }
       }
@@ -11550,13 +11518,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlägt ein Projekt aus Teilen des Werkstatt-Bestands vor. Prüft jede Positionsnummer gegen den Bestand und nennt vorhandene und fehlende Mengen. Legt eine Projektdatei zum Speichern vor, die im Stash eingelesen werden kann. Legt nichts im Stash an."
+            "value" : "Schlägt ein Projekt aus Teilen des DIY Stash vor. Prüft jede Positionsnummer gegen den Bestand und nennt vorhandene und fehlende Mengen. Legt eine Projektdatei zum Speichern vor, die im Stash eingelesen werden kann. Legt nichts im Stash an."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proposes a project from workshop stock parts. Checks every position number against stock and reports available and missing quantities. Offers a project file to save that can be read in the Stash. Creates nothing in the Stash."
+            "value" : "Proposes a project from DIY Stash parts. Checks every position number against stock and reports available and missing quantities. Offers a project file to save that can be read in the Stash. Creates nothing in the Stash."
           }
         }
       }
@@ -12078,13 +12046,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt zu einer Positionsnummer des Werkstatt-Bestands die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Schlagworte und Zusatzfelder. Fehlende Werte werden als – ausgegeben."
+            "value" : "Zeigt zu einer Positionsnummer des DIY Stash die gespeicherten Angaben: Menge, Container, Kategorie, Spannung, Nennstrom, Maße, Hersteller, Schlagworte und Zusatzfelder. Fehlende Werte werden als – ausgegeben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows the stored details for a workshop stock position: quantity, container, category, voltage, rated current, dimensions, manufacturer, tags and extra fields. Missing values are shown as –."
+            "value" : "Shows the stored details for a DIY Stash position: quantity, container, category, voltage, rated current, dimensions, manufacturer, tags and extra fields. Missing values are shown as –."
           }
         }
       }
@@ -12110,13 +12078,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- read_stock_item: gespeicherte Angaben zu einer Position des Werkstatt-Bestands."
+            "value" : "- read_stock_item: gespeicherte Angaben zu einer Position des DIY Stash."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- read_stock_item: stored details of a workshop stock position."
+            "value" : "- read_stock_item: stored details of a DIY Stash position."
           }
         }
       }
@@ -12494,13 +12462,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sucht Artikel im Werkstatt-Bestand (DIY Stash) nach Name, Hersteller, Schlagworten oder Nummer und nennt Menge, Mindestbestand und Container."
+            "value" : "Sucht Artikel im DIY Stash nach Name, Hersteller, Schlagworten oder Nummer und nennt Menge, Mindestbestand und Container."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Searches the workshop stock (DIY Stash) by name, manufacturer, tags or number and returns quantity, minimum and container."
+            "value" : "Searches the DIY Stash by name, manufacturer, tags or number and returns quantity, minimum and container."
           }
         }
       }
@@ -12526,13 +12494,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- search_stock: Artikel im Werkstatt-Bestand suchen."
+            "value" : "- search_stock: Artikel im DIY Stash suchen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- search_stock: search items in the workshop stock."
+            "value" : "- search_stock: search items in the DIY Stash."
           }
         }
       }
@@ -12590,7 +12558,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstellt einen Google-Kalender-Link, den der Nutzer öffnen kann, um einen Termin direkt im Browser anzulegen. Keine API-Verbindung nötig — reine Link-Generierung. Verwende dieses Tool, wenn der Nutzer explizit einen Termin anlegen möchte oder du eine klare Terminempfehlung hast."
+            "value" : "Erstellt einen Google-Kalender-Link, den der Nutzer öffnen kann, um einen Termin direkt im Browser anzulegen. Keine API-Verbindung nötig — reine Link-Generierung. Verwende dieses Werkzeug, wenn der Nutzer explizit einen Termin anlegen möchte oder du eine klare Terminempfehlung hast."
           }
         },
         "en" : {
@@ -13141,6 +13109,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pin · stays in the stack"
+          }
+        }
+      }
+    },
+    "chrome.layout.rows" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Liste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As list"
+          }
+        }
+      }
+    },
+    "chrome.layout.tiles" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Kacheln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tiles"
+          }
+        }
+      }
+    },
+    "chrome.menu.check" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓"
+          }
+        }
+      }
+    },
+    "chrome.search.close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche schließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close search"
+          }
+        }
+      }
+    },
+    "chrome.selection.clear" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswahl aufheben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deselect"
+          }
+        }
+      }
+    },
+    "chrome.selection.count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} ausgewählt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} selected"
+          }
+        }
+      }
+    },
+    "common.cancel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "common.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "common.holdTo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten zum {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to {1}"
+          }
+        }
+      }
+    },
+    "common.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        }
+      }
+    },
+    "common.reconnect" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut verbinden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnect"
           }
         }
       }
@@ -14890,22 +15034,6 @@
         }
       }
     },
-    "draws.library.search.close" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suche schließen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close search"
-          }
-        }
-      }
-    },
     "draws.library.search.prompt" : {
       "localizations" : {
         "de" : {
@@ -15423,13 +15551,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Küchen-Pack"
+            "value" : "Küchen-Setup"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kitchen pack"
+            "value" : "Kitchen setup"
           }
         }
       }
@@ -15898,22 +16026,6 @@
         }
       }
     },
-    "draws.plan.scale" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "M {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scale {1}"
-          }
-        }
-      }
-    },
     "draws.plan.scaleLabel" : {
       "localizations" : {
         "de" : {
@@ -16006,22 +16118,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search project"
-          }
-        }
-      }
-    },
-    "draws.project.search.close" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suche schließen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close search"
           }
         }
       }
@@ -18728,13 +18824,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1} Komponente(n) ohne Beleg — Gesamtschätzung unvollständig (wahrscheinlich zu niedrig)."
+            "value" : "Komponenten ohne Beleg: {1} — Gesamtschätzung unvollständig (wahrscheinlich zu niedrig)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1} component(s) without evidence — overall estimate incomplete (probably too low)."
+            "value" : "Components without evidence: {1} — overall estimate incomplete (probably too low)."
           }
         }
       }
@@ -18755,50 +18851,18 @@
         }
       }
     },
-    "estimate.hint.excluded.appliances" : {
+    "estimate.hint.excluded" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht enthalten: Geräte (Preis aus der Artikeldatenbank, nicht geschätzt)"
+            "value" : "Nicht enthalten: {1}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not included: appliances (price from the item database, not estimated)"
-          }
-        }
-      }
-    },
-    "estimate.hint.excluded.margin" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht enthalten: Marge (eigene Ebene, je Projekt verschieden)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not included: margin (separate level, varies by project)"
-          }
-        }
-      }
-    },
-    "estimate.hint.excluded.worktop" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht enthalten: Arbeitsplatte (eigene Rechnung: Steinmetz, Edelstahl oder Tischler, je m² × Material)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not included: worktop (calculated separately: stonemason, stainless steel or joiner, per m² × material)"
+            "value" : "Not included: {1}"
           }
         }
       }
@@ -18824,13 +18888,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⚠️ Größe fehlt — als typische mittlere Küche (~7 Korpusse) angenommen. Bitte Laufmeter oder Korpuszahl nennen für eine belastbare Schätzung."
+            "value" : "Größe fehlt — als typische mittlere Küche (~7 Korpusse) angenommen. Bitte Laufmeter oder Korpuszahl nennen für eine belastbare Schätzung."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⚠️ Size missing — assumed a typical medium kitchen (~7 cabinets). Please give running metres or cabinet count for a reliable estimate."
+            "value" : "Size missing — assumed a typical medium kitchen (~7 cabinets). Please give running metres or cabinet count for a reliable estimate."
           }
         }
       }
@@ -19997,56 +20061,6 @@
         }
       }
     },
-    "group.communication" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kommunikation"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Communication"
-          }
-        }
-      }
-    },
-    "group.core" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Core"
-          }
-        }
-      }
-    },
-    "group.work" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Werkstatt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workshop"
-          }
-        }
-      }
-    },
     "hub.error.cancelled" : {
       "localizations" : {
         "de" : {
@@ -20315,22 +20329,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign-in is taking too long"
-          }
-        }
-      }
-    },
-    "lane.check" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "✓"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "✓"
           }
         }
       }
@@ -23535,23 +23533,6 @@
         }
       }
     },
-    "mail.menu.check" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "✓"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "✓"
-          }
-        }
-      }
-    },
     "mail.notice.offline.text" : {
       "localizations" : {
         "de" : {
@@ -23871,57 +23852,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select all"
-          }
-        }
-      }
-    },
-    "mail.pick.clear" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auswahl aufheben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deselect"
-          }
-        }
-      }
-    },
-    "mail.pick.count" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} gewählt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} selected"
-          }
-        }
-      }
-    },
-    "mail.pick.none" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auswahl leeren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear selection"
           }
         }
       }
@@ -24625,23 +24555,6 @@
         }
       }
     },
-    "mail.search.close" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suche schließen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close search"
-          }
-        }
-      }
-    },
     "mail.search.label" : {
       "comment" : "alpha",
       "localizations" : {
@@ -24896,38 +24809,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sender"
-          }
-        }
-      }
-    },
-    "mail.tiles.grid" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Kacheln"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As tiles"
-          }
-        }
-      }
-    },
-    "mail.tiles.list" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Liste"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As list"
           }
         }
       }
@@ -25574,54 +25455,6 @@
         }
       }
     },
-    "overview.large" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Groß"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Large"
-          }
-        }
-      }
-    },
-    "overview.medium" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mittel"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medium"
-          }
-        }
-      }
-    },
-    "overview.small" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klein"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Small"
-          }
-        }
-      }
-    },
     "partsSheet.raster.baseline" : {
       "localizations" : {
         "de" : {
@@ -26054,22 +25887,6 @@
         }
       }
     },
-    "projects.card.pin" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anheften · bleibt im Stapel"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pin · stays in the stack"
-          }
-        }
-      }
-    },
     "projects.card.unreadable" : {
       "localizations" : {
         "de" : {
@@ -26306,22 +26123,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reading …"
-          }
-        }
-      }
-    },
-    "projects.detail.none" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekt wählen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a project"
           }
         }
       }
@@ -26827,13 +26628,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Übersicht"
+            "value" : "Vorschau"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quick Look"
+            "value" : "Preview"
           }
         }
       }
@@ -27494,22 +27295,6 @@
         }
       }
     },
-    "projects.form.starts" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anlegen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create"
-          }
-        }
-      }
-    },
     "projects.group.customer" : {
       "localizations" : {
         "de" : {
@@ -27602,38 +27387,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kind"
-          }
-        }
-      }
-    },
-    "projects.layout.rows" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Liste zeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show as list"
-          }
-        }
-      }
-    },
-    "projects.layout.tiles" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Karten zeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show as cards"
           }
         }
       }
@@ -27963,13 +27716,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Projekte kommen aus einem Ordner. Er wird in den Einstellungen unter Verbindungen gewählt."
+            "value" : "Projekte kommen aus einem Ordner. Er wird in den Einstellungen unter Integrationen gewählt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Projects come from a folder. It is chosen in Settings under Connections."
+            "value" : "Projects come from a folder. It is chosen in Settings under Integrations."
           }
         }
       }
@@ -27986,6 +27739,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No project folder"
+          }
+        }
+      }
+    },
+    "projects.note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
           }
         }
       }
@@ -28294,38 +28063,6 @@
         }
       }
     },
-    "projects.search.close" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suche schließen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close search"
-          }
-        }
-      }
-    },
-    "projects.search.open" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suchen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
-          }
-        }
-      }
-    },
     "projects.search.placeholder" : {
       "localizations" : {
         "de" : {
@@ -28438,6 +28175,22 @@
         }
       }
     },
+    "projects.sort.custom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Reihenfolge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom order"
+          }
+        }
+      }
+    },
     "projects.sort.date" : {
       "localizations" : {
         "de" : {
@@ -28466,22 +28219,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kind"
-          }
-        }
-      }
-    },
-    "projects.sort.manual" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von Hand"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By hand"
           }
         }
       }
@@ -31561,13 +31298,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbindungen"
+            "value" : "Integrationen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connections"
+            "value" : "Integrations"
           }
         }
       }
@@ -32791,6 +32528,46 @@
         }
       }
     },
+    "settings.packs.fields" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Feld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Felder"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld field"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fields"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "settings.packs.head" : {
       "localizations" : {
         "de" : {
@@ -32812,13 +32589,53 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version {1} · {2} Felder · {3} Regeln"
+            "value" : "Version {1} · {2} · {3}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version {1} · {2} fields · {3} rules"
+            "value" : "Version {1} · {2} · {3}"
+          }
+        }
+      }
+    },
+    "settings.packs.rules" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regel"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regeln"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rule"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rules"
+                }
+              }
+            }
           }
         }
       }
@@ -34385,134 +34202,6 @@
         }
       }
     },
-    "settings.service.dhlship.field.billing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrechnungsnummer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Billing number"
-          }
-        }
-      }
-    },
-    "settings.service.dhlship.field.key" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlüssel"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keys"
-          }
-        }
-      }
-    },
-    "settings.service.dhlship.field.password" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passwort"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Password"
-          }
-        }
-      }
-    },
-    "settings.service.dhlship.field.secret" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geheimnis"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Secret"
-          }
-        }
-      }
-    },
-    "settings.service.dhlship.field.sender" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Absender"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sender"
-          }
-        }
-      }
-    },
-    "settings.service.dhlship.field.user" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Benutzer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "User"
-          }
-        }
-      }
-    },
-    "settings.service.dhlship.name" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DHL Versand"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DHL Shipping"
-          }
-        }
-      }
-    },
-    "settings.service.dhlship.use" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etiketten erstellen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create labels"
-          }
-        }
-      }
-    },
     "settings.service.google.name" : {
       "localizations" : {
         "de" : {
@@ -34557,54 +34246,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personal"
-          }
-        }
-      }
-    },
-    "settings.service.happa.field.key" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlüssel"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keys"
-          }
-        }
-      }
-    },
-    "settings.service.happa.name" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Happa Happa"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Happa Happa"
-          }
-        }
-      }
-    },
-    "settings.service.happa.use" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speiseplan"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meal plan"
           }
         }
       }
@@ -36018,50 +35659,18 @@
         }
       }
     },
-    "settings.view.rows" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Liste"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As list"
-          }
-        }
-      }
-    },
-    "settings.view.tiles" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Kacheln"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As tiles"
-          }
-        }
-      }
-    },
     "sevdesk.gap.addressCountryMissing" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "addressCountry (StaticCountry-ID) fehlt im Vorlage-Angebot."
+            "value" : "Im Vorlage-Angebot fehlt das Land der Anschrift."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "addressCountry (StaticCountry ID) is missing in the template offer."
+            "value" : "The template offer has no country in its address."
           }
         }
       }
@@ -36071,13 +35680,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "contactPerson (SevUser-ID) fehlt im Vorlage-Angebot."
+            "value" : "Im Vorlage-Angebot fehlt die zuständige Person aus sevDesk."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "contactPerson (SevUser ID) is missing in the template offer."
+            "value" : "The template offer names no responsible sevDesk user."
           }
         }
       }
@@ -36087,13 +35696,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nächste Belegnummer nicht ermittelbar (Order/Factory/getNextOrderNumber) — sevDesk verlangt aber eine Angebotsnummer. Ohne sie kein Entwurf."
+            "value" : "sevDesk nennt keine nächste Angebotsnummer. Ohne Nummer entsteht kein Entwurf."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next document number cannot be determined (Order/Factory/getNextOrderNumber) — but sevDesk requires an offer number. Without it, no draft."
+            "value" : "sevDesk gives no next offer number. Without a number no draft is created."
           }
         }
       }
@@ -36103,13 +35712,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sevDesk liefert kein Angebot (orderType „AN“) — ohne Vorlage bleiben contactPerson/addressCountry unbekannt."
+            "value" : "In sevDesk gibt es noch kein Angebot. Ohne Vorlage bleiben zuständige Person und Land der Anschrift unbekannt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sevDesk returns no offer (orderType “AN”) — without a template contactPerson/addressCountry stay unknown."
+            "value" : "There is no offer in sevDesk yet. Without a template the responsible user and the address country stay unknown."
           }
         }
       }
@@ -36135,13 +35744,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Steuersatz in den Positionen lesbar — der Kopf-Wert allein ist in Version 2.0 unzuverlässig (dort steht 0)."
+            "value" : "In den Positionen ist kein Steuersatz lesbar. Der Satz im Kopf des Belegs reicht in sevDesk 2.0 nicht, dort steht 0."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No tax rate readable in the items — the header value alone is unreliable in version 2.0 (it holds 0)."
+            "value" : "No tax rate readable in the items. The rate in the document header is not enough in sevDesk 2.0, it holds 0."
           }
         }
       }
@@ -36151,13 +35760,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hinweis: Beleg-Kopf meldet {1} %, die Positionen führen {2} % — für neue Positionen gilt {2} % (in Version 2.0 führt taxRule, nicht der Kopf-Satz)."
+            "value" : "Hinweis: Der Kopf des Belegs nennt {1} %, die Positionen {2} %. Für neue Positionen gilt {2} %, denn in sevDesk 2.0 zählt die Steuerregel, nicht der Satz im Kopf."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Note: document header reports {1} %, the items carry {2} % — {2} % applies to new items (in version 2.0 taxRule leads, not the header rate)."
+            "value" : "Note: the document header says {1} %, the items {2} %. New items get {2} %, because in sevDesk 2.0 the tax rule counts, not the header rate."
           }
         }
       }
@@ -36167,13 +35776,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "taxRate fehlt im Vorlage-Angebot."
+            "value" : "Im Vorlage-Angebot fehlt der Steuersatz."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "taxRate is missing in the template offer."
+            "value" : "The template offer has no tax rate."
           }
         }
       }
@@ -36183,13 +35792,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Einheit (unity) in den Positionen des Vorlage-Angebots lesbar."
+            "value" : "In den Positionen des Vorlage-Angebots ist keine Einheit lesbar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No unit (unity) readable in the items of the template offer."
+            "value" : "No unit readable in the items of the template offer."
           }
         }
       }
@@ -38930,22 +38539,6 @@
         }
       }
     },
-    "shell.safeArea.tooltip" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kamera-Aussparung: der Sichtbereich beginnt darunter"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Camera housing: the visible area starts below"
-          }
-        }
-      }
-    },
     "shell.signin.close" : {
       "localizations" : {
         "de" : {
@@ -38974,6 +38567,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Please sign in again in alfa_os."
+          }
+        }
+      }
+    },
+    "shell.start.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehler · {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error · {1}"
+          }
+        }
+      }
+    },
+    "shell.start.quit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit"
           }
         }
       }
@@ -39191,13 +38816,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Zugriffsschlüssel sieht keine Basis. Basis-ID oben eintragen oder unter Verbindungen › Airtable hinterlegen."
+            "value" : "Der Zugriffsschlüssel sieht keine Basis. Basis-ID oben eintragen oder unter Integrationen › Airtable hinterlegen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The access key sees no base. Enter the base ID above or set it under Connections › Airtable."
+            "value" : "The access key sees no base. Enter the base ID above or set it under Integrations › Airtable."
           }
         }
       }
@@ -39223,13 +38848,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unter Verbindungen › Airtable Zugriffsschlüssel und Basis eintragen. Danach geht es hier weiter."
+            "value" : "Unter Integrationen › Airtable Zugriffsschlüssel und Basis eintragen. Danach geht es hier weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the access key and base under Connections › Airtable. Then continue here."
+            "value" : "Enter the access key and base under Integrations › Airtable. Then continue here."
           }
         }
       }
@@ -39423,13 +39048,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu den Verbindungen"
+            "value" : "Zu den Integrationen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go to Connections"
+            "value" : "Go to Integrations"
           }
         }
       }
@@ -40439,7 +40064,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgabeschein speichern …"
+            "value" : "Ausgabeschein sichern …"
           }
         },
         "en" : {
@@ -40455,7 +40080,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgabeschein gespeichert"
+            "value" : "Ausgabeschein gesichert"
           }
         },
         "en" : {
@@ -45274,38 +44899,6 @@
         }
       }
     },
-    "stash.media.layout.rows" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Liste zeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show as list"
-          }
-        }
-      }
-    },
-    "stash.media.layout.tiles" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Kacheln zeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show as tiles"
-          }
-        }
-      }
-    },
     "stash.media.link.datasheet" : {
       "localizations" : {
         "de" : {
@@ -45786,22 +45379,6 @@
         }
       }
     },
-    "stash.media.search.close" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suche schließen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close search"
-          }
-        }
-      }
-    },
     "stash.media.search.label" : {
       "localizations" : {
         "de" : {
@@ -45814,22 +45391,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search files"
-          }
-        }
-      }
-    },
-    "stash.media.search.open" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suchen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
           }
         }
       }
@@ -46538,22 +46099,6 @@
         }
       }
     },
-    "stash.part.times" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1}×"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1}×"
-          }
-        }
-      }
-    },
     "stash.part.usedIn" : {
       "localizations" : {
         "de" : {
@@ -46614,38 +46159,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New basket"
-          }
-        }
-      }
-    },
-    "stash.picked.clear" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abwählen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deselect"
-          }
-        }
-      }
-    },
-    "stash.picked.count" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} ausgewählt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} selected"
           }
         }
       }
@@ -48215,7 +47728,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liste speichern …"
+            "value" : "Liste sichern …"
           }
         },
         "en" : {
@@ -48231,7 +47744,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nachbestellliste speichern"
+            "value" : "Nachbestellliste sichern"
           }
         },
         "en" : {
@@ -48903,7 +48416,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speichern fehlgeschlagen"
+            "value" : "Sichern fehlgeschlagen"
           }
         },
         "en" : {
@@ -49138,22 +48651,6 @@
         }
       }
     },
-    "stash.scan.recognize" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto auswerten …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read photo …"
-          }
-        }
-      }
-    },
     "stash.scan.settings" : {
       "localizations" : {
         "de" : {
@@ -49250,22 +48747,6 @@
         }
       }
     },
-    "stash.search.close" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suche schließen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close search"
-          }
-        }
-      }
-    },
     "stash.search.label" : {
       "localizations" : {
         "de" : {
@@ -49278,22 +48759,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search items"
-          }
-        }
-      }
-    },
-    "stash.search.open" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suchen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
           }
         }
       }
@@ -49326,38 +48791,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add"
-          }
-        }
-      }
-    },
-    "stash.sheet.close" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schließen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
-          }
-        }
-      }
-    },
-    "stash.sheet.done" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
           }
         }
       }
@@ -49663,13 +49096,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Quelle hat den Zugang abgelehnt. Schlüssel unter Verbindungen prüfen."
+            "value" : "Die Quelle hat den Zugang abgelehnt. Schlüssel unter Integrationen prüfen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The source refused access. Check the key under Connections."
+            "value" : "The source refused access. Check the key under Integrations."
           }
         }
       }
@@ -49695,13 +49128,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Quelle ist nicht verbunden. Zugang unter Verbindungen eintragen."
+            "value" : "Die Quelle ist nicht verbunden. Zugang unter Integrationen eintragen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The source isn’t connected. Add access under Connections."
+            "value" : "The source isn’t connected. Add access under Integrations."
           }
         }
       }
@@ -51868,84 +51301,18 @@
         }
       }
     },
-    "text.common.cancel" : {
-      "comment" : "alpha",
-      "extractionState" : "manual",
+    "sync.working" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abbrechen"
+            "value" : "Gleicht ab …"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancel"
-          }
-        }
-      }
-    },
-    "text.common.done" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        }
-      }
-    },
-    "text.common.holdTo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halten zum {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold to {1}"
-          }
-        }
-      }
-    },
-    "text.common.more" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More"
-          }
-        }
-      }
-    },
-    "text.common.reconnect" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erneut verbinden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reconnect"
+            "value" : "Syncing …"
           }
         }
       }

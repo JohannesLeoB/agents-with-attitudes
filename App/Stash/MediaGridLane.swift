@@ -51,7 +51,6 @@ struct MediaGridLane: View {
         @Bindable var media = media
         return HeadSearch(query: $media.query.text, active: media.searching || !media.query.text.isEmpty,
                           placeholder: appearance.text("stash.media.search.placeholder"), labelKey: "stash.media.search.label",
-                          openHelp: appearance.string("stash.media.search.open"), closeHelp: appearance.string("stash.media.search.close"),
                           toggle: {
                               if media.searching || !media.query.text.isEmpty {
                                   media.searching = false
@@ -71,22 +70,21 @@ struct MediaGridLane: View {
     }
 
     private var arrangeEntries: [MenuEntry] {
-        let check = appearance.text("lane.check")
         let kinds = media.query.kinds
         var entries: [MenuEntry] = [.head(id: "kind", label: appearance.text("stash.media.arrange.kind"))]
-        entries.append(.row(MenuItem(id: "kind.all", label: appearance.text("stash.media.arrange.allKinds"), check: kinds.isEmpty ? check : nil) {
+        entries.append(.row(MenuItem(id: "kind.all", label: appearance.text("stash.media.arrange.allKinds"), checked: kinds.isEmpty) {
             media.query.kinds = []
         }))
         entries += MediaKind.allCases.map { kind in
             let count = media.listing.kinds[kind] ?? 0
             return .row(MenuItem(id: "kind." + kind.rawValue, label: appearance.text(kind.key),
-                                 meta: count > 0 ? Text(verbatim: Format.number(count)) : nil, check: kinds.contains(kind) ? check : nil) {
+                                 meta: count > 0 ? Text(verbatim: Format.number(count)) : nil, checked: kinds.contains(kind)) {
                 if kinds.contains(kind) { media.query.kinds.remove(kind) } else { media.query.kinds.insert(kind) }
             })
         }
         entries += [.separator(id: "between"), .head(id: "sort", label: appearance.text("stash.media.arrange.sort"))]
         entries += MediaSort.allCases.map { sort in
-            .row(MenuItem(id: "sort." + sort.rawValue, label: appearance.text(sort.key), check: media.query.sort == sort ? check : nil) {
+            .row(MenuItem(id: "sort." + sort.rawValue, label: appearance.text(sort.key), checked: media.query.sort == sort) {
                 media.query.sort = sort
             })
         }
@@ -94,8 +92,7 @@ struct MediaGridLane: View {
     }
 
     private var layoutTool: HeadTool {
-        HeadTool.layout(media.tiles ? .tiles : .rows,
-                        help: appearance.string(media.tiles ? "stash.media.layout.rows" : "stash.media.layout.tiles")) {
+        HeadTool.layout(media.tiles ? .tiles : .rows, appearance: appearance) {
             media.tiles.toggle()
         }
     }

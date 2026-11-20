@@ -79,7 +79,8 @@ struct PartsSheet {
         let run = Run()
         Task { @MainActor in
             do {
-                let sheet = try PartsSheet(folder: folder, sample: PartsSample.load(), desk: deskSample())
+                let sample = try PartsSample.load()
+                let sheet = try PartsSheet(folder: folder, sample: sample, desk: deskSample(sample.window))
                 if worldOnly == nil { try sheet.write() }
                 try await sheet.writeWorld(into: worldOnly == nil ? folder.appendingPathComponent(worldFolder, isDirectory: true) : folder)
                 run.code = 0
@@ -97,11 +98,10 @@ struct PartsSheet {
         var code: Int32?
     }
 
-    private static func deskSample() throws -> DeskState {
+    private static func deskSample(_ size: PartsSample.Window) throws -> DeskState {
         guard let url = Bundle.main.url(forResource: "areas", withExtension: "json") else { throw CocoaError(.fileNoSuchFile) }
-        let measure = Measure()
-        let window = BlobSize(width: measure.windowMin.width, height: measure.windowMin.height)
-        let desk = DeskState(directory: try AreaDirectory(data: Data(contentsOf: url)), measure: measure, window: window)
+        let window = PlaneSize(width: size.width, height: size.height)
+        let desk = DeskState(directory: try AreaDirectory(data: Data(contentsOf: url)), measure: Measure(), window: window)
         desk.resize(window)
         return desk
     }

@@ -15,5 +15,5 @@ struct ProjectDragPayload: Codable, Transferable, Sendable {
         CodableRepresentation(contentType: .json)
     }
 
-    var valid: Bool { kind == Self.marker && !id.isEmpty }
+    var isValid: Bool { kind == Self.marker && !id.isEmpty }
 }

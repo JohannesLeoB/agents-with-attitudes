@@ -18,9 +18,9 @@ extension PartsSheet {
             "mark": Raster.mark, "markEdge": Raster.markEdge, "textEdge": Raster.textEdge, "markGap": Raster.markGap,
             "listInset": Raster.listInset, "rowInset": Raster.rowInset, "gap": Raster.gap, "lineTop": Raster.lineTop,
             "indentStep": Tokens.Size.indentStep, "titleBaseline": Self.titleBaseline, "firstRow": Raster.head + Raster.contentTop,
-            "headPadRight": Tokens.Size.headPadRight, "laneRest": Tokens.Size.laneRestWidth, "laneFolded": measure.laneFolded,
+            "headPadRight": Tokens.Size.headPadRight, "laneRest": Tokens.Size.laneRestWidth, "laneFolded": measure.foldedWidth,
             "laneMinimumLeft": measure.minimum[LaneKind.leading.index], "laneMinimumCenter": measure.minimum[LaneKind.center.index],
-            "laneMinimumRight": measure.minimum[LaneKind.trailing.index], "gutter": measure.gap, "edge": measure.margin,
+            "laneMinimumRight": measure.minimum[LaneKind.trailing.index], "gutter": measure.gutter, "edge": measure.edge,
             "strip": measure.strip, "laneRadius": Tokens.Radius.lane, "rowRadius": Tokens.Radius.row, "cardRadius": Tokens.Radius.card,
             "hairline": Tokens.Size.hairline, "textBody": Tokens.TextSize.body, "textSmall": Tokens.TextSize.small,
             "textTitle": Tokens.TextSize.title
@@ -44,8 +44,8 @@ private struct RasterDesk: View {
     private var top: Double { measure.strip }
     private var lefts: [Double] { measure.lefts(widths) }
     private var desksRight: Double { lefts[LaneKind.trailing.index] + widths.trailing }
-    private var legendLeft: Double { desksRight + measure.gap }
-    private var width: Double { legendLeft + legend + measure.margin }
+    private var legendLeft: Double { desksRight + measure.gutter }
+    private var width: Double { legendLeft + legend + measure.edge }
     private var height: Double { top + laneHeight + measure.strip }
 
     var body: some View {
@@ -72,9 +72,9 @@ private struct RasterDesk: View {
             ForEach(LaneKind.allCases, id: \.self) { kind in
                 let left = lefts[kind.index]
                 let reach = kind == .leading
-                line(from: point(left + Raster.markEdge, reach ? measure.margin : top), to: point(left + Raster.markEdge, top + laneHeight), guide,
+                line(from: point(left + Raster.markEdge, reach ? measure.edge : top), to: point(left + Raster.markEdge, top + laneHeight), guide,
                      dashed: true)
-                line(from: point(left + Raster.textEdge, top), to: point(left + Raster.textEdge, reach ? height - measure.margin : top + laneHeight),
+                line(from: point(left + Raster.textEdge, top), to: point(left + Raster.textEdge, reach ? height - measure.edge : top + laneHeight),
                      guide, dashed: true)
                 Circle()
                     .stroke(guide, style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline), dash: SheetValues.dashedLine.map { CGFloat($0) }))
@@ -89,10 +89,10 @@ private struct RasterDesk: View {
             label("partsSheet.raster.baseline", PartsSheet.titleBaseline, x: legendLeft + legend / 2, y: top + PartsSheet.titleBaseline)
             label("partsSheet.raster.firstRow", firstRow, x: legendLeft + legend / 2, y: top + firstRow)
             label("partsSheet.raster.pitch", Raster.row, x: legendLeft, y: top + firstRow + Raster.row)
-            label("partsSheet.raster.mark", Raster.mark, x: lefts[1] + Raster.markEdge + Raster.gap, y: measure.margin + Raster.line / 2)
-            label("partsSheet.raster.textLine", Raster.line, x: lefts[1] + Raster.textEdge + Raster.gap, y: height - measure.margin - Raster.line / 2)
-            label("partsSheet.raster.markEdge", Raster.markEdge, x: lefts[0] + Raster.markEdge + Raster.gap, y: measure.margin + Raster.line / 2)
-            label("partsSheet.raster.textEdge", Raster.textEdge, x: lefts[0] + Raster.textEdge + Raster.gap, y: height - measure.margin - Raster.line / 2)
+            label("partsSheet.raster.mark", Raster.mark, x: lefts[1] + Raster.markEdge + Raster.gap, y: measure.edge + Raster.line / 2)
+            label("partsSheet.raster.textLine", Raster.line, x: lefts[1] + Raster.textEdge + Raster.gap, y: height - measure.edge - Raster.line / 2)
+            label("partsSheet.raster.markEdge", Raster.markEdge, x: lefts[0] + Raster.markEdge + Raster.gap, y: measure.edge + Raster.line / 2)
+            label("partsSheet.raster.textEdge", Raster.textEdge, x: lefts[0] + Raster.textEdge + Raster.gap, y: height - measure.edge - Raster.line / 2)
         }
         .frame(width: CGFloat(width), height: CGFloat(height), alignment: .topLeading)
     }
