@@ -1,6 +1,6 @@
 # alfa_alcatraz
 
-Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut ist der Bereich der App im Schlüsselbund. Die Karte „alfa_alcatraz“ und die Lizenz fehlen noch.
+Wörter: [GLOSSARY.md](../GLOSSARY.md). Gebaut ist der Bereich der App im Schlüsselbund. Es fehlen die Karte „alfa_alcatraz“ und die Lizenz.
 
 ## Ziel
 
@@ -8,16 +8,15 @@ Alle Geheimnisse der App liegen an einem Ort, den macOS schützt, und der Nutzer
 
 ## Was gilt
 
-- Geheimnisse sind API-Schlüssel, Zugänge zu Konten (Tokens), Firmenschlüssel. Sie liegen nur im Schlüsselbund von macOS, nie in einer Datei, nie in alfa_earth, nie in Application Support.
-- alfa_alcatraz ist kein eigener Tresor. Es ist der Bereich der App im Schlüsselbund und die Karte, die ihn zeigt.
-- Die Karte steht in den Einstellungen unter „Verbindungen“ und heißt „alfa_alcatraz“. Sie zeigt je Eintrag: wofür (Verbindung, Firma, Lizenz), seit wann, zuletzt geprüft. Aktionen: prüfen, erneuern, entfernen. Werte zeigt sie nie.
+- Geheimnisse sind API-Schlüssel, Zugänge zu Konten (Tokens) und Firmenschlüssel. Sie liegen im Schlüsselbund von macOS, nicht in Dateien, nicht in alfa_earth und nicht in Application Support.
+- alfa_alcatraz ist kein eigener Tresor, sondern der Bereich der App im Schlüsselbund und die Karte, die ihn zeigt.
+- Die Karte steht in den Einstellungen unter „Verbindungen“ und heißt „alfa_alcatraz“. Sie zeigt je Eintrag: wofür (Verbindung, Firma, Lizenz), seit wann, zuletzt geprüft. Aktionen: prüfen, erneuern, entfernen. Werte zeigt sie nicht.
 - Auf Wunsch fragt die App vor dem Lesen eines Eintrags nach Touch ID.
 
 ## Lizenz
 
-- Eine Lizenz ist kein Geheimnis, sondern ein signierter Ausweis: wer, welche Firma, welche Bereiche, wie lange.
-- Signiert wird beim Verkauf mit einem privaten Schlüssel, der nie in der App liegt. Die App trägt nur den öffentlichen Schlüssel und prüft die Unterschrift (CryptoKit).
-- Die Lizenzdatei darf offen in alfa_earth liegen. Ohne gültige Unterschrift gilt sie nicht.
+- Eine Lizenz ist kein Geheimnis, sondern ein signierter Ausweis: wer, welche Firma, welche Bereiche, wie lange. Sie ist eine .lic-Datei und darf offen in alfa_earth liegen; ohne gültige Unterschrift gilt sie nicht.
+- Signiert wird beim Verkauf mit einem privaten Schlüssel, der nicht in der App liegt. Die App trägt den öffentlichen Schlüssel und prüft die Unterschrift (CryptoKit).
 
 ## Firmenschlüssel
 

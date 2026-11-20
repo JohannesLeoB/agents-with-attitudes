@@ -1,12 +1,10 @@
 # Glossar alfa_os
 
-Hier stehen die Wörter von alfa_os möglichst an einem Ort. Vor einem neuen Namen erst nachsehen, was es schon gibt, und lieber ergänzen. Frei gewählte Namen sollen einheitlich sein und hier zu finden.
+Die Wörter von alfa_os an einem Ort. Vor einem neuen Namen erst nachsehen, was es schon gibt, und lieber ergänzen. Wie Namen gebildet werden: [BAUWEISE.md](BAUWEISE.md#namen).
 
-Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ und Aufgabe benannt. Jede Zeile verbindet beide: **Wort** (wie er es sagt) · **was er meint** · **im Code** (Typ, Modul, Werkzeug; – wenn es keins gibt).
+Jede Zeile verbindet die Sprache des Bauherrn mit dem Code: **Wort** (wie er es sagt) · **was er meint** · **im Code** (Typ, Modul, Werkzeug; – wenn es keins gibt). Im Gespräch gilt das Wort, im Code und auf Bauaufträgen der Code-Name.
 
-- Im Gespräch gilt das Wort, im Code und auf Bauaufträgen der Code-Name.
-- Hausnummern bleiben, auch wenn sie abweichen: gespeicherte Namen wie `DIYStash/`, `Stash.store`, der Schlüssel `stash.dataset.current`, `calculation` beim Schätzen, das Präfix im Schlüsselbund, die App-Kennung, der Schlüssel `vehikel` in pack.json, `inlet` in Tabellen und Dateien der Stecker, `carcass` in Draws und beim Schätzen, `plan` im gespeicherten Gespräch, der alte Pack-Name `kueche`, `offer.…` als Titel gespeicherter Stecker, die Datei stand.json im Abgleich-Ordner. Pfade, Schlüssel und Kennungen der App nennt der Code in `AppIdentity`; Feld- und Spaltennamen stehen als Rohwert dort, wo gelesen und geschrieben wird (`CodingKeys`), alte Namen werden beim Lesen übersetzt.
-- Wie Namen gebildet werden (`alfa_…`, `awa_…`): [BAUWEISE.md](BAUWEISE.md#namen).
+- Hausnummern, gespeicherte Namen, die bleiben: `DIYStash/`, `Stash.store`, der Schlüssel `stash.dataset.current`, `calculation` beim Schätzen, das Präfix im Schlüsselbund, die App-Kennung, der Schlüssel `vehikel` in pack.json, `inlet` in Tabellen und Dateien der Stecker, `carcass` in Draws und beim Schätzen, `plan` im gespeicherten Gespräch, der alte Pack-Name `kueche`, `offer.…` als Titel gespeicherter Stecker, die Datei stand.json im Abgleich-Ordner. Im Code stehen sie in `AppIdentity` oder als Rohwert in `CodingKeys`.
 
 ## App und Bereiche
 
@@ -17,16 +15,16 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | alfa_stash | Bereich der Bauart Stash, erstes Beispiel DIY Stash | `Sources/Stash`, `App/Stash` |
 | alfa_assists | der Assistent in der App, eigener Bereich im Blobmenü nach Mail; dazu der Blobassistent für schnelle Fragen | `Sources/Assistant`, `App/Assistant` |
 | alfa_can_estimate, schätzen | Kosten schätzen: Werkzeug des Assistenten mit eigenem Lernbuch im Speicher der App; Draws holt so den Schätzpreis, Herstellerwissen kommt aus dem kitchenpack. [Spec](specs/alfa_assists.md#schätzen) | `Sources/Estimate`; `EstimateProjectTool` (`estimate_project`) |
-| alfa_draws | Vorplanung zum Gewinnen: Linienzeichnung, Eindruck, Moodboard und Schätzpreis an einem Tag. Fünf Editoren: Zeichnen, Konfigurator, Plan mit Planvergleich, Moodboard, Rendern (zurückgestellt). [Spec](specs/alfa_draws.md) | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Variant`, `PlanEngine`, `DrawingSetup` |
+| alfa_draws | Vorplanung zum Gewinnen: Linienzeichnung, Eindruck, Moodboard und Schätzpreis an einem Tag. Fünf Editoren: Zeichnen, Konfigurator, Plan mit Planvergleich, Moodboard, Rendern. [Spec](specs/alfa_draws.md) | `Sources/Draws`, `App/Draws`; `DrawsState`, `EditorKind`, `Variant`, `PlanEngine`, `DrawingSetup` |
 | alfa_works | Projekte, Aufgaben, Projektordner. Ein Projekt beschreibt den Zustand eines Bündels aus Teilen und ihren Verbindungen; was dazugehört, tragen Stecker bei. [Spec](specs/alfa_works.md) | `Sources/Project`, `App/Projects`; `Project`, `ProjectsState`, `ProjectConnectorPort`, `ProjectFormState` |
 | alfa_data, Katalog | Lieferantenkataloge und Artikeldaten; mit Katalog sind hier in der Regel sie gemeint. In der App die Artikeldatenbank | `CatalogPort`, `search_catalog`; Airtable-Artikel `ArticleStore` |
 | alfa_sells | Shop, Showroom, eigene Produkte (Idee) | – |
 | alfa_team | Team (Idee) | – |
 | alfa_anything | Ablage für Material, kein Auftrag | Zweig `alfa_anything` |
 | alfa_pluto | iOS-Auskopplung (Idee) | Pakete ohne AppKit; `Package.swift` nennt iOS |
-| alfa_earth | Dateiordner von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Im Finder sichtbar; eine eigene Ansicht in der App gibt es bisher nicht. [Spec](specs/alfa_earth.md) | `EarthFolderStore`; Lesezeichen `FolderBookmarkStore` |
+| alfa_earth | Dateiordner von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Im Finder sichtbar; eine eigene Ansicht in der App gibt es bisher nicht | `EarthFolderStore`; Lesezeichen `FolderBookmarkStore` |
 | alfa_can_inventory | Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen; kommt aus einem Pack. [Spec](specs/pack.md) | – (geplant; Codes scannen heute `ScanSheet`) |
-| alfa_alcatraz | Schlüssel und Zugänge liegen im Schlüsselbund von macOS, nicht in Dateien der App; die Lizenz ist eine .lic. Dazu eine Karte unter Verbindungen (Idee). Bis auf Weiteres ohne eigenen Tresor. [Spec](specs/alfa_alcatraz.md) | `KeychainPort`, `KeychainStore`, `ConnectorStore` |
+| alfa_alcatraz | Schlüssel und Zugänge der App im Schlüsselbund von macOS, die Lizenz und eine Karte dazu unter Verbindungen (Idee). [Spec](specs/alfa_alcatraz.md) | `KeychainPort`, `KeychainStore`, `ConnectorStore` |
 | alfa_os als Stecker | die App bietet Datensätze, Kassetten und Packs als MCP-Server an, damit Claude-Werkzeuge damit arbeiten (Idee) | – |
 
 ## Dinge in der App
@@ -54,14 +52,14 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Hülle | Fensterrahmen mit Blob und Bahnen | `Shell` |
 | Fensterrahmen, Knöpfe, Bedienteile | Bauteile der Oberfläche | `Chrome` |
 | Baukasten, Tokens | Maße, Farben, Schrift, Bewegung für alle | `Resources/tokens.json` → `Tokens` in `Sources/Design` und `Resources/tokens.css`, erzeugt von `utils/generate_tokens.py` |
-| Gangart | Schalter unter Darstellung: verspielt oder nüchtern, gilt für die ganze App. [Spec](specs/gangart.md) | `Gait` (`playful`, `sober`), `SettingsState.gait` |
+| Gangart | Schalter unter Darstellung: verspielt (Kacheln zuerst, volle Bewegung) oder nüchtern (Tabelle zuerst, knappe Bewegung), gilt für die ganze App; Gesten bleiben dieselben | `Gait` (`playful`, `sober`), `SettingsState.gait` |
 | Insel | Web-Ansicht in der App (Idee) | – |
 | Einstellungen, plumbing | alles rein und raus | `Hub` |
 | Steckdose | Anschluss, den die App anbietet, noch nicht eingerichtet; unter Verbindungen | `Socket` |
 | Stecker, Verbindung; in der App „Integration“ | eingerichteter Anschluss mit Konto, über den Daten rein und raus gehen; die Gruppe heißt in der App „Integrationen“. [Spec](specs/schalttafel.md) | `Connector` |
-| Teil, Datenpunkt | Adresse eines Dings in seiner Quelle: Mail, Datei, Aufgabe, Artikel, Termin, Person, Stunde. [Spec](specs/schalttafel.md) | – (geplant `Part`) |
-| Fact, Zusammentreffen | mindestens zwei Teile mit Rollen (Wer, Was, Wann, Wo, Wofür), wahlweise mit Wert; in der App als Buchung, Posten, Zuständigkeit sichtbar | – (geplant `Fact`; die Eigenschaftszeile im Stash heißt `FieldLine`) |
-| Verbund; Zusammenstellung, Baugruppe, Case | Sammlung von Facts um einen Anker mit einer Sorte: Projekt, Team, Kosten, Korb, Termin, Angebot, Moodboard, Gespräch. Seine Inhalte kommen aus den Facts; die App zeigt die Sorte | – (geplant `Compound`) |
+| Teil, Datenpunkt | Adresse eines Dings in seiner Quelle: Mail, Datei, Aufgabe, Artikel, Termin, Person, Stunde. [Spec](specs/schalttafel.md) | – (soll `Part` heißen) |
+| Fact, Zusammentreffen | mindestens zwei Teile mit Rollen (Wer, Was, Wann, Wo, Wofür), wahlweise mit Wert; in der App als Buchung, Posten, Zuständigkeit sichtbar | – (soll `Fact` heißen; die Eigenschaftszeile im Stash heißt `FieldLine`) |
+| Verbund; Zusammenstellung, Baugruppe, Case | Sammlung von Facts um einen Anker mit einer Sorte: Projekt, Team, Kosten, Korb, Termin, Angebot, Moodboard, Gespräch. Seine Inhalte kommen aus den Facts; die App zeigt die Sorte | – (soll `Compound` heißen) |
 | Datensatz-Stecker | Stecker eines Datensatzes an eine Quelle mit eigenem Stand, etwa eine Airtable-Tabelle; getrennt von der Verbindung, über die er läuft | `DatasetConnectorPort`, `AirtableDatasetAdapter` |
 | Ordner-Stecker, Ordnerschema, Wurzelname | Stecker, der einen Ordner mit Projektordnern ans Projekt hängt: liest sie, legt neue an, legt Dateien nach Rolle hinein. Ordnerschema = Wurzelname mit Platzhaltern JJJJ, NNN, Kunde, STR-Nr und Ordnerbaum; beginnt leer, gilt nur für neue Projekte. [Spec](specs/alfa_works.md) | `FolderProjectAdapter`, `FolderBundlePort`, `FolderScheme`, `RootNameParser`, `FolderConnectorState` |
 | Anschluss-Rolle | benannter Platz in einem Projekt, den Bereiche ansteuern: Eingang, Infos, Angebote raus, Angebote rein, Fragebogen, Präsentation PDF, CAD, Gewerke, Fotos Mängel; der Stecker ordnet jeder Rolle einen Ort zu | `ProjectRole` |
@@ -79,10 +77,10 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Technik eines Anbieters | wie ein Anbieter technisch angesprochen wird | Ordner `Adapter` |
 | Schaltkasten, Wandler, Sicherung, Verteiler | je Stecker im Hub, in beide Richtungen: herein umformen, zuordnen, absichern, verteilen; hinaus ins Schema des Ziels übersetzen (Idee) | – |
 | Beipackzettel, Quellprofil | gespeicherte Zuordnung einer Quelle, als Daten | `SourceMapping` |
-| Kassette | ZIP aus Daten, Bildern und Beipackzettel. [Spec](specs/kassette.md) | `SourceEngine` liest ein |
+| Kassette | ZIP aus Daten, Bildern und Beipackzettel. [Spec](specs/pack.md#kassette) | `SourceEngine` liest ein |
 | Zuordnungs-Assistent | führt eine Quelle ohne Beipackzettel Schritt für Schritt in einen neuen Datensatz und schreibt den Beipackzettel | `SourceSetupView` |
-| Sicherheitspunkt | Zeichen an einer Zuordnung oder einem Wert: sicher, wahrscheinlich, geraten. [Spec](specs/herkunft.md) | `CertaintyDot` |
-| Herkunft | woher ein Wert kommt, wie sicher er ist und mit welchem Spielraum. [Spec](specs/herkunft.md) | `originJSON` am Eintrag, `OriginEngine` |
+| Sicherheitspunkt | Zeichen an einer Zuordnung oder einem Wert: sicher, wahrscheinlich, geraten. [Grundsatz](BAUWEISE.md#grundsätze) | `CertaintyDot` |
+| Herkunft | woher ein Wert kommt, wie sicher er ist und mit welchem Spielraum. [Grundsatz](BAUWEISE.md#grundsätze) | `originJSON` am Eintrag, `OriginEngine` |
 | Pack, Branchenwissen | austauschbarer Baustein der Bedeutung: Felder, Regeln, Wissen; je Datensatz eingeschaltet. [Spec](specs/pack.md) | `Pack`, `PackInfo`, `PackStore`; Feld `packs` am `Dataset` |
 | kitchenpack | mitgeliefertes Branchenwissen für Küchen, etwa Herstellerdaten von Blum und Häfele, und wo man es findet; an Stash-Datensätzen eingeschaltet | Pack `kitchenpack` |
 | Prüfen-Regel | Regel eines Packs für Prüfen: ein Ausdruck über Angaben eines Eintrags, gelesen und ausgewertet, nie ausgeführt; eine unlesbare Regel wird genannt | `PackRule`, `PackCheck`, `PackRuleParser`, `PackRuleEngine`, `SidebarFilter.check` |
@@ -90,7 +88,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | fremde KI | eine KI außerhalb von alfa_os, etwa Gemini, die für ein Pack erfasst; wie sie sich dabei verhält, liegt als eigener Teil im Pack | `vehicle` |
 | Anleitung für fremde KI | Anleitung eines Packs mit Auftragskennung und auf Wunsch dem Teil für eine bestimmte fremde KI, als Text zum Kopieren | `PackHandoutEngine`, `DatasetShelf.handout`; `create_pack_handout` |
 | Vorbelegung, Setup-Pack, Kundensetup | Startwerte und Unterlagen einer Firma: Planvorlagen, CI, Briefpapier, Bilder, Moodboard-Vorlagen als Packs. Für Draws: Materialliste, Schnellbreiten, Küchen-Setup, Musterseite, Dateinamen-Muster. [Spec](specs/pack.md) | `Preset`; für Draws `DrawingSetup`, `DrawingSetupStore`, `Resources/draws_setup.json` |
-| Herauslösen, Clippen | Werkzeug des Assistenten: aus einem Dokument Positionen, Texte oder Werte herausnehmen, mit Herkunft. Positionen aus Angeboten gehen ins Lernbuch des Schätzers. [Spec](specs/herausloesen.md) | `PdfPosition`, `LearningStore.importPdfPositions` |
+| Herauslösen, Clippen | Werkzeug des Assistenten: aus einem Dokument Positionen, Texte oder Werte herausnehmen, mit Herkunft. Positionen aus Angeboten gehen ins Lernbuch des Schätzers. [Spec](specs/alfa_assists.md#herauslösen) | `PdfPosition`, `LearningStore.importPdfPositions` |
 | Vorlage, Musterseite | Struktur, die die App anlegt, in der App gebaut oder aus einem Beispiel eingelesen. Blatt, Plankopf, Briefpapier, Moodboard-Layout liegen als Musterseite unter dem Inhalt, wie in InDesign. Für Ordner: das Ordnerschema | `Template`; Plan `SheetTemplate`, `TitleField`; Bauteile `SheetPaper`, `TitleBlock` |
 | Exportieren, rausschicken, feuern | Daten nach außen geben | im Stash `ItemExportEngine`, `StashExport`; in Draws `PlanExport`; PDF über mehrere Seiten `PagedPDF` |
 | Ausgabe, Entnahme, Ausgabeschein | Artikel aus dem Stash nehmen; der Ausgabeschein hält eine Ausgabe mit ihren Zeilen fest und lässt sich zurücknehmen | `Checkout`, `CheckoutLine`, `CheckoutSheet`, `CheckoutsView` |
@@ -140,13 +138,17 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | geschätzt ≈ | Menge ohne Zählung; ≈ steht vor der Menge | `Item.countText` |
 | Abzug | Bildschirmfoto mit Maßen | `WindowSnapshot` |
 | Erfindungs-Schranke | Adressen und Nummern nur aus Quellen | `Assistant` |
+| Powercore | Gliederung der App neben Modulen und Fachbereichen; was es im Code ist, ist offen | – |
 
 ## Kreativbereiche
 
 | Wort | was er meint | im Code |
 |---|---|---|
-| Zeichnen, Aufmaß, Skizze, Atelier | Editor: Foto oder Plan als Unterlage, darauf Maße, Symbole, Linien, Ebenen; Ergebnis ein Aufmaß-Plan (Idee) | `EditorKind.draw` |
+| Zeichnen, Aufmaß, Skizze, Atelier, Skizzenbuch | Editor: Foto oder Plan als Unterlage, darauf Maße, Symbole, Linien, Ebenen; Ergebnis ein Aufmaß-Plan (Idee) | `EditorKind.draw` |
 | Moodboard | Seiten aus Bild, Material, Text (Idee) | `board` |
+| Rendern | Editor in Draws für den Eindruck im Raum (Idee) | – |
+| Port | Spalte links in den Draws-Editoren: oben Hereingeschickt, unten Weitergeben; später in jedem Bereich gleich (Idee). [Spec](specs/alfa_draws.md#port) | – |
+| Portalfläche, Beam me | Fläche, die beim Ziehen erscheint und ein Teil direkt in ein Ziel legt, etwa ins Moodboard (Idee) | – |
 | Konfigurator | Möbel aus Zonen, Segmenten und Fächern, Material je Teil, Raum-Quelle | `EditorKind.configurator`, `ConfiguratorCanvas`, `SegmentPanel` |
 | Bibliothek, Korpusbibliothek | Korpusse als Bildkacheln links in Konfigurator und Plan, nach Unterschränken, Hochschränken, Oberschränken, Geräten, Abschlüssen; aus dem Küchen-Setup und Stash-Datensätzen mit dem kitchenpack; ziehen setzt ein | `LibraryCabinet`, `CabinetGroup`, `CabinetLibrary`, `PlanEngine.packLibrary`; `PictureTile`, `IsoFigure` |
 | Küchen-Setup | Küchenteil des Kundensetups in Draws: Typen, Maße, Fugen, Ebenen | `KitchenSetup` |
@@ -164,7 +166,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Segment-Kurzschrift | Segmente einer Zeile als Text: Breite in mm plus Typkürzel t Tür, sp Spüle, gs Geschirrspüler, s Auszüge, etwa 600t 600sp 600gs 800 3s | `SegmentParser`, `Segment`, `SegmentKind`; `SegmentTile` |
 | Stufe | Stand einer Variante: Vorplanung, Vorabzug, Final; gestempelt im Plankopf | `Stage`; `StageChip` |
 | Planvergleich | Modus des Plans: zwei Varianten nebeneinander, geänderte Segmente umrandet | `DrawsState.comparing`, `PlanEngine.changes` |
-| ELT | Elektroplanung als Fach (Idee) | – |
+| ELT | Elektroplanung als Fach im Zeichnen: Symbolsatz, Ebene (Idee) | – |
 
 ## Akteure und Ablauf
 
@@ -177,8 +179,8 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | awa_coder | baut mit dem Bauherrn auf main, leitet Bauaufträge aus dem Chat ab | Typ `coder`, Skill `awa-coder` |
 | awa_design | zeichnet Entwürfe und schlägt Bauteile vor; gebaut wird bei awa_coder | Typ `design`, Skill `awa-design` |
 | awa_tutor | erklärt, in der Regel als Seite außerhalb des Repos | Typ `tutor`, Skill `awa-tutor` |
-| awa_oma | läuft hinter der bauenden Sitzung her, zieht Unterlagen nach (README, Glossar, Bauweise, Specs, Skills, festgestellt.md) und sagt an | Skill `awa-oma`, Zweig `oma` |
-| Kran | Claude-Sitzungen in Chrome des Bauherrn, für das, was nur ein Browser kann; was er liefert, ist Material. Auftrag per Issue, Lieferung nach alfa_earth › Eingang | – |
+| awa_oma | zieht hinter der bauenden Sitzung die Unterlagen nach und sagt an | Skill `awa-oma`, Zweig `oma` |
+| Kran | Claude-Sitzungen in Chrome des Bauherrn, für das, was nur ein Browser kann | – |
 | awa_legal | arbeitet Rechtsthemen auf (Idee) | Typ `legal` |
 | Haustür | das Issue eines Bereichs | – |
 | Entwurf | Design-Artefakt von awa_design. In Draws heißt ein Stand Variante, bei Mail Mailentwurf | – |
@@ -191,8 +193,8 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Leiter | Ordner in einem Modul: Model, Logic, Port, Adapter, State, Store, Tool; Bauteile in Chrome › Components | `utils/check.py` |
 | Scheibe | etwas, das der Bauherr sehen und benutzen kann, bis in die Tiefe gebaut | – |
 | Bauauftrag, Schild | Ziel, Wo, Fertig wenn, Nicht | Label `bauauftrag` |
-| Spec | ein Vorhaben, beschrieben als das, was gelten soll | `specs/` |
-| Abnahme | nur die Maschinen-Abnahme: ein Szenario, das die echte App abspielt, Foto je Schritt, Prüfung am Zustand; läuft vor jedem Push, kein Agent ändert es | `AcceptanceScenario`, `abnahmen/`, `utils/abnahme.sh` |
+| Spec | was je Bereich geplant oder offen ist | `specs/` |
+| Abnahme | die Maschinen-Abnahme: ein Szenario, das die echte App abspielt, Foto je Schritt, Prüfung am Zustand | `AcceptanceScenario`, `abnahmen/`, `utils/abnahme.sh` |
 | Richtfest | ein Meilenstein ist erreicht | – |
 | Teppich-Probe | Ergäbe der Code für eine Teppich- und Seifenfirma Sinn? | – |
 | Baukonto | Konto der Agenten | `bergerjohannesleo-dot` |
@@ -203,3 +205,4 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 |---|---|---|
 | Mood | Laune des Blobs (`BlobMood`), Stimmung des Orbs (`OrbMood`) und Farbsatz in `Sources/Design` (`Moods`) | Den Farbsatz umbenennen |
 | Lager, Bestand | DIY Stash und Lagerliste aus Airtable | Lager am liebsten für die Lagerliste, DIY Stash bleibt DIY Stash |
+| Part | Platte eines Korpus in Draws (`Part`) und das geplante Teil aus Teil · Fact · Verbund | Den Draws-Typ umbenennen, etwa `Panel` |
