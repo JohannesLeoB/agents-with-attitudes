@@ -17648,13 +17648,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ergebnis all-in = geliefert + montiert. Montage-Basis Hinweis: {1}."
+            "value" : "Ergebnis inklusive Lieferung und Montage. Montage: {1}."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Result all-in = delivered + installed. Installation base note: {1}."
+            "value" : "Result includes delivery and installation. Installation: {1}."
           }
         }
       }
@@ -17664,13 +17664,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AFFIN kalibriert auf 20 reale eingehende Angebots-Positionen (Leave-one-out ~19 % Median-Fehler)."
+            "value" : "Linear abgeglichen an 20 echten Angebotspositionen (typische Abweichung ~19 %)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AFFINE calibrated on 20 real incoming offer items (leave-one-out ~19 % median error)."
+            "value" : "Linearly calibrated on 20 real offer items (typical deviation ~19 %)."
           }
         }
       }
@@ -17712,13 +17712,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montageanteil {1} € ({2} Korpen × {3} h × {4} €/h + Anfahrt) → Küche OHNE Montage ≈ {5} €."
+            "value" : "Montageanteil {1} € ({2} Korpusse × {3} h × {4} €/h + Anfahrt) → Küche OHNE Montage ≈ {5} €."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installation share {1} € ({2} carcasses × {3} h × {4} €/h + travel) → kitchen WITHOUT installation ≈ {5} €."
+            "value" : "Installation share {1} € ({2} cabinets × {3} h × {4} €/h + travel) → kitchen WITHOUT installation ≈ {5} €."
           }
         }
       }
@@ -17728,13 +17728,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Front-Faktor {1} ist ein Prior (n=1 in den Daten) → bewusst breiteres Band."
+            "value" : "Front-Faktor {1} ist eine Annahme (nur ein Datenpunkt) → bewusst breitere Spanne."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Front factor {1} is a prior (n=1 in the data) → deliberately wider band."
+            "value" : "Front factor {1} is an assumption (only one data point) → deliberately wider range."
           }
         }
       }
@@ -17744,13 +17744,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anfahrt {1} € ({2} km, jenseits {3} km Nahbereich × {4} €/km) — Prior."
+            "value" : "Anfahrt {1} € ({2} km, jenseits {3} km Nahbereich × {4} €/km) — Annahme."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Travel {1} € ({2} km, beyond {3} km local range × {4} €/km) — prior."
+            "value" : "Travel {1} € ({2} km, beyond {3} km local range × {4} €/km) — assumption."
           }
         }
       }
@@ -17760,13 +17760,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Variabel {1} €/Korpus × {2} Korpen × Front-Faktor {3} ({4})."
+            "value" : "Variabel {1} €/Korpus × {2} Korpusse × Front-Faktor {3} ({4})."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Variable {1} €/carcass × {2} carcasses × front factor {3} ({4})."
+            "value" : "Variable {1} €/cabinet × {2} cabinets × front factor {3} ({4})."
           }
         }
       }
@@ -17792,13 +17792,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Werkstatt unbekannt → kein Werkstatt-Faktor; Spanne deckt den Werkstatt-Spread (~1,0–1,3×) mit ab."
+            "value" : "Werkstatt unbekannt → kein Werkstatt-Faktor; die Spanne deckt die Streuung der Werkstätten (~1,0–1,3×) mit ab."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workshop unknown → no workshop factor; the range also covers the workshop spread (~1.0–1.3×)."
+            "value" : "Workshop unknown → no workshop factor; the range also covers the spread between workshops (~1.0–1.3×)."
           }
         }
       }
@@ -18016,13 +18016,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "€/Korpus (Baseline)"
+            "value" : "€/Korpus (Grundwert)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "€/carcass (baseline)"
+            "value" : "€/cabinet (base value)"
           }
         }
       }
@@ -18064,7 +18064,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geräte-Scope"
+            "value" : "Geräte-Umfang"
           }
         },
         "en" : {
@@ -18240,7 +18240,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arbeitsplatten-Scope"
+            "value" : "Arbeitsplatten-Umfang"
           }
         },
         "en" : {
@@ -18304,13 +18304,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geräte (Artikel-DB-Lookup, kein Schätzproblem)"
+            "value" : "Geräte (Preis aus der Artikeldatenbank, nicht geschätzt)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appliances (item database lookup, not an estimation problem)"
+            "value" : "Appliances (price from the item database, not estimated)"
           }
         }
       }
@@ -18336,13 +18336,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marge (getrennte, projektvariable Ebene)"
+            "value" : "Marge (eigene Ebene, je Projekt verschieden)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Margin (separate, project-variable level)"
+            "value" : "Margin (separate level, varies by project)"
           }
         }
       }
@@ -18368,13 +18368,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arbeitsplatte (separate Achse: Steinmetz/Stadler-Edelstahl/Tischler, je m²×Material)"
+            "value" : "Arbeitsplatte (eigene Rechnung: Steinmetz, Edelstahl oder Tischler, je m² × Material)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Worktop (separate axis: stonemason/Stadler stainless steel/joiner, per m² × material)"
+            "value" : "Worktop (calculated separately: stonemason, stainless steel or joiner, per m² × material)"
           }
         }
       }
@@ -18416,13 +18416,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atomare Anfragen verwenden keine Pantry/Gesamtküche/Einbauschrank/Hochschrankblock/Insel-Aggregate."
+            "value" : "Anfragen nach Einzelteilen nutzen keine Sammelposten wie Speisekammer, Gesamtküche, Einbauschrank, Hochschrankblock oder Insel."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atomic requests do not use pantry/whole kitchen/built-in cupboard/tall cabinet block/island aggregates."
+            "value" : "Requests for single items do not use bundled items such as pantry, whole kitchen, built-in cupboard, tall cabinet block or island."
           }
         }
       }
@@ -18800,13 +18800,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht enthalten: Geräte (Artikel-DB-Lookup, kein Schätzproblem)"
+            "value" : "Nicht enthalten: Geräte (Preis aus der Artikeldatenbank, nicht geschätzt)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not included: appliances (item database lookup, not an estimation problem)"
+            "value" : "Not included: appliances (price from the item database, not estimated)"
           }
         }
       }
@@ -18816,13 +18816,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht enthalten: Marge (getrennte, projektvariable Ebene)"
+            "value" : "Nicht enthalten: Marge (eigene Ebene, je Projekt verschieden)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not included: margin (separate, project-variable level)"
+            "value" : "Not included: margin (separate level, varies by project)"
           }
         }
       }
@@ -18832,13 +18832,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht enthalten: Arbeitsplatte (separate Achse: Steinmetz/Stadler-Edelstahl/Tischler, je m²×Material)"
+            "value" : "Nicht enthalten: Arbeitsplatte (eigene Rechnung: Steinmetz, Edelstahl oder Tischler, je m² × Material)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not included: worktop (separate axis: stonemason/Stadler stainless steel/joiner, per m² × material)"
+            "value" : "Not included: worktop (calculated separately: stonemason, stainless steel or joiner, per m² × material)"
           }
         }
       }
@@ -18864,13 +18864,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⚠️ Größe fehlt — als typische mittlere Küche (~7 Korpen) angenommen. Bitte Laufmeter oder Korpuszahl nennen für eine belastbare Schätzung."
+            "value" : "⚠️ Größe fehlt — als typische mittlere Küche (~7 Korpusse) angenommen. Bitte Laufmeter oder Korpuszahl nennen für eine belastbare Schätzung."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⚠️ Size missing — assumed a typical medium kitchen (~7 carcasses). Please give running metres or carcass count for a reliable estimate."
+            "value" : "⚠️ Size missing — assumed a typical medium kitchen (~7 cabinets). Please give running metres or cabinet count for a reliable estimate."
+          }
+        }
+      }
+    },
+    "estimate.installation.included" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "im Angebot enthalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "included in the offer"
+          }
+        }
+      }
+    },
+    "estimate.installation.separate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "separat angefragt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "requested separately"
+          }
+        }
+      }
+    },
+    "estimate.installation.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "offen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "open"
           }
         }
       }
@@ -18912,13 +18960,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Korpus-BOM-Modell"
+            "value" : "Korpusmodell nach Stückliste"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carcass BOM model"
+            "value" : "Cabinet model from parts list"
           }
         }
       }
@@ -18944,7 +18992,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1} ähnliche Adjustments, gewichtet nach Verlässlichkeit des Grundes."
+            "value" : "{1} ähnliche Anpassungen, gewichtet nach Verlässlichkeit des Grundes."
           }
         },
         "en" : {
@@ -19051,34 +19099,18 @@
         }
       }
     },
-    "estimate.pdf.supplier" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokal extrahiert"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extracted locally"
-          }
-        }
-      }
-    },
     "estimate.rationale" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eligible: {1}. Ausgeschlossen: {2}. Evidence: {3}."
+            "value" : "Berücksichtigt: {1}. Ausgeschlossen: {2}. Preisbelege: {3}."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eligible: {1}. Excluded: {2}. Evidence: {3}."
+            "value" : "Considered: {1}. Excluded: {2}. Price evidence: {3}."
           }
         }
       }
@@ -19351,22 +19383,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Worktop excluded."
-          }
-        }
-      }
-    },
-    "estimate.seed.supplier" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigene Regel (Seed-Anker)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Own rule (seed anchor)"
           }
         }
       }

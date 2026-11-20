@@ -30,7 +30,7 @@ struct ComponentEstimateEngine: Sendable {
         guard component.componentClass == .kitchenRun || component.componentClass == .aggregateKitchen else { return true }
         let queryDensity = EquipmentDensity.classifyQuery(
             drawerCount: component.drawerCount,
-            lengthM: component.unit == "lfm" ? component.quantity : component.widthM
+            lengthM: component.unit == .runningMetre ? component.quantity : component.widthM
         )
         guard queryDensity != .unknown else { return true }
         return !queryDensity.isHardIncompatible(with: anchor.equipmentDensity)
@@ -44,7 +44,7 @@ struct ComponentEstimateEngine: Sendable {
         }
         if requirement.component.componentClass == .baseUnit {
             let lower = [anchor.component, anchor.title, anchor.evidenceQuote].joined(separator: " ").lowercased()
-            if requirement.component.unit == "piece" {
+            if requirement.component.unit == .piece {
                 if anchor.sourceKind != .ruleBasedAnchor && anchor.ruleNotes != "component_price_atom" { return false }
                 if anchor.ruleNotes == "component_price_atom", anchor.priceNetGuess > Decimal(1800) { return false }
             }
@@ -56,7 +56,7 @@ struct ComponentEstimateEngine: Sendable {
             }
         }
         if requirement.component.componentClass == .worktopSurface,
-           requirement.component.unit == "m2",
+           requirement.component.unit == .squareMetre,
            anchor.ruleNotes != "component_price_atom" {
             return false
         }
@@ -86,7 +86,7 @@ struct ComponentEstimateEngine: Sendable {
         if component.componentClass == .kitchenRun || component.componentClass == .aggregateKitchen {
             let queryDensity = EquipmentDensity.classifyQuery(
                 drawerCount: component.drawerCount,
-                lengthM: component.unit == "lfm" ? component.quantity : component.widthM
+                lengthM: component.unit == .runningMetre ? component.quantity : component.widthM
             )
             if let queryLevel = queryDensity.level, let anchorLevel = anchor.equipmentDensity.level {
                 if queryLevel == anchorLevel { score += 0.6 } else if abs(queryLevel - anchorLevel) == 1 { score += 0.2 }
@@ -130,7 +130,7 @@ struct ComponentEstimateEngine: Sendable {
                 let area = Decimal((component.widthM ?? component.quantity) * (component.depthM ?? 1.0))
                 return component.materials.contains("edelstahl") ? base * max(Decimal(1), area) : 0
             default:
-                return base * (component.unit == "piece" ? Decimal(component.quantity) : Decimal(1))
+                return base * (component.unit == .piece ? Decimal(component.quantity) : Decimal(1))
             }
         }
 
@@ -138,9 +138,9 @@ struct ComponentEstimateEngine: Sendable {
         if candidate.ruleNotes == "component_price_atom" {
             let lower = [candidate.component, candidate.title, candidate.evidenceQuote].joined(separator: " ").lowercased()
             if lower.contains("per_lfm") {
-                let length = component.unit == "piece" ? (component.widthM ?? 0.6) : component.quantity
+                let length = component.unit == .piece ? (component.widthM ?? CostModel.cabinetWidthM) : component.quantity
                 let scaled = base * Decimal(length)
-                if component.componentClass == .baseUnit && component.unit == "piece" {
+                if component.componentClass == .baseUnit && component.unit == .piece {
                     return max(scaled, Decimal(820))
                 }
                 return scaled
@@ -152,9 +152,9 @@ struct ComponentEstimateEngine: Sendable {
                 }
                 return adjusted
             }
-            return base * (component.unit == "piece" ? Decimal(component.quantity) : Decimal(1))
+            return base * (component.unit == .piece ? Decimal(component.quantity) : Decimal(1))
         }
-        if let sourceLength = candidate.lengthM, sourceLength > 0, component.quantity > 0, component.unit == "lfm" {
+        if let sourceLength = candidate.lengthM, sourceLength > 0, component.quantity > 0, component.unit == .runningMetre {
             let ratio = min(requirement.maxScaleFactor, max(0.35, component.quantity / sourceLength))
             price *= Decimal(ratio)
         }
@@ -171,8 +171,7 @@ struct ComponentEstimateEngine: Sendable {
     }
 
     func spreadFactor(for requirement: ComponentRequirement, evidenceCount: Int, candidates: [CandidateReleaseDecision]) -> Decimal {
-        if requirement.component.scopeNotes.contains(.sizeEstimated)
-            || requirement.component.scopeNotes.contains(.sizeImplausible) { return Decimal(string: "0.40")! }
+        if requirement.component.sizeQuality != .measured { return Decimal(string: "0.40")! }
 
         if requirement.component.type != .drawerAddon {
             let unit = candidates
@@ -213,7 +212,6 @@ struct ComponentEstimateEngine: Sendable {
             priceAnchorID: anchor.candidateID,
             sourceFile: anchor.sourceFile,
             page: anchor.page,
-            supplier: anchor.supplier,
             project: anchor.project,
             component: anchor.component,
             scope: "\(anchor.componentClass.rawValue) · \(anchor.sourceKind.rawValue)",
@@ -223,188 +221,5 @@ struct ComponentEstimateEngine: Sendable {
             quote: anchor.evidenceQuote,
             risksExcluded: [Notice("estimate.risk.noSums")]
         )
-    }
-}
-
-enum CarryforwardRule {
-    static let forbiddenContexts = ["übertrag", "uebertrag", "nettobetrag", "gesamtbetrag", "mehrwertsteuer", "mwst", "bruttobetrag", "endbetrag", "zwischensumme", "summe"]
-
-    static func isForbiddenContext(_ text: String) -> Bool {
-        let lower = text.lowercased()
-        return forbiddenContexts.contains { lower.contains($0) }
-    }
-}
-
-struct ComponentResolveEngine: Sendable {
-    func resolve(_ request: EstimateInput) -> [ComponentRequirement] {
-        var components: [EstimateComponent] = []
-        for component in request.components {
-            var adjusted = component
-            if adjusted.type == .baseCabinetRun && adjusted.quantity <= 1 && adjusted.unit == "lfm" {
-                adjusted.unit = "piece"
-                adjusted.componentClass = .baseUnit
-            }
-            components.append(adjusted)
-
-            if component.drawerCount > 0 {
-                let materials = component.materials.filter { $0 == "eiche" || $0 == "legrabox" }
-                components.append(EstimateComponent(
-                    type: .drawerAddon,
-                    quantity: Double(component.drawerCount),
-                    unit: "piece",
-                    drawerCount: component.drawerCount,
-                    materials: materials,
-                    scopeNotes: [Notice("estimate.note.drawerFromText")],
-                    componentClass: .baseUnit
-                ))
-            }
-        }
-
-        let needsLogisticsLine = request.scope.includesDelivery || request.scope.includesInstallation || components.filter { $0.componentClass != .baseUnit }.count >= 2
-        if needsLogisticsLine && !components.contains(where: { $0.componentClass == .logistics }) {
-            components.append(EstimateComponent(
-                type: .delivery,
-                quantity: 1,
-                unit: "scope",
-                materials: [],
-                scopeNotes: [Notice("estimate.note.logisticsSeparate")],
-                componentClass: .logistics
-            ))
-        }
-
-        return components.map { requirement(for: $0, request: request) }
-    }
-
-    private func requirement(for component: EstimateComponent, request: EstimateInput) -> ComponentRequirement {
-        func make(allowed: Set<ComponentClass>, forbidden: Set<ComponentClass>, minEvidence: Int, maxScale: Double) -> ComponentRequirement {
-            ComponentRequirement(component: component, allowedComponentClasses: allowed, forbiddenComponentClasses: forbidden, minEvidenceCount: minEvidence, maxScaleFactor: maxScale)
-        }
-        let isAtomic = component.componentClass == .baseUnit || component.type == .drawerAddon || component.unit == "piece"
-        if isAtomic {
-            return make(allowed: [.baseUnit], forbidden: [.aggregateKitchen, .island, .tallCabinetBlock, .worktopSurface, .logistics, .alternative, .unknownReview], minEvidence: 1, maxScale: 1.4)
-        }
-        switch component.componentClass {
-        case .kitchenRun:
-            return make(allowed: request.components.count >= 3 ? [.kitchenRun, .aggregateKitchen] : [.kitchenRun], forbidden: [.baseUnit, .island, .tallCabinetBlock, .worktopSurface, .alternative, .unknownReview], minEvidence: 2, maxScale: 1.8)
-        case .island:
-            return make(allowed: [.island], forbidden: [.aggregateKitchen, .kitchenRun, .tallCabinetBlock, .worktopSurface, .alternative, .unknownReview], minEvidence: 2, maxScale: 1.8)
-        case .tallCabinetBlock:
-            return make(allowed: [.tallCabinetBlock], forbidden: [.aggregateKitchen, .kitchenRun, .island, .worktopSurface, .alternative, .unknownReview], minEvidence: 1, maxScale: 1.6)
-        case .worktopSurface:
-            return make(allowed: [.worktopSurface], forbidden: [.aggregateKitchen, .kitchenRun, .island, .alternative, .unknownReview], minEvidence: 2, maxScale: 2.0)
-        case .logistics:
-            return make(allowed: [.logistics], forbidden: [.aggregateKitchen, .worktopSurface, .alternative, .unknownReview], minEvidence: 1, maxScale: 1.5)
-        case .aggregateKitchen:
-            return make(allowed: [.kitchenRun, .island, .tallCabinetBlock, .aggregateKitchen], forbidden: [.alternative, .unknownReview], minEvidence: 3, maxScale: 1.4)
-        default:
-            return make(allowed: [component.componentClass], forbidden: [.alternative, .unknownReview], minEvidence: 1, maxScale: 1.5)
-        }
-    }
-}
-
-struct CabinetEngine: Sendable {
-    let params: CabinetParameters
-
-    func estimate(_ spec: CabinetSpec) -> CabinetEstimate {
-        let fix = params.fixedBase
-
-        var travel = Decimal(0)
-        if let km = spec.distanceKm, km > params.travelFreeKm {
-            travel = Decimal(finite: km - params.travelFreeKm) * params.travelPerKm
-        }
-
-        let multiplier = params.frontMultiplier(for: spec.frontExecution)
-        let variable = params.variablePerCabinet * Decimal(finite: Double(spec.cabinetCount)) * Decimal(finite: multiplier)
-
-        let drawers = params.drawerLegraboxPrice * Decimal(finite: Double(spec.drawersLegrabox))
-            + params.drawerSolidPrice * Decimal(finite: Double(spec.drawersSolid))
-
-        let workshopFactor = params.workshopFactor(for: spec.workshop)
-        let expected = (fix + variable + drawers) * Decimal(finite: workshopFactor) + travel
-        let (lo, hi) = spec.frontExecution.isThinPrior
-            ? (params.bandLowThin, params.bandHighThin) : (params.bandLow, params.bandHigh)
-        let range = PriceRange(low: expected * Decimal(finite: lo), expected: expected, high: expected * Decimal(finite: hi), currency: "EUR")
-
-        let hourlyRate = spec.installationHourlyRate.map { Decimal(finite: $0) } ?? params.installationHourlyRate
-        let installationShare = Decimal(finite: Double(spec.cabinetCount)) * Decimal(finite: params.installationHoursPerCabinet) * hourlyRate + travel
-        let withoutInstallation = max(Decimal(0), expected - installationShare)
-
-        var assumptions: [Notice] = [
-            Notice("estimate.cabinet.calibration"),
-            Notice("estimate.cabinet.fixedBase", [Notice.amount(fix)]),
-            Notice("estimate.cabinet.variable", [Notice.amount(params.variablePerCabinet), String(spec.cabinetCount), Notice.fixed(multiplier, digits: 2), spec.frontExecution.localizationKey]),
-            Notice("estimate.cabinet.allIn", [spec.installationBasis.rawValue]),
-        ]
-        if spec.drawersLegrabox + spec.drawersSolid > 0 {
-            assumptions.append(Notice("estimate.cabinet.drawers", [String(spec.drawersLegrabox), Notice.amount(params.drawerLegraboxPrice), String(spec.drawersSolid), Notice.amount(params.drawerSolidPrice)]))
-        }
-        if travel > 0 {
-            assumptions.append(Notice("estimate.cabinet.travel", [Notice.amount(travel), String(Int(spec.distanceKm ?? 0)), String(Int(params.travelFreeKm)), Notice.amount(params.travelPerKm)]))
-        }
-        if spec.frontExecution.isThinPrior {
-            assumptions.append(Notice("estimate.cabinet.thinPrior", [spec.frontExecution.localizationKey]))
-        }
-        if workshopFactor != 1.0 {
-            assumptions.append(Notice("estimate.cabinet.workshopFactor", [Notice.fixed(workshopFactor, digits: 2), spec.workshop ?? "?"]))
-        } else if spec.workshop == nil {
-            assumptions.append(Notice("estimate.cabinet.workshopUnknown"))
-        }
-        assumptions.append(Notice("estimate.cabinet.installationShare", [Notice.amount(installationShare), String(spec.cabinetCount), Notice.fixed(params.installationHoursPerCabinet, digits: 1), Notice.amount(hourlyRate), Notice.amount(withoutInstallation)]))
-
-        var snapshot: [String: Double] = [
-            "fixkosten_sockel": fix.double,
-            "variabel_pro_korpus": params.variablePerCabinet.double,
-            "front_faktor_\(spec.frontExecution.rawValue)": multiplier,
-            "montage_stunden_pro_korpus": params.installationHoursPerCabinet,
-            "montage_stundensatz_default": hourlyRate.double,
-        ]
-        if spec.drawersLegrabox > 0 { snapshot["schub_legrabox_eur"] = params.drawerLegraboxPrice.double }
-        if spec.drawersSolid > 0 { snapshot["schub_holz_eur"] = params.drawerSolidPrice.double }
-        if travel > 0 { snapshot["anfahrt_pro_km"] = params.travelPerKm.double }
-        if let workshop = spec.workshop, workshop.isEmpty == false {
-            let key = CabinetCalibrationTarget.workshopFactor(normalizedWorkshop(workshop)).key
-            snapshot[key] = workshopFactor
-        }
-
-        return CabinetEstimate(
-            range: range, fixedCost: fix, travel: travel, variable: variable, drawers: drawers,
-            installationShare: installationShare, furnitureWithoutInstallation: withoutInstallation,
-            cabinetCount: spec.cabinetCount, frontExecution: spec.frontExecution,
-            assumptions: assumptions, excludes: Exclusion.allCases, parameterSnapshot: snapshot)
-    }
-
-    func spec(components: [EstimateComponent], scope: ScopeFlags, distanceKm: Double?) -> CabinetSpec {
-        var cabinets = 0.0
-        var drawers = 0
-        let materials = components.reduce(into: Set<String>()) { $0.formUnion($1.materials) }
-        for component in components {
-            switch component.componentClass {
-            case .kitchenRun: cabinets += (component.widthM ?? component.quantity) / 0.6
-            case .baseUnit: cabinets += max(1.0, (component.widthM ?? 0.6) / 0.6)
-            case .tallCabinetBlock: cabinets += max(1.0, (component.widthM ?? component.quantity) / 0.6)
-            case .island: cabinets += ((component.widthM ?? component.quantity) / 0.6) * 1.6
-            case .aggregateKitchen:
-                if let width = component.widthM { cabinets += width / 0.6 }
-                else if component.unit == "lfm" || component.unit == "m" { cabinets += component.quantity / 0.6 }
-            default: break
-            }
-            drawers += component.drawerCount
-        }
-        let execution = FrontExecution.infer(from: materials)
-
-        let solidDrawers = FrontExecution.infer(from: materials) == .veneer
-            || materials.contains(where: { ["massiv", "eiche", "nussbaum"].contains($0.lowercased()) }) ? drawers : 0
-        let legraboxDrawers = drawers - solidDrawers
-        let installationNote = Notice("estimate.scope.installationIncluded")
-        let basis: InstallationBasis = scope.includesInstallation ? .included : (scope.notes.contains(installationNote) ? .separate : .unknown)
-        return CabinetSpec(cabinetCount: Int(cabinets.rounded()), frontExecution: execution,
-                           drawersLegrabox: legraboxDrawers, drawersSolid: solidDrawers,
-                           distanceKm: distanceKm, installationBasis: basis)
-    }
-
-    private func normalizedWorkshop(_ name: String) -> String {
-        let tokens = name.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
-        for token in tokens where params.workshopFactors[token] != nil { return token }
-        return tokens.first ?? name.lowercased()
     }
 }

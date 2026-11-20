@@ -121,7 +121,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Werkstatt, Werkstatt-Faktor | die Tischlerei, die ein Möbel baut; beim Schätzen mit eigenem Faktor, im Küchen-Setup eine eigene Ebene | `workshop`, `WorkshopFactors`, `SetupLevel.workshop` |
 | Lernbuch des Schätzers | was der Schätzer aus Angeboten und Korrekturen gelernt hat; liegt im eigenen Speicher der App | `LearningStore`, `LearningLedgerPort`, `LearningRecord`, `LearningSnapshot` |
 | Preisanker | fester Preis, an dem der Schätzer sich ausrichtet; aus Angebots-PDFs oder Startwerten | `AnchorStore`, `PriceAnchorPort`, `PdfAnchorStore`, `SeedAnchors` |
-| Preisbelege | worauf sich ein Schätzpreis stützt: die passenden Positionen und Anker | `PriceEvidence` |
+| Preisbelege | worauf sich ein Schätzpreis stützt: die passenden Positionen und Anker | `EvidenceCase`, `PriceEvidenceEngine` |
 | Kalibrier-Paar | Anfrage mit Zeichnung und das fertige Angebot; der Schätzer rechnet das eine aus dem anderen und gleicht sich ab (Idee) | – |
 | Lagerliste | Bestandsliste aus Airtable, eine andere Quelle als der DIY Stash | `StockPort`, `ListWarehouseTool` (`list_warehouse`) |
 | Notiz | kurzer Text des Nutzers, auch vom Assistenten angelegt | `Note`, `NoteStore`, `create_note` |

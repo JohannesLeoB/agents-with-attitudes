@@ -1,5 +1,5 @@
 {
- "_rule": "Arguments that start with 'estimate.' are Localizable keys and are resolved before formatting; other arguments are literal values. Numbers are neutral digits and are formatted by the presenter. Markers size_estimated and size_implausible are flags, never shown.",
+ "_rule": "Arguments that start with 'estimate.' are Localizable keys and are resolved before formatting; other arguments are literal values. Numbers are neutral digits and are formatted by the presenter.",
  "keys": {
   "estimate.componentType.base_cabinet_run": {
    "de": "Küchenzeile/Unterschränke",
@@ -22,11 +22,11 @@
    "en": "Worktop/stone"
   },
   "estimate.componentType.worktop_scope": {
-   "de": "Arbeitsplatten-Scope",
+   "de": "Arbeitsplatten-Umfang",
    "en": "Worktop scope"
   },
   "estimate.componentType.appliance_scope": {
-   "de": "Geräte-Scope",
+   "de": "Geräte-Umfang",
    "en": "Appliance scope"
   },
   "estimate.componentType.drawer_addon": {
@@ -210,8 +210,8 @@
    "en": "Fixed-cost base"
   },
   "estimate.cabinetTarget.variabel_pro_korpus": {
-   "de": "€/Korpus (Baseline)",
-   "en": "€/carcass (baseline)"
+   "de": "€/Korpus (Grundwert)",
+   "en": "€/cabinet (base value)"
   },
   "estimate.cabinetTarget.montage_stundensatz_default": {
    "de": "Montage-Stundensatz",
@@ -266,16 +266,16 @@
    "en": "Front factor unknown"
   },
   "estimate.exclude.worktop": {
-   "de": "Arbeitsplatte (separate Achse: Steinmetz/Stadler-Edelstahl/Tischler, je m²×Material)",
-   "en": "Worktop (separate axis: stonemason/Stadler stainless steel/joiner, per m² × material)"
+   "de": "Arbeitsplatte (eigene Rechnung: Steinmetz, Edelstahl oder Tischler, je m² × Material)",
+   "en": "Worktop (calculated separately: stonemason, stainless steel or joiner, per m² × material)"
   },
   "estimate.exclude.appliances": {
-   "de": "Geräte (Artikel-DB-Lookup, kein Schätzproblem)",
-   "en": "Appliances (item database lookup, not an estimation problem)"
+   "de": "Geräte (Preis aus der Artikeldatenbank, nicht geschätzt)",
+   "en": "Appliances (price from the item database, not estimated)"
   },
   "estimate.exclude.margin": {
-   "de": "Marge (getrennte, projektvariable Ebene)",
-   "en": "Margin (separate, project-variable level)"
+   "de": "Marge (eigene Ebene, je Projekt verschieden)",
+   "en": "Margin (separate level, varies by project)"
   },
   "estimate.exclude.worktop.label": {
    "de": "Arbeitsplatte",
@@ -290,16 +290,16 @@
    "en": "Margin"
   },
   "estimate.hint.excluded.worktop": {
-   "de": "Nicht enthalten: Arbeitsplatte (separate Achse: Steinmetz/Stadler-Edelstahl/Tischler, je m²×Material)",
-   "en": "Not included: worktop (separate axis: stonemason/Stadler stainless steel/joiner, per m² × material)"
+   "de": "Nicht enthalten: Arbeitsplatte (eigene Rechnung: Steinmetz, Edelstahl oder Tischler, je m² × Material)",
+   "en": "Not included: worktop (calculated separately: stonemason, stainless steel or joiner, per m² × material)"
   },
   "estimate.hint.excluded.appliances": {
-   "de": "Nicht enthalten: Geräte (Artikel-DB-Lookup, kein Schätzproblem)",
-   "en": "Not included: appliances (item database lookup, not an estimation problem)"
+   "de": "Nicht enthalten: Geräte (Preis aus der Artikeldatenbank, nicht geschätzt)",
+   "en": "Not included: appliances (price from the item database, not estimated)"
   },
   "estimate.hint.excluded.margin": {
-   "de": "Nicht enthalten: Marge (getrennte, projektvariable Ebene)",
-   "en": "Not included: margin (separate, project-variable level)"
+   "de": "Nicht enthalten: Marge (eigene Ebene, je Projekt verschieden)",
+   "en": "Not included: margin (separate level, varies by project)"
   },
   "estimate.field.cabinetCount": {
    "de": "Korpusanzahl",
@@ -321,8 +321,8 @@
    "en": "Estimated without input: {*} — a follow-up question on this narrows the range noticeably."
   },
   "estimate.hint.sizeMissing": {
-   "de": "⚠️ Größe fehlt — als typische mittlere Küche (~7 Korpen) angenommen. Bitte Laufmeter oder Korpuszahl nennen für eine belastbare Schätzung.",
-   "en": "⚠️ Size missing — assumed a typical medium kitchen (~7 carcasses). Please give running metres or carcass count for a reliable estimate."
+   "de": "⚠️ Größe fehlt — als typische mittlere Küche (~7 Korpusse) angenommen. Bitte Laufmeter oder Korpuszahl nennen für eine belastbare Schätzung.",
+   "en": "⚠️ Size missing — assumed a typical medium kitchen (~7 cabinets). Please give running metres or cabinet count for a reliable estimate."
   },
   "estimate.line.furniture": {
    "de": "Möbel ohne Montage (Tischler-EK)",
@@ -333,8 +333,8 @@
    "en": "Installation and travel"
   },
   "estimate.model.cabinet": {
-   "de": "Korpus-BOM-Modell",
-   "en": "Carcass BOM model"
+   "de": "Korpusmodell nach Stückliste",
+   "en": "Cabinet model from parts list"
   },
   "estimate.direction.higher": {
    "de": "höher",
@@ -405,7 +405,7 @@
    "en": "Delivery/installation as a separate item; check whether included or by others."
   },
   "estimate.note.candidate": {
-   "de": "{1} ähnliche Adjustments, gewichtet nach Verlässlichkeit des Grundes.",
+   "de": "{1} ähnliche Anpassungen, gewichtet nach Verlässlichkeit des Grundes.",
    "args": [
     "count"
    ],
@@ -485,8 +485,8 @@
    "en": "Estimate is below the material+labour floor price ({1} €) — possibly too low; check the scope."
   },
   "estimate.excluded.atomic": {
-   "de": "Atomare Anfragen verwenden keine Pantry/Gesamtküche/Einbauschrank/Hochschrankblock/Insel-Aggregate.",
-   "en": "Atomic requests do not use pantry/whole kitchen/built-in cupboard/tall cabinet block/island aggregates."
+   "de": "Anfragen nach Einzelteilen nutzen keine Sammelposten wie Speisekammer, Gesamtküche, Einbauschrank, Hochschrankblock oder Insel.",
+   "en": "Requests for single items do not use bundled items such as pantry, whole kitchen, built-in cupboard, tall cabinet block or island."
   },
   "estimate.excluded.carryover": {
    "de": "Übertrag",
@@ -505,21 +505,21 @@
    "en": "Alternative/extra price not in the main estimator"
   },
   "estimate.rationale": {
-   "de": "Eligible: {1}. Ausgeschlossen: {2}. Evidence: {3}.",
+   "de": "Berücksichtigt: {1}. Ausgeschlossen: {2}. Preisbelege: {3}.",
    "args": [
     "allowed classes",
     "forbidden classes",
     "evidence count"
    ],
-   "en": "Eligible: {1}. Excluded: {2}. Evidence: {3}."
+   "en": "Considered: {1}. Excluded: {2}. Price evidence: {3}."
   },
   "estimate.risk.noSums": {
    "de": "Keine produktive Nutzung von Summen, MwSt.-Zeilen, Überträgen oder verbotenen Komponentenklassen.",
    "en": "No productive use of totals, VAT lines, carry-overs or forbidden component classes."
   },
   "estimate.cabinet.calibration": {
-   "de": "AFFIN kalibriert auf 20 reale eingehende Angebots-Positionen (Leave-one-out ~19 % Median-Fehler).",
-   "en": "AFFINE calibrated on 20 real incoming offer items (leave-one-out ~19 % median error)."
+   "de": "Linear abgeglichen an 20 echten Angebotspositionen (typische Abweichung ~19 %).",
+   "en": "Linearly calibrated on 20 real offer items (typical deviation ~19 %)."
   },
   "estimate.cabinet.fixedBase": {
    "de": "Fixkosten-Sockel {1} € (Planung/Rüsten/Basis-Montage) — NICHT linear, trägt jede Küche voll.",
@@ -529,21 +529,21 @@
    "en": "Fixed-cost base {1} € (planning/setup/basic installation) — NOT linear, every kitchen carries it in full."
   },
   "estimate.cabinet.variable": {
-   "de": "Variabel {1} €/Korpus × {2} Korpen × Front-Faktor {3} ({4}).",
+   "de": "Variabel {1} €/Korpus × {2} Korpusse × Front-Faktor {3} ({4}).",
    "args": [
     "amount",
     "carcass count",
     "factor",
     "front key"
    ],
-   "en": "Variable {1} €/carcass × {2} carcasses × front factor {3} ({4})."
+   "en": "Variable {1} €/cabinet × {2} cabinets × front factor {3} ({4})."
   },
   "estimate.cabinet.allIn": {
-   "de": "Ergebnis all-in = geliefert + montiert. Montage-Basis Hinweis: {1}.",
+   "de": "Ergebnis inklusive Lieferung und Montage. Montage: {1}.",
    "args": [
     "installation basis raw value"
    ],
-   "en": "Result all-in = delivered + installed. Installation base note: {1}."
+   "en": "Result includes delivery and installation. Installation: {1}."
   },
   "estimate.cabinet.drawers": {
    "de": "Schubkästen: {1}× Legrabox à {2} € + {3}× Holz-massiv à {4} €.",
@@ -556,21 +556,21 @@
    "en": "Drawers: {1}× Legrabox at {2} € + {3}× solid wood at {4} €."
   },
   "estimate.cabinet.travel": {
-   "de": "Anfahrt {1} € ({2} km, jenseits {3} km Nahbereich × {4} €/km) — Prior.",
+   "de": "Anfahrt {1} € ({2} km, jenseits {3} km Nahbereich × {4} €/km) — Annahme.",
    "args": [
     "amount",
     "km",
     "free km",
     "price per km"
    ],
-   "en": "Travel {1} € ({2} km, beyond {3} km local range × {4} €/km) — prior."
+   "en": "Travel {1} € ({2} km, beyond {3} km local range × {4} €/km) — assumption."
   },
   "estimate.cabinet.thinPrior": {
-   "de": "Front-Faktor {1} ist ein Prior (n=1 in den Daten) → bewusst breiteres Band.",
+   "de": "Front-Faktor {1} ist eine Annahme (nur ein Datenpunkt) → bewusst breitere Spanne.",
    "args": [
     "front key"
    ],
-   "en": "Front factor {1} is a prior (n=1 in the data) → deliberately wider band."
+   "en": "Front factor {1} is an assumption (only one data point) → deliberately wider range."
   },
   "estimate.cabinet.workshopFactor": {
    "de": "Werkstatt-Faktor ×{1} ({2}) auf den Möbelanteil — Faktor 1,0 als günstiger Pol.",
@@ -581,11 +581,11 @@
    "en": "Workshop factor ×{1} ({2}) on the furniture share — factor 1.0 as the cheaper pole."
   },
   "estimate.cabinet.workshopUnknown": {
-   "de": "Werkstatt unbekannt → kein Werkstatt-Faktor; Spanne deckt den Werkstatt-Spread (~1,0–1,3×) mit ab.",
-   "en": "Workshop unknown → no workshop factor; the range also covers the workshop spread (~1.0–1.3×)."
+   "de": "Werkstatt unbekannt → kein Werkstatt-Faktor; die Spanne deckt die Streuung der Werkstätten (~1,0–1,3×) mit ab.",
+   "en": "Workshop unknown → no workshop factor; the range also covers the spread between workshops (~1.0–1.3×)."
   },
   "estimate.cabinet.installationShare": {
-   "de": "Montageanteil {1} € ({2} Korpen × {3} h × {4} €/h + Anfahrt) → Küche OHNE Montage ≈ {5} €.",
+   "de": "Montageanteil {1} € ({2} Korpusse × {3} h × {4} €/h + Anfahrt) → Küche OHNE Montage ≈ {5} €.",
    "args": [
     "amount",
     "carcass count",
@@ -593,7 +593,7 @@
     "hourly rate",
     "furniture without installation"
    ],
-   "en": "Installation share {1} € ({2} carcasses × {3} h × {4} €/h + travel) → kitchen WITHOUT installation ≈ {5} €."
+   "en": "Installation share {1} € ({2} cabinets × {3} h × {4} €/h + travel) → kitchen WITHOUT installation ≈ {5} €."
   },
   "estimate.bottomUp.cabinetEquivalent": {
    "de": "Korpus-Äquivalent = Laufmeter / {1} m (Referenz S600).",
@@ -630,13 +630,17 @@
    "de": "Bodenpreis = Material + Lohn (ohne Arbeitsplatte, Geräte, Beschläge, Marge).",
    "en": "Floor price = material + labour (without worktop, appliances, fittings, margin)."
   },
-  "estimate.seed.supplier": {
-   "de": "Eigene Regel (Seed-Anker)",
-   "en": "Own rule (seed anchor)"
+  "estimate.installation.included": {
+   "de": "im Angebot enthalten",
+   "en": "included in the offer"
   },
-  "estimate.pdf.supplier": {
-   "de": "Lokal extrahiert",
-   "en": "Extracted locally"
+  "estimate.installation.separate": {
+   "de": "separat angefragt",
+   "en": "requested separately"
+  },
+  "estimate.installation.unknown": {
+   "de": "offen",
+   "en": "open"
   }
  }
 }
