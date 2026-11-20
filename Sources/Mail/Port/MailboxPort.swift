@@ -17,7 +17,7 @@ public protocol MailboxPort: AnyObject {
     func ranges(_ connector: Connector.ID) -> [MailboxRange]
     func rangeChanged(_ connector: Connector.ID) async
     func settleAttachments() async
-    func moveAttachments(to folder: Data?, commit: @MainActor () -> Void) async -> Bool
+    func moveAttachments(to folder: Data?, commit: @MainActor () throws -> Void) async -> Bool
     func canLoadOlder(_ connector: Connector.ID, folder: String) -> Bool
     func loadOlder(_ connector: Connector.ID, folder: String) async throws(HubFailure)
     func canSearchEverywhere(_ connector: Connector.ID) -> Bool

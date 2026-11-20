@@ -50,6 +50,23 @@ struct ConnectionSettings: Equatable, Sendable {
             implicit: Self.implicitOutgoing, explicit: Self.explicitOutgoing)
     }
 
+    static func derived(_ field: String, in values: [String: String]) -> String? {
+        func text(_ key: String) -> String { (values[key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard text(field).isEmpty else { return nil }
+        let pop = text(ConnectionField.incomingProtocol).lowercased() == IncomingProtocol.pop3.rawValue
+        switch field {
+        case ConnectionField.incomingProtocol: return IncomingProtocol.imap.rawValue
+        case ConnectionField.incomingSecurity:
+            return mode(port: text(ConnectionField.incomingPort), implicit: pop ? implicitPOP : implicitIncoming).rawValue
+        case ConnectionField.outgoingSecurity: return mode(port: text(ConnectionField.outgoingPort), implicit: implicitOutgoing).rawValue
+        default: return nil
+        }
+    }
+
+    private static func mode(port: String, implicit: Int) -> TransportSecurity {
+        port.isEmpty || Int(port) == implicit ? .ssl : .starttls
+    }
+
     private static func endpoint(host: String, port: String, security: String, username: String,
                                  fields: (host: String, port: String, security: String),
                                  implicit: Int, explicit: Int) throws(ConnectionFailure) -> ServerSettings {
@@ -59,7 +76,7 @@ struct ConnectionSettings: Equatable, Sendable {
         case "ssl": mode = .ssl
         case "starttls": mode = .starttls
         case "none": throw .insecure(field: fields.security)
-        case "": mode = port.isEmpty || Int(port) == implicit ? .ssl : .starttls
+        case "": mode = Self.mode(port: port, implicit: implicit)
         default: throw .invalidSecurity(field: fields.security, value: security)
         }
         let number: Int

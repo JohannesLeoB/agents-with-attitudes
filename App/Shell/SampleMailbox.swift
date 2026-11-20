@@ -83,7 +83,7 @@ final class SampleMailbox: MailboxPort {
 
     func settleAttachments() async {}
 
-    func moveAttachments(to folder: Data?, commit: @MainActor () -> Void) async -> Bool { false }
+    func moveAttachments(to folder: Data?, commit: @MainActor () throws -> Void) async -> Bool { false }
 
     func canLoadOlder(_ connector: Connector.ID, folder: String) -> Bool { false }
 

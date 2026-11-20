@@ -19,6 +19,7 @@ final class ConnectorsState: RulesPort {
     @ObservationIgnored let router: ProviderRouter
     @ObservationIgnored let watchers: any FolderWatchPort
     @ObservationIgnored var grants: [Connector.ID: Grant] = [:]
+    @ObservationIgnored var renewCounts: [Connector.ID: Int] = [:]
     @ObservationIgnored var running: Set<String> = []
     @ObservationIgnored var tracking: [String: Int] = [:]
     @ObservationIgnored var resting: [Connector.ID: ConnectorState] = [:]
@@ -78,7 +79,7 @@ final class ConnectorsState: RulesPort {
         case .off, .manual: return
         }
         guard let connector = record(connectorID), connector.state.isConnected, connector.capabilities.contains(capability) else { return }
-        guard let provider = router.provider(connector.provider), let grant = grant(for: connector),
+        guard let provider = router.provider(connector.provider), let grant = try? grant(for: connector),
               let port = try? provider.adapter(ChangePort.self, for: connector, grant, renewal: renewal(connectorID)) else {
             poll(connectorID, capability)
             return
@@ -149,9 +150,16 @@ final class ConnectorsState: RulesPort {
         reports[entry.connector] = ReportEngine.appended(entry, to: reports[entry.connector] ?? [], limit: configuration.reportLimit)
     }
 
-    func grant(for connector: Connector) -> Grant? {
+    func grant(for connector: Connector) throws -> Grant? {
         if let cached = grants[connector.id] { return cached }
-        guard let names = try? connectorStore.slots(of: connector.id), !names.isEmpty else { return nil }
+        let names: [String]
+        do {
+            names = try connectorStore.slots(of: connector.id)
+        } catch {
+            Log.failure("KeySlotsUnread", detail: String(describing: error))
+            throw error
+        }
+        guard !names.isEmpty else { return nil }
         var values: [String: String] = [:]
         for name in names {
             do {
@@ -325,7 +333,13 @@ extension ConnectorsState: AccessPort {
         }
         guard connector.capabilities.contains(spec.capability) else { throw .capabilityMissing(connectorID, spec.capability) }
         guard let provider = router.provider(connector.provider) else { throw .notConnected(connectorID) }
-        guard let grant = grant(for: connector) else {
+        let stored: Grant?
+        do {
+            stored = try grant(for: connector)
+        } catch {
+            throw .provider(HintEngine.hint(Classification.generic(error), fixIn: .connector(connectorID)))
+        }
+        guard let grant = stored else {
             rest(connectorID, as: .keychainUnreadable, persist: .never)
             throw .notConnected(connectorID)
         }
@@ -349,7 +363,7 @@ extension ConnectorsState: AccessPort {
         let key = SyncEngine.key(connectorID, capability)
         guard let connector = record(connectorID), connector.state.isConnected, connector.capabilities.contains(capability),
               !running.contains(key), let provider = router.provider(connector.provider),
-              let spec = configuration.catalog.spec(for: capability), let grant = grant(for: connector) else {
+              let spec = configuration.catalog.spec(for: capability), let grant = try? grant(for: connector) else {
             return SyncReport(connector: connectorID, capability: capability, result: .skipped)
         }
         running.insert(key)

@@ -88,7 +88,7 @@ struct MailStoreBlock: View {
     private func relocate(to bookmark: Data?) {
         guard bookmark != state.mailStore.folder else { return }
         Task {
-            let moved = await context.inbox.moveAttachments(to: bookmark) { state.setStoreFolder(bookmark) }
+            let moved = await context.inbox.moveAttachments(to: bookmark) { try state.setStoreFolder(bookmark) }
             if moved {
                 await context.inbox.settleAttachments()
             } else {

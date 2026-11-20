@@ -14,7 +14,8 @@ final class ProjectListAdapter: ProjectListPort, ProjectFolderPort, @unchecked S
     }
 
     func projects() async -> [ProjectEntry] {
-        await MainActor.run {
+        await state.loadIfNeeded()
+        return await MainActor.run {
             state.projects.map { project in
                 ProjectEntry(projectNumber: project.number, title: project.title,
                              customerName: project.customer.isEmpty ? nil : project.customer,
@@ -40,6 +41,7 @@ final class ProjectListAdapter: ProjectListPort, ProjectFolderPort, @unchecked S
         guard let chosen = ProjectRole.allCases.first(where: { Self.wire($0) == role }) else {
             throw PortFailure.failed(text.text("projects.failure.noRoleFolder", []))
         }
+        await state.loadIfNeeded()
         do {
             let placed = try await state.place(data, named: name, as: chosen, into: project)
             return placed.lastPathComponent

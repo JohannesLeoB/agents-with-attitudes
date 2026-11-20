@@ -175,34 +175,38 @@ public final class SettingsState {
     public func updatePrivacy(_ change: (inout PrivacyChoices) -> Void) {
         var next = privacy
         change(&next)
-        guard save(SettingsKey.loadImages, next.loadImages), save(SettingsKey.assistantOff, next.assistantOff),
-              save(SettingsKey.chatFiles, next.chatFiles) else { return }
+        guard saveAll([(SettingsKey.loadImages, next.loadImages, privacy.loadImages),
+                       (SettingsKey.assistantOff, next.assistantOff, privacy.assistantOff),
+                       (SettingsKey.chatFiles, next.chatFiles, privacy.chatFiles)]) else { return }
         privacy = next
     }
 
     public func updateProfile(_ change: (inout UserProfile) -> Void) {
-        change(&profile)
-        storeProfile(finished: false)
+        var next = profile
+        change(&next)
+        storeProfile(next, finished: false)
     }
 
     public func finishProfile() {
-        storeProfile(finished: true)
+        storeProfile(profile, finished: true)
     }
 
-    private func storeProfile(finished: Bool) {
-        profile.name = UserProfile.normalized(profile.name, finished: finished)
-        profile.role = UserProfile.normalized(profile.role, finished: finished)
-        save(SettingsKey.identityName, profile.name)
-        save(SettingsKey.identityRole, profile.role)
-        save(SettingsKey.identityCode, profile.code)
-        save(SettingsKey.identityPhone, profile.phone)
-        save(SettingsKey.birthdays, profile.birthdays)
+    private func storeProfile(_ next: UserProfile, finished: Bool) {
+        var next = next
+        next.name = UserProfile.normalized(next.name, finished: finished)
+        next.role = UserProfile.normalized(next.role, finished: finished)
+        guard saveAll([(SettingsKey.identityName, next.name, profile.name),
+                       (SettingsKey.identityRole, next.role, profile.role),
+                       (SettingsKey.identityCode, next.code, profile.code),
+                       (SettingsKey.identityPhone, next.phone, profile.phone),
+                       (SettingsKey.birthdays, next.birthdays, profile.birthdays)]) else { return }
+        profile = next
     }
 
     public func setCompany(_ entry: CompanyEntry, _ text: String) {
+        guard save(entry.storageKey, text) else { return }
         company[entry.rawValue] = text
         companyKept.insert(entry.rawValue)
-        save(entry.storageKey, text)
     }
 
     public func seedCompany(_ entry: CompanyEntry, _ text: String) {
@@ -225,13 +229,13 @@ public final class SettingsState {
         mailStore.limit = value
     }
 
-    public func setStoreFolder(_ value: Data?) {
-        mailStore.folder = value
-        guard let value else {
-            erase(SettingsKey.mailStoreFolder)
-            return
+    public func setStoreFolder(_ value: Data?) throws {
+        if let value {
+            try settings.store(value, forKey: SettingsKey.mailStoreFolder)
+        } else {
+            try settings.remove(key: SettingsKey.mailStoreFolder)
         }
-        save(SettingsKey.mailStoreFolder, value)
+        mailStore.folder = value
     }
 
     public func setGait(_ value: Gait) {
@@ -240,8 +244,8 @@ public final class SettingsState {
     }
 
     public func setImprint(_ entry: ImprintEntry, _ text: String) {
+        guard save(entry.storageKey, text) else { return }
         imprint[entry.rawValue] = text
-        save(entry.storageKey, text)
     }
 
     public func display(_ connector: Connector.ID) -> MailboxDisplay {
@@ -249,8 +253,8 @@ public final class SettingsState {
     }
 
     public func setDisplay(_ value: MailboxDisplay, for connector: Connector.ID) {
+        guard save(SettingsKey.mailboxDisplay(connector), value.rawValue) else { return }
         mailboxDisplays[connector] = value
-        save(SettingsKey.mailboxDisplay(connector), value.rawValue)
     }
 
     public func mailboxName(_ connector: Connector.ID) -> String {
@@ -258,8 +262,8 @@ public final class SettingsState {
     }
 
     public func setMailboxName(_ value: String, for connector: Connector.ID) {
+        guard save(SettingsKey.mailboxName(connector), value) else { return }
         mailboxNames[connector] = value
-        save(SettingsKey.mailboxName(connector), value)
     }
 
     public func signature(_ connector: Connector.ID) -> MailboxSignature? {
@@ -269,18 +273,18 @@ public final class SettingsState {
     }
 
     public func setSignature(_ value: String, for connector: Connector.ID) {
+        guard save(SettingsKey.mailboxSignature(connector), value) else { return }
         mailboxSignatures[connector] = value
-        save(SettingsKey.mailboxSignature(connector), value)
     }
 
     public func setSignatureOnCompose(_ value: Bool, for connector: Connector.ID) {
+        guard save(SettingsKey.mailboxSignatureCompose(connector), value) else { return }
         signaturesOnCompose[connector] = value
-        save(SettingsKey.mailboxSignatureCompose(connector), value)
     }
 
     public func setSignatureAboveQuote(_ value: Bool, for connector: Connector.ID) {
+        guard save(SettingsKey.mailboxSignatureAbove(connector), value) else { return }
         signaturesAbove[connector] = value
-        save(SettingsKey.mailboxSignatureAbove(connector), value)
     }
 
     public func removeSignature(for connector: Connector.ID) {
@@ -301,8 +305,8 @@ public final class SettingsState {
     }
 
     public func setRange(_ value: MailboxRange, for connector: Connector.ID) {
+        guard save(SettingsKey.mailboxRange(connector), value.rawValue) else { return }
         mailboxRanges[connector] = value
-        save(SettingsKey.mailboxRange(connector), value.rawValue)
     }
 
     public func serverCopy(_ connector: Connector.ID) -> ServerCopy {
@@ -310,8 +314,8 @@ public final class SettingsState {
     }
 
     public func setServerCopy(_ value: ServerCopy, for connector: Connector.ID) {
+        guard save(SettingsKey.mailboxServerCopy(connector), value.rawValue) else { return }
         serverCopies[connector] = value
-        save(SettingsKey.mailboxServerCopy(connector), value.rawValue)
     }
 
     public func loadImages(_ connector: Connector.ID) -> Bool {
@@ -319,8 +323,8 @@ public final class SettingsState {
     }
 
     public func setLoadImages(_ value: Bool, for connector: Connector.ID) {
+        guard save(SettingsKey.mailboxImages(connector), value) else { return }
         mailboxImages[connector] = value
-        save(SettingsKey.mailboxImages(connector), value)
     }
 
     public func forget(_ connector: Connector.ID) {
@@ -386,6 +390,16 @@ public final class SettingsState {
             saveFailed(error)
             return false
         }
+    }
+
+    private func saveAll(_ writes: [(key: String, value: any Encodable, old: any Encodable)]) -> Bool {
+        for (index, write) in writes.enumerated() {
+            guard save(write.key, write.value) else {
+                for done in writes[..<index] { try? settings.store(done.old, forKey: done.key) }
+                return false
+            }
+        }
+        return true
     }
 
     private func erase(_ key: String) {

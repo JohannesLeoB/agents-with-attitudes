@@ -21,7 +21,7 @@ extension MailboxStore {
         for account in accounts { startStoring(account.id) }
     }
 
-    public func moveAttachments(to folder: Data?, commit: @MainActor () -> Void) async -> Bool {
+    public func moveAttachments(to folder: Data?, commit: @MainActor () throws -> Void) async -> Bool {
         await attachments.move(to: folder, commit: commit)
     }
 

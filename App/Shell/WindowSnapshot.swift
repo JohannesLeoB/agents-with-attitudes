@@ -1,4 +1,5 @@
 import AppKit
+import Core
 
 struct SnapshotElement: Encodable {
     let role: String
@@ -39,8 +40,14 @@ enum WindowSnapshot {
         let name = "snapshot_" + build + "_" + formatter.string(from: Date())
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try? image.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(name + ".png"))
-        try? encoder.encode(sheet).write(to: folder.appendingPathComponent(name + ".json"))
+        do {
+            guard let png = image.representation(using: .png, properties: [:]) else { throw CocoaError(.fileWriteUnknown) }
+            try png.write(to: folder.appendingPathComponent(name + ".png"))
+            try encoder.encode(sheet).write(to: folder.appendingPathComponent(name + ".json"))
+        } catch {
+            Log.failure("SnapshotUnsaved", detail: String(describing: error))
+            NSSound.beep()
+        }
     }
 
     private static func collect(_ item: Any, frame: NSRect, into elements: inout [SnapshotElement]) {

@@ -157,7 +157,7 @@ final class AttachmentFileStore {
         try? FileManager.default.removeItem(at: directory)
     }
 
-    func move(to bookmark: Data?, commit: @MainActor () -> Void) async -> Bool {
+    func move(to bookmark: Data?, commit: @MainActor () throws -> Void) async -> Bool {
         moving = true
         defer {
             moving = false
@@ -169,14 +169,22 @@ final class AttachmentFileStore {
         let paths = files().map(\.path)
         let moved = await Task.detached { Self.relocate(paths, from: source, to: target) }.value
         guard moved else { return false }
+        do {
+            try commit()
+        } catch {
+            for path in paths {
+                let copy = target.appendingPathComponent(path)
+                try? FileManager.default.removeItem(at: copy)
+                Self.prune(copy.deletingLastPathComponent(), below: target)
+            }
+            return false
+        }
         try? FileManager.default.removeItem(at: source)
-        commit()
         return true
     }
 
-    private func finish(_ commit: @MainActor () -> Void) -> Bool {
-        commit()
-        return true
+    private func finish(_ commit: @MainActor () throws -> Void) -> Bool {
+        (try? commit()) != nil
     }
 
     private func file(_ connector: String, _ message: String, _ attachment: String) -> StoredAttachment? {

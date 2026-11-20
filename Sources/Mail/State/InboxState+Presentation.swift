@@ -106,6 +106,11 @@ extension InboxState {
         return nil
     }
 
+    public var failureFix: SettingsTarget? {
+        if case .failed(let hint) = listState { return hint.fixIn }
+        return nil
+    }
+
     public var emptyKind: EmptyKind? {
         switch listState {
         case .loading: .loading(progress: loadProgress)

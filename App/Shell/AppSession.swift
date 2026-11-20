@@ -162,6 +162,7 @@ final class AppSession {
     private var connectedConnectors: Set<String> {
         Set(assembly.connections.setup.connectors.filter { $0.state.isConnected }.map { connector in
             connector.id + "|" + connector.capabilities.map(\.rawValue).sorted().joined(separator: ",")
+                + "|" + String(assembly.connections.setup.renewals(of: connector.id))
         })
     }
 
@@ -180,6 +181,7 @@ final class AppSession {
             }
         }
         Task { [attention] in await attention.prepare() }
+        Task { [projects = assembly.projects] in await projects.loadIfNeeded() }
         let mailEvents = assembly.mailEvents.stream
         arrivals = Task { [weak self] in
             for await event in mailEvents {

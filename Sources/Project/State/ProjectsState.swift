@@ -169,6 +169,7 @@ public final class ProjectsState {
                 lists.append(try await port.projects())
             } catch {
                 failed = true
+                lists.append(projects.filter { $0.connectors.contains(port.connector) })
             }
         }
         guard run == generation else { return }
@@ -221,8 +222,9 @@ public final class ProjectsState {
     public func loadLatest(_ id: String) async {
         guard let project = project(id) else { return }
         if let stamp = asked[id], stamp == project.modified { return }
+        guard let port = folderPort(for: project), let found = try? await port.recent(in: project, limit: 1) else { return }
         asked[id] = project.modified
-        latest[id] = try? await folderPort(for: project)?.recent(in: project, limit: 1).first
+        latest[id] = found.first
     }
 
     public func folder(of id: String) async -> URL? {

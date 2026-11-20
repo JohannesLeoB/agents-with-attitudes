@@ -84,7 +84,11 @@ final class Assembly {
         let directory = AppFolders.support
         let database = try DatabaseStore.open(in: directory)
         let defaults = UserDefaults.standard
-        try LegacyImportStore(database: database, defaults: defaults, legacyFile: directory.appendingPathComponent(Self.legacyHubFile)).run()
+        do {
+            try LegacyImportStore(database: database, defaults: defaults, legacyFile: directory.appendingPathComponent(Self.legacyHubFile)).run()
+        } catch {
+            Log.failure("LegacyUnimported", detail: String(describing: error))
+        }
         let settingStore = SettingStore(database: database)
         let settings = try SettingsState(settings: settingStore, templates: TemplateStore())
         for (entry, key) in Self.companySeeds { settings.seedCompany(entry, CompanyValuesStore.valueOrEmpty(key)) }
@@ -114,7 +118,9 @@ final class Assembly {
                                    serverCopy: { [settings] connector in settings.serverCopy(connector) },
                                    attachmentDirectory: directory,
                                    attachmentSettings: { [settings] in settings.mailStore },
-                                   attachmentRenew: { [settings] bookmark in settings.setStoreFolder(bookmark) })
+                                   attachmentRenew: { [settings] bookmark in
+                                       do { try settings.setStoreFolder(bookmark) } catch { settings.fail(error.localizedDescription) }
+                                   })
         let inbox = InboxState(mailbox: mailbox, outbox: outbox, contacts: ContactState(book: ContactStore(defaults: defaults)),
                                directory: ContactSourceState(settings: settingStore),
                                signatures: { [settings] connector in settings.signature(connector) },
@@ -123,7 +129,7 @@ final class Assembly {
                                unsubscribePost: UnsubscribeClient.post)
 
         let receipts = ReceiptStore(database: database)
-        try receipts.adopt(legacy: defaults)
+        do { try receipts.adopt(legacy: defaults) } catch { Log.failure("ReceiptsUnadopted", detail: String(describing: error)) }
         do { try PackStore.moveRenamed(root: AppPaths.packsDir) } catch { Log.failure("PacksUnmoved", detail: String(describing: error)) }
         var stash: DatasetShelf?
         do { stash = try DatasetShelf() } catch { Log.failure("StashUnopened", detail: String(describing: error)) }
@@ -184,8 +190,7 @@ final class Assembly {
                 await MainActor.run { DatasetShelf.active?.first.supportDirectory ?? fallback }
             }),
             files: files, chatFiles: ConversationFileStore(attachments: attachments, files: files, cards: conversationStore), cards: conversationStore,
-            steps: conversationStore, skills: skills, memory: memory,
-            anchorsFailed: { [settings] in settings.failed() })
+            steps: conversationStore, skills: skills, memory: memory)
 
         self.folders = folders
         self.projects = projects
@@ -350,7 +355,6 @@ struct ToolShelf {
     let steps: any StepPort
     let skills: SkillStore
     let memory: MemoryStore
-    let anchorsFailed: @MainActor () -> Void
 
     func groups() -> [ToolGroup] {
         let catalog = connector("airtable", .catalog)
@@ -482,7 +486,13 @@ struct ToolShelf {
 
     private func shipping() -> [ToolGroup] {
         guard let connector = connector("dhl", .shipping) else { return [] }
-        let key = (try? keychain.get(KeySlot(connector: connector.id, name: "key"))) ?? nil
+        let key: String?
+        do {
+            key = try keychain.get(KeySlot(connector: connector.id, name: "key"))
+        } catch {
+            Log.failure("ShippingKeyUnread", detail: String(describing: error))
+            return []
+        }
         return [ToolGroup(user: .connector("dhl", .shipping),
                           tools: [TrackShipmentTool(shipments: ShipmentClient(tracking: TrackingClient(apiKey: key, http: http), text: text))])]
     }
@@ -514,7 +524,7 @@ struct ToolShelf {
         if let client {
             let anchors = AnchorStore(source: AnchorRowStore(fetch: client), fallback: SeedAnchors())
             Task {
-                do { _ = try await anchors.warmUp() } catch { anchorsFailed() }
+                do { _ = try await anchors.warmUp() } catch { Log.failure("AnchorsUnwarmed", detail: String(describing: error)) }
             }
             primary = anchors
         }
@@ -532,8 +542,14 @@ extension ToolShelf {
     func contactFeeds() -> [ContactFeed] {
         var feeds: [ContactFeed] = []
         for connector in setup.connectors where connector.provider == "google" && connector.state.isConnected && connector.capabilities.contains(.contacts) {
-            guard let port = try? access.port((any GoogleContactsPort).self, for: connector.id),
-                  let feed = port as? any ContactFeedPort else { continue }
+            let port: any GoogleContactsPort
+            do {
+                port = try access.port((any GoogleContactsPort).self, for: connector.id)
+            } catch {
+                Log.failure("ContactFeedUnmade", detail: String(describing: error))
+                continue
+            }
+            guard let feed = port as? any ContactFeedPort else { continue }
             feeds.append(ContactFeed(source: .google(connector), port: feed))
         }
         if let client = airtableClient(connector("airtable", .customers)) {
