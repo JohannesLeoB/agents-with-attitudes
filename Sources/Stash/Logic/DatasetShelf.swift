@@ -24,8 +24,7 @@ public final class DatasetShelf {
     @ObservationIgnored var saves: [String: NSObjectProtocol] = [:]
     public internal(set) var loadedPacks: [Pack]
     @ObservationIgnored public let packsRoot: URL?
-    @ObservationIgnored public var gait: Gait = .playful
-    @ObservationIgnored let protocolTexts = Appearance(dark: false, still: true)
+    @ObservationIgnored let protocolTexts = Texts()
     @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
     @ObservationIgnored public var projectReferences: @MainActor () -> [ProjectReference] = { [] }
     @ObservationIgnored public let store: DatasetStore

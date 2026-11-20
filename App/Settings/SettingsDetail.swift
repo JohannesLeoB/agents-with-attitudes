@@ -180,7 +180,6 @@ struct AssistantSettingsCard: View {
 struct AppearanceCard: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.narrowCard) private var narrow
-    @Environment(\.session) private var session
     let state: SettingsState
 
     var body: some View {
@@ -215,7 +214,6 @@ struct AppearanceCard: View {
 
     private func use(_ gait: Gait) {
         state.setGait(gait)
-        session?.areas.use(gait: gait)
     }
 
     static func key(_ gait: Gait) -> String {

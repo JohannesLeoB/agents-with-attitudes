@@ -45,7 +45,7 @@ extension Acceptance {
         case "files":
             return equal(String(session.conversationFiles.count))
         case "fileStrip":
-            return equal(ConversationFileStrip.position(session, appearance: texts))
+            return equal(ConversationFileStrip.position(session, texts: texts))
         case "rail":
             return equal(rail())
         case "orb":

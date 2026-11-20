@@ -243,7 +243,7 @@ struct MediaRow: View {
             RightClickOverlay { point in
                 choose()
                 MenuPanel.shared.show(entries: MediaActions.menu(file, media: media, appearance: appearance), anchor: .point(point),
-                                      window: NSApp.keyWindow)
+                                      window: NSApp.keyWindow, appearance: appearance)
             }
         }
         .accessibilityElement(children: .contain)
@@ -273,7 +273,7 @@ struct MediaTile: View {
             RightClickOverlay { point in
                 choose()
                 MenuPanel.shared.show(entries: MediaActions.menu(file, media: media, appearance: appearance), anchor: .point(point),
-                                      window: NSApp.keyWindow)
+                                      window: NSApp.keyWindow, appearance: appearance)
             }
         }
         .accessibilityAction { choose() }

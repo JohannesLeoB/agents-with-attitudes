@@ -5,7 +5,7 @@ import Stash
 
 final class StashStockAdapter: StashStockPort, @unchecked Sendable {
     let home: DatasetShelf
-    private let texts = Appearance(dark: false, still: true)
+    private let texts = Texts()
 
     init(home: DatasetShelf) {
         self.home = home

@@ -71,7 +71,7 @@ struct SettingsCenter: View {
         }
     }
 
-    private var name: String { context.groupTitle.string(appearance) }
+    private var name: String { context.groupTitle.string(appearance.texts) }
 
     private func head(shown: Bool, layout: RowsLayout, bad: Int) -> some View {
         let view = HeadTool.layout(layout, appearance: appearance) {

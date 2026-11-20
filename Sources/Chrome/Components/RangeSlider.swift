@@ -124,7 +124,7 @@ public struct RangeSlider: View {
             .frame(width: knob, height: knob)
             .scaleEffect(lifted ? CGFloat(Tokens.Scale.sliderKnobLifted) : 1)
             .position(x: x, y: height / 2)
-            .animation(appearance.motion(.spring(Tokens.Spring.knob)), value: active)
+            .animation(appearance.spring(Tokens.Spring.knob), value: active)
             .gesture(drag(which, scale: scale, width: width))
             .accessibilityLabel(which == .lower ? lowerLabel : upperLabel)
             .accessibilityValue(value(which == .lower ? lower : upper))

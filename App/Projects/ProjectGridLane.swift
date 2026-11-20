@@ -185,7 +185,7 @@ struct ProjectRow: View {
             if project.facts.favorite {
                 Glyph.small(.flag).foregroundStyle(appearance.color(tone.secondary))
             }
-            Text(verbatim: ProjectText.day(project.modified, appearance: appearance))
+            Text(verbatim: ProjectText.day(project.modified, locale: appearance.locale))
                 .designText(tone.tertiary, size: Tokens.TextSize.small)
                 .monospacedDigit()
                 .lineLimit(1)

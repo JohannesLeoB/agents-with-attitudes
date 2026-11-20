@@ -103,11 +103,6 @@ extension DatasetShelf {
         equip(host)
     }
 
-    public func use(gait: Gait) {
-        self.gait = gait
-        for host in hosts.values { equip(host) }
-    }
-
     public func active(in dataset: Dataset) -> [Pack] {
         guard !dataset.packs.isEmpty else { return [] }
         let installed = loadedPacks
@@ -124,7 +119,6 @@ extension DatasetShelf {
         let image = host.app.profile?.column(for: .image)
         let checks = checks(for: current).map { $0.reading(image: image) }
         if host.app.checks != checks { host.app.checks = checks }
-        host.app.stage.tempo = DragTempo(gait)
     }
 
     public func update(_ id: String, _ change: (inout Dataset) -> Void) {

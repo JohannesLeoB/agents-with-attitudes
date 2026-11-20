@@ -130,8 +130,7 @@ public struct DropMark: ViewModifier {
                 }
             }
             .scaleEffect(place == .onto ? CGFloat(Tokens.Scale.dropTarget) : 1)
-            .animation(appearance.still ? nil : .spring(response: Tokens.Spring.target.response, dampingFraction: Tokens.Spring.target.dampingFraction),
-                       value: place)
+            .animation(appearance.spring(Tokens.Spring.target), value: place)
     }
 }
 

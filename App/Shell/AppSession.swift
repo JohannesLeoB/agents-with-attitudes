@@ -53,7 +53,7 @@ final class AppSession {
             startID: assembly.settings.destination.appID)
         desk.onChange = { store.save($0) }
         desk.narration = { [chat = assembly.chat] in
-            chat.busy ? chat.runningLabel ?? Appearance(dark: false, still: true).string("shell.assistantMessage.thinking") : nil
+            chat.busy ? chat.runningLabel ?? Texts().string("shell.assistantMessage.thinking") : nil
         }
         self.desk = desk
         lock = LockState(port: UnlockClient(), on: assembly.settings.lockOn, pause: Self.pause(assembly.settings.lockDelay),
@@ -381,7 +381,7 @@ extension AppSession {
 
     func rateAnswer(_ turn: ConversationTurn, _ feedback: Feedback) {
         chat.rate(turn.id, feedback)
-        let texts = Appearance(dark: false, still: true)
+        let texts = Texts()
         let reason = texts.string(AssistantFeedback.key(feedback))
         let excerpt = String(ProseEngine.plain(turn.text).prefix(Tokens.Count.feedbackExcerpt))
         let now = Date()

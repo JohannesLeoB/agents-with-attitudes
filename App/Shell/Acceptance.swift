@@ -24,7 +24,7 @@ final class Acceptance {
     let source: URL
     let out: URL
     let replay: ReplayClient
-    let texts = Appearance(dark: false, still: true)
+    let texts = Texts()
     private(set) var seen: [String] = []
     private(set) var narrowest: [LaneKind: Double] = [:]
     private var shots = 0
@@ -166,7 +166,7 @@ final class Acceptance {
     }
 
     func stateLine() -> String {
-        ConversationLane.stateLine(chat.phase, files: session.conversationFiles.count, appearance: texts)
+        ConversationLane.stateLine(chat.phase, files: session.conversationFiles.count, texts: texts)
     }
 
     private func watch() {

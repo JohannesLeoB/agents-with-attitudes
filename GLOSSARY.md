@@ -130,7 +130,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Sperre | Sperrbildschirm der App, mit Touch ID | `LockScreen`, `UnlockClient` |
 | Neu in diesem Bau | was ein Bau neu bringt, beim ersten Start gezeigt | `ReleaseNoteStore`, `Resources/release_notes.json` |
 | Geist | Schrift der App | `font.family.text` in Tokens, `Typeface` |
-| Ziehbild | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | `ItemDragImage`, `DrawsDragImage`, Token `dragImageShadow` |
+| Ziehbild | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | `ItemDragImage`, `DrawsDragImage`, Schatten-Token `dragImage` |
 | Ziehen, Ablegen | Kachel auf ein Ziel ziehen; Nachbarn rücken nach, Zeilen links nehmen sie an. In Draws schwebt der Korpus über die Leinwand, ein Strich zeigt die Stelle | `DragModel`, `DragStage`, `DropEngine`; in Draws `DrawsDrag` |
 | Eigene Reihenfolge | Reihenfolge von Hand, durch Ziehen der Kacheln | `SortOption.custom`, `customRank`, `CustomOrderEngine` |
 | Auswahl, Auswahlleiste | mehrere Einträge zugleich gewählt, mit ⌘- oder ⇧-Klick oder vom Assistenten; die Leiste unten trägt, was mit allen geht | `picked` in `InboxState` und `StashState`; `SelectionBar` |

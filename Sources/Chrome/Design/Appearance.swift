@@ -6,13 +6,13 @@ public struct Appearance: Equatable, Sendable {
     public let dark: Bool
     public let still: Bool
     public let tempo: Double
-    public let bundle: Bundle
+    public let texts: Texts
 
-    public init(dark: Bool, still: Bool, tempo: Double = 1, bundle: Bundle = .main) {
+    public init(dark: Bool, still: Bool, tempo: Double = 1, texts: Texts = Texts()) {
         self.dark = dark
         self.still = still
         self.tempo = tempo
-        self.bundle = bundle
+        self.texts = texts
     }
 
     public static func tempo(_ gait: Gait) -> Double {
@@ -44,6 +44,14 @@ public struct Appearance: Equatable, Sendable {
         still ? nil : Animation.timingCurve(curve.x1, curve.y1, curve.x2, curve.y2, duration: seconds * tempo).delay(delay * tempo)
     }
 
+    public func paced(_ motion: SpringMotion) -> SpringMotion {
+        SpringMotion(response: motion.response * tempo, dampingFraction: motion.dampingFraction)
+    }
+
+    public func spring(_ motion: SpringMotion) -> Animation? {
+        still ? nil : .spring(paced(motion))
+    }
+
     public func motion(_ animation: Animation) -> Animation? {
         still ? nil : animation
     }
@@ -52,32 +60,19 @@ public struct Appearance: Equatable, Sendable {
         ease(timing.duration, timing.easing, delay: timing.delay)
     }
 
-    public var locale: Locale { Format.locale(of: bundle) }
+    public var locale: Locale { texts.locale }
 
-    public func text(_ key: String) -> Text {
-        Text(LocalizedStringKey(key), bundle: bundle)
-    }
+    public func text(_ key: String) -> Text { texts.text(key) }
 
-    public func string(_ key: String) -> String {
-        String(localized: String.LocalizationValue(key), bundle: bundle)
-    }
+    public func string(_ key: String) -> String { texts.string(key) }
 
-    public func format(_ key: String, _ arguments: String...) -> String {
-        PlaceholderEngine.fill(string(key), arguments)
-    }
+    public func format(_ key: String, _ arguments: String...) -> String { texts.format(key, arguments: arguments) }
 
-    public func format(_ key: String, arguments: [String]) -> String {
-        PlaceholderEngine.fill(string(key), arguments)
-    }
+    public func format(_ key: String, arguments: [String]) -> String { texts.format(key, arguments: arguments) }
 
-    public func count(_ key: String, _ number: Int, _ arguments: String...) -> String {
-        count(key, number, arguments: arguments)
-    }
+    public func count(_ key: String, _ number: Int, _ arguments: String...) -> String { texts.count(key, number, arguments: arguments) }
 
-    public func count(_ key: String, _ number: Int, arguments: [String]) -> String {
-        let counted = String(format: bundle.localizedString(forKey: key, value: nil, table: nil), locale: locale, number)
-        return PlaceholderEngine.fill(counted, arguments)
-    }
+    public func count(_ key: String, _ number: Int, arguments: [String]) -> String { texts.count(key, number, arguments: arguments) }
 }
 
 extension Appearance {

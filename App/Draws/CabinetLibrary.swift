@@ -75,7 +75,7 @@ struct CabinetLibrary: View {
             .gesture(DragGesture(minimumDistance: CGFloat(Tokens.Size.dragStart), coordinateSpace: .global)
                 .onChanged { value in
                     if drag.phase == .idle {
-                        drag.still = appearance.still
+                        drag.appearance = appearance
                         guard let frame = frames.known[cabinet.id], drag.lift(.cabinet(cabinet), from: frame, pointer: value.startLocation) else { return }
                     }
                     guard drag.load == .cabinet(cabinet) else { return }

@@ -234,7 +234,7 @@ struct PlanZone: View {
             .simultaneousGesture(DragGesture(minimumDistance: CGFloat(Tokens.Size.dragStart), coordinateSpace: .global)
                 .onChanged { value in
                     if drag.phase == .idle {
-                        drag.still = appearance.still
+                        drag.appearance = appearance
                         guard let item = spot.item(at: value.startLocation), let token = draws.token(zone: zone, at: item) else { return }
                         let segments = draws.zones.indices.contains(zone) ? draws.zones[zone].parsed : []
                         let name = segments.indices.contains(item) ? draws.cabinet(segments[item])?.name ?? token : token

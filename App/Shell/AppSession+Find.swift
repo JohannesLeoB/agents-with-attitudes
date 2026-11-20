@@ -21,7 +21,7 @@ extension AppSession {
 
     func quickFind(_ text: String) -> [FindHit] {
         let tokens = GlobalSearch.tokens(text)
-        let texts = Appearance(dark: false, still: true)
+        let texts = Texts()
         return foundAreas(tokens, texts) + foundProjects(tokens) + foundCustomers(tokens, texts) + foundContacts(tokens)
             + foundStash(text) + foundSettings(tokens, texts)
     }
@@ -49,11 +49,11 @@ extension AppSession {
     }
 
     func slowFind(_ text: String) async -> [FindHit] {
-        let texts = Appearance(dark: false, still: true)
+        let texts = Texts()
         let mails = await inbox.find(text, limit: Tokens.Count.findPerKind).map { found in
             let sender = inbox.party(found.summary)
             let name = sender.name.isEmpty ? sender.address : sender.name
-            return FindHit(id: "mail." + found.id, kind: .mail, face: .letters(Initials.from(name)), title: found.summary.subject, meta: ProjectText.day(found.summary.receivedAt, appearance: texts),
+            return FindHit(id: "mail." + found.id, kind: .mail, face: .letters(Initials.from(name)), title: found.summary.subject, meta: ProjectText.day(found.summary.receivedAt, locale: texts.locale),
                            line: name, mention: Mention(kind: .mail, key: found.id, name: found.summary.subject, detail: name)) { [weak self] in
                 guard let self else { return }
                 self.desk.select("mail")
@@ -65,7 +65,7 @@ extension AppSession {
 
     private var limit: Int { Tokens.Count.findPerKind }
 
-    private func foundAreas(_ tokens: [String], _ texts: Appearance) -> [FindHit] {
+    private func foundAreas(_ tokens: [String], _ texts: Texts) -> [FindHit] {
         desk.directory.areas.filter { GlobalSearch.fits([$0.label(texts.string)], tokens) }.prefix(limit).map { entry in
             let label = entry.label(texts.string)
             let mark = areas.shelves[entry.id] == nil ? Initials.from(label) : areas.mark(entry.id)
@@ -88,7 +88,7 @@ extension AppSession {
             }
     }
 
-    private func foundCustomers(_ tokens: [String], _ texts: Appearance) -> [FindHit] {
+    private func foundCustomers(_ tokens: [String], _ texts: Texts) -> [FindHit] {
         let projects = assembly.projects
         var counts: [String: Int] = [:]
         var order: [String] = []
@@ -150,7 +150,7 @@ extension AppSession {
         }
     }
 
-    private func foundSettings(_ tokens: [String], _ texts: Appearance) -> [FindHit] {
+    private func foundSettings(_ tokens: [String], _ texts: Texts) -> [FindHit] {
         let sections = SettingsSection.allCases.compactMap { section -> FindHit? in
             let title = texts.string(section.key)
             let detail = section.detailKey.map { texts.string($0) } ?? ""
@@ -170,14 +170,14 @@ extension AppSession {
         return Array((sections + services).prefix(limit))
     }
 
-    private func foundNotes(_ tokens: [String], _ texts: Appearance) async -> [FindHit] {
+    private func foundNotes(_ tokens: [String], _ texts: Texts) async -> [FindHit] {
         let notes = (try? await assembly.shelf.notes.all()) ?? []
         let projects = assembly.projects
         return notes.filter { GlobalSearch.fits([$0.body], tokens) }.prefix(limit).map { note in
             let lines = note.body.split(whereSeparator: \.isNewline).map(String.init)
             let project = note.projectID.flatMap { projects.project($0) }
             return FindHit(id: "note." + note.id, kind: .note, face: .glyph(.docText), title: lines.first ?? note.body,
-                           meta: ProjectText.day(note.updatedAt, appearance: texts),
+                           meta: ProjectText.day(note.updatedAt, locale: texts.locale),
                            line: project?.title ?? lines.dropFirst().joined(separator: " "),
                            mention: Mention(kind: .note, key: note.id, name: lines.first ?? note.body, detail: project?.title ?? "")) { [weak self] in
                 guard let self else { return }

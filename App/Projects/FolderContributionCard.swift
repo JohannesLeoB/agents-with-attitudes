@@ -24,7 +24,7 @@ struct FolderContributionCard: View {
             if let recent = projects.recent[connector], !recent.isEmpty {
                 BlockHead(key: "projects.recent")
                 ForEach(recent) { node in
-                    TreeLine(level: 0, glyph: .doc, label: Text(verbatim: node.name), meta: Text(verbatim: ProjectText.day(node.modified, appearance: appearance)),
+                    TreeLine(level: 0, glyph: .doc, label: Text(verbatim: node.name), meta: Text(verbatim: ProjectText.day(node.modified, locale: appearance.locale)),
                              faint: node.cloud, action: { preview = node.url }) {
                         fileActions(node)
                     }
@@ -142,7 +142,7 @@ struct FolderContributionCard: View {
 
     private func meta(_ node: ProjectNode) -> String {
         let size = node.size.map { Format.bytes($0) }
-        let day = ProjectText.day(node.modified, appearance: appearance)
+        let day = ProjectText.day(node.modified, locale: appearance.locale)
         switch (size, day.isEmpty) {
         case (let size?, false): return appearance.format("projects.file.meta", size, day)
         case (let size?, true): return size

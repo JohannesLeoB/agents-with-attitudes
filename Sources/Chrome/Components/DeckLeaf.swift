@@ -41,7 +41,7 @@ public struct DeckLeaf: View {
         .overlay {
             if let menu {
                 RightClickOverlay { point in
-                    MenuPanel.shared.show(entries: menu(), anchor: .point(point), window: NSApp.keyWindow)
+                    MenuPanel.shared.show(entries: menu(), anchor: .point(point), window: NSApp.keyWindow, appearance: appearance)
                 }
             }
         }

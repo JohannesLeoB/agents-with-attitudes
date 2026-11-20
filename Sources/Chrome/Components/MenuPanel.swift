@@ -18,13 +18,13 @@ public final class MenuPanel {
     private var generation = 0
 
     @discardableResult
-    public func show(entries: [MenuEntry], anchor: MenuAnchor, window: NSWindow?, desk: DeskState? = nil, onClose: @escaping () -> Void = {}) -> Int {
+    public func show(entries: [MenuEntry], anchor: MenuAnchor, window: NSWindow?, appearance: Appearance, desk: DeskState? = nil,
+                     onClose: @escaping () -> Void = {}) -> Int {
         generation += 1
         let ticket = generation
         close()
         closing = onClose
         guard let window = window ?? NSApp.keyWindow else { return ticket }
-        let appearance = Appearance(dark: window.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua, still: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         let margin = CGFloat(ShadowLayer.reach(appearance.shadows.floating))
         let wrapped = entries.map { entry -> MenuEntry in
             guard case .row(let row) = entry else { return entry }
@@ -243,6 +243,7 @@ public struct MenuRow: View {
 public final class AnchorBox {
     weak var view: NSView?
     weak var desk: DeskState?
+    var appearance = Appearance(dark: false, still: false)
 
     public init() {}
 
@@ -254,13 +255,15 @@ public final class AnchorBox {
     @discardableResult
     public func showMenu(_ entries: [MenuEntry], onClose: @escaping () -> Void = {}) -> Int? {
         guard let rect = screenRect() else { return nil }
-        return MenuPanel.shared.show(entries: entries, anchor: .rect(rect), window: view?.window ?? NSApp.keyWindow, desk: desk, onClose: onClose)
+        return MenuPanel.shared.show(entries: entries, anchor: .rect(rect), window: view?.window ?? NSApp.keyWindow, appearance: appearance, desk: desk,
+                                     onClose: onClose)
     }
 }
 
 public struct AnchorMarker: NSViewRepresentable {
     let box: AnchorBox
     @Environment(\.desk) private var desk
+    @Environment(\.appearance) private var appearance
 
     public init(box: AnchorBox) {
         self.box = box
@@ -270,12 +273,14 @@ public struct AnchorMarker: NSViewRepresentable {
         let view = MarkerView()
         box.view = view
         box.desk = desk
+        box.appearance = appearance
         return view
     }
 
     public func updateNSView(_ view: NSView, context: Context) {
         box.view = view
         box.desk = desk
+        box.appearance = appearance
     }
 }
 

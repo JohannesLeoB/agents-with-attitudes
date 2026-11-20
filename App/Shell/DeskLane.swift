@@ -73,7 +73,7 @@ struct DeskLane: View {
     }
 
     private var titleMark: RailMark {
-        let text = title.string(appearance)
+        let text = title.string(appearance.texts)
         let initials = Initials.from(text)
         return RailMark(id: "lane.title", face: initials.isEmpty ? .icon(.expand) : .text(initials), help: Text(verbatim: text),
                         selected: true) { desk.openStrip(lane) }
@@ -85,7 +85,7 @@ struct DeskLane: View {
     }
 
     private var header: some View {
-        LaneHead(scrolled: scrolled, fold: LaneFold(desk: desk, lane: lane, name: name.string(appearance))) {
+        LaneHead(scrolled: scrolled, fold: LaneFold(desk: desk, lane: lane, name: name.string(appearance.texts))) {
             if let shown = Self.headTitle(pane, lane: lane, key: titleKey) { HeaderTitle(text: shown.text(appearance)) }
         }
     }

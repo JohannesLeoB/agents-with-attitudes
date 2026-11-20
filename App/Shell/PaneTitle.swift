@@ -17,9 +17,9 @@ enum PaneTitle {
         }
     }
 
-    func string(_ appearance: Appearance) -> String {
+    func string(_ texts: Texts) -> String {
         switch self {
-        case .key(let key): appearance.string(key)
+        case .key(let key): texts.string(key)
         case .verbatim(let value): value
         }
     }

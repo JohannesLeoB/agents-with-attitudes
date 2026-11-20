@@ -230,9 +230,8 @@ final class Assembly {
     }
 
     static func quoteTexts() -> QuoteTexts {
-        let appearance = Appearance(dark: false, still: true)
-        return QuoteTexts(dated: appearance.string("mail.compose.quote.dated"),
-                          undated: appearance.string("mail.compose.quote.undated"), locale: appearance.locale)
+        let texts = Texts()
+        return QuoteTexts(dated: texts.string("mail.compose.quote.dated"), undated: texts.string("mail.compose.quote.undated"), locale: texts.locale)
     }
 
     func reshelve() {

@@ -1,3 +1,4 @@
+import Chrome
 import Design
 import Observation
 import SwiftUI
@@ -15,8 +16,7 @@ public final class DragStage {
     public private(set) var scale: CGFloat = 1
     public private(set) var fading = false
 
-    @ObservationIgnored public var still = false
-    @ObservationIgnored public var tempo: DragTempo = .natural
+    @ObservationIgnored public var appearance = Appearance(dark: false, still: false)
     @ObservationIgnored public var grid = TileGrid() { didSet { refollowSoon() } }
     @ObservationIgnored public var gridOrigin: CGPoint = .zero { didSet { refollowSoon() } }
     @ObservationIgnored public var gridBounds: CGRect = .null
@@ -39,9 +39,7 @@ public final class DragStage {
     }
 
     public func animation(_ spring: SpringMotion, paced: Bool = true) -> Animation? {
-        guard !still else { return nil }
-        let shaped = paced ? DragModel.paced(spring, tempo) : spring
-        return .spring(response: shaped.response, dampingFraction: shaped.dampingFraction)
+        paced ? appearance.spring(spring) : appearance.motion(.spring(spring))
     }
 
     public func lift(_ item: Item, at index: Int, pointer: CGPoint) -> Bool {

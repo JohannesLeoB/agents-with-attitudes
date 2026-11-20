@@ -33,15 +33,15 @@ struct ConversationLane: View {
         chat.turns.last { $0.kind == .assistant }.map { AnswerRating(turn: $0.id, feedback: $0.feedback) }
     }
 
-    private var stateLine: String { Self.stateLine(phase, files: files, appearance: appearance) }
+    private var stateLine: String { Self.stateLine(phase, files: files, texts: appearance.texts) }
 
-    static func stateLine(_ phase: ConversationPhase, files: Int, appearance: Appearance) -> String {
+    static func stateLine(_ phase: ConversationPhase, files: Int, texts: Texts) -> String {
         switch phase {
-        case .ready: files > 0 ? appearance.count("assistant.state.readyFiles", files) : appearance.string("assistant.area.ready")
-        case .listening: appearance.string("assistant.state.listening")
-        case .thinking(let step): step.map { appearance.format("assistant.state.thinkingStep", $0) } ?? appearance.string("assistant.state.thinking")
-        case .answering: appearance.string("assistant.state.answering")
-        case .failed: appearance.string("assistant.state.failed")
+        case .ready: files > 0 ? texts.count("assistant.state.readyFiles", files) : texts.string("assistant.area.ready")
+        case .listening: texts.string("assistant.state.listening")
+        case .thinking(let step): step.map { texts.format("assistant.state.thinkingStep", $0) } ?? texts.string("assistant.state.thinking")
+        case .answering: texts.string("assistant.state.answering")
+        case .failed: texts.string("assistant.state.failed")
         }
     }
 

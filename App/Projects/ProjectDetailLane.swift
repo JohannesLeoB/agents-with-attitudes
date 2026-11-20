@@ -112,7 +112,7 @@ struct ProjectStackCard: View {
 
     private var meta: String {
         guard let project else { return "" }
-        if depth > 0 { return ProjectText.day(project.modified, appearance: appearance) }
+        if depth > 0 { return ProjectText.day(project.modified, locale: appearance.locale) }
         return Format.join([ProjectText.label(project, appearance: appearance), ProjectText.subject(project)])
     }
 

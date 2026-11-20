@@ -48,7 +48,7 @@ struct QuantityScrubber: View {
                     let delta = preview
                     dragging = false
                     settle = appearance.still ? 1 : CGFloat(Tokens.Scale.settle)
-                    withAnimation(appearance.motion(.spring(Tokens.Spring.settle))) { settle = 1 }
+                    withAnimation(appearance.spring(Tokens.Spring.settle)) { settle = 1 }
                     withAnimation(appearance.motion(.snappy(duration: Tokens.Duration.toggle))) { preview = 0 }
                     if delta != 0 { commit(delta) }
                 }

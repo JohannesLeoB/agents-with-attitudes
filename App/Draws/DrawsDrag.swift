@@ -44,8 +44,7 @@ final class DrawsDrag {
     private(set) var fading = false
     var removed: String?
 
-    @ObservationIgnored var still = false
-    @ObservationIgnored var tempo: DragTempo = .natural
+    @ObservationIgnored var appearance = Appearance(dark: false, still: false)
     @ObservationIgnored var landings: [String: DrawsLanding] = [:]
     @ObservationIgnored var canvas: CGRect = .null
     @ObservationIgnored var tile = CGSize(width: Tokens.Size.pictureGridMinimum, height: Tokens.Size.pictureGridMinimum)
@@ -163,9 +162,7 @@ final class DrawsDrag {
     }
 
     private func animation(_ spring: SpringMotion, paced: Bool = true) -> Animation? {
-        guard !still else { return nil }
-        let shaped = paced ? DragModel.paced(spring, tempo) : spring
-        return .spring(response: shaped.response, dampingFraction: shaped.dampingFraction)
+        paced ? appearance.spring(spring) : appearance.motion(.spring(spring))
     }
 
     private func finish(_ spring: SpringMotion, _ change: () -> Void) {
@@ -179,7 +176,7 @@ final class DrawsDrag {
             self.end()
         }
         withAnimation(motion, completionCriteria: .logicallyComplete, change) { landed() }
-        let paced = DragModel.paced(spring, tempo)
+        let paced = appearance.paced(spring)
         let deadline = Spring(response: paced.response, dampingRatio: paced.dampingFraction).settlingDuration * 2
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(deadline))

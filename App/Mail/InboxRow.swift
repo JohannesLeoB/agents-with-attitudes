@@ -258,13 +258,13 @@ struct InboxRow: View {
             if action == .move {
                 menuOpen = true
                 MenuPanel.shared.show(entries: MoveFolderList.entries(session.inbox, appearance: appearance, message: item.id), anchor: .point(point),
-                                      window: NSApp.keyWindow) { menuOpen = false }
+                                      window: NSApp.keyWindow, appearance: appearance) { menuOpen = false }
             } else {
                 session.perform(action, message: item.id, undoable: true, fromMenu: true)
             }
         }
         menuOpen = true
-        MenuPanel.shared.show(entries: entries, anchor: .point(point), window: NSApp.keyWindow) {
+        MenuPanel.shared.show(entries: entries, anchor: .point(point), window: NSApp.keyWindow, appearance: appearance) {
             menuOpen = false
         }
     }

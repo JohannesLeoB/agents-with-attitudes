@@ -21,6 +21,6 @@ struct DropGlow: ViewModifier {
                 }
             }
             .scaleEffect(on ? CGFloat(Tokens.Scale.dropTarget) : 1)
-            .animation(appearance.still ? nil : .spring(Tokens.Spring.target), value: on)
+            .animation(appearance.spring(Tokens.Spring.target), value: on)
     }
 }

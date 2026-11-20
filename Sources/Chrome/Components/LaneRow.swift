@@ -68,7 +68,7 @@ public struct LaneRow<Trailing: View>: View {
             if let menu {
                 RightClickOverlay { point in
                     menuOpen = true
-                    MenuPanel.shared.show(entries: menu(), anchor: .point(point), window: NSApp.keyWindow) { menuOpen = false }
+                    MenuPanel.shared.show(entries: menu(), anchor: .point(point), window: NSApp.keyWindow, appearance: appearance) { menuOpen = false }
                 }
             }
         }

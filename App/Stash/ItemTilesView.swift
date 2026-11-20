@@ -120,7 +120,7 @@ struct ItemTilesView: View {
             .onChanged { value in
                 let stage = app.stage
                 if stage.phase == .idle {
-                    stage.still = appearance.still
+                    stage.appearance = appearance
                     guard stage.lift(item, at: index, pointer: value.startLocation) else { return }
                     app.trace("item.lift")
                 }

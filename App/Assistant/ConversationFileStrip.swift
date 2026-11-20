@@ -14,11 +14,11 @@ struct ConversationFileStrip: View {
     @Environment(\.appearance) private var appearance
     let session: AppSession
 
-    static func position(_ session: AppSession, appearance: Appearance) -> String {
+    static func position(_ session: AppSession, texts: Texts) -> String {
         let files = session.conversationFiles
         let current = session.chat.preview?.id
         let index = files.firstIndex { $0.id == current }
-        return index.map { appearance.format("shell.answerFile.position", Format.number($0 + 1), Format.number(files.count)) }
+        return index.map { texts.format("shell.answerFile.position", Format.number($0 + 1), Format.number(files.count)) }
             ?? Format.number(files.count)
     }
 
@@ -31,7 +31,7 @@ struct ConversationFileStrip: View {
                     .designText(\.inkTertiary, size: Tokens.TextSize.small)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(verbatim: Self.position(session, appearance: appearance))
+                Text(verbatim: Self.position(session, texts: appearance.texts))
                     .designText(\.inkTertiary, size: Tokens.TextSize.small)
                     .monospacedDigit()
                 if files.count > 1 {

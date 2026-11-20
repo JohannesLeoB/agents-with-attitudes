@@ -37,24 +37,6 @@ public struct DragReach: Equatable, Sendable {
                                     stickiness: CGFloat(Tokens.Size.reorderStickiness))
 }
 
-public enum DragTempo {
-    case natural, brisk
-
-    public init(_ gait: Gait) {
-        switch gait {
-        case .playful: self = .natural
-        case .sober: self = .brisk
-        }
-    }
-
-    public var factor: Double {
-        switch self {
-        case .natural: 1
-        case .brisk: Tokens.Ratio.tempoBrisk
-        }
-    }
-}
-
 extension DragModel {
     public static func choose<Target: Hashable>(pointer: CGPoint, center: CGPoint, slots: [(slot: Int, anchor: CGPoint)],
                                          targets: [(target: Target, frame: CGRect)], previous: DragChoice<Target>,
@@ -94,10 +76,6 @@ extension DragModel {
         let shown = Set(visible)
         var next = visible.filter(Set(full).contains).makeIterator()
         return full.map { shown.contains($0) ? next.next() ?? $0 : $0 }
-    }
-
-    public static func paced(_ spring: SpringMotion, _ tempo: DragTempo) -> SpringMotion {
-        SpringMotion(response: spring.response * tempo.factor, dampingFraction: spring.dampingFraction)
     }
 }
 

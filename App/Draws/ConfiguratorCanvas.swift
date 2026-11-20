@@ -359,7 +359,7 @@ struct ConfiguratorCanvas: View {
         DragGesture(minimumDistance: CGFloat(Tokens.Size.dragStart), coordinateSpace: .global)
             .onChanged { value in
                 if drag.phase == .idle {
-                    drag.still = appearance.still
+                    drag.appearance = appearance
                     let zone = draws.selectedZone
                     guard let token = draws.token(zone: zone, at: index),
                           drag.lift(.placed(zone: zone, index: index, token: token, name: name), at: value.startLocation) else { return }

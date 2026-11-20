@@ -11,7 +11,7 @@ enum CabinetMenu {
         guard draws.segments.indices.contains(index) else { return }
         draws.selectSegment(index)
         let open = { (entries: [MenuEntry]) in
-            _ = MenuPanel.shared.show(entries: entries, anchor: .point(point), window: NSApp.keyWindow)
+            _ = MenuPanel.shared.show(entries: entries, anchor: .point(point), window: NSApp.keyWindow, appearance: appearance)
         }
         var entries: [MenuEntry] = [
             .row(MenuItem(id: "cabinet.type", label: appearance.text("draws.field.type"), meta: Text(verbatim: DrawsText.type(draws, at: index))) {

@@ -30,9 +30,9 @@ enum ProjectText {
         return Format.join([label(project, appearance: appearance), tag ?? ""])
     }
 
-    static func day(_ date: Date?, appearance: Appearance) -> String {
+    static func day(_ date: Date?, locale: Locale) -> String {
         guard let date else { return "" }
-        return Format.day(date, locale: appearance.locale, time: Calendar.current.isDateInToday(date))
+        return Format.day(date, locale: locale, time: Calendar.current.isDateInToday(date))
     }
 
     static func entry(_ project: Project, projects: ProjectsState, appearance: Appearance, current: Bool, close: (() -> Void)? = nil,
@@ -42,7 +42,7 @@ enum ProjectText {
         let preview = [details.isEmpty ? appearance.string("projects.card.noDetails") : details,
                        latest.map { appearance.format("projects.card.latest", $0.name) } ?? ""]
         return OverviewEntry(id: project.id, mark: .text(Initials.from(project.title)), headline: Text(verbatim: project.title),
-                             meta: Text(verbatim: day(latest?.modified ?? project.modified, appearance: appearance)),
+                             meta: Text(verbatim: day(latest?.modified ?? project.modified, locale: appearance.locale)),
                              highlighted: project.facts.favorite, body: subject(project),
                              preview: preview.filter { !$0.isEmpty }.joined(separator: "\n"),
                              badge: Text(verbatim: badge(project, appearance: appearance)), current: current, close: close,
