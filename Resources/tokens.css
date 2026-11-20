@@ -491,7 +491,6 @@
     --component-cardInset: var(--size-cardInset);
     --component-noticeRadius: var(--radius-notice);
     --component-fieldRadius: var(--radius-field);
-    --component-capsuleRadius: var(--radius-capsule);
     --component-laneRestWidth: var(--size-laneRestWidth);
     --component-laneMinimumRightWidth: var(--size-laneMinimumRight);
     --component-blobPanelWidth: var(--size-blobPanelWidth);
