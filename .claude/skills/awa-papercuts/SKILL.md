@@ -29,7 +29,7 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 
 - Wenn ein Prompt in einem Workflow-Skript ein Apostroph enthält („Mail's“) → bricht ein String in einfachen Anführungszeichen. Prompts immer in Backticks schreiben.
 - Wenn ein Workflow-Agent einen Bericht liefert → vollen Bericht nach `.build/berichte/<workflow>-<agent>.md`, Rückgabe höchstens 10 Zeilen (Urteil, Befunde als Datei:Zeile, Pfad). Das Skript gibt nur Kurzfassungen zurück; Volltexte gehen höchstens in den Prompt eines Zusammenfassers.
-- Wenn eine Scheibe fertig und hochgeladen ist und `/context` über 75 % zeigt → dem Bauherrn `/compact` mit Fokus anbieten (Text in `.build/festgestellt.md`). Nach jedem Zusammenfassen zuerst festgestellt.md, `git log --oneline -15` und die Teamkarte lesen.
+- Wenn eine Scheibe fertig und hochgeladen ist und die Kontextanzeige über 75 % zeigt → dem Bauherrn das Zusammenfassen mit Fokus anbieten (Fokustext steht in festgestellt.md). Nach jedem Zusammenfassen zuerst festgestellt.md, `git log --oneline -15` und die Teamkarte lesen.
 
 ## Platte und Arbeitskopien
 
