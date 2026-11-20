@@ -11,7 +11,7 @@ extension PartsSheet {
     }
 
     var laneParts: [Part] {
-        [laneHead, headerTitle, headToolButton, laneRail, laneRow, richRow, rowActions, counter, hairline, sectionHead, rowsOrTiles, addTile, dropSpot, treeLine]
+        [laneHead, headerTitle, headToolButton, laneRail, laneRow, richRow, rowActions, counter, hairline, sectionHead, rowsOrTiles, addTile, dropSpot, treeLine, treeField]
     }
 
     private func search(active: Bool) -> HeadSearch {
@@ -297,6 +297,25 @@ extension PartsSheet {
             },
             variant("faint", ["faint": "true"], width: lane) {
                 TreeLine(level: 1, glyph: .folder, label: text(sample.tree[sample.tree.count - 2]), faint: true) { EmptyView() }
+            }
+        ])
+    }
+
+    private var treeField: Part {
+        Part(name: "TreeField", group: "rows", variants: [
+            variant("editing", ["level": "1"], width: lane) {
+                TreeField(level: 1, glyph: .folder) {
+                    InputField(text: .constant(sample.tree[1]), placeholder: nil, labelKey: "projects.folder.name")
+                } trailing: {
+                    RowAction(help: "", glyph: .trash, action: {})
+                }
+            },
+            variant("quiet", ["level": "2", "keepsTrailing": "false"], width: lane) {
+                TreeField(level: 2, glyph: .folder, keepsTrailing: false) {
+                    InputField(text: .constant(sample.tree[2]), placeholder: nil, labelKey: "projects.folder.name")
+                } trailing: {
+                    RowAction(help: "", glyph: .trash, action: {})
+                }
             }
         ])
     }

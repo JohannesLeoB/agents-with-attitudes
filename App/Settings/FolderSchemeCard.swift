@@ -168,32 +168,19 @@ struct SchemeFolderEditor: View {
     let line: SchemeLine
     let done: (Bool) -> Void
     @State private var name = ""
-    @State private var hovering = false
     @FocusState private var focused: Bool
 
     var body: some View {
-        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Color.clear.frame(width: CGFloat(Tokens.Size.indentStep * Double(min(line.level, Tokens.Count.treeIndentMax))), height: 0)
-            Glyph(.folder, size: Tokens.Spacing.step16)
-                .foregroundStyle(appearance.color(\.inkSecondary))
+        TreeField(level: line.level, glyph: .folder, keepsTrailing: focused) {
             EntryField(text: $name, prompt: nil, labelKey: "projects.folder.name", focus: $focused, equals: true) { commit() }
                 .onChange(of: focused) { _, now in if !now { commit() } }
+        } trailing: {
+            small("projects.folder.child", .plus) { done(folders.add(under: line.folder.id, name: appearance.string("projects.folder.newName"))) }
+            small("projects.folder.outdent", .reply) { done(folders.outdent(line.folder.id)) }
+            small("projects.folder.indent", .forward) { done(folders.indent(line.folder.id)) }
+            small("projects.folder.remove", .trash) { done(folders.remove(line.folder.id)) }
         }
-        .overlay(alignment: .trailing) {
-            if hovering || focused {
-                HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-                    small("projects.folder.child", .plus) { done(folders.add(under: line.folder.id, name: appearance.string("projects.folder.newName"))) }
-                    small("projects.folder.outdent", .reply) { done(folders.outdent(line.folder.id)) }
-                    small("projects.folder.indent", .forward) { done(folders.indent(line.folder.id)) }
-                    small("projects.folder.remove", .trash) { done(folders.remove(line.folder.id)) }
-                }
-                .padding(.leading, CGFloat(Tokens.Spacing.step8))
-                .background(appearance.color(\.lane))
-            }
-        }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-        .frame(height: CGFloat(Tokens.Spacing.step28))
-        .onHover { hovering = $0 }
+        .padding(.horizontal, Raster.listInset)
         .onAppear { name = line.folder.name }
         .onChange(of: line.folder.name) { _, now in name = now }
     }

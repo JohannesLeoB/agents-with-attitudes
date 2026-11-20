@@ -401,7 +401,6 @@ public enum Tokens {
         public static let stackHeads = 3
         public static let deckScrollAfter = 5
         public static let fileSuffixMax = 6
-        public static let treeIndentMax = 3
         public static let menuStaggerMax = 14
         public static let findPerKind = 6
         public static let mentionChipCharacters = 24

@@ -104,9 +104,9 @@ struct FolderContributionCard: View {
 
     private func tradeField(level: Int) -> some View {
         let name = trade.trimmingCharacters(in: .whitespacesAndNewlines)
-        return HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Color.clear.frame(width: Raster.indent(level) + CGFloat(Tokens.Spacing.step12), height: 0)
+        return TreeField(level: level, glyph: .folder) {
             InputField(text: $trade, placeholder: appearance.text("projects.trade.prompt"), labelKey: "projects.trade.prompt")
+        } trailing: {
             TextButton(label: appearance.text("projects.create"), kind: .accent, size: .compact, disabled: name.isEmpty) {
                 addTrade(name)
             }
@@ -115,8 +115,6 @@ struct FolderContributionCard: View {
                 addingTrade = false
             }
         }
-        .padding(.horizontal, Raster.listInset)
-        .padding(.vertical, CGFloat(Tokens.Spacing.step4))
     }
 
     private func roleRow(_ role: ProjectRole, line: Bool) -> some View {
