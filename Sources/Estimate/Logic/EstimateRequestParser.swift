@@ -145,9 +145,10 @@ struct EstimateRequestParser: Sendable {
     private func parseDrawerCount(_ lower: String) -> Int {
         let drawerWords = ["schubkästen", "schubkaesten", "schubladen", "legraboxen", "legrabox"]
         var total = 0
+        var counted = Set<String.Index>()
         for word in drawerWords {
             let pattern = #"([0-9]+|ein|eine|einen|zwei|drei|vier|fünf|fuenf|sechs|sieben|acht|neun|zehn|elf|zwölf|zwoelf|dreizehn|vierzehn|fünfzehn|fuenfzehn)\s+(?:[a-zäöüß-]+\s+){0,2}[a-zäöüß-]*\#(word)\b"#
-            for match in matches(pattern: pattern, in: lower) {
+            for match in matches(pattern: pattern, in: lower) where counted.insert(match.1.startIndex).inserted {
                 let token = String(match.1)
                 total += Int(token) ?? NumberParser.integerWord(token) ?? 0
             }

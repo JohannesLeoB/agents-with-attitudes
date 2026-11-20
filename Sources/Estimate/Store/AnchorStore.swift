@@ -27,7 +27,9 @@ public final class AnchorStore: PriceAnchorPort {
         guard cached.isEmpty == false else {
             return try fallback.activeAnchors()
         }
-        return scopeDensity.enrich(cached)
+        let known = Set(cached.map(\.candidateID))
+        let rules = try fallback.activeAnchors().filter { $0.sourceKind == .ruleBasedAnchor && !known.contains($0.candidateID) }
+        return scopeDensity.enrich(cached) + rules
     }
 
     private static func loadScopeDensity(from url: URL?) -> ScopeDensityEngine {

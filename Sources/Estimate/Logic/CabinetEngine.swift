@@ -59,9 +59,8 @@ struct CabinetEngine: Sendable {
         if spec.drawersLegrabox > 0 { snapshot["schub_legrabox_eur"] = params.drawerLegraboxPrice.double }
         if spec.drawersSolid > 0 { snapshot["schub_holz_eur"] = params.drawerSolidPrice.double }
         if travel > 0 { snapshot["anfahrt_pro_km"] = params.travelPerKm.double }
-        if let workshop = spec.workshop, workshop.isEmpty == false {
-            let key = CabinetCalibrationTarget.workshopFactor(normalizedWorkshop(workshop)).key
-            snapshot[key] = workshopFactor
+        if let workshop = params.workshopKey(for: spec.workshop) {
+            snapshot[CabinetCalibrationTarget.workshopFactor(workshop).key] = workshopFactor
         }
 
         return CabinetEstimate(
@@ -90,19 +89,13 @@ struct CabinetEngine: Sendable {
             drawers += component.drawerCount
         }
         let execution = FrontExecution.infer(from: materials)
-        let solidDrawers = execution == .veneer
-            || materials.contains(where: { ["massiv", "eiche", "nussbaum"].contains($0.lowercased()) }) ? drawers : 0
+        let solidDrawers = execution == .veneer || execution == .solidWood
+            || materials.contains(where: { ["massiv", "massivholz", "eiche", "nussbaum"].contains($0.lowercased()) }) ? drawers : 0
         let legraboxDrawers = drawers - solidDrawers
         let installationNote = EstimateNote("estimate.scope.installationIncluded")
         let basis: InstallationBasis = scope.includesInstallation ? .included : (scope.notes.contains(installationNote) ? .separate : .unknown)
         return CabinetSpec(cabinetCount: Int(cabinets.rounded()), frontExecution: execution,
                            drawersLegrabox: legraboxDrawers, drawersSolid: solidDrawers,
                            distanceKm: distanceKm, installationBasis: basis)
-    }
-
-    private func normalizedWorkshop(_ name: String) -> String {
-        let tokens = name.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
-        for token in tokens where params.workshopFactors[token] != nil { return token }
-        return tokens.first ?? name.lowercased()
     }
 }
