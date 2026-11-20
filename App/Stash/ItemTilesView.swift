@@ -8,7 +8,7 @@ import SwiftUI
 struct ItemTilesView: View {
     let items: [Item]
     let allItems: [Item]
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Environment(\.appearance) private var appearance
     @Environment(\.modelContext) private var context
     @Query(sort: \Basket.created) private var baskets: [Basket]
@@ -32,7 +32,7 @@ struct ItemTilesView: View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: Self.columnMinimum), spacing: Self.gap)], spacing: Self.gap) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
-                    ItemTile(item: item, selected: app.selectedPosition == item.position || app.picked.contains(item.position))
+                    ItemTile(item: item, images: app.images, selected: app.selectedPosition == item.position || app.picked.contains(item.position))
                         .opacity(app.stage.opacity(of: item.position))
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { app.stage.grid.itemHeight = $0 }
                         .onTapGesture { tap(item, in: shown) }
@@ -159,14 +159,14 @@ struct ItemTilesView: View {
         let basis = app.sortOption
         guard let undo = CustomOrderEngine.arrange(after, all: allItems, seenAs: basis, context: context) else { return }
         if basis != .custom { app.sortOption = .custom }
-        app.notify(appearance.string(SortOption.custom.key)) { [app] in
+        app.notify(Phrase(SortOption.custom.key)) { [app] in
             undo()
             if app.sortOption == .custom { app.sortOption = basis }
         }
     }
 
-    private var dropper: StashDropper {
-        StashDropper(items: allItems, baskets: baskets, basketLines: basketLines, projects: projects, projectLines: projectLines,
+    private var dropper: ItemDropAction {
+        ItemDropAction(items: allItems, baskets: baskets, basketLines: basketLines, projects: projects, projectLines: projectLines,
                      context: context, app: app)
     }
 }

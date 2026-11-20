@@ -28,13 +28,13 @@ struct DatasetDeck: View {
             } else {
                 DeckHead(glyph: .compose, label: appearance.text("stash.deck.newItem"), meta: shelf.dataset.name, named: named,
                          shortcut: KeyboardShortcut("n"), menu: menu,
-                         menuTitle: appearance.string("stash.deck.menu")) { shelf.current.addItem() }
+                         menuTitle: appearance.string("stash.deck.menu")) { shelf.current.addItem(named: appearance.string("stash.item.new")) }
             }
         } glyph: { open in
             StackGlyph(open: open, flap: false)
         }
         .sheet(isPresented: Binding(get: { sourceURLs != nil }, set: { if !$0 { sourceURLs = nil } })) {
-            SourceSetupView(shelf: shelf, urls: sourceURLs ?? []) { sourceURLs = nil }
+            SourceSetupView(shelf: shelf, urls: sourceURLs ?? [], title: appearance.string("stash.source.newTitle")) { sourceURLs = nil }
         }
         .sheet(isPresented: Binding(get: { cassetteURLs != nil }, set: { if !$0 { cassetteURLs = nil } })) {
             SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: cassetteURLs ?? [], commit: { inventory, table, mapping, name in
@@ -57,8 +57,8 @@ struct DatasetDeck: View {
 
     private var menu: [MenuEntry] {
         [
-            .row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) { shelf.create() }),
-            .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.deck.fromSource")) { sourceURLs = SourceSetupView.pick() }),
+            .row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) { shelf.create(name: shelf.freeName(appearance.string("stash.dataset.defaultName"))) }),
+            .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.deck.fromSource")) { sourceURLs = SourceSetupView.pick(title: appearance.string("stash.source.newTitle"), message: appearance.string("stash.source.pickMessage")) }),
             .row(MenuItem(id: "dataset.fromAirtable", label: appearance.text("stash.deck.fromAirtable")) { airtable = true }),
             .row(MenuItem(id: "dataset.fromFolder", label: appearance.text("stash.deck.fromFolder")) {
                 if let url = MediaFolderPicker.pick(appearance) { shelf.connect(folder: url) }
@@ -66,7 +66,8 @@ struct DatasetDeck: View {
             .separator(id: "area.separator"),
             .row(MenuItem(id: "area.new", label: appearance.text("stash.area.new")) { createArea() }),
             .row(MenuItem(id: "area.fromKassette", label: appearance.text("stash.area.fromKassette")) {
-                cassetteURLs = SourceSetupView.pick(folder: EarthFolderStore.cassettes, title: appearance.string("stash.area.fromKassette.title"))
+                cassetteURLs = SourceSetupView.pick(folder: EarthFolderStore.cassettes, title: appearance.string("stash.area.fromKassette.title"),
+                                                     message: appearance.string("stash.source.pickMessage"))
             }),
             .separator(id: "settings.separator"),
             .row(MenuItem(id: "area.settings", label: appearance.text("stash.deck.settings")) { openSettings() }),
@@ -81,7 +82,7 @@ struct DatasetDeck: View {
     private func entry(_ dataset: Dataset) -> DeckEntry {
         let alert = shelf.alerting(dataset.id)
         return DeckEntry(id: dataset.id, mark: .text(dataset.mark), name: dataset.name, help: dataset.name, alert: alert,
-                         alertHint: alert ? shelf.hint(dataset.id) ?? "" : "", menuTitle: appearance.string("stash.deck.menu"))
+                         alertHint: alert ? shelf.hint(dataset.id, appearance) ?? "" : "", menuTitle: appearance.string("stash.deck.menu"))
     }
 
     private func help(_ open: Bool, _ waiting: [DeckEntry]) -> String {

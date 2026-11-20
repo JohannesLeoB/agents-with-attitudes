@@ -6,10 +6,14 @@ import SwiftUI
 
 struct MasterTab: View {
     @Environment(\.appearance) private var appearance
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Bindable var item: Item
 
-    private var source: String? { app.link.map { StashText.join([$0.kindTitle, $0.tableName]) } }
+    private var source: String? { app.link.map { StashText.join([$0.kindTitle(appearance), $0.tableName]) } }
+
+    private var shownSource: String {
+        source ?? OriginEngine.decode(item.originJSON).map { appearance.say(OriginEngine.title($0.src)) } ?? ""
+    }
 
     private func origin(_ role: SourceRole, in origins: [String: ValueOrigin]) -> ValueOrigin? {
         let taken = OriginEngine.takenOrigins(of: item)[role]
@@ -18,21 +22,11 @@ struct MasterTab: View {
     }
 
     var body: some View {
-        let origins = OriginEngine.origins(of: item, mapping: app.profile, source: source)
-        ForEach(groups(origins)) { group in
-            SectionHead(text: appearance.text(group.key))
+        let origins = OriginEngine.origins(of: item, mapping: app.profile, source: shownSource)
+        ForEach(sections(origins)) { section in
+            SectionHead(text: appearance.text(section.key))
                 .padding(.horizontal, Raster.listInset)
-            ForEach(group.facts) { fact in
-                FieldRow(label: fact.label) {
-                    Text(verbatim: fact.value)
-                        .designText(\.inkSecondary, size: Tokens.TextSize.body)
-                        .multilineTextAlignment(.trailing)
-                        .textSelection(.enabled)
-                    if let origin = fact.origin {
-                        CertaintyDot(level: origin.locallyChanged ? .likely : .sure, label: Text(verbatim: origin.text))
-                    }
-                }
-            }
+            ForEach(section.lines) { FieldLineRow(line: $0) }
         }
         if !item.tagList.isEmpty {
             SectionHead(text: appearance.text("stash.fact.group.tags"))
@@ -44,20 +38,20 @@ struct MasterTab: View {
         }
     }
 
-    private func groups(_ origins: [String: ValueOrigin]) -> [FactGroup] {
+    private func sections(_ origins: [String: ValueOrigin]) -> [FieldSection] {
         let unit: (Double?, String) -> String = { value, unit in value.map { NumberText.format($0) + " " + unit } ?? "" }
-        var groups = [
-            FactGroup(key: "stash.fact.group.electrical", facts: [
+        var sections = [
+            FieldSection(key: "stash.fact.group.electrical", lines: [
                 fact("stash.fact.voltage", unit(item.voltageV, "V"), origin(.voltage, in: origins)),
                 fact("stash.fact.current", unit(item.currentA, "A"), origin(.current, in: origins)),
                 fact("stash.fact.parameters", item.electricalParameters, origin(.electrical, in: origins)),
             ]),
-            FactGroup(key: "stash.fact.group.measures", facts: [
+            FieldSection(key: "stash.fact.group.measures", lines: [
                 fact("stash.fact.shape", item.dimensionsNote, origin(.dimensions, in: origins)),
                 fact("stash.fact.dimensions", dimensionText, nil),
                 fact("stash.fact.pitch", unit(item.pitchMM, "mm"), origin(.pitch, in: origins)),
             ]),
-            FactGroup(key: "stash.fact.group.identity", facts: [
+            FieldSection(key: "stash.fact.group.identity", lines: [
                 fact("stash.fact.sku", item.sku, nil),
                 fact("stash.fact.category", StashText.join([item.mainCategory, item.subcategory], separator: " \u{203A} "), origin(.group, in: origins)),
                 fact("stash.fact.maker", item.manufacturer, origin(.maker, in: origins)),
@@ -68,23 +62,27 @@ struct MasterTab: View {
                 fact("stash.fact.confidence", item.confidence, origin(.confidence, in: origins)),
                 fact("stash.fact.photoSource", item.photoSource, origin(.photoSource, in: origins)),
             ]),
-            FactGroup(key: "stash.fact.group.extra", facts: item.extraFields.sorted { $0.key < $1.key }.map { key, value in
-                Fact(id: key, label: Text(verbatim: key), value: value, origin: origins[key])
+            FieldSection(key: "stash.fact.group.extra", lines: item.extraFields.sorted { $0.key < $1.key }.map { key, value in
+                line(Text(verbatim: key), id: key, value, origins[key])
             }),
         ]
         if let stamp = OriginEngine.decode(item.originJSON) {
-            groups.append(FactGroup(key: "stash.fact.group.origin", facts: [
-                fact("stash.fact.source", source ?? OriginEngine.title(stamp.src), nil),
+            sections.append(FieldSection(key: "stash.fact.group.origin", lines: [
+                fact("stash.fact.source", source ?? appearance.say(OriginEngine.title(stamp.src)), nil),
                 fact("stash.fact.record", stamp.rec ?? "", nil),
                 fact("stash.fact.synced", OriginEngine.date(stamp.at).map(SyncStatus.clock) ?? "", nil),
                 fact("stash.fact.changed", changedText(origins), nil),
             ]))
         }
-        return groups.map { FactGroup(key: $0.key, facts: $0.facts.filter { !DatasetShape.blank($0.value) }) }.filter { !$0.facts.isEmpty }
+        return sections.map { FieldSection(key: $0.key, lines: $0.lines.filter { !DatasetShape.blank($0.value) }) }.filter { !$0.lines.isEmpty }
     }
 
-    private func fact(_ key: String, _ value: String, _ origin: ValueOrigin?) -> Fact {
-        Fact(id: key, label: appearance.text(key), value: value, origin: origin)
+    private func fact(_ key: String, _ value: String, _ origin: ValueOrigin?) -> FieldLine {
+        line(appearance.text(key), id: key, value, origin)
+    }
+
+    private func line(_ label: Text, id: String, _ value: String, _ origin: ValueOrigin?) -> FieldLine {
+        FieldLine(id: id, label: label, value: value, origin: origin.map { $0.phrases.map(appearance.say) }, changed: origin?.locallyChanged ?? false)
     }
 
     private func changedText(_ origins: [String: ValueOrigin]) -> String {

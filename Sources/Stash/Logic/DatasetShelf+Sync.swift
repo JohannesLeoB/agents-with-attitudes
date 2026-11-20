@@ -81,7 +81,7 @@ extension DatasetShelf {
         let start = ContinuousClock.now
         guard let port = port(for: link) else {
             status[id] = .failed(.notConnected, at: Date())
-            if manual { record(id, .pull, connector: link.kind, start: start, error: texts.string(SourceFailure.notConnected.key)) }
+            if manual { record(id, .pull, connector: link.kind, start: start, error: protocolTexts.string(SourceFailure.notConnected.key)) }
             return
         }
         let folder = SourceSyncStore.folder(for: dataset, in: space.root)
@@ -143,7 +143,7 @@ extension DatasetShelf {
                 return
             }
             let failure = error as? SourceFailure ?? .unreadable(error.localizedDescription)
-            record(id, .pull, connector: link.kind, start: start, error: texts.format(failure.key, arguments: failure.arguments))
+            record(id, .pull, connector: link.kind, start: start, error: protocolTexts.format(failure.key, arguments: failure.arguments))
             switch error as? SourceFailure {
             case .offline: status[id] = .offline(since: offline ?? Date())
             case .rateLimited(let seconds): status[id] = .waiting(until: Date().addingTimeInterval(TimeInterval(seconds)))
@@ -207,14 +207,14 @@ extension DatasetShelf {
         guard prepared[id]?.plan == ready.plan else { return false }
         let start = ContinuousClock.now
         let folders = folders(for: dataset)
-        guard let receipt = SourceSyncStore.apply(ready.plan, choices: choices, link: ready.link, images: folders.images,
+        guard let applied = SourceSyncStore.apply(ready.plan, choices: choices, link: ready.link, images: folders.images,
                                                   attachments: folders.attachments, folder: SourceSyncStore.folder(for: dataset, in: space.root),
                                                   files: ready.files, context: host.context) else {
             status[id] = .failed(.unapplied, at: Date())
-            record(id, .apply, connector: ready.link.kind, start: start, error: texts.string(SourceFailure.unapplied.key))
+            record(id, .apply, connector: ready.link.kind, start: start, error: protocolTexts.string(SourceFailure.unapplied.key))
             return false
         }
-        let summary = receipt.summary
+        let summary = applied.summary
         record(id, .apply, connector: ready.link.kind, start: start, read: ready.plan.incoming.count,
                written: summary.added + summary.changed + summary.conflicts + summary.gone + summary.back)
         SourceImportStore.saveProfile(ready.plan.mapping, dataset: dataset, root: space.root)
@@ -223,9 +223,9 @@ extension DatasetShelf {
         prepared[id] = nil
         if id == currentID, Self.active === self {
             status[id] = .idle(last: ready.plan.fetched)
-            host.app.notify(texts.format("stash.sync.done", receipt.summary.text(texts))) { [weak self] in self?.undo(id, snapshot: receipt.file) }
+            host.app.notify(.joined([Phrase("stash.sync.done"), applied.summary.phrase], separator: " ")) { [weak self] in self?.undo(id, snapshot: applied.file) }
         } else {
-            status[id] = .applied(receipt.summary, at: receipt.at)
+            status[id] = .applied(applied.summary, at: applied.at)
         }
         return true
     }
@@ -239,9 +239,9 @@ extension DatasetShelf {
         fullPulled.remove(id)
         if case .applied = status[id] { status[id] = .idle(last: nil) }
         switch undone.kept.count {
-        case 0: host.app.notify(texts.string("stash.sync.undone"))
-        case 1: host.app.notify(texts.format("stash.sync.undone.kept.one", String(undone.kept[0])))
-        default: host.app.notify(texts.format("stash.sync.undone.kept", String(undone.kept.count)))
+        case 0: host.app.notify(Phrase("stash.sync.undone"))
+        case 1: host.app.notify(Phrase("stash.sync.undone.kept.one", String(undone.kept[0])))
+        default: host.app.notify(Phrase("stash.sync.undone.kept", String(undone.kept.count)))
         }
         return true
     }
@@ -290,7 +290,7 @@ extension DatasetShelf {
         let fetched = files.isEmpty ? SourceFetch() : try await port.fetch(files, into: scratch)
         let images = files.filter(\.isImage).compactMap { fetched.files[$0.name] }
         let documents = files.filter { !$0.isImage }.compactMap { fetched.files[$0.name] }
-        var inventory = SourceInventory(name: link.tableName.isEmpty ? link.kindTitle : link.tableName, tables: [pulled.table],
+        var inventory = SourceInventory(name: link.tableName.isEmpty ? link.kindName : link.tableName, tables: [pulled.table],
                                         images: images, documents: documents)
         inventory.unloaded = fetched.skipped
         return inventory

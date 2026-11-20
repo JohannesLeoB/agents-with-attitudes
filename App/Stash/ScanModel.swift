@@ -1,4 +1,3 @@
-@preconcurrency import AVFoundation
 import AppKit
 import Chrome
 import Design
@@ -17,14 +16,10 @@ final class ScanModel {
     let camera = CameraController()
 
     func begin() async {
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .authorized:
-            run()
-        case .notDetermined:
-            let granted = await AVCaptureDevice.requestAccess(for: .video)
-            if granted { run() } else { phase = .denied }
-        default:
-            phase = .denied
+        switch CameraController.access {
+        case .granted: run()
+        case .undecided: if await CameraController.requestAccess() == .granted { run() } else { phase = .denied }
+        default: phase = .denied
         }
     }
 

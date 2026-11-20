@@ -16,27 +16,24 @@ struct AddRelationSheet: View {
     @State private var note = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.step12) {
-            Text("Beziehung hinzufügen").font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink))
-            Text("#\(item.position) \(item.name)").font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(1)
-
-            Picker("Typ", selection: $type) {
-                ForEach(RelationType.allCases) { Text($0.label).tag($0) }
-            }
-            Text("„\(item.name)“ \(type.label) …").font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary))
-
-            ItemPickList(items: allItems, excluded: [item.position], selected: $otherPosition)
-
-            InputField(text: $note, placeholder: appearance.text("stash.field.remark"), labelKey: "stash.field.remark")
-
-            HStack {
-                Spacer()
-                TextButton(label: appearance.text("text.common.cancel"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
-                TextButton(label: appearance.text("stash.sheet.add"), kind: .accent) { add() }.keyboardShortcut(.defaultAction).disabled(otherPosition == nil)
+        DialogSheet(title: appearance.text("stash.relation.addTitle"), lead: Text(verbatim: "#\(item.position) \(item.name)"),
+                    action: appearance.text("stash.sheet.add"), enabled: otherPosition != nil, tall: true,
+                    onClose: { dismiss() }, onAction: add) {
+            VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {
+                FieldRow(label: appearance.text("stash.relation.type"), line: false) {
+                    ChoiceButton(label: appearance.text(type.key)) {
+                        RelationType.allCases.map { option in
+                            .row(MenuItem(id: "relation." + option.rawValue, label: appearance.text(option.key),
+                                          check: option == type ? appearance.text("lane.check") : nil) { type = option })
+                        }
+                    }
+                }
+                Text(verbatim: appearance.format("stash.relation.preview", item.name, appearance.string(type.key)))
+                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                ItemPickList(items: allItems, excluded: [item.position], selected: $otherPosition)
+                InputField(text: $note, placeholder: appearance.text("stash.field.remark"), labelKey: "stash.field.remark")
             }
         }
-        .padding(Tokens.Spacing.step20)
-        .frame(width: CGFloat(Tokens.Size.sheetWidth), height: CGFloat(Tokens.Size.sheetHeight))
     }
 
     private func add() {

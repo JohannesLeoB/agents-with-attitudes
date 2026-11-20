@@ -13,7 +13,7 @@ struct MediaTab: View {
     @Bindable var item: Item
     @Query private var attachments: [Attachment]
 
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Environment(\.modelContext) private var context
     @State private var preview: URL?
 
@@ -40,7 +40,7 @@ struct MediaTab: View {
             }
         }
         .padding(.horizontal, Raster.markEdge)
-        .quickLookPreview($preview, in: pictures.map { ImageStore.folder.appendingPathComponent($0) })
+        .quickLookPreview($preview, in: pictures.map(app.images.url))
 
         linksSection
 
@@ -53,8 +53,8 @@ struct MediaTab: View {
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     AttachmentChip(name: attachment.title) { Glyph.small(.doc) }
                     Spacer(minLength: 0)
-                    SymbolButton(help: appearance.string("stash.attachment.open"), glyph: .export, customPath: StashGlyph.path("arrow.up.forward.square")) {
-                        AttachmentStore.open(attachment.filename)
+                    SymbolButton(help: appearance.string("stash.attachment.open"), glyph: .openLink) {
+                        app.attachments.open(attachment.filename)
                     }
                     SymbolButton(help: appearance.string("stash.attachment.remove"), glyph: .minus, tone: \.signal) { remove(attachment) }
                 }
@@ -93,10 +93,10 @@ struct MediaTab: View {
     }
 
     private func tile(_ name: String, isMain: Bool) -> some View {
-        PictureTile(image: ImageStore.image(named: name), glyph: .attach, title: Text(verbatim: name),
+        PictureTile(image: app.images.image(named: name), glyph: .attach, title: Text(verbatim: name),
                     badge: isMain ? appearance.text("stash.media.main") : nil)
             .help(Text(verbatim: name))
-            .onTapGesture { preview = ImageStore.folder.appendingPathComponent(name) }
+            .onTapGesture { preview = app.images.url(of: name) }
             .accessibilityAddTraits(.isButton)
             .contextMenu {
                 if !isMain { Button(appearance.string("stash.media.makeMain")) { promote(name) } }
@@ -113,12 +113,12 @@ struct MediaTab: View {
     }
 
     private func store(_ url: URL, tag: String) -> String? {
-        try? ImageStore.importImage(from: url, preferredName: ImageStore.uniqueName(position: item.position, tag: tag, from: url))
+        try? app.images.importImage(from: url, position: item.position, tag: tag)
     }
 
     private func chooseMain() {
-        guard let url = pickImages(multiple: false).first, let name = store(url, tag: "custom") else { return }
-        item.imageFile = name
+        guard let url = pickImages(multiple: false).first else { return }
+        ItemPicture.choose(url, for: item, images: app.images)
         context.saveLogged()
     }
 
@@ -127,7 +127,7 @@ struct MediaTab: View {
         for url in pickImages(multiple: true) {
             if let name = store(url, tag: "extra") { list.append(name) }
         }
-        item.extraImages = list.joined(separator: "|")
+        item.extraImageList = list
         context.saveLogged()
     }
 
@@ -135,13 +135,13 @@ struct MediaTab: View {
         var list = item.extraImageList.filter { $0 != name }
         if !item.imageFile.isEmpty { list.insert(item.imageFile, at: 0) }
         item.imageFile = name
-        item.extraImages = list.joined(separator: "|")
+        item.extraImageList = list
         context.saveLogged()
     }
 
     private func removeImage(_ name: String, isMain: Bool) {
         if isMain { item.imageFile = "" } else {
-            item.extraImages = item.extraImageList.filter { $0 != name }.joined(separator: "|")
+            item.extraImageList = item.extraImageList.filter { $0 != name }
         }
         context.saveLogged()
     }
@@ -154,15 +154,15 @@ struct MediaTab: View {
         guard panel.runModal() == .OK else { return }
         for url in panel.urls {
             do {
-                let stored = try AttachmentStore.add(from: url, position: item.position)
+                let stored = try app.attachments.add(from: url, position: item.position)
                 context.insert(Attachment(itemPosition: item.position, filename: stored, title: url.lastPathComponent))
-            } catch { app.fail(error, title: appearance.string("stash.media.attach.failed")) }
+            } catch { app.fail(error, title: Phrase("stash.media.attach.failed")) }
         }
         context.saveLogged()
     }
 
     private func remove(_ attachment: Attachment) {
-        AttachmentStore.remove(attachment.filename)
+        app.attachments.remove(attachment.filename)
         context.delete(attachment)
         context.saveLogged()
     }

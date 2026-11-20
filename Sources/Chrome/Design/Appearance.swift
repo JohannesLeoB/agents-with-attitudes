@@ -44,6 +44,10 @@ public struct Appearance: Equatable, Sendable {
         still ? nil : Animation.timingCurve(curve.x1, curve.y1, curve.x2, curve.y2, duration: seconds * tempo).delay(delay * tempo)
     }
 
+    public func motion(_ animation: Animation) -> Animation? {
+        still ? nil : animation
+    }
+
     public func ease(_ timing: Timing) -> Animation? {
         ease(timing.duration, timing.easing, delay: timing.delay)
     }

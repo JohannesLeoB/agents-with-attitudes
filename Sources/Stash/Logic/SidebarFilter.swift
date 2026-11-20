@@ -1,5 +1,6 @@
 import Chrome
 import Foundation
+import Shell
 
 public enum SidebarFilter: Hashable {
     case all
@@ -20,7 +21,7 @@ public enum SidebarFilter: Hashable {
         switch self {
         case .category(let name), .container(let name): name
         case .subcategory(_, let name): name
-        case .status(let status): status.title
+        case .status(let status): appearance.string(status.key)
         case .check(let check): check.text
         case .all: appearance.string("stash.filter.all")
         case .withVoltage: appearance.string("stash.filter.withVoltage")
@@ -32,19 +33,19 @@ public enum SidebarFilter: Hashable {
         }
     }
 
-    public var symbol: String {
+    public var icon: Icon {
         switch self {
-        case .all: "square.grid.2x2"
-        case .category(let name), .subcategory(let name, _): MainCategory.symbol(for: name)
-        case .container: "shippingbox"
-        case .status(let status): status.symbol
-        case .withVoltage: "bolt"
-        case .uncertainQuantity: "plusminus"
-        case .lowConfidence: "questionmark.circle"
-        case .defect: "exclamationmark.triangle"
-        case .belowMinimum: "arrow.down.to.line"
-        case .withoutPicture: "photo"
-        case .check: "checkmark.circle"
+        case .all: .grid
+        case .category(let name), .subcategory(let name, _): MainCategory.icon(for: name)
+        case .container: .box
+        case .status(let status): status.icon
+        case .withVoltage: .bolt
+        case .uncertainQuantity: .plusMinus
+        case .lowConfidence: .question
+        case .defect: .alert
+        case .belowMinimum: .belowLine
+        case .withoutPicture: .attach
+        case .check: .checkCircle
         }
     }
 

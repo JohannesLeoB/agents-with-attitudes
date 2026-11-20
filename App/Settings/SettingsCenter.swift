@@ -83,7 +83,8 @@ struct SettingsCenter: View {
         } actions: {
             if state.group == .areas {
                 SymbolButton(help: appearance.string("stash.area.fromKassette"), glyph: .save) {
-                    cassetteURLs = SourceSetupView.pick(folder: EarthFolderStore.cassettes, title: appearance.string("stash.area.fromKassette.title"))
+                    cassetteURLs = SourceSetupView.pick(folder: EarthFolderStore.cassettes, title: appearance.string("stash.area.fromKassette.title"),
+                                                         message: appearance.string("stash.source.pickMessage"))
                 }
             }
         }
@@ -122,7 +123,7 @@ struct SettingsCenter: View {
         case .stashArea(let area):
             guard let shelf = context.areas.shelves[area] else { return nil }
             return SettingsAdd(label: appearance.text("settings.datasets.add"), disabled: false) {
-                if let dataset = shelf.create() { state.open(SettingsEntry.dataset(area: area, dataset: dataset.id).id) }
+                if let dataset = shelf.create(name: shelf.freeName(appearance.string("stash.dataset.defaultName"))) { state.open(SettingsEntry.dataset(area: area, dataset: dataset.id).id) }
             }
         default:
             return nil

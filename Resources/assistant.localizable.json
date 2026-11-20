@@ -1514,8 +1514,8 @@
    "en": "basket: basket name; status: draft, active, locked or archived"
   },
   "assistant.tool.propose_stock_change.param.fields": {
-   "de": "create, update: feld=wert; feld=wert. Felder: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge",
-   "en": "create, update: field=value; field=value. Fields: name, container, kategorie, unterkategorie, einheit, hersteller, typ, herstellernummer, tags, ean, produktlink, datenblatt, nachbestelllink, zustand, bauform, parameter, mindestbestand, sollbestand, spannung, strom, raster, breite, hoehe, tiefe, laenge"
+   "de": "create, update: feld=wert; feld=wert. Felder: name, container, category, subcategory, unit, manufacturer, model, manufacturer_number, tags, ean, product_link, datasheet_link, reorder_link, condition, dimensions_note, electrical_parameters, minimum_quantity, target_quantity, voltage_v, current_a, pitch_mm, width_mm, height_mm, depth_mm, length_mm, quantity",
+   "en": "create, update: field=value; field=value. Fields: name, container, category, subcategory, unit, manufacturer, model, manufacturer_number, tags, ean, product_link, datasheet_link, reorder_link, condition, dimensions_note, electrical_parameters, minimum_quantity, target_quantity, voltage_v, current_a, pitch_mm, width_mm, height_mm, depth_mm, length_mm, quantity"
   },
   "assistant.tool.propose_stock_change.prompt": {
    "de": "- propose_stock_change: Für jede Änderung im Stash, die der Nutzer will, eine Karte vorschlagen. Er bestätigt mit Ja, ändert oder bricht ab. Mehrere Änderungen = mehrere Aufrufe. Nichts ist ausgeführt, bevor er Ja klickt.",

@@ -28,7 +28,7 @@ public enum SourceSyncStore {
     }
 
     public static func apply(_ plan: SyncPlan, choices: SyncChoices, link: DatasetLink, images: URL, attachments: URL,
-                      folder: URL, files: [String: URL], context: ModelContext, at: Date = Date()) -> SyncReceipt? {
+                      folder: URL, files: [String: URL], context: ModelContext, at: Date = Date()) -> SyncApplied? {
         let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         let grouped = Dictionary(grouping: plan.changes, by: \.position)
@@ -116,7 +116,7 @@ public enum SourceSyncStore {
         }
         let file = folder.appendingPathComponent(stampName(at))
         write(snapshot, to: file)
-        return SyncReceipt(file: file, summary: snapshot.summary, at: at)
+        return SyncApplied(file: file, summary: snapshot.summary, at: at)
     }
 
     public static func undo(_ file: URL, context: ModelContext) -> SyncUndo? {
@@ -269,7 +269,7 @@ public enum SourceSyncStore {
         let names = SourceImportStore.fileNames(value)
         let found = names.filter { FileManager.default.fileExists(atPath: images.appendingPathComponent($0).path) }
         probe.imageFile = found.first ?? ""
-        probe.extraImages = found.dropFirst().joined(separator: "|")
+        probe.extraImageList = Array(found.dropFirst())
         var fields = probe.extraFields
         if found.count < names.count { fields[column] = value } else { fields.removeValue(forKey: column) }
         probe.extraFields = fields

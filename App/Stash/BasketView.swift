@@ -14,7 +14,7 @@ struct BasketView: View {
 
     @Environment(\.appearance) private var appearance
     @Environment(\.desk) private var desk
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Environment(\.modelContext) private var context
     @State private var showCheckout = false
     @State private var showAdd = false
@@ -24,12 +24,12 @@ struct BasketView: View {
 
     private var mine: [BasketLine] { lines.filter { $0.basketUID == basket.uid }.sorted { $0.position < $1.position } }
 
-    private var title: String { basket.name.isEmpty ? appearance.string("stash.item.unnamed") : basket.name }
+    private var title: String { basket.name.isEmpty ? appearance.string("stash.unnamed") : basket.name }
 
     var body: some View {
         let shown = mine
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .center, fold: StashFold.lane(desk, .center, title)) {
+            LaneHead(scrolled: scrolled, lane: .center, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
                 if renaming {
                     InputField(text: $basket.name, placeholder: appearance.text("stash.basket.name"), labelKey: "stash.basket.name", focus: $nameFocus)
                         .onSubmit { renaming = false }
@@ -50,7 +50,7 @@ struct BasketView: View {
             }
             if shown.isEmpty {
                 ContentPlaceholder(kind: .empty, text: appearance.text("stash.basket.empty"),
-                                   glyph: { Glyph(path: StashGlyph.path("basket") ?? Icon.inbox.path) }, action: { EmptyView() })
+                                   glyph: { Glyph(.basket) }, action: { EmptyView() })
             } else {
                 ScrollView {
                     VStack(spacing: 0) {
@@ -63,13 +63,13 @@ struct BasketView: View {
             }
         }
         .itemDropTarget { positions in
-            StashDropper(items: items, baskets: [basket], basketLines: lines, projects: [], projectLines: [], context: context, app: app)
+            ItemDropAction(items: items, baskets: [basket], basketLines: lines, projects: [], projectLines: [], context: context, app: app)
                 .drop(positions, on: .basket(basket.uid))
         }
         .onChange(of: basket.name) { _, _ in context.saveLogged() }
         .onChange(of: nameFocus) { _, now in if !now { renaming = false } }
         .sheet(isPresented: $showCheckout) {
-            CheckoutSheet(basket: basket, lines: mine, items: items, nextReceiptNumber: (checkouts.map(\.receiptNumber).max() ?? 0) + 1)
+            CheckoutSheet(basket: basket, lines: mine, items: items, nextNumber: (checkouts.map(\.number).max() ?? 0) + 1)
         }
         .sheet(isPresented: $showAdd) {
             AddToBasketSheet(basket: basket, items: items)
@@ -84,9 +84,7 @@ struct BasketView: View {
     }
 
     private func delete() {
-        for line in lines where line.basketUID == basket.uid { context.delete(line) }
-        context.delete(basket)
-        context.saveLogged()
+        BasketStore.delete(basket, context: context)
         app.workspace = .items(.all)
     }
 
@@ -94,7 +92,7 @@ struct BasketView: View {
         let item = items.first { $0.position == line.position }
         let have = item?.quantity ?? 0
         let short = have < line.qty
-        return LaneRow(path: StashGlyph.path(MainCategory.symbol(for: item?.mainCategory ?? "")),
+        return LaneRow(path: MainCategory.icon(for: item?.mainCategory ?? "").path,
                        label: Text(verbatim: "#\(line.position) \(item?.name ?? "")"), selected: app.selectedPosition == line.position,
                        count: Format.number(have),
                        countTone: app.selectedPosition == line.position ? \.onInverseSecondary : short ? \.signal : \.inkTertiary,

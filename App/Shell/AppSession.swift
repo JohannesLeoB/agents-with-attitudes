@@ -69,7 +69,7 @@ final class AppSession {
                                    canMail: { [weak self] in self?.inbox.selectedConnector != nil }, drag: DrawsDrag())
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         let drawsPack = assembly.draws.setup.words.pack
-        assembly.packAdapter?.alsoPacks = { [weak self] in
+        assembly.packAdapter?.drawsPacks = { [weak self] in
             guard let self, self.panes[self.desk.currentID] is DrawsPane, !drawsPack.isEmpty else { return [] }
             return [drawsPack]
         }

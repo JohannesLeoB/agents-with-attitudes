@@ -153,9 +153,9 @@ final class Assembly {
         let claude = ClaudeClient(keys: claudeKeys, http: http, attachments: attachments, usage: usageStore, models: seed.models)
         let stash = seed.stash
         self.stash = stash
-        let packs = stash.map { StashPackAdapter(fallback: $0) }
+        let packs = stash.map { StashPackAdapter(home: $0) }
         packAdapter = packs
-        let stock = stash.map { StashStockAdapter(fallback: $0) }
+        let stock = stash.map { StashStockAdapter(home: $0) }
         let drawsTools = DrawsToolAdapter()
         let conversationStore = ConversationStore(folder: seed.conversations)
         conversationStore.adopt(SQLiteMessageStore(database: database, userID: person.id), area: Self.assistantArea)

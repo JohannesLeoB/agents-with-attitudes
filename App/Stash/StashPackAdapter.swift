@@ -2,20 +2,20 @@ import Assistant
 import Stash
 
 final class StashPackAdapter: PackPort, @unchecked Sendable {
-    let fallback: DatasetShelf
+    let home: DatasetShelf
 
-    init(fallback: DatasetShelf) {
-        self.fallback = fallback
+    init(home: DatasetShelf) {
+        self.home = home
     }
 
-    @MainActor private var shelf: DatasetShelf { DatasetShelf.active ?? fallback }
-    @MainActor var alsoPacks: () -> [String] = { [] }
+    @MainActor private var shelf: DatasetShelf { DatasetShelf.active ?? home }
+    @MainActor var drawsPacks: () -> [String] = { [] }
 
     func knowledge() async -> ActiveKnowledge? {
         await MainActor.run {
             let found = shelf.knowledge()
             let known = Set(found?.packs.map(\.pack) ?? [])
-            let extra = shelf.knowledge(of: alsoPacks()).filter { !known.contains($0.pack) }
+            let extra = shelf.knowledge(of: drawsPacks()).filter { !known.contains($0.pack) }
             let packs = (found?.packs ?? []) + extra
             guard let label = found?.dataset ?? extra.first?.title, !packs.isEmpty else { return nil }
             return ActiveKnowledge(dataset: label, packs: packs.map {

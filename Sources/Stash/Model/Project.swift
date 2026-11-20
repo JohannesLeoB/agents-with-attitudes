@@ -15,13 +15,7 @@ public enum ProjectStatus: String, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
-    public var title: String {
-        switch self {
-        case .open: "Offen"
-        case .running: "Laufend"
-        case .done: "Abgeschlossen"
-        }
-    }
+    public var key: String { "stash.project.status." + rawValue }
 }
 
 public enum LineState: String, CaseIterable, Sendable {
@@ -36,13 +30,7 @@ public enum LineState: String, CaseIterable, Sendable {
         self = state
     }
 
-    public var title: String {
-        switch self {
-        case .need: "Bedarf"
-        case .reserved: "Reserviert"
-        case .consumed: "Verbraucht"
-        }
-    }
+    public var key: String { "stash.project.line." + rawValue }
 }
 
 @Model
@@ -66,13 +54,13 @@ public final class Project {
         set { statusRaw = newValue.rawValue }
     }
 
-    public var title: String {
-        let label = name.trimmingCharacters(in: .whitespaces).isEmpty ? "Ohne Namen" : name
-        return number.isEmpty ? label : "\(number) · \(label)"
+    public func title(unnamed: String) -> String {
+        let label = name.trimmingCharacters(in: .whitespaces).isEmpty ? unnamed : name
+        return number.isEmpty ? label : "\(number) \u{00B7} \(label)"
     }
 
-    public func title(_ references: [ProjectReference]) -> String {
-        references.first { $0.id == reference && !reference.isEmpty }?.label ?? title
+    public func title(_ references: [ProjectReference], unnamed: String) -> String {
+        references.first { $0.id == reference && !reference.isEmpty }?.label ?? title(unnamed: unnamed)
     }
 }
 

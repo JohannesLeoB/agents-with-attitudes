@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 
 struct DragSpot: ViewModifier {
     let target: DragTarget?
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
 
     func body(content: Content) -> some View {
         if let target {

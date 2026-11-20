@@ -14,26 +14,22 @@ struct SidebarView: View {
     let projects: [Project]
     let projectLines: [ProjectLine]
 
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Environment(\.modelContext) private var context
     @Environment(\.laneVisibleWidth) private var visibleWidth
-    @State private var openGroup: String? = "Kategorien"
+    @State private var openGroup: SidebarSection? = .categories
     @State private var springLoad: Task<Void, Never>?
+
+    private var places: StashPlaces {
+        StashPlaces(items: items, baskets: baskets, basketLines: basketLines, projects: projects, projectLines: projectLines,
+                    checkoutCount: checkoutCount, references: app.shelf?.projectReferences() ?? [],
+                    firstDataset: app.datasetID == Dataset.first.id, appearance: appearance)
+    }
 
     private var containers: [String] {
         Set(items.map(\.container)).filter { !$0.isEmpty }
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
-
-    private var groups: [String] {
-        let found = DatasetShape.groups(of: items)
-        let base = app.datasetID == Dataset.first.id
-            ? MainCategory.allCases.map(\.rawValue) + found.filter { MainCategory(rawValue: $0) == nil }
-            : found
-        return base + (DatasetShape.hasUngrouped(items) ? [""] : [])
-    }
-
-    private func groupTitle(_ name: String) -> String { name.isEmpty ? DatasetShape.ungrouped : name }
 
     private func subcategories(of main: String) -> [String] {
         Set(items.filter { $0.mainCategory == main }.map(\.subcategory)).filter { !$0.isEmpty }
@@ -55,7 +51,7 @@ struct SidebarView: View {
         list
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { app.stage.leadingFrame = $0 }
         .onChange(of: visibleWidth, initial: true) { _, width in app.stage.leadingVisibleWidth = width }
-        .onChange(of: groups) { leaveVanishedGroup() }
+        .onChange(of: places.groupNames) { leaveVanishedGroup() }
         .onChange(of: app.checks) { _, checks in
             if case .items(.check(let check)) = app.workspace, !checks.contains(check) { app.workspace = .items(.all) }
         }
@@ -64,11 +60,11 @@ struct SidebarView: View {
 
     private func openWhileDragging(_ choice: DragChoice<DragTarget>) {
         springLoad?.cancel()
-        guard case .target(.group(let title)) = choice, !isOpen(title) else { return }
+        guard case .target(.group(let raw)) = choice, let section = SidebarSection(rawValue: raw), openGroup != section else { return }
         springLoad = Task {
             try? await Task.sleep(for: .seconds(Tokens.Duration.springLoad))
             guard !Task.isCancelled, app.stage.choice == choice else { return }
-            withAnimation(appearance.ease(Tokens.Duration.hover)) { openGroup = title }
+            withAnimation(appearance.ease(Tokens.Duration.hover)) { openGroup = section }
         }
     }
 
@@ -78,28 +74,29 @@ struct SidebarView: View {
         case .items(.category(let main)), .items(.subcategory(let main, _)): name = main
         default: return
         }
-        if !groups.contains(name) { app.workspace = .items(.all) }
+        if !places.groupNames.contains(name) { app.workspace = .items(.all) }
     }
 
     private var list: some View {
-        ScrollView {
+        let places = self.places
+        return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                row(.items(.all), symbol: "square.grid.2x2", title: "Alle Artikel", count: items.count)
+                row(places.all)
 
-                group("Kategorien") {
-                    ForEach(groups, id: \.self) { name in
-                        let filter = SidebarFilter.category(name)
-                        row(.items(filter), symbol: MainCategory.symbol(for: name), title: groupTitle(name), count: count(filter), drop: .category(name))
-                        if app.openCategories.contains(name) || insideSub(name) {
+                group(.categories) {
+                    ForEach(places.groups) { place in
+                        row(place)
+                        if case .items(.category(let name)) = place.target, app.openCategories.contains(name) || insideSub(name) {
                             ForEach(subcategories(of: name), id: \.self) { sub in
                                 let child = SidebarFilter.subcategory(name, sub)
-                                row(.items(child), symbol: MainCategory.symbol(for: name), title: sub, count: count(child), level: 1, drop: .subcategory(name, sub))
+                                row(StashPlace(id: place.id + "." + sub, icon: place.icon, title: sub, target: .items(child),
+                                               count: count(child), drop: .subcategory(name, sub)), level: 1)
                             }
                         }
                     }
                 }
 
-                group("Filter") {
+                group(.filters) {
                     smart(.belowMinimum)
                     smart(.withVoltage)
                     smart(.uncertainQuantity)
@@ -111,36 +108,33 @@ struct SidebarView: View {
 
                 let checks = activeChecks
                 if !checks.isEmpty {
-                    group("Prüfen") { ForEach(checks) { smart(.check($0)) } }
+                    group(.checks) { ForEach(checks) { smart(.check($0)) } }
                 }
 
                 if !containers.isEmpty {
-                    group("Container") {
+                    group(.containers) {
                         ForEach(containers, id: \.self) { name in
-                            row(.items(.container(name)), symbol: "shippingbox", title: name, count: count(.container(name)), drop: .container(name))
+                            row(StashPlace(id: "container." + name, icon: SidebarFilter.container(name).icon, title: name,
+                                           target: .items(.container(name)), count: count(.container(name)), drop: .container(name)))
                         }
                     }
                 }
 
-                group("Körbe", add: ("stash.basket.new", addBasket)) {
-                    ForEach(baskets) { basket in
-                        row(.basket(basket.uid), symbol: "basket", title: basket.name.isEmpty ? "Ohne Namen" : basket.name,
-                            count: basketLines.filter { $0.basketUID == basket.uid }.count, drop: .basket(basket.uid))
+                group(.baskets, add: ("stash.basket.new", addBasket)) {
+                    ForEach(places.basketPlaces) { place in
+                        row(place)
                             .contextMenu {
-                                Button("Korb löschen", role: .destructive) { delete(basket) }
+                                Button(appearance.string("stash.basket.delete"), role: .destructive) { delete(place.target) }
                             }
                     }
                 }
 
-                group("Projekte", add: ("stash.project.new", addProject)) {
-                    ForEach(projects) { project in
-                        row(.project(project.uid), symbol: "hammer", title: project.title(app.shelf?.projectReferences() ?? []),
-                            count: ProjectEngine.lines(of: project, in: projectLines).count, drop: .project(project.uid))
-                    }
+                group(.projects, add: ("stash.project.new", addProject)) {
+                    ForEach(places.projectPlaces) { row($0) }
                 }
 
-                row(.reorder, symbol: "cart", title: "Nachbestellung", count: reorderCount)
-                row(.receipts, symbol: "tray.full", title: "Ausgaben", count: checkoutCount)
+                row(places.reorder)
+                row(places.checkouts)
             }
             .padding(.horizontal, Raster.listInset)
             .padding(.vertical, Raster.contentTop)
@@ -149,24 +143,19 @@ struct SidebarView: View {
         .scrollEdge()
     }
 
-    private var reorderCount: Int {
-        ReorderEngine.lines(items: items, projectShortages: ProjectEngine.shortages(items: items, projects: projects, lines: projectLines)).count
-    }
-
     private func addProject() {
         app.trace("project.add")
-        let project = Project(name: "Projekt \(projects.count + 1)")
+        let project = Project(name: appearance.format("stash.project.numbered", Format.number(projects.count + 1)))
         context.insert(project)
         context.saveLogged()
-        openGroup = "Projekte"
+        openGroup = .projects
         app.workspace = .project(project.uid)
     }
 
-    private func isOpen(_ title: String) -> Bool { openGroup == title }
-
-    private func group<Content: View>(_ title: String, add: (String, () -> Void)? = nil, @ViewBuilder content: () -> Content) -> some View {
-        let open = isOpen(title)
-        let toggle = { withAnimation(appearance.ease(Tokens.Duration.chevron)) { openGroup = open ? nil : title } }
+    private func group<Content: View>(_ section: SidebarSection, add: (String, () -> Void)? = nil, @ViewBuilder content: () -> Content) -> some View {
+        let open = openGroup == section
+        let title = appearance.string(section.key)
+        let toggle = { withAnimation(appearance.ease(Tokens.Duration.chevron)) { openGroup = open ? nil : section } }
         return VStack(alignment: .leading, spacing: 0) {
             SectionHead(text: Text(verbatim: title)) {
                 if let add {
@@ -176,24 +165,26 @@ struct SidebarView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture(perform: toggle)
-            .itemDropTarget(accepts: false, springLoaded: { withAnimation(appearance.ease(Tokens.Duration.chevron)) { openGroup = title } }) { _ in false }
-            .dragSpot(.group(title))
+            .itemDropTarget(accepts: false, springLoaded: { withAnimation(appearance.ease(Tokens.Duration.chevron)) { openGroup = section } }) { _ in false }
+            .dragSpot(.group(section.rawValue))
             if open { content() }
         }
     }
 
     private func smart(_ filter: SidebarFilter) -> some View {
-        row(.items(filter), symbol: filter.symbol, title: filter.title(appearance), count: count(filter), attention: filter.wantsAttention)
+        row(StashPlace(id: "filter." + filter.title(appearance), icon: filter.icon, title: filter.title(appearance), target: .items(filter),
+                       count: count(filter)), attention: filter.wantsAttention)
     }
 
-    private var dropper: StashDropper {
-        StashDropper(items: items, baskets: baskets, basketLines: basketLines, projects: projects, projectLines: projectLines,
+    private var dropper: ItemDropAction {
+        ItemDropAction(items: items, baskets: baskets, basketLines: basketLines, projects: projects, projectLines: projectLines,
                      context: context, app: app)
     }
 
-    private func row(_ target: Workspace, symbol: String, title: String, count: Int, level: Int = 0, attention: Bool = false,
-                     drop: DropTarget? = nil) -> some View {
-        SidebarRow(symbol: symbol, title: title, count: count, selected: isSelected(target), attention: attention, level: level) {
+    private func row(_ place: StashPlace, level: Int = 0, attention: Bool = false) -> some View {
+        let target = place.target
+        let drop = place.drop
+        return SidebarRow(icon: place.icon, title: place.title, count: place.count, selected: isSelected(target), attention: attention, level: level) {
             if case .items(.category(let name)) = target {
                 if isSelected(target), app.openCategories.contains(name) {
                     app.openCategories.remove(name)
@@ -213,17 +204,14 @@ struct SidebarView: View {
     }
 
     private func addBasket() {
-        let basket = Basket(name: appearance.format("stash.basket.numbered", Format.number(baskets.count + 1)))
-        context.insert(basket)
-        context.saveLogged()
-        openGroup = "Körbe"
+        let basket = BasketStore.create(named: appearance.format("stash.basket.numbered", Format.number(baskets.count + 1)), context: context)
+        openGroup = .baskets
         app.workspace = .basket(basket.uid)
     }
 
-    private func delete(_ basket: Basket) {
-        for line in basketLines where line.basketUID == basket.uid { context.delete(line) }
-        context.delete(basket)
-        context.saveLogged()
-        if app.workspace == .basket(basket.uid) { app.workspace = .items(.all) }
+    private func delete(_ target: Workspace) {
+        guard case .basket(let uid) = target, let basket = baskets.first(where: { $0.uid == uid }) else { return }
+        BasketStore.delete(basket, context: context)
+        if app.workspace == target { app.workspace = .items(.all) }
     }
 }

@@ -14,7 +14,7 @@ struct ReorderView: View {
 
     @Environment(\.appearance) private var appearance
     @Environment(\.desk) private var desk
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @State private var scrolled = false
 
     private var lines: [ReorderLine] {
@@ -25,11 +25,11 @@ struct ReorderView: View {
         let shown = lines
         let title = appearance.string("stash.reorder.title")
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .center, fold: StashFold.lane(desk, .center, title)) {
+            LaneHead(scrolled: scrolled, lane: .center, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
                 HeaderTitle(text: Text(verbatim: title), count: shown.isEmpty ? nil : Format.number(shown.count))
             } actions: {
                 if !shown.isEmpty {
-                    SymbolButton(help: appearance.string("stash.reorder.copy"), glyph: .doc, customPath: StashGlyph.path("doc.on.doc")) { copy() }
+                    SymbolButton(help: appearance.string("stash.reorder.copy"), glyph: .copy) { copy() }
                     SymbolButton(help: appearance.string("stash.reorder.save"), glyph: .save) { save() }
                 }
             }
@@ -49,8 +49,8 @@ struct ReorderView: View {
     private func row(_ line: ReorderLine) -> some View {
         let selected = app.selectedPosition == line.position
         let link = URL(string: line.link).flatMap { $0.scheme?.lowercased() == "https" ? $0 : nil }
-        return LaneRow(path: StashGlyph.path("cart"), label: Text(verbatim: "#\(line.position) \(line.name)"), selected: selected,
-                       count: StashText.join([StashText.grouped(line.suggested), line.unit], separator: " "),
+        return LaneRow(path: Icon.cart.path, label: Text(verbatim: "#\(line.position) \(line.name)"), selected: selected,
+                       count: StashText.join([Format.number(line.suggested), line.unit], separator: " "),
                        countTone: selected ? \.onInverseSecondary : \.ink, action: { app.select(line.position) }) {
             if let link {
                 SymbolButton(help: appearance.string("stash.reorder.link"), glyph: .link, side: Tokens.Size.chipHeight) {
@@ -58,28 +58,30 @@ struct ReorderView: View {
                 }
             }
         }
-        .help(Text(verbatim: appearance.format("stash.reorder.help", StashText.grouped(line.quantity), ReorderEngine.reasonText(line.reason))))
+        .help(Text(verbatim: appearance.format("stash.reorder.help", Format.number(line.quantity), appearance.string(line.reason.key))))
     }
 
     private func copy() {
         app.trace("reorder.copy")
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(ReorderEngine.fileContent(lines), forType: .string)
-        app.notify("Nachbestellliste kopiert")
+        NSPasteboard.general.setString(CSV.text(header: ReorderEngine.header, rows: ReorderEngine.rows(lines, reason: reason)), forType: .string)
+        app.notify(Phrase("stash.reorder.copied"))
     }
 
     private func save() {
         app.trace("reorder.save")
         let panel = NSSavePanel()
-        panel.title = "Nachbestellliste speichern"
-        panel.nameFieldStringValue = "nachbestellung.csv"
+        panel.title = appearance.string("stash.reorder.saveTitle")
+        panel.nameFieldStringValue = appearance.string("stash.reorder.fileName")
         panel.allowedContentTypes = [.commaSeparatedText]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            try ReorderEngine.csv(lines).write(to: url)
-            app.notify("Gespeichert: \(url.lastPathComponent)")
+            try ReorderEngine.csv(lines, reason: reason).write(to: url)
+            app.notify(Phrase("stash.export.saved", url.lastPathComponent))
         } catch {
-            app.fail(error, title: "Speichern fehlgeschlagen")
+            app.fail(error, title: Phrase("stash.save.failed"))
         }
     }
+
+    private func reason(_ reason: ReorderLine.Reason) -> String { appearance.string(reason.key) }
 }

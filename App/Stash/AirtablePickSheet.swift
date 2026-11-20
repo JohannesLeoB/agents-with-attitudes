@@ -195,7 +195,7 @@ struct AirtablePickSheet: View {
     }
 
     private func check(_ on: Bool) -> Text? {
-        on ? appearance.text(SettingsKeys.menuCheck) : nil
+        on ? appearance.text("lane.check") : nil
     }
 
     private func loadSpaces() async {

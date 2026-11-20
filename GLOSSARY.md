@@ -60,7 +60,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Steckdose | Anschluss, den die App anbietet, noch nicht eingerichtet; unter Verbindungen | `Socket` |
 | Stecker, Verbindung; in der App „Integration“ | eingerichteter Anschluss mit Konto, über den Daten rein und raus gehen; die Gruppe heißt in der App „Integrationen“. [Spec](specs/schalttafel.md) | `Connector` |
 | Teil, Datenpunkt | Adresse eines Dings in seiner Quelle: Mail, Datei, Aufgabe, Artikel, Termin, Person, Stunde. [Spec](specs/schalttafel.md) | – (geplant `Part`) |
-| Fact, Zusammentreffen | mindestens zwei Teile mit Rollen (Wer, Was, Wann, Wo, Wofür), wahlweise mit Wert; in der App als Buchung, Posten, Zuständigkeit sichtbar | – (geplant `Fact`; heutiges Stash-`Fact` = Eigenschaftszeile, wird umbenannt) |
+| Fact, Zusammentreffen | mindestens zwei Teile mit Rollen (Wer, Was, Wann, Wo, Wofür), wahlweise mit Wert; in der App als Buchung, Posten, Zuständigkeit sichtbar | – (geplant `Fact`; die Eigenschaftszeile im Stash heißt `FieldLine`) |
 | Verbund; Zusammenstellung, Baugruppe, Case | Sammlung von Facts um einen Anker mit einer Sorte: Projekt, Team, Kosten, Korb, Termin, Angebot, Moodboard, Gespräch. Hat keine eigenen Inhalte; die App zeigt die Sorte | – (geplant `Compound`) |
 | Datensatz-Stecker | Stecker eines Datensatzes an eine Quelle mit eigenem Stand, etwa eine Airtable-Tabelle; getrennt von der Verbindung, über die er läuft | `DatasetConnectorPort`, `AirtableDatasetAdapter` |
 | Ordner-Stecker, Ordnerschema, Wurzelname | Stecker, der einen Ordner mit Projektordnern ans Projekt hängt: liest sie, legt neue an, legt Dateien nach Rolle hinein. Ordnerschema = Wurzelname mit Platzhaltern JJJJ, NNN, Kunde, STR-Nr und Ordnerbaum; beginnt leer, gilt nur für neue Projekte. [Spec](specs/alfa_works.md) | `FolderProjectAdapter`, `FolderBundlePort`, `FolderScheme`, `RootNameParser`, `FolderConnectorState` |
@@ -133,7 +133,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Ziehbild | halbdurchsichtige Kachel beim Ziehen, am Landeplatz | `ItemDragImage`, `DrawsDragImage`, Token `dragImageShadow` |
 | Ziehen, Ablegen | Kachel auf ein Ziel ziehen; Nachbarn rücken nach, Zeilen links nehmen sie an. In Draws schwebt der Korpus über die Leinwand, ein Strich zeigt die Stelle | `DragModel`, `DragStage`, `DropEngine`; in Draws `DrawsDrag` |
 | Eigene Reihenfolge | Reihenfolge von Hand, durch Ziehen der Kacheln | `SortOption.custom`, `customRank`, `CustomOrderEngine` |
-| Auswahl, Auswahlleiste | mehrere Einträge zugleich gewählt, mit ⌘- oder ⇧-Klick oder vom Assistenten; die Leiste unten trägt, was mit allen geht | `picked` in `InboxState` und `AppState`; `SelectionBar` |
+| Auswahl, Auswahlleiste | mehrere Einträge zugleich gewählt, mit ⌘- oder ⇧-Klick oder vom Assistenten; die Leiste unten trägt, was mit allen geht | `picked` in `InboxState` und `StashState`; `SelectionBar` |
 | Buchung, Buchungsgrund | Änderung des Bestands: Zugang, Abgang, Korrektur, Projekt; alter freier Text bleibt lesbar | `StockEntry`, `StockReason`, `StockEngine.adjust` |
 | Feder | Bewegung ohne Nachschwingen, Tempo natürlich (verspielt) oder flink (nüchtern) | `motion.spring` in Tokens, `SpringMotion`, `DragTempo` |
 | Mengen-Schieber | Menge ziehen; ziehen heißt gezählt | `QuantityScrubber`, `StockRangeSlider`, `StockRange` |

@@ -8,7 +8,7 @@ import SwiftUI
 struct OverviewView: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.desk) private var desk
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @State private var scrolled = false
     let items: [Item]
     let relationCount: Int
@@ -19,28 +19,28 @@ struct OverviewView: View {
 
     private var categoryCounts: [(name: String, count: Int)] {
         (DatasetShape.groups(of: items) + (DatasetShape.hasUngrouped(items) ? [""] : [])).map { name in
-            (name: name.isEmpty ? appearance.string("stash.overview.ungrouped") : name, count: items.filter { $0.mainCategory == name }.count)
+            (name: name.isEmpty ? appearance.string(ItemGroup.noneKey) : name, count: items.filter { $0.mainCategory == name }.count)
         }
     }
 
     var body: some View {
         let title = appearance.string("stash.lane.overview")
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .trailing, fold: StashFold.lane(desk, .trailing, title)) {
+            LaneHead(scrolled: scrolled, lane: .trailing, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: title) }) {
                 HeaderTitle(text: Text(verbatim: title), help: Text(verbatim: app.datasetName))
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: Raster.listInset) {
                     ChipWrapLayout(gap: Raster.listInset) {
-                        stat("stash.overview.items", items.count, "doc")
-                        stat("stash.overview.containers", containerCount, "shippingbox")
-                        stat("stash.overview.relations", relationCount, "link")
+                        stat("stash.overview.items", items.count, .doc)
+                        stat("stash.overview.containers", containerCount, .box)
+                        stat("stash.overview.relations", relationCount, .link)
                         if DatasetShape.hasElectrical(items) {
-                            stat("stash.overview.voltage", items.filter { $0.voltageV != nil }.count, "bolt")
+                            stat("stash.overview.voltage", items.filter { $0.voltageV != nil }.count, .bolt)
                         }
-                        stat("stash.overview.belowMinimum", items.filter(\.isBelowMinimum).count, "arrow.down.to.line")
-                        stat("stash.overview.baskets", basketCount, "basket")
-                        stat("stash.overview.checkouts", checkoutCount, "tray.full")
+                        stat("stash.overview.belowMinimum", items.filter(\.isBelowMinimum).count, .belowLine)
+                        stat("stash.overview.baskets", basketCount, .basket)
+                        stat("stash.overview.checkouts", checkoutCount, .inbox)
                     }
                     SectionHead(text: appearance.text("stash.overview.distribution"))
                     VStack(alignment: .leading, spacing: Raster.listInset) {
@@ -68,9 +68,9 @@ struct OverviewView: View {
         }
     }
 
-    private func stat(_ key: String, _ value: Int, _ symbol: String) -> some View {
-        StatTile(value: Text(verbatim: Format.number(value)), label: appearance.text(key)) {
-            Glyph(path: StashGlyph.path(symbol) ?? Icon.doc.path)
+    private func stat(_ key: String, _ value: Int, _ icon: Icon) -> some View {
+        StatTile(value: Text(verbatim: Format.number(value)), label: appearance.text(value == 1 ? key + ".one" : key)) {
+            Glyph(icon)
         }
     }
 }

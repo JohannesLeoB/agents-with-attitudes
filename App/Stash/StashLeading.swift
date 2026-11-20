@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import Chrome
 import Design
 import Shell
@@ -11,7 +12,7 @@ struct StashLeading: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.desk) private var desk
     @Environment(\.modelContext) private var context
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Query(sort: \Item.position) private var items: [Item]
     @Query private var relations: [Relation]
     @Query(sort: \Basket.created) private var baskets: [Basket]
@@ -32,15 +33,16 @@ struct StashLeading: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .leading, fold: StashFold.lane(desk, .leading, app.datasetName, grows: false)) {
+            LaneHead(scrolled: scrolled, lane: .leading, fold: desk.map { LaneFold(desk: $0, lane: .leading, name: app.datasetName, grows: false) }) {
                 HeaderTitle(text: Text(verbatim: app.datasetName), menuTitle: appearance.text("stash.deck.menu"), menu: { menu })
             }
             SidebarView(items: items, baskets: baskets, basketLines: basketLines, checkoutCount: checkouts.count, projects: projects,
                         projectLines: projectLines)
         }
         .readsScrollEdge($scrolled)
-        .onChange(of: items.count, initial: true) { app.review = SignalEngine.review(in: context) }
-        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in app.review = SignalEngine.review(in: context) }
+        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave).map { _ in () }.prepend(())) {
+            app.review = SignalEngine.review(in: context)
+        }
         .sheet(isPresented: $scanning) {
             ScanSheet(items: items) { scanning = false }
                 .environment(app)
@@ -50,11 +52,11 @@ struct StashLeading: View {
                 SyncSheet(shelf: shelf, id: app.datasetID) { syncing = false }
             }
         }
-        .confirmationDialog("Import prüfen", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
+        .confirmationDialog(appearance.string("stash.import.check"), isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
                             presenting: pending) { shown in
-            Button("Importieren") { applyImport(shown) }
+            Button(appearance.string("stash.import.run")) { applyImport(shown) }
         } message: { shown in
-            Text(shown.summary.text)
+            Text(verbatim: appearance.say(shown.summary.phrase))
         }
     }
 
@@ -74,7 +76,7 @@ struct StashLeading: View {
         }
         rows.append(.row(MenuItem(id: "dataset.export", label: appearance.text("stash.dataset.export")) { runExport() }))
         rows.append(.row(MenuItem(id: "dataset.folder", label: appearance.text("stash.dataset.folder")) {
-            NSWorkspace.shared.activateFileViewerSelecting([app.shelf?.sourceFolder(of: app.datasetID) ?? app.folder ?? AppPaths.supportDir])
+            NSWorkspace.shared.activateFileViewerSelecting([app.shelf?.sourceFolder(of: app.datasetID) ?? app.folder])
         }))
         return rows
     }
@@ -83,7 +85,7 @@ struct StashLeading: View {
 
     private func syncLabel(_ link: DatasetLink) -> String {
         if let hint = app.shelf?.status[app.datasetID]?.hint(appearance), pulling { return hint }
-        return appearance.format("stash.dataset.sync", link.tableName.isEmpty ? link.kindTitle : link.tableName)
+        return appearance.format("stash.dataset.sync", link.tableName.isEmpty ? link.kindTitle(appearance) : link.tableName)
     }
 
     private var hasProposals: Bool {
@@ -94,9 +96,9 @@ struct StashLeading: View {
     private func runImport(directory: URL? = nil) {
         let panel = NSOpenPanel()
         if let directory { panel.directoryURL = directory }
-        panel.title = "Daten importieren"
+        panel.title = appearance.string("stash.import.title")
         panel.allowedContentTypes = [.commaSeparatedText, .json, .plainText, .png, .jpeg, .zip]
-        panel.message = directory == nil ? "CSV, JSON, Bilder oder ZIP wählen" : "Vorschläge des Beraters"
+        panel.message = appearance.string(directory == nil ? "stash.import.message" : "stash.import.proposals")
         panel.allowsMultipleSelection = true
         guard panel.runModal() == .OK else { return }
         do {
@@ -104,35 +106,36 @@ struct StashLeading: View {
             let summary = try InventoryStore.preview(panel.urls, existingPositions: Set(items.map(\.position)), existingRelations: keys)
             pending = PendingImport(urls: panel.urls, summary: summary)
         } catch {
-            app.fail(error, title: "Import fehlgeschlagen")
+            app.fail(error, title: Phrase("stash.import.failed"))
         }
     }
 
     private func applyImport(_ shown: PendingImport) {
         app.trace("import.apply")
         do {
-            let summary = try InventoryStore.importFiles(shown.urls, into: context)
-            app.alert = AlertMessage(title: "Import abgeschlossen", text: summary.text)
+            let summary = try InventoryStore.importFiles(shown.urls, into: context, images: app.images)
+            app.alert = AlertMessage(title: Phrase("stash.import.done"), text: summary.phrase)
         } catch {
-            app.fail(error, title: "Import fehlgeschlagen")
+            app.fail(error, title: Phrase("stash.import.failed"))
         }
     }
 
     private func runExport() {
         app.trace("export.run")
         let panel = NSOpenPanel()
-        panel.title = "Daten exportieren"
-        panel.prompt = "Hier exportieren"
+        panel.title = appearance.string("stash.dataset.export")
+        panel.prompt = appearance.string("stash.export.here")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let folder = panel.url else { return }
         do {
-            let images = try InventoryStore.export(to: folder, items: items, relations: relations, projects: projects, projectLines: projectLines, includeImages: true)
-            app.alert = AlertMessage(title: "Export abgeschlossen",
-                                     text: "\(items.count) Artikel, \(relations.count) Beziehungen und \(images) Bilder wurden nach „\(folder.lastPathComponent)“ geschrieben.")
+            let images = try InventoryStore.export(to: folder, items: items, relations: relations, projects: projects, projectLines: projectLines,
+                                                   images: app.images)
+            app.alert = AlertMessage(title: Phrase("stash.export.done"),
+                                     text: Phrase("stash.export.summary", String(items.count), String(relations.count), String(images), folder.lastPathComponent))
         } catch {
-            app.fail(error, title: "Export fehlgeschlagen")
+            app.fail(error, title: Phrase("stash.export.failed"))
         }
     }
 }

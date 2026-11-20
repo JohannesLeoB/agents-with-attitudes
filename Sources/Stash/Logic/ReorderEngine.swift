@@ -20,30 +20,14 @@ public enum ReorderEngine {
         return result
     }
 
-    public static func rows(_ lines: [ReorderLine]) -> [[String]] {
+    public static func rows(_ lines: [ReorderLine], reason: (ReorderLine.Reason) -> String) -> [[String]] {
         lines.map { line in
             [String(line.position), line.name, line.manufacturer, String(line.quantity), line.unit, String(line.minimum),
-             String(line.target), String(line.suggested), reasonText(line.reason), line.link, line.ean]
+             String(line.target), String(line.suggested), reason(line.reason), line.link, line.ean]
         }
     }
 
-    public static func csv(_ lines: [ReorderLine]) -> Data {
-        CSV.serialize(header: header, rows: rows(lines))
-    }
-
-    public static func fileContent(_ lines: [ReorderLine]) -> String {
-        func clean(_ text: String) -> String {
-            text.replacingOccurrences(of: ";", with: ",").replacingOccurrences(of: "\n", with: " ")
-        }
-        let all = [header] + rows(lines)
-        return all.map { $0.map(clean).joined(separator: ";") }.joined(separator: "\n")
-    }
-
-    public static func reasonText(_ reason: ReorderLine.Reason) -> String {
-        switch reason {
-        case .belowMinimum: "unter Mindestbestand"
-        case .project: "Projektbedarf"
-        case .both: "unter Mindestbestand und Projektbedarf"
-        }
+    public static func csv(_ lines: [ReorderLine], reason: (ReorderLine.Reason) -> String) -> Data {
+        CSV.serialize(header: header, rows: rows(lines, reason: reason))
     }
 }

@@ -1,15 +1,17 @@
 import Chrome
+import Core
 import Assistant
 import Stash
 
 final class StashStockAdapter: StashStockPort, @unchecked Sendable {
-    let fallback: DatasetShelf
+    let home: DatasetShelf
+    private let texts = Appearance(dark: false, still: true)
 
-    init(fallback: DatasetShelf) {
-        self.fallback = fallback
+    init(home: DatasetShelf) {
+        self.home = home
     }
 
-    @MainActor private var shelf: DatasetShelf { DatasetShelf.active ?? fallback }
+    @MainActor private var shelf: DatasetShelf { DatasetShelf.active ?? home }
 
     @MainActor private var here: String { shelf.space.id + "/" + shelf.dataset.id }
 
@@ -24,16 +26,14 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
     }
 
     func perform(_ change: StockChange) async -> ProposalOutcome {
-        if change.kind == .project { return .failed(String(localized: String.LocalizationValue("stash.assistant.projectViaCart"))) }
-        guard let request = Self.request(change) else { return .failed("Pos fehlt") }
+        if change.kind == .project { return .failed(texts.string("stash.assistant.projectViaCart")) }
+        guard let request = Self.request(change) else { return .failed(texts.string("stash.assistant.noPosition")) }
         return await MainActor.run {
             let name = shelf.dataset.name
-            guard change.fits(here) else {
-                return .failed("Der Datensatz wurde gewechselt, jetzt: \(name). Bitte dort erst nachsehen.")
-            }
+            guard change.fits(here) else { return .failed(texts.format("stash.assistant.switched", name)) }
             switch host.perform(request) {
-            case .success(let text): return .done("\(name): \(text)")
-            case .failure(let failure): return .failed("\(name): \(failure.text)")
+            case .success(let done): return .done(name + ": " + texts.say(done))
+            case .failure(let failure): return .failed(name + ": " + texts.say(failure.phrase))
             }
         }
     }
@@ -41,7 +41,7 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
     private static func request(_ change: StockChange) -> StashChange? {
         let amount = change.amount ?? 1
         if change.kind == .create {
-            return .create(fields: change.fields, quantity: change.amount ?? change.fields["menge"].flatMap { Int($0) },
+            return .create(fields: change.fields, quantity: change.amount ?? change.fields[StashFieldEngine.quantity].flatMap { Int($0) },
                            source: change.source)
         }
         guard let position = change.position else { return nil }
@@ -69,7 +69,7 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
     }
 
     func links(of position: Int, kind: String?, limit: Int) async -> [StockLink] {
-        await MainActor.run { host.links(of: position, kind: kind, limit: limit).map(Self.link) }
+        await MainActor.run { host.links(of: position, kind: kind, limit: limit, say: texts.string).map(Self.link) }
     }
 
     private static func line(_ snapshot: StashSnapshot) -> StockLine {
@@ -90,11 +90,10 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
     }
 }
 
-
 extension StashStockAdapter {
     func reorder(limit: Int) async -> [StockReorder] {
         await MainActor.run {
-            host.reorder(limit: limit).map {
+            host.reorder(limit: limit, reason: { texts.string($0.key) }).map {
                 StockReorder(position: $0.position, name: $0.name, unit: $0.unit, quantity: $0.quantity, minimum: $0.minimum, target: $0.target,
                              suggested: $0.suggested, projectShortage: $0.projectShortage, reason: $0.reason, link: $0.link)
             }
@@ -102,18 +101,18 @@ extension StashStockAdapter {
     }
 
     func reorderFile() async -> String {
-        await MainActor.run { host.reorderFile() }
+        await MainActor.run { host.reorderFile { texts.string($0.key) } }
     }
 
     func projects() async -> [StockProject] {
         await MainActor.run {
-            host.projectSummaries().map { StockProject(name: $0.name, number: $0.number, status: $0.status, lines: $0.lines, shortages: $0.shortages) }
+            host.projectSummaries(say: texts.string).map { StockProject(name: $0.name, number: $0.number, status: $0.status, lines: $0.lines, shortages: $0.shortages) }
         }
     }
 
     func needs(project: String) async -> StockNeeds {
         await MainActor.run {
-            switch host.plan(project: project) {
+            switch host.plan(project: project, say: texts.string) {
             case .notFound: return .notFound
             case .ambiguous(let titles): return .ambiguous(titles)
             case .found(let title, let status, let entries, let file):

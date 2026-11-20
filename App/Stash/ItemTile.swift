@@ -6,10 +6,11 @@ import SwiftUI
 struct ItemTile: View {
     @Environment(\.appearance) private var appearance
     let item: Item
+    let images: ImageStore
     let selected: Bool
 
     var body: some View {
-        PictureTile(image: item.picture, path: item.glyph, title: Text(verbatim: item.title(appearance)),
+        PictureTile(image: item.picture(images), path: item.glyph, title: Text(verbatim: item.title(appearance)),
                     meta: Text(verbatim: StashText.join(["#" + String(item.position), item.container])),
                     badge: Text(verbatim: item.countText(appearance)), selected: selected)
             .help(Text(verbatim: item.title(appearance)))

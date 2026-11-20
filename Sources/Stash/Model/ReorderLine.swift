@@ -1,7 +1,11 @@
 import Foundation
 
 public struct ReorderLine: Equatable {
-    public enum Reason: String, Equatable { case belowMinimum, project, both }
+    public enum Reason: String, Equatable {
+        case belowMinimum, project, both
+
+        public var key: String { "stash.reorder.reason." + rawValue }
+    }
 
     public let position: Int
     public let name: String

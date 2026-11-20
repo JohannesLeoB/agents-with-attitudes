@@ -6,7 +6,7 @@ import SwiftUI
 
 struct ItemList: View {
     let items: [Item]
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @State private var window = SheetValues.listWindow
 
     var body: some View {

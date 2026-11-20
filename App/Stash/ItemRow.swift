@@ -8,7 +8,7 @@ import SwiftUI
 
 struct ItemRow: View {
     @Environment(\.appearance) private var appearance
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Environment(\.modelContext) private var context
     let item: Item
     let order: [Int]
@@ -23,7 +23,7 @@ struct ItemRow: View {
                     Mark(fill: .filled) { Glyph(.tick) }
                         .frame(width: CGFloat(Tokens.Size.pictureRow), height: CGFloat(Tokens.Size.pictureRow))
                 } else {
-                    PictureMark(image: item.picture, path: item.glyph, side: Tokens.Size.pictureRow, inverted: selected)
+                    PictureMark(image: item.picture(app.images), path: item.glyph, side: Tokens.Size.pictureRow, inverted: selected)
                 }
             }
             .padding(.vertical, CGFloat(Tokens.Spacing.step4))
@@ -54,7 +54,7 @@ struct ItemRow: View {
         .contentShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)))
         .onTapGesture { tap() }
         .simultaneousGesture(TapGesture(count: 2).onEnded { if NSEvent.modifierFlags.intersection([.shift, .command]).isEmpty { choose(open: true) } })
-        .itemDraggable(item)
+        .itemDraggable(item, images: app.images)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { choose(open: false) }

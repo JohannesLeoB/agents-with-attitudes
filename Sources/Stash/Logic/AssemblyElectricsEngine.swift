@@ -17,19 +17,22 @@ public enum AssemblyElectricsEngine {
                                  currentTotal: currentKnown > 0 ? current : nil, currentUnknown: currentUnknown, parts: lines.filter { $0.qty > 0 }.count)
     }
 
-    public static func text(_ summary: AssemblyElectrics) -> [(String, String)] {
-        var rows: [(String, String)] = []
+    public static func lines(_ summary: AssemblyElectrics) -> [(label: Phrase, value: Phrase)] {
+        var rows: [(label: Phrase, value: Phrase)] = []
         let volt = summary.voltages.map { NumberText.format($0) + " V" }.joined(separator: ", ")
+        let voltages = Phrase("stash.electrics.voltages")
+        let currents = Phrase("stash.electrics.currents")
         if !volt.isEmpty {
-            rows.append(("Spannungen der Teile", volt + (summary.voltageUnknown > 0 ? " · bei \(summary.voltageUnknown) Teilen unbekannt" : "")))
-            if summary.voltages.count > 1 { rows.append(("Hinweis", "Die Teile haben verschiedene Spannungen. Verträglichkeit selbst prüfen.")) }
+            rows.append((voltages, summary.voltageUnknown > 0 ? Phrase("stash.electrics.voltagesSome", volt, String(summary.voltageUnknown)) : .plain(volt)))
+            if summary.voltages.count > 1 { rows.append((Phrase("stash.electrics.hint"), Phrase("stash.electrics.mixed"))) }
         } else if summary.parts > 0 {
-            rows.append(("Spannungen der Teile", "für alle \(summary.parts) Teile unbekannt"))
+            rows.append((voltages, Phrase("stash.electrics.unknownAll", String(summary.parts))))
         }
         if let total = summary.currentTotal {
-            rows.append(("Summe der Nennströme", NumberText.format(total) + " A" + (summary.currentUnknown > 0 ? " · ohne \(summary.currentUnknown) Teile mit unbekanntem Strom" : "")))
+            let amps = NumberText.format(total) + " A"
+            rows.append((currents, summary.currentUnknown > 0 ? Phrase("stash.electrics.currentsSome", amps, String(summary.currentUnknown)) : .plain(amps)))
         } else if summary.parts > 0 {
-            rows.append(("Summe der Nennströme", "für alle \(summary.parts) Teile unbekannt"))
+            rows.append((currents, Phrase("stash.electrics.unknownAll", String(summary.parts))))
         }
         return rows
     }

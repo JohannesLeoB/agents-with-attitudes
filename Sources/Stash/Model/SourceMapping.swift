@@ -9,43 +9,7 @@ public enum SourceRole: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var id: String { rawValue }
 
-    public var label: String {
-        switch self {
-        case .title: "Titel"
-        case .number: "Nummer"
-        case .quantity: "Menge"
-        case .unit: "Einheit"
-        case .group: "Gruppe"
-        case .subgroup: "Untergruppe"
-        case .place: "Ort, Container"
-        case .maker: "Hersteller"
-        case .model: "Typ, Modell"
-        case .makerNumber: "Herstellernummer"
-        case .barcode: "Barcode"
-        case .photoSource: "Quelle Foto"
-        case .symbol: "SF-Symbol"
-        case .referenceLink: "Referenzlink"
-        case .link: "Link"
-        case .datasheet: "Datenblatt"
-        case .image: "Bild"
-        case .minimum: "Mindestbestand"
-        case .tags: "Tags"
-        case .condition: "Zustand"
-        case .confidence: "Konfidenz"
-        case .counted: "Menge gesichert"
-        case .voltage: "Spannung (V)"
-        case .current: "Strom (A)"
-        case .pitch: "Rastermaß (mm)"
-        case .width: "Breite (mm)"
-        case .height: "Höhe (mm)"
-        case .depth: "Tiefe (mm)"
-        case .length: "Länge (mm)"
-        case .electrical: "Elektrische Angaben"
-        case .dimensions: "Maße, Bauform"
-        case .extra: "Weiteres Feld"
-        case .skip: "Weglassen"
-        }
-    }
+    public var key: String { "stash.role." + rawValue }
 
     public var once: Bool { self != .extra && self != .skip }
 
@@ -75,6 +39,14 @@ public enum SourceRoleGroup: String, CaseIterable, Sendable, Identifiable {
 public enum SourceCertainty: Int, Codable, Sendable, Comparable {
     case guess = 1, likely = 2, sure = 3
 
+    public var key: String {
+        switch self {
+        case .sure: "settings.profile.certainty.sure"
+        case .likely: "settings.profile.certainty.likely"
+        case .guess: "settings.profile.certainty.guess"
+        }
+    }
+
     public static func < (lhs: SourceCertainty, rhs: SourceCertainty) -> Bool { lhs.rawValue < rhs.rawValue }
 }
 
@@ -97,10 +69,23 @@ public struct SourceColumn: Identifiable, Equatable, Codable, Sendable {
 }
 
 public struct SourceMapping: Equatable, Codable, Sendable {
+    public static let enclosed = "Beipackzettel"
+
     public var source: String
     public var table: String
     public var columns: [SourceColumn]
     public var pack: String?
 
     public func column(for role: SourceRole) -> String? { columns.first { $0.role == role }?.name }
+
+    public func assigning(_ role: SourceRole, at index: Int) -> SourceMapping {
+        guard columns.indices.contains(index) else { return self }
+        var next = self
+        if role.once, let other = next.columns.firstIndex(where: { $0.role == role }), other != index {
+            next.columns[other].role = .extra
+        }
+        next.columns[index].role = role
+        next.columns[index].certainty = .sure
+        return next
+    }
 }

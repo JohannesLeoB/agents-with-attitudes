@@ -3,27 +3,26 @@ import Foundation
 @MainActor
 public enum StashFieldEngine {
     public static let texts: [String: ReferenceWritableKeyPath<Item, String>] = [
-        "name": \.name, "bezeichnung": \.name, "container": \.container, "kategorie": \.mainCategory,
-        "hauptkategorie": \.mainCategory, "unterkategorie": \.subcategory, "einheit": \.unit, "hersteller": \.manufacturer,
-        "typ": \.modelType, "herstellernummer": \.manufacturerNumber, "ean": \.ean, "tags": \.tags, "produktlink": \.productLink,
-        "datenblatt": \.datasheetLink, "nachbestelllink": \.referenceLink, "zustand": \.condition, "bauform": \.dimensionsNote,
-        "parameter": \.electricalParameters,
+        "name": \.name, "container": \.container, "category": \.mainCategory, "subcategory": \.subcategory, "unit": \.unit,
+        "manufacturer": \.manufacturer, "model": \.modelType, "manufacturer_number": \.manufacturerNumber, "ean": \.ean,
+        "tags": \.tags, "product_link": \.productLink, "datasheet_link": \.datasheetLink, "reorder_link": \.referenceLink,
+        "condition": \.condition, "dimensions_note": \.dimensionsNote, "electrical_parameters": \.electricalParameters,
     ]
     public static let counts: [String: ReferenceWritableKeyPath<Item, Int>] = [
-        "mindestbestand": \.minQuantity, "sollbestand": \.targetQuantity,
+        "minimum_quantity": \.minQuantity, "target_quantity": \.targetQuantity,
     ]
     public static let measures: [String: ReferenceWritableKeyPath<Item, Double?>] = [
-        "spannung": \.voltageV, "strom": \.currentA, "raster": \.pitchMM, "breite": \.widthMM, "hoehe": \.heightMM,
-        "tiefe": \.depthMM, "laenge": \.lengthMM,
+        "voltage_v": \.voltageV, "current_a": \.currentA, "pitch_mm": \.pitchMM, "width_mm": \.widthMM, "height_mm": \.heightMM,
+        "depth_mm": \.depthMM, "length_mm": \.lengthMM,
     ]
+    nonisolated public static let quantity = "quantity"
 
     public static let roles: [String: SourceRole] = [
-        "name": .title, "bezeichnung": .title, "container": .place, "kategorie": .group, "hauptkategorie": .group,
-        "unterkategorie": .subgroup, "einheit": .unit, "hersteller": .maker, "typ": .model, "herstellernummer": .makerNumber,
-        "ean": .barcode, "tags": .tags, "produktlink": .link, "datenblatt": .datasheet, "nachbestelllink": .referenceLink,
-        "zustand": .condition, "bauform": .dimensions, "parameter": .electrical, "mindestbestand": .minimum,
-        "spannung": .voltage, "strom": .current, "raster": .pitch, "breite": .width, "hoehe": .height, "tiefe": .depth,
-        "laenge": .length,
+        "name": .title, "container": .place, "category": .group, "subcategory": .subgroup, "unit": .unit, "manufacturer": .maker,
+        "model": .model, "manufacturer_number": .makerNumber, "ean": .barcode, "tags": .tags, "product_link": .link,
+        "datasheet_link": .datasheet, "reorder_link": .referenceLink, "condition": .condition, "dimensions_note": .dimensions,
+        "electrical_parameters": .electrical, "minimum_quantity": .minimum, "voltage_v": .voltage, "current_a": .current,
+        "pitch_mm": .pitch, "width_mm": .width, "height_mm": .height, "depth_mm": .depth, "length_mm": .length,
     ]
 
     public static func read(_ key: String, of item: Item) -> String? {
@@ -39,19 +38,19 @@ public enum StashFieldEngine {
             if let path = texts[key] {
                 item[keyPath: path] = value
             } else if let path = counts[key] {
-                guard let number = Int(value) else { throw StashError.invalid("\(key) braucht eine ganze Zahl.") }
+                guard let number = Int(value) else { throw StashError("stash.error.fieldWhole", key) }
                 item[keyPath: path] = number
             } else if let path = measures[key] {
                 let number = Double(value.replacingOccurrences(of: ",", with: "."))
-                guard value.isEmpty || number != nil else { throw StashError.invalid("\(key) braucht eine Zahl.") }
+                guard value.isEmpty || number != nil else { throw StashError("stash.error.fieldNumber", key) }
                 item[keyPath: path] = number
-            } else if key != "menge" {
+            } else if key != quantity {
                 unknown.append(key)
             }
         }
         guard unknown.isEmpty else {
             let known = (Array(texts.keys) + Array(counts.keys) + Array(measures.keys)).sorted().joined(separator: ", ")
-            throw StashError.invalid("Unbekannte Felder: \(unknown.sorted().joined(separator: ", ")). Möglich: \(known).")
+            throw StashError("stash.error.fieldsUnknown", unknown.sorted().joined(separator: ", "), known)
         }
     }
 }

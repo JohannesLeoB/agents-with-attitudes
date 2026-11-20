@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import SwiftData
 
@@ -104,7 +105,8 @@ extension Item {
     public var sku: String { String(format: "IN-%03d", position) }
 
     public var extraImageList: [String] {
-        extraImages.split(separator: "|").map(String.init).filter { !$0.isEmpty }
+        get { extraImages.split(separator: "|").map(String.init).filter { !$0.isEmpty } }
+        set { extraImages = newValue.joined(separator: "|") }
     }
 
     public var isBelowMinimum: Bool { minQuantity > 0 && quantity < minQuantity }
@@ -117,9 +119,7 @@ extension Item {
         tags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
-    public var quantityText: String { quantityText(locale: .current) }
-
-    public func quantityText(locale: Locale) -> String { StashText.join(["\(StashText.grouped(quantity, locale: locale))", unit], separator: " ") }
+    public var quantityText: String { StashText.join([Format.number(quantity), unit], separator: " ") }
 
     public var searchHaystack: String {
         [String(position), name, container, mainCategory, subcategory, tags, manufacturer,
@@ -163,7 +163,6 @@ extension Item {
         set("Hauptkategorie", &mainCategory)
         set("Unterkategorie", &subcategory)
         set("Artikelbezeichnung", &name)
-        name = StashText.clip(name, to: StashText.maxNameLength)
         if has("Menge") { quantity = NumberText.parse(text("Menge")).flatMap(NumberText.count) ?? 1 }
         set("Menge_gesichert", &quantityConfirmed)
         set("Bauform_Masse", &dimensionsNote)

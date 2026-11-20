@@ -11,24 +11,16 @@ public final class StashHost {
     public let container: ModelContainer
     public let dataset: Dataset
     public let root: URL
-    public let app: AppState
-
-    public convenience init() throws {
-        try self.init(dataset: .first)
-    }
-
-    public convenience init(dataset: Dataset) throws {
-        try self.init(dataset: dataset, root: AppPaths.supportDir)
-    }
+    public let app: StashState
 
     public init(dataset: Dataset, root: URL, defaults: UserDefaults = .standard) throws {
         self.dataset = dataset
         self.root = root
-        app = AppState(defaults: defaults)
+        let folders = StashSpace.folders(for: dataset, in: root)
+        app = StashState(folder: root, proposals: root.standardizedFileURL == StashSpace.diy.root.standardizedFileURL,
+                         images: ImageStore(folder: folders.images), attachments: AttachmentStore(folder: folders.attachments), defaults: defaults)
         app.datasetName = dataset.name
         app.datasetID = dataset.id
-        app.folder = root
-        app.proposals = root.standardizedFileURL == StashSpace.diy.root.standardizedFileURL
         let storeURL = root.appendingPathComponent(dataset.store)
         StashSettings.migrate(defaults)
         DiagnosticsRelay.shared.attach(DiagnosticsStore(url: StashSpace.diagnostics(in: root)))
@@ -37,47 +29,39 @@ public final class StashHost {
         let rescued = EntityRescueStore.read(storeURL: storeURL)
         container = try ModelContainer(for: schema, configurations: [configuration])
         EntityRescueStore.restore(rescued, into: container.mainContext)
-        if dataset.id == Dataset.first.id { InventoryStore.seedIfNeeded(container.mainContext, defaults: defaults) }
+        if dataset.id == Dataset.first.id { InventoryStore.seedIfNeeded(container.mainContext, images: app.images, defaults: defaults) }
     }
 
     public var context: ModelContext { container.mainContext }
 
     public func undo() -> Bool { app.undoLast() }
 
-    public var title: String { dataset.name }
-
     public func rename(_ name: String) { app.datasetName = name }
 
     public func reportSource(_ result: SourceResult, pack: String? = nil) {
-        var parts = ["\(result.entries) Einträge"]
-        if result.images > 0 { parts.append("\(result.images) Bilder") }
-        if result.relations > 0 { parts.append("\(result.relations) Beziehungen") }
-        if !result.extras.isEmpty { parts.append("\(result.extras.count) weitere Felder") }
-        let adopted = pack.map { " \u{00B7} Pack \u{201E}\($0)\u{201C} aktiv" } ?? ""
-        app.notify("Eingelesen: " + parts.joined(separator: ", ") + adopted)
+        var parts = [Phrase("stash.source.read.entries", String(result.entries))]
+        if result.images > 0 { parts.append(Phrase("stash.source.read.images", String(result.images))) }
+        if result.relations > 0 { parts.append(Phrase("stash.source.read.relations", String(result.relations))) }
+        if !result.extras.isEmpty { parts.append(Phrase("stash.source.read.extras", String(result.extras.count))) }
+        if let pack { parts.append(Phrase("stash.source.read.pack", pack)) }
+        app.notify(.joined(parts))
     }
 
-    public func failSave(_ error: Error) {
-        let title = "Speichern fehlgeschlagen"
-        app.failure = title
+    public func failSave(_ error: any Error) {
+        let title = Phrase("stash.save.failed")
+        app.failure = title.key
         app.fail(error, title: title)
     }
 
-    public func addItem() {
+    public func addItem(named name: String) {
         let items = (try? context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)]))) ?? []
         var filter = SidebarFilter.all
         if case .items(let current) = app.workspace { filter = current }
-        ItemStore.add(items: items, filter: filter, context: context, app: app)
+        ItemStore.add(items: items, filter: filter, name: name, context: context, app: app)
     }
 
     public var supportDirectory: URL { root }
 
-    public var proposalsDirectory: URL { AppPaths.proposalsDir }
-
-    public var recognizer: ItemRecognizer? {
-        get { app.recognizer }
-        set { app.recognizer = newValue }
-    }
 }
 
 extension StashHost {
@@ -99,74 +83,67 @@ extension StashHost {
 }
 
 extension StashHost {
-    public func perform(_ change: StashChange) -> Result<String, StashChangeFailure> {
+    public func perform(_ change: StashChange) -> Result<Phrase, StashChangeFailure> {
         do {
-            let text = try apply(change)
-            app.notify("Assistent: \(text)")
-            return .success(text)
+            let done = try apply(change)
+            app.notify(.joined([Phrase("stash.assistant.done"), done], separator: " "))
+            return .success(done)
         } catch {
-            return .failure(StashChangeFailure(text: error.localizedDescription))
+            return .failure(StashChangeFailure(phrase: Phrase(error)))
         }
     }
 
     private func item(_ position: Int) throws -> Item {
         let found = (try? context.fetch(FetchDescriptor<Item>(predicate: #Predicate { $0.position == position }))) ?? []
-        guard let item = found.first else { throw StashError.invalid("Pos \(position) gibt es nicht.") }
+        guard let item = found.first else { throw StashError("stash.error.positionGone", String(position)) }
         return item
     }
 
-    private func apply(_ change: StashChange) throws -> String {
+    private func apply(_ change: StashChange) throws -> Phrase {
         switch change {
         case .book(let position, let delta, let reason):
             let item = try item(position)
             try StockEngine.adjust(item, by: delta, reason: reason, text: "Assistent", context: context)
-            return "Pos \(position) \(delta > 0 ? "+" : "")\(delta) \(item.unit), jetzt \(item.quantity)"
+            return Phrase("stash.assistant.booked", String(position), (delta > 0 ? "+" : "") + String(delta), item.quantityText)
         case .setStock(let position, let target, let reason):
             let item = try item(position)
             try StockEngine.set(item, to: target, reason: reason ?? .correction, text: "Assistent", context: context)
-            return "Pos \(position) auf \(item.quantity) \(item.unit) gesetzt"
+            return Phrase("stash.assistant.set", String(position), item.quantityText)
         case .basket(let position, let quantity, let name):
             let item = try item(position)
             let title = name.isEmpty ? "Assistent" : name
             let baskets = (try? context.fetch(FetchDescriptor<Basket>())) ?? []
-            let basket = baskets.first { $0.name.localizedCaseInsensitiveCompare(title) == .orderedSame } ?? {
-                let fresh = Basket(name: title)
-                context.insert(fresh)
-                return fresh
-            }()
+            let basket = baskets.first { $0.name.localizedCaseInsensitiveCompare(title) == .orderedSame } ?? BasketStore.create(named: title, context: context)
             BasketStore.add(item, to: basket, qty: max(1, quantity), context: context)
-            return "Pos \(position) \(max(1, quantity))\u{00D7} in Korb \(basket.name)"
+            return Phrase("stash.assistant.basketed", String(position), String(max(1, quantity)), basket.name)
         case .create(let fields, let quantity, let source):
-            let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
-            let item = Item(position: (items.map(\.position).max() ?? 0) + 1)
-            item.status = .active
-            item.container = items.last?.container ?? ""
+            let items = (try? context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)]))) ?? []
+            let item = ItemStore.fresh(after: items, status: .active)
             try StashFieldEngine.write(fields, to: item)
             if let source { OriginEngine.take(fields.keys, from: source, into: item) }
             item.quantity = max(0, quantity ?? 0)
             context.insert(item)
             try context.save()
             app.select(item.position)
-            return "Pos \(item.position) \(item.name) angelegt"
+            return Phrase("stash.assistant.created", String(item.position), item.name)
         case .update(let position, let fields, let source):
             let item = try item(position)
             try StashFieldEngine.write(fields, to: item)
             if let source { OriginEngine.take(fields.keys, from: source, into: item) }
             try context.save()
-            return "Pos \(position) geändert: " + fields.keys.sorted().joined(separator: ", ")
+            return Phrase("stash.assistant.updated", String(position), fields.keys.sorted().joined(separator: ", "))
         case .status(let position, let raw):
             let item = try item(position)
-            guard let status = ItemStatus(stored: raw.lowercased()) ?? ItemStatus.allCases.first(where: { $0.title.lowercased() == raw.lowercased() })
-            else { throw StashError.invalid("Status \(raw) gibt es nicht.") }
+            guard let status = ItemStatus(stored: raw.lowercased()) else { throw StashError("stash.error.statusUnknown", raw) }
             item.status = status
             try context.save()
-            return "Pos \(position): \(status.title)"
+            return Phrase("stash.assistant.status." + status.rawValue, String(position))
         case .delete(let position):
             let item = try item(position)
             let name = item.name
             if !item.status.allowsDelete { item.status = .archived }
             ItemStore.delete(item, context: context, app: app)
-            return "Pos \(position) \(name) gelöscht"
+            return Phrase("stash.assistant.deleted", String(position), name)
         }
     }
 }
@@ -190,10 +167,10 @@ extension StashHost {
         return StashQuery.detail(position: position, items: items)
     }
 
-    public func links(of position: Int, kind: String?, limit: Int) -> [StashLinkLine] {
+    public func links(of position: Int, kind: String?, limit: Int, say: (String) -> String) -> [StashLinkLine] {
         let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         let relations = (try? context.fetch(FetchDescriptor<Relation>())) ?? []
-        return StashQuery.links(position: position, kind: kind, items: items, relations: relations, limit: limit)
+        return StashQuery.links(position: position, kind: kind, items: items, relations: relations, limit: limit, say: say)
     }
 }
 
@@ -204,45 +181,47 @@ extension StashHost {
          (try? context.fetch(FetchDescriptor<ProjectLine>())) ?? [])
     }
 
-    public func reorder(limit: Int) -> [StashReorderLine] {
+    public func reorder(limit: Int, reason: (ReorderLine.Reason) -> String) -> [StashReorderLine] {
         let data = fetchAll()
         let shortages = ProjectEngine.shortages(items: data.items, projects: data.projects, lines: data.lines)
         return ReorderEngine.lines(items: data.items, projectShortages: shortages).prefix(limit).map { line in
             StashReorderLine(position: line.position, name: line.name, unit: line.unit, quantity: line.quantity, minimum: line.minimum,
                              target: line.target, suggested: line.suggested, projectShortage: line.projectShortage,
-                             reason: ReorderEngine.reasonText(line.reason), link: line.link)
+                             reason: reason(line.reason), link: line.link)
         }
     }
 
-    public func reorderFile() -> String {
+    public func reorderFile(reason: (ReorderLine.Reason) -> String) -> String {
         let data = fetchAll()
         let shortages = ProjectEngine.shortages(items: data.items, projects: data.projects, lines: data.lines)
-        return ReorderEngine.fileContent(ReorderEngine.lines(items: data.items, projectShortages: shortages))
+        let lines = ReorderEngine.lines(items: data.items, projectShortages: shortages)
+        return CSV.text(header: ReorderEngine.header, rows: ReorderEngine.rows(lines, reason: reason))
     }
 
-    public func projectSummaries() -> [StashProjectSummary] {
+    public func projectSummaries(say: (String) -> String) -> [StashProjectSummary] {
         let data = fetchAll()
         return data.projects.map { project in
             let entries = ProjectEngine.availability(of: project, items: data.items, lines: data.lines)
-            return StashProjectSummary(name: project.name, number: project.number, status: project.status.title, lines: entries.count,
+            return StashProjectSummary(name: project.name, number: project.number, status: say(project.status.key), lines: entries.count,
                                        shortages: entries.filter { $0.shortage > 0 }.count)
         }
     }
 
-    public func plan(project query: String) -> StashPlan {
+    public func plan(project query: String, say: (String) -> String) -> StashPlan {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
         guard !needle.isEmpty else { return .notFound }
         let data = fetchAll()
         func fold(_ text: String) -> String { text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current) }
         let exact = data.projects.filter { fold($0.name) == needle || fold($0.number) == needle }
-        let hits = exact.isEmpty ? data.projects.filter { fold($0.title).contains(needle) } : exact
+        let unnamed = say("stash.unnamed")
+        let hits = exact.isEmpty ? data.projects.filter { fold($0.title(unnamed: unnamed)).contains(needle) } : exact
         guard let project = hits.first else { return .notFound }
-        if hits.count > 1 { return .ambiguous(hits.map(\.title)) }
+        if hits.count > 1 { return .ambiguous(hits.map { $0.title(unnamed: unnamed) }) }
         let entries = ProjectEngine.availability(of: project, items: data.items, lines: data.lines).map { entry in
             StashProjectEntry(position: entry.position, name: entry.name, unit: entry.unit, assembly: entry.assemblyPosition,
-                              state: entry.state.title, needed: entry.needed, free: entry.free, shortage: entry.shortage)
+                              state: say(entry.state.key), needed: entry.needed, free: entry.free, shortage: entry.shortage)
         }
-        return .found(title: project.title, status: project.status.title, entries: entries,
-                      file: ProjectEngine.fileContent(project, items: data.items, lines: data.lines))
+        return .found(title: project.title(unnamed: unnamed), status: say(project.status.key), entries: entries,
+                      file: ProjectEngine.fileContent(project, items: data.items, lines: data.lines) { say($0.key) })
     }
 }

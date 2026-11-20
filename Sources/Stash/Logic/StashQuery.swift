@@ -40,7 +40,8 @@ public enum StashQuery {
             tags: item.tags, extras: item.extraFields)
     }
 
-    public static func links(position: Int, kind: String?, items: [Item], relations: [Relation], limit: Int) -> [StashLinkLine] {
+    public static func links(position: Int, kind: String?, items: [Item], relations: [Relation], limit: Int,
+                             say: (String) -> String) -> [StashLinkLine] {
         var wanted: RelationType?
         if let kind, !kind.isEmpty {
             guard let parsed = RelationType.parse(kind) else { return [] }
@@ -52,7 +53,7 @@ public enum StashQuery {
             if let wanted, relation.kind != wanted { continue }
             let outgoing = relation.positionA == position
             let other = outgoing ? relation.positionB : relation.positionA
-            lines.append(StashLinkLine(kind: relation.kindRaw, label: outgoing ? relation.kind.label : relation.kind.reverseLabel,
+            lines.append(StashLinkLine(kind: relation.kindRaw, label: say(outgoing ? relation.kind.key : relation.kind.reverseKey),
                                        position: other, name: names[other] ?? "", note: relation.note, outgoing: outgoing))
         }
         lines.sort { ($0.kind, $0.position, $0.outgoing ? 0 : 1) < ($1.kind, $1.position, $1.outgoing ? 0 : 1) }

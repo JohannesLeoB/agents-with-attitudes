@@ -10,14 +10,14 @@ public enum GroupBy: String, CaseIterable, Identifiable {
 
     public var id: String { rawValue }
 
-    public var title: String {
+    public var key: String {
         switch self {
-        case .category: "Kategorie"
-        case .subcategory: "Unterkategorie"
-        case .container: "Container"
-        case .manufacturer: "Hersteller"
-        case .status: "Status"
-        case .custom: "Gruppe"
+        case .category: "stash.groupBy.category"
+        case .subcategory: "stash.groupBy.subcategory"
+        case .container: "stash.groupBy.container"
+        case .manufacturer: "stash.groupBy.manufacturer"
+        case .status: "stash.groupBy.status"
+        case .custom: "stash.groupBy.custom"
         }
     }
 }

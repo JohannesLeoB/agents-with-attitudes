@@ -16,19 +16,15 @@ struct AddBomLineSheet: View {
     @State private var qty = 1
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.step12) {
-            Text("Teil zur Stückliste").font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.ink))
-            Text("Baugruppe: #\(parent.position) \(parent.name)").font(.face(Tokens.TextSize.small)).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(1)
-            ItemPickList(items: items, excluded: existing.union([parent.position]), selected: $selected)
-            Stepper("Menge je Baugruppe: \(qty)", value: $qty, in: 1...10_000).font(.face(Tokens.TextSize.body))
-            HStack {
-                Spacer()
-                TextButton(label: appearance.text("text.common.cancel"), kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
-                TextButton(label: appearance.text("stash.sheet.add"), kind: .accent) { add() }.keyboardShortcut(.defaultAction).disabled(selected == nil)
+        DialogSheet(title: appearance.text("stash.bom.addTitle"),
+                    lead: Text(verbatim: appearance.format("stash.bom.lead", String(parent.position), parent.name)),
+                    action: appearance.text("stash.sheet.add"), enabled: selected != nil, tall: true,
+                    onClose: { dismiss() }, onAction: add) {
+            VStack(spacing: CGFloat(Tokens.Spacing.step12)) {
+                ItemPickList(items: items, excluded: existing.union([parent.position]), selected: $selected)
+                FieldRow(label: appearance.text("stash.bom.quantity"), line: false) { QuantityStepper(value: $qty) }
             }
         }
-        .padding(Tokens.Spacing.step20)
-        .frame(width: CGFloat(Tokens.Size.sheetWidth), height: CGFloat(Tokens.Size.sheetHeight))
     }
 
     private func add() {

@@ -37,7 +37,7 @@ struct DatasetCard: View {
             BlockHead(key: "settings.datasets.source")
             if let link {
                 LinkStateRows(face: face(link))
-                if disconnecting { DisconnectNotice(name: link.title, uses: context.datasetUses(area: area, appearance: appearance)) }
+                if disconnecting { DisconnectNotice(name: link.title(appearance), uses: context.datasetUses(area: area, appearance: appearance)) }
             } else if source != nil {
                 LinkStateRows(face: LinkFace(state: .notConnected))
             }
@@ -143,7 +143,7 @@ struct DatasetCard: View {
     private func supply(_ link: DatasetLink) -> SupplyRow {
         let id = dataset.id
         let running = shelf.status[id]?.isPulling ?? false
-        let label = Text(verbatim: link.tableName.isEmpty ? link.kindTitle : link.tableName)
+        let label = Text(verbatim: link.tableName.isEmpty ? link.kindTitle(appearance) : link.tableName)
         guard link.kind != FolderSourceStore.kind else {
             return SupplyRow(id: id, label: label, sub: running ? appearance.text(ConnectorWords.syncing) : lastSync,
                              fixed: appearance.text(CadenceChoice.automatic.key))
@@ -173,7 +173,7 @@ struct DatasetSourceRows: View {
                 FinderButton { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
             }
         } else {
-            FieldRow(label: appearance.text("settings.datasets.folder"), sub: shelf.hint(id).map { Text(verbatim: $0) }) {
+            FieldRow(label: appearance.text("settings.datasets.folder"), sub: shelf.hint(id, appearance).map { Text(verbatim: $0) }) {
                 SettingsValue(text: appearance.text("settings.datasets.folderSource.none"), tone: \.inkTertiary)
                 TextButton(label: appearance.text("settings.datasets.folderSource.adopt"), kind: .neutral) { shelf.migrate(id) }
             }

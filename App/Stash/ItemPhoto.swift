@@ -7,10 +7,11 @@ import SwiftUI
 struct ItemPhoto: View {
     @Environment(\.appearance) private var appearance
     let item: Item
+    let images: ImageStore
     @State private var preview: URL?
 
     var body: some View {
-        if let image = item.picture, let url = item.pictureURL {
+        if let image = item.picture(images), let url = item.pictureURL(images) {
             let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row), style: .continuous)
             Image(nsImage: image)
                 .resizable()

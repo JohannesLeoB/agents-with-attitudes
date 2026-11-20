@@ -15,7 +15,7 @@ public enum ItemExportEngine {
         return CSV.serialize(header: Item.columns + extra, rows: items.map { item in item.exportValues + extra.map { item.extraFields[$0] ?? "" } })
     }
 
-    public static func receipt(_ text: String) -> Data? {
+    public static func textPages(_ text: String) -> Data? {
         PagedPDF.render(text: text, size: Tokens.TextSize.body, page: page, margin: margin)
     }
 

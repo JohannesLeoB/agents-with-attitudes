@@ -1,29 +1,26 @@
-import Foundation
 import AppKit
+import Foundation
 
 @MainActor
-public enum AttachmentStore {
-    public static var dir: URL = prepared(AppPaths.supportDir.appendingPathComponent("Attachments", isDirectory: true))
+public struct AttachmentStore {
+    public let folder: URL
 
-    public static func use(_ dataset: Dataset, root: URL) { dir = prepared(StashSpace.folders(for: dataset, in: root).attachments) }
-
-    private static func prepared(_ dir: URL) -> URL {
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir
+    public init(folder: URL) {
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        self.folder = folder
     }
 
-    public static func add(from url: URL, position: Int) throws -> String {
-        let name = "pos_\(position)_\(Int(Date().timeIntervalSince1970))_\(url.lastPathComponent)"
-        try FileManager.default.copyItem(at: url, to: dir.appendingPathComponent(name))
+    public func add(from source: URL, position: Int) throws -> String {
+        let name = "pos_\(position)_\(Int(Date().timeIntervalSince1970))_\(source.lastPathComponent)"
+        try FileManager.default.copyItem(at: source, to: url(of: name))
         return name
     }
 
-    public static func url(for filename: String) -> URL { dir.appendingPathComponent(filename) }
+    public func url(of filename: String) -> URL { folder.appendingPathComponent(filename) }
 
-    public static func remove(_ filename: String) {
-        try? FileManager.default.removeItem(at: url(for: filename))
+    public func remove(_ filename: String) {
+        try? FileManager.default.removeItem(at: url(of: filename))
     }
 
-    @MainActor
-    public static func open(_ filename: String) { NSWorkspace.shared.open(url(for: filename)) }
+    public func open(_ filename: String) { NSWorkspace.shared.open(url(of: filename)) }
 }

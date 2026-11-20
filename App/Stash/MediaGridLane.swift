@@ -71,7 +71,7 @@ struct MediaGridLane: View {
     }
 
     private var arrangeEntries: [MenuEntry] {
-        let check = appearance.text(SettingsKeys.menuCheck)
+        let check = appearance.text("lane.check")
         let kinds = media.query.kinds
         var entries: [MenuEntry] = [.head(id: "kind", label: appearance.text("stash.media.arrange.kind"))]
         entries.append(.row(MenuItem(id: "kind.all", label: appearance.text("stash.media.arrange.allKinds"), check: kinds.isEmpty ? check : nil) {

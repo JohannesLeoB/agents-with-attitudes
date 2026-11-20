@@ -2,18 +2,14 @@ import Core
 import Foundation
 
 extension DatasetShelf {
-    public var installedPacks: [PackInfo] {
-        _ = packStamp
-        return loadedPacks.map(\.info)
-    }
+    public var installedPacks: [PackInfo] { loadedPacks.map(\.info) }
 
     public static func installed() -> [PackInfo] {
         PackStore.packs(root: AppPaths.packsDir).map(\.info)
     }
 
     public func refreshPacks() {
-        packCache = packsRoot.map { PackStore.packs(root: $0) } ?? []
-        packStamp += 1
+        loadedPacks = packsRoot.map { PackStore.packs(root: $0) } ?? []
         for host in hosts.values { equip(host) }
     }
 
@@ -112,13 +108,6 @@ extension DatasetShelf {
     public func use(gait: Gait) {
         self.gait = gait
         for host in hosts.values { equip(host) }
-    }
-
-    public var loadedPacks: [Pack] {
-        if let packCache { return packCache }
-        let loaded = packsRoot.map { PackStore.packs(root: $0) } ?? []
-        packCache = loaded
-        return loaded
     }
 
     public func active(in dataset: Dataset) -> [Pack] {

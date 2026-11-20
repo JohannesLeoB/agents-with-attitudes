@@ -37,10 +37,10 @@ public struct ValueOrigin: Equatable, Sendable {
     public let locallyChanged: Bool
     public var link: String?
 
-    public var text: String {
-        var parts = [link.map { "Übernommen von \($0)" } ?? "Aus \(source) \u{203A} Feld \u{201E}\(field)\u{201C}"]
-        if let since { parts.append("seit " + SyncStatus.clock(since)) }
-        if locallyChanged { parts.append("lokal geändert") }
-        return parts.joined(separator: " \u{00B7} ")
+    public var phrases: [Phrase] {
+        var parts = [link.map { Phrase("stash.origin.taken", $0) } ?? Phrase("stash.origin.from", source, field)]
+        if let since { parts.append(Phrase("stash.origin.since", SyncStatus.clock(since))) }
+        if locallyChanged { parts.append(Phrase("stash.origin.changed")) }
+        return parts
     }
 }

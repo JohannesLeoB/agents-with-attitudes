@@ -7,20 +7,20 @@ import SwiftUI
 
 struct ItemKeys: ViewModifier {
     let items: [Item]
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Environment(\.appearance) private var appearance
     @Environment(\.modelContext) private var context
     @State private var preview: URL?
 
     func body(content: Content) -> some View {
         content
-            .quickLookPreview($preview, in: items.compactMap(\.pictureURL))
+            .quickLookPreview($preview, in: items.compactMap { $0.pictureURL(app.images) })
             .onChange(of: preview) { _, url in follow(url) }
             .eventMonitor(.keyDown) { sample in key(sample) }
     }
 
     private func follow(_ url: URL?) {
-        guard let url, let item = items.first(where: { $0.pictureURL == url }), app.selectedPosition != item.position else { return }
+        guard let url, let item = items.first(where: { $0.pictureURL(app.images) == url }), app.selectedPosition != item.position else { return }
         app.select(item.position)
     }
 
@@ -52,7 +52,7 @@ struct ItemKeys: ViewModifier {
             return true
         }
         guard event.charactersIgnoringModifiers == MediaActions.previewKey,
-              let url = items.first(where: { $0.position == app.selectedPosition })?.pictureURL else { return false }
+              let url = items.first(where: { $0.position == app.selectedPosition })?.pictureURL(app.images) else { return false }
         if event.isARepeat { return true }
         preview = preview == nil ? url : nil
         return true

@@ -110,18 +110,11 @@ public enum Tokens {
         public static let listMinHeight = 200.0
         public static let emptyMinHeight = 120.0
         public static let previewMaxHeight = 300.0
-        public static let cameraHeight = 240.0
         public static let fieldMaxWidth = 320.0
         public static let columnNumber = 70.0
         public static let columnName = 140.0
         public static let columnWide = 180.0
         public static let columnLabel = 200.0
-        public static let rangeKnob = 18.0
-        public static let rangeHeight = 26.0
-        public static let knobShadowActive = 6.0
-        public static let knobShadowOffset = 3.0
-        public static let dashLine = 1.5
-        public static let dashStep = 3.0
         public static let itemRowEstimate = 60.0
         public static let stripReserveTop = 24.0
         public static let stripReserveBottom = 96.0
@@ -238,6 +231,14 @@ public enum Tokens {
         public static let stepDetail = 20.0
         public static let suggestionHeight = 28.0
         public static let citeMark = 16.0
+        public static let sliderKnob = 18.0
+        public static let sliderHeight = 26.0
+        public static let sliderKnobShadow = 6.0
+        public static let sliderKnobLift = 3.0
+        public static let sliderStroke = 2.0
+        public static let sliderDashStroke = 1.5
+        public static let sliderDashGap = 3.0
+        public static let dragStep = 6.0
     }
     public enum Spacing {
         public static let step2 = 2.0
@@ -396,14 +397,6 @@ public enum Tokens {
         public static let drawsFoundProjects = 8
         public static let drawsRecentProjects = 5
         public static let stackMaxCards = 6
-        public static let stockStepSmall = 1
-        public static let stockStepLarge = 10
-        public static let stockMaximum = 100000
-        public static let lineQuantityMaximum = 10000
-        public static let previewRows = 5
-        public static let twinsShown = 3
-        public static let rangeFineLimit = 200
-        public static let rangeCoarseStep = 5
         public static let overviewLinesSmall = 3
         public static let overviewLinesMedium = 4
         public static let overviewLinesLarge = 8
@@ -424,9 +417,12 @@ public enum Tokens {
         public static let activityTopics = 3
         public static let feedbackExcerpt = 160
         public static let projectFilesMax = 8
-        public static let coordinateDigits = 5
         public static let acceptanceShades = 6
         public static let acceptanceLevels = 16
+        public static let sliderFineLimit = 200
+        public static let sliderCoarseStep = 5
+        public static let sliderScaleStep = 10
+        public static let sliderScaleMinimum = 20
     }
     public enum Opacity {
         public static let ringOnColor = 0.3
@@ -443,9 +439,6 @@ public enum Tokens {
         public static let segmentShelf = 0.5
         public static let canvasUnderlay = 0.35
         public static let stackFade = 0.25
-        public static let rangeFloor = 0.35
-        public static let rangeBand = 0.18
-        public static let targetKnob = 0.5
         public static let orbSleep = 0.14
         public static let orbGlowOpen = 0.55
         public static let orbGlowCurious = 0.75
@@ -453,6 +446,9 @@ public enum Tokens {
         public static let orbGlowJoy = 0.72
         public static let orbGlowLow = 0.12
         public static let orbGlowBusy = 1.0
+        public static let sliderFloor = 0.35
+        public static let sliderBand = 0.18
+        public static let sliderUnset = 0.5
     }
     public enum Confirm {
         public static let eraseEdge = 0.2
@@ -498,13 +494,13 @@ public enum Tokens {
         public static let dragLift = 1.02
         public static let dragOverTarget = 0.42
         public static let dropTarget = 1.02
-        public static let scrubDrag = 1.06
-        public static let scrubSettle = 1.12
-        public static let knobActive = 1.18
         public static let blobBreath = 1.015
         public static let blobEyeShut = 0.15
         public static let blobEyeLow = 0.55
         public static let blobEyeListen = 1.15
+        public static let grab = 1.06
+        public static let settle = 1.12
+        public static let sliderKnobLifted = 1.18
     }
     public enum Ratio {
         public static let imageTile = 1.3333
@@ -534,6 +530,9 @@ public enum Tokens {
         public static let orbPaceLow = 0.375
         public static let orbPaceSleep = 0.25
         public static let orbPaceBusy = 3.3
+        public static let video = 1.7778
+        public static let sliderHeadroom = 1.25
+        public static let dragAcceleration = 1.35
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)

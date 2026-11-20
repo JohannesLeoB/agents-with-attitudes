@@ -12,7 +12,7 @@ public enum DropTarget: Hashable {
 public struct DropOutcome {
     public let changed: Int
     public let unchanged: Int
-    public let message: String
+    public let message: Phrase
     public let undo: (() -> Void)?
 }
 
@@ -23,21 +23,21 @@ public enum DropEngine {
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         var seen = Set<Int>()
         let chosen = positions.filter { seen.insert($0).inserted }.compactMap { byPosition[$0] }
-        guard !chosen.isEmpty else { throw StashError.invalid("Es wurde kein bekannter Artikel abgelegt.") }
+        guard !chosen.isEmpty else { throw StashError("stash.error.dropUnknown") }
         switch target {
         case .category(let name):
             return move(chosen, label: name, already: { $0.mainCategory == name }, set: { $0.mainCategory = name; $0.subcategory = "" }, context: context)
         case .subcategory(let main, let sub):
-            return move(chosen, label: "\(main) › \(sub)", already: { $0.mainCategory == main && $0.subcategory == sub },
+            return move(chosen, label: "\(main) \u{203A} \(sub)", already: { $0.mainCategory == main && $0.subcategory == sub },
                         set: { $0.mainCategory = main; $0.subcategory = sub }, context: context)
         case .container(let name):
             return move(chosen, label: name, already: { $0.container == name }, set: { $0.container = name }, context: context)
         case .basket(let uid):
-            guard let basket = baskets.first(where: { $0.uid == uid }) else { throw StashError.invalid("Der Korb existiert nicht mehr.") }
+            guard let basket = baskets.first(where: { $0.uid == uid }) else { throw StashError("stash.error.basketGone") }
             return try addToBasket(chosen, basket: basket, lines: basketLines, context: context)
         case .project(let uid):
-            guard let project = projects.first(where: { $0.uid == uid }) else { throw StashError.invalid("Das Projekt existiert nicht mehr.") }
-            if project.status == .done { throw StashError.blocked("Das Projekt ist abgeschlossen. Setze es zuerst auf „Laufend“.") }
+            guard let project = projects.first(where: { $0.uid == uid }) else { throw StashError("stash.error.projectGone") }
+            if project.status == .done { throw StashError("stash.error.projectDone") }
             return try addToProject(chosen, project: project, lines: projectLines, context: context)
         }
     }
@@ -49,9 +49,9 @@ public enum DropEngine {
         context.saveLogged()
         let unchanged = items.count - todo.count
         guard !todo.isEmpty else {
-            return DropOutcome(changed: 0, unchanged: unchanged, message: items.count == 1 ? "Pos \(items[0].position) ist schon in \(label)." : "Alle sind schon in \(label).", undo: nil)
+            return DropOutcome(changed: 0, unchanged: unchanged, message: items.count == 1 ? Phrase("stash.drop.already.one", String(items[0].position), label) : Phrase("stash.drop.already", label), undo: nil)
         }
-        let message = todo.count == 1 ? "Pos \(todo[0].position) nach \(label) verschoben" : "\(todo.count) Artikel nach \(label) verschoben"
+        let message = todo.count == 1 ? Phrase("stash.drop.moved.one", String(todo[0].position), label) : Phrase("stash.drop.moved", String(todo.count), label)
         return DropOutcome(changed: todo.count, unchanged: unchanged, message: message, undo: {
             for (item, category, sub, container) in before { item.mainCategory = category; item.subcategory = sub; item.container = container }
             context.saveLogged()
@@ -72,8 +72,9 @@ public enum DropEngine {
             }
         }
         context.saveLogged()
-        let name = basket.name.isEmpty ? "Korb" : basket.name
-        return DropOutcome(changed: items.count, unchanged: 0, message: items.count == 1 ? "Pos \(items[0].position) in „\(name)“ gelegt" : "\(items.count) Artikel in „\(name)“ gelegt", undo: {
+        let message = items.count == 1 ? Phrase("stash.drop.basket.one", String(items[0].position), basket.name)
+            : Phrase("stash.drop.basket", String(items.count), basket.name)
+        return DropOutcome(changed: items.count, unchanged: 0, message: message, undo: {
             for line in raised { line.qty = max(1, line.qty - 1) }
             for line in created { context.delete(line) }
             context.saveLogged()
@@ -90,8 +91,10 @@ public enum DropEngine {
             if existed { raised.append(line) } else { created.append(line); pending.append(line) }
         }
         context.saveLogged()
-        let name = project.title
-        return DropOutcome(changed: items.count, unchanged: 0, message: items.count == 1 ? "Pos \(items[0].position) in Projekt „\(name)“ übernommen" : "\(items.count) Artikel in Projekt „\(name)“ übernommen", undo: {
+        let name = project.title(unnamed: "")
+        let message = items.count == 1 ? Phrase("stash.drop.project.one", String(items[0].position), name)
+            : Phrase("stash.drop.project", String(items.count), name)
+        return DropOutcome(changed: items.count, unchanged: 0, message: message, undo: {
             for line in raised { line.qty = max(1, line.qty - 1) }
             for line in created { context.delete(line) }
             context.saveLogged()

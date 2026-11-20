@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Design
 import Shell
 import Stash
@@ -11,7 +12,7 @@ struct StashRail: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.desk) private var desk
     @Environment(\.modelContext) private var context
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Query(sort: \Item.position) private var items: [Item]
     @Query(sort: \Basket.created) private var baskets: [Basket]
     @Query(sort: \Project.created) private var projects: [Project]
@@ -33,39 +34,16 @@ struct StashRail: View {
     }
 
     private var places: [RailMark] {
-        var marks = [place("all", "square.grid.2x2", SidebarFilter.all.title(appearance), .items(.all))]
-        for name in DatasetShape.groups(of: items) {
-            let known = MainCategory(rawValue: name) != nil
-            marks.append(place("group." + name, known ? .path(symbol(MainCategory.symbol(for: name))) : .text(initials(name)), name,
-                               .items(.category(name))))
-        }
-        for basket in baskets {
-            marks.append(place("basket." + basket.uid.uuidString, "basket", basket.name, .basket(basket.uid)))
-        }
-        for project in projects {
-            marks.append(place("project." + project.uid.uuidString, "hammer", project.title(app.shelf?.projectReferences() ?? []), .project(project.uid)))
-        }
-        marks.append(place("reorder", "cart", appearance.string("stash.reorder.title"), .reorder))
-        marks.append(place("receipts", "tray.full", appearance.string("stash.receipts.title"), .receipts))
-        return Array(marks.prefix(room - 1))
-    }
-
-    private func symbol(_ name: String) -> IconPath {
-        StashGlyph.path(name) ?? Icon.folder.path
-    }
-
-    private func initials(_ name: String) -> String {
-        String(name.split(separator: " ").prefix(2).compactMap(\.first)).uppercased()
-    }
-
-    private func place(_ id: String, _ name: String, _ help: String, _ target: Workspace) -> RailMark {
-        place(id, .path(symbol(name)), help, target)
-    }
-
-    private func place(_ id: String, _ face: MarkFace, _ help: String, _ target: Workspace) -> RailMark {
-        RailMark(id: id, face: face, help: Text(verbatim: help), selected: app.workspace == target) {
-            app.workspace = target
-            desk?.unfold(.center)
+        let places = StashPlaces(items: items, baskets: baskets, basketLines: [], projects: projects, projectLines: [], checkoutCount: 0,
+                                 references: app.shelf?.projectReferences() ?? [], firstDataset: false, appearance: appearance)
+        let shown = [places.all] + places.groups.filter { !$0.id.hasSuffix(".") } + places.basketPlaces + places.projectPlaces
+            + [places.reorder, places.checkouts]
+        return shown.prefix(room - 1).map { place in
+            RailMark(id: place.id, face: place.named ? .text(Initials.from(place.title)) : .path(place.icon.path), help: Text(verbatim: place.title),
+                     selected: app.workspace == place.target) {
+                app.workspace = place.target
+                desk?.unfold(.center)
+            }
         }
     }
 
@@ -73,7 +51,7 @@ struct StashRail: View {
         RailMark(id: "item.new", face: .icon(.compose), help: appearance.text("stash.deck.newItem"), selected: false, accent: true) {
             var filter = SidebarFilter.all
             if case .items(let current) = app.workspace { filter = current }
-            ItemStore.add(items: items, filter: filter, context: context, app: app)
+            ItemStore.add(items: items, filter: filter, name: appearance.string("stash.item.new"), context: context, app: app)
             desk?.unfold(.trailing)
         }
     }
@@ -92,7 +70,7 @@ struct StashRail: View {
 
     private func itemMark(_ item: Item, bring: Bool = false) -> RailMark {
         let name = item.name.isEmpty ? String(item.position) : item.name
-        return RailMark(id: "item." + String(item.position), face: .text(initials(name)), help: Text(verbatim: name),
+        return RailMark(id: "item." + String(item.position), face: .text(Initials.from(name)), help: Text(verbatim: name),
                         selected: app.selectedPosition == item.position, dot: item.isBelowMinimum) {
             if bring { app.bring(item.position) } else { app.select(item.position) }
             desk?.unfold(.trailing)

@@ -1,8 +1,6 @@
 import Foundation
 
 public enum DatasetShape {
-    public static let ungrouped = "Ohne Gruppe"
-
     public static let placeholders: Set<String> = ["n/a", "na", "n.a.", "n. a.", "k.a.", "k. a.", "-", "\u{2013}", "\u{2014}", "?", "none", "null"]
 
     public static func blank(_ value: String) -> Bool {
@@ -18,8 +16,6 @@ public enum DatasetShape {
     public static func hasUngrouped(_ items: [Item]) -> Bool { items.contains { $0.mainCategory.isEmpty } }
 
     public static func hasElectrical(_ items: [Item]) -> Bool { items.contains(where: \.hasElectrical) }
-
-    public static func hasDimensions(_ items: [Item]) -> Bool { items.contains(where: \.hasDimensions) }
 }
 
 extension Item {

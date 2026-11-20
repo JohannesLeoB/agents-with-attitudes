@@ -1,4 +1,5 @@
 import Foundation
+import Shell
 import SwiftData
 
 @Model
@@ -40,45 +41,18 @@ public enum RelationType: String, CaseIterable, Identifiable {
         return RelationType(rawValue: key)
     }
 
-    public var label: String {
-        switch self {
-        case .belongsTo: "gehört zu"
-        case .complements: "ergänzt"
-        case .alternative: "ist Alternative zu"
-        case .partOfSet: "ist Teil von"
-        case .replaces: "ersetzt"
-        case .requiresLimit: "braucht Strombegrenzung an"
-        case .matesWith: "passt steckbar zu"
-        case .drivesLoad: "schaltet"
-        case .mechanicallyHosts: "nimmt auf"
-        }
-    }
+    public var key: String { "stash.relation." + rawValue }
 
-    public var reverseLabel: String {
-        switch self {
-        case .belongsTo: "Zubehör"
-        case .complements: "wird ergänzt durch"
-        case .alternative: "ist Alternative zu"
-        case .partOfSet: "enthält"
-        case .replaces: "wird ersetzt durch"
-        case .requiresLimit: "Quelle mit Strombegrenzung für"
-        case .matesWith: "passt steckbar zu"
-        case .drivesLoad: "wird geschaltet von"
-        case .mechanicallyHosts: "sitzt in"
-        }
-    }
+    public var reverseKey: String { "stash.relation.reverse." + rawValue }
 
-    public var symbol: String {
+    public var icon: Icon {
         switch self {
-        case .belongsTo: "link"
-        case .complements: "plus.circle"
-        case .alternative: "arrow.left.arrow.right"
-        case .partOfSet: "shippingbox"
-        case .replaces: "arrow.triangle.2.circlepath"
-        case .requiresLimit: "bolt"
-        case .matesWith: "link"
-        case .drivesLoad: "bolt.horizontal"
-        case .mechanicallyHosts: "shippingbox"
+        case .belongsTo, .matesWith: .link
+        case .complements: .plus
+        case .alternative: .swap
+        case .partOfSet, .mechanicallyHosts: .box
+        case .replaces: .sync
+        case .requiresLimit, .drivesLoad: .bolt
         }
     }
 }

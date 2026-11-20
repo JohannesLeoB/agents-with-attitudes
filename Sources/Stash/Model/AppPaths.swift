@@ -11,8 +11,6 @@ public enum AppPaths {
         return supportURL
     }()
 
-    public static let storeURL = supportDir.appendingPathComponent(Core.AppIdentity.stashStore)
-
     public static let imagesDir: URL = {
         let dir = supportDir.appendingPathComponent("Images", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

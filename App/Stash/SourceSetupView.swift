@@ -38,9 +38,8 @@ public struct SourceSetupView: View {
         self.init(title: title, origin: .files(urls), commit: commit, close: close)
     }
 
-    public init(shelf: DatasetShelf, urls: [URL], close: @escaping () -> Void) {
-        self.init(title: "Neuer Datensatz aus Quelle", urls: urls,
-                  commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3) }, close: close)
+    public init(shelf: DatasetShelf, urls: [URL], title: String, close: @escaping () -> Void) {
+        self.init(title: title, urls: urls, commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3) }, close: close)
     }
 
     public init(title: String, shelf: DatasetShelf, port: any DatasetConnectorPort, link: DatasetLink, close: @escaping () -> Void) {
@@ -58,10 +57,10 @@ public struct SourceSetupView: View {
     }
 
     @MainActor
-    public static func pick(folder: String = EarthFolderStore.inbox, title: String = "Neuer Datensatz aus Quelle") -> [URL]? {
+    public static func pick(folder: String = EarthFolderStore.inbox, title: String, message: String) -> [URL]? {
         let panel = NSOpenPanel()
         panel.title = title
-        panel.message = "ZIP, Ordner, CSV oder JSON wählen"
+        panel.message = message
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [.zip, .commaSeparatedText, .tabSeparatedText, .json, .plainText, .folder]
@@ -79,60 +78,57 @@ public struct SourceSetupView: View {
     private var table: SourceTable? { tables.first { $0.name == tableName } }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.step16) {
-            head
+        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {
+            VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
+                Text(verbatim: title).typeStyle(Tokens.TextStyle.title).foregroundStyle(appearance.color(\.ink))
+                Text(verbatim: summary).typeStyle(Tokens.TextStyle.caption).foregroundStyle(appearance.color(\.inkTertiary))
+            }
             if let problem {
-                Text(problem).foregroundStyle(appearance.color(\.inkSecondary))
-                if retry {
-                    Button("Erneut versuchen") {
-                        self.problem = nil
-                        retry = false
-                        attempt += 1
+                BlockNotice(kind: .failure, title: Text(verbatim: problem)) {
+                    if retry {
+                        TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) {
+                            self.problem = nil
+                            retry = false
+                            attempt += 1
+                        }
                     }
                 }
             } else if let inventory {
                 settings(inventory)
                 if let pack = mapping?.pack {
-                    Text(pack == "Beipackzettel" ? "Zuordnung aus dem Beipackzettel der Quelle" : "Zuordnung aus Pack „\(pack)“").foregroundStyle(appearance.color(\.inkSecondary))
+                    Text(verbatim: pack == SourceMapping.enclosed ? appearance.string("stash.source.fromEnclosed") : appearance.format("stash.source.fromPack", pack))
+                        .designText(\.inkSecondary, size: Tokens.TextSize.small)
                 }
                 if mapping != nil { columns }
                 preview
             } else {
-                VStack(spacing: Tokens.Spacing.step8) {
-                    ProgressView()
-                    if let reading { Text(reading).foregroundStyle(appearance.color(\.inkTertiary)) }
+                VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                    ProgressView().controlSize(.small)
+                    if let reading { Text(verbatim: reading).designText(\.inkTertiary, size: Tokens.TextSize.small) }
                 }
                 .frame(maxWidth: .infinity)
             }
             Spacer(minLength: 0)
-            HStack {
-                Spacer()
-                Button("Abbrechen") { finish() }
+            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                Spacer(minLength: 0)
+                TextButton(label: appearance.text("text.common.cancel"), kind: .quiet) { finish() }
                     .keyboardShortcut(.cancelAction)
-                Button("Einlesen") { importNow() }
+                TextButton(label: appearance.text("stash.source.readNow"), kind: .accent) { importNow() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(table == nil || mapping == nil)
             }
         }
-        .font(.face(Tokens.TextSize.body))
-        .foregroundStyle(appearance.color(\.ink))
-        .padding(Tokens.Spacing.step20)
+        .padding(CGFloat(Tokens.Spacing.step20))
         .frame(minWidth: CGFloat(Tokens.Size.sheetSetupWidth), minHeight: CGFloat(Tokens.Size.sheetSetupHeight))
+        .background(appearance.color(\.lane))
         .task(id: attempt) { await load() }
-    }
-
-    private var head: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
-            Text(title).font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium))
-            Text(summary).foregroundStyle(appearance.color(\.inkTertiary))
-        }
     }
 
     private var reading: String? {
         guard case .reader = origin else { return nil }
         switch loading {
-        case .rows(let count) where count > 0: return appearance.format("stash.source.loading.rows", StashText.grouped(count))
-        case .files(let count): return appearance.format("stash.source.loading.files", StashText.grouped(count))
+        case .rows(let count) where count > 0: return appearance.format("stash.source.loading.rows", Format.number(count))
+        case .files(let count): return appearance.format("stash.source.loading.files", Format.number(count))
         default: return appearance.string("stash.source.loading")
         }
     }
@@ -142,39 +138,37 @@ public struct SourceSetupView: View {
             guard case .files(let urls) = origin else { return "" }
             return urls.map(\.lastPathComponent).joined(separator: ", ")
         }
-        var parts = ["\(inventory.tables.count) Tabellen", "\(inventory.images.count) Bilder"]
-        if !inventory.documents.isEmpty { parts.append("\(inventory.documents.count) PDFs") }
-        if inventory.skipped > 0 { parts.append("\(inventory.skipped) übersprungen") }
-        if !inventory.unreadable.isEmpty { parts.append("unlesbar: " + inventory.unreadable.joined(separator: ", ")) }
-        if let missing = SyncSummary.unloadedText(inventory.unloaded, appearance) { parts.append(missing) }
-        for twin in inventory.duplicates.keys.sorted() {
-            parts.append("\(twin) ist dieselbe Tabelle")
-        }
-        return parts.joined(separator: " · ")
+        var parts = [Phrase("stash.source.tables", String(inventory.tables.count)), Phrase("stash.source.images", String(inventory.images.count))]
+        if !inventory.documents.isEmpty { parts.append(Phrase("stash.source.documents", String(inventory.documents.count))) }
+        if inventory.skipped > 0 { parts.append(Phrase("stash.source.skipped", String(inventory.skipped))) }
+        if !inventory.unreadable.isEmpty { parts.append(Phrase("stash.source.unreadable", inventory.unreadable.joined(separator: ", "))) }
+        if let missing = SyncSummary.unloaded(inventory.unloaded) { parts.append(missing) }
+        for twin in inventory.duplicates.keys.sorted() { parts.append(Phrase("stash.source.twin", twin)) }
+        return appearance.say(.joined(parts, separator: " \u{00B7} "))
     }
 
+    @ViewBuilder
     private func settings(_ inventory: SourceInventory) -> some View {
-        Grid(alignment: .leading, horizontalSpacing: Tokens.Spacing.step12, verticalSpacing: Tokens.Spacing.step8) {
-            GridRow {
-                Text("Name").foregroundStyle(appearance.color(\.inkTertiary))
-                TextField("Name des Datensatzes", text: $name).textFieldStyle(.roundedBorder).frame(maxWidth: CGFloat(Tokens.Size.fieldMaxWidth))
-            }
-            if tables.count > 1 {
-                GridRow {
-                    Text("Tabelle").foregroundStyle(appearance.color(\.inkTertiary))
-                    Picker("", selection: $tableName) {
-                        ForEach(tables) { table in Text("\(table.name) · \(table.rows.count) Zeilen").tag(table.name) }
+        FieldRow(label: appearance.text("stash.source.name")) {
+            ValueField(text: $name, labelKey: "stash.source.name")
+        }
+        if tables.count > 1 {
+            FieldRow(label: appearance.text("stash.source.table")) {
+                ChoiceButton(label: Text(verbatim: tableName)) {
+                    tables.map { table in
+                        .row(MenuItem(id: "table." + table.name, label: Text(verbatim: table.name),
+                                      meta: Text(verbatim: appearance.format("stash.source.rows", Format.number(table.rows.count))),
+                                      check: table.name == tableName ? appearance.text("lane.check") : nil) {
+                            tableName = table.name
+                            suggest()
+                        })
                     }
-                    .labelsHidden()
-                    .frame(maxWidth: CGFloat(Tokens.Size.fieldMaxWidth))
-                    .onChange(of: tableName) { suggest() }
                 }
             }
-            if inventory.tables.contains(where: \.isRelations) {
-                GridRow {
-                    Text("Beziehungen").foregroundStyle(appearance.color(\.inkTertiary))
-                    Text("werden mit übernommen").foregroundStyle(appearance.color(\.inkSecondary))
-                }
+        }
+        if inventory.tables.contains(where: \.isRelations) {
+            FieldRow(label: appearance.text("stash.source.relations")) {
+                appearance.text("stash.source.relationsTaken").designText(\.inkSecondary, size: Tokens.TextSize.body)
             }
         }
     }
@@ -183,32 +177,7 @@ public struct SourceSetupView: View {
         ScrollView {
             VStack(spacing: 0) {
                 ForEach(Array((mapping?.columns ?? []).enumerated()), id: \.element.id) { index, column in
-                    HStack(alignment: .top, spacing: Tokens.Spacing.step12) {
-                        Circle()
-                            .strokeBorder(appearance.color(\.inkTertiary), lineWidth: 1)
-                            .background(Circle().fill(column.certainty == .sure ? appearance.color(\.ink) : (column.certainty == .likely ? appearance.color(\.inkTertiary) : Color.clear)))
-                            .frame(width: CGFloat(Tokens.Spacing.statusDot), height: CGFloat(Tokens.Spacing.statusDot))
-                            .padding(.top, CGFloat(Tokens.Spacing.step6))
-                            .help(certaintyText(column.certainty))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(column.name).fontWeight(.medium)
-                            Text(column.samples.joined(separator: " · ")).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(1)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Picker("", selection: role(index)) {
-                            ForEach(SourceRoleGroup.allCases) { group in
-                                Section {
-                                    ForEach(group.roles) { role in Text(role.label).tag(role) }
-                                } header: {
-                                    appearance.text(group.key)
-                                }
-                            }
-                        }
-                        .labelsHidden()
-                        .frame(width: CGFloat(Tokens.Size.columnLabel))
-                    }
-                    .padding(.vertical, Tokens.Spacing.step8)
-                    Divider()
+                    SourceColumnRow(column: column) { mapping = mapping?.assigning($0, at: index) }
                 }
             }
         }
@@ -216,45 +185,20 @@ public struct SourceSetupView: View {
     }
 
     private var preview: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
-            Text("Vorschau").foregroundStyle(appearance.color(\.inkTertiary))
-            ForEach(Array((table?.rows.prefix(Tokens.Count.previewRows) ?? []).enumerated()), id: \.offset) { _, row in
-                HStack(spacing: Tokens.Spacing.step12) {
-                    Text(value(.title, row) ?? "–").lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                    Text(value(.quantity, row) ?? "").frame(width: CGFloat(Tokens.Size.columnNumber), alignment: .trailing)
-                    Text(value(.group, row) ?? "").lineLimit(1).frame(width: CGFloat(Tokens.Size.columnName), alignment: .leading)
-                    Text(value(.place, row) ?? "").lineLimit(1).frame(width: CGFloat(Tokens.Size.columnName), alignment: .leading)
+        VStack(alignment: .leading, spacing: 0) {
+            SectionHead(text: appearance.text("stash.source.preview"))
+            ForEach(Array((table?.preview ?? []).enumerated()), id: \.offset) { _, row in
+                FieldRow(label: Text(verbatim: value(.title, row) ?? "\u{2013}"), labelFit: .whole) {
+                    Text(verbatim: StashText.join([value(.quantity, row) ?? "", value(.group, row) ?? "", value(.place, row) ?? ""]))
+                        .designText(\.inkSecondary, size: Tokens.TextSize.small)
+                        .lineLimit(1)
                 }
-                .foregroundStyle(appearance.color(\.inkSecondary))
             }
         }
     }
 
     private func value(_ role: SourceRole, _ row: [String: String]) -> String? {
         mapping?.column(for: role).flatMap { row[$0] }
-    }
-
-    private func certaintyText(_ certainty: SourceCertainty) -> String {
-        switch certainty {
-        case .sure: "sicher erkannt"
-        case .likely: "wahrscheinlich"
-        case .guess: "geraten, bitte prüfen"
-        }
-    }
-
-    private func role(_ index: Int) -> Binding<SourceRole> {
-        Binding(
-            get: { mapping?.columns[index].role ?? .extra },
-            set: { role in
-                guard var current = mapping else { return }
-                if role.once, let other = current.columns.firstIndex(where: { $0.role == role }), other != index {
-                    current.columns[other].role = .extra
-                }
-                current.columns[index].role = role
-                current.columns[index].certainty = .sure
-                mapping = current
-            }
-        )
     }
 
     private func load() async {
@@ -280,15 +224,15 @@ public struct SourceSetupView: View {
             inventory = read
             name = read.name
             tableName = read.main?.name ?? ""
-            if read.main == nil { problem = "In dieser Quelle steckt keine lesbare Tabelle (CSV, TSV oder JSON)." }
+            if read.main == nil { problem = appearance.string("stash.source.noTable") }
             suggest()
         } catch {
             if Task.isCancelled { return }
             retry = true
             if case .missingFiles(let count) = error as? SourceFailure {
-                problem = (count == 1 ? "1 Anhang kam" : "\(count) Anhänge kamen") + " nicht an. Erneut versuchen lädt nur, was noch fehlt."
+                problem = appearance.count("stash.source.missingFiles", count)
             } else {
-                problem = "Die Quelle lässt sich nicht lesen: \(error.localizedDescription)"
+                problem = appearance.format("stash.source.unreadableSource", appearance.say(Phrase(error)))
             }
         }
     }
@@ -302,7 +246,7 @@ public struct SourceSetupView: View {
         guard let inventory, let table, let mapping else { return }
         let shown = name.trimmingCharacters(in: .whitespaces).isEmpty ? inventory.name : name
         if commit(inventory, table, mapping, shown) == nil {
-            problem = "Der neue Datensatz ließ sich nicht anlegen."
+            problem = appearance.string("stash.source.createFailed")
             return
         }
         finish()

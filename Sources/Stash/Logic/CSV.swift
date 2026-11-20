@@ -68,9 +68,11 @@ public enum CSV {
         return value
     }
 
+    public static func text(header: [String], rows: [[String]]) -> String {
+        ([header] + rows).map { $0.map { escape($0) }.joined(separator: ";") }.joined(separator: "\n") + "\n"
+    }
+
     public static func serialize(header: [String], rows: [[String]]) -> Data {
-        let lines = ([header] + rows).map { $0.map { escape($0) }.joined(separator: ";") }
-        let text = "\u{FEFF}" + lines.joined(separator: "\n") + "\n"
-        return Data(text.utf8)
+        Data(("\u{FEFF}" + text(header: header, rows: rows)).utf8)
     }
 }

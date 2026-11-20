@@ -22,7 +22,7 @@ struct ItemPickList: View {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(candidates) { item in
-                        LaneRow(path: StashGlyph.path(MainCategory.symbol(for: item.mainCategory)),
+                        LaneRow(path: item.glyph,
                                 label: Text(verbatim: "#\(item.position) \(item.name)"), selected: selected == item.position) {
                             selected = item.position
                         }

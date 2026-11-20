@@ -6,11 +6,12 @@ import SwiftUI
 struct ItemDragImage: View {
     @Environment(\.appearance) private var appearance
     let item: Item
+    let images: ImageStore
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.card), style: .continuous)
         HStack(spacing: Raster.markGap) {
-            PictureMark(image: item.picture, path: item.glyph)
+            PictureMark(image: item.picture(images), path: item.glyph)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: item.title(appearance))
                     .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)

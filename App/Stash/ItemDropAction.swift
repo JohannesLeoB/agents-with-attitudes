@@ -6,14 +6,14 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 @MainActor
-struct StashDropper {
+struct ItemDropAction {
     let items: [Item]
     let baskets: [Basket]
     let basketLines: [BasketLine]
     let projects: [Project]
     let projectLines: [ProjectLine]
     let context: ModelContext
-    let app: AppState
+    let app: StashState
 
     func drop(_ positions: [Int], on target: DropTarget) -> Bool {
         app.trace("item.drop")
@@ -23,7 +23,7 @@ struct StashDropper {
             app.notify(outcome.message, undo: outcome.undo)
             return outcome.changed > 0
         } catch {
-            app.fail(error, title: "Ablegen nicht möglich")
+            app.fail(error, title: Phrase("stash.drop.failed"))
             return false
         }
     }

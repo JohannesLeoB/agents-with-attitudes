@@ -7,7 +7,7 @@ public struct RescuedEntities {
     public struct BasketLineRow { let basketUID: UUID; let position: Int; let quantity: Int }
     public struct CheckoutRow {
         public let uid: UUID
-        public let receiptNumber: Int
+        public let number: Int
         public let date: Date
         public let recipient: String
         public let note: String
@@ -55,7 +55,7 @@ public enum EntityRescueStore {
         }
         rows("ZAUSGABE", "SELECT ZUID, ZBELEGNR, ZDATE, ZEMPFAENGER, ZNOTE, ZKORBNAME, ZREVERTED, ZREVERTEDDATE FROM ZAUSGABE") { row in
             guard let uid = uuid(row, 0) else { return }
-            snapshot.checkouts.append(.init(uid: uid, receiptNumber: Int(sqlite3_column_int64(row, 1)), date: date(row, 2) ?? Date(),
+            snapshot.checkouts.append(.init(uid: uid, number: Int(sqlite3_column_int64(row, 1)), date: date(row, 2) ?? Date(),
                                             recipient: text(row, 3), note: text(row, 4), basketName: text(row, 5),
                                             reverted: sqlite3_column_int64(row, 6) != 0, revertedDate: date(row, 7)))
         }
@@ -83,7 +83,7 @@ public enum EntityRescueStore {
             context.insert(BasketLine(basketUID: row.basketUID, position: row.position, qty: row.quantity))
         }
         for row in snapshot.checkouts {
-            let checkout = Checkout(receiptNumber: row.receiptNumber, recipient: row.recipient, note: row.note, basketName: row.basketName)
+            let checkout = Checkout(number: row.number, recipient: row.recipient, note: row.note, basketName: row.basketName)
             checkout.uid = row.uid
             checkout.date = row.date
             checkout.reverted = row.reverted

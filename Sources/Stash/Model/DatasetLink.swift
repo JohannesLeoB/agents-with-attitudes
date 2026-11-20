@@ -1,3 +1,4 @@
+import Chrome
 import Core
 import Foundation
 
@@ -62,13 +63,14 @@ public struct DatasetLink: Codable, Equatable, Sendable {
 
     public var source: String { kind + "/" + space + "/" + table }
 
-    public var kindTitle: String {
-        guard kind != FolderSourceStore.kind else { return String(localized: String.LocalizationValue("stash.source.folder")) }
-        return kind.prefix(1).uppercased() + kind.dropFirst()
+    public func kindTitle(_ appearance: Appearance) -> String {
+        kind == FolderSourceStore.kind ? appearance.string("stash.source.folder") : kindName
     }
 
-    public var title: String {
+    public var kindName: String { kind.prefix(1).uppercased() + kind.dropFirst() }
+
+    public func title(_ appearance: Appearance) -> String {
         let names = [spaceName, tableName].filter { !$0.isEmpty }.joined(separator: " \u{203A} ")
-        return names.isEmpty ? kindTitle : kindTitle + " \u{00B7} " + names
+        return names.isEmpty ? kindTitle(appearance) : kindTitle(appearance) + " \u{00B7} " + names
     }
 }

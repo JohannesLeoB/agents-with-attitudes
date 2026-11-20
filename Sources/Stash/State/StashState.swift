@@ -5,11 +5,11 @@ import Observation
 
 @MainActor
 @Observable
-public final class AppState {
+public final class StashState {
     public var datasetName = Dataset.first.name
     public var datasetID = Dataset.first.id
-    public var folder: URL?
-    public var proposals = false
+    public let folder: URL
+    public let proposals: Bool
     @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
     @ObservationIgnored public var signal: (DatasetSignal) -> Void = { _ in }
     public var review = 0 {
@@ -38,19 +38,24 @@ public final class AppState {
     public var isEditing = false
     public var detailTab: DetailTab = .master
     public var selectedCheckoutUID: UUID?
-    public var recognizer: ItemRecognizer?
     public var link: DatasetLink?
     public var profile: SourceMapping?
     public var checks: [PackCheck] = []
     @ObservationIgnored public weak var shelf: DatasetShelf?
-    public var toast: String?
+    public var toast: Phrase?
     public var toastSerial = 0
     public var toastUndo: (() -> Void)?
     public var alert: AlertMessage?
     public let stage = DragStage()
+    public let images: ImageStore
+    public let attachments: AttachmentStore
     @ObservationIgnored private let defaults: UserDefaults
 
-    public init(defaults: UserDefaults = .standard) {
+    public init(folder: URL, proposals: Bool, images: ImageStore, attachments: AttachmentStore, defaults: UserDefaults = .standard) {
+        self.folder = folder
+        self.proposals = proposals
+        self.images = images
+        self.attachments = attachments
         self.defaults = defaults
         sortOption = StashSettings.choice(.sortOption, as: SortOption.self, fallback: .position, defaults: defaults)
         groupBy = StashSettings.choice(.groupBy, as: GroupBy.self, fallback: .category, defaults: defaults)
@@ -118,8 +123,8 @@ public final class AppState {
         }
     }
 
-    public func notify(_ text: String, undo: (() -> Void)? = nil) {
-        toast = text
+    public func notify(_ phrase: Phrase, undo: (() -> Void)? = nil) {
+        toast = phrase
         toastUndo = undo
         toastSerial += 1
     }
@@ -142,17 +147,8 @@ public final class AppState {
         DiagnosticsRelay.shared.record(.action, id, code: code)
     }
 
-    public func fail(_ error: Error, title: String = "Das hat nicht geklappt") {
+    public func fail(_ error: any Error, title: Phrase = Phrase("stash.alert.failed")) {
         DiagnosticsRelay.shared.record(.error, "alert", code: DiagnosticsRelay.code(for: error))
-        alert = AlertMessage(title: title, text: Self.message(for: error))
-    }
-
-    public static func message(for error: Error) -> String {
-        let text = "\(error)"
-        if text.contains("notAnArchive") { return "Die Datei ist kein lesbares ZIP-Archiv." }
-        if text.contains("encrypted") || text.contains("zip64") || text.contains("unsupported(") { return "Dieses ZIP-Format wird nicht unterstützt (verschlüsselt, zip64 oder unbekannte Komprimierung)." }
-        if text.contains("tooLarge") { return "Das Archiv ist zu groß oder enthält zu viele Dateien." }
-        if text.contains("corrupt(") { return "Das Archiv ist beschädigt. Die Prüfsumme einer Datei stimmt nicht." }
-        return error.localizedDescription
+        alert = AlertMessage(title: title, text: Phrase(error))
     }
 }

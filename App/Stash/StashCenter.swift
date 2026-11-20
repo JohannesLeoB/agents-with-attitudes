@@ -8,7 +8,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct StashCenter: View {
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Query(sort: \Item.position) private var items: [Item]
     @Query private var relations: [Relation]
     @Query(sort: \Basket.created) private var baskets: [Basket]
@@ -38,7 +38,7 @@ struct StashCenter: View {
                 } else {
                     Color.clear
                 }
-            case .receipts:
+            case .checkouts:
                 CheckoutsView(checkouts: checkouts, lines: checkoutLines)
             }
         }

@@ -8,7 +8,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct StashTrailing: View {
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Query(sort: \Item.position) private var items: [Item]
     @Query private var relations: [Relation]
     @Query(sort: \Basket.created) private var baskets: [Basket]
@@ -20,9 +20,9 @@ struct StashTrailing: View {
     var body: some View {
         Group {
             switch app.workspace {
-            case .receipts:
+            case .checkouts:
                 if let checkout = checkouts.first(where: { $0.uid == app.selectedCheckoutUID }) {
-                    ReceiptDetailView(checkout: checkout, lines: checkoutLines, items: items)
+                    CheckoutDetailView(checkout: checkout, lines: checkoutLines, items: items)
                 } else {
                     overview
                 }

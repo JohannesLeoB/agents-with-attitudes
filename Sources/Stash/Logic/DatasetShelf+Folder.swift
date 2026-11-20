@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 
 extension DatasetShelf {
-    public func thing(_ id: String) -> String { space.id + "/" + id }
+    public func address(of id: String) -> String { space.id + "/" + id }
 
     public func isMirrored(_ id: String) -> Bool { link(of: id)?.kind == FolderSourceStore.kind }
 
@@ -31,7 +31,7 @@ extension DatasetShelf {
     }
 
     private func file(of dataset: Dataset, host: StashHost) -> DatasetFile {
-        DatasetFile(id: thing(dataset.id), area: space.id, title: dataset.name, tables: DatasetFileEngine.tables(of: host.context))
+        DatasetFile(id: address(of: dataset.id), area: space.id, title: dataset.name, tables: DatasetFileEngine.tables(of: host.context))
     }
 
     public func adoptFolders() {
@@ -43,14 +43,14 @@ extension DatasetShelf {
         guard needsFolder(id), let dataset = datasets.first(where: { $0.id == id }), let host = try? host(for: id) else { return false }
         let start = ContinuousClock.now
         let file = self.file(of: dataset, host: host)
-        let link = FolderSourceStore.link(named: FolderSourceStore.freeName(dataset.name, id: thing(id)))
+        let link = FolderSourceStore.link(named: FolderSourceStore.freeName(dataset.name, id: address(of: id)))
         let folder = FolderSourceStore.folder(of: link)
         do {
             try copy(file, of: dataset, into: folder)
             let back = try FolderSourceStore.read(folder)
             let lost = missing(file, of: dataset, in: folder)
             guard back == file, lost.isEmpty, DatasetFileEngine.agrees(back) else {
-                throw SourceFailure.unreadable(lost.first ?? texts.string("stash.folder.unverified"))
+                throw SourceFailure.unreadable(lost.first ?? protocolTexts.string("stash.folder.unverified"))
             }
         } catch {
             fail(id, .migrate, error, start: start, read: file.rows)
@@ -93,7 +93,7 @@ extension DatasetShelf {
             }
             stamp(id, folder: folder, rows: file.rows(of: .items).count, fingerprint: fingerprint)
             record(id, .pull, start: start, read: file.rows, written: changed)
-            if changed > 0 { host.app.notify(texts.format("stash.folder.pulled", Format.number(changed))) }
+            if changed > 0 { host.app.notify(Phrase("stash.folder.pulled", Format.number(changed))) }
         } catch {
             fail(id, .pull, error, start: start)
         }
@@ -137,7 +137,7 @@ extension DatasetShelf {
             try FolderSourceStore.write(file, to: folder)
             record(id, .undo, start: start, written: back.count, shadow: back, undoes: entry.id)
             pullFolder(id, manual: true)
-            if undone.kept > 0 { hosts[id]?.app.notify(texts.format("stash.folder.undone.kept", Format.number(undone.kept))) }
+            if undone.kept > 0 { hosts[id]?.app.notify(Phrase("stash.folder.undone.kept", Format.number(undone.kept))) }
             return true
         } catch {
             fail(id, .undo, error, start: start)
@@ -232,14 +232,14 @@ extension DatasetShelf {
     private func fail(_ id: String, _ action: DataFlowAction, _ error: Error, start: ContinuousClock.Instant, read: Int = 0) {
         let failure = error as? SourceFailure ?? .unreadable(error.localizedDescription)
         status[id] = .failed(failure, at: Date())
-        record(id, action, start: start, read: read, error: texts.format(failure.key, arguments: failure.arguments))
+        record(id, action, start: start, read: read, error: protocolTexts.format(failure.key, arguments: failure.arguments))
     }
 
     @discardableResult
     func record(_ id: String, _ action: DataFlowAction, connector: String = FolderSourceStore.kind, start: ContinuousClock.Instant,
                 read: Int = 0, written: Int = 0, error: String? = nil, shadow: [DataFlowShadow]? = nil, undoes: String? = nil) -> DataFlowEntry {
         let name = datasets.first { $0.id == id }?.name ?? id
-        let entry = DataFlowEntry(connector: connector, action: action.rawValue, thing: thing(id), name: name, read: read, written: written,
+        let entry = DataFlowEntry(connector: connector, action: action.rawValue, thing: address(of: id), name: name, read: read, written: written,
                                   error: error, millis: DataFlowEntry.millis(since: start), shadow: shadow, undoes: undoes)
         DataFlowStore.shared.record(entry)
         return entry

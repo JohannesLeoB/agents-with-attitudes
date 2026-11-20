@@ -4,7 +4,7 @@ import SwiftData
 @MainActor
 public enum SourceImportStore {
     public static func write(_ inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, into context: ModelContext,
-                      images folder: URL? = nil, attachments: URL? = nil, origin: OriginStamp? = nil) -> SourceResult? {
+                      images folder: URL, attachments: URL, origin: OriginStamp? = nil) -> SourceResult? {
         var result = SourceResult()
         let existing = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         var used = Set(existing.map(\.position))
@@ -32,10 +32,10 @@ public enum SourceImportStore {
             var fields = fill(item, row: row, mapping: mapping, columns: table.columns)
             extras.formUnion(fields.keys)
             let wantedPictures = pictures(for: item, row: row, mapping: mapping, images: images, numbered: numbered)
-            let stored = wantedPictures.found.compactMap { try? store(picture: $0, into: folder ?? ImageStore.folder, taken: &imageNames) }
+            let stored = wantedPictures.found.compactMap { try? store(picture: $0, into: folder, taken: &imageNames) }
             if let first = stored.first {
                 item.imageFile = first
-                item.extraImages = stored.dropFirst().joined(separator: "|")
+                item.extraImageList = Array(stored.dropFirst())
                 result.images += stored.count
             }
             if stored.count < wantedPictures.asked, let column = mapping.column(for: .image), let value = row[column], !value.isEmpty {
@@ -85,17 +85,16 @@ public enum SourceImportStore {
             taken.insert(picture.lastPathComponent.lowercased())
             return picture.lastPathComponent
         }
-        return try ImageStore.importImage(from: picture, preferredName: freeImageName(picture.lastPathComponent, taken: &taken, in: folder), into: folder)
+        return try ImageStore(folder: folder).importImage(from: picture, named: freeImageName(picture.lastPathComponent, taken: &taken, in: folder))
     }
 
-    public static func attach(row: [String: String], to position: Int, documents: [String: URL], folder: URL?, context: ModelContext) {
+    public static func attach(row: [String: String], to position: Int, documents: [String: URL], folder: URL, context: ModelContext) {
         guard !documents.isEmpty else { return }
         let names = row.values.flatMap(fileNames).filter { documents[$0.lowercased()] != nil }
         guard !names.isEmpty else { return }
-        let target = folder ?? AttachmentStore.dir
         let known = Set(((try? context.fetch(FetchDescriptor<Attachment>(predicate: #Predicate { $0.itemPosition == position }))) ?? []).map(\.title))
         for name in names where !known.contains(title(of: name)) {
-            guard let source = documents[name.lowercased()], let stored = try? store(document: source, into: target) else { continue }
+            guard let source = documents[name.lowercased()], let stored = try? store(document: source, into: folder) else { continue }
             context.insert(Attachment(itemPosition: position, filename: stored, title: title(of: name)))
         }
     }
@@ -176,7 +175,7 @@ public enum SourceImportStore {
         let number = measured?.value
         let estimate = measured?.estimate ?? false
         switch role {
-        case .title: item.name = StashText.clip(value, to: StashText.maxNameLength)
+        case .title: item.name = value
         case .number, .extra, .skip: break
         case .quantity:
             let count = number.flatMap(NumberText.count)

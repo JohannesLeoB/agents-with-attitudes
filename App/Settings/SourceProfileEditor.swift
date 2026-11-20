@@ -38,20 +38,7 @@ struct SourceProfileEditor: View {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(Array((mapping?.columns ?? []).enumerated()), id: \.element.id) { index, column in
-                        FieldRow(label: Text(verbatim: column.name),
-                                    sub: column.samples.isEmpty ? nil : Text(verbatim: column.samples.joined(separator: " \u{00B7} "))) {
-                            CertaintyDot(level: Self.level(column.certainty), label: appearance.text(Self.key(column.certainty)))
-                            ChoiceButton(label: Text(verbatim: column.role.label)) {
-                                SourceRoleGroup.allCases.flatMap { group in
-                                    [MenuEntry.head(id: group.key, label: appearance.text(group.key))] + group.roles.map { role in
-                                        .row(MenuItem(id: role.rawValue, label: Text(verbatim: role.label),
-                                                      check: role == column.role ? appearance.text(SettingsKeys.menuCheck) : nil) {
-                                            assign(role, at: index)
-                                        })
-                                    }
-                                }
-                            }
-                        }
+                        SourceColumnRow(column: column) { assign($0, at: index) }
                     }
                 }
             }
@@ -74,28 +61,6 @@ struct SourceProfileEditor: View {
     }
 
     private func assign(_ role: SourceRole, at index: Int) {
-        guard var next = mapping, next.columns.indices.contains(index) else { return }
-        if role != .extra, role != .skip, let other = next.columns.firstIndex(where: { $0.role == role }), other != index {
-            next.columns[other].role = .extra
-        }
-        next.columns[index].role = role
-        next.columns[index].certainty = .sure
-        mapping = next
-    }
-
-    static func level(_ certainty: SourceCertainty) -> CertaintyDot.Level {
-        switch certainty {
-        case .sure: .sure
-        case .likely: .likely
-        case .guess: .guess
-        }
-    }
-
-    static func key(_ certainty: SourceCertainty) -> String {
-        switch certainty {
-        case .sure: "settings.profile.certainty.sure"
-        case .likely: "settings.profile.certainty.likely"
-        case .guess: "settings.profile.certainty.guess"
-        }
+        mapping = mapping?.assigning(role, at: index)
     }
 }

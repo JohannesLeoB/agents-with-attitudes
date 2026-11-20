@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 
 @MainActor
 struct StashExport {
-    let app: AppState
+    let app: StashState
     let appearance: Appearance
 
     func entries(view: [Item], title: String, all: [Item]) -> [MenuEntry] {
@@ -36,14 +36,14 @@ struct StashExport {
     func json() {
         app.trace("export.json")
         guard let file = app.shelf?.file(of: app.datasetID) else { return }
-        do { save(try file.encoded(), name: app.datasetName, type: .json) } catch { app.fail(error, title: appearance.string("stash.export.failed")) }
+        do { save(try file.encoded(), name: app.datasetName, type: .json) } catch { app.fail(error, title: Phrase("stash.export.failed")) }
     }
 
     func pdf(_ items: [Item], title: String) {
         app.trace("export.pdf")
         let rows = items.map { item in
             SheetLine(name: item.title(appearance), maker: item.manufacturer, stock: item.countText(appearance)) {
-                item.picture?.cgImage(forProposedRect: nil, context: nil, hints: nil)
+                item.picture(app.images)?.cgImage(forProposedRect: nil, context: nil, hints: nil)
             }
         }
         let columns = ["stash.export.column.name", "stash.export.column.maker", "stash.export.column.stock"].map(appearance.string)
@@ -53,20 +53,20 @@ struct StashExport {
         save(data, name: title, type: .pdf)
     }
 
-    func receipt(_ text: String, name: String) {
+    func checkout(_ text: String, name: String) {
         app.trace("receipt.pdf")
-        save(ItemExportEngine.receipt(text), name: name, type: .pdf)
+        save(ItemExportEngine.textPages(text), name: name, type: .pdf)
     }
 
     private func save(_ data: Data?, name: String, type: UTType) {
-        guard let data else { return app.fail(CocoaError(.fileWriteUnknown), title: appearance.string("stash.export.failed")) }
+        guard let data else { return app.fail(CocoaError(.fileWriteUnknown), title: Phrase("stash.export.failed")) }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [type]
         panel.nameFieldStringValue = name
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try data.write(to: url, options: .atomic)
-            app.notify(appearance.format("stash.export.saved", url.lastPathComponent))
-        } catch { app.fail(error, title: appearance.string("stash.export.failed")) }
+            app.notify(Phrase("stash.export.saved", url.lastPathComponent))
+        } catch { app.fail(error, title: Phrase("stash.export.failed")) }
     }
 }

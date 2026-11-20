@@ -277,7 +277,7 @@ struct SettingsCommandHead: View {
                     Task { await context.flow.remove([mailAccount.id]) }
                 }
             } else if case .dataset(let area, let id) = entry, let shelf = context.areas.shelves[area], let link = shelf.link(of: id) {
-                confirm(.disconnect, question: Text(verbatim: appearance.format(ConnectorWords.disconnectAsk, link.title))) {
+                confirm(.disconnect, question: Text(verbatim: appearance.format(ConnectorWords.disconnectAsk, link.title(appearance)))) {
                     shelf.unlink(id)
                 }
             }
@@ -400,11 +400,12 @@ struct SettingsCommandHead: View {
             }
         case .addContact: context.inbox.contacts.add()
         case .newDataset:
-            if let area, let dataset = context.areas.shelves[area]?.create() {
+            if let area, let shelf = context.areas.shelves[area],
+               let dataset = shelf.create(name: shelf.freeName(appearance.string("stash.dataset.defaultName"))) {
                 state.show(.dataset(area: area, dataset: dataset.id))
             }
         case .datasetFromAirtable: if let area { sheet = .airtable(area) }
-        case .datasetFromSource: if let area, let urls = SourceSetupView.pick() { sheet = .source(area, urls) }
+        case .datasetFromSource: if let area, let urls = SourceSetupView.pick(title: appearance.string("stash.source.newTitle"), message: appearance.string("stash.source.pickMessage")) { sheet = .source(area, urls) }
         case .datasetFromFolder:
             if let area, let shelf = context.areas.shelves[area], let url = MediaFolderPicker.pick(appearance) { shelf.connect(folder: url) }
         case .export: context.account.export(state: state)
@@ -455,6 +456,7 @@ extension ConnectorReading {
 }
 
 struct SettingsStack: View {
+    @Environment(\.appearance) private var appearance
     let context: SettingsContext
     @State private var sheet: SettingsSheet?
 
@@ -492,7 +494,7 @@ struct SettingsStack: View {
                 }
             case .source(let area, let urls):
                 if let shelf = context.areas.shelves[area] {
-                    SourceSetupView(shelf: shelf, urls: urls) { self.sheet = nil }
+                    SourceSetupView(shelf: shelf, urls: urls, title: appearance.string("stash.source.newTitle")) { self.sheet = nil }
                 }
             }
         }

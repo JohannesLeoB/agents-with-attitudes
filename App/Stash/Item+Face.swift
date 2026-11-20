@@ -7,26 +7,18 @@ import Stash
 @MainActor
 extension Item {
     func title(_ appearance: Appearance) -> String {
-        name.isEmpty ? appearance.string("stash.item.unnamed") : name
+        name.isEmpty ? appearance.string("stash.unnamed") : name
     }
 
     func countText(_ appearance: Appearance) -> String {
         isQuantityConfirmed ? quantityText : appearance.format("stash.quantity.estimated", quantityText)
     }
 
-    var glyph: IconPath {
-        StashGlyph.path(ImageStore.symbolName(sfSymbol, category: mainCategory)) ?? Icon.folder.path
-    }
+    var glyph: IconPath { MainCategory.icon(for: mainCategory).path }
 
-    var picture: NSImage? { ImageStore.image(named: imageFile) }
+    func picture(_ images: ImageStore) -> NSImage? { images.image(named: imageFile) }
 
-    var pictureURL: URL? {
-        imageFile.isEmpty ? nil : ImageStore.folder.appendingPathComponent(imageFile)
-    }
+    func pictureURL(_ images: ImageStore) -> URL? { imageFile.isEmpty ? nil : images.url(of: imageFile) }
 
     var placeLine: String { StashText.join(["#" + String(position), container, mainCategory]) }
-}
-
-extension String {
-    var capitalizedFirst: String { String(prefix(1)).uppercased() + String(dropFirst()) }
 }

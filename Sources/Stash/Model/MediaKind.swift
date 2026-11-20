@@ -28,6 +28,4 @@ public enum MediaKind: String, CaseIterable, Identifiable, Sendable {
             self = .other
         }
     }
-
-    public var hasPixels: Bool { self == .image || self == .video }
 }

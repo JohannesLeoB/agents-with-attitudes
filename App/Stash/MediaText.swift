@@ -41,7 +41,7 @@ enum MediaText {
 
     static func location(_ facts: MediaFacts?) -> String {
         guard let latitude = facts?.latitude, let longitude = facts?.longitude else { return "" }
-        let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(Tokens.Count.coordinateDigits))
+        let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(MediaFacts.coordinateDigits))
         return latitude.formatted(style) + ", " + longitude.formatted(style)
     }
 

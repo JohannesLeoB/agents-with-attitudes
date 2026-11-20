@@ -14,7 +14,7 @@ struct PartsTab: View {
     @Query private var lines: [BomLine]
     @Query private var usedIn: [BomLine]
 
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Environment(\.modelContext) private var context
     @State private var showAddLine = false
     @State private var showAddRelation = false
@@ -55,10 +55,10 @@ struct PartsTab: View {
     @ViewBuilder
     private var electricsSection: some View {
         head("stash.part.electrics")
-        ForEach(AssemblyElectricsEngine.text(AssemblyElectricsEngine.summary(lines: lines, items: allItems)), id: \.0) { row in
-            FieldRow(label: Text(verbatim: row.0)) {
-                Text(verbatim: row.1).designText(\.inkSecondary, size: Tokens.TextSize.body).textSelection(.enabled)
-            }
+        let rows = AssemblyElectricsEngine.lines(AssemblyElectricsEngine.summary(lines: lines, items: allItems))
+        ForEach(rows.indices, id: \.self) { index in
+            FieldLineRow(line: FieldLine(id: rows[index].label.key, label: Text(verbatim: appearance.say(rows[index].label)),
+                                         value: appearance.say(rows[index].value)))
         }
     }
 
@@ -79,9 +79,7 @@ struct PartsTab: View {
                         Text(verbatim: appearance.format("stash.part.has", String(child.quantity)))
                             .designText(child.quantity >= line.qty ? \.inkTertiary : \.signal, size: Tokens.TextSize.small)
                     }
-                    Stepper(appearance.format("stash.part.times", String(line.qty)),
-                            value: Binding(get: { line.qty }, set: { line.qty = max(1, $0); context.saveLogged() }), in: StockSteps.lineRange)
-                        .font(.face(Tokens.TextSize.small)).fixedSize()
+                    QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = max(1, $0); context.saveLogged() }))
                     SymbolButton(help: appearance.string("stash.part.remove"), glyph: .minus, tone: \.signal) {
                         context.delete(line)
                         context.saveLogged()
@@ -95,8 +93,7 @@ struct PartsTab: View {
                     Text(verbatim: appearance.format("stash.part.buildable", String(buildable)))
                         .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
                     Spacer(minLength: 0)
-                    Stepper(appearance.format("stash.part.times", String(buildCount)), value: $buildCount, in: StockSteps.lineRange)
-                        .font(.face(Tokens.TextSize.small)).fixedSize()
+                    QuantityStepper(value: $buildCount)
                     TextButton(label: appearance.text("stash.part.build"), kind: .accent) { fabricate() }
                         .disabled(buildable < buildCount || item.status.blocksStock)
                 }
@@ -111,8 +108,8 @@ struct PartsTab: View {
     private func fabricate() {
         do {
             try AssemblyEngine.fabricate(parent: item, count: buildCount, lines: lines, items: allItems, context: context)
-            app.notify(appearance.format("stash.part.built", String(buildCount), String(item.quantity)))
-        } catch { app.fail(error, title: appearance.string("stash.part.buildFailed")) }
+            app.notify(Phrase("stash.part.built", String(buildCount), String(item.quantity)))
+        } catch { app.fail(error, title: Phrase("stash.part.buildFailed")) }
     }
 
     @ViewBuilder
@@ -135,10 +132,10 @@ struct PartsTab: View {
         var result: [RelationEntry] = []
         for relation in relations {
             if relation.positionA == item.position {
-                result.append(RelationEntry(relation: relation, label: relation.kind.label.capitalizedFirst, symbol: relation.kind.symbol,
+                result.append(RelationEntry(relation: relation, label: appearance.string(relation.kind.key), icon: relation.kind.icon,
                                             other: find(relation.positionB), otherPosition: relation.positionB))
             } else if relation.positionB == item.position {
-                result.append(RelationEntry(relation: relation, label: relation.kind.reverseLabel.capitalizedFirst, symbol: relation.kind.symbol,
+                result.append(RelationEntry(relation: relation, label: appearance.string(relation.kind.reverseKey), icon: relation.kind.icon,
                                             other: find(relation.positionA), otherPosition: relation.positionA))
             }
         }
@@ -154,7 +151,7 @@ struct PartsTab: View {
             }
             ForEach(entries) { entry in
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    Glyph(path: StashGlyph.path(entry.symbol) ?? Icon.link.path, size: SheetValues.smallIcon, stroke: SheetValues.smallIconStroke)
+                    Glyph(entry.icon, size: SheetValues.smallIcon, stroke: SheetValues.smallIconStroke)
                         .foregroundStyle(appearance.color(\.inkTertiary))
                     Text(verbatim: entry.label)
                         .designText(\.inkTertiary, size: Tokens.TextSize.small)

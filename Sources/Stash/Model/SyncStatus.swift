@@ -33,7 +33,7 @@ public enum SyncStatus: Equatable, Sendable {
     public func hint(_ appearance: Appearance) -> String? {
         switch self {
         case .idle: nil
-        case .pulling(let rows): rows > 0 ? appearance.format("stash.sync.pulling.rows", StashText.grouped(rows)) : appearance.string("stash.sync.pulling")
+        case .pulling(let rows): rows > 0 ? appearance.format("stash.sync.pulling.rows", Format.number(rows)) : appearance.string("stash.sync.pulling")
         case .ready(let summary): summary.text(appearance)
         case .applied(let summary, let at): appearance.format("stash.sync.applied", Self.clock(at), summary.text(appearance))
         case .failed(let failure, _): appearance.format(failure.key, arguments: failure.arguments)

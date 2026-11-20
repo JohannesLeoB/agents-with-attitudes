@@ -47,24 +47,25 @@ public struct SyncSummary: Codable, Equatable, Sendable {
 
     public var isEmpty: Bool { added == 0 && changed == 0 && conflicts == 0 && gone == 0 && columns == 0 && back == 0 }
 
-    public func text(_ appearance: Appearance) -> String {
-        var parts: [String] = []
-        if added > 0 { parts.append(appearance.format("stash.sync.added", String(added))) }
-        if changed > 0 { parts.append(appearance.format("stash.sync.changed", String(changed))) }
-        if conflicts > 0 { parts.append(conflicts == 1 ? appearance.string("stash.sync.conflicts.one") : appearance.format("stash.sync.conflicts", String(conflicts))) }
-        if gone > 0 { parts.append(appearance.format("stash.sync.gone", String(gone))) }
-        if back > 0 { parts.append(appearance.format("stash.sync.back", String(back))) }
-        if columns > 0 { parts.append(columns == 1 ? appearance.string("stash.sync.columns.one") : appearance.format("stash.sync.columns", String(columns))) }
-        if parts.isEmpty { parts.append(appearance.string("stash.sync.none")) }
-        if let missing = Self.unloadedText(unloaded, appearance) { parts.append(missing) }
-        return parts.joined(separator: ", ")
+    public var phrase: Phrase {
+        var parts: [Phrase] = []
+        if added > 0 { parts.append(Phrase("stash.sync.added", String(added))) }
+        if changed > 0 { parts.append(Phrase("stash.sync.changed", String(changed))) }
+        if conflicts > 0 { parts.append(conflicts == 1 ? Phrase("stash.sync.conflicts.one") : Phrase("stash.sync.conflicts", String(conflicts))) }
+        if gone > 0 { parts.append(Phrase("stash.sync.gone", String(gone))) }
+        if back > 0 { parts.append(Phrase("stash.sync.back", String(back))) }
+        if columns > 0 { parts.append(columns == 1 ? Phrase("stash.sync.columns.one") : Phrase("stash.sync.columns", String(columns))) }
+        if parts.isEmpty { parts.append(Phrase("stash.sync.none")) }
+        if let missing = Self.unloaded(unloaded) { parts.append(missing) }
+        return .joined(parts)
     }
 
-    public static func unloadedText(_ names: [String], _ appearance: Appearance) -> String? {
+    public func text(_ appearance: Appearance) -> String { appearance.say(phrase) }
+
+    public static func unloaded(_ names: [String]) -> Phrase? {
         guard !names.isEmpty else { return nil }
         let shown = names.prefix(named).joined(separator: ", ") + (names.count > named ? " \u{2026}" : "")
-        return names.count == 1 ? appearance.format("stash.sync.unloaded.one", shown)
-            : appearance.format("stash.sync.unloaded", String(names.count), shown)
+        return names.count == 1 ? Phrase("stash.sync.unloaded.one", shown) : Phrase("stash.sync.unloaded", String(names.count), shown)
     }
 }
 

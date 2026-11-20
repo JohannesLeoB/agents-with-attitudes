@@ -1,4 +1,5 @@
 import Foundation
+import Shell
 
 public enum ItemStatus: String, CaseIterable, Identifiable, Sendable {
     case draft
@@ -15,21 +16,14 @@ public enum ItemStatus: String, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
-    public var title: String {
-        switch self {
-        case .draft: "Entwurf"
-        case .active: "Aktiv"
-        case .locked: "Gesperrt"
-        case .archived: "Archiviert"
-        }
-    }
+    public var key: String { "stash.status." + rawValue }
 
-    public var symbol: String {
+    public var icon: Icon {
         switch self {
-        case .draft: "pencil.line"
-        case .active: "checkmark.circle"
-        case .locked: "lock"
-        case .archived: "archivebox"
+        case .draft: .compose
+        case .active: .checkCircle
+        case .locked: .lock
+        case .archived: .archive
         }
     }
 

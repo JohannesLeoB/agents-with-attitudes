@@ -55,7 +55,6 @@
     "stash.media.reconnect": { "de": "Anderen Ordner wählen …", "en": "Choose another folder …" },
     "stash.media.finder": { "de": "Im Finder zeigen", "en": "Show in Finder" },
     "stash.media.open": { "de": "Öffnen", "en": "Open" },
-    "stash.media.preview": { "de": "Vorschau (Leertaste)", "en": "Quick Look (Space)" },
     "stash.media.download": { "de": "Laden", "en": "Download" },
     "stash.media.fact.kind": { "de": "Art", "en": "Kind" },
     "stash.media.fact.size": { "de": "Größe", "en": "Size" },

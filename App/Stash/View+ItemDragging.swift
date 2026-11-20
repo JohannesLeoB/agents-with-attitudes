@@ -6,8 +6,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 extension View {
-    func itemDraggable(_ item: Item) -> some View {
-        draggable(ItemDragPayload(positions: [item.position])) { ItemDragImage(item: item) }
+    func itemDraggable(_ item: Item, images: ImageStore) -> some View {
+        draggable(ItemDragPayload(positions: [item.position])) { ItemDragImage(item: item, images: images) }
     }
 }
 

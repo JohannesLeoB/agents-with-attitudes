@@ -22,11 +22,10 @@ public final class DatasetShelf {
     @ObservationIgnored var watches: [String: FolderEventStream] = [:]
     @ObservationIgnored var writes: [String: Task<Void, Never>] = [:]
     @ObservationIgnored var saves: [String: NSObjectProtocol] = [:]
-    @ObservationIgnored public var packCache: [Pack]?
-    @ObservationIgnored public var packsRoot: URL?
+    public internal(set) var loadedPacks: [Pack]
+    @ObservationIgnored public let packsRoot: URL?
     @ObservationIgnored public var gait: Gait = .playful
-    @ObservationIgnored public let texts = Appearance(dark: false, still: false)
-    public var packStamp = 0
+    @ObservationIgnored let protocolTexts = Appearance(dark: false, still: true)
     @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
     @ObservationIgnored public var projectReferences: @MainActor () -> [ProjectReference] = { [] }
     @ObservationIgnored public let store: DatasetStore
@@ -44,6 +43,7 @@ public final class DatasetShelf {
         try FileManager.default.createDirectory(at: space.root, withIntermediateDirectories: true)
         self.space = space
         packsRoot = packs
+        loadedPacks = packs.map { PackStore.packs(root: $0) } ?? []
         store = .live(space)
         signalStore = SignalStore(url: space.signalsFile)
         self.defaults = defaults
@@ -58,7 +58,7 @@ public final class DatasetShelf {
 
     public var dataset: Dataset { datasets.first { $0.id == currentID } ?? datasets[0] }
 
-    public var current: StashHost { (try? host(for: currentID)) ?? hosts[space.first.id]! }
+    public var current: StashHost { hosts[currentID] ?? first }
 
     public var first: StashHost { hosts[space.first.id]! }
 
@@ -71,7 +71,6 @@ public final class DatasetShelf {
     public func activate() {
         Self.active = self
         attachDiagnostics()
-        aim()
     }
 
     public func choose(_ id: String) {
@@ -79,13 +78,12 @@ public final class DatasetShelf {
         currentID = id
         defaults.set(id, forKey: space.currentKey)
         hosts[id]?.app.failure = nil
-        if Self.active === self { aim() }
     }
 
     public func alerting(_ id: String) -> Bool { (signals[id]?.alert ?? false) || (status[id]?.alert ?? false) }
 
-    public func hint(_ id: String) -> String? {
-        let parts = [status[id]?.hint(texts), signals[id]?.hint].compactMap { $0 }
+    public func hint(_ id: String, _ appearance: Appearance) -> String? {
+        let parts = [status[id]?.hint(appearance)].compactMap { $0 } + (signals[id]?.phrases ?? []).map { appearance.format($0.key, arguments: $0.arguments) }
         return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
     }
 
@@ -95,10 +93,11 @@ public final class DatasetShelf {
         for host in hosts.values { host.clearPicked() }
     }
 
+    public func freeName(_ base: String) -> String { DatasetStore.freeName(base, existing: datasets) }
+
     @discardableResult
-    public func create(name: String? = nil) -> Dataset? {
-        let shown = name ?? DatasetStore.freeName("Datensatz", existing: datasets)
-        let dataset = DatasetStore.next(name: shown, existing: datasets)
+    public func create(name: String) -> Dataset? {
+        let dataset = DatasetStore.next(name: name, existing: datasets)
         guard let host = try? StashHost(dataset: dataset, root: space.root, defaults: defaults) else { return nil }
         register(host)
         datasets.append(dataset)
@@ -199,12 +198,6 @@ public final class DatasetShelf {
         equip(host)
         follow(host)
         if let active = Self.active, active !== self { active.attachDiagnostics() }
-    }
-
-    private func aim() {
-        guard !dataset.isFolder else { return }
-        ImageStore.use(dataset, root: space.root)
-        AttachmentStore.use(dataset, root: space.root)
     }
 
     private func attachDiagnostics() {

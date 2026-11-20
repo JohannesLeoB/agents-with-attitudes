@@ -39,7 +39,7 @@ public struct SyncUndo: Equatable, Sendable {
     public let kept: [Int]
 }
 
-public struct SyncReceipt: Equatable, Sendable {
+public struct SyncApplied: Equatable, Sendable {
     public let file: URL
     public let summary: SyncSummary
     public let at: Date

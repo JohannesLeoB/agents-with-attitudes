@@ -35,7 +35,3 @@ public enum SourceFailure: Error, Equatable, Sendable {
         }
     }
 }
-
-extension SourceFailure: LocalizedError {
-    public var errorDescription: String? { PlaceholderEngine.fill(String(localized: String.LocalizationValue(key)), arguments) }
-}

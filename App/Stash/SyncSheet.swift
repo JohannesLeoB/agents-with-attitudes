@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Design
 import Stash
 import SwiftUI
@@ -25,10 +26,10 @@ public struct SyncSheet: View {
 
     private var plan: SyncPlan? { shelf.plan(of: id) }
 
-    private var sourceName: String { link?.kindTitle ?? appearance.string("stash.syncSheet.source") }
+    private var sourceName: String { link?.kindTitle(appearance) ?? appearance.string("stash.syncSheet.source") }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.step16) {
+        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step16)) {
             head
             content
             Spacer(minLength: 0)
@@ -36,7 +37,8 @@ public struct SyncSheet: View {
         }
         .font(.face(Tokens.TextSize.body))
         .foregroundStyle(appearance.color(\.ink))
-        .padding(Tokens.Spacing.step20)
+        .padding(CGFloat(Tokens.Spacing.step20))
+        .background(appearance.color(\.lane))
         .frame(minWidth: CGFloat(Tokens.Size.sheetWideWidth), minHeight: CGFloat(Tokens.Size.sheetWideHeight))
         .onAppear { start() }
         .onDisappear { shelf.dismiss(id) }
@@ -44,9 +46,10 @@ public struct SyncSheet: View {
 
     private var head: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
-            Text(appearance.format("stash.syncSheet.title", link?.tableName.isEmpty == false ? link?.tableName ?? "" : sourceName))
-                .font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium))
-            Text(StashText.join([link?.title ?? "", appearance.string("stash.syncSheet.lead")]))
+            Text(verbatim: appearance.format("stash.syncSheet.title", link?.tableName.isEmpty == false ? link?.tableName ?? "" : sourceName))
+                .typeStyle(Tokens.TextStyle.title)
+            Text(verbatim: StashText.join([link?.title(appearance) ?? "", appearance.string("stash.syncSheet.lead")]))
+                .typeStyle(Tokens.TextStyle.caption)
                 .foregroundStyle(appearance.color(\.inkTertiary))
         }
     }
@@ -56,12 +59,12 @@ public struct SyncSheet: View {
         if let status, status.isPulling {
             HStack(spacing: Tokens.Spacing.step12) {
                 ProgressView().controlSize(.small)
-                Text(status.hint(appearance) ?? "").foregroundStyle(appearance.color(\.inkSecondary))
+                Text(verbatim: status.hint(appearance) ?? "").foregroundStyle(appearance.color(\.inkSecondary))
             }
         } else if let plan, !plan.isEmpty {
             ScrollView { sections(plan) }
         } else if let hint = status?.hint(appearance) {
-            Text(hint).foregroundStyle(appearance.color(\.inkSecondary))
+            Text(verbatim: hint).foregroundStyle(appearance.color(\.inkSecondary))
         } else {
             appearance.text("stash.syncSheet.current").foregroundStyle(appearance.color(\.inkSecondary))
         }
@@ -90,21 +93,26 @@ public struct SyncSheet: View {
                         HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step12) {
                             line(position(change.position, change.name),
                                  detail: appearance.format("stash.syncSheet.conflict", change.column, shown(change.local), sourceName, shown(change.incoming)))
-                            Toggle(isOn: kept(change.id)) { appearance.text("stash.syncSheet.keepLocal") }.toggleStyle(.checkbox).fixedSize()
+                            appearance.text("stash.syncSheet.keepLocal").designText(\.inkSecondary, size: Tokens.TextSize.small).fixedSize()
+                            ToggleSwitch(isOn: kept(change.id), labelKey: "stash.syncSheet.keepLocal")
                         }
                     }
                 }
             }
             if !plan.gone.isEmpty {
                 block("gone", count: plan.gone.count) {
-                    Toggle(isOn: $archiveGone) { appearance.text("stash.syncSheet.archive") }.toggleStyle(.checkbox)
+                    FieldRow(label: appearance.text("stash.syncSheet.archive"), line: false) {
+                        ToggleSwitch(isOn: $archiveGone, labelKey: "stash.syncSheet.archive")
+                    }
                 } rows: {
                     ForEach(plan.gone) { row in line(position(row.position, row.name), detail: row.key) }
                 }
             }
             if !plan.back.isEmpty {
                 block("back", count: plan.back.count) {
-                    Toggle(isOn: $revive) { appearance.text("stash.syncSheet.revive") }.toggleStyle(.checkbox)
+                    FieldRow(label: appearance.text("stash.syncSheet.revive"), line: false) {
+                        ToggleSwitch(isOn: $revive, labelKey: "stash.syncSheet.revive")
+                    }
                 } rows: {
                     ForEach(plan.back) { row in line(position(row.position, row.name), detail: row.key) }
                 }
@@ -136,7 +144,7 @@ public struct SyncSheet: View {
     private func block<Choices: View, Rows: View>(_ id: String, count: Int, folds: Bool = true, @ViewBuilder choices: () -> Choices,
                                                   @ViewBuilder rows: () -> Rows) -> some View {
         let open = !folds || unfolded.contains(id)
-        let label = Text(verbatim: "\(title(id)) \u{00B7} \(StashText.grouped(count))")
+        let label = Text(verbatim: "\(title(id)) \u{00B7} \(Format.number(count))")
             .font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.inkTertiary))
         return VStack(alignment: .leading, spacing: Tokens.Spacing.step8) {
             if folds {
@@ -180,23 +188,21 @@ public struct SyncSheet: View {
     }
 
     private var footer: some View {
-        HStack(spacing: Tokens.Spacing.step12) {
+        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             if let failure {
-                Text(failure).foregroundStyle(appearance.color(\.signal)).lineLimit(2)
+                Text(verbatim: failure).designText(\.signal, size: Tokens.TextSize.small).lineLimit(2)
             } else {
-                Text(standText).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(1)
+                Text(verbatim: standText).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
             }
-            Spacer()
+            Spacer(minLength: 0)
             if shelf.canUndo(id) {
-                Button { shelf.undo(id) } label: { appearance.text("stash.syncSheet.undo") }
+                TextButton(label: appearance.text("stash.syncSheet.undo"), kind: .quiet) { shelf.undo(id) }
             }
-            Button { Task { await shelf.pull(id) } } label: { appearance.text("stash.syncSheet.again") }
-            Button { close() } label: { appearance.text("text.common.cancel") }
+            TextButton(label: appearance.text("stash.syncSheet.again"), kind: .neutral) { Task { await shelf.pull(id) } }
+            TextButton(label: appearance.text("text.common.cancel"), kind: .quiet) { close() }
                 .keyboardShortcut(.cancelAction)
-            Button {
+            TextButton(label: appearance.text("stash.syncSheet.apply"), kind: .accent) {
                 if shelf.apply(id, choices: SyncChoices(keepLocal: keepLocal, archiveGone: archiveGone, revive: revive)) { close() }
-            } label: {
-                appearance.text("stash.syncSheet.apply")
             }
             .keyboardShortcut(.defaultAction)
             .disabled(plan?.isEmpty ?? true)
@@ -210,11 +216,11 @@ public struct SyncSheet: View {
 
     private var standText: String {
         if let plan {
-            return appearance.format("stash.syncSheet.stand", sourceName, SyncStatus.clock(plan.fetched), StashText.grouped(plan.rows))
+            return appearance.format("stash.syncSheet.stand", sourceName, SyncStatus.clock(plan.fetched), Format.number(plan.rows))
         }
         let checkpoint = shelf.checkpoint(of: id)
         guard let last = checkpoint.lastPull else { return "" }
-        return appearance.format("stash.syncSheet.stand", sourceName, SyncStatus.clock(last), StashText.grouped(checkpoint.rows))
+        return appearance.format("stash.syncSheet.stand", sourceName, SyncStatus.clock(last), Format.number(checkpoint.rows))
     }
 
     private func start() {

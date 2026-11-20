@@ -158,12 +158,6 @@ public final class DragStage {
             }
         }
         withAnimation(motion, completionCriteria: .logicallyComplete, change) { landed() }
-        let paced = DragModel.paced(spring, tempo)
-        let deadline = Spring(response: paced.response, dampingRatio: paced.dampingFraction).settlingDuration * 2
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(deadline))
-            landed()
-        }
     }
 
     private var leadingShown: CGRect {
@@ -189,11 +183,5 @@ public final class DragStage {
             self.refollowPending = false
             self.follow(self.pointer)
         }
-    }
-}
-
-extension Animation {
-    public static func spring(_ motion: SpringMotion) -> Animation {
-        .spring(response: motion.response, dampingFraction: motion.dampingFraction)
     }
 }

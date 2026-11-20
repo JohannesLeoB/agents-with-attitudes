@@ -11,7 +11,7 @@ struct MiddleLane: View {
     let filter: SidebarFilter
     let relations: [Relation]
 
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Environment(\.appearance) private var appearance
     @Environment(\.desk) private var desk
     @Environment(\.modelContext) private var context
@@ -56,7 +56,7 @@ struct MiddleLane: View {
 
     private func head(count: Int) -> some View {
         LaneHead(scrolled: scrolled, lane: .center, search: search, filter: sortTool, view: viewTool,
-                 fold: StashFold.lane(desk, .center, filter.title(appearance))) {
+                 fold: desk.map { LaneFold(desk: $0, lane: .center, name: filter.title(appearance)) }) {
             HeaderTitle(text: Text(verbatim: filter.title(appearance)), count: Format.number(count), menuTitle: appearance.text("stash.export.head"),
                         menu: { export.entries(view: visible, title: filter.title(appearance), all: allItems) })
         } actions: {
@@ -88,14 +88,14 @@ struct MiddleLane: View {
         var entries: [MenuEntry] = [.head(id: "sort.head", label: appearance.text("stash.sort"))]
         entries += SortOption.allCases.map { option in
             .row(MenuItem(id: "sort." + option.rawValue, label: appearance.text(option.key),
-                          check: app.sortOption == option ? appearance.text("stash.menu.check") : nil) { app.sortOption = option })
+                          check: app.sortOption == option ? appearance.text("lane.check") : nil) { app.sortOption = option })
         }
         if app.viewMode == .stacks {
             entries.append(.separator(id: "group.separator"))
             entries.append(.head(id: "group.head", label: appearance.text("stash.group")))
             entries += GroupBy.allCases.map { option in
-                .row(MenuItem(id: "group." + option.rawValue, label: Text(verbatim: option.title),
-                              check: app.groupBy == option ? appearance.text("stash.menu.check") : nil) { app.groupBy = option })
+                .row(MenuItem(id: "group." + option.rawValue, label: appearance.text(option.key),
+                              check: app.groupBy == option ? appearance.text("lane.check") : nil) { app.groupBy = option })
             }
         }
         return entries
@@ -105,7 +105,7 @@ struct MiddleLane: View {
         HeadTool(help: appearance.format("stash.view.named", appearance.string(app.viewMode.key)), glyph: app.viewMode.glyph, anchor: viewAnchor) {
             viewAnchor.showMenu(ViewMode.allCases.map { mode in
                 .row(MenuItem(id: "view." + mode.rawValue, label: appearance.text(mode.key),
-                              check: app.viewMode == mode ? appearance.text("stash.menu.check") : nil) { app.viewMode = mode })
+                              check: app.viewMode == mode ? appearance.text("lane.check") : nil) { app.viewMode = mode })
             })
         }
     }
@@ -136,19 +136,18 @@ struct MiddleLane: View {
     private var basketEntries: [MenuEntry] {
         var entries: [MenuEntry] = [.head(id: "picked.basket.head", label: appearance.text("stash.picked.basket"))]
         entries += baskets.map { basket in
-            .row(MenuItem(id: "picked.basket." + basket.uid.uuidString, label: Text(verbatim: basket.name)) { putInBasket(basket) })
+            .row(MenuItem(id: "picked.basket." + basket.uid.uuidString,
+                          label: Text(verbatim: basket.name.isEmpty ? appearance.string("stash.unnamed") : basket.name)) { putInBasket(basket) })
         }
         entries.append(.separator(id: "picked.basket.separator"))
         entries.append(.row(MenuItem(id: "picked.basket.new", label: appearance.text("stash.picked.basketNew")) {
-            let basket = Basket(name: appearance.format("stash.basket.numbered", Format.number(baskets.count + 1)))
-            context.insert(basket)
-            putInBasket(basket)
+            putInBasket(BasketStore.create(named: appearance.format("stash.basket.numbered", Format.number(baskets.count + 1)), context: context))
         }))
         return entries
     }
 
     private func putInBasket(_ basket: Basket) {
-        let dropper = StashDropper(items: allItems, baskets: baskets + (baskets.contains(basket) ? [] : [basket]), basketLines: basketLines,
+        let dropper = ItemDropAction(items: allItems, baskets: baskets + (baskets.contains(basket) ? [] : [basket]), basketLines: basketLines,
                                    projects: projects, projectLines: projectLines, context: context, app: app)
         if dropper.drop(picked.map(\.position), on: .basket(basket.uid)) { app.clearPicked() }
     }
@@ -156,24 +155,24 @@ struct MiddleLane: View {
     private func book(_ delta: Int) {
         app.trace("picked.book")
         var booked: [Item] = []
-        var failure: String?
+        var failure: Phrase?
         for item in picked {
             do {
                 try StockEngine.adjust(item, by: delta, context: context)
                 booked.append(item)
             } catch {
-                failure = failure ?? error.localizedDescription
+                failure = failure ?? Phrase(error)
             }
         }
-        let done = appearance.format(delta > 0 ? "stash.picked.moreDone" : "stash.picked.lessDone", Format.number(booked.count))
-        app.notify(failure.map { done + " \u{00B7} " + $0 } ?? done) { [context] in
+        let done = Phrase(delta > 0 ? "stash.picked.moreDone" : "stash.picked.lessDone", Format.number(booked.count))
+        app.notify(failure.map { .joined([done, $0], separator: " \u{00B7} ") } ?? done) { [context] in
             for item in booked { try? StockEngine.undoLast(item, context: context) }
         }
     }
 
     private var statusEntries: [MenuEntry] {
         [.head(id: "picked.status.head", label: appearance.text("stash.picked.status"))] + ItemStatus.allCases.map { status in
-            .row(MenuItem(id: "picked.status." + status.rawValue, label: Text(verbatim: status.title)) { setStatus(status) })
+            .row(MenuItem(id: "picked.status." + status.rawValue, label: Text(verbatim: appearance.string(status.key))) { setStatus(status) })
         }
     }
 
@@ -182,7 +181,7 @@ struct MiddleLane: View {
         let before = picked.filter { ItemStore.accepts($0, status) }.map { ($0, $0.statusRaw) }
         for (item, _) in before { item.status = status }
         context.saveLogged()
-        app.notify(appearance.format("stash.picked.statusDone", Format.number(before.count), status.title)) { [context] in
+        app.notify(Phrase("stash.picked.statusDone", Format.number(before.count), appearance.string(status.key))) { [context] in
             for (item, raw) in before { item.statusRaw = raw }
             context.saveLogged()
         }

@@ -1,6 +1,8 @@
 import Foundation
 
 public struct SourceTable: Identifiable, Equatable, Sendable {
+    public static let previewRows = 5
+
     public let name: String
     public let columns: [String]
     public let rows: [[String: String]]
@@ -23,6 +25,8 @@ public struct SourceTable: Identifiable, Equatable, Sendable {
     public func key(at index: Int) -> String { index < keys.count ? keys[index] : "" }
 
     public var isRelations: Bool { columns.contains("Pos_A") && columns.contains("Pos_B") }
+
+    public var preview: ArraySlice<[String: String]> { rows.prefix(Self.previewRows) }
 }
 
 public struct SourceInventory: Equatable, Sendable {

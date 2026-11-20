@@ -11,7 +11,7 @@ public enum SourceEngine {
         for file in try collect(urls, scratch: scratch, skipped: &inventory.skipped) {
             let kind = file.pathExtension.lowercased()
             if file.lastPathComponent.lowercased() == "kassette.json" {
-                inventory.enclosedProfile = PackStore.profile(data: try? Data(contentsOf: file), fallback: "Beipackzettel")
+                inventory.enclosedProfile = PackStore.profile(data: try? Data(contentsOf: file), fallback: SourceMapping.enclosed)
             } else if tableKinds.contains(kind) {
                 if let table = table(file) { inventory.tables.append(table) } else { inventory.unreadable.append(file.lastPathComponent) }
             } else if imageKinds.contains(kind) {

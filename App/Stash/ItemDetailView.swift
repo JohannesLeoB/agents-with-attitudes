@@ -14,7 +14,7 @@ struct ItemDetailView: View {
     let allItems: [Item]
     let relations: [Relation]
 
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Environment(\.modelContext) private var context
     @Query(sort: \Basket.created) private var baskets: [Basket]
     @State private var confirmDelete = false
@@ -22,7 +22,7 @@ struct ItemDetailView: View {
     @State private var basketAnchor = AnchorBox()
     @State private var tabAnchor = AnchorBox()
 
-    private var name: String { item.name.isEmpty ? appearance.string("stash.item.unnamed") : item.name }
+    private var name: String { item.title(appearance) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -55,7 +55,7 @@ struct ItemDetailView: View {
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    ItemPhoto(item: item)
+                    ItemPhoto(item: item, images: app.images)
                     facts
                     switch app.detailTab {
                     case .master: MasterTab(item: item)
@@ -73,7 +73,7 @@ struct ItemDetailView: View {
     }
 
     private func cardHead(_ card: Item, depth: Int, ink: Color) -> some View {
-        let title = card.name.isEmpty ? appearance.string("stash.item.unnamed") : card.name
+        let title = card.title(appearance)
         return CardHeader(front: depth == 0, ink: ink) {
             Text(verbatim: Initials.from(title))
         } title: {
@@ -97,11 +97,11 @@ struct ItemDetailView: View {
     }
 
     private var head: some View {
-        LaneHead(scrolled: scrolled, lane: .trailing, view: tabTool, fold: StashFold.lane(desk, .trailing, name)) {
-            HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: StashText.join([name, item.status.title])),
+        LaneHead(scrolled: scrolled, lane: .trailing, view: tabTool, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: name) }) {
+            HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: StashText.join([name, appearance.string(item.status.key)])),
                         menuTitle: appearance.text("stash.item.status"), menu: { statusEntries })
         } actions: {
-            SymbolButton(help: appearance.string("stash.item.basket"), glyph: .plus, customPath: StashGlyph.path("basket")) {
+            SymbolButton(help: appearance.string("stash.item.basket"), glyph: .basket) {
                 basketAnchor.showMenu(basketEntries)
             }
             .background(AnchorMarker(box: basketAnchor))
@@ -120,15 +120,15 @@ struct ItemDetailView: View {
                         label: appearance.text(tab.key), anchor: tabAnchor) {
             tabAnchor.showMenu(DetailTab.allCases.map { option in
                 .row(MenuItem(id: "tab." + option.rawValue, label: appearance.text(option.key),
-                              check: app.detailTab == option ? appearance.text("stash.menu.check") : nil) { app.detailTab = option })
+                              check: app.detailTab == option ? appearance.text("lane.check") : nil) { app.detailTab = option })
             })
         }
     }
 
     private var statusEntries: [MenuEntry] {
         [.head(id: "status.head", label: appearance.text("stash.item.status"))] + ItemStatus.allCases.map { status in
-            .row(MenuItem(id: "status." + status.rawValue, label: Text(verbatim: status.title),
-                          check: item.status == status ? appearance.text("stash.menu.check") : nil) {
+            .row(MenuItem(id: "status." + status.rawValue, label: Text(verbatim: appearance.string(status.key)),
+                          check: item.status == status ? appearance.text("lane.check") : nil) {
                 ItemStore.setStatus(item, to: status, context: context, app: app)
             })
         }
@@ -140,16 +140,16 @@ struct ItemDetailView: View {
         }
         return baskets.map { basket in
             .row(MenuItem(id: "basket." + basket.uid.uuidString,
-                          label: Text(verbatim: basket.name.isEmpty ? appearance.string("stash.item.unnamed") : basket.name)) {
+                          label: Text(verbatim: basket.name.isEmpty ? appearance.string("stash.unnamed") : basket.name)) {
                 BasketStore.add(item, to: basket, context: context)
-                app.notify(appearance.format("stash.item.basketed", basket.name))
+                app.notify(Phrase("stash.item.basketed", basket.name))
             })
         }
     }
 
     private var facts: some View {
         HStack(alignment: .top, spacing: Raster.markGap) {
-            if item.picture == nil {
+            if item.picture(app.images) == nil {
                 PictureMark(image: nil, path: item.glyph, side: Tokens.Size.pictureRow)
             }
             VStack(alignment: .leading, spacing: Raster.listInset) {
@@ -158,7 +158,7 @@ struct ItemDetailView: View {
                     Text(verbatim: line).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(2).textSelection(.enabled)
                 }
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
-                    StageChip(label: Text(verbatim: item.status.title), inverted: item.status != .active)
+                    StageChip(label: Text(verbatim: appearance.string(item.status.key)), inverted: item.status != .active)
                     if let volts = item.voltageV {
                         StageChip(label: Text(verbatim: NumberText.format(volts) + " V"), inverted: true)
                     }
@@ -180,14 +180,14 @@ struct ItemDetailView: View {
         if app.isEditing {
             let name = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
             if name.isEmpty {
-                app.fail(StashError.invalid(appearance.string("stash.item.nameRequired")), title: appearance.string("stash.item.notDone"))
+                app.fail(StashError("stash.item.nameRequired"), title: Phrase("stash.item.notDone"))
                 return
             }
             context.saveLogged()
             let twins = DuplicateEngine.matches(for: item, in: allItems)
             if !twins.isEmpty {
-                let list = twins.prefix(Tokens.Count.twinsShown).map { "#\($0.position) \($0.name)" }.joined(separator: "\n")
-                app.alert = AlertMessage(title: appearance.string("stash.item.twin.title"), text: appearance.format("stash.item.twin.text", list))
+                let list = twins.map { "#\($0.position) \($0.name)" }.joined(separator: "\n")
+                app.alert = AlertMessage(title: Phrase("stash.item.twin.title"), text: Phrase("stash.item.twin.text", list))
             }
         }
         app.isEditing.toggle()

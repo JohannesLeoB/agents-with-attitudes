@@ -14,28 +14,24 @@ public enum InventoryStore {
         public var projectsAdded = 0
         public var projectLines = 0
 
-        public var text: String {
-            var parts: [String] = []
-            if itemsAdded + itemsUpdated > 0 { parts.append("Artikel: \(itemsAdded) neu, \(itemsUpdated) aktualisiert") }
-            if relationsAdded > 0 { parts.append("Beziehungen: \(relationsAdded) neu") }
-            if extrasUpdated > 0 { parts.append("Status, Mindest- und Sollbestand: \(extrasUpdated) Zeilen") }
-            if imagesCopied > 0 { parts.append("Bilder: \(imagesCopied)") }
-            if projectLines > 0 { parts.append("Projektzeilen: \(projectLines)" + (projectsAdded > 0 ? ", \(projectsAdded) neue Projekte" : "")) }
-            if skipped > 0 { parts.append("\(skipped) Zeilen übersprungen") }
-            return parts.isEmpty ? "Nichts importiert." : parts.joined(separator: "\n")
-        }
-    }
-
-    public enum ImportError: LocalizedError {
-        case unreadable(String)
-        public var errorDescription: String? {
-            switch self { case .unreadable(let name): "Die Datei „\(name)“ konnte nicht gelesen werden." }
+        public var phrase: Phrase {
+            var parts: [Phrase] = []
+            if itemsAdded + itemsUpdated > 0 { parts.append(Phrase("stash.import.items", String(itemsAdded), String(itemsUpdated))) }
+            if relationsAdded > 0 { parts.append(Phrase("stash.import.relations", String(relationsAdded))) }
+            if extrasUpdated > 0 { parts.append(Phrase("stash.import.extras", String(extrasUpdated))) }
+            if imagesCopied > 0 { parts.append(Phrase("stash.import.images", String(imagesCopied))) }
+            if projectLines > 0 {
+                parts.append(projectsAdded > 0 ? Phrase("stash.import.projectsNew", String(projectLines), String(projectsAdded))
+                    : Phrase("stash.import.projects", String(projectLines)))
+            }
+            if skipped > 0 { parts.append(Phrase("stash.import.skipped", String(skipped))) }
+            return parts.isEmpty ? Phrase("stash.import.nothing") : .joined(parts)
         }
     }
 
     private static let seededKey = StashSettings.Key.didSeedStartData.name
 
-    public static func seedIfNeeded(_ context: ModelContext, defaults: UserDefaults = .standard) {
+    public static func seedIfNeeded(_ context: ModelContext, images: ImageStore, defaults: UserDefaults = .standard) {
         guard !defaults.bool(forKey: seededKey) else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Item>())) ?? 0
         guard existing == 0, let seed = AppPaths.seedDir else { return }
@@ -50,7 +46,7 @@ public enum InventoryStore {
         let imagesDir = seed.appendingPathComponent("Images", isDirectory: true)
         if let files = try? FileManager.default.contentsOfDirectory(at: imagesDir, includingPropertiesForKeys: nil) {
             for file in files where file.pathExtension.lowercased() == "png" {
-                if (try? ImageStore.importImage(from: file)) != nil { summary.imagesCopied += 1 }
+                if (try? images.importImage(from: file)) != nil { summary.imagesCopied += 1 }
             }
         }
         do {
@@ -78,7 +74,7 @@ public enum InventoryStore {
         case "json":
             guard let data = try? Data(contentsOf: url),
                   let object = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]
-            else { throw ImportError.unreadable(url.lastPathComponent) }
+            else { throw StashError("stash.import.unreadable", url.lastPathComponent) }
             return .items(object.map { entry in
                 entry.mapValues { value -> String in
                     if value is NSNull { return "" }
@@ -88,7 +84,7 @@ public enum InventoryStore {
             })
         case "csv", "txt":
             guard let text = try? String(contentsOf: url, encoding: .utf8) else {
-                throw ImportError.unreadable(url.lastPathComponent)
+                throw StashError("stash.import.unreadable", url.lastPathComponent)
             }
             let rows = CSV.parseRecords(text)
             if ProjectImportDetect.matches(rows) { return .projects(rows) }
@@ -132,7 +128,8 @@ public enum InventoryStore {
         return summary
     }
 
-    public static func importFiles(_ urls: [URL], into context: ModelContext, scratch: URL = FileManager.default.temporaryDirectory) throws -> ImportSummary {
+    public static func importFiles(_ urls: [URL], into context: ModelContext, images: ImageStore,
+                                   scratch: URL = FileManager.default.temporaryDirectory) throws -> ImportSummary {
         let expanded = try ZipImport.expand(urls, in: scratch)
         defer { expanded.cleanup() }
         let urls = expanded.urls
@@ -142,7 +139,7 @@ public enum InventoryStore {
         for url in urls.sorted(by: { rank($0) < rank($1) }) {
             switch try parse(url) {
             case .image:
-                if (try? ImageStore.importImage(from: url)) != nil { summary.imagesCopied += 1 }
+                if (try? images.importImage(from: url)) != nil { summary.imagesCopied += 1 }
             case .items(let rows): importItems(rows, into: context, summary: &summary)
             case .relations(let rows): importRelations(rows, into: context, summary: &summary)
             case .extras(let rows): importExtras(rows, into: context, summary: &summary)
@@ -228,8 +225,8 @@ public enum InventoryStore {
         }
     }
 
-    public static func export(to folder: URL, items: [Item], relations: [Relation], projects: [Project] = [], projectLines: [ProjectLine] = [],
-                       includeImages: Bool) throws -> Int {
+    public static func export(to folder: URL, items: [Item], relations: [Relation], projects: [Project], projectLines: [ProjectLine],
+                              images: ImageStore) throws -> Int {
         let sortedItems = items.sorted { $0.position < $1.position }
         let extraColumns = Item.extraColumns(of: sortedItems)
         try ItemExportEngine.csv(sortedItems).write(to: folder.appendingPathComponent("inventar_master_v2.csv"))
@@ -251,16 +248,14 @@ public enum InventoryStore {
         }
 
         var copied = 0
-        if includeImages {
-            for item in sortedItems {
-                for name in ([item.imageFile] + item.extraImageList) where !name.isEmpty {
-                    let source = ImageStore.folder.appendingPathComponent(name)
-                    guard FileManager.default.fileExists(atPath: source.path) else { continue }
-                    let target = folder.appendingPathComponent(name)
-                    try? FileManager.default.removeItem(at: target)
-                    try FileManager.default.copyItem(at: source, to: target)
-                    copied += 1
-                }
+        for item in sortedItems {
+            for name in ([item.imageFile] + item.extraImageList) where !name.isEmpty {
+                let source = images.url(of: name)
+                guard FileManager.default.fileExists(atPath: source.path) else { continue }
+                let target = folder.appendingPathComponent(name)
+                try? FileManager.default.removeItem(at: target)
+                try FileManager.default.copyItem(at: source, to: target)
+                copied += 1
             }
         }
         return copied

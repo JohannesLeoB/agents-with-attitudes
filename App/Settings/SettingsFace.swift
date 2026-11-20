@@ -54,7 +54,7 @@ struct SettingsFace: Identifiable {
             let item = shelf?.datasets.first { $0.id == dataset }
             title = item?.name ?? dataset
             meta = shelf?.currentID == dataset ? appearance.string("settings.datasets.current") : ""
-            line = shelf?.hint(dataset) ?? item?.link?.title ?? ""
+            line = shelf?.hint(dataset, appearance) ?? item?.link?.title(appearance) ?? ""
             letter = item?.mark
         case .pack(let id):
             let pack = context.packs.first { $0.id == id }

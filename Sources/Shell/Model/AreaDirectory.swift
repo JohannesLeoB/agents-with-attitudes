@@ -135,6 +135,7 @@ public enum Icon: String, CaseIterable, Sendable {
     case survey, sketch, configurator, board, plan, compare, render, eye, eyeOff
     case select, line, measure, symbol, text
     case copy, retry, thumbUp, thumbDown, previous, next
+    case cpu, bolt, lightbulb, tools, drop, box, checkCircle, plusMinus, question, belowLine, hammer, cart, sync, openLink, basket, swap
 
     var data: String {
         switch self {
@@ -215,6 +216,22 @@ public enum Icon: String, CaseIterable, Sendable {
         case .retry: "M13 8a5 5 0 1 1-1.46-3.54M13.5 2.5v3h-3"
         case .thumbUp: "M5 7v6.5H2.5V7ZM5 7l2.5-4.5c1.1 0 1.8.8 1.6 1.9L8.75 6.5h3.6a1.3 1.3 0 0 1 1.25 1.6l-1.2 4.4a1.4 1.4 0 0 1-1.35 1H5"
         case .thumbDown: "M5 9V2.5H2.5V9ZM5 9l2.5 4.5c1.1 0 1.8-.8 1.6-1.9L8.75 9.5h3.6a1.3 1.3 0 0 0 1.25-1.6l-1.2-4.4a1.4 1.4 0 0 0-1.35-1H5"
+        case .cpu: "M5 5h6v6H5ZM7 2.5V5M9 2.5V5M7 11v2.5M9 11v2.5M2.5 7H5M2.5 9H5M11 7h2.5M11 9h2.5"
+        case .bolt: "M9 2L4 9h4l-1 5 5-7H8Z"
+        case .lightbulb: "M8 2.5a4 4 0 0 0-2 7.5v1.5h4V10a4 4 0 0 0-2-7.5ZM6.5 13.5h3"
+        case .tools: "M10.5 2.5a3 3 0 0 0-2.8 4L2.5 11.7l1.8 1.8L9.5 8.3a3 3 0 0 0 4-2.8l-2 2-2-1 .5-2.5Z"
+        case .drop: "M8 2.5C6 5.5 4.5 7.2 4.5 9.5a3.5 3.5 0 0 0 7 0C11.5 7.2 10 5.5 8 2.5Z"
+        case .box: "M2.5 5L8 2.5 13.5 5v6L8 13.5 2.5 11ZM2.5 5L8 7.5 13.5 5M8 7.5v6"
+        case .checkCircle: "M8 13.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11ZM5.5 8l1.8 1.8L10.8 6"
+        case .plusMinus: "M5 3v6M2 6h6M9.5 12h5"
+        case .question: "M8 13.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11ZM6.5 6.5a1.5 1.5 0 1 1 2.2 1.3c-.5.3-.7.6-.7 1.2M8 11.5v.25"
+        case .belowLine: "M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10"
+        case .hammer: "M9 3.5l3.5 3.5-1.5 1.5-1-1L5 12.5 3.5 11l4.5-5-1-1Z"
+        case .cart: "M2 3h2l1.5 7h6.5l1.5-5H5M6.5 13.2v.3M11.5 13.2v.3"
+        case .sync: "M13 6.5A5 5 0 0 0 4 5M3 2.5V5h2.5M3 9.5A5 5 0 0 0 12 11M13 13.5V11h-2.5"
+        case .openLink: "M9.5 2.5h4v4M13.5 2.5L8 8M12 9.5v3h-9v-9h3"
+        case .basket: "M2.5 6.5h11l-1.2 6.5H3.7ZM5.5 6.5L8 2.5l2.5 4M6.5 9v2.5M9.5 9v2.5"
+        case .swap: "M3 5.5h10M10.5 3L13 5.5 10.5 8M13 10.5H3M5.5 8L3 10.5 5.5 13"
         }
     }
 

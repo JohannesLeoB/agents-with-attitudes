@@ -12,11 +12,6 @@ public struct ProjectImportResult: Equatable {
 public enum ProjectImport {
     public static let header = ["Projekt", "Nummer", "Pos", "Menge", "Baugruppe"]
 
-    public static func isProjectFile(_ rows: [[String: String]]) -> Bool {
-        guard let first = rows.first else { return false }
-        return first["Projekt"] != nil && first["Pos"] != nil && first["Menge"] != nil
-    }
-
     public static func apply(_ rows: [[String: String]], into context: ModelContext) throws -> ProjectImportResult {
         var result = ProjectImportResult()
         var projects = try context.fetch(FetchDescriptor<Project>())
@@ -57,35 +52,6 @@ public enum ProjectImport {
             }
         }
         return result
-    }
-}
-
-public enum ProjectProposalEngine {
-    public struct Part: Equatable {
-        public let position: Int
-        public let qty: Int
-    }
-
-    public static func parse(_ text: String) -> (parts: [Part], rejected: [String]) {
-        var parts: [Part] = []
-        var rejected: [String] = []
-        let separators = CharacterSet(charactersIn: ",;\n")
-        for token in text.components(separatedBy: separators) {
-            let trimmed = token.trimmingCharacters(in: .whitespaces)
-            if trimmed.isEmpty { continue }
-            let pieces = trimmed.split(whereSeparator: { ":xX×".contains($0) }).map { $0.trimmingCharacters(in: .whitespaces) }
-            guard pieces.count == 2, let position = Int(pieces[0].replacingOccurrences(of: "IN-", with: "").replacingOccurrences(of: "#", with: "")),
-                  let qty = Int(pieces[1]), qty > 0, position > 0 else {
-                rejected.append(trimmed)
-                continue
-            }
-            if let index = parts.firstIndex(where: { $0.position == position }) {
-                parts[index] = Part(position: position, qty: parts[index].qty + qty)
-            } else {
-                parts.append(Part(position: position, qty: qty))
-            }
-        }
-        return (parts, rejected)
     }
 }
 

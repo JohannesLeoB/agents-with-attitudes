@@ -6,7 +6,7 @@ import SwiftUI
 
 struct FloatingTileView: View {
     @Environment(\.appearance) private var appearance
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @State private var origin: CGPoint = .zero
 
     var body: some View {
@@ -14,7 +14,7 @@ struct FloatingTileView: View {
         ZStack(alignment: .topLeading) {
             Color.clear
             if let item = stage.item {
-                ItemTile(item: item, selected: false)
+                ItemTile(item: item, images: app.images, selected: false)
                     .frame(width: stage.size.width, height: stage.size.height)
                     .shadow(color: stage.phase == .floating ? appearance.color(\.dragImageShadow) : .clear,
                             radius: Tokens.Size.dragImageShadowBlur / 2, y: Tokens.Size.dragImageShadowOffset)

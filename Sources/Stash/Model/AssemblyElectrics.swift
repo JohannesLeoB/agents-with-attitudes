@@ -6,6 +6,4 @@ public struct AssemblyElectrics: Equatable {
     public var currentTotal: Double?
     public var currentUnknown: Int
     public var parts: Int
-
-    public var isEmpty: Bool { voltages.isEmpty && currentTotal == nil && voltageUnknown == parts && currentUnknown == parts }
 }

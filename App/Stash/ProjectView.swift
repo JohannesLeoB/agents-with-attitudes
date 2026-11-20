@@ -20,7 +20,7 @@ struct ProjectView: View {
 
     @Environment(\.appearance) private var appearance
     @Environment(\.desk) private var desk
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @Environment(\.modelContext) private var context
     @State private var showAdd = false
     @State private var showAssembly = false
@@ -41,9 +41,9 @@ struct ProjectView: View {
 
     var body: some View {
         let shown = mine
-        let title = project.title(references)
+        let title = project.title(references, unnamed: appearance.string("stash.unnamed"))
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .center, fold: StashFold.lane(desk, .center, title)) {
+            LaneHead(scrolled: scrolled, lane: .center, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
                 if let editing {
                     InputField(text: editing == .name ? $project.name : $project.number,
                                placeholder: appearance.text(editing == .name ? "stash.project.name" : "stash.project.numberLabel"),
@@ -56,7 +56,7 @@ struct ProjectView: View {
                         .onAppear { fieldFocus = true }
                 } else {
                     HeaderTitle(text: Text(verbatim: title), count: Format.number(shown.count),
-                                help: Text(verbatim: StashText.join([title, project.status.title, subtitle])),
+                                help: Text(verbatim: StashText.join([title, appearance.string(project.status.key), subtitle])),
                                 menuTitle: appearance.text("stash.project.menu"), menu: { menu })
                 }
             } actions: {
@@ -69,7 +69,7 @@ struct ProjectView: View {
             }
             if shown.isEmpty {
                 ContentPlaceholder(kind: .empty, text: appearance.text("stash.project.empty"),
-                                   glyph: { Glyph(path: StashGlyph.path("hammer") ?? Icon.board.path) }, action: {
+                                   glyph: { Glyph(.hammer) }, action: {
                     TextButton(label: appearance.text("stash.project.addAssembly"), kind: .neutral, size: .compact) { showAssembly = true }
                 })
             } else {
@@ -84,7 +84,7 @@ struct ProjectView: View {
             }
         }
         .itemDropTarget { positions in
-            StashDropper(items: items, baskets: [], basketLines: [], projects: [project], projectLines: allLines, context: context, app: app)
+            ItemDropAction(items: items, baskets: [], basketLines: [], projects: [project], projectLines: allLines, context: context, app: app)
                 .drop(positions, on: .project(project.uid))
         }
         .onChange(of: project.name) { _, _ in context.saveLogged() }
@@ -93,21 +93,24 @@ struct ProjectView: View {
         .onChange(of: fieldFocus) { _, now in if !now { editing = nil } }
         .sheet(isPresented: $showAdd) { AddProjectPartSheet(project: project, items: items, allLines: allLines) }
         .sheet(isPresented: $showAssembly) { AddProjectAssemblySheet(project: project, items: items, allLines: allLines, bom: bom) }
-        .confirmationDialog("Projekt verbrauchen?", isPresented: $confirmConsume) {
-            Button("Verbrauchen") { run("project.consume") { try ProjectEngine.consume(project, items: items, lines: allLines, context: context) } }
+        .confirmationDialog(appearance.string("stash.project.consumeQuestion"), isPresented: $confirmConsume) {
+            Button(appearance.string("stash.project.consumeAction")) {
+                run("project.consume") { try ProjectEngine.consume(project, items: items, lines: allLines, context: context) }
+            }
         } message: {
-            Text("Alle Teile des Projekts werden vom Bestand abgebucht. Das lässt sich über „Zurückbuchen“ umkehren.")
+            appearance.text("stash.project.consumeText")
         }
-        .confirmationDialog("Projekt löschen?", isPresented: $confirmDelete) {
-            Button("Löschen", role: .destructive) { delete() }
+        .confirmationDialog(appearance.string("stash.project.deleteQuestion"), isPresented: $confirmDelete) {
+            Button(appearance.string("stash.project.deleteAction"), role: .destructive) { delete() }
         } message: {
-            Text(hasConsumed ? "Das Projekt hat verbrauchte Teile. Buche sie zuerst zurück." : "Das Projekt und seine Zeilen werden entfernt. Der Bestand ändert sich nicht.")
+            appearance.text(hasConsumed ? "stash.project.consumedFirst" : "stash.project.deleteText")
         }
     }
 
     private var subtitle: String {
         let open = availability.filter { $0.state != .consumed }.count
-        return shortageCount > 0 ? "\(shortageCount) mit Mangel" : (open > 0 ? "" : "verbraucht")
+        return shortageCount > 0 ? appearance.format("stash.project.short", Format.number(shortageCount))
+            : open > 0 ? "" : appearance.string(LineState.consumed.key)
     }
 
     private var menu: [MenuEntry] {
@@ -134,8 +137,8 @@ struct ProjectView: View {
         }
         entries.append(.head(id: "project.status", label: appearance.text("stash.project.status")))
         entries += ProjectStatus.allCases.map { status in
-            .row(MenuItem(id: "project.status." + status.rawValue, label: Text(verbatim: status.title),
-                          check: project.status == status ? appearance.text("stash.menu.check") : nil) {
+            .row(MenuItem(id: "project.status." + status.rawValue, label: Text(verbatim: appearance.string(status.key)),
+                          check: project.status == status ? appearance.text("lane.check") : nil) {
                 project.status = status
                 context.saveLogged()
             })
@@ -145,7 +148,7 @@ struct ProjectView: View {
             entries.append(.head(id: "project.reference", label: appearance.text("stash.project.reference")))
             entries += references.map { reference in
                 .row(MenuItem(id: "project.reference." + reference.id, label: Text(verbatim: reference.label),
-                              check: project.reference == reference.id ? appearance.text("stash.menu.check") : nil) { refer(to: reference.id) })
+                              check: project.reference == reference.id ? appearance.text("lane.check") : nil) { refer(to: reference.id) })
             }
             if !project.reference.isEmpty {
                 entries.append(.row(MenuItem(id: "project.reference.none", label: appearance.text("stash.project.referenceNone")) { refer(to: "") }))
@@ -166,10 +169,10 @@ struct ProjectView: View {
         let entry = availability.first { $0.position == line.position && $0.assemblyPosition == line.assemblyPosition && $0.state == line.state }
         let short = entry?.shortage ?? 0
         let selected = app.selectedPosition == line.position
-        return LaneRow(path: StashGlyph.path(MainCategory.symbol(for: item?.mainCategory ?? "")),
+        return LaneRow(path: MainCategory.icon(for: item?.mainCategory ?? "").path,
                        label: Text(verbatim: "#\(line.position) \(item?.name ?? "")"), selected: selected,
-                       count: line.state == .consumed ? StashText.join([StashText.grouped(line.qty), item?.unit ?? ""], separator: " ")
-                           : short > 0 ? "\u{2212}" + StashText.grouped(short) : nil,
+                       count: line.state == .consumed ? StashText.join([Format.number(line.qty), item?.unit ?? ""], separator: " ")
+                           : short > 0 ? "\u{2212}" + Format.number(short) : nil,
                        countTone: selected ? \.onInverseSecondary : short > 0 ? \.signal : \.inkTertiary,
                        action: { app.select(line.position) }) {
             if line.state != .consumed {
@@ -183,11 +186,14 @@ struct ProjectView: View {
     }
 
     private func detailText(_ line: ProjectLine, item: Item?, short: Int) -> String {
-        var parts = [line.state.title]
-        if line.assemblyPosition != 0 { parts.append("Baugruppe #\(line.assemblyPosition)") }
-        if short > 0 { parts.append("es fehlen \(StashText.grouped(short)) \(item?.unit ?? "")") }
-        else if let item, line.state == .need { parts.append("frei \(ProjectEngine.free(item, in: allLines))") }
-        return parts.joined(separator: " · ")
+        var parts = [appearance.string(line.state.key)]
+        if line.assemblyPosition != 0 { parts.append(appearance.format("stash.project.lineAssembly", String(line.assemblyPosition))) }
+        if short > 0 {
+            parts.append(appearance.format("stash.project.lineShort", StashText.join([Format.number(short), item?.unit ?? ""], separator: " ")))
+        } else if let item, line.state == .need {
+            parts.append(appearance.format("stash.project.lineFree", Format.number(ProjectEngine.free(item, in: allLines))))
+        }
+        return StashText.join(parts)
     }
 
     private func refer(to id: String) {
@@ -198,18 +204,19 @@ struct ProjectView: View {
 
     private func run(_ id: String, _ block: () throws -> Void) {
         app.trace(id)
-        do { try block() } catch { app.fail(error, title: "Das hat nicht geklappt") }
+        do { try block() } catch { app.fail(error) }
     }
 
     private func copy() {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(ProjectEngine.fileContent(project, items: items, lines: allLines), forType: .string)
-        app.notify("Projektliste kopiert")
+        let file = ProjectEngine.fileContent(project, items: items, lines: allLines) { appearance.string($0.key) }
+        NSPasteboard.general.setString(file, forType: .string)
+        app.notify(Phrase("stash.project.copied"))
     }
 
     private func delete() {
         guard !hasConsumed else {
-            app.fail(StashError.blocked("Das Projekt hat verbrauchte Teile. Buche sie zuerst zurück."), title: "Löschen nicht möglich")
+            app.fail(StashError("stash.project.consumedFirst"), title: Phrase("stash.project.deleteRefused"))
             return
         }
         app.trace("project.delete")

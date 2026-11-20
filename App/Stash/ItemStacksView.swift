@@ -8,13 +8,13 @@ import SwiftUI
 struct ItemStacksView: View {
     @Environment(\.appearance) private var appearance
     let items: [Item]
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
     @State private var expanded: Set<String> = []
 
     private var groups: [(title: String, items: [Item])] {
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         return GroupEngine.groups(items, by: app.groupBy).map { group in
-            (group.title, group.positions.compactMap { byPosition[$0] })
+            (group.key.map(appearance.string) ?? group.title, group.positions.compactMap { byPosition[$0] })
         }
     }
 
@@ -46,7 +46,7 @@ struct ItemStacksView: View {
                         .offset(y: CGFloat(index + 1) * Tokens.Size.stackDropOffset)
                         .opacity(1 - Double(index) * Tokens.Opacity.stackFade)
                 }
-                header(title, symbol: symbol(for: title, list), count: list.count, isOpen: isOpen)
+                header(title, icon: icon(list), count: list.count, isOpen: isOpen)
             }
             .padding(.bottom, CGFloat(backCount) * Tokens.Size.stackDropOffset)
 
@@ -58,20 +58,20 @@ struct ItemStacksView: View {
                 .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: Tokens.Duration.stackLift), value: isOpen)
+        .animation(appearance.ease(Tokens.Duration.stackLift), value: isOpen)
     }
 
-    private func symbol(for title: String, _ list: [Item]) -> String {
-        guard app.groupBy == .category, let first = list.first else { return "square.stack" }
-        return MainCategory.symbol(for: first.mainCategory)
+    private func icon(_ list: [Item]) -> Icon {
+        guard app.groupBy == .category, let first = list.first else { return .folder }
+        return MainCategory.icon(for: first.mainCategory)
     }
 
-    private func header(_ title: String, symbol: String, count: Int, isOpen: Bool) -> some View {
+    private func header(_ title: String, icon: Icon, count: Int, isOpen: Bool) -> some View {
         Button {
             if isOpen { expanded.remove(title) } else { expanded.insert(title) }
         } label: {
             HStack(spacing: Raster.markGap) {
-                Mark(tone: \.inkTertiary) { Glyph(path: StashGlyph.path(symbol) ?? Icon.folder.path) }
+                Mark(tone: \.inkTertiary) { Glyph(icon) }
                 Text(verbatim: title).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
                 Spacer(minLength: 0)
                 Counter(value: Format.number(count))

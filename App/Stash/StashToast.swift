@@ -9,12 +9,12 @@ import UniformTypeIdentifiers
 
 struct StashToast: View {
     @Environment(\.appearance) private var appearance
-    @Environment(AppState.self) private var app
+    @Environment(StashState.self) private var app
 
     var body: some View {
-        if let text = app.toast {
+        if let phrase = app.toast {
             let serial = app.toastSerial
-            ToastView(message: Text(verbatim: text), undoLabel: app.toastUndo == nil ? nil : appearance.text("stash.toast.undo"),
+            ToastView(message: Text(verbatim: appearance.say(phrase)), undoLabel: app.toastUndo == nil ? nil : appearance.text("shell.action.undo"),
                       onUndo: app.toastUndo == nil ? nil : { _ = app.undoLast() }, onDismiss: { app.dismissToast(serial) })
                 .id(serial)
         }

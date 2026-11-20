@@ -59,7 +59,7 @@ public enum OriginEngine {
         var result: [SourceRole: ValueOrigin] = [:]
         for (key, entry) in taken(in: item.originJSON) {
             guard let role = SourceRole(rawValue: key), let field = StashFieldEngine.roles.first(where: { $0.value == role })?.key else { continue }
-            result[role] = ValueOrigin(source: entry.url, field: role.label, since: date(entry.at),
+            result[role] = ValueOrigin(source: entry.url, field: role.rawValue, since: date(entry.at),
                                        locallyChanged: StashFieldEngine.read(field, of: item) != entry.value, link: entry.url)
         }
         return result
@@ -81,7 +81,7 @@ public enum OriginEngine {
         if let column = mapping.column(for: .image), let value = row[column], !value.isEmpty {
             let names = SourceImportStore.fileNames(value)
             item.imageFile = names.first ?? ""
-            item.extraImages = names.dropFirst().joined(separator: "|")
+            item.extraImageList = Array(names.dropFirst())
         }
         return item
     }
@@ -195,15 +195,15 @@ public enum OriginEngine {
         return changed
     }
 
-    public static func title(_ src: String) -> String {
-        if src.hasPrefix("datei/") { return "Datei \u{201E}\(src.dropFirst(6))\u{201C}" }
+    public static func title(_ src: String) -> Phrase {
+        if src.hasPrefix("datei/") { return Phrase("stash.origin.file", String(src.dropFirst(6))) }
         let kind = src.split(separator: "/").first.map(String.init) ?? src
-        return kind.prefix(1).uppercased() + kind.dropFirst()
+        return .plain(kind.prefix(1).uppercased() + kind.dropFirst())
     }
 
-    public static func origins(of item: Item, mapping: SourceMapping?, source: String?) -> [String: ValueOrigin] {
+    public static func origins(of item: Item, mapping: SourceMapping?, source: String) -> [String: ValueOrigin] {
         guard let origin = decode(item.originJSON) else { return [:] }
-        let shown = source ?? title(origin.src)
+        let shown = source
         let changed = mapping.map { changedLocally(item, mapping: $0) } ?? []
         var result: [String: ValueOrigin] = [:]
         for column in origin.values.keys {

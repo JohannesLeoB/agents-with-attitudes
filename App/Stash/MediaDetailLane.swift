@@ -66,7 +66,7 @@ struct MediaFileDetail: View {
                 }
                 .padding(.top, Raster.listInset)
             }
-            FactGrid(items: facts)
+            ForEach(facts) { FieldLineRow(line: $0) }
             SectionHead(text: appearance.text("stash.media.fields"))
                 .padding(.horizontal, Raster.listInset)
             fields
@@ -99,7 +99,7 @@ struct MediaFileDetail: View {
         .onDrag { MediaActions.drag(file) }
     }
 
-    private var facts: [FactGridItem] {
+    private var facts: [FieldLine] {
         let values: [(String, String)] = [
             ("stash.media.fact.kind", appearance.string(file.kind.key)),
             ("stash.media.fact.size", file.size.map(Format.bytes) ?? ""),
@@ -113,7 +113,7 @@ struct MediaFileDetail: View {
             ("stash.media.fact.folder", file.folder),
         ]
         return values.filter { !$0.1.isEmpty }.map { key, value in
-            FactGridItem(id: key, label: appearance.text(key), value: Text(verbatim: value))
+            FieldLine(id: key, label: appearance.text(key), value: value)
         }
     }
 

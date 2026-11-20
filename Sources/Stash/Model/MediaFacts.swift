@@ -1,6 +1,8 @@
 import Foundation
 
 public struct MediaFacts: Equatable, Sendable {
+    public static let coordinateDigits = 5
+
     public var width: Int?
     public var height: Int?
     public var captured: Date?
