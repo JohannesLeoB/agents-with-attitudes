@@ -108,23 +108,25 @@ public enum InventoryStore {
         var summary = ImportSummary()
         summary.skipped += expanded.skipped
 
-        for url in urls.sorted(by: { rank($0) < rank($1) }) {
-            switch try parse(url) {
-            case .image:
-                if (try? images.importImage(from: url)) != nil { summary.imagesCopied += 1 }
-            case .items(let rows): importItems(rows, into: context, summary: &summary)
-            case .relations(let rows): importRelations(rows, into: context, summary: &summary)
-            case .extras(let rows): importExtras(rows, into: context, summary: &summary)
-            case .projects(let rows):
-                try context.save()
-                let outcome = try ProjectImport.apply(rows, into: context)
-                summary.projectsAdded += outcome.projectsAdded
-                summary.projectLines += outcome.linesAdded + outcome.linesMerged
-                summary.skipped += outcome.skipped
-            case .unsupported: summary.skipped += 1
+        let parsed = try urls.sorted(by: { rank($0) < rank($1) }).map { ($0, try parse($0)) }
+        try context.change {
+            for (url, content) in parsed {
+                switch content {
+                case .image:
+                    if (try? images.importImage(from: url)) != nil { summary.imagesCopied += 1 }
+                case .items(let rows): importItems(rows, into: context, summary: &summary)
+                case .relations(let rows): importRelations(rows, into: context, summary: &summary)
+                case .extras(let rows): importExtras(rows, into: context, summary: &summary)
+                case .projects(let rows):
+                    try context.save()
+                    let outcome = try ProjectImport.apply(rows, into: context)
+                    summary.projectsAdded += outcome.projectsAdded
+                    summary.projectLines += outcome.linesAdded + outcome.linesMerged
+                    summary.skipped += outcome.skipped
+                case .unsupported: summary.skipped += 1
+                }
             }
         }
-        try context.save()
         return summary
     }
 

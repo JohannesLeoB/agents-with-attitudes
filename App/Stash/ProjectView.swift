@@ -121,7 +121,7 @@ struct ProjectView: View {
         ]
         if hasNeed {
             entries.append(.row(MenuItem(id: "project.reserve", label: appearance.text("stash.project.reserve")) {
-                run("project.reserve") { try ProjectEngine.reserve(project, items: items, lines: allLines); try context.save() }
+                run("project.reserve") { try context.change { try ProjectEngine.reserve(project, items: items, lines: allLines) } }
             }))
         }
         if hasReserved {

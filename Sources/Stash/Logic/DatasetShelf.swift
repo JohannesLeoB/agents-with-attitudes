@@ -21,6 +21,7 @@ public final class DatasetShelf {
     @ObservationIgnored public var media: [String: MediaFolderState] = [:]
     @ObservationIgnored var watches: [String: FolderEventStream] = [:]
     @ObservationIgnored var writes: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var synced: [String: DatasetRows] = [:]
     @ObservationIgnored var saves: [String: NSObjectProtocol] = [:]
     public internal(set) var loadedPacks: [Pack]
     @ObservationIgnored public let packsRoot: URL?
@@ -240,6 +241,7 @@ public final class DatasetShelf {
         DiagnosticsRelay.shared.register(host.context, port: diagnostics) { [weak host] error in
             Task { @MainActor in host?.failSave(error) }
         }
+        host.restoreRescued()
         hosts[id] = host
         equip(host)
         follow(host)

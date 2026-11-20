@@ -114,6 +114,24 @@ public enum DatasetFileEngine {
         return changes
     }
 
+    public static func merge(base: DatasetRows, folder: DatasetRows, app: DatasetRows) -> (tables: DatasetRows, kept: Int) {
+        var result = folder
+        var kept = 0
+        for table in DatasetTable.allCases {
+            let old = keyed(base[table.rawValue] ?? [], table: table)
+            let theirs = keyed(folder[table.rawValue] ?? [], table: table)
+            let ours = keyed(app[table.rawValue] ?? [], table: table)
+            var rows: [[String: String]] = []
+            for key in Set(old.keys).union(theirs.keys).union(ours.keys) {
+                let pick = ours[key] == old[key] ? theirs[key] : ours[key]
+                if pick != theirs[key] { kept += 1 }
+                if let pick { rows.append(pick) }
+            }
+            result[table.rawValue] = sorted(rows, table: table)
+        }
+        return (result, kept)
+    }
+
     public static func undo(_ shadow: [DataFlowShadow], on tables: DatasetRows) -> (tables: DatasetRows, kept: Int) {
         var result = tables
         var kept = 0
