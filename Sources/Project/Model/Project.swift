@@ -10,10 +10,10 @@ public struct Project: Identifiable, Hashable, Sendable {
     public let modified: Date?
     public var connectors: [String]
     public var facts: ProjectFacts
-    public let factsStatus: ProjectFactsStatus
+    public let factsStatus: FileReadStatus
 
     public init(id: String, year: Int?, serial: Int?, customer: String, code: String, name: String, modified: Date?,
-                connectors: [String], facts: ProjectFacts = .empty, factsStatus: ProjectFactsStatus = .loaded) {
+                connectors: [String], facts: ProjectFacts = .empty, factsStatus: FileReadStatus = .loaded) {
         self.id = id
         self.year = year
         self.serial = serial

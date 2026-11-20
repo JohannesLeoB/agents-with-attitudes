@@ -26303,6 +26303,22 @@
         }
       }
     },
+    "projects.failure.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei lässt sich nicht lesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file cannot be read"
+          }
+        }
+      }
+    },
     "projects.failure.unwritable" : {
       "localizations" : {
         "de" : {

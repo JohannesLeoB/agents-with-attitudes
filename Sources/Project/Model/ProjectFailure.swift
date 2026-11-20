@@ -10,6 +10,7 @@ public enum ProjectFailure: Error, Equatable, Sendable {
     case noLeadFolder
     case unwritable
     case factsUnreadable
+    case unreadable
 
     public var key: String {
         switch self {
@@ -22,6 +23,7 @@ public enum ProjectFailure: Error, Equatable, Sendable {
         case .noLeadFolder: "projects.failure.noLeadFolder"
         case .unwritable: "projects.failure.unwritable"
         case .factsUnreadable: "projects.failure.factsUnreadable"
+        case .unreadable: "projects.failure.unreadable"
         }
     }
 }

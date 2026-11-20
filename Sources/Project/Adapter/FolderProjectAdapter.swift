@@ -162,7 +162,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
     public func read(_ path: String, in project: Project) async throws -> Data? {
         let url = try await folder(of: project).appendingPathComponent(path)
         let read = Self.content(of: url)
-        guard read.status != .unreadable else { throw ProjectFailure.factsUnreadable }
+        guard read.status != .unreadable else { throw ProjectFailure.unreadable }
         return read.data
     }
 
@@ -236,7 +236,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
         return FileManager.default.fileExists(atPath: url.path, isDirectory: &directory) && directory.boolValue
     }
 
-    static func facts(in folder: URL, file: String?) -> (facts: ProjectFacts, status: ProjectFactsStatus) {
+    static func facts(in folder: URL, file: String?) -> (facts: ProjectFacts, status: FileReadStatus) {
         guard let file else { return (.empty, .loaded) }
         let read = content(of: folder.appendingPathComponent(file))
         guard let data = read.data else { return (.empty, read.status) }
@@ -244,7 +244,7 @@ public struct FolderProjectAdapter: FolderBundlePort {
         return (facts, .loaded)
     }
 
-    static func content(of url: URL) -> (data: Data?, status: ProjectFactsStatus) {
+    static func content(of url: URL) -> (data: Data?, status: FileReadStatus) {
         guard FileManager.default.fileExists(atPath: url.path) else { return (nil, .loaded) }
         let values = try? url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey])
         if values?.isUbiquitousItem == true && values?.ubiquitousItemDownloadingStatus == .notDownloaded { return (nil, .cloud) }

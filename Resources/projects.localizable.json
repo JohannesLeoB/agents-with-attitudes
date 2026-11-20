@@ -469,6 +469,10 @@
    "de": "Die Angaben dieses Projekts sind nicht geladen. Die Datei liegt nur in der Cloud oder lässt sich nicht lesen; geändert wird erst, wenn sie da ist.",
    "en": "This project's details are not loaded. The file is only in the cloud or cannot be read; nothing changes until it is available."
   },
+  "projects.failure.unreadable": {
+   "de": "Die Datei lässt sich nicht lesen",
+   "en": "The file cannot be read"
+  },
   "projects.facts.cloud": {
    "de": "Die Angaben dieses Projekts liegen nur in der Cloud und werden geladen. Geändert wird erst, wenn sie da sind.",
    "en": "This project's details are only in the cloud and are loading. Nothing changes until they are here."
