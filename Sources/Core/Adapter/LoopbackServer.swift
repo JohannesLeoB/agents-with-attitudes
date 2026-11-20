@@ -101,7 +101,11 @@ public final class LoopbackServer: RedirectPort, Sendable {
                 respond(unreadablePage, status: "400 Bad Request", on: connection)
                 return
             }
-            respond(acceptedPage, status: "200 OK", on: connection)
+            if Self.carriesCode(url) {
+                respond(acceptedPage, status: "200 OK", on: connection)
+            } else {
+                respond(unreadablePage, status: "400 Bad Request", on: connection)
+            }
             let continuation = state.withLock { state -> CheckedContinuation<URL, any Error>? in
                 guard let waiting = state.continuation else {
                     state.pending = url
@@ -112,6 +116,12 @@ public final class LoopbackServer: RedirectPort, Sendable {
             }
             continuation?.resume(returning: url)
         }
+    }
+
+    static func carriesCode(_ url: URL) -> Bool {
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let code = items.first { $0.name == "code" }?.value ?? ""
+        return !code.isEmpty && !items.contains { $0.name == "error" }
     }
 
     static func redirectURL(from request: String, port: UInt16, host: String) -> URL? {
