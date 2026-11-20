@@ -16,7 +16,7 @@ struct EvidenceCard: View {
 
     var body: some View {
         CardFace(depth: depth, lacquered: true, last: last, bring: bring) { ink in
-            CardHeader(front: depth == 0, ink: ink) {
+            CardHeader(front: depth == 0, ink: ink, depth: depth) {
                 Glyph(EvidenceLane.glyph(evidence.kind))
             } title: {
                 appearance.text(EvidenceLane.titleKey(evidence.kind))
@@ -25,10 +25,7 @@ struct EvidenceCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             } meta: {
                 Text(verbatim: Format.number(evidence.count))
-                    .typeStyle(Tokens.TextStyle.caption)
-                    .foregroundStyle(ink)
                     .monospacedDigit()
-                    .opacity(CardStackEngine.metaOpacity(depth: depth))
             } trailing: {
                 EmptyView()
             }

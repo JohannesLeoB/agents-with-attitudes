@@ -45,7 +45,7 @@ struct InspectorLane: View {
 
     private func card(_ variant: Variant) -> some View {
         CardFace(depth: 0, bring: {}) { ink in
-            CardHeader(front: true, ink: ink) {
+            CardHeader(front: true, ink: ink, depth: 0) {
                 Text(verbatim: variant.letter)
             } title: {
                 Text(verbatim: DrawsText.variant(variant.letter, appearance))
@@ -53,10 +53,7 @@ struct InspectorLane: View {
                     .lineLimit(1)
             } meta: {
                 Text(verbatim: DrawsText.meta(count: variant.segments.count, total: variant.total, appearance))
-                    .typeStyle(Tokens.TextStyle.caption)
                     .monospacedDigit()
-                    .lineLimit(1)
-                    .opacity(CardStackEngine.metaOpacity(depth: 0))
                     .frame(maxWidth: .infinity, alignment: .trailing)
             } trailing: {
                 EmptyView()

@@ -14,7 +14,8 @@ public actor StockStore: StockPort {
                 table: String? = nil) {
         self.fetch = fetch
         self.baseID = baseID
-        self.table = table ?? Self.tableName
+        let configured = CompanyValuesStore.valueOrEmpty("airtable.table.stock_list")
+        self.table = table ?? (configured.isEmpty ? Self.tableName : configured)
     }
 
     public func current() async -> WarehouseResult {

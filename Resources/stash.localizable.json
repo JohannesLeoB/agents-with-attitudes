@@ -309,10 +309,6 @@
    "de": "Ausgabeschein zurückbuchen?",
    "en": "Book checkout back?"
   },
-  "stash.checkout.revertText": {
-   "de": "Alle Mengen von Ausgabeschein {1} kommen zurück in den Bestand.",
-   "en": "All quantities of checkout {1} go back into stock."
-  },
   "stash.checkout.reverted": {
    "de": "Ausgabeschein zurückgebucht",
    "en": "Checkout booked back"
@@ -328,10 +324,6 @@
   "stash.checkout.save": {
    "de": "Ausgabeschein sichern …",
    "en": "Save checkout …"
-  },
-  "stash.checkout.saved": {
-   "de": "Ausgabeschein gesichert",
-   "en": "Checkout saved"
   },
   "stash.checkout.sheet": {
    "de": "Ausgeben",
@@ -881,7 +873,7 @@
    "de": "Ansicht als PDF-Liste …",
    "en": "View as PDF list …"
   },
-  "stash.export.saved": {
+  "stash.save.done": {
    "de": "{1} gesichert",
    "en": "{1} saved"
   },
@@ -1317,17 +1309,9 @@
    "de": "Löschen",
    "en": "Delete"
   },
-  "stash.item.delete.named": {
-   "de": "„{1}“ löschen",
-   "en": "Delete “{1}”"
-  },
   "stash.item.delete.question": {
    "de": "Artikel löschen?",
    "en": "Delete item?"
-  },
-  "stash.item.delete.text": {
-   "de": "Pos {1} mit Verlauf, Stückliste, Beziehungen und Anhängen wird entfernt.",
-   "en": "Pos {1} is removed with its history, parts list, relations and attachments."
   },
   "stash.item.deleteLocked": {
    "de": "Löschen nur aus Entwurf oder Archiv",
@@ -1671,10 +1655,6 @@
    "de": "Baugruppe für „{1}“",
    "en": "Assembly for “{1}”"
   },
-  "stash.project.consume": {
-   "de": "Verbrauchen …",
-   "en": "Consume …"
-  },
   "stash.project.consumeAction": {
    "de": "Verbrauchen",
    "en": "Consume"
@@ -1682,10 +1662,6 @@
   "stash.project.consumeQuestion": {
    "de": "Projekt verbrauchen?",
    "en": "Consume project?"
-  },
-  "stash.project.consumeText": {
-   "de": "Alle Teile des Projekts werden vom Bestand abgebucht. Das lässt sich über „Zurückbuchen“ umkehren.",
-   "en": "All parts of the project are taken off stock. “Book back” reverses it."
   },
   "stash.project.consumedFirst": {
    "de": "Das Projekt hat verbrauchte Teile. Buche sie zuerst zurück.",
@@ -1714,10 +1690,6 @@
   "stash.project.deleteRefused": {
    "de": "Löschen nicht möglich",
    "en": "Can’t delete"
-  },
-  "stash.project.deleteText": {
-   "de": "Das Projekt und seine Zeilen werden entfernt. Der Bestand ändert sich nicht.",
-   "en": "The project and its lines are removed. Stock doesn’t change."
   },
   "stash.project.empty": {
    "de": "Das Projekt hat noch keine Teile",
@@ -2166,6 +2138,10 @@
   "stash.role.width": {
    "de": "Breite (mm)",
    "en": "Width (mm)"
+  },
+  "stash.export.unrendered": {
+   "de": "PDF ließ sich nicht erzeugen",
+   "en": "The PDF could not be created"
   },
   "stash.save.failed": {
    "de": "Sichern fehlgeschlagen",

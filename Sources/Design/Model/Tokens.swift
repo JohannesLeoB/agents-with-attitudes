@@ -238,7 +238,6 @@ public enum Tokens {
         public static let tilesBreakpoint = 320.0
         public static let listLoadAhead = 1200.0
         public static let recipientLine = 16.0
-        public static let linkFieldWidth = 240.0
         public static let laneShiftStep = 8.0
         public static let statusDot = 8.0
     }

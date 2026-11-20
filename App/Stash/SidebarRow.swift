@@ -17,6 +17,6 @@ struct SidebarRow: View {
     var body: some View {
         LaneRow(path: icon.path, label: Text(verbatim: title), selected: selected,
                 count: count > 0 ? Format.number(count) : nil,
-                countTone: selected ? \.onInverseSecondary : attention ? \.signal : \.inkTertiary, level: level, action: action)
+                attention: attention, level: level, action: action)
     }
 }

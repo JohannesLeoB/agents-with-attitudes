@@ -17,7 +17,6 @@ struct ItemDetailView: View {
     @Environment(StashState.self) private var app
     @Environment(\.modelContext) private var context
     @Query(sort: \Basket.created) private var baskets: [Basket]
-    @State private var confirmDelete = false
     @State private var scrolled = false
     @State private var basketAnchor = AnchorBox()
     @State private var tabAnchor = AnchorBox()
@@ -38,13 +37,6 @@ struct ItemDetailView: View {
             } overview: {
                 EmptyView()
             }
-        }
-        .confirmationDialog(appearance.string("stash.item.delete.question"), isPresented: $confirmDelete) {
-            Button(appearance.format("stash.item.delete.named", item.name), role: .destructive) {
-                ItemStore.delete(item, context: context, app: app)
-            }
-        } message: {
-            Text(verbatim: appearance.format("stash.item.delete.text", String(item.position)))
         }
     }
 
@@ -74,7 +66,7 @@ struct ItemDetailView: View {
 
     private func cardHead(_ card: Item, depth: Int, ink: Color) -> some View {
         let title = card.title(appearance)
-        return CardHeader(front: depth == 0, ink: ink) {
+        return CardHeader(front: depth == 0, ink: ink, depth: depth) {
             Text(verbatim: Initials.from(title))
         } title: {
             Text(verbatim: title)
@@ -84,10 +76,6 @@ struct ItemDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         } meta: {
             Text(verbatim: Format.join([appearance.item(card.position, ""), card.countText(appearance)]))
-                .typeStyle(Tokens.TextStyle.caption)
-                .foregroundStyle(ink)
-                .lineLimit(1)
-                .opacity(CardStackEngine.metaOpacity(depth: depth))
         } trailing: {
             if !app.pinned.contains(card.position) {
                 CardHeadButton(help: appearance.string("card.pin"), glyph: .pin, ink: ink) { app.pin(card.position) }
@@ -108,8 +96,12 @@ struct ItemDetailView: View {
             SymbolButton(help: appearance.string(app.isEditing ? "stash.item.done" : "stash.item.edit"), glyph: app.isEditing ? .check : .compose,
                          selected: app.isEditing) { toggleEdit() }
                 .keyboardShortcut("e")
-            SymbolButton(help: appearance.string(item.status.allowsDelete ? "stash.item.delete" : "stash.item.deleteLocked"), glyph: .trash,
-                         disabled: !item.status.allowsDelete, tone: \.signal, hoverTone: \.signal) { confirmDelete = true }
+            ConfirmPill(question: "stash.item.delete.question", yes: "stash.item.delete", appearance: appearance,
+                        onYes: { ItemStore.delete(item, context: context, app: app) }) {
+                Glyph(.trash).foregroundStyle(appearance.color(\.signal))
+            }
+            .disabled(!item.status.allowsDelete)
+            .help(Text(verbatim: appearance.string(item.status.allowsDelete ? "stash.item.delete" : "stash.item.deleteLocked")))
         }
     }
 

@@ -25,14 +25,12 @@ struct MediaFolderLane: View {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     let all = media.query.folder == nil
-                    LaneRow(glyph: .gridS, label: appearance.text("stash.media.all"), selected: all, count: count(media.listing.total),
-                            countTone: all ? \.onInverseSecondary : \.inkTertiary) {
+                    LaneRow(glyph: .gridS, label: appearance.text("stash.media.all"), selected: all, count: count(media.listing.total)) {
                         pick(nil)
                     }
                     ForEach(MediaFolderLane.visible(media.folders, chosen: media.query.folder)) { line in
                         let selected = media.query.folder == line.path
-                        LaneRow(path: Icon.folder.path, label: Text(verbatim: line.name), selected: selected, count: count(line.count),
-                                countTone: selected ? \.onInverseSecondary : \.inkTertiary, level: line.level + 1) {
+                        LaneRow(path: Icon.folder.path, label: Text(verbatim: line.name), selected: selected, count: count(line.count), level: line.level + 1) {
                             pick(line.path)
                         }
                     }

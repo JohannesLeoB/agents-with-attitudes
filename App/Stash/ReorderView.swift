@@ -51,10 +51,10 @@ struct ReorderView: View {
         let link = URL(string: line.link).flatMap { $0.scheme?.lowercased() == "https" ? $0 : nil }
         return LaneRow(path: Icon.cart.path, label: Text(verbatim: appearance.item(line.position, line.name)), selected: selected,
                        count: Format.join([Format.number(line.suggested), line.unit], separator: " "),
-                       countTone: selected ? \.onInverseSecondary : \.ink, action: { app.select(line.position) }) {
+                       action: { app.select(line.position) }) {
             if let link {
-                SymbolButton(help: appearance.string("stash.reorder.link"), glyph: .link, side: Tokens.Size.chipHeight) {
-                    NSWorkspace.shared.open(link)
+                RowActions {
+                    RowAction(help: appearance.string("stash.reorder.link"), glyph: .link) { NSWorkspace.shared.open(link) }
                 }
             }
         }
@@ -70,17 +70,8 @@ struct ReorderView: View {
 
     private func save() {
         app.trace("reorder.save")
-        let panel = NSSavePanel()
-        panel.title = appearance.string("stash.reorder.saveTitle")
-        panel.nameFieldStringValue = appearance.string("stash.reorder.fileName")
-        panel.allowedContentTypes = [.commaSeparatedText]
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            try ReorderEngine.csv(lines, reason: reason).write(to: url)
-            app.notify(Phrase("stash.export.saved", url.lastPathComponent))
-        } catch {
-            app.fail(error, title: Phrase("stash.save.failed"))
-        }
+        app.report(SaveFlow.run(title: appearance.string("stash.reorder.saveTitle"), name: appearance.string("stash.reorder.fileName"),
+                                types: [.commaSeparatedText]) { try ReorderEngine.csv(lines, reason: reason).write(to: $0) })
     }
 
     private func reason(_ reason: ReorderLine.Reason) -> String { appearance.string(reason.key) }

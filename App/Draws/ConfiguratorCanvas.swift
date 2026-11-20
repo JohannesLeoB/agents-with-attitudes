@@ -331,7 +331,7 @@ struct ConfiguratorCanvas: View {
         Color.clear
             .frame(width: CGFloat(Tokens.Size.resizeHandleWidth))
             .contentShape(Rectangle())
-            .onHover { inside in inside ? NSCursor.resizeLeftRight.push() : NSCursor.pop() }
+            .pointerStyle(.columnResize)
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { value in
                     guard scale > 0 else { return }

@@ -44,26 +44,10 @@ struct DraftEditor: View {
             }
             return true
         }
-        .overlay { if dropOver { dropOverlay } }
+        .dropMark(dropOver ? .onto : nil, axis: .none)
         .onChange(of: hasCopy, initial: true) { _, filled in
             if filled { showCopy = true }
         }
-    }
-
-    private var dropOverlay: some View {
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.tile))
-        return HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Glyph(.doc)
-            appearance.text("mail.compose.drop")
-        }
-        .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(shape.fill(appearance.color(\.well)))
-        .overlay(shape.strokeBorder(appearance.color(\.inkTertiary),
-                                    style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline),
-                                                       dash: [Tokens.Size.dash, Tokens.Size.dash].map { CGFloat($0) })))
-        .padding(CGFloat(Tokens.Spacing.step8))
-        .allowsHitTesting(false)
     }
 
     private var fields: some View {
@@ -254,37 +238,47 @@ private struct PlanNotice: View {
 struct FormatRow: View {
     @Environment(\.appearance) private var appearance
     let rich: RichTextController
+    @State private var linking = false
+    @State private var address = ""
 
     var body: some View {
-        HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-            item("mail.format.bold", .bold) { rich.toggle(.boldFontMask) }
-            item("mail.format.italic", .italic) { rich.toggle(.italicFontMask) }
-            item("mail.format.underline", .underline) { rich.toggleUnderline() }
-            item("mail.format.list", .list) { rich.toggleList(.bullet) }
-            item("mail.format.numbered", .numbered) { rich.toggleList(.number) }
-            item("mail.format.link", .link) { askLink() }
-            Spacer(minLength: 0)
+        VStack(spacing: 0) {
+            if linking { linkNotice }
+            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+                item("mail.format.bold", .bold) { rich.toggle(.boldFontMask) }
+                item("mail.format.italic", .italic) { rich.toggle(.italicFontMask) }
+                item("mail.format.underline", .underline) { rich.toggleUnderline() }
+                item("mail.format.list", .list) { rich.toggleList(.bullet) }
+                item("mail.format.numbered", .numbered) { rich.toggleList(.number) }
+                item("mail.format.link", .link) {
+                    address = ""
+                    linking = true
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+            .frame(height: CGFloat(Tokens.Size.composeFieldHeight))
+            .overlay(alignment: .top) { Hairline() }
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .frame(height: CGFloat(Tokens.Size.composeFieldHeight))
-        .overlay(alignment: .top) { Hairline() }
+    }
+
+    private var linkNotice: some View {
+        let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Notice(kind: .warning, title: appearance.text("mail.format.link"), text: nil, placement: .lane, glyph: { Glyph(.link) }, actions: {
+            VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
+                InputField(text: $address, placeholder: appearance.text("mail.format.linkPlaceholder"), labelKey: "mail.format.link")
+                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                    TextButton(label: appearance.text("mail.format.linkApply"), kind: .accent, disabled: trimmed.isEmpty) {
+                        rich.link(trimmed)
+                        linking = false
+                    }
+                    TextButton(label: appearance.text("common.cancel"), kind: .plain) { linking = false }
+                }
+            }
+        })
     }
 
     private func item(_ key: String, _ glyph: Icon, _ action: @escaping () -> Void) -> some View {
         SymbolButton(help: appearance.string(key), glyph: glyph, tone: \.inkSecondary, hover: .fill, action: action)
-    }
-
-    private func askLink() {
-        let alert = NSAlert()
-        alert.messageText = appearance.string("mail.format.link")
-        let field = NSTextField(string: "")
-        field.placeholderString = appearance.string("mail.format.linkPlaceholder")
-        field.frame.size.width = CGFloat(Tokens.Size.linkFieldWidth)
-        alert.accessoryView = field
-        alert.addButton(withTitle: appearance.string("mail.format.linkApply"))
-        alert.addButton(withTitle: appearance.string("common.cancel"))
-        alert.window.initialFirstResponder = field
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-        rich.link(field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 }

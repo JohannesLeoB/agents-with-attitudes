@@ -88,15 +88,12 @@ extension MessageCard {
         }
 
         var body: some View {
-            CardHeader(front: front, ink: ink) {
+            CardHeader(front: front, ink: ink, depth: depth) {
                 markView
             } title: {
                 titleView
             } meta: {
                 metaView
-                    .typeStyle(Tokens.TextStyle.caption)
-                    .foregroundStyle(ink)
-                    .opacity(CardStackEngine.metaOpacity(depth: depth))
             } trailing: {
                 if case .message(let id) = ref, inbox.card(id)?.pinned == false {
                     CardHeadButton(help: appearance.string("card.pin"), glyph: .pin, ink: ink) { inbox.pin(id) }

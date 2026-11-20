@@ -17,7 +17,6 @@ struct CheckoutDetailView: View {
     @Environment(\.desk) private var desk
     @Environment(StashState.self) private var app
     @Environment(\.modelContext) private var context
-    @State private var confirmRevert = false
     @State private var scrolled = false
 
     private var myLines: [CheckoutLine] { lines.filter { $0.checkoutUID == checkout.uid } }
@@ -34,7 +33,12 @@ struct CheckoutDetailView: View {
                     StashExport(app: app, appearance: appearance).checkout(text, name: name)
                 }
                 SymbolButton(help: appearance.string("stash.checkout.save"), glyph: .save) { save() }
-                SymbolButton(help: appearance.string("stash.checkout.revert"), glyph: .reply, disabled: checkout.reverted) { confirmRevert = true }
+                ConfirmPill(question: "stash.checkout.revertQuestion", yes: "stash.checkout.revertAction", appearance: appearance,
+                            onYes: { revert() }) {
+                    Glyph(.reply)
+                }
+                .disabled(checkout.reverted)
+                .help(Text(verbatim: appearance.string("stash.checkout.revert")))
             }
             ScrollView {
                 Text(verbatim: text)
@@ -47,11 +51,6 @@ struct CheckoutDetailView: View {
                     .padding(.vertical, Raster.contentTop)
             }
             .scrollEdge($scrolled)
-        }
-        .confirmationDialog(appearance.string("stash.checkout.revertQuestion"), isPresented: $confirmRevert) {
-            Button(appearance.string("stash.checkout.revertAction")) { revert() }
-        } message: {
-            Text(verbatim: appearance.format("stash.checkout.revertText", Checkout.label(checkout.receiptNumber)))
         }
     }
 
@@ -92,14 +91,8 @@ struct CheckoutDetailView: View {
 
     private func save() {
         app.trace("receipt.save")
-        let panel = NSSavePanel()
-        panel.title = appearance.string("stash.checkout.save")
-        panel.allowedContentTypes = [.plainText]
-        panel.nameFieldStringValue = name + ".txt"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            try text.write(to: url, atomically: true, encoding: .utf8)
-            app.notify(Phrase("stash.checkout.saved"))
-        } catch { app.fail(error, title: Phrase("stash.save.failed")) }
+        app.report(SaveFlow.run(title: appearance.string("stash.checkout.save"), name: name + ".txt", types: [.plainText]) {
+            try text.write(to: $0, atomically: true, encoding: .utf8)
+        })
     }
 }

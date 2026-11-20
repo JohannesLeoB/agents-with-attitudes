@@ -4,10 +4,10 @@ import Foundation
 import Hub
 
 enum ArticleEngine {
-    static let numberField = "Artikelnummer"
-    static let manufacturerField = "Hersteller"
-    static let categoryField = "Kategorie"
-    static let titleField = "Bezeichnung"
+    static let numberField = CatalogFields.number
+    static let manufacturerField = CatalogFields.manufacturer
+    static let categoryField = CatalogFields.category
+    static let titleField = CatalogFields.label
     static let variantField = "Variante"
     static let measurementsField = "Ma\u{00DF}e"
     static let descriptionField = "Beschreibung"

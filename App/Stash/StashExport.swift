@@ -59,14 +59,7 @@ struct StashExport {
     }
 
     private func save(_ data: Data?, name: String, type: UTType) {
-        guard let data else { return app.fail(CocoaError(.fileWriteUnknown), title: Phrase("stash.export.failed")) }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [type]
-        panel.nameFieldStringValue = name
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            try data.write(to: url, options: .atomic)
-            app.notify(Phrase("stash.export.saved", url.lastPathComponent))
-        } catch { app.fail(error, title: Phrase("stash.export.failed")) }
+        guard let data else { return app.fail(StashError("stash.export.unrendered"), title: Phrase("stash.save.failed")) }
+        app.report(SaveFlow.run(name: name, types: [type]) { try data.write(to: $0, options: .atomic) })
     }
 }

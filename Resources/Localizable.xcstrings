@@ -21457,22 +21457,6 @@
         }
       }
     },
-    "mail.compose.drop" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loslassen hängt an"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Release to attach"
-          }
-        }
-      }
-    },
     "mail.compose.from" : {
       "comment" : "alpha",
       "localizations" : {
@@ -40365,22 +40349,6 @@
         }
       }
     },
-    "stash.checkout.revertText" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Mengen von Ausgabeschein {1} kommen zurück in den Bestand."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All quantities of checkout {1} go back into stock."
-          }
-        }
-      }
-    },
     "stash.checkout.reverted" : {
       "localizations" : {
         "de" : {
@@ -40441,22 +40409,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save checkout …"
-          }
-        }
-      }
-    },
-    "stash.checkout.saved" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausgabeschein gesichert"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Checkout saved"
           }
         }
       }
@@ -42693,22 +42645,6 @@
         }
       }
     },
-    "stash.export.saved" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} gesichert"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} saved"
-          }
-        }
-      }
-    },
     "stash.export.summary" : {
       "localizations" : {
         "de" : {
@@ -42721,6 +42657,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Written to “{1}”:"
+          }
+        }
+      }
+    },
+    "stash.export.unrendered" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF ließ sich nicht erzeugen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The PDF could not be created"
           }
         }
       }
@@ -44365,22 +44317,6 @@
         }
       }
     },
-    "stash.item.delete.named" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„{1}“ löschen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete “{1}”"
-          }
-        }
-      }
-    },
     "stash.item.delete.question" : {
       "localizations" : {
         "de" : {
@@ -44393,22 +44329,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete item?"
-          }
-        }
-      }
-    },
-    "stash.item.delete.text" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pos {1} mit Verlauf, Stückliste, Beziehungen und Anhängen wird entfernt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pos {1} is removed with its history, parts list, relations and attachments."
           }
         }
       }
@@ -46965,22 +46885,6 @@
         }
       }
     },
-    "stash.project.consume" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbrauchen …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consume …"
-          }
-        }
-      }
-    },
     "stash.project.consumeAction" : {
       "localizations" : {
         "de" : {
@@ -47009,22 +46913,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Consume project?"
-          }
-        }
-      }
-    },
-    "stash.project.consumeText" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Teile des Projekts werden vom Bestand abgebucht. Das lässt sich über „Zurückbuchen“ umkehren."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All parts of the project are taken off stock. “Book back” reverses it."
           }
         }
       }
@@ -47137,22 +47025,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Can’t delete"
-          }
-        }
-      }
-    },
-    "stash.project.deleteText" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Projekt und seine Zeilen werden entfernt. Der Bestand ändert sich nicht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The project and its lines are removed. Stock doesn’t change."
           }
         }
       }
@@ -48945,6 +48817,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Width (mm)"
+          }
+        }
+      }
+    },
+    "stash.save.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} gesichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} saved"
           }
         }
       }

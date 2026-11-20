@@ -46,7 +46,7 @@ struct ProjectFilterLane: View {
                     let count = projects.count(category)
                     LaneRow(glyph: Self.glyph(category), label: appearance.text(category.key), selected: selected,
                             count: count > 0 ? Format.number(count) : nil,
-                            countTone: selected ? \.onInverseSecondary : category == .incomplete ? \.signal : \.inkTertiary) {
+                            attention: category == .incomplete) {
                         projects.category = category
                     }
                     .dropSpot(ProjectDragPayload.self, accepts: category == .favorites || category == .archived) { payload, _ in
@@ -71,7 +71,7 @@ struct ProjectFilterLane: View {
                 let selected = projects.facet == value
                 let count = projects.count(facet: value)
                 LaneRow(glyph: .tag, label: Text(verbatim: value), selected: selected,
-                        count: count > 0 ? Format.number(count) : nil, countTone: selected ? \.onInverseSecondary : \.inkTertiary) {
+                        count: count > 0 ? Format.number(count) : nil) {
                     projects.facet = selected ? nil : value
                 }
                 .dropSpot(ProjectDragPayload.self) { payload, _ in

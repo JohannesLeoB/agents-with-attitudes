@@ -61,13 +61,16 @@ struct SymbolLook {
 struct SymbolFace<Face: View>: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.headTool) private var headTool
+    @Environment(\.isEnabled) private var isEnabled
     let help: String
     let look: SymbolLook
     let action: () -> Void
     @ViewBuilder let face: Face
     @State private var hovering = false
 
-    private var live: Bool { hovering && !look.disabled }
+    private var off: Bool { look.disabled || !isEnabled }
+
+    private var live: Bool { hovering && !off }
 
     private var reaction: SymbolHover { headTool ? .none : look.hover }
 
@@ -91,7 +94,7 @@ struct SymbolFace<Face: View>: View {
     }
 
     private var opacity: Double {
-        if look.dimmed ?? look.disabled { return Tokens.Opacity.disabled }
+        if look.dimmed ?? off { return Tokens.Opacity.disabled }
         return hovering ? 1 : look.rest
     }
 
@@ -106,7 +109,7 @@ struct SymbolFace<Face: View>: View {
                 .contentShape(Circle())
                 .opacity(opacity)
         }
-        .buttonStyle(PressScaleButtonStyle(scale: look.disabled || !look.pressed || headTool ? 1 : Tokens.Scale.pressButton))
+        .buttonStyle(PressScaleButtonStyle(scale: off || !look.pressed || headTool ? 1 : Tokens.Scale.pressButton))
         .disabled(look.disabled)
         .help(Text(verbatim: help))
         .accessibilityLabel(Text(verbatim: help))

@@ -114,8 +114,8 @@ extension PartsSheet {
             variant("nested", ["level": "1"], width: lane) {
                 LaneRow(path: Icon.folder.path, label: text(sample.project(0)), selected: false, level: 1, action: {})
             },
-            variant("signalCount", ["countTone": "signal"], width: lane) {
-                LaneRow(glyph: .flag, label: text(sample.row(1)), selected: false, count: sample.smallCount, countTone: \.signal, action: {})
+            variant("signalCount", ["attention": "true"], width: lane) {
+                LaneRow(glyph: .flag, label: text(sample.row(1)), selected: false, count: sample.smallCount, attention: true, action: {})
             },
             variant("long", ["label": "long"], width: lane) {
                 LaneRow(glyph: .docText, label: text(sample.longLabel), selected: false, count: sample.count, action: {})

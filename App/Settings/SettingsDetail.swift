@@ -269,9 +269,6 @@ extension AppearanceChoice {
 
 }
 
-enum ForeignContent {
-    static var panel: NSAppearance? { NSAppearance(named: .aqua) }
-}
 
 struct ContactCard: View {
     @Environment(\.appearance) private var appearance

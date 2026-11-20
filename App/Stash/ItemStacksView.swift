@@ -41,7 +41,7 @@ struct ItemStacksView: View {
                         .fill(appearance.color(\.well))
                         .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
                             .strokeBorder(appearance.color(\.line), lineWidth: Tokens.Size.hairline))
-                        .frame(height: Tokens.Size.headerHeight)
+                        .frame(height: Raster.head)
                         .padding(.horizontal, CGFloat(index + 1) * Tokens.Spacing.step8)
                         .offset(y: CGFloat(index + 1) * Tokens.Spacing.step8)
                         .opacity(1 - Double(index) * Tokens.Opacity.stackFade)
@@ -67,26 +67,21 @@ struct ItemStacksView: View {
     }
 
     private func header(_ title: String, icon: Icon, count: Int, isOpen: Bool) -> some View {
-        Button {
-            if isOpen { expanded.remove(title) } else { expanded.insert(title) }
-        } label: {
-            HStack(spacing: Raster.markGap) {
-                Mark(tone: \.inkTertiary) { Glyph(icon) }
-                Text(verbatim: title).designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1)
-                Spacer(minLength: 0)
-                Counter(value: Format.number(count))
-                Glyph.small(.chevron)
-                    .foregroundStyle(appearance.color(\.inkTertiary))
-                    .rotationEffect(.radians(isOpen ? .pi : 0))
-            }
-            .padding(.horizontal, Raster.rowInset)
-            .frame(height: Raster.head)
-            .frame(maxWidth: .infinity)
-            .background(appearance.color(\.well), in: RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
-                .strokeBorder(appearance.color(\.line), lineWidth: Tokens.Size.hairline))
-            .contentShape(Rectangle())
+        let toggle = { if isOpen { expanded.remove(title) } else { expanded.insert(title) } }
+        return HStack(spacing: Raster.markGap) {
+            Mark(tone: \.inkTertiary) { Glyph(icon) }
+            Text(verbatim: title).designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1)
+            Spacer(minLength: 0)
+            Counter(value: Format.number(count))
+            Disclosure(open: isOpen, help: title, content: { EmptyView() }, action: toggle)
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, Raster.rowInset)
+        .frame(height: Raster.head)
+        .frame(maxWidth: .infinity)
+        .background(appearance.color(\.well), in: RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
+            .strokeBorder(appearance.color(\.line), lineWidth: Tokens.Size.hairline))
+        .contentShape(Rectangle())
+        .onTapGesture(perform: toggle)
     }
 }

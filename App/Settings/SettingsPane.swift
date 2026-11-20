@@ -82,7 +82,7 @@ struct GroupList: View {
                     let selected = context.state.group.listedAs == group
                     let count = context.count(of: group, readings)
                     LaneRow(glyph: Icon(rawValue: group.symbol) ?? .system, label: appearance.text(group.key), selected: selected,
-                            count: count > 0 ? String(count) : nil, countTone: selected ? \.onInverseSecondary : \.signal) {
+                            count: count > 0 ? String(count) : nil, attention: true) {
                         context.choose(group)
                     }
                 }

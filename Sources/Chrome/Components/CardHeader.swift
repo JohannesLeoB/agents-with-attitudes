@@ -7,17 +7,19 @@ public struct CardHeader<Face: View, Title: View, Meta: View, Trailing: View>: V
     let ink: Color
     let inset: CGFloat
     let dot: AlertDot?
+    let depth: Int?
     let face: Face
     let title: Title
     let meta: Meta
     let trailing: Trailing
 
-    public init(front: Bool, ink: Color, inset: CGFloat = Raster.markEdge, dot: AlertDot? = nil, @ViewBuilder mark: () -> Face,
+    public init(front: Bool, ink: Color, inset: CGFloat = Raster.markEdge, dot: AlertDot? = nil, depth: Int? = nil, @ViewBuilder mark: () -> Face,
                 @ViewBuilder title: () -> Title, @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
         self.front = front
         self.ink = ink
         self.inset = inset
         self.dot = dot
+        self.depth = depth
         face = mark()
         self.title = title()
         self.meta = meta()
@@ -30,7 +32,7 @@ public struct CardHeader<Face: View, Title: View, Meta: View, Trailing: View>: V
                 .overlay(alignment: .topTrailing) { if let dot { dot } }
                 .padding(.trailing, Raster.markGap - Raster.gap)
             title.layoutPriority(1)
-            meta
+            metaSlot
             trailing
         }
         .padding(.leading, inset)
@@ -38,6 +40,19 @@ public struct CardHeader<Face: View, Title: View, Meta: View, Trailing: View>: V
         .frame(height: Raster.head)
         .overlay(alignment: .bottom) {
             if front { Hairline() }
+        }
+    }
+
+    @ViewBuilder
+    private var metaSlot: some View {
+        if let depth {
+            meta
+                .typeStyle(Tokens.TextStyle.caption)
+                .foregroundStyle(ink)
+                .lineLimit(1)
+                .opacity(CardStackEngine.metaOpacity(depth: depth))
+        } else {
+            meta
         }
     }
 }

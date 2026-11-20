@@ -63,10 +63,10 @@ struct SegmentPanel: View {
 
     private func measure(_ key: String, given: Int?, stock: Int?, shown: Double?, path: String, set: @escaping (Int?) -> Void) -> some View {
         FieldRow(label: appearance.text(key)) {
-            InputField(text: Binding(get: { given.map(String.init) ?? "" }, set: { text in
+            ValueField(text: Binding(get: { given.map(String.init) ?? "" }, set: { text in
                 let digits = text.filter(\.isNumber)
                 set(digits.isEmpty ? nil : Int(digits))
-            }), placeholder: shown.map { Text(verbatim: Format.number(Int($0.rounded()))) }, labelKey: key)
+            }), labelKey: key, prompt: shown.map { Text(verbatim: Format.number(Int($0.rounded()))) })
                 .monospacedDigit()
                 .frame(maxWidth: CGFloat(Tokens.Size.numberFieldWidth))
             appearance.text("draws.unit.mm")

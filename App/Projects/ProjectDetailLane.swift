@@ -79,7 +79,7 @@ struct ProjectStackCard: View {
     }
 
     private func head(_ ink: Color) -> some View {
-        CardHeader(front: depth == 0, ink: ink) {
+        CardHeader(front: depth == 0, ink: ink, depth: depth) {
             if let project {
                 Text(verbatim: Initials.from(project.title))
             } else {
@@ -93,10 +93,6 @@ struct ProjectStackCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         } meta: {
             Text(verbatim: meta)
-                .typeStyle(Tokens.TextStyle.caption)
-                .foregroundStyle(ink)
-                .lineLimit(1)
-                .opacity(CardStackEngine.metaOpacity(depth: depth))
         } trailing: {
             if let project, !projects.pinned.contains(project.id) {
                 CardHeadButton(help: appearance.string("card.pin"), glyph: .pin, ink: ink) { projects.pin(project.id) }

@@ -95,12 +95,14 @@ struct BasketView: View {
         return LaneRow(path: MainCategory.icon(for: item?.mainCategory ?? "").path,
                        label: Text(verbatim: appearance.item(line.position, item?.name ?? "")), selected: app.selectedPosition == line.position,
                        count: Format.number(have),
-                       countTone: app.selectedPosition == line.position ? \.onInverseSecondary : short ? \.signal : \.inkTertiary,
+                       attention: short,
                        action: { app.select(line.position) }) {
             QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }))
-            SymbolButton(help: appearance.string("stash.basket.remove"), glyph: .minus, side: Tokens.Size.chipHeight, tone: \.signal) {
-                context.delete(line)
-                context.saveLogged()
+            RowActions {
+                RowAction(help: appearance.string("stash.basket.remove"), glyph: .minus) {
+                    context.delete(line)
+                    context.saveLogged()
+                }
             }
         }
     }

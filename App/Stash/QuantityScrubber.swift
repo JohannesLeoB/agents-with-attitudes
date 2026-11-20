@@ -31,10 +31,7 @@ struct QuantityScrubber: View {
             }
         }
         .contentShape(Rectangle())
-        .onHover { inside in
-            guard !disabled else { return }
-            if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
-        }
+        .pointerStyle(disabled ? nil : .columnResize)
         .gesture(
             DragGesture(minimumDistance: CGFloat(Tokens.Size.dragStart))
                 .onChanged { value in

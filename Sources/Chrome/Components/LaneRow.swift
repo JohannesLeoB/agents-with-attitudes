@@ -12,7 +12,7 @@ public struct LaneRow<Trailing: View>: View {
     let label: Text
     let selected: Bool
     let count: String?
-    let countTone: KeyPath<Colors, ColorValue>
+    let attention: Bool
     let level: Int
     let menu: (() -> [MenuEntry])?
     let action: () -> Void
@@ -21,7 +21,7 @@ public struct LaneRow<Trailing: View>: View {
     @State private var menuOpen = false
 
     public init(path: IconPath?, letters: String? = nil, ink: Color? = nil, label: Text, selected: Bool, count: String? = nil,
-                countTone: KeyPath<Colors, ColorValue> = \.inkTertiary, level: Int = 0, menu: (() -> [MenuEntry])? = nil,
+                attention: Bool = false, level: Int = 0, menu: (() -> [MenuEntry])? = nil,
                 action: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
         self.path = path
         self.letters = letters
@@ -29,7 +29,7 @@ public struct LaneRow<Trailing: View>: View {
         self.label = label
         self.selected = selected
         self.count = count
-        self.countTone = countTone
+        self.attention = attention
         self.level = level
         self.menu = menu
         self.action = action
@@ -52,7 +52,7 @@ public struct LaneRow<Trailing: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: Raster.gap) {
                 if let count {
-                    Counter(value: count, tone: countTone)
+                    Counter(value: count, tone: selected ? \.onInverseSecondary : attention ? \.signal : \.inkTertiary)
                 }
                 trailing
             }
@@ -83,20 +83,20 @@ public struct LaneRow<Trailing: View>: View {
 
 extension LaneRow where Trailing == EmptyView {
     public init(glyph: Icon, ink: Color? = nil, label: Text, selected: Bool, count: String? = nil,
-                countTone: KeyPath<Colors, ColorValue> = \.inkTertiary, menu: (() -> [MenuEntry])? = nil, action: @escaping () -> Void) {
-        self.init(path: glyph.path, ink: ink, label: label, selected: selected, count: count, countTone: countTone, menu: menu,
+                attention: Bool = false, menu: (() -> [MenuEntry])? = nil, action: @escaping () -> Void) {
+        self.init(path: glyph.path, ink: ink, label: label, selected: selected, count: count, attention: attention, menu: menu,
                   action: action) { EmptyView() }
     }
 
-    public init(letters: String, label: Text, selected: Bool, count: String? = nil, countTone: KeyPath<Colors, ColorValue> = \.inkTertiary,
+    public init(letters: String, label: Text, selected: Bool, count: String? = nil, attention: Bool = false,
                 menu: (() -> [MenuEntry])? = nil, action: @escaping () -> Void) {
-        self.init(path: nil, letters: letters, label: label, selected: selected, count: count, countTone: countTone, menu: menu,
+        self.init(path: nil, letters: letters, label: label, selected: selected, count: count, attention: attention, menu: menu,
                   action: action) { EmptyView() }
     }
 
-    public init(path: IconPath?, label: Text, selected: Bool, count: String? = nil, countTone: KeyPath<Colors, ColorValue> = \.inkTertiary,
+    public init(path: IconPath?, label: Text, selected: Bool, count: String? = nil, attention: Bool = false,
                 level: Int = 0, menu: (() -> [MenuEntry])? = nil, action: @escaping () -> Void) {
-        self.init(path: path, label: label, selected: selected, count: count, countTone: countTone, level: level, menu: menu,
+        self.init(path: path, label: label, selected: selected, count: count, attention: attention, level: level, menu: menu,
                   action: action) { EmptyView() }
     }
 }

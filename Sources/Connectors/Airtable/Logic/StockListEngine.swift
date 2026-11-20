@@ -1,10 +1,10 @@
 import Assistant
 
 enum StockListEngine {
-    static let labelField = "Bezeichnung"
-    static let categoryField = "Kategorie"
-    static let manufacturerField = "Hersteller"
-    static let numberField = "Artikelnummer"
+    static let labelField = CatalogFields.label
+    static let categoryField = CatalogFields.category
+    static let manufacturerField = CatalogFields.manufacturer
+    static let numberField = CatalogFields.number
     static let quantityField = "Bestand"
     static let purchaseField = "EK netto (\u{20AC})"
     static let saleField = "VK netto (\u{20AC})"

@@ -55,7 +55,7 @@ struct FolderLane: View {
                     }
                     LaneRow(glyph: row.glyph, label: name(row), selected: row.selected,
                             count: live && row.count > 0 ? Format.number(row.count) : nil,
-                            countTone: row.selected ? \.onInverseSecondary : row.attention ? \.signal : \.inkTertiary) {
+                            attention: row.attention) {
                         Task { await inbox.selectFolder(row.folder.id) }
                     }
                 }

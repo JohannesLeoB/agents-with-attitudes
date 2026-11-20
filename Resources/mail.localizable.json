@@ -1053,10 +1053,6 @@
    "de": "Keine Nachrichten mit diesem Label.",
    "en": "No messages with this label."
   },
-  "mail.compose.drop": {
-   "de": "Loslassen hängt an",
-   "en": "Release to attach"
-  },
   "mail.read.images.text": {
    "de": "Beim Laden erfährt der Absender, dass die Mail geöffnet wurde.",
    "en": "Loading them tells the sender that you opened this message."

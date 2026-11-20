@@ -18,7 +18,7 @@ struct SettingsCard: View {
     var body: some View {
         let face = SettingsFace(id: id, context: context, readings: context.readings, appearance: appearance)
         CardFace(depth: depth, lacquered: true, last: true, bring: { context.state.open(id) }) { ink in
-            CardHeader(front: depth == 0, ink: ink, dot: face.bad ? AlertDot(backdrop: \.lane) : nil) {
+            CardHeader(front: depth == 0, ink: ink, dot: face.bad ? AlertDot(backdrop: \.lane) : nil, depth: depth) {
                 MarkFaceView(face: face.mark)
             } title: {
                 Text(verbatim: face.title)
@@ -29,10 +29,6 @@ struct SettingsCard: View {
             } meta: {
                 ViewThatFits(in: .horizontal) {
                     Text(verbatim: face.meta)
-                        .typeStyle(Tokens.TextStyle.caption)
-                        .foregroundStyle(ink)
-                        .opacity(CardStackEngine.metaOpacity(depth: depth))
-                        .lineLimit(1)
                         .fixedSize()
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Spacer(minLength: 0)

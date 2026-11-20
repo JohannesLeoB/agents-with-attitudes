@@ -24,7 +24,6 @@ struct ProjectView: View {
     @Environment(\.modelContext) private var context
     @State private var showAdd = false
     @State private var showAssembly = false
-    @State private var confirmConsume = false
     @State private var confirmDelete = false
     @State private var editing: Field?
     @State private var scrolled = false
@@ -60,11 +59,24 @@ struct ProjectView: View {
                                 menuTitle: appearance.text("stash.project.menu"), menu: { menu })
                 }
             } actions: {
+                if confirmDelete {
+                    ConfirmPill(question: hasConsumed ? "stash.project.consumedFirst" : "stash.project.deleteQuestion", yes: "stash.project.deleteAction",
+                                appearance: appearance, startsAsking: true, onYes: {
+                                    confirmDelete = false
+                                    delete()
+                                }, onNo: { confirmDelete = false }) {
+                        Glyph(.trash)
+                    }
+                }
                 SymbolButton(help: appearance.string("stash.project.addPart"), glyph: .plus) { showAdd = true }
                 if hasNeed || hasReserved {
-                    TextButton(label: appearance.text("stash.project.consume"), kind: .accent, size: .compact, disabled: shortageCount > 0) {
-                        confirmConsume = true
-                    }
+                    ConfirmPill(label: appearance.text("stash.project.consumeAction"), question: appearance.text("stash.project.consumeQuestion"),
+                                yes: appearance.text("stash.project.consumeAction"),
+                                holdHint: Text(verbatim: appearance.format("common.holdTo", appearance.string("stash.project.consumeAction"))),
+                                showsProgress: false, onYes: {
+                                    run("project.consume") { try ProjectEngine.consume(project, items: items, lines: allLines, context: context) }
+                                }) { EmptyView() }
+                        .disabled(shortageCount > 0)
                 }
             }
             if shown.isEmpty {
@@ -93,18 +105,6 @@ struct ProjectView: View {
         .onChange(of: fieldFocus) { _, now in if !now { editing = nil } }
         .sheet(isPresented: $showAdd) { AddProjectPartSheet(project: project, items: items, allLines: allLines) }
         .sheet(isPresented: $showAssembly) { AddProjectAssemblySheet(project: project, items: items, allLines: allLines, bom: bom) }
-        .confirmationDialog(appearance.string("stash.project.consumeQuestion"), isPresented: $confirmConsume) {
-            Button(appearance.string("stash.project.consumeAction")) {
-                run("project.consume") { try ProjectEngine.consume(project, items: items, lines: allLines, context: context) }
-            }
-        } message: {
-            appearance.text("stash.project.consumeText")
-        }
-        .confirmationDialog(appearance.string("stash.project.deleteQuestion"), isPresented: $confirmDelete) {
-            Button(appearance.string("stash.project.deleteAction"), role: .destructive) { delete() }
-        } message: {
-            appearance.text(hasConsumed ? "stash.project.consumedFirst" : "stash.project.deleteText")
-        }
     }
 
     private var subtitle: String {
@@ -173,12 +173,14 @@ struct ProjectView: View {
                        label: Text(verbatim: appearance.item(line.position, item?.name ?? "")), selected: selected,
                        count: line.state == .consumed ? Format.join([Format.number(line.qty), item?.unit ?? ""], separator: " ")
                            : short > 0 ? "\u{2212}" + Format.number(short) : nil,
-                       countTone: selected ? \.onInverseSecondary : short > 0 ? \.signal : \.inkTertiary,
+                       attention: short > 0,
                        action: { app.select(line.position) }) {
             if line.state != .consumed {
                 QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }))
-                SymbolButton(help: appearance.string("stash.project.remove"), glyph: .minus, side: Tokens.Size.chipHeight, tone: \.signal) {
-                    run("project.remove") { try ProjectEngine.removeLine(line, context: context); try context.save() }
+                RowActions {
+                    RowAction(help: appearance.string("stash.project.remove"), glyph: .minus) {
+                        run("project.remove") { try ProjectEngine.removeLine(line, context: context); try context.save() }
+                    }
                 }
             }
         }
