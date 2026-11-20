@@ -53,6 +53,10 @@ public final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBuf
         }
     }
 
+    deinit {
+        if session.isRunning { session.stopRunning() }
+    }
+
     public func stop() {
         queue.async { [session] in
             if session.isRunning { session.stopRunning() }

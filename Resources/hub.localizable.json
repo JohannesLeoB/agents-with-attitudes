@@ -683,6 +683,18 @@
    "de": "Verbindet …",
    "en": "Connecting …"
   },
+  "settings.flow.busy": {
+   "de": "Läuft noch. Gleich noch einmal versuchen.",
+   "en": "Still working. Try again in a moment."
+  },
+  "settings.link.checking": {
+   "de": "Prüft …",
+   "en": "Checking …"
+  },
+  "settings.link.removing": {
+   "de": "Trennt …",
+   "en": "Disconnecting …"
+  },
   "settings.link.failed": {
    "de": "Fehler",
    "en": "Error"

@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Hub
 
@@ -13,7 +14,11 @@ public struct DriveRootStore: Sendable {
     }
 
     public func current() -> DriveRoot? {
-        if let root = try? settings.value(Self.key, as: DriveRoot.self), !root.id.isEmpty { return root }
+        do {
+            if let root = try settings.value(Self.key, as: DriveRoot.self), !root.id.isEmpty { return root }
+        } catch {
+            Log.failure("DriveRootUnreadable", detail: String(describing: error))
+        }
         return configured.isEmpty ? nil : DriveRoot(id: configured, name: "")
     }
 

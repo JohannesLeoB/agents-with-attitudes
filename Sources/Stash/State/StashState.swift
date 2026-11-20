@@ -11,6 +11,7 @@ public final class StashState {
     public let folder: URL
     @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
     @ObservationIgnored public var signal: (DatasetSignal) -> Void = { _ in }
+    @ObservationIgnored public var diagnostics: (any DiagnosticsPort)?
     public var review = 0 {
         didSet { if review != oldValue { signal(datasetSignal) } }
     }
@@ -142,11 +143,11 @@ public final class StashState {
     }
 
     public func trace(_ id: String, code: String? = nil) {
-        DiagnosticsRelay.shared.record(.action, id, code: code)
+        diagnostics?.record(.action, id, code: code)
     }
 
     public func fail(_ error: any Error, title: Phrase = Phrase("stash.alert.failed")) {
-        DiagnosticsRelay.shared.record(.error, "alert", code: DiagnosticsRelay.code(for: error))
+        diagnostics?.record(.error, "alert", code: DiagnosticsRelay.code(for: error))
         alert = AlertMessage(title: title, text: Phrase(error))
     }
 }

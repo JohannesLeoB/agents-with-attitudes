@@ -63,17 +63,18 @@ final class AppSession {
         shelved = connectedConnectors
         panes["mail"] = InboxPane(session: self)
         panes[Assembly.assistantArea] = AssistantPane(session: self)
-        panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk, areas: areas, lock: lock)
+        panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk, areas: areas, lock: lock,
+                                              earthChanged: { [weak self] in self?.earthChanged() })
         panes["projects"] = ProjectsPane(projects: assembly.projects, folders: assembly.folders, form: assembly.form, desk: desk,
                                          reveal: { [desk] in desk.reveal(.trailing) },
                                          openSettings: { [weak self] in self?.openSettingsCard(.section(.projectFolder)) },
                                          cartLine: { [weak self] item, appearance in self?.cartLine(item, appearance: appearance) })
         panes["draws"] = DrawsPane(draws: assembly.draws, folders: assembly.folders, desk: desk,
-                                   mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? false },
+                                   mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? .noAccount },
                                    canMail: { [weak self] in self?.inbox.selectedConnector != nil }, drag: DrawsDrag())
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         let drawsPack = assembly.draws.setup.words.pack
-        assembly.packAdapter?.drawsPacks = { [weak self] in
+        assembly.packAdapter.drawsPacks = { [weak self] in
             guard let self, self.panes[self.desk.currentID] is DrawsPane, !drawsPack.isEmpty else { return [] }
             return [drawsPack]
         }
@@ -259,6 +260,18 @@ extension AppSession {
     }
 
     var assistantOffersSettings: Bool { !(panes[desk.currentID] is SettingsPane) }
+
+    func earthChanged() {
+        for shelf in areas.shelves.values { shelf.remirror() }
+        assembly.shelf.skills.prepare()
+        assembly.shelf.memory.prepare()
+        chat.load()
+    }
+
+    func flushOnQuit() async {
+        for shelf in areas.shelves.values { shelf.flushWrites() }
+        await inbox.flushDrafts()
+    }
 
     func seeAssistant() {
         assistantUnseen = false

@@ -158,7 +158,8 @@ extension ConnectorsState: SetupPort {
     }
 
     private func renew(_ existing: Connector, with grant: Grant, account: String? = nil) throws(SetupFailure) -> Connector {
-        let previous = (try? connectorStore.slots(of: existing.id)) ?? []
+        let previous: [String]
+        do { previous = try connectorStore.slots(of: existing.id) } catch { throw SetupEngine.keychainFailure(error) }
         var saved: [String: String] = [:]
         for name in Set(previous).union(grant.values.keys) {
             if let value = (try? configuration.keychain.get(KeySlot(connector: existing.id, name: name))) ?? nil { saved[name] = value }

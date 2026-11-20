@@ -1409,6 +1409,46 @@
         }
       }
     },
+    "assistant.area.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Gespräch ließ sich nicht lesen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Gespräche ließen sich nicht lesen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversation could not be read"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversations could not be read"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "assistant.calendar.allDay" : {
       "localizations" : {
         "de" : {
@@ -22330,6 +22370,22 @@
         }
       }
     },
+    "mail.failure.draft" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwurf nicht geöffnet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t open draft"
+          }
+        }
+      }
+    },
     "mail.failure.flag" : {
       "localizations" : {
         "de" : {
@@ -22390,6 +22446,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not saved · project folder unavailable"
+          }
+        }
+      }
+    },
+    "mail.failure.quote" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht nicht geladen, Zitat nur aus der Vorschau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message not loaded, quote taken from the preview only"
           }
         }
       }
@@ -31047,6 +31119,22 @@
         }
       }
     },
+    "settings.flow.busy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft noch. Gleich noch einmal versuchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still working. Try again in a moment."
+          }
+        }
+      }
+    },
     "settings.flows.action.apply" : {
       "localizations" : {
         "de" : {
@@ -31883,6 +31971,22 @@
         }
       }
     },
+    "settings.link.checking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüft …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking …"
+          }
+        }
+      }
+    },
     "settings.link.connected" : {
       "localizations" : {
         "de" : {
@@ -31943,6 +32047,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not connected"
+          }
+        }
+      }
+    },
+    "settings.link.removing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trennt …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnecting …"
           }
         }
       }
@@ -36414,18 +36534,18 @@
         }
       }
     },
-    "shell.answerFile.noMailbox" : {
+    "shell.answerFile.noMailAccount" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es ist kein Postfach eingerichtet."
+            "value" : "Kein Mail-Konto verbunden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No mailbox is set up."
+            "value" : "No mail account connected."
           }
         }
       }
@@ -36754,6 +36874,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To project"
+          }
+        }
+      }
+    },
+    "shell.answerFile.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ließ sich nicht lesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be read."
           }
         }
       }
@@ -39562,6 +39698,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Position missing"
+          }
+        }
+      }
+    },
+    "stash.assistant.noStash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Stash offen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No stash open"
           }
         }
       }

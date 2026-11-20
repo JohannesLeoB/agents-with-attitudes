@@ -27,7 +27,7 @@ struct ProjectGridLane: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear { folders.reconnect() }
-        .task { if !projects.loaded { await projects.reload() } }
+        .task { await projects.loadIfNeeded() }
     }
 
     private func head(width: Double) -> some View {

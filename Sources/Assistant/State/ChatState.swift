@@ -33,6 +33,7 @@ public final class ChatState {
     public var areas: [String] = []
     public private(set) var pending: [Pending] = []
     public private(set) var busy = false
+    public private(set) var answeredHere = 0
     public private(set) var note: Toast?
     public private(set) var noteSerial = 0
     public private(set) var availableCategories: Set<PrivacyCategory> = []
@@ -76,6 +77,8 @@ public final class ChatState {
     public var conversations: [Conversation] {
         threads.conversations
     }
+
+    public var unreadableConversations: Int { threads.unreadable }
 
     public var current: Conversation? {
         guard let currentID else { return nil }
@@ -479,6 +482,7 @@ public final class ChatState {
         }
         busy = false
         running = nil
+        if saved, self.scope == scope { answeredHere += 1 }
         guard saved else {
             if self.scope == scope, draft.isEmpty { draft = text }
             show(.unsaved)

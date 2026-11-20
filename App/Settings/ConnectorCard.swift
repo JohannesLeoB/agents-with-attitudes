@@ -54,7 +54,7 @@ struct ConnectorCard: View {
                 }
             }
             if info.id == ClaudeCredential.provider, reading.state != .notConnected {
-                UsageBlock(usage: context.usage)
+                UsageBlock(usage: context.usage, state: context.state)
             }
             SupplyBlock(rows: context.supplyRows(reading, appearance: appearance))
             UsedByBlock(uses: uses)
@@ -74,7 +74,7 @@ struct ConnectorCard: View {
             do {
                 try context.setup.setValue(id, for: field.id, of: connector.id)
             } catch {
-                context.state.fail(error.localizedDescription)
+                context.fail(error, log: "ConnectorValueUnsaved", appearance)
             }
             held = ConnectorReadEngine.values(of: reading, keychain: context.keychain)
         }
@@ -127,8 +127,8 @@ struct ConnectorProgress: View {
     let checked: Bool
 
     var body: some View {
-        if flow.busy {
-            BlockNotice(kind: .warning, title: appearance.text("settings.link.connecting")) {
+        if let work = flow.work {
+            BlockNotice(kind: .warning, title: appearance.text(work.key)) {
                 if flow.canCancel {
                     TextButton(label: appearance.text("common.cancel"), kind: .plain) { flow.cancel() }
                 }
@@ -169,6 +169,11 @@ extension Hint {
 struct UsageBlock: View {
     @Environment(\.appearance) private var appearance
     let usage: UsageState
+    let state: SettingsState
+
+    private func price(_ text: String, _ kind: UsagePrice) {
+        if !usage.setPrice(text, for: kind) { state.failed() }
+    }
 
     var body: some View {
         BlockHead(key: "settings.usage.head")
@@ -182,11 +187,11 @@ struct UsageBlock: View {
             }
         }
         FieldRow(label: appearance.text("settings.usage.price.input")) {
-            ValueField(text: Binding(get: { usage.inputPrice }, set: { usage.setPrice($0, for: .input) }),
+            ValueField(text: Binding(get: { usage.inputPrice }, set: { price($0, .input) }),
                        labelKey: "settings.usage.price.input", prompt: appearance.text(SettingsKeys.valueEmpty), fit: .whole)
         }
         FieldRow(label: appearance.text("settings.usage.price.output")) {
-            ValueField(text: Binding(get: { usage.outputPrice }, set: { usage.setPrice($0, for: .output) }),
+            ValueField(text: Binding(get: { usage.outputPrice }, set: { price($0, .output) }),
                        labelKey: "settings.usage.price.output", prompt: appearance.text(SettingsKeys.valueEmpty), fit: .whole)
         }
         if let estimate = usage.estimate {

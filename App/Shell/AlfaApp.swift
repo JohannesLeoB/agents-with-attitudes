@@ -30,7 +30,7 @@ struct AlfaApp: App {
             case .success(let session):
                 WindowContent(session: session)
                     .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
-                    .onAppear { quit.flush = { await session.inbox.flushDrafts() } }
+                    .onAppear { quit.flush = { await session.flushOnQuit() } }
             case .failure(let problem):
                 StartScreen(problem: problem)
             }

@@ -134,6 +134,7 @@ extension InboxState {
             do {
                 infos = try await mailbox.body(connector, messageID: messageID).attachments
             } catch {
+                post(.readFailed, retry: { [weak self] in await self?.forward(messageID) })
                 return nil
             }
         }
@@ -305,6 +306,7 @@ extension InboxState {
         do {
             stored = try await outboxPort.loadDraft(connector, messageID: messageID)
         } catch {
+            post(.draftFailed, retry: { [weak self] in await self?.editDraft(messageID) })
             return nil
         }
         if let open = drafts.first(where: { $0.connector == connector && $0.remoteID == stored.id }) {
@@ -486,7 +488,9 @@ extension InboxState {
     }
 
     func quoted(_ id: String, summary: MessageSummary) async -> String {
-        let text = await messageText(id) ?? summary.snippet
+        let full = await messageText(id)
+        if full == nil { post(.quoteIncomplete) }
+        let text = full ?? summary.snippet
         let words = quoteTexts()
         let head = Quoting.attribution(summary.from.isEmpty ? summary.fromRaw : summary.from, at: summary.receivedAt,
                                        dated: words.dated, undated: words.undated, locale: words.locale)

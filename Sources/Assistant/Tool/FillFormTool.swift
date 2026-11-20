@@ -74,7 +74,8 @@ public struct FillFormTool: ToolPort {
         do {
             ref = try files.keep(Attachment(filename: fileName, mimeType: "application/pdf", data: data))
         } catch {
-            return .failure("assistant.form.notPDF", picked.name)
+            Log.failure("FormUnsaved", detail: String(describing: error))
+            return EarthFileText.failure(.failed(fileName))
         }
         let filled = values.count - unknown.count
         let detail = text.text("assistant.form.detail", [String(filled), String(empty.count), target.label])

@@ -20,7 +20,20 @@ enum AddStep: Equatable {
 final class AccountFlow {
     private(set) var step = AddStep.address
     private(set) var needsAddress = false
-    private(set) var busy = false
+    enum Work {
+        case connecting, checking, removing
+
+        var key: String {
+            switch self {
+            case .connecting: "settings.link.connecting"
+            case .checking: "settings.link.checking"
+            case .removing: "settings.link.removing"
+            }
+        }
+    }
+
+    private(set) var work: Work?
+    var busy: Bool { work != nil }
     private(set) var failure: Hint? {
         didSet {
             if let failure { Log.failure(failure.text, detail: failure.detail) }
@@ -187,12 +200,12 @@ final class AccountFlow {
 
     func add(_ socket: Socket, input: Input) async {
         guard !busy else { return }
-        busy = true
+        work = .connecting
         failure = nil
         checked = nil
         cancelling = false
         let owner = actedOn
-        let work = Task { @MainActor () -> SetupFailure? in
+        let task = Task { @MainActor () -> SetupFailure? in
             do throws(SetupFailure) {
                 let connector = try await self.setup.add(socket, input: input)
                 await self.added(connector.id)
@@ -201,8 +214,8 @@ final class AccountFlow {
                 return error
             }
         }
-        running = work
-        let outcome = await work.value
+        running = task
+        let outcome = await task.value
         running = nil
         if let outcome {
             failure = cancelling || outcome == .cancelled ? nil : outcome.hint
@@ -210,12 +223,12 @@ final class AccountFlow {
             if let owner { wanted[owner] = nil }
             close()
         }
-        busy = false
+        self.work = nil
     }
 
     func probe(_ connector: Connector.ID) async {
         guard !busy else { return }
-        busy = true
+        work = .checking
         failure = nil
         checked = nil
         do throws(SetupFailure) {
@@ -224,12 +237,12 @@ final class AccountFlow {
         } catch {
             failure = error.hint
         }
-        busy = false
+        work = nil
     }
 
     func remove(_ connectors: [Connector.ID]) async {
         guard !busy else { return }
-        busy = true
+        work = .removing
         failure = nil
         checked = nil
         for connector in connectors {
@@ -239,16 +252,16 @@ final class AccountFlow {
                 failure = Hint.failed(error)
             }
         }
-        busy = false
+        work = nil
     }
 
     func signOut(retiring: Bool = false) async -> Bool {
         guard !busy else { return false }
         claim(nil)
-        busy = true
+        work = .removing
         failure = nil
         let failed = retiring ? await SignOutEngine.retire(setup: setup) : await SignOutEngine.run(setup: setup)
-        busy = false
+        work = nil
         guard failed.isEmpty else {
             let names = failed.map { failure in
                 let name = setup.connectors.first { $0.id == failure.connector }.map {
@@ -401,7 +414,7 @@ struct AddEditor: View {
     }
 
     private func actions(primary: String, back: Bool) -> some View {
-        FieldRow(label: Text(verbatim: ""), sub: flow.busy ? appearance.text("settings.link.connecting") : nil, line: false) {
+        FieldRow(label: Text(verbatim: ""), sub: flow.work.map { appearance.text($0.key) }, line: false) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 TextButton(label: appearance.text(primary), kind: .accent, disabled: flow.busy) { submit() }
                 if back {

@@ -4,31 +4,33 @@ import Assistant
 import Stash
 
 final class StashStockAdapter: StashStockPort, @unchecked Sendable {
-    let home: DatasetShelf
+    let home: DatasetShelf?
     private let texts = Texts()
 
-    init(home: DatasetShelf) {
+    init(home: DatasetShelf?) {
         self.home = home
     }
 
-    @MainActor private var shelf: DatasetShelf { DatasetShelf.active ?? home }
+    @MainActor private var shelf: DatasetShelf? { DatasetShelf.active ?? home }
 
-    @MainActor private var here: String { shelf.space.id + "/" + shelf.dataset.id }
+    @MainActor private var here: String? { shelf.map { $0.space.id + "/" + $0.dataset.id } }
 
-    @MainActor private var host: StashHost { shelf.current }
+    @MainActor private var host: StashHost? { shelf?.current }
 
     func place() async -> String? {
         await MainActor.run { here }
     }
 
     func search(_ query: String, limit: Int) async -> [StockLine] {
-        await MainActor.run { host.snapshots(matching: query, limit: limit).map(Self.line) }
+        await MainActor.run { host?.snapshots(matching: query, limit: limit).map(Self.line) ?? [] }
     }
 
     func perform(_ change: StockChange) async -> ProposalOutcome {
         if change.kind == .project { return .failed(texts.string("stash.assistant.projectViaCart")) }
         guard let request = Self.request(change) else { return .failed(texts.string("stash.assistant.noPosition")) }
         return await MainActor.run {
+            guard let shelf, let here else { return .failed(texts.string("stash.assistant.noStash")) }
+            let host = shelf.current
             let name = shelf.dataset.name
             guard change.fits(here) else { return .failed(texts.format("stash.assistant.switched", name)) }
             switch host.perform(request) {
@@ -57,19 +59,19 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
     }
 
     func show(positions: [Int]) async -> Int {
-        await MainActor.run { host.show(positions: positions) }
+        await MainActor.run { host?.show(positions: positions) ?? 0 }
     }
 
     func belowMinimum(limit: Int) async -> [StockLine] {
-        await MainActor.run { host.snapshotsBelowMinimum(limit: limit).map(Self.line) }
+        await MainActor.run { host?.snapshotsBelowMinimum(limit: limit).map(Self.line) ?? [] }
     }
 
     func detail(position: Int) async -> StockDetail? {
-        await MainActor.run { host.itemDetail(position: position).map(Self.detail) }
+        await MainActor.run { host?.itemDetail(position: position).map(Self.detail) }
     }
 
     func links(of position: Int, kind: String?, limit: Int) async -> [StockLink] {
-        await MainActor.run { host.links(of: position, kind: kind, limit: limit, say: texts.string).map(Self.link) }
+        await MainActor.run { host?.links(of: position, kind: kind, limit: limit, say: texts.string).map(Self.link) ?? [] }
     }
 
     private static func line(_ snapshot: StashSnapshot) -> StockLine {
@@ -93,25 +95,28 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
 extension StashStockAdapter {
     func reorder(limit: Int) async -> [StockReorder] {
         await MainActor.run {
-            host.reorder(limit: limit, reason: { texts.string($0.key) }).map {
+            host?.reorder(limit: limit, reason: { texts.string($0.key) }).map {
                 StockReorder(position: $0.position, name: $0.name, unit: $0.unit, quantity: $0.quantity, minimum: $0.minimum, target: $0.target,
                              suggested: $0.suggested, projectShortage: $0.projectShortage, reason: $0.reason, link: $0.link)
-            }
+            } ?? []
         }
     }
 
     func reorderFile() async -> String {
-        await MainActor.run { host.reorderFile { texts.string($0.key) } }
+        await MainActor.run { host?.reorderFile { texts.string($0.key) } ?? "" }
     }
 
     func projects() async -> [StockProject] {
         await MainActor.run {
-            host.projectSummaries(say: texts.string).map { StockProject(name: $0.name, number: $0.number, status: $0.status, lines: $0.lines, shortages: $0.shortages) }
+            host?.projectSummaries(say: texts.string).map {
+                StockProject(name: $0.name, number: $0.number, status: $0.status, lines: $0.lines, shortages: $0.shortages)
+            } ?? []
         }
     }
 
     func needs(project: String) async -> StockNeeds {
         await MainActor.run {
+            guard let host else { return .notFound }
             switch host.plan(project: project, say: texts.string) {
             case .notFound: return .notFound
             case .ambiguous(let titles): return .ambiguous(titles)

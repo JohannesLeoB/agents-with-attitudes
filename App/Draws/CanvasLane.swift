@@ -13,7 +13,7 @@ struct CanvasLane: View {
     let draws: DrawsState
     let desk: DeskState
     let drag: DrawsDrag
-    let mail: (String, String, URL?) -> Bool
+    let mail: (String, String, URL?) -> MailDraftResult
     let canMail: () -> Bool
     @State private var projectAnchor = AnchorBox()
     @State private var compileAnchor = AnchorBox()
@@ -251,7 +251,11 @@ struct CanvasLane: View {
             var attached = filed ?? rendered
             if let rendered, draws.canFile, let placed = await draws.file(rendered, of: variant) { attached = placed }
             let text = DrawsText.mail(draws, variant, file: attached?.lastPathComponent, appearance)
-            if !mail(text.subject, text.body, attached) { draws.failPlan("draws.failure.unmailed") }
+            switch mail(text.subject, text.body, attached) {
+            case .drafted: break
+            case .unreadable: draws.failPlan("draws.failure.unmailed")
+            case .noAccount: draws.failPlan("draws.mail.none")
+            }
         }
     }
 }

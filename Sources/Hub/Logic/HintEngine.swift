@@ -14,7 +14,7 @@ public enum HintEngine {
     static let keyFailedText = "hub.hint.key.failed"
     static let accountMismatchText = "hub.hint.account.mismatch"
 
-    static func hint(_ classification: Classification, fixIn: SettingsTarget? = nil) -> Hint {
+    public static func hint(_ classification: Classification, fixIn: SettingsTarget? = nil) -> Hint {
         let text: String
         switch classification.kind {
         case .transient: text = transientText

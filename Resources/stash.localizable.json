@@ -151,6 +151,10 @@
    "de": "Pos fehlt",
    "en": "Position missing"
   },
+  "stash.assistant.noStash": {
+   "de": "Kein Stash offen",
+   "en": "No stash open"
+  },
   "stash.assistant.projectViaCart": {
    "de": "Material ins Projekt geht jetzt über den Warenkorb des Projekts.",
    "en": "Material for a project now goes through the project's cart."

@@ -167,7 +167,8 @@ struct AssistantSettingsCard: View {
         do {
             try privacy.set(category, shares: shares)
         } catch {
-            state.fail(error.localizedDescription)
+            Log.failure("PrivacyUnsaved", detail: String(describing: error))
+            state.failed()
         }
     }
 
@@ -336,7 +337,7 @@ struct ContactCard: View {
         do {
             try directory.set(source.id, on: on)
         } catch {
-            context.state.fail(error.localizedDescription)
+            context.fail(error, log: "ContactSourceUnsaved", appearance)
             return
         }
         if on {

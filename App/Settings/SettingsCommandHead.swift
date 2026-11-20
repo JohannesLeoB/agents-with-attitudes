@@ -257,7 +257,7 @@ struct SettingsCommandHead: View {
             } else if let mailAccount {
                 confirm(.disconnect, question: Text(verbatim: MailAccountCard.question(mailAccount, appearance: appearance)),
                         hold: appearance.text("settings.hold.remove")) {
-                    guard !context.flow.busy else { return state.notify(SettingsState.notDoneKey, failed: true) }
+                    guard !context.flow.busy else { return state.notify("settings.flow.busy") }
                     context.flow.claim(SettingsEntry.mailAccount(mailAccount.id).id)
                     Task { await context.flow.remove([mailAccount.id]) }
                 }
@@ -328,7 +328,7 @@ struct SettingsCommandHead: View {
     private func disconnectPill(_ reading: ConnectorReading) -> some View {
         let target = reading.leadAddress ?? appearance.string(reading.info.nameKey)
         return confirm(.disconnect, question: Text(verbatim: appearance.format("settings.disconnect.ask", target))) {
-            guard !context.flow.busy else { return state.notify(SettingsState.notDoneKey, failed: true) }
+            guard !context.flow.busy else { return state.notify("settings.flow.busy") }
             let removed = reading.removedOnDisconnect
             context.flow.claim(reading.info.id)
             Task { await context.flow.remove(removed) }
@@ -367,7 +367,7 @@ struct SettingsCommandHead: View {
         case .adoptFolders: FolderSchemeCard.adopt(folders: context.folders, state: state, appearance: appearance)
         case .clearFolders: FolderSchemeCard.clear(folders: context.folders, state: state, appearance: appearance)
         case .chooseRoot: ProjectFolderCard.choose(folders: context.folders, state: state)
-        case .chooseEarth: context.earth.choose(state: state, chat: context.chat)
+        case .chooseEarth: context.earth.choose(state: state)
         case .revealEarth: context.earth.reveal()
         case .revealFlows: context.flows.reveal()
         case .revealSource:

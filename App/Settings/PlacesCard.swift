@@ -16,7 +16,7 @@ struct PlacesCard: View {
         VStack(spacing: 0) {
             BlockNote(text: appearance.text("settings.places.note"))
             LinkStateRows(face: LinkFace(state: earth.state, reason: appearance.string("settings.places.missing"),
-                                         fixKey: "settings.projectFolder.choose", fix: { earth.choose(state: context.state, chat: context.chat) }))
+                                         fixKey: "settings.projectFolder.choose", fix: { earth.choose(state: context.state) }))
             FieldRow(label: appearance.text("settings.places.earth"), sub: Text(verbatim: earth.folder.path)) {
                 ValueText(text: Text(verbatim: earth.folder.lastPathComponent), tone: \.inkSecondary)
             }

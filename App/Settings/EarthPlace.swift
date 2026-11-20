@@ -10,16 +10,21 @@ import SwiftUI
 @Observable
 final class EarthPlace {
     private(set) var folder = EarthFolderStore.folder()
+    @ObservationIgnored private let changed: () -> Void
+
+    init(changed: @escaping () -> Void) {
+        self.changed = changed
+    }
 
     var reachable: Bool { Self.exists(folder) }
 
     var state: LinkState { reachable ? .connected : .failed }
 
-    func choose(state: SettingsState, chat: ChatState) {
+    func choose(state: SettingsState) {
         guard let url = FolderSchemeCard.pickFolder(from: folder) else { return }
         EarthFolderStore.choose(url)
         folder = url
-        chat.load()
+        changed()
         state.notify("settings.toast.earthChosen", name: url.lastPathComponent)
     }
 

@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 public struct Hint: Equatable, Codable, Sendable {
@@ -24,7 +25,9 @@ public struct Hint: Equatable, Codable, Sendable {
     }
 
     public static func failed(_ error: Error) -> Hint {
-        Hint(text: HintEngine.failedText, detail: String(describing: error))
+        Log.failure("ActionFailed", detail: String(describing: error))
+        let kind = Classification.generic(error).kind
+        return Hint(text: kind == .transient ? HintEngine.transientText : HintEngine.failedText)
     }
 
     public init(from decoder: Decoder) throws {

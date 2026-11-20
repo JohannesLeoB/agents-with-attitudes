@@ -2,17 +2,18 @@ import Assistant
 import Stash
 
 final class StashPackAdapter: PackPort, @unchecked Sendable {
-    let home: DatasetShelf
+    let home: DatasetShelf?
 
-    init(home: DatasetShelf) {
+    init(home: DatasetShelf?) {
         self.home = home
     }
 
-    @MainActor private var shelf: DatasetShelf { DatasetShelf.active ?? home }
+    @MainActor private var shelf: DatasetShelf? { DatasetShelf.active ?? home }
     @MainActor var drawsPacks: () -> [String] = { [] }
 
     func knowledge() async -> ActiveKnowledge? {
         await MainActor.run {
+            guard let shelf else { return nil }
             let found = shelf.knowledge()
             let known = Set(found?.packs.map(\.pack) ?? [])
             let extra = shelf.knowledge(of: drawsPacks()).filter { !known.contains($0.pack) }
@@ -25,7 +26,7 @@ final class StashPackAdapter: PackPort, @unchecked Sendable {
     }
 
     func handout(pack: String?, vehicle: String?) async -> HandoutOutcome {
-        await MainActor.run { Self.outcome(shelf.handout(pack: pack, vehicle: vehicle)) }
+        await MainActor.run { Self.outcome(shelf?.handout(pack: pack, vehicle: vehicle) ?? .noPack(installed: [])) }
     }
 
     private static func outcome(_ result: PackHandoutResult) -> HandoutOutcome {

@@ -372,11 +372,11 @@ extension ConnectorsState: AccessPort {
                     emit(.itemsArrived(kind))
                 }
                 probed(connectorID, at: now)
+                syncedAt[key] = now
+                persist(Self.lastSyncPrefix + key, now)
+                emit(.syncFinished(capability, connectorID))
             }
             log(connectorID, .sync, capability: capability, ok: true)
-            syncedAt[key] = now
-            persist(Self.lastSyncPrefix + key, now)
-            emit(.syncFinished(capability, connectorID))
             return SyncReport(connector: connectorID, capability: capability, result: .finished(items: outcome.count))
         } catch {
             if error is CancellationError {

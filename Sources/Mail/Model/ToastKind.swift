@@ -37,6 +37,8 @@ public enum ToastKind: Equatable, Sendable {
     case readFailed
     case attachmentFailed
     case threadFailed
+    case draftFailed
+    case quoteIncomplete
     case searchPartial
     case mirrorRefused
     case planned(Date)
@@ -82,6 +84,8 @@ public enum ToastKind: Equatable, Sendable {
         case .readFailed: "mail.failure.read"
         case .attachmentFailed: "mail.failure.attachment"
         case .threadFailed: "mail.failure.thread"
+        case .draftFailed: "mail.failure.draft"
+        case .quoteIncomplete: "mail.failure.quote"
         case .searchPartial: "mail.toast.searchPartial"
         case .mirrorRefused: "mail.hint.mirrorRefused"
         case .planned: "mail.later.planned"
@@ -96,7 +100,7 @@ public enum ToastKind: Equatable, Sendable {
     public var failed: Bool {
         switch self {
         case .olderFailed, .moreFailed, .archiveFailed, .moveFailed, .deleteFailed, .flagFailed, .readFailed, .attachmentFailed,
-             .threadFailed, .projectSaveFailed, .pdfFailed, .notSentInDrafts, .sentCopyFailed, .discardBusy, .contactsUnsaved,
+             .threadFailed, .draftFailed, .quoteIncomplete, .projectSaveFailed, .pdfFailed, .notSentInDrafts, .sentCopyFailed, .discardBusy, .contactsUnsaved,
              .contactsUnreadable, .templateUnreadable: true
         default: false
         }

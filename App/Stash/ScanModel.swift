@@ -18,7 +18,10 @@ final class ScanModel {
     func begin() async {
         switch CameraController.access {
         case .granted: run()
-        case .undecided: if await CameraController.requestAccess() == .granted { run() } else { phase = .denied }
+        case .undecided:
+            let answer = await CameraController.requestAccess()
+            guard !Task.isCancelled else { return }
+            if answer == .granted { run() } else { phase = .denied }
         default: phase = .denied
         }
     }

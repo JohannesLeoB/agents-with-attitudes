@@ -49,7 +49,9 @@ public final class FolderConnectorState {
     @discardableResult
     public func recheck() -> Bool {
         guard let bookmark = store.bookmark() else { return false }
+        let before = root
         attach(bookmark)
+        if root != nil, root != before { changed() }
         return root != nil
     }
 

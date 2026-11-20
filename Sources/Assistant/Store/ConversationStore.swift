@@ -9,6 +9,7 @@ public final class ConversationStore: MessagePort, ThreadPort, StepPort, Convers
     static let idLength = 8
 
     public private(set) var conversations: [Conversation] = []
+    public private(set) var unreadable = 0
     @ObservationIgnored private let place: @Sendable () -> URL
     @ObservationIgnored private var folder: URL
     @ObservationIgnored private var files: [UUID: URL] = [:]
@@ -28,6 +29,7 @@ public final class ConversationStore: MessagePort, ThreadPort, StepPort, Convers
         let decoder = Self.decoder
         let urls = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         var found: [Conversation] = []
+        var skipped = 0
         for url in urls where url.pathExtension == Self.fileExtension {
             do {
                 let conversation = try decoder.decode(Conversation.self, from: Data(contentsOf: url))
@@ -35,8 +37,10 @@ public final class ConversationStore: MessagePort, ThreadPort, StepPort, Convers
                 found.append(conversation)
             } catch {
                 Log.failure("ConversationUnreadable", detail: url.lastPathComponent)
+                skipped += 1
             }
         }
+        unreadable = skipped
         conversations = found.sorted { $0.updated > $1.updated }
     }
 

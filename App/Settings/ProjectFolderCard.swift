@@ -115,8 +115,7 @@ struct DriveRootRow: View {
                 unlisted = nil
             } catch {
                 drives = []
-                unlisted = error.localizedDescription
-                Log.failure("DrivesUnlisted", detail: String(describing: error))
+                unlisted = context.failureLine(error, log: "DrivesUnlisted", connector: connector.id, appearance)
             }
         }
     }
@@ -142,8 +141,7 @@ struct DriveRootRow: View {
         Task {
             let folders: [FileEntry]
             do { folders = try await listing(drive.id) } catch {
-                Log.failure("FoldersUnlisted", detail: String(describing: error))
-                context.state.fail(error.localizedDescription)
+                context.fail(error, log: "FoldersUnlisted", connector: connector.id, appearance)
                 return
             }
             var result: [MenuEntry] = [.head(id: "root.head", label: Text(verbatim: name(of: drive)))]
@@ -175,7 +173,7 @@ struct DriveRootRow: View {
         do {
             try context.roots.choose(chosen)
         } catch {
-            context.state.fail(error.localizedDescription)
+            context.fail(error, log: "DriveRootUnsaved", appearance)
             return
         }
         root = chosen

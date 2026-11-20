@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Observation
 
@@ -33,12 +34,20 @@ public final class UsageState {
         totals.since.map { UsageEngine.days(since: $0, now: now) }
     }
 
-    public func setPrice(_ text: String, for kind: UsagePrice) {
-        store.setPrice(text, for: kind)
-        switch kind {
-        case .input: inputPrice = text
-        case .output: outputPrice = text
+    @discardableResult
+    public func setPrice(_ text: String, for kind: UsagePrice) -> Bool {
+        var kept = text
+        var saved = true
+        do { try store.setPrice(text, for: kind) } catch {
+            Log.failure("PriceUnsaved", detail: String(describing: error))
+            kept = store.price(kind)
+            saved = false
         }
+        switch kind {
+        case .input: inputPrice = kept
+        case .output: outputPrice = kept
+        }
+        return saved
     }
 
     public func reset() {

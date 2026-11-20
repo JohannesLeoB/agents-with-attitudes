@@ -83,7 +83,7 @@ struct ConversationLane: View {
             guard let old, let next, old.turn == next.turn, old.feedback != next.feedback, let feedback = next.feedback else { return }
             show(feedback == .helpful ? .joy : .low)
         }
-        .onChange(of: chat.busy) { was, now in if was && !now && phase != .failed { show(.joy) } }
+        .onChange(of: chat.answeredHere) { if phase != .failed { show(.joy) } }
         .onChange(of: chat.preview) { _, next in if next != nil { peek() } }
         .task(id: phase) { await doze() }
         .onChange(of: orbMood, initial: true) { _, mood in session.orbMood = mood }

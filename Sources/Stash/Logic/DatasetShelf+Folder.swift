@@ -34,6 +34,12 @@ extension DatasetShelf {
         DatasetFile(id: address(of: dataset.id), area: space.id, title: dataset.name, tables: DatasetFileEngine.tables(of: host.context))
     }
 
+    public func remirror() {
+        for stream in watches.values { stream.stop() }
+        watches.removeAll()
+        mirrorSources()
+    }
+
     public func adoptFolders() {
         for dataset in datasets where needsFolder(dataset.id) { migrate(dataset.id) }
     }
@@ -106,8 +112,16 @@ extension DatasetShelf {
         writes.removeValue(forKey: id)?.cancel()
         guard let dataset = datasets.first(where: { $0.id == id }), let folder = sourceFolder(of: id), let host = hosts[id] else { return }
         let start = ContinuousClock.now
+        let previous: DatasetFile?
+        do { previous = try FolderSourceStore.read(folder) } catch SourceFailure.notFound { previous = nil } catch {
+            fail(id, .write, error, start: start)
+            return
+        }
+        if let current = FolderSourceStore.fingerprint(folder), current != checkpoint(of: id).fingerprint {
+            pullFolder(id, manual: true)
+            return
+        }
         let file = self.file(of: dataset, host: host)
-        let previous = try? FolderSourceStore.read(folder)
         if let previous, !previous.isLoose, previous.tables == file.tables {
             if copyFiles(file, of: dataset, into: folder) > 0 { stamp(id, folder: folder, rows: file.rows(of: .items).count) }
             return
@@ -121,6 +135,10 @@ extension DatasetShelf {
         }
         stamp(id, folder: folder, rows: file.rows(of: .items).count)
         record(id, .write, start: start, written: shadow.count, shadow: shadow)
+    }
+
+    public func flushWrites() {
+        for id in Array(writes.keys) { writeBack(id) }
     }
 
     @discardableResult

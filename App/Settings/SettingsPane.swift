@@ -40,7 +40,7 @@ struct SettingsPane: Pane {
 }
 
 extension SettingsPane {
-    static func make(assembly: Assembly, desk: DeskState, areas: AreaBoard, lock: LockState) -> SettingsPane {
+    static func make(assembly: Assembly, desk: DeskState, areas: AreaBoard, lock: LockState, earthChanged: @escaping () -> Void) -> SettingsPane {
         let inbox = assembly.inbox
         let flow = AccountFlow(setup: assembly.connections.setup, added: { await inbox.selectAccount($0) })
         return SettingsPane(context: SettingsContext(
@@ -49,7 +49,7 @@ extension SettingsPane {
             chat: assembly.chat, usage: assembly.usage, models: assembly.models, center: CenterChoice(), access: assembly.connections.access,
             roots: assembly.roots, areas: areas, folders: assembly.folders, form: assembly.form, lock: lock,
             account: AccountActions(exporter: ExportState(port: ExportStore(directory: assembly.directory, database: assembly.database),
-                                                          contacts: { [inbox] in try? JSONEncoder().encode(inbox.contacts.items) })), earth: EarthPlace(), flows: DataFlowFeed(), tools: assembly.toolUse, ask: SettingsAsk(),
+                                                          contacts: { [inbox] in try? JSONEncoder().encode(inbox.contacts.items) })), earth: EarthPlace(changed: earthChanged), flows: DataFlowFeed(), tools: assembly.toolUse, ask: SettingsAsk(),
             clearCache: { assembly.reshelve() }))
     }
 }
@@ -168,6 +168,22 @@ struct SettingsContext {
 
     func fail(_ error: any Error, _ appearance: Appearance) {
         state.fail(appearance.say(Phrase(error)))
+    }
+
+    func fail(_ error: any Error, log: String, connector: Connector.ID? = nil, _ appearance: Appearance) {
+        Log.failure(log, detail: String(describing: error))
+        let hint = failureHint(error, connector: connector)
+        if hint.kind == .rejected { state.failed() } else { state.fail(appearance.string(hint.text)) }
+    }
+
+    func failureLine(_ error: any Error, log: String, connector: Connector.ID? = nil, _ appearance: Appearance) -> String {
+        Log.failure(log, detail: String(describing: error))
+        let hint = failureHint(error, connector: connector)
+        return appearance.string(hint.kind == .rejected ? SettingsState.notDoneKey : hint.text)
+    }
+
+    private func failureHint(_ error: any Error, connector: Connector.ID?) -> Hint {
+        HintEngine.hint(connector.map { access.classify(error, connector: $0) } ?? Classification.generic(error))
     }
 
     var entry: SettingsEntry? { state.front.flatMap(SettingsEntry.init(id:)) }

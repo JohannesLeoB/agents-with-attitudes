@@ -549,6 +549,16 @@
    "de": "Gespräche durchsuchen",
    "en": "Search conversations"
   },
+  "assistant.area.unreadable": {
+   "de": {
+    "one": "%lld Gespräch ließ sich nicht lesen",
+    "other": "%lld Gespräche ließen sich nicht lesen"
+   },
+   "en": {
+    "one": "%lld conversation could not be read",
+    "other": "%lld conversations could not be read"
+   }
+  },
   "assistant.area.empty": {
    "de": "Noch keine Gespräche. Frag unten oder doppelklicke den Blob.",
    "en": "No conversations yet. Ask below or double-click the blob."
@@ -903,9 +913,13 @@
    "de": "Das Gespräch gehört zu keinem Projekt.",
    "en": "This conversation belongs to no project."
   },
-  "shell.answerFile.noMailbox": {
-   "de": "Es ist kein Postfach eingerichtet.",
-   "en": "No mailbox is set up."
+  "shell.answerFile.noMailAccount": {
+   "de": "Kein Mail-Konto verbunden.",
+   "en": "No mail account connected."
+  },
+  "shell.answerFile.unreadable": {
+   "de": "Die Datei ließ sich nicht lesen.",
+   "en": "The file could not be read."
   },
   "shell.answerFile.strip": {
    "de": "Dateien des Gesprächs",

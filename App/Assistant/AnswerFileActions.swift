@@ -31,7 +31,7 @@ struct AnswerFileActions: View {
 
     var body: some View {
         buttons
-            .task(id: session?.assembly.folders.connected) { await session?.loadProjects() }
+            .task(id: session?.assembly.folders.connected) { await session?.assembly.projects.loadIfNeeded() }
     }
 
     @ViewBuilder
@@ -118,7 +118,7 @@ struct AnswerFileActions: View {
     }
 
     private func mail() {
-        guard let session else { return }
+        guard let session, mailed != .done else { return }
         mailed = session.mailAnswer(file)
     }
 }

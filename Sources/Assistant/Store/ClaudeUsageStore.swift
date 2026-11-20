@@ -69,14 +69,10 @@ public final class ClaudeUsageStore: UsagePort {
         }
     }
 
-    public func setPrice(_ text: String, for kind: UsagePrice) {
-        do {
-            try database.write { db in
-                try db.execute(sql: "INSERT INTO claude_price (kind, price) VALUES (?, ?) ON CONFLICT(kind) DO UPDATE SET price = excluded.price",
-                               arguments: [kind.rawValue, text])
-            }
-        } catch {
-            Log.failure("PriceUnsaved", detail: String(describing: error))
+    public func setPrice(_ text: String, for kind: UsagePrice) throws {
+        try database.write { db in
+            try db.execute(sql: "INSERT INTO claude_price (kind, price) VALUES (?, ?) ON CONFLICT(kind) DO UPDATE SET price = excluded.price",
+                           arguments: [kind.rawValue, text])
         }
     }
 }

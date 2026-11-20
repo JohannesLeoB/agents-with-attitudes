@@ -1013,6 +1013,14 @@
    "de": "Verlauf nicht geladen",
    "en": "Couldn’t load conversation"
   },
+  "mail.failure.draft": {
+   "de": "Entwurf nicht geöffnet",
+   "en": "Couldn’t open draft"
+  },
+  "mail.failure.quote": {
+   "de": "Nachricht nicht geladen, Zitat nur aus der Vorschau",
+   "en": "Message not loaded, quote taken from the preview only"
+  },
   "mail.empty.inbox": {
    "de": "Keine Nachrichten im Eingang.",
    "en": "No messages in Inbox."

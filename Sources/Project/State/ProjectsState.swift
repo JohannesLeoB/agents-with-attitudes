@@ -152,6 +152,11 @@ public final class ProjectsState {
         project.connectors.lazy.compactMap { self.folderPort($0) }.first
     }
 
+    public func loadIfNeeded() async {
+        guard !loaded, !loading else { return }
+        await reload()
+    }
+
     public func reload() async {
         generation += 1
         let run = generation

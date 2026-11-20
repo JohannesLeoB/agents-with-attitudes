@@ -12,7 +12,7 @@ struct DrawsPane: Pane {
     let draws: DrawsState
     let folders: FolderConnectorState
     let desk: DeskState
-    let mail: (String, String, URL?) -> Bool
+    let mail: (String, String, URL?) -> MailDraftResult
     let canMail: () -> Bool
     let drag: DrawsDrag
 

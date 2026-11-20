@@ -244,6 +244,7 @@ public final class DrawsState {
     public func select(_ id: String) {
         guard variants.contains(where: { $0.id == id }) else { return }
         currentID = id
+        lastEdit = nil
         selectedZone = 0
         selectedSegment = 0
         if compareID == id { compareID = nil }
@@ -361,6 +362,7 @@ public final class DrawsState {
     private func insert(_ variant: Variant) {
         variants = VariantEngine.sorted(variants + [variant])
         currentID = variant.id
+        lastEdit = nil
         selectedZone = 0
         selectedSegment = 0
         store(variant)

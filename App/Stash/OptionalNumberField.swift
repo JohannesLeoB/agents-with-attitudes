@@ -15,5 +15,6 @@ struct OptionalNumberField: View {
             Text(verbatim: unit).designText(\.inkTertiary)
         }
         .onAppear { text = NumberText.format(value) }
+        .onChange(of: value) { _, new in text = NumberText.format(new) }
     }
 }

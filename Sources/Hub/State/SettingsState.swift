@@ -143,23 +143,23 @@ public final class SettingsState {
     }
 
     public func setAppearance(_ value: AppearanceChoice) {
+        guard save(SettingsKey.appearance, value.rawValue) else { return }
         appearance = value
-        save(SettingsKey.appearance, value.rawValue)
     }
 
     public func setDestination(_ value: StartDestination) {
+        guard save(SettingsKey.startDestination, value.rawValue) else { return }
         destination = value
-        save(SettingsKey.startDestination, value.rawValue)
     }
 
     public func setLockOn(_ value: Bool) {
+        guard save(SettingsKey.lockOn, value) else { return }
         lockOn = value
-        save(SettingsKey.lockOn, value)
     }
 
     public func setDrawsProjects(_ value: Bool) {
+        guard save(SettingsKey.drawsProjects, value) else { return }
         drawsProjects = value
-        save(SettingsKey.drawsProjects, value)
     }
 
     public func noteDrawsProject(_ id: String) {
@@ -168,15 +168,16 @@ public final class SettingsState {
     }
 
     public func setLockDelay(_ value: LockDelay) {
+        guard save(SettingsKey.lockDelay, value.rawValue) else { return }
         lockDelay = value
-        save(SettingsKey.lockDelay, value.rawValue)
     }
 
     public func updatePrivacy(_ change: (inout PrivacyChoices) -> Void) {
-        change(&privacy)
-        save(SettingsKey.loadImages, privacy.loadImages)
-        save(SettingsKey.assistantOff, privacy.assistantOff)
-        save(SettingsKey.chatFiles, privacy.chatFiles)
+        var next = privacy
+        change(&next)
+        guard save(SettingsKey.loadImages, next.loadImages), save(SettingsKey.assistantOff, next.assistantOff),
+              save(SettingsKey.chatFiles, next.chatFiles) else { return }
+        privacy = next
     }
 
     public func updateProfile(_ change: (inout UserProfile) -> Void) {
@@ -210,18 +211,18 @@ public final class SettingsState {
     }
 
     public func setUndoSend(_ value: UndoSend) {
+        guard save(SettingsKey.undoSend, value.rawValue) else { return }
         undoSend = value
-        save(SettingsKey.undoSend, value.rawValue)
     }
 
     public func setStoreAttachments(_ value: Bool) {
+        guard save(SettingsKey.mailStoreAttachments, value) else { return }
         mailStore.attachments = value
-        save(SettingsKey.mailStoreAttachments, value)
     }
 
     public func setStoreLimit(_ value: MailStoreLimit) {
+        guard save(SettingsKey.mailStoreLimit, value.rawValue) else { return }
         mailStore.limit = value
-        save(SettingsKey.mailStoreLimit, value.rawValue)
     }
 
     public func setStoreFolder(_ value: Data?) {
@@ -234,8 +235,8 @@ public final class SettingsState {
     }
 
     public func setGait(_ value: Gait) {
+        guard save(SettingsKey.gait, value.rawValue) else { return }
         gait = value
-        save(SettingsKey.gait, value.rawValue)
     }
 
     public func setImprint(_ entry: ImprintEntry, _ text: String) {
@@ -376,11 +377,14 @@ public final class SettingsState {
         toastUndo = nil
     }
 
-    private func save<V: Encodable>(_ key: String, _ value: V) {
+    @discardableResult
+    private func save<V: Encodable>(_ key: String, _ value: V) -> Bool {
         do {
             try settings.store(value, forKey: key)
+            return true
         } catch {
             saveFailed(error)
+            return false
         }
     }
 

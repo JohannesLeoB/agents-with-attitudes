@@ -51,7 +51,7 @@ final class Assembly {
     let toolUse = ToolUse()
     let stash: DatasetShelf?
     let stashFailed: Bool
-    let packAdapter: StashPackAdapter?
+    let packAdapter: StashPackAdapter
     let roots: DriveRootStore
     let folders: FolderConnectorState
     let projects: ProjectsState
@@ -156,9 +156,9 @@ final class Assembly {
         let stash = seed.stash
         self.stash = stash
         stashFailed = seed.stashFailed
-        let packs = stash.map { StashPackAdapter(home: $0) }
+        let packs = StashPackAdapter(home: stash)
         packAdapter = packs
-        let stock = stash.map { StashStockAdapter(home: $0) }
+        let stock = StashStockAdapter(home: stash)
         let drawsTools = DrawsToolAdapter()
         let conversationStore = ConversationStore(folder: seed.conversations)
         conversationStore.adopt(SQLiteMessageStore(database: database, userID: person.id), area: Self.assistantArea)

@@ -4,26 +4,37 @@ import SwiftData
 public final class DiagnosticsRelay: @unchecked Sendable {
     public static let shared = DiagnosticsRelay()
 
+    private struct Route {
+        weak var context: ModelContext?
+        let port: any DiagnosticsPort
+        let failed: @Sendable (any Error) -> Void
+    }
+
     private let lock = NSLock()
-    private var target: (any DiagnosticsPort)?
-    private var failureHandler: (@Sendable (any Error) -> Void)?
+    private var routes: [ObjectIdentifier: Route] = [:]
 
-    public func attach(_ port: any DiagnosticsPort) {
-        lock.withLock { target = port }
+    public func register(_ context: ModelContext, port: any DiagnosticsPort, onSaveFailure failed: @escaping @Sendable (any Error) -> Void) {
+        lock.withLock {
+            routes = routes.filter { $0.value.context != nil }
+            routes[ObjectIdentifier(context)] = Route(context: context, port: port, failed: failed)
+        }
     }
 
-    public func onSaveFailure(_ handler: @escaping @Sendable (any Error) -> Void) {
-        lock.withLock { failureHandler = handler }
+    public func unregister(_ context: ModelContext) {
+        _ = lock.withLock { routes.removeValue(forKey: ObjectIdentifier(context)) }
     }
 
-    public func reportSaveFailure(_ error: any Error) {
-        let handler = lock.withLock { failureHandler }
-        handler?(error)
+    func saveFailed(_ error: any Error, id: String, in context: ModelContext) {
+        guard let route = route(for: context) else { return }
+        route.port.record(.error, id, code: Self.code(for: error))
+        route.failed(error)
     }
 
-    public func record(_ kind: DiagnosticEvent.Kind, _ id: String, code: String? = nil) {
-        let port = lock.withLock { target }
-        port?.record(kind, id, code: code)
+    private func route(for context: ModelContext) -> Route? {
+        lock.withLock {
+            guard let route = routes[ObjectIdentifier(context)], route.context === context else { return nil }
+            return route
+        }
     }
 
     public static func code(for error: any Error) -> String {
@@ -40,8 +51,7 @@ extension ModelContext {
             try save()
             return true
         } catch {
-            DiagnosticsRelay.shared.record(.error, id, code: DiagnosticsRelay.code(for: error))
-            DiagnosticsRelay.shared.reportSaveFailure(error)
+            DiagnosticsRelay.shared.saveFailed(error, id: id, in: self)
             return false
         }
     }

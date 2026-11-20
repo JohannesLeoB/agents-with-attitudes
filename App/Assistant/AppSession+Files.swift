@@ -72,16 +72,14 @@ extension AppSession {
 
     func mailAnswer(_ file: AnswerFile) -> FileHandover {
         guard let source = answerURL(file) else { return .failed(key: "shell.answerFile.missing", detail: nil) }
-        return draftMail(subject: FileName.stem(file.name), body: "", file: source) ? .done : .failed(key: "shell.answerFile.noMailbox", detail: nil)
+        switch draftMail(subject: FileName.stem(file.name), body: "", file: source) {
+        case .drafted: return .done
+        case .unreadable: return .failed(key: "shell.answerFile.unreadable", detail: nil)
+        case .noAccount: return .failed(key: "shell.answerFile.noMailAccount", detail: nil)
+        }
     }
 
     func saveHandout(_ handout: Handout) -> HandoutSave {
         HandoutStore(folder: EarthFolderStore.room(HandoutStore.room)).save(handout)
-    }
-
-    func loadProjects() async {
-        let projects = assembly.projects
-        guard projects.projects.isEmpty, !projects.loading else { return }
-        await projects.reload()
     }
 }

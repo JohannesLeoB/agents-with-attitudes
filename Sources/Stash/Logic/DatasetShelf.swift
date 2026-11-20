@@ -25,6 +25,7 @@ public final class DatasetShelf {
     public internal(set) var loadedPacks: [Pack]
     @ObservationIgnored public let packsRoot: URL?
     @ObservationIgnored let protocolTexts = Texts()
+    @ObservationIgnored let diagnostics: DiagnosticsStore
     @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
     @ObservationIgnored public var projectReferences: @MainActor () -> [ProjectReference] = { [] }
     @ObservationIgnored public let store: DatasetStore
@@ -47,6 +48,7 @@ public final class DatasetShelf {
         loadedPacks = packs.map { PackStore.packs(root: $0) } ?? []
         store = .live(space)
         signalStore = SignalStore(url: space.signalsFile)
+        diagnostics = DiagnosticsStore(url: space.diagnostics)
         self.defaults = defaults
         let unreadable = StashError("stash.dataset.listUnreadable", space.datasetsFile.lastPathComponent)
         var failure: StashError?
@@ -83,7 +85,6 @@ public final class DatasetShelf {
 
     public func activate() {
         Self.active = self
-        attachDiagnostics()
     }
 
     public func choose(_ id: String) {
@@ -235,16 +236,13 @@ public final class DatasetShelf {
         host.app.shelf = self
         host.app.link = datasets.first { $0.id == id }?.link ?? host.dataset.link
         host.app.profile = try? SourceImportStore.loadProfile(host.dataset, root: space.root)
+        host.app.diagnostics = diagnostics
+        DiagnosticsRelay.shared.register(host.context, port: diagnostics) { [weak host] error in
+            Task { @MainActor in host?.failSave(error) }
+        }
         hosts[id] = host
         equip(host)
         follow(host)
-    }
-
-    private func attachDiagnostics() {
-        DiagnosticsRelay.shared.attach(DiagnosticsStore(url: space.diagnostics))
-        DiagnosticsRelay.shared.onSaveFailure { [weak self] error in
-            Task { @MainActor in self?.current.failSave(error) }
-        }
     }
 
     public func opens(_ id: String) -> Bool {
