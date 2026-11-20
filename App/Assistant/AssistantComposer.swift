@@ -36,8 +36,6 @@ struct AssistantComposer: View {
                         AttachmentChip(name: pending.file.fileName, inverted: surface == .panel, removeKey: "shell.chipRemove.assistant.tooltip",
                                        onRemove: { chat.removePending(pending.id) }) {
                             Glyph.small(.doc)
-                        } removeGlyph: {
-                            Glyph.tiny(.close)
                         }
                     }
                 }

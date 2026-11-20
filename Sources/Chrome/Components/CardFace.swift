@@ -138,7 +138,6 @@ public struct CardHeader<Face: View, Title: View, Meta: View, Trailing: View>: V
 }
 
 public struct CardHeadButton: View {
-    @Environment(\.appearance) private var appearance
     let help: String
     let glyph: Icon
     let ink: Color
@@ -147,7 +146,6 @@ public struct CardHeadButton: View {
     let pressed: Bool
     let disabled: Bool
     let action: () -> Void
-    @State private var hovering = false
 
     public init(help: String, glyph: Icon, ink: Color, dim: Bool = true, fills: Bool = true, pressed: Bool = true,
                 disabled: Bool = false, action: @escaping () -> Void) {
@@ -162,20 +160,9 @@ public struct CardHeadButton: View {
     }
 
     public var body: some View {
-        let side = CGFloat(Tokens.Size.symbolSize)
-        Button(action: action) {
-            Glyph(glyph)
-                .frame(width: side, height: side)
-                .foregroundStyle(ink)
-                .opacity(disabled ? Tokens.Opacity.disabled : hovering || !dim ? 1 : Tokens.Opacity.closeRest)
-                .background(Circle().fill(hovering && fills ? appearance.color(\.hover) : Color.clear))
-                .contentShape(Circle())
-        }
-        .buttonStyle(PressScaleButtonStyle(scale: pressed ? Tokens.Scale.pressButton : 1))
-        .disabled(disabled)
-        .help(Text(verbatim: help))
-        .accessibilityLabel(Text(verbatim: help))
-        .onHover { hovering = $0 }
+        let look = SymbolLook(disabled: disabled, ink: ink, rest: dim ? Tokens.Opacity.closeRest : 1, ringed: false, hover: fills ? .fill : .none,
+                              pressed: pressed)
+        SymbolFace(help: help, look: look, action: action) { Glyph(glyph) }
     }
 }
 

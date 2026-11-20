@@ -127,26 +127,12 @@ public enum SymbolHover {
 }
 
 public struct SymbolButton: View {
-    @Environment(\.appearance) private var appearance
-    @Environment(\.headTool) private var headTool
     let help: String
     let glyph: Icon
     let customPath: IconPath?
-    let selected: Bool
-    let disabled: Bool
-    let dimmed: Bool?
-    let side: Double
+    let look: SymbolLook
     let glyphSize: Double
-    let tone: KeyPath<Colors, ColorValue>?
-    let hoverTone: KeyPath<Colors, ColorValue>?
-    let ringed: Bool
-    let plate: KeyPath<Colors, ColorValue>?
-    let ringTone: KeyPath<Colors, ColorValue>
-    let hover: SymbolHover
-    let hoverFill: KeyPath<Colors, ColorValue>
-    let pressed: Bool
     let action: () -> Void
-    @State private var hovering = false
 
     public init(help: String, glyph: Icon, customPath: IconPath? = nil, selected: Bool = false, disabled: Bool = false,
                 dimmed: Bool? = nil, side: Double = Tokens.Size.symbolSize, glyphSize: Double = Tokens.Size.icon,
@@ -157,63 +143,92 @@ public struct SymbolButton: View {
         self.help = help
         self.glyph = glyph
         self.customPath = customPath
-        self.selected = selected
-        self.disabled = disabled
-        self.dimmed = dimmed
-        self.side = side
         self.glyphSize = glyphSize
-        self.tone = tone
-        self.hoverTone = hoverTone
-        self.ringed = ringed
-        self.plate = plate
-        self.ringTone = ringTone
-        self.hover = hover
-        self.hoverFill = hoverFill
-        self.pressed = pressed
+        look = SymbolLook(selected: selected, disabled: disabled, dimmed: dimmed, side: side, tone: tone, hoverTone: hoverTone, ringed: ringed,
+                          plate: plate, ringTone: ringTone, hover: hover, hoverFill: hoverFill, pressed: pressed)
         self.action = action
     }
 
-    private var live: Bool { hovering && !disabled }
+    public var body: some View {
+        SymbolFace(help: help, look: look, action: action) {
+            if let customPath { Glyph(path: customPath, size: glyphSize) } else { Glyph(glyph, size: glyphSize) }
+        }
+    }
+}
 
-    private var reaction: SymbolHover { headTool ? .none : hover }
+struct SymbolLook {
+    var selected = false
+    var disabled = false
+    var dimmed: Bool?
+    var side = Tokens.Size.symbolSize
+    var tone: KeyPath<Colors, ColorValue>? = \.inkTertiary
+    var hoverTone: KeyPath<Colors, ColorValue>? = \.ink
+    var ink: Color?
+    var rest = 1.0
+    var ringed = true
+    var plate: KeyPath<Colors, ColorValue>?
+    var ringTone: KeyPath<Colors, ColorValue> = \.lineStrong
+    var hover = SymbolHover.ring
+    var hoverFill: KeyPath<Colors, ColorValue> = \.hover
+    var pressed = true
+    var alert = false
+}
+
+struct SymbolFace<Face: View>: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.headTool) private var headTool
+    let help: String
+    let look: SymbolLook
+    let action: () -> Void
+    @ViewBuilder let face: Face
+    @State private var hovering = false
+
+    private var live: Bool { hovering && !look.disabled }
+
+    private var reaction: SymbolHover { headTool ? .none : look.hover }
 
     private var foreground: AnyShapeStyle {
-        if selected { return AnyShapeStyle(appearance.color(\.onInverse)) }
-        let key = live && reaction != .none ? hoverTone ?? tone : tone
+        if look.selected { return AnyShapeStyle(appearance.color(\.onInverse)) }
+        if let ink = look.ink { return AnyShapeStyle(ink) }
+        let key = live && reaction != .none ? look.hoverTone ?? look.tone : look.tone
         return key.map { AnyShapeStyle(appearance.color($0)) } ?? AnyShapeStyle(.foreground)
     }
 
     private var fill: Color {
-        if selected { return appearance.color(\.inverse) }
-        if live && reaction == .fill { return appearance.color(hoverFill) }
-        return plate.map { appearance.color($0) } ?? Color.clear
+        if look.selected { return appearance.color(\.inverse) }
+        if live && reaction == .fill { return appearance.color(look.hoverFill) }
+        return look.plate.map { appearance.color($0) } ?? Color.clear
     }
 
     private var ring: Color? {
-        if selected { return nil }
+        if look.selected { return nil }
         if live && reaction == .ring { return appearance.color(\.inkTertiary) }
-        return ringed ? appearance.color(ringTone) : nil
+        return look.ringed ? appearance.color(look.ringTone) : nil
     }
 
-    public var body: some View {
+    private var opacity: Double {
+        if look.dimmed ?? look.disabled { return Tokens.Opacity.disabled }
+        return hovering ? 1 : look.rest
+    }
+
+    var body: some View {
         Button(action: action) {
-            Group {
-                if let customPath { Glyph(path: customPath, size: glyphSize) } else { Glyph(glyph, size: glyphSize) }
-            }
-                .frame(width: CGFloat(side), height: CGFloat(side))
+            face
+                .frame(width: CGFloat(look.side), height: CGFloat(look.side))
                 .foregroundStyle(foreground)
                 .background(Circle().fill(fill))
                 .ring(Circle(), ring)
+                .overlay(alignment: .topTrailing) { if look.alert { AlertDot() } }
                 .contentShape(Circle())
-                .opacity(dimmed ?? disabled ? Tokens.Opacity.disabled : 1)
+                .opacity(opacity)
         }
-        .buttonStyle(PressScaleButtonStyle(scale: disabled || !pressed || headTool ? 1 : Tokens.Scale.pressButton))
-        .disabled(disabled)
+        .buttonStyle(PressScaleButtonStyle(scale: look.disabled || !look.pressed || headTool ? 1 : Tokens.Scale.pressButton))
+        .disabled(look.disabled)
         .help(Text(verbatim: help))
         .accessibilityLabel(Text(verbatim: help))
         .onHover { hovering = $0 }
         .animation(appearance.ease(Tokens.Duration.hover), value: live)
-        .animation(appearance.ease(Tokens.Duration.hover), value: plate)
+        .animation(appearance.ease(Tokens.Duration.hover), value: look.plate)
     }
 }
 

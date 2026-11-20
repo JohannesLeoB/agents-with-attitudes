@@ -65,7 +65,7 @@ struct RecipientEditor: View {
             ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
                 ForEach(people) { person in
                     Chip(name: person.label, detail: person.address, truncation: person.name.isEmpty ? .middle : .tail, removeKey: "mail.compose.remove",
-                         onRemove: { inbox.removeRecipient(card.id, field, at: person.id) }, removeGlyph: { Glyph.tiny(.close) })
+                         onRemove: { inbox.removeRecipient(card.id, field, at: person.id) })
                 }
                 inputField
             }

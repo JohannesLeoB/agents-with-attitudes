@@ -269,7 +269,7 @@ extension PartsSheet {
     private var chip: Part {
         Part(name: "Chip", group: "fields", variants: [
             variant("rest", ["name": sample.address]) {
-                Chip(name: sample.address, removeKey: "mail.search.label", onRemove: {}) { Glyph.tiny(.close) }
+                Chip(name: sample.address, removeKey: "mail.search.label", onRemove: {})
             }
         ])
     }
@@ -278,9 +278,7 @@ extension PartsSheet {
         Part(name: "AttachmentChip", group: "fields", variants: [
             variant("rest", ["size": sample.fileSize]) { AttachmentChip(name: sample.file, size: sample.fileSize) { Glyph.small(.attach) } },
             variant("removable", ["remove": "true"]) {
-                AttachmentChip(name: sample.file, size: sample.fileSize, removeKey: "mail.search.label", onRemove: {}) { Glyph.small(.attach) } removeGlyph: {
-                    Glyph.tiny(.close)
-                }
+                AttachmentChip(name: sample.file, size: sample.fileSize, removeKey: "mail.search.label", onRemove: {}) { Glyph.small(.attach) }
             },
             variant("inverted", ["inverted": "true"], ground: \.inverse) {
                 AttachmentChip(name: sample.file, size: sample.fileSize, inverted: true) { Glyph.small(.attach) }

@@ -2,23 +2,20 @@ import Design
 import Shell
 import SwiftUI
 
-public struct Chip<RemoveGlyph: View>: View {
+public struct Chip: View {
     @Environment(\.appearance) private var appearance
     let name: String
     let detail: String?
     let truncation: Text.TruncationMode
     let removeKey: String
     let onRemove: () -> Void
-    let removeGlyph: RemoveGlyph
 
-    public init(name: String, detail: String? = nil, truncation: Text.TruncationMode = .tail, removeKey: String, onRemove: @escaping () -> Void,
-                @ViewBuilder removeGlyph: () -> RemoveGlyph) {
+    public init(name: String, detail: String? = nil, truncation: Text.TruncationMode = .tail, removeKey: String, onRemove: @escaping () -> Void) {
         self.name = name
         self.detail = detail
         self.truncation = truncation
         self.removeKey = removeKey
         self.onRemove = onRemove
-        self.removeGlyph = removeGlyph()
     }
 
     public var body: some View {
@@ -28,7 +25,7 @@ public struct Chip<RemoveGlyph: View>: View {
                 .truncationMode(truncation)
                 .font(.face(Tokens.TextSize.body))
                 .foregroundStyle(appearance.color(\.ink))
-            ChipRemove(titleKey: removeKey, action: onRemove) { removeGlyph }
+            ChipRemove(help: appearance.text(removeKey), action: onRemove)
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
         .padding(.trailing, CGFloat(Tokens.Spacing.step4))
@@ -39,7 +36,7 @@ public struct Chip<RemoveGlyph: View>: View {
     }
 }
 
-public struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
+public struct AttachmentChip<Glyph: View>: View {
     @Environment(\.appearance) private var appearance
     let name: String
     let size: String?
@@ -48,10 +45,9 @@ public struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
     let removeKey: String?
     let onRemove: (() -> Void)?
     let glyph: Glyph
-    let removeGlyph: RemoveGlyph
 
     public init(name: String, size: String? = nil, detail: String? = nil, inverted: Bool = false, removeKey: String? = nil,
-                onRemove: (() -> Void)? = nil, @ViewBuilder glyph: () -> Glyph, @ViewBuilder removeGlyph: () -> RemoveGlyph) {
+                onRemove: (() -> Void)? = nil, @ViewBuilder glyph: () -> Glyph) {
         self.name = name
         self.size = size
         self.detail = detail
@@ -59,7 +55,6 @@ public struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
         self.removeKey = removeKey
         self.onRemove = onRemove
         self.glyph = glyph()
-        self.removeGlyph = removeGlyph()
     }
 
     public var body: some View {
@@ -78,7 +73,7 @@ public struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
                 Text(verbatim: size).foregroundStyle(appearance.color(ink.tertiary))
             }
             if let removeKey, let onRemove {
-                ChipRemove(titleKey: removeKey, action: onRemove) { removeGlyph }
+                ChipRemove(help: appearance.text(removeKey), tone: ink.tertiary, action: onRemove)
             }
         }
         .font(.face(Tokens.TextSize.small))
@@ -89,12 +84,6 @@ public struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
         .frame(height: CGFloat(Tokens.Size.chipHeight))
         .ring(Capsule(), appearance.color(ink.line))
         .help(Text(verbatim: detail ?? name))
-    }
-}
-
-extension AttachmentChip where RemoveGlyph == EmptyView {
-    public init(name: String, size: String? = nil, detail: String? = nil, inverted: Bool = false, @ViewBuilder glyph: () -> Glyph) {
-        self.init(name: name, size: size, detail: detail, inverted: inverted, removeKey: nil, onRemove: nil, glyph: glyph) { EmptyView() }
     }
 }
 
@@ -110,23 +99,23 @@ public enum FileName {
     }
 }
 
-private struct ChipRemove<Glyph: View>: View {
+struct ChipRemove: View {
     @Environment(\.appearance) private var appearance
-    let titleKey: String
+    let help: Text
+    var tone: KeyPath<Colors, ColorValue> = \.inkTertiary
     let action: () -> Void
-    @ViewBuilder let glyph: Glyph
 
     var body: some View {
-        let side = CGFloat(Tokens.Spacing.step16)
+        let side = CGFloat(Tokens.Size.iconBox)
         Button(action: action) {
-            glyph
-                .foregroundStyle(appearance.color(\.inkTertiary))
+            Glyph.tiny(.close)
+                .foregroundStyle(appearance.color(tone))
                 .frame(width: side, height: side)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .help(appearance.text(titleKey))
-        .accessibilityLabel(appearance.text(titleKey))
+        .help(help)
+        .accessibilityLabel(help)
     }
 }
 
@@ -196,7 +185,6 @@ public struct Disclosure<Content: View>: View {
     let help: String
     let content: Content
     let action: () -> Void
-    @State private var hovering = false
 
     public init(open: Bool, help: String, @ViewBuilder content: () -> Content, action: @escaping () -> Void) {
         self.open = open
@@ -206,22 +194,16 @@ public struct Disclosure<Content: View>: View {
     }
 
     public var body: some View {
-        Button(action: action) {
+        PillButton(press: Tokens.Scale.pressRow, action: action) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 content
                 Glyph.small(.chevron)
                     .foregroundStyle(appearance.color(\.inkTertiary))
                     .rotationEffect(.radians(open ? .pi : 0))
             }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .frame(height: CGFloat(Tokens.Size.controlHeight))
-            .background(Capsule().fill(hovering ? appearance.color(\.hover) : Color.clear))
-            .contentShape(Capsule())
         }
-        .buttonStyle(PressScaleButtonStyle(scale: Tokens.Scale.pressRow))
         .padding(.leading, -CGFloat(Tokens.Spacing.step8))
         .help(Text(verbatim: help))
-        .onHover { hovering = $0 }
         .animation(appearance.ease(Tokens.Duration.chevron), value: open)
     }
 }

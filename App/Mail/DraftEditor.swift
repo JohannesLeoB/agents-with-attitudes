@@ -141,8 +141,7 @@ struct DraftEditor: View {
                 ForEach(Array(card.draft.attachments.enumerated()), id: \.offset) { index, item in
                     AttachmentChip(name: item.filename, size: item.humanSize,
                                    detail: item.filename, removeKey: "mail.compose.remove",
-                                   onRemove: { inbox.removeAttachment(card.id, at: index) }, glyph: { Glyph.small(.doc) },
-                                   removeGlyph: { Glyph.tiny(.close) })
+                                   onRemove: { inbox.removeAttachment(card.id, at: index) }, glyph: { Glyph.small(.doc) })
                 }
             }
             .padding(.horizontal, CGFloat(Tokens.Size.edge))

@@ -33,14 +33,7 @@ public struct MentionChip: View {
                 .frame(maxWidth: CGFloat(Tokens.Size.mentionChipLabelMax), alignment: .leading)
                 .fixedSize()
             if let onRemove {
-                Button(action: onRemove) {
-                    Glyph.tiny(.close)
-                        .foregroundStyle(appearance.color(ink.tertiary))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .help(removeHelp.map { Text(verbatim: $0) } ?? Text(verbatim: name))
-                .accessibilityLabel(removeHelp.map { Text(verbatim: $0) } ?? Text(verbatim: name))
+                ChipRemove(help: removeHelp.map { Text(verbatim: $0) } ?? Text(verbatim: name), tone: ink.tertiary, action: onRemove)
             }
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
