@@ -207,8 +207,7 @@ struct DrawsDragLayer: View {
             if let load = drag.load {
                 DrawsDragImage(draws: draws, load: load)
                     .frame(width: drag.size.width, height: drag.size.height)
-                    .shadow(color: drag.phase == .floating ? appearance.color(\.dragImageShadow) : .clear,
-                            radius: Tokens.Size.dragImageShadowBlur / 2, y: Tokens.Size.dragImageShadowOffset)
+                    .shadowLayers(\.dragImage, shown: drag.phase == .floating)
                     .scaleEffect(drag.scale)
                     .opacity(drag.fading ? 0 : 1)
                     .offset(x: drag.place.x - origin.x, y: drag.place.y - origin.y)

@@ -68,7 +68,7 @@ private struct CardFinish: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if lacquered {
-            content.lacquer(shape, step: step, seam: front ? \.stackSeamFront : \.stackSeamBack, drop: !last, up: true)
+            content.lacquer(shape, step: step, drop: !last, up: true)
         } else {
             content
                 .overlay(alignment: .top) {
@@ -89,22 +89,11 @@ private struct CardCast: View {
         let line = CGFloat(Tokens.Size.hairline)
         ZStack {
             shape.fill(appearance.color(\.line)).padding(-line)
-            if front {
-                soft(spread: Tokens.Size.stackFlatFrontSpread, blur: Tokens.Size.stackFlatFrontBlur,
-                     y: -Tokens.Size.stackFlatFrontOffset, color: \.stackFlatFront)
-            } else {
+            if !front {
                 shape.fill(appearance.color(\.stackRing)).padding(-line)
-                soft(spread: Tokens.Size.stackFlatDropSpread, blur: Tokens.Size.stackFlatDropBlur,
-                     y: -Tokens.Size.stackFlatDropOffset, color: \.stackFlatDrop)
             }
+            Color.clear.shadowLayers(shape, front ? \.stackFlatFront : \.stackFlatDrop)
         }
-    }
-
-    private func soft(spread: Double, blur: Double, y: Double, color: KeyPath<Colors, ColorValue>) -> some View {
-        shape.inset(by: CGFloat(-spread))
-            .fill(appearance.color(color))
-            .blur(radius: CGFloat(blur / 2))
-            .offset(y: CGFloat(y))
     }
 }
 
@@ -248,46 +237,31 @@ public struct CardStack<Item: Hashable, Card: View, Over: View>: View {
 private struct Lacquer: ViewModifier {
     @Environment(\.appearance) private var appearance
     let shape: UnevenRoundedRectangle
-    let gloss: KeyPath<Colors, ColorValue>
-    let seam: KeyPath<Colors, ColorValue>
+    let step: StackStep?
     let drop: Bool
     let shown: Bool
     let up: Bool
 
     func body(content: Content) -> some View {
         let line = CGFloat(Tokens.Size.hairline)
+        let gloss = step.map { appearance.paint($0.gloss) } ?? appearance.color(\.stackGlossFront)
+        let seam = step.map { appearance.paint($0.seam) } ?? appearance.color(\.stackSeamFront)
         content
             .overlay(alignment: up ? .top : .bottom) {
-                Rectangle().fill(shown ? appearance.color(gloss) : Color.clear).frame(height: line)
+                Rectangle().fill(shown ? gloss : Color.clear).frame(height: line)
             }
             .clipShape(shape)
             .background {
                 ZStack {
-                    if drop && shown {
-                        shape.inset(by: CGFloat(-Tokens.Size.stackDropSpread))
-                            .fill(appearance.color(\.stackDrop))
-                            .blur(radius: CGFloat(Tokens.Size.stackDropBlur / 2))
-                            .offset(y: CGFloat(up ? -Tokens.Size.stackDropOffset : Tokens.Size.stackDropOffset))
-                    }
-                    shape.fill(shown ? appearance.color(seam) : Color.clear).offset(y: up ? -line : line)
+                    Color.clear.shadowLayers(shape, \.stackDrop, shown: drop && shown, flipped: !up)
+                    shape.fill(shown ? seam : Color.clear).offset(y: up ? -line : line)
                 }
             }
     }
 }
 
-private func gloss(of step: StackStep?) -> KeyPath<Colors, ColorValue> {
-    guard let step else { return \.stackGlossFront }
-    return step.surface.red >= SheetValues.stackGlossLightFrom ? \.stackGlossLight : \.stackGlossDark
-}
-
 extension View {
-    public func lacquer(_ shape: UnevenRoundedRectangle, step: StackStep?, seam: KeyPath<Colors, ColorValue>, drop: Bool,
-                        shown: Bool = true, up: Bool = false) -> some View {
-        lacquer(shape, gloss: gloss(of: step), seam: seam, drop: drop, shown: shown, up: up)
-    }
-
-    public func lacquer(_ shape: UnevenRoundedRectangle, gloss: KeyPath<Colors, ColorValue>, seam: KeyPath<Colors, ColorValue>,
-                        drop: Bool, shown: Bool = true, up: Bool = false) -> some View {
-        modifier(Lacquer(shape: shape, gloss: gloss, seam: seam, drop: drop, shown: shown, up: up))
+    public func lacquer(_ shape: UnevenRoundedRectangle, step: StackStep?, drop: Bool, shown: Bool = true, up: Bool = false) -> some View {
+        modifier(Lacquer(shape: shape, step: step, drop: drop, shown: shown, up: up))
     }
 }

@@ -58,7 +58,7 @@ public struct CardDeck<Head: View, Glyph: View>: View {
             .frame(height: Deck.height(open ? shown : 0), alignment: .top)
             head(arrived)
                 .background(appearance.color(\.lane))
-                .lacquer(Deck.bottomRounded(open ? Tokens.Radius.card : 0), gloss: \.stackGlossFront, seam: \.stackSeamFront, drop: true, shown: open)
+                .lacquer(Deck.bottomRounded(open ? Tokens.Radius.card : 0), step: nil, drop: true, shown: open)
                 .overlay(alignment: .topTrailing) {
                     if !entries.isEmpty {
                         DeckToggle(open: open, alert: !open && !waiting.isEmpty, help: help(open, waiting)) {

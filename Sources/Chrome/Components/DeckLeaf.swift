@@ -34,7 +34,7 @@ public struct DeckLeaf: View {
                 .foregroundStyle(ink)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .background(appearance.paint(step.surface).animation(appearance.ease(Tokens.Duration.stackBackground, Tokens.Easing.stack), value: level))
-                .lacquer(shape, step: step, seam: \.stackSeamBack, drop: !last)
+                .lacquer(shape, step: step, drop: !last)
                 .contentShape(shape)
         }
         .buttonStyle(.plain)

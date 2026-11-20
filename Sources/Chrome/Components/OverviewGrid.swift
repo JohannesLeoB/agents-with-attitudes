@@ -187,14 +187,7 @@ public struct OverviewTile: View {
         .overlay(alignment: .bottomTrailing) { commands }
         .clipShape(shape)
         .contentShape(shape)
-        .background {
-            if hot, pops, let layer = Shadows.overviewHoverLight.first {
-                shape.inset(by: CGFloat(-layer.spread))
-                    .fill(appearance.paint(layer.color))
-                    .blur(radius: CGFloat(layer.blur / 2))
-                    .offset(x: CGFloat(layer.x), y: CGFloat(layer.y))
-            }
-        }
+        .shadowLayers(shape, \.overviewHover, shown: hot && pops)
         .opacity(shown ? (dimmed && pops ? Tokens.Opacity.overviewOther : 1) : 0)
         .animation(appearance.ease(Tokens.Duration.tileHover, SheetValues.cssEase, delay: enterDelay), value: entered)
         .scaleEffect(shown && pops ? (hot ? Tokens.Scale.overviewHot : dimmed ? Tokens.Scale.overviewOther : 1) : 1)

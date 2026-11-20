@@ -25,12 +25,7 @@ public struct DeckFlight: View {
             }
             .animation(appearance.ease(Tokens.Duration.switchFade, Tokens.Easing.glassIn)) {
                 $0.ring(shape, appearance.color(lifted ? \.line : \.dragImageRing))
-                    .background {
-                        shape.inset(by: CGFloat(-Tokens.Size.dragImageShadowSpread))
-                            .fill(lifted ? appearance.color(\.dragImageShadow) : Color.clear)
-                            .blur(radius: CGFloat(Tokens.Size.dragImageShadowBlur / 2))
-                            .offset(y: CGFloat(Tokens.Size.dragImageShadowOffset))
-                    }
+                    .shadowLayers(shape, \.dragImage, shown: lifted)
             }
             .animation(appearance.ease(Tokens.Duration.switchLift, Tokens.Easing.glassOut)) {
                 $0.offset(y: lifted ? 0 : Deck.height(level))

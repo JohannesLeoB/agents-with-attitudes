@@ -192,9 +192,11 @@ def tokens_file(source):
             "%s%sself.response = response" % (INDENT, INDENT), "%s%sself.dampingFraction = dampingFraction" % (INDENT, INDENT),
             "%s}" % INDENT, "}"]
     out += ["", "public struct StackStep: Sendable, Equatable {", "%spublic let surface: ColorValue" % INDENT,
-            "%spublic let ink: ColorValue" % INDENT, "}", "", "public extension Tokens {"]
+            "%spublic let ink: ColorValue" % INDENT, "%spublic let gloss: ColorValue" % INDENT,
+            "%spublic let seam: ColorValue" % INDENT, "}", "", "public extension Tokens {"]
     for mode in ("light", "dark"):
-        steps = ", ".join("StackStep(surface: %s, ink: %s)" % (rgb(s["surface"]["$value"]), rgb(s["ink"]["$value"])) for s in source["stack"][mode])
+        steps = ", ".join("StackStep(surface: %s, ink: %s, gloss: %s, seam: %s)" % tuple(rgb(s[k]["$value"]) for k in ("surface", "ink", "gloss", "seam"))
+                          for s in source["stack"][mode])
         out.append("%sstatic let stack%s: [StackStep] = [%s]" % (INDENT, cap(mode), steps))
     out.append("}")
     return out

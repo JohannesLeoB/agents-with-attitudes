@@ -62,7 +62,6 @@ public enum SheetValues {
     public static let conversationLine = 16.0
     public static let linkFieldWidth = 240.0
     public static let deckLift = 0.32
-    public static let stackGlossLightFrom = 0.7529
     public static let flightStart = 0.02
     public static let flightLife = 1.2
     public static let envelopeBox = 20.0

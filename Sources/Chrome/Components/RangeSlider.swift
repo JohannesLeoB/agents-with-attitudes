@@ -118,10 +118,9 @@ public struct RangeSlider: View {
     private func handle(_ which: Handle, x: CGFloat, scale: Int, width: CGFloat, tint: Color) -> some View {
         let lifted = active == which
         return Circle()
-            .fill(appearance.color(\.sheet))
+            .fill(appearance.color(\.lane))
             .overlay(Circle().strokeBorder(tint, lineWidth: stroke))
-            .shadow(color: appearance.color(\.dragImageShadow), radius: CGFloat(lifted ? Tokens.Size.sliderKnobShadow : Tokens.Size.sliderStroke),
-                    y: CGFloat(lifted ? Tokens.Size.sliderKnobLift : Tokens.Size.hairline))
+            .shadowLayers(Circle(), \.knob)
             .frame(width: knob, height: knob)
             .scaleEffect(lifted ? CGFloat(Tokens.Scale.sliderKnobLifted) : 1)
             .position(x: x, y: height / 2)

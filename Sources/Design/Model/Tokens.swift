@@ -144,22 +144,10 @@ public enum Tokens {
         public static let lockMarkSize = 56.0
         public static let imageTileStripe = 8.0
         public static let hintRadius = 7.0
-        public static let stackDropOffset = 8.0
-        public static let stackDropBlur = 16.0
-        public static let stackDropSpread = -12.0
-        public static let stackFlatDropOffset = 6.0
-        public static let stackFlatDropBlur = 16.0
-        public static let stackFlatDropSpread = -10.0
-        public static let stackFlatFrontOffset = 8.0
-        public static let stackFlatFrontBlur = 24.0
-        public static let stackFlatFrontSpread = -12.0
         public static let overviewTileEnter = 10.0
         public static let listLaneMaximum = 280.0
         public static let previewMinWidth = 640.0
         public static let previewMinHeight = 480.0
-        public static let dragImageShadowOffset = 8.0
-        public static let dragImageShadowBlur = 24.0
-        public static let dragImageShadowSpread = -12.0
         public static let envelopeStroke = 1.15
         public static let listLaneMinimum = 224.0
         public static let hintMaxWidth = 240.0
@@ -223,8 +211,6 @@ public enum Tokens {
         public static let citeMark = 16.0
         public static let sliderKnob = 18.0
         public static let sliderHeight = 26.0
-        public static let sliderKnobShadow = 6.0
-        public static let sliderKnobLift = 3.0
         public static let sliderStroke = 2.0
         public static let sliderDashStroke = 1.5
         public static let sliderDashGap = 3.0
@@ -577,9 +563,11 @@ public struct SpringMotion: Sendable, Equatable {
 public struct StackStep: Sendable, Equatable {
     public let surface: ColorValue
     public let ink: ColorValue
+    public let gloss: ColorValue
+    public let seam: ColorValue
 }
 
 public extension Tokens {
-    static let stackLight: [StackStep] = [StackStep(surface: ColorValue(0.9608, 0.9608, 0.9608, 1.0), ink: ColorValue(0.0902, 0.0902, 0.0902, 1.0)), StackStep(surface: ColorValue(0.9216, 0.9216, 0.9216, 1.0), ink: ColorValue(0.0902, 0.0902, 0.0902, 1.0)), StackStep(surface: ColorValue(0.851, 0.851, 0.851, 1.0), ink: ColorValue(0.0902, 0.0902, 0.0902, 1.0)), StackStep(surface: ColorValue(0.6392, 0.6392, 0.6392, 1.0), ink: ColorValue(0.0902, 0.0902, 0.0902, 1.0)), StackStep(surface: ColorValue(0.4196, 0.4196, 0.4196, 1.0), ink: ColorValue(1.0, 1.0, 1.0, 1.0))]
-    static let stackDark: [StackStep] = [StackStep(surface: ColorValue(0.1216, 0.1216, 0.1216, 1.0), ink: ColorValue(0.9804, 0.9804, 0.9804, 1.0)), StackStep(surface: ColorValue(0.1804, 0.1804, 0.1804, 1.0), ink: ColorValue(0.9804, 0.9804, 0.9804, 1.0)), StackStep(surface: ColorValue(0.2275, 0.2275, 0.2275, 1.0), ink: ColorValue(0.9804, 0.9804, 0.9804, 1.0)), StackStep(surface: ColorValue(0.302, 0.302, 0.302, 1.0), ink: ColorValue(0.9804, 0.9804, 0.9804, 1.0)), StackStep(surface: ColorValue(0.4196, 0.4196, 0.4196, 1.0), ink: ColorValue(0.9804, 0.9804, 0.9804, 1.0))]
+    static let stackLight: [StackStep] = [StackStep(surface: ColorValue(0.9608, 0.9608, 0.9608, 1.0), ink: ColorValue(0.0902, 0.0902, 0.0902, 1.0), gloss: ColorValue(1.0, 1.0, 1.0, 0.9), seam: ColorValue(0.0, 0.0, 0.0, 0.2)), StackStep(surface: ColorValue(0.9216, 0.9216, 0.9216, 1.0), ink: ColorValue(0.0902, 0.0902, 0.0902, 1.0), gloss: ColorValue(1.0, 1.0, 1.0, 0.9), seam: ColorValue(0.0, 0.0, 0.0, 0.2)), StackStep(surface: ColorValue(0.851, 0.851, 0.851, 1.0), ink: ColorValue(0.0902, 0.0902, 0.0902, 1.0), gloss: ColorValue(1.0, 1.0, 1.0, 0.9), seam: ColorValue(0.0, 0.0, 0.0, 0.2)), StackStep(surface: ColorValue(0.6392, 0.6392, 0.6392, 1.0), ink: ColorValue(0.0902, 0.0902, 0.0902, 1.0), gloss: ColorValue(1.0, 1.0, 1.0, 0.22), seam: ColorValue(0.0, 0.0, 0.0, 0.2)), StackStep(surface: ColorValue(0.4196, 0.4196, 0.4196, 1.0), ink: ColorValue(1.0, 1.0, 1.0, 1.0), gloss: ColorValue(1.0, 1.0, 1.0, 0.22), seam: ColorValue(0.0, 0.0, 0.0, 0.2))]
+    static let stackDark: [StackStep] = [StackStep(surface: ColorValue(0.1216, 0.1216, 0.1216, 1.0), ink: ColorValue(0.9804, 0.9804, 0.9804, 1.0), gloss: ColorValue(1.0, 1.0, 1.0, 0.22), seam: ColorValue(0.0, 0.0, 0.0, 0.7)), StackStep(surface: ColorValue(0.1804, 0.1804, 0.1804, 1.0), ink: ColorValue(0.9804, 0.9804, 0.9804, 1.0), gloss: ColorValue(1.0, 1.0, 1.0, 0.22), seam: ColorValue(0.0, 0.0, 0.0, 0.7)), StackStep(surface: ColorValue(0.2275, 0.2275, 0.2275, 1.0), ink: ColorValue(0.9804, 0.9804, 0.9804, 1.0), gloss: ColorValue(1.0, 1.0, 1.0, 0.22), seam: ColorValue(0.0, 0.0, 0.0, 0.7)), StackStep(surface: ColorValue(0.302, 0.302, 0.302, 1.0), ink: ColorValue(0.9804, 0.9804, 0.9804, 1.0), gloss: ColorValue(1.0, 1.0, 1.0, 0.22), seam: ColorValue(0.0, 0.0, 0.0, 0.7)), StackStep(surface: ColorValue(0.4196, 0.4196, 0.4196, 1.0), ink: ColorValue(0.9804, 0.9804, 0.9804, 1.0), gloss: ColorValue(1.0, 1.0, 1.0, 0.22), seam: ColorValue(0.0, 0.0, 0.0, 0.7))]
 }

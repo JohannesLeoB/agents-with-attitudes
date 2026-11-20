@@ -42,13 +42,13 @@ struct ItemStacksView: View {
                         .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
                             .strokeBorder(appearance.color(\.line), lineWidth: Tokens.Size.hairline))
                         .frame(height: Tokens.Size.headerHeight)
-                        .padding(.horizontal, CGFloat(index + 1) * Tokens.Size.stackDropOffset)
-                        .offset(y: CGFloat(index + 1) * Tokens.Size.stackDropOffset)
+                        .padding(.horizontal, CGFloat(index + 1) * Tokens.Spacing.step8)
+                        .offset(y: CGFloat(index + 1) * Tokens.Spacing.step8)
                         .opacity(1 - Double(index) * Tokens.Opacity.stackFade)
                 }
                 header(title, icon: icon(list), count: list.count, isOpen: isOpen)
             }
-            .padding(.bottom, CGFloat(backCount) * Tokens.Size.stackDropOffset)
+            .padding(.bottom, CGFloat(backCount) * Tokens.Spacing.step8)
 
             if isOpen {
                 VStack(spacing: 0) {

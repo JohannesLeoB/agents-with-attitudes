@@ -26,7 +26,7 @@ struct ItemDragImage: View {
         .frame(width: CGFloat(Tokens.Size.laneRestWidth), alignment: .leading)
         .background(appearance.color(\.sheet), in: shape)
         .overlay(shape.strokeBorder(appearance.color(\.dragImageRing), lineWidth: CGFloat(Tokens.Size.hairline)))
-        .shadow(color: appearance.color(\.dragImageShadow), radius: CGFloat(Tokens.Size.dragImageShadowBlur / 2), y: CGFloat(Tokens.Size.dragImageShadowOffset))
+        .shadowLayers(\.dragImage)
         .padding(CGFloat(Tokens.Spacing.step12))
     }
 }
