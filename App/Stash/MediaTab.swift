@@ -113,12 +113,16 @@ struct MediaTab: View {
     }
 
     private func store(_ url: URL, tag: String) -> String? {
-        try? app.images.importImage(from: url, position: item.position, tag: tag)
+        do {
+            return try app.images.importImage(from: url, position: item.position, tag: tag)
+        } catch {
+            app.fail(error, title: Phrase("stash.media.picture.failed"))
+            return nil
+        }
     }
 
     private func chooseMain() {
-        guard let url = pickImages(multiple: false).first else { return }
-        ItemPicture.choose(url, for: item, images: app.images)
+        guard let url = pickImages(multiple: false).first, ItemPicture.choose(url, for: item, app: app) else { return }
         context.saveLogged()
     }
 

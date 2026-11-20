@@ -41,6 +41,10 @@
    "de": "Benutzername",
    "en": "Username"
   },
+  "mail.failure.discardBusy": {
+   "de": "Wird gerade gesendet, Verwerfen geht jetzt nicht",
+   "en": "Being sent right now, can’t discard"
+  },
   "mail.hint.imap.connection.closed": {
    "de": "Verbindung beendet",
    "en": "Connection closed"

@@ -1,6 +1,14 @@
 {
  "_rule": "Keys used by the Draws area in App/Draws; text is resolved by the app.",
  "keys": {
+  "draws.failure.unmailed": {
+   "de": "Mail mit Plan konnte nicht angelegt werden",
+   "en": "Mail with plan could not be created"
+  },
+  "draws.failure.unrendered": {
+   "de": "Plan konnte nicht als PDF geschrieben werden",
+   "en": "Plan could not be written as PDF"
+  },
   "draws.project.choose": {
    "de": "Projekt wählen",
    "en": "Choose project"

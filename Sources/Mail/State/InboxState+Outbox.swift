@@ -116,6 +116,8 @@ extension InboxState {
         if removed {
             plannedMirrors[item.id] = nil
             for index in drafts.indices where drafts[index].outboxID == item.id { drafts[index].outboxID = nil }
+        } else {
+            post(.discardBusy)
         }
         await refreshOutboxList()
     }

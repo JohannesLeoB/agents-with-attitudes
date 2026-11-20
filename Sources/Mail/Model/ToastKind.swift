@@ -41,6 +41,7 @@ public enum ToastKind: Equatable, Sendable {
     case inDrafts
     case unsubscribed(String)
     case sentCopyFailed(full: Bool)
+    case discardBusy
 
     public var key: String {
         switch self {
@@ -82,13 +83,14 @@ public enum ToastKind: Equatable, Sendable {
         case .inDrafts: "mail.toast.inDrafts"
         case .unsubscribed: "mail.toast.unsubscribed"
         case .sentCopyFailed(let full): full ? "mail.failure.sentCopy.full" : "mail.failure.sentCopy"
+        case .discardBusy: "mail.failure.discardBusy"
         }
     }
 
     public var failed: Bool {
         switch self {
         case .olderFailed, .moreFailed, .archiveFailed, .moveFailed, .deleteFailed, .flagFailed, .readFailed, .attachmentFailed,
-             .threadFailed, .projectSaveFailed, .pdfFailed, .notSentInDrafts, .sentCopyFailed: true
+             .threadFailed, .projectSaveFailed, .pdfFailed, .notSentInDrafts, .sentCopyFailed, .discardBusy: true
         default: false
         }
     }

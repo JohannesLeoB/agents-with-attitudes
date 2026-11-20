@@ -625,6 +625,10 @@
    "de": "Lege einen Artikel an oder schließe eine Quelle an.",
    "en": "Add an item or connect a source."
   },
+  "stash.media.picture.failed": {
+   "de": "Bild nicht übernommen",
+   "en": "Picture not added"
+  },
   "stash.noMatch.text": {
    "de": "Passe Suche oder Filter an.",
    "en": "Adjust search or filter."

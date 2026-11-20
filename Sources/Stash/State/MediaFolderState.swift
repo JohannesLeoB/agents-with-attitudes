@@ -71,6 +71,8 @@ public final class MediaFolderState {
         stream = nil
         scan?.cancel()
         factsRun?.cancel()
+        refreshRun?.cancel()
+        refreshRun = nil
         root = nil
     }
 
@@ -337,6 +339,7 @@ public final class MediaFolderState {
                 let next = await Task.detached(priority: .userInitiated) {
                     MediaListEngine.listing(files, query: query, fields: fields, withFolders: withFolders)
                 }.value
+                guard !Task.isCancelled else { return }
                 self.adopt(next)
                 if !self.scanning, self.root != nil { self.listed = true }
                 if self.scanning { try? await Task.sleep(for: Self.scanBreath) }

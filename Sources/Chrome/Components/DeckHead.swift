@@ -5,6 +5,7 @@ import SwiftUI
 
 public struct DeckHead<Trailing: View>: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.isEnabled) private var isEnabled
     let glyph: Icon
     let label: Text
     let meta: String?
@@ -36,14 +37,15 @@ public struct DeckHead<Trailing: View>: View {
             Button(action: action) {
                 DeckLine(trailing: 0) {
                     Mark(.icon(glyph), ink: ink)
-                        .background(Circle().fill(hovering ? appearance.color(\.hover) : Color.clear))
-                        .ring(Circle(), hovering ? appearance.color(\.inkTertiary) : nil)
+                        .background(Circle().fill(hovering && isEnabled ? appearance.color(\.hover) : Color.clear))
+                        .ring(Circle(), hovering && isEnabled ? appearance.color(\.inkTertiary) : nil)
                 } label: {
                     label
                         .typeStyle(Tokens.TextStyle.bodyEmphasis)
                         .lineLimit(1)
                 }
                 .foregroundStyle(ink)
+                .opacity(isEnabled ? 1 : Tokens.Opacity.disabled)
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressScaleButtonStyle(scale: Tokens.Scale.pressTile))

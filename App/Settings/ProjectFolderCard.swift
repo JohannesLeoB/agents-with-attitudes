@@ -100,6 +100,7 @@ struct DriveRootRow: View {
     let connector: Connector
     @State private var root: DriveRoot?
     @State private var drives: [FileFolder] = []
+    @State private var unlisted: String?
     @State private var anchor = AnchorBox()
 
     var body: some View {
@@ -111,8 +112,10 @@ struct DriveRootRow: View {
             root = context.roots.current()
             do {
                 drives = try await port()?.drives() ?? []
+                unlisted = nil
             } catch {
                 drives = []
+                unlisted = error.localizedDescription
                 Log.failure("DrivesUnlisted", detail: String(describing: error))
             }
         }
@@ -120,7 +123,9 @@ struct DriveRootRow: View {
 
     private var driveEntries: [MenuEntry] {
         var result: [MenuEntry] = [.head(id: "drive.head", label: appearance.text("settings.projectRoot.drive"))]
-        if drives.isEmpty {
+        if let unlisted {
+            result.append(.head(id: "drive.failed", label: Text(verbatim: appearance.format(SettingsState.failedKey, unlisted))))
+        } else if drives.isEmpty {
             result.append(.head(id: "drive.none", label: appearance.text("settings.root.none")))
         }
         for drive in drives {
@@ -135,7 +140,12 @@ struct DriveRootRow: View {
 
     private func open(_ drive: FileFolder) {
         Task {
-            let folders = await listing(drive.id)
+            let folders: [FileEntry]
+            do { folders = try await listing(drive.id) } catch {
+                Log.failure("FoldersUnlisted", detail: String(describing: error))
+                context.state.fail(error.localizedDescription)
+                return
+            }
             var result: [MenuEntry] = [.head(id: "root.head", label: Text(verbatim: name(of: drive)))]
             if folders.isEmpty {
                 result.append(.head(id: "root.none", label: appearance.text("settings.root.none")))
@@ -154,14 +164,8 @@ struct DriveRootRow: View {
         try? context.access.port((any FilesPort).self, for: connector.id)
     }
 
-    private func listing(_ folderID: String) async -> [FileEntry] {
-        let all: [FileEntry]
-        do {
-            all = try await port()?.files(in: folderID) ?? []
-        } catch {
-            Log.failure("FoldersUnlisted", detail: String(describing: error))
-            return []
-        }
+    private func listing(_ folderID: String) async throws -> [FileEntry] {
+        let all = try await port()?.files(in: folderID) ?? []
         return all.filter(\.isFolder).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 

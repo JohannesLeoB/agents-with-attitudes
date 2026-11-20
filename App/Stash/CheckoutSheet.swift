@@ -18,11 +18,12 @@ struct CheckoutSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var recipient = ""
     @State private var note = ""
+    @State private var done = false
 
     var body: some View {
         DialogSheet(title: appearance.text("stash.checkout.sheet"),
                     lead: Text(verbatim: appearance.count("stash.checkout.lead", lines.count, Checkout.label(nextNumber), basket.name)),
-                    action: appearance.text("stash.checkout.run"), enabled: !recipient.trimmingCharacters(in: .whitespaces).isEmpty,
+                    action: appearance.text("stash.checkout.run"), enabled: !done && !recipient.trimmingCharacters(in: .whitespaces).isEmpty,
                     onClose: { dismiss() }, onAction: run) {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {
                 InputField(text: $recipient, placeholder: appearance.text("stash.field.recipient"), labelKey: "stash.field.recipient")
@@ -41,6 +42,8 @@ struct CheckoutSheet: View {
     }
 
     private func run() {
+        guard !done else { return }
+        done = true
         app.trace("checkout.run")
         do {
             let checkout = try CheckoutEngine.checkout(basket: basket, lines: lines, items: items, recipient: recipient,
@@ -49,6 +52,9 @@ struct CheckoutSheet: View {
             app.selectedCheckoutUID = checkout.uid
             app.workspace = .checkouts
             app.notify(Phrase("stash.checkout.created", Checkout.label(checkout.receiptNumber)))
-        } catch { app.fail(error, title: Phrase("stash.checkout.failed")) }
+        } catch {
+            done = false
+            app.fail(error, title: Phrase("stash.checkout.failed"))
+        }
     }
 }

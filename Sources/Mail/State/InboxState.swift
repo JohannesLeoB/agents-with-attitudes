@@ -270,13 +270,16 @@ public final class InboxState {
 
     public func refreshFolders() async {
         guard let connector = selectedConnector else { return }
+        let mine = generation
         await outboxPort.retryPendingDeletes()
         do {
             try await mailbox.refreshFolders(connector)
         } catch {
+            guard mine == generation else { return }
             phase = .failed(Self.hint(error))
             return
         }
+        guard mine == generation else { return }
         loadFoldersFromMailbox()
     }
 
@@ -324,10 +327,13 @@ public final class InboxState {
     }
 
     func fetchFolders(_ connector: Connector.ID) async {
+        let mine = generation
         do {
             try await mailbox.refreshFolders(connector)
+            guard mine == generation else { return }
             loadFoldersFromMailbox()
         } catch {
+            guard mine == generation else { return }
             fail(error, connector: connector, folder: selectedFolder ?? "")
         }
     }

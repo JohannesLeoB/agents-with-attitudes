@@ -134,6 +134,6 @@ struct ItemEditorView: View {
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        ItemPicture.choose(url, for: item, images: app.images)
+        _ = ItemPicture.choose(url, for: item, app: app)
     }
 }

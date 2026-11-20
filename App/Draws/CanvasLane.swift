@@ -242,11 +242,12 @@ struct CanvasLane: View {
         guard canMail(), let variant = draws.current else { return }
         let filed = draws.filedFile
         let rendered = filed == nil ? PlanExport.render(draws) : nil
+        guard filed != nil || rendered != nil else { return draws.failPlan(PlanExport.unrendered) }
         Task {
             var attached = filed ?? rendered
             if let rendered, draws.canFile, let placed = await draws.file(rendered, of: variant) { attached = placed }
             let text = DrawsText.mail(draws, variant, file: attached?.lastPathComponent, appearance)
-            _ = mail(text.subject, text.body, attached)
+            if !mail(text.subject, text.body, attached) { draws.failPlan("draws.failure.unmailed") }
         }
     }
 }

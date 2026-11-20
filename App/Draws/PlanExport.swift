@@ -8,9 +8,12 @@ enum PlanExport {
     static let folder = "alfa_draws"
 
     static func file(_ draws: DrawsState) {
-        guard draws.canFile, let variant = draws.current, let url = render(draws) else { return }
+        guard draws.canFile, let variant = draws.current else { return }
+        guard let url = render(draws) else { return draws.failPlan(unrendered) }
         Task { await draws.file(url, of: variant) }
     }
+
+    static let unrendered = "draws.failure.unrendered"
 
     static func render(_ draws: DrawsState, date: Date = Date()) -> URL? {
         guard let variant = draws.current, draws.planReady else { return nil }

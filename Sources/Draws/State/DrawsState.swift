@@ -24,6 +24,7 @@ public final class DrawsState {
     public private(set) var hiddenParts: Set<String> = []
     public internal(set) var failure: ProjectFailure?
     public private(set) var unreadable = 0
+    public private(set) var planFailure: String?
     public private(set) var projectFolder: URL?
     public private(set) var rolePath: String?
     public private(set) var photo: Data?
@@ -160,6 +161,7 @@ public final class DrawsState {
         compareID = nil
         comparing = false
         failure = nil
+        planFailure = nil
         unreadable = 0
         taken = []
         filed = nil
@@ -335,6 +337,11 @@ public final class DrawsState {
 
     public func dismissFailure() {
         failure = nil
+        planFailure = nil
+    }
+
+    public func failPlan(_ key: String) {
+        planFailure = key
     }
 
     private var nextLetter: String {

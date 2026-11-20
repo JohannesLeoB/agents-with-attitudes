@@ -96,6 +96,13 @@ final class AccountFlow {
         step = .address
     }
 
+    private func forgetFound() {
+        finding?.cancel()
+        finding = nil
+        found = []
+        filled = [:]
+    }
+
     private func applyFound() {
         guard let preferred = found.first else { return }
         let preset = form?.preset?.values ?? [:]
@@ -116,6 +123,7 @@ final class AccountFlow {
         case .signIn:
             await add(socket, input: preset.map { .fields($0) } ?? .none)
         case .form, .key:
+            forgetFound()
             form = socket
             step = preset == nil ? .address : .renewal
             values = preset ?? socket.preset?.values ?? [:]
@@ -128,6 +136,7 @@ final class AccountFlow {
         checked = nil
         step = .address
         needsAddress = false
+        forgetFound()
         form = socket
         values = socket.preset?.values ?? [:]
     }
@@ -251,9 +260,7 @@ final class AccountFlow {
     }
 
     func close() {
-        finding?.cancel()
-        found = []
-        filled = [:]
+        forgetFound()
         form = nil
         values = [:]
         failure = nil

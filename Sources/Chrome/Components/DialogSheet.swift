@@ -51,9 +51,8 @@ public struct DialogSheet<Content: View>: View {
                 TextButton(label: appearance.text(close == .cancel ? "common.cancel" : "common.done"), kind: .quiet, action: onClose)
                     .keyboardShortcut(.cancelAction)
                 if let action {
-                    TextButton(label: action, kind: .accent, action: onAction)
+                    TextButton(label: action, kind: .accent, disabled: !enabled, action: onAction)
                         .keyboardShortcut(.defaultAction)
-                        .disabled(!enabled)
                 }
             }
         }

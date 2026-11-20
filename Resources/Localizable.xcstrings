@@ -13961,6 +13961,38 @@
         }
       }
     },
+    "draws.failure.unmailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail mit Plan konnte nicht angelegt werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail with plan could not be created"
+          }
+        }
+      }
+    },
+    "draws.failure.unrendered" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan konnte nicht als PDF geschrieben werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan could not be written as PDF"
+          }
+        }
+      }
+    },
     "draws.failure.unwritable" : {
       "localizations" : {
         "de" : {
@@ -22231,6 +22263,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t delete"
+          }
+        }
+      }
+    },
+    "mail.failure.discardBusy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gerade gesendet, Verwerfen geht jetzt nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Being sent right now, can’t discard"
           }
         }
       }
@@ -45483,6 +45531,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connect a folder as dataset"
+          }
+        }
+      }
+    },
+    "stash.media.picture.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild nicht übernommen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture not added"
           }
         }
       }

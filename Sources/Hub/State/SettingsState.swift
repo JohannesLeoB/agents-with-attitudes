@@ -7,7 +7,7 @@ import Observation
 public final class SettingsState {
     static let drawsRecentLimit = 5
 
-    public var group: SettingsGroup = .connections
+    public private(set) var group: SettingsGroup = .connections
     public private(set) var front: String?
     public private(set) var opened = 0
     public private(set) var toast: String?

@@ -20,6 +20,7 @@ public enum TextButtonSize {
 
 public struct TextButton<Glyph: View>: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.isEnabled) private var isEnabled
     let label: Text
     let kind: TextButtonKind
     let size: TextButtonSize
@@ -30,6 +31,8 @@ public struct TextButton<Glyph: View>: View {
     let action: () -> Void
     let glyph: Glyph
     @State private var hovering = false
+
+    private var off: Bool { disabled || !isEnabled }
 
     public init(label: Text, kind: TextButtonKind = .neutral, size: TextButtonSize = .regular, disabled: Bool = false,
                 pressed: Bool = true, truncates: Bool = false, plate: KeyPath<Colors, ColorValue>? = nil,
@@ -50,8 +53,8 @@ public struct TextButton<Glyph: View>: View {
         switch kind {
         case .accent: return appearance.color(\.inverse)
         case .sheet: return appearance.color(\.sheet)
-        case .inverse: return appearance.color(hovering && !disabled ? \.inverseHot : \.inverseField)
-        case .neutral, .signal, .plain, .quiet: return hovering && !disabled ? appearance.color(\.hover) : Color.clear
+        case .inverse: return appearance.color(hovering && !off ? \.inverseHot : \.inverseField)
+        case .neutral, .signal, .plain, .quiet: return hovering && !off ? appearance.color(\.hover) : Color.clear
         }
     }
 
@@ -80,7 +83,7 @@ public struct TextButton<Glyph: View>: View {
     }
 
     private var scale: Double {
-        disabled || !pressed || kind == .inverse ? 1 : Tokens.Scale.pressButton
+        off || !pressed || kind == .inverse ? 1 : Tokens.Scale.pressButton
     }
 
     private var height: CGFloat {
@@ -102,7 +105,7 @@ public struct TextButton<Glyph: View>: View {
             .background(Capsule().fill(fill))
             .ring(Capsule(), ringColor)
             .contentShape(Capsule())
-            .opacity(disabled ? Tokens.Opacity.disabled : 1)
+            .opacity(off ? Tokens.Opacity.disabled : 1)
         }
         .buttonStyle(PressScaleButtonStyle(scale: scale))
         .disabled(disabled)

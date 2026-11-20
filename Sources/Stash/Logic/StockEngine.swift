@@ -25,8 +25,13 @@ public enum StockEngine {
 
     public static func adjust(_ item: Item, by delta: Int, reason: StockReason? = nil, text: String = "", who: String = defaultWho,
                               context: ModelContext) throws {
-        try apply(item, delta: delta, reason: reason ?? .of(delta), text: text, who: who, context: context)
-        try context.save()
+        do {
+            try apply(item, delta: delta, reason: reason ?? .of(delta), text: text, who: who, context: context)
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
     }
 
     public static func set(_ item: Item, to target: Int, reason: StockReason = .correction, text: String = "", context: ModelContext) throws {
@@ -44,9 +49,14 @@ public enum StockEngine {
         guard let last = entries.first(where: { !$0.reverted && !$0.isUndo }) else {
             throw StashError("stash.error.nothingToUndo")
         }
-        try apply(item, delta: -last.delta, reason: .correction, text: last.text.isEmpty ? StashText.string("stash.history.undo") : StashText.string("stash.history.undoOf", last.text),
-                  isUndo: true, context: context)
-        last.reverted = true
-        try context.save()
+        do {
+            try apply(item, delta: -last.delta, reason: .correction, text: last.text.isEmpty ? StashText.string("stash.history.undo") : StashText.string("stash.history.undoOf", last.text),
+                      isUndo: true, context: context)
+            last.reverted = true
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
     }
 }

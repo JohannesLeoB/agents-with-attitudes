@@ -167,8 +167,14 @@ struct MiddleLane: View {
             }
         }
         let done = Phrase(delta > 0 ? "stash.picked.moreDone" : "stash.picked.lessDone", count: booked.count)
-        app.notify(failure.map { .joined([done, $0], separator: " \u{00B7} ") } ?? done) { [context] in
-            for item in booked { try? StockEngine.undoLast(item, context: context) }
+        let told = failure.map { .joined([done, $0], separator: " \u{00B7} ") } ?? done
+        guard !booked.isEmpty else { return app.notify(told) }
+        app.notify(told) { [context, app] in
+            var undoFailure: (any Error)?
+            for item in booked {
+                do { try StockEngine.undoLast(item, context: context) } catch { undoFailure = undoFailure ?? error }
+            }
+            if let undoFailure { app.fail(undoFailure) }
         }
     }
 
