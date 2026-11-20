@@ -8,7 +8,7 @@ public struct CreatePackHandoutTool: ToolPort {
     }
 
     public var name: String { "create_pack_handout" }
-    public var access: ToolAccess { .read }
+    public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }

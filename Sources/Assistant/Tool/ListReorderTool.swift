@@ -12,7 +12,7 @@ public struct ListReorderTool: ToolPort {
     }
 
     public var name: String { "list_reorder" }
-    public var access: ToolAccess { .read }
+    public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
@@ -32,7 +32,7 @@ public struct ListReorderTool: ToolPort {
         do {
             draft.savedPath = try await files.save(draft.content, name: draft.fileName, kind: .list).path
         } catch {
-            return ToolResult(lines: [.make("assistant.stock.reorder.head", String(lines.count))] + phrases + [.make("assistant.stock.file.failed")])
+            return ToolResult(lines: [.make("assistant.stock.reorder.head", String(lines.count))] + phrases + [.make("assistant.stock.file.failed")], isError: true)
         }
         return ToolResult(lines: [.make("assistant.stock.reorder.head", String(lines.count))] + phrases + [.make("assistant.stock.file.saved", draft.fullName)],
                           cards: [.fileDraft(draft)])

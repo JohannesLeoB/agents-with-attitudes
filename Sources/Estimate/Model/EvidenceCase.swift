@@ -12,5 +12,5 @@ struct EvidenceCase: Equatable, Identifiable, Sendable {
     let netPrice: Decimal
     let unitPrice: Decimal?
     let quote: String
-    let risksExcluded: [Notice]
+    let risksExcluded: [EstimateNote]
 }

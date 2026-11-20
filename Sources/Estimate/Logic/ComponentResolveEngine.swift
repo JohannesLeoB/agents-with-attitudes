@@ -19,7 +19,7 @@ struct ComponentResolveEngine: Sendable {
                     unit: .piece,
                     drawerCount: component.drawerCount,
                     materials: materials,
-                    scopeNotes: [Notice("estimate.note.drawerFromText")],
+                    scopeNotes: [EstimateNote("estimate.note.drawerFromText")],
                     componentClass: .baseUnit
                 ))
             }
@@ -32,7 +32,7 @@ struct ComponentResolveEngine: Sendable {
                 quantity: 1,
                 unit: .scope,
                 materials: [],
-                scopeNotes: [Notice("estimate.note.logisticsSeparate")],
+                scopeNotes: [EstimateNote("estimate.note.logisticsSeparate")],
                 componentClass: .logistics
             ))
         }

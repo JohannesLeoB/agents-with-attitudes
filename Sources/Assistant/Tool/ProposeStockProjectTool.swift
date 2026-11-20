@@ -12,7 +12,7 @@ public struct ProposeStockProjectTool: ToolPort {
     }
 
     public var name: String { "propose_stock_project" }
-    public var access: ToolAccess { .propose }
+    public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }

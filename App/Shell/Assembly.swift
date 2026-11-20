@@ -57,7 +57,7 @@ final class Assembly {
     let projects: ProjectsState
     let form: ProjectFormState
     let draws: DrawsState
-    let attachments: Assistant.AttachmentStore
+    let attachments: ChatUploadStore
 
     struct Seed {
         let directory: URL
@@ -149,7 +149,7 @@ final class Assembly {
 
         let text = TextStore()
         let credential = ClaudeCredential(setup: connections.setup, keychain: keychain)
-        let attachments = AttachmentStore(root: directory.appendingPathComponent(Self.attachmentsFolder, isDirectory: true))
+        let attachments = ChatUploadStore(root: directory.appendingPathComponent(Self.attachmentsFolder, isDirectory: true))
         let usageStore = ClaudeUsageStore(database: database)
         let claudeKeys = ClaudeKeyStore(credential: credential)
         let claude = ClaudeClient(keys: claudeKeys, http: http, attachments: attachments, usage: usageStore, models: seed.models)
@@ -326,7 +326,7 @@ struct ToolShelf {
     let access: any AccessPort
     let setup: any SetupPort
     let keychain: any KeychainPort
-    let http: any Assistant.HttpPort
+    let http: any Core.HttpPort
     let text: any TextPort
     let notes: NoteStore
     let todos: TodoStore

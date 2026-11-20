@@ -94,7 +94,7 @@ public struct ClockodoClient: TimeEntryPort {
     }
 
     static func detail(_ error: any Error) -> String {
-        (error as? RequestFailure)?.detail ?? error.localizedDescription
+        (error as? ClockodoFailure)?.detail ?? error.localizedDescription
     }
 
     private func all<T: Decodable>(
@@ -115,15 +115,15 @@ public struct ClockodoClient: TimeEntryPort {
     }
 
     private func heldCredentials() throws -> Credentials {
-        guard let held = try? credentials.load() else { throw RequestFailure.notConnected }
+        guard let held = try? credentials.load() else { throw ClockodoFailure.notConnected }
         return held
     }
 
     private func send(_ method: String, path: String, query: [URLQueryItem] = [], body: Data? = nil) async throws -> Data {
         let held = try heldCredentials()
-        guard var components = URLComponents(string: Self.root + "/" + path) else { throw RequestFailure.invalidResponse }
+        guard var components = URLComponents(string: Self.root + "/" + path) else { throw ClockodoFailure.invalidResponse }
         if query.isEmpty == false { components.queryItems = query }
-        guard let url = components.url else { throw RequestFailure.invalidResponse }
+        guard let url = components.url else { throw ClockodoFailure.invalidResponse }
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue(held.email, forHTTPHeaderField: "X-ClockodoApiUser")
@@ -134,8 +134,8 @@ public struct ClockodoClient: TimeEntryPort {
             request.httpBody = body
         }
         let (data, response) = try await http.data(for: request)
-        guard let status = response as? HTTPURLResponse else { throw RequestFailure.invalidResponse }
-        guard (200...299).contains(status.statusCode) else { throw RequestFailure.http(status.statusCode) }
+        guard let status = response as? HTTPURLResponse else { throw ClockodoFailure.invalidResponse }
+        guard (200...299).contains(status.statusCode) else { throw ClockodoFailure.http(status.statusCode) }
         return data
     }
 }
@@ -150,7 +150,7 @@ extension ClockodoClient: TimeBookingPort {
                 customers: try await customers.filter(\.isActive).map { TimeChoice(id: $0.id, name: $0.name) },
                 projects: try await projects.filter(\.isActive).map { TimeChoice(id: $0.id, name: $0.name, customerID: $0.customerID) },
                 services: try await services.filter(\.isActive).map { TimeChoice(id: $0.id, name: $0.name) })
-        } catch RequestFailure.notConnected {
+        } catch ClockodoFailure.notConnected {
             throw PortFailure.notConnected
         } catch {
             throw PortFailure.failed(Self.detail(error))
@@ -188,13 +188,13 @@ public struct ClockodoCheck: ConnectionCheckPort {
             credentials: HeldCredentials(credentials: Credentials(email: values["email"], key: values["key"], userID: user)), http: http)
         do {
             try await client.check(now: clock())
-        } catch let failure as RequestFailure {
+        } catch let failure as ClockodoFailure {
             throw Self.translate(failure)
         }
         return values["email"]
     }
 
-    static func translate(_ failure: RequestFailure) -> any Error {
+    static func translate(_ failure: ClockodoFailure) -> any Error {
         switch failure {
         case .http(let code): StatusFailure(status: code)
         case .invalidResponse, .decoding: ShapeFailure()

@@ -5,5 +5,5 @@ struct EstimateLine: Equatable, Identifiable, Sendable {
     let component: EstimateComponent
     let priceRange: PriceRange
     let evidence: [EvidenceCase]
-    let rationale: Notice
+    let rationale: EstimateNote
 }

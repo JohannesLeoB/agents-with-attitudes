@@ -13,7 +13,7 @@ public enum ContentBlock: Codable, Sendable, Equatable {
     case driveFiles([DriveLink])
     case estimate(estimateID: String, projectID: String, minNet: Double, maxNet: Double, midNet: Double,
                   confidence: Double, evidenceCount: Int)
-    case estimateBreakdown(estimateID: String, lines: [EstimateBreakdownLine], excludes: [Notice])
+    case estimateBreakdown(estimateID: String, lines: [EstimateBreakdownLine], excludes: [EstimateNote])
     case taskChangeDraft(ClickUpChangeDraft)
     case appointmentDraft(AppointmentDraft)
     case fileDraft(FileDraft)

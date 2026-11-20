@@ -51,11 +51,11 @@ struct BottomUpCostEngine: Sendable {
         let material = cabinetMaterial + frontMaterial
 
         let assumptions = [
-            Notice("estimate.bottomUp.cabinetEquivalent", [String(CostModel.cabinetWidthM)]),
-            Notice("estimate.bottomUp.labor", [Notice.amount(CostModel.laborPerCabinet)]),
-            Notice("estimate.bottomUp.cabinetMaterial", [String(CostModel.cabinetSurfaceM2), Notice.amount(CostModel.decorBoardPerM2)]),
-            Notice("estimate.bottomUp.front", [front.materialKey, Notice.amount(front.price), Notice.fixed(frontArea, digits: 1)]),
-            Notice("estimate.bottomUp.floor"),
+            EstimateNote("estimate.bottomUp.cabinetEquivalent", [String(CostModel.cabinetWidthM)]),
+            EstimateNote("estimate.bottomUp.labor", [EstimateNote.amount(CostModel.laborPerCabinet)]),
+            EstimateNote("estimate.bottomUp.cabinetMaterial", [String(CostModel.cabinetSurfaceM2), EstimateNote.amount(CostModel.decorBoardPerM2)]),
+            EstimateNote("estimate.bottomUp.front", [front.materialKey, EstimateNote.amount(front.price), EstimateNote.fixed(frontArea, digits: 1)]),
+            EstimateNote("estimate.bottomUp.floor"),
         ]
         return BottomUpEstimate(laborNet: labor, materialNet: material, total: labor + material,
                                 cabinetEquivalents: cabinets, frontAreaM2: frontArea,

@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 
 @MainActor
-public struct AttachmentStore {
+public struct ItemFileStore {
     public let folder: URL
 
     public init(folder: URL) {

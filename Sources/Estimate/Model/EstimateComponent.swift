@@ -10,11 +10,11 @@ struct EstimateComponent: Equatable, Identifiable, Sendable {
     var depthM: Double?
     var drawerCount: Int
     var materials: Set<String>
-    var scopeNotes: [Notice]
+    var scopeNotes: [EstimateNote]
     var sizeQuality: SizeQuality
     var componentClass: ComponentClass
 
-    init(id: UUID = UUID(), type: ComponentType, quantity: Double, unit: EstimateUnit, widthM: Double? = nil, heightM: Double? = nil, depthM: Double? = nil, drawerCount: Int = 0, materials: Set<String> = [], scopeNotes: [Notice] = [], sizeQuality: SizeQuality = .measured, componentClass: ComponentClass? = nil) {
+    init(id: UUID = UUID(), type: ComponentType, quantity: Double, unit: EstimateUnit, widthM: Double? = nil, heightM: Double? = nil, depthM: Double? = nil, drawerCount: Int = 0, materials: Set<String> = [], scopeNotes: [EstimateNote] = [], sizeQuality: SizeQuality = .measured, componentClass: ComponentClass? = nil) {
         self.id = id
         self.type = type
         self.quantity = quantity

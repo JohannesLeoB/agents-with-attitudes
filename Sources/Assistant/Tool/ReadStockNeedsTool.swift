@@ -12,7 +12,7 @@ public struct ReadStockNeedsTool: ToolPort {
     }
 
     public var name: String { "read_stock_needs" }
-    public var access: ToolAccess { .read }
+    public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }
     public var manifestID: String { "ASSISTANT_STOCK" }
@@ -43,7 +43,7 @@ public struct ReadStockNeedsTool: ToolPort {
             do {
                 draft.savedPath = try await files.save(draft.content, name: draft.fileName, kind: .list).path
             } catch {
-                return ToolResult(lines: lines + [.make("assistant.stock.file.failed")])
+                return ToolResult(lines: lines + [.make("assistant.stock.file.failed")], isError: true)
             }
             return ToolResult(lines: lines + [.make("assistant.stock.file.saved", draft.fullName)], cards: [.fileDraft(draft)])
         }

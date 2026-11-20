@@ -10,10 +10,10 @@ public struct CostEstimate: Sendable, Equatable {
     public let evidenceCount: Int
     let costFloor: Double
     let costFloorRatio: Double
-    public let modelLabel: Notice?
-    public let hints: [Notice]
+    public let modelLabel: EstimateNote?
+    public let hints: [EstimateNote]
     public let lines: [EstimateBreakdownLine]
-    public let excludes: [Notice]
+    public let excludes: [EstimateNote]
 
     public init(
         estimateID: String,
@@ -25,10 +25,10 @@ public struct CostEstimate: Sendable, Equatable {
         evidenceCount: Int,
         costFloor: Double,
         costFloorRatio: Double,
-        modelLabel: Notice? = nil,
-        hints: [Notice] = [],
+        modelLabel: EstimateNote? = nil,
+        hints: [EstimateNote] = [],
         lines: [EstimateBreakdownLine] = [],
-        excludes: [Notice] = []
+        excludes: [EstimateNote] = []
     ) {
         self.estimateID = estimateID
         self.projectID = projectID

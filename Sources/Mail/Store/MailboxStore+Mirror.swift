@@ -362,7 +362,7 @@ extension MailboxStore {
         return offering.everywhere || folders(connector).filter(Self.searchable).count > 1
     }
 
-    public func search(_ connector: Connector.ID, folder: String, query: String, scope: SearchScope,
+    public func search(_ connector: Connector.ID, folder: String, query: String, scope: MailSearchScope,
                        continuation: SearchContinuation?) async throws(HubFailure) -> SearchPage {
         let transport = try transport(connector)
         switch scope {

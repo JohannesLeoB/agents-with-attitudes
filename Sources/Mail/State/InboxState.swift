@@ -36,7 +36,7 @@ public final class InboxState {
     public internal(set) var opened = 0
     var parked: [Connector.ID: ParkedMailbox] = [:]
     var picked: [String] = []
-    public var searchScope = SearchScope.all
+    public var searchScope = MailSearchScope.all
     public var searching = false
     var purgeChecks = 0
     public var overview = Overview()

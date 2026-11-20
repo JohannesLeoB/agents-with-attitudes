@@ -15,20 +15,3 @@ public enum InboxFilter: Equatable, Sendable, CaseIterable {
         }
     }
 }
-
-public enum SearchScope: Equatable, Sendable {
-    case here
-    case all
-}
-
-enum MoveTarget: Equatable {
-    case archive
-    case trash
-    case spam
-}
-
-public enum BulkAction: Equatable, Sendable {
-    case read
-    case archive
-    case trash
-}

@@ -149,14 +149,14 @@ enum ContactParser {
 
     private struct Organization: Decodable { var name: String? }
 
-    static func contacts(from data: Data) throws -> [Contact] {
+    static func contacts(from data: Data) throws -> [PeopleContact] {
         guard let decoded = try? JSONDecoder().decode(SearchResponse.self, from: data) else {
             throw GoogleFailure.decodingFailed
         }
         return (decoded.results ?? []).map { contact($0.person) }
     }
 
-    static func page(from data: Data) throws -> (contacts: [Contact], next: String?) {
+    static func page(from data: Data) throws -> (contacts: [PeopleContact], next: String?) {
         guard let decoded = try? JSONDecoder().decode(ListResponse.self, from: data) else {
             throw GoogleFailure.decodingFailed
         }
@@ -164,8 +164,8 @@ enum ContactParser {
         return ((decoded.connections ?? []).map { contact($0) }, next)
     }
 
-    private static func contact(_ person: Person?) -> Contact {
-        Contact(
+    private static func contact(_ person: Person?) -> PeopleContact {
+        PeopleContact(
             id: person?.resourceName ?? UUID().uuidString,
             displayName: person?.names?.first?.displayName ?? "",
             email: person?.emailAddresses?.first?.value,

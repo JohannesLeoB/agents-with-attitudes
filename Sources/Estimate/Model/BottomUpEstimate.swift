@@ -7,7 +7,7 @@ struct BottomUpEstimate: Equatable, Sendable {
     let cabinetEquivalents: Double
     let frontAreaM2: Double
     let stageBreakdown: [StageCost]
-    let assumptions: [Notice]
+    let assumptions: [EstimateNote]
 }
 
 struct StageCost: Equatable, Sendable {

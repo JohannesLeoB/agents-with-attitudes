@@ -10,11 +10,11 @@ struct CabinetCalibrationCandidate: Equatable, Identifiable, Sendable {
     let proposedValue: Double
     let adjustmentIDs: [String]
     let status: LearningStatus
-    let note: Notice
+    let note: EstimateNote
 
     init(id: String, createdAt: Date = Date(), target: CabinetCalibrationTarget, sampleCount: Int,
          weightedPercentDelta: Double, currentValue: Double, proposedValue: Double,
-         adjustmentIDs: [String], status: LearningStatus, note: Notice) {
+         adjustmentIDs: [String], status: LearningStatus, note: EstimateNote) {
         self.id = id
         self.createdAt = createdAt
         self.target = target

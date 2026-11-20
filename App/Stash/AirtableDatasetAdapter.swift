@@ -1,5 +1,6 @@
 import Airtable
 import Assistant
+import Core
 import Foundation
 import Hub
 import Stash
@@ -16,7 +17,7 @@ struct AirtableDatasetAdapter: DatasetConnectorPort {
     private let client: TableClient
     private let keychain: any KeychainPort
 
-    init(connector: Connector, keychain: any KeychainPort, http: any Assistant.HttpPort) {
+    init(connector: Connector, keychain: any KeychainPort, http: any Core.HttpPort) {
         self.connector = connector.id
         titleKey = connector.title.isEmpty ? Self.nameKey : connector.title
         client = TableClient(credentials: Airtable.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
@@ -74,7 +75,7 @@ struct AirtableDatasetAdapter: DatasetConnectorPort {
         return names
     }
 
-    static func pulled(_ schema: TableSchema, rows: [TableRow], names: [String: [String: String]], fetched: Date,
+    static func pulled(_ schema: TableSchema, rows: [TableRecord], names: [String: [String: String]], fetched: Date,
                        complete: Bool) -> SourcePull {
         var files: [String: SourceFile] = [:]
         var pictures: Set<String> = []

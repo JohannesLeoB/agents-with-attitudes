@@ -105,7 +105,7 @@ extension InboxState {
         selectedConnector.map(mailbox.canSearchEverywhere) ?? false
     }
 
-    public var scope: SearchScope {
+    public var scope: MailSearchScope {
         searchScope == .all && offersScope ? .all : .here
     }
 

@@ -9,12 +9,8 @@ struct ScopeDensityEngine: Sendable {
     }
 
     init(csv: String) {
-        guard let table = try? CSVTable(data: csv, lenient: true) else {
-            self.init(densityByCandidate: [:])
-            return
-        }
         var map: [String: EquipmentDensity] = [:]
-        for row in table.rows {
+        for row in CSV.parseRecords(csv) {
             let id = row.string("candidate_id")
             guard id.isEmpty == false else { continue }
             let density = EquipmentDensity(rawCorpus: row.string("equipment_density"))

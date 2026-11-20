@@ -10,7 +10,7 @@ struct CabinetEstimate: Equatable, Sendable {
     let furnitureWithoutInstallation: Decimal
     let cabinetCount: Int
     let frontExecution: FrontExecution
-    let assumptions: [Notice]
+    let assumptions: [EstimateNote]
     let excludes: [Exclusion]
     let parameterSnapshot: [String: Double]
 }

@@ -6,5 +6,5 @@ struct ScopeFlags: Equatable, Sendable {
     var excludesAppliances = false
     var excludesWorktop = false
     var excludesStone = false
-    var notes: [Notice] = []
+    var notes: [EstimateNote] = []
 }

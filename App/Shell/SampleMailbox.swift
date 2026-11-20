@@ -91,7 +91,7 @@ final class SampleMailbox: MailboxPort {
 
     func canSearchEverywhere(_ connector: Connector.ID) -> Bool { false }
 
-    func search(_ connector: Connector.ID, folder: String, query: String, scope: SearchScope,
+    func search(_ connector: Connector.ID, folder: String, query: String, scope: MailSearchScope,
                 continuation: SearchContinuation?) async throws(HubFailure) -> SearchPage {
         throw .notConnected(connector)
     }

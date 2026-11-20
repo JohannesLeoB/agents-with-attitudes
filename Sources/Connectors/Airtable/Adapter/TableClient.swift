@@ -1,4 +1,5 @@
 import Assistant
+import Core
 import Foundation
 
 public struct TableClient: Sendable {
@@ -63,8 +64,8 @@ public struct TableClient: Sendable {
     }
 
     public func rows(space: String, table: String, view: String? = nil, fieldIDs: [String] = [], since: Date? = nil,
-                     progress: @escaping @Sendable (Int) -> Void = { _ in }) async throws -> [TableRow] {
-        var found: [TableRow] = []
+                     progress: @escaping @Sendable (Int) -> Void = { _ in }) async throws -> [TableRecord] {
+        var found: [TableRecord] = []
         var offset: String?
         repeat {
             let page = try await rowPage(space: space, table: table, view: view, fieldIDs: fieldIDs, since: since, offset: offset)
@@ -247,8 +248,8 @@ public struct TableClient: Sendable {
             let createdTime: String?
             let fields: [String: Cell]?
 
-            var row: TableRow {
-                TableRow(id: id, created: createdTime.flatMap(RowPage.date), cells: fields ?? [:])
+            var row: TableRecord {
+                TableRecord(id: id, created: createdTime.flatMap(RowPage.date), cells: fields ?? [:])
             }
         }
 

@@ -17,7 +17,7 @@ struct ContactsClient: ContactsFetchPort {
         self.retryDelay = retryDelay
     }
 
-    func searchContacts(query rawQuery: String?) async throws -> [Contact] {
+    func searchContacts(query rawQuery: String?) async throws -> [PeopleContact] {
         let query = Self.normalize(rawQuery)
         guard !query.isEmpty else { return [] }
         _ = try? await requests.send(Self.url(query: ""))
@@ -29,8 +29,8 @@ struct ContactsClient: ContactsFetchPort {
         return contacts
     }
 
-    func allContacts() async throws -> [Contact] {
-        var contacts: [Contact] = []
+    func allContacts() async throws -> [PeopleContact] {
+        var contacts: [PeopleContact] = []
         var token: String?
         repeat {
             let page = try ContactParser.page(from: try await requests.send(Self.listURL(token: token)))
@@ -40,7 +40,7 @@ struct ContactsClient: ContactsFetchPort {
         return contacts
     }
 
-    private func search(_ query: String) async throws -> [Contact] {
+    private func search(_ query: String) async throws -> [PeopleContact] {
         try ContactParser.contacts(from: try await requests.send(Self.url(query: query)))
     }
 

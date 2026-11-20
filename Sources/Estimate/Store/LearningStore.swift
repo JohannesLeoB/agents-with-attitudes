@@ -115,7 +115,7 @@ public final class LearningStore: LearningLedgerPort {
                 multiplier: candidate.multiplier,
                 adjustmentIDs: candidate.adjustmentIDs,
                 status: .promoted,
-                note: Notice("estimate.note.promoted", [factor.id])
+                note: EstimateNote("estimate.note.promoted", [factor.id])
             )
             try StoredCandidate(promoted).insert(db)
             try Self.audit(db, entityID: factor.id, table: "active_calibration_factors", action: "promoted", detail: candidate.id)
@@ -187,7 +187,7 @@ public final class LearningStore: LearningLedgerPort {
             multiplier: Decimal(1 + weighted / 100),
             adjustmentIDs: similar.map(\.id),
             status: status,
-            note: Notice("estimate.note.candidate", [String(similar.count)])
+            note: EstimateNote("estimate.note.candidate", [String(similar.count)])
         )
         try StoredCandidate(candidate).insert(db)
         try audit(db, entityID: candidate.id, table: "calibration_factor_candidates", action: status.rawValue, detail: String(similar.count))
@@ -205,7 +205,7 @@ public final class LearningStore: LearningLedgerPort {
             weightedPercentDelta: weighted, currentValue: currentValue,
             proposedValue: currentValue * (1 + weighted / 100),
             adjustmentIDs: similar.map(\.id), status: status,
-            note: Notice("estimate.note.cabinetCandidate", [String(similar.count), target.key]))
+            note: EstimateNote("estimate.note.cabinetCandidate", [String(similar.count), target.key]))
         try StoredCabinetCandidate(candidate).insert(db)
         try audit(db, entityID: candidate.id, table: "carcass_calibration_candidates", action: status.rawValue, detail: String(similar.count))
     }

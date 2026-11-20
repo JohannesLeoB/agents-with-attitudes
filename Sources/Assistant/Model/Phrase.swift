@@ -5,7 +5,7 @@ import Hub
 indirect enum Phrase: Codable, Sendable, Equatable {
     case key(String, [String])
     case raw(String)
-    case notice(Notice)
+    case notice(EstimateNote)
     case join([Phrase], String)
 
     static func make(_ key: String, _ arguments: String...) -> Phrase {
@@ -21,8 +21,8 @@ indirect enum Phrase: Codable, Sendable, Equatable {
         }
     }
 
-    private static func render(_ notice: Notice, _ text: any TextPort) -> String {
+    private static func render(_ notice: EstimateNote, _ text: any TextPort) -> String {
         let words = notice.arguments.map { $0.hasPrefix("estimate.") ? text.text($0, []) : $0 }
-        return text.text(notice.key, notice.key == Notice.openFieldsHint ? [words.joined(separator: ", ")] : words)
+        return text.text(notice.key, notice.key == EstimateNote.openFieldsHint ? [words.joined(separator: ", ")] : words)
     }
 }

@@ -5,7 +5,7 @@ import Observation
 
 @MainActor @Observable
 public final class ChatState {
-    public enum Note: Equatable, Sendable {
+    public enum Toast: Equatable, Sendable {
         case deleted(String)
         case rejected(AttachmentFailure)
         case privacyUnreadable
@@ -33,7 +33,7 @@ public final class ChatState {
     public var areas: [String] = []
     public private(set) var pending: [Pending] = []
     public private(set) var busy = false
-    public private(set) var note: Note?
+    public private(set) var note: Toast?
     public private(set) var noteSerial = 0
     public private(set) var availableCategories: Set<PrivacyCategory> = []
     @ObservationIgnored private var deleted: (conversation: Conversation, trashed: URL?)?
@@ -442,7 +442,7 @@ public final class ChatState {
         if case .deleted = note { dismiss() }
     }
 
-    private func show(_ next: Note) {
+    private func show(_ next: Toast) {
         if case .deleted = next {} else { closeUndo() }
         note = next
         noteSerial += 1

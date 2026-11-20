@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-public struct AttachmentStore: AttachmentPort {
+public struct ChatUploadStore: AttachmentPort {
     static let imageLongEdge = 1568
     static let imageByteLimit = 4_000_000
     static let documentByteLimit = 20_000_000

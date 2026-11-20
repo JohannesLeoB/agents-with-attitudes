@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Notice: Codable, Equatable, Sendable {
+public struct EstimateNote: Codable, Equatable, Sendable {
     public let key: String
     public let arguments: [String]
 
@@ -39,7 +39,7 @@ public struct Notice: Codable, Equatable, Sendable {
     }
 
     public init?(json: String) {
-        guard let notice = try? JSONDecoder().decode(Notice.self, from: Data(json.utf8)) else { return nil }
+        guard let notice = try? JSONDecoder().decode(EstimateNote.self, from: Data(json.utf8)) else { return nil }
         self = notice
     }
 

@@ -10,9 +10,9 @@ struct FactorCandidate: Equatable, Identifiable, Sendable {
     let multiplier: Decimal
     let adjustmentIDs: [String]
     let status: LearningStatus
-    let note: Notice
+    let note: EstimateNote
 
-    init(id: String = UUID().uuidString, createdAt: Date = Date(), reason: AdjustmentReason, target: AdjustmentTarget, sampleCount: Int, weightedPercentDelta: Double, multiplier: Decimal, adjustmentIDs: [String], status: LearningStatus, note: Notice) {
+    init(id: String = UUID().uuidString, createdAt: Date = Date(), reason: AdjustmentReason, target: AdjustmentTarget, sampleCount: Int, weightedPercentDelta: Double, multiplier: Decimal, adjustmentIDs: [String], status: LearningStatus, note: EstimateNote) {
         self.id = id
         self.createdAt = createdAt
         self.reason = reason

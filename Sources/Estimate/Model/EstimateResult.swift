@@ -10,12 +10,12 @@ struct EstimateResult: Equatable, Sendable {
     let calibrationApplications: [AppliedFactor]
     let confidence: Double
     let evidence: [EvidenceCase]
-    let dataGaps: [Notice]
-    let excludedRisks: [Notice]
-    let scopeNotes: [Notice]
+    let dataGaps: [EstimateNote]
+    let excludedRisks: [EstimateNote]
+    let scopeNotes: [EstimateNote]
     let bottomUpCost: BottomUpEstimate?
 
-    init(request: EstimateInput, lines: [EstimateLine], totalRange: PriceRange, laborValue: Decimal, confidence: Double, evidence: [EvidenceCase], dataGaps: [Notice], excludedRisks: [Notice], scopeNotes: [Notice], baseTotalRange: PriceRange? = nil, baseLaborValue: Decimal? = nil, calibrationApplications: [AppliedFactor] = [], bottomUpCost: BottomUpEstimate? = nil) {
+    init(request: EstimateInput, lines: [EstimateLine], totalRange: PriceRange, laborValue: Decimal, confidence: Double, evidence: [EvidenceCase], dataGaps: [EstimateNote], excludedRisks: [EstimateNote], scopeNotes: [EstimateNote], baseTotalRange: PriceRange? = nil, baseLaborValue: Decimal? = nil, calibrationApplications: [AppliedFactor] = [], bottomUpCost: BottomUpEstimate? = nil) {
         self.bottomUpCost = bottomUpCost
         self.request = request
         self.lines = lines

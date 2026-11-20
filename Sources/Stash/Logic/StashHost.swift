@@ -1,5 +1,6 @@
 import AppKit
 import Chrome
+import Core
 import Design
 import Shell
 import SwiftData
@@ -18,7 +19,7 @@ public final class StashHost {
         self.root = root
         let folders = StashSpace.folders(for: dataset, in: root)
         app = StashState(folder: root,
-                         images: ImageStore(folder: folders.images), attachments: AttachmentStore(folder: folders.attachments), defaults: defaults)
+                         images: ImageStore(folder: folders.images), attachments: ItemFileStore(folder: folders.attachments), defaults: defaults)
         app.datasetName = dataset.name
         app.datasetID = dataset.id
         let storeURL = root.appendingPathComponent(dataset.store)

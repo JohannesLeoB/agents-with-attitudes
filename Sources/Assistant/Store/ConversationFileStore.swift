@@ -12,11 +12,11 @@ public struct ConversationFileStore: Sendable {
         case failed(EarthFileFailure)
     }
 
-    private let attachments: AttachmentStore
+    private let attachments: ChatUploadStore
     private let files: EarthFileStore
     private let cards: any ConversationCardsPort
 
-    public init(attachments: AttachmentStore, files: EarthFileStore, cards: any ConversationCardsPort) {
+    public init(attachments: ChatUploadStore, files: EarthFileStore, cards: any ConversationCardsPort) {
         self.attachments = attachments
         self.files = files
         self.cards = cards

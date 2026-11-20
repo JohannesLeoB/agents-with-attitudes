@@ -7,14 +7,14 @@ import Project
 final class ProposalAdapter: ProposalPort {
     let projects: ProjectsState
     let inbox: InboxState
-    let attachments: AttachmentStore
+    let attachments: ChatUploadStore
     let files: EarthFileStore
     let folders: any ProjectFolderPort
     let text: any TextPort
     let time: @MainActor () -> (any TimeBookingPort)?
     let offers: @MainActor () -> (any OfferDraftPort)?
 
-    init(projects: ProjectsState, inbox: InboxState, attachments: AttachmentStore, files: EarthFileStore, folders: any ProjectFolderPort,
+    init(projects: ProjectsState, inbox: InboxState, attachments: ChatUploadStore, files: EarthFileStore, folders: any ProjectFolderPort,
          text: any TextPort,
          time: @escaping @MainActor () -> (any TimeBookingPort)?, offers: @escaping @MainActor () -> (any OfferDraftPort)?) {
         self.projects = projects

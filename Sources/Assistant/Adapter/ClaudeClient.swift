@@ -11,13 +11,13 @@ public struct ClaudeClient: ConversationPort {
 
     private let keys: any KeyPort
     private let http: any HttpPort
-    private let attachments: AttachmentStore?
+    private let attachments: ChatUploadStore?
     private let baseURL: URL
     private let usage: (any UsagePort)?
     private let models: any ModelPort
     private let wait: @Sendable (Int) async throws -> Void
 
-    public init(keys: any KeyPort, http: any HttpPort, attachments: AttachmentStore? = nil,
+    public init(keys: any KeyPort, http: any HttpPort, attachments: ChatUploadStore? = nil,
                 baseURL: URL = ClaudeClient.endpoint, usage: (any UsagePort)? = nil, models: (any ModelPort)? = nil,
                 wait: @escaping @Sendable (Int) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
         self.usage = usage
@@ -193,7 +193,7 @@ public struct ClaudeClient: ConversationPort {
             return .document(mediaType: ref.mimeType, base64: data.base64EncodedString(), title: ref.fileName)
         case .text:
             guard let text = String(data: data, encoding: .utf8) else { return placeholder }
-            return .textDocument(text: String(text.prefix(AttachmentStore.textCharacterLimit)), title: ref.fileName)
+            return .textDocument(text: String(text.prefix(ChatUploadStore.textCharacterLimit)), title: ref.fileName)
         case .link:
             return .text("[link: \(String(decoding: data, as: UTF8.self))]")
         }
@@ -384,22 +384,4 @@ public struct ClaudeCheck: ConnectionCheckPort {
     }
 
     private struct ShapeFailure: ShapeErrorPort {}
-}
-
-extension URLSession: HttpPort {
-    public func lines(for request: URLRequest) async throws -> (AsyncThrowingStream<String, any Error>, URLResponse) {
-        let (bytes, response) = try await self.bytes(for: request)
-        let stream = AsyncThrowingStream<String, any Error> { continuation in
-            let task = Task {
-                do {
-                    for try await line in bytes.lines { continuation.yield(line) }
-                    continuation.finish()
-                } catch {
-                    continuation.finish(throwing: error)
-                }
-            }
-            continuation.onTermination = { _ in task.cancel() }
-        }
-        return (stream, response)
-    }
 }

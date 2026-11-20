@@ -18,11 +18,3 @@ public struct CredentialsStore: CredentialsPort {
         return Credentials(token: token)
     }
 }
-
-public struct Credentials: Equatable, Sendable {
-    public var token: String
-
-    public init(token: String) {
-        self.token = token
-    }
-}

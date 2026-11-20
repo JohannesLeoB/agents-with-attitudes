@@ -44,7 +44,7 @@ struct EntryParser: Decodable {
 
     static func page<T: Decodable>(from data: Data, key: String) throws -> (items: [T], pageCount: Int) {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw RequestFailure.decoding
+            throw ClockodoFailure.decoding
         }
         let raw = (root["data"] as? [[String: Any]]) ?? (root[key] as? [[String: Any]]) ?? []
         let pageCount = ((root["paging"] as? [String: Any])?["count_pages"] as? Int) ?? 1
@@ -52,7 +52,7 @@ struct EntryParser: Decodable {
             let items = try JSONDecoder().decode([T].self, from: JSONSerialization.data(withJSONObject: raw))
             return (items, pageCount)
         } catch {
-            throw RequestFailure.decoding
+            throw ClockodoFailure.decoding
         }
     }
 
@@ -103,7 +103,7 @@ struct EntryParser: Decodable {
     static func createdID(from data: Data) throws -> String {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let entry = object["entry"] as? [String: Any],
-              let id = entry["id"] else { throw RequestFailure.decoding }
+              let id = entry["id"] else { throw ClockodoFailure.decoding }
         return String(describing: id)
     }
 }

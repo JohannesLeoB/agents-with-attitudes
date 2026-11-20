@@ -232,7 +232,7 @@ struct StoredCandidate: Codable, FetchableRecord, PersistableRecord {
             multiplier: LearningRecord.decimal(from: multiplier),
             adjustmentIDs: LearningRecord.stringArray(from: adjustmentIDs),
             status: LearningStatus(rawValue: status) ?? .candidate,
-            note: Notice(json: note) ?? Notice("")
+            note: EstimateNote(json: note) ?? EstimateNote("")
         )
     }
 }

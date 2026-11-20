@@ -47,10 +47,10 @@ public final class StashState {
     public var alert: AlertMessage?
     public let stage = DragStage()
     public let images: ImageStore
-    public let attachments: AttachmentStore
+    public let attachments: ItemFileStore
     @ObservationIgnored private let defaults: UserDefaults
 
-    public init(folder: URL, images: ImageStore, attachments: AttachmentStore, defaults: UserDefaults = .standard) {
+    public init(folder: URL, images: ImageStore, attachments: ItemFileStore, defaults: UserDefaults = .standard) {
         self.folder = folder
         self.images = images
         self.attachments = attachments

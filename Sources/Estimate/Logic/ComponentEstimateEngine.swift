@@ -195,10 +195,10 @@ struct ComponentEstimateEngine: Sendable {
         return Decimal(string: "0.22")!
     }
 
-    func rationale(for requirement: ComponentRequirement, evidenceCount: Int) -> Notice {
+    func rationale(for requirement: ComponentRequirement, evidenceCount: Int) -> EstimateNote {
         let allowed = requirement.allowedComponentClasses.map(\.rawValue).sorted().joined(separator: ", ")
         let forbidden = requirement.forbiddenComponentClasses.map(\.rawValue).sorted().joined(separator: ", ")
-        return Notice("estimate.rationale", [allowed, forbidden, String(evidenceCount)])
+        return EstimateNote("estimate.rationale", [allowed, forbidden, String(evidenceCount)])
     }
 
     func evidenceCase(from anchor: CandidateReleaseDecision) -> EvidenceCase {
@@ -219,7 +219,7 @@ struct ComponentEstimateEngine: Sendable {
             netPrice: anchor.ruleSafePriceNet ?? anchor.priceNetGuess,
             unitPrice: unitPrice,
             quote: anchor.evidenceQuote,
-            risksExcluded: [Notice("estimate.risk.noSums")]
+            risksExcluded: [EstimateNote("estimate.risk.noSums")]
         )
     }
 }

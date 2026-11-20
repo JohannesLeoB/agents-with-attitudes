@@ -27,27 +27,27 @@ struct CabinetEngine: Sendable {
         let installationShare = Decimal(finite: Double(spec.cabinetCount)) * Decimal(finite: params.installationHoursPerCabinet) * hourlyRate + travel
         let withoutInstallation = max(Decimal(0), expected - installationShare)
 
-        var assumptions: [Notice] = [
-            Notice("estimate.cabinet.calibration"),
-            Notice("estimate.cabinet.fixedBase", [Notice.amount(fix)]),
-            Notice("estimate.cabinet.variable", [Notice.amount(params.variablePerCabinet), String(spec.cabinetCount), Notice.fixed(multiplier, digits: 2), spec.frontExecution.localizationKey]),
-            Notice("estimate.cabinet.allIn", [spec.installationBasis.localizationKey]),
+        var assumptions: [EstimateNote] = [
+            EstimateNote("estimate.cabinet.calibration"),
+            EstimateNote("estimate.cabinet.fixedBase", [EstimateNote.amount(fix)]),
+            EstimateNote("estimate.cabinet.variable", [EstimateNote.amount(params.variablePerCabinet), String(spec.cabinetCount), EstimateNote.fixed(multiplier, digits: 2), spec.frontExecution.localizationKey]),
+            EstimateNote("estimate.cabinet.allIn", [spec.installationBasis.localizationKey]),
         ]
         if spec.drawersLegrabox + spec.drawersSolid > 0 {
-            assumptions.append(Notice("estimate.cabinet.drawers", [String(spec.drawersLegrabox), Notice.amount(params.drawerLegraboxPrice), String(spec.drawersSolid), Notice.amount(params.drawerSolidPrice)]))
+            assumptions.append(EstimateNote("estimate.cabinet.drawers", [String(spec.drawersLegrabox), EstimateNote.amount(params.drawerLegraboxPrice), String(spec.drawersSolid), EstimateNote.amount(params.drawerSolidPrice)]))
         }
         if travel > 0 {
-            assumptions.append(Notice("estimate.cabinet.travel", [Notice.amount(travel), String(Int(spec.distanceKm ?? 0)), String(Int(params.travelFreeKm)), Notice.amount(params.travelPerKm)]))
+            assumptions.append(EstimateNote("estimate.cabinet.travel", [EstimateNote.amount(travel), String(Int(spec.distanceKm ?? 0)), String(Int(params.travelFreeKm)), EstimateNote.amount(params.travelPerKm)]))
         }
         if spec.frontExecution.isThinPrior {
-            assumptions.append(Notice("estimate.cabinet.thinPrior", [spec.frontExecution.localizationKey]))
+            assumptions.append(EstimateNote("estimate.cabinet.thinPrior", [spec.frontExecution.localizationKey]))
         }
         if workshopFactor != 1.0 {
-            assumptions.append(Notice("estimate.cabinet.workshopFactor", [Notice.fixed(workshopFactor, digits: 2), spec.workshop ?? "?"]))
+            assumptions.append(EstimateNote("estimate.cabinet.workshopFactor", [EstimateNote.fixed(workshopFactor, digits: 2), spec.workshop ?? "?"]))
         } else if spec.workshop == nil {
-            assumptions.append(Notice("estimate.cabinet.workshopUnknown"))
+            assumptions.append(EstimateNote("estimate.cabinet.workshopUnknown"))
         }
-        assumptions.append(Notice("estimate.cabinet.installationShare", [Notice.amount(installationShare), String(spec.cabinetCount), Notice.fixed(params.installationHoursPerCabinet, digits: 1), Notice.amount(hourlyRate), Notice.amount(withoutInstallation)]))
+        assumptions.append(EstimateNote("estimate.cabinet.installationShare", [EstimateNote.amount(installationShare), String(spec.cabinetCount), EstimateNote.fixed(params.installationHoursPerCabinet, digits: 1), EstimateNote.amount(hourlyRate), EstimateNote.amount(withoutInstallation)]))
 
         var snapshot: [String: Double] = [
             "fixkosten_sockel": fix.double,
@@ -93,7 +93,7 @@ struct CabinetEngine: Sendable {
         let solidDrawers = execution == .veneer
             || materials.contains(where: { ["massiv", "eiche", "nussbaum"].contains($0.lowercased()) }) ? drawers : 0
         let legraboxDrawers = drawers - solidDrawers
-        let installationNote = Notice("estimate.scope.installationIncluded")
+        let installationNote = EstimateNote("estimate.scope.installationIncluded")
         let basis: InstallationBasis = scope.includesInstallation ? .included : (scope.notes.contains(installationNote) ? .separate : .unknown)
         return CabinetSpec(cabinetCount: Int(cabinets.rounded()), frontExecution: execution,
                            drawersLegrabox: legraboxDrawers, drawersSolid: solidDrawers,

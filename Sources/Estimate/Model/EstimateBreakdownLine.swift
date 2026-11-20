@@ -7,11 +7,11 @@ public struct EstimateBreakdownLine: Codable, Sendable, Equatable {
         case open
     }
 
-    public let label: Notice
+    public let label: EstimateNote
     public let amountNet: Double?
     public let kind: Kind
 
-    public init(label: Notice, amountNet: Double?, kind: Kind) {
+    public init(label: EstimateNote, amountNet: Double?, kind: Kind) {
         self.label = label
         self.amountNet = amountNet
         self.kind = kind

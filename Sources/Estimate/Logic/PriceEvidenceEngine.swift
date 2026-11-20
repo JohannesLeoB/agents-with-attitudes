@@ -8,14 +8,14 @@ struct PriceEvidenceEngine: Sendable {
         let requirements = resolver.resolve(request)
         var lines: [EstimateLine] = []
         var allEvidence: [EvidenceCase] = []
-        var dataGaps: [Notice] = []
+        var dataGaps: [EstimateNote] = []
 
         var missingComponents = 0
 
         for requirement in requirements {
             let candidates = components.selectCandidates(for: requirement, anchors: anchors)
             if candidates.count < requirement.minEvidenceCount {
-                dataGaps.append(Notice("estimate.gap.evidenceShort", [String(candidates.count), String(requirement.minEvidenceCount), requirement.component.type.localizationKey]))
+                dataGaps.append(EstimateNote("estimate.gap.evidenceShort", [String(candidates.count), String(requirement.minEvidenceCount), requirement.component.type.localizationKey]))
             }
             guard !candidates.isEmpty else { missingComponents += 1; continue }
 
@@ -55,7 +55,7 @@ struct PriceEvidenceEngine: Sendable {
         )
         let implausible = requirements.filter { $0.component.sizeQuality == .implausible }
         for requirement in implausible {
-            dataGaps.append(Notice("estimate.gap.sizeImplausible", [requirement.component.type.localizationKey]))
+            dataGaps.append(EstimateNote("estimate.gap.sizeImplausible", [requirement.component.type.localizationKey]))
         }
 
         let evidenceConfidence = allEvidence.isEmpty ? 0.2 : allEvidence.map(\.confidence).reduce(0, +) / Double(allEvidence.count)
@@ -66,17 +66,17 @@ struct PriceEvidenceEngine: Sendable {
 
         if missingComponents > 0 {
             confidence = max(0.1, confidence * pow(0.6, Double(missingComponents)))
-            dataGaps.append(Notice("estimate.gap.missingComponents", [String(missingComponents)]))
+            dataGaps.append(EstimateNote("estimate.gap.missingComponents", [String(missingComponents)]))
         }
         let baseLaborValue = expected * CostModel.laborShare
         let excluded = [
-            Notice("estimate.excluded.atomic"),
-            Notice("estimate.excluded.carryover"),
-            Notice("estimate.excluded.netTotal"),
-            Notice("estimate.excluded.vat"),
-            Notice("estimate.excluded.alternative"),
+            EstimateNote("estimate.excluded.atomic"),
+            EstimateNote("estimate.excluded.carryover"),
+            EstimateNote("estimate.excluded.netTotal"),
+            EstimateNote("estimate.excluded.vat"),
+            EstimateNote("estimate.excluded.alternative"),
         ]
-        let scopeNotes = request.scope.notes.isEmpty ? [Notice("estimate.scope.default")] : request.scope.notes
+        let scopeNotes = request.scope.notes.isEmpty ? [EstimateNote("estimate.scope.default")] : request.scope.notes
         let calibration = applyActiveFactors(baseTotal: baseTotal, lines: lines, factors: factors)
         let laborValue = calibration.total.expected * CostModel.laborShare
 
@@ -85,7 +85,7 @@ struct PriceEvidenceEngine: Sendable {
             let floorEUR = bottomUp.total.double
             let ratio = calibration.total.expected.double / floorEUR
             if ratio < 0.95 {
-                dataGaps.append(Notice("estimate.gap.belowFloor", [String(Int(floorEUR.rounded()))]))
+                dataGaps.append(EstimateNote("estimate.gap.belowFloor", [String(Int(floorEUR.rounded()))]))
             }
         }
 

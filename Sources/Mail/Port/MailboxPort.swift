@@ -21,7 +21,7 @@ public protocol MailboxPort: AnyObject {
     func canLoadOlder(_ connector: Connector.ID, folder: String) -> Bool
     func loadOlder(_ connector: Connector.ID, folder: String) async throws(HubFailure)
     func canSearchEverywhere(_ connector: Connector.ID) -> Bool
-    func search(_ connector: Connector.ID, folder: String, query: String, scope: SearchScope,
+    func search(_ connector: Connector.ID, folder: String, query: String, scope: MailSearchScope,
                 continuation: SearchContinuation?) async throws(HubFailure) -> SearchPage
     func searchLocal(_ connector: Connector.ID, query: String) -> [MessageSummary]
     func searchOpen(_ connector: Connector.ID, query: String, excluding folders: Set<String>) async -> [MessageSummary]

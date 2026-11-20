@@ -1,3 +1,4 @@
+import Core
 import dnssd
 import Foundation
 
@@ -6,20 +7,24 @@ public struct DiscoveryClient: DiscoveryPort {
     private static let pollStep: Int32 = 250
     private static let largest = 256 * 1024
 
-    private let session: URLSession
+    private let http: any HttpPort
 
-    public init() {
+    public init(http: (any HttpPort)? = nil) {
+        if let http {
+            self.http = http
+            return
+        }
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = Self.timeout
         configuration.timeoutIntervalForResource = Self.timeout
         configuration.httpCookieAcceptPolicy = .never
         configuration.urlCache = nil
-        session = URLSession(configuration: configuration)
+        self.http = URLSession(configuration: configuration)
     }
 
     public func document(_ url: URL) async -> Data? {
         guard url.scheme == "https" else { return nil }
-        guard let (data, response) = try? await session.data(from: url),
+        guard let (data, response) = try? await http.data(for: URLRequest(url: url)),
               let http = response as? HTTPURLResponse, http.statusCode == 200,
               http.url?.scheme == "https", data.count <= Self.largest else { return nil }
         return data

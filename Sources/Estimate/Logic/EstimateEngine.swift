@@ -64,7 +64,7 @@ public actor EstimateEngine: EstimatePort {
     private func estimateKitchen(_ request: EstimateInput, projectID: String?, override: EstimateOverride) async throws -> CostEstimate {
         let engine = CabinetEngine(params: await cabinetParameters())
         var spec = engine.spec(components: request.components, scope: request.scope, distanceKm: override.distanceKm)
-        var sizeHint: Notice?
+        var sizeHint: EstimateNote?
 
         if let count = override.cabinetCount, count > 0 { spec.cabinetCount = count }
         if let frontExecution = override.frontExecution {
@@ -77,7 +77,7 @@ public actor EstimateEngine: EstimatePort {
 
         if spec.cabinetCount < 1 {
             spec.cabinetCount = Self.assumedCabinetCount
-            sizeHint = Notice("estimate.hint.sizeMissing")
+            sizeHint = EstimateNote("estimate.hint.sizeMissing")
         }
         let cabinet = engine.estimate(spec)
 
@@ -122,7 +122,7 @@ public actor EstimateEngine: EstimatePort {
 
         guard let auditStore else { return }
         let projectID = projectIDBySession[estimateID] ?? estimateID
-        let summary = Notice("estimate.audit.adjusted", [String(Int(abs(percentDelta).rounded())), Self.directionKey(percentDelta), ground])
+        let summary = EstimateNote("estimate.audit.adjusted", [String(Int(abs(percentDelta).rounded())), Self.directionKey(percentDelta), ground])
         try await auditStore.append(AuditEntry(
             actorUserID: actorUserID, projectID: projectID, action: .estimateAdjusted, summary: summary.json))
     }
@@ -147,7 +147,7 @@ public actor EstimateEngine: EstimatePort {
         let factor = try learningStore.promoteCalibration(candidateID: candidateID)
 
         guard let auditStore else { return }
-        let summary = Notice("estimate.audit.promoted", [
+        let summary = EstimateNote("estimate.audit.promoted", [
             factor.reason.localizationKey, factor.target.localizationKey,
             String(Int(abs(factor.weightedPercentDelta).rounded())), Self.directionKey(factor.weightedPercentDelta),
             String(factor.sampleCount),
@@ -166,7 +166,7 @@ public actor EstimateEngine: EstimatePort {
 
         guard let auditStore else { return }
         let projectID = projectIDBySession[estimateID] ?? estimateID
-        let summary = Notice("estimate.audit.cabinetCorrected", [
+        let summary = EstimateNote("estimate.audit.cabinetCorrected", [
             target.localizationKey, target.detail, String(Int(abs(adjustment.percentDelta).rounded())),
             Self.directionKey(adjustment.percentDelta), note.isEmpty ? reason.localizationKey : note,
         ])
@@ -196,18 +196,18 @@ public actor EstimateEngine: EstimatePort {
     }
 
     static func mapCabinet(_ estimate: CabinetEstimate, estimateID: String, projectID: String,
-                           sizeHint: Notice?, openFields: [String]) -> CostEstimate {
-        var hints: [Notice] = []
+                           sizeHint: EstimateNote?, openFields: [String]) -> CostEstimate {
+        var hints: [EstimateNote] = []
         if let sizeHint { hints.append(sizeHint) }
         hints.append(contentsOf: estimate.assumptions)
         hints.append(contentsOf: estimate.excludes.map(\.hint))
         if openFields.isEmpty == false {
-            hints.append(Notice(Notice.openFieldsHint, openFields))
+            hints.append(EstimateNote(EstimateNote.openFieldsHint, openFields))
         }
 
         var lines: [EstimateBreakdownLine] = [
-            EstimateBreakdownLine(label: Notice("estimate.line.furniture"), amountNet: estimate.furnitureWithoutInstallation.double, kind: .estimated),
-            EstimateBreakdownLine(label: Notice("estimate.line.installation"), amountNet: estimate.installationShare.double, kind: .estimated),
+            EstimateBreakdownLine(label: EstimateNote("estimate.line.furniture"), amountNet: estimate.furnitureWithoutInstallation.double, kind: .estimated),
+            EstimateBreakdownLine(label: EstimateNote("estimate.line.installation"), amountNet: estimate.installationShare.double, kind: .estimated),
         ]
         lines.append(contentsOf: estimate.excludes.map { EstimateBreakdownLine(label: $0.label, amountNet: nil, kind: .open) })
 
@@ -221,7 +221,7 @@ public actor EstimateEngine: EstimatePort {
             evidenceCount: 0,
             costFloor: 0,
             costFloorRatio: 0,
-            modelLabel: Notice("estimate.model.cabinet"),
+            modelLabel: EstimateNote("estimate.model.cabinet"),
             hints: hints,
             lines: lines,
             excludes: estimate.excludes.map(\.detail))
