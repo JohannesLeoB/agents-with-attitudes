@@ -1,6 +1,7 @@
 import Foundation
 
 struct StreamAssembly {
+    var stopped = false
     private var open: [Int: [String: Any]] = [:]
     private var inputs: [Int: String] = [:]
 

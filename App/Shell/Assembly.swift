@@ -84,7 +84,11 @@ final class Assembly {
         let directory = AppFolders.support
         let database = try DatabaseStore.open(in: directory)
         let defaults = UserDefaults.standard
-        try LegacyImportStore(database: database, defaults: defaults, legacyFile: directory.appendingPathComponent(Self.legacyHubFile)).run()
+        do {
+            try LegacyImportStore(database: database, defaults: defaults, legacyFile: directory.appendingPathComponent(Self.legacyHubFile)).run()
+        } catch {
+            Log.failure("LegacyUnimported", detail: String(describing: error))
+        }
         let settingStore = SettingStore(database: database)
         let settings = try SettingsState(settings: settingStore, templates: TemplateStore())
         for (entry, key) in Self.companySeeds { settings.seedCompany(entry, CompanyValuesStore.valueOrEmpty(key)) }
@@ -115,7 +119,9 @@ final class Assembly {
                                    serverCopy: { [settings] connector in settings.serverCopy(connector) },
                                    attachmentDirectory: directory,
                                    attachmentSettings: { [settings] in settings.mailStore },
-                                   attachmentRenew: { [settings] bookmark in settings.setStoreFolder(bookmark) })
+                                   attachmentRenew: { [settings] bookmark in
+                                       do { try settings.setStoreFolder(bookmark) } catch { settings.fail(error.localizedDescription) }
+                                   })
         let inbox = InboxState(mailbox: mailbox, outbox: outbox, contacts: ContactState(book: ContactStore(defaults: defaults)),
                                directory: ContactSourceState(settings: settingStore),
                                signatures: { [settings] connector in settings.signature(connector) },
@@ -124,7 +130,7 @@ final class Assembly {
                                unsubscribePost: UnsubscribeClient.post)
 
         let receipts = ReceiptStore(database: database)
-        try receipts.adopt(legacy: defaults)
+        do { try receipts.adopt(legacy: defaults) } catch { Log.failure("ReceiptsUnadopted", detail: String(describing: error)) }
         do { try PackStore.moveRenamed(root: AppPaths.packsDir) } catch { Log.failure("PacksUnmoved", detail: String(describing: error)) }
         var stash: DatasetShelf?
         do { stash = try DatasetShelf() } catch { Log.failure("StashUnopened", detail: String(describing: error)) }

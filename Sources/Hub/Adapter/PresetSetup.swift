@@ -39,6 +39,10 @@ final class PresetSetup: SetupPort {
         try await wrapped.revoke(connector)
     }
 
+    func renewals(of connector: Connector.ID) -> Int {
+        wrapped.renewals(of: connector)
+    }
+
     func report(for connector: Connector.ID) -> [ReportEntry] { wrapped.report(for: connector) }
 
     func heldSlots(of connector: Connector.ID) -> Set<String> { wrapped.heldSlots(of: connector) }

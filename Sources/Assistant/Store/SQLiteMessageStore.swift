@@ -34,7 +34,7 @@ private struct StoredMessage: Codable, FetchableRecord, PersistableRecord {
            let status = try? JSONDecoder().decode(TurnStatus.self, from: statusJSON) {
             return Message(id: uuid, role: parsedRole, blocks: blocks, status: status, createdAt: created)
         }
-        return Message(id: uuid, role: parsedRole, blocks: [.unreadable], status: .complete, createdAt: created)
+        return Message(id: uuid, role: parsedRole, blocks: [.unreadable(Data())], status: .complete, createdAt: created)
     }
 }
 

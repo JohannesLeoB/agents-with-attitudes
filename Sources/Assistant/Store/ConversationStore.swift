@@ -32,7 +32,8 @@ public final class ConversationStore: MessagePort, ThreadPort, StepPort, Convers
         var skipped = 0
         for url in urls where url.pathExtension == Self.fileExtension {
             do {
-                let conversation = try decoder.decode(Conversation.self, from: Data(contentsOf: url))
+                var conversation = try decoder.decode(Conversation.self, from: Data(contentsOf: url))
+                conversation.messages = conversation.messages.map(Self.interrupted)
                 files[conversation.id] = url
                 found.append(conversation)
             } catch {
@@ -42,6 +43,13 @@ public final class ConversationStore: MessagePort, ThreadPort, StepPort, Convers
         }
         unreadable = skipped
         conversations = found.sorted { $0.updated > $1.updated }
+    }
+
+    static func interrupted(_ message: Message) -> Message {
+        guard message.status == .streaming else { return message }
+        var settled = message
+        settled.status = .failed("")
+        return settled
     }
 
     public func adopt(_ legacy: SQLiteMessageStore, area: String) {
@@ -77,9 +85,11 @@ public final class ConversationStore: MessagePort, ThreadPort, StepPort, Convers
 
     public func append(_ message: Message, to scope: ConversationScope) throws {
         guard let index = index(scope) else { throw CocoaError(.fileNoSuchFile) }
-        conversations[index].messages.append(message)
-        conversations[index].updated = message.createdAt
-        try write(conversations[index])
+        var changed = conversations[index]
+        changed.messages.append(message)
+        changed.updated = message.createdAt
+        try write(changed)
+        conversations[index] = changed
         if index > 0 { conversations.insert(conversations.remove(at: index), at: 0) }
     }
 
@@ -97,17 +107,7 @@ public final class ConversationStore: MessagePort, ThreadPort, StepPort, Convers
 
     public func attachmentPaths() throws -> Set<String> {
         load()
-        var paths = Set<String>()
-        for message in conversations.flatMap(\.messages) {
-            for block in message.blocks {
-                switch block {
-                case .image(let ref), .document(let ref): paths.insert(ref.relativePath)
-                case .proposal(let proposal): if case .formFill(let fill) = proposal.action { paths.insert(fill.file.relativePath) }
-                default: break
-                }
-            }
-        }
-        return paths
+        return ThreadEngine.attachmentPaths(conversations.flatMap(\.messages))
     }
 
     public func updateStreamingText(id: UUID, text: String, in scope: ConversationScope) {

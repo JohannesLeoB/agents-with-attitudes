@@ -27,8 +27,8 @@ public enum FolderSourceStore {
         var parts = data.map { $0.lastPathComponent + ":" + Fingerprint.of((try? Data(contentsOf: $0)) ?? Data()) }
         for sub in [pictures, files] {
             let inner = folder.appendingPathComponent(sub, isDirectory: true)
-            let names = (try? FileManager.default.contentsOfDirectory(at: inner, includingPropertiesForKeys: [.fileSizeKey])) ?? []
-            parts += names.map { sub + "/" + $0.lastPathComponent + ":" + String(size($0) ?? 0) }.sorted()
+            let names = (try? FileManager.default.contentsOfDirectory(at: inner, includingPropertiesForKeys: [.fileSizeKey], options: .skipsHiddenFiles)) ?? []
+            parts += names.filter { !$0.lastPathComponent.hasPrefix(".") }.map { sub + "/" + $0.lastPathComponent + ":" + String(size($0) ?? 0) }.sorted()
         }
         return Fingerprint.of(parts)
     }

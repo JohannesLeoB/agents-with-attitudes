@@ -9,9 +9,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILLS = os.path.join(".claude", "skills")
 SHARED_SKILL = "awa-navi"
 SHARED_SKILLS = (SHARED_SKILL, "awa-papercuts", "bauherr")
-OUTSIDE = ("README.md", "CLAUDE.md", "AGENTS.md", "GLOSSARY.md", "BAUWEISE.md")
+OUTSIDE = ("README.md", "CLAUDE.md", "AGENTS.md", "GLOSSARY.md")
 SPECS = "specs"
-WATCHED = ("README.md", "CLAUDE.md", "AGENTS.md", "GLOSSARY.md", "BAUWEISE.md", "specs", ".claude", "utils")
+WATCHED = ("README.md", "CLAUDE.md", "AGENTS.md", "GLOSSARY.md", "specs", ".claude", "utils")
 CHANGED_ROOTS = ("README.md", "CLAUDE.md", ".claude", "Sources", "App")
 LIMITS = {"CLAUDE.md": 20, "README.md": 200}
 ISSUE_LIMIT = 60
@@ -24,7 +24,7 @@ ROLE = re.compile(r"\bawa_[a-z]+\b")
 AREA = re.compile(r"^## (alfa_\w+)\s*$")
 CODE_LINE = re.compile(r"^Code:\s*(.*)$")
 WORD = re.compile(r"\w+")
-PLANNED = re.compile(r"\(soll\b")
+PLANNED = re.compile(r"\((?:soll|planned)\b|, to become\b")
 BUILT = re.compile(r"läuft|im Bau")
 CODE_ROOTS = ("Sources", "App")
 FILE_ENDINGS = (".swift", ".json", ".md", ".css", ".sh", ".py", ".yml")
@@ -33,7 +33,7 @@ FACTS = os.path.join(".build", "festgestellt.md")
 FACTS_HEADING = "Festgestellt, nicht nochmal prüfen"
 CALLS = os.path.join(".build", "ansagen.md")
 CALLS_HEADING = "Ansagen der Oma"
-PLUGIN_ROLE = re.compile(r"`?(awa_[a-z]+)`?\s*\(Skill aus Plugin\)")
+PLUGIN_ROLE = re.compile(r"`?(awa_[a-z]+)`?\s*\((?:Skill aus Plugin|plugin skill)\)")
 NO_GH = "Kein gh in dieser Sitzung: Issues über die GitHub-Werkzeuge lesen."
 
 
@@ -82,7 +82,8 @@ def description(skill):
 
 def roles():
     text = read("AGENTS.md")
-    section = text.split("## Zusammenspiel", 1)[-1].split("\n## ", 1)[0]
+    marker = "## Roles" if "## Roles" in text else "## Zusammenspiel"
+    section = text.split(marker, 1)[-1].split("\n## ", 1)[0]
     return sorted(set(ROLE.findall(section)))
 
 
@@ -98,7 +99,7 @@ def areas():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if len(cells) < 3 or not cells[0].startswith("alfa_"):
             continue
-        code = ", ".join(TICKS.findall(cells[2]))
+        code = ", ".join(TICKS.findall(cells[1])) or ", ".join(TICKS.findall(cells[2]))
         if code:
             found.append((cells[0], code))
     return found
@@ -138,7 +139,7 @@ def card():
     lines += ["", "Bereiche und ihr Code:"]
     lines += ["- %s: %s" % (name, code) for name, code in areas()]
     changes = recent_changes()
-    lines += ["", "Geändert an README, Glossar, Bauweise, Agenten, Specs, .claude und utils seit 7 Tagen:"]
+    lines += ["", "Geändert an README, Glossar, Agenten, Specs, .claude und utils seit 7 Tagen:"]
     lines += ["- " + change for change in changes[:RECENT_SHOWN]] if changes else ["- nichts"]
     if len(changes) > RECENT_SHOWN:
         lines.append("- und %d ältere (git log)" % (len(changes) - RECENT_SHOWN))
@@ -203,7 +204,7 @@ def check(online):
             findings.append("%s: Rolle %s hat keinen Skill" % (SKILLS, role))
     for skill, paths in files.items():
         if skill not in SHARED_SKILLS and skill.replace("-", "_") not in named:
-            findings.append("AGENTS.md: Skill %s hat keine Rolle im Abschnitt Zusammenspiel" % skill)
+            findings.append("AGENTS.md: Skill %s hat keine Rolle im Abschnitt Roles" % skill)
         entry = os.path.join(SKILLS, skill, "SKILL.md")
         if entry not in paths:
             findings.append("%s: Skill ohne SKILL.md" % os.path.join(SKILLS, skill))
@@ -307,7 +308,7 @@ def glossary_code_rows():
         if columns is None:
             columns = cells
             continue
-        header = next((name for name in columns if name.endswith("im Code")), None)
+        header = next((name for name in columns if name.endswith("im Code") or name == "Code name"), None)
         if header is None or set(line) <= set("|-: "):
             continue
         index = columns.index(header)

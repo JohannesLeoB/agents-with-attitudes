@@ -20,6 +20,7 @@ public actor EstimateEngine: EstimatePort {
 
     private var parametersCache: CabinetParameters?
     private var projectIDBySession: [String: String] = [:]
+    private var shownBySession: [String: (shown: Decimal, base: Decimal)] = [:]
 
     init(
         anchors: any PriceAnchorPort,
@@ -50,6 +51,7 @@ public actor EstimateEngine: EstimatePort {
         let result = priceEvidence.estimate(request, anchors: activeAnchors, factors: try learningStore.activeFactors())
         let session = try learningStore.saveSession(from: result)
         if let projectID { projectIDBySession[session.id] = projectID }
+        shownBySession[session.id] = (result.totalRange.expected, result.baseTotalRange.expected)
         return Self.map(result, estimateID: session.id, projectID: projectID ?? Self.noProjectID)
     }
 
@@ -95,9 +97,12 @@ public actor EstimateEngine: EstimatePort {
 
     private func cabinetParameters() async -> CabinetParameters {
         if let cached = parametersCache { return cached }
-        let loaded = await parameterPort?.parameters() ?? CabinetParameters.seed(workshopFactors: workshopFactors)
-        parametersCache = loaded
-        return loaded
+        guard var fetched = await parameterPort?.parameters() else { return CabinetParameters.seed(workshopFactors: workshopFactors) }
+        for (key, value) in workshopFactors.values where fetched.workshopFactors[key] == nil {
+            fetched.workshopFactors[key] = value
+        }
+        parametersCache = fetched
+        return fetched
     }
 
     func devicePrice(term: String) async -> Double? {
@@ -109,11 +114,12 @@ public actor EstimateEngine: EstimatePort {
 
     func recordAdjustment(estimateID: String, factor: Double, ground: String, learn: Bool = false) async throws {
         let percentDelta = (factor - 1) * 100
+        let shown = shownBySession[estimateID]
 
         _ = try learningStore.appendAdjustment(
             sessionID: estimateID,
             percentDelta: percentDelta,
-            euroDelta: nil,
+            euroDelta: shown.map { $0.shown * Decimal(finite: factor) - $0.base },
             reason: .gutFeeling,
             target: .wholeEstimate,
             learn: learn,

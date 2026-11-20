@@ -22,7 +22,7 @@ Wie man sich im Repo bewegt, für alle Rollen gleich. Wo was liegt, zeigt das RE
 
 ## Namen
 
-- Wie Namen gebildet werden: Abschnitt „Namen“ in BAUWEISE.md. Ein Name gilt, wenn er im Glossar steht; vom Wort zum Code führt dort die Spalte „im Code“.
+- Wie Namen gebildet werden: Abschnitt „Namen“ in AGENTS.md. Ein Name gilt, wenn er im Glossar steht; vom Wort zum Code führt dort die Spalte „im Code“.
 - Ein Wort für zwei Dinge steht im Glossar unter „Doppelt oder strittig“, bis der Bau es auflöst.
 
 ## Issues

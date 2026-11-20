@@ -66,8 +66,9 @@ extension DatasetShelf {
             fail(id, .migrate, error, start: start, read: file.rows)
             return false
         }
-        let changed = DatasetFileEngine.apply(file, to: host.context)
+        let changed = host.context.savePending("folder.migrate") ? DatasetFileEngine.apply(file, to: host.context) : 0
         if changed > 0, !host.context.saveLogged("folder.migrate") { host.context.rollback() }
+        synced[id] = file.tables
         stamp(id, folder: folder, rows: file.rows(of: .items).count)
         record(id, .migrate, start: start, read: file.rows, written: file.rows)
         watchFolder(id)
@@ -88,19 +89,33 @@ extension DatasetShelf {
         }
         guard manual || fingerprint != checkpoint(of: id).fingerprint || status[id]?.failing == true else { return }
         do {
-            let file = try FolderSourceStore.read(folder)
+            var file = try FolderSourceStore.read(folder)
             let host = try host(for: id)
+            guard host.context.savePending("folder.pull") else { throw SourceFailure.unapplied }
             let cache = folders(for: dataset)
             FolderSourceStore.mirror(DatasetFileEngine.pictures(in: file.rows(of: .items)),
                                      from: folder.appendingPathComponent(FolderSourceStore.pictures, isDirectory: true), to: cache.images)
             FolderSourceStore.mirror(Self.documents(file), from: folder.appendingPathComponent(FolderSourceStore.files, isDirectory: true),
                                      to: cache.attachments)
+            let read = file.tables
+            var kept = 0
+            if !file.isLoose {
+                let app = DatasetFileEngine.tables(of: host.context)
+                (file.tables, kept) = DatasetFileEngine.merge(base: synced[id] ?? app, folder: read, app: app)
+            }
             let changed = DatasetFileEngine.apply(file, to: host.context)
             if changed > 0, !host.context.saveLogged("folder.pull") {
                 host.context.rollback()
                 throw SourceFailure.unapplied
             }
-            stamp(id, folder: folder, rows: file.rows(of: .items).count, fingerprint: fingerprint)
+            if kept > 0 {
+                let written = self.file(of: dataset, host: host)
+                try copy(written, of: dataset, into: folder)
+                let shadow = DatasetFileEngine.shadow(from: read, to: written.tables)
+                record(id, .write, start: start, written: shadow.count, shadow: shadow)
+            }
+            synced[id] = DatasetFileEngine.tables(of: host.context)
+            stamp(id, folder: folder, rows: file.rows(of: .items).count, fingerprint: kept > 0 ? nil : fingerprint)
             record(id, .pull, start: start, read: file.rows, written: changed)
             if changed > 0 { host.app.notify(Phrase("stash.folder.pulled", count: changed)) }
         } catch {
@@ -123,6 +138,7 @@ extension DatasetShelf {
         }
         let file = self.file(of: dataset, host: host)
         if let previous, !previous.isLoose, previous.tables == file.tables {
+            synced[id] = file.tables
             if copyFiles(file, of: dataset, into: folder) > 0 { stamp(id, folder: folder, rows: file.rows(of: .items).count) }
             return
         }
@@ -133,12 +149,15 @@ extension DatasetShelf {
             fail(id, .write, error, start: start)
             return
         }
+        synced[id] = file.tables
         stamp(id, folder: folder, rows: file.rows(of: .items).count)
         record(id, .write, start: start, written: shadow.count, shadow: shadow)
     }
 
     public func flushWrites() {
-        for id in Array(writes.keys) { writeBack(id) }
+        var ids = Set(writes.keys)
+        for (id, host) in hosts where isMirrored(id) && host.context.hasChanges && host.context.saveLogged("folder.flush") { ids.insert(id) }
+        for id in ids { writeBack(id) }
     }
 
     @discardableResult
@@ -195,6 +214,7 @@ extension DatasetShelf {
                 self?.scheduleWriteBack(id)
             }
         }
+        if isMirrored(id) { synced[id] = DatasetFileEngine.tables(of: host.context) }
         guard isMirrored(id), checkpoint(of: id).rows > 0, (try? host.context.fetchCount(FetchDescriptor<Item>())) == 0 else { return }
         Task { @MainActor [weak self] in self?.pullFolder(id, manual: true) }
     }

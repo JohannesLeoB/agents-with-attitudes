@@ -21,12 +21,17 @@ public struct CabinetParameters: Equatable, Sendable {
     }
 
     func workshopFactor(for name: String?) -> Double {
-        guard let name, name.isEmpty == false else { return 1.0 }
-        if let hit = workshopFactors[String(name.lowercased().filter { $0.isLetter || $0.isNumber })] { return hit }
-        for token in name.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }) {
-            if let hit = workshopFactors[String(token)] { return hit }
+        workshopKey(for: name).flatMap { workshopFactors[$0] } ?? 1.0
+    }
+
+    func workshopKey(for name: String?) -> String? {
+        guard let name, name.isEmpty == false else { return nil }
+        let joined = String(name.lowercased().filter { $0.isLetter || $0.isNumber })
+        if workshopFactors[joined] != nil { return joined }
+        for token in name.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }) where workshopFactors[String(token)] != nil {
+            return String(token)
         }
-        return 1.0
+        return joined.isEmpty ? nil : joined
     }
 
     public static func seed(workshopFactors: WorkshopFactors = WorkshopFactors()) -> CabinetParameters {

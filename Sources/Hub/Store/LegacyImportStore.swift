@@ -85,6 +85,7 @@ public final class LegacyImportStore {
                 result.preferences += 1
             }
             if result.outcome == .imported, !result.skipped.isEmpty { result.outcome = .partial }
+            guard !result.skipped.contains("file"), !result.skipped.contains("read") else { return result }
             try db.execute(sql: "INSERT OR REPLACE INTO setting (key, value) VALUES (?, ?)",
                            arguments: [SettingsKey.legacyImportDone, try JSONEncoder().encode(result)])
             return result

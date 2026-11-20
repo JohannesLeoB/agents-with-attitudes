@@ -36,6 +36,10 @@ public enum ProviderPresets {
         return nil
     }
 
+    public static func derivedChoice(field: String, in values: [String: String]) -> String? {
+        ConnectionSettings.derived(field, in: values)
+    }
+
     public static func choiceKey(field: String, option: String) -> String {
         (field == ConnectionField.incomingProtocol ? "settings.protocol." : "settings.security.") + option
     }

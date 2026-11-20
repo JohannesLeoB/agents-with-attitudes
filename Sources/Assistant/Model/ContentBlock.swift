@@ -22,7 +22,7 @@ public enum ContentBlock: Codable, Sendable, Equatable {
     case handout(Handout)
     case image(AttachmentRef)
     case document(AttachmentRef)
-    case unreadable
+    case unreadable(Data)
     case verbatim(Data)
     case sources([WebSource])
     case answerFile(AnswerFile)

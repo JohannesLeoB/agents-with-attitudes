@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCUMENTS = ("README.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md", "GLOSSARY.md", "BAUWEISE.md")
+DOCUMENTS = ("README.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md", "GLOSSARY.md")
 SPEC_FOLDER = "specs"
 MODULES = {"Core", "Design", "Shell", "Storage", "Hub", "Assistant", "Mail", "Estimate", "Chrome", "Stash", "Project", "Draws"}
 CONNECTORS = {"Airtable", "ClickUp", "Sevdesk", "Clockodo", "Shipping", "Google", "Microsoft"}
@@ -337,7 +337,7 @@ def repository_files():
 
 
 TOP_LEVEL = {"App", "Sources", "Tests", "Resources", "utils", "README.md", "AGENTS.md", "CLAUDE.md", "awa_kern.md",
-             "GLOSSARY.md", "BAUWEISE.md", SPEC_FOLDER,
+             "GLOSSARY.md", SPEC_FOLDER,
              "Package.swift", "Package.resolved", "project.yml", ".github", ".gitignore", ".git",
              "alfa_os.xcodeproj", "dist", "abnahmen", ".build", ".swiftpm", ".claude", ".md-linker", ".DS_Store"}
 
@@ -345,7 +345,7 @@ TOP_LEVEL = {"App", "Sources", "Tests", "Resources", "utils", "README.md", "AGEN
 def check_top_level():
     for name in sorted(os.listdir(ROOT)):
         if name not in TOP_LEVEL:
-            report(name, None, "not an allowed top-level entry, see README.md section Wo steht was")
+            report(name, None, "not an allowed top-level entry, see README.md")
 
 
 def check_distribution():

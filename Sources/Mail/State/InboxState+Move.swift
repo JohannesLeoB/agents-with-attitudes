@@ -333,7 +333,7 @@ extension InboxState {
         await mailbox.settleAttachments()
     }
 
-    public func moveAttachments(to folder: Data?, commit: @MainActor () -> Void) async -> Bool {
+    public func moveAttachments(to folder: Data?, commit: @MainActor () throws -> Void) async -> Bool {
         await mailbox.moveAttachments(to: folder, commit: commit)
     }
 }

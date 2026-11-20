@@ -124,11 +124,12 @@ public enum ProjectEngine {
                 throw StashError("stash.error.consumeShort", String(position), item.name, String(total - (item.quantity - othersReserved)), item.unit)
             }
         }
-        for (position, total) in totals.sorted(by: { $0.key < $1.key }) {
-            try StockEngine.apply(byPosition[position]!, delta: -total, reason: .project, text: project.title(unnamed: ""), context: context)
+        try context.change {
+            for (position, total) in totals.sorted(by: { $0.key < $1.key }) {
+                try StockEngine.apply(byPosition[position]!, delta: -total, reason: .project, text: project.title(unnamed: ""), context: context)
+            }
+            for line in open { line.state = .consumed; line.consumedDate = Date() }
         }
-        for line in open { line.state = .consumed; line.consumedDate = Date() }
-        try context.save()
     }
 
     public static func revert(_ project: Project, items: [Item], lines all: [ProjectLine], context: ModelContext) throws {
@@ -141,11 +142,12 @@ public enum ProjectEngine {
             guard let item = byPosition[position] else { throw StashError("stash.error.positionGone", String(position)) }
             try StockEngine.check(item)
         }
-        for (position, total) in totals.sorted(by: { $0.key < $1.key }) {
-            try StockEngine.apply(byPosition[position]!, delta: total, reason: .project, text: StashText.string("stash.history.projectReturn", project.title(unnamed: "")), context: context)
+        try context.change {
+            for (position, total) in totals.sorted(by: { $0.key < $1.key }) {
+                try StockEngine.apply(byPosition[position]!, delta: total, reason: .project, text: StashText.string("stash.history.projectReturn", project.title(unnamed: "")), context: context)
+            }
+            for line in done { line.state = .need; line.consumedDate = nil }
         }
-        for line in done { line.state = .need; line.consumedDate = nil }
-        try context.save()
     }
 
     public static var header: [String] {

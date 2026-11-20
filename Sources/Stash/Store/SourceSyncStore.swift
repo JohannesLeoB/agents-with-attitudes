@@ -30,6 +30,7 @@ public enum SourceSyncStore {
 
     public static func apply(_ plan: SyncPlan, choices: SyncChoices, link: DatasetLink, images: URL, attachments: URL,
                       folder: URL, files: [String: URL], context: ModelContext, at: Date = Date()) -> SyncApplied? {
+        guard context.savePending("sync.apply") else { return nil }
         let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         let grouped = Dictionary(grouping: plan.changes, by: \.position)
@@ -130,7 +131,8 @@ public enum SourceSyncStore {
     public static func undo(_ file: URL, context: ModelContext) -> SyncUndo? {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        guard let data = try? Data(contentsOf: file), let snapshot = try? decoder.decode(SyncSnapshot.self, from: data) else { return nil }
+        guard let data = try? Data(contentsOf: file), let snapshot = try? decoder.decode(SyncSnapshot.self, from: data),
+              context.savePending("sync.undo") else { return nil }
         let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         let after = Dictionary(snapshot.after.map { ($0.pos, $0) }, uniquingKeysWith: { first, _ in first })

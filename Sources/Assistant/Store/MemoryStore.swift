@@ -73,6 +73,8 @@ public struct MemoryStore: Sendable {
     static func fileName(_ name: String) -> String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
         let words = name.lowercased().components(separatedBy: allowed.inverted).filter { $0.isEmpty == false }
-        return (words.isEmpty ? "fact" : words.joined(separator: "-")) + "." + fileExtension
+        let stem = words.isEmpty ? "fact" : words.joined(separator: "-")
+        let file = stem + "." + fileExtension
+        return file.caseInsensitiveCompare(indexName) == .orderedSame ? stem + "-fact." + fileExtension : file
     }
 }

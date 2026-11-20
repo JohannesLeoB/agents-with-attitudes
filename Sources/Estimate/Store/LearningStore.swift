@@ -52,7 +52,7 @@ public final class LearningStore: LearningLedgerPort {
             let basis = try Self.baseMidNet(db, session: session, target: target)
             let adjustedMid = euroDelta.map { basis + $0 } ?? (basis * Decimal(1 + percentDelta / 100))
             let inferredPercent = (basis == 0 ? Decimal(percentDelta) : ((adjustedMid - basis) / basis * Decimal(100))).double
-            let status: LearningStatus = abs(inferredPercent) > Self.outlierPercent ? .reviewOutlier : .active
+            let status: LearningStatus = abs(inferredPercent) > Self.outlierPercent ? .reviewOutlier : learn ? .active : .inactive
             let adjustment = EstimateAdjustment(
                 sessionID: sessionID,
                 percentDelta: inferredPercent,
@@ -140,7 +140,7 @@ public final class LearningStore: LearningLedgerPort {
             let provisional = CabinetAdjustment(
                 sessionID: sessionID, target: target, modelValue: modelValue,
                 observedValue: observedValue, reason: reason, note: note)
-            let status: LearningStatus = abs(provisional.percentDelta) > Self.cabinetOutlierPercent ? .reviewOutlier : .active
+            let status: LearningStatus = abs(provisional.percentDelta) > Self.cabinetOutlierPercent ? .reviewOutlier : learn ? .active : .inactive
             let adjustment = CabinetAdjustment(
                 id: provisional.id, sessionID: sessionID, createdAt: provisional.createdAt, target: target,
                 modelValue: modelValue, observedValue: observedValue, reason: reason, note: note, status: status)

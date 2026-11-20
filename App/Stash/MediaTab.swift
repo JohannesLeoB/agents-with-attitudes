@@ -169,6 +169,7 @@ struct MediaTab: View {
 
     private func remove(_ attachment: Attachment) {
         let filename = attachment.filename
+        guard context.savePending() else { return }
         context.delete(attachment)
         guard context.saveLogged() else { return context.rollback() }
         do { try app.attachments.remove(filename) } catch { app.fail(error, title: Phrase("stash.media.attach.unremoved")) }

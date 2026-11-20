@@ -35,7 +35,7 @@ public struct SuggestEventLinkTool: ToolPort {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = ListingEngine.timeZone
         formatter.dateFormat = moment.hasTime ? "yyyyMMdd'T'HHmmss" : "yyyyMMdd"
-        let stamp = formatter.string(from: moment.date)
-        return stamp + "/" + stamp
+        let end = moment.hasTime ? moment.date.addingTimeInterval(3600) : formatter.calendar.date(byAdding: .day, value: 1, to: moment.date)
+        return formatter.string(from: moment.date) + "/" + formatter.string(from: end ?? moment.date)
     }
 }

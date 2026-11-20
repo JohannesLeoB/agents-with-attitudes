@@ -11,8 +11,9 @@ public final class ClaudeUsageStore: UsagePort {
         self.database = database
     }
 
-    static func day(of date: Date) -> Int {
-        Int((date.timeIntervalSince1970 / UsageEngine.secondsPerDay).rounded(.down))
+    static func day(of date: Date, in zone: TimeZone = .current) -> Int {
+        let local = date.timeIntervalSince1970 + Double(zone.secondsFromGMT(for: date))
+        return Int((local / UsageEngine.secondsPerDay).rounded(.down))
     }
 
     public func book(_ usage: TokenUsage, model: String, at date: Date) {
@@ -37,11 +38,13 @@ public final class ClaudeUsageStore: UsagePort {
             return try database.read { db -> UsageTotals in
                 guard let row = try Row.fetchOne(db, sql: """
                     SELECT COALESCE(SUM(input + cacheRead + cacheWrite), 0) AS input, COALESCE(SUM(output), 0) AS output,
-                           COALESCE(SUM(calls), 0) AS calls, MIN(day) AS since
+                           COALESCE(SUM(calls), 0) AS calls, MIN(day) AS since,
+                           COALESCE(SUM(cacheRead), 0) AS cacheRead, COALESCE(SUM(cacheWrite), 0) AS cacheWrite
                     FROM claude_usage WHERE day >= ?
                     """, arguments: [first]), (row["calls"] as Int? ?? 0) > 0 else { return UsageTotals() }
                 let since = (row["since"] as Int?).map { Date(timeIntervalSince1970: Double($0) * UsageEngine.secondsPerDay) }
-                return UsageTotals(input: row["input"], output: row["output"], calls: row["calls"], since: since)
+                return UsageTotals(input: row["input"], output: row["output"], calls: row["calls"], since: since,
+                                   cacheRead: row["cacheRead"], cacheWrite: row["cacheWrite"])
             }
         } catch {
             Log.failure("UsageUnread", detail: String(describing: error))

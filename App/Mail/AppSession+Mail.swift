@@ -61,6 +61,12 @@ extension AppSession {
         openSettingsCard(info.listsAccounts ? .mailAccount(account.id) : .service(info.id))
     }
 
+    func openSettings(for target: SettingsTarget) {
+        switch target {
+        case .connector(let id): openMailCard(of: assembly.connections.setup.connectors.first { $0.id == id })
+        }
+    }
+
     func openMailboxCard(of account: Connector?) {
         guard let account else { return openMailCard(of: nil) }
         openSettingsCard(.mailbox(account.id))

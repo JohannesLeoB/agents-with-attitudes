@@ -7,9 +7,10 @@ enum ListingEngine {
 
     static var locale: Locale { Format.locale(of: .main) }
 
+    static let currency = "EUR"
+
     static func money(_ value: Double?) -> String? {
         guard let value else { return nil }
-        guard let currency = Locale.current.currency?.identifier else { return Format.amount(value, digits: 2, locale: locale) }
         return value.formatted(.currency(code: currency).precision(.fractionLength(0...2)).locale(locale))
     }
 
@@ -17,15 +18,15 @@ enum ListingEngine {
         Format.amount(value, digits: 0, locale: locale)
     }
 
-    static func format(_ date: Date, _ template: String) -> String {
+    static func format(_ date: Date, _ template: String, in zone: TimeZone = timeZone) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale
-        formatter.timeZone = timeZone
+        formatter.timeZone = zone
         formatter.setLocalizedDateFormatFromTemplate(template)
         return formatter.string(from: date)
     }
 
-    static func day(_ date: Date) -> String { format(date, "ddMMyyyy") }
+    static func day(_ date: Date, in zone: TimeZone = timeZone) -> String { format(date, "ddMMyyyy", in: zone) }
 
     static func shortDay(_ date: Date) -> String { format(date, "ddMMyy") }
 

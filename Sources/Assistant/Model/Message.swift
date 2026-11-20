@@ -28,6 +28,10 @@ public struct Message: Codable, Sendable, Equatable, Identifiable {
     var createdAt: Date
     var feedback: Feedback?
 
+    private enum CodingKeys: String, CodingKey {
+        case id, role, blocks, status, createdAt, feedback
+    }
+
     init(id: UUID = UUID(), role: MessageRole, blocks: [ContentBlock], status: TurnStatus = .complete,
                 createdAt: Date = Date()) {
         self.id = id
@@ -51,11 +55,37 @@ public struct Message: Codable, Sendable, Equatable, Identifiable {
         feedback = try container.decodeIfPresent(Feedback.self, forKey: .feedback)
     }
 
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(role, forKey: .role)
+        try container.encode(blocks.map(Writable.init), forKey: .blocks)
+        try container.encode(status, forKey: .status)
+        try container.encode(createdAt, forKey: .createdAt)
+        try container.encodeIfPresent(feedback, forKey: .feedback)
+    }
+
     private struct Readable: Decodable {
         let block: ContentBlock
 
         init(from decoder: any Decoder) throws {
-            block = (try? ContentBlock(from: decoder)) ?? .unreadable
+            if let block = try? ContentBlock(from: decoder) {
+                self.block = block
+            } else {
+                block = .unreadable((try? JSONEncoder().encode(JSONValue(from: decoder))) ?? Data())
+            }
+        }
+    }
+
+    private struct Writable: Encodable {
+        let block: ContentBlock
+
+        func encode(to encoder: any Encoder) throws {
+            if case .unreadable(let raw) = block, let value = try? JSONDecoder().decode(JSONValue.self, from: raw) {
+                try value.encode(to: encoder)
+            } else {
+                try block.encode(to: encoder)
+            }
         }
     }
 

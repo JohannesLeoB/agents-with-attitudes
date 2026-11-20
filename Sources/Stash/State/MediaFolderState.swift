@@ -198,7 +198,7 @@ public final class MediaFolderState {
         guard let store else { return }
         Task { [weak self] in
             let read = await store.read()
-            guard let self else { return }
+            guard let self, self.store === store else { return }
             self.fields = read.fields
             self.sidecarStatus = read.status
             self.refresh()
@@ -222,12 +222,14 @@ public final class MediaFolderState {
         guard !changed.isEmpty else { return }
         let sidecar = folder.sidecar
         let known = Set(index.keys)
+        let store = self.store
         Task { [weak self] in
             let found = await Task.detached(priority: .userInitiated) {
                 Self.inspect(changed, root: root, sidecar: sidecar, known: known)
             }.value
-            self?.upsert(found.files, removing: found.gone)
-            self?.readFacts()
+            guard let self, self.store === store, self.root == root else { return }
+            self.upsert(found.files, removing: found.gone)
+            self.readFacts()
         }
     }
 

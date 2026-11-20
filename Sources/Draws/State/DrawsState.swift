@@ -48,6 +48,8 @@ public final class DrawsState {
     @ObservationIgnored private var picturing: Task<Void, Never>?
     @ObservationIgnored private var pictured: String?
     @ObservationIgnored private var taken: Set<String> = []
+    @ObservationIgnored private var listed = true
+    @ObservationIgnored private var typing: (variant: String, base: Zone, written: Zone)?
     @ObservationIgnored private var writing: [String: Task<Void, Never>] = [:]
 
     public init(projects: ProjectsState, setup: DrawingSetup, port: @escaping @MainActor () -> (any FolderBundlePort)?) {
@@ -85,7 +87,14 @@ public final class DrawsState {
 
     public var shorthand: String {
         get { zone?.segments ?? "" }
-        set { changeZone(key: "segments") { $0.segments = newValue } }
+        set {
+            guard let zone, let currentID else { return }
+            let base = typing.flatMap { $0.variant == currentID && $0.written == zone ? $0.base : nil } ?? zone
+            var next = base
+            next.retype(newValue)
+            changeZone(key: "segments") { $0 = next }
+            typing = self.zone.map { (variant: currentID, base: base, written: $0) }
+        }
     }
 
     public var zoneName: String {
@@ -123,7 +132,10 @@ public final class DrawsState {
 
     public var filedNote: String? { filed?.variant.id == currentID ? filed?.label : nil }
 
-    public var filedFile: URL? { filed?.variant == current ? filed?.url : nil }
+    public var filedFile: URL? {
+        guard let filed, filed.variant == current, filed.style == style, filed.layout == layout else { return nil }
+        return filed.url
+    }
 
     public func choose(project id: String?) {
         searchingProjects = false
@@ -176,6 +188,7 @@ public final class DrawsState {
         failure = nil
         unreadable = 0
         taken = []
+        listed = true
         filed = nil
         projectFolder = nil
         rolePath = nil
@@ -189,6 +202,7 @@ public final class DrawsState {
         }
         variants = []
         currentID = nil
+        listed = false
         picture()
         loading = Task { [weak self] in
             var found: [Variant] = []
@@ -221,6 +235,7 @@ public final class DrawsState {
                 self.rolePath = folder.roles[.presentation]
             }
             self.taken = letters
+            self.listed = true
             self.unreadable = skipped
             if skipped > 0 { self.failure = .folder(.unreadable) }
             if found.isEmpty && cloud.isEmpty { found = [Variant(letter: VariantEngine.nextLetter(taken: letters))] }
@@ -365,7 +380,7 @@ public final class DrawsState {
         let project = projectID
         Task { [weak self] in
             await pending?.value
-            guard let self, self.projectID == project, let made = make(self) else { return }
+            guard let self, self.projectID == project, self.listed, let made = make(self) else { return }
             self.insert(made)
         }
     }

@@ -244,8 +244,14 @@ extension ToolShelf {
     func contactFeeds() -> [ContactFeed] {
         var feeds: [ContactFeed] = []
         for connector in setup.connectors where connector.provider == "google" && connector.state.isConnected && connector.capabilities.contains(.contacts) {
-            guard let port = try? access.port((any GoogleContactsPort).self, for: connector.id),
-                  let feed = port as? any ContactFeedPort else { continue }
+            let port: any GoogleContactsPort
+            do {
+                port = try access.port((any GoogleContactsPort).self, for: connector.id)
+            } catch {
+                Log.failure("ContactFeedUnmade", detail: String(describing: error))
+                continue
+            }
+            guard let feed = port as? any ContactFeedPort else { continue }
             feeds.append(ContactFeed(source: .google(connector), port: feed))
         }
         if let client = airtableClient(connector("airtable", .customers)) {
