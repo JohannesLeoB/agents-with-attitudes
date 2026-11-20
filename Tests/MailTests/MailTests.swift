@@ -763,7 +763,8 @@ final class MailTests: XCTestCase {
         XCTAssertEqual(AddressListParser.parseMailbox("\"Gray, Terry\" <gray@x.org>")?.name, "Gray, Terry")
         XCTAssertNil(AddressListParser.parseMailbox("not an address"))
         XCTAssertEqual(AddressEngine.email("A <Foo@Bar.de>"), "foo@bar.de")
-        XCTAssertEqual(RecipientEngine.format(RecipientEngine.parse("A <a@x.de>, b@y.de")), "\"A\" <a@x.de>, b@y.de")
+        XCTAssertEqual(RecipientEngine.format(RecipientEngine.parse("A <a@x.de>, b@y.de")), "A <a@x.de>, b@y.de")
+        XCTAssertEqual(RecipientEngine.entry(name: "Gray, Terry", address: "g@x.org"), "\"Gray, Terry\" <g@x.org>")
     }
 
     func testResponseParsing() throws {
@@ -1985,10 +1986,10 @@ final class MailTests: XCTestCase {
         rig.transport.failure.with { $0 = MailFailure.timeout }
         await state.open(id)
         XCTAssertEqual(state.toast?.kind, .readFailed)
-        XCTAssertEqual(state.toast?.undoable, true)
+        XCTAssertEqual(state.toast?.retries, true)
         XCTAssertFalse(state.summary(id)?.flags.contains(.seen) ?? true)
         rig.transport.failure.with { $0 = nil }
-        await state.undoToast()
+        await state.retryToast()
         XCTAssertNil(state.toast)
         XCTAssertEqual(state.card(id)?.content, .text("plain text"))
         XCTAssertEqual(state.card(id)?.bodyFailed, false)
@@ -2310,10 +2311,10 @@ final class MailTests: XCTestCase {
             rig.transport.failure.with { $0 = MailFailure.timeout }
             await entry.1(id)
             XCTAssertEqual(state.toast?.kind, entry.0)
-            XCTAssertEqual(state.toast?.undoable, true)
+            XCTAssertEqual(state.toast?.retries, true)
             XCTAssertTrue(state.summaries.contains { $0.id == id })
             rig.transport.failure.with { $0 = nil }
-            await state.undoToast()
+            await state.retryToast()
             XCTAssertFalse(state.summaries.contains { $0.id == id })
         }
     }
