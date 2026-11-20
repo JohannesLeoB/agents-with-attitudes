@@ -21,19 +21,29 @@ public struct EarthFileStore: Sendable {
         self.root = root
     }
 
-    var base: URL { root().standardizedFileURL.resolvingSymlinksInPath() }
+    var base: URL { Self.resolved(root()) }
 
     public func url(_ path: String) throws(EarthFileFailure) -> URL {
         let base = base
         let expanded = (path.trimmingCharacters(in: .whitespacesAndNewlines) as NSString).expandingTildeInPath
-        let target = URL(fileURLWithPath: expanded, relativeTo: base).standardizedFileURL.resolvingSymlinksInPath()
+        let target = Self.resolved(URL(fileURLWithPath: expanded, relativeTo: base))
         guard target.path == base.path || target.path.hasPrefix(base.path + "/") else { throw .outside(path) }
         return target
     }
 
+    static func resolved(_ url: URL) -> URL {
+        var existing = url.standardizedFileURL
+        var rest: [String] = []
+        while (try? FileManager.default.attributesOfItem(atPath: existing.path)) == nil, existing.pathComponents.count > 1 {
+            rest.insert(existing.lastPathComponent, at: 0)
+            existing.deleteLastPathComponent()
+        }
+        return rest.reduce(existing.resolvingSymlinksInPath()) { $0.appendingPathComponent($1) }
+    }
+
     func relative(_ url: URL) -> String {
         let base = base.path
-        let path = url.standardizedFileURL.resolvingSymlinksInPath().path
+        let path = Self.resolved(url).path
         guard path.hasPrefix(base + "/") else { return path == base ? "." : path }
         return String(path.dropFirst(base.count + 1))
     }

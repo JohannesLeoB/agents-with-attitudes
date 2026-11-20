@@ -85,10 +85,9 @@ public final class ConversationEngine {
                 let outcome = try await self.run(turn)
                 let sources: [ContentBlock] = outcome.sources.isEmpty ? [] : [.sources(outcome.sources)]
                 let compaction: [ContentBlock] = outcome.compaction.map { [$0] } ?? []
-                try self.messages.updateAssistantTurn(id: placeholder.id,
-                                                  blocks: compaction + outcome.activities + [.text(outcome.answer)]
-                                                      + outcome.files.map(ContentBlock.answerFile) + sources,
-                                                  status: .complete, in: scope)
+                let blocks = compaction + outcome.activities + [.text(outcome.answer)] + outcome.files.map(ContentBlock.answerFile) + sources
+                try self.messages.updateAssistantTurn(id: placeholder.id, blocks: self.kept(blocks, in: placeholder.id, scope: scope),
+                                                      status: .complete, in: scope)
             } catch {
                 guard Task.isCancelled == false, error is CancellationError == false else {
                     self.settle(placeholder.id, blocks: self.shown(placeholder.id, in: scope) + [.text(self.say("assistant.engine.cancelled"))],
@@ -148,8 +147,7 @@ public final class ConversationEngine {
         let allowedTools = ToolAccessEngine.allowed(registry.tools, privacy: privacy, kits: context.brief?.kits)
         let system = Grounding.systemPrompt(
             Grounding.Input(
-                profile: context.profile, brief: context.brief, focusedProjectID: context.focusedProjectID,
-                conversationSummary: prepared.summary, projects: context.projects, now: now,
+                profile: context.profile, brief: context.brief, conversationSummary: prepared.summary, now: now,
                 tools: allowedTools, chatFilesEnabled: privacy.chatFiles,
                 knowledge: context.knowledge,
                 skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil, toolSearch: current,
@@ -235,9 +233,7 @@ public final class ConversationEngine {
             var resultBlocks: [ContentBlock] = []
             for use in uses {
                 let label = blockedLabel(name: use.name, turn: turn) ?? activityLabel(name: use.name, inputJSON: use.inputJSON)
-                messages.updateStreamingActivities(
-                    id: turn.placeholderID, activities: activities + [.toolRunning(label: runningLabel(name: use.name))],
-                    in: turn.conversation)
+                showActivities(activities + [.toolRunning(label: runningLabel(name: use.name))], turn: turn)
                 let started = ContinuousClock.now
                 let result = await runWithTimeout(use, turn: turn)
                 let seconds = started.duration(to: .now) / .seconds(1)
@@ -273,7 +269,25 @@ public final class ConversationEngine {
                 }
             }
             convo.append(Message(role: .user, blocks: resultBlocks))
-            messages.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
+            showActivities(activities, turn: turn)
+        }
+    }
+
+    private func showActivities(_ activities: [ContentBlock], turn: Turn) {
+        messages.updateStreamingActivities(id: turn.placeholderID, activities: kept(activities, in: turn.placeholderID, scope: turn.conversation),
+                                           in: turn.conversation)
+    }
+
+    private func kept(_ blocks: [ContentBlock], in id: UUID, scope: ConversationScope) -> [ContentBlock] {
+        let stored = messages.messages(for: scope).first { $0.id == id }?.blocks ?? []
+        return blocks.map { block in stored.first { Self.settles($0, block) } ?? block }
+    }
+
+    static func settles(_ stored: ContentBlock, _ block: ContentBlock) -> Bool {
+        switch (stored, block) {
+        case (.stockChange(let held), .stockChange(let fresh)): held.id == fresh.id && held.state != .pending
+        case (.proposal(let held), .proposal(let fresh)): held.id == fresh.id && held.state != .pending
+        default: false
         }
     }
 
@@ -349,13 +363,12 @@ public final class ConversationEngine {
                 let steps = trail.read([block])
                 if steps.isEmpty, let kind = trail.running {
                     let label = say(kind == .search ? "assistant.running.webSearch" : "assistant.running.webFetch")
-                    messages.updateStreamingActivities(id: turn.placeholderID, activities: activities + [.toolRunning(label: label)],
-                                                   in: turn.conversation)
+                    showActivities(activities + [.toolRunning(label: label)], turn: turn)
                     continue
                 }
                 guard steps.isEmpty == false else { continue }
                 activities += steps.map(webActivity)
-                messages.updateStreamingActivities(id: turn.placeholderID, activities: activities, in: turn.conversation)
+                showActivities(activities, turn: turn)
             case .container(let id):
                 reply.container = id
             case .stop(let reason):

@@ -70,6 +70,7 @@ public struct ClaudeClient: ConversationPort {
                         usage?.book(counted, model: target.id, at: Date())
                         continuation.yield(.usage(counted, model: target.id))
                     }
+                    guard assembly.stopped else { throw ClaudeFailure.streamInterrupted }
                     continuation.finish()
                 } catch {
                     continuation.finish(throwing: error)
@@ -82,6 +83,7 @@ public struct ClaudeClient: ConversationPort {
     static func parts(of line: String, assembly: inout StreamAssembly, usage: inout TokenUsage?) throws -> [StreamPart] {
         guard let event = event(from: line) else { return [] }
         if event["type"] as? String == "error" { throw ClaudeFailure.streamInterrupted }
+        if event["type"] as? String == "message_stop" { assembly.stopped = true }
         var parts: [StreamPart] = []
         if let delta = delta(in: event) { parts.append(.text(delta)) }
         if let block = assembly.take(event) { parts.append(.block(block)) }

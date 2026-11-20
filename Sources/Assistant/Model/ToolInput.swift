@@ -42,6 +42,7 @@ public struct ToolInput: Sendable, Equatable {
     }
 
     static let dateFormats: [(pattern: String, hasTime: Bool)] = [
+        ("yyyy-MM-dd HH:mm:ss", true), ("yyyy-MM-dd'T'HH:mm:ss", true),
         ("yyyy-MM-dd HH:mm", true), ("yyyy-MM-dd'T'HH:mm", true), ("yyyy-MM-dd", false),
         ("dd.MM.yyyy HH:mm", true), ("dd.MM.yyyy", false), ("dd.MM.yy", false),
     ]

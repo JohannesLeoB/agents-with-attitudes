@@ -23,6 +23,7 @@ public struct CreateTodoTool: ToolPort {
         let title = input.text("title")
         guard title.isEmpty == false else { return .failure("assistant.todos.noTitle") }
         let due = input.date("due")
+        if input.text("due").isEmpty == false, due == nil { return .failure("assistant.change.badDate") }
         do {
             let todo = try await todos.create(title, dueDate: due, projectID: scope.projectID, alarmActive: due != nil)
             await alarm.reschedule(todo)

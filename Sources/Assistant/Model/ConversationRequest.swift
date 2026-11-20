@@ -232,12 +232,16 @@ public struct UsageTotals: Equatable, Sendable {
     public var output: Int
     public var calls: Int
     public var since: Date?
+    public var cacheRead: Int
+    public var cacheWrite: Int
 
-    init(input: Int = 0, output: Int = 0, calls: Int = 0, since: Date? = nil) {
+    init(input: Int = 0, output: Int = 0, calls: Int = 0, since: Date? = nil, cacheRead: Int = 0, cacheWrite: Int = 0) {
         self.input = input
         self.output = output
         self.calls = calls
         self.since = since
+        self.cacheRead = cacheRead
+        self.cacheWrite = cacheWrite
     }
 }
 

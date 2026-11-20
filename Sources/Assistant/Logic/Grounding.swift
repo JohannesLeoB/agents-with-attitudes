@@ -7,9 +7,7 @@ enum Grounding {
     struct Input: Sendable {
         var profile: UserProfile?
         var brief: AreaBrief?
-        var focusedProjectID: String?
         var conversationSummary: String?
-        var projects: [ProjectEntry]
         var now: Date
         var tools: [any ToolPort]
         var chatFilesEnabled: Bool
@@ -21,16 +19,13 @@ enum Grounding {
         var mentions: [Mention]
         var areas: [String]
 
-        init(profile: UserProfile? = nil, brief: AreaBrief? = nil, focusedProjectID: String? = nil, conversationSummary: String? = nil,
-             projects: [ProjectEntry] = [], now: Date = Date(),
+        init(profile: UserProfile? = nil, brief: AreaBrief? = nil, conversationSummary: String? = nil, now: Date = Date(),
              tools: [any ToolPort] = [], chatFilesEnabled: Bool = false,
              knowledge: ActiveKnowledge? = nil, skills: [Skill] = [], memory: String? = nil, toolSearch: Bool = false,
              waiting: [WaitingTools] = [], mentions: [Mention] = [], areas: [String] = []) {
             self.profile = profile
             self.brief = brief
-            self.focusedProjectID = focusedProjectID
             self.conversationSummary = conversationSummary
-            self.projects = projects
             self.now = now
             self.tools = tools
             self.chatFilesEnabled = chatFilesEnabled
@@ -43,8 +38,6 @@ enum Grounding {
             self.areas = areas
         }
     }
-
-    static let projectListLimit = 40
 
     static func systemPrompt(_ input: Input, text: any TextPort) -> String {
         func say(_ key: String, _ arguments: String...) -> String { text.text(key, arguments) }
@@ -75,13 +68,6 @@ enum Grounding {
             changing.append(say("assistant.prompt.summaryHeader"))
             changing.append(summary)
         }
-        if let focused = input.focusedProjectID,
-           let project = input.projects.first(where: { $0.projectNumber == focused }) {
-            var line = say("assistant.prompt.focus", project.title, project.projectNumber)
-            if let phase = project.phase { line += say("assistant.prompt.focusPhase", phase) }
-            line += "."
-            changing.append(line)
-        }
         if input.mentions.isEmpty == false {
             changing.append("")
             changing.append(say("assistant.prompt.mentions"))
@@ -89,12 +75,6 @@ enum Grounding {
                 let detail = mention.detail.isEmpty ? "" : " (\(mention.detail))"
                 return "- \(say(mention.kind.key)): " + ForeignText.wrap(mention.name + detail, source: ForeignText.mention)
             }
-        }
-        if input.projects.isEmpty == false {
-            changing.append("")
-            changing.append(say("assistant.prompt.projectsHeader"))
-            changing.append(input.projects.prefix(projectListLimit).map { "- \($0.projectNumber): \($0.title)" }
-                .joined(separator: "\n"))
         }
 
         fixed += knowledgeBlock(input.knowledge, text: text)

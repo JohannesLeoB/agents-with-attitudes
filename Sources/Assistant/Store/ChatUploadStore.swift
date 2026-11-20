@@ -32,9 +32,9 @@ public struct ChatUploadStore: AttachmentPort {
         return try save(Attachment(filename: name, mimeType: mime, data: data))
     }
 
-    public func sweep(keeping paths: Set<String>) {
+    public func sweep(_ paths: Set<String>) {
         let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
-        for file in files where paths.contains(file.lastPathComponent) == false {
+        for file in files where paths.contains(file.lastPathComponent) {
             do {
                 try FileManager.default.removeItem(at: file)
             } catch {
