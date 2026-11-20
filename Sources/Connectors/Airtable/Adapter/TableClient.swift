@@ -146,7 +146,7 @@ public struct TableClient: Sendable {
         if let view { query.append(URLQueryItem(name: "view", value: view)) }
         if let since { query.append(URLQueryItem(name: "filterByFormula", value: Self.formula(since: since))) }
         if let offset { query.append(URLQueryItem(name: "offset", value: offset)) }
-        let encoded = table.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? table
+        let encoded = table.addingPercentEncoding(withAllowedCharacters: CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? table
         var components = URLComponents(string: "\(Self.endpoint)/\(space)/\(encoded)")
         components?.queryItems = query
         guard let url = components?.url else { throw TableFailure.unreadable("url") }

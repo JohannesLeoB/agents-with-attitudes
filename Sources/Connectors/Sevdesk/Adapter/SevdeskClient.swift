@@ -88,7 +88,7 @@ struct SevdeskClient: Sendable {
             }
         }
 
-        let nextNumber = await nextOrderNumber()
+        let nextNumber = try await nextOrderNumber()
         if nextNumber == nil { gaps.append(.nextNumberUnavailable) }
 
         return TenantFinding(
@@ -96,12 +96,12 @@ struct SevdeskClient: Sendable {
             nextNumber: nextNumber, gaps: gaps)
     }
 
-    private func nextOrderNumber() async -> String? {
+    private func nextOrderNumber() async throws -> String? {
         let query = [
             URLQueryItem(name: "orderType", value: Self.offerType),
             URLQueryItem(name: "useNextNumber", value: "false"),
         ]
-        guard let data = try? await get(path: "Order/Factory/getNextOrderNumber", query: query) else { return nil }
+        guard let data = try await get(path: "Order/Factory/getNextOrderNumber", query: query) else { return nil }
         return SevdeskResponseParser.nextNumber(from: data)
     }
 

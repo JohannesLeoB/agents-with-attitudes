@@ -77,7 +77,7 @@ private func connector() -> Connector {
 }
 
 private func client(_ http: FakeHttp) -> OAuthClient {
-    OAuthClient(registration: Registration(clientID: "client-id"), http: http)
+    OAuthClient(config: ClientConfig(clientID: "client-id"), http: http)
 }
 
 private func query(_ url: URL) -> [String: String] {

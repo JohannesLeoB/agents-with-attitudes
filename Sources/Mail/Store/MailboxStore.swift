@@ -201,7 +201,8 @@ public final class MailboxStore: MailboxPort {
         let target = folderID(connector, role: .archive)
         let (touched, landed) = try await perform(connector) { transport in
             try await transport.archive(messageID: messageID, folderID: target)
-            let touched = try self.remove(connector, messageID: messageID, folder: inbox ?? "")
+            let labeled = (transport as? any LabelPort)?.usesLabels ?? false
+            let touched = try self.remove(connector, messageID: messageID, folder: labeled ? inbox ?? "" : nil)
             return (touched, await Self.landed(transport, messageID, header: header, folder: target))
         }
         announce(connector, touched)
@@ -221,8 +222,11 @@ public final class MailboxStore: MailboxPort {
     private func transfer(_ connector: Connector.ID, messageID: String, toFolder: String, untrash: Bool) async throws(HubFailure) -> String? {
         let header = header(connector, messageID: messageID)
         let (touched, landed) = try await perform(connector) { transport in
-            if untrash, let restoring = transport as? any UntrashPort { try await restoring.untrash(messageID: messageID) }
-            try await transport.move(messageID: messageID, toFolderID: toFolder)
+            if untrash, let restoring = transport as? any UntrashPort, restoring.untrashes {
+                try await restoring.untrash(messageID: messageID)
+            } else {
+                try await transport.move(messageID: messageID, toFolderID: toFolder)
+            }
             let touched = try self.remove(connector, messageID: messageID, folder: nil)
             return (touched, await Self.landed(transport, messageID, header: header, folder: toFolder))
         }

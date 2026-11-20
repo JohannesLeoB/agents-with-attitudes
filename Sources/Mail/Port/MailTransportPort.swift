@@ -40,7 +40,12 @@ public protocol SenderPort: Sendable {
 }
 
 public protocol UntrashPort: Sendable {
+    var untrashes: Bool { get }
     func untrash(messageID: String) async throws
+}
+
+public extension UntrashPort {
+    var untrashes: Bool { true }
 }
 
 protocol PurgePort: Sendable {

@@ -69,8 +69,12 @@ extension InboxState {
         if list.oneClick, let web = list.web { done = await unsubscribePost(web) }
         if !done, let mail = list.mail, var draft = UnsubscribeEngine.draft(mail) {
             draft.from = mailbox.sender(connector)
-            _ = await outboxPort.send(connector, draft)
+            let outcome = await outboxPort.send(connector, draft)
             outbox = outboxPort.outbox
+            guard outcome == .sent else {
+                post(.inOutbox)
+                return nil
+            }
             done = true
         }
         guard done else { return list.web }

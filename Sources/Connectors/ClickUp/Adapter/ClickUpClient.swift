@@ -67,7 +67,7 @@ public struct ClickUpClient: ReadPort, WritePort {
 
     private func send(_ method: String, _ path: [String], query: [URLQueryItem] = [], body: [String: Any]? = nil) async throws -> Data {
         guard let held = try? credentials.load() else { throw ClickUpFailure.notConnected }
-        let encoded = path.map { $0.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? $0 }
+        let encoded = path.map { $0.addingPercentEncoding(withAllowedCharacters: CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? $0 }
         guard var components = URLComponents(string: Self.endpoint + "/" + encoded.joined(separator: "/")) else {
             throw ClickUpFailure.invalidResponse
         }

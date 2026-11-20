@@ -36,7 +36,7 @@ public struct AirtableClient: RecordFetchPort {
 
     private func send(baseID: String, table: String, query: [URLQueryItem]) async throws -> Data {
         guard let held = try? credentials.load() else { throw AirtableFailure.notConnected }
-        let encoded = table.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? table
+        let encoded = table.addingPercentEncoding(withAllowedCharacters: CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? table
         guard var components = URLComponents(string: "\(Self.endpoint)/\(baseID)/\(encoded)") else {
             throw AirtableFailure.invalidResponse
         }

@@ -20,7 +20,7 @@ enum GoogleFailureEngine {
     static func port(_ error: any Error) -> any Error {
         switch error {
         case is CancellationError: error
-        case GoogleFailure.notConnected: PortFailure.notConnected
+        case GoogleFailure.notConnected, GoogleFailure.api(.oauth, _), SignInFailure.refreshUnavailable: PortFailure.notConnected
         default: PortFailure.failed(String(describing: error))
         }
     }

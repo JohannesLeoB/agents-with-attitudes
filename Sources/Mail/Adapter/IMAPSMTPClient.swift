@@ -1,6 +1,7 @@
 import Core
 import Foundation
 import Hub
+import Synchronization
 
 struct IMAPSMTPClient: MailTransportPort, PurgePort, SourcePort, SentCopyPort, SendLimitPort {
     typealias PasswordSource = @Sendable () async throws -> String
@@ -148,16 +149,18 @@ struct IMAPSMTPClient: MailTransportPort, PurgePort, SourcePort, SentCopyPort, S
         let adding = Self.flagNames(add.subtracting([.deleted]))
         let removing = Self.flagNames(remove)
         guard moveToTrash || !adding.isEmpty || !removing.isEmpty else { return }
+        let copied = Atomic(false)
         try await withIncoming { session in
             let selection = try await session.select(reference.folder, readOnly: false)
             guard selection.uidValidity == reference.uidValidity else { throw MailFailure.messageNotFound(messageID) }
             try await session.store(uid: reference.uid, flags: adding, adding: true)
             try await session.store(uid: reference.uid, flags: removing, adding: false)
-            if moveToTrash { try await Self.discard(reference, trash: nil, session: session) }
+            if moveToTrash { try await Self.discard(reference, trash: nil, session: session, copied: copied) }
         }
     }
 
-    private static func discard(_ reference: IMAPMessageReference, trash: String?, session: IMAPClient) async throws {
+    private static func discard(_ reference: IMAPMessageReference, trash: String?, session: IMAPClient,
+                                copied: borrowing Atomic<Bool>) async throws {
         let path: String?
         if let trash {
             path = trash
@@ -169,20 +172,21 @@ struct IMAPSMTPClient: MailTransportPort, PurgePort, SourcePort, SentCopyPort, S
             try await session.store(uid: reference.uid, flags: [Flag.deleted.imapName], adding: true)
             return
         }
-        try await relocate(reference, to: path, session: session)
+        try await relocate(reference, to: path, session: session, copied: copied)
     }
 
-    private static func relocate(_ reference: IMAPMessageReference, to path: String, session: IMAPClient) async throws {
+    private static func relocate(_ reference: IMAPMessageReference, to path: String, session: IMAPClient,
+                                 copied: borrowing Atomic<Bool>) async throws {
         if await session.has("MOVE") {
             try await session.move(uid: reference.uid, to: path)
-        } else if await session.has("UIDPLUS") {
-            try await session.copy(uid: reference.uid, to: path)
-            try await session.store(uid: reference.uid, flags: [Flag.deleted.imapName], adding: true)
-            try await session.expunge(uid: reference.uid)
-        } else {
-            try await session.copy(uid: reference.uid, to: path)
-            try await session.store(uid: reference.uid, flags: [Flag.deleted.imapName], adding: true)
+            return
         }
+        if !copied.load(ordering: .relaxed) {
+            try await session.copy(uid: reference.uid, to: path)
+            copied.store(true, ordering: .relaxed)
+        }
+        try await session.store(uid: reference.uid, flags: [Flag.deleted.imapName], adding: true)
+        if await session.has("UIDPLUS") { try await session.expunge(uid: reference.uid) }
     }
 
     private static func removeMessage(_ reference: IMAPMessageReference, session: IMAPClient) async throws {
@@ -197,11 +201,12 @@ struct IMAPSMTPClient: MailTransportPort, PurgePort, SourcePort, SentCopyPort, S
     private func relocate(_ messageID: String, to folderID: String?, role: FolderRole) async throws {
         let reference = try IMAPMessageReference.decode(messageID)
         guard let folderID else { throw MailFailure.folderNotFound(role.rawValue) }
+        let copied = Atomic(false)
         try await withIncoming { session in
             let selection = try await session.select(reference.folder, readOnly: false)
             guard selection.uidValidity == reference.uidValidity else { throw MailFailure.messageNotFound(messageID) }
             guard folderID != reference.folder else { return }
-            try await Self.relocate(reference, to: folderID, session: session)
+            try await Self.relocate(reference, to: folderID, session: session, copied: copied)
         }
     }
 
@@ -219,6 +224,7 @@ struct IMAPSMTPClient: MailTransportPort, PurgePort, SourcePort, SentCopyPort, S
 
     func trash(messageID: String, folderID: String?) async throws {
         let reference = try IMAPMessageReference.decode(messageID)
+        let copied = Atomic(false)
         try await withIncoming { session in
             let selection = try await session.select(reference.folder, readOnly: false)
             guard selection.uidValidity == reference.uidValidity else { throw MailFailure.messageNotFound(messageID) }
@@ -226,7 +232,7 @@ struct IMAPSMTPClient: MailTransportPort, PurgePort, SourcePort, SentCopyPort, S
                 try await session.store(uid: reference.uid, flags: [Flag.deleted.imapName], adding: true)
                 return
             }
-            try await Self.relocate(reference, to: folderID, session: session)
+            try await Self.relocate(reference, to: folderID, session: session, copied: copied)
         }
     }
 

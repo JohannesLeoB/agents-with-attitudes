@@ -58,7 +58,7 @@ final class StorageTests: XCTestCase {
         let count = try second.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM setting") }
         XCTAssertEqual(count, 1)
         XCTAssertNotNil(DatabaseStore.size(in: directory))
-        XCTAssertEqual(DatabaseStore.directory().lastPathComponent, "alfa_os")
+        XCTAssertEqual(AppFolders.support.lastPathComponent, "alfa_os")
         XCTAssertNil(DatabaseStore.size(in: directory.appendingPathComponent("missing")))
     }
 }

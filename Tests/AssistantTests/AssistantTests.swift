@@ -10,6 +10,10 @@ private struct KeyText: TextPort {
     func text(_ key: String, _ arguments: [String]) -> String {
         arguments.isEmpty ? key : key + "|" + arguments.joined(separator: "|")
     }
+
+    func count(_ key: String, _ number: Int, _ arguments: [String]) -> String {
+        text(key, [String(number)] + arguments)
+    }
 }
 
 private final class Box<T>: @unchecked Sendable {
@@ -46,7 +50,7 @@ private struct StubStash: StashStockPort {
     func projects() async -> [StockProject] { [] }
     func needs(project: String) async -> StockNeeds { .notFound }
     func show(positions: [Int]) async -> Int { positions.filter { position in items.contains { $0.position == position } }.count }
-    func perform(_ change: StockChange) async -> StockChangeOutcome {
+    func perform(_ change: StockChange) async -> ProposalOutcome {
         change.position == 99 ? .failed("Pos 99 gibt es nicht.") : .done("ok \(change.kind.rawValue)")
     }
 }
@@ -212,20 +216,24 @@ private func file(_ name: String, _ text: String, in folder: URL) throws -> URL 
     return url
 }
 
-private func stored(_ store: AttachmentStore) -> [String] {
+private func stored(_ store: ChatUploadStore) -> [String] {
     ((try? FileManager.default.contentsOfDirectory(atPath: store.directory.path)) ?? []).sorted()
 }
 
 private struct CopyAttachments: AttachmentPort {
-    let store: AttachmentStore
+    let store: ChatUploadStore
 
     func save(_ url: URL) async throws -> AttachmentRef {
         let data = try Data(contentsOf: url)
         let name = UUID().uuidString + "." + url.pathExtension
         try FileManager.default.createDirectory(at: store.directory, withIntermediateDirectories: true)
         try data.write(to: store.directory.appendingPathComponent(name))
-        return AttachmentRef(fileName: url.lastPathComponent, mimeType: AttachmentStore.mimeType(of: url), byteCount: data.count,
+        return AttachmentRef(fileName: url.lastPathComponent, mimeType: ChatUploadStore.mimeType(of: url), byteCount: data.count,
                              relativePath: name, sha256: name)
+    }
+
+    func save(_ file: Attachment) throws -> AttachmentRef {
+        try store.save(file)
     }
 
     func sweep(keeping paths: Set<String>) {
@@ -262,9 +270,11 @@ private struct Stub: MailSearchPort, CalendarPort, DrivePort, GoogleContactsPort
         listID == "L1" ? [TaskItem(id: "t1", name: "Plan", status: "open", isUrgent: true)] : []
     }
     func members(listID: String) async throws -> [TaskMember] { [] }
-    func search(term: String, limit: Int) async -> ArticleSearchState { .empty }
-    func current() async -> StockListState { .empty }
+    func search(term: String, limit: Int) async -> CatalogResult { .empty }
+    func current() async -> WarehouseResult { .empty }
     func projects() async -> [ProjectEntry] { [ProjectEntry(projectNumber: "2408-01", title: "Haus")] }
+    func phases() async -> [String] { [] }
+    func fields() async -> [ProjectFieldEntry] { [] }
     func report(period: TimePeriod) async -> TimeReport { TimeReport(entries: []) }
     func receipts() async -> [ReceiptEntry] { [] }
     func track(number: String) async throws -> ShipmentStatus { ShipmentStatus(number: number, statusLabel: "x") }
@@ -276,8 +286,8 @@ private final class FakeEstimation:EstimatePort, @unchecked Sendable {
         overrides.value.append(override)
         return CostEstimate(
             estimateID: "e1", projectID: projectID ?? "", minNet: 1000, maxNet: 3000, midNet: 2000, confidence: 0.5,
-            evidenceCount: 3, costFloor: 0, costFloorRatio: 0, topEvidence: [],
-            lines: [EstimateBreakdownLine(label: Notice("calc.exclude.worktop.label"), amountNet: nil, kind: .open)])
+            evidenceCount: 3, costFloor: 0, costFloorRatio: 0,
+            lines: [EstimateBreakdownLine(label: EstimateNote("estimate.exclude.worktop.label"), amountNet: nil, kind: .open)])
     }
 }
 
@@ -288,29 +298,31 @@ final class AssistantTests: XCTestCase {
         let todos = TodoStore(database: database, userID: "u")
         let journal = JournalStore(database: database)
         let lists = [ProjectTaskList(projectNumber: "2408-01", title: "Haus", listID: "L1")]
+        let files = StockFileStore(root: { scratch() })
         return [
             SearchMailTool(mail: stub), ReadMailTool(mail: stub), ProposeMailDraftTool(),
             ListEventsTool(calendar: stub), SuggestEventLinkTool(), ProposeEventTool(),
-            ListFolderTool(drive: stub, root: { "f" }), FindOffersTool(drive: stub, root: { "f" }), ReadDriveFileTool(drive: stub, root: { "f" }),
-            SearchGoogleContactsTool(contacts: stub), ProposeGoogleContactTool(),
-            ListTasksTool(board: stub, lists: lists), ProposeTaskChangeTool(board: stub, lists: lists),
-            SearchCatalogTool(catalog: stub), ListStockTool(stock: stub), ProposeCartItemTool(catalog: stub, stock: stub),
+            ListDriveFolderTool(drive: stub, root: { "f" }), FindOffersTool(drive: stub, root: { "f" }), ReadDriveFileTool(drive: stub, root: { "f" }),
+            SearchContactsTool(contacts: stub), ProposeContactTool(),
+            ListClickUpTasksTool(board: stub, lists: lists), ProposeClickUpChangeTool(board: stub, lists: lists),
+            SearchCatalogTool(catalog: stub), ListWarehouseTool(stock: stub), ProposeCartItemTool(projects: stub, stock: StubStash()),
             CreateNoteTool(notes: notes), ListNotesTool(notes: notes), UpdateNoteTool(notes: notes), DeleteNoteTool(notes: notes),
             CreateTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
             CompleteTodoTool(todos: todos, alarm: alarm), DeleteTodoTool(todos: todos, alarm: alarm),
-            JournalTool(journal: journal), EstimateTool(estimates: FakeEstimation()),
+            LogFrictionPointTool(journal: journal), EstimateProjectTool(estimates: FakeEstimation()),
             ListProjectsTool(projects: stub), ListTimeEntriesTool(time: stub),
-            ListDocumentsTool(receipts: stub), TrackShipmentTool(shipments: stub),
-            SearchStockTool(stock: StubStash()), LowStockTool(stock: StubStash()), StockItemTool(stock: StubStash()),
-            StockLinksTool(stock: StubStash()), StockCompareTool(stock: StubStash()), StockProjectsTool(stock: StubStash()),
-            StockReorderTool(stock: StubStash(), files: StockFileStore(root: scratch())),
-            StockNeedsTool(stock: StubStash(), files: StockFileStore(root: scratch())),
-            ProposeProjectTool(stock: StubStash(), files: StockFileStore(root: scratch())), ShowStockTool(stock: StubStash()), ChangeStockTool(stock: StubStash()),
+            ListReceiptsTool(receipts: stub), TrackShipmentTool(shipments: stub),
+            SearchStockTool(stock: StubStash()), ListLowStockTool(stock: StubStash()), ReadStockItemTool(stock: StubStash()),
+            ListStockLinksTool(stock: StubStash()), CompareStockItemsTool(stock: StubStash()), ListStockProjectsTool(stock: StubStash()),
+            ListReorderTool(stock: StubStash(), files: files, text: KeyText()),
+            ReadStockNeedsTool(stock: StubStash(), files: files, text: KeyText()),
+            SaveStockProjectFileTool(stock: StubStash(), files: files, text: KeyText()), ShowStockItemsTool(stock: StubStash()),
+            ProposeStockChangeTool(stock: StubStash(), text: KeyText()),
         ]
     }
 
     func testToolInventoryDeclaresAccessAndPrivacy() throws {
-        let tools = try makeTools(database: SQLiteStore.inMemory())
+        let tools = try makeTools(database: SQLiteStore(path: ":memory:"))
         XCTAssertEqual(Set(tools.map(\.name)).count, tools.count)
         let expected: [String: (ToolAccess, PrivacyCategory)] = [
             "search_mail": (.read, .mail), "read_mail": (.read, .mail), "propose_mail_draft": (.propose, .mail),
@@ -319,18 +331,18 @@ final class AssistantTests: XCTestCase {
             "read_drive_file": (.read, .drive), "search_contacts": (.read, .contacts), "propose_contact": (.propose, .contacts),
             "list_clickup_tasks": (.read, .clickUp), "propose_clickup_change": (.propose, .clickUp),
             "search_catalog": (.read, .catalogEstimate), "list_warehouse": (.read, .catalogEstimate),
-            "propose_cart_item": (.propose, .catalogEstimate),
+            "propose_cart_item": (.propose, .projects),
             "create_note": (.write, .notes), "list_notes": (.read, .notes), "update_note": (.write, .notes),
-            "delete_note": (.write, .notes), "create_todo": (.write, .tasks), "list_todos": (.read, .tasks),
-            "complete_todo": (.write, .tasks), "delete_todo": (.write, .tasks), "log_friction_point": (.write, .chat),
+            "delete_note": (.write, .notes), "create_todo": (.write, .todos), "list_todos": (.read, .todos),
+            "complete_todo": (.write, .todos), "delete_todo": (.write, .todos), "log_friction_point": (.write, .chat),
             "estimate_project": (.write, .catalogEstimate), "list_projects": (.read, .projects),
-            "list_time_entries": (.read, .time), "list_receipts": (.read, .drive),
-            "track_shipment": (.read, .catalogEstimate),
+            "list_time_entries": (.read, .time), "list_receipts": (.read, .catalogEstimate),
+            "track_shipment": (.read, .projects),
             "search_stock": (.read, .catalogEstimate), "list_low_stock": (.read, .catalogEstimate),
             "read_stock_item": (.read, .catalogEstimate), "list_stock_links": (.read, .catalogEstimate),
             "compare_stock_items": (.read, .catalogEstimate), "list_stock_projects": (.read, .catalogEstimate),
-            "list_reorder": (.read, .catalogEstimate), "read_stock_needs": (.read, .catalogEstimate),
-            "propose_stock_project": (.propose, .catalogEstimate), "show_stock_items": (.read, .catalogEstimate),
+            "list_reorder": (.write, .catalogEstimate), "read_stock_needs": (.write, .catalogEstimate),
+            "save_stock_project_file": (.write, .catalogEstimate), "show_stock_items": (.read, .catalogEstimate),
             "propose_stock_change": (.propose, .catalogEstimate),
         ]
         for tool in tools {
@@ -341,7 +353,7 @@ final class AssistantTests: XCTestCase {
     }
 
     func testEveryPrivacyCategoryRemovesItsToolsAndNothingElse() throws {
-        let tools = try makeTools(database: SQLiteStore.inMemory())
+        let tools = try makeTools(database: SQLiteStore(path: ":memory:"))
         for category in PrivacyCategory.allCases {
             let snapshot = PrivacySnapshot(settings: PrivacySettings(disabled: [category]))
             let allowed = ToolAccessEngine.allowed(tools, privacy: snapshot)
@@ -359,9 +371,9 @@ final class AssistantTests: XCTestCase {
         let reading = Unreadable().current()
         XCTAssertFalse(reading.readable)
         XCTAssertTrue(PrivacyCategory.allCases.allSatisfy { reading.settings.shares($0) == false })
-        let tools = try makeTools(database: SQLiteStore.inMemory())
+        let tools = try makeTools(database: SQLiteStore(path: ":memory:"))
         XCTAssertTrue(ToolAccessEngine.allowed(tools, privacy: PrivacySnapshot(settings: reading.settings)).isEmpty)
-        let stored = PrivacyStore(database: try SQLiteStore.inMemory()).current()
+        let stored = PrivacyStore(database: try SQLiteStore(path: ":memory:")).current()
         XCTAssertTrue(stored.readable)
         XCTAssertEqual(stored.settings, PrivacySettings())
     }
@@ -466,26 +478,26 @@ final class AssistantTests: XCTestCase {
 
     @MainActor
     func testCutOffAndRefusedAnswersAreToldAsSuch() {
-        let engine = ConversationEngine(chat: SQLiteMessageStore(database: try! SQLiteStore.inMemory(), userID: "u"),
+        let engine = ConversationEngine(messages: SQLiteMessageStore(database: try! SQLiteStore(path: ":memory:"), userID: "u"),
                                         provider: ScriptedProvider([]), registry: ToolRegistry(tools: []), text: KeyText())
         XCTAssertEqual(engine.finish("Teil", stop: "max_tokens"), "Teil\n\nassistant.engine.cutOff")
         XCTAssertEqual(engine.finish("", stop: "refusal"), "assistant.engine.refused")
         XCTAssertEqual(engine.finish("Ganz", stop: "end_turn"), "Ganz")
         XCTAssertEqual(engine.finish(" ", stop: nil), "assistant.engine.noAnswer")
-        XCTAssertEqual(ClaudeClient.stopReason(from: #"data: {"type":"message_delta","delta":{"stop_reason":"refusal"}}"#), "refusal")
-        XCTAssertNil(ClaudeClient.stopReason(from: #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"a"}}"#))
+        XCTAssertEqual(ClaudeClient.stopReason(in: ["type": "message_delta", "delta": ["stop_reason": "refusal"]]), "refusal")
+        XCTAssertNil(ClaudeClient.stopReason(in: ["type": "content_block_delta", "delta": ["type": "text_delta", "text": "a"]]))
     }
 
     @MainActor
     func testAStreamedRefusalReachesTheChat() async throws {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let chat = SQLiteMessageStore(database: database, userID: "u")
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: [
             #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Dazu"}}"#,
             #"data: {"type":"message_delta","delta":{"stop_reason":"refusal"}}"#,
         ]))
-        let engine = ConversationEngine(chat: chat, provider: client, registry: ToolRegistry(tools: []), text: KeyText())
-        await engine.send("Frage", scope: .home, toolsEnabled: false)
+        let engine = ConversationEngine(messages: chat, provider: client, registry: ToolRegistry(tools: []), text: KeyText())
+        try await engine.send("Frage", scope: .home)
         XCTAssertEqual(chat.messages(for: .home).last?.text, "Dazu\n\nassistant.engine.refused")
     }
 
@@ -501,8 +513,8 @@ final class AssistantTests: XCTestCase {
     }
 
     func testSystemPromptKeepsNoInventedNumbersRuleAndMarker() throws {
-        let tools = try makeTools(database: SQLiteStore.inMemory())
-        let prompt = Grounding.systemPrompt(Grounding.Input(tools: tools, toolsEnabled: true), text: KeyText())
+        let tools = try makeTools(database: SQLiteStore(path: ":memory:"))
+        let prompt = Grounding.systemPrompt(Grounding.Input(tools: tools), text: KeyText())
         XCTAssertTrue(prompt.contains("assistant.tool.estimate_project.prompt"))
         XCTAssertTrue(prompt.contains("assistant.tool.estimate_project.prompt.catalog"))
         XCTAssertTrue(prompt.contains("assistant.tool.list_drive_folder.prompt"))
@@ -520,7 +532,7 @@ final class AssistantTests: XCTestCase {
 
     func testEstimateToolPassesOverridesDeclaresWriteAndCards() async throws {
         let estimation = FakeEstimation()
-        let tool = EstimateTool(estimates: estimation)
+        let tool = EstimateProjectTool(estimates: estimation)
         let result = await tool.run(ToolInput(json: Data(#"{"description":"K\#u{FC}che","cabinet_count":12,"distance_km":7.5,"front_finish":"lack"}"#.utf8)),
                                     scope: ToolScope(projectID: "P1"))
         XCTAssertFalse(result.isError)
@@ -529,13 +541,13 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(result.cards.count, 2)
         let text = result.render(KeyText())
         XCTAssertTrue(text.contains("assistant.estimate.header|1.000|2.000|3.000|50|3"), text)
-        XCTAssertTrue(text.contains("calc.exclude.worktop.label"))
+        XCTAssertTrue(text.contains("estimate.exclude.worktop.label"))
         let missing = await tool.run(ToolInput(), scope: ToolScope())
         XCTAssertTrue(missing.isError)
     }
 
     func testScopeCannotBeSetByTheModel() async throws {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let notes = NoteStore(database: database, userID: "u")
         let tool = CreateNoteTool(notes: notes)
         _ = await tool.run(ToolInput(["text": "hello world", "_projektID": "evil"]), scope: ToolScope())
@@ -544,7 +556,7 @@ final class AssistantTests: XCTestCase {
     }
 
     func testStoresRoundTripAndPrivacyIsStoredAsCategories() async throws {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let todos = TodoStore(database: database, userID: "u")
         let first = try await todos.create("Zuerst", dueDate: Date(timeIntervalSince1970: 2_000_000_000), projectID: "p", alarmActive: true)
         _ = try await todos.create("Sp\u{E4}ter", dueDate: nil)
@@ -567,17 +579,16 @@ final class AssistantTests: XCTestCase {
     func testAlarmDecisionRules() {
         let now = Date(timeIntervalSince1970: 1000)
         let due = Todo(title: "t", dueDate: Date(timeIntervalSince1970: 2000), alarmActive: true)
-        XCTAssertTrue(TodoAlarmClient.shouldAlarm(due, enabled: true, now: now))
-        XCTAssertFalse(TodoAlarmClient.shouldAlarm(due, enabled: false, now: now))
+        XCTAssertTrue(TodoAlarmClient.shouldAlarm(due, now: now))
         var done = due
         done.done = true
-        XCTAssertFalse(TodoAlarmClient.shouldAlarm(done, enabled: true, now: now))
-        XCTAssertFalse(TodoAlarmClient.shouldAlarm(due, enabled: true, now: Date(timeIntervalSince1970: 3000)))
+        XCTAssertFalse(TodoAlarmClient.shouldAlarm(done, now: now))
+        XCTAssertFalse(TodoAlarmClient.shouldAlarm(due, now: Date(timeIntervalSince1970: 3000)))
         XCTAssertFalse(TodoAlarmClient.identifier("x").lowercased().contains("m" + "yk"))
     }
 
     func testEngineRunsToolWithAlarmAuditAndPersistsTurn() async throws {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let alarm = FakeAlarm()
         let tools = try makeTools(database: database, alarm: alarm)
         let call = ToolUse(id: "u1", name: "create_todo", inputJSON: Data(#"{"title":"Anruf","due":"2031-01-02"}"#.utf8))
@@ -585,19 +596,20 @@ final class AssistantTests: XCTestCase {
             Reply(text: "", toolUses: [call], stopReason: "tool_use"),
             Reply(text: "Erledigt", toolUses: [], stopReason: "end_turn"),
         ])
-        let (chat, log, engine) = await MainActor.run {
+        let (chat, engine) = await MainActor.run {
             let chat = SQLiteMessageStore(database: database, userID: "u")
             let log = ConnectorLogStore(database: database)
-            let engine = ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: tools), text: KeyText(), log: log)
-            return (chat, log, engine)
+            let engine = ConversationEngine(messages: chat, provider: provider, registry: ToolRegistry(tools: tools), text: KeyText(), log: log)
+            return (chat, engine)
         }
-        await engine.send("Bitte Aufgabe", scope: .home, context: ConversationContext(focusedProjectID: "2408-01"))
-        let outcome: (Message?, [String]) = await MainActor.run {
-            (chat.messages(for: .home).last, log.entries.map(\.connectorID))
+        try await engine.send("Bitte Aufgabe", scope: .home, context: ConversationContext(focusedProjectID: "2408-01"))
+        let last: Message? = await MainActor.run {
+            chat.messages(for: .home).last
         }
-        XCTAssertEqual(outcome.0?.text, "Erledigt")
-        XCTAssertEqual(outcome.0?.status, .complete)
-        XCTAssertEqual(outcome.1, ["ASSISTANT_TASKS"])
+        let logged = try database.read { db in try String.fetchAll(db, sql: "SELECT integrationID FROM integrationLog") }
+        XCTAssertEqual(last?.text, "Erledigt")
+        XCTAssertEqual(last?.status, .complete)
+        XCTAssertEqual(logged, ["ASSISTANT_TASKS"])
         XCTAssertEqual(alarm.scheduled.value.count, 1)
         XCTAssertEqual(alarm.scheduled.value.first?.alarmActive, true)
         XCTAssertEqual(alarm.scheduled.value.first?.projectID, "2408-01")
@@ -606,7 +618,7 @@ final class AssistantTests: XCTestCase {
     }
 
     func testEngineEnforcesPrivacyOnOfferAndOnRun() async throws {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let alarm = FakeAlarm()
         let tools = try makeTools(database: database, alarm: alarm)
         let call = ToolUse(id: "u1", name: "create_todo", inputJSON: Data(#"{"title":"x"}"#.utf8))
@@ -615,9 +627,9 @@ final class AssistantTests: XCTestCase {
             Reply(text: "ok", toolUses: [], stopReason: "end_turn"),
         ])
         let chat = await MainActor.run { SQLiteMessageStore(database: database, userID: "u") }
-        let engine = await MainActor.run { ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: tools), text: KeyText()) }
-        let privacy = PrivacySnapshot(settings: PrivacySettings(disabled: [.tasks, .time, .drive]))
-        await engine.send("hallo", scope: .home, privacy: privacy)
+        let engine = await MainActor.run { ConversationEngine(messages: chat, provider: provider, registry: ToolRegistry(tools: tools), text: KeyText()) }
+        let privacy = PrivacySnapshot(settings: PrivacySettings(disabled: [.todos, .time, .drive]))
+        try await engine.send("hallo", scope: .home, privacy: privacy)
         let offered = Set(provider.requests.first?.tools.map(\.name) ?? [])
         XCTAssertFalse(offered.contains("create_todo"))
         XCTAssertFalse(offered.contains("list_time_entries"))
@@ -629,42 +641,42 @@ final class AssistantTests: XCTestCase {
     }
 
     func testEngineAssistantOffMakesNoProviderCall() async throws {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let provider = ScriptedProvider([])
         let chat = await MainActor.run { SQLiteMessageStore(database: database, userID: "u") }
-        let engine = await MainActor.run { ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: []), text: KeyText()) }
-        await engine.send("hallo", scope: .home, privacy: PrivacySnapshot(choices: PrivacyChoices(assistantOff: true)))
+        let engine = await MainActor.run { ConversationEngine(messages: chat, provider: provider, registry: ToolRegistry(tools: []), text: KeyText()) }
+        try await engine.send("hallo", scope: .home, privacy: PrivacySnapshot(choices: PrivacyChoices(assistantOff: true)))
         XCTAssertEqual(provider.count, 0)
         let last = await MainActor.run { chat.messages(for: .home).last?.text }
         XCTAssertEqual(last, "assistant.engine.assistantOff")
     }
 
     func testEngineWithholdsUngroundedDraftAndShowsGroundedOne() async throws {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let tools: [any ToolPort] = [ProposeMailDraftTool()]
-        func run(address: String) async -> [ContentBlock] {
+        func run(address: String) async throws -> [ContentBlock] {
             let args = #"{"subject":"S","text":"T","to":"\#(address)"}"#
             let provider = ScriptedProvider([
                 Reply(text: "", toolUses: [ToolUse(id: "1", name: "propose_mail_draft", inputJSON: Data(args.utf8))], stopReason: nil),
                 Reply(text: "fertig", toolUses: [], stopReason: nil),
             ])
             let chat = await MainActor.run { SQLiteMessageStore(database: database, userID: UUID().uuidString) }
-            let engine = await MainActor.run { ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: tools), text: KeyText()) }
-            await engine.send("schreib an bekannt@firma.de", scope: .home)
+            let engine = await MainActor.run { ConversationEngine(messages: chat, provider: provider, registry: ToolRegistry(tools: tools), text: KeyText()) }
+            try await engine.send("schreib an bekannt@firma.de", scope: .home)
             return await MainActor.run { chat.messages(for: .home).last?.blocks ?? [] }
         }
-        let grounded = await run(address: "bekannt@firma.de")
-        XCTAssertTrue(grounded.contains { if case .mailDraft = $0 { true } else { false } })
-        let ungrounded = await run(address: "erfunden@nirgends.de")
-        XCTAssertFalse(ungrounded.contains { if case .mailDraft = $0 { true } else { false } })
+        let grounded = try await run(address: "bekannt@firma.de")
+        XCTAssertTrue(grounded.contains { if case .proposal(let proposal) = $0, case .mailDraft = proposal.action { true } else { false } })
+        let ungrounded = try await run(address: "erfunden@nirgends.de")
+        XCTAssertFalse(ungrounded.contains { if case .proposal(let proposal) = $0, case .mailDraft = proposal.action { true } else { false } })
         XCTAssertTrue(ungrounded.contains { if case .toolActivity(let label, true) = $0 { label.hasPrefix("assistant.gate.warn") } else { false } })
     }
 
     func testContentBlockPersistsEveryCardKind() throws {
         let blocks: [ContentBlock] = [
             .text("a"), .toolUse(id: "1", name: "n", inputJSON: Data("{}".utf8)), .calendarLink(url: "u"),
-            .mailDraft(MailDraft(subject: "s", body: "b")), .contactDraft(ContactDraft(givenName: "g")),
-            .cartDraft(CartDraft(label: "l", articleNumber: "1", source: .stock)),
+            .proposal(Proposal(action: .mailDraft(MailDraft(subject: "s", body: "b")), title: "m")), .contactDraft(ContactDraft(givenName: "g")),
+            .proposal(Proposal(action: .cartItem(CartPlacement(project: "p", projectName: "n", place: "diy/main", position: 1, name: "l", quantity: 1)), title: "c")),
             .estimate(estimateID: "e", projectID: "p", minNet: 1, maxNet: 2, midNet: 1.5, confidence: 0.4, evidenceCount: 1),
             .driveFiles([DriveLink(id: "d", name: "n", mimeType: "m", subtitle: .make("k", "a"))]), .unreadable,
         ]
@@ -673,7 +685,7 @@ final class AssistantTests: XCTestCase {
     }
 
     func testChatStoreRemoveKeepsOrderAfterReload() async throws {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let order: [String] = try await MainActor.run {
             let chat = SQLiteMessageStore(database: database, userID: "u")
             let messages = ["a", "b", "c", "d"].map { Message.text($0, role: .user) }
@@ -689,20 +701,20 @@ final class AssistantTests: XCTestCase {
 
     @MainActor
     func testAttachRejectsUnsupportedAndOversizedFilesFromDisk() async throws {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let folder = scratch()
-        let store = AttachmentStore(root: scratch())
+        let store = ChatUploadStore(root: scratch())
         let big = Attachment(filename: "lang.txt", mimeType: "text/plain",
-                             data: Data(String(repeating: "a", count: AttachmentStore.textCharacterLimit + 1).utf8))
+                             data: Data(String(repeating: "a", count: ChatUploadStore.textCharacterLimit + 1).utf8))
         XCTAssertThrowsError(try store.save(big)) { error in
             XCTAssertEqual(error as? AttachmentFailure, .tooLarge("lang.txt"))
         }
-        let chat = SQLiteMessageStore(database: database, userID: "u")
-        let engine = ConversationEngine(chat: chat, provider: ScriptedProvider([]), registry: ToolRegistry(tools: []), text: KeyText())
-        let state = ChatState(chat: chat, engine: engine, attachments: store, privacy: PrivacyStore(database: database))
+        let chat = ConversationStore(folder: { folder })
+        let engine = ConversationEngine(messages: chat, provider: ScriptedProvider([]), registry: ToolRegistry(tools: []), text: KeyText())
+        let state = ChatState(messages: chat, threads: chat, engine: engine, attachments: store, privacy: PrivacyStore(database: database), actor: "u")
         await state.attach([try file("x.bin", "1", in: folder)])
         XCTAssertEqual(state.note, .rejected(.unsupported("x.bin")))
-        await state.attach([try file("lang.txt", String(repeating: "a", count: AttachmentStore.textCharacterLimit + 1), in: folder)])
+        await state.attach([try file("lang.txt", String(repeating: "a", count: ChatUploadStore.textCharacterLimit + 1), in: folder)])
         XCTAssertEqual(state.note, .rejected(.tooLarge("lang.txt")))
         await state.attach([folder.appendingPathComponent("fehlt.txt")])
         XCTAssertEqual(state.note, .rejected(.unreadable("fehlt.txt")))
@@ -713,15 +725,17 @@ final class AssistantTests: XCTestCase {
 
     @MainActor
     func testChatFilesOffSendsNoFileDataAndDropsThePendingFile() async throws {
-        let database = try SQLiteStore.inMemory()
-        let store = AttachmentStore(root: scratch())
+        let database = try SQLiteStore(path: ":memory:")
+        let store = ChatUploadStore(root: scratch())
         let sent = Box<[URLRequest]>([])
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: [
             #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"ok"}}"#,
         ]), attachments: store)
-        let chat = SQLiteMessageStore(database: database, userID: "u")
-        let engine = ConversationEngine(chat: chat, provider: client, registry: ToolRegistry(tools: []), text: KeyText())
-        let state = ChatState(chat: chat, engine: engine, attachments: CopyAttachments(store: store), privacy: PrivacyStore(database: database))
+        let threads = scratch()
+        let chat = ConversationStore(folder: { threads })
+        let engine = ConversationEngine(messages: chat, provider: client, registry: ToolRegistry(tools: []), text: KeyText())
+        let state = ChatState(messages: chat, threads: chat, engine: engine, attachments: CopyAttachments(store: store),
+                              privacy: PrivacyStore(database: database), actor: "u")
         await state.attach([try file("plan.txt", "GEHEIM", in: scratch())])
         XCTAssertEqual(state.pending.map(\.file.fileName), ["plan.txt"])
         state.draft = "Lies das"
@@ -743,7 +757,7 @@ final class AssistantTests: XCTestCase {
     }
 
     func testOnlyTheCurrentQuestionCarriesFileData() async throws {
-        let store = AttachmentStore(root: scratch())
+        let store = ChatUploadStore(root: scratch())
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: []), attachments: store)
         let ref = try await CopyAttachments(store: store).save(try file("plan.txt", "GEHEIM", in: scratch()))
         let question = Message(role: .user, blocks: [.text("Lies"), .document(ref)])
@@ -764,55 +778,6 @@ final class AssistantTests: XCTestCase {
         XCTAssertFalse(body(later).contains("GEHEIM"))
         XCTAssertTrue(body(later).contains("[attachment: plan.txt]"))
         XCTAssertEqual(later.timeoutInterval, ClaudeClient.plainTimeout)
-    }
-
-    @MainActor
-    func testClearedFilesLeaveTheDiskOnlyWhenTheUndoWindowCloses() async throws {
-        let database = try SQLiteStore.inMemory()
-        let folder = scratch()
-        let store = AttachmentStore(root: scratch())
-        let chat = SQLiteMessageStore(database: database, userID: "u")
-        let engine = ConversationEngine(chat: chat, provider: FlakyProvider(failures: 0), registry: ToolRegistry(tools: []), text: KeyText())
-        let state = ChatState(chat: chat, engine: engine, attachments: CopyAttachments(store: store), privacy: PrivacyStore(database: database))
-        await state.attach([try file("a.txt", "eins", in: folder)])
-        state.draft = "Lies"
-        let answered = await state.send(choices: PrivacyChoices())
-        XCTAssertTrue(answered)
-        XCTAssertEqual(stored(store).count, 1)
-        await state.attach([try file("b.txt", "zwei", in: folder)])
-        XCTAssertEqual(stored(store).count, 2)
-        state.clear()
-        XCTAssertTrue(state.pending.isEmpty)
-        XCTAssertEqual(stored(store).count, 2)
-        state.undo()
-        XCTAssertEqual(state.turns.map(\.kind), [.user, .assistant])
-        XCTAssertEqual(state.turns.first?.blocks, [.file("a.txt"), .text("Lies")])
-        XCTAssertEqual(stored(store).count, 1)
-        state.clear()
-        state.dismiss()
-        XCTAssertTrue(state.turns.isEmpty)
-        XCTAssertEqual(stored(store), [])
-    }
-
-    @MainActor
-    func testUndoAfterANewMessageKeepsTheNewThread() async throws {
-        let database = try SQLiteStore.inMemory()
-        let chat = SQLiteMessageStore(database: database, userID: "u")
-        let engine = ConversationEngine(chat: chat, provider: FlakyProvider(failures: 0), registry: ToolRegistry(tools: []), text: KeyText())
-        let state = ChatState(chat: chat, engine: engine, attachments: AttachmentStore(root: scratch()), privacy: PrivacyStore(database: database))
-        state.draft = "alt"
-        _ = await state.send(choices: PrivacyChoices())
-        state.clear()
-        XCTAssertEqual(state.note, .cleared)
-        state.draft = "neu"
-        _ = await state.send(choices: PrivacyChoices())
-        XCTAssertNil(state.note)
-        state.undo()
-        let texts = chat.messages(for: .home).map(\.text)
-        XCTAssertEqual(texts, ["neu", "Antwort"])
-        let reloaded = SQLiteMessageStore(database: database, userID: "u")
-        try reloaded.loadIfNeeded(.home)
-        XCTAssertEqual(reloaded.messages(for: .home).map(\.text), ["neu", "Antwort"])
     }
 
     func testAnEmptySystemPromptSendsNoSystemBlockAtAll() throws {
@@ -858,25 +823,25 @@ final class AssistantTests: XCTestCase {
         let found = await SearchStockTool(stock: StubStash()).run(ToolInput(["query": "schraube"]), scope: scope).render(KeyText())
         XCTAssertTrue(found.contains("#1 Schraube M3: 40 Stk (min. 50), Box 1"), found)
         XCTAssertFalse(found.contains("XT60"), found)
-        let low = await LowStockTool(stock: StubStash()).run(ToolInput(), scope: scope).render(KeyText())
+        let low = await ListLowStockTool(stock: StubStash()).run(ToolInput(), scope: scope).render(KeyText())
         XCTAssertTrue(low.contains("Schraube M3") && !low.contains("XT60"), low)
-        let item = await StockItemTool(stock: StubStash()).run(ToolInput(["position": "2"]), scope: scope).render(KeyText())
+        let item = await ReadStockItemTool(stock: StubStash()).run(ToolInput(["position": "2"]), scope: scope).render(KeyText())
         XCTAssertTrue(item.contains("#2 Stecker XT60: 6 Satz"), item)
         let many = StubStash(items: (1...300).map { StockLine(position: $0, name: "Teil \($0)", quantity: 1, unit: "Stk", minimum: 0,
                                                                   container: "", category: "") })
         let all = await SearchStockTool(stock: many).run(ToolInput(["query": "teil"]), scope: scope).render(KeyText())
         XCTAssertTrue(all.contains("#300 Teil 300"), "the search lists every match, not a first slice")
-        XCTAssertEqual(ShowStockTool.positions(in: "#3, IN-004 und 36, 3"), [3, 4, 36])
-        let shown = await ShowStockTool(stock: StubStash()).run(ToolInput(["positions": "1, 2, 99"]), scope: scope).render(KeyText())
+        XCTAssertEqual(ShowStockItemsTool.positions(in: "#3, IN-004 und 36, 3"), [3, 4, 36])
+        let shown = await ShowStockItemsTool(stock: StubStash()).run(ToolInput(["positions": "1, 2, 99"]), scope: scope).render(KeyText())
         XCTAssertEqual(shown, "assistant.stock.show.done|2")
-        let none = await ShowStockTool(stock: StubStash()).run(ToolInput(["positions": "99"]), scope: scope).render(KeyText())
+        let none = await ShowStockItemsTool(stock: StubStash()).run(ToolInput(["positions": "99"]), scope: scope).render(KeyText())
         XCTAssertEqual(none, "assistant.stock.show.none")
-        let cleared = await ShowStockTool(stock: StubStash()).run(ToolInput(["positions": ""]), scope: scope).render(KeyText())
+        let cleared = await ShowStockItemsTool(stock: StubStash()).run(ToolInput(["positions": ""]), scope: scope).render(KeyText())
         XCTAssertEqual(cleared, "assistant.stock.show.cleared")
     }
 
     func testTheAssistantProposesStashChangesAsCardsToConfirm() async throws {
-        let tool = ChangeStockTool(stock: StubStash())
+        let tool = ProposeStockChangeTool(stock: StubStash(), text: KeyText())
         let scope = ToolScope()
         let basket = await tool.run(ToolInput(["action": "basket", "position": "2", "quantity": "3", "target": "LED"]), scope: scope)
         guard case .stockChange(let change)? = basket.cards.first else { return XCTFail("a basket change is a card") }
@@ -895,7 +860,7 @@ final class AssistantTests: XCTestCase {
     func testAStashChangeStaysBoundToTheAreaWhereItWasProposed() async throws {
         let open = Box("diy/main")
         let scope = ToolScope()
-        let proposed = await ChangeStockTool(stock: MovingStash(open: open)).run(ToolInput(["action": "delete", "position": "1"]), scope: scope)
+        let proposed = await ProposeStockChangeTool(stock: MovingStash(open: open), text: KeyText()).run(ToolInput(["action": "delete", "position": "1"]), scope: scope)
         guard case .stockChange(let change)? = proposed.cards.first else { return XCTFail("delete is a card") }
         XCTAssertEqual(change.place, "diy/main")
         open.value = "werk/main"
@@ -907,20 +872,24 @@ final class AssistantTests: XCTestCase {
 
     @MainActor
     func testConfirmingACardCarriesItOutAndCancellingLeavesItUndone() async throws {
-        let database = try SQLiteStore.inMemory()
-        let store = AttachmentStore(root: scratch())
-        let chat = SQLiteMessageStore(database: database, userID: "u")
-        let engine = ConversationEngine(chat: chat, provider: ScriptedProvider([]), registry: ToolRegistry(tools: []), text: KeyText())
-        let state = ChatState(chat: chat, engine: engine, attachments: CopyAttachments(store: store),
-                              privacy: PrivacyStore(database: database), stock: StubStash())
+        let database = try SQLiteStore(path: ":memory:")
+        let store = ChatUploadStore(root: scratch())
+        let threads = scratch()
+        let chat = ConversationStore(folder: { threads })
+        let engine = ConversationEngine(messages: chat, provider: ScriptedProvider([]), registry: ToolRegistry(tools: []), text: KeyText())
+        let state = ChatState(messages: chat, threads: chat, engine: engine, attachments: CopyAttachments(store: store),
+                              privacy: PrivacyStore(database: database), actor: "u", stock: StubStash())
+        let conversation = Conversation(title: "Lager", area: "")
+        try chat.start(conversation)
+        state.open(conversation.id)
         let book = StockChange(kind: .book, position: 1, amount: -1, target: "", fields: [:], title: "#1: Bestand -1")
         let gone = StockChange(kind: .delete, position: 99, amount: nil, target: "", fields: [:], title: "#99: loeschen")
         let keep = StockChange(kind: .delete, position: 2, amount: nil, target: "", fields: [:], title: "#2: loeschen")
-        try chat.append(Message(role: .assistant, blocks: [.stockChange(book), .stockChange(gone), .stockChange(keep)]), to: .home)
+        try chat.append(Message(role: .assistant, blocks: [.stockChange(book), .stockChange(gone), .stockChange(keep)]), to: .thread(conversation.id))
         await state.confirm(book)
         await state.confirm(gone)
-        state.revise(keep)
-        let held = chat.messages(for: .home).last?.blocks.compactMap { block -> StockChange? in
+        state.revise(keep, ask: keep.title)
+        let held = chat.messages(for: .thread(conversation.id)).last?.blocks.compactMap { block -> StockChange? in
             if case .stockChange(let change) = block { return change } else { return nil }
         } ?? []
         XCTAssertEqual(held.map(\.state), [.done, .failed, .cancelled])
@@ -958,7 +927,7 @@ extension AssistantTests {
     private func usageRequest() -> ConversationRequest { ConversationRequest(messages: [.text("x", role: .user)], system: "s") }
 
     func testStreamedAnswerBooksStartAndEndCounts() async throws {
-        let store = ClaudeUsageStore(database: try SQLiteStore.inMemory())
+        let store = ClaudeUsageStore(database: try SQLiteStore(path: ":memory:"))
         let lines = [
             #"data: {"type":"message_start","message":{"usage":{"input_tokens":70,"output_tokens":1,"cache_read_input_tokens":10,"cache_creation_input_tokens":5}}}"#,
             #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"ab"}}"#,
@@ -973,7 +942,7 @@ extension AssistantTests {
     }
 
     func testTotalsStartAtTheGivenDayAndResetEmptiesTheCounter() throws {
-        let store = ClaudeUsageStore(database: try SQLiteStore.inMemory())
+        let store = ClaudeUsageStore(database: try SQLiteStore(path: ":memory:"))
         let old = Date(timeIntervalSince1970: 86_400 * 10)
         let recent = Date(timeIntervalSince1970: 86_400 * 40)
         store.book(TokenUsage(input: 1000, output: 500, cacheRead: 0, cacheWrite: 0), model: "a", at: old)
@@ -1068,9 +1037,9 @@ extension AssistantTests {
 
     func testThePackToolHandsTheTextToACardAndTellsTheModelOnlyASummary() async {
         let packs = PackStub(outcome: .ready(Self.handout, vehicles: ["gemini", "claude"]))
-        let tool = PackHandoutTool(packs: packs)
+        let tool = CreatePackHandoutTool(packs: packs)
         XCTAssertEqual(tool.name, "create_pack_handout")
-        XCTAssertEqual(tool.access, .read)
+        XCTAssertEqual(tool.access, .write)
         XCTAssertEqual(tool.privacy, .catalogEstimate)
 
         let result = await tool.run(ToolInput(["pack": "einlesen-aus-fotos"]), scope: ToolScope())
@@ -1087,28 +1056,28 @@ extension AssistantTests {
         XCTAssertFalse(named.render(KeyText()).contains("assistant.pack.handout.vehicles"))
         XCTAssertEqual(packs.asked.value.last?.1, "gemini")
 
-        let missing = await PackHandoutTool(packs: PackStub(outcome: .unknownVehicle("chatgpt", vehicles: ["gemini"])))
+        let missing = await CreatePackHandoutTool(packs: PackStub(outcome: .unknownVehicle("chatgpt", vehicles: ["gemini"])))
             .run(ToolInput(["vehicle": "chatgpt"]), scope: ToolScope())
         XCTAssertTrue(missing.cards.isEmpty)
         XCTAssertEqual(missing.render(KeyText()), "assistant.pack.handout.unknownVehicle|chatgpt|gemini")
 
-        let none = await PackHandoutTool(packs: PackStub()).run(ToolInput(), scope: ToolScope())
+        let none = await CreatePackHandoutTool(packs: PackStub()).run(ToolInput(), scope: ToolScope())
         XCTAssertEqual(none.render(KeyText()), "assistant.pack.handout.noneInstalled")
         XCTAssertTrue(none.cards.isEmpty)
     }
 
     @MainActor
     func testTheHandoutIsKeptInTheChatButNeverSentBackToTheModel() async throws {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let call = ToolUse(id: "t1", name: "create_pack_handout", inputJSON: Data(#"{"vehicle":"gemini"}"#.utf8))
         let provider = RecordingProvider([
             Reply(text: "", toolUses: [call], stopReason: "tool_use"),
             Reply(text: "Die Anleitung liegt als Karte bereit.", toolUses: [], stopReason: "end_turn"),
         ])
         let chat = SQLiteMessageStore(database: database, userID: "u")
-        let tool = PackHandoutTool(packs: PackStub(outcome: .ready(Self.handout, vehicles: ["gemini"])))
-        let engine = ConversationEngine(chat: chat, provider: provider, registry: ToolRegistry(tools: [tool]), text: KeyText())
-        await engine.send("Gib mir die Anleitung für Gemini", scope: .home)
+        let tool = CreatePackHandoutTool(packs: PackStub(outcome: .ready(Self.handout, vehicles: ["gemini"])))
+        let engine = ConversationEngine(messages: chat, provider: provider, registry: ToolRegistry(tools: [tool]), text: KeyText())
+        try await engine.send("Gib mir die Anleitung für Gemini", scope: .home)
 
         let followUp = try XCTUnwrap(provider.requests.last)
         let toolResults = followUp.messages.flatMap(\.blocks).compactMap { block -> String? in

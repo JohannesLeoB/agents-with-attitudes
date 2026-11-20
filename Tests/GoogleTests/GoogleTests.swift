@@ -1,5 +1,5 @@
 import Assistant
-import Core
+@testable import Core
 import Foundation
 import Hub
 import Mail
@@ -59,7 +59,7 @@ private final class FakeHttp: HttpPort, @unchecked Sendable {
 }
 
 private struct StubTokens: AccessTokenPort {
-    func validAccessToken() async throws -> String { "token" }
+    func accessToken() async throws -> String { "token" }
 }
 
 private struct StubRefresher: TokenRefreshPort {
@@ -113,9 +113,9 @@ private let convention = OfferConvention(
 private let driveConfig = DriveConfig(projectsRoot: "root", forbiddenFolderIDs: ["locked"], offers: convention)
 
 private func router(_ http: FakeHttp, redirect: @escaping @Sendable () -> any RedirectPort = { FakeRedirect { $0 } },
-                    open: @escaping @Sendable (URL) async -> Bool = { _ in true }) -> AccessRouter {
-    AccessRouter(config: ClientConfig(clientID: "id", clientSecret: "secret"), drive: driveConfig, http: http,
-                 openBrowser: open, makeRedirect: redirect, signIn: nil, roots: nil, clock: { grantStart },
+                    open: @escaping @Sendable (URL) async -> Bool = { _ in true }) -> GoogleAccess {
+    GoogleAccess(config: ClientConfig(clientID: "id", clientSecret: "secret"), drive: driveConfig, http: http,
+                 openBrowser: open, makeRedirect: redirect, roots: nil, clock: { grantStart },
                  policy: RequestPolicy(firstDelay: .milliseconds(1)))
 }
 
@@ -171,7 +171,9 @@ final class GoogleTests: XCTestCase {
         let body = Data(#"{"error":"invalid_grant","error_description":"Token has been expired or revoked."}"#.utf8)
         let result = GoogleFailureEngine.classify(GoogleFailure.api(.oauth, APIFault(status: 400, data: body)))
         XCTAssertEqual(result.kind, .signIn)
-        XCTAssertEqual(result.original.label, "oauth.400.invalid_grant")
+        XCTAssertEqual(result.original.provider, "oauth")
+        XCTAssertEqual(result.original.status, 400)
+        XCTAssertEqual(result.original.code, "invalid_grant")
         XCTAssertEqual(result.original.text, "Token has been expired or revoked.")
         XCTAssertEqual(GoogleFailureEngine.classify(GoogleFailure.api(.oauth, APIFault(status: 400, reason: "invalid_request"))).kind, .rejected)
         XCTAssertEqual(GoogleFailureEngine.classify(GoogleFailure.api(.oauth, APIFault(status: 503))).kind, .transient)
@@ -208,11 +210,12 @@ final class GoogleTests: XCTestCase {
         let renewed = Locked<[Grant]>([])
         let failed = Locked<Int>(0)
         let refresher = StubRefresher(result: .success(OAuthToken(accessToken: "fresh", expiresIn: 3600, refreshToken: nil)))
-        let client = AccessTokenClient(
-            state: try StoredToken(grant: grant(expiresIn: 30)), refresher: refresher, clock: { grantStart },
-            renewal: GrantRenewal(renewed: { grant in renewed.with { $0.append(grant) } }, failed: { _ in failed.with { $0 += 1 } }))
-        let first = try await client.validAccessToken()
-        let second = try await client.validAccessToken()
+        let client = TokenClient(
+            state: try StoredToken(grant: grant(expiresIn: 30)), refresher: refresher, clock: { grantStart }, flight: RefreshFlight<StoredToken>(),
+            isRejection: GoogleFailureEngine.isRejection, renewed: { token in renewed.with { $0.append(token.grant) } },
+            failed: { _ in failed.with { $0 += 1 } })
+        let first = try await client.accessToken()
+        let second = try await client.accessToken()
         XCTAssertEqual([first, second], ["fresh", "fresh"])
         XCTAssertEqual(refresher.count.with { $0 }, 1)
         XCTAssertEqual(renewed.with { $0 }.first?.values[StoredToken.refreshKey], "refresh")
@@ -223,9 +226,11 @@ final class GoogleTests: XCTestCase {
         let failed = Locked<Int>(0)
         let renewal = GrantRenewal(renewed: { _ in }, failed: { _ in failed.with { $0 += 1 } })
         func run(_ result: Result<OAuthToken, GoogleFailure>, refresh: String? = "refresh") async {
-            let client = AccessTokenClient(state: (try? StoredToken(grant: grant(expiresIn: 0, refresh: refresh)))!,
-                                           refresher: StubRefresher(result: result), clock: { grantStart }, renewal: renewal)
-            _ = try? await client.validAccessToken()
+            let client = TokenClient(state: (try? StoredToken(grant: grant(expiresIn: 0, refresh: refresh)))!,
+                                     refresher: StubRefresher(result: result), clock: { grantStart }, flight: RefreshFlight<StoredToken>(),
+                                     isRejection: GoogleFailureEngine.isRejection, renewed: { renewal.renewed($0.grant) },
+                                     failed: { renewal.failed($0) })
+            _ = try? await client.accessToken()
         }
         await run(.failure(.api(.oauth, APIFault(status: 400, reason: "invalid_grant"))))
         XCTAssertEqual(failed.with { $0 }, 1)
@@ -237,7 +242,7 @@ final class GoogleTests: XCTestCase {
 
     func testOAuthClientBuildsTheAuthorizationRequestAndReadsTheRedirect() throws {
         let oauth = OAuthClient(config: ClientConfig(clientID: "cid", clientSecret: ""), http: FakeHttp())
-        let params = try oauth.authorization(scopes: [.gmailReadonly, .drive], redirectURI: "http://127.0.0.1:5")
+        let params = try oauth.authorization(scopes: [.gmailModify, .drive], redirectURI: "http://127.0.0.1:5")
         let items = Dictionary(uniqueKeysWithValues: URLComponents(url: params.url, resolvingAgainstBaseURL: false)!
             .queryItems!.map { ($0.name, $0.value ?? "") })
         XCTAssertEqual(items["client_id"], "cid")
@@ -245,7 +250,7 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(items["access_type"], "offline")
         XCTAssertEqual(items["prompt"], "select_account consent")
         XCTAssertNil(items["login_hint"])
-        XCTAssertEqual(items["scope"], "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/drive")
+        XCTAssertEqual(items["scope"], "https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/drive")
         XCTAssertEqual(items["state"], params.state)
         XCTAssertEqual(items["code_challenge"], params.pkce.challenge)
         let good = try XCTUnwrap(URL(string: "http://127.0.0.1:5/?code=abc&state=\(params.state)"))
@@ -376,8 +381,8 @@ final class GoogleTests: XCTestCase {
         let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory(), isDirectory: true).appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = ClientConfigStore(directory: directory)
-        let path = directory.appendingPathComponent(ClientConfigStore.fileName)
+        let path = directory.appendingPathComponent("client.json")
+        let store = ClientConfigStore(file: path)
         XCTAssertThrowsError(try store.load()) { XCTAssertEqual($0 as? SignInFailure, .clientConfigMissing(path.path)) }
         try Data("nope".utf8).write(to: path)
         XCTAssertThrowsError(try store.load()) { XCTAssertEqual($0 as? SignInFailure, .clientConfigInvalid(path.path)) }
@@ -793,7 +798,7 @@ final class GoogleTests: XCTestCase {
         XCTAssertEqual(MessageParser.senderName(from: "\"Ann\" <a@x.test>"), "Ann")
         XCTAssertEqual(MessageParser.senderName(from: "<a@x.test>"), "<a@x.test>")
         XCTAssertEqual(MessageParser.senderName(from: "a@x.test"), "a@x.test")
-        XCTAssertEqual(MessageParser.decodeEntities("It&#39;s &amp; &lt;b&gt; &#x41; &bogus; &"), "It's & <b> A &bogus; &")
+        XCTAssertEqual(HTMLEngine.decodeEntities("It&#39;s &amp; &lt;b&gt; &#x41; &bogus; &"), "It's & <b> A &bogus; &")
         XCTAssertNotNil(MessageParser.emailDate("Mon, 5 Jan 2026 10:00:00 +0100 (CET)"))
         XCTAssertNotNil(MessageParser.emailDate("5 Jan 2026 10:00 +0100"))
         XCTAssertNil(MessageParser.emailDate("soon"))
@@ -843,7 +848,7 @@ final class GoogleTests: XCTestCase {
         let client = ContactsClient(requests: RequestClient(http: http, tokens: StubTokens(), product: .contacts), retryDelay: .milliseconds(1))
         let contacts = try await client.searchContacts(query: "ann")
         XCTAssertEqual(contacts.count, 2)
-        XCTAssertEqual(contacts[0], Contact(id: "people/1", displayName: "Ann", email: "a@x.test", phone: "1", organization: "Org"))
+        XCTAssertEqual(contacts[0], PeopleContact(id: "people/1", displayName: "Ann", email: "a@x.test", phone: "1", organization: "Org"))
         XCTAssertEqual(contacts[1].displayName, "")
         XCTAssertEqual(http.calls.count, 3)
         XCTAssertEqual(http.calls[0].query.hasPrefix("query=&"), true)
@@ -867,16 +872,16 @@ final class GoogleTests: XCTestCase {
         let files = try await drive(http).listFolder(folderID: "root")
         XCTAssertEqual(files.map(\.id), ["1", "2", "3"])
         XCTAssertEqual(files.map(\.isFolder), [true, false, false])
-        XCTAssertEqual(files.map(\.typeLabel), ["google.drive.type.folder", "google.drive.type.pdf", "google.drive.type.image"])
+        XCTAssertEqual(files.map(\.kind), ["folder", "pdf", "image"])
         XCTAssertNotNil(files[1].modifiedAt)
         XCTAssertEqual(files[1].webViewLink, "w")
         XCTAssertEqual(http.calls.count, 2)
         XCTAssertTrue(http.calls[0].query.contains("supportsAllDrives=true"))
-        XCTAssertEqual(file("x", "n", "application/zip").typeLabel, "ZIP")
-        XCTAssertEqual(file("x", "n", "").typeLabel, "google.drive.type.file")
-        XCTAssertEqual(file("x", "n", "application/vnd.google-apps.spreadsheet").typeLabel, "google.drive.type.sheet")
-        XCTAssertEqual(file("x", "n", "application/vnd.google-apps.document").typeLabel, "google.drive.type.document")
-        XCTAssertEqual(file("x", "n", "application/vnd.google-apps.presentation").typeLabel, "google.drive.type.presentation")
+        XCTAssertEqual(file("x", "n", "application/zip").kind, "zip")
+        XCTAssertEqual(file("x", "n", "").kind, "file")
+        XCTAssertEqual(file("x", "n", "application/vnd.google-apps.spreadsheet").kind, "sheet")
+        XCTAssertEqual(file("x", "n", "application/vnd.google-apps.document").kind, "document")
+        XCTAssertEqual(file("x", "n", "application/vnd.google-apps.presentation").kind, "presentation")
     }
 
     func testUploadPutsTheFileIntoTheFolderAsMultipartRelated() async throws {
@@ -910,20 +915,6 @@ final class GoogleTests: XCTestCase {
             XCTAssertEqual(error as? GoogleFailure, .uploadDestinationForbidden("locked"))
         }
         XCTAssertTrue(http.calls.isEmpty)
-    }
-
-    func testSubfolderIsFoundOrCreated() async throws {
-        let found = FakeHttp { _ in (200, #"{"files":[{"id":"sub","name":"X"}]}"#) }
-        let existing = try await drive(found).findOrCreateSubfolder(parentID: "p", name: "O'Neil")
-        XCTAssertEqual(existing, "sub")
-        XCTAssertEqual(found.calls.count, 1)
-        XCTAssertTrue(found.calls[0].query.contains("O%5C'Neil"))
-        let created = FakeHttp { call in call.method == "POST" ? (200, #"{"id":"new"}"#) : (200, #"{"files":[]}"#) }
-        let made = try await drive(created).findOrCreateSubfolder(parentID: "p", name: "X")
-        XCTAssertEqual(made, "new")
-        let body = try json(try XCTUnwrap(created.calls.last))
-        XCTAssertEqual(body["mimeType"] as? String, DriveFile.folderMime)
-        XCTAssertEqual(body["parents"] as? [String], ["p"])
     }
 
     func testTextIsExtractedPerMimeTypeAndTruncated() async throws {
@@ -1021,13 +1012,14 @@ final class GoogleTests: XCTestCase {
     }
 
     func testChosenProjectsRootReplacesTheConfiguredOne() async throws {
-        let roots = DriveRootStore(settings: SettingStore(database: try SQLiteStore.inMemory()))
+        let roots = DriveRootStore(settings: SettingStore(database: try SQLiteStore(path: ":memory:")))
         XCTAssertNil(roots.current())
         try roots.choose(DriveRoot(id: "chosen", name: "Projekte"))
         XCTAssertEqual(roots.current(), DriveRoot(id: "chosen", name: "Projekte"))
         let http = FakeHttp { _ in (200, #"{"files":[{"id":"f1","name":"A","mimeType":"application\/vnd.google-apps.folder"}]}"#) }
-        let google = AccessRouter(config: ClientConfig(clientID: "id", clientSecret: ""), drive: driveConfig, http: http,
-                                  openBrowser: { _ in true }, makeRedirect: { FakeRedirect { $0 } }, roots: roots, clock: { grantStart })
+        let google = GoogleAccess(config: ClientConfig(clientID: "id", clientSecret: ""), drive: driveConfig, http: http,
+                                  openBrowser: { _ in true }, makeRedirect: { FakeRedirect { $0 } }, roots: roots, clock: { grantStart },
+                                  policy: RequestPolicy(firstDelay: .milliseconds(1)))
         let files = try google.adapter((any FilesPort).self, for: connector([.files]), grant(), renewal: .ignoring)
         let folders = try await files.projectFolders()
         XCTAssertEqual(folders.map(\.id), ["f1"])
@@ -1035,12 +1027,12 @@ final class GoogleTests: XCTestCase {
     }
 
     func testLoopbackReadsOnlyTheRootGetRequest() {
-        XCTAssertEqual(OAuthLoopback.redirectURL(from: "GET /?code=a&state=b HTTP/1.1\r\nHost: x\r\n\r\n", port: 5)?.absoluteString,
+        XCTAssertEqual(LoopbackServer.redirectURL(from: "GET /?code=a&state=b HTTP/1.1\r\nHost: x\r\n\r\n", port: 5, host: "127.0.0.1")?.absoluteString,
                        "http://127.0.0.1:5/?code=a&state=b")
-        XCTAssertNotNil(OAuthLoopback.redirectURL(from: "GET / HTTP/1.1\r\n\r\n", port: 5))
-        XCTAssertNil(OAuthLoopback.redirectURL(from: "POST /?code=a HTTP/1.1\r\n\r\n", port: 5))
-        XCTAssertNil(OAuthLoopback.redirectURL(from: "GET /other HTTP/1.1\r\n\r\n", port: 5))
-        XCTAssertNil(OAuthLoopback.redirectURL(from: "", port: 5))
+        XCTAssertNotNil(LoopbackServer.redirectURL(from: "GET / HTTP/1.1\r\n\r\n", port: 5, host: "127.0.0.1"))
+        XCTAssertNil(LoopbackServer.redirectURL(from: "POST /?code=a HTTP/1.1\r\n\r\n", port: 5, host: "127.0.0.1"))
+        XCTAssertNil(LoopbackServer.redirectURL(from: "GET /other HTTP/1.1\r\n\r\n", port: 5, host: "127.0.0.1"))
+        XCTAssertNil(LoopbackServer.redirectURL(from: "", port: 5, host: "127.0.0.1"))
     }
 }
 

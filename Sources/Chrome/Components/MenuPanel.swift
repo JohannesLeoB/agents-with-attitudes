@@ -28,7 +28,7 @@ public final class MenuPanel {
         let margin = CGFloat(ShadowLayer.reach(appearance.shadows.floating))
         let wrapped = entries.map { entry -> MenuEntry in
             guard case .row(let row) = entry else { return entry }
-            return .row(MenuItem(id: row.id, label: row.label, meta: row.meta, checked: row.checked, danger: row.danger) { [weak self] in
+            return .row(MenuItem(id: row.id, label: row.label, meta: row.meta, checked: row.checked, glyph: row.glyph, danger: row.danger) { [weak self] in
                 self?.close()
                 row.action()
             })

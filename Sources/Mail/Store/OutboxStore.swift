@@ -60,7 +60,7 @@ public final class OutboxStore: OutboxPort {
     public func saveDraft(_ connector: Connector.ID, _ draft: Draft, replacing previous: SavedDraft?) async throws(HubFailure) -> SavedDraft {
         let target = MailboxStore.folderID(database, connector, role: .drafts)
         let saved = try await perform(connector) { try await $0.saveDraft(draft, replacing: previous?.id, into: target) }
-        if let target { mirrorDraft(saved, of: draft, replacing: previous?.mirrorID, connector: connector, folder: target) }
+        recorder(connector)(saved, draft, previous?.mirrorID)
         return saved
     }
 

@@ -24,7 +24,7 @@ public enum FieldValue: Equatable, Sendable, Decodable {
     var anyStringValue: String? {
         switch self {
         case .string(let value): value
-        case .number(let value): value.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(value)) : String(value)
+        case .number(let value): Int(exactly: value).map(String.init) ?? String(value)
         default: nil
         }
     }

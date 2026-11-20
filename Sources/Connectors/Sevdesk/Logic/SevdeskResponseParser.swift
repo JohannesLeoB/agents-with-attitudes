@@ -148,7 +148,7 @@ enum SevdeskResponseParser {
     static func text(_ value: Any?) -> String? {
         if let string = value as? String { return string.isEmpty ? nil : string }
         if let integer = value as? Int { return String(integer) }
-        if let double = value as? Double { return double == double.rounded() ? String(Int(double)) : String(double) }
+        if let double = value as? Double { return Int(exactly: double).map(String.init) ?? String(double) }
         return nil
     }
 

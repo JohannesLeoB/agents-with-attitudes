@@ -3,18 +3,6 @@ import XCTest
 @testable import Core
 
 final class CoreTests: XCTestCase {
-    func testCSVTableParsesQuotesBomAndTrimming() throws {
-        let table = try CSVTable(data: "\u{FEFF}name, note\r\n a ,\"x, \"\"y\"\"\"\n\nb,c\n")
-        XCTAssertEqual(table.headers, ["name", "note"])
-        XCTAssertEqual(table.rows, [["name": "a", "note": "x, \"y\""], ["name": "b", "note": "c"]])
-    }
-
-    func testCSVTableRejectsBadShapes() {
-        XCTAssertThrowsError(try CSVTable(data: "")) { XCTAssertEqual($0 as? CSVFailure, .empty) }
-        XCTAssertThrowsError(try CSVTable(data: "a,b\n1,2\n3")) { XCTAssertEqual($0 as? CSVFailure, .inconsistentColumns(line: 3)) }
-        XCTAssertThrowsError(try CSVTable(data: "a,a\n1,2")) { XCTAssertEqual($0 as? CSVFailure, .duplicateHeader("a")) }
-    }
-
     func testAppIdentity() {
         XCTAssertEqual(AppIdentity.keychainPrefix, "com.johannesleoberger.alfaos.")
         XCTAssertEqual(Log.subsystem, AppIdentity.bundleID)

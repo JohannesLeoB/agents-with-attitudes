@@ -401,6 +401,10 @@ extension InboxState {
     private func deliver(_ id: UUID, announce: Bool = true) async {
         guard let index = drafts.firstIndex(where: { $0.id == id }) else { return }
         let card = drafts[index]
+        if let outboxID = card.outboxID, outboxPort.outbox.contains(where: { $0.id == outboxID && !$0.state.needsAttention }) {
+            holdForOutbox(index)
+            return
+        }
         drafts[index].state = .sending
         let outcome: SendOutcome
         if let outboxID = card.outboxID, let again = await outboxPort.resend(outboxID, card.draft, draftID: card.remoteID) {
