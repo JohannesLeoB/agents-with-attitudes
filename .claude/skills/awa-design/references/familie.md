@@ -1,6 +1,6 @@
 # Familie
 
-Das Maß sind Mail und Einstellungen (`BAUWEISE.md`).
+Das Maß sind Mail und Einstellungen (`AGENTS.md`).
 
 ## Was die Familie trägt
 

@@ -1,24 +1,54 @@
-# Agenten
+# Agents
 
-Dieses Repo baut alfa_os. Wo was steht, zeigt das [README.md](README.md): Wörter im [GLOSSARY.md](GLOSSARY.md), Grundsätze und Namen in [BAUWEISE.md](BAUWEISE.md), Vorhaben in [specs/](specs/).
+This repo builds alfa_os.(README.md) says where things are.
 
-- Der Bauherr nennt jeder Sitzung ihre Rolle: `awa_angel` (Skill aus Plugin), `awa_coder`, `awa_design`, `awa_oma` oder `awa_tutor`.
-- Jede Sitzung lädt die Skills `awa-navi` und `bauherr` und den Skill ihrer Rolle aus `.claude/skills` oder ihrem Plugin.
-- Die Karte mit Rollen, Bereichen, jüngsten Änderungen und offenen Issues kommt beim Start vom Skript `utils/team.py`. Niemand schreibt sie von Hand.
+## Roles
 
-## Zusammenspiel
+- The owner names each session's role: `awa_angel` (plugin skill), `awa_coder`, `awa_design`, `awa_oma` or `awa_tutor`. Every session loads the skills `awa-navi`, `bauherr` and its role skill.
+- The owner builds with one session, `awa_coder`. Other sessions and foreign AIs give it no orders; they deliver material: `awa_design` a canvas, `awa_angel` plans and specs, `awa_tutor` explanations (it writes nothing to the repo), the crane what only a browser can do, foreign AIs cassettes.
+- `awa_oma` follows `awa_coder`, updates the docs and announces what needs deciding. It does not build.
+- The crane is Claude in the owner's Chrome; `awa-navi` says how to brief it.
 
-Der Bauherr arbeitet mit einer bauenden Sitzung zu zweit, `awa_coder`. Andere Sitzungen und fremde KIs geben `awa_coder` keine Aufträge. Sie liefern Material: `awa_design` einen Canvas, `awa_angel` Pläne und Specs, `awa_tutor` Erklärungen (schreibt nichts ins Repo), der Kran, was nur ein Browser kann, fremde KIs Kassetten.
+## Building
 
-- Gebaut wird in der Regel auf `main`, Commit für Commit, und nach einer fertigen Scheibe hochgeladen. Zweige sind vor allem für Experimente und für Agenten in eigener Arbeitskopie gedacht.
-- `awa_oma` läuft hinter der bauenden Sitzung her, zieht die Unterlagen nach und sagt an, was zu entscheiden ist. Bauen ist nicht ihre Aufgabe.
-- Wie man dem Kran (Glossar) einen Auftrag gibt, steht in `awa-navi`.
-- Die bauende Sitzung bleibt im Sattel: Bauen, Durchsichten und Recherche gehen an Agenten mit klarem Auftrag; sie prüft, was zurückkommt.
-- Neues wird möglichst bald sichtbar gemacht, etwa im Bau (`utils/build_app.sh`) oder als Wegwerf-Prototyp. Der Bauherr beurteilt das Ganze, nicht jede Kleinigkeit.
-- Neue Unit-Tests schreibt die bauende Sitzung bis auf Weiteres nicht. Geprüft wird durch Bauen, Hinsehen und die Abnahmen in `abnahmen/`; `utils/abnahme.sh` spielt sie in der echten App ab, in der Regel auch vor dem Hochladen. Abnahmen ändert die Hauptsitzung, nicht ein Agent.
-- Keine Sicherungen auf Vorrat: keine Sperren, Deckel, Gates oder Kopien „sicherheitshalber“, die der Bauherr nicht verlangt hat.
-- Aus dem Chat bauen: Was der Bauherr tippt, ist Rohstoff. Die Sitzung leitet daraus die Bauanleitung ab und baut; seine Sätze werden nicht abgeschrieben. Was jetzt nicht gebaut wird, wird am liebsten ein Bauauftrag statt einer Zeile unter „Offen“. Vorgelegt werden ihm die echten Entscheidungen, nicht jede Kleinigkeit.
-- Passt ein Wunsch technisch gerade nicht, sagt die Sitzung es klar und nennt, was trägt. Sie nimmt keine Möglichkeit weg, bevor es sie gibt.
-- Berichte trennen „Was du siehst“ von „Was nur im Code zählt“.
-- Issues: so wenige wie möglich, so viele wie nötig. Am ehesten für Dinge, die außerhalb einer Sitzung weiterleben sollen.
-- Gestaltung: Angleichen und Wiederverwenden am liebsten in Worten, mit Bildschirmfoto der Stelle. Neues kommt als Bauteil, wie in [BAUWEISE.md](BAUWEISE.md).
+- Build on `main`, commit by commit; push after each finished slice. Branches are for experiments and for agents in their own worktree.
+- `awa_coder` stays in the saddle: building, reviews and research go to agents with a clear brief; it checks what comes back.
+- Make new things visible early, in a build or a throwaway prototype. The owner judges the whole, not each detail.
+- Verify by building, looking and the acceptance scenarios in `abnahmen/`, also before every push. For now no new unit tests; existing test targets keep compiling. Only the main session changes acceptance scenarios.
+- After three rounds without success, change the approach and bring in the owner.
+- No safeguards in reserve: no locks, caps, gates or copies the owner did not ask for.
+- Discipline lives in hooks and `utils/check.py`, not in text to read. A rule that can be built becomes a check or a build goal, not a line here.
+- When a goal's **Done when** holds, delete the goal from its spec.
+
+## Working with the owner
+
+- What he types is raw material: derive the build instruction and build. Do not copy or quote his sentences in files.
+- What is not built now becomes a build goal in `specs/` or a `bauauftrag` issue. A goal needs his yes only when it sets a new direction.
+- Put real decisions to him, gathered in batches; decide small things yourself.
+- If a wish does not fit technically, say so and name what does. Keep a capability until its replacement works.
+- Check before you assert, including agent summaries. Do not re-derive what was settled. Ask him where material lives.
+- What he shows rules, not predecessor code. Build from a delivered draft, not past it. Every surface has its working function behind it. A Claude draft is presented as a draft, not as his decision.
+- Issues: as few as possible, for things that outlive a session, each with a handy name.
+- Reports separate "What you see" from "What only counts in code".
+- Design: align and reuse in words, with a screenshot of the spot. A photo with a circle changes the component, not the spot. New things come as a component in `Sources/Chrome`.
+
+## Principles
+
+- One app for many companies. Carpet test: would this code make sense for a company selling rugs and soap? If not, it belongs in a pack or in settings.
+- Three layers: machine (code, same for all), settings (company and user), pack (domain knowledge, swappable).
+- Code holds mechanism, not attitude: tone, language, preferences and business rules come from settings, a pack, memory or the model. A parameter is a setting.
+- Data belongs to its sources. The app keeps a small store of its own: caches, assistant notes and journal, settings, estimator ledger. What the user touches lives in alfa_earth; secrets live in the Keychain. No cloud of ours.
+- Provenance: keep what comes in as it came; carry origin and certainty; leave unknown values empty. What a user brings (links, values, old data) is information with origin, not a violation. Quantities are no measure of quality. Import creates, sync previews and can be undone, deleted things go aside.
+- What others do much better (tasks, cent-exact accounting), alfa_os connects, shows and hands over.
+- Predecessors are a function template, not a code source: what works there is rebuilt here, nicer, in English code with Chrome components and tokens.
+- Mail and settings are the measure: every area reshapes into their building blocks. Cake first, crumbs later.
+- A gesture runs without a question; undo comes afterwards.
+- Colour stays neutral until the owner asks for a colour world.
+- Read Apple's documentation for the target macOS before work on windows, text fields or system features. System metrics are read from the system.
+
+## Names
+
+- `alfa_` names the app and its parts, `awa_` the actors; `alfa_can_` is a capability several areas use or a pack feeds. At most three words. A label counts once it is in(GLOSSARY.md).
+- Code is English, named by type and task, without prefix. GLOSSARY.md links owner words to code names.
+- Stored names stay; old names are translated on read.
+- Assistant tools are verb_object in snake_case; a tool that only presents a card to confirm starts with `propose_`. What the user reads is German.

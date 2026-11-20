@@ -1,11 +1,11 @@
 ---
 name: bauherr
-description: Wie Johannes entscheidet: Haltungen, Abneigungen und Wörter des Bauherrn von alfa_os, je mit seinem Wortlaut und Datum. Laden, bevor eine Sitzung etwas für ihn deutet, benennt, vorlegt oder entscheidet. Ergänzt AGENTS.md und BAUWEISE.md um seinen Wortlaut.
+description: Wie Johannes entscheidet: Haltungen, Abneigungen und Wörter des Bauherrn von alfa_os, je mit seinem Wortlaut und Datum. Laden, bevor eine Sitzung etwas für ihn deutet, benennt, vorlegt oder entscheidet. Ergänzt AGENTS.md und AGENTS.md um seinen Wortlaut.
 ---
 
 # Bauherr
 
-Quelle: seine getippten Chat-Nachrichten vom 14. bis 20.11.2026 und sein awa_kern.md. Hier stehen seine Sätze mit Datum; was daraus gilt, steht in AGENTS.md und BAUWEISE.md. Seine Sätze sind keine Immer-oder-Nie-Regeln („bitte nicht meine dir gesagten sachen zu "immer/nie" aussagen überhöhen“, 17.11.).
+Quelle: seine getippten Chat-Nachrichten vom 14. bis 20.11.2026 und sein awa_kern.md. Hier stehen seine Sätze mit Datum; was daraus gilt, steht in AGENTS.md und AGENTS.md. Seine Sätze sind keine Immer-oder-Nie-Regeln („bitte nicht meine dir gesagten sachen zu "immer/nie" aussagen überhöhen“, 17.11.).
 
 ## Wofür alfa_os da ist
 

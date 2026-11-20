@@ -17,11 +17,11 @@ Wo was liegt. Zeiger, kein Stand.
 
 - Je Bereich ein Issue, die Nummern stehen im README unter „Bereiche“.
 - Gestaltung: #73 (Auftrag an den Kran: neu gestalten aus Nachplanung und Bauteilbogen).
-- Namen und Wörterbuch: GLOSSARY.md. Bildschirme und Maße: BAUWEISE.md.
+- Namen und Wörterbuch: GLOSSARY.md. Bildschirme und Maße: AGENTS.md.
 
 ## Material
 
-- Welcher Entwurf zu welchem Bereich gilt: specs/entwuerfe.md.
+- Welcher Entwurf zu welchem Bereich gilt: specs/design-system.md.
 - Wo Stash andockt: im Leitentwurf die Seite „ALFA Stash Anbindung“ mit den Ansichten Werkstatt, Hub, Konten, Projekt und Routen. Dateien stimmen, Zeilennummern im Code nachprüfen. Artikelnamen dort sind echt und bleiben draußen.
 
 ## Geschmack

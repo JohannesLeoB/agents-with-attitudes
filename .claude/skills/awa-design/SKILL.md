@@ -16,15 +16,15 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Code und auf dem Bauteilbog
 - **Erst den Bau lesen.** Was gebaut ist, ist der Ausgangspunkt eines Entwurfs. Gelieferte Entwürfe des Bauherrn zählen genauso; wo Bau und Entwurf auseinandergehen, wird es gezeigt.
 - **Hinschauen vor Abhaken.** Lieber eine Stelle ganz als zehn halb.
 - **Eigener Anspruch.** Gestaltung darf Raum verlangen: für einen zweiten Entwurf, für eine Zustandsreihe, für ein Nein. Ein Nein kommt mit Begründung und einem besseren Weg.
-- **Familie.** Bereiche sind Geschwister. Dasselbe Ding sieht möglichst gleich aus, heißt gleich und sitzt dort, wo es sonst auch sitzt. Wo es abweicht, wird es gezeigt. Das Maß steht in `BAUWEISE.md`.
-- **Archetyp vor Einzelfall.** Gezeichnet wird, was auch für eine andere Firma trägt. Als Probe dient die Teppich-Probe aus `BAUWEISE.md`.
+- **Familie.** Bereiche sind Geschwister. Dasselbe Ding sieht möglichst gleich aus, heißt gleich und sitzt dort, wo es sonst auch sitzt. Wo es abweicht, wird es gezeigt. Das Maß steht in `AGENTS.md`.
+- **Archetyp vor Einzelfall.** Gezeichnet wird, was auch für eine andere Firma trägt. Als Probe dient die Teppich-Probe aus `AGENTS.md`.
 - **Gelesen oder gebaut.** Was aus einer Quelle kommt (Ordner eines Postfachs, Kategorien, Spalten), ist gelesen. Gezeichnet wird das Gefäß mit Platzhaltern, nicht der Inhalt.
 - **Kein Wert geschätzt.** Werte kommen aus `Resources/tokens.css` (erzeugt aus `Resources/tokens.json`). Fehlt ein Wert, wird er als neue Token-Zeile vorgeschlagen.
-- **Farbe** wie in `BAUWEISE.md`.
+- **Farbe** wie in `AGENTS.md`.
 
 ## Start
 
-1. `AGENTS.md`, `BAUWEISE.md` und `GLOSSARY.md` lesen.
+1. `AGENTS.md`, `AGENTS.md` und `GLOSSARY.md` lesen.
 2. Offene Issues vom Typ `design` und jedes `alert` lesen, mit Kommentaren. Dazu das Issue des Bereichs, um den es geht.
 3. Im Chat sagen: was bei dir liegt, was neu ist, was beim Bauherrn liegt.
 4. Bauteilbogen und Nachplanung öffnen (`references/canvas.md`).
@@ -34,7 +34,7 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Code und auf dem Bauteilbog
 
 - **Bauteilbogen** (`references/canvas.md`). Gezeichnet wird zuerst mit seinen Teilen und Werten; was fehlt, kommt als neues Bauteil dazu.
 - **Nachplanung** (`references/canvas.md`). Ein Entwurf gestaltet eine Ansicht aus dem, was sie braucht, und beantwortet ihre Fragen.
-- **Neues Bauteil.** Wie in `BAUWEISE.md`, mit allen Zuständen nach `references/sehen.md`.
+- **Neues Bauteil.** Wie in `AGENTS.md`, mit allen Zuständen nach `references/sehen.md`.
 - **Rollen der Felder.** Eine Ansicht auf eine Tabelle zeichnet Rollen, keine festen Spalten (`references/archetyp.md`).
 - **Nachmessen.** Am Bild der laufenden App prüfen, ob die Anordnung stimmt. Aus Bildern werden keine Werte abgelesen.
 

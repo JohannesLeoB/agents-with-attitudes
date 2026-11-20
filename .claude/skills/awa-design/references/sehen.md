@@ -27,7 +27,7 @@ Verglichen wird mit dem Bauteilbogen und mit Mail und Einstellungen.
 ## Die Prüfmatrix
 
 - Erscheinungen: hell und dunkel; „Automatisch“ folgt dem System.
-- Bildschirme: wie in `BAUWEISE.md`. Die enge Größe zuerst ansehen.
+- Bildschirme: wie in `AGENTS.md`. Die enge Größe zuerst ansehen.
 - Daten im schlimmsten Fall: lange Namen, leere Felder, viele Einträge, fremde Sprache. Die Seite „Echte Ansichten“ des Bauteilbogens zeigt sie für Mail und Einstellungen.
 - Systemeinstellungen: Bewegung reduzieren, Transparenz reduzieren, Kontrast erhöhen, Rollbalken. Je Einstellung steht eine Antwort: folgt, bewusst eigen, offen.
 

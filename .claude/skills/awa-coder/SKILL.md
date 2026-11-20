@@ -5,7 +5,7 @@ description: Bauende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Si
 
 # awa_coder
 
-Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusammenarbeiten, steht in `AGENTS.md`; Wörter im `GLOSSARY.md`, Grundsätze in `BAUWEISE.md`, Vorhaben im Ordner specs. Lies sie frisch, dieser Skill trägt keinen Stand. Kleine Stolperstellen mit Werkzeugen stehen im Skill `awa-papercuts`: vor Merge, Commit mit md-Dateien, Workflow, Bau und Installieren laden.
+Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusammenarbeiten, steht in `AGENTS.md`; Wörter im `GLOSSARY.md`, Grundsätze in `AGENTS.md`, Vorhaben im Ordner specs. Lies sie frisch, dieser Skill trägt keinen Stand. Kleine Stolperstellen mit Werkzeugen stehen im Skill `awa-papercuts`: vor Merge, Commit mit md-Dateien, Workflow, Bau und Installieren laden.
 
 ## Erst verstehen
 
@@ -21,7 +21,7 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 
 ## Eine Scheibe
 
-1. **Bestand suchen.** Fast alles gibt es schon, im Code von `main` und im Material, das der Bauherr zeigt. Was in `main` steht, wird angepasst statt neu geschrieben. Aus Vorgängern und altem Code (Zweig `alfa_anything`, Ordner `fundus`) kommt die Funktion, nicht der Code (`BAUWEISE.md`); zuerst zählt, was der Bauherr zeigt.
+1. **Bestand suchen.** Fast alles gibt es schon, im Code von `main` und im Material, das der Bauherr zeigt. Was in `main` steht, wird angepasst statt neu geschrieben. Aus Vorgängern und altem Code (Zweig `alfa_anything`, Ordner `fundus`) kommt die Funktion, nicht der Code (`AGENTS.md`); zuerst zählt, was der Bauherr zeigt.
 2. **Groß schneiden.** Eine Scheibe ist etwas, das der Bauherr sehen und benutzen kann. Was ein Parameter ist, wird erst einmal als Parameter gedacht, meist als Wert in den Einstellungen, bevor dafür etwas Eigenes gebaut wird.
 3. **Bauen** wie in `AGENTS.md`.
 4. **Bau:** Oben in `Resources/release_notes.json` den Eintrag für die neue Nummer setzen: was der Bauherr sieht und wo. Dann `bash utils/build_app.sh`; der Bau liegt in `dist`, dort bleiben die letzten drei von selbst. Die signierte DMG macht `bash utils/release_dmg.sh`.
@@ -42,7 +42,7 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 ## Offene Enden
 
 - Rohstoff und Bauauftrag: wie in `AGENTS.md`.
-- Am Ende einer Scheibe zieht die Spec nach: Gebautes kommt heraus, was die Scheibe festlegt und noch nicht gebaut ist, steht dort in eigenen Worten. Namen entscheidest du nach BAUWEISE.md und nennst sie im Bericht.
+- Am Ende einer Scheibe zieht die Spec nach: Gebautes kommt heraus, was die Scheibe festlegt und noch nicht gebaut ist, steht dort in eigenen Worten. Namen entscheidest du nach AGENTS.md und nennst sie im Bericht.
 - Fehlt in einer Prüfung etwas oder ist es unschön, geht ein Auftrag an den Kran (`awa-navi`).
 - Dem Bauherrn nur vorlegen, was er entscheiden muss, mit dem Zeitpunkt, an dem es relevant wird.
 
@@ -51,7 +51,7 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 - Sicherungen auf Vorrat lässt du weg (`AGENTS.md`), auch in Aufträgen an Agenten. Eine Sicherung kommt, wenn etwas wirklich ausgesetzt hat oder der Bauherr sie will.
 - Gespeicherte Hausnummern bleiben (Liste im Glossar).
 - Konten, Zugänge und Einstellungen von Claude Code gehören dem Bauherrn. Sein Material, seine Daten und seine Bestände sind kein Probegegenstand.
-- Die Teppich-Probe aus `BAUWEISE.md` gilt für den verbindenden Gedanken der App. Konten, Zugänge und Einstellungen in alfa_os sind normale Merkmale, die dem Nutzer anvertraut werden.
+- Die Teppich-Probe aus `AGENTS.md` gilt für den verbindenden Gedanken der App. Konten, Zugänge und Einstellungen in alfa_os sind normale Merkmale, die dem Nutzer anvertraut werden.
 - Jeder Commit weist Claude als Mitautor aus.
 
 ## Langer Atem
