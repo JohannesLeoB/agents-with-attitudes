@@ -18,9 +18,9 @@ Build goals for `utils/check.py`, hooks and scripts, ordered by importance.
 **Goal** Make `utils/check.py` read string contents, so numbers in CSS and HTML, area IDs, connector IDs, tool names and stored names are checked.
 **Done when** a literal size in a CSS string, an unknown area ID or a hand-written connector ID makes `utils/check.py` fail.
 
-### 5. Test targets compile
-**Goal** Make the legacy test targets in `Tests/` compile again.
-**Done when** `swift build --build-tests` exits 0 and the pre-push gate runs it.
+### 5. Tests pass
+**Goal** Make every test in `Tests/` pass or remove the ones that assert behaviour the app no longer has.
+**Done when** `swift test` exits 0.
 
 ### 7. `propose_` rule is checked
 **Goal** Make `utils/check.py` require the `propose_` prefix for every tool that returns a proposal card, and forbid writing before the card.
