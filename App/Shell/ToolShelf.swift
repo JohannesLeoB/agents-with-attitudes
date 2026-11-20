@@ -1,7 +1,6 @@
 import Airtable
 import Assistant
 import Chrome
-import ClickUp
 import Clockodo
 import Core
 import Design
@@ -57,7 +56,7 @@ struct ToolShelf {
     func groups(articles: ArticleStore?) -> [ToolGroup] {
         let catalog = connector("airtable", .catalog)
         return [ToolGroup(user: .earth, tools: workbench()), ToolGroup(user: .projectFolder, tools: projectFolder()), ToolGroup(user: nil, tools: local()),
-                estimate(catalog, articles: articles)] + google() + clickUp() + clockodo() + sevdesk() + shipping() + airtable(articles: articles)
+                estimate(catalog, articles: articles)] + google() + clockodo() + sevdesk() + shipping() + airtable(articles: articles)
     }
 
     func registry(_ groups: [ToolGroup]) -> ToolRegistry {
@@ -69,7 +68,6 @@ struct ToolShelf {
         ("google", .calendar, [ListEventsTool.toolName, ProposeEventTool.toolName, SuggestEventLinkTool.toolName]),
         ("google", .contacts, [SearchContactsTool.toolName, ProposeContactTool.toolName]),
         ("google", .files, [ListDriveFolderTool.toolName, ReadDriveFileTool.toolName, FindOffersTool.toolName]),
-        ("clickup", .tasks, [ListClickUpTasksTool.toolName, ProposeClickUpChangeTool.toolName]),
         ("clockodo", .time, [ListTimeEntriesTool.toolName, ProposeTimeEntryTool.toolName]),
         ("sevdesk", .documents, [ListReceiptsTool.toolName, ProposeOfferDraftTool.toolName]),
         ("dhl", .shipping, [TrackShipmentTool.toolName]),
@@ -164,13 +162,6 @@ struct ToolShelf {
             toolFailed()
             return nil
         }
-    }
-
-    private func clickUp() -> [ToolGroup] {
-        guard let connector = connector("clickup", .tasks) else { return [] }
-        let client = ClickUp.ClickUpClient(credentials: ClickUp.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
-        let board = TaskBoardClient(read: client, write: client)
-        return [ToolGroup(user: .connector("clickup", .tasks), tools: [ListClickUpTasksTool(board: board, lists: []), ProposeClickUpChangeTool(board: board, lists: [])])]
     }
 
     private func clockodo() -> [ToolGroup] {

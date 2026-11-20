@@ -55,7 +55,9 @@ public struct ListEventsTool: ToolPort {
     static func row(_ event: CalendarEntry) -> Phrase {
         let when: Phrase
         if let start = event.startsAt {
-            when = event.isAllDay ? .make("assistant.calendar.allDay") : .raw(ListingEngine.dateTime(start))
+            when = event.isAllDay
+                ? .join([.raw(ListingEngine.day(start, in: .gmt) + " "), .make("assistant.calendar.allDay")], "")
+                : .raw(ListingEngine.dateTime(start))
         } else {
             when = .make("assistant.common.noDate")
         }

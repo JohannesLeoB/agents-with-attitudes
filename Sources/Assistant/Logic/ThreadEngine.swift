@@ -53,6 +53,18 @@ enum ThreadEngine {
         }
     }
 
+    static func attachmentPaths(_ messages: [Message]) -> Set<String> {
+        var paths = Set<String>()
+        for block in messages.flatMap(\.blocks) {
+            switch block {
+            case .image(let ref), .document(let ref): paths.insert(ref.relativePath)
+            case .proposal(let proposal): if case .formFill(let fill) = proposal.action { paths.insert(fill.file.relativePath) }
+            default: break
+            }
+        }
+        return paths
+    }
+
     static func attachments(_ message: Message) -> [AttachmentRef] {
         message.blocks.compactMap { block in
             switch block {

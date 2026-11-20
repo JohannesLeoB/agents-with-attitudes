@@ -264,8 +264,9 @@ public final class ChatState {
     }
 
     public func removePending(_ id: Pending.ID) {
+        let dropped = pending.filter { $0.id == id }.map(\.file.relativePath)
         pending.removeAll { $0.id == id }
-        sweep()
+        sweep(Set(dropped))
     }
 
     public func send(choices: PrivacyChoices, profile: UserProfile? = nil, brief: AreaBrief? = nil, area: String = "") async -> Bool {
@@ -274,9 +275,10 @@ public final class ChatState {
         let text = draft
         let held = choices.chatFiles ? pending : []
         let files = held.map(\.file)
+        let dropped = choices.chatFiles ? [] : pending.map(\.file.relativePath)
         draft = ""
         pending = []
-        if choices.chatFiles == false { sweep() }
+        sweep(Set(dropped))
         guard text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false || files.isEmpty == false else { return false }
         guard begin(text.isEmpty ? files.first?.fileName ?? "" : text, area: area,
                     files: files.map { Mention(kind: .file, key: $0.relativePath, name: $0.fileName) }) else {
@@ -436,9 +438,10 @@ public final class ChatState {
 
     public func dismiss() {
         let closing = deleted != nil && note.map { if case .deleted = $0 { true } else { false } } == true
+        let dropped = closing ? ThreadEngine.attachmentPaths(deleted?.conversation.messages ?? []) : []
         if closing { deleted = nil }
         note = nil
-        if closing { sweep() }
+        sweep(dropped)
     }
 
     private func closeUndo() {
@@ -451,10 +454,10 @@ public final class ChatState {
         noteSerial += 1
     }
 
-    private func sweep() {
-        guard let stored = try? messages.attachmentPaths() else { return }
-        let held = (deleted?.conversation.messages ?? []).flatMap(ThreadEngine.attachments) + pending.map(\.file)
-        attachments.sweep(keeping: stored.union(held.map(\.relativePath)))
+    private func sweep(_ dropped: Set<String>) {
+        guard dropped.isEmpty == false, threads.unreadable == 0, let stored = try? messages.attachmentPaths() else { return }
+        let held = ThreadEngine.attachmentPaths(deleted?.conversation.messages ?? []).union(pending.map(\.file.relativePath))
+        attachments.sweep(dropped.subtracting(stored).subtracting(held))
     }
 
     private func run(_ text: String, files: [AttachmentRef], choices: PrivacyChoices, profile: UserProfile?,

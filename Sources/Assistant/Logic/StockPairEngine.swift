@@ -27,7 +27,7 @@ enum StockPairEngine {
 
     static func number(_ value: Double?) -> String? {
         guard let value else { return nil }
-        if value == value.rounded() { return String(Int(value)) }
+        if value.isFinite, abs(value) < 1e15, value == value.rounded() { return String(Int(value)) }
         return String(value)
     }
 }

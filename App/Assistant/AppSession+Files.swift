@@ -48,6 +48,7 @@ extension AppSession {
         panel.canSelectHiddenExtension = true
         panel.nameFieldStringValue = file.name
         guard panel.runModal() == .OK, let target = panel.url else { return .idle }
+        if let held = Self.identity(source), let chosen = Self.identity(target), held.isEqual(chosen) { return .done }
         do {
             if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
             try FileManager.default.copyItem(at: source, to: target)
@@ -55,6 +56,10 @@ extension AppSession {
         } catch {
             return .failed(key: "shell.answerFile.failed", detail: error.localizedDescription)
         }
+    }
+
+    private static func identity(_ url: URL) -> (any NSObjectProtocol)? {
+        (try? url.resolvingSymlinksInPath().resourceValues(forKeys: [.fileResourceIdentifierKey]))?.fileResourceIdentifier
     }
 
     func fileAnswer(_ file: AnswerFile, into chosen: String? = nil) async -> FileHandover {

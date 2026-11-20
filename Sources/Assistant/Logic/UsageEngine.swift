@@ -6,6 +6,8 @@ import os
 public enum UsageEngine {
     static let million = 1_000_000.0
     static let secondsPerDay = 86_400.0
+    static let cacheReadShare = 0.1
+    static let cacheWriteShare = 1.25
 
     static func price(_ text: String) -> Double? {
         let cleaned = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
@@ -15,7 +17,9 @@ public enum UsageEngine {
 
     public static func estimate(_ totals: UsageTotals, input: String, output: String) -> Double? {
         guard let inputPrice = price(input), let outputPrice = price(output) else { return nil }
-        let cost = Double(totals.input) / million * inputPrice + Double(totals.output) / million * outputPrice
+        let fresh = Double(totals.input - totals.cacheRead - totals.cacheWrite)
+        let weighted = fresh + Double(totals.cacheRead) * cacheReadShare + Double(totals.cacheWrite) * cacheWriteShare
+        let cost = weighted / million * inputPrice + Double(totals.output) / million * outputPrice
         return (cost * 2).rounded() / 2
     }
 
