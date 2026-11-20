@@ -9,7 +9,6 @@ public final class StashState {
     public var datasetName = Dataset.first.name
     public var datasetID = Dataset.first.id
     public let folder: URL
-    public let proposals: Bool
     @ObservationIgnored public var reveal: (Bool) -> Void = { _ in }
     @ObservationIgnored public var signal: (DatasetSignal) -> Void = { _ in }
     public var review = 0 {
@@ -51,9 +50,8 @@ public final class StashState {
     public let attachments: AttachmentStore
     @ObservationIgnored private let defaults: UserDefaults
 
-    public init(folder: URL, proposals: Bool, images: ImageStore, attachments: AttachmentStore, defaults: UserDefaults = .standard) {
+    public init(folder: URL, images: ImageStore, attachments: AttachmentStore, defaults: UserDefaults = .standard) {
         self.folder = folder
-        self.proposals = proposals
         self.images = images
         self.attachments = attachments
         self.defaults = defaults

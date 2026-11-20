@@ -19,7 +19,7 @@ struct ProjectsPane: Pane {
     var toast: AnyView? { AnyView(ProjectsToast(projects: projects)) }
 
     var brief: AreaBrief? {
-        AreaBrief(role: "assistant.role.projects", kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate, .workbench])
+        AreaBrief(role: "assistant.role.projects", kits: AreaBrief.projectKits)
     }
 
     var mention: Mention? {

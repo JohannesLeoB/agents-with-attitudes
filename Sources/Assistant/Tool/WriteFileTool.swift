@@ -8,7 +8,7 @@ public struct WriteFileTool: ToolPort {
     }
 
     public var name: String { "write_file" }
-    public var documented: Bool { false }
+    public var sharesPrompt: Bool { true }
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .earth }
     public var kit: ToolKit { .workbench }

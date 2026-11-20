@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import Chrome
+import Core
 import Design
 import Shell
 import Stash
@@ -69,9 +70,9 @@ struct StashLeading: View {
         }
         rows.append(.separator(id: "dataset.files"))
         rows.append(.row(MenuItem(id: "dataset.import", label: appearance.text("stash.dataset.import")) { runImport() }))
-        if app.proposals && hasProposals {
+        if hasProposals {
             rows.append(.row(MenuItem(id: "dataset.proposals", label: appearance.text("stash.dataset.proposals")) {
-                runImport(directory: AppPaths.proposalsDir)
+                runImport(directory: proposalsFolder)
             }))
         }
         rows.append(.row(MenuItem(id: "dataset.export", label: appearance.text("stash.dataset.export")) { runExport() }))
@@ -88,8 +89,10 @@ struct StashLeading: View {
         return appearance.format("stash.dataset.sync", link.tableName.isEmpty ? link.kindTitle(appearance) : link.tableName)
     }
 
+    private var proposalsFolder: URL { app.folder.appendingPathComponent(AppFolders.proposals, isDirectory: true) }
+
     private var hasProposals: Bool {
-        let files = (try? FileManager.default.contentsOfDirectory(atPath: AppPaths.proposalsDir.path)) ?? []
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: proposalsFolder.path)) ?? []
         return files.contains { $0.lowercased().hasSuffix(".csv") }
     }
 

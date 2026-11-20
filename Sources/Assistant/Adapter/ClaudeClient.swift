@@ -214,8 +214,8 @@ public struct ClaudeClient: ConversationPort {
                 blocks.insert(attachmentBlock(ref, withData: withAttachmentData), at: 0)
             case .verbatim(let data):
                 if let value = try? JSONDecoder().decode(JSONValue.self, from: data) { blocks.append(.raw(value)) }
-            case .toolActivity, .toolStep, .calendarLink, .contactDraft, .mailDraft, .driveFiles, .estimate, .estimateBreakdown,
-                 .airtableContactDraft, .taskChangeDraft, .appointmentDraft, .cartDraft, .fileDraft, .stockChange, .proposal,
+            case .toolActivity, .toolStep, .calendarLink, .contactDraft, .driveFiles, .estimate, .estimateBreakdown,
+                 .taskChangeDraft, .appointmentDraft, .fileDraft, .stockChange, .proposal,
                  .toolRunning, .handout, .unreadable, .sources, .answerFile:
                 break
             }

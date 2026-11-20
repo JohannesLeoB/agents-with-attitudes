@@ -297,9 +297,8 @@ extension AppSession {
     static func brief(for mentions: [Mention]) -> AreaBrief? {
         guard let first = mentions.first(where: { $0.kind == .project || $0.kind == .dataset }) else { return nil }
         return first.kind == .project
-            ? AreaBrief(role: "assistant.role.project", name: first.name,
-                        kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .time, .estimate, .draws, .workbench])
-            : AreaBrief(role: "assistant.role.stash", name: first.name, kits: [.notes, .stock, .workbench])
+            ? AreaBrief(role: "assistant.role.project", name: first.name, kits: AreaBrief.projectKits)
+            : AreaBrief(role: "assistant.role.stash", name: first.name, kits: AreaBrief.stashKits)
     }
 
     func openAssistantArea() {
@@ -392,6 +391,7 @@ extension AppSession {
             _ = try assembly.shelf.memory.remember(name, fact: fact)
         } catch {
             Log.failure("FeedbackUnsaved", detail: String(describing: error))
+            chat.unsaved()
         }
     }
 

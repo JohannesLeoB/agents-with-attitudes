@@ -34,15 +34,12 @@ enum ThreadEngine {
         case .toolStep(let label, let isError, let seconds): [.activity(label: label, failed: isError, seconds: seconds)]
         case .calendarLink(let url): [.draft(DraftSummary(kind: .calendar, title: url))]
         case .contactDraft(let draft): [.draft(DraftSummary(kind: .contact, title: draft.displayName, line: draft.organization ?? draft.email))]
-        case .mailDraft(let draft): [.draft(DraftSummary(kind: .mail, title: draft.subject, line: draft.to))]
         case .driveFiles(let links): links.map { .file($0.name) }
         case .estimate(_, _, let minNet, let maxNet, let midNet, let confidence, let evidenceCount):
             [.estimate(minNet: minNet, maxNet: maxNet, midNet: midNet, confidence: confidence, evidenceCount: evidenceCount)]
         case .estimateBreakdown(_, let lines, _): [.breakdown(lines: lines.count)]
-        case .airtableContactDraft(let draft): [.draft(DraftSummary(kind: .contact, title: draft.name, line: draft.organization ?? draft.email))]
         case .taskChangeDraft(let draft): [.draft(DraftSummary(kind: .task, title: draft.taskName, line: draft.projectNumber))]
         case .appointmentDraft(let draft): [.draft(DraftSummary(kind: .appointment, title: draft.title, line: draft.location))]
-        case .cartDraft(let draft): [.draft(DraftSummary(kind: .cart, title: draft.label, line: draft.articleNumber))]
         case .fileDraft(let draft): [.draft(DraftSummary(kind: .file, title: draft.fileName, line: draft.projectNumber))]
         case .stockChange(let change): [.stockChange(change)]
         case .proposal(let proposal): [.proposal(proposal)]

@@ -1,16 +1,16 @@
 import Foundation
 
 public struct StockFileStore: StockFilePort {
-    private let root: URL
+    private let root: @Sendable () async -> URL
     private let clock: @Sendable () -> Date
 
-    public init(root: URL, clock: @escaping @Sendable () -> Date = { Date() }) {
+    public init(root: @escaping @Sendable () async -> URL, clock: @escaping @Sendable () -> Date = { Date() }) {
         self.root = root
         self.clock = clock
     }
 
-    public func folder(for kind: StockFileKind) -> URL {
-        root.appendingPathComponent(kind.folderName, isDirectory: true)
+    public func folder(for kind: StockFileKind) async -> URL {
+        await root().appendingPathComponent(kind.folderName, isDirectory: true)
     }
 
     static func safeName(_ raw: String) -> String {
@@ -21,8 +21,8 @@ public struct StockFileStore: StockFilePort {
         return String(core.prefix(60))
     }
 
-    public func save(_ content: String, name: String, kind: StockFileKind) throws -> URL {
-        let directory = folder(for: kind)
+    public func save(_ content: String, name: String, kind: StockFileKind) async throws -> URL {
+        let directory = await folder(for: kind)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")

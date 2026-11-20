@@ -61,10 +61,6 @@ enum ProvenanceEngine {
         Subject(emails: [(.email, draft.email)], phone: draft.phone)
     }
 
-    static func subject(_ draft: AirtableContactDraft) -> Subject {
-        Subject(emails: [(.email, draft.email)], phone: draft.phone)
-    }
-
     static func check(_ subject: Subject, proof: ProofText) -> Verdict {
         var open: [UngroundedValue] = []
         for (field, raw) in subject.emails {

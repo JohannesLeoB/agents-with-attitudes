@@ -43,6 +43,24 @@ public struct Message: Codable, Sendable, Equatable, Identifiable {
         Message(role: role, blocks: [.text(text)], status: status)
     }
 
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        role = try container.decode(MessageRole.self, forKey: .role)
+        blocks = try container.decode([Readable].self, forKey: .blocks).map(\.block)
+        status = try container.decode(TurnStatus.self, forKey: .status)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        feedback = try container.decodeIfPresent(Feedback.self, forKey: .feedback)
+    }
+
+    private struct Readable: Decodable {
+        let block: ContentBlock
+
+        init(from decoder: any Decoder) throws {
+            block = (try? ContentBlock(from: decoder)) ?? .unreadable
+        }
+    }
+
     var text: String {
         blocks.compactMap { if case .text(let value) = $0 { value } else { nil } }.joined(separator: "\n")
     }

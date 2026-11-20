@@ -41,7 +41,7 @@ public struct ReadStockNeedsTool: ToolPort {
                                                     unnamed: text.text("assistant.stock.file.unnamed", []))
             var draft = FileDraft(fileName: name, format: .csv, title: title, content: file)
             do {
-                draft.savedPath = try files.save(draft.content, name: draft.fileName, kind: .list).path
+                draft.savedPath = try await files.save(draft.content, name: draft.fileName, kind: .list).path
             } catch {
                 return ToolResult(lines: lines + [.make("assistant.stock.file.failed")])
             }

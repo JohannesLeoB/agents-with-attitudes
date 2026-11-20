@@ -46,7 +46,7 @@ public struct ProposeStockProjectTool: ToolPort {
                               content: StockProposalEngine.content(name: name, number: input.text("number"), lines: lines,
                                                                    header: text.text("assistant.stock.propose.csvHeader", [])))
         do {
-            draft.savedPath = try files.save(draft.content, name: draft.fileName, kind: .proposal).path
+            draft.savedPath = try await files.save(draft.content, name: draft.fileName, kind: .proposal).path
         } catch {
             return ToolResult(lines: output + [.make("assistant.stock.file.failed")], isError: true)
         }

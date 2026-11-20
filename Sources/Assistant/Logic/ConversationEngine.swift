@@ -54,7 +54,7 @@ public final class ConversationEngine {
 
     func send(_ message: String, scope: ConversationScope, context: ConversationContext = ConversationContext(),
                      privacy: PrivacySnapshot = PrivacySnapshot(), attachments: [AttachmentRef] = [],
-                     toolsEnabled: Bool = true, now: Date = Date()) async throws {
+                     now: Date = Date()) async throws {
         let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.isEmpty == false || attachments.isEmpty == false, isResponding == false else { return }
         isResponding = true
@@ -81,7 +81,7 @@ public final class ConversationEngine {
             guard let self else { return }
             do {
                 let turn = await self.prepareTurn(placeholder: placeholder.id, scope: scope, context: context, privacy: privacy,
-                                                  toolsEnabled: toolsEnabled, now: now)
+                                                  now: now)
                 let outcome = try await self.run(turn)
                 let sources: [ContentBlock] = outcome.sources.isEmpty ? [] : [.sources(outcome.sources)]
                 let compaction: [ContentBlock] = outcome.compaction.map { [$0] } ?? []
@@ -132,7 +132,7 @@ public final class ConversationEngine {
     }
 
     private func prepareTurn(placeholder: UUID, scope: ConversationScope, context: ConversationContext, privacy: PrivacySnapshot,
-                             toolsEnabled: Bool, now: Date) async -> Turn {
+                             now: Date) async -> Turn {
         let persisted = messages.messages(for: scope).filter { $0.id != placeholder }
         let current = await provider.compacts()
         let prepared: (convo: [Message], summary: String?)
@@ -145,19 +145,19 @@ public final class ConversationEngine {
         }
         let earth = privacy.shares(.earth)
 
-        let allowedTools = toolsEnabled ? ToolAccessEngine.allowed(registry.tools, privacy: privacy, kits: context.brief?.kits) : []
+        let allowedTools = ToolAccessEngine.allowed(registry.tools, privacy: privacy, kits: context.brief?.kits)
         let system = Grounding.systemPrompt(
             Grounding.Input(
                 profile: context.profile, brief: context.brief, focusedProjectID: context.focusedProjectID,
                 conversationSummary: prepared.summary, projects: context.projects, now: now,
-                tools: allowedTools, toolsEnabled: toolsEnabled, chatFilesEnabled: privacy.chatFiles,
+                tools: allowedTools, chatFilesEnabled: privacy.chatFiles,
                 knowledge: context.knowledge,
                 skills: earth ? skills?.all() ?? [] : [], memory: earth ? memory?.index() : nil, toolSearch: current,
                 waiting: registry.waiting, mentions: context.mentions, areas: context.areas),
             text: text)
         let definitions = allowedTools.map { ToolDefinition(tool: $0, text: text) }
         return Turn(
-            convo: prepared.convo, system: system, definitions: definitions, web: toolsEnabled ? ToolDefinition.web : [],
+            convo: prepared.convo, system: system, definitions: definitions, web: ToolDefinition.web,
             allowed: Set(allowedTools.map(\.name)),
             scope: context.scope, actor: context.actorUserID, placeholderID: placeholder,
             conversation: scope, disabled: privacy.settings.disabled, sharesFiles: privacy.chatFiles, sharesEarth: earth)
@@ -403,7 +403,7 @@ public final class ConversationEngine {
 
     static func isGatedDraft(_ card: ContentBlock) -> Bool {
         switch card {
-        case .mailDraft, .contactDraft, .airtableContactDraft: true
+        case .contactDraft: true
         case .proposal(let proposal): if case .mailDraft = proposal.action { true } else { false }
         default: false
         }
@@ -411,10 +411,8 @@ public final class ConversationEngine {
 
     static func subject(of card: ContentBlock) -> ProvenanceEngine.Subject? {
         switch card {
-        case .mailDraft(let draft): ProvenanceEngine.subject(draft)
         case .proposal(let proposal): if case .mailDraft(let draft) = proposal.action { ProvenanceEngine.subject(draft) } else { nil }
         case .contactDraft(let draft): ProvenanceEngine.subject(draft)
-        case .airtableContactDraft(let draft): ProvenanceEngine.subject(draft)
         default: nil
         }
     }

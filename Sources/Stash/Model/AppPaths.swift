@@ -18,7 +18,5 @@ public enum AppPaths {
 
     public static var packsDir: URL { AppFolders.support.appendingPathComponent("packs", isDirectory: true) }
 
-    public static var proposalsDir: URL { supportDir.appendingPathComponent("Vorschlaege", isDirectory: true) }
-
     public static var seedDir: URL? { Bundle.main.resourceURL?.appendingPathComponent("Seed", isDirectory: true) }
 }

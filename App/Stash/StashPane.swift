@@ -14,7 +14,7 @@ struct StashPane: Pane {
 
     var badge: Int { shelf.alerts }
 
-    var brief: AreaBrief? { AreaBrief(role: "assistant.role.stash", name: shelf.dataset.name, kits: [.notes, .stock, .workbench]) }
+    var brief: AreaBrief? { AreaBrief(role: "assistant.role.stash", name: shelf.dataset.name, kits: AreaBrief.stashKits) }
 
     var mention: Mention? { Mention(kind: .dataset, key: shelf.dataset.id, name: shelf.dataset.name) }
 

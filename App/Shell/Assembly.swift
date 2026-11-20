@@ -180,7 +180,9 @@ final class Assembly {
             learning: LearningStore(database: database), audit: AuditStore(database: database), workshop: workshop,
             personID: person.id, stock: stock, packs: packs, projects: projectList, folders: projectList,
             driveRoot: { [roots] in roots.current()?.id }, draws: drawsTools,
-            stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
+            stockFiles: StockFileStore(root: { [fallback = stash?.first.supportDirectory ?? directory] in
+                await MainActor.run { DatasetShelf.active?.first.supportDirectory ?? fallback }
+            }),
             files: files, chatFiles: ConversationFileStore(attachments: attachments, files: files, cards: conversationStore), cards: conversationStore,
             steps: conversationStore, skills: skills, memory: memory,
             anchorsFailed: { [settings] in settings.failed() })
@@ -228,7 +230,7 @@ final class Assembly {
         usage = UsageState(store: usageStore)
         models = ModelChoiceState(port: seed.models, keys: claudeKeys)
         chat = ChatState(messages: conversationStore, threads: conversationStore, engine: conversationEngine, attachments: attachments,
-                         privacy: privacyStore, stock: stock, packs: packs, proposals: proposals)
+                         privacy: privacyStore, actor: person.id, stock: stock, packs: packs, proposals: proposals)
         refreshContacts()
     }
 

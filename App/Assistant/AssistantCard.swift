@@ -47,7 +47,6 @@ extension AssistantCard {
         case .contact: "shell.assistantCard.kind.contact"
         case .task: "shell.assistantCard.kind.task"
         case .appointment: "shell.assistantCard.kind.appointment"
-        case .cart: "shell.assistantCard.kind.cart"
         case .file: "shell.assistantCard.kind.file"
         case .calendar: "shell.assistantCard.kind.calendar"
         }

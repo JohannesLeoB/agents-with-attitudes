@@ -50,7 +50,6 @@ public struct DraftSummary: Equatable, Sendable {
         case contact
         case task
         case appointment
-        case cart
         case file
         case calendar
     }

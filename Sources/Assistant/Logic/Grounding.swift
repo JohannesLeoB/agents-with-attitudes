@@ -12,7 +12,6 @@ enum Grounding {
         var projects: [ProjectEntry]
         var now: Date
         var tools: [any ToolPort]
-        var toolsEnabled: Bool
         var chatFilesEnabled: Bool
         var knowledge: ActiveKnowledge?
         var skills: [Skill]
@@ -24,7 +23,7 @@ enum Grounding {
 
         init(profile: UserProfile? = nil, brief: AreaBrief? = nil, focusedProjectID: String? = nil, conversationSummary: String? = nil,
              projects: [ProjectEntry] = [], now: Date = Date(),
-             tools: [any ToolPort] = [], toolsEnabled: Bool = false, chatFilesEnabled: Bool = false,
+             tools: [any ToolPort] = [], chatFilesEnabled: Bool = false,
              knowledge: ActiveKnowledge? = nil, skills: [Skill] = [], memory: String? = nil, toolSearch: Bool = false,
              waiting: [WaitingTools] = [], mentions: [Mention] = [], areas: [String] = []) {
             self.profile = profile
@@ -34,7 +33,6 @@ enum Grounding {
             self.projects = projects
             self.now = now
             self.tools = tools
-            self.toolsEnabled = toolsEnabled
             self.chatFilesEnabled = chatFilesEnabled
             self.knowledge = knowledge
             self.skills = skills
@@ -101,11 +99,7 @@ enum Grounding {
         fixed += knowledgeBlock(input.knowledge, text: text)
         fixed += workbenchBlock(input, text: text)
         fixed.append("")
-        if input.toolsEnabled {
-            fixed.append(toolsBlock(input, text: text))
-        } else {
-            fixed.append(say("assistant.prompt.noTools"))
-        }
+        fixed.append(toolsBlock(input, text: text))
         let stable = fixed.joined(separator: "\n")
         let volatile = changing.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         return volatile.isEmpty ? stable : stable + Grounding.volatileMarker + volatile
@@ -146,10 +140,11 @@ enum Grounding {
                 + text.text(input.chatFilesEnabled ? "assistant.prompt.tools.withFiles" : "assistant.prompt.tools.withoutFiles", []),
         ]
         let available = Set(input.tools.map(\.name))
-        for tool in input.tools where tool.documented {
+        for tool in input.tools where !tool.sharesPrompt {
             for key in tool.promptKeys(available: available) { lines.append(text.text(key, [])) }
         }
         lines.append(text.text("assistant.prompt.tools.web", []))
+        if available.contains(ProposeStockChangeTool.toolName) { lines.append(text.text("assistant.prompt.tools.webStock", [])) }
         if input.toolSearch { lines.append(text.text("assistant.prompt.tools.search", [])) }
         if input.waiting.isEmpty == false {
             lines.append(text.text("assistant.prompt.tools.waiting", []))
@@ -157,7 +152,7 @@ enum Grounding {
         }
         var block = lines.joined(separator: "\n")
         block += "\n" + text.text("assistant.prompt.tools.noMatch", [])
-        block += text.text("assistant.prompt.tools.draftRule", [])
+        if available.contains(ProposeMailDraftTool.toolName) { block += text.text("assistant.prompt.tools.draftRule", []) }
         return block
     }
 

@@ -30,7 +30,7 @@ public struct ListReorderTool: ToolPort {
         var draft = FileDraft(fileName: text.text("assistant.stock.reorder.fileName", []), format: .csv,
                               title: text.text("assistant.stock.reorder.fileTitle", []), content: await stock.reorderFile())
         do {
-            draft.savedPath = try files.save(draft.content, name: draft.fileName, kind: .list).path
+            draft.savedPath = try await files.save(draft.content, name: draft.fileName, kind: .list).path
         } catch {
             return ToolResult(lines: [.make("assistant.stock.reorder.head", String(lines.count))] + phrases + [.make("assistant.stock.file.failed")])
         }

@@ -1,7 +1,8 @@
 public struct ProposeMailDraftTool: ToolPort {
     public init() {}
 
-    public var name: String { "propose_mail_draft" }
+    public static let toolName = "propose_mail_draft"
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .mail }
     public var kit: ToolKit { .mail }

@@ -9,7 +9,8 @@ public struct ProposeStockChangeTool: ToolPort {
         self.text = text
     }
 
-    public var name: String { "propose_stock_change" }
+    public static let toolName = "propose_stock_change"
+    public var name: String { Self.toolName }
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .catalogEstimate }
     public var kit: ToolKit { .stock }

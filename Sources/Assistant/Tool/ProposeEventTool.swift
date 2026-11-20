@@ -10,7 +10,6 @@ public struct ProposeEventTool: ToolPort {
     public var access: ToolAccess { .propose }
     public var privacy: PrivacyCategory { .calendar }
     public var kit: ToolKit { .calendar }
-    public var documented: Bool { false }
     public var parameters: [ToolParameter] {
         [
             ToolParameter("title", required: true), ToolParameter("start", required: true),

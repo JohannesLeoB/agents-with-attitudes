@@ -11,7 +11,6 @@ public struct ListTimeEntriesTool: ToolPort {
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .time }
     public var kit: ToolKit { .time }
-    public var documented: Bool { false }
     public var parameters: [ToolParameter] { [ToolParameter("period")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {

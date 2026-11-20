@@ -11,7 +11,6 @@ public struct LogFrictionPointTool: ToolPort {
     public var access: ToolAccess { .write }
     public var privacy: PrivacyCategory { .chat }
     public var kit: ToolKit { .notes }
-    public var documented: Bool { false }
     public var parameters: [ToolParameter] { [ToolParameter("kind", required: true), ToolParameter("text", required: true)] }
 
     static func kind(from raw: String?) -> JournalEntry.Kind {

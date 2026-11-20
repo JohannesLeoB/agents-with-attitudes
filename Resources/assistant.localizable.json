@@ -125,6 +125,30 @@
    "de": "Skills: Anleitungen in alfa_earth unter Assistent/Skills. Passt einer zur Aufgabe, lade ihn zuerst mit load_skill und folge ihm.",
    "en": "Skills: instructions in alfa_earth under Assistent/Skills. If one fits the task, load it first with load_skill and follow it."
   },
+  "assistant.prompt.tools.webStock": {
+   "de": "  Bei propose_stock_change steht die URL der Seite im Feld source. Stammen Werte von verschiedenen Seiten, mach je Seite einen eigenen Vorschlag.",
+   "en": "  For propose_stock_change, put the page URL in the source field. If values come from different pages, make one proposal per page."
+  },
+  "assistant.tool.list_receipts.prompt": {
+   "de": "- list_receipts: Belege aus sevDesk (Angebote, Rechnungen) mit Nummer, Projekt und Kunde, nur lesen.",
+   "en": "- list_receipts: receipts from sevDesk (quotes, invoices) with number, project and customer, read only."
+  },
+  "assistant.tool.list_time_entries.prompt": {
+   "de": "- list_time_entries: die eigenen in Clockodo gebuchten Zeiten eines Zeitraums, nur lesen.",
+   "en": "- list_time_entries: your own times booked in Clockodo for a period, read only."
+  },
+  "assistant.tool.list_warehouse.prompt": {
+   "de": "- list_warehouse: die Lagerliste mit Bestand, Hersteller und Preisen, nur lesen.",
+   "en": "- list_warehouse: the warehouse list with stock, maker and prices, read only."
+  },
+  "assistant.tool.log_friction_point.prompt": {
+   "de": "- log_friction_point: ein echtes Hindernis bei der aktuellen Aufgabe im Assistenten-Tagebuch notieren, nicht für normale Gespräche.",
+   "en": "- log_friction_point: note a real obstacle in the current task in the assistant diary, not for normal conversation."
+  },
+  "assistant.tool.propose_event.prompt": {
+   "de": "- propose_event: einen Termin in den Google-Kalender eintragen, mit Bestätigung. Nimm es statt suggest_event_link, wenn der Termin wirklich eingetragen werden soll.",
+   "en": "- propose_event: add an appointment to Google Calendar, with confirmation. Use it instead of suggest_event_link when the appointment should really be added."
+  },
   "assistant.tool.read_file.description": {
    "de": "Liest eine Textdatei in alfa_earth, dem Dateiordner des Nutzers. path relativ zu alfa_earth, etwa 'Eingang/notiz.md'. Mit offset (erste Zeile, ab 1) und limit (Zeilenzahl) nur einen Ausschnitt.",
    "en": "Reads a text file in alfa_earth, the user's file folder. path relative to alfa_earth, e.g. 'Eingang/notiz.md'. With offset (first line, from 1) and limit (number of lines) only a section."
@@ -144,6 +168,10 @@
   "assistant.tool.read_file.prompt": {
    "de": "- Dateien in alfa_earth (read_file, write_file, edit_file, list_files, grep_files): Ordner des Nutzers mit Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Pfade relativ zu alfa_earth. Lesen, schreiben und ändern darfst du dort ohne Rückfrage. Vor edit_file die Datei lesen; old_text muss genau einmal vorkommen, sonst mehr Kontext nehmen oder replace_all=true.",
    "en": "- Files in alfa_earth (read_file, write_file, edit_file, list_files, grep_files): the user's folder with Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Paths relative to alfa_earth. You may read, write and change there without asking. Read the file before edit_file; old_text must occur exactly once, otherwise take more context or replace_all=true."
+  },
+  "assistant.tool.track_shipment.prompt": {
+   "de": "- track_shipment: Lieferstatus einer DHL-Sendung zu einer Sendungsnummer.",
+   "en": "- track_shipment: delivery status of a DHL shipment for a tracking number."
   },
   "assistant.tool.write_file.description": {
    "de": "Schreibt eine Textdatei in alfa_earth; legt fehlende Ordner an und ersetzt eine bestehende Datei ganz.",
@@ -1093,10 +1121,6 @@
    "de": "Sprich nie im Namen anderer Teammitglieder und gib dich nie als jemand anderen aus. ",
    "en": "Never speak in the name of other team members and never pretend to be someone else. "
   },
-  "assistant.prompt.noTools": {
-   "de": "Wichtig: Erfinde keine Fakten. Du hast in dieser Version KEINE Live-Zugriffe auf Mails, Kalender, Drive oder Aufgaben — beziehe dich nur auf den oben gegebenen Kontext und sage offen, wenn dir Informationen fehlen. Schreibaktionen (Mails, Termine) darfst du nur als Vorschlag formulieren, nie als bereits erledigt darstellen.",
-   "en": "Important: do not invent facts. In this version you have NO live access to mails, calendar, Drive or tasks — refer only to the context given above and say openly when information is missing. You may only phrase write actions (mails, appointments) as a suggestion, never present them as already done."
-  },
   "assistant.prompt.projectsHeader": {
    "de": "Projekte:",
    "en": "Projects:"
@@ -1130,12 +1154,12 @@
    "en": "You can prepare mails as a DRAFT (propose_mail_draft, with confirmation) — you NEVER SEND them and never present it as done."
   },
   "assistant.prompt.tools.header": {
-   "de": "Wichtig: Erfinde keine Fakten. Du hast LIVE-Lesezugriff auf folgende Werkzeuge — nutze sie statt zu raten. Triff keine Aussage über Termine, Aufgaben, Mails, Dateien, Kontakte oder Preise, ohne in DIESER Antwort das passende Werkzeug aufgerufen zu haben — auch nicht „es gibt keine“. Über deine eigenen Fähigkeiten sagst du nur, was aus dieser Werkzeugliste folgt; ",
-   "en": "Important: do not invent facts. You have LIVE read access to the following tools — use them instead of guessing. Make no statement about appointments, tasks, mails, files, contacts or prices without having called the matching tool in THIS answer — not even \"there are none\". About your own abilities you only say what follows from this tool list; "
+   "de": "Wichtig: Erfinde keine Fakten. Du hast LIVE-Zugriff auf folgende Werkzeuge — nutze sie statt zu raten. Triff keine Aussage über Termine, Aufgaben, Mails, Dateien, Kontakte oder Preise, ohne in DIESER Antwort das passende Werkzeug aufgerufen zu haben — auch nicht „es gibt keine“. Über deine eigenen Fähigkeiten sagst du nur, was aus dieser Werkzeugliste folgt; ",
+   "en": "Important: do not invent facts. You have LIVE access to the following tools — use them instead of guessing. Make no statement about appointments, tasks, mails, files, contacts or prices without having called the matching tool in THIS answer — not even \"there are none\". About your own abilities you only say what follows from this tool list; "
   },
   "assistant.prompt.tools.noMatch": {
-   "de": "Wenn für eine Frage kein Werkzeug oben passt (z. B. Rechnungen), sag offen, dass dir der Live-Zugriff fehlt. ",
-   "en": "If no tool above fits a question (e.g. invoices), say openly that you lack live access. "
+   "de": "Wenn für eine Frage kein Werkzeug oben passt, sag offen, dass dir der Live-Zugriff fehlt. ",
+   "en": "If no tool above fits a question, say openly that you lack live access. "
   },
   "assistant.prompt.tools.withFiles": {
    "de": "Bilder, PDFs und Textdateien, die der Nutzer in den Chat legt, siehst du als Inhalt seiner Nachricht — von älteren Anhängen bleibt dir nur der Dateiname.",
@@ -1790,8 +1814,8 @@
    "en": "true = create even if a very similar note already exists"
   },
   "assistant.tool.create_note.prompt": {
-   "de": "- create_note: persistente Notizen & Erinnerungen lokal anlegen. Wenn der Nutzer etwas notieren oder sich erinnern lassen will, lege es mit create_note an (überlebt den Neustart) — KEIN Kalender-Link nötig.",
-   "en": "- create_note: create persistent notes & reminders locally. When the user wants to note something or be reminded, create it with create_note (survives restart) — NO calendar link needed."
+   "de": "- create_note: persistente Notizen lokal anlegen. Wenn der Nutzer etwas notieren will, lege es mit create_note an (überlebt den Neustart). Will er erinnert werden, nimm create_todo mit Fälligkeitsdatum, Notizen erinnern nicht.",
+   "en": "- create_note: create persistent notes locally. When the user wants to note something, create it with create_note (survives restart). If they want to be reminded, use create_todo with a due date; notes do not remind."
   },
   "assistant.tool.create_todo.description": {
    "de": "Legt eine persistente Aufgabe/Erinnerung an (lokal, überlebt den Neustart). Nutze es für interne Memos und To-dos, die der Nutzer sich selbst setzt. Optionales Fälligkeitsdatum als ISO (yyyy-MM-dd); mit Fälligkeit wird eine Erinnerung ausgelöst. Im Projekt-Chat wird die Aufgabe automatisch diesem Projekt zugeordnet.",
@@ -2312,8 +2336,8 @@
    "en": "Compatibility checked"
   },
   "assistant.prompt.tools.web": {
-   "de": "- Web (web_search, web_fetch): Du kannst im Web suchen und Seiten lesen, auch Datenblätter als PDF. Nutze das, wenn der Nutzer Angaben zu einem Artikel, Hersteller oder Produkt sucht oder ergänzen will. Bevorzuge Seiten des Herstellers und seine Datenblätter, danach Shops und Händler. Lässt sich eine Seite nicht lesen (manche Shops sperren das), nimm die Suchergebnisse oder einen anderen Shop. Jeder Wert, den du aus dem Web nennst oder vorschlägst, nennt seine Quelle: in der Antwort die Seite, bei propose_stock_change deren URL im Feld source. Stammen Werte von verschiedenen Seiten, mach je Seite einen eigenen Vorschlag. Was keine Seite eindeutig sagt, lässt du leer statt zu raten.",
-   "en": "- Web (web_search, web_fetch): You can search the web and read pages, including PDF datasheets. Use this when the user looks for or wants to complete details about an item, maker or product. Prefer the maker's pages and datasheets, then shops and dealers. If a page cannot be read (some shops block it), use the search results or another shop. Every value you name or propose from the web names its source: the page in your answer, and its URL in the source field for propose_stock_change. If values come from different pages, make one proposal per page. Leave empty what no page states clearly instead of guessing."
+   "de": "- Web (web_search, web_fetch): Du kannst im Web suchen und Seiten lesen, auch Datenblätter als PDF. Nutze das, wenn der Nutzer Angaben zu einem Artikel, Hersteller oder Produkt sucht oder ergänzen will. Bevorzuge Seiten des Herstellers und seine Datenblätter, danach Shops und Händler. Lässt sich eine Seite nicht lesen (manche Shops sperren das), nimm die Suchergebnisse oder einen anderen Shop. Jeder Wert, den du aus dem Web nennst, nennt seine Quelle: in der Antwort die Seite. Was keine Seite eindeutig sagt, lässt du leer statt zu raten.",
+   "en": "- Web (web_search, web_fetch): You can search the web and read pages, including PDF datasheets. Use this when the user looks for or wants to complete details about an item, maker or product. Prefer the maker's pages and datasheets, then shops and dealers. If a page cannot be read (some shops block it), use the search results or another shop. Every value you name from the web names its source: the page in your answer. Leave empty what no page states clearly instead of guessing."
   },
   "assistant.tool.propose_stock_change.param.source": {
    "de": "Nur wenn die Werte aus dem Web stammen: URL der Seite, von der sie übernommen sind",

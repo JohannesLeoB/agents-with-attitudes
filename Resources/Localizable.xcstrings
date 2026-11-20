@@ -5489,22 +5489,6 @@
         }
       }
     },
-    "assistant.prompt.noTools" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wichtig: Erfinde keine Fakten. Du hast in dieser Version KEINE Live-Zugriffe auf Mails, Kalender, Drive oder Aufgaben — beziehe dich nur auf den oben gegebenen Kontext und sage offen, wenn dir Informationen fehlen. Schreibaktionen (Mails, Termine) darfst du nur als Vorschlag formulieren, nie als bereits erledigt darstellen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Important: do not invent facts. In this version you have NO live access to mails, calendar, Drive or tasks — refer only to the context given above and say openly when information is missing. You may only phrase write actions (mails, appointments) as a suggestion, never present them as already done."
-          }
-        }
-      }
-    },
     "assistant.prompt.pack.end" : {
       "localizations" : {
         "de" : {
@@ -5702,13 +5686,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wichtig: Erfinde keine Fakten. Du hast LIVE-Lesezugriff auf folgende Werkzeuge — nutze sie statt zu raten. Triff keine Aussage über Termine, Aufgaben, Mails, Dateien, Kontakte oder Preise, ohne in DIESER Antwort das passende Werkzeug aufgerufen zu haben — auch nicht „es gibt keine“. Über deine eigenen Fähigkeiten sagst du nur, was aus dieser Werkzeugliste folgt; "
+            "value" : "Wichtig: Erfinde keine Fakten. Du hast LIVE-Zugriff auf folgende Werkzeuge — nutze sie statt zu raten. Triff keine Aussage über Termine, Aufgaben, Mails, Dateien, Kontakte oder Preise, ohne in DIESER Antwort das passende Werkzeug aufgerufen zu haben — auch nicht „es gibt keine“. Über deine eigenen Fähigkeiten sagst du nur, was aus dieser Werkzeugliste folgt; "
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Important: do not invent facts. You have LIVE read access to the following tools — use them instead of guessing. Make no statement about appointments, tasks, mails, files, contacts or prices without having called the matching tool in THIS answer — not even \"there are none\". About your own abilities you only say what follows from this tool list; "
+            "value" : "Important: do not invent facts. You have LIVE access to the following tools — use them instead of guessing. Make no statement about appointments, tasks, mails, files, contacts or prices without having called the matching tool in THIS answer — not even \"there are none\". About your own abilities you only say what follows from this tool list; "
           }
         }
       }
@@ -5718,13 +5702,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn für eine Frage kein Werkzeug oben passt (z. B. Rechnungen), sag offen, dass dir der Live-Zugriff fehlt. "
+            "value" : "Wenn für eine Frage kein Werkzeug oben passt, sag offen, dass dir der Live-Zugriff fehlt. "
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If no tool above fits a question (e.g. invoices), say openly that you lack live access. "
+            "value" : "If no tool above fits a question, say openly that you lack live access. "
           }
         }
       }
@@ -5782,13 +5766,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- Web (web_search, web_fetch): Du kannst im Web suchen und Seiten lesen, auch Datenblätter als PDF. Nutze das, wenn der Nutzer Angaben zu einem Artikel, Hersteller oder Produkt sucht oder ergänzen will. Bevorzuge Seiten des Herstellers und seine Datenblätter, danach Shops und Händler. Lässt sich eine Seite nicht lesen (manche Shops sperren das), nimm die Suchergebnisse oder einen anderen Shop. Jeder Wert, den du aus dem Web nennst oder vorschlägst, nennt seine Quelle: in der Antwort die Seite, bei propose_stock_change deren URL im Feld source. Stammen Werte von verschiedenen Seiten, mach je Seite einen eigenen Vorschlag. Was keine Seite eindeutig sagt, lässt du leer statt zu raten."
+            "value" : "- Web (web_search, web_fetch): Du kannst im Web suchen und Seiten lesen, auch Datenblätter als PDF. Nutze das, wenn der Nutzer Angaben zu einem Artikel, Hersteller oder Produkt sucht oder ergänzen will. Bevorzuge Seiten des Herstellers und seine Datenblätter, danach Shops und Händler. Lässt sich eine Seite nicht lesen (manche Shops sperren das), nimm die Suchergebnisse oder einen anderen Shop. Jeder Wert, den du aus dem Web nennst, nennt seine Quelle: in der Antwort die Seite. Was keine Seite eindeutig sagt, lässt du leer statt zu raten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- Web (web_search, web_fetch): You can search the web and read pages, including PDF datasheets. Use this when the user looks for or wants to complete details about an item, maker or product. Prefer the maker's pages and datasheets, then shops and dealers. If a page cannot be read (some shops block it), use the search results or another shop. Every value you name or propose from the web names its source: the page in your answer, and its URL in the source field for propose_stock_change. If values come from different pages, make one proposal per page. Leave empty what no page states clearly instead of guessing."
+            "value" : "- Web (web_search, web_fetch): You can search the web and read pages, including PDF datasheets. Use this when the user looks for or wants to complete details about an item, maker or product. Prefer the maker's pages and datasheets, then shops and dealers. If a page cannot be read (some shops block it), use the search results or another shop. Every value you name from the web names its source: the page in your answer. Leave empty what no page states clearly instead of guessing."
+          }
+        }
+      }
+    },
+    "assistant.prompt.tools.webStock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "  Bei propose_stock_change steht die URL der Seite im Feld source. Stammen Werte von verschiedenen Seiten, mach je Seite einen eigenen Vorschlag."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "  For propose_stock_change, put the page URL in the source field. If values come from different pages, make one proposal per page."
           }
         }
       }
@@ -8998,13 +8998,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- create_note: persistente Notizen & Erinnerungen lokal anlegen. Wenn der Nutzer etwas notieren oder sich erinnern lassen will, lege es mit create_note an (überlebt den Neustart) — KEIN Kalender-Link nötig."
+            "value" : "- create_note: persistente Notizen lokal anlegen. Wenn der Nutzer etwas notieren will, lege es mit create_note an (überlebt den Neustart). Will er erinnert werden, nimm create_todo mit Fälligkeitsdatum, Notizen erinnern nicht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- create_note: create persistent notes & reminders locally. When the user wants to note something or be reminded, create it with create_note (survives restart) — NO calendar link needed."
+            "value" : "- create_note: create persistent notes locally. When the user wants to note something, create it with create_note (survives restart). If they want to be reminded, use create_todo with a due date; notes do not remind."
           }
         }
       }
@@ -10161,6 +10161,22 @@
         }
       }
     },
+    "assistant.tool.list_receipts.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- list_receipts: Belege aus sevDesk (Angebote, Rechnungen) mit Nummer, Projekt und Kunde, nur lesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- list_receipts: receipts from sevDesk (quotes, invoices) with number, project and customer, read only."
+          }
+        }
+      }
+    },
     "assistant.tool.list_reorder.description" : {
       "localizations" : {
         "de" : {
@@ -10321,6 +10337,22 @@
         }
       }
     },
+    "assistant.tool.list_time_entries.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- list_time_entries: die eigenen in Clockodo gebuchten Zeiten eines Zeitraums, nur lesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- list_time_entries: your own times booked in Clockodo for a period, read only."
+          }
+        }
+      }
+    },
     "assistant.tool.list_todos.description" : {
       "localizations" : {
         "de" : {
@@ -10417,6 +10449,22 @@
         }
       }
     },
+    "assistant.tool.list_warehouse.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- list_warehouse: die Lagerliste mit Bestand, Hersteller und Preisen, nur lesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- list_warehouse: the warehouse list with stock, maker and prices, read only."
+          }
+        }
+      }
+    },
     "assistant.tool.load_skill.description" : {
       "localizations" : {
         "de" : {
@@ -10509,6 +10557,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Short, concrete description of the friction point"
+          }
+        }
+      }
+    },
+    "assistant.tool.log_friction_point.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- log_friction_point: ein echtes Hindernis bei der aktuellen Aufgabe im Assistenten-Tagebuch notieren, nicht für normale Gespräche."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- log_friction_point: note a real obstacle in the current task in the assistant diary, not for normal conversation."
           }
         }
       }
@@ -10941,6 +11005,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Title of the appointment"
+          }
+        }
+      }
+    },
+    "assistant.tool.propose_event.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_event: einen Termin in den Google-Kalender eintragen, mit Bestätigung. Nimm es statt suggest_event_link, wenn der Termin wirklich eingetragen werden soll."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- propose_event: add an appointment to Google Calendar, with confirmation. Use it instead of suggest_event_link when the appointment should really be added."
           }
         }
       }
@@ -12621,6 +12701,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The shipment or tracking number"
+          }
+        }
+      }
+    },
+    "assistant.tool.track_shipment.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- track_shipment: Lieferstatus einer DHL-Sendung zu einer Sendungsnummer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- track_shipment: delivery status of a DHL shipment for a tracking number."
           }
         }
       }

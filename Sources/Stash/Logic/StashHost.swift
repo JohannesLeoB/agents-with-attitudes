@@ -17,7 +17,7 @@ public final class StashHost {
         self.dataset = dataset
         self.root = root
         let folders = StashSpace.folders(for: dataset, in: root)
-        app = StashState(folder: root, proposals: root.standardizedFileURL == StashSpace.diy.root.standardizedFileURL,
+        app = StashState(folder: root,
                          images: ImageStore(folder: folders.images), attachments: AttachmentStore(folder: folders.attachments), defaults: defaults)
         app.datasetName = dataset.name
         app.datasetID = dataset.id

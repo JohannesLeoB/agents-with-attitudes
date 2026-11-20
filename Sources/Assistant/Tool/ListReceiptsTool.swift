@@ -11,7 +11,6 @@ public struct ListReceiptsTool: ToolPort {
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .drive }
     public var kit: ToolKit { .files }
-    public var documented: Bool { false }
     public var parameters: [ToolParameter] { [ToolParameter("project")] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
