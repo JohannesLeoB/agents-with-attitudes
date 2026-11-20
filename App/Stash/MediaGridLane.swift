@@ -224,7 +224,7 @@ struct MediaRow: View {
                 .lineLimit(1)
                 .fixedSize()
         } lines: {
-            Text(verbatim: [showsFolder ? file.folder : "", meta].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "))
+            Text(verbatim: Format.join([showsFolder ? file.folder : "", meta]))
                 .designText(tone.secondary, Tokens.TextStyle.caption)
                 .lineLimit(1)
                 .truncationMode(.middle)

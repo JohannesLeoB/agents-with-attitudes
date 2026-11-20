@@ -35,7 +35,7 @@ struct ConnectorCard: View {
                 ValueText(text: Text(verbatim: access))
             }
             if !info.hosts.isEmpty {
-                FieldRow(label: appearance.text("settings.row.hosts"), sub: Text(verbatim: info.hosts.joined(separator: " \u{00B7} "))) {
+                FieldRow(label: appearance.text("settings.row.hosts"), sub: Text(verbatim: Format.join(info.hosts))) {
                     EmptyView()
                 }
             }

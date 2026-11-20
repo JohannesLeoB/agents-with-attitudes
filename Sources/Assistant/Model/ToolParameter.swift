@@ -7,6 +7,7 @@ public struct ToolParameter: Sendable, Equatable {
         case string
         case integer
         case number
+        case boolean
     }
 
     let name: String

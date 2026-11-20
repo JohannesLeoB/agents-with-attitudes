@@ -17,25 +17,10 @@ public struct CreateTodoTool: ToolPort {
     public var activityKey: String { "assistant.activity.todos" }
     public var parameters: [ToolParameter] { [ToolParameter("title", required: true), ToolParameter("due")] }
 
-    static func parseDue(_ raw: String?) -> Date? {
-        let text = (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard text.isEmpty == false else { return nil }
-        if let date = ISO8601DateFormatter().date(from: text) { return date }
-        for pattern in ["yyyy-MM-dd", "dd.MM.yyyy", "dd.MM.yy"] {
-            let formatter = DateFormatter()
-            formatter.calendar = Calendar(identifier: .gregorian)
-            formatter.locale = Locale(identifier: "de_DE")
-            formatter.timeZone = ListingEngine.timeZone
-            formatter.dateFormat = pattern
-            if let date = formatter.date(from: text) { return date }
-        }
-        return nil
-    }
-
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         let title = input.text("title")
         guard title.isEmpty == false else { return .failure("assistant.todos.noTitle") }
-        let due = Self.parseDue(input.text("due"))
+        let due = input.date("due")
         do {
             let todo = try await todos.create(title, dueDate: due, projectID: scope.projectID, alarmActive: due != nil)
             await alarm.reschedule(todo)

@@ -24,6 +24,8 @@ public struct UpdateNoteTool: ToolPort {
                 return .failure("assistant.notes.notFound", query)
             }
             return ToolResult(.make("assistant.notes.updated", note.ref, note.body))
+        } catch let ambiguity as MatchAmbiguity {
+            return ambiguity.failure(query)
         } catch {
             return .failure("assistant.notes.updateFailed", error.localizedDescription)
         }

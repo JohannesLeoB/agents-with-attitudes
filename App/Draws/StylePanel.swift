@@ -11,12 +11,10 @@ struct StylePanel: View {
 
     var body: some View {
         if let style = SheetDrawing.current(draws) {
-            SectionHead(text: appearance.text("draws.style.look"))
-                .padding(.horizontal, Raster.listInset)
+            BlockHead(text: appearance.text("draws.style.look"))
             slider("draws.style.azimuth", style.azimuth, DrawingStyle.azimuthRange, degrees(style.azimuth)) { $0.azimuth = $1 }
             slider("draws.style.elevation", style.elevation, DrawingStyle.elevationRange, degrees(style.elevation)) { $0.elevation = $1 }
-            SectionHead(text: appearance.text("draws.style.faces"))
-                .padding(.horizontal, Raster.listInset)
+            BlockHead(text: appearance.text("draws.style.faces"))
             ForEach(Array(Self.faceKeys.enumerated()), id: \.offset) { index, key in
                 FieldRow(label: appearance.text(key)) {
                     tones(SheetDrawing.ladder.map { SheetDrawing.paper.colors[keyPath: $0] }, names: Self.toneKeys,
@@ -25,19 +23,16 @@ struct StylePanel: View {
                     }
                 }
             }
-            SectionHead(text: appearance.text("draws.style.edges"))
-                .padding(.horizontal, Raster.listInset)
+            BlockHead(text: appearance.text("draws.style.edges"))
             slider("draws.style.edge", style.edge, DrawingStyle.edgeRange, millimetres(style.edge)) { $0.edge = $1 }
             slider("draws.style.outline", style.outline, DrawingStyle.outlineRange, millimetres(style.outline)) { $0.outline = $1 }
-            SectionHead(text: appearance.text("draws.style.shadow"))
-                .padding(.horizontal, Raster.listInset)
+            BlockHead(text: appearance.text("draws.style.shadow"))
             FieldRow(label: appearance.text("draws.style.shadow")) {
                 ToggleSwitch(isOn: Binding(get: { style.shadow }, set: { on in change { $0.shadow = on } }), labelKey: "draws.style.shadow")
             }
             slider("draws.style.strength", style.strength, DrawingStyle.strengthRange,
                    appearance.format("draws.style.percent", Format.number(Int(style.strength.rounded()))), enabled: style.shadow) { $0.strength = $1 }
-            SectionHead(text: appearance.text("draws.style.accent"))
-                .padding(.horizontal, Raster.listInset)
+            BlockHead(text: appearance.text("draws.style.accent"))
             FieldRow(label: appearance.text("draws.style.accentPart")) {
                 accentChoice(style)
             }

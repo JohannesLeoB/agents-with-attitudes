@@ -23,6 +23,8 @@ public struct DeleteNoteTool: ToolPort {
                 return .failure("assistant.notes.notFound", query)
             }
             return ToolResult(.make("assistant.notes.deleted", note.ref, note.body))
+        } catch let ambiguity as MatchAmbiguity {
+            return ambiguity.failure(query)
         } catch {
             return .failure("assistant.notes.deleteFailed", error.localizedDescription)
         }

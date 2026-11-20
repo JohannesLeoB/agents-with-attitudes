@@ -20,8 +20,7 @@ struct SegmentPanel: View {
             let kind = draws.cabinet(at: index)?.kind ?? .base
             let box = draws.box(at: index)
             let stock = override.kind == nil ? draws.cabinet(segment) : nil
-            SectionHead(text: Text(verbatim: appearance.format("draws.inspector.segment", String(index + 1))))
-                .padding(.horizontal, Raster.listInset)
+            BlockHead(text: Text(verbatim: appearance.format("draws.inspector.segment", String(index + 1))))
             FieldRow(label: appearance.text("draws.field.width")) {
                 ChoiceButton(label: Text(verbatim: appearance.format("draws.value.mm", Format.number(segment.width))), entries: { widths(segment) })
                 dot(.sure)
@@ -188,8 +187,7 @@ struct SegmentPanel: View {
     private var compartments: some View {
         let fits = draws.compartments
         if !fits.isEmpty {
-            SectionHead(text: appearance.text("draws.fits"))
-                .padding(.horizontal, Raster.listInset)
+            BlockHead(text: appearance.text("draws.fits"))
             ForEach(Array(fits.enumerated()), id: \.offset) { position, fit in
                 FieldRow(label: Text(verbatim: DrawsText.fit(fit, appearance))) {
                     if fit.kind.counted {

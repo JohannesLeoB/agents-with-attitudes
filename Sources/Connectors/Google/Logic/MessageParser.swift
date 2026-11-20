@@ -105,39 +105,6 @@ enum MessageParser {
         return cleaned.isEmpty ? raw : cleaned
     }
 
-    private static let namedEntities = ["amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": " "]
-    private static let longestEntity = 8
-
-    static func decodeEntities(_ text: String) -> String {
-        guard text.contains("&") else { return text }
-        var result = ""
-        var rest = Substring(text)
-        while let amp = rest.firstIndex(of: "&") {
-            result += rest[..<amp]
-            let after = rest[rest.index(after: amp)...]
-            if let semicolon = after.firstIndex(of: ";"),
-               after.distance(from: after.startIndex, to: semicolon) <= longestEntity,
-               let value = entity(String(after[..<semicolon])) {
-                result += value
-                rest = after[after.index(after: semicolon)...]
-            } else {
-                result += "&"
-                rest = after
-            }
-        }
-        return result + rest
-    }
-
-    private static func entity(_ name: String) -> String? {
-        if name.hasPrefix("#x") || name.hasPrefix("#X") {
-            return UInt32(name.dropFirst(2), radix: 16).flatMap(Unicode.Scalar.init).map { String(Character($0)) }
-        }
-        if name.hasPrefix("#") {
-            return UInt32(name.dropFirst()).flatMap(Unicode.Scalar.init).map { String(Character($0)) }
-        }
-        return namedEntities[name]
-    }
-
     static func emailDate(_ string: String) -> Date? {
         var text = string.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.hasSuffix(")"), let open = text.firstIndex(of: "(") {
@@ -181,7 +148,7 @@ enum MessageParser {
             ccRaw: header("Cc") ?? "",
             bccRaw: header("Bcc") ?? "",
             replyToRaw: header("Reply-To") ?? "",
-            snippet: decodeEntities(resource.snippet ?? ""),
+            snippet: HTMLEngine.decodeEntities(resource.snippet ?? ""),
             receivedAt: internalDate(resource.internalDate) ?? header("Date").flatMap(emailDate),
             labels: resource.labelIds ?? [],
             attachments: BodyParser.attachments(in: resource.payload?.parts ?? []),

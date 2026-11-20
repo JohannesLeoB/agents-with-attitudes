@@ -48,7 +48,7 @@ struct AreaCard: View {
 
     private func sub(_ dataset: Dataset, shelf: DatasetShelf) -> Text {
         let parts = [dataset.mark] + (dataset.id == shelf.currentID ? [appearance.string("settings.datasets.current")] : [])
-        return Text(verbatim: parts.joined(separator: " \u{00B7} "))
+        return Text(verbatim: Format.join(parts))
     }
 
     static func summary(_ shelf: DatasetShelf, packs: [PackInfo], appearance: Appearance) -> String {
@@ -58,7 +58,7 @@ struct AreaCard: View {
         let active = packs.filter { on.contains($0.id.lowercased()) }.count
         guard active > 0 else { return datasets }
         let packs = appearance.count("settings.area.packs", active)
-        return datasets + " \u{00B7} " + packs
+        return Format.join([datasets, packs])
     }
 }
 

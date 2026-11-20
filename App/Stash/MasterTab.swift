@@ -25,13 +25,11 @@ struct MasterTab: View {
     var body: some View {
         let origins = OriginEngine.origins(of: item, mapping: app.profile, source: shownSource)
         ForEach(sections(origins)) { section in
-            SectionHead(text: appearance.text(section.key))
-                .padding(.horizontal, Raster.listInset)
+            BlockHead(text: appearance.text(section.key))
             ForEach(section.lines) { FieldLineRow(line: $0) }
         }
         if !item.tagList.isEmpty {
-            SectionHead(text: appearance.text("stash.fact.group.tags"))
-                .padding(.horizontal, Raster.listInset)
+            BlockHead(text: appearance.text("stash.fact.group.tags"))
             ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
                 ForEach(item.tagList, id: \.self) { StageChip(label: Text(verbatim: $0)) }
             }
@@ -94,7 +92,6 @@ struct MasterTab: View {
     private var dimensionText: String {
         let parts: [(String, Double?)] = [("stash.fact.width", item.widthMM), ("stash.fact.height", item.heightMM),
                                           ("stash.fact.depth", item.depthMM), ("stash.fact.length", item.lengthMM)]
-        return parts.compactMap { part in part.1.map { appearance.string(part.0) + " " + NumberText.format($0) + " mm" } }
-            .joined(separator: " \u{00B7} ")
+        return Format.join(parts.compactMap { part in part.1.map { appearance.string(part.0) + " " + NumberText.format($0) + " mm" } })
     }
 }

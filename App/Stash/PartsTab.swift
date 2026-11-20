@@ -39,8 +39,7 @@ struct PartsTab: View {
     }
 
     private func head(_ key: String) -> some View {
-        SectionHead(text: appearance.text(key))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text(key))
     }
 
     private func link(_ position: Int, _ name: String?) -> some View {
@@ -79,7 +78,7 @@ struct PartsTab: View {
                         Text(verbatim: appearance.format("stash.part.has", String(child.quantity)))
                             .designText(child.quantity >= line.qty ? \.inkTertiary : \.signal, Tokens.TextStyle.caption)
                     }
-                    QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = max(1, $0); context.saveLogged() }))
+                    QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }))
                     SymbolButton(help: appearance.string("stash.part.remove"), glyph: .minus, tone: \.signal) {
                         context.delete(line)
                         context.saveLogged()

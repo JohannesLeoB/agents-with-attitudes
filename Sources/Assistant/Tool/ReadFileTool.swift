@@ -8,6 +8,7 @@ public struct ReadFileTool: ToolPort {
     }
 
     public var name: String { "read_file" }
+    public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .earth }
     public var kit: ToolKit { .workbench }

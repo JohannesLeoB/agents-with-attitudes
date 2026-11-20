@@ -15,8 +15,7 @@ struct StockTab: View {
     @State private var targetText = ""
 
     var body: some View {
-        SectionHead(text: appearance.text("stash.stock.title"))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text("stash.stock.title"))
         VStack(alignment: .leading, spacing: Raster.listInset) {
             HStack(alignment: .firstTextBaseline) {
                 QuantityScrubber(item: item, disabled: item.status.blocksStock) { change(by: $0) }
@@ -37,8 +36,7 @@ struct StockTab: View {
         }
         .padding(.horizontal, Raster.markEdge)
 
-        SectionHead(text: appearance.text("stash.stock.change"))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text("stash.stock.change"))
         VStack(alignment: .leading, spacing: Raster.listInset) {
             SegmentedControl(options: StockReason.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) }, selection: $reason)
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -63,8 +61,7 @@ struct StockTab: View {
         }
         .padding(.horizontal, Raster.markEdge)
 
-        SectionHead(text: appearance.text("stash.stock.range"))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text("stash.stock.range"))
         VStack(alignment: .leading, spacing: Raster.listInset) {
             RangeSlider(lower: $item.minQuantity, upper: $item.targetQuantity, marker: item.quantity,
                         lowerLabel: appearance.text("stash.range.minimum"), upperLabel: appearance.text("stash.range.target"),

@@ -160,7 +160,7 @@ struct InboxRow: View {
         let more = item.attachmentTotal - rows.count
         return HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             ForEach(rows) { row in
-                AttachmentChip(name: row.name, detail: row.size.isEmpty ? row.name : row.name + " \u{00B7} " + row.size,
+                AttachmentChip(name: row.name, detail: Format.join([row.name, row.size]),
                                inverted: selected) { Glyph.small(.doc) }
             }
             if more > 0 {

@@ -8,6 +8,7 @@ public struct LoadSkillTool: ToolPort {
     }
 
     public var name: String { "load_skill" }
+    public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .earth }
     public var kit: ToolKit { .workbench }

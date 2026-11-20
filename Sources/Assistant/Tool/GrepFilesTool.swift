@@ -8,6 +8,7 @@ public struct GrepFilesTool: ToolPort {
     }
 
     public var name: String { "grep_files" }
+    public var readsForeignText: Bool { true }
     public var sharesPrompt: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .earth }

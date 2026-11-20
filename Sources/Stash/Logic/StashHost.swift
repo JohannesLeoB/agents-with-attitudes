@@ -28,7 +28,6 @@ public final class StashHost {
         let rescued = EntityRescueStore.read(storeURL: storeURL)
         container = try ModelContainer(for: schema, configurations: [configuration])
         EntityRescueStore.restore(rescued, into: container.mainContext)
-        if dataset.id == Dataset.first.id { InventoryStore.seedIfNeeded(container.mainContext, images: app.images, defaults: defaults) }
     }
 
     public var context: ModelContext { container.mainContext }

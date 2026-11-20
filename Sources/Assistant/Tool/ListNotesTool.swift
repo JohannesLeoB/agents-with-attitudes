@@ -13,7 +13,7 @@ public struct ListNotesTool: ToolPort {
     public var kit: ToolKit { .notes }
     public var manifestID: String { "ASSISTANT_NOTES" }
     public var activityKey: String { "assistant.activity.notes" }
-    public var parameters: [ToolParameter] { [ToolParameter("all")] }
+    public var parameters: [ToolParameter] { [ToolParameter("all", kind: .boolean)] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         do {

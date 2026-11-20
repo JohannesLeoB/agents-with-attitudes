@@ -25,14 +25,6 @@ public struct ProposeClickUpChangeTool: ToolPort {
         ]
     }
 
-    static func day(_ text: String) -> Date? {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = ListingEngine.timeZone
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.date(from: text)
-    }
-
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         let action = input.text("action").lowercased()
         let taskName = input.text("task")
@@ -57,7 +49,7 @@ public struct ProposeClickUpChangeTool: ToolPort {
         guard listID.isEmpty == false else { return .failure("assistant.change.noList") }
 
         let dueText = input.text("due")
-        let dueDate = dueText.isEmpty ? nil : Self.day(dueText)
+        let dueDate = dueText.isEmpty ? nil : ToolInput.moment(dueText)?.date
         if dueText.isEmpty == false, dueDate == nil { return .failure("assistant.change.badDate") }
 
         if action == "create" {

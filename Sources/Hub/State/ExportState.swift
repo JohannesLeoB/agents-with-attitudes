@@ -8,9 +8,11 @@ public final class ExportState {
     public private(set) var running = false
 
     @ObservationIgnored private let port: any ExportPort
+    @ObservationIgnored private let contacts: @MainActor () -> Data?
 
-    public init(port: any ExportPort) {
+    public init(port: any ExportPort, contacts: @escaping @MainActor () -> Data?) {
         self.port = port
+        self.contacts = contacts
     }
 
     public var canRun: Bool { port.isAvailable }
@@ -23,9 +25,10 @@ public final class ExportState {
         defer { running = false }
         let port = self.port
         let now = Date()
+        let contacts = contacts()
         return await Task.detached(priority: .utility) { () -> Bool in
             do {
-                let source = try port.collect(at: now)
+                let source = try port.collect(at: now, contacts: contacts)
                 let archive = try ZipArchive.archive(ExportEngine.files(from: source), at: now)
                 try port.save(archive, to: url)
                 return true

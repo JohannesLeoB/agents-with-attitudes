@@ -78,7 +78,7 @@ public actor NoteStore: NotesPort {
     }
 
     func find(matching query: String, scopedTo projectID: String? = nil) throws -> Note? {
-        try (projectID == nil ? all() : scoped(to: projectID)).first(matching: query, id: \.id, text: \.body)
+        try (projectID == nil ? all() : scoped(to: projectID)).only(matching: query, id: \.id, text: \.body, label: { $0.ref + " " + $0.body })
     }
 }
 
@@ -88,11 +88,14 @@ extension Array {
         return filter { $0[keyPath: key] == projectID || $0[keyPath: key] == nil }
     }
 
-    func first(matching query: String, id: KeyPath<Element, String>, text: KeyPath<Element, String>) -> Element? {
+    func only(matching query: String, id: KeyPath<Element, String>, text: KeyPath<Element, String>,
+              label: (Element) -> String) throws -> Element? {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard needle.isEmpty == false else { return nil }
-        if let exact = first(where: { $0[keyPath: id].lowercased() == needle }) { return exact }
-        if let prefix = first(where: { $0[keyPath: id].lowercased().hasPrefix(needle) }) { return prefix }
-        return first(where: { $0[keyPath: text].lowercased().contains(needle) })
+        var found = filter { $0[keyPath: id].lowercased() == needle }
+        if found.isEmpty { found = filter { $0[keyPath: id].lowercased().hasPrefix(needle) } }
+        if found.isEmpty { found = filter { $0[keyPath: text].lowercased().contains(needle) } }
+        guard found.count <= 1 else { throw MatchAmbiguity(candidates: found.map(label)) }
+        return found.first
     }
 }

@@ -10,6 +10,7 @@ public struct SearchMailTool: ToolPort {
     }
 
     public var name: String { "search_mail" }
+    public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .mail }
     public var kit: ToolKit { .mail }

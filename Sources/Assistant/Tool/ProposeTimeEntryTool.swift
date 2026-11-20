@@ -91,7 +91,7 @@ public struct ProposeTimeEntryTool: ToolPort {
     static func span(day: String?, start: String, end: String?, hours: Double?) -> (start: Date, end: Date)? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = ListingEngine.timeZone
-        let date = day.flatMap(ProposeClickUpChangeTool.day) ?? Date()
+        let date = day.flatMap { ToolInput.moment($0)?.date } ?? Date()
         guard let begin = moment(start, on: date, calendar: calendar) else { return nil }
         let finish: Date?
         if let end {

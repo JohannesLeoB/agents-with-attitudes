@@ -27,6 +27,8 @@ public struct CompleteTodoTool: ToolPort {
             }
             await alarm.reschedule(todo)
             return ToolResult(.make(done ? "assistant.todos.completed" : "assistant.todos.reopened", todo.ref, todo.title))
+        } catch let ambiguity as MatchAmbiguity {
+            return ambiguity.failure(query)
         } catch {
             return .failure("assistant.todos.updateFailed", error.localizedDescription)
         }

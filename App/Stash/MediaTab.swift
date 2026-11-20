@@ -68,8 +68,7 @@ struct MediaTab: View {
     }
 
     private func head(_ key: String) -> some View {
-        SectionHead(text: appearance.text(key))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text(key))
     }
 
     @ViewBuilder

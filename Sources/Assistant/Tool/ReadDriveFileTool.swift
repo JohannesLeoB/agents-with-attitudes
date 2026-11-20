@@ -10,6 +10,7 @@ public struct ReadDriveFileTool: ToolPort {
     }
 
     public var name: String { "read_drive_file" }
+    public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .drive }
     public var kit: ToolKit { .files }

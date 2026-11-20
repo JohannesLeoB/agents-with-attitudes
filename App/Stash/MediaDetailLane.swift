@@ -66,8 +66,7 @@ struct MediaFileDetail: View {
                 .padding(.top, Raster.listInset)
             }
             ForEach(facts) { FieldLineRow(line: $0) }
-            SectionHead(text: appearance.text("stash.media.fields"))
-                .padding(.horizontal, Raster.listInset)
+            BlockHead(text: appearance.text("stash.media.fields"))
             fields
             BlockNote(text: Text(verbatim: sidecarNote))
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step16))

@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Design
 import Stash
 import SwiftUI
@@ -10,7 +11,7 @@ struct SourceColumnRow: View {
 
     var body: some View {
         FieldRow(label: Text(verbatim: column.name),
-                 sub: column.samples.isEmpty ? nil : Text(verbatim: column.samples.joined(separator: " \u{00B7} "))) {
+                 sub: column.samples.isEmpty ? nil : Text(verbatim: Format.join(column.samples))) {
             CertaintyDot(level: level, label: appearance.text(column.certainty.key))
             ChoiceButton(label: appearance.text(column.role.key)) { entries }
         }

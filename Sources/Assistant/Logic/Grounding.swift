@@ -68,6 +68,7 @@ enum Grounding {
         changing.append(say("assistant.prompt.today", dateString(input.now)))
         if let brief = input.brief, !brief.focus.isEmpty { changing.append(text.text(brief.focus, brief.details)) }
         fixed.append(say("assistant.prompt.history"))
+        fixed.append(say("assistant.prompt.foreign", ForeignText.tag))
         if let summary = input.conversationSummary,
            summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
             changing.append("")
@@ -86,7 +87,7 @@ enum Grounding {
             changing.append(say("assistant.prompt.mentions"))
             changing += input.mentions.map { mention in
                 let detail = mention.detail.isEmpty ? "" : " (\(mention.detail))"
-                return "- \(say(mention.kind.key)): \(mention.name)\(detail)"
+                return "- \(say(mention.kind.key)): " + ForeignText.wrap(mention.name + detail, source: ForeignText.mention)
             }
         }
         if input.projects.isEmpty == false {

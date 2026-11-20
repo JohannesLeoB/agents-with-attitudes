@@ -13,7 +13,7 @@ public struct CreateNoteTool: ToolPort {
     public var kit: ToolKit { .notes }
     public var manifestID: String { "ASSISTANT_NOTES" }
     public var activityKey: String { "assistant.activity.notes" }
-    public var parameters: [ToolParameter] { [ToolParameter("text", required: true), ToolParameter("force")] }
+    public var parameters: [ToolParameter] { [ToolParameter("text", required: true), ToolParameter("force", kind: .boolean)] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         let text = input.text("text")

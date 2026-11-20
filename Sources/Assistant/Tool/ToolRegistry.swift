@@ -1,15 +1,5 @@
 import Foundation
 
-public struct WaitingTools: Sendable, Equatable {
-    public let connector: String
-    public let tools: [String]
-
-    public init(connector: String, tools: [String]) {
-        self.connector = connector
-        self.tools = tools
-    }
-}
-
 public struct ToolRegistry: Sendable {
     let tools: [any ToolPort]
     let waiting: [WaitingTools]
@@ -37,6 +27,8 @@ public struct ToolRegistry: Sendable {
         guard allowed.contains(name), let tool = tool(named: name) else {
             return .failure("assistant.engine.toolNotAllowed", name)
         }
-        return await tool.run(ToolInput(json: inputJSON), scope: scope)
+        var result = await tool.run(ToolInput(json: inputJSON), scope: scope)
+        if tool.readsForeignText { result.foreignSource = name }
+        return result
     }
 }

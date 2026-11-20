@@ -18,7 +18,7 @@ public struct ListClickUpTasksTool: ToolPort {
     public var privacy: PrivacyCategory { .clickUp }
     public var kit: ToolKit { .projects }
     public var manifestID: String { "CLICKUP_TASKS" }
-    public var parameters: [ToolParameter] { [ToolParameter("project"), ToolParameter("all")] }
+    public var parameters: [ToolParameter] { [ToolParameter("project"), ToolParameter("all", kind: .boolean)] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         if input.optionalText("project") != nil || input.flag("all") {

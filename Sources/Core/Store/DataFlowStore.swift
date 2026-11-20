@@ -3,6 +3,7 @@ import Foundation
 public final class DataFlowStore: Sendable {
     public static let recorded = Notification.Name("alfa.dataflow.recorded")
     public static let lost = Notification.Name("alfa.dataflow.lost")
+    public static let entryKey = "entry"
     public static let prefix = "datenstrom-"
     public static let page = 100
     public static let shared = DataFlowStore()
@@ -22,7 +23,7 @@ public final class DataFlowStore: Sendable {
         queue.async {
             do {
                 try Self.append(entry, in: folder)
-                DispatchQueue.main.async { NotificationCenter.default.post(name: Self.recorded, object: nil) }
+                DispatchQueue.main.async { NotificationCenter.default.post(name: Self.recorded, object: nil, userInfo: [Self.entryKey: entry]) }
             } catch {
                 Log.failure("DataFlowUnrecorded", detail: String(describing: error))
                 DispatchQueue.main.async { NotificationCenter.default.post(name: Self.lost, object: nil) }

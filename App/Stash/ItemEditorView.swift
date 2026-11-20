@@ -89,7 +89,7 @@ struct ItemEditorView: View {
     }
 
     private func section(_ key: String) -> some View {
-        SectionHead(text: appearance.text(key)).padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text(key))
     }
 
     private func text(_ key: String, _ value: Binding<String>, prompt: String? = nil) -> some View {

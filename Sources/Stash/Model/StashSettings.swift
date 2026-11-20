@@ -4,12 +4,12 @@ public enum StashSettings {
     public static let prefix = "stash."
 
     public enum Key: String, CaseIterable {
-        case viewMode, sortOption, groupBy, didSeedStartData
+        case viewMode, sortOption, groupBy
 
         public var name: String { StashSettings.prefix + rawValue }
     }
 
-    public static let retired = ["leftWidth", "rightWidth", "leftFolded", "rightFolded"]
+    public static let retired = ["leftWidth", "rightWidth", "leftFolded", "rightFolded", "didSeedStartData", "stash.didSeedStartData"]
 
     public static func migrate(_ defaults: UserDefaults = .standard) {
         for key in retired { defaults.removeObject(forKey: key) }

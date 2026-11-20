@@ -4,26 +4,22 @@ import GRDB
 import Storage
 
 public final class ExportStore: ExportPort {
-    public static let contactsKey = AppIdentity.mailContactsKey
-
     private let directory: URL
-    private let contacts: @Sendable () -> Data?
+    private let database: SQLiteStore
 
-    public init(directory: URL = AppFolders.support,
-                contacts: @escaping @Sendable () -> Data? = { UserDefaults.standard.data(forKey: ExportStore.contactsKey) }) {
+    public init(directory: URL, database: SQLiteStore) {
         self.directory = directory
-        self.contacts = contacts
+        self.database = database
     }
 
     public var isAvailable: Bool { DatabaseStore.size(in: directory) != nil }
 
-    public func collect(at date: Date) throws(ExportFailure) -> ExportSource {
+    public func collect(at date: Date, contacts: Data?) throws(ExportFailure) -> ExportSource {
         guard isAvailable else { throw .unreadable }
         do {
-            let database = try DatabaseStore.open(in: directory)
             var source = ExportSource(generatedAt: date)
             source.settings = try SettingStore(database: database).all()
-            source.contacts = contacts()
+            source.contacts = contacts
             source.templates = TemplateStore(directory: directory.appendingPathComponent("templates", isDirectory: true)).templates.map(\.name)
             source.tables = try database.read { db in
                 var tables: [ExportTable: [ExportRow]] = [:]

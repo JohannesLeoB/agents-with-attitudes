@@ -51,7 +51,7 @@ public enum HTMLEngine {
         HTMLPlainWriter.render(HTMLTokenizer.tokens(html))
     }
 
-    static func decodeEntities(_ text: String) -> String {
+    public static func decodeEntities(_ text: String) -> String {
         guard text.contains("&") else { return text }
         var result = ""
         var rest = Substring(text)

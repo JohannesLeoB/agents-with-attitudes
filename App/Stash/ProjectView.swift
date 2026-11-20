@@ -176,7 +176,7 @@ struct ProjectView: View {
                        countTone: selected ? \.onInverseSecondary : short > 0 ? \.signal : \.inkTertiary,
                        action: { app.select(line.position) }) {
             if line.state != .consumed {
-                QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = max(1, $0); context.saveLogged() }))
+                QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }))
                 SymbolButton(help: appearance.string("stash.project.remove"), glyph: .minus, side: Tokens.Size.chipHeight, tone: \.signal) {
                     run("project.remove") { try ProjectEngine.removeLine(line, context: context); try context.save() }
                 }

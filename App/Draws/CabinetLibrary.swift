@@ -63,7 +63,7 @@ struct CabinetLibrary: View {
 
     private func tile(_ cabinet: LibraryCabinet) -> some View {
         let width = draws.width(of: cabinet)
-        let help = [cabinet.groupName, cabinet.code, cabinet.library].filter { !$0.isEmpty }.joined(separator: " · ")
+        let help = Format.join([cabinet.groupName, cabinet.code, cabinet.library])
         return PictureTile(figure: IsoFigure(faces: CabinetFigure.faces(draws.figure(cabinet))), title: Text(verbatim: cabinet.name),
                            meta: Text(verbatim: appearance.format("draws.value.mm", Format.number(width))))
             .opacity(drag.lifted(.cabinet(cabinet)) ? Tokens.Opacity.dragSource : 1)

@@ -93,6 +93,6 @@ public actor TodoStore: TodosPort {
     }
 
     func find(matching query: String, scopedTo projectID: String? = nil) throws -> Todo? {
-        try (projectID == nil ? all() : scoped(to: projectID)).first(matching: query, id: \.id, text: \.title)
+        try (projectID == nil ? all() : scoped(to: projectID)).only(matching: query, id: \.id, text: \.title, label: { $0.ref + " " + $0.title })
     }
 }

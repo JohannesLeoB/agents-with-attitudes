@@ -353,8 +353,10 @@ struct ToolShelf {
     let anchorsFailed: @MainActor () -> Void
 
     func groups() -> [ToolGroup] {
-        [ToolGroup(user: .earth, tools: workbench()), ToolGroup(user: .projectFolder, tools: projectFolder()), ToolGroup(user: nil, tools: local()),
-         estimate()] + google() + clickUp() + clockodo() + sevdesk() + shipping() + airtable()
+        let catalog = connector("airtable", .catalog)
+        let articles = airtableClient(catalog).map { ArticleStore(fetch: $0) }
+        return [ToolGroup(user: .earth, tools: workbench()), ToolGroup(user: .projectFolder, tools: projectFolder()), ToolGroup(user: nil, tools: local()),
+                estimate(catalog, articles: articles)] + google() + clickUp() + clockodo() + sevdesk() + shipping() + airtable(articles: articles)
     }
 
     func registry(_ groups: [ToolGroup]) -> ToolRegistry {
@@ -426,10 +428,9 @@ struct ToolShelf {
          FillFormTool(files: chatFiles, projects: projects, folders: folders, text: text)]
     }
 
-    private func estimate() -> ToolGroup {
-        let airtable = connector("airtable", .catalog)
-        return ToolGroup(user: airtable == nil ? nil : .connector("airtable", .catalog),
-                         tools: [EstimateProjectTool(estimates: estimateEngine(airtable))])
+    private func estimate(_ airtable: Connector?, articles: ArticleStore?) -> ToolGroup {
+        ToolGroup(user: airtable == nil ? nil : .connector("airtable", .catalog),
+                  tools: [EstimateProjectTool(estimates: estimateEngine(airtable, articles: articles))])
     }
 
     private func google() -> [ToolGroup] {
@@ -495,9 +496,9 @@ struct ToolShelf {
             .map { AirtableDatasetAdapter(connector: $0, keychain: keychain, http: http) }
     }
 
-    private func airtable() -> [ToolGroup] {
-        let catalog = airtableClient(connector("airtable", .catalog)).map {
-            ToolGroup(user: .connector("airtable", .catalog), tools: [SearchCatalogTool(catalog: ArticleStore(fetch: $0))])
+    private func airtable(articles: ArticleStore?) -> [ToolGroup] {
+        let catalog = articles.map {
+            ToolGroup(user: .connector("airtable", .catalog), tools: [SearchCatalogTool(catalog: $0)])
         }
         let stock = airtableClient(connector("airtable", .stock)).map {
             ToolGroup(user: .connector("airtable", .stock), tools: [ListWarehouseTool(stock: StockStore(fetch: $0))])
@@ -505,7 +506,7 @@ struct ToolShelf {
         return [catalog, stock].compactMap { $0 }
     }
 
-    private func estimateEngine(_ airtable: Connector?) -> EstimateEngine {
+    private func estimateEngine(_ airtable: Connector?, articles: ArticleStore?) -> EstimateEngine {
         let client = airtableClient(airtable)
         let learned = LearnedAnchorStore(store: learning)
         let pdf = PdfAnchorStore(store: learning)
@@ -519,7 +520,7 @@ struct ToolShelf {
         }
         return learning.estimateEngine(
             anchors: CompositeAnchorStore(primary: primary, learned: learned, pdfLearned: pdf),
-            articlePrices: client.map { ArticleStore(fetch: $0) },
+            articlePrices: articles,
             auditStore: audit,
             parameterPort: client.map { EstimateParameterStore(fetch: $0) },
             workshopFactors: workshop,

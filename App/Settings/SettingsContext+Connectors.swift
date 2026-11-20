@@ -80,7 +80,7 @@ extension SettingsContext {
                 nil
             }
             let name = appearance.string(supply.capability.key)
-            let label = labeled ? name + " \u{00B7} " + (connector.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? "") : name
+            let label = labeled ? Format.join([name, connector.map { $0.account.isEmpty ? appearance.string($0.title) : $0.account } ?? ""]) : name
             var row = SupplyRow(id: supply.id, label: Text(verbatim: label), sub: sub, on: supply.on, switchable: switchable)
             row.turn = { on in turn(reading, supply.capability, on: on, connector: connector, syncs: supply.syncs) }
             guard let id = connector?.id else { return row }

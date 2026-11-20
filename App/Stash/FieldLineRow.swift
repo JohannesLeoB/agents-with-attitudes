@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Design
 import SwiftUI
 
@@ -12,7 +13,7 @@ struct FieldLineRow: View {
                 .multilineTextAlignment(.trailing)
                 .textSelection(.enabled)
             if let origin = line.origin {
-                CertaintyDot(level: line.changed ? .likely : .sure, label: Text(verbatim: origin.joined(separator: " \u{00B7} ")))
+                CertaintyDot(level: line.changed ? .likely : .sure, label: Text(verbatim: Format.join(origin)))
             }
         }
     }

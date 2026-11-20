@@ -10,8 +10,7 @@ struct MaterialList: View {
     let draws: DrawsState
 
     var body: some View {
-        SectionHead(text: appearance.text("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name))
         ForEach(MaterialPart.allCases) { part in
             FieldRow(label: appearance.text(part.key)) {
                 ChoiceButton(label: Text(verbatim: label(part)), truncation: .middle, entries: { entries(part) })

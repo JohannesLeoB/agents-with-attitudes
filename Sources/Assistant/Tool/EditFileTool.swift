@@ -14,7 +14,7 @@ public struct EditFileTool: ToolPort {
     public var kit: ToolKit { .workbench }
     public var parameters: [ToolParameter] {
         [ToolParameter("path", required: true), ToolParameter("old_text", required: true), ToolParameter("new_text", required: true),
-         ToolParameter("replace_all")]
+         ToolParameter("replace_all", kind: .boolean)]
     }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {

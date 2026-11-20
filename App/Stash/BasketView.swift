@@ -97,7 +97,7 @@ struct BasketView: View {
                        count: Format.number(have),
                        countTone: app.selectedPosition == line.position ? \.onInverseSecondary : short ? \.signal : \.inkTertiary,
                        action: { app.select(line.position) }) {
-            QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = max(1, $0); context.saveLogged() }))
+            QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }))
             SymbolButton(help: appearance.string("stash.basket.remove"), glyph: .minus, side: Tokens.Size.chipHeight, tone: \.signal) {
                 context.delete(line)
                 context.saveLogged()

@@ -54,6 +54,6 @@ enum MediaText {
         let length = duration(file.facts?.duration)
         if !length.isEmpty { parts.append(length) }
         if let size = file.size { parts.append(Format.bytes(size)) }
-        return parts.joined(separator: " \u{00B7} ")
+        return Format.join(parts)
     }
 }

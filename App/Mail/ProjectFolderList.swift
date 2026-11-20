@@ -96,7 +96,7 @@ enum ProjectFolderList {
                                        meta: meta(of: file, counts: counts)) {
                     if file.isFolder {
                         open(session, appearance: appearance, draft: draft, anchor: anchor, connector: connector, folder: file.id,
-                             trail: trail + " · " + file.name)
+                             trail: Format.join([trail, file.name]))
                     } else {
                         Task { await session.inbox.attachProjectFile(draft, connector: connector, file: file) }
                     }

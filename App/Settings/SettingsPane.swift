@@ -48,7 +48,8 @@ extension SettingsPane {
             keychain: assembly.keychain, flow: flow, privacy: AssistantPrivacy(store: assembly.privacyStore), inbox: inbox, desk: desk,
             chat: assembly.chat, usage: assembly.usage, models: assembly.models, center: CenterChoice(), access: assembly.connections.access,
             roots: assembly.roots, areas: areas, folders: assembly.folders, form: assembly.form, lock: lock,
-            account: AccountActions(), earth: EarthPlace(), flows: DataFlowFeed(), tools: assembly.toolUse, ask: SettingsAsk(),
+            account: AccountActions(exporter: ExportState(port: ExportStore(directory: assembly.directory, database: assembly.database),
+                                                          contacts: { [inbox] in try? JSONEncoder().encode(inbox.contacts.items) })), earth: EarthPlace(), flows: DataFlowFeed(), tools: assembly.toolUse, ask: SettingsAsk(),
             clearCache: { assembly.reshelve() }))
     }
 }

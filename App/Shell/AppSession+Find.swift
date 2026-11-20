@@ -144,7 +144,7 @@ extension AppSession {
         return FindHit(id: kind.rawValue + "." + area + "/" + found.id, kind: kind, face: face, title: found.title, meta: found.meta,
                        line: found.line,
                        mention: Mention(kind: kind == .media ? .file : .item, key: area + "/" + found.id, name: found.title,
-                                        detail: [found.meta, found.datasetName].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "))) { [weak self] in
+                                        detail: Format.join([found.meta, found.datasetName]))) { [weak self] in
             self?.desk.select(area)
             shelf.show(found)
         }

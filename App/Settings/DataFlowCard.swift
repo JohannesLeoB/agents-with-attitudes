@@ -48,6 +48,7 @@ struct DataFlowCard: View {
             }
         }
         .onAppear { feed.load() }
+        .onDisappear { feed.seen() }
     }
 
     @ViewBuilder
@@ -69,13 +70,12 @@ struct DataFlowCard: View {
     }
 
     private func title(_ entry: DataFlowEntry) -> String {
-        [entry.name, appearance.string(DataFlowAction(rawValue: entry.action)?.key ?? entry.action)].joined(separator: " \u{00B7} ")
+        Format.join([entry.name, appearance.string(DataFlowAction(rawValue: entry.action)?.key ?? entry.action)])
     }
 
     private func line(_ entry: DataFlowEntry) -> String {
-        [SyncStatus.clock(entry.at), Self.connector(entry.connector, appearance: appearance),
-         appearance.format("settings.flows.counts", Format.number(entry.read), Format.number(entry.written), Format.number(entry.millis))]
-            .joined(separator: " \u{00B7} ")
+        Format.join([SyncStatus.clock(entry.at), Self.connector(entry.connector, appearance: appearance),
+                     appearance.format("settings.flows.counts", Format.number(entry.read), Format.number(entry.written), Format.number(entry.millis))])
     }
 
     static func connector(_ id: String?, appearance: Appearance) -> String {

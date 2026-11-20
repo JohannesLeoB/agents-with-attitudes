@@ -30,7 +30,7 @@ struct SourceProfileEditor: View {
                     .typeStyle(Tokens.TextStyle.title)
                     .foregroundStyle(appearance.color(\.ink))
                 if let mapping {
-                    Text(verbatim: [mapping.source, mapping.table].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "))
+                    Text(verbatim: Format.join([mapping.source, mapping.table]))
                         .typeStyle(Tokens.TextStyle.caption)
                         .foregroundStyle(appearance.color(\.inkTertiary))
                 }

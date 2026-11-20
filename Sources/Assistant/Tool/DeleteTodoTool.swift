@@ -26,6 +26,8 @@ public struct DeleteTodoTool: ToolPort {
             }
             await alarm.cancel(todoID: todo.id)
             return ToolResult(.make("assistant.todos.deleted", todo.ref, todo.title))
+        } catch let ambiguity as MatchAmbiguity {
+            return ambiguity.failure(query)
         } catch {
             return .failure("assistant.todos.deleteFailed", error.localizedDescription)
         }

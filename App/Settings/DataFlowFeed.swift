@@ -14,8 +14,9 @@ final class DataFlowFeed {
     init() {
         let center = NotificationCenter.default
         tokens = [
-            center.addObserver(forName: DataFlowStore.recorded, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.load() }
+            center.addObserver(forName: DataFlowStore.recorded, object: nil, queue: .main) { [weak self] note in
+                let entry = note.userInfo?[DataFlowStore.entryKey] as? DataFlowEntry
+                MainActor.assumeIsolated { self?.add(entry) }
             },
             center.addObserver(forName: DataFlowStore.lost, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.lost += 1 }
@@ -43,12 +44,22 @@ final class DataFlowFeed {
         return entries.filter { seen.insert($0.connector + "|" + $0.thing).inserted && $0.failed }.count
     }
 
+    func seen() {
+        lost = 0
+    }
+
+    private func add(_ entry: DataFlowEntry?) {
+        guard let entry, loading == nil else { return load() }
+        entries.insert(entry, at: 0)
+    }
+
     func load() {
         loading?.cancel()
         loading = Task { [weak self] in
             let read = await Task.detached(priority: .utility) { DataFlowStore.shared.entries() }.value
             guard !Task.isCancelled else { return }
             self?.entries = read
+            self?.loading = nil
         }
     }
 

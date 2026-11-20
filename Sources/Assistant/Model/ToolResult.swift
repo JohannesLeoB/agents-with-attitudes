@@ -6,6 +6,7 @@ public struct ToolResult: Sendable, Equatable {
     var lines: [Phrase]
     var isError: Bool
     var cards: [ContentBlock]
+    var foreignSource: String?
 
     init(lines: [Phrase], isError: Bool = false, cards: [ContentBlock] = []) {
         self.lines = lines
@@ -22,6 +23,8 @@ public struct ToolResult: Sendable, Equatable {
     }
 
     func render(_ text: any TextPort) -> String {
-        lines.map { $0.render(text) }.joined(separator: "\n")
+        let body = lines.map { $0.render(text) }.joined(separator: "\n")
+        guard let foreignSource, !isError else { return body }
+        return ForeignText.wrap(body, source: foreignSource)
     }
 }

@@ -8,6 +8,7 @@ public struct ReadMailTool: ToolPort {
     }
 
     public var name: String { "read_mail" }
+    public var readsForeignText: Bool { true }
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .mail }
     public var kit: ToolKit { .mail }

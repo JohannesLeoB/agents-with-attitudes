@@ -14,6 +14,7 @@ struct AnswerFileCard: View {
     let session: AppSession
     let file: AnswerFile
     @State private var facts = ""
+    @State private var scrolled = false
 
     private var line: String {
         guard let lines = file.lines else { return "" }
@@ -28,7 +29,7 @@ struct AnswerFileCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            LaneHead(fold: LaneFold(desk: session.desk, lane: .trailing, name: file.name)) {
+            LaneHead(scrolled: scrolled, fold: LaneFold(desk: session.desk, lane: .trailing, name: file.name)) {
                 HeaderTitle(text: Text(verbatim: file.name), detail: detail.isEmpty ? nil : Text(verbatim: detail), help: Text(verbatim: file.name))
             } actions: {
                 AnswerFileActions(file: file, symbols: true)
@@ -54,6 +55,7 @@ struct AnswerFileCard: View {
                 }
             }
         }
+        .readsScrollEdge($scrolled)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .task(id: file.id) {
             guard let url = session.answerURL(file) else { return }
@@ -104,6 +106,7 @@ private struct AnswerFileBody: View {
                 .padding(.vertical, CGFloat(Tokens.Spacing.step12))
             }
             .scrollIndicators(.automatic)
+            .scrollEdge()
             .onAppear {
                 if let first = lines?.lowerBound { reader.scrollTo(first, anchor: .top) }
             }

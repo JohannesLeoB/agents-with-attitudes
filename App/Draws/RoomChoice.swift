@@ -13,8 +13,7 @@ struct RoomChoice: View {
 
     var body: some View {
         let room = draws.room
-        SectionHead(text: appearance.text("draws.room"))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text("draws.room"))
         FieldRow(label: appearance.text("draws.room.source")) {
             SegmentedControl(options: RoomKind.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) },
                              selection: Binding(get: { draws.room.kind }, set: { draws.setRoom($0) }))

@@ -14,13 +14,11 @@ struct PlanPanel: View {
         if draws.comparing {
             compare
         }
-        SectionHead(text: appearance.text("draws.plan.template"), detail: sheet.name.isEmpty ? nil : Text(verbatim: sheet.name))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text("draws.plan.template"), detail: sheet.name.isEmpty ? nil : Text(verbatim: sheet.name))
         fact("draws.plan.format", sheet.format)
         fact("draws.plan.scaleLabel", draws.planScale.map { PlanEngine.scaleLabel($0) } ?? draws.packs.template?.noScale ?? "")
         fact("draws.plan.fields", Format.number(sheet.fields.count))
-        SectionHead(text: appearance.text("draws.plan.filing"))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text("draws.plan.filing"))
         FieldRow(label: Text(verbatim: draws.rolePath ?? appearance.string("draws.plan.noRole")), line: false) { EmptyView() }
             .opacity(draws.rolePath == nil ? Tokens.Opacity.disabled : 1)
     }
@@ -37,8 +35,7 @@ struct PlanPanel: View {
 
     @ViewBuilder
     private var compare: some View {
-        SectionHead(text: appearance.text("draws.compare"))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text("draws.compare"))
         if let other = draws.compared, let current = draws.current {
             FieldRow(label: appearance.text("draws.compare.with")) {
                 ChoiceButton(label: Text(verbatim: appearance.format("draws.compare.pair", other.letter, current.letter)), entries: {

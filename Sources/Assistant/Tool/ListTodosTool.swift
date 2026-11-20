@@ -13,7 +13,7 @@ public struct ListTodosTool: ToolPort {
     public var kit: ToolKit { .notes }
     public var manifestID: String { "ASSISTANT_TASKS" }
     public var activityKey: String { "assistant.activity.todos" }
-    public var parameters: [ToolParameter] { [ToolParameter("open_only"), ToolParameter("all")] }
+    public var parameters: [ToolParameter] { [ToolParameter("open_only", kind: .boolean), ToolParameter("all", kind: .boolean)] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         let openOnly = input.flag("open_only")

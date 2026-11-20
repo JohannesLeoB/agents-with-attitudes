@@ -27,19 +27,13 @@ public struct SuggestEventLinkTool: ToolPort {
     }
 
     static func dates(from raw: String) -> String? {
-        let cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "-", with: "")
-            .replacingOccurrences(of: ":", with: "")
-            .replacingOccurrences(of: " ", with: "T")
-        let digits = cleaned.replacingOccurrences(of: "T", with: "")
-        guard digits.allSatisfy(\.isNumber), digits.count >= 8 else { return nil }
-        let day = String(digits.prefix(8))
-        if digits.count >= 12 {
-            var time = String(digits.dropFirst(8).prefix(6))
-            while time.count < 6 { time += "0" }
-            let start = "\(day)T\(time)"
-            return "\(start)/\(start)"
-        }
-        return "\(day)/\(day)"
+        guard let moment = ToolInput.moment(raw) else { return nil }
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = ListingEngine.timeZone
+        formatter.dateFormat = moment.hasTime ? "yyyyMMdd'T'HHmmss" : "yyyyMMdd"
+        let stamp = formatter.string(from: moment.date)
+        return stamp + "/" + stamp
     }
 }

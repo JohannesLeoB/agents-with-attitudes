@@ -29,35 +29,6 @@ public enum InventoryStore {
         }
     }
 
-    private static let seededKey = StashSettings.Key.didSeedStartData.name
-
-    public static func seedIfNeeded(_ context: ModelContext, images: ImageStore, defaults: UserDefaults = .standard) {
-        guard !defaults.bool(forKey: seededKey) else { return }
-        let existing = (try? context.fetchCount(FetchDescriptor<Item>())) ?? 0
-        guard existing == 0, let seed = AppPaths.seedDir else { return }
-
-        var summary = ImportSummary()
-        if let text = try? String(contentsOf: seed.appendingPathComponent("inventar_master_v2.csv"), encoding: .utf8) {
-            importItems(CSV.parseRecords(text), into: context, summary: &summary)
-        }
-        if let text = try? String(contentsOf: seed.appendingPathComponent("inventar_beziehungen.csv"), encoding: .utf8) {
-            importRelations(CSV.parseRecords(text), into: context, summary: &summary)
-        }
-        let imagesDir = seed.appendingPathComponent("Images", isDirectory: true)
-        if let files = try? FileManager.default.contentsOfDirectory(at: imagesDir, includingPropertiesForKeys: nil) {
-            for file in files where file.pathExtension.lowercased() == "png" {
-                if (try? images.importImage(from: file)) != nil { summary.imagesCopied += 1 }
-            }
-        }
-        do {
-            try context.save()
-            defaults.set(true, forKey: seededKey)
-        } catch {
-            DiagnosticsRelay.shared.record(.error, "seed", code: DiagnosticsRelay.code(for: error))
-            DiagnosticsRelay.shared.reportSaveFailure(error)
-        }
-    }
-
     private enum Parsed {
         case image
         case items([[String: String]])

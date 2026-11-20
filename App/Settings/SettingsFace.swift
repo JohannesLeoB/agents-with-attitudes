@@ -129,8 +129,8 @@ struct SettingsFace: Identifiable {
         let form = context.form.form
         switch section {
         case .projectFolder:
-            return [context.folders.root?.lastPathComponent, context.roots.current().map { driveRootName($0, appearance) }]
-                .compactMap { $0 }.joined(separator: " \u{00B7} ")
+            return Format.join([context.folders.root?.lastPathComponent, context.roots.current().map { driveRootName($0, appearance) }]
+                .compactMap { $0 })
         case .places: return context.earth.folder.lastPathComponent
         case .formStarts: return form.starts.map { appearance.string($0.key) }.joined(separator: ", ")
         case .formPhases: return form.phases.joined(separator: ", ")

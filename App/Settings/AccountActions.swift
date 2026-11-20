@@ -11,7 +11,11 @@ import UniformTypeIdentifiers
 @MainActor @Observable
 final class AccountActions {
     private(set) var refused: Hint?
-    let exporter = ExportState(port: ExportStore())
+    let exporter: ExportState
+
+    init(exporter: ExportState) {
+        self.exporter = exporter
+    }
 
     func signOut(retiring: Bool, context: SettingsContext) {
         Task {

@@ -74,6 +74,6 @@ protocol StockFeedPort: AnyObject {
 
 public protocol ExportPort: Sendable {
     var isAvailable: Bool { get }
-    func collect(at date: Date) throws(ExportFailure) -> ExportSource
+    func collect(at date: Date, contacts: Data?) throws(ExportFailure) -> ExportSource
     func save(_ data: Data, to url: URL) throws(ExportFailure)
 }

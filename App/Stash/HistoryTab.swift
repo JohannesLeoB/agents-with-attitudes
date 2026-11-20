@@ -17,8 +17,7 @@ struct HistoryTab: View {
     }
 
     var body: some View {
-        SectionHead(text: appearance.text("stash.history.title"))
-            .padding(.horizontal, Raster.listInset)
+        BlockHead(text: appearance.text("stash.history.title"))
         VStack(alignment: .leading, spacing: Raster.listInset) {
             if entries.isEmpty {
                 Text(verbatim: appearance.string("stash.history.empty")).designText(\.inkTertiary)

@@ -12,7 +12,7 @@ public struct ListFilesTool: ToolPort {
     public var access: ToolAccess { .read }
     public var privacy: PrivacyCategory { .earth }
     public var kit: ToolKit { .workbench }
-    public var parameters: [ToolParameter] { [ToolParameter("path"), ToolParameter("recursive")] }
+    public var parameters: [ToolParameter] { [ToolParameter("path"), ToolParameter("recursive", kind: .boolean)] }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
         let path = input.text("path")

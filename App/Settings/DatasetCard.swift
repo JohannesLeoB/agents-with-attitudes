@@ -112,7 +112,7 @@ struct DatasetCard: View {
         var parts = [source.name]
         if !source.table.isEmpty, source.table != source.name { parts.append(source.table) }
         if let read = source.read { parts.append(SettingsDates.day(read, appearance: appearance)) }
-        return parts.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+        return Format.join(parts)
     }
 
     private var lastSync: Text {
