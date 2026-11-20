@@ -17,7 +17,7 @@ Du baust alfa_os mit dem Bauherrn auf `main`, Scheibe für Scheibe. Wie wir zusa
 - Du gibst Richtung und prüfst. Bauen, Durchsichten und Recherche gehen an Agenten oder Workflows mit klarem Auftrag. Hinter jeder Arbeit steht ein Prüfer, der ihr Ergebnis gegenliest. Was zurückkommt, prüfst du selbst nach, bevor es zählt.
 - Agenten, die schreiben, arbeiten in eigener Arbeitskopie auf eigenem Zweig. Du führst zusammen und entfernst zusammengeführte Arbeitskopien gleich; die Handgriffe stehen in `awa-papercuts`.
 - Unsicheres klärst du nicht durch Raten: Jemand schaut nach, in Apples Dokumentation, in fremden Repos oder im Netz, und bringt Material zurück.
-- Maß halten: Agenten nach der Größe der Frage. Eine Vermessung der App bleibt liegen und wird weiterbenutzt; neue Durchsichten lesen nur nach, was sich seitdem geändert hat. Widerlegen je Befund nur, wenn danach Code geändert wird. Berichte an den Bauherrn kurz, Einzelheiten als Anhang.
+- Gründlichkeit geht vor Tempo und Kosten: lieber drei Runden und fünf Ebenen Tiefe als eine halbe Wahrheit. Die Tiefe gehört in Neues, nicht ins Doppelte: Eine Vermessung der App bleibt liegen, wird weiterbenutzt und vertieft, statt jedes Mal von vorn gelesen zu werden. Berichte an den Bauherrn kurz, Einzelheiten als Anhang.
 
 ## Eine Scheibe
 
