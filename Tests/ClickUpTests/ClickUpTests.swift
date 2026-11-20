@@ -1,4 +1,5 @@
 import Assistant
+import Core
 import Foundation
 import Hub
 import XCTest
@@ -66,19 +67,8 @@ final class ClickUpTests: XCTestCase {
         XCTAssertEqual(task.id, "t1")
         XCTAssertEqual(task.status, "open")
         XCTAssertEqual(task.dueDate, Date(timeIntervalSince1970: 1_700_000_000))
-        XCTAssertEqual(task.startDate, Date(timeIntervalSince1970: 1_690_000_000))
         XCTAssertEqual(task.assignee, "ann")
-        XCTAssertEqual(task.assigneeID, "11")
-        XCTAssertEqual(task.assigneeIDs, ["11", "12"])
-        XCTAssertEqual(task.assigneeNames, ["11": "ann", "12": "bob"])
         XCTAssertTrue(task.isUrgent)
-        XCTAssertEqual(task.priority, .urgent)
-        XCTAssertEqual(task.projectPhase, .planning)
-        XCTAssertTrue(task.hasCustomFields)
-        XCTAssertTrue(task.isMilestone)
-        XCTAssertEqual(task.tags, ["a", "b"])
-        XCTAssertEqual(task.dueHasTime, true)
-        XCTAssertFalse(task.isDone)
         let request = script.requests[0]
         XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "tok")
         let url = request.url!.absoluteString

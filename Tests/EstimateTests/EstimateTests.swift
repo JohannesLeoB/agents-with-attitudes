@@ -17,6 +17,14 @@ private struct FixedPrice: ArticlePricePort {
     }
 }
 
+private struct FixedRows: AnchorRowsPort {
+    let rows: [[String: String]]
+
+    func fetchAnchorRows() async throws -> [[String: String]] {
+        rows
+    }
+}
+
 final class EstimateTests: XCTestCase {
     private func engine(_ params: CabinetParameters = .seed()) -> CabinetEngine {
         CabinetEngine(params: params)
@@ -35,14 +43,14 @@ final class EstimateTests: XCTestCase {
     }
 
     func testNoticeAmountRoundsHalfEvenAndRoundTripsJSON() {
-        XCTAssertEqual(Notice.amount(Decimal(string: "1234.5")!), "1234")
-        XCTAssertEqual(Notice.amount(Decimal(string: "1235.5")!), "1236")
-        XCTAssertEqual(Notice.fixed(0.85, digits: 2), "0.85")
-        XCTAssertEqual(Notice.measure(20), "20")
-        XCTAssertEqual(Notice.measure(1.55), "1.6")
-        let notice = Notice("calc.test", ["a", "b"])
-        XCTAssertEqual(Notice(json: notice.json), notice)
-        XCTAssertNil(Notice(json: "not json"))
+        XCTAssertEqual(EstimateNote.amount(Decimal(string: "1234.5")!), "1234")
+        XCTAssertEqual(EstimateNote.amount(Decimal(string: "1235.5")!), "1236")
+        XCTAssertEqual(EstimateNote.fixed(0.85, digits: 2), "0.85")
+        XCTAssertEqual(EstimateNote.measure(20), "20")
+        XCTAssertEqual(EstimateNote.measure(1.55), "1.6")
+        let notice = EstimateNote("estimate.test", ["a", "b"])
+        XCTAssertEqual(EstimateNote(json: notice.json), notice)
+        XCTAssertNil(EstimateNote(json: "not json"))
     }
 
     func testStochasticSingleLognormalMatchesIndependentReference() {
@@ -87,8 +95,8 @@ final class EstimateTests: XCTestCase {
     }
 
     func testCabinetSpecFromComponentsCountsCabinetsAndSplitsDrawers() {
-        let run = EstimateComponent(type: .baseCabinetRun, quantity: 4.2, unit: "lfm", drawerCount: 4, materials: ["eiche"], componentClass: .kitchenRun)
-        let island = EstimateComponent(type: .island, quantity: 1.2, unit: "lfm", widthM: 1.2, componentClass: .island)
+        let run = EstimateComponent(type: .baseCabinetRun, quantity: 4.2, unit: .runningMetre, drawerCount: 4, materials: ["eiche"], componentClass: .kitchenRun)
+        let island = EstimateComponent(type: .island, quantity: 1.2, unit: .runningMetre, widthM: 1.2, componentClass: .island)
         let spec = engine().spec(components: [run, island], scope: ScopeFlags(), distanceKm: 12)
         XCTAssertEqual(spec.cabinetCount, 10)
         XCTAssertEqual(spec.frontExecution, .veneer)
@@ -119,7 +127,7 @@ final class EstimateTests: XCTestCase {
         let run = request.components[0]
         XCTAssertEqual(run.type, .baseCabinetRun)
         XCTAssertEqual(run.quantity, 4.2)
-        XCTAssertEqual(run.unit, "lfm")
+        XCTAssertEqual(run.unit, .runningMetre)
         XCTAssertEqual(run.componentClass, .kitchenRun)
         XCTAssertEqual(run.drawerCount, 6)
         XCTAssertEqual(request.materials, ["linoleum"])
@@ -128,11 +136,11 @@ final class EstimateTests: XCTestCase {
     func testParserCapsImplausibleSizesAndKeepsMarkers() {
         let component = EstimateRequestParser().parse("35 lfm Küchenzeile").components[0]
         XCTAssertEqual(component.quantity, 20)
-        XCTAssertTrue(component.scopeNotes.contains(.sizeImplausible))
-        XCTAssertTrue(component.scopeNotes.contains(Notice("calc.note.sizeImplausible", ["35", "lfm", "20"])))
+        XCTAssertEqual(component.sizeQuality, .implausible)
+        XCTAssertTrue(component.scopeNotes.contains(EstimateNote("estimate.note.sizeImplausible", ["35", "lfm", "20"])))
         let guessed = EstimateRequestParser().parse("Küchenzeile mit Insel").components.first { $0.type == .baseCabinetRun }
         XCTAssertEqual(guessed?.quantity, 4)
-        XCTAssertTrue(guessed?.scopeNotes.contains(.sizeEstimated) == true)
+        XCTAssertEqual(guessed?.sizeQuality, .estimated)
     }
 
     func testParserScopeFlagsAndFallbackComponent() {
@@ -142,17 +150,17 @@ final class EstimateTests: XCTestCase {
         XCTAssertTrue(scope.includesInstallation)
         XCTAssertTrue(scope.includesDelivery)
         XCTAssertEqual(scope.notes.map(\.key), [
-            "calc.scope.appliancesExcluded", "calc.scope.worktopExcluded",
-            "calc.scope.deliveryIncluded", "calc.scope.installationIncluded",
+            "estimate.scope.appliancesExcluded", "estimate.scope.worktopExcluded",
+            "estimate.scope.deliveryIncluded", "estimate.scope.installationIncluded",
         ])
         let unknown = EstimateRequestParser().parse("hallo")
         XCTAssertEqual(unknown.components.map(\.type), [.other])
-        XCTAssertEqual(unknown.scope.notes, [Notice("calc.scope.unmapped")])
+        XCTAssertEqual(unknown.scope.notes, [EstimateNote("estimate.scope.unmapped")])
     }
 
     func testAnchorLengthReadsMetersButNotMillimeters() {
         func anchor(_ title: String, _ quote: String = "") -> CandidateReleaseDecision {
-            CandidateReleaseDecision(candidateID: "A", sourceFile: "f", page: 1, supplier: "s", project: "p", component: "c", trade: "t", priceNetGuess: 1000, confidence: 0.5, duplicateCount: 0, currentStatus: "x", proposedStatus: "release_x", supersededBy: nil, decisionScore: 0.5, decisionReason: "", helpNeeded: "", title: title, evidenceQuote: quote, carryforwardRuleStatus: "", ruleSafePriceNet: nil, ruleNotes: "")
+            CandidateReleaseDecision(candidateID: "A", sourceFile: "f", page: 1, project: "p", component: "c", trade: "t", priceNetGuess: 1000, confidence: 0.5, duplicateCount: 0, currentStatus: "x", proposedStatus: "release_x", supersededBy: nil, decisionScore: 0.5, decisionReason: "", helpNeeded: "", title: title, evidenceQuote: quote, carryforwardRuleStatus: "", ruleSafePriceNet: nil, ruleNotes: "")
         }
         XCTAssertNil(anchor("Platte 19mm Eiche").lengthM)
         XCTAssertNil(anchor("Platte 19 mm").lengthM)
@@ -200,8 +208,8 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(result.confidence, 0.72947746064847, accuracy: 1e-9)
         XCTAssertTrue(result.dataGaps.isEmpty)
         XCTAssertEqual(numeric(result.bottomUpCost?.total ?? 0), 552.98524, accuracy: 1e-9)
-        XCTAssertEqual(result.scopeNotes, [Notice("calc.scope.default")])
-        XCTAssertEqual(result.lines[0].rationale.key, "calc.rationale")
+        XCTAssertEqual(result.scopeNotes, [EstimateNote("estimate.scope.default")])
+        XCTAssertEqual(result.lines[0].rationale.key, "estimate.rationale")
         XCTAssertEqual(result.lines[0].evidence[0].scope, "base_unit · rule_based_anchor")
     }
 
@@ -211,14 +219,14 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(island.lines.count, 1)
         XCTAssertEqual(island.lines[0].priceRange.expected, 0)
         XCTAssertEqual(island.baseTotalRange.expected, 0)
-        XCTAssertEqual(island.dataGaps, [Notice("calc.gap.evidenceShort", ["1", "2", "calc.componentType.island"]), Notice("calc.gap.belowFloor", ["2955"])])
+        XCTAssertEqual(island.dataGaps, [EstimateNote("estimate.gap.evidenceShort", ["1", "2", "estimate.componentType.island"]), EstimateNote("estimate.gap.belowFloor", ["2955"])])
         XCTAssertEqual(island.confidence, (0.58 * 0.1).squareRoot(), accuracy: 1e-12)
 
         let worktop = PriceEvidenceEngine().estimate(EstimateRequestParser().parse("Granit Arbeitsplatte"), anchors: anchors, factors: [])
         XCTAssertTrue(worktop.lines.isEmpty)
         XCTAssertEqual(worktop.dataGaps, [
-            Notice("calc.gap.evidenceShort", ["0", "2", "calc.componentType.stone_countertop"]),
-            Notice("calc.gap.missingComponents", ["1"]),
+            EstimateNote("estimate.gap.evidenceShort", ["0", "2", "estimate.componentType.stone_countertop"]),
+            EstimateNote("estimate.gap.missingComponents", ["1"]),
         ])
         XCTAssertEqual(worktop.confidence, 0.1, accuracy: 1e-12)
         XCTAssertEqual(worktop.excludedRisks.count, 5)
@@ -249,15 +257,15 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(requirements[1].maxScaleFactor, 1.4)
         XCTAssertEqual(requirements[1].component.quantity, 6)
         XCTAssertEqual(requirements[3].allowedComponentClasses, [.logistics])
-        XCTAssertEqual(requirements[3].component.unit, "scope")
+        XCTAssertEqual(requirements[3].component.unit, .scope)
     }
 
     private func offer(_ id: String, title: String, score: Double, confidence: Double = 0.5, price: Decimal = 1000, density: EquipmentDensity = .unknown) -> CandidateReleaseDecision {
-        CandidateReleaseDecision(candidateID: id, sourceFile: "f", page: 1, supplier: "s", project: "p", component: "", trade: "", priceNetGuess: price, confidence: confidence, duplicateCount: 0, currentStatus: "x", proposedStatus: "release_x", supersededBy: nil, decisionScore: score, decisionReason: "", helpNeeded: "", title: title, evidenceQuote: "", carryforwardRuleStatus: "", ruleSafePriceNet: nil, ruleNotes: "", componentClass: .kitchenRun, equipmentDensity: density)
+        CandidateReleaseDecision(candidateID: id, sourceFile: "f", page: 1, project: "p", component: "", trade: "", priceNetGuess: price, confidence: confidence, duplicateCount: 0, currentStatus: "x", proposedStatus: "release_x", supersededBy: nil, decisionScore: score, decisionReason: "", helpNeeded: "", title: title, evidenceQuote: "", carryforwardRuleStatus: "", ruleSafePriceNet: nil, ruleNotes: "", componentClass: .kitchenRun, equipmentDensity: density)
     }
 
     private func runRequirement(quantity: Double, drawers: Int = 0) -> ComponentRequirement {
-        let run = EstimateComponent(type: .baseCabinetRun, quantity: quantity, unit: "lfm", drawerCount: drawers, componentClass: .kitchenRun)
+        let run = EstimateComponent(type: .baseCabinetRun, quantity: quantity, unit: .runningMetre, drawerCount: drawers, componentClass: .kitchenRun)
         return ComponentRequirement(component: run, allowedComponentClasses: [.kitchenRun], forbiddenComponentClasses: [], minEvidenceCount: 2, maxScaleFactor: 1.8)
     }
 
@@ -284,24 +292,28 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(numeric(engine.price(requirement: runRequirement(quantity: 0.5), candidates: source)), 350, accuracy: 1e-6)
     }
 
-    func testCorpusRowBecomesAnchorAndScopeDensityEnriches() throws {
+    func testCorpusRowBecomesAnchorAndScopeDensityEnriches() async throws {
         let row = ["candidate_id": "X1", "price_net": "1.500,00", "confidence": "0,8", "component_class": "island", "materials": "eiche", "dimension_raw": "2 m", "page_start": "3", "supplier": "S"]
-        let anchor = try XCTUnwrap(CorpusAnchorStore.anchor(from: row))
+        let rows = [row, ["candidate_id": "X2", "price_net": "0"], ["candidate_id": "X3", "price_net": "5", "superseded_by_candidate": "X1"]]
+        let store = AnchorStore(source: FixedRows(rows: rows), fallback: SeedAnchors())
+        let loaded = try await store.warmUp()
+        XCTAssertEqual(loaded, 1)
+        let anchors = try store.activeAnchors()
+        XCTAssertEqual(anchors.map(\.candidateID), ["X1"])
+        let anchor = try XCTUnwrap(anchors.first)
         XCTAssertEqual(anchor.priceNetGuess, 1500)
         XCTAssertEqual(anchor.confidence, 0.8)
         XCTAssertEqual(anchor.page, 3)
         XCTAssertEqual(anchor.componentClass, .island)
         XCTAssertEqual(anchor.title, "island eiche 2 m")
         XCTAssertEqual(anchor.currentStatus, "release_candidate")
-        XCTAssertNil(CorpusAnchorStore.anchor(from: ["candidate_id": "X2", "price_net": "0"]))
-        XCTAssertNil(CorpusAnchorStore.anchor(from: ["candidate_id": "X3", "price_net": "5", "superseded_by_candidate": "X1"]))
         let density = ScopeDensityEngine(csv: "candidate_id,equipment_density\nX1,high\nX9,bogus\n")
         XCTAssertEqual(density.enrich([anchor])[0].equipmentDensity, .high)
         XCTAssertEqual(ScopeDensityEngine(densityByCandidate: [:]).enrich([anchor])[0].equipmentDensity, .unknown)
     }
 
     func testLearningStoreOfferAndPdfAnchorChain() throws {
-        let store = LearningStore(database: try SQLiteStore.inMemory())
+        let store = LearningStore(database: try SQLiteStore(path: ":memory:"))
         let offers = [
             SupplierOffer(sourceRecordID: "rec1", kind: .incoming, partner: "Tischlerei A", date: "03.05.2021", netEur: 1000, status: .accepted),
             SupplierOffer(sourceRecordID: "rec2", kind: .incoming, partner: "B", date: "", netEur: 500, status: .open),
@@ -336,7 +348,7 @@ final class EstimateTests: XCTestCase {
     }
 
     func testEngineKitchenPathUsesCabinetModelAndStoresSession() async throws {
-        let database = try SQLiteStore.inMemory()
+        let database = try SQLiteStore(path: ":memory:")
         let learning = LearningStore(database: database)
         let engine = EstimateEngine(anchors: SeedAnchors(), learningStore: learning)
         let estimate = try await engine.estimate(projectID: "P1", text: "Küche 4,2 lfm Linoleum")
@@ -345,13 +357,13 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(estimate.maxNet, 11295 * 1.40, accuracy: 1e-6)
         XCTAssertEqual(estimate.confidence, 0.65)
         XCTAssertEqual(estimate.projectID, "P1")
-        XCTAssertEqual(estimate.modelLabel, Notice("calc.model.cabinet"))
+        XCTAssertEqual(estimate.modelLabel, EstimateNote("estimate.model.cabinet"))
         XCTAssertEqual(estimate.excludes.count, 3)
         XCTAssertEqual(estimate.lines.count, 5)
         XCTAssertEqual(estimate.lines[0].amountNet ?? 0, 11295 - 1871.1, accuracy: 1e-6)
         XCTAssertEqual(estimate.lines[1].amountNet ?? 0, 1871.1, accuracy: 1e-6)
         XCTAssertEqual(estimate.lines[2].kind, .open)
-        XCTAssertEqual(estimate.hints.last, Notice("calc.hint.openFields", ["calc.field.cabinetCount", "calc.field.frontExecution", "calc.field.workshop"]))
+        XCTAssertEqual(estimate.hints.last, EstimateNote("estimate.hint.openFields", ["estimate.field.cabinetCount", "estimate.field.frontExecution", "estimate.field.workshop"]))
         XCTAssertEqual(try learning.summary().sessions, 1)
 
         let snapshotCount = try database.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM carcass_session_snapshots") ?? 0 }
@@ -361,26 +373,24 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(fixed.midNet, 11546.25, accuracy: 1e-6)
         XCTAssertEqual(fixed.minNet, fixed.midNet * 0.62, accuracy: 1e-6)
         XCTAssertEqual(fixed.maxNet, fixed.midNet * 1.58, accuracy: 1e-6)
-        XCTAssertFalse(fixed.hints.contains { $0.key == "calc.hint.openFields" })
+        XCTAssertFalse(fixed.hints.contains { $0.key == "estimate.hint.openFields" })
         let assumed = try await engine.estimate(projectID: nil, text: "Küche")
-        XCTAssertEqual(assumed.hints.first, Notice("calc.hint.sizeMissing"))
+        XCTAssertEqual(assumed.hints.first, EstimateNote("estimate.hint.sizeMissing"))
         XCTAssertEqual(assumed.midNet, 11295, accuracy: 1e-6)
         let plain = try await engine.estimate(projectID: nil, text: "Küche 6 lfm Linoleum")
         let zero = try await engine.estimate(projectID: nil, text: "Küche 6 lfm Linoleum", override: EstimateOverride(cabinetCount: 0))
         XCTAssertEqual(zero.midNet, plain.midNet, accuracy: 1e-6)
-        XCTAssertFalse(zero.hints.contains(Notice("calc.hint.sizeMissing")))
+        XCTAssertFalse(zero.hints.contains(EstimateNote("estimate.hint.sizeMissing")))
     }
 
     func testEngineEvidencePathLearningLoopAppliesPromotedFactor() async throws {
-        let learning = LearningStore(database: try SQLiteStore.inMemory())
+        let learning = LearningStore(database: try SQLiteStore(path: ":memory:"))
         let engine = EstimateEngine(anchors: SeedAnchors(), learningStore: learning)
         let first = try await engine.estimate(projectID: nil, text: "60cm Unterschrank")
         XCTAssertEqual(first.minNet, 711)
         XCTAssertEqual(first.midNet, 824)
         XCTAssertEqual(first.maxNet, 944)
         XCTAssertEqual(first.evidenceCount, 1)
-        XCTAssertEqual(first.topEvidence.map(\.supplier), ["calc.seed.supplier"])
-        XCTAssertEqual(first.topEvidence[0].netPrice, 820)
         XCTAssertEqual(first.costFloor, 552.98524, accuracy: 1e-9)
         XCTAssertEqual(first.costFloorRatio, 552.98524 / 824, accuracy: 1e-9)
 
@@ -423,7 +433,7 @@ final class EstimateTests: XCTestCase {
     }
 
     func testPromotingTwiceAppliesTheFactorOnceAndRefusesPromotedCandidate() async throws {
-        let learning = LearningStore(database: try SQLiteStore.inMemory())
+        let learning = LearningStore(database: try SQLiteStore(path: ":memory:"))
         let engine = EstimateEngine(anchors: SeedAnchors(), learningStore: learning)
         let first = try await engine.estimate(projectID: nil, text: "60cm Unterschrank")
         for _ in 0..<3 {
@@ -444,7 +454,7 @@ final class EstimateTests: XCTestCase {
     }
 
     func testEngineCabinetCorrectionLoopNeedsSnapshotAndKnownTarget() async throws {
-        let learning = LearningStore(database: try SQLiteStore.inMemory())
+        let learning = LearningStore(database: try SQLiteStore(path: ":memory:"))
         let engine = EstimateEngine(anchors: SeedAnchors(), learningStore: learning)
         let estimate = try await engine.estimate(projectID: nil, text: "Küche 4,2 lfm Linoleum")
         for _ in 0..<3 {
@@ -487,7 +497,7 @@ final class EstimateTests: XCTestCase {
     }
 
     func testEngineDevicePriceFallsBackToCatalogPrices() async throws {
-        let learning = LearningStore(database: try SQLiteStore.inMemory())
+        let learning = LearningStore(database: try SQLiteStore(path: ":memory:"))
         let live = EstimateEngine(anchors: SeedAnchors(), learningStore: learning, articlePrices: FixedPrice(price: 10), devicePrices: FixedPrice(price: 20))
         let fallback = EstimateEngine(anchors: SeedAnchors(), learningStore: learning, articlePrices: FixedPrice(price: nil), devicePrices: FixedPrice(price: 20))
         let none = EstimateEngine(anchors: SeedAnchors(), learningStore: learning)

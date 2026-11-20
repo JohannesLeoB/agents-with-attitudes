@@ -134,7 +134,7 @@ let package = Package(
             swiftSettings: strict
         ),
         .testTarget(name: "CoreTests", dependencies: ["Core"], path: "Tests/CoreTests", swiftSettings: strict),
-        .testTarget(name: "StashTests", dependencies: ["Stash"], path: "Tests/StashTests", swiftSettings: strict),
+        .testTarget(name: "StashTests", dependencies: ["Stash", "Core"], path: "Tests/StashTests", swiftSettings: strict),
         .testTarget(name: "DesignTests", dependencies: ["Design"], path: "Tests/DesignTests", swiftSettings: strict),
         .testTarget(name: "ShellTests", dependencies: ["Shell", "Core"], path: "Tests/ShellTests", swiftSettings: strict),
         .testTarget(
@@ -187,13 +187,13 @@ let package = Package(
         ),
         .testTarget(
             name: "ClickUpTests",
-            dependencies: ["ClickUp", "Hub", "Assistant", .product(name: "GRDB", package: "GRDB.swift")],
+            dependencies: ["ClickUp", "Core", "Hub", "Assistant", .product(name: "GRDB", package: "GRDB.swift")],
             path: "Tests/ClickUpTests",
             swiftSettings: strict
         ),
         .testTarget(
             name: "SevdeskTests",
-            dependencies: ["Sevdesk", "Hub", "Assistant", "Storage"],
+            dependencies: ["Sevdesk", "Core", "Hub", "Assistant", "Storage"],
             path: "Tests/SevdeskTests",
             swiftSettings: strict
         ),

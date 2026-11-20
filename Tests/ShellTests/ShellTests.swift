@@ -78,7 +78,7 @@ private func lockState(_ port: FakeUnlock, _ clock: FakeClock, on: Bool = true, 
 
 final class ShellTests: XCTestCase {
     private let measure = Measure()
-    private let screen = ShellValues.previewScreen
+    private let screen = BlobSize(width: 1512, height: 982)
 
     @MainActor
     func testAssistantExcludesMenuAndSnapshotRoundTrips() throws {

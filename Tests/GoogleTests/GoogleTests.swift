@@ -59,7 +59,7 @@ private final class FakeHttp: HttpPort, @unchecked Sendable {
 }
 
 private struct StubTokens: AccessTokenPort {
-    func validAccessToken() async throws -> String { "token" }
+    func accessToken() async throws -> String { "token" }
 }
 
 private struct StubRefresher: TokenRefreshPort {
@@ -113,9 +113,9 @@ private let convention = OfferConvention(
 private let driveConfig = DriveConfig(projectsRoot: "root", forbiddenFolderIDs: ["locked"], offers: convention)
 
 private func router(_ http: FakeHttp, redirect: @escaping @Sendable () -> any RedirectPort = { FakeRedirect { $0 } },
-                    open: @escaping @Sendable (URL) async -> Bool = { _ in true }) -> AccessRouter {
-    AccessRouter(config: ClientConfig(clientID: "id", clientSecret: "secret"), drive: driveConfig, http: http,
-                 openBrowser: open, makeRedirect: redirect, signIn: nil, roots: nil, clock: { grantStart },
+                    open: @escaping @Sendable (URL) async -> Bool = { _ in true }) -> GoogleAccess {
+    GoogleAccess(config: ClientConfig(clientID: "id", clientSecret: "secret"), drive: driveConfig, http: http,
+                 openBrowser: open, makeRedirect: redirect, roots: nil, clock: { grantStart },
                  policy: RequestPolicy(firstDelay: .milliseconds(1)))
 }
 

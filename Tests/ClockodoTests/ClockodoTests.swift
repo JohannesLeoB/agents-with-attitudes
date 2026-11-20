@@ -1,4 +1,5 @@
 import Assistant
+import Core
 import Foundation
 import Hub
 import XCTest
@@ -34,7 +35,7 @@ private struct FakeHttp: HttpPort {
     }
 
     func lines(for request: URLRequest) async throws -> (AsyncThrowingStream<String, any Error>, URLResponse) {
-        throw RequestFailure.invalidResponse
+        throw ClockodoFailure.invalidResponse
     }
 }
 
@@ -48,7 +49,7 @@ private let now = Date(timeIntervalSince1970: 1_700_000_000)
 
 private func client(_ replies: [(Int, String)]) -> (ClockodoClient, Script) {
     let http = FakeHttp(replies)
-    return (ClockodoClient(credentials: FakeCredentials(), http: http, userID: nil, clock: { now }), http.script)
+    return (ClockodoClient(credentials: FakeCredentials(), http: http, clock: { now }), http.script)
 }
 
 private func entryJSON(_ id: Int, customer: Int = 1, activity: Int = 9, since: String = "2023-11-14T10:00:00Z",

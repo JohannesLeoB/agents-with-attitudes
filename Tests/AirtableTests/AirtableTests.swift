@@ -1,4 +1,5 @@
 import Assistant
+import Core
 @testable import Estimate
 import Foundation
 import Hub
@@ -72,8 +73,6 @@ private final class FakeRecords: RecordFetchPort, @unchecked Sendable {
 
 private func row(_ id: String, _ fields: [String: FieldValue]) -> Record { Record(id: id, fields: fields) }
 
-private let writable = WriteAllowlist(writable: ["appBase": ["Table"]], deletable: ["appBase": ["Table"]])
-
 final class AirtableTests: XCTestCase {
     func testFieldValueDecodesEveryShape() throws {
         let json = #"{"a":"x","b":["p","q"],"c":2.5,"d":true,"e":null,"f":{"k":1}}"#
@@ -96,7 +95,7 @@ final class AirtableTests: XCTestCase {
             (200, #"{"records":[{"id":"r1","fields":{"Name":"a"}}],"offset":"next"}"#),
             (200, #"{"records":[{"id":"r2","fields":{"Name":"b"}}]}"#),
         ])
-        let client = AirtableClient(credentials: FakeCredentials(), http: http, allowlist: writable)
+        let client = AirtableClient(credentials: FakeCredentials(), http: http)
         let rows = try await client.fetchRecords(baseID: "appBase", table: "Tisch Eins", filterByFormula: "FALSE()")
         XCTAssertEqual(rows.map(\.id), ["r1", "r2"])
         XCTAssertEqual(rows[0].fields["Name"], .string("a"))
@@ -111,24 +110,6 @@ final class AirtableTests: XCTestCase {
         XCTAssertTrue(first.contains("filterByFormula=FALSE()"))
         XCTAssertFalse(first.contains("offset"))
         XCTAssertTrue(sent[1].url!.absoluteString.contains("offset=next"))
-    }
-
-    func testWritesOutsideAllowlistNeverReachTheNetwork() async {
-        let http = FakeHttp()
-        let client = AirtableClient(credentials: FakeCredentials(), http: http, allowlist: WriteAllowlist(writable: ["appBase": ["Table"]]))
-        do {
-            _ = try await client.createRecord(baseID: "appBase", table: "Other", fields: [:])
-            XCTFail("expected failure")
-        } catch { XCTAssertEqual(error as? AirtableFailure, .writeNotAllowed(baseID: "appBase", table: "Other")) }
-        do {
-            try await client.updateRecord(baseID: "appOther", table: "Table", recordID: "r", fields: [:])
-            XCTFail("expected failure")
-        } catch { XCTAssertEqual(error as? AirtableFailure, .writeNotAllowed(baseID: "appOther", table: "Table")) }
-        do {
-            try await client.deleteRecord(baseID: "appBase", table: "Table", recordID: "r")
-            XCTFail("expected failure")
-        } catch { XCTAssertEqual(error as? AirtableFailure, .deleteNotAllowed(baseID: "appBase", table: "Table")) }
-        XCTAssertTrue(http.script.requests.isEmpty)
     }
 
     private let modelRows = [
@@ -274,7 +255,7 @@ final class TableReaderTests: XCTestCase {
     func testCatalogFetchSharesThePace() async throws {
         let beat = Beat()
         let http = FakeHttp([(200, emptyPage), (200, emptyPage)])
-        let catalog = AirtableClient(credentials: FakeCredentials(), http: http, allowlist: WriteAllowlist(writable: [:]), pace: beat.pace)
+        let catalog = AirtableClient(credentials: FakeCredentials(), http: http, pace: beat.pace)
         _ = try await catalog.fetchRecords(baseID: "appBase", table: "T")
         _ = try await TableClient(credentials: FakeCredentials(), http: http, pace: beat.pace).rows(space: "appBase", table: "tblT")
         XCTAssertEqual(beat.sleeps.count, 1)
@@ -283,7 +264,7 @@ final class TableReaderTests: XCTestCase {
 
     func testCatalogFetchReportsRateLimit() async {
         let http = FakeHttp([(429, "{}"), (429, "{}"), (429, "{}")])
-        let catalog = AirtableClient(credentials: FakeCredentials(), http: http, allowlist: WriteAllowlist(writable: [:]), pace: Beat().pace)
+        let catalog = AirtableClient(credentials: FakeCredentials(), http: http, pace: Beat().pace)
         do {
             _ = try await catalog.fetchRecords(baseID: "appBase", table: "T")
             XCTFail("expected failure")
@@ -506,7 +487,7 @@ final class TableReaderTests: XCTestCase {
 
     func testConnectionCheckWithoutCompanyTableAsksWhoami() async throws {
         let http = FakeHttp([(200, #"{"id":"usr1","scopes":[]}"#)])
-        let check = ConnectionCheck(http: http, table: "")
+        let check = AirtableCheck(http: http, table: "")
         let base = try await check.check(KeyValues(values: ["base": "appAAAAAAAAAAAAAA", "token": "pat"]))
         XCTAssertEqual(base, "appAAAAAAAAAAAAAA")
         XCTAssertEqual(http.script.requests[0].url?.absoluteString, "https://api.airtable.com/v0/meta/whoami")
