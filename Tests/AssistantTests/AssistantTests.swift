@@ -236,8 +236,8 @@ private struct CopyAttachments: AttachmentPort {
         try store.save(file)
     }
 
-    func sweep(keeping paths: Set<String>) {
-        store.sweep(keeping: paths)
+    func sweep(_ paths: Set<String>) {
+        store.sweep(paths)
     }
 }
 
@@ -678,7 +678,7 @@ final class AssistantTests: XCTestCase {
             .proposal(Proposal(action: .mailDraft(MailDraft(subject: "s", body: "b")), title: "m")), .contactDraft(ContactDraft(givenName: "g")),
             .proposal(Proposal(action: .cartItem(CartPlacement(project: "p", projectName: "n", place: "diy/main", position: 1, name: "l", quantity: 1)), title: "c")),
             .estimate(estimateID: "e", projectID: "p", minNet: 1, maxNet: 2, midNet: 1.5, confidence: 0.4, evidenceCount: 1),
-            .driveFiles([DriveLink(id: "d", name: "n", mimeType: "m", subtitle: .make("k", "a"))]), .unreadable,
+            .driveFiles([DriveLink(id: "d", name: "n", mimeType: "m", subtitle: .make("k", "a"))]), .unreadable(Data("{}".utf8)),
         ]
         let data = try JSONEncoder().encode(blocks)
         XCTAssertEqual(try JSONDecoder().decode([ContentBlock].self, from: data), blocks)
