@@ -15,9 +15,9 @@ Build goals for tokens and Chrome components, ordered by importance.
 **Goal** Make every animation go through `appearance.spring` or `appearance.ease`, so gait tempo and reduced motion apply everywhere.
 **Done when** `utils/check.py` reports `.spring(duration:`, `.snappy`, `.linear(` and `motion(.spring(` outside `Sources/Chrome/Design`, and finds none.
 
-### 4. Springs settle without overshoot
-**Goal** Make every spring token settle without overshoot.
-**Done when** every `motion.spring` entry in `tokens.json` has damping 1.
+### 4. Springs settle without overshoot unless a gesture threw them
+**Goal** Make spring tokens settle without overshoot; only motion that follows a released drag or flick may bounce.
+**Done when** every `motion.spring` entry in `tokens.json` has damping 1 except entries used only after a drag release, which stay at about 0.8.
 
 ### 5. Geist everywhere
 **Goal** Make every text the app renders, including PDF exports and the mail editor, use Geist and the code family from tokens.
