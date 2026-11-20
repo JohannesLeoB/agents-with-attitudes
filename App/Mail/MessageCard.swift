@@ -94,7 +94,7 @@ extension MessageCard {
                 titleView
             } meta: {
                 metaView
-                    .font(.face(Tokens.TextSize.small))
+                    .typeStyle(Tokens.TextStyle.caption)
                     .foregroundStyle(ink)
                     .opacity(CardStackEngine.metaOpacity(depth: depth))
             } trailing: {
@@ -136,7 +136,7 @@ extension MessageCard {
         private var titleView: some View {
             if case .message = ref, let party {
                 Text(verbatim: party.name.isEmpty ? party.address : party.name)
-                    .designText(size: Tokens.TextSize.body, weight: .medium)
+                    .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                     .lineLimit(1)
                     .truncationMode(party.name.isEmpty ? .middle : .tail)
                     .help(Text(verbatim: front ? party.address : ""))
@@ -150,7 +150,7 @@ extension MessageCard {
                         appearance.text("mail.row.newMessage")
                     }
                 }
-                .designText(size: Tokens.TextSize.body, weight: .medium)
+                .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
                 .truncationMode(draftPeople.first?.name.isEmpty == true ? .middle : .tail)
             }

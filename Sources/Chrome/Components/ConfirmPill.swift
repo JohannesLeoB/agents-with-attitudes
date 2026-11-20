@@ -84,8 +84,7 @@ public struct ConfirmPill<Glyph: View>: View {
             case .done: doneContent.transition(enter)
             }
         }
-        .font(.face(Tokens.TextSize.body))
-        .lineHeight(Tokens.LineHeight.control, size: Tokens.TextSize.body)
+        .typeStyle(Tokens.TextStyle.body, line: Tokens.LineHeight.control)
         .foregroundStyle(appearance.color(\.ink))
         .padding(CGFloat(Tokens.Spacing.step4))
         .frame(height: CGFloat(Tokens.Size.controlHeight))

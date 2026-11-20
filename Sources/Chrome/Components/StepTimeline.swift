@@ -79,7 +79,7 @@ public struct StepTimeline: View {
                     .transition(.opacity)
             }
         }
-        .font(.face(Tokens.TextSize.small))
+        .typeStyle(Tokens.TextStyle.caption)
         .animation(appearance.ease(Tokens.Duration.chevron), value: open)
         .animation(appearance.ease(Tokens.Duration.toggle), value: steps)
     }
@@ -135,12 +135,12 @@ public struct StepTimeline: View {
                         .foregroundStyle(appearance.color(step.state == .failed ? \.signal : ink.primary))
                 }
             }
-            .font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium))
+            .typeStyle(Tokens.TextStyle.captionEmphasis)
             .lineLimit(1)
             .fixedSize()
             if let detail = step.detail {
                 Text(verbatim: detail)
-                    .font(.system(size: CGFloat(Tokens.TextSize.small), design: .monospaced))
+                    .typeStyle(Tokens.TextStyle.code)
                     .foregroundStyle(appearance.color(ink.secondary))
                     .lineLimit(1)
                     .truncationMode(.middle)

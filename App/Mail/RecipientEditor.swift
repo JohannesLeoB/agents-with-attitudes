@@ -32,13 +32,13 @@ struct RecipientEditor: View {
         let found = inbox.suggestions(card.id, field, query: input)
         VStack(spacing: 0) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                label.designText(\.inkTertiary, size: Tokens.TextSize.small)
+                label.designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .frame(width: CGFloat(Tokens.Size.recipientLabelColumn), alignment: .leading)
                 if inline || !expanded {
                     summaryOrChips
                 } else {
                     Disclosure(open: true, help: appearance.string("mail.read.less")) {
-                        Text(verbatim: appearance.count("mail.read.count", people.count)).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
+                        Text(verbatim: appearance.count("mail.read.count", people.count)).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
                     } action: { expanded = false }
                     Spacer(minLength: 0)
                 }
@@ -73,10 +73,10 @@ struct RecipientEditor: View {
         } else {
             Disclosure(open: false, help: appearance.count("mail.compose.showAll", people.count)) {
                 Text(verbatim: people.first?.first ?? "")
-                    .designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
+                    .designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1)
                     .truncationMode(people.first?.name.isEmpty == true ? .middle : .tail)
                     .layoutPriority(-1)
-                Text(verbatim: appearance.count("mail.read.more", people.count - 1)).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
+                Text(verbatim: appearance.count("mail.read.more", people.count - 1)).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
                     .fixedSize()
             } action: { expanded = true }
             Spacer(minLength: 0)
@@ -86,7 +86,7 @@ struct RecipientEditor: View {
     private var inputField: some View {
         TextField(text: $input, prompt: placeholder) { label }
             .textFieldStyle(.plain)
-            .designText(rejected ? \.signal : \.ink, size: Tokens.TextSize.body)
+            .designText(rejected ? \.signal : \.ink)
             .frame(minWidth: CGFloat(Tokens.Size.recipientInputMinWidth), minHeight: CGFloat(Tokens.Size.chipHeight))
             .padding(.leading, CGFloat(Tokens.Spacing.step4))
             .autocorrectionDisabled()
@@ -165,7 +165,7 @@ struct RecipientEditor: View {
                                                                           dash: [Tokens.Size.dash, Tokens.Size.dash].map { CGFloat($0) })))
                     TextField(text: $input, prompt: appearance.text("mail.compose.add")) { appearance.text("mail.compose.add") }
                         .textFieldStyle(.plain)
-                        .designText(\.ink, size: Tokens.TextSize.body)
+                        .designText(\.ink)
                         .autocorrectionDisabled()
                         .onSubmit { commit() }
                 }
@@ -194,7 +194,7 @@ struct RecipientRow<Trailing: View>: View {
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             label
-                .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                .designText(\.inkTertiary, Tokens.TextStyle.caption)
                 .frame(width: CGFloat(Tokens.Size.recipientLabelColumn), alignment: .leading)
             Mark(size: .small) {
                 if initials.isEmpty { Glyph.small(.person) } else { Text(verbatim: initials) }
@@ -203,7 +203,7 @@ struct RecipientRow<Trailing: View>: View {
                 Text(verbatim: title).designText().lineLimit(1).truncationMode(detail.isEmpty ? .middle : .tail)
                     .frame(height: CGFloat(Tokens.Size.recipientLine))
                 if !detail.isEmpty {
-                    Text(verbatim: detail).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1).truncationMode(.middle)
+                    Text(verbatim: detail).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1).truncationMode(.middle)
                         .frame(height: CGFloat(Tokens.Size.recipientLine))
                 }
             }
@@ -242,11 +242,11 @@ struct SuggestionRow: View {
                     Text(verbatim: item.name.isEmpty ? item.address : item.name).designText().lineLimit(1)
                         .truncationMode(item.name.isEmpty ? .middle : .tail)
                         .frame(height: CGFloat(Tokens.Size.recipientLine))
-                    Text(verbatim: item.address).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1).truncationMode(.middle)
+                    Text(verbatim: item.address).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1).truncationMode(.middle)
                         .frame(height: CGFloat(Tokens.Size.recipientLine))
                 }
                 Spacer(minLength: 0)
-                appearance.text(item.tag.key).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
+                appearance.text(item.tag.key).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
             .frame(height: CGFloat(Tokens.Size.suggestionRowHeight))
@@ -274,21 +274,21 @@ struct RecipientDetail: View {
                     if open {
                         Color.clear
                     } else {
-                        appearance.text("mail.read.to").designText(\.inkTertiary, size: Tokens.TextSize.small)
+                        appearance.text("mail.read.to").designText(\.inkTertiary, Tokens.TextStyle.caption)
                     }
                 }
                 .frame(width: CGFloat(Tokens.Size.recipientLabelColumn), alignment: .leading)
                 Disclosure(open: open, help: appearance.string(open ? "mail.read.less" : "mail.read.all")) {
                     if open {
-                        Text(verbatim: appearance.count("mail.read.count", people.all.count)).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
+                        Text(verbatim: appearance.count("mail.read.count", people.all.count)).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
                     } else {
                         Text(verbatim: people.summary)
-                            .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+                            .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                             .lineLimit(1)
                             .truncationMode(people.unnamed ? .middle : .tail)
                             .layoutPriority(-1)
                         if let more = people.more {
-                            Text(verbatim: appearance.count("mail.read.more", more)).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
+                            Text(verbatim: appearance.count("mail.read.more", more)).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
                                 .fixedSize()
                         }
                     }

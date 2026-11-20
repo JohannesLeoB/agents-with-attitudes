@@ -60,12 +60,12 @@ public struct PictureTile: View {
         return VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
             paper
             title
-                .designText(\.ink, size: Tokens.TextSize.small, weight: .medium)
+                .designText(\.ink, Tokens.TextStyle.captionEmphasis)
                 .lineLimit(1)
                 .truncationMode(.middle)
             if let meta {
                 meta
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .lineLimit(1)
             }
         }
@@ -104,7 +104,7 @@ public struct PictureTile: View {
                 .overlay(alignment: .bottomLeading) {
                     if let badge {
                         badge
-                            .designText(\.inkSecondary, size: Tokens.TextSize.small)
+                            .designText(\.inkSecondary, Tokens.TextStyle.caption)
                             .lineLimit(1)
                             .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
                             .frame(height: CGFloat(Tokens.Size.chipHeight))
@@ -114,13 +114,13 @@ public struct PictureTile: View {
                 }
             VStack(alignment: .leading, spacing: 0) {
                 title
-                    .designText(faint ? \.inkTertiary : \.ink, size: Tokens.TextSize.body, weight: .medium)
+                    .designText(faint ? \.inkTertiary : \.ink, Tokens.TextStyle.bodyEmphasis)
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .frame(height: Raster.line, alignment: .leading)
                 if let meta {
                     meta
-                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                        .designText(\.inkTertiary, Tokens.TextStyle.caption)
                         .monospacedDigit()
                         .lineLimit(1)
                         .truncationMode(.tail)

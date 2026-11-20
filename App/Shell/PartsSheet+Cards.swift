@@ -100,9 +100,9 @@ extension PartsSheet {
             CardHeader(front: front, ink: appearance.color(\.ink), dot: dot ? AlertDot() : nil) {
                 text(sample.initials)
             } title: {
-                text(sample.person).designText(size: Tokens.TextSize.body, weight: .medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                text(sample.person).designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
             } meta: {
-                text(sample.time).designText(\.inkTertiary, size: Tokens.TextSize.small).monospacedDigit()
+                text(sample.time).designText(\.inkTertiary, Tokens.TextStyle.caption).monospacedDigit()
             } trailing: {
                 if close { CardHeadButton(help: Icon.close.rawValue, glyph: .close, ink: appearance.color(\.ink), action: {}) }
             }
@@ -146,7 +146,7 @@ extension PartsSheet {
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 FieldRow(label: text(sample.fieldLabel), sub: text(sample.fieldSub)) { text(sample.fieldValue) }
-                text(sample.preview).designText(size: Tokens.TextSize.body).padding(Raster.markEdge)
+                text(sample.preview).designText(\.ink).padding(Raster.markEdge)
             }
         }
     }
@@ -255,7 +255,7 @@ extension PartsSheet {
             variant("rest", ["mark": sample.glassMark, "action": sample.button], width: Tokens.Size.glassSheetWidth + Tokens.Spacing.step24 * 2,
                     ground: \.ground) {
                 GlassSheet(mark: text(sample.glassMark), title: text(sample.glassTitle), action: text(sample.button), onAction: {}) {
-                    text(sample.glassText).designText(size: Tokens.TextSize.body).fixedSize(horizontal: false, vertical: true)
+                    text(sample.glassText).designText(\.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }
         ])

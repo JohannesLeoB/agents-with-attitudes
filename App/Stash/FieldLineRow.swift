@@ -8,7 +8,7 @@ struct FieldLineRow: View {
     var body: some View {
         FieldRow(label: line.label) {
             Text(verbatim: line.value)
-                .designText(\.inkSecondary, size: Tokens.TextSize.body)
+                .designText(\.inkSecondary)
                 .multilineTextAlignment(.trailing)
                 .textSelection(.enabled)
             if let origin = line.origin {

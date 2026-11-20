@@ -42,14 +42,14 @@ public struct TreeLine<Trailing: View>: View {
             Glyph(glyph, size: Tokens.Size.iconBox)
                 .foregroundStyle(appearance.color(faint ? \.inkTertiary : \.inkSecondary))
             label
-                .designText(faint ? \.inkTertiary : \.ink, size: Tokens.TextSize.body)
+                .designText(faint ? \.inkTertiary : \.ink)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .help(label)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let meta {
                 meta
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .monospacedDigit()
                     .lineLimit(1)
                     .fixedSize()

@@ -74,7 +74,7 @@ public struct ConnectionStatus: View {
                 .lineLimit(1)
                 .help(label)
         }
-        .font(.face(Tokens.TextSize.small))
+        .typeStyle(Tokens.TextStyle.caption)
         .foregroundStyle(appearance.color(foreground))
         .fixedSize()
     }

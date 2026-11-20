@@ -213,19 +213,19 @@ struct MediaRow: View {
             }
         } title: {
             Text(verbatim: file.name)
-                .designText(file.cloud ? tone.tertiary : tone.primary, size: Tokens.TextSize.body, weight: .medium)
+                .designText(file.cloud ? tone.tertiary : tone.primary, Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .help(Text(verbatim: file.id))
         } meta: {
             Text(verbatim: MediaText.date(file.modified, appearance: appearance))
-                .designText(tone.tertiary, size: Tokens.TextSize.small)
+                .designText(tone.tertiary, Tokens.TextStyle.caption)
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()
         } lines: {
             Text(verbatim: [showsFolder ? file.folder : "", meta].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "))
-                .designText(tone.secondary, size: Tokens.TextSize.small)
+                .designText(tone.secondary, Tokens.TextStyle.caption)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .frame(height: Raster.line, alignment: .leading)

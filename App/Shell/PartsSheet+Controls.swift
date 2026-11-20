@@ -111,7 +111,7 @@ extension PartsSheet {
                 Themed { appearance in
                     PillButton(action: {}) {
                         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                            text(sample.choice).designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+                            text(sample.choice).designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                             Glyph.small(.chevron).foregroundStyle(appearance.color(\.inkTertiary))
                         }
                     }
@@ -197,7 +197,7 @@ extension PartsSheet {
     private var fieldRow: Part {
         Part(name: "FieldRow", group: "fields", variants: [
             variant("value", ["trailing": "Text"], width: lane) {
-                FieldRow(label: text(sample.fieldLabel)) { text(sample.fieldValue).designText(size: Tokens.TextSize.body) }
+                FieldRow(label: text(sample.fieldLabel)) { text(sample.fieldValue).designText(\.ink) }
             },
             variant("sub", ["sub": sample.fieldSub, "trailing": "ToggleSwitch"], width: lane) {
                 FieldRow(label: text(sample.toggleLabel), sub: text(sample.fieldSub)) { ToggleSwitch(isOn: .constant(true), labelKey: "mail.search.label") }
@@ -214,7 +214,7 @@ extension PartsSheet {
                 }
             },
             variant("noLine", ["line": "false"], width: lane) {
-                FieldRow(label: text(sample.fieldLabel), line: false) { text(sample.fieldValue).designText(size: Tokens.TextSize.body) }
+                FieldRow(label: text(sample.fieldLabel), line: false) { text(sample.fieldValue).designText(\.ink) }
             },
             variant("long", ["label": "long"], width: lane) {
                 FieldRow(label: text(sample.longLabel)) { ChoiceButton(label: text(sample.choice), entries: { [] }) }

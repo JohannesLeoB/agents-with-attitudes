@@ -32,7 +32,7 @@ struct CheckoutSheet: View {
                         let item = items.first { $0.position == line.position }
                         FieldRow(label: Text(verbatim: "#\(line.position) \(item?.name ?? "")"), labelFit: .whole) {
                             Text(verbatim: Format.join([Format.number(line.qty), item?.unit ?? ""], separator: " "))
-                                .designText(size: Tokens.TextSize.body, weight: .medium).monospacedDigit()
+                                .designText(\.ink, Tokens.TextStyle.bodyEmphasis).monospacedDigit()
                         }
                     }
                 }

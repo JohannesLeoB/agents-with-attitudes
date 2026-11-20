@@ -35,7 +35,7 @@ public struct SyncSheet: View {
             Spacer(minLength: 0)
             footer
         }
-        .font(.face(Tokens.TextSize.body))
+        .typeStyle(Tokens.TextStyle.body)
         .foregroundStyle(appearance.color(\.ink))
         .padding(CGFloat(Tokens.Spacing.step20))
         .background(appearance.color(\.lane))
@@ -93,7 +93,7 @@ public struct SyncSheet: View {
                         HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step12) {
                             line(position(change.position, change.name),
                                  detail: appearance.format("stash.syncSheet.conflict", change.column, shown(change.local), sourceName, shown(change.incoming)))
-                            appearance.text("stash.syncSheet.keepLocal").designText(\.inkSecondary, size: Tokens.TextSize.small).fixedSize()
+                            appearance.text("stash.syncSheet.keepLocal").designText(\.inkSecondary, Tokens.TextStyle.caption).fixedSize()
                             ToggleSwitch(isOn: kept(change.id), labelKey: "stash.syncSheet.keepLocal")
                         }
                     }
@@ -145,7 +145,7 @@ public struct SyncSheet: View {
                                                   @ViewBuilder rows: () -> Rows) -> some View {
         let open = !folds || unfolded.contains(id)
         let label = Text(verbatim: "\(title(id)) \u{00B7} \(Format.number(count))")
-            .font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium)).foregroundStyle(appearance.color(\.inkTertiary))
+            .typeStyle(Tokens.TextStyle.captionEmphasis).foregroundStyle(appearance.color(\.inkTertiary))
         return VStack(alignment: .leading, spacing: Tokens.Spacing.step8) {
             if folds {
                 Disclosure(open: open, help: appearance.string(open ? "stash.syncSheet.fold" : "stash.syncSheet.unfold")) { label } action: {
@@ -190,9 +190,9 @@ public struct SyncSheet: View {
     private var footer: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             if let failure {
-                Text(verbatim: failure).designText(\.signal, size: Tokens.TextSize.small).lineLimit(2)
+                Text(verbatim: failure).designText(\.signal, Tokens.TextStyle.caption).lineLimit(2)
             } else {
-                Text(verbatim: standText).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
+                Text(verbatim: standText).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
             }
             Spacer(minLength: 0)
             if shelf.canUndo(id) {

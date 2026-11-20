@@ -72,7 +72,7 @@ struct ItemStacksView: View {
         } label: {
             HStack(spacing: Raster.markGap) {
                 Mark(tone: \.inkTertiary) { Glyph(icon) }
-                Text(verbatim: title).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
+                Text(verbatim: title).designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1)
                 Spacer(minLength: 0)
                 Counter(value: Format.number(count))
                 Glyph.small(.chevron)

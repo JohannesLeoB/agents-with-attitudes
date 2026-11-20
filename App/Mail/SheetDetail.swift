@@ -13,14 +13,12 @@ struct SheetHead: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: card.summary.subject.isEmpty ? appearance.string("mail.row.noSubject") : card.summary.subject)
-                .font(.face(Tokens.TextStyle.title.size, weight: Tokens.Weight.medium))
-                .tracking(CGFloat(Tokens.TextStyle.title.tracking * Tokens.TextStyle.title.size))
-                .lineHeight(Tokens.TextStyle.title.lineHeight, size: Tokens.TextStyle.title.size)
+                .typeStyle(Tokens.TextStyle.title, line: Tokens.TextStyle.title.lineHeight)
                 .lineLimit(Tokens.Count.overviewTitleLines)
                 .fixedSize(horizontal: false, vertical: true)
             if card.hasConversation {
                 Text(verbatim: appearance.count("mail.read.conversation", card.conversation.count))
-                    .font(.face(Tokens.TextSize.small))
+                    .typeStyle(Tokens.TextStyle.caption)
                     .foregroundStyle(appearance.color(\.sheetInkTertiary))
                     .padding(.top, CGFloat(Tokens.Spacing.step4))
             }

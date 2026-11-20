@@ -53,7 +53,7 @@ struct SegmentPanel: View {
                     dot(.likely)
                 } else {
                     appearance.text("draws.value.empty")
-                        .designText(\.inkTertiary, size: Tokens.TextSize.body)
+                        .designText(\.inkTertiary)
                 }
             }
             compartments
@@ -71,7 +71,7 @@ struct SegmentPanel: View {
                 .monospacedDigit()
                 .frame(maxWidth: CGFloat(Tokens.Size.numberFieldWidth))
             appearance.text("draws.unit.mm")
-                .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                .designText(\.inkTertiary, Tokens.TextStyle.caption)
             if given != nil {
                 dot(.sure)
             } else if stock != nil {
@@ -91,7 +91,7 @@ struct SegmentPanel: View {
             if open { mark(nil) }
             Disclosure(open: packOpen, help: appearance.string(packOpen ? "draws.fold.hide" : "draws.fold.show"), content: {
                 Text(verbatim: Format.number(rows.count))
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .monospacedDigit()
             }, action: { packOpen.toggle() })
         }
@@ -157,7 +157,7 @@ struct SegmentPanel: View {
         FieldRow(label: appearance.text(key)) {
             Disclosure(open: open, help: appearance.string(open ? "draws.fold.hide" : "draws.fold.show"), content: {
                 Text(verbatim: Format.number(count))
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .monospacedDigit()
             }, action: toggle)
         }
@@ -165,7 +165,7 @@ struct SegmentPanel: View {
 
     private func value(_ text: Text) -> some View {
         text
-            .designText(\.ink, size: Tokens.TextSize.body)
+            .designText(\.ink)
             .monospacedDigit()
             .lineLimit(1)
             .truncationMode(.tail)

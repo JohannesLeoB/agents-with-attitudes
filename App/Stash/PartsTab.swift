@@ -46,7 +46,7 @@ struct PartsTab: View {
     private func link(_ position: Int, _ name: String?) -> some View {
         Button { app.select(position) } label: {
             Text(verbatim: "#" + String(position) + " " + (name ?? appearance.string("stash.part.missing")))
-                .font(.face(Tokens.TextSize.body))
+                .typeStyle(Tokens.TextStyle.body)
                 .lineLimit(1)
         }
         .buttonStyle(.link)
@@ -68,7 +68,7 @@ struct PartsTab: View {
         head("stash.part.bom")
         VStack(alignment: .leading, spacing: Raster.listInset) {
             if lines.isEmpty {
-                Text(verbatim: appearance.string("stash.part.bom.empty")).designText(\.inkTertiary, size: Tokens.TextSize.body)
+                Text(verbatim: appearance.string("stash.part.bom.empty")).designText(\.inkTertiary)
             }
             ForEach(lines) { line in
                 let child = find(line.childPosition)
@@ -77,7 +77,7 @@ struct PartsTab: View {
                     Spacer(minLength: CGFloat(Tokens.Spacing.step4))
                     if let child {
                         Text(verbatim: appearance.format("stash.part.has", String(child.quantity)))
-                            .designText(child.quantity >= line.qty ? \.inkTertiary : \.signal, size: Tokens.TextSize.small)
+                            .designText(child.quantity >= line.qty ? \.inkTertiary : \.signal, Tokens.TextStyle.caption)
                     }
                     QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = max(1, $0); context.saveLogged() }))
                     SymbolButton(help: appearance.string("stash.part.remove"), glyph: .minus, tone: \.signal) {
@@ -91,7 +91,7 @@ struct PartsTab: View {
                 Hairline()
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     Text(verbatim: appearance.format("stash.part.buildable", String(buildable)))
-                        .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+                        .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                     Spacer(minLength: 0)
                     QuantityStepper(value: $buildCount)
                     TextButton(label: appearance.text("stash.part.build"), kind: .accent) { fabricate() }
@@ -121,7 +121,7 @@ struct PartsTab: View {
                     link(line.parentPosition, find(line.parentPosition)?.name)
                     Spacer(minLength: 0)
                     Text(verbatim: appearance.format("stash.part.perAssembly", String(line.qty)))
-                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                        .designText(\.inkTertiary, Tokens.TextStyle.caption)
                 }
             }
         }
@@ -147,14 +147,14 @@ struct PartsTab: View {
         head("stash.part.relations")
         VStack(alignment: .leading, spacing: Raster.listInset) {
             if entries.isEmpty {
-                Text(verbatim: appearance.string("stash.part.relations.empty")).designText(\.inkTertiary, size: Tokens.TextSize.body)
+                Text(verbatim: appearance.string("stash.part.relations.empty")).designText(\.inkTertiary)
             }
             ForEach(entries) { entry in
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     Glyph(entry.icon, size: Tokens.Size.iconSmall, stroke: Tokens.Size.iconSmallStroke)
                         .foregroundStyle(appearance.color(\.inkTertiary))
                     Text(verbatim: entry.label)
-                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                        .designText(\.inkTertiary, Tokens.TextStyle.caption)
                         .frame(width: CGFloat(Tokens.Size.fieldLabelMinWidth), alignment: .leading)
                     link(entry.otherPosition, entry.other?.name)
                     Spacer(minLength: 0)

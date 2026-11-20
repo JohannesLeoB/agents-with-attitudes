@@ -21,7 +21,7 @@ public struct ValueText: View {
             .lineLimit(1)
             .truncationMode(truncation)
             .help(text)
-            .font(.face(compact ? Tokens.TextSize.compact : Tokens.TextSize.body))
+            .typeStyle(compact ? Tokens.TextStyle.compact : Tokens.TextStyle.body)
             .foregroundStyle(appearance.color(tone))
     }
 }

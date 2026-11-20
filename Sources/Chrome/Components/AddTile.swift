@@ -48,7 +48,7 @@ public struct AddTile: View {
         HStack(spacing: Raster.markGap) {
             Mark(tone: lit ? \.ink : \.inkTertiary) { Glyph(.plus) }
             label
-                .designText(lit ? \.ink : \.inkSecondary, size: Tokens.TextSize.body, weight: .medium)
+                .designText(lit ? \.ink : \.inkSecondary, Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -71,7 +71,7 @@ public struct AddTile: View {
                 .frame(minHeight: Raster.head)
             if size.fitsContent {
                 Text(verbatim: "")
-                    .designText(size: Tokens.TextSize.body)
+                    .designText(\.ink)
                     .lineLimit(Tokens.Count.overviewTitleLines, reservesSpace: true)
                     .padding(.top, CGFloat(Tokens.Spacing.step4))
                     .padding(.bottom, CGFloat(Tokens.Size.edge))

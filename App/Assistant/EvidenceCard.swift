@@ -20,12 +20,12 @@ struct EvidenceCard: View {
                 Glyph(EvidenceLane.glyph(evidence.kind))
             } title: {
                 appearance.text(EvidenceLane.titleKey(evidence.kind))
-                    .designText(size: Tokens.TextSize.body, weight: .medium)
+                    .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } meta: {
                 Text(verbatim: Format.number(evidence.count))
-                    .font(.face(Tokens.TextSize.small))
+                    .typeStyle(Tokens.TextStyle.caption)
                     .foregroundStyle(ink)
                     .monospacedDigit()
                     .opacity(CardStackEngine.metaOpacity(depth: depth))
@@ -87,7 +87,7 @@ struct EvidenceCard: View {
                 ForEach(keys, id: \.self) { key in
                     FieldRow(label: Text(verbatim: key), line: key != keys.last) {
                         Text(verbatim: change.fields[key] ?? "")
-                            .designText(\.ink, size: Tokens.TextSize.body)
+                            .designText(\.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -124,7 +124,7 @@ struct EvidenceCard: View {
         ForEach(Array(evidence.ranges.enumerated()), id: \.offset) { _, range in
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                 appearance.text("assistant.evidence.range")
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                 Text(verbatim: appearance.format("shell.assistantCard.estimateRange", Format.amount(range.low, digits: 0, locale: appearance.locale), Format.amount(range.high, digits: 0, locale: appearance.locale)))
                     .typeStyle(Tokens.TextStyle.title)
                     .foregroundStyle(appearance.color(\.ink))
@@ -133,7 +133,7 @@ struct EvidenceCard: View {
         }
         if evidence.lines > 0 {
             Text(verbatim: appearance.count("shell.assistantCard.breakdownLines", evidence.lines))
-                .designText(\.inkSecondary, size: Tokens.TextSize.body)
+                .designText(\.inkSecondary)
         }
     }
 

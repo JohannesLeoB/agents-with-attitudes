@@ -35,7 +35,7 @@ struct RoomChoice: View {
                         .monospacedDigit()
                         .frame(maxWidth: CGFloat(Tokens.Size.numberFieldWidth))
                     appearance.text("draws.unit.mm")
-                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                        .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     if room.measured {
                         CertaintyDot(level: .sure, label: appearance.text(DrawsText.certaintyKey(.sure)))
                     }

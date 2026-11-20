@@ -94,11 +94,11 @@ struct ConfiguratorCanvas: View {
                 drawing(zone, elevation)
             } else if let zone, let failure = failure(zone) {
                 Text(verbatim: failure)
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
             }
             if let caption = roomCaption {
                 Text(verbatim: caption)
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .monospacedDigit()
             }
         }
@@ -146,7 +146,7 @@ struct ConfiguratorCanvas: View {
     private func line<Field: View>(_ key: String, @ViewBuilder field: () -> Field) -> some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             Text(verbatim: appearance.string(key))
-                .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                .designText(\.inkTertiary, Tokens.TextStyle.caption)
                 .lineLimit(1)
                 .frame(width: CGFloat(Tokens.Size.inspectorLabelWidth), alignment: .leading)
             field()
@@ -216,7 +216,7 @@ struct ConfiguratorCanvas: View {
                 .padding(.top, CGFloat(Tokens.Spacing.step10))
                 .overlay(alignment: .top) { Hairline(tone: \.inkTertiary) }
             Text(verbatim: appearance.format("draws.sum", Format.number(zone.total)))
-                .designText(\.inkSecondary, size: Tokens.TextSize.small)
+                .designText(\.inkSecondary, Tokens.TextStyle.caption)
                 .monospacedDigit()
                 .padding(.top, CGFloat(Tokens.Spacing.step8))
         }
@@ -271,7 +271,7 @@ struct ConfiguratorCanvas: View {
             ForEach(elevation.lane(wall), id: \.self) { index in
                 let box = elevation.boxes[index]
                 Text(verbatim: Format.number(Int(box.width.rounded())))
-                    .designText(\.ink, size: Tokens.TextSize.small)
+                    .designText(\.ink, Tokens.TextStyle.caption)
                     .monospacedDigit()
                     .lineLimit(1)
                     .frame(width: CGFloat(box.width * scale))

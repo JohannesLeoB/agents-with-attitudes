@@ -46,7 +46,7 @@ public struct AnchoredMenu: View {
     private func head(_ label: Text) -> some View {
         label
             .lineLimit(1)
-            .font(.face(Tokens.TextSize.small))
+            .typeStyle(Tokens.TextStyle.caption)
             .foregroundStyle(appearance.color(\.inkTertiary))
             .padding(.horizontal, CGFloat(Tokens.Size.menuSeparatorInset))
             .padding(.bottom, CGFloat(Tokens.Spacing.step4))

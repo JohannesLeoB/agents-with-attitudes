@@ -52,12 +52,12 @@ private struct AnswerFileTile: View {
             .help(appearance.text("shell.answerFile.preview"))
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
                 Text(verbatim: file.name)
-                    .designText(surface.ink.primary, size: Tokens.TextSize.body, weight: .medium)
+                    .designText(surface.ink.primary, Tokens.TextStyle.bodyEmphasis)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 if !detail.isEmpty {
                     Text(verbatim: detail)
-                        .designText(surface.ink.tertiary, size: Tokens.TextSize.small)
+                        .designText(surface.ink.tertiary, Tokens.TextStyle.caption)
                         .lineLimit(1)
                 }
                 AnswerFileActions(file: file)

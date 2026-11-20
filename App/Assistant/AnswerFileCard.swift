@@ -94,7 +94,7 @@ private struct AnswerFileBody: View {
                     ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                         let marked = lines?.contains(index + 1) ?? false
                         Text(verbatim: row.isEmpty ? " " : row)
-                            .designText(marked ? \.ink : \.inkSecondary, size: Tokens.TextSize.body)
+                            .designText(marked ? \.ink : \.inkSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
                             .background(marked ? appearance.color(\.selection) : Color.clear)

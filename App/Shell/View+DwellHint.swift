@@ -11,8 +11,7 @@ private struct HintLayer: ViewModifier {
             ZStack(alignment: .topLeading) {
                 if let hint {
                     appearance.text(hint.key)
-                        .font(.face(Tokens.TextSize.small))
-                        .lineHeight(Tokens.LineHeight.body * Tokens.TextSize.small, size: Tokens.TextSize.small)
+                        .typeStyle(Tokens.TextStyle.caption, line: Tokens.LineHeight.body * Tokens.TextSize.small)
                         .foregroundStyle(appearance.color(\.onInverse))
                         .frame(maxWidth: CGFloat(Tokens.Size.hintMaxWidth), alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)

@@ -45,7 +45,7 @@ public struct LaneRow<Trailing: View>: View {
                 Mark(.text(letters), inverted: selected, tone: selected ? \.onInverse : \.inkTertiary, ink: selected ? nil : ink)
             }
             label
-                .designText(selected ? \.onInverse : \.ink, size: Tokens.TextSize.body, weight: selected ? .medium : .regular)
+                .designText(selected ? \.onInverse : \.ink, (selected ? Tokens.TextStyle.bodyEmphasis : Tokens.TextStyle.body))
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .help(label)

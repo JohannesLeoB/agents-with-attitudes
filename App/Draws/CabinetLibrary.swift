@@ -34,7 +34,7 @@ struct CabinetLibrary: View {
         let cabinets = found
         if cabinets.isEmpty {
             Text(verbatim: appearance.string(query.isEmpty ? "draws.library.empty" : "draws.library.none"))
-                .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                .designText(\.inkTertiary, Tokens.TextStyle.caption)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Raster.rowInset)
         }

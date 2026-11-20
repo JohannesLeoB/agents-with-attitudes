@@ -28,11 +28,11 @@ struct ConversationFileStrip: View {
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
             HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
                 appearance.text("shell.answerFile.strip")
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: Self.position(session, texts: appearance.texts))
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .monospacedDigit()
                 if files.count > 1 {
                     SymbolButton(help: appearance.string("shell.answerFile.previous"), glyph: .previous, ringed: false, hover: .fill) {

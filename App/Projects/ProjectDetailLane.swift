@@ -87,13 +87,13 @@ struct ProjectStackCard: View {
             }
         } title: {
             title
-                .designText(size: Tokens.TextSize.body, weight: .medium)
+                .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } meta: {
             Text(verbatim: meta)
-                .font(.face(Tokens.TextSize.small))
+                .typeStyle(Tokens.TextStyle.caption)
                 .foregroundStyle(ink)
                 .lineLimit(1)
                 .opacity(CardStackEngine.metaOpacity(depth: depth))

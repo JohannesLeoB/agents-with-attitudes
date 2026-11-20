@@ -15,10 +15,10 @@ struct ItemDragImage: View {
             PictureMark(image: item.picture(images), path: item.glyph)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: item.title(appearance))
-                    .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+                    .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                     .lineLimit(1)
                 Text(verbatim: Format.join(["#" + String(item.position), item.quantityText]))
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .lineLimit(1)
             }
         }

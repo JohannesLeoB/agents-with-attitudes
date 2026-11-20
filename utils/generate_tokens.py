@@ -145,7 +145,8 @@ def text_style(source, value):
     height = reference(source, line, lambda v: num(dimension(v)))
     if line_type == "number":
         height = "%s * %s" % (height, size)
-    return "TypeStyle(size: %s, weight: %s, tracking: %s, lineHeight: %s)" % (size, weight, tracking, height)
+    monospaced = "true" if value.get("fontFamily") == "{typography.family.code}" else "false"
+    return "TypeStyle(size: %s, weight: %s, tracking: %s, lineHeight: %s, monospaced: %s)" % (size, weight, tracking, height, monospaced)
 
 
 def transition(source, value):
@@ -183,7 +184,7 @@ def tokens_file(source):
     out += scalar_block("Spring", source["motion"]["spring"], lambda l: spring(l["$value"]))
     out.append("}")
     out += ["", "public struct TypeStyle: Sendable, Equatable {", "%spublic let size: Double" % INDENT, "%spublic let weight: Int" % INDENT,
-            "%spublic let tracking: Double" % INDENT, "%spublic let lineHeight: Double" % INDENT, "}"]
+            "%spublic let tracking: Double" % INDENT, "%spublic let lineHeight: Double" % INDENT, "%spublic let monospaced: Bool" % INDENT, "}"]
     out += ["", "public struct Timing: Sendable, Equatable {", "%spublic let duration: Double" % INDENT,
             "%spublic let delay: Double" % INDENT, "%spublic let easing: CubicBezier" % INDENT, "}"]
     out += ["", "public struct SpringMotion: Sendable, Equatable {", "%spublic let response: Double" % INDENT,

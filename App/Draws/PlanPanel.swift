@@ -28,7 +28,7 @@ struct PlanPanel: View {
     private func fact(_ key: String, _ value: String) -> some View {
         FieldRow(label: appearance.text(key)) {
             Text(verbatim: value)
-                .designText(\.ink, size: Tokens.TextSize.body)
+                .designText(\.ink)
                 .monospacedDigit()
                 .lineLimit(1)
                 .truncationMode(.tail)

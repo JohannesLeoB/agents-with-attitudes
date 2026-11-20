@@ -14,7 +14,7 @@ struct GlobalSearchCard: View {
             if search.typed {
                 if search.hits.isEmpty {
                     appearance.text("shell.find.empty")
-                        .designText(\.inkTertiary, size: Tokens.TextSize.body)
+                        .designText(\.inkTertiary)
                         .padding(.horizontal, Raster.rowInset)
                         .frame(height: Raster.row, alignment: .leading)
                 } else {
@@ -61,19 +61,19 @@ struct GlobalSearchRow: View {
             face
         } title: {
             Text(verbatim: hit.title)
-                .designText(tone.primary, size: Tokens.TextSize.body, weight: .medium)
+                .designText(tone.primary, Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
                 .truncationMode(.middle)
         } meta: {
             Text(verbatim: hit.meta)
-                .designText(tone.tertiary, size: Tokens.TextSize.small)
+                .designText(tone.tertiary, Tokens.TextStyle.caption)
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()
         } lines: {
             if !hit.line.isEmpty {
                 Text(verbatim: hit.line)
-                    .designText(tone.secondary, size: Tokens.TextSize.small)
+                    .designText(tone.secondary, Tokens.TextStyle.caption)
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .frame(height: Raster.line, alignment: .leading)

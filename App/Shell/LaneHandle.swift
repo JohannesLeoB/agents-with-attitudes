@@ -37,7 +37,7 @@ struct LaneHandle: View {
         .overlay(alignment: .top) {
             if dragging {
                 Text(verbatim: value)
-                    .font(.face(Tokens.TextSize.small))
+                    .typeStyle(Tokens.TextStyle.caption)
                     .monospacedDigit()
                     .lineLimit(1)
                     .fixedSize()

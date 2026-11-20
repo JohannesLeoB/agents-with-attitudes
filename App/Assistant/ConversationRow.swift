@@ -25,7 +25,7 @@ struct ConversationRow: View {
             } ?? .icon(.people), inverted: selected)
         } title: {
             Text(verbatim: conversation.title)
-                .designText(tone.primary, size: Tokens.TextSize.body, weight: .medium)
+                .designText(tone.primary, Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .help(Text(verbatim: conversation.title))
@@ -34,13 +34,13 @@ struct ConversationRow: View {
                 Glyph.small(.pin).foregroundStyle(appearance.color(tone.secondary))
             }
             Text(verbatim: Format.day(conversation.updated, locale: appearance.locale, time: Calendar.current.isDateInToday(conversation.updated)))
-                .designText(tone.tertiary, size: Tokens.TextSize.small)
+                .designText(tone.tertiary, Tokens.TextStyle.caption)
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()
         } lines: {
             Text(verbatim: preview)
-                .designText(tone.secondary, size: Tokens.TextSize.body, weight: .light)
+                .designText(tone.secondary, Tokens.TextStyle.bodyLight)
                 .lineLimit(1)
                 .frame(height: Raster.line, alignment: .leading)
             if !conversation.mentions.isEmpty {
@@ -50,7 +50,7 @@ struct ConversationRow: View {
                     }
                     if conversation.mentions.count > Tokens.Count.mentionChipsInRow {
                         Text(verbatim: "+" + Format.number(conversation.mentions.count - Tokens.Count.mentionChipsInRow))
-                            .designText(tone.tertiary, size: Tokens.TextSize.small)
+                            .designText(tone.tertiary, Tokens.TextStyle.caption)
                             .fixedSize()
                     }
                 }

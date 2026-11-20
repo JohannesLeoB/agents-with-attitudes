@@ -65,14 +65,12 @@ public struct Notice<Glyph: View, Actions: View>: View {
                 .ring(Circle(), appearance.color(onSheet ? \.sheetLineStrong : symbolTone))
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
                 title
-                    .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
+                    .typeStyle(Tokens.TextStyle.bodyEmphasis, line: Tokens.Size.textLine)
                     .foregroundStyle(appearance.color(titleTone))
-                    .lineHeight(Tokens.Size.textLine, size: Tokens.TextSize.body)
                 if let text {
                     text
-                        .font(.face(Tokens.TextSize.body))
+                        .typeStyle(Tokens.TextStyle.body, line: Tokens.Size.textLine)
                         .foregroundStyle(appearance.color(textTone))
-                        .lineHeight(Tokens.Size.textLine, size: Tokens.TextSize.body)
                 }
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) { actions }
                     .padding(.top, CGFloat(Tokens.Spacing.step8))

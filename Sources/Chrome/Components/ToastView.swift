@@ -49,7 +49,7 @@ public struct ToastView: View {
                 .padding(.trailing, -CGFloat(Tokens.Spacing.step8))
             }
         }
-        .font(.face(Tokens.TextSize.small))
+        .typeStyle(Tokens.TextStyle.caption)
         .foregroundStyle(appearance.color(\.onInverse))
         .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
         .frame(height: CGFloat(Tokens.Size.controlHeight))

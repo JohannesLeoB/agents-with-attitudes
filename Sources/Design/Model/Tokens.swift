@@ -400,6 +400,7 @@ public enum Tokens {
     }
     public enum Family {
         public static let text = ["Geist", "SF Pro Text", "system-ui"]
+        public static let code = ["SF Mono", "ui-monospace", "monospace"]
     }
     public enum Count {
         public static let stackMaxCards = 6
@@ -552,15 +553,20 @@ public enum Tokens {
         public static let tapeFade = 0.4
     }
     public enum TextStyle {
-        public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)
-        public static let bodyEmphasis = TypeStyle(size: TextSize.body, weight: Weight.medium, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body)
-        public static let caption = TypeStyle(size: TextSize.small, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.small)
-        public static let captionEmphasis = TypeStyle(size: TextSize.small, weight: Weight.medium, tracking: 0.0, lineHeight: LineHeight.small)
-        public static let control = TypeStyle(size: TextSize.small, weight: Weight.medium, tracking: Tracking.control, lineHeight: LineHeight.small)
-        public static let mark = TypeStyle(size: TextSize.small, weight: Weight.medium, tracking: Tracking.mark, lineHeight: LineHeight.counter * TextSize.small)
-        public static let markSmall = TypeStyle(size: TextSize.blobFace, weight: Weight.medium, tracking: Tracking.mark, lineHeight: LineHeight.counter * TextSize.blobFace)
-        public static let title = TypeStyle(size: TextSize.title, weight: Weight.medium, tracking: Tracking.title, lineHeight: LineHeight.title * TextSize.title)
-        public static let mailBody = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.mailBody * TextSize.body)
+        public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body, monospaced: false)
+        public static let bodyEmphasis = TypeStyle(size: TextSize.body, weight: Weight.medium, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body, monospaced: false)
+        public static let bodyLight = TypeStyle(size: TextSize.body, weight: Weight.light, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body, monospaced: false)
+        public static let bodyStrong = TypeStyle(size: TextSize.body, weight: Weight.semibold, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body, monospaced: false)
+        public static let caption = TypeStyle(size: TextSize.small, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.small, monospaced: false)
+        public static let captionEmphasis = TypeStyle(size: TextSize.small, weight: Weight.medium, tracking: 0.0, lineHeight: LineHeight.small, monospaced: false)
+        public static let control = TypeStyle(size: TextSize.small, weight: Weight.medium, tracking: Tracking.control, lineHeight: LineHeight.small, monospaced: false)
+        public static let mark = TypeStyle(size: TextSize.small, weight: Weight.medium, tracking: Tracking.mark, lineHeight: LineHeight.counter * TextSize.small, monospaced: false)
+        public static let markSmall = TypeStyle(size: TextSize.blobFace, weight: Weight.medium, tracking: Tracking.mark, lineHeight: LineHeight.counter * TextSize.blobFace, monospaced: false)
+        public static let title = TypeStyle(size: TextSize.title, weight: Weight.medium, tracking: Tracking.title, lineHeight: LineHeight.title * TextSize.title, monospaced: false)
+        public static let mailBody = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.mailBody * TextSize.body, monospaced: false)
+        public static let code = TypeStyle(size: TextSize.small, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.small, monospaced: true)
+        public static let compact = TypeStyle(size: TextSize.compact, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.small, monospaced: false)
+        public static let display = TypeStyle(size: TextSize.display, weight: Weight.light, tracking: 0.0, lineHeight: LineHeight.counter * TextSize.display, monospaced: false)
     }
     public enum Transition {
         public static let blobFlight = Timing(duration: Duration.blobFlight, delay: 0.0, easing: Easing.blobFlight)
@@ -587,6 +593,7 @@ public struct TypeStyle: Sendable, Equatable {
     public let weight: Int
     public let tracking: Double
     public let lineHeight: Double
+    public let monospaced: Bool
 }
 
 public struct Timing: Sendable, Equatable {

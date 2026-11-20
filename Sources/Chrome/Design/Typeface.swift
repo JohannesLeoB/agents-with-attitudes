@@ -24,6 +24,11 @@ public enum Typeface {
         return NSFont.systemFont(ofSize: size, weight: systemWeight(weight))
     }
 
+    public static func font(_ style: TypeStyle) -> NSFont {
+        guard style.monospaced else { return font(size: style.size, weight: style.weight) }
+        return NSFont.monospacedSystemFont(ofSize: CGFloat(style.size), weight: systemWeight(style.weight))
+    }
+
     public static func font(size: Double, weight: Font.Weight) -> NSFont {
         font(size: size, weight: value(weight))
     }
@@ -66,40 +71,42 @@ extension Font {
     }
 
     public static func face(_ style: TypeStyle) -> Font {
-        face(style.size, weight: style.weight)
-    }
-}
-
-extension View {
-    public func lineHeight(_ height: Double, size: Double) -> some View {
-        let gap = Typeface.spacing(size: size, line: height)
-        return lineSpacing(gap).padding(.vertical, gap / 2)
+        Font(Typeface.font(style))
     }
 }
 
 private struct DesignText: ViewModifier {
     @Environment(\.appearance) private var appearance
-    let tone: KeyPath<Colors, ColorValue>
-    let size: Double
-    let weight: Font.Weight
+    let tone: KeyPath<Colors, ColorValue>?
+    let style: TypeStyle
+    let line: Double?
 
+    private var gap: CGFloat {
+        let face = Typeface.font(style)
+        return max(0, CGFloat(line ?? style.lineHeight) - (face.ascender - face.descender + face.leading))
+    }
+
+    @ViewBuilder
     func body(content: Content) -> some View {
-        content
-            .font(Font(Typeface.font(size: size, weight: weight)))
-            .foregroundStyle(appearance.color(tone))
+        let styled = content
+            .font(.face(style))
+            .tracking(CGFloat(style.tracking * style.size))
+            .lineSpacing(gap)
+            .padding(.vertical, line == nil ? 0 : gap / 2)
+        if let tone {
+            styled.foregroundStyle(appearance.color(tone))
+        } else {
+            styled
+        }
     }
 }
 
 extension View {
-    public func designText(_ tone: KeyPath<Colors, ColorValue> = \.ink, size: Double = Tokens.TextSize.body, weight: Font.Weight = .regular) -> some View {
-        modifier(DesignText(tone: tone, size: size, weight: weight))
+    public func designText(_ tone: KeyPath<Colors, ColorValue>? = \.ink, _ style: TypeStyle = Tokens.TextStyle.body, line: Double? = nil) -> some View {
+        modifier(DesignText(tone: tone, style: style, line: line))
     }
 
-    public func typeStyle(_ style: TypeStyle) -> some View {
-        let face = Typeface.font(size: style.size, weight: style.weight)
-        let natural = face.ascender - face.descender + face.leading
-        return font(.face(style))
-            .tracking(CGFloat(style.tracking * style.size))
-            .lineSpacing(max(0, CGFloat(style.lineHeight) - natural))
+    public func typeStyle(_ style: TypeStyle, line: Double? = nil) -> some View {
+        modifier(DesignText(tone: nil, style: style, line: line))
     }
 }

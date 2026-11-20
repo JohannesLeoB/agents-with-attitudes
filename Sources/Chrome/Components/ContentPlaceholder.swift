@@ -37,15 +37,13 @@ public struct ContentPlaceholder<Glyph: View, Action: View>: View {
             .ring(Circle(), appearance.color(\.lineStrong))
             if let title {
                 title
-                    .typeStyle(Tokens.TextStyle.bodyEmphasis)
+                    .typeStyle(Tokens.TextStyle.bodyEmphasis, line: Tokens.TextStyle.bodyEmphasis.lineHeight)
                     .foregroundStyle(appearance.color(\.ink))
-                    .lineHeight(Tokens.TextStyle.bodyEmphasis.lineHeight, size: Tokens.TextStyle.bodyEmphasis.size)
                     .frame(maxWidth: CGFloat(Tokens.Size.cardStateTextMaxWidth))
             }
             text
-                .typeStyle(Tokens.TextStyle.body)
+                .typeStyle(Tokens.TextStyle.body, line: Tokens.TextStyle.body.lineHeight)
                 .foregroundStyle(appearance.color(\.inkTertiary))
-                .lineHeight(Tokens.TextStyle.body.lineHeight, size: Tokens.TextStyle.body.size)
                 .frame(maxWidth: CGFloat(Tokens.Size.cardStateTextMaxWidth))
             action
         }

@@ -61,7 +61,7 @@ struct OverviewView: View {
             let maximum = max(1, counts.map(\.count).max() ?? 1)
             ForEach(counts, id: \.name) { entry in
                 HStack(spacing: Raster.gap) {
-                    Text(verbatim: entry.name).designText(\.ink, size: Tokens.TextSize.body).lineLimit(1)
+                    Text(verbatim: entry.name).designText(\.ink).lineLimit(1)
                         .frame(width: CGFloat(Tokens.Size.fieldLabelMinWidth), alignment: .leading)
                     GeometryReader { proxy in
                         RoundedRectangle(cornerRadius: Tokens.Radius.field)

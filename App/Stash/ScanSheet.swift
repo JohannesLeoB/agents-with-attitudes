@@ -50,14 +50,14 @@ struct ScanSheet: View {
                 CameraPreview(session: model.camera.session)
             case .denied:
                 VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    appearance.text("stash.scan.denied").designText(size: Tokens.TextSize.body)
+                    appearance.text("stash.scan.denied").designText(\.ink)
                     TextButton(label: appearance.text("stash.scan.settings"), kind: .neutral) {
                         if let url = CameraController.privacySettings { NSWorkspace.shared.open(url) }
                     }
                 }
                 .padding(CGFloat(Tokens.Spacing.step16))
             case .unavailable:
-                appearance.text("stash.scan.noCamera").designText(\.inkTertiary, size: Tokens.TextSize.body)
+                appearance.text("stash.scan.noCamera").designText(\.inkTertiary)
                     .multilineTextAlignment(.center)
                     .padding(CGFloat(Tokens.Spacing.step16))
             }
@@ -70,18 +70,18 @@ struct ScanSheet: View {
     private var result: some View {
         if let payload, let match {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
-                Text(verbatim: payload).designText(\.inkTertiary, size: Tokens.TextSize.small, weight: .medium).textSelection(.enabled).lineLimit(2)
+                Text(verbatim: payload).designText(\.inkTertiary, Tokens.TextStyle.captionEmphasis).textSelection(.enabled).lineLimit(2)
                 switch match {
                 case .item(let position):
                     TextButton(label: Text(verbatim: appearance.format("stash.scan.open", String(position))), kind: .accent) { open(position) }
                 case .ambiguous(let positions):
-                    appearance.text("stash.scan.ambiguous").designText(size: Tokens.TextSize.body)
+                    appearance.text("stash.scan.ambiguous").designText(\.ink)
                     ForEach(positions, id: \.self) { position in
                         TextButton(label: Text(verbatim: appearance.format("stash.scan.pick", String(position), items.first { $0.position == position }?.name ?? "")),
                                    kind: .neutral) { open(position) }
                     }
                 case .unknown:
-                    appearance.text("stash.scan.unknown").designText(size: Tokens.TextSize.body)
+                    appearance.text("stash.scan.unknown").designText(\.ink)
                     HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                         TextButton(label: appearance.text("stash.scan.create"), kind: .accent) { create(payload) }
                         TextButton(label: appearance.text("stash.scan.web"), kind: .neutral) { webSearch(payload) }

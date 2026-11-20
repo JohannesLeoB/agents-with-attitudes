@@ -26,7 +26,7 @@ public struct SuggestionChip: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
-            .font(.face(Tokens.TextSize.small))
+            .typeStyle(Tokens.TextStyle.caption)
             .foregroundStyle(appearance.color(hovering ? ink.primary : ink.secondary))
             .padding(.leading, CGFloat(Tokens.Spacing.step8))
             .padding(.trailing, CGFloat(Tokens.Spacing.step12))

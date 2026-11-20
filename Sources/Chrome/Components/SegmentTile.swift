@@ -63,7 +63,7 @@ public struct SegmentTile: View {
             ZStack(alignment: .bottom) {
                 front
                 label
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .lineLimit(1)
                     .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
                     .padding(.bottom, CGFloat(Tokens.Spacing.step8))

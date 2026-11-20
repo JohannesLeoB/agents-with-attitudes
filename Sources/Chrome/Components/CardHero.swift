@@ -44,8 +44,7 @@ public struct CardHero: View {
             }
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
                 Text(verbatim: title)
-                    .font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium))
-                    .lineHeight(Tokens.LineHeight.heading, size: Tokens.TextSize.title)
+                    .typeStyle(Tokens.TextStyle.title, line: Tokens.LineHeight.heading)
                     .foregroundStyle(appearance.color(\.ink))
                     .lineLimit(1)
                 sub

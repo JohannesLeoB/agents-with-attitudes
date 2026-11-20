@@ -53,7 +53,7 @@ public struct CitedSources: View {
                     Glyph.small(.link)
                     Text(verbatim: title)
                 }
-                .font(.face(Tokens.TextSize.small))
+                .typeStyle(Tokens.TextStyle.caption)
                 .foregroundStyle(appearance.color(ink.tertiary))
             } action: {
                 open.toggle()
@@ -79,7 +79,7 @@ public struct CitedSources: View {
 
     private func mark(_ number: Int) -> some View {
         Text(verbatim: String(number))
-            .font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium))
+            .typeStyle(Tokens.TextStyle.captionEmphasis)
             .monospacedDigit()
             .foregroundStyle(appearance.color(ink.secondary))
             .frame(width: CGFloat(Tokens.Size.citeMark), height: CGFloat(Tokens.Size.citeMark))
@@ -95,7 +95,7 @@ public struct CitedSources: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
-            .font(.face(Tokens.TextSize.small))
+            .typeStyle(Tokens.TextStyle.caption)
             .foregroundStyle(appearance.color(shining ? ink.primary : ink.secondary))
             .padding(.leading, CGFloat(Tokens.Spacing.step4))
             .padding(.trailing, CGFloat(Tokens.Spacing.step10))

@@ -45,7 +45,7 @@ public struct ProseColumn: View {
     private func piece(_ piece: ProsePiece, reveal: StreamReveal?) -> some View {
         switch piece {
         case .heading(let text):
-            line(text, weight: .medium, reveal: reveal)
+            line(text, style: Tokens.TextStyle.bodyEmphasis, reveal: reveal)
                 .padding(.top, CGFloat(Tokens.Spacing.step4))
         case .paragraph(let text):
             line(text, reveal: reveal)
@@ -63,7 +63,7 @@ public struct ProseColumn: View {
                 }
         case .code(let text):
             Text(verbatim: text)
-                .font(.system(size: CGFloat(Tokens.TextSize.small), design: .monospaced))
+                .typeStyle(Tokens.TextStyle.code)
                 .foregroundStyle(appearance.color(ink.primary))
                 .modifier(Revealed(reveal: reveal))
                 .fixedSize(horizontal: false, vertical: true)
@@ -75,12 +75,11 @@ public struct ProseColumn: View {
         }
     }
 
-    private func line(_ text: String, weight: Font.Weight = .regular, tone: KeyPath<Colors, ColorValue>? = nil,
+    private func line(_ text: String, style: TypeStyle = Tokens.TextStyle.body, tone: KeyPath<Colors, ColorValue>? = nil,
                       reveal: StreamReveal? = nil) -> some View {
         Text(cited(Self.inline(text)))
-            .designText(tone ?? ink.primary, size: Tokens.TextSize.body, weight: weight)
+            .designText(tone ?? ink.primary, style, line: style.lineHeight)
             .modifier(Revealed(reveal: reveal))
-            .lineHeight(Tokens.TextStyle.body.lineHeight, size: Tokens.TextStyle.body.size)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -90,7 +89,7 @@ public struct ProseColumn: View {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 HStack(alignment: .firstTextBaseline, spacing: CGFloat(Tokens.Spacing.step8)) {
                     Text(verbatim: mark(index))
-                        .designText(ink.tertiary, size: Tokens.TextSize.body)
+                        .designText(ink.tertiary)
                         .monospacedDigit()
                         .frame(minWidth: CGFloat(Tokens.Spacing.step12), alignment: .trailing)
                     line(item, reveal: index == items.count - 1 ? reveal : nil)
@@ -104,7 +103,7 @@ public struct ProseColumn: View {
             GridRow {
                 ForEach(Array(header.enumerated()), id: \.offset) { _, cell in
                     Text(cited(Self.inline(cell)))
-                        .designText(ink.secondary, size: Tokens.TextSize.small, weight: .medium)
+                        .designText(ink.secondary, Tokens.TextStyle.captionEmphasis)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -113,7 +112,7 @@ public struct ProseColumn: View {
                 GridRow {
                     ForEach(Array(row.enumerated()), id: \.offset) { _, cell in
                         Text(cited(Self.inline(cell)))
-                            .designText(ink.primary, size: Tokens.TextSize.body)
+                            .designText(ink.primary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

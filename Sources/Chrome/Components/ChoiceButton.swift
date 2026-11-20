@@ -24,7 +24,7 @@ public struct ChoiceButton: View {
                 label.lineLimit(1).truncationMode(truncation)
                 Glyph(.chevron, size: Tokens.Size.iconSmall, stroke: Tokens.Size.iconSmallStroke)
             }
-            .font(.face(Tokens.TextSize.body))
+            .typeStyle(Tokens.TextStyle.body)
             .foregroundStyle(appearance.color(\.ink))
             .padding(.leading, CGFloat(Tokens.Spacing.step12))
             .padding(.trailing, CGFloat(Tokens.Spacing.step8))

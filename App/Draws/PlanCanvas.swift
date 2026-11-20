@@ -29,7 +29,7 @@ struct PlanCanvas: View {
 
     private func empty(_ key: String) -> some View {
         Text(verbatim: appearance.string(key))
-            .designText(\.inkTertiary, size: Tokens.TextSize.body)
+            .designText(\.inkTertiary)
     }
 
     @ViewBuilder
@@ -60,7 +60,7 @@ struct PlanCanvas: View {
             ForEach(Array(variant.zones.enumerated()), id: \.element.id) { index, zone in
                 VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                     Text(verbatim: DrawsText.zone(zone, at: index, appearance))
-                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                        .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     if !zone.parsed.isEmpty, factor > 0 {
                         let widths = zone.parsed.map { Double($0.width) * factor }
                         let heights = PlanEngine.heights(zone, packs: draws.packs, library: draws.library())

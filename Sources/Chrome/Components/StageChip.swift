@@ -20,7 +20,7 @@ public struct StageChip: View {
 
     public var body: some View {
         label
-            .designText(ink, size: Tokens.TextSize.small)
+            .designText(ink, Tokens.TextStyle.caption)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, CGFloat(Tokens.Spacing.step10))

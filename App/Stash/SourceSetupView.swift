@@ -97,14 +97,14 @@ public struct SourceSetupView: View {
                 settings(inventory)
                 if let pack = mapping?.pack {
                     Text(verbatim: pack == SourceMapping.enclosed ? appearance.string("stash.source.fromEnclosed") : appearance.format("stash.source.fromPack", pack))
-                        .designText(\.inkSecondary, size: Tokens.TextSize.small)
+                        .designText(\.inkSecondary, Tokens.TextStyle.caption)
                 }
                 if mapping != nil { columns }
                 preview
             } else {
                 VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     ProgressView().controlSize(.small)
-                    if let reading { Text(verbatim: reading).designText(\.inkTertiary, size: Tokens.TextSize.small) }
+                    if let reading { Text(verbatim: reading).designText(\.inkTertiary, Tokens.TextStyle.caption) }
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -168,7 +168,7 @@ public struct SourceSetupView: View {
         }
         if inventory.tables.contains(where: \.isRelations) {
             FieldRow(label: appearance.text("stash.source.relations")) {
-                appearance.text("stash.source.relationsTaken").designText(\.inkSecondary, size: Tokens.TextSize.body)
+                appearance.text("stash.source.relationsTaken").designText(\.inkSecondary)
             }
         }
     }
@@ -190,7 +190,7 @@ public struct SourceSetupView: View {
             ForEach(Array((table?.preview ?? []).enumerated()), id: \.offset) { _, row in
                 FieldRow(label: Text(verbatim: value(.title, row) ?? "\u{2013}"), labelFit: .whole) {
                     Text(verbatim: Format.join([value(.quantity, row) ?? "", value(.group, row) ?? "", value(.place, row) ?? ""]))
-                        .designText(\.inkSecondary, size: Tokens.TextSize.small)
+                        .designText(\.inkSecondary, Tokens.TextStyle.caption)
                         .lineLimit(1)
                 }
             }

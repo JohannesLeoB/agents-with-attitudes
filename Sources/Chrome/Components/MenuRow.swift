@@ -35,11 +35,11 @@ public struct MenuRow: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .help(row.label)
-                    .font(.face(Tokens.TextSize.body))
+                    .typeStyle(Tokens.TextStyle.body)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let meta = row.meta {
                     meta
-                        .font(.face(Tokens.TextSize.small))
+                        .typeStyle(Tokens.TextStyle.caption)
                         .foregroundStyle(appearance.color(ink.tertiary))
                         .lineLimit(1)
                         .truncationMode(.middle)

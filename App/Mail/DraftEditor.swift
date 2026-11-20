@@ -56,7 +56,7 @@ struct DraftEditor: View {
             Glyph(.doc)
             appearance.text("mail.compose.drop")
         }
-        .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+        .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(shape.fill(appearance.color(\.well)))
         .overlay(shape.strokeBorder(appearance.color(\.inkTertiary),
@@ -115,7 +115,7 @@ struct DraftEditor: View {
         return FieldRow(label: appearance.text("mail.compose.subject"), labelWidth: Tokens.Size.recipientLabelColumn) {
             TextField(text: binding, prompt: appearance.text("mail.compose.subject")) { appearance.text("mail.compose.subject") }
                 .textFieldStyle(.plain)
-                .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+                .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                 .padding(.leading, CGFloat(Tokens.Spacing.step4))
                 .autocorrectionDisabled()
         }
@@ -171,14 +171,14 @@ struct FromButton: View {
         PillButton(action: open) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 if name.isEmpty {
-                    Text(verbatim: address).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1).truncationMode(.middle)
+                    Text(verbatim: address).designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1).truncationMode(.middle)
                 } else {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                            Text(verbatim: name).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1).fixedSize()
-                            Text(verbatim: address).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1).truncationMode(.middle)
+                            Text(verbatim: name).designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1).fixedSize()
+                            Text(verbatim: address).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1).truncationMode(.middle)
                         }
-                        Text(verbatim: name).designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
+                        Text(verbatim: name).designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1)
                     }
                     .help(Text(verbatim: address))
                 }

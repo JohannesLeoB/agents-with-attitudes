@@ -11,9 +11,8 @@ public struct BlockNote: View {
 
     public var body: some View {
         text
-            .typeStyle(Tokens.TextStyle.caption)
+            .typeStyle(Tokens.TextStyle.caption, line: Tokens.TextStyle.caption.lineHeight)
             .foregroundStyle(appearance.color(\.inkTertiary))
-            .lineHeight(Tokens.TextStyle.caption.lineHeight, size: Tokens.TextStyle.caption.size)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
             .padding(.vertical, CGFloat(Tokens.Spacing.step8))

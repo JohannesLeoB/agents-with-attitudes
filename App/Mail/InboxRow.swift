@@ -98,7 +98,7 @@ struct InboxRow: View {
 
     private var sender: some View {
         item.title(appearance)
-            .designText(tone.primary, size: Tokens.TextSize.body, weight: item.unread ? .semibold : .medium)
+            .designText(tone.primary, (item.unread ? Tokens.TextStyle.bodyStrong : Tokens.TextStyle.bodyEmphasis))
             .lineLimit(1)
             .truncationMode(item.unnamed ? .middle : .tail)
             .help(Text(verbatim: item.address))
@@ -108,10 +108,10 @@ struct InboxRow: View {
         Group {
             if let subject = item.subject {
                 Text(verbatim: subject)
-                    .designText(item.unread ? tone.primary : tone.secondary, size: Tokens.TextSize.body, weight: item.unread ? .medium : .regular)
+                    .designText(item.unread ? tone.primary : tone.secondary, (item.unread ? Tokens.TextStyle.bodyEmphasis : Tokens.TextStyle.body))
             } else {
                 appearance.text(item.draft ? "mail.draft.noSubject" : "mail.row.noSubject")
-                    .designText(tone.tertiary, size: Tokens.TextSize.body)
+                    .designText(tone.tertiary)
             }
         }
         .lineLimit(1)
@@ -130,19 +130,18 @@ struct InboxRow: View {
                         Text(verbatim: appearance.format(state.key, MessageDate.plan(date, now: inbox.now, appearance: appearance)))
                     }
                 }
-                .designText(state.missed && !selected ? \.signal : tone.tertiary, size: Tokens.TextSize.body, weight: .light)
+                .designText(state.missed && !selected ? \.signal : tone.tertiary, Tokens.TextStyle.bodyLight)
             } else if let state = item.outbox {
                 appearance.text(state.key).designText(state.needsAttention && !selected ? \.signal : tone.tertiary,
-                                                      size: Tokens.TextSize.body, weight: .light)
+                                                      Tokens.TextStyle.bodyLight, line: Tokens.Size.textLine)
             } else if let preview = item.preview {
-                Text(verbatim: "\u{200E}" + preview).designText(tone.secondary, size: Tokens.TextSize.body, weight: .light)
+                Text(verbatim: "\u{200E}" + preview).designText(tone.secondary, Tokens.TextStyle.bodyLight, line: Tokens.Size.textLine)
             } else {
-                appearance.text("mail.row.noText").designText(tone.tertiary, size: Tokens.TextSize.body, weight: .light)
+                appearance.text("mail.row.noText").designText(tone.tertiary, Tokens.TextStyle.bodyLight, line: Tokens.Size.textLine)
             }
         }
         .lineLimit(Tokens.Count.previewLines)
         .multilineTextAlignment(.leading)
-        .lineHeight(Tokens.Size.textLine, size: Tokens.TextSize.body)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -300,7 +299,7 @@ struct MessageDate: View {
 
     var body: some View {
         Self.text(label, draft: draft, appearance: appearance)
-            .designText(tone, size: Tokens.TextSize.small)
+            .designText(tone, Tokens.TextStyle.caption)
             .monospacedDigit()
             .lineLimit(1)
             .fixedSize()

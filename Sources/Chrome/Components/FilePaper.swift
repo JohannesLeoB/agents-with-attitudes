@@ -39,7 +39,7 @@ public struct FilePaper: View {
             }
             if !tag.isEmpty {
                 Text(verbatim: tag)
-                    .designText(\.sheet, size: Tokens.TextSize.small, weight: .medium)
+                    .designText(\.sheet, Tokens.TextStyle.captionEmphasis)
                     .lineLimit(1)
                     .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
                     .frame(height: CGFloat(Tokens.Size.fileTagHeight))

@@ -36,7 +36,7 @@ private struct SourceText: View {
     var body: some View {
         ScrollView([.vertical, .horizontal]) {
             Text(verbatim: source)
-                .font(.system(size: CGFloat(Tokens.TextSize.small), design: .monospaced))
+                .typeStyle(Tokens.TextStyle.code)
                 .foregroundStyle(appearance.color(\.ink))
                 .textSelection(.enabled)
                 .fixedSize()

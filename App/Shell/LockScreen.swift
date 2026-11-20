@@ -23,7 +23,7 @@ struct LockScreen: View {
         let mark = CGFloat(Tokens.Size.lockMarkSize)
         VStack(spacing: CGFloat(Tokens.Spacing.step16)) {
             Text(verbatim: initials)
-                .font(.face(Tokens.TextSize.title, weight: Tokens.Weight.medium))
+                .typeStyle(Tokens.TextStyle.title)
                 .tracking(CGFloat(Tokens.Tracking.mark * Tokens.TextSize.title))
                 .lineLimit(1)
                 .frame(width: mark, height: mark)
@@ -34,7 +34,7 @@ struct LockScreen: View {
             if lock.phase.asksPassword { passwordActions } else { touchActions }
             if let error {
                 appearance.text(error)
-                    .font(.face(Tokens.TextSize.body))
+                    .typeStyle(Tokens.TextStyle.body)
                     .foregroundStyle(appearance.color(\.signal))
             }
         }
@@ -80,7 +80,7 @@ private struct LockButton: View {
     var body: some View {
         Button(action: action) {
             label
-                .font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium))
+                .typeStyle(Tokens.TextStyle.captionEmphasis)
                 .lineLimit(1)
                 .fixedSize()
                 .foregroundStyle(appearance.color(filled ? \.onInverse : \.inkSecondary))

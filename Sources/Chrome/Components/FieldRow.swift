@@ -39,7 +39,7 @@ public struct FieldRow<Trailing: View>: View {
         Group {
             if let labelWidth {
                 HStack(spacing: CGFloat(labelGap)) {
-                    label.designText(\.inkTertiary, size: Tokens.TextSize.small).frame(width: CGFloat(labelWidth), alignment: .leading)
+                    label.designText(\.inkTertiary, Tokens.TextStyle.caption).frame(width: CGFloat(labelWidth), alignment: .leading)
                     trailing
                 }
             } else {
@@ -57,10 +57,9 @@ public struct FieldRow<Trailing: View>: View {
                                 .lineLimit(subFit == .middle ? 2 : nil)
                                 .truncationMode(subFit == .middle ? .middle : .tail)
                                 .help(subFit == .middle ? sub : Text(verbatim: ""))
-                                .typeStyle(Tokens.TextStyle.caption)
+                                .typeStyle(Tokens.TextStyle.caption, line: Tokens.TextStyle.caption.lineHeight)
                                 .monospacedDigit()
                                 .foregroundStyle(appearance.color(\.inkTertiary))
-                                .lineHeight(Tokens.TextStyle.caption.lineHeight, size: Tokens.TextStyle.caption.size)
                                 .fixedSize(horizontal: subFit == .whole, vertical: true)
                         }
                     }

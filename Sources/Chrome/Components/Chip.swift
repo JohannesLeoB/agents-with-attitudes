@@ -23,7 +23,7 @@ public struct Chip: View {
             Text(verbatim: name)
                 .lineLimit(1)
                 .truncationMode(truncation)
-                .font(.face(Tokens.TextSize.body))
+                .typeStyle(Tokens.TextStyle.body)
                 .foregroundStyle(appearance.color(\.ink))
             ChipRemove(help: appearance.text(removeKey), action: onRemove)
         }

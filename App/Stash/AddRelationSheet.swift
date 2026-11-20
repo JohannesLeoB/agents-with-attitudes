@@ -29,7 +29,7 @@ struct AddRelationSheet: View {
                     }
                 }
                 Text(verbatim: appearance.format("stash.relation.preview", item.name, appearance.string(type.key)))
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                 ItemPickList(items: allItems, excluded: [item.position], selected: $otherPosition)
                 InputField(text: $note, placeholder: appearance.text("stash.field.remark"), labelKey: "stash.field.remark")
             }

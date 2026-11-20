@@ -162,15 +162,13 @@ public struct OverviewTile: View {
             if fits { stackedHead } else { head }
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                 Text(verbatim: entry.body)
-                    .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+                    .designText(\.ink, Tokens.TextStyle.bodyEmphasis, line: Tokens.TextStyle.bodyEmphasis.lineHeight)
                     .lineLimit(Tokens.Count.overviewTitleLines, reservesSpace: fits)
-                    .lineHeight(Tokens.LineHeight.body * Tokens.TextSize.body, size: Tokens.TextSize.body)
                     .fixedSize(horizontal: false, vertical: fits)
                 if !entry.preview.isEmpty {
                     Text(verbatim: entry.preview)
-                        .designText(\.inkSecondary, size: Tokens.TextSize.body)
+                        .designText(\.inkSecondary, line: Tokens.Ratio.overviewTileLine * Tokens.TextSize.body)
                         .lineLimit(size.lines)
-                        .lineHeight(Tokens.Ratio.overviewTileLine * Tokens.TextSize.body, size: Tokens.TextSize.body)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -212,10 +210,10 @@ public struct OverviewTile: View {
         return CardHeader(front: false, ink: ink, inset: Raster.rowInset, dot: entry.highlighted ? AlertDot(tone: dotTone, backdrop: \.well) : nil) {
             MarkFaceView(face: entry.mark)
         } title: {
-            entry.headline.designText(size: Tokens.TextSize.body, weight: .medium).lineLimit(1).truncationMode(entry.headlineTruncation)
+            entry.headline.designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1).truncationMode(entry.headlineTruncation)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } meta: {
-            entry.meta?.designText(entry.signal ? \.signal : \.inkTertiary, size: Tokens.TextSize.small).monospacedDigit().lineLimit(1).fixedSize()
+            entry.meta?.designText(entry.signal ? \.signal : \.inkTertiary, Tokens.TextStyle.caption).monospacedDigit().lineLimit(1).fixedSize()
         } trailing: {
             if let close = entry.close {
                 CardHeadButton(help: appearance.string("card.close"), glyph: .close, ink: ink, pressed: false, action: close)
@@ -231,12 +229,12 @@ public struct OverviewTile: View {
                 .padding(.trailing, Raster.markGap - Raster.gap)
             VStack(alignment: .leading, spacing: 0) {
                 entry.headline
-                    .designText(size: Tokens.TextSize.body, weight: .medium)
+                    .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                     .lineLimit(Tokens.Count.overviewTitleLines)
                     .truncationMode(entry.headlineTruncation)
                     .fixedSize(horizontal: false, vertical: true)
                 entry.meta?
-                    .designText(entry.signal ? \.signal : \.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(entry.signal ? \.signal : \.inkTertiary, Tokens.TextStyle.caption)
                     .monospacedDigit()
                     .lineLimit(1)
             }
@@ -255,7 +253,7 @@ public struct OverviewTile: View {
     private var badge: some View {
         if let badge = entry.badge {
             badge
-                .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                .designText(\.inkTertiary, Tokens.TextStyle.caption)
                 .lineLimit(1)
                 .padding(.horizontal, CGFloat(Tokens.Size.edge))
                 .padding(.bottom, CGFloat(Tokens.Spacing.step12))

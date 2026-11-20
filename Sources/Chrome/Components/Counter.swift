@@ -20,8 +20,7 @@ public struct Counter: View {
         let ringed = ringTone != nil
         let side = CGFloat(ringed ? Tokens.Size.chipHeight : Tokens.Size.controlHeightSmall)
         Text(verbatim: value)
-            .typeStyle(Tokens.TextStyle.caption)
-            .lineHeight(Tokens.LineHeight.counter * Tokens.TextStyle.caption.size, size: Tokens.TextStyle.caption.size)
+            .typeStyle(Tokens.TextStyle.caption, line: Tokens.LineHeight.counter * Tokens.TextStyle.caption.size)
             .monospacedDigit()
             .lineLimit(1)
             .fixedSize()

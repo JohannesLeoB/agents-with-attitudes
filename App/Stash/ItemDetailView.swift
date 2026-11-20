@@ -78,13 +78,13 @@ struct ItemDetailView: View {
             Text(verbatim: Initials.from(title))
         } title: {
             Text(verbatim: title)
-                .designText(size: Tokens.TextSize.body, weight: .medium)
+                .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } meta: {
             Text(verbatim: Format.join(["#\(card.position)", card.countText(appearance)]))
-                .font(.face(Tokens.TextSize.small))
+                .typeStyle(Tokens.TextStyle.caption)
                 .foregroundStyle(ink)
                 .lineLimit(1)
                 .opacity(CardStackEngine.metaOpacity(depth: depth))
@@ -155,7 +155,7 @@ struct ItemDetailView: View {
             VStack(alignment: .leading, spacing: Raster.listInset) {
                 let line = Format.join([item.sku, item.container])
                 if !line.isEmpty {
-                    Text(verbatim: line).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(2).textSelection(.enabled)
+                    Text(verbatim: line).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(2).textSelection(.enabled)
                 }
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
                     StageChip(label: Text(verbatim: appearance.string(item.status.key)), inverted: item.status != .active)

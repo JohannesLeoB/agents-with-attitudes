@@ -11,7 +11,7 @@ struct QuantityStepper: View {
 
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-            Text(verbatim: Format.number(value)).font(.face(Tokens.TextSize.body)).monospacedDigit().lineLimit(1)
+            Text(verbatim: Format.number(value)).typeStyle(Tokens.TextStyle.body).monospacedDigit().lineLimit(1)
                 .frame(minWidth: CGFloat(Tokens.Size.columnNumber), alignment: .trailing)
             Stepper(appearance.string("stash.field.quantity"), value: $value, in: range).labelsHidden()
         }

@@ -24,15 +24,15 @@ struct StockTab: View {
                 Spacer()
             }
             if let note = item.quantityNote {
-                Text(verbatim: note).designText(\.inkTertiary, size: Tokens.TextSize.small)
+                Text(verbatim: note).designText(\.inkTertiary, Tokens.TextStyle.caption)
             }
             if item.minQuantity > 0 {
                 Text(verbatim: appearance.format(item.isBelowMinimum ? "stash.stock.below" : "stash.stock.minimum", String(item.minQuantity)))
-                    .designText(item.isBelowMinimum ? \.signal : \.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(item.isBelowMinimum ? \.signal : \.inkTertiary, Tokens.TextStyle.caption)
             }
             if item.status.blocksStock {
                 Text(verbatim: appearance.format("stash.stock.locked", appearance.string(item.status.key)))
-                    .designText(\.signal, size: Tokens.TextSize.small)
+                    .designText(\.signal, Tokens.TextStyle.caption)
             }
         }
         .padding(.horizontal, Raster.markEdge)
@@ -84,15 +84,15 @@ struct StockTab: View {
                 Text(verbatim: item.targetQuantity == 0 ? appearance.string("stash.range.noTarget")
                      : appearance.format("stash.range.fill", amount(item.targetQuantity)))
             }
-            .designText(\.inkTertiary, size: Tokens.TextSize.small)
+            .designText(\.inkTertiary, Tokens.TextStyle.caption)
             .monospacedDigit()
             HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                 Stepper(appearance.format("stash.stock.minimumStep", String(item.minQuantity)),
                         value: Binding(get: { item.minQuantity }, set: { setMinimum($0) }), in: StockSteps.range)
-                    .font(.face(Tokens.TextSize.small)).fixedSize()
+                    .typeStyle(Tokens.TextStyle.caption).fixedSize()
                 Stepper(appearance.format("stash.stock.targetStep", String(item.targetQuantity)),
                         value: Binding(get: { item.targetQuantity }, set: { setTarget($0) }), in: StockSteps.range)
-                    .font(.face(Tokens.TextSize.small)).fixedSize()
+                    .typeStyle(Tokens.TextStyle.caption).fixedSize()
                 Spacer(minLength: 0)
             }
         }

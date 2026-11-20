@@ -28,12 +28,12 @@ public struct DetailGrid: View {
             ForEach(items) { item in
                 VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
                     item.label
-                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                        .designText(\.inkTertiary, Tokens.TextStyle.caption)
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .help(item.label)
                     item.value
-                        .designText(\.ink, size: Tokens.TextSize.body)
+                        .designText(\.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                 }

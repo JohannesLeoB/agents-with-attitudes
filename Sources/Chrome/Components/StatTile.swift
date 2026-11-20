@@ -18,11 +18,11 @@ public struct StatTile<Symbol: View>: View {
             Mark(tone: \.inkTertiary) { symbol }
             VStack(alignment: .leading, spacing: 0) {
                 value
-                    .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+                    .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                     .monospacedDigit()
                     .lineLimit(1)
                 label
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .lineLimit(Tokens.Count.statLabelLines)
                     .fixedSize(horizontal: false, vertical: true)
             }

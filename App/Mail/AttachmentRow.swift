@@ -29,10 +29,10 @@ struct AttachmentRow: View {
                 Text(verbatim: FileName.stem(row.name)).lineLimit(1).truncationMode(.tail)
                 Text(verbatim: FileName.suffix(row.name)).lineLimit(1).fixedSize()
             }
-            .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
+            .typeStyle(Tokens.TextStyle.bodyEmphasis)
             .help(Text(verbatim: row.name))
             Text(verbatim: row.size)
-                .font(.face(Tokens.TextSize.small))
+                .typeStyle(Tokens.TextStyle.caption)
                 .foregroundStyle(appearance.color(\.sheetInkTertiary))
                 .fixedSize()
             Spacer(minLength: 0)

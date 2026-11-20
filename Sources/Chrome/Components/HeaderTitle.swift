@@ -53,8 +53,8 @@ public struct HeaderTitle: View {
     private var probe: some View {
         HStack(spacing: Raster.gap) {
             VStack(alignment: .leading, spacing: 0) {
-                text.designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
-                if let detail { detail.designText(detailTone, size: Tokens.TextSize.small).lineLimit(1) }
+                text.designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1)
+                if let detail { detail.designText(detailTone, Tokens.TextStyle.caption).lineLimit(1) }
             }
             if let count { Counter(value: count) }
         }
@@ -69,12 +69,12 @@ public struct HeaderTitle: View {
         let lit = menu != nil && (hovering || open)
         return VStack(alignment: .leading, spacing: 0) {
             text
-                .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+                .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
                 .truncationMode(.middle)
             if let detail {
                 detail
-                    .designText(detailTone, size: Tokens.TextSize.small)
+                    .designText(detailTone, Tokens.TextStyle.caption)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }

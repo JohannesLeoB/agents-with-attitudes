@@ -23,10 +23,10 @@ public struct SliderField: View {
         VStack(spacing: CGFloat(Tokens.Spacing.step4)) {
             HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                 label
-                    .designText(\.inkSecondary, size: Tokens.TextSize.body)
+                    .designText(\.inkSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 value
-                    .designText(\.ink, size: Tokens.TextSize.small)
+                    .designText(\.ink, Tokens.TextStyle.caption)
                     .monospacedDigit()
             }
             GeometryReader { proxy in

@@ -51,7 +51,7 @@ struct CanvasLane: View {
                 case .plan: PlanCanvas(draws: draws, drag: drag)
                 case .draw, .board, .render:
                     Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key)))
-                        .designText(\.inkTertiary, size: Tokens.TextSize.body)
+                        .designText(\.inkTertiary)
                 }
             }
             .padding(Raster.listInset)
@@ -207,7 +207,7 @@ struct CanvasLane: View {
                 LaneRow(glyph: .folder, label: appearance.text("draws.project.folder"), selected: false) { chooseFolder() }
                 if projects.isEmpty || notProject {
                     Text(verbatim: appearance.string(notProject ? "draws.project.folder.unknown" : "draws.project.search.none"))
-                        .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                        .designText(\.inkTertiary, Tokens.TextStyle.caption)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(Raster.listInset)
                 }

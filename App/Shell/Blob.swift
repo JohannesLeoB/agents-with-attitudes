@@ -193,7 +193,7 @@ struct Blob: View {
                 BlobEyes(ring: !docked, mood: pressing ? .open : mood.eyes, follow: look, lid: lid)
             }
             Text(verbatim: orbFace ? appearance.string("shell.blobFace.assistant") : desk.telling ?? desk.current?.label(appearance.string) ?? "")
-                .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
+                .typeStyle(Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
                 .fixedSize()
                 .opacity(label ? 1 : 0)
@@ -471,7 +471,7 @@ struct BlobMenu: View {
         }
         .scrollIndicators(.never)
         .frame(height: min(height, room))
-        .font(.face(Tokens.TextSize.body))
+        .typeStyle(Tokens.TextStyle.body)
         .onHover { inside in if !inside { leave() } }
         .task {
             if appearance.still {
@@ -530,7 +530,7 @@ struct BlobMenu: View {
                     Counter(value: Format.number(count), tone: \.onInverseSecondary)
                 }
             }
-            .font(.face(Tokens.TextSize.body, weight: current ? Tokens.Weight.semibold : Tokens.Weight.regular))
+            .typeStyle(current ? Tokens.TextStyle.bodyStrong : Tokens.TextStyle.body)
             .padding(.horizontal, CGFloat(Tokens.Size.menuRowPadding))
             .frame(height: CGFloat(Tokens.Size.menuRowHeight))
             .background(
@@ -597,7 +597,7 @@ struct BlobSearch: View {
                         .accessibilityLabel(appearance.text("menu.search"))
                 }
             }
-            .font(.face(Tokens.TextSize.body))
+            .typeStyle(Tokens.TextStyle.body)
             .searchFade(progress: roll)
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: unroll) {

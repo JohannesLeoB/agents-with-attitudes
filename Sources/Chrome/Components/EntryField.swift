@@ -40,7 +40,7 @@ public struct EntryField<Focus: Hashable>: View {
         .textFieldStyle(.plain)
         .textContentType(contentType)
         .multilineTextAlignment(alignment)
-        .font(.face(Tokens.TextSize.body))
+        .typeStyle(Tokens.TextStyle.body)
         .foregroundStyle(appearance.color(\.ink))
         .autocorrectionDisabled()
         .accessibilityLabel(appearance.text(labelKey))

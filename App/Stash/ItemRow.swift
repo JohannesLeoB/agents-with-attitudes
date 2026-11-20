@@ -29,18 +29,18 @@ struct ItemRow: View {
             .padding(.vertical, CGFloat(Tokens.Spacing.step4))
         } title: {
             Text(verbatim: item.title(appearance))
-                .designText(tone.primary, size: Tokens.TextSize.body, weight: .medium)
+                .designText(tone.primary, Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
                 .truncationMode(.tail)
         } meta: {
             Text(verbatim: item.countText(appearance))
-                .designText(item.isBelowMinimum && !selected ? \.signal : tone.tertiary, size: Tokens.TextSize.small)
+                .designText(item.isBelowMinimum && !selected ? \.signal : tone.tertiary, Tokens.TextStyle.caption)
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()
         } lines: {
             Text(verbatim: item.placeLine)
-                .designText(tone.secondary, size: Tokens.TextSize.small)
+                .designText(tone.secondary, Tokens.TextStyle.caption)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(height: Raster.line, alignment: .leading)

@@ -18,14 +18,14 @@ public struct SectionHead<Accessory: View>: View {
     public var body: some View {
         HStack(spacing: Raster.gap) {
             text
-                .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                .designText(\.inkTertiary, Tokens.TextStyle.caption)
                 .lineLimit(1)
                 .truncationMode(truncation)
                 .help(truncation == .middle ? text : Text(verbatim: ""))
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let detail {
                 detail
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .monospacedDigit()
                     .lineLimit(1)
                     .fixedSize()

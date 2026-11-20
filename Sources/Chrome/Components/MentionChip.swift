@@ -27,7 +27,7 @@ public struct MentionChip: View {
             Glyph.tiny(glyph)
                 .foregroundStyle(appearance.color(ink.tertiary))
             Text(verbatim: name)
-                .designText(ink.secondary, size: Tokens.TextSize.small)
+                .designText(ink.secondary, Tokens.TextStyle.caption)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: CGFloat(Tokens.Size.mentionChipLabelMax), alignment: .leading)

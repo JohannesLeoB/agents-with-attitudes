@@ -11,8 +11,7 @@ public struct ListingBlock: View {
 
     public var body: some View {
         Text(verbatim: lines.joined(separator: "\n"))
-            .font(.face(Tokens.TextSize.small))
-            .monospaced()
+            .typeStyle(Tokens.TextStyle.code)
             .foregroundStyle(appearance.color(\.inkSecondary))
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)

@@ -22,14 +22,14 @@ struct SettingsCard: View {
                 MarkFaceView(face: face.mark)
             } title: {
                 Text(verbatim: face.title)
-                    .designText(size: Tokens.TextSize.body, weight: .medium)
+                    .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                     .lineLimit(1)
                     .truncationMode(face.titleTruncation)
                     .help(face.title)
             } meta: {
                 ViewThatFits(in: .horizontal) {
                     Text(verbatim: face.meta)
-                        .font(.face(Tokens.TextSize.small))
+                        .typeStyle(Tokens.TextStyle.caption)
                         .foregroundStyle(ink)
                         .opacity(CardStackEngine.metaOpacity(depth: depth))
                         .lineLimit(1)

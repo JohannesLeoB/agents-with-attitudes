@@ -31,7 +31,7 @@ public struct SelectionBar: View {
     public var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             count
-                .font(.face(Tokens.TextSize.small))
+                .typeStyle(Tokens.TextStyle.caption)
                 .foregroundStyle(appearance.color(\.onInverse))
                 .lineLimit(1)
                 .truncationMode(.tail)

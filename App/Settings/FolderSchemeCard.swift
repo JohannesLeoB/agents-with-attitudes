@@ -39,7 +39,7 @@ struct FolderSchemeCard: View {
             if !paths.isEmpty {
                 Disclosure(open: preview, help: appearance.string(preview ? "settings.scheme.preview.hide" : "settings.scheme.preview.show")) {
                     Text(verbatim: appearance.format("settings.scheme.preview", FolderSchemeCard.count(paths.count, appearance: appearance)))
-                        .designText(\.inkSecondary, size: Tokens.TextSize.small)
+                        .designText(\.inkSecondary, Tokens.TextStyle.caption)
                 } action: {
                     preview.toggle()
                 }

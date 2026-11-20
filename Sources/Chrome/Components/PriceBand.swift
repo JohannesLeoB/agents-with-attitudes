@@ -32,11 +32,11 @@ public struct PriceBand: View {
             .animation(appearance.ease(Tokens.Duration.toggle), value: start)
             .animation(appearance.ease(Tokens.Duration.toggle), value: share)
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                from.designText(\.ink, size: Tokens.TextSize.small)
+                from.designText(\.ink, Tokens.TextStyle.caption)
                 Spacer(minLength: 0)
-                note.designText(\.inkTertiary, size: Tokens.TextSize.small)
+                note.designText(\.inkTertiary, Tokens.TextStyle.caption)
                 Spacer(minLength: 0)
-                to.designText(\.ink, size: Tokens.TextSize.small)
+                to.designText(\.ink, Tokens.TextStyle.caption)
             }
             .monospacedDigit()
             .lineLimit(1)

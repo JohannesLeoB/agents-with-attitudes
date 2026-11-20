@@ -175,18 +175,18 @@ struct SettingsEntryRow: View {
             Text(verbatim: face.title)
                 .lineLimit(1)
                 .truncationMode(face.titleTruncation)
-                .font(.face(Tokens.TextSize.body, weight: Tokens.Weight.medium))
+                .typeStyle(Tokens.TextStyle.bodyEmphasis)
                 .foregroundStyle(appearance.color(ink.primary))
         } meta: {
             Text(verbatim: face.meta)
                 .lineLimit(1)
-                .font(.face(Tokens.TextSize.small))
+                .typeStyle(Tokens.TextStyle.caption)
                 .monospacedDigit()
                 .foregroundStyle(appearance.color(face.bad && !selected ? \.signal : ink.tertiary))
         } lines: {
             Text(verbatim: face.line)
                 .lineLimit(1)
-                .font(.face(Tokens.TextSize.body))
+                .typeStyle(Tokens.TextStyle.body)
                 .foregroundStyle(appearance.color(ink.tertiary))
                 .frame(height: Raster.line, alignment: .leading)
         }

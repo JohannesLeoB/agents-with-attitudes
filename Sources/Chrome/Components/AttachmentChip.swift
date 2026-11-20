@@ -43,7 +43,7 @@ public struct AttachmentChip<Glyph: View>: View {
                 ChipRemove(help: appearance.text(removeKey), tone: ink.tertiary, action: onRemove)
             }
         }
-        .font(.face(Tokens.TextSize.small))
+        .typeStyle(Tokens.TextStyle.caption)
         .foregroundStyle(appearance.color(ink.secondary))
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
         .padding(.trailing, CGFloat(onRemove == nil ? Tokens.Spacing.step8 : Tokens.Spacing.step4))

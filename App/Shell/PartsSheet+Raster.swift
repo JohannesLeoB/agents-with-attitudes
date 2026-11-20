@@ -109,7 +109,7 @@ private struct RasterDesk: View {
 
     private func label(_ key: String, _ value: Double, x: Double, y: Double) -> some View {
         Text(verbatim: appearance.format(key, PartsSheet.points(value)))
-            .font(.face(Tokens.TextSize.small, weight: Tokens.Weight.medium))
+            .typeStyle(Tokens.TextStyle.captionEmphasis)
             .monospacedDigit()
             .foregroundStyle(appearance.color(\.signal))
             .lineLimit(1)

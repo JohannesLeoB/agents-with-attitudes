@@ -33,8 +33,7 @@ struct ThreadItemRow: View {
             HStack(alignment: .firstTextBaseline, spacing: CGFloat(Tokens.Spacing.step8)) {
                 Button(action: menu) {
                     Text(verbatim: item.name)
-                        .font(sheet(style.size, .medium))
-                        .lineHeight(style.lineHeight, size: style.size)
+                        .typeStyle(Tokens.TextStyle.bodyEmphasis, line: style.lineHeight)
                 }
                 .buttonStyle(.plain)
                 .background(AnchorMarker(box: anchor))
@@ -47,8 +46,7 @@ struct ThreadItemRow: View {
                          allowRemote: allowRemote)
             } else {
                 Text(linked(item.text))
-                    .font(sheet(style.size))
-                    .lineHeight(style.lineHeight, size: style.size)
+                    .typeStyle(style, line: style.lineHeight)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let signature = item.signature {

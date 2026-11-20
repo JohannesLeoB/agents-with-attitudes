@@ -20,11 +20,11 @@ struct QuantityScrubber: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: CGFloat(Tokens.Spacing.step8)) {
             Text(verbatim: Format.number(shown))
-                .font(.face(Tokens.TextSize.display, weight: Tokens.Weight.light)).monospacedDigit()
+                .typeStyle(Tokens.TextStyle.display).monospacedDigit()
                 .foregroundStyle(appearance.color(preview < 0 ? \.signal : \.ink))
                 .scaleEffect(dragging ? CGFloat(Tokens.Scale.grab) : settle, anchor: .leading)
                 .contentTransition(.numericText(value: Double(shown)))
-            Text(verbatim: item.unit).designText(\.inkTertiary, size: Tokens.TextSize.body)
+            Text(verbatim: item.unit).designText(\.inkTertiary)
             if preview != 0 {
                 StageChip(label: Text(verbatim: StockSteps.signed(preview)), inverted: preview > 0, signal: preview < 0)
                     .transition(.scale.combined(with: .opacity))

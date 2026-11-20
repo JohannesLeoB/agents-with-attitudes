@@ -129,14 +129,14 @@ extension PartsSheet {
             Mark(face ?? .text(sample.initials), inverted: selected)
         } title: {
             text(sample.person)
-                .designText(selected ? \.onInverse : \.ink, size: Tokens.TextSize.body, weight: .medium)
+                .designText(selected ? \.onInverse : \.ink, Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
         } meta: {
-            text(sample.time).designText(selected ? \.onInverseTertiary : \.inkTertiary, size: Tokens.TextSize.small).monospacedDigit()
+            text(sample.time).designText(selected ? \.onInverseTertiary : \.inkTertiary, Tokens.TextStyle.caption).monospacedDigit()
         } lines: {
             VStack(alignment: .leading, spacing: 0) {
-                text(sample.subject).designText(selected ? \.onInverse : \.ink, size: Tokens.TextSize.body).lineLimit(1)
-                text(sample.preview).designText(selected ? \.onInverseSecondary : \.inkTertiary, size: Tokens.TextSize.body)
+                text(sample.subject).designText(selected ? \.onInverse : \.ink).lineLimit(1)
+                text(sample.preview).designText(selected ? \.onInverseSecondary : \.inkTertiary)
                     .lineLimit(Tokens.Count.previewLines)
             }
         }

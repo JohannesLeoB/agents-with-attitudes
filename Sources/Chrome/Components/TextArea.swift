@@ -14,7 +14,7 @@ public struct TextArea: View {
     public var body: some View {
         TextEditor(text: $text)
             .scrollContentBackground(.hidden)
-            .font(.face(Tokens.TextSize.body))
+            .typeStyle(Tokens.TextStyle.body)
             .foregroundStyle(appearance.color(\.ink))
             .accessibilityLabel(label)
             .padding(.vertical, CGFloat(Tokens.Spacing.step8))

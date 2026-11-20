@@ -47,7 +47,7 @@ struct MediaTab: View {
         head("stash.media.attachments")
         VStack(alignment: .leading, spacing: Raster.listInset) {
             if attachments.isEmpty {
-                Text(verbatim: appearance.string("stash.media.attachments.empty")).designText(\.inkTertiary, size: Tokens.TextSize.body)
+                Text(verbatim: appearance.string("stash.media.attachments.empty")).designText(\.inkTertiary)
             }
             ForEach(attachments) { attachment in
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -85,7 +85,7 @@ struct MediaTab: View {
             ForEach(valid, id: \.0) { entry in
                 FieldRow(label: appearance.text(entry.0), labelFit: .whole) {
                     Link(destination: entry.1) {
-                        Text(verbatim: entry.1.host() ?? entry.1.absoluteString).font(.face(Tokens.TextSize.body)).lineLimit(1).truncationMode(.middle)
+                        Text(verbatim: entry.1.host() ?? entry.1.absoluteString).typeStyle(Tokens.TextStyle.body).lineLimit(1).truncationMode(.middle)
                     }
                 }
             }

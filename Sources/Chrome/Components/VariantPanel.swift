@@ -21,11 +21,11 @@ public struct VariantPanel<Content: View>: View {
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step16)) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 title
-                    .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+                    .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                 StageChip(label: stage)
                 Spacer(minLength: 0)
                 meta
-                    .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .monospacedDigit()
             }
             content

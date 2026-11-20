@@ -21,21 +21,21 @@ struct HistoryTab: View {
             .padding(.horizontal, Raster.listInset)
         VStack(alignment: .leading, spacing: Raster.listInset) {
             if entries.isEmpty {
-                Text(verbatim: appearance.string("stash.history.empty")).designText(\.inkTertiary, size: Tokens.TextSize.body)
+                Text(verbatim: appearance.string("stash.history.empty")).designText(\.inkTertiary)
             }
             ForEach(entries) { entry in
                 HStack(alignment: .firstTextBaseline, spacing: CGFloat(Tokens.Spacing.step8)) {
                     Text(verbatim: StockSteps.signed(entry.delta))
-                        .designText(entry.delta < 0 ? \.signal : \.ink, size: Tokens.TextSize.body, weight: .medium)
+                        .designText(entry.delta < 0 ? \.signal : \.ink, Tokens.TextStyle.bodyEmphasis)
                         .monospacedDigit()
                         .frame(width: CGFloat(Tokens.Spacing.step44), alignment: .trailing)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: entry.reason.map { appearance.string($0.key) } ?? entry.text).designText(\.ink, size: Tokens.TextSize.body)
+                        Text(verbatim: entry.reason.map { appearance.string($0.key) } ?? entry.text).designText(\.ink)
                             .strikethrough(entry.reverted)
                         Text(verbatim: Format.join([entry.date.formatted(date: .abbreviated, time: .shortened), entry.who,
                                                        entry.reason == nil ? "" : entry.text,
                                                        appearance.format("stash.history.after", String(entry.after))]))
-                            .designText(\.inkTertiary, size: Tokens.TextSize.small)
+                            .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     }
                     Spacer(minLength: 0)
                 }

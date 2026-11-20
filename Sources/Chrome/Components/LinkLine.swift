@@ -38,14 +38,14 @@ public struct LinkLine: View {
         HStack(spacing: Raster.markGap) {
             Mark(face, inverted: ink == .inverse)
             Text(verbatim: title)
-                .designText(ink.primary, size: Tokens.TextSize.body)
+                .designText(ink.primary)
                 .underline(action != nil && hovering && lit == nil)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let meta {
                 Text(verbatim: meta)
-                    .designText(ink.tertiary, size: Tokens.TextSize.small)
+                    .designText(ink.tertiary, Tokens.TextStyle.caption)
                     .lineLimit(1)
                     .fixedSize()
             }

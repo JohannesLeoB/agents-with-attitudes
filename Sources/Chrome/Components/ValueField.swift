@@ -52,7 +52,7 @@ public struct ValueField: View {
     private var shown: some View {
         Text(verbatim: text)
             .lineLimit(1)
-            .font(.face(Tokens.TextSize.body))
+            .typeStyle(Tokens.TextStyle.body)
             .foregroundStyle(appearance.color(\.ink))
     }
 
@@ -63,7 +63,7 @@ public struct ValueField: View {
             .onSubmit { onEnd?() }
             .onChange(of: focused) { _, now in if !now { onEnd?() } }
             .multilineTextAlignment(.trailing)
-            .font(.face(Tokens.TextSize.body))
+            .typeStyle(Tokens.TextStyle.body)
             .foregroundStyle(appearance.color(\.ink))
             .autocorrectionDisabled()
             .frame(maxWidth: .infinity, alignment: .trailing)

@@ -22,7 +22,7 @@ struct ItemEditorView: View {
             VStack(alignment: .leading, spacing: 0) {
                 section("stash.editor.general")
                 FieldRow(label: appearance.text("stash.editor.position")) {
-                    Text(verbatim: "#\(item.position)").designText(\.inkSecondary, size: Tokens.TextSize.body)
+                    Text(verbatim: "#\(item.position)").designText(\.inkSecondary)
                 }
                 text("stash.editor.name", $item.name)
                 text("stash.editor.container", $item.container)
@@ -39,7 +39,7 @@ struct ItemEditorView: View {
 
                 section("stash.editor.stock")
                 FieldRow(label: appearance.text("stash.field.quantity")) {
-                    Text(verbatim: item.quantityText).designText(\.inkSecondary, size: Tokens.TextSize.body)
+                    Text(verbatim: item.quantityText).designText(\.inkSecondary)
                 }
                 FieldRow(label: appearance.text("stash.editor.minimum")) {
                     QuantityStepper(value: $item.minQuantity, range: StockSteps.range)

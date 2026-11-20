@@ -177,7 +177,7 @@ struct ProjectRow: View {
             Mark(.text(Initials.from(project.title)), inverted: selected)
         } title: {
             Text(verbatim: project.title)
-                .designText(tone.primary, size: Tokens.TextSize.body, weight: .medium)
+                .designText(tone.primary, Tokens.TextStyle.bodyEmphasis)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .help(Text(verbatim: project.name))
@@ -186,20 +186,20 @@ struct ProjectRow: View {
                 Glyph.small(.flag).foregroundStyle(appearance.color(tone.secondary))
             }
             Text(verbatim: ProjectText.day(project.modified, locale: appearance.locale))
-                .designText(tone.tertiary, size: Tokens.TextSize.small)
+                .designText(tone.tertiary, Tokens.TextStyle.caption)
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()
         } lines: {
             Text(verbatim: ProjectText.subject(project))
-                .designText(tone.secondary, size: Tokens.TextSize.body)
+                .designText(tone.secondary)
                 .lineLimit(1)
                 .frame(height: Raster.line, alignment: .leading)
             Group {
                 if details.isEmpty {
-                    appearance.text("projects.card.noDetails").designText(tone.tertiary, size: Tokens.TextSize.body, weight: .light)
+                    appearance.text("projects.card.noDetails").designText(tone.tertiary, Tokens.TextStyle.bodyLight)
                 } else {
-                    Text(verbatim: details).designText(tone.secondary, size: Tokens.TextSize.body, weight: .light)
+                    Text(verbatim: details).designText(tone.secondary, Tokens.TextStyle.bodyLight)
                 }
             }
             .lineLimit(1)
