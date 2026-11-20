@@ -15,7 +15,7 @@ Im Hauptordner ~/Developer/awa baut `awa_coder`. Du arbeitest in deiner eigenen 
 2. Den zuletzt gesehenen Commit aus .build/oma.json lesen (Schlüssel `last`). Fehlt die Datei, beginnt die Runde bei `HEAD~20`.
 3. Die neuen Commits lesen: `git log --stat <last>..HEAD`.
 4. Prüfen: `python3 -I utils/team.py --nachziehen --seit <last>` und `python3 -I utils/team.py --check --offline`.
-5. Nachziehen, nur in Unterlagen (README.md, GLOSSARY.md, AGENTS.md, AGENTS.md, Ordner specs, Ordner .claude/skills):
+5. Nachziehen, nur in Unterlagen (README.md, GLOSSARY.md, AGENTS.md, Ordner specs, Ordner .claude/skills):
    - Namen im Code, die es nicht gibt.
    - Tote Pfade und geschlossene Issues.
    - Specs: was der Code als gebaut zeigt, streichen; offene Fragen als Bauauftrag oder Ansage nennen.

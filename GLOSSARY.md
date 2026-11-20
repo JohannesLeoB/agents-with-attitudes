@@ -29,9 +29,9 @@ Owner words whose code name or UI word is not obvious. In conversation the owner
 | Einstellungen, Schalttafel, plumbing | `Hub`, `App/Settings` | Einstellungen |
 | Stecker, Verbindung | `Connector` | Integration, Integrationen |
 | Steckdose | `Socket` | — |
-| Teil, Datenpunkt | `Part` (planned) | — |
-| Fact, Zusammentreffen | `Fact` (planned) | — |
-| Verbund, Zusammenstellung | `Compound` (planned) | — |
+| Teil, Datenpunkt | (planned) `Part` | — |
+| Fact, Zusammentreffen | (planned) `Fact` | — |
+| Verbund, Zusammenstellung | (planned) `Compound` | — |
 | Datensatz, Tabelle | `Dataset`, `DatasetShelf` | Datensatz |
 | Ordner-Quelle | `FolderSourceStore` | Quelle |
 | Cache, gespiegelt am | `SyncCheckpoint.lastPull` | Speicher in der App |
@@ -106,10 +106,10 @@ Owner words whose code name or UI word is not obvious. In conversation the owner
 | Kran | Claude sessions in the owner's Chrome | — |
 | Haustür | an area's issue | — |
 | Scheibe | a slice the owner can see and use | — |
-| Bauauftrag | build goal; label `bauauftrag` | — |
+| Bauauftrag | build goal; GitHub label bauauftrag | — |
 | Abnahme | `AcceptanceScenario`, `abnahmen/` | — |
 | Bauteilbogen | `PartsSheet`, `utils/bauteilbogen.sh` | — |
-| Bogen, Canvas, Leitentwurf, Nachplanung | design artifacts of `awa_design` | — |
+| Bogen, Canvas, Leitentwurf, Nachplanung | design artifacts of awa_design | — |
 | Leiter | module folders checked by `utils/check.py` | — |
 | Baukonto | GitHub account of the agents | — |
 | awa_legal | role idea | — |
