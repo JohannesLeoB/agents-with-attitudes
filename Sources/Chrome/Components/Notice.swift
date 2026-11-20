@@ -139,7 +139,7 @@ public struct ToastView: View {
                         .typeStyle(Tokens.TextStyle.control)
                         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
                         .frame(height: CGFloat(Tokens.Spacing.step20))
-                        .ring(Pill(), appearance.color(\.onInverse))
+                        .ring(Capsule(), appearance.color(\.onInverse))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

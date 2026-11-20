@@ -61,7 +61,7 @@ struct CanvasLane: View {
     }
 
     private var head: some View {
-        LaneHead(lane: .center, search: draws.linksProjects() ? projectSearch : nil, view: viewTool,
+        LaneHead(search: draws.linksProjects() ? projectSearch : nil, view: viewTool,
                  fold: LaneFold(desk: desk, lane: .center, name: draws.project?.title ?? appearance.string(draws.editor.key))) {
             if draws.linksProjects(), let project = draws.project {
                 HeaderTitle(text: Text(verbatim: project.title), help: appearance.text("draws.project.choose"),

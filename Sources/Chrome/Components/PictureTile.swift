@@ -108,7 +108,7 @@ public struct PictureTile: View {
                             .lineLimit(1)
                             .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
                             .frame(height: CGFloat(Tokens.Size.chipHeight))
-                            .background(Pill().fill(appearance.color(\.lane)))
+                            .background(Capsule().fill(appearance.color(\.lane)))
                             .padding(CGFloat(Tokens.Spacing.step4))
                     }
                 }

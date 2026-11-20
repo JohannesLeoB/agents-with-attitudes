@@ -205,9 +205,9 @@ public struct MenuRow: View {
                     if let glyph = row.glyph {
                         Glyph.small(glyph)
                             .foregroundStyle(appearance.color(ink.tertiary))
-                    } else {
-                        (row.checked ? appearance.text("chrome.menu.check") : Text(verbatim: ""))
-                            .font(.face(Tokens.TextSize.small))
+                    } else if row.checked {
+                        Glyph.small(.check)
+                            .foregroundStyle(appearance.color(ink.primary))
                     }
                 }
                 .frame(width: CGFloat(Tokens.Spacing.step12))

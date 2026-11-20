@@ -6,12 +6,10 @@ import SwiftUI
 public struct LaneHead<Content: View>: View {
     @Environment(\.appearance) private var appearance
     let scrolled: Bool
-    let lane: LaneKind
     let content: Content
 
-    public init(scrolled: Bool = false, lane: LaneKind = .leading, @ViewBuilder content: () -> Content) {
+    public init(scrolled: Bool = false, @ViewBuilder content: () -> Content) {
         self.scrolled = scrolled
-        self.lane = lane
         self.content = content()
     }
 
@@ -31,18 +29,18 @@ public struct LaneHead<Content: View>: View {
 }
 
 extension LaneHead {
-    public init<Title: View, Actions: View>(scrolled: Bool = false, lane: LaneKind, search: HeadSearch? = nil, filter: HeadTool? = nil,
+    public init<Title: View, Actions: View>(scrolled: Bool = false, search: HeadSearch? = nil, filter: HeadTool? = nil,
                                             view: HeadTool? = nil, fold: LaneFold? = nil, @ViewBuilder title: () -> Title,
                                             @ViewBuilder actions: () -> Actions) where Content == HeadSlots<Title, Actions> {
-        self.init(scrolled: scrolled, lane: lane) {
+        self.init(scrolled: scrolled) {
             HeadSlots(search: search, filter: filter, view: view, fold: fold, title: title(), actions: actions())
         }
     }
 
-    public init<Title: View>(scrolled: Bool = false, lane: LaneKind, search: HeadSearch? = nil, filter: HeadTool? = nil,
+    public init<Title: View>(scrolled: Bool = false, search: HeadSearch? = nil, filter: HeadTool? = nil,
                              view: HeadTool? = nil, fold: LaneFold? = nil,
                              @ViewBuilder title: () -> Title) where Content == HeadSlots<Title, EmptyView> {
-        self.init(scrolled: scrolled, lane: lane, search: search, filter: filter, view: view, fold: fold, title: title) { EmptyView() }
+        self.init(scrolled: scrolled, search: search, filter: filter, view: view, fold: fold, title: title) { EmptyView() }
     }
 }
 
@@ -93,7 +91,7 @@ public struct HeadSlots<Title: View, Actions: View>: View {
                 }
                 if !hidden.isEmpty { more(hidden) }
                 if let fold {
-                    LaneTools(desk: fold.desk, lane: fold.lane, name: fold.name, grows: fold.grows)
+                    LaneTools(fold: fold)
                         .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { foldWidth = $0 }
                 }
             }
@@ -125,7 +123,7 @@ public struct HeadSlots<Title: View, Actions: View>: View {
     }
 
     private func more(_ hidden: [HeadSlotTool]) -> some View {
-        return SymbolButton(help: appearance.string("lane.more"), glyph: .more) {
+        return SymbolButton(help: appearance.string("chrome.lane.more"), glyph: .more) {
             moreAnchor.showMenu(hidden.map { tool in
                 .row(MenuItem(id: "head." + tool.slot.rawValue, label: Text(verbatim: tool.tool.help), checked: tool.tool.selected,
                               action: tool.tool.action))

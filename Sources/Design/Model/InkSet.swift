@@ -1,4 +1,4 @@
-public struct InkSet {
+public struct InkSet: Equatable {
     public let primary: KeyPath<Colors, ColorValue>
     public let secondary: KeyPath<Colors, ColorValue>
     public let tertiary: KeyPath<Colors, ColorValue>

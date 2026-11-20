@@ -25,7 +25,7 @@ struct ReorderView: View {
         let shown = lines
         let title = appearance.string("stash.reorder.title")
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .center, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
+            LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
                 HeaderTitle(text: Text(verbatim: title), count: shown.isEmpty ? nil : Format.number(shown.count))
             } actions: {
                 if !shown.isEmpty {

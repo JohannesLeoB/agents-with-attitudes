@@ -214,7 +214,7 @@ public struct CardStack<Item: Hashable, Card: View, Over: View>: View {
                     shape
                         .fill(appearance.color(\.lane))
                         .overlay(shape.strokeBorder(appearance.color(\.line), lineWidth: CGFloat(Tokens.Size.hairline)))
-                        .accessibilityLabel(appearance.text("stack.empty"))
+                        .accessibilityLabel(appearance.text("chrome.stack.empty"))
                 }
                 ZStack(alignment: .top) {
                     ForEach(Array(order.enumerated()), id: \.element) { index, item in

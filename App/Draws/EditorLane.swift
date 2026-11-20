@@ -21,7 +21,7 @@ struct EditorLane: View {
     var body: some View {
         let name = appearance.string(draws.editor.key)
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .leading, search: shelved ? search : nil, fold: LaneFold(desk: desk, lane: .leading, name: name)) {
+            LaneHead(scrolled: scrolled, search: shelved ? search : nil, fold: LaneFold(desk: desk, lane: .leading, name: name)) {
                 HeaderTitle(text: Text(verbatim: name), help: appearance.text(draws.editor.subtitleKey))
             }
             ScrollView {

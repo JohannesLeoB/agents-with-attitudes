@@ -19,7 +19,7 @@ struct CheckoutsView: View {
     var body: some View {
         let title = appearance.string("stash.checkouts.title")
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .center, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
+            LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
                 HeaderTitle(text: Text(verbatim: title), count: checkouts.isEmpty ? nil : Format.number(checkouts.count))
             }
             if checkouts.isEmpty {

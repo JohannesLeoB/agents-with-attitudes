@@ -90,7 +90,7 @@ public struct ConfirmPill<Glyph: View>: View {
         .padding(CGFloat(Tokens.Spacing.step4))
         .frame(height: CGFloat(Tokens.Spacing.step28))
         .background(Capsule().fill(asking ? appearance.color(\.well) : Color.clear))
-        .ring(Pill(), asking ? appearance.color(\.line) : nil)
+        .ring(Capsule(), asking ? appearance.color(\.line) : nil)
         .onDisappear { job?.cancel() }
     }
 
@@ -110,7 +110,7 @@ public struct ConfirmPill<Glyph: View>: View {
                 .help(question)
                 .layoutPriority(-1)
                 .foregroundStyle(appearance.color(\.ink))
-            InnerButton(action: decline) { appearance.text("confirm.no") }
+            InnerButton(action: decline) { appearance.text("chrome.confirm.no") }
             yesButton
         }
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
@@ -124,7 +124,7 @@ public struct ConfirmPill<Glyph: View>: View {
                 .foregroundStyle(appearance.color(\.signal))
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
                 .frame(height: CGFloat(Tokens.Spacing.step20))
-                .ring(Pill(), appearance.color(\.signal))
+                .ring(Capsule(), appearance.color(\.signal))
                 .contentShape(Capsule())
                 .mask { erase(fill) }
                 .blur(radius: CGFloat(fill * Tokens.Confirm.eraseBlur))

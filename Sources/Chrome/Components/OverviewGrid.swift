@@ -66,25 +66,33 @@ public struct OverviewGroup: Identifiable {
     }
 }
 
+public enum TileHover: Sendable {
+    case pop
+    case lift
+}
+
 public struct OverviewGrid: View {
     let groups: [OverviewGroup]
     let size: OverviewSize
     let hot: String?
-    let still: Bool
+    let entrance: Bool
+    let hover: TileHover
     let aim: (String?) -> Void
     let more: (() -> Void)?
 
-    public init(entries: [OverviewEntry], size: OverviewSize, hot: String?, still: Bool = false, aim: @escaping (String?) -> Void,
-                more: (() -> Void)? = nil) {
-        self.init(groups: [OverviewGroup(id: "", label: nil, entries: entries)], size: size, hot: hot, still: still, aim: aim, more: more)
+    public init(entries: [OverviewEntry], size: OverviewSize, hot: String?, entrance: Bool = true, hover: TileHover = .pop,
+                aim: @escaping (String?) -> Void, more: (() -> Void)? = nil) {
+        self.init(groups: [OverviewGroup(id: "", label: nil, entries: entries)], size: size, hot: hot, entrance: entrance, hover: hover,
+                  aim: aim, more: more)
     }
 
-    public init(groups: [OverviewGroup], size: OverviewSize, hot: String?, still: Bool = false, aim: @escaping (String?) -> Void,
-                more: (() -> Void)? = nil) {
+    public init(groups: [OverviewGroup], size: OverviewSize, hot: String?, entrance: Bool = true, hover: TileHover = .pop,
+                aim: @escaping (String?) -> Void, more: (() -> Void)? = nil) {
         self.groups = groups
         self.size = size
         self.hot = hot
-        self.still = still
+        self.entrance = entrance
+        self.hover = hover
         self.aim = aim
         self.more = more
     }
@@ -97,7 +105,7 @@ public struct OverviewGrid: View {
                     Section {
                         ForEach(Array(group.entries.enumerated()), id: \.element.id) { index, entry in
                             OverviewTile(entry: entry, index: index, size: size, hot: hot == entry.id,
-                                         dimmed: hot != nil && hot != entry.id, still: still, aim: aim)
+                                         dimmed: hot != nil && hot != entry.id, entrance: entrance, hover: hover, aim: aim)
                         }
                     } header: {
                         if let label = group.label { SectionHead(text: label) }
@@ -119,24 +127,27 @@ public struct OverviewTile: View {
     let size: OverviewSize
     let hot: Bool
     let dimmed: Bool
-    let still: Bool
+    let entrance: Bool
+    let hover: TileHover
     let aim: (String?) -> Void
     @State private var entered = false
 
-    public init(entry: OverviewEntry, index: Int, size: OverviewSize, hot: Bool, dimmed: Bool, still: Bool = false,
+    public init(entry: OverviewEntry, index: Int, size: OverviewSize, hot: Bool, dimmed: Bool, entrance: Bool = true, hover: TileHover = .pop,
                 aim: @escaping (String?) -> Void) {
         self.entry = entry
         self.index = index
         self.size = size
         self.hot = hot
         self.dimmed = dimmed
-        self.still = still
+        self.entrance = entrance
+        self.hover = hover
         self.aim = aim
     }
 
-    private var shown: Bool { entered || still }
+    private var pops: Bool { hover == .pop }
+    private var shown: Bool { entered || !entrance }
     private var enterDelay: Double { Double(min(index, SheetValues.overviewStaggerCap)) * SheetValues.overviewTileStagger }
-    private var lift: Double { still ? Tokens.Spacing.step2 : Tokens.Size.overviewHoverLift }
+    private var lift: Double { pops ? Tokens.Size.overviewHoverLift : Tokens.Spacing.step2 }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)) }
 
@@ -177,23 +188,23 @@ public struct OverviewTile: View {
         .clipShape(shape)
         .contentShape(shape)
         .background {
-            if hot, !still, let layer = Shadows.overviewHoverLight.first {
+            if hot, pops, let layer = Shadows.overviewHoverLight.first {
                 shape.inset(by: CGFloat(-layer.spread))
                     .fill(appearance.paint(layer.color))
                     .blur(radius: CGFloat(layer.blur / 2))
                     .offset(x: CGFloat(layer.x), y: CGFloat(layer.y))
             }
         }
-        .opacity(shown ? (dimmed && !still ? Tokens.Opacity.overviewOther : 1) : 0)
+        .opacity(shown ? (dimmed && pops ? Tokens.Opacity.overviewOther : 1) : 0)
         .animation(appearance.ease(Tokens.Duration.tileHover, SheetValues.cssEase, delay: enterDelay), value: entered)
-        .scaleEffect(shown && !still ? (hot ? Tokens.Scale.overviewHot : dimmed ? Tokens.Scale.overviewOther : 1) : 1)
+        .scaleEffect(shown && pops ? (hot ? Tokens.Scale.overviewHot : dimmed ? Tokens.Scale.overviewOther : 1) : 1)
         .offset(y: shown ? (hot ? -lift : 0) : Tokens.Size.overviewTileEnter)
         .animation(appearance.ease(Tokens.Duration.rowSequence, delay: enterDelay), value: entered)
-        .onAppear { if !still { entered = true } }
+        .onAppear { if entrance { entered = true } }
         .onHover { inside in
             if inside { aim(entry.id) } else if hot { aim(nil) }
         }
-        .animation(appearance.ease(still ? Tokens.Duration.rowSequence : Tokens.Duration.tileHover), value: hot)
+        .animation(appearance.ease(pops ? Tokens.Duration.tileHover : Tokens.Duration.rowSequence), value: hot)
         .animation(appearance.ease(Tokens.Duration.tileHover), value: dimmed)
         .onTapGesture { entry.choose() }
         .accessibilityElement(children: .contain)

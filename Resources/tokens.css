@@ -31,6 +31,7 @@
     --size-chipHeight: 24px;
     --size-chipMinWidth: 72px;
     --size-mentionChipHeight: 20px;
+    --size-mentionChipLabelMax: 160px;
     --size-cardMetaMinWidth: 80px;
     --size-overviewTileHeightSmall: 144px;
     --size-overviewTileHeightMedium: 176px;
@@ -501,7 +502,6 @@
     --count-fileSuffixMax: 6;
     --count-menuStaggerMax: 14;
     --count-findPerKind: 6;
-    --count-mentionChipCharacters: 24;
     --count-mentionChipsInRow: 3;
     --count-mentionSuggestions: 8;
     --count-blobShakes: 3;

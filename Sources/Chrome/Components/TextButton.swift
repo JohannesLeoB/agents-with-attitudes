@@ -100,7 +100,7 @@ public struct TextButton<Glyph: View>: View {
             .padding(.trailing, CGFloat(Tokens.Spacing.step12))
             .frame(height: height)
             .background(Capsule().fill(fill))
-            .ring(Pill(), ringColor)
+            .ring(Capsule(), ringColor)
             .contentShape(Capsule())
             .opacity(disabled ? Tokens.Opacity.disabled : 1)
         }
@@ -314,7 +314,7 @@ public struct ChoiceButton: View {
             .padding(.leading, CGFloat(Tokens.Spacing.step12))
             .padding(.trailing, CGFloat(Tokens.Spacing.step8))
             .frame(height: CGFloat(Tokens.Spacing.step28))
-            .ring(Pill(), appearance.color(\.lineStrong))
+            .ring(Capsule(), appearance.color(\.lineStrong))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

@@ -43,7 +43,7 @@ struct ProjectView: View {
         let shown = mine
         let title = project.title(references, unnamed: appearance.string("stash.unnamed"))
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .center, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
+            LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
                 if let editing {
                     InputField(text: editing == .name ? $project.name : $project.number,
                                placeholder: appearance.text(editing == .name ? "stash.project.name" : "stash.project.numberLabel"),

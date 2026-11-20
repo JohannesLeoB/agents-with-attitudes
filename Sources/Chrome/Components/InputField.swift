@@ -92,7 +92,7 @@ public struct ToggleSwitch: View {
                     )
             }
             .frame(width: CGFloat(Tokens.Spacing.step32), height: CGFloat(height))
-            .ring(Pill(), isOn ? nil : appearance.color(\.lineStrong))
+            .ring(Capsule(), isOn ? nil : appearance.color(\.lineStrong))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -141,7 +141,7 @@ public struct SegmentedControl<ID: Hashable>: View {
             }
         }
         .padding(CGFloat(Tokens.Spacing.step2))
-        .ring(Pill(), appearance.color(\.lineStrong))
+        .ring(Capsule(), appearance.color(\.lineStrong))
     }
 }
 

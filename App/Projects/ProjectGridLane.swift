@@ -33,7 +33,7 @@ struct ProjectGridLane: View {
     private func head(width: Double) -> some View {
         let name = projects.facet ?? appearance.string(projects.category.key)
         let count = projects.visible.count
-        return LaneHead(scrolled: scrolled, lane: .center, search: folders.connected ? search : nil,
+        return LaneHead(scrolled: scrolled, search: folders.connected ? search : nil,
                         filter: folders.connected ? arrangeTool : nil,
                         view: RowsLayout.offered(width: width) || projects.tiles ? layoutTool : nil,
                         fold: LaneFold(desk: desk, lane: .center, name: name)) {

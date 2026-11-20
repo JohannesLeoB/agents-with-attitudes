@@ -40,7 +40,7 @@ struct MediaGridLane: View {
 
     private func head(width: Double) -> some View {
         let count = media.listing.shown.count
-        return LaneHead(scrolled: scrolled, lane: .center, search: media.root == nil ? nil : search, filter: media.root == nil ? nil : arrangeTool,
+        return LaneHead(scrolled: scrolled, search: media.root == nil ? nil : search, filter: media.root == nil ? nil : arrangeTool,
                         view: media.root != nil && (RowsLayout.offered(width: width) || media.tiles) ? layoutTool : nil,
                         fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
             HeaderTitle(text: Text(verbatim: title), count: count > 0 ? Format.number(count) : nil)

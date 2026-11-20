@@ -254,7 +254,7 @@ def shadows_file(source):
 
 def ink_file(source, color_keys):
     constants = source["constants"]
-    out = ["public struct InkSet {"]
+    out = ["public struct InkSet: Equatable {"]
     for role in INK_ROLES:
         out.append("%spublic let %s: KeyPath<Colors, ColorValue>" % (INDENT, role))
     out.append("")

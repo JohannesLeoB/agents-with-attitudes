@@ -24,7 +24,7 @@ struct EvidenceLane: View {
                 AnswerFileCard(session: session, file: file)
                     .id(file)
             } else {
-                LaneHead(lane: .trailing, fold: LaneFold(desk: session.desk, lane: .trailing, name: appearance.string("area.assistant.lane.trailing"))) {
+                LaneHead(fold: LaneFold(desk: session.desk, lane: .trailing, name: appearance.string("area.assistant.lane.trailing"))) {
                     HeaderTitle(text: appearance.text("area.assistant.lane.trailing"))
                 }
                 CardStack(order: order, overviewOpen: false) { kind, depth in

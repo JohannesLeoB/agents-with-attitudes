@@ -101,7 +101,7 @@ public struct CitedSources: View {
             .padding(.trailing, CGFloat(Tokens.Spacing.step10))
             .frame(height: CGFloat(Tokens.Size.chipHeight))
             .background(Capsule().fill(shining ? appearance.color(hot) : Color.clear))
-            .ring(Pill(), appearance.color(ink.line))
+            .ring(Capsule(), appearance.color(ink.line))
             .contentShape(Capsule())
         }
         .buttonStyle(PressScaleButtonStyle(scale: Tokens.Scale.pressButton))
@@ -110,7 +110,7 @@ public struct CitedSources: View {
     }
 
     private func line(_ source: Source) -> some View {
-        LinkLine(number: source.number, title: source.title, meta: source.short, inverted: ink.primary == InkSet.inverse.primary,
+        LinkLine(number: source.number, title: source.title, meta: source.short, ink: ink,
                  lit: lit == source.number ? hot : nil, hover: { inside in lit = inside ? source.number : (lit == source.number ? nil : lit) }) {
             pick(source.number)
         }

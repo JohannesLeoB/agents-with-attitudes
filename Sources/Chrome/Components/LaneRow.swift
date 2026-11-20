@@ -254,7 +254,7 @@ public struct Counter: View {
             .foregroundStyle(appearance.color(tone))
             .padding(.horizontal, CGFloat(ringed ? Tokens.Spacing.step8 : Tokens.Spacing.step4))
             .frame(minWidth: side, minHeight: side, maxHeight: side)
-            .ring(Pill(), ringTone.map { appearance.color($0) })
+            .ring(Capsule(), ringTone.map { appearance.color($0) })
     }
 }
 

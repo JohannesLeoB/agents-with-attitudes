@@ -77,7 +77,7 @@ struct SettingsCenter: View {
         let view = HeadTool.layout(layout, appearance: appearance) {
             context.center.toggle(state.group, gait: state.gait)
         }
-        return LaneHead(scrolled: scrolled, lane: .center, view: shown ? view : nil,
+        return LaneHead(scrolled: scrolled, view: shown ? view : nil,
                         fold: LaneFold(desk: context.desk, lane: .center, name: name)) {
             HeaderTitle(text: Text(verbatim: name), count: bad > 0 ? Format.number(bad) : nil)
         } actions: {
@@ -142,7 +142,7 @@ struct SettingsCenter: View {
             switch item {
             case .face(let face, _):
                 OverviewTile(entry: entry(face), index: order.firstIndex(of: face.id) ?? 0, size: .small, hot: hot == face.id,
-                             dimmed: hot != nil && hot != face.id, still: true, aim: { hot = $0 })
+                             dimmed: hot != nil && hot != face.id, entrance: false, hover: .lift, aim: { hot = $0 })
             case .add(let add):
                 AddTile(label: add.label, layout: .tiles, size: .small, disabled: add.disabled, action: add.run)
             }

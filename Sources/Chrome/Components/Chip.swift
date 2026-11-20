@@ -34,7 +34,7 @@ public struct Chip<RemoveGlyph: View>: View {
         .padding(.trailing, CGFloat(Tokens.Spacing.step4))
         .frame(minWidth: CGFloat(Tokens.Size.chipMinWidth), alignment: .leading)
         .frame(height: CGFloat(Tokens.Size.chipHeight))
-        .ring(Pill(), appearance.color(\.lineStrong))
+        .ring(Capsule(), appearance.color(\.lineStrong))
         .help(Text(verbatim: detail ?? name))
     }
 }
@@ -87,7 +87,7 @@ public struct AttachmentChip<Glyph: View, RemoveGlyph: View>: View {
         .padding(.trailing, CGFloat(onRemove == nil ? Tokens.Spacing.step8 : Tokens.Spacing.step4))
         .frame(minWidth: CGFloat(Tokens.Size.chipMinWidth), alignment: .leading)
         .frame(height: CGFloat(Tokens.Size.chipHeight))
-        .ring(Pill(), appearance.color(ink.line))
+        .ring(Capsule(), appearance.color(ink.line))
         .help(Text(verbatim: detail ?? name))
     }
 }

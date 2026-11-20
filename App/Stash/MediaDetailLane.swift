@@ -21,8 +21,7 @@ struct MediaDetailLane: View {
                 }
                 .scrollEdge($scrolled)
             } else {
-                LaneHead(scrolled: scrolled, lane: .trailing,
-                         fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: appearance.string("stash.media.overview")) }) {
+                LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: appearance.string("stash.media.overview")) }) {
                     HeaderTitle(text: appearance.text("stash.media.overview"))
                 }
                 ScrollView {
@@ -35,7 +34,7 @@ struct MediaDetailLane: View {
     }
 
     private func head(_ file: MediaFile) -> some View {
-        LaneHead(scrolled: scrolled, lane: .trailing, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: file.name) }) {
+        LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: file.name) }) {
             HeaderTitle(text: Text(verbatim: file.name), help: Text(verbatim: file.id))
         } actions: {
             SymbolButton(help: appearance.string("stash.media.finder"), glyph: .folder) { MediaActions.reveal(file) }

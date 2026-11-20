@@ -17,7 +17,7 @@ struct MediaFolderLane: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .leading, fold: desk.map { LaneFold(desk: $0, lane: .leading, name: name, grows: false) }) {
+            LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .leading, name: name, grows: false) }) {
                 HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: media.folder.path), menuTitle: appearance.text("stash.deck.menu")) {
                     menu
                 }

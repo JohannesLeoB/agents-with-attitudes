@@ -26,7 +26,7 @@ struct CheckoutDetailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .trailing, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: name) }) {
+            LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: name) }) {
                 HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: Format.join([name, checkout.recipient])))
             } actions: {
                 SymbolButton(help: appearance.string("stash.checkout.copy"), glyph: .copy) { copy() }

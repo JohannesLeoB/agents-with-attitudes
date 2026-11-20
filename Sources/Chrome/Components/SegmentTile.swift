@@ -97,8 +97,9 @@ public struct SegmentTile: View {
                     .overlay(alignment: .bottom) { Rectangle().fill(ink).frame(height: stroke) }
                 Color.clear
             case .drawers(let count):
-                ForEach(0..<max(count, 1), id: \.self) { index in
-                    drawer(ink, stroke: stroke, last: index == count - 1)
+                let rows = max(count, 1)
+                ForEach(0..<rows, id: \.self) { index in
+                    drawer(ink, stroke: stroke, last: index == rows - 1)
                 }
             case .leaves(let leaves):
                 ZStack {
@@ -123,8 +124,9 @@ public struct SegmentTile: View {
         switch fill {
         case .drawers(let count):
             VStack(spacing: 0) {
-                ForEach(0..<max(count, 1), id: \.self) { index in
-                    drawer(ink, stroke: stroke, last: index == max(count, 1) - 1)
+                let rows = max(count, 1)
+                ForEach(0..<rows, id: \.self) { index in
+                    drawer(ink, stroke: stroke, last: index == rows - 1)
                 }
             }
             .frame(maxHeight: .infinity)

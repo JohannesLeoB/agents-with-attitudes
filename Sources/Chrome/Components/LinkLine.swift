@@ -7,7 +7,7 @@ public struct LinkLine: View {
     let face: MarkFace
     let title: String
     let meta: String?
-    let inverted: Bool
+    let ink: InkSet
     let lit: KeyPath<Colors, ColorValue>?
     let action: (() -> Void)?
     let hover: ((Bool) -> Void)?
@@ -17,27 +17,26 @@ public struct LinkLine: View {
         self.init(face: .icon(glyph), title: title, meta: meta, action: action)
     }
 
-    public init(number: Int, title: String, meta: String? = nil, inverted: Bool = false, lit: KeyPath<Colors, ColorValue>? = nil,
+    public init(number: Int, title: String, meta: String? = nil, ink: InkSet = .lane, lit: KeyPath<Colors, ColorValue>? = nil,
                 hover: ((Bool) -> Void)? = nil, action: (() -> Void)? = nil) {
-        self.init(face: .text(String(number)), title: title, meta: meta, inverted: inverted, lit: lit, hover: hover, action: action)
+        self.init(face: .text(String(number)), title: title, meta: meta, ink: ink, lit: lit, hover: hover, action: action)
     }
 
-    private init(face: MarkFace, title: String, meta: String?, inverted: Bool = false, lit: KeyPath<Colors, ColorValue>? = nil,
+    private init(face: MarkFace, title: String, meta: String?, ink: InkSet = .lane, lit: KeyPath<Colors, ColorValue>? = nil,
                  hover: ((Bool) -> Void)? = nil, action: (() -> Void)?) {
         self.face = face
         self.title = title
         self.meta = meta
-        self.inverted = inverted
+        self.ink = ink
         self.lit = lit
         self.hover = hover
         self.action = action
     }
 
     public var body: some View {
-        let ink = InkSet.of(inverted)
         let row = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
         HStack(spacing: Raster.markGap) {
-            Mark(face, inverted: inverted)
+            Mark(face, inverted: ink == .inverse)
             Text(verbatim: title)
                 .designText(ink.primary, size: Tokens.TextSize.body)
                 .underline(action != nil && hovering && lit == nil)

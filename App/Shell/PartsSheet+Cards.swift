@@ -61,7 +61,7 @@ extension PartsSheet {
     }
 
     private func tile(_ entry: OverviewEntry, size: OverviewSize = .medium, hot: Bool = false) -> some View {
-        OverviewTile(entry: entry, index: 0, size: size, hot: hot, dimmed: false, still: true, aim: { _ in })
+        OverviewTile(entry: entry, index: 0, size: size, hot: hot, dimmed: false, entrance: false, hover: .lift, aim: { _ in })
     }
 
     private var overviewTile: Part {
@@ -89,7 +89,7 @@ extension PartsSheet {
         let entries = sample.projects.indices.map { overview($0, highlighted: $0 == 0) }
         return Part(name: "OverviewGrid", group: "cards", variants: [
             variant("grouped", ["size": "small", "groups": "1 with label"], width: width, height: height) {
-                OverviewGrid(groups: [OverviewGroup(id: "today", label: text(sample.section), entries: entries)], size: size, hot: nil, still: true,
+                OverviewGrid(groups: [OverviewGroup(id: "today", label: text(sample.section), entries: entries)], size: size, hot: nil, entrance: false, hover: .lift,
                              aim: { _ in })
             }
         ])

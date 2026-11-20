@@ -21,20 +21,17 @@ public struct MentionChip: View {
         self.onRemove = onRemove
     }
 
-    private var short: String {
-        let limit = Tokens.Count.mentionChipCharacters
-        return name.count > limit ? String(name.prefix(limit)).trimmingCharacters(in: .whitespaces) + "\u{2026}" : name
-    }
-
     public var body: some View {
         let ink = InkSet.of(inverted)
         HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
             Glyph.tiny(glyph)
                 .foregroundStyle(appearance.color(ink.tertiary))
-            Text(verbatim: short)
+            Text(verbatim: name)
                 .designText(ink.secondary, size: Tokens.TextSize.small)
                 .lineLimit(1)
                 .truncationMode(.tail)
+                .frame(maxWidth: CGFloat(Tokens.Size.mentionChipLabelMax), alignment: .leading)
+                .fixedSize()
             if let onRemove {
                 Button(action: onRemove) {
                     Glyph.tiny(.close)
@@ -50,6 +47,6 @@ public struct MentionChip: View {
         .padding(.trailing, CGFloat(onRemove == nil ? Tokens.Spacing.step8 : Tokens.Spacing.step4))
         .frame(height: CGFloat(Tokens.Size.mentionChipHeight))
         .background(Capsule().fill(appearance.color(inverted ? \.inverseField : \.well)))
-        .help(Text(verbatim: detail.map { $0.isEmpty ? name : name + " \u{00B7} " + $0 } ?? name))
+        .help(Text(verbatim: detail.map { $0.isEmpty ? name : appearance.format("shell.join.pair", name, $0) } ?? name))
     }
 }

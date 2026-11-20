@@ -27,34 +27,34 @@ extension PartsSheet {
     private var laneHead: Part {
         Part(name: "LaneHead", group: "lane", variants: [
             variant("title", ["lane": "center", "title": "HeaderTitle", "fold": "LaneFold"], width: lane) {
-                LaneHead(lane: .center, fold: fold) { HeaderTitle(text: text(sample.area)) }
+                LaneHead(fold: fold) { HeaderTitle(text: text(sample.area)) }
             },
             variant("slots", ["lane": "center", "title": "HeaderTitle + count", "search": "closed", "filter": "rest", "view": "grid",
                               "fold": "LaneFold"], width: lane) {
-                LaneHead(lane: .center, search: search(active: false), filter: tool(.filter), view: tool(.grid), fold: fold) {
+                LaneHead(search: search(active: false), filter: tool(.filter), view: tool(.grid), fold: fold) {
                     HeaderTitle(text: text(sample.area), count: sample.count)
                 }
             },
             variant("search", ["lane": "center", "search": "active", "filter": "rest", "fold": "LaneFold"], width: lane) {
-                LaneHead(lane: .center, search: search(active: true), filter: tool(.filter), fold: fold) { HeaderTitle(text: text(sample.area)) }
+                LaneHead(search: search(active: true), filter: tool(.filter), fold: fold) { HeaderTitle(text: text(sample.area)) }
             },
             variant("filterOn", ["lane": "center", "filter": "selected + label", "view": "grid selected"], width: lane) {
-                LaneHead(lane: .center, filter: tool(.filter, selected: true, label: sample.rows[0]), view: tool(.grid, selected: true)) {
+                LaneHead(filter: tool(.filter, selected: true, label: sample.rows[0]), view: tool(.grid, selected: true)) {
                     HeaderTitle(text: text(sample.area))
                 }
             },
             variant("actions", ["lane": "leading", "actions": "SymbolButton compose"], width: lane) {
-                LaneHead(lane: .leading, fold: LaneFold(desk: desk, lane: .leading, name: sample.area)) {
+                LaneHead(fold: LaneFold(desk: desk, lane: .leading, name: sample.area)) {
                     HeaderTitle(text: text(sample.area))
                 } actions: {
                     SymbolButton(help: sample.action, glyph: .compose, action: {})
                 }
             },
             variant("scrolled", ["scrolled": "true"], width: lane) {
-                LaneHead(scrolled: true, lane: .center, fold: fold) { HeaderTitle(text: text(sample.area)) }
+                LaneHead(scrolled: true, fold: fold) { HeaderTitle(text: text(sample.area)) }
             },
             variant("empty", ["slots": "none"], width: lane) {
-                LaneHead(lane: .trailing) { EmptyView() }
+                LaneHead { EmptyView() }
             }
         ])
     }
@@ -224,14 +224,14 @@ extension PartsSheet {
                 RowsOrTiles(groups: groups, layout: .rows, size: size) { item in
                     LaneRow(glyph: .folder, label: text(item.name), selected: item.id == 1, action: {})
                 } tile: { item in
-                    OverviewTile(entry: entry(item), index: item.id, size: size, hot: false, dimmed: false, still: true, aim: { _ in })
+                    OverviewTile(entry: entry(item), index: item.id, size: size, hot: false, dimmed: false, entrance: false, hover: .lift, aim: { _ in })
                 }
             },
             variant("tiles", ["layout": "tiles", "size": "small"], width: tileWidth, height: tilesHeight) {
                 RowsOrTiles(groups: groups, layout: .tiles, size: size) { item in
                     LaneRow(glyph: .folder, label: text(item.name), selected: false, action: {})
                 } tile: { item in
-                    OverviewTile(entry: entry(item), index: item.id, size: size, hot: false, dimmed: false, still: true, aim: { _ in })
+                    OverviewTile(entry: entry(item), index: item.id, size: size, hot: false, dimmed: false, entrance: false, hover: .lift, aim: { _ in })
                 }
             }
         ])

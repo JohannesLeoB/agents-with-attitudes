@@ -97,7 +97,7 @@ struct ItemDetailView: View {
     }
 
     private var head: some View {
-        LaneHead(scrolled: scrolled, lane: .trailing, view: tabTool, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: name) }) {
+        LaneHead(scrolled: scrolled, view: tabTool, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: name) }) {
             HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: Format.join([name, appearance.string(item.status.key)])),
                         menuTitle: appearance.text("stash.item.status"), menu: { statusEntries })
         } actions: {

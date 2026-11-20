@@ -33,7 +33,7 @@ struct StashLeading: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .leading, fold: desk.map { LaneFold(desk: $0, lane: .leading, name: app.datasetName, grows: false) }) {
+            LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .leading, name: app.datasetName, grows: false) }) {
                 HeaderTitle(text: Text(verbatim: app.datasetName), menuTitle: appearance.text("stash.deck.menu"), menu: { menu })
             }
             SidebarView(items: items, baskets: baskets, basketLines: basketLines, checkoutCount: checkouts.count, projects: projects,

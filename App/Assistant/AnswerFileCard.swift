@@ -28,7 +28,7 @@ struct AnswerFileCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            LaneHead(lane: .trailing, fold: LaneFold(desk: session.desk, lane: .trailing, name: file.name)) {
+            LaneHead(fold: LaneFold(desk: session.desk, lane: .trailing, name: file.name)) {
                 HeaderTitle(text: Text(verbatim: file.name), detail: detail.isEmpty ? nil : Text(verbatim: detail), help: Text(verbatim: file.name))
             } actions: {
                 AnswerFileActions(file: file, symbols: true)

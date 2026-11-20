@@ -13113,6 +13113,86 @@
         }
       }
     },
+    "chrome.confirm.no" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
+    "chrome.lane.fold.named" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} falten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold {1}"
+          }
+        }
+      }
+    },
+    "chrome.lane.grow.named" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} groß"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlarge {1}"
+          }
+        }
+      }
+    },
+    "chrome.lane.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        }
+      }
+    },
+    "chrome.lane.shrink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
     "chrome.layout.rows" : {
       "localizations" : {
         "de" : {
@@ -13141,22 +13221,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As tiles"
-          }
-        }
-      }
-    },
-    "chrome.menu.check" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "✓"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "✓"
           }
         }
       }
@@ -13205,6 +13269,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} selected"
+          }
+        }
+      }
+    },
+    "chrome.stack.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leere Karte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty card"
           }
         }
       }
@@ -13285,23 +13365,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reconnect"
-          }
-        }
-      }
-    },
-    "confirm.no" : {
-      "comment" : "roh",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nein"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No"
           }
         }
       }
@@ -20333,38 +20396,6 @@
         }
       }
     },
-    "lane.fold.named" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} falten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fold {1}"
-          }
-        }
-      }
-    },
-    "lane.grow.named" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} groß"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enlarge {1}"
-          }
-        }
-      }
-    },
     "lane.handle.leading" : {
       "comment" : "roh",
       "localizations" : {
@@ -20412,38 +20443,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} pt"
-          }
-        }
-      }
-    },
-    "lane.more" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More"
-          }
-        }
-      }
-    },
-    "lane.shrink" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zurück"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back"
           }
         }
       }
@@ -38695,22 +38694,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unknown"
-          }
-        }
-      }
-    },
-    "stack.empty" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leere Karte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empty card"
           }
         }
       }

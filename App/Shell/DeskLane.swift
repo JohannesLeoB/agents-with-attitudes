@@ -85,7 +85,7 @@ struct DeskLane: View {
     }
 
     private var header: some View {
-        LaneHead(scrolled: scrolled, lane: lane, fold: LaneFold(desk: desk, lane: lane, name: name.string(appearance))) {
+        LaneHead(scrolled: scrolled, fold: LaneFold(desk: desk, lane: lane, name: name.string(appearance))) {
             if let shown = Self.headTitle(pane, lane: lane, key: titleKey) { HeaderTitle(text: shown.text(appearance)) }
         }
     }

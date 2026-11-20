@@ -56,7 +56,7 @@ struct MessageLane: View {
         let maxed = desk.laneMode(desk.currentID).maximized == .center
         let tilesShown = inbox.offersTiles && (width >= SheetValues.tilesBreakpoint || inbox.tiles)
         let picking = inbox.picking
-        return LaneHead(scrolled: scrolled, lane: .center, search: picking ? nil : search, filter: picking ? nil : filter(width: width),
+        return LaneHead(scrolled: scrolled, search: picking ? nil : search, filter: picking ? nil : filter(width: width),
                         view: tilesShown ? tilesTool : nil,
                         fold: LaneFold(desk: desk, lane: .center, name: title, grows: !(width < SheetValues.tilesBreakpoint && inbox.tiles && !maxed))) {
             HeaderTitle(text: Text(verbatim: title), count: folderCount)

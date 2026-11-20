@@ -58,7 +58,7 @@ struct MiddleLane: View {
     }
 
     private func head(count: Int) -> some View {
-        LaneHead(scrolled: scrolled, lane: .center, search: search, filter: sortTool, view: viewTool,
+        LaneHead(scrolled: scrolled, search: search, filter: sortTool, view: viewTool,
                  fold: desk.map { LaneFold(desk: $0, lane: .center, name: filter.title(appearance)) }) {
             HeaderTitle(text: Text(verbatim: filter.title(appearance)), count: Format.number(count), menuTitle: appearance.text("stash.export.head"),
                         menu: { export.entries(view: visible, title: filter.title(appearance), all: allItems) })

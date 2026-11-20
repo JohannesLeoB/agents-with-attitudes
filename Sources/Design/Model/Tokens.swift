@@ -30,6 +30,7 @@ public enum Tokens {
         public static let chipHeight = 24.0
         public static let chipMinWidth = 72.0
         public static let mentionChipHeight = 20.0
+        public static let mentionChipLabelMax = 160.0
         public static let cardMetaMinWidth = 80.0
         public static let overviewTileHeightSmall = 144.0
         public static let overviewTileHeightMedium = 176.0
@@ -403,7 +404,6 @@ public enum Tokens {
         public static let fileSuffixMax = 6
         public static let menuStaggerMax = 14
         public static let findPerKind = 6
-        public static let mentionChipCharacters = 24
         public static let mentionChipsInRow = 3
         public static let mentionSuggestions = 8
         public static let blobShakes = 3

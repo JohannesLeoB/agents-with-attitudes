@@ -29,7 +29,7 @@ struct BasketView: View {
     var body: some View {
         let shown = mine
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .center, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
+            LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
                 if renaming {
                     InputField(text: $basket.name, placeholder: appearance.text("stash.basket.name"), labelKey: "stash.basket.name", focus: $nameFocus)
                         .onSubmit { renaming = false }

@@ -64,7 +64,7 @@ struct MessageTiles: View {
 
     var body: some View {
         let listed = inbox.rowWindow(limit: window + 1)
-        OverviewGrid(entries: entries(of: listed.items.prefix(window)), size: .medium, hot: inbox.tileHot, still: true,
+        OverviewGrid(entries: entries(of: listed.items.prefix(window)), size: .medium, hot: inbox.tileHot, entrance: false, hover: .lift,
                      aim: { inbox.aimTile($0) }, more: { more(total: listed.total) })
     }
 

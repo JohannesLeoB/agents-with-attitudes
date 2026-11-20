@@ -26,7 +26,7 @@ struct OverviewView: View {
     var body: some View {
         let title = appearance.string("stash.lane.overview")
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, lane: .trailing, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: title) }) {
+            LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: title) }) {
                 HeaderTitle(text: Text(verbatim: title), help: Text(verbatim: app.datasetName))
             }
             ScrollView {

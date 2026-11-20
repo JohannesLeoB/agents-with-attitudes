@@ -673,7 +673,7 @@
    "de": "Anheften · bleibt im Stapel",
    "en": "Pin · stays in the stack"
   },
-  "confirm.no": {
+  "chrome.confirm.no": {
    "de": "Nein",
    "en": "No"
   },
@@ -693,19 +693,19 @@
    "de": "{1} pt",
    "en": "{1} pt"
   },
-  "lane.grow.named": {
+  "chrome.lane.grow.named": {
    "de": "{1} groß",
    "en": "Enlarge {1}"
   },
-  "lane.shrink": {
+  "chrome.lane.shrink": {
    "de": "Zurück",
    "en": "Back"
   },
-  "lane.fold.named": {
+  "chrome.lane.fold.named": {
    "de": "{1} falten",
    "en": "Fold {1}"
   },
-  "lane.more": {
+  "chrome.lane.more": {
    "de": "Mehr",
    "en": "More"
   },
@@ -721,7 +721,7 @@
    "de": "Überall suchen nach „{1}“",
    "en": "Search everywhere for “{1}”"
   },
-  "stack.empty": {
+  "chrome.stack.empty": {
    "de": "Leere Karte",
    "en": "Empty card"
   },
@@ -1002,10 +1002,6 @@
   "shell.start.quit": {
    "de": "Beenden",
    "en": "Quit"
-  },
-  "chrome.menu.check": {
-   "de": "✓",
-   "en": "✓"
   },
   "chrome.search.close": {
    "de": "Suche schließen",
