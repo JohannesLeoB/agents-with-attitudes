@@ -58,7 +58,7 @@ public struct SyncSheet: View {
     private var content: some View {
         if let status, status.isPulling {
             HStack(spacing: Tokens.Spacing.step12) {
-                ProgressView().controlSize(.small)
+                Spinner()
                 Text(verbatim: status.hint(appearance) ?? "").foregroundStyle(appearance.color(\.inkSecondary))
             }
         } else if let plan, !plan.isEmpty {

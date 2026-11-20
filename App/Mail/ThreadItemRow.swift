@@ -23,10 +23,6 @@ struct ThreadItemRow: View {
 
     private var allowRemote: Bool { !card.remoteImagesBlocked(loadRemote: loadImages) }
 
-    private func sheet(_ size: Double, _ weight: Font.Weight = .regular) -> Font {
-        Font(Typeface.font(size: size, weight: weight))
-    }
-
     var body: some View {
         let style = Tokens.TextStyle.mailBody
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -55,7 +51,7 @@ struct ThreadItemRow: View {
                 }
                 if item.signatureOpen {
                     Text(linked(signature.text))
-                        .font(sheet(Tokens.TextSize.body))
+                        .typeStyle(Tokens.TextStyle.body)
                         .foregroundStyle(appearance.color(\.sheetInkTertiary))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -67,7 +63,7 @@ struct ThreadItemRow: View {
                 }
                 if item.quoteOpen {
                     Text(linked(quote.text))
-                        .font(sheet(Tokens.TextSize.body))
+                        .typeStyle(Tokens.TextStyle.body)
                         .foregroundStyle(appearance.color(\.sheetInkTertiary))
                         .padding(.leading, CGFloat(Tokens.Spacing.step12))
                         .overlay(alignment: .leading) {
@@ -99,17 +95,17 @@ struct ThreadItemRow: View {
         VStack(alignment: .leading, spacing: 0) {
             Disclosure(open: recipientsOpen, help: appearance.string(recipientsOpen ? "mail.read.less" : "mail.read.all")) {
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    appearance.text("mail.read.to").font(sheet(Tokens.TextSize.small))
+                    appearance.text("mail.read.to").typeStyle(Tokens.TextStyle.caption)
                         .foregroundStyle(appearance.color(\.sheetInkTertiary))
                     Text(verbatim: recipientsOpen ? appearance.count("mail.read.count", people.all.count) : people.summary)
-                        .font(sheet(Tokens.TextSize.small, .medium))
+                        .typeStyle(Tokens.TextStyle.captionEmphasis)
                         .foregroundStyle(appearance.color(\.sheetInkSecondary))
                         .lineLimit(1)
                         .truncationMode(people.unnamed && !recipientsOpen ? .middle : .tail)
                         .layoutPriority(-1)
                     if !recipientsOpen, let more = people.more {
                         Text(verbatim: appearance.count("mail.read.more", more))
-                            .font(sheet(Tokens.TextSize.small))
+                            .typeStyle(Tokens.TextStyle.caption)
                             .foregroundStyle(appearance.color(\.sheetInkTertiary))
                             .fixedSize()
                     }
@@ -128,10 +124,10 @@ struct ThreadItemRow: View {
         if !people.isEmpty {
             HStack(alignment: .firstTextBaseline, spacing: CGFloat(Tokens.Spacing.step8)) {
                 appearance.text(key)
-                    .font(sheet(Tokens.TextSize.small))
+                    .typeStyle(Tokens.TextStyle.caption)
                     .foregroundStyle(appearance.color(\.sheetInkTertiary))
                 Text(verbatim: people.map(\.label).joined(separator: ", "))
-                    .font(sheet(Tokens.TextSize.small))
+                    .typeStyle(Tokens.TextStyle.caption)
                     .foregroundStyle(appearance.color(\.sheetInkSecondary))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -158,7 +154,7 @@ struct ThreadItemRow: View {
                     : Text(value, format: .dateTime.day().month(.abbreviated).hour().minute().locale(appearance.locale))
             }
         }
-        .font(sheet(Tokens.TextSize.small))
+        .typeStyle(Tokens.TextStyle.caption)
         .foregroundStyle(appearance.color(\.sheetInkTertiary))
         .monospacedDigit()
         .lineLimit(1)

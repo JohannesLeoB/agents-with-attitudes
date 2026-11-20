@@ -103,7 +103,7 @@ public struct SourceSetupView: View {
                 preview
             } else {
                 VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    ProgressView().controlSize(.small)
+                    Spinner()
                     if let reading { Text(verbatim: reading).designText(\.inkTertiary, Tokens.TextStyle.caption) }
                 }
                 .frame(maxWidth: .infinity)

@@ -17,9 +17,7 @@ struct AssistantPanel: View {
         let turns = session.chat.turns
         let room = CGFloat(desk.blob.panelRoom(window: desk.window, measure: desk.measure)) - (whole - thread)
         VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            Rectangle()
-                .fill(appearance.color(\.inverseLine))
-                .frame(height: CGFloat(Tokens.Size.hairline))
+            Hairline(tone: \.inverseLine)
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
             if !turns.isEmpty {
                 AssistantThread(turns: turns, room: room, retry: session.retryAssistant, decide: session.decideStock, settle: session.settleProposal,

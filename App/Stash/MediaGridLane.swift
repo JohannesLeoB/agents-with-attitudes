@@ -235,7 +235,6 @@ struct MediaRow: View {
                 RowAction(help: appearance.string("stash.media.open"), glyph: .expand, action: open)
             }
         }
-        .contentShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)))
         .onTapGesture(perform: choose)
         .simultaneousGesture(TapGesture(count: 2).onEnded(open))
         .onDrag { MediaActions.drag(file) }

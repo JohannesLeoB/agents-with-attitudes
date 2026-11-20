@@ -45,7 +45,7 @@ struct ScanSheet: View {
             appearance.color(\.well)
             switch model.phase {
             case .checking:
-                ProgressView().controlSize(.small)
+                Spinner()
             case .running:
                 CameraPreview(session: model.camera.session)
             case .denied:

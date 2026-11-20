@@ -133,10 +133,12 @@ struct RecipientEditor: View {
     private func suggestions(_ found: [Suggestion]) -> some View {
         VStack(spacing: 0) {
             ForEach(found) { item in
-                SuggestionRow(item: item) {
+                MenuRow(row: MenuItem(id: item.id, label: Text(verbatim: item.name.isEmpty ? item.address : item.name),
+                                      meta: item.name.isEmpty ? appearance.text(item.tag.key) : Text(verbatim: item.address),
+                                      glyph: .person) {
                     inbox.addRecipient(card.id, field, entry: item.entry)
                     input = ""
-                }
+                }, highlighted: item.id == found.first?.id)
             }
         }
         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
@@ -223,39 +225,6 @@ struct RecipientRow<Trailing: View>: View {
 extension RecipientRow where Trailing == EmptyView {
     init(label: Text, initials: String, title: String, detail: String, help: String) {
         self.init(label: label, initials: initials, title: title, detail: detail, help: help) { EmptyView() }
-    }
-}
-
-struct SuggestionRow: View {
-    @Environment(\.appearance) private var appearance
-    let item: Suggestion
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
-                Mark(size: .small) {
-                    if item.initials.isEmpty { Glyph.small(.person) } else { Text(verbatim: item.initials) }
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: item.name.isEmpty ? item.address : item.name).designText().lineLimit(1)
-                        .truncationMode(item.name.isEmpty ? .middle : .tail)
-                        .frame(height: CGFloat(Tokens.Size.recipientLine))
-                    Text(verbatim: item.address).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1).truncationMode(.middle)
-                        .frame(height: CGFloat(Tokens.Size.recipientLine))
-                }
-                Spacer(minLength: 0)
-                appearance.text(item.tag.key).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
-            }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .frame(height: CGFloat(Tokens.Size.suggestionRowHeight))
-            .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.field)).fill(hovering ? appearance.color(\.hover) : Color.clear))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(Text(verbatim: item.address))
-        .onHover { hovering = $0 }
     }
 }
 

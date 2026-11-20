@@ -153,7 +153,7 @@ struct ProjectStackCard: View {
                     TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) { Task { await projects.reload() } }
                 }
             } else {
-                BlockNote(text: appearance.text("projects.detail.loading"))
+                ContentPlaceholder(loading: appearance.text("projects.detail.loading"))
             }
         }
         ForEach(projects.contributions) { contribution in

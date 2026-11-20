@@ -53,43 +53,21 @@ struct LockScreen: View {
     private var touchActions: some View {
         VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             if lock.touchID {
-                LockButton(label: appearance.text(lock.phase == .touchID ? "shell.lock.touchWaiting" : "shell.lock.touch"), filled: true) {
+                TextButton(label: appearance.text(lock.phase == .touchID ? "shell.lock.touchWaiting" : "shell.lock.touch"), kind: .accent) {
                     lock.useTouchID()
                 }
             }
-            LockButton(label: appearance.text("shell.lock.usePassword"), filled: false) { lock.usePassword() }
+            TextButton(label: appearance.text("shell.lock.usePassword"), kind: .plain) { lock.usePassword() }
         }
     }
 
     private var passwordActions: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            LockButton(label: appearance.text("shell.lock.unlock"), filled: true) { lock.usePassword() }
+            TextButton(label: appearance.text("shell.lock.unlock"), kind: .accent) { lock.usePassword() }
             if lock.touchID {
-                LockButton(label: appearance.text("shell.lock.useTouch"), filled: false) { lock.backToTouchID() }
+                TextButton(label: appearance.text("shell.lock.useTouch"), kind: .plain) { lock.backToTouchID() }
             }
         }
-    }
-}
-
-private struct LockButton: View {
-    @Environment(\.appearance) private var appearance
-    let label: Text
-    let filled: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            label
-                .typeStyle(Tokens.TextStyle.captionEmphasis)
-                .lineLimit(1)
-                .fixedSize()
-                .foregroundStyle(appearance.color(filled ? \.onInverse : \.inkSecondary))
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                .frame(height: CGFloat(Tokens.Spacing.step28))
-                .background(Capsule().fill(filled ? appearance.color(\.inverse) : Color.clear))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(PressScaleButtonStyle(scale: Tokens.Scale.pressButton))
     }
 }
 

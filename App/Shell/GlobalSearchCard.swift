@@ -79,7 +79,6 @@ struct GlobalSearchRow: View {
                     .frame(height: Raster.line, alignment: .leading)
             }
         }
-        .contentShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)))
         .onTapGesture(perform: go)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(hot ? [.isButton, .isSelected] : .isButton)

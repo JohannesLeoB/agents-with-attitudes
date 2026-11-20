@@ -18,7 +18,6 @@ struct InboxRow: View {
     private var inbox: InboxState { session.inbox }
     private var selected: Bool { item.selected && !item.picked }
     private var tone: InkSet { .of(selected) }
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)) }
 
     var body: some View {
         RichRow(selected: selected, marked: item.picked, menuOpen: menuOpen, separated: separated) {
@@ -42,7 +41,6 @@ struct InboxRow: View {
         } actions: {
             rowActions
         }
-        .contentShape(shape)
         .simultaneousGesture(SpatialTapGesture(count: 2).onEnded { if !onMark($0.location) && NSEvent.modifierFlags.intersection([.shift, .command]).isEmpty { open(pin: true) } })
         .simultaneousGesture(SpatialTapGesture().onEnded { tap(on: $0.location) })
         .overlay { RightClickOverlay { point in contextMenu(at: point) } }

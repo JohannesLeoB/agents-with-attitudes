@@ -63,11 +63,7 @@ struct ConversationFileStrip: View {
             }
         }
         .padding([.horizontal, .bottom], CGFloat(Tokens.Spacing.step8))
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(appearance.color(\.line))
-                .frame(height: CGFloat(Tokens.Size.hairline))
-        }
+        .overlay(alignment: .top) { Hairline() }
     }
 }
 

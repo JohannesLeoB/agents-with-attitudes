@@ -70,8 +70,7 @@ struct ProjectFormCard: View {
     }
 
     private func trash(_ action: @escaping () -> Void) -> some View {
-        SymbolButton(help: appearance.string("projects.form.remove"), glyph: .trash, side: Tokens.Spacing.step24, ringed: false,
-                     hover: .fill, action: action)
+        RowAction(help: appearance.string("projects.form.remove"), glyph: .trash, action: action)
     }
 
     static func title(_ section: ProjectFormSection, appearance: Appearance) -> String {

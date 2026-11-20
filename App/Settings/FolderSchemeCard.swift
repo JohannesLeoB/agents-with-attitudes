@@ -189,7 +189,7 @@ struct SchemeFolderEditor: View {
     }
 
     private func small(_ key: String, _ glyph: Icon, action: @escaping () -> Void) -> some View {
-        SymbolButton(help: appearance.string(key), glyph: glyph, side: Tokens.Spacing.step24, ringed: false, hover: .fill, action: action)
+        RowAction(help: appearance.string(key), glyph: glyph, action: action)
     }
 
     private func commit() {

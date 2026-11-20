@@ -51,7 +51,6 @@ struct ItemRow: View {
                 RowAction(help: appearance.string("stash.item.open"), glyph: .expand) { choose(open: true) }
             }
         }
-        .contentShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)))
         .onTapGesture { tap() }
         .simultaneousGesture(TapGesture(count: 2).onEnded { if NSEvent.modifierFlags.intersection([.shift, .command]).isEmpty { choose(open: true) } })
         .itemDraggable(item, images: app.images)

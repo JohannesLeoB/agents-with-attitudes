@@ -195,7 +195,6 @@ struct SettingsEntryRow: View {
                 .foregroundStyle(appearance.color(ink.tertiary))
                 .frame(height: Raster.line, alignment: .leading)
         }
-        .contentShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)))
         .onTapGesture(perform: action)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)

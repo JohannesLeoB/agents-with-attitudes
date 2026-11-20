@@ -27,7 +27,6 @@
     --size-blobEyeWidth: 4px;
     --size-blobEyeHeight: 8px;
     --size-blobEyeGap: 4px;
-    --size-suggestionRowHeight: 44px;
     --size-chipHeight: 24px;
     --size-chipMinWidth: 72px;
     --size-mentionChipHeight: 20px;
@@ -513,7 +512,6 @@
     --component-blobEyeWidth: var(--size-blobEyeWidth);
     --component-blobEyeHeight: var(--size-blobEyeHeight);
     --component-blobEyeGap: var(--size-blobEyeGap);
-    --component-suggestionRowHeight: var(--size-suggestionRowHeight);
     --component-chipHeight: var(--size-chipHeight);
     --component-overviewTileHeightMedium: var(--size-overviewTileHeightMedium);
     --component-overviewTileMinWidthMedium: var(--size-overviewTileMinWidthMedium);

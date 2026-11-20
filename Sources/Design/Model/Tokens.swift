@@ -26,7 +26,6 @@ public enum Tokens {
         public static let blobEyeWidth = 4.0
         public static let blobEyeHeight = 8.0
         public static let blobEyeGap = 4.0
-        public static let suggestionRowHeight = 44.0
         public static let chipHeight = 24.0
         public static let chipMinWidth = 72.0
         public static let mentionChipHeight = 20.0

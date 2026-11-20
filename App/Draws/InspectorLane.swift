@@ -10,10 +10,11 @@ struct InspectorLane: View {
     let draws: DrawsState
     let desk: DeskState
     @State private var fitAnchor = AnchorBox()
+    @State private var scrolled = false
 
     var body: some View {
         VStack(spacing: 0) {
-            LaneHead(fold: LaneFold(desk: desk, lane: .trailing, name: appearance.string("area.draws.lane.trailing"))) {
+            LaneHead(scrolled: scrolled, fold: LaneFold(desk: desk, lane: .trailing, name: appearance.string("area.draws.lane.trailing"))) {
                 EmptyView()
             } actions: {
                 actions
@@ -55,7 +56,7 @@ struct InspectorLane: View {
                     .typeStyle(Tokens.TextStyle.caption)
                     .monospacedDigit()
                     .lineLimit(1)
-                    .opacity(Tokens.Opacity.cardMeta)
+                    .opacity(CardStackEngine.metaOpacity(depth: 0))
                     .frame(maxWidth: .infinity, alignment: .trailing)
             } trailing: {
                 EmptyView()
@@ -87,6 +88,7 @@ struct InspectorLane: View {
                 .padding(.bottom, Raster.contentTop)
             }
             .scrollIndicators(.never)
+            .scrollEdge($scrolled)
         }
     }
 

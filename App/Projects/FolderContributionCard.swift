@@ -14,6 +14,7 @@ struct FolderContributionCard: View {
     @Binding var preview: URL?
     @State private var trade = ""
     @State private var addingTrade = false
+    @State private var dropRole: ProjectRole?
 
     private var connector: String { contribution.connector }
 
@@ -123,10 +124,13 @@ struct FolderContributionCard: View {
                            sub: path.map { Text(verbatim: $0) } ?? appearance.text("projects.role.none"), line: line) {
             EmptyView()
         }
+        .dropMark(dropRole == role && path != nil ? .onto : nil, axis: .none)
         .dropDestination(for: URL.self) { urls, _ in
             guard path != nil, !urls.isEmpty else { return false }
             Task { await projects.place(urls, as: role, connector: connector) }
             return true
+        } isTargeted: { over in
+            if over { dropRole = role } else if dropRole == role { dropRole = nil }
         }
     }
 

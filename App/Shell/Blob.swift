@@ -484,7 +484,7 @@ struct BlobMenu: View {
     }
 
     private var line: some View {
-        Rectangle().fill(appearance.color(\.inverseLine)).frame(height: CGFloat(Tokens.Size.hairline))
+        Hairline(tone: \.inverseLine)
     }
 
     private func reeled<Content: View>(_ index: Int, @ViewBuilder _ content: () -> Content) -> some View {

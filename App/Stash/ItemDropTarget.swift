@@ -30,6 +30,6 @@ struct ItemDropTarget: ViewModifier {
                     await MainActor.run { springLoaded() }
                 }
             }
-            .modifier(DropGlow(on: targeted && accepts))
+            .dropMark(targeted && accepts ? .onto : nil, axis: .none)
     }
 }
