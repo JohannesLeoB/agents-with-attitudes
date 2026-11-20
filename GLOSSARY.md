@@ -25,7 +25,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | alfa_anything | Ablage für Material, kein Auftrag | Zweig `alfa_anything` |
 | alfa_pluto | iOS-Auskopplung (Idee) | Pakete ohne AppKit; `Package.swift` nennt iOS |
 | alfa_earth | Dateiordner von alfa_os, gebildet wie die Projektordner: Eingang, Kassetten, Projekte, Vorlagen, Ausgang, Wissen, Datensätze, Protokoll, Assistent. Im Finder sichtbar, keine eigene Ansicht. [Spec](specs/alfa_earth.md) | `EarthFolderStore`; Lesezeichen `FolderBookmarkStore` |
-| alfa_can_inventory | Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen; kommt aus einem Pack. [Spec](specs/pack.md) | `RecognizedItem`, `ScanSheet` |
+| alfa_can_inventory | Einlesen aus Fotos: Foto eines Containers, Teile erkennen, Felder füllen, Einträge anlegen; kommt aus einem Pack. [Spec](specs/pack.md) | – (geplant; Codes scannen heute `ScanSheet`) |
 | alfa_alcatraz | Schlüssel und Zugänge im Schlüsselbund von macOS, nie in einer Datei; dazu eine Karte unter Verbindungen (Idee). Kein eigener Tresor. [Spec](specs/alfa_alcatraz.md) | `KeychainPort`, `KeychainStore`, `ConnectorStore` |
 | alfa_os als Stecker | die App bietet Datensätze, Kassetten und Packs als MCP-Server an, damit Claude-Werkzeuge damit arbeiten (Idee) | – |
 
@@ -136,7 +136,7 @@ Zwei Sprachen: Der Bauherr spricht deutsch, der Code ist englisch und nach Typ u
 | Auswahl, Auswahlleiste | mehrere Einträge zugleich gewählt, mit ⌘- oder ⇧-Klick oder vom Assistenten; die Leiste unten trägt, was mit allen geht | `picked` in `InboxState` und `StashState`; `SelectionBar` |
 | Buchung, Buchungsgrund | Änderung des Bestands: Zugang, Abgang, Korrektur, Projekt; alter freier Text bleibt lesbar | `StockEntry`, `StockReason`, `StockEngine.adjust` |
 | Feder | Bewegung ohne Nachschwingen, Tempo natürlich (verspielt) oder flink (nüchtern) | `motion.spring` in Tokens, `SpringMotion`, `DragTempo` |
-| Mengen-Schieber | Menge ziehen; ziehen heißt gezählt | `QuantityScrubber`, `StockRangeSlider`, `StockRange` |
+| Mengen-Schieber | Menge ziehen; ziehen heißt gezählt | `QuantityScrubber`, `RangeSlider`, `StockRange` |
 | geschätzt ≈ | Menge ohne Zählung; ≈ steht vor der Menge | `Item.countText` |
 | Abzug | Bildschirmfoto mit Maßen | `WindowSnapshot` |
 | Erfindungs-Schranke | Adressen und Nummern nur aus Quellen | `Assistant` |
