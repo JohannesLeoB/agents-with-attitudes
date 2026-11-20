@@ -19,13 +19,6 @@ public struct Paint: Sendable, Equatable {
     }
 }
 
-public enum PathStep: Sendable, Equatable {
-    case move(CGPoint)
-    case line(CGPoint)
-    case curve(CGPoint, CGPoint, CGPoint)
-    case close
-}
-
 public struct Run: Sendable, Equatable {
     public var text: String
     public var origin: CGPoint
@@ -60,23 +53,6 @@ public struct Block: Sendable, Equatable {
     }
 }
 
-public struct Picture: Sendable, Equatable {
-    public var data: Data?
-    public var url: URL?
-    public var frame: CGRect
-    public var opacity: Double
-
-    public init(data: Data? = nil, url: URL? = nil, frame: CGRect, opacity: Double = 1) {
-        self.data = data; self.url = url; self.frame = frame; self.opacity = opacity
-    }
-
-    var bytes: Data? {
-        if let data { return data }
-        guard let url, url.isFileURL else { return nil }
-        return try? Data(contentsOf: url)
-    }
-}
-
 public struct Transform: Sendable, Equatable {
     public var dx: Double
     public var dy: Double
@@ -93,13 +69,11 @@ public struct Transform: Sendable, Equatable {
     }
 }
 
-public enum Item: Sendable {
+public enum DrawingItem: Sendable {
     case line(CGPoint, CGPoint, Paint)
     case rect(CGRect, Paint)
     case polygon([CGPoint], Paint)
-    case path([PathStep], Paint)
     case text(Run)
     case textBlock(Block)
-    case image(Picture)
-    indirect case group(Transform, [Item])
+    indirect case group(Transform, [DrawingItem])
 }

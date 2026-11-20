@@ -70,7 +70,7 @@ struct SegmentPanel: View {
                 set(digits.isEmpty ? nil : Int(digits))
             }), placeholder: shown.map { Text(verbatim: Format.number(Int($0.rounded()))) }, labelKey: key)
                 .monospacedDigit()
-                .frame(maxWidth: CGFloat(Tokens.Size.inspectorLabelWidth))
+                .frame(maxWidth: CGFloat(Tokens.Size.numberFieldWidth))
             appearance.text("draws.unit.mm")
                 .designText(\.inkTertiary, size: Tokens.TextSize.small)
             if given != nil {
@@ -181,7 +181,7 @@ struct SegmentPanel: View {
         return draws.setup.widths.map { width in
             .row(MenuItem(id: String(width), label: Text(verbatim: appearance.format("draws.value.mm", Format.number(width))),
                           check: segment.width == width ? check : nil) {
-                draws.setWidth(width)
+                draws.setWidth(width, at: draws.selectedSegment)
             })
         }
     }

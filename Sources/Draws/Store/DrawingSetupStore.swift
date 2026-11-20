@@ -34,10 +34,6 @@ public enum DrawingSetupStore {
         } else {
             packs.defects.append("drawing.template")
         }
-        if let data = section("material"), let loaded = try? Packs.decodeMaterial(data) {
-            packs.material = loaded.pack
-            packs.defects += loaded.defects
-        }
         let own = drawing["kitchen"] as? [String: Any]
         let layers = (own?[layersKey] as? [[String: Any]] ?? []) + installed.flatMap(SetupLayerEngine.layers)
         let applied = own.map { SetupLayerEngine.apply(layers, to: $0) }

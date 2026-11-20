@@ -58,7 +58,7 @@ struct PlanSheet: View {
             }
             .padding(CGFloat(gap))
         } else {
-            note(appearance.string(sheet.drawable && draws.packs.drawable ? "draws.plan.tooLarge" : "draws.plan.noSheet"), size: sheet.textSize,
+            note(appearance.string((draws.planGap ?? .noZone).key), size: sheet.textSize,
                  weight: Tokens.Weight.regular, tone: \.sheetInkTertiary)
                 .padding(CGFloat(gap))
         }

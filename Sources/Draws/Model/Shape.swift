@@ -1,42 +1,10 @@
 import Foundation
 
-public enum Slope: String, Codable, Sendable { case x, y }
+public enum Slope: String, Sendable { case x, y }
 
-public enum Shape: Codable, Hashable, Sendable {
+public enum Shape: Hashable, Sendable {
     case wedge(slope: Slope, start: Double, end: Double)
     case taper(bottomW: Double, bottomD: Double, topW: Double, topD: Double)
-
-    enum Kind: String, Codable { case wedge, taper }
-    enum CodingKeys: String, CodingKey { case kind, slope, start, end, bottomW, bottomD, topW, topD }
-
-    public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        switch try c.decode(Kind.self, forKey: .kind) {
-        case .wedge:
-            self = .wedge(slope: try c.decode(Slope.self, forKey: .slope), start: try c.decode(Double.self, forKey: .start),
-                          end: try c.decode(Double.self, forKey: .end))
-        case .taper:
-            self = .taper(bottomW: try c.decode(Double.self, forKey: .bottomW), bottomD: try c.decode(Double.self, forKey: .bottomD),
-                          topW: try c.decode(Double.self, forKey: .topW), topD: try c.decode(Double.self, forKey: .topD))
-        }
-    }
-
-    public func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        switch self {
-        case let .wedge(slope, start, end):
-            try c.encode(Kind.wedge, forKey: .kind)
-            try c.encode(slope, forKey: .slope)
-            try c.encode(start, forKey: .start)
-            try c.encode(end, forKey: .end)
-        case let .taper(bottomW, bottomD, topW, topD):
-            try c.encode(Kind.taper, forKey: .kind)
-            try c.encode(bottomW, forKey: .bottomW)
-            try c.encode(bottomD, forKey: .bottomD)
-            try c.encode(topW, forKey: .topW)
-            try c.encode(topD, forKey: .topD)
-        }
-    }
 
     var numbers: [Double] {
         switch self {

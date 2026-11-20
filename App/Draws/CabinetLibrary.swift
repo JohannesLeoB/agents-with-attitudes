@@ -57,13 +57,13 @@ struct CabinetLibrary: View {
         let all = draws.library()
         guard !words.isEmpty else { return all }
         return all.filter { cabinet in
-            [cabinet.name, cabinet.code, cabinet.kind, cabinet.library, cabinet.appliance].contains { $0.localizedStandardContains(words) }
+            [cabinet.name, cabinet.code, cabinet.groupName, cabinet.library, cabinet.appliance].contains { $0.localizedStandardContains(words) }
         }
     }
 
     private func tile(_ cabinet: LibraryCabinet) -> some View {
         let width = draws.width(of: cabinet)
-        let help = [cabinet.kind, cabinet.code, cabinet.library].filter { !$0.isEmpty }.joined(separator: " · ")
+        let help = [cabinet.groupName, cabinet.code, cabinet.library].filter { !$0.isEmpty }.joined(separator: " · ")
         return PictureTile(figure: IsoFigure(faces: CabinetFigure.faces(draws.figure(cabinet))), title: Text(verbatim: cabinet.name),
                            meta: Text(verbatim: appearance.format("draws.value.mm", Format.number(width))))
             .opacity(drag.lifted(.cabinet(cabinet)) ? Tokens.Opacity.dragSource : 1)

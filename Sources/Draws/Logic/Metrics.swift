@@ -3,7 +3,7 @@ import CoreText
 import Foundation
 
 enum Metrics {
-    static func bounds(_ item: Item, _ fonts: [FontFace]) -> CGRect? {
+    static func bounds(_ item: DrawingItem, _ fonts: [FontFace]) -> CGRect? {
         switch item {
         case let .line(a, b, paint):
             let box = CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(a.x - b.x), height: abs(a.y - b.y))
@@ -12,8 +12,6 @@ enum Metrics {
             return turned(grow(r, paint), paint.rotation)
         case let .polygon(points, paint):
             return span(points).map { turned(grow($0, paint), paint.rotation) }
-        case let .path(steps, paint):
-            return span(steps.flatMap(points)).map { turned(grow($0, paint), paint.rotation) }
         case let .text(run):
             let line = Typeset.line(run, fonts)
             var ascent: CGFloat = 0, descent: CGFloat = 0
@@ -22,8 +20,6 @@ enum Metrics {
             return rotate(box, run.rotation, about: run.origin)
         case let .textBlock(block):
             return block.frame
-        case let .image(picture):
-            return picture.frame
         case let .group(transform, items):
             let parts = items.compactMap { bounds($0, fonts) }
             guard let first = parts.first else { return nil }
@@ -42,14 +38,6 @@ enum Metrics {
                       width: (xs.max() ?? first.x) - (xs.min() ?? first.x), height: (ys.max() ?? first.y) - (ys.min() ?? first.y))
     }
 
-    static func points(_ step: PathStep) -> [CGPoint] {
-        switch step {
-        case let .move(p), let .line(p): return [p]
-        case let .curve(a, b, c): return [a, b, c]
-        case .close: return []
-        }
-    }
-
     static func turned(_ r: CGRect, _ degrees: Double) -> CGRect {
         rotate(r, degrees, about: CGPoint(x: r.midX, y: r.midY))
     }
@@ -60,8 +48,8 @@ enum Metrics {
         return r.applying(t)
     }
 
-    static func center(_ steps: [PathStep]) -> CGPoint {
-        let box = span(steps.flatMap(points)) ?? .zero
+    static func center(_ points: [CGPoint]) -> CGPoint {
+        let box = span(points) ?? .zero
         return CGPoint(x: box.midX, y: box.midY)
     }
 }

@@ -204,9 +204,13 @@
     --size-elevationMinWidth: 260px;
     --size-elevationMaxWidth: 760px;
     --size-elevationMaxHeight: 420px;
-    --size-segmentWidthField: 72px;
-    --size-segmentFieldWidth: 460px;
+    --size-inlineFieldMinWidth: 72px;
+    --size-formColumnMaxWidth: 460px;
     --size-inspectorLabelWidth: 96px;
+    --size-numberFieldWidth: 96px;
+    --size-resizeHandleWidth: 8px;
+    --size-snapDistance: 8px;
+    --size-dropLineHeight: 260px;
     --size-priceBandHeight: 8px;
     --size-agentPillHeight: 24px;
     --size-agentPillWidth: 56px;
@@ -493,7 +497,6 @@
     --confirm-shakeAmplitude: 1.5px;
     --confirm-shakeFrequency: 160;
     --confirm-originDefault: 40;
-    --count-drawsFoundProjects: 8;
     --count-stackMaxCards: 6;
     --count-overviewLinesSmall: 3;
     --count-overviewLinesMedium: 4;

@@ -2,19 +2,6 @@ import CoreGraphics
 import CoreText
 import Foundation
 
-enum Tint {
-    static func rgb(_ value: String) -> (Double, Double, Double) {
-        let s = value.hasPrefix("#") ? String(value.dropFirst()) : value
-        guard s.count == 6, let v = UInt32(s, radix: 16) else { return (0, 0, 0) }
-        return (Double((v >> 16) & 0xff) / 255, Double((v >> 8) & 0xff) / 255, Double(v & 0xff) / 255)
-    }
-
-    static func cg(_ value: String) -> CGColor {
-        let c = rgb(value)
-        return CGColor(srgbRed: c.0, green: c.1, blue: c.2, alpha: 1)
-    }
-}
-
 struct Laid {
     var text: String
     var x: Double
@@ -37,7 +24,7 @@ enum Typeset {
     static func attributed(_ text: String, _ font: CTFont, _ color: String, _ style: CTParagraphStyle? = nil) -> NSAttributedString {
         var attributes: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
-            NSAttributedString.Key(kCTForegroundColorAttributeName as String): Tint.cg(color)
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): HexColor.cg(color)
         ]
         if let style { attributes[NSAttributedString.Key(kCTParagraphStyleAttributeName as String)] = style }
         return NSAttributedString(string: text, attributes: attributes)

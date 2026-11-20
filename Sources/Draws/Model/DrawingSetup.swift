@@ -1,6 +1,6 @@
 import Foundation
 
-public struct DrawingSetup: Codable, Equatable, Sendable {
+public struct DrawingSetup: Decodable, Equatable, Sendable {
     public var name: String
     public var widths: [Int]
     public var materials: [MaterialOption]
@@ -18,6 +18,10 @@ public struct DrawingSetup: Codable, Equatable, Sendable {
         self.words = words
         self.sheet = sheet
         self.fileName = fileName
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case name, widths, materials, look, words, sheet, fileName
     }
 
     public init(from decoder: any Decoder) throws {

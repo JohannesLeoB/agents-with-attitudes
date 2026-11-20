@@ -124,7 +124,7 @@ extension PartsSheet {
         }
         let words = setup.words
         let library = sample.library.cabinets.map { own in
-            Draws.LibraryCabinet(id: own.code, name: own.name, code: own.code, kind: own.art, mount: words.mount(own.art), width: own.width, height: nil,
+            Draws.LibraryCabinet(id: own.code, name: own.name, code: own.code, groupName: own.art, mount: words.mount(own.art), width: own.width, height: nil,
                                  depth: nil, fronts: words.fronts(own.fronts), appliance: "", library: words.pack)
         }
         let shelf = try? PlanEngine.drawing(Zone(segments: sample.library.segments), setup: setup, packs: packs, library: library,

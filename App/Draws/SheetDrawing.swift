@@ -24,7 +24,7 @@ struct SheetDrawing: View {
     }
 
     static func tone(_ value: ColorValue) -> String {
-        PlanEngine.tone(red: value.red, green: value.green, blue: value.blue)
+        HexColor.format(red: value.red, green: value.green, blue: value.blue)
     }
 
     static let ladder: [KeyPath<Colors, ColorValue>] = [\.sheet, \.sheetWell, \.sheetLine, \.sheetLineStrong, \.handle]

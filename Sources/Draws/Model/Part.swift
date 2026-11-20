@@ -10,11 +10,9 @@ public enum DrawingError: Error, Equatable, Sendable {
     case invalidCamera
     case overflow
     case pack([String])
-    case sharedPart(String)
-    case invalidUnit(String)
 }
 
-public struct Part: Codable, Hashable, Sendable {
+public struct Part: Hashable, Sendable {
     public var id: String
     public var name: String
     public var material: String
@@ -22,20 +20,17 @@ public struct Part: Codable, Hashable, Sendable {
     public var w: Double, d: Double, h: Double
     public var role: String?
     public var group: String?
-    public var given: [String]?
     public var turn: Turn?
     public var shape: Shape?
 
     public init(id: String, name: String, material: String,
                 x: Double, y: Double, z: Double, w: Double, d: Double, h: Double,
-                role: String? = nil, group: String? = nil, given: [String]? = nil, turn: Turn? = nil,
+                role: String? = nil, group: String? = nil, turn: Turn? = nil,
                 shape: Shape? = nil) {
         self.id = id; self.name = name; self.material = material
         self.x = x; self.y = y; self.z = z; self.w = w; self.d = d; self.h = h
-        self.role = role; self.group = group; self.given = given; self.turn = turn; self.shape = shape
+        self.role = role; self.group = group; self.turn = turn; self.shape = shape
     }
-
-    public func isGiven(_ field: String) -> Bool { given?.contains(field) ?? false }
 
     var maxX: Double { x + w }
     var maxY: Double { y + d }
@@ -57,41 +52,6 @@ public struct Part: Codable, Hashable, Sendable {
     }
 
     func center(_ axis: Int) -> Double { (low(axis) + high(axis)) / 2 }
-}
-
-extension Part: CustomReflectable {
-    public var customMirror: Mirror {
-        var children: [Mirror.Child] = [
-            ("id", id), ("name", name), ("material", material), ("x", x), ("y", y), ("z", z), ("w", w), ("d", d), ("h", h),
-            ("role", role as Any), ("group", group as Any), ("given", given as Any)
-        ]
-        if let turn { children.append(("turn", turn)) }
-        if let shape { children.append(("shape", shape)) }
-        return Mirror(self, children: children, displayStyle: .struct)
-    }
-}
-
-public struct MaterialVariant: Codable, Hashable, Sendable {
-    public var id: String
-    public var name: String
-    public var slots: [String: String]
-    public init(id: String, name: String, slots: [String: String]) { self.id = id; self.name = name; self.slots = slots }
-}
-
-public struct DrawingObject: Codable, Sendable {
-    public var parts: [Part]
-    public var project: [String: String]?
-    public var variants: [MaterialVariant]?
-    public var blocks: [Panel]?
-    public var units: [Unit]?
-    public init(parts: [Part], project: [String: String]? = nil, variants: [MaterialVariant]? = nil, blocks: [Panel]? = nil,
-                units: [Unit]? = nil) {
-        self.parts = parts; self.project = project; self.variants = variants; self.blocks = blocks; self.units = units
-    }
-
-    public static func load(_ url: URL) throws -> DrawingObject {
-        try JSONDecoder().decode(DrawingObject.self, from: Data(contentsOf: url))
-    }
 }
 
 public enum Validate {
@@ -163,5 +123,3 @@ extension Face2D {
         }
     }
 }
-
-public enum ProjectionMethod: String, Codable, Sendable { case first, third }

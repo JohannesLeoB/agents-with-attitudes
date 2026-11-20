@@ -20,21 +20,18 @@ struct DrawsPane: Pane {
 
     var brief: AreaBrief? {
         let zones = draws.zones
-        let zone = zones.indices.contains(draws.selectedZone) ? zones[draws.selectedZone] : nil
         let segments = draws.segments
         let index = draws.selectedSegment
         let cabinet = segments.indices.contains(index)
             ? [String(index + 1), String(segments[index].width), draws.cabinet(at: index)?.kind.rawValue ?? "", segments[index].code]
                 .filter { !$0.isEmpty }.joined(separator: " ")
-            : Self.dash
-        let zoneName = zone.map { $0.name.isEmpty ? String(draws.selectedZone + 1) : $0.name } ?? Self.dash
+            : DrawsText.dash
+        let zoneName = draws.zone?.label(at: draws.selectedZone) ?? DrawsText.dash
         return AreaBrief(role: "assistant.role.draws", name: draws.project?.title ?? "", kits: [.notes, .files, .projects, .workbench, .draws],
                          focus: "assistant.focus.draws",
-                         details: [draws.project?.title ?? Self.dash, draws.current?.letter ?? Self.dash, draws.stage.rawValue, draws.editor.rawValue,
+                         details: [draws.project?.title ?? DrawsText.dash, draws.current?.letter ?? DrawsText.dash, draws.stage.rawValue, draws.editor.rawValue,
                                    zoneName, String(zones.count), cabinet])
     }
-
-    private static let dash = "\u{2013}"
 
     func floating() -> AnyView? {
         AnyView(DrawsDragLayer(draws: draws, drag: drag))
@@ -123,7 +120,7 @@ struct DrawsRail: View {
             let editor = draws.editor
             let main = EditorAction.main(of: editor)
             return [RailMark(id: "editor", face: .icon(main?.glyph ?? DrawsIcon.editor(editor)), help: appearance.text(main?.key ?? editor.key),
-                             selected: false, dot: draws.surveyChanged, accent: true) {
+                             selected: false, accent: true) {
                 if let main, main.ready(draws) { main.run(draws) } else { desk.unfold(.leading) }
             }]
         case .center, .trailing:

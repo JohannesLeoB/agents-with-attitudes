@@ -203,9 +203,13 @@ public enum Tokens {
         public static let elevationMinWidth = 260.0
         public static let elevationMaxWidth = 760.0
         public static let elevationMaxHeight = 420.0
-        public static let segmentWidthField = 72.0
-        public static let segmentFieldWidth = 460.0
+        public static let inlineFieldMinWidth = 72.0
+        public static let formColumnMaxWidth = 460.0
         public static let inspectorLabelWidth = 96.0
+        public static let numberFieldWidth = 96.0
+        public static let resizeHandleWidth = 8.0
+        public static let snapDistance = 8.0
+        public static let dropLineHeight = 260.0
         public static let priceBandHeight = 8.0
         public static let agentPillHeight = 24.0
         public static let agentPillWidth = 56.0
@@ -395,7 +399,6 @@ public enum Tokens {
         public static let text = ["Geist", "SF Pro Text", "system-ui"]
     }
     public enum Count {
-        public static let drawsFoundProjects = 8
         public static let stackMaxCards = 6
         public static let overviewLinesSmall = 3
         public static let overviewLinesMedium = 4

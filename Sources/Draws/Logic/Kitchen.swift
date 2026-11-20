@@ -24,30 +24,17 @@ public struct Kitchen: Sendable {
         return (run, item)
     }
 
-    public struct Size: Sendable, Equatable {
-        public var width: Double
-        public var height: Double
-        public var depth: Double
-        public init(width: Double, height: Double, depth: Double) { self.width = width; self.height = height; self.depth = depth }
-    }
-
-    public static func sizes(_ spec: KitchenSpec, pack: KitchenSetup) throws -> [[Size]] {
-        try spec.all.enumerated().map { i, run in
-            try layout(run, index: i, pack: pack).map { Size(width: $0.w, height: $0.h, depth: $0.d) }
-        }
-    }
-
     public struct Box: Sendable, Equatable {
         public var x: Double
         public var z: Double
         public var width: Double
         public var height: Double
         public var depth: Double
-        public var mount: String
+        public var mount: CabinetMount
         public var worktop: Bool
 
-        public var wall: Bool { mount == "wall" }
-        public var floor: Bool { mount == "floor" }
+        public var wall: Bool { mount == .wall }
+        public var floor: Bool { mount == .floor }
     }
 
     public static func boxes(_ spec: KitchenSpec, pack: KitchenSetup) throws -> [[Box]] {
@@ -57,8 +44,6 @@ public struct Kitchen: Sendable {
             }
         }
     }
-
-    public static func owns(_ id: String, prefix: String) -> Bool { slot(id, prefix: prefix) != nil }
 
     struct Frame {
         var ox: Double, oy: Double, turn: Int
@@ -137,7 +122,7 @@ public struct Kitchen: Sendable {
             let id = "r\(index)c\(n)"
             guard let kind = pack.kinds[cab.kind.rawValue] else { throw KitchenError.unknown(id, cab.kind.rawValue) }
             var host: Slot?
-            if kind.mount == "stack" {
+            if kind.mount == .stack {
                 guard let previous = slots.last, previous.kind.carries == true else { throw KitchenError.host(id) }
                 host = previous
             }
@@ -147,16 +132,16 @@ public struct Kitchen: Sendable {
             let d = try size(cab.depth, table ?? kind.depth, id, "depth")
             let z0: Double
             switch kind.mount {
-            case "wall": z0 = hang
-            case "stack": z0 = (host?.z0 ?? 0) + (host?.h ?? 0)
-            default: z0 = pack.heights.plinth
+            case .wall: z0 = hang
+            case .stack: z0 = (host?.z0 ?? 0) + (host?.h ?? 0)
+            case .floor, .tall: z0 = pack.heights.plinth
             }
             let u0: Double
             if let host {
                 u0 = host.u0
-            } else if kind.mount == "wall" {
+            } else if kind.mount == .wall {
                 var start = wall
-                while let block = slots.first(where: { $0.kind.mount != "wall" && $0.z0 + $0.h > z0 && $0.u0 < start + w && $0.u1 > start }) {
+                while let block = slots.first(where: { $0.kind.mount != .wall && $0.z0 + $0.h > z0 && $0.u0 < start + w && $0.u1 > start }) {
                     start = block.u1
                 }
                 u0 = start
@@ -242,8 +227,8 @@ public struct Kitchen: Sendable {
                      wallLine V: Double, into out: inout Kitchen, used: inout Set<String>) throws {
         let ft = pack.front.thickness
         let h = pack.heights
-        func tag(_ mount: String) -> String {
-            (pack.groups[mount] ?? mount) + (run == 0 ? "" : "_\(run)")
+        func tag(_ mount: CabinetMount) -> String {
+            (pack.groups[mount.rawValue] ?? mount.rawValue) + (run == 0 ? "" : "_\(run)")
         }
         func box(_ id: String, _ name: String, _ material: String, _ role: String, _ group: String,
                  _ u0: Double, _ u1: Double, _ v0: Double, _ v1: Double, _ z0: Double, _ z1: Double) -> Part {
@@ -253,7 +238,7 @@ public struct Kitchen: Sendable {
                         w: abs(a.x - b.x), d: abs(a.y - b.y), h: z1 - z0, role: role, group: group)
         }
         func cm(_ w: Double) -> String { String(Int((w / 10).rounded())) }
-        let live = slots.filter { spec.wall || ($0.kind.mount == "floor") }
+        let live = slots.filter { spec.wall || ($0.kind.mount == .floor) }
         for slot in live {
             let id = "r\(run)c\(slot.index)"
             let cab = slot.cab
@@ -305,8 +290,8 @@ public struct Kitchen: Sendable {
         func close() {
             defer { group = [] }
             guard let first = group.first, let last = group.last else { return }
-            let base = first.index == slots.first(where: { $0.kind.mount == "floor" })?.index
-            let end = last.index == slots.last(where: { $0.kind.mount == "floor" })?.index
+            let base = first.index == slots.first(where: { $0.kind.mount == .floor })?.index
+            let end = last.index == slots.last(where: { $0.kind.mount == .floor })?.index
             let name = tag(first.kind.mount)
             let vf = V - first.d - ft
             let res = spec.resolve(first.cab, pack: pack)
@@ -326,7 +311,7 @@ public struct Kitchen: Sendable {
                 }
                 worktops += 1
             }
-            if spec.plinth, first.kind.mount == "floor" {
+            if spec.plinth, first.kind.mount == .floor {
                 if res.plinth == .legs {
                     let size = st.leg
                     var xs = [first.u0 + st.legInset]
@@ -346,7 +331,7 @@ public struct Kitchen: Sendable {
                 plinths += 1
             }
         }
-        for slot in slots where slot.kind.mount == "floor" {
+        for slot in slots where slot.kind.mount == .floor {
             if let last = group.last {
                 let a = spec.resolve(last.cab, pack: pack), b = spec.resolve(slot.cab, pack: pack)
                 if last.d != slot.d || (last.kind.worktop == true) != (slot.kind.worktop == true)
@@ -371,7 +356,7 @@ public struct Kitchen: Sendable {
         let paint = kind == .appliance ? (own?.material ?? material) : (glassy ? (pack.materials["glass"] ?? material) : material)
         let dressed = kind != .appliance
         let cut = dressed && res.grip == .channel && st.channel < leaf.height / 2 ? st.channel : 0
-        let low = slot.kind.mount == "wall"
+        let low = slot.kind.mount == .wall
         let reach = dressed && res.style == .frame ? st.railReach : 0
         let word = kind == .drawers ? "drawer" : (kind == .glass ? "glass" : "door")
         let motion = own?.motion ?? (kind == .drawers ? "slide" : "door")

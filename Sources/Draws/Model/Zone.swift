@@ -27,6 +27,8 @@ public struct Zone: Codable, Identifiable, Hashable, Sendable {
 
     public var parsed: [Segment] { SegmentParser.parse(segments) }
 
+    public func label(at index: Int) -> String { name.isEmpty ? String(index + 1) : name }
+
     public var total: Int { SegmentParser.total(parsed) }
 
     public func compartments(at index: Int) -> [Compartment] {

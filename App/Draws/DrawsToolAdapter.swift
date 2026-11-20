@@ -6,7 +6,6 @@ import Foundation
 @MainActor
 final class DrawsToolAdapter: DrawsPort {
     weak var draws: DrawsState?
-    var zoneName: (Int) -> String = { String($0 + 1) }
 
     func view() async -> DrawsView? {
         draws.map(view)
@@ -72,8 +71,8 @@ final class DrawsToolAdapter: DrawsPort {
     }
 
     private func view(_ draws: DrawsState) -> DrawsView {
-        let names = draws.zones.enumerated().map { $0.element.name.isEmpty ? zoneName($0.offset) : $0.element.name }
-        let size = { (value: Int?) in value.map(Format.number) ?? Self.dash }
+        let names = draws.zones.enumerated().map { $0.element.label(at: $0.offset) }
+        let size = { (value: Int?) in value.map(Format.number) ?? DrawsText.dash }
         let pack = draws.packs.kitchen
         let library = draws.library()
         return DrawsView(zone: names.indices.contains(draws.selectedZone) ? names[draws.selectedZone] : "", zones: names,
@@ -88,7 +87,7 @@ final class DrawsToolAdapter: DrawsPort {
                          },
                          selected: draws.selectedSegment,
                          library: library.map { cabinet in
-                             DrawsCabinetInfo(name: cabinet.name, code: cabinet.code, kind: cabinet.kind, width: cabinet.width,
+                             DrawsCabinetInfo(name: cabinet.name, code: cabinet.code, kind: cabinet.groupName, width: cabinet.width,
                                               size: size(cabinet.width) + " × " + size(cabinet.height) + " × " + size(cabinet.depth),
                                               library: cabinet.library)
                          },
@@ -127,7 +126,7 @@ final class DrawsToolAdapter: DrawsPort {
         let sheet = draws.setup.sheet
         let style = SheetDrawing.current(draws)
         let layout = draws.packs.layout(draws.layout)
-        let names = variant.zones.enumerated().map { $0.element.name.isEmpty ? zoneName($0.offset) : $0.element.name }
+        let names = variant.zones.enumerated().map { $0.element.label(at: $0.offset) }
         let fronts = PlanEngine.fronts(variant, setup: draws.setup, packs: draws.packs, library: draws.library()).map { front in
             DrawsFrontInfo(id: front.id, zone: names.indices.contains(front.zone) ? names[front.zone] : "", cabinet: front.cabinet, name: front.name)
         }
@@ -142,9 +141,12 @@ final class DrawsToolAdapter: DrawsPort {
 
     private func defects(_ draws: DrawsState, _ variant: Variant, names: [String], layout: DrawingLayout?) -> [DrawsDefect] {
         var found = draws.packs.defects.map(DrawsDefect.pack)
-        guard draws.setup.sheet.drawable, draws.packs.drawable else { return found + [.noSheet] }
+        switch draws.planGap {
+        case .noSheet: return found + [.noSheet]
+        case .noZone: return found + [.empty]
+        case nil: break
+        }
         let rows = variant.zones.enumerated().filter { !$0.element.parsed.isEmpty }
-        guard !rows.isEmpty else { return found + [.empty] }
         let size = PlanEngine.rowSize(draws.setup.sheet, rows: rows.count)
         let look = SheetDrawing.current(draws)?.view ?? ViewSpec(kind: .iso)
         for (index, zone) in rows {
@@ -159,14 +161,11 @@ final class DrawsToolAdapter: DrawsPort {
                     let cell = Int(placed.id.dropFirst()).flatMap { layout?.cells.indices.contains($0) == true ? layout?.cells[$0] : nil }
                     found.append(.misfit(zone: name, view: cell?.view.rawValue ?? placed.id))
                 }
-                found += drawn.defects.filter { !$0.hasPrefix(Self.boardDefect) }.map { DrawsDefect.drawing(zone: name, note: $0) }
+                found += drawn.defects.map { DrawsDefect.drawing(zone: name, note: $0) }
             } catch {
                 found.append(.failed(zone: name, reason: String(describing: error)))
             }
         }
         return found
     }
-
-    private static let boardDefect = "board."
-    private static let dash = "\u{2013}"
 }

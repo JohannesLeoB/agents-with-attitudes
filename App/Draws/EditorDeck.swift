@@ -24,10 +24,8 @@ struct EditorDeck: View {
     }
 
     private func entry(_ kind: EditorKind) -> DeckEntry {
-        let alert = kind == .draw && draws.surveyChanged
-        return DeckEntry(id: kind.rawValue, mark: .icon(DrawsIcon.editor(kind)), name: appearance.string(kind.key),
-                         help: appearance.string(kind.subtitleKey), alert: alert, alertHint: appearance.string("draws.survey.changed"),
-                         menuTitle: appearance.string("draws.editors"))
+        DeckEntry(id: kind.rawValue, mark: .icon(DrawsIcon.editor(kind)), name: appearance.string(kind.key),
+                  help: appearance.string(kind.subtitleKey), alert: false, alertHint: "", menuTitle: appearance.string("draws.editors"))
     }
 
     private func pick(_ entry: DeckEntry) {
@@ -36,9 +34,7 @@ struct EditorDeck: View {
     }
 
     private func help(_ open: Bool, _ waiting: [DeckEntry]) -> String {
-        if open { return appearance.string("draws.deck.hide") }
-        if waiting.isEmpty { return appearance.string("draws.deck.show") }
-        return appearance.format("draws.deck.showChanged", ListFormatter.localizedString(byJoining: waiting.map(\.name)))
+        appearance.string(open ? "draws.deck.hide" : "draws.deck.show")
     }
 }
 
@@ -54,10 +50,7 @@ struct EditorAction {
         case .configurator:
             EditorAction(key: "draws.zone.add", glyph: .plus, ready: { $0.current != nil }, run: { $0.addZone() })
         case .plan:
-            EditorAction(key: "draws.compile.pdf", glyph: .doc, ready: { $0.canFile && $0.planReady }, run: { state in
-                guard let variant = state.current, let url = PlanExport.render(state) else { return }
-                Task { await state.file(url, of: variant) }
-            })
+            EditorAction(key: "draws.compile.pdf", glyph: .doc, ready: { $0.canFile && $0.planReady }, run: { PlanExport.file($0) })
         case .draw, .board, .render:
             nil
         }

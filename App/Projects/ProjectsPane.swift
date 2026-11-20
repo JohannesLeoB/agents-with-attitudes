@@ -137,7 +137,7 @@ struct ProjectsToast: View {
         if let failure = projects.failure {
             ToastView(message: appearance.text(failure.key), failed: true, onDismiss: { projects.dismissFailure() })
         } else if let id = projects.archivedID {
-            ToastView(message: appearance.text("projects.archived"), undoLabel: appearance.text("projects.undo"),
+            ToastView(message: appearance.text("projects.archived"), undoLabel: appearance.text("shell.action.undo"),
                       onUndo: { Task { await projects.undoArchive() } }, onDismiss: { projects.dismissArchive() })
                 .id(id)
         }

@@ -33,7 +33,7 @@ struct RoomChoice: View {
                 FieldRow(label: appearance.text(measure.key), line: measure != RoomMeasure.allCases.last) {
                     InputField(text: binding(measure), placeholder: appearance.text("draws.room.open"), labelKey: measure.key)
                         .monospacedDigit()
-                        .frame(maxWidth: CGFloat(Tokens.Size.inspectorLabelWidth))
+                        .frame(maxWidth: CGFloat(Tokens.Size.numberFieldWidth))
                     appearance.text("draws.unit.mm")
                         .designText(\.inkTertiary, size: Tokens.TextSize.small)
                     if room.measured {

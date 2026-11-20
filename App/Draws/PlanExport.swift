@@ -7,6 +7,11 @@ import SwiftUI
 enum PlanExport {
     static let folder = "alfa_draws"
 
+    static func file(_ draws: DrawsState) {
+        guard draws.canFile, let variant = draws.current, let url = render(draws) else { return }
+        Task { await draws.file(url, of: variant) }
+    }
+
     static func render(_ draws: DrawsState, date: Date = Date()) -> URL? {
         guard let variant = draws.current, draws.planReady else { return nil }
         let scale = draws.planScale

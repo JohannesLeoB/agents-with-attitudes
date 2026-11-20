@@ -17,11 +17,6 @@ extension DrawsState {
         changeZone { $0.segments = text }
     }
 
-    public func setWidth(_ width: Int) {
-        let index = selectedSegment
-        changeZone { $0.segments = SegmentParser.replacingWidth(in: $0.segments, at: index, with: width) }
-    }
-
     public func setWidth(_ width: Int, at index: Int) {
         changeZone { $0.segments = SegmentParser.replacingWidth(in: $0.segments, at: index, with: width) }
     }

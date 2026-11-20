@@ -650,7 +650,7 @@
    "en": "Plan set as PDF"
   },
   "draws.compile.mail": {
-   "de": "Anfrage Tischler als Mail-Entwurf",
+   "de": "Anfrage Tischler als Mailentwurf",
    "en": "Joiner request as mail draft"
   },
   "draws.compile.noProject": {
@@ -684,10 +684,6 @@
   "draws.plan.noSheet": {
    "de": "Keine Musterseite im Kundensetup",
    "en": "No master page in the customer setup"
-  },
-  "draws.plan.tooLarge": {
-   "de": "Passt in keinem Maßstab der Musterseite aufs Blatt",
-   "en": "Fits the sheet at none of the master page scales"
   },
   "draws.plan.scale": {
    "de": "M {1}",
@@ -852,14 +848,6 @@
   "draws.editors": {
    "de": "Editoren",
    "en": "Editors"
-  },
-  "draws.deck.showChanged": {
-   "de": "Editoren zeigen, geändert: {1}",
-   "en": "Show editors, changed: {1}"
-  },
-  "draws.survey.changed": {
-   "de": "Aufmaß geändert, Varianten vor dem Vorabzug neu prüfen",
-   "en": "Survey changed, check the variants again before the proof"
   },
   "draws.compile.filedLabel": {
    "de": "Im Projektordner abgelegt",
@@ -1100,6 +1088,10 @@
   "draws.layout.customer": {
    "de": "Kundenansicht",
    "en": "Customer view"
+  },
+  "draws.plan.noZone": {
+   "de": "Noch keine Zone mit Korpussen",
+   "en": "No zone with cabinets yet"
   }
  }
 }

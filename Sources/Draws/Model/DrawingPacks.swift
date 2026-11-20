@@ -29,7 +29,6 @@ public struct DrawingLayout: Codable, Equatable, Sendable, Identifiable {
 public struct DrawingPacks: Sendable {
     public var ci: CIPack?
     public var template: TemplatePack?
-    public var material: MaterialPack?
     public var kitchen: KitchenSetup?
     public var layouts: [DrawingLayout]
     public var perspective: Double
@@ -38,12 +37,11 @@ public struct DrawingPacks: Sendable {
     public var defects: [String]
     public var values: [String: SetupValue]
 
-    public init(ci: CIPack? = nil, template: TemplatePack? = nil, material: MaterialPack? = nil, kitchen: KitchenSetup? = nil,
+    public init(ci: CIPack? = nil, template: TemplatePack? = nil, kitchen: KitchenSetup? = nil,
                 layouts: [DrawingLayout] = [], perspective: Double = 0, widthChain: [String] = [], heightChain: [String] = [], defects: [String] = [],
                 values: [String: SetupValue] = [:]) {
         self.ci = ci
         self.template = template
-        self.material = material
         self.kitchen = kitchen
         self.layouts = layouts
         self.perspective = perspective

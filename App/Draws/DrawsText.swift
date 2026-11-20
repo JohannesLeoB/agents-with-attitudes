@@ -11,6 +11,8 @@ struct PlanList: Identifiable {
 
 @MainActor
 enum DrawsText {
+    static let dash = "\u{2013}"
+
     static func kind(_ segment: Segment, _ appearance: Appearance) -> String {
         guard segment.kind == .drawers else { return appearance.string(segment.kind.key) }
         return segment.count == 1 ? appearance.string("draws.kind.drawers.one") : appearance.format(segment.kind.key, String(segment.count))

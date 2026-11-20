@@ -50,15 +50,8 @@ extension PlanEngine {
         return [.door, .pair, .glass, .drawerDoor] + counts.map { Split.drawers($0) }
     }
 
-    static let toneScale = 255.0
-    static let floorMount = "floor"
     static let zonePrefix = "z"
     static let frontRole = "front"
-
-    public static func tone(red: Double, green: Double, blue: Double) -> String {
-        func byte(_ value: Double) -> Int { Int((min(1, max(0, value)) * toneScale).rounded()) }
-        return String(format: "#%02x%02x%02x", byte(red), byte(green), byte(blue))
-    }
 
     public static func drawnZones(_ variant: Variant) -> [Zone] {
         variant.zones.filter { !$0.parsed.isEmpty }
@@ -103,18 +96,15 @@ extension PlanEngine {
         }
         if !hidden.isEmpty {
             built.parts.removeAll { hidden.contains($0.id) }
-            built.units.removeAll { unit in (unit.front + unit.body).contains(where: hidden.contains) }
             guard !built.parts.isEmpty else { return nil }
         }
         for (key, tone) in packs.kitchen?.tints ?? [:] where ci.tints[key] == nil { ci.tints[key] = tone }
         template.width = Double(size.width)
         template.height = Double(size.height)
-        template.frame = TemplatePack.Insets(left: 0, top: 0, right: 0, bottom: 0)
         var view = look
         view.distance = packs.perspective * built.parts.reduce(0) { max($0, $1.w, $1.d, $1.h) }
-        var request = Request(parts: built.parts, ci: ci, template: template, project: [:], layout: .threeView, iso: view,
+        var request = Request(parts: built.parts, ci: ci, template: template, project: [:], iso: view,
                               dimensions: dimensions, style: style, fonts: fonts)
-        request.units = built.units
         request.widthRoles = roles(packs.widthChain, packs: packs)
         request.heightRoles = roles(packs.heightChain, packs: packs)
         request.joint = packs.kitchen.map { max($0.front.edge, $0.front.gap) } ?? 0
@@ -126,7 +116,7 @@ extension PlanEngine {
                                       width: cell.width * Double(size.width), height: cell.height * Double(size.height)),
                         scale: flat ? scale : nil, dims: flat && dimensions)
         }
-        var composer = Composer(request, frame: false)
+        var composer = Composer(request)
         try composer.board(cells)
         return composer.sheet
     }
@@ -176,12 +166,12 @@ extension PlanEngine {
         let width = Double(segment.width)
         if !segment.code.isEmpty, let own = library.first(where: { $0.code == segment.code }) {
             let height = own.height.map(Double.init)
-            let room = wanted ?? height ?? pack?.kinds[own.form.rawValue]?.height
+            let room = wanted ?? height ?? pack?.kinds[own.kind.rawValue]?.height
             let device = pack.flatMap { appliance(own.appliance, in: $0) }
             var fronts = own.fronts.enumerated().map { index, band in
                 front(band.kind, height: index < own.fronts.count - 1 ? room.map { $0 * band.share } : nil, device: device)
             }
-            if let device, let pack, !fronts.contains(where: { $0.appliance == device }), pack.kinds[own.form.rawValue]?.front != device.rawValue {
+            if let device, let pack, !fronts.contains(where: { $0.appliance == device }), pack.kinds[own.kind.rawValue]?.front != device.rawValue {
                 let fixed = pack.appliance[device.rawValue]
                 if fixed?.inlay != nil {
                     fronts.insert(Front(type: .appliance, appliance: device), at: 0)
@@ -190,7 +180,7 @@ extension PlanEngine {
                     fronts = [Front(type: .appliance, appliance: device)] + ((fixed?.height ?? 0) > 0 ? [Front(type: .door)] : [])
                 }
             }
-            return Cabinet(kind: own.form, width: width, height: height, depth: own.depth.map(Double.init), fronts: fronts.isEmpty ? nil : fronts,
+            return Cabinet(kind: own.kind, width: width, height: height, depth: own.depth.map(Double.init), fronts: fronts.isEmpty ? nil : fronts,
                            name: own.name)
         }
         return Cabinet(kind: .base, width: width, fronts: fronts(segment, fits: fits))
@@ -204,11 +194,10 @@ extension PlanEngine {
         }
     }
 
-    static func front(_ kind: FrontKind, height: Double?, device: Appliance? = nil) -> Front {
-        switch kind {
-        case .door: Front(type: .door, height: height)
-        case .drawer: Front(type: .drawers, count: 1, height: height)
-        case .open: Front(type: .open, height: height)
+    static func front(_ type: FrontType, height: Double?, device: Appliance? = nil) -> Front {
+        switch type {
+        case .door, .open, .glass: Front(type: type, height: height)
+        case .drawers: Front(type: .drawers, count: 1, height: height)
         case .appliance: device.map { Front(type: .appliance, appliance: $0, height: height) } ?? Front(type: .open, height: height)
         }
     }

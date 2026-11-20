@@ -5,9 +5,9 @@ public struct PageTemplate: Sendable {
     public var size: CGSize
     public var background: String?
     public var zones: [String: CGRect]
-    public var fixed: [Item]
+    public var fixed: [DrawingItem]
 
-    public init(size: CGSize, background: String? = nil, zones: [String: CGRect] = [:], fixed: [Item] = []) {
+    public init(size: CGSize, background: String? = nil, zones: [String: CGRect] = [:], fixed: [DrawingItem] = []) {
         self.size = size; self.background = background; self.zones = zones; self.fixed = fixed
     }
 }
@@ -27,7 +27,7 @@ public struct Filled: Sendable {
     public var overflow: [Overflow]
 }
 
-public func fill(_ template: PageTemplate, _ content: [String: [Item]], fonts: [FontFace] = []) -> Filled {
+public func fill(_ template: PageTemplate, _ content: [String: [DrawingItem]], fonts: [FontFace] = []) -> Filled {
     var items = template.fixed
     var overflow: [Overflow] = []
     for name in content.keys.sorted() {

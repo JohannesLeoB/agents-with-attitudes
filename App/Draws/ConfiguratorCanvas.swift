@@ -53,7 +53,7 @@ struct ConfiguratorCanvas: View {
 
         func aim(_ pointer: CGPoint, in canvas: CGRect) -> DrawsAim? {
             guard let elevation, !frame.isNull, elevation.scale > 0 else {
-                let height = CGFloat(Tokens.Size.segmentHeight)
+                let height = CGFloat(Tokens.Size.dropLineHeight)
                 return DrawsAim(spot: DrawsSpot(zone: zone, gap: 0), line: CGRect(x: canvas.midX, y: canvas.midY - height / 2, width: 0, height: height))
             }
             let scale = elevation.scale
@@ -89,7 +89,7 @@ struct ConfiguratorCanvas: View {
                         .monospacedDigit()
                 }
             }
-            .frame(maxWidth: CGFloat(Tokens.Size.segmentFieldWidth))
+            .frame(maxWidth: CGFloat(Tokens.Size.formColumnMaxWidth))
             if let zone, let elevation {
                 drawing(zone, elevation)
             } else if let zone, let failure = failure(zone) {
@@ -288,7 +288,7 @@ struct ConfiguratorCanvas: View {
     private func widthField(_ index: Int, width: CGFloat) -> some View {
         InputField(text: $widthText, placeholder: nil, labelKey: "draws.field.width", focus: $widthFocused)
             .monospacedDigit()
-            .frame(width: max(width, CGFloat(Tokens.Size.segmentWidthField)))
+            .frame(width: max(width, CGFloat(Tokens.Size.inlineFieldMinWidth)))
             .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
             .background(appearance.color(\.lane))
             .onSubmit { commitWidth(index) }
@@ -329,7 +329,7 @@ struct ConfiguratorCanvas: View {
 
     private func handle(_ index: Int, base: Int, scale: Double) -> some View {
         Color.clear
-            .frame(width: CGFloat(Tokens.Spacing.step8))
+            .frame(width: CGFloat(Tokens.Size.resizeHandleWidth))
             .contentShape(Rectangle())
             .onHover { inside in inside ? NSCursor.resizeLeftRight.push() : NSCursor.pop() }
             .gesture(DragGesture(minimumDistance: 0)
@@ -346,7 +346,7 @@ struct ConfiguratorCanvas: View {
     }
 
     private func snapped(_ width: Int, scale: Double) -> Int {
-        let reach = Tokens.Spacing.step8 / scale
+        let reach = Tokens.Size.snapDistance / scale
         return draws.setup.widths.min { abs($0 - width) < abs($1 - width) }.flatMap { abs(Double($0 - width)) <= reach ? $0 : nil } ?? width
     }
 

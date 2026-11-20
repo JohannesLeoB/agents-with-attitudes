@@ -199,7 +199,7 @@ struct CanvasLane: View {
     }
 
     private var found: some View {
-        let projects = Array(draws.foundProjects.prefix(Tokens.Count.drawsFoundProjects))
+        let projects = draws.foundProjects
         return ScrollView {
             VStack(spacing: 0) {
                 ForEach(projects) { project in
@@ -233,18 +233,13 @@ struct CanvasLane: View {
     }
 
     private var compileEntries: [MenuEntry] {
-        let tooLarge = draws.setup.sheet.drawable && !draws.planReady ? appearance.text("draws.plan.noSheet") : nil
+        let missing = draws.planGap.map { appearance.text($0.key) }
         return [
             .row(MenuItem(id: "plan.pdf", label: appearance.text("draws.compile.pdf"),
-                          meta: draws.canFile ? tooLarge : appearance.text("draws.compile.noProject")) { filePlan() }),
+                          meta: draws.canFile ? missing : appearance.text("draws.compile.noProject")) { PlanExport.file(draws) }),
             .row(MenuItem(id: "plan.mail", label: appearance.text("draws.compile.mail"),
-                          meta: canMail() ? tooLarge : appearance.text("draws.mail.none")) { mailPlan() }),
+                          meta: canMail() ? missing : appearance.text("draws.mail.none")) { mailPlan() }),
         ]
-    }
-
-    private func filePlan() {
-        guard draws.canFile, let variant = draws.current, let url = PlanExport.render(draws) else { return }
-        Task { await draws.file(url, of: variant) }
     }
 
     private func mailPlan() {

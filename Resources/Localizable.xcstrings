@@ -13439,7 +13439,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anfrage Tischler als Mail-Entwurf"
+            "value" : "Anfrage Tischler als Mailentwurf"
           }
         },
         "en" : {
@@ -13510,22 +13510,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show editors"
-          }
-        }
-      }
-    },
-    "draws.deck.showChanged" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editoren zeigen, geändert: {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show editors, changed: {1}"
           }
         }
       }
@@ -15898,6 +15882,22 @@
         }
       }
     },
+    "draws.plan.noZone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Zone mit Korpussen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No zone with cabinets yet"
+          }
+        }
+      }
+    },
     "draws.plan.scale" : {
       "localizations" : {
         "de" : {
@@ -15942,22 +15942,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Master page"
-          }
-        }
-      }
-    },
-    "draws.plan.tooLarge" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passt in keinem Maßstab der Musterseite aufs Blatt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fits the sheet at none of the master page scales"
           }
         }
       }
@@ -16950,22 +16934,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Σ {1} mm"
-          }
-        }
-      }
-    },
-    "draws.survey.changed" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufmaß geändert, Varianten vor dem Vorabzug neu prüfen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Survey changed, check the variants again before the proof"
           }
         }
       }
@@ -28644,22 +28612,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Folders"
-          }
-        }
-      }
-    },
-    "projects.undo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rückgängig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Undo"
           }
         }
       }

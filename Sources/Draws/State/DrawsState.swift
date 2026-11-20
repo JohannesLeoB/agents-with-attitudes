@@ -5,8 +5,6 @@ import Project
 @MainActor
 @Observable
 public final class DrawsState {
-    public static let zoomPercent = 100
-
     public let projects: ProjectsState
     public let setup: DrawingSetup
     @ObservationIgnored public var packs = DrawingPacks.empty
@@ -24,7 +22,6 @@ public final class DrawsState {
     public internal(set) var selectedSegment = 0
     public private(set) var hidden: Set<String> = []
     public private(set) var hiddenParts: Set<String> = []
-    public private(set) var surveyChanged = false
     public internal(set) var failure: ProjectFailure?
     public private(set) var projectFolder: URL?
     public private(set) var rolePath: String?
@@ -112,9 +109,12 @@ public final class DrawsState {
 
     public var planScale: Int? { current.flatMap { PlanEngine.scale($0, setup: setup, packs: packs, library: library(), layout: layout) } }
 
-    public var planReady: Bool {
-        setup.sheet.drawable && packs.drawable && current.map { !PlanEngine.drawnZones($0).isEmpty } == true
+    public var planGap: PlanGap? {
+        guard setup.sheet.drawable, packs.drawable else { return .noSheet }
+        return current.map { PlanEngine.drawnZones($0).isEmpty } == false ? nil : .noZone
     }
+
+    public var planReady: Bool { planGap == nil }
 
     public var filedNote: String? { filed?.variant.id == currentID ? filed?.label : nil }
 
