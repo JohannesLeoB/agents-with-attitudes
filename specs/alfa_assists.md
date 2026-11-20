@@ -55,7 +55,7 @@ Der Assistent arbeitet eine Aufgabe ab wie ein Kollege am Nachbartisch, nach dem
 - Was der Assistent außerhalb von alfa_earth ändert, legt er als Karte vor: Projekt (Phase, Felder, Notiz), Warenkorb, Zeit in Clockodo, Angebotsentwurf in sevDesk aus einer Schätzung, Mail-Entwurf im Postfach, ausgefülltes PDF-Formular. Ausgeführt wird erst nach Ja.
 - In den Projektordner legt er eine Datei oder einen Anhang direkt, ohne Karte.
 - Ein ausgefülltes Formular sieht der Nutzer vor dem Ja an; gesichert wird es im Projektordner oder neben dem Formular in alfa_earth.
-- Ein DHL-Etikett ist nur eine Karte mit Adresse und Link. Kaufen tut der Nutzer selbst, die App kauft nichts.
+- Ein DHL-Etikett bereitet der Assistent als Karte vor; gekauft wird es erst auf den Klick des Nutzers über seine DHL-Integration, nie vom Assistenten allein.
 - Ob eine Stromquelle zu einer Last passt, prüft er an Spannung, Strom und der Verknüpfung „braucht Strombegrenzung an“. Fehlt ein Wert, nennt er ihn als fehlend und rät nie.
 - Dateien, Bilder, Links und HTML lassen sich ins Gespräch ziehen oder einfügen; ein Link geht als Link mit, den der Assistent selbst lesen kann.
 
