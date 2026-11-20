@@ -9,17 +9,22 @@ public final class ConversationStore: MessagePort, ThreadPort, StepPort, Convers
     static let idLength = 8
 
     public private(set) var conversations: [Conversation] = []
-    @ObservationIgnored private let folder: URL
+    @ObservationIgnored private let place: @Sendable () -> URL
+    @ObservationIgnored private var folder: URL
     @ObservationIgnored private var files: [UUID: URL] = [:]
     @ObservationIgnored private var loaded = false
 
-    public init(folder: URL) {
-        self.folder = folder
+    public init(folder: @escaping @Sendable () -> URL) {
+        place = folder
+        self.folder = folder()
     }
 
     public func load() {
-        guard !loaded else { return }
+        let now = place()
+        guard !loaded || now != folder else { return }
         loaded = true
+        folder = now
+        files = [:]
         let decoder = Self.decoder
         let urls = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         var found: [Conversation] = []

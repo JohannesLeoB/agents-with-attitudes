@@ -126,8 +126,9 @@ extension DatasetShelf {
         var next = datasets[index]
         change(&next)
         guard next != datasets[index] else { return }
-        datasets[index] = next
-        store.save(datasets)
+        var all = datasets
+        all[index] = next
+        guard keep(all) else { return }
         if let host = hosts[id] { equip(host) }
     }
 

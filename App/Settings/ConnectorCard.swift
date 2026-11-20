@@ -74,7 +74,7 @@ struct ConnectorCard: View {
             do {
                 try context.setup.setValue(id, for: field.id, of: connector.id)
             } catch {
-                context.state.notify(SettingsKeys.failedUnknown, failed: true)
+                context.state.fail(error.localizedDescription)
             }
             held = ConnectorReadEngine.values(of: reading, keychain: context.keychain)
         }

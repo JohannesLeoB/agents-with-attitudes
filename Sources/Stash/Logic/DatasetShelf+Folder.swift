@@ -225,7 +225,10 @@ extension DatasetShelf {
         checkpoint.lastPull = now
         checkpoint.rows = rows
         checkpoint.fingerprint = fingerprint ?? FolderSourceStore.fingerprint(folder)
-        SourceSyncStore.save(checkpoint, in: sync)
+        do { try SourceSyncStore.save(checkpoint, in: sync) } catch {
+            fail(id, .pull, error, start: .now)
+            return
+        }
         status[id] = .idle(last: now)
     }
 

@@ -7,12 +7,16 @@ public final class FolderConnectorState {
     public var scheme: FolderScheme
     public private(set) var root: URL?
     public private(set) var unreachable = false
+    public private(set) var unreadable = false
     @ObservationIgnored private let store: FolderConnectorStore
     @ObservationIgnored public var changed: () -> Void = {}
 
     public init(store: FolderConnectorStore) {
         self.store = store
-        scheme = store.scheme()
+        do { scheme = try store.scheme() } catch {
+            scheme = .empty
+            unreadable = true
+        }
         if let bookmark = store.bookmark() { attach(bookmark) }
     }
 
@@ -59,7 +63,7 @@ public final class FolderConnectorState {
 
     @discardableResult
     public func save() -> Bool {
-        guard (try? store.save(scheme)) != nil else { return false }
+        guard !unreadable, (try? store.save(scheme)) != nil else { return false }
         changed()
         return true
     }
@@ -67,6 +71,7 @@ public final class FolderConnectorState {
     @discardableResult
     public func clear() -> Bool {
         scheme = .empty
+        unreadable = false
         return save()
     }
 

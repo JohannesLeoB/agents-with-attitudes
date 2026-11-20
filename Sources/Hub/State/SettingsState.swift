@@ -26,6 +26,7 @@ public final class SettingsState {
     public private(set) var templates: [TemplateFile] = []
     public private(set) var profile = UserProfile()
     public private(set) var company: [String: String] = [:]
+    @ObservationIgnored private var companyKept: Set<String> = []
     public private(set) var imprint: [String: String] = [:]
     public private(set) var mailStore = MailStoreSettings()
     public private(set) var undoSend = UndoSend.standard
@@ -93,7 +94,11 @@ public final class SettingsState {
             folder: SettingEngine.decoded(stored[SettingsKey.mailStoreFolder], as: Data.self))
         undoSend = text(SettingsKey.undoSend).flatMap(UndoSend.init(rawValue:)) ?? .standard
         gait = text(SettingsKey.gait).flatMap(Gait.init(rawValue:)) ?? .playful
-        for entry in CompanyEntry.allCases { company[entry.rawValue] = text(entry.storageKey) ?? "" }
+        for entry in CompanyEntry.allCases {
+            let value = text(entry.storageKey)
+            company[entry.rawValue] = value ?? ""
+            if value != nil { companyKept.insert(entry.rawValue) }
+        }
         for entry in ImprintEntry.allCases { imprint[entry.rawValue] = text(entry.storageKey) ?? "" }
         for key in stored.keys where key.hasPrefix(SettingsKey.mailboxDisplayPrefix) {
             if let display = text(key).flatMap(MailboxDisplay.init(rawValue:)) {
@@ -195,7 +200,13 @@ public final class SettingsState {
 
     public func setCompany(_ entry: CompanyEntry, _ text: String) {
         company[entry.rawValue] = text
+        companyKept.insert(entry.rawValue)
         save(entry.storageKey, text)
+    }
+
+    public func seedCompany(_ entry: CompanyEntry, _ text: String) {
+        guard !companyKept.contains(entry.rawValue), !text.isEmpty else { return }
+        setCompany(entry, text)
     }
 
     public func setUndoSend(_ value: UndoSend) {
@@ -369,7 +380,7 @@ public final class SettingsState {
         do {
             try settings.store(value, forKey: key)
         } catch {
-            saveFailed()
+            saveFailed(error)
         }
     }
 
@@ -377,15 +388,26 @@ public final class SettingsState {
         do {
             try settings.remove(key: key)
         } catch {
-            saveFailed()
+            saveFailed(error)
         }
     }
 
-    private func saveFailed() {
-        notify(SettingsState.saveFailedKey, failed: true)
+    private func saveFailed(_ error: any Error) {
+        fail(error.localizedDescription)
     }
 
-    private static let saveFailedKey = "settings.failed.unknown"
+    public func fail(_ reason: String) {
+        notify(Self.failedKey, name: reason, failed: true)
+    }
+
+    public func failed() {
+        notify(Self.notDoneKey, failed: true)
+    }
+
+    public static let failedKey = "settings.failed.title"
+    public static let notDoneKey = "settings.failed.notDone"
+    public static let unreadableKey = "settings.failed.unreadable"
+    public static let noResponseKey = "settings.failed.unknown"
 }
 
 @MainActor @Observable

@@ -27,7 +27,7 @@ extension SettingsContext {
     }
 
     static func reason(_ hint: Hint?, appearance: Appearance) -> String {
-        guard let hint else { return appearance.string(SettingsKeys.failedUnknown) }
+        guard let hint else { return appearance.string(SettingsState.noResponseKey) }
         var text = appearance.string(hint.text)
         if let status = hint.original?.status { text += " (\(status))" }
         return text
@@ -134,7 +134,7 @@ extension SettingsContext {
         }
         if on, !connector.capabilities.contains(capability), let renewal = setup.renewal(of: connector.id), case .signIn = renewal.socket.way {
             guard let widened = SupplyEngine.widened(renewal, to: next, among: reading.sockets) else {
-                return state.notify(SettingsKeys.failedUnknown, failed: true)
+                return state.failed()
             }
             flow.claim(reading.info.id)
             Task { [flow] in await flow.choose(widened.socket, values: widened.values) }

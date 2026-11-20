@@ -38,7 +38,7 @@ struct DatasetDeck: View {
         }
         .sheet(isPresented: Binding(get: { cassetteURLs != nil }, set: { if !$0 { cassetteURLs = nil } })) {
             SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: cassetteURLs ?? [], commit: { inventory, table, mapping, name in
-                let created = areas.create(from: inventory, table: table, mapping: mapping, name: name)
+                let created = try areas.create(from: inventory, table: table, mapping: mapping, name: name)
                 made = created?.id
                 return created?.result
             }, close: {
@@ -57,11 +57,15 @@ struct DatasetDeck: View {
 
     private var menu: [MenuEntry] {
         [
-            .row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) { shelf.create(name: shelf.freeName(appearance.string("stash.dataset.defaultName"))) }),
+            .row(MenuItem(id: "dataset.new", label: appearance.text("stash.deck.newDataset")) {
+                do { try shelf.create(name: shelf.freeName(appearance.string("stash.dataset.defaultName"))) } catch { shelf.current.app.fail(error) }
+            }),
             .row(MenuItem(id: "dataset.fromSource", label: appearance.text("stash.dataset.fromSource")) { sourceURLs = SourceSetupView.pick(title: appearance.string("stash.source.newTitle"), message: appearance.string("stash.source.pickMessage")) }),
             .row(MenuItem(id: "dataset.fromAirtable", label: appearance.text("stash.deck.fromAirtable")) { airtable = true }),
             .row(MenuItem(id: "dataset.fromFolder", label: appearance.text("stash.dataset.fromFolder")) {
-                if let url = MediaFolderPicker.pick(appearance) { shelf.connect(folder: url) }
+                if let url = MediaFolderPicker.pick(appearance) {
+                    do { try shelf.connect(folder: url) } catch { shelf.current.app.fail(error) }
+                }
             }),
             .separator(id: "area.separator"),
             .row(MenuItem(id: "area.new", label: appearance.text("stash.area.new")) { createArea() }),
@@ -75,8 +79,10 @@ struct DatasetDeck: View {
     }
 
     private func createArea() {
-        let id = areas.create(title: areas.freeTitle(appearance.string("stash.area.newTitle")))
-        desk?.select(id)
+        do {
+            let id = try areas.create(title: areas.freeTitle(appearance.string("stash.area.newTitle")))
+            desk?.select(id)
+        } catch { shelf.current.app.fail(error) }
     }
 
     private func entry(_ dataset: Dataset) -> DeckEntry {

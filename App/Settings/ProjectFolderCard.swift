@@ -80,7 +80,7 @@ struct ProjectFolderCard: View {
         if folders.choose(url) {
             state.notify("projects.folder.chosen", name: url.lastPathComponent)
         } else {
-            state.notify(SettingsKeys.failedUnknown, failed: true)
+            state.failed()
         }
     }
 
@@ -171,7 +171,7 @@ struct DriveRootRow: View {
         do {
             try context.roots.choose(chosen)
         } catch {
-            context.state.notify(SettingsKeys.failedUnknown, failed: true)
+            context.state.fail(error.localizedDescription)
             return
         }
         root = chosen

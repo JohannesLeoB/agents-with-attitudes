@@ -67,7 +67,7 @@ struct SettingsCenter: View {
         }
         .sheet(isPresented: Binding(get: { cassetteURLs != nil }, set: { if !$0 { cassetteURLs = nil } })) {
             SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: cassetteURLs ?? [],
-                            commit: { context.areas.create(from: $0, table: $1, mapping: $2, name: $3)?.result }) { cassetteURLs = nil }
+                            commit: { try context.areas.create(from: $0, table: $1, mapping: $2, name: $3)?.result }) { cassetteURLs = nil }
         }
     }
 
@@ -117,13 +117,18 @@ struct SettingsCenter: View {
             }
         case .areas:
             return SettingsAdd(label: appearance.text("stash.area.new"), disabled: false) {
-                let id = context.areas.create(title: context.areas.freeTitle(appearance.string("stash.area.newTitle")))
-                state.open(SettingsEntry.area(id).id)
+                do {
+                    let id = try context.areas.create(title: context.areas.freeTitle(appearance.string("stash.area.newTitle")))
+                    state.open(SettingsEntry.area(id).id)
+                } catch { context.fail(error, appearance) }
             }
         case .stashArea(let area):
             guard let shelf = context.areas.shelves[area] else { return nil }
             return SettingsAdd(label: appearance.text("settings.datasets.add"), disabled: false) {
-                if let dataset = shelf.create(name: shelf.freeName(appearance.string("stash.dataset.defaultName"))) { state.open(SettingsEntry.dataset(area: area, dataset: dataset.id).id) }
+                do {
+                    let dataset = try shelf.create(name: shelf.freeName(appearance.string("stash.dataset.defaultName")))
+                    state.open(SettingsEntry.dataset(area: area, dataset: dataset.id).id)
+                } catch { context.fail(error, appearance) }
             }
         default:
             return nil

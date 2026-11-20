@@ -401,6 +401,10 @@
    "de": "Importieren …",
    "en": "Import …"
   },
+  "stash.dataset.listUnreadable": {
+   "de": "{1} lässt sich nicht lesen. Die Liste der Datensätze bleibt, wie sie ist, bis die Datei wieder lesbar ist.",
+   "en": "{1} can’t be read. The list of datasets stays as it is until the file is readable again."
+  },
   "stash.dataset.proposals": {
    "de": "Vorschläge des Assistenten …",
    "en": "Assistant proposals …"
@@ -416,6 +420,10 @@
   "stash.dataset.sync": {
    "de": "Abgleich mit {1} …",
    "en": "Sync with {1} …"
+  },
+  "stash.dataset.unsaved": {
+   "de": "Liste der Datensätze nicht gespeichert",
+   "en": "List of datasets not saved"
   },
   "stash.deck.fromAirtable": {
    "de": "Neuer Datensatz aus Airtable …",
@@ -2624,6 +2632,14 @@
   "stash.sync.pulling.rows": {
    "de": "Gleiche ab … {1} Zeilen",
    "en": "Syncing … {1} rows"
+  },
+  "stash.sync.undoStale": {
+   "de": "Die Sicherung ließ sich nicht abhaken und steht noch in der Liste.",
+   "en": "The backup couldn’t be marked as used and is still listed."
+  },
+  "stash.sync.undoUnsaved": {
+   "de": "Rückgängig geht nicht: Die Sicherung ließ sich nicht schreiben.",
+   "en": "Can’t undo: the backup couldn’t be written."
   },
   "stash.sync.undone": {
    "de": "Abgleich rückgängig gemacht",

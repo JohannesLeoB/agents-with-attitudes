@@ -20,18 +20,17 @@ public enum PackStore {
         renamedPacks[stored.lowercased()] ?? stored
     }
 
-    static func moveRenamed(root: URL) {
+    public static func moveRenamed(root: URL) throws {
         let files = FileManager.default
         for (old, new) in renamedPacks {
             let source = root.appendingPathComponent(old, isDirectory: true)
             let target = root.appendingPathComponent(new, isDirectory: true)
             guard files.fileExists(atPath: source.path), !files.fileExists(atPath: target.path) else { continue }
-            try? files.moveItem(at: source, to: target)
+            try files.moveItem(at: source, to: target)
         }
     }
 
     public static func packs(root: URL = AppPaths.packsDir) -> [Pack] {
-        moveRenamed(root: root)
         let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
         return folders.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap { folder in
             pack(data: try? Data(contentsOf: folder.appendingPathComponent("pack.json")), folder: folder)

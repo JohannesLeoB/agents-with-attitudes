@@ -7,7 +7,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 public struct SourceSetupView: View {
-    public typealias Commit = @MainActor (SourceInventory, SourceTable, SourceMapping, String) -> SourceResult?
+    public typealias Commit = @MainActor (SourceInventory, SourceTable, SourceMapping, String) throws -> SourceResult?
 
     private enum Origin {
         case files([URL])
@@ -39,14 +39,14 @@ public struct SourceSetupView: View {
     }
 
     public init(shelf: DatasetShelf, urls: [URL], title: String, close: @escaping () -> Void) {
-        self.init(title: title, urls: urls, commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3) }, close: close)
+        self.init(title: title, urls: urls, commit: { try shelf.create(from: $0, table: $1, mapping: $2, name: $3) }, close: close)
     }
 
     public init(title: String, shelf: DatasetShelf, port: any DatasetConnectorPort, link: DatasetLink, close: @escaping () -> Void) {
         self.init(title: title, origin: .reader { scratch, progress in
                       try await DatasetShelf.load(port, link: link, scratch: scratch, progress: progress)
                   },
-                  commit: { shelf.create(from: $0, table: $1, mapping: $2, name: $3, link: link) }, close: close)
+                  commit: { try shelf.create(from: $0, table: $1, mapping: $2, name: $3, link: link) }, close: close)
     }
 
     private init(title: String, origin: Origin, commit: @escaping Commit, close: @escaping () -> Void) {
@@ -245,8 +245,13 @@ public struct SourceSetupView: View {
     private func importNow() {
         guard let inventory, let table, let mapping else { return }
         let shown = name.trimmingCharacters(in: .whitespaces).isEmpty ? inventory.name : name
-        if commit(inventory, table, mapping, shown) == nil {
-            problem = appearance.string("stash.source.createFailed")
+        do {
+            if try commit(inventory, table, mapping, shown) == nil {
+                problem = appearance.string("stash.source.createFailed")
+                return
+            }
+        } catch {
+            problem = appearance.say(Phrase(error))
             return
         }
         finish()

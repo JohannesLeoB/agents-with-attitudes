@@ -61,6 +61,24 @@
    "de": "Adresse",
    "en": "Address"
   },
+  "settings.failed.notDone": {
+   "de": "Das hat nicht geklappt",
+   "en": "That didn’t work"
+  },
+  "settings.failed.unreadable": {
+   "de": "Die gespeicherte Datei lässt sich nicht lesen",
+   "en": "The saved file can’t be read"
+  },
+  "settings.flows.lost": {
+   "de": {
+    "one": "%lld Eintrag nicht ins Protokoll geschrieben, dieser Vorgang lässt sich nicht rückgängig machen",
+    "other": "%lld Einträge nicht ins Protokoll geschrieben, diese Vorgänge lassen sich nicht rückgängig machen"
+   },
+   "en": {
+    "one": "%lld entry not written to the log, this change can’t be undone",
+    "other": "%lld entries not written to the log, these changes can’t be undone"
+   }
+  },
   "settings.group.areas": {
    "de": "Bereiche",
    "en": "Areas"

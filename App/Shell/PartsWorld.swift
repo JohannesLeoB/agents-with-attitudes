@@ -61,7 +61,7 @@ struct PartsWorld {
             receipts: ReceiptStore(database: database), stash: stash ? try diy(in: folder, defaults: defaults) : nil,
             roots: DriveRootStore(settings: settingStore),
             http: http, models: ServerModels(http: http),
-            conversations: folder.appendingPathComponent(EarthFolderStore.assistant, isDirectory: true), earth: { folder }, provider: provider,
+            conversations: { folder.appendingPathComponent(EarthFolderStore.assistant, isDirectory: true) }, earth: { folder }, provider: provider,
             suite: suite))
         connectFolders(sample.settings.folder, assembly: assembly, in: folder)
         let session = AppSession(assembly: assembly, directory: try ShellResources(bundle: .main).directory, defaults: defaults, attention: attention)
@@ -102,7 +102,7 @@ struct PartsWorld {
         let records = areas.enumerated().map { index, area in
             AreaRecord(id: AreaBoard.kind + "-" + String(index), kind: AreaBoard.kind, title: area.title, mark: area.mark, created: created)
         }
-        store.save(records)
+        try? store.save(records)
         let encoder = JSONEncoder()
         for (record, area) in zip(records, areas) {
             let space = StashSpace.area(id: record.id, title: record.title, mark: record.mark, in: store.areasFolder)

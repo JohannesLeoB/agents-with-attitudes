@@ -16,6 +16,9 @@ struct FolderSchemeCard: View {
         @Bindable var folders = folders
         let paths = folders.paths
         VStack(spacing: 0) {
+            if folders.unreadable {
+                BlockNotice(kind: .failure, title: appearance.text(SettingsState.unreadableKey))
+            }
             BlockNote(text: appearance.text("projects.folder.scheme.note"))
             FieldRow(label: appearance.text("projects.folder.pattern"), sub: appearance.text("projects.folder.pattern.sub")) {
                 ValueField(text: $folders.scheme.rootPattern, labelKey: "projects.folder.pattern",
@@ -92,7 +95,7 @@ struct FolderSchemeCard: View {
     }
 
     static func report(_ saved: Bool, state: SettingsState) {
-        if !saved { state.notify(SettingsKeys.failedUnknown, failed: true) }
+        if !saved { state.failed() }
     }
 }
 

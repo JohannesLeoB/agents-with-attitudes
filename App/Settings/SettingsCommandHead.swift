@@ -306,13 +306,13 @@ struct SettingsCommandHead: View {
                let dataset = shelf.datasets.first(where: { $0.id == id }) {
                 confirm(.removeDataset, question: appearance.text(dataset.isFolder ? "settings.datasets.remove.folderQuestion"
                                                                     : "settings.datasets.remove.question")) {
-                    shelf.remove(id)
+                    do { try shelf.remove(id) } catch { context.fail(error, appearance) }
                 }
             }
         case .removeArea:
             if let area {
                 confirm(.removeArea, question: appearance.text("stash.area.remove.question")) {
-                    context.areas.remove(area)
+                    do { try context.areas.remove(area) } catch { context.fail(error, appearance) }
                     state.select(.areas, showing: context.areas.ids.first.map { SettingsEntry.area($0).id })
                 }
             }
@@ -379,7 +379,7 @@ struct SettingsCommandHead: View {
         case .adoptFolders: FolderSchemeCard.adopt(folders: context.folders, state: state)
         case .clearFolders: FolderSchemeCard.clear(folders: context.folders, state: state)
         case .chooseRoot: ProjectFolderCard.choose(folders: context.folders, state: state)
-        case .chooseEarth: context.earth.choose(state: state)
+        case .chooseEarth: context.earth.choose(state: state, chat: context.chat)
         case .revealEarth: context.earth.reveal()
         case .revealFlows: context.flows.reveal()
         case .revealSource:
@@ -393,14 +393,18 @@ struct SettingsCommandHead: View {
             }
         case .addContact: context.inbox.contacts.add()
         case .newDataset:
-            if let area, let shelf = context.areas.shelves[area],
-               let dataset = shelf.create(name: shelf.freeName(appearance.string("stash.dataset.defaultName"))) {
-                state.show(.dataset(area: area, dataset: dataset.id))
+            if let area, let shelf = context.areas.shelves[area] {
+                do {
+                    let dataset = try shelf.create(name: shelf.freeName(appearance.string("stash.dataset.defaultName")))
+                    state.show(.dataset(area: area, dataset: dataset.id))
+                } catch { context.fail(error, appearance) }
             }
         case .datasetFromAirtable: if let area { sheet = .airtable(area) }
         case .datasetFromSource: if let area, let urls = SourceSetupView.pick(title: appearance.string("stash.source.newTitle"), message: appearance.string("stash.source.pickMessage")) { sheet = .source(area, urls) }
         case .datasetFromFolder:
-            if let area, let shelf = context.areas.shelves[area], let url = MediaFolderPicker.pick(appearance) { shelf.connect(folder: url) }
+            if let area, let shelf = context.areas.shelves[area], let url = MediaFolderPicker.pick(appearance) {
+                do { try shelf.connect(folder: url) } catch { context.fail(error, appearance) }
+            }
         case .export: context.account.export(state: state)
         case .copyDiagnosis: AboutCard.copyDiagnosis(state: state, appearance: appearance)
         case .revealPack:
@@ -428,8 +432,9 @@ struct SettingsCommandHead: View {
         case .section(.projectFolder): ProjectFolderCard.check(folders: context.folders, state: state)
         case .dataset(let area, let id):
             guard let shelf = context.areas.shelves[area] else { return }
-            Task { [state] in
-                if await shelf.check(id) { state.notify("settings.check.ok.title") } else { state.notify(SettingsKeys.failedUnknown, failed: true) }
+            guard shelf.status[id]?.isPulling != true else { return state.notify("stash.sync.pulling") }
+            Task { [state, appearance] in
+                if let failure = await shelf.check(id) { state.fail(appearance.say(Phrase(failure))) } else { state.notify("settings.check.ok.title") }
             }
         default: break
         }

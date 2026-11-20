@@ -23,7 +23,7 @@ final class AccountActions {
             context.state.notify(retiring ? "settings.retire.done" : "settings.signOut.done")
             try? await Task.sleep(for: .seconds(Tokens.Duration.toast))
             if let error = await AppRelaunch.run() {
-                refused = Hint(text: SettingsKeys.failedUnknown, detail: error.localizedDescription)
+                refused = Hint(text: SettingsState.notDoneKey, detail: error.localizedDescription)
             }
         }
     }

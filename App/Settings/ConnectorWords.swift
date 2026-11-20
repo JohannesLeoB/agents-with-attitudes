@@ -43,7 +43,7 @@ struct LinkStateRows: View {
         switch face.state {
         case .failed:
             BlockNotice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title",
-                                                                                face.reason ?? appearance.string(SettingsKeys.failedUnknown))),
+                                                                                face.reason ?? appearance.string(SettingsState.noResponseKey))),
                         text: face.body) { fixButton }
         case .unreadable:
             BlockNotice(kind: .failure, title: appearance.text("settings.unreadable.title"), text: appearance.text("settings.unreadable.body")) {

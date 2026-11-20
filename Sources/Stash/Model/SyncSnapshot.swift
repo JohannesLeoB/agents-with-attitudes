@@ -37,10 +37,11 @@ public struct SyncSnapshot: Codable, Equatable, Sendable {
 
 public struct SyncUndo: Equatable, Sendable {
     public let kept: [Int]
+    public let stillListed: Bool
 }
 
 public struct SyncApplied: Equatable, Sendable {
-    public let file: URL
+    public let file: URL?
     public let summary: SyncSummary
     public let at: Date
 }

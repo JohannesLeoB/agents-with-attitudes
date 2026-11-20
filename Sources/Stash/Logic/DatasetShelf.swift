@@ -30,6 +30,7 @@ public final class DatasetShelf {
     @ObservationIgnored public let store: DatasetStore
     @ObservationIgnored private let signalStore: SignalStore
     @ObservationIgnored private let defaults: UserDefaults
+    public private(set) var listFailure: StashError?
 
     public private(set) static weak var active: DatasetShelf?
 
@@ -46,8 +47,19 @@ public final class DatasetShelf {
         store = .live(space)
         signalStore = SignalStore(url: space.signalsFile)
         self.defaults = defaults
-        signals = signalStore.load()
-        let loaded = store.load()
+        let unreadable = StashError("stash.dataset.listUnreadable", space.datasetsFile.lastPathComponent)
+        var failure: StashError?
+        do { signals = try signalStore.load() } catch {
+            signals = [:]
+            Log.failure("SignalsUnreadable", detail: String(describing: error))
+        }
+        let loaded: [Dataset]
+        do { loaded = try store.load() } catch {
+            loaded = [space.first]
+            failure = unreadable
+            Log.failure("DatasetsUnreadable", detail: String(describing: error))
+        }
+        listFailure = failure
         datasets = loaded
         let remembered = defaults.string(forKey: space.currentKey)
         currentID = loaded.contains { $0.id == remembered } ? remembered ?? space.first.id : space.first.id
@@ -95,23 +107,30 @@ public final class DatasetShelf {
     public func freeName(_ base: String) -> String { DatasetStore.freeName(base, existing: datasets) }
 
     @discardableResult
-    public func create(name: String) -> Dataset? {
+    public func create(name: String) throws -> Dataset {
+        if let listFailure { throw listFailure }
         let dataset = DatasetStore.next(name: name, existing: datasets)
-        guard let host = try? StashHost(dataset: dataset, root: space.root, defaults: defaults) else { return nil }
-        register(host)
+        let host = try StashHost(dataset: dataset, root: space.root, defaults: defaults)
+        do { try store.save(datasets + [dataset]) } catch {
+            DatasetStore.trash(dataset, in: space.root)
+            throw error
+        }
         datasets.append(dataset)
-        store.save(datasets)
+        register(host)
         choose(dataset.id)
         Task { @MainActor [weak self] in self?.adoptFolders() }
         return dataset
     }
 
-    public func rename(_ id: String, to name: String) {
+    public func rename(_ id: String, to name: String) throws {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty, let index = datasets.firstIndex(where: { $0.id == id }) else { return }
-        datasets[index].name = trimmed
-        datasets[index].mark = Dataset.mark(of: trimmed)
-        store.save(datasets)
+        if let listFailure { throw listFailure }
+        var next = datasets
+        next[index].name = trimmed
+        next[index].mark = Dataset.mark(of: trimmed)
+        try store.save(next)
+        datasets = next
         hosts[id]?.rename(trimmed)
     }
 
@@ -130,25 +149,28 @@ public final class DatasetShelf {
         return SourceMapping(source: inventory.name, table: table.name, columns: suggested)
     }
 
-    public func create(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, name: String) -> SourceResult? {
-        guard let dataset = create(name: name), let host = hosts[dataset.id] else { return nil }
+    public func create(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, name: String) throws -> SourceResult? {
+        let dataset = try create(name: name)
+        guard let host = hosts[dataset.id] else { return nil }
         guard let result = read(inventory, table: table, mapping: mapping, into: host) else {
-            remove(dataset.id)
+            try remove(dataset.id)
             return nil
         }
         return result
     }
 
-    public func fill(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping) -> SourceResult? {
+    public func fill(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping) throws -> SourceResult? {
         let host = first
         guard datasets.count == 1, (try? host.context.fetchCount(FetchDescriptor<Item>())) == 0 else {
-            return create(from: inventory, table: table, mapping: mapping, name: inventory.name)
+            return try create(from: inventory, table: table, mapping: mapping, name: inventory.name)
         }
         return read(inventory, table: table, mapping: mapping, into: host)
     }
 
-    public func remove(_ id: String) {
+    public func remove(_ id: String) throws {
         guard id != space.first.id, let dataset = datasets.first(where: { $0.id == id }) else { return }
+        if let listFailure { throw listFailure }
+        try store.save(datasets.filter { $0.id != id })
         if currentID == id { choose(space.first.id) }
         clock.stop(id)
         release(id, trashing: dataset.link)
@@ -157,9 +179,8 @@ public final class DatasetShelf {
         prepared[id] = nil
         hosts[id] = nil
         datasets.removeAll { $0.id == id }
-        store.save(datasets)
         signals[id] = nil
-        signalStore.save(signals)
+        saveSignals()
         DatasetStore.trash(dataset, in: space.root)
     }
 
@@ -180,7 +201,23 @@ public final class DatasetShelf {
         let next = signal.alert ? signal : nil
         guard signals[id] != next else { return }
         signals[id] = next
-        signalStore.save(signals)
+        saveSignals()
+    }
+
+    private func saveSignals() {
+        do { try signalStore.save(signals) } catch { Log.failure("SignalsUnsaved", detail: String(describing: error)) }
+    }
+
+    func keep(_ next: [Dataset]) -> Bool {
+        do {
+            if let listFailure { throw listFailure }
+            try store.save(next)
+            datasets = next
+            return true
+        } catch {
+            current.app.fail(error, title: Phrase("stash.dataset.unsaved"))
+            return false
+        }
     }
 
     private func register(_ host: StashHost) {

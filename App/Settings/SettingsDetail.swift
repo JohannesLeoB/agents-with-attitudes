@@ -87,7 +87,7 @@ struct TemplatesCard: View {
                         yes: appearance.text("shell.action.remove"),
                         holdHint: Text(verbatim: appearance.format("common.holdTo", appearance.string("shell.action.remove"))),
                         showsProgress: false,
-                        onYes: { if !state.removeTemplate(template) { state.notify(SettingsKeys.failedUnknown, failed: true) } }
+                        onYes: { if !state.removeTemplate(template) { state.failed() } }
                     )
                     .rowPill()
                 }
@@ -101,7 +101,7 @@ struct TemplatesCard: View {
         panel.allowedContentTypes = TemplateStore.extensions.compactMap { UTType(filenameExtension: $0) }
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        if !state.addTemplate(from: url) { state.notify(SettingsKeys.failedUnknown, failed: true) }
+        if !state.addTemplate(from: url) { state.failed() }
     }
 }
 
@@ -158,7 +158,7 @@ struct AssistantSettingsCard: View {
                 }
             }
             if !privacy.readable {
-                BlockNotice(kind: .failure, title: appearance.text(SettingsKeys.failedUnknown), text: nil)
+                BlockNotice(kind: .failure, title: appearance.text(SettingsState.unreadableKey), text: nil)
             }
         }
     }
@@ -167,7 +167,7 @@ struct AssistantSettingsCard: View {
         do {
             try privacy.set(category, shares: shares)
         } catch {
-            state.notify(SettingsKeys.failedUnknown, failed: true)
+            state.fail(error.localizedDescription)
         }
     }
 
@@ -335,12 +335,12 @@ struct ContactCard: View {
         do {
             try directory.set(source.id, on: on)
         } catch {
-            context.state.notify(SettingsKeys.failedUnknown, failed: true)
+            context.state.fail(error.localizedDescription)
             return
         }
         if on {
             Task {
-                if await !directory.refresh() { context.state.notify(SettingsKeys.failedUnknown, failed: true) }
+                if await !directory.refresh() { context.state.notify(SettingsState.noResponseKey, failed: true) }
             }
         }
     }

@@ -6,11 +6,15 @@ import Observation
 public final class ProjectFormState {
     public private(set) var form: ProjectForm
     public private(set) var failed = false
+    public private(set) var unreadable = false
     @ObservationIgnored private let store: ProjectFormStore
 
     public init(store: ProjectFormStore) {
         self.store = store
-        form = store.form()
+        do { form = try store.form() } catch {
+            form = store.preset
+            unreadable = true
+        }
     }
 
     public var custom: Bool { form != store.preset }
@@ -67,10 +71,13 @@ public final class ProjectFormState {
 
     public func reset() {
         failed = (try? store.reset()) == nil
-        form = store.form()
+        guard !failed else { return }
+        unreadable = false
+        form = store.preset
     }
 
     private func change(_ edit: (inout ProjectForm) -> Void) {
+        guard !unreadable else { return }
         var next = form
         edit(&next)
         guard next != form else { return }

@@ -243,9 +243,27 @@ extension DrawsState {
     }
 
     public func usePhoto(_ url: URL) {
+        if let inside = relative(url) { return show(photo: inside) }
+        guard let project, let port = port() else { return show(photo: url.standardizedFileURL.path) }
+        Task { [weak self] in
+            do {
+                let placed = try await port.place(url, as: .presentation, in: project)
+                guard let self, self.projectID == project.id else { return }
+                self.show(photo: self.relative(placed) ?? placed.standardizedFileURL.path)
+            } catch {
+                guard let self, self.projectID == project.id else { return }
+                self.failure = error as? ProjectFailure ?? .unwritable
+            }
+        }
+    }
+
+    private func relative(_ url: URL) -> String? {
         let path = url.standardizedFileURL.path
-        let base = projectFolder.map { $0.standardizedFileURL.path + "/" }
-        let stored = base.flatMap { path.hasPrefix($0) ? String(path.dropFirst($0.count)) : nil } ?? path
+        guard let base = projectFolder.map({ $0.standardizedFileURL.path + "/" }), path.hasPrefix(base) else { return nil }
+        return String(path.dropFirst(base.count))
+    }
+
+    private func show(photo stored: String) {
         change { variant in
             variant.room.kind = .photo
             variant.room.photo = stored

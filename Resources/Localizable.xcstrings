@@ -30744,6 +30744,22 @@
         }
       }
     },
+    "settings.failed.notDone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das hat nicht geklappt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work"
+          }
+        }
+      }
+    },
     "settings.failed.title" : {
       "localizations" : {
         "de" : {
@@ -30772,6 +30788,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No response"
+          }
+        }
+      }
+    },
+    "settings.failed.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gespeicherte Datei lässt sich nicht lesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The saved file can’t be read"
           }
         }
       }
@@ -31068,6 +31100,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} older"
+          }
+        }
+      }
+    },
+    "settings.flows.lost" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Eintrag nicht ins Protokoll geschrieben, dieser Vorgang lässt sich nicht rückgängig machen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Einträge nicht ins Protokoll geschrieben, diese Vorgänge lassen sich nicht rückgängig machen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entry not written to the log, this change can’t be undone"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entries not written to the log, these changes can’t be undone"
+                }
+              }
+            }
           }
         }
       }
@@ -40367,6 +40439,22 @@
         }
       }
     },
+    "stash.dataset.listUnreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} lässt sich nicht lesen. Die Liste der Datensätze bleibt, wie sie ist, bis die Datei wieder lesbar ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} can’t be read. The list of datasets stays as it is until the file is readable again."
+          }
+        }
+      }
+    },
     "stash.dataset.proposals" : {
       "localizations" : {
         "de" : {
@@ -40427,6 +40515,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sync with {1} …"
+          }
+        }
+      }
+    },
+    "stash.dataset.unsaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste der Datensätze nicht gespeichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List of datasets not saved"
           }
         }
       }
@@ -50395,6 +50499,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Syncing … {1} rows"
+          }
+        }
+      }
+    },
+    "stash.sync.undoStale" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sicherung ließ sich nicht abhaken und steht noch in der Liste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup couldn’t be marked as used and is still listed."
+          }
+        }
+      }
+    },
+    "stash.sync.undoUnsaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückgängig geht nicht: Die Sicherung ließ sich nicht schreiben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t undo: the backup couldn’t be written."
           }
         }
       }

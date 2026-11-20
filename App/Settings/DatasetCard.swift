@@ -28,7 +28,7 @@ struct DatasetCard: View {
             FieldRow(label: appearance.text("settings.datasets.name"), sub: current ? appearance.text("settings.datasets.current") : nil,
                      line: false) {
                 ValueField(text: $draft, labelKey: "settings.datasets.name", prompt: Text(verbatim: dataset.name)) {
-                    shelf.rename(dataset.id, to: draft)
+                    do { try shelf.rename(dataset.id, to: draft) } catch { context.fail(error, appearance) }
                     draft = shelf.datasets.first { $0.id == dataset.id }?.name ?? draft
                 }
             }

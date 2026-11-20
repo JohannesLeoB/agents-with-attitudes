@@ -29,7 +29,8 @@ public final class SettingStore: SettingPort {
         let data: Data? = try database.read { db in
             try Data.fetchOne(db, sql: "SELECT value FROM setting WHERE key = ?", arguments: [key])
         }
-        return SettingEngine.decoded(data, as: type)
+        guard let data else { return nil }
+        return try JSONDecoder().decode(type, from: data)
     }
 
     public func store<V: Encodable>(_ value: V, forKey key: String) throws {

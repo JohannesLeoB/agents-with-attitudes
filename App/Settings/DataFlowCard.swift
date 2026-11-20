@@ -29,6 +29,9 @@ struct DataFlowCard: View {
                     }
                 }
             }
+            if feed.lost > 0 {
+                BlockNotice(kind: .failure, title: Text(verbatim: appearance.count("settings.flows.lost", feed.lost)))
+            }
             if entries.isEmpty {
                 BlockNote(text: appearance.text("settings.flows.none"))
             }
@@ -88,50 +91,5 @@ struct DataFlowCard: View {
     static func summary(_ feed: DataFlowFeed, appearance: Appearance) -> String {
         let failures = feed.open
         return failures > 0 ? appearance.count("settings.flows.failures", failures) : ""
-    }
-}
-
-@MainActor
-@Observable
-final class DataFlowFeed {
-    private(set) var entries: [DataFlowEntry] = []
-    var connector: String?
-    @ObservationIgnored private var token: NSObjectProtocol?
-    @ObservationIgnored private var loading: Task<Void, Never>?
-
-    init() {
-        token = NotificationCenter.default.addObserver(forName: DataFlowStore.recorded, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.load() }
-        }
-        load()
-    }
-
-    var connectors: [String] { Set(entries.map(\.connector)).sorted() }
-
-    var shown: [DataFlowEntry] {
-        let picked = connector.map { wanted in entries.filter { $0.connector == wanted } } ?? entries
-        return picked.filter(\.failed) + picked.filter { !$0.failed }
-    }
-
-    var undone: Set<String> { Set(entries.compactMap(\.undoes)) }
-
-    var open: Int {
-        var seen = Set<String>()
-        return entries.filter { seen.insert($0.connector + "|" + $0.thing).inserted && $0.failed }.count
-    }
-
-    func load() {
-        loading?.cancel()
-        loading = Task { [weak self] in
-            let read = await Task.detached(priority: .utility) { DataFlowStore.shared.entries() }.value
-            guard !Task.isCancelled else { return }
-            self?.entries = read
-        }
-    }
-
-    func reveal() {
-        let folder = DataFlowStore.shared.folder
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        NSWorkspace.shared.activateFileViewerSelecting([folder])
     }
 }

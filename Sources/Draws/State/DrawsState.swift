@@ -23,6 +23,7 @@ public final class DrawsState {
     public private(set) var hidden: Set<String> = []
     public private(set) var hiddenParts: Set<String> = []
     public internal(set) var failure: ProjectFailure?
+    public private(set) var unreadable = 0
     public private(set) var projectFolder: URL?
     public private(set) var rolePath: String?
     public private(set) var photo: Data?
@@ -157,6 +158,9 @@ public final class DrawsState {
         selectedZone = 0
         selectedSegment = 0
         compareID = nil
+        comparing = false
+        failure = nil
+        unreadable = 0
         taken = []
         filed = nil
         projectFolder = nil
@@ -176,8 +180,14 @@ public final class DrawsState {
             var found: [Variant] = []
             var letters: Set<String> = []
             var cloud: [ProjectNode] = []
+            var skipped = 0
             let contribution = try? await port.contribution(to: project)
-            let files = (try? await port.entries(at: VariantEngine.folder, in: project)) ?? []
+            let files: [ProjectNode]
+            do { files = try await port.entries(at: VariantEngine.folder, in: project) } catch {
+                guard let self, !Task.isCancelled, self.projectID == project.id else { return }
+                self.failure = error as? ProjectFailure ?? .unreadable
+                return
+            }
             for file in files where file.url.pathExtension == "json" && !file.folder {
                 letters.insert(VariantEngine.letter(file.path))
                 if file.cloud {
@@ -185,7 +195,10 @@ public final class DrawsState {
                     continue
                 }
                 guard let data = try? await port.read(file.path, in: project),
-                      let variant = try? JSONDecoder().decode(Variant.self, from: data) else { continue }
+                      let variant = try? JSONDecoder().decode(Variant.self, from: data) else {
+                    skipped += 1
+                    continue
+                }
                 found.append(variant)
             }
             guard let self, !Task.isCancelled, self.projectID == project.id else { return }
@@ -194,6 +207,8 @@ public final class DrawsState {
                 self.rolePath = folder.roles[.presentation]
             }
             self.taken = letters
+            self.unreadable = skipped
+            if skipped > 0 { self.failure = .unreadable }
             if found.isEmpty && cloud.isEmpty { found = [Variant(letter: VariantEngine.nextLetter(taken: letters))] }
             self.variants = VariantEngine.sorted(found)
             self.currentID = self.variants.last?.id
@@ -211,9 +226,12 @@ public final class DrawsState {
     }
 
     private func arrive(data: Data?) {
-        guard let data else { return }
-        guard let variant = try? JSONDecoder().decode(Variant.self, from: data),
-              !variants.contains(where: { $0.letter == variant.letter }) else { return }
+        guard let data, let variant = try? JSONDecoder().decode(Variant.self, from: data) else {
+            unreadable += 1
+            failure = .unreadable
+            return
+        }
+        guard !variants.contains(where: { $0.letter == variant.letter }) else { return }
         variants = VariantEngine.sorted(variants + [variant])
         if current == nil {
             currentID = variants.last?.id
@@ -430,7 +448,8 @@ public final class DrawsState {
             do {
                 try await port.write(data, to: VariantEngine.path(variant.letter), in: project)
             } catch {
-                self?.failure = error as? ProjectFailure ?? .unwritable
+                guard let self, self.projectID == project.id else { return }
+                self.failure = error as? ProjectFailure ?? .unwritable
             }
         }
     }

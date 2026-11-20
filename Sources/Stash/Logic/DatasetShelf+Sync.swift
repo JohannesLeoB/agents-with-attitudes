@@ -25,17 +25,18 @@ extension DatasetShelf {
     }
 
     public func create(from inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, name: String,
-                       link: DatasetLink?) -> SourceResult? {
-        guard let link else { return create(from: inventory, table: table, mapping: mapping, name: name) }
+                       link: DatasetLink?) throws -> SourceResult? {
+        guard let link else { return try create(from: inventory, table: table, mapping: mapping, name: name) }
         let at = Date()
-        guard let dataset = create(name: name), let host = hosts[dataset.id] else { return nil }
+        let dataset = try create(name: name)
+        guard let host = hosts[dataset.id] else { return nil }
         guard let result = read(inventory, table: table, mapping: mapping, into: host, origin: OriginStamp(src: link.source, at: at)) else {
-            remove(dataset.id)
+            try remove(dataset.id)
             return nil
         }
         setLink(dataset.id, link)
-        SourceSyncStore.save(SyncCheckpoint(lastPull: at, cursor: nil, rows: table.rows.count),
-                             in: SourceSyncStore.folder(for: dataset, in: space.root))
+        try SourceSyncStore.save(SyncCheckpoint(lastPull: at, cursor: nil, rows: table.rows.count),
+                                 in: SourceSyncStore.folder(for: dataset, in: space.root))
         status[dataset.id] = .idle(last: at)
         return result
     }
@@ -43,16 +44,18 @@ extension DatasetShelf {
     public func setLink(_ id: String, _ link: DatasetLink) {
         guard let index = datasets.firstIndex(where: { $0.id == id }) else { return }
         let previous = datasets[index].link
-        datasets[index].link = link
-        store.save(datasets)
+        var next = datasets
+        next[index].link = link
+        guard keep(next) else { return }
         hosts[id]?.app.link = link
         if previous?.cadence != link.cadence { startClock(id) }
     }
 
     public func unlink(_ id: String) {
         guard let index = datasets.firstIndex(where: { $0.id == id }), datasets[index].link != nil else { return }
-        datasets[index].link = nil
-        store.save(datasets)
+        var next = datasets
+        next[index].link = nil
+        guard keep(next) else { return }
         hosts[id]?.app.link = nil
         clock.stop(id)
         prepared[id] = nil
@@ -105,7 +108,7 @@ extension DatasetShelf {
             if !manual, let fingerprint, fingerprint == checkpoint.fingerprint, prepared[id] == nil {
                 checkpoint.lastPull = pulled.fetched
                 checkpoint.cursor = pulled.fetched
-                SourceSyncStore.save(checkpoint, in: folder)
+                try SourceSyncStore.save(checkpoint, in: folder)
                 fullPulled.insert(id)
                 status[id] = .idle(last: pulled.fetched)
                 if recovering { record(id, .pull, connector: link.kind, start: start, read: pulled.table.rows.count) }
@@ -125,7 +128,7 @@ extension DatasetShelf {
             checkpoint.cursor = pulled.fetched
             checkpoint.rows = pulled.complete ? pulled.table.rows.count : max(checkpoint.rows, pulled.table.rows.count)
             if let fingerprint { checkpoint.fingerprint = fingerprint }
-            SourceSyncStore.save(checkpoint, in: folder)
+            try SourceSyncStore.save(checkpoint, in: folder)
             if manual || recovering || !pulled.table.rows.isEmpty {
                 record(id, .pull, connector: link.kind, start: start, read: pulled.table.rows.count, written: 0)
             }
@@ -153,8 +156,9 @@ extension DatasetShelf {
         }
     }
 
-    public func check(_ id: String) async -> Bool {
-        guard let link = link(of: id), status[id]?.isPulling != true else { return false }
+    public func check(_ id: String) async -> SourceFailure? {
+        guard let link = link(of: id) else { return .notConnected }
+        guard status[id]?.isPulling != true else { return nil }
         let failure: SourceFailure?
         if let folder = sourceFolder(of: id) {
             var directory: ObjCBool = false
@@ -172,18 +176,14 @@ extension DatasetShelf {
         switch failure {
         case .offline?:
             status[id] = .offline(since: Date())
-            return false
         case .rateLimited(let seconds)?:
             status[id] = .waiting(until: Date().addingTimeInterval(TimeInterval(seconds)))
-            return false
         case let failure?:
             status[id] = .failed(failure, at: Date())
-            return false
         case nil:
-            break
+            if status[id]?.failing == true { status[id] = .idle(last: checkpoint(of: id).lastPull) }
         }
-        if status[id]?.failing == true { status[id] = .idle(last: checkpoint(of: id).lastPull) }
-        return true
+        return failure
     }
 
     public func recheck(_ id: String) {
@@ -223,7 +223,11 @@ extension DatasetShelf {
         prepared[id] = nil
         if id == currentID, Self.active === self {
             status[id] = .idle(last: ready.plan.fetched)
-            host.app.notify(.joined([Phrase("stash.sync.done"), applied.summary.phrase], separator: " ")) { [weak self] in self?.undo(id, snapshot: applied.file) }
+            if let file = applied.file {
+                host.app.notify(.joined([Phrase("stash.sync.done"), applied.summary.phrase], separator: " ")) { [weak self] in self?.undo(id, snapshot: file) }
+            } else {
+                host.app.notify(.joined([Phrase("stash.sync.done"), applied.summary.phrase, Phrase("stash.sync.undoUnsaved")], separator: " "))
+            }
         } else {
             status[id] = .applied(applied.summary, at: applied.at)
         }
@@ -238,11 +242,12 @@ extension DatasetShelf {
         record(id, .undo, connector: dataset.link?.kind ?? FolderSourceStore.kind, start: ContinuousClock.now)
         fullPulled.remove(id)
         if case .applied = status[id] { status[id] = .idle(last: nil) }
-        switch undone.kept.count {
-        case 0: host.app.notify(Phrase("stash.sync.undone"))
-        case 1: host.app.notify(Phrase("stash.sync.undone.kept.one", String(undone.kept[0])))
-        default: host.app.notify(Phrase("stash.sync.undone.kept", count: undone.kept.count))
+        let done = switch undone.kept.count {
+        case 0: Phrase("stash.sync.undone")
+        case 1: Phrase("stash.sync.undone.kept.one", String(undone.kept[0]))
+        default: Phrase("stash.sync.undone.kept", count: undone.kept.count)
         }
+        host.app.notify(undone.stillListed ? .joined([done, Phrase("stash.sync.undoStale")], separator: " ") : done)
         return true
     }
 

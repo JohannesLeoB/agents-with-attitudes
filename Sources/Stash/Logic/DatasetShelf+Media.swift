@@ -17,15 +17,16 @@ extension DatasetShelf {
     public func openedMedia(of id: String) -> MediaFolderState? { media[id] }
 
     @discardableResult
-    public func connect(folder url: URL) -> Dataset? {
-        guard let bookmark = try? FolderBookmarkStore.bookmark(for: url) else { return nil }
+    public func connect(folder url: URL) throws -> Dataset {
+        if let listFailure { throw listFailure }
+        let bookmark = try FolderBookmarkStore.bookmark(for: url)
         let base = url.lastPathComponent
         let taken = Set(datasets.map(\.name))
         let name = taken.contains(base) ? DatasetStore.freeName(base, existing: datasets) : base
         var dataset = DatasetStore.next(name: name, existing: datasets)
         dataset.folder = DatasetFolder(bookmark: bookmark, path: url.path)
+        try store.save(datasets + [dataset])
         datasets.append(dataset)
-        store.save(datasets)
         choose(dataset.id)
         return dataset
     }

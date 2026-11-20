@@ -244,7 +244,7 @@ final class AccountFlow {
                 } ?? failure.connector
                 return name + " (" + failure.reason + ")"
             }
-            failure = Hint(text: SettingsKeys.failedUnknown, detail: names.joined(separator: ", "))
+            failure = Hint(text: SettingsState.notDoneKey, detail: names.joined(separator: ", "))
             return false
         }
         return true

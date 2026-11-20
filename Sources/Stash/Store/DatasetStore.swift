@@ -11,25 +11,24 @@ public struct DatasetStore {
 
     public static func live(_ space: StashSpace) -> DatasetStore { DatasetStore(url: space.datasetsFile, first: space.first) }
 
-    public func load() -> [Dataset] {
-        let stored = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([Dataset].self, from: $0) } ?? []
+    public func load() throws -> [Dataset] {
+        let stored = FileManager.default.fileExists(atPath: url.path) ? try JSONDecoder().decode([Dataset].self, from: Data(contentsOf: url)) : []
         let saved = stored.map { dataset in
             var current = dataset
             current.packs = dataset.packs.map(PackStore.currentID)
             return current
         }
-        if saved != stored { save(saved) }
+        if saved != stored { try save(saved) }
         let rest = saved.filter { $0.id != first.id && $0.store != first.store }
         let anchor = saved.first { $0.id == first.id }
             .map { Dataset(id: first.id, name: $0.name, mark: $0.mark, store: first.store, link: $0.link, packs: $0.packs) } ?? first
         return [anchor] + rest
     }
 
-    public func save(_ datasets: [Dataset]) {
+    public func save(_ datasets: [Dataset]) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        guard let data = try? encoder.encode(datasets) else { return }
-        try? data.write(to: url, options: .atomic)
+        try encoder.encode(datasets).write(to: url, options: .atomic)
     }
 
     public static func next(name: String, existing: [Dataset]) -> Dataset {

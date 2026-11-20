@@ -1,4 +1,5 @@
 import AppKit
+import Assistant
 import Chrome
 import Core
 import Hub
@@ -15,7 +16,7 @@ struct PlacesCard: View {
         VStack(spacing: 0) {
             BlockNote(text: appearance.text("settings.places.note"))
             LinkStateRows(face: LinkFace(state: earth.state, reason: appearance.string("settings.places.missing"),
-                                         fixKey: "settings.projectFolder.choose", fix: { earth.choose(state: context.state) }))
+                                         fixKey: "settings.projectFolder.choose", fix: { earth.choose(state: context.state, chat: context.chat) }))
             FieldRow(label: appearance.text("settings.places.earth"), sub: Text(verbatim: earth.folder.path)) {
                 ValueText(text: Text(verbatim: earth.folder.lastPathComponent), tone: \.inkSecondary)
             }
@@ -36,10 +37,11 @@ final class EarthPlace {
 
     var state: LinkState { reachable ? .connected : .failed }
 
-    func choose(state: SettingsState) {
+    func choose(state: SettingsState, chat: ChatState) {
         guard let url = FolderSchemeCard.pickFolder(from: folder) else { return }
         EarthFolderStore.choose(url)
         folder = url
+        chat.load()
         state.notify("settings.toast.earthChosen", name: url.lastPathComponent)
     }
 

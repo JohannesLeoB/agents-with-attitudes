@@ -2,6 +2,7 @@ import Foundation
 
 public final class DataFlowStore: Sendable {
     public static let recorded = Notification.Name("alfa.dataflow.recorded")
+    public static let lost = Notification.Name("alfa.dataflow.lost")
     public static let prefix = "datenstrom-"
     public static let page = 100
     public static let shared = DataFlowStore()
@@ -19,8 +20,13 @@ public final class DataFlowStore: Sendable {
     public func record(_ entry: DataFlowEntry) {
         let folder = place()
         queue.async {
-            Self.append(entry, in: folder)
-            DispatchQueue.main.async { NotificationCenter.default.post(name: Self.recorded, object: nil) }
+            do {
+                try Self.append(entry, in: folder)
+                DispatchQueue.main.async { NotificationCenter.default.post(name: Self.recorded, object: nil) }
+            } catch {
+                Log.failure("DataFlowUnrecorded", detail: String(describing: error))
+                DispatchQueue.main.async { NotificationCenter.default.post(name: Self.lost, object: nil) }
+            }
         }
     }
 
@@ -39,24 +45,25 @@ public final class DataFlowStore: Sendable {
         return folder.appendingPathComponent(name)
     }
 
-    private static func append(_ entry: DataFlowEntry, in folder: URL) {
+    private static func append(_ entry: DataFlowEntry, in folder: URL) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         encoder.dateEncodingStrategy = .custom { date, encoder in
             var value = encoder.singleValueContainer()
             try value.encode(clock.format(date))
         }
-        guard var line = try? encoder.encode(entry) else { return }
+        var line = try encoder.encode(entry)
         line.append(Data("\n".utf8))
         let file = file(for: entry.at, in: folder)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        guard let handle = try? FileHandle(forWritingTo: file) else {
-            try? line.write(to: file, options: .atomic)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        guard FileManager.default.fileExists(atPath: file.path) else {
+            try line.write(to: file, options: .atomic)
             return
         }
+        let handle = try FileHandle(forWritingTo: file)
         defer { try? handle.close() }
-        _ = try? handle.seekToEnd()
-        try? handle.write(contentsOf: line)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: line)
     }
 
     private static func read(in folder: URL) -> [DataFlowEntry] {

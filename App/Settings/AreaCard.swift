@@ -23,7 +23,7 @@ struct AreaCard: View {
                 BlockNote(text: Text(verbatim: AreaCard.summary(shelf, packs: context.packs, appearance: appearance)))
                 FieldRow(label: appearance.text("stash.area.name")) {
                     ValueField(text: $draft, labelKey: "stash.area.name", prompt: Text(verbatim: title)) {
-                        if draft != title { areas.rename(id, to: draft) }
+                        if draft != title { do { try areas.rename(id, to: draft) } catch { context.fail(error, appearance) } }
                         draft = title
                     }
                 }

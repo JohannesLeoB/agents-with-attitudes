@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import SwiftData
 
@@ -15,10 +16,10 @@ public enum SourceSyncStore {
         return checkpoint
     }
 
-    public static func save(_ checkpoint: SyncCheckpoint, in folder: URL) {
-        guard let data = try? encoder().encode(checkpoint) else { return }
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try? data.write(to: folder.appendingPathComponent("stand.json"), options: .atomic)
+    public static func save(_ checkpoint: SyncCheckpoint, in folder: URL) throws {
+        let data = try encoder().encode(checkpoint)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try data.write(to: folder.appendingPathComponent("stand.json"), options: .atomic)
     }
 
     public static func snapshots(in folder: URL) -> [URL] {
@@ -115,8 +116,13 @@ public enum SourceSyncStore {
             return nil
         }
         let file = folder.appendingPathComponent(stampName(at))
-        write(snapshot, to: file)
-        return SyncApplied(file: file, summary: snapshot.summary, at: at)
+        do {
+            try write(snapshot, to: file)
+            return SyncApplied(file: file, summary: snapshot.summary, at: at)
+        } catch {
+            Log.failure("SyncSnapshotUnsaved", detail: String(describing: error))
+            return SyncApplied(file: nil, summary: snapshot.summary, at: at)
+        }
     }
 
     public static func undo(_ file: URL, context: ModelContext) -> SyncUndo? {
@@ -171,8 +177,13 @@ public enum SourceSyncStore {
             context.rollback()
             return nil
         }
-        rename(file)
-        return SyncUndo(kept: kept.sorted())
+        do {
+            try rename(file)
+            return SyncUndo(kept: kept.sorted(), stillListed: false)
+        } catch {
+            Log.failure("SyncSnapshotUnrenamed", detail: String(describing: error))
+            return SyncUndo(kept: kept.sorted(), stillListed: true)
+        }
     }
 
     private struct Mark: Hashable {
@@ -284,10 +295,10 @@ public enum SourceSyncStore {
         return encoder
     }
 
-    private static func write(_ snapshot: SyncSnapshot, to file: URL) {
-        guard let data = try? encoder().encode(snapshot) else { return }
-        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: file, options: .atomic)
+    private static func write(_ snapshot: SyncSnapshot, to file: URL) throws {
+        let data = try encoder().encode(snapshot)
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: file, options: .atomic)
     }
 
     private static func stampName(_ date: Date) -> String {
@@ -298,8 +309,8 @@ public enum SourceSyncStore {
         return formatter.string(from: date) + ".json"
     }
 
-    private static func rename(_ file: URL) {
+    private static func rename(_ file: URL) throws {
         let named = file.deletingLastPathComponent().appendingPathComponent(file.deletingPathExtension().lastPathComponent + "-zurueck.json")
-        try? FileManager.default.moveItem(at: file, to: named)
+        try FileManager.default.moveItem(at: file, to: named)
     }
 }

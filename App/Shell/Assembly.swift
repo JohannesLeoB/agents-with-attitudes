@@ -50,6 +50,7 @@ final class Assembly {
     let shelf: ToolShelf
     let toolUse = ToolUse()
     let stash: DatasetShelf?
+    let stashFailed: Bool
     let packAdapter: StashPackAdapter?
     let roots: DriveRootStore
     let folders: FolderConnectorState
@@ -69,10 +70,11 @@ final class Assembly {
         let events: Broadcast<MailboxEvent>
         let receipts: ReceiptStore
         let stash: DatasetShelf?
+        var stashFailed = false
         let roots: DriveRootStore
         let http: URLSession
         let models: ServerModels
-        var conversations = EarthFolderStore.room(EarthFolderStore.assistant)
+        var conversations: @Sendable () -> URL = { EarthFolderStore.room(EarthFolderStore.assistant) }
         var earth: @Sendable () -> URL = { EarthFolderStore.folder() }
         var provider: (any ConversationPort)?
         var suite: String?
@@ -85,10 +87,7 @@ final class Assembly {
         try LegacyImportStore(database: database, defaults: defaults, legacyFile: directory.appendingPathComponent(Self.legacyHubFile)).run()
         let settingStore = SettingStore(database: database)
         let settings = try SettingsState(settings: settingStore, templates: TemplateStore())
-        for (entry, key) in Self.companySeeds where settings.company[entry.rawValue]?.isEmpty != false {
-            let value = CompanyValuesStore.valueOrEmpty(key)
-            if !value.isEmpty { settings.setCompany(entry, value) }
-        }
+        for (entry, key) in Self.companySeeds { settings.seedCompany(entry, CompanyValuesStore.valueOrEmpty(key)) }
         let keychain = KeychainStore()
         let catalog = ConnectorCatalogStore.standard
         let http = URLSession.shared
@@ -102,7 +101,7 @@ final class Assembly {
                                       openBrowser: openBrowser),
             keychain: keychain, cadence: TimerCadence(), cost: CostStore(database: database), catalog: Self.ports(),
             cadences: Self.cadences,
-            writeFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
+            writeFailed: { [settings] in settings.failed() })
         let connections = try Connections.make(configuration, database: database)
 
         let events = Broadcast<MailboxEvent>()
@@ -125,8 +124,11 @@ final class Assembly {
 
         let receipts = ReceiptStore(database: database)
         try receipts.adopt(legacy: defaults)
+        do { try PackStore.moveRenamed(root: AppPaths.packsDir) } catch { Log.failure("PacksUnmoved", detail: String(describing: error)) }
+        var stash: DatasetShelf?
+        do { stash = try DatasetShelf() } catch { Log.failure("StashUnopened", detail: String(describing: error)) }
         try self.init(Seed(directory: directory, database: database, settingStore: settingStore, settings: settings, keychain: keychain,
-                           connections: connections, inbox: inbox, events: events, receipts: receipts, stash: try? DatasetShelf(),
+                           connections: connections, inbox: inbox, events: events, receipts: receipts, stash: stash, stashFailed: stash == nil,
                            roots: roots, http: http, models: models))
     }
 
@@ -153,6 +155,7 @@ final class Assembly {
         let claude = ClaudeClient(keys: claudeKeys, http: http, attachments: attachments, usage: usageStore, models: seed.models)
         let stash = seed.stash
         self.stash = stash
+        stashFailed = seed.stashFailed
         let packs = stash.map { StashPackAdapter(home: $0) }
         packAdapter = packs
         let stock = stash.map { StashStockAdapter(home: $0) }
@@ -180,7 +183,7 @@ final class Assembly {
             stockFiles: StockFileStore(root: stash?.first.supportDirectory ?? directory),
             files: files, chatFiles: ConversationFileStore(attachments: attachments, files: files, cards: conversationStore), cards: conversationStore,
             steps: conversationStore, skills: skills, memory: memory,
-            anchorsFailed: { [settings] in settings.notify(SettingsKeys.failedUnknown, failed: true) })
+            anchorsFailed: { [settings] in settings.failed() })
 
         self.folders = folders
         self.projects = projects

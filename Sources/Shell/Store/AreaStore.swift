@@ -11,15 +11,16 @@ public struct AreaStore: Sendable {
 
     public var areasFolder: URL { folder.appendingPathComponent("areas", isDirectory: true) }
 
-    public func load() -> [AreaRecord] {
-        guard let data = try? Data(contentsOf: url) else { return [] }
-        return (try? Self.decoder.decode(Book.self, from: data))?.areas.compactMap(\.record) ?? []
+    public func load() throws -> [AreaRecord] {
+        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
+        let data = try Data(contentsOf: url)
+        return try Self.decoder.decode(Book.self, from: data).areas.compactMap(\.record)
     }
 
-    public func save(_ records: [AreaRecord]) {
-        guard let data = try? Self.encoder.encode(Book(areas: records.map(Slot.init))) else { return }
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try? data.write(to: url, options: .atomic)
+    public func save(_ records: [AreaRecord]) throws {
+        let data = try Self.encoder.encode(Book(areas: records.map(Slot.init)))
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try data.write(to: url, options: .atomic)
     }
 
     private static var encoder: JSONEncoder {

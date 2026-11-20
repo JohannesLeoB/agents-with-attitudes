@@ -12,8 +12,8 @@ public struct ProjectFormStore: Sendable {
         self.preset = preset.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(ProjectForm.self, from: $0) } ?? .empty
     }
 
-    public func form() -> ProjectForm {
-        (try? settings.value(Self.formKey, as: ProjectForm.self)) ?? preset
+    public func form() throws -> ProjectForm {
+        try settings.value(Self.formKey, as: ProjectForm.self) ?? preset
     }
 
     public func save(_ form: ProjectForm) throws {

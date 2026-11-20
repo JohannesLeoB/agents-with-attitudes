@@ -26,6 +26,7 @@ public final class OutboxStore: OutboxPort {
     private var unmarked: Set<OutboxItem.ID> = []
     private var unkept: [UUID: KeptDraft] = [:]
     private var undropped: Set<UUID> = []
+    private var unstoredDeletes: [PendingDraftDelete] = []
     private var sentRowsStale = false
     private let clock: @Sendable () -> Date
     private var timer: Task<Void, Never>?
@@ -49,7 +50,7 @@ public final class OutboxStore: OutboxPort {
 
     public var outbox: [OutboxItem] { items }
 
-    public var unsavedCount: Int { unsaved.count + unmarked.count + unkept.count + undropped.count + (sentRowsStale ? 1 : 0) }
+    public var unsavedCount: Int { unsaved.count + unmarked.count + unkept.count + undropped.count + unstoredDeletes.count + (sentRowsStale ? 1 : 0) }
 
     public func resave() {
         flush()
@@ -80,7 +81,9 @@ public final class OutboxStore: OutboxPort {
     }
 
     public func retryPendingDeletes() async {
-        let pending = pendingDeletes()
+        guard let stored = try? pendingDeletes() else { return }
+        let held = unstoredDeletes
+        let pending = stored + held.filter { !stored.contains($0) }
         guard !pending.isEmpty else { return }
         var remaining: [PendingDraftDelete] = []
         for entry in pending {
@@ -91,7 +94,12 @@ public final class OutboxStore: OutboxPort {
                 remaining.append(entry)
             }
         }
-        if remaining.count != pending.count { storePending(remaining) }
+        let next = remaining + unstoredDeletes.filter { !held.contains($0) && !remaining.contains($0) }
+        guard next != stored else {
+            unstoredDeletes = []
+            return
+        }
+        unstoredDeletes = storePending(next) ? [] : next
     }
 
     private static func isGone(_ error: any Error) -> Bool {
@@ -99,19 +107,30 @@ public final class OutboxStore: OutboxPort {
         return original.status == 404 || original.code?.hasPrefix("messageNotFound") == true
     }
 
-    private func pendingDeletes() -> [PendingDraftDelete] {
-        (try? SettingStore(database: database).value(Self.pendingKey, as: [PendingDraftDelete].self)) ?? []
+    private func pendingDeletes() throws -> [PendingDraftDelete] {
+        try SettingStore(database: database).value(Self.pendingKey, as: [PendingDraftDelete].self) ?? []
     }
 
-    private func storePending(_ entries: [PendingDraftDelete]) {
-        try? SettingStore(database: database).store(entries, forKey: Self.pendingKey)
+    private func storePending(_ entries: [PendingDraftDelete]) -> Bool {
+        do {
+            try SettingStore(database: database).store(entries, forKey: Self.pendingKey)
+            return true
+        } catch {
+            Log.failure("PendingDeletesUnsaved", detail: String(describing: error))
+            return false
+        }
     }
 
     private func remember(_ entry: PendingDraftDelete) {
-        var entries = pendingDeletes()
-        guard !entries.contains(entry) else { return }
-        entries.append(entry)
-        storePending(entries)
+        if !unstoredDeletes.contains(entry) { unstoredDeletes.append(entry) }
+        storeDeletes()
+        events.emit(.outboxChanged)
+    }
+
+    private func storeDeletes() {
+        guard !unstoredDeletes.isEmpty, var entries = try? pendingDeletes() else { return }
+        for entry in unstoredDeletes where !entries.contains(entry) { entries.append(entry) }
+        if storePending(entries) { unstoredDeletes = [] }
     }
 
     private static let pendingKey = AppIdentity.mailPendingDraftDeletesKey
@@ -345,6 +364,7 @@ public final class OutboxStore: OutboxPort {
         for id in unsaved { persist(id) }
         for kept in unkept.values { keep(kept) }
         for id in undropped { dropKept(id) }
+        storeDeletes()
         if sentRowsStale { sentRowsStale = !Self.clearSent(database) }
     }
 

@@ -165,6 +165,10 @@ struct SettingsContext {
 
     var readings: [ConnectorReading] { ConnectorReadEngine.readAll(catalog, setup: setup, rules: rules, wanted: flow.wanted) }
 
+    func fail(_ error: any Error, _ appearance: Appearance) {
+        state.fail(appearance.say(Phrase(error)))
+    }
+
     var entry: SettingsEntry? { state.front.flatMap(SettingsEntry.init(id:)) }
 
     var landing: SettingsEntry? {
@@ -318,7 +322,6 @@ struct SettingsBlock {
 }
 
 enum SettingsKeys {
-    static let failedUnknown = "settings.failed.unknown"
     static let valueEmpty = "settings.value.empty"
 }
 

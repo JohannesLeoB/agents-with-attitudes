@@ -12,8 +12,8 @@ public struct FolderConnectorStore: Sendable {
         self.settings = settings
     }
 
-    public func scheme() -> FolderScheme {
-        (try? settings.value(Self.schemeKey, as: FolderScheme.self)) ?? .empty
+    public func scheme() throws -> FolderScheme {
+        try settings.value(Self.schemeKey, as: FolderScheme.self) ?? .empty
     }
 
     public func save(_ scheme: FolderScheme) throws {

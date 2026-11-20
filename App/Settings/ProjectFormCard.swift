@@ -52,8 +52,10 @@ struct ProjectFormCard: View {
                     ProjectFormAddRow(promptKey: "projects.form.newField") { form.add(field: $0, to: section.id) }
                 }
             }
-            if form.failed {
-                BlockNotice(kind: .failure, title: appearance.text(SettingsKeys.failedUnknown))
+            if form.unreadable {
+                BlockNotice(kind: .failure, title: appearance.text(SettingsState.unreadableKey))
+            } else if form.failed {
+                BlockNotice(kind: .failure, title: appearance.text(SettingsState.notDoneKey))
             }
         }
     }
