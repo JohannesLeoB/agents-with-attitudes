@@ -1,0 +1,32 @@
+#!/bin/bash
+set -uo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+WORK="$ROOT/.build/vor-push-wt"
+ZERO="0000000000000000000000000000000000000000"
+
+case "${1:-}" in
+  --help|-h)
+    echo "pre-push: baut jeden Commit, der nach main geht, in einer eigenen Arbeitskopie und spielt dort utils/abnahme.sh."
+    echo "Andere Zweige gehen ohne Prüfung durch. Protokoll: .build/vor-push-wt/.build/abnahme-bau/build.log"
+    exit 0 ;;
+esac
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$remote_ref" = "refs/heads/main" ] || continue
+  [ "$local_sha" = "$ZERO" ] && continue
+  git -C "$ROOT" worktree remove --force "$WORK" >/dev/null 2>&1
+  rm -rf "$WORK"
+  if ! git -C "$ROOT" worktree add --detach "$WORK" "$local_sha" >/dev/null 2>&1; then
+    echo "Push angehalten: Arbeitskopie für $local_sha ließ sich nicht anlegen." >&2
+    exit 1
+  fi
+  echo "Vor dem Push: baue und prüfe $(git -C "$ROOT" log -1 --format='%h %s' "$local_sha")" >&2
+  if ! bash "$WORK/utils/abnahme.sh" >&2; then
+    echo "Push angehalten: $local_sha baut nicht oder die Abnahme ist nicht grün." >&2
+    echo "Arbeitskopie bleibt zum Nachsehen: $WORK" >&2
+    exit 1
+  fi
+  git -C "$ROOT" worktree remove --force "$WORK" >/dev/null 2>&1
+done
+exit 0

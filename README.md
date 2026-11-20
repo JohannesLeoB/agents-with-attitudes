@@ -19,6 +19,8 @@ Quit the running alfa_os (`pkill -f` on the path of the .app), then copy the bui
 
 ## Check
 
+Once per clone: `git config core.hooksPath utils/hooks`. Then every push to `main` builds the pushed commit in its own worktree and plays the acceptance scenarios; a red result stops the push.
+
 ```
 python3 -I utils/check.py         code rules
 python3 -I utils/team.py --check  docs, limits, dead paths, issues
