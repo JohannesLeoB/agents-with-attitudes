@@ -57,12 +57,6 @@ public struct MediaFields: Equatable, Sendable {
         }
     }
 
-    public func filling(from other: MediaFields) -> MediaFields {
-        MediaFields(tags: tags.isEmpty ? other.tags : tags, customer: customer.isEmpty ? other.customer : customer,
-                    project: project.isEmpty ? other.project : project, rating: rating == 0 ? other.rating : rating,
-                    note: note.isEmpty ? other.note : note)
-    }
-
     public init(json: [String: Any]) {
         let raw = json[MediaField.tags.rawValue]
         let tags: [String] = if let list = raw as? [Any] {

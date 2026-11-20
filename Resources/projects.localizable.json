@@ -413,10 +413,6 @@
    "de": "Name des Gewerks",
    "en": "Trade name"
   },
-  "projects.file.open": {
-   "de": "Öffnen",
-   "en": "Open"
-  },
   "projects.file.preview": {
    "de": "Vorschau",
    "en": "Preview"
@@ -561,10 +557,6 @@
    "de": "Neue Art",
    "en": "New kind"
   },
-  "projects.form.remove": {
-   "de": "Entfernen",
-   "en": "Remove"
-  },
   "projects.form.field": {
    "de": "Feld zeigen",
    "en": "Show field"
@@ -604,10 +596,6 @@
   "projects.folder.outdent": {
    "de": "Ausrücken",
    "en": "Outdent"
-  },
-  "projects.folder.remove": {
-   "de": "Entfernen",
-   "en": "Remove"
   },
   "projects.folder.preview": {
    "de": {

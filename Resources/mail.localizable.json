@@ -317,10 +317,6 @@
    "de": "{1} schrieb:",
    "en": "{1} wrote:"
   },
-  "mail.compose.remove": {
-   "de": "Entfernen",
-   "en": "Remove"
-  },
   "mail.compose.showAll": {
    "de": {
     "one": "%lld Empfänger zeigen",

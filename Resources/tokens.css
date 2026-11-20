@@ -49,7 +49,6 @@
     --size-assistantScopeHeight: 28px;
     --size-blobWakeDistance: 212px;
     --size-laneMinimumLeft: 280px;
-    --size-trailingTextInset: 12px;
     --size-hairline: 1px;
     --size-handleLength: 64px;
     --size-handleLengthActive: 96px;
@@ -59,8 +58,6 @@
     --size-recipientInputMinWidth: 64px;
     --size-composeSheetMinHeight: 192px;
     --size-composeTextMinHeight: 120px;
-    --size-settingsTileHeight: 112px;
-    --size-settingsTileMinWidth: 112px;
     --size-headTitleMinWidth: 120px;
     --size-toggleKnobOffsetOn: 14px;
     --size-toggleKnobOffsetOff: 2px;
@@ -251,7 +248,6 @@
     --radius-tile: 8px;
     --radius-field: 4px;
     --radius-stroke: 2px;
-    --radius-capsule: 999px;
     --radius-cardBottom: 0px;
     --radius-mark: 16px;
     --spacing-step2: 2px;
@@ -265,10 +261,8 @@
     --spacing-step24: 24px;
     --spacing-step28: 28px;
     --spacing-step32: 32px;
-    --spacing-step36: 36px;
     --spacing-step40: 40px;
     --spacing-step44: 44px;
-    --spacing-step56: 56px;
     --spacing-blobInset: 6px;
     --typography-size-small: 11.5px;
     --typography-size-body: 13px;
@@ -593,7 +587,6 @@
     --scale-pressTile: 0.98;
     --scale-pressButton: 0.96;
     --scale-pressRow: 0.99;
-    --scale-pressStrong: 0.92;
     --scale-overviewHot: 1.012;
     --scale-overviewOther: 0.988;
     --scale-dragLift: 1.02;

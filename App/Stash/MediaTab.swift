@@ -53,7 +53,7 @@ struct MediaTab: View {
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     AttachmentChip(name: attachment.title) { Glyph.small(.doc) }
                     Spacer(minLength: 0)
-                    SymbolButton(help: appearance.string("stash.attachment.open"), glyph: .openLink) {
+                    SymbolButton(help: appearance.string("shell.action.open"), glyph: .openLink) {
                         app.attachments.open(attachment.filename)
                     }
                     SymbolButton(help: appearance.string("stash.attachment.remove"), glyph: .minus, tone: \.signal) { remove(attachment) }
@@ -100,7 +100,7 @@ struct MediaTab: View {
             .accessibilityAddTraits(.isButton)
             .contextMenu {
                 if !isMain { Button(appearance.string("stash.media.makeMain")) { promote(name) } }
-                Button(appearance.string("stash.media.removePicture"), role: .destructive) { removeImage(name, isMain: isMain) }
+                Button(appearance.string("shell.action.remove"), role: .destructive) { removeImage(name, isMain: isMain) }
             }
     }
 

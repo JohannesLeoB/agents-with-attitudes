@@ -23,7 +23,6 @@ public final class StashHost {
         app.datasetID = dataset.id
         let storeURL = root.appendingPathComponent(dataset.store)
         StashSettings.migrate(defaults)
-        DiagnosticsRelay.shared.attach(DiagnosticsStore(url: StashSpace.diagnostics(in: root)))
         let schema = DatasetFileEngine.schema
         let configuration = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
         let rescued = EntityRescueStore.read(storeURL: storeURL)

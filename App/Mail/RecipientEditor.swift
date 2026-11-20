@@ -64,7 +64,7 @@ struct RecipientEditor: View {
         if inline {
             ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
                 ForEach(people) { person in
-                    Chip(name: person.label, detail: person.address, truncation: person.name.isEmpty ? .middle : .tail, removeKey: "mail.compose.remove",
+                    Chip(name: person.label, detail: person.address, truncation: person.name.isEmpty ? .middle : .tail, removeKey: "shell.action.remove",
                          onRemove: { inbox.removeRecipient(card.id, field, at: person.id) })
                 }
                 inputField
@@ -151,7 +151,7 @@ struct RecipientEditor: View {
                 ForEach(people) { person in
                     RecipientRow(label: Text(verbatim: ""), initials: person.initials, title: person.label, detail: person.detail,
                                  help: person.full) {
-                        SymbolButton(help: appearance.string("mail.compose.remove"), glyph: .close, side: Tokens.Size.removeButtonSide,
+                        SymbolButton(help: appearance.string("shell.action.remove"), glyph: .close, side: Tokens.Size.removeButtonSide,
                                      glyphSize: Tokens.Size.iconTiny, ringed: false, hover: .fill, hoverFill: \.selection) {
                             inbox.removeRecipient(card.id, field, at: person.id)
                         }

@@ -28,7 +28,7 @@ public struct FileFolder: Identifiable, Hashable, Sendable {
     }
 }
 
-public struct ProjectFolder: Item, Equatable {
+public struct ProjectFolder: SyncRecord, Equatable {
     public var id: String
     public var connector: Connector.ID
     public var folder: FileFolder

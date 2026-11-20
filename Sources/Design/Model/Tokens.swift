@@ -48,7 +48,6 @@ public enum Tokens {
         public static let assistantScopeHeight = 28.0
         public static let blobWakeDistance = 212.0
         public static let laneMinimumLeft = 280.0
-        public static let trailingTextInset = 12.0
         public static let hairline = 1.0
         public static let handleLength = 64.0
         public static let handleLengthActive = 96.0
@@ -58,8 +57,6 @@ public enum Tokens {
         public static let recipientInputMinWidth = 64.0
         public static let composeSheetMinHeight = 192.0
         public static let composeTextMinHeight = 120.0
-        public static let settingsTileHeight = 112.0
-        public static let settingsTileMinWidth = 112.0
         public static let headTitleMinWidth = 120.0
         public static let toggleKnobOffsetOn = 14.0
         public static let toggleKnobOffsetOff = 2.0
@@ -253,10 +250,8 @@ public enum Tokens {
         public static let step24 = 24.0
         public static let step28 = 28.0
         public static let step32 = 32.0
-        public static let step36 = 36.0
         public static let step40 = 40.0
         public static let step44 = 44.0
-        public static let step56 = 56.0
         public static let blobInset = 6.0
     }
     public enum Radius {
@@ -270,7 +265,6 @@ public enum Tokens {
         public static let tile = 8.0
         public static let field = 4.0
         public static let stroke = 2.0
-        public static let capsule = 999.0
         public static let cardBottom = 0.0
         public static let mark = 16.0
     }
@@ -498,7 +492,6 @@ public enum Tokens {
         public static let pressTile = 0.98
         public static let pressButton = 0.96
         public static let pressRow = 0.99
-        public static let pressStrong = 0.92
         public static let overviewHot = 1.012
         public static let overviewOther = 0.988
         public static let dragLift = 1.02

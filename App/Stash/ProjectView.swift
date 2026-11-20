@@ -170,7 +170,7 @@ struct ProjectView: View {
         let short = entry?.shortage ?? 0
         let selected = app.selectedPosition == line.position
         return LaneRow(path: MainCategory.icon(for: item?.mainCategory ?? "").path,
-                       label: Text(verbatim: "#\(line.position) \(item?.name ?? "")"), selected: selected,
+                       label: Text(verbatim: appearance.item(line.position, item?.name ?? "")), selected: selected,
                        count: line.state == .consumed ? Format.join([Format.number(line.qty), item?.unit ?? ""], separator: " ")
                            : short > 0 ? "\u{2212}" + Format.number(short) : nil,
                        countTone: selected ? \.onInverseSecondary : short > 0 ? \.signal : \.inkTertiary,

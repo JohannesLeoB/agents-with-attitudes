@@ -33,7 +33,7 @@ struct AssistantComposer: View {
             if !chat.pending.isEmpty {
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {
                     ForEach(chat.pending) { pending in
-                        AttachmentChip(name: pending.file.fileName, inverted: surface == .panel, removeKey: "shell.chipRemove.assistant.tooltip",
+                        AttachmentChip(name: pending.file.fileName, inverted: surface == .panel, removeKey: "shell.action.remove",
                                        onRemove: { chat.removePending(pending.id) }) {
                             Glyph.small(.doc)
                         }

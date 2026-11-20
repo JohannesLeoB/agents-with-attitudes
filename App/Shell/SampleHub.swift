@@ -72,7 +72,7 @@ final class SampleHub: SetupPort, RulesPort, AccessPort {
         SyncReport(connector: connector, capability: capability, result: .skipped)
     }
 
-    func stock<T: Item>(_ kind: DataKind, as type: T.Type) -> StockState<T> { StockState(refresher: {}) }
+    func stock<T: SyncRecord>(_ kind: DataKind, as type: T.Type) -> StockState<T> { StockState(refresher: {}) }
 
     func port<P>(_ port: P.Type, for connector: Connector.ID) throws(HubFailure) -> P { throw .notConnected(connector) }
 

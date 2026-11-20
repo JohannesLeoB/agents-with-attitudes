@@ -183,10 +183,6 @@
    "de": "Pos {1} geändert: {2}",
    "en": "Pos {1} changed: {2}"
   },
-  "stash.attachment.open": {
-   "de": "Öffnen",
-   "en": "Open"
-  },
   "stash.attachment.remove": {
    "de": "Anhang entfernen",
    "en": "Remove attachment"
@@ -624,6 +620,14 @@
   "stash.empty.text": {
    "de": "Lege einen Artikel an oder schließe eine Quelle an.",
    "en": "Add an item or connect a source."
+  },
+  "stash.item.label": {
+   "de": "#{1} {2}",
+   "en": "#{1} {2}"
+  },
+  "stash.item.number": {
+   "de": "#{1}",
+   "en": "#{1}"
   },
   "stash.media.picture.failed": {
    "de": "Bild nicht übernommen",
@@ -1335,10 +1339,6 @@
    "de": "Noch nicht fertig",
    "en": "Not done yet"
   },
-  "stash.item.open": {
-   "de": "Öffnen",
-   "en": "Open"
-  },
   "stash.item.photo.preview": {
    "de": "Groß ansehen (Leertaste)",
    "en": "Quick Look (Space)"
@@ -1422,10 +1422,6 @@
   "stash.media.pictures": {
    "de": "Bilder",
    "en": "Pictures"
-  },
-  "stash.media.removePicture": {
-   "de": "Entfernen",
-   "en": "Remove"
   },
   "stash.origin.changed": {
    "de": "lokal geändert",
@@ -2598,20 +2594,24 @@
    "en": "{1} changed"
   },
   "stash.sync.columns": {
-   "de": "{1} Spalten",
-   "en": "{1} columns"
-  },
-  "stash.sync.columns.one": {
-   "de": "1 Spalte",
-   "en": "1 column"
+   "de": {
+    "one": "%lld Spalte",
+    "other": "%lld Spalten"
+   },
+   "en": {
+    "one": "%lld column",
+    "other": "%lld columns"
+   }
   },
   "stash.sync.conflicts": {
-   "de": "{1} Konflikte",
-   "en": "{1} conflicts"
-  },
-  "stash.sync.conflicts.one": {
-   "de": "1 Konflikt",
-   "en": "1 conflict"
+   "de": {
+    "one": "%lld Konflikt",
+    "other": "%lld Konflikte"
+   },
+   "en": {
+    "one": "%lld conflict",
+    "other": "%lld conflicts"
+   }
   },
   "stash.sync.done": {
    "de": "Abgeglichen:",

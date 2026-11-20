@@ -20546,13 +20546,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breite der linken Bahn"
+            "value" : "Breite der linken Spalte"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Width of left lane"
+            "value" : "Width of left column"
           }
         }
       }
@@ -20563,13 +20563,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breite der rechten Bahn"
+            "value" : "Breite der rechten Spalte"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Width of right lane"
+            "value" : "Width of right column"
           }
         }
       }
@@ -21415,23 +21415,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} wrote:"
-          }
-        }
-      }
-    },
-    "mail.compose.remove" : {
-      "comment" : "alpha",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove"
           }
         }
       }
@@ -26780,22 +26763,6 @@
         }
       }
     },
-    "projects.file.open" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open"
-          }
-        }
-      }
-    },
     "projects.file.preview" : {
       "localizations" : {
         "de" : {
@@ -27164,22 +27131,6 @@
         }
       }
     },
-    "projects.folder.remove" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove"
-          }
-        }
-      }
-    },
     "projects.folder.role.missing" : {
       "localizations" : {
         "de" : {
@@ -27464,22 +27415,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Phases"
-          }
-        }
-      }
-    },
-    "projects.form.remove" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove"
           }
         }
       }
@@ -36111,6 +36046,22 @@
         }
       }
     },
+    "shell.action.open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
     "shell.action.openSettings" : {
       "localizations" : {
         "de" : {
@@ -38143,22 +38094,6 @@
         }
       }
     },
-    "shell.chipRemove.assistant.tooltip" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove"
-          }
-        }
-      }
-    },
     "shell.find.empty" : {
       "localizations" : {
         "de" : {
@@ -39675,22 +39610,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pos {1} changed: {2}"
-          }
-        }
-      }
-    },
-    "stash.attachment.open" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open"
           }
         }
       }
@@ -44207,6 +44126,22 @@
         }
       }
     },
+    "stash.item.label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#{1} {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#{1} {2}"
+          }
+        }
+      }
+    },
     "stash.item.less" : {
       "localizations" : {
         "de" : {
@@ -44303,18 +44238,18 @@
         }
       }
     },
-    "stash.item.open" : {
+    "stash.item.number" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnen"
+            "value" : "#{1}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open"
+            "value" : "#{1}"
           }
         }
       }
@@ -45359,22 +45294,6 @@
         }
       }
     },
-    "stash.media.open" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open"
-          }
-        }
-      }
-    },
     "stash.media.overview" : {
       "localizations" : {
         "de" : {
@@ -45611,22 +45530,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose another folder …"
-          }
-        }
-      }
-    },
-    "stash.media.removePicture" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove"
           }
         }
       }
@@ -50506,31 +50409,39 @@
     "stash.sync.columns" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Spalten"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Spalte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Spalten"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} columns"
-          }
-        }
-      }
-    },
-    "stash.sync.columns.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Spalte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 column"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld column"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld columns"
+                }
+              }
+            }
           }
         }
       }
@@ -50538,31 +50449,39 @@
     "stash.sync.conflicts" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} Konflikte"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Konflikt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Konflikte"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} conflicts"
-          }
-        }
-      }
-    },
-    "stash.sync.conflicts.one" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Konflikt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 conflict"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflict"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflicts"
+                }
+              }
+            }
           }
         }
       }

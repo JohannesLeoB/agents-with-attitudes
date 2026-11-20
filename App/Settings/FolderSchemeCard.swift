@@ -181,7 +181,7 @@ struct SchemeFolderEditor: View {
             small("projects.folder.child", .plus) { done(folders.add(under: line.folder.id, name: appearance.string("projects.folder.newName"))) }
             small("projects.folder.outdent", .reply) { done(folders.outdent(line.folder.id)) }
             small("projects.folder.indent", .forward) { done(folders.indent(line.folder.id)) }
-            small("projects.folder.remove", .trash) { done(folders.remove(line.folder.id)) }
+            small("shell.action.remove", .trash) { done(folders.remove(line.folder.id)) }
         }
         .padding(.horizontal, Raster.listInset)
         .onAppear { name = line.folder.name }

@@ -94,7 +94,7 @@ struct FolderContributionCard: View {
 
     @ViewBuilder
     private func fileActions(_ node: ProjectNode) -> some View {
-        small("projects.file.open", .expand) { NSWorkspace.shared.open(node.url) }
+        small("shell.action.open", .expand) { NSWorkspace.shared.open(node.url) }
         small("projects.file.preview", .search) { preview = node.url }
         small("projects.file.finder", .folder) { reveal(node.url) }
     }

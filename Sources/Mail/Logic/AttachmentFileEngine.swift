@@ -1,6 +1,5 @@
 import Core
 import CoreGraphics
-import CryptoKit
 import Design
 import Foundation
 
@@ -48,7 +47,7 @@ enum AttachmentFileEngine {
     }
 
     static func digest(_ text: String) -> String {
-        SHA256.hash(data: Data(text.utf8)).prefix(digestBytes).map { String(format: "%02x", $0) }.joined()
+        String(Fingerprint.hex(Data(text.utf8)).prefix(digestBytes * 2))
     }
 
     static func safeName(_ name: String) -> String {

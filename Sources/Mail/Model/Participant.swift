@@ -35,7 +35,7 @@ public struct Participant: Identifiable, Equatable, Sendable, Codable {
         self.address = address
     }
 
-    public var initials: String { PersonName.initials(name) }
+    public var initials: String { Initials.from(name) }
 
     public var label: String { name.isEmpty ? address : name }
 
@@ -89,7 +89,7 @@ public struct Suggestion: Identifiable, Equatable, Sendable {
     public let address: String
     public let tag: SuggestionTag
 
-    public var initials: String { PersonName.initials(name) }
+    public var initials: String { Initials.from(name) }
 
     public var entry: String { RecipientEngine.entry(name: name, address: address) }
 }

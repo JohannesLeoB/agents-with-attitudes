@@ -232,7 +232,7 @@ struct MediaRow: View {
         } actions: {
             RowActions {
                 RowAction(help: appearance.string("stash.media.finder"), glyph: .folder) { MediaActions.reveal(file) }
-                RowAction(help: appearance.string("stash.media.open"), glyph: .expand, action: open)
+                RowAction(help: appearance.string("shell.action.open"), glyph: .expand, action: open)
             }
         }
         .onTapGesture(perform: choose)
@@ -321,7 +321,7 @@ enum MediaActions {
 
     static func menu(_ file: MediaFile, media: MediaFolderState, appearance: Appearance) -> [MenuEntry] {
         var entries: [MenuEntry] = [
-            .row(MenuItem(id: "open", label: appearance.text("stash.media.open")) { open(file, media: media) }),
+            .row(MenuItem(id: "open", label: appearance.text("shell.action.open")) { open(file, media: media) }),
             .row(MenuItem(id: "finder", label: appearance.text("stash.media.finder")) { reveal(file) }),
         ]
         if file.cloud {

@@ -70,7 +70,7 @@ struct ProjectFormCard: View {
     }
 
     private func trash(_ action: @escaping () -> Void) -> some View {
-        RowAction(help: appearance.string("projects.form.remove"), glyph: .trash, action: action)
+        RowAction(help: appearance.string("shell.action.remove"), glyph: .trash, action: action)
     }
 
     static func title(_ section: ProjectFormSection, appearance: Appearance) -> String {

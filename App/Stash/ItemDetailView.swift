@@ -83,7 +83,7 @@ struct ItemDetailView: View {
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } meta: {
-            Text(verbatim: Format.join(["#\(card.position)", card.countText(appearance)]))
+            Text(verbatim: Format.join([appearance.item(card.position, ""), card.countText(appearance)]))
                 .typeStyle(Tokens.TextStyle.caption)
                 .foregroundStyle(ink)
                 .lineLimit(1)
@@ -186,7 +186,7 @@ struct ItemDetailView: View {
             context.saveLogged()
             let twins = DuplicateEngine.matches(for: item, in: allItems)
             if !twins.isEmpty {
-                let list = twins.map { "#\($0.position) \($0.name)" }.joined(separator: "\n")
+                let list = twins.map { appearance.item($0.position, $0.name) }.joined(separator: "\n")
                 app.alert = AlertMessage(title: Phrase("stash.item.twin.title"), text: Phrase("stash.item.twin.text", list))
             }
         }

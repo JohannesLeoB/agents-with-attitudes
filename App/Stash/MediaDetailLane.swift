@@ -38,7 +38,7 @@ struct MediaDetailLane: View {
             HeaderTitle(text: Text(verbatim: file.name), help: Text(verbatim: file.id))
         } actions: {
             SymbolButton(help: appearance.string("stash.media.finder"), glyph: .folder) { MediaActions.reveal(file) }
-            SymbolButton(help: appearance.string("stash.media.open"), glyph: .expand) { MediaActions.open(file, media: media) }
+            SymbolButton(help: appearance.string("shell.action.open"), glyph: .expand) { MediaActions.open(file, media: media) }
         }
     }
 }

@@ -1,5 +1,4 @@
 import Core
-import CryptoKit
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -66,7 +65,7 @@ public struct AttachmentStore: AttachmentPort {
                 throw AttachmentFailure.unreadable(file.filename)
             }
         }
-        let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let digest = Fingerprint.hex(data)
         let ext = kind == .link ? "" : mime == file.mimeType ? (file.filename as NSString).pathExtension : "jpg"
         let name = ext.isEmpty ? digest : digest + "." + ext
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

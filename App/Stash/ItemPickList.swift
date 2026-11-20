@@ -23,7 +23,7 @@ struct ItemPickList: View {
                 LazyVStack(spacing: 0) {
                     ForEach(candidates) { item in
                         LaneRow(path: item.glyph,
-                                label: Text(verbatim: "#\(item.position) \(item.name)"), selected: selected == item.position) {
+                                label: Text(verbatim: appearance.item(item.position, item.name)), selected: selected == item.position) {
                             selected = item.position
                         }
                     }

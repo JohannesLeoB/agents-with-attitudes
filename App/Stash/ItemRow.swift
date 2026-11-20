@@ -48,7 +48,7 @@ struct ItemRow: View {
             RowActions {
                 RowAction(help: appearance.string("stash.item.less"), glyph: .minus) { nudge(-1) }
                 RowAction(help: appearance.string("stash.item.more"), glyph: .plus) { nudge(1) }
-                RowAction(help: appearance.string("stash.item.open"), glyph: .expand) { choose(open: true) }
+                RowAction(help: appearance.string("shell.action.open"), glyph: .expand) { choose(open: true) }
             }
         }
         .onTapGesture { tap() }

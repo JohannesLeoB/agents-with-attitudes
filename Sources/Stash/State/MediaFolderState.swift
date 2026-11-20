@@ -171,11 +171,6 @@ public final class MediaFolderState {
         MediaFolderReader.download(file.url)
     }
 
-    public func describe(_ id: String, with port: any MediaDescribingPort) async {
-        guard let file = file(id), !file.cloud, let found = try? await port.describe(file.url, kind: file.kind) else { return }
-        change(id, to: fields(of: id).filling(from: found))
-    }
-
     public func dismissFailure() {
         failure = nil
     }

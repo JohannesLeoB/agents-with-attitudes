@@ -31,7 +31,7 @@ struct CheckoutSheet: View {
                 VStack(spacing: 0) {
                     ForEach(lines) { line in
                         let item = items.first { $0.position == line.position }
-                        FieldRow(label: Text(verbatim: "#\(line.position) \(item?.name ?? "")"), labelFit: .whole) {
+                        FieldRow(label: Text(verbatim: appearance.item(line.position, item?.name ?? "")), labelFit: .whole) {
                             Text(verbatim: Format.join([Format.number(line.qty), item?.unit ?? ""], separator: " "))
                                 .designText(\.ink, Tokens.TextStyle.bodyEmphasis).monospacedDigit()
                         }

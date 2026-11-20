@@ -19,7 +19,7 @@ struct OverviewList: View {
                 guard let card = inbox.card(id) else { return nil }
                 let party = inbox.party(card.summary)
                 let name = party.name.isEmpty ? party.address : party.name
-                let initials = PersonName.initials(party.name)
+                let initials = Initials.from(party.name)
                 let entry = OverviewEntry(id: ref.id, mark: initials.isEmpty ? .icon(.person) : .text(initials), headline: Text(verbatim: name),
                                           headlineTruncation: party.name.isEmpty ? .middle : .tail,
                                           meta: MessageDate.text(DateLabel.of(card.summary.receivedAt, now: inbox.now), draft: false, appearance: appearance),

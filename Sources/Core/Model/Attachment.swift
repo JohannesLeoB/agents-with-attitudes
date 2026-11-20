@@ -12,11 +12,4 @@ public struct Attachment: Codable, Sendable, Equatable, Identifiable {
         self.mimeType = mimeType
         self.data = data
     }
-
-    public var humanSize: String {
-        let bytes = data.count
-        if bytes < 1024 { return "\(bytes) B" }
-        if bytes < 1_048_576 { return "\(bytes / 1024) KB" }
-        return String(format: "%.1f MB", Double(bytes) / 1_048_576)
-    }
 }

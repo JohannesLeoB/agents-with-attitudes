@@ -22,7 +22,7 @@ struct ItemEditorView: View {
             VStack(alignment: .leading, spacing: 0) {
                 section("stash.editor.general")
                 FieldRow(label: appearance.text("stash.editor.position")) {
-                    Text(verbatim: "#\(item.position)").designText(\.inkSecondary)
+                    Text(verbatim: appearance.item(item.position, "")).designText(\.inkSecondary)
                 }
                 text("stash.editor.name", $item.name)
                 text("stash.editor.container", $item.container)
@@ -79,7 +79,7 @@ struct ItemEditorView: View {
                 FieldRow(label: Text(verbatim: item.imageFile.isEmpty ? appearance.string("stash.editor.noPicture") : item.imageFile), labelFit: .middle) {
                     PictureMark(image: item.picture(app.images), path: item.glyph, side: Tokens.Size.pictureRow)
                     TextButton(label: appearance.text("stash.media.chooseMain"), kind: .neutral) { chooseImage() }
-                    TextButton(label: appearance.text("stash.media.removePicture"), kind: .quiet) { item.imageFile = "" }
+                    TextButton(label: appearance.text("shell.action.remove"), kind: .quiet) { item.imageFile = "" }
                         .disabled(item.imageFile.isEmpty)
                 }
                 text("stash.fact.photoSource", $item.photoSource)

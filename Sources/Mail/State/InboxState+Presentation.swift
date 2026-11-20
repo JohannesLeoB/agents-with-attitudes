@@ -144,7 +144,7 @@ extension InboxState {
             if preview.isEmpty, let card = writing[item.id] { preview = PreviewEngine.text(card.draft.unsignedBody) }
             return RowPresentation(
                 id: item.id,
-                initials: PersonName.initials(party.name),
+                initials: Initials.from(party.name),
                 sender: sender,
                 address: party.address,
                 unnamed: party.name.isEmpty && !draftsFolder && sender == name,
@@ -295,7 +295,7 @@ extension InboxState {
                 switch ref {
                 case .message(let id):
                     guard let card = card(id) else { return nil }
-                    let initials = PersonName.initials(Self.sender(card.summary).name)
+                    let initials = Initials.from(Self.sender(card.summary).name)
                     return StripMark(id: ref.id, face: initials.isEmpty ? .icon(.person) : .text(initials),
                                      help: LabelText(key: nil, text: card.summary.subject), selected: false, dot: false, run: .card(ref))
                 case .draft(let id):

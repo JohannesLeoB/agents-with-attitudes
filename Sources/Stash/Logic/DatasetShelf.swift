@@ -233,7 +233,6 @@ public final class DatasetShelf {
         hosts[id] = host
         equip(host)
         follow(host)
-        if let active = Self.active, active !== self { active.attachDiagnostics() }
     }
 
     private func attachDiagnostics() {

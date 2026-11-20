@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Mailbox: Item, Equatable {
+public struct Mailbox: SyncRecord, Equatable {
     public var id: String
     public var connector: Connector.ID
     public var name: String

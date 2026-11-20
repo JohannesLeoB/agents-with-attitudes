@@ -125,7 +125,7 @@ extension MessageCard {
         @ViewBuilder
         private var markView: some View {
             if let party {
-                let initials = PersonName.initials(party.name)
+                let initials = Initials.from(party.name)
                 if initials.isEmpty { Glyph(.person) } else { Text(verbatim: initials) }
             } else {
                 Glyph(.compose)

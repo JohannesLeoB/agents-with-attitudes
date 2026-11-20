@@ -51,10 +51,10 @@ public struct SyncSummary: Codable, Equatable, Sendable {
         var parts: [Phrase] = []
         if added > 0 { parts.append(Phrase("stash.sync.added", String(added))) }
         if changed > 0 { parts.append(Phrase("stash.sync.changed", String(changed))) }
-        if conflicts > 0 { parts.append(conflicts == 1 ? Phrase("stash.sync.conflicts.one") : Phrase("stash.sync.conflicts", String(conflicts))) }
+        if conflicts > 0 { parts.append(Phrase("stash.sync.conflicts", count: conflicts)) }
         if gone > 0 { parts.append(Phrase("stash.sync.gone", String(gone))) }
         if back > 0 { parts.append(Phrase("stash.sync.back", String(back))) }
-        if columns > 0 { parts.append(columns == 1 ? Phrase("stash.sync.columns.one") : Phrase("stash.sync.columns", String(columns))) }
+        if columns > 0 { parts.append(Phrase("stash.sync.columns", count: columns)) }
         if parts.isEmpty { parts.append(Phrase("stash.sync.none")) }
         if let missing = Self.unloaded(unloaded) { parts.append(missing) }
         return .joined(parts)

@@ -11,4 +11,8 @@ extension Texts {
 
 extension Appearance {
     public func say(_ phrase: Phrase) -> String { texts.say(phrase) }
+
+    public func item(_ position: Int, _ name: String) -> String {
+        name.isEmpty ? format("stash.item.number", String(position)) : format("stash.item.label", String(position), name)
+    }
 }

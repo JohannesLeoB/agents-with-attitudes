@@ -16,7 +16,7 @@ struct AddRelationSheet: View {
     @State private var note = ""
 
     var body: some View {
-        DialogSheet(title: appearance.text("stash.relation.addTitle"), lead: Text(verbatim: "#\(item.position) \(item.name)"),
+        DialogSheet(title: appearance.text("stash.relation.addTitle"), lead: Text(verbatim: appearance.item(item.position, item.name)),
                     action: appearance.text("stash.sheet.add"), enabled: otherPosition != nil, tall: true,
                     onClose: { dismiss() }, onAction: add) {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {

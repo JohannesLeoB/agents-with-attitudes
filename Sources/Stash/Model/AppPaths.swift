@@ -10,12 +10,6 @@ public enum AppPaths {
         return supportURL
     }()
 
-    public static let imagesDir: URL = {
-        let dir = supportDir.appendingPathComponent("Images", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir
-    }()
-
     public static var packsDir: URL { AppFolders.support.appendingPathComponent("packs", isDirectory: true) }
 
     public static var seedDir: URL? { Bundle.main.resourceURL?.appendingPathComponent("Seed", isDirectory: true) }

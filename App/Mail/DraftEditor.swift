@@ -139,8 +139,8 @@ struct DraftEditor: View {
         ScrollView(.horizontal) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 ForEach(Array(card.draft.attachments.enumerated()), id: \.offset) { index, item in
-                    AttachmentChip(name: item.filename, size: item.humanSize,
-                                   detail: item.filename, removeKey: "mail.compose.remove",
+                    AttachmentChip(name: item.filename, size: Format.bytes(item.data.count),
+                                   detail: item.filename, removeKey: "shell.action.remove",
                                    onRemove: { inbox.removeAttachment(card.id, at: index) }, glyph: { Glyph.small(.doc) })
                 }
             }

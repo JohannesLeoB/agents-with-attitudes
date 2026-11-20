@@ -25,7 +25,7 @@ final class ConnectorsState: RulesPort {
     @ObservationIgnored var probes: Set<Connector.ID> = []
     @ObservationIgnored var feeds: [DataKind: [any StockFeedPort]] = [:]
     @ObservationIgnored var stocks: [String: AnyObject] = [:]
-    @ObservationIgnored var delivered: [DataKind: [Connector.ID: (records: [any Item], at: Date)]] = [:]
+    @ObservationIgnored var delivered: [DataKind: [Connector.ID: (records: [any SyncRecord], at: Date)]] = [:]
     @ObservationIgnored let broadcast = Broadcast<ConnectorEvent>()
     @ObservationIgnored var cadences: [String: Cadence] = [:]
 
@@ -290,7 +290,7 @@ extension ConnectorsState {
 extension ConnectorsState: AccessPort {
     var events: AsyncStream<ConnectorEvent> { broadcast.stream }
 
-    func stock<T: Item>(_ kind: DataKind, as type: T.Type) -> StockState<T> {
+    func stock<T: SyncRecord>(_ kind: DataKind, as type: T.Type) -> StockState<T> {
         let key = kind.rawValue + "|" + String(describing: ObjectIdentifier(T.self))
         if let existing = stocks[key] as? StockState<T> { return existing }
         let made = StockState<T> { [weak self] in await self?.refresh(kind) }
@@ -459,7 +459,7 @@ extension ConnectorsState: AccessPort {
 }
 
 @MainActor @Observable
-public final class StockState<T: Item>: StockFeedPort {
+public final class StockState<T: SyncRecord>: StockFeedPort {
     public private(set) var items: [T] = []
     public private(set) var phase: StockPhase = .empty
 
@@ -484,7 +484,7 @@ public final class StockState<T: Item>: StockFeedPort {
         before = nil
     }
 
-    public func apply(connector: Connector.ID, records: [any Item], at: Date) {
+    public func apply(connector: Connector.ID, records: [any SyncRecord], at: Date) {
         items = items.filter { $0.connector != connector } + records.compactMap { $0 as? T }
         phase = .current(since: at)
     }

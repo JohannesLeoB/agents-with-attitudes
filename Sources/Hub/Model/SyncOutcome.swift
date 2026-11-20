@@ -14,9 +14,9 @@ public struct SyncReporter: Sendable {
 }
 
 public struct SyncOutcome: Sendable {
-    var deliveries: [DataKind: [any Item]]
+    var deliveries: [DataKind: [any SyncRecord]]
 
-    public init(deliveries: [DataKind: [any Item]] = [:]) {
+    public init(deliveries: [DataKind: [any SyncRecord]] = [:]) {
         self.deliveries = deliveries
     }
 

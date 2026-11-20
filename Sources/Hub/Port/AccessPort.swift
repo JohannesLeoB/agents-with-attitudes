@@ -3,7 +3,7 @@ import Foundation
 
 @MainActor
 public protocol AccessPort: AnyObject {
-    func stock<T: Item>(_ kind: DataKind, as type: T.Type) -> StockState<T>
+    func stock<T: SyncRecord>(_ kind: DataKind, as type: T.Type) -> StockState<T>
     func port<P>(_ port: P.Type, for connector: Connector.ID) throws(HubFailure) -> P
     func connectors(for capability: Capability) -> [Connector]
     func configured(for capability: Capability) -> [Connector]
@@ -67,7 +67,7 @@ public protocol KeychainPort: Sendable {
 protocol StockFeedPort: AnyObject {
     func begin()
     func end()
-    func apply(connector: Connector.ID, records: [any Item], at: Date)
+    func apply(connector: Connector.ID, records: [any SyncRecord], at: Date)
     func drop(connector: Connector.ID)
     func disturb(_ hint: Hint)
 }

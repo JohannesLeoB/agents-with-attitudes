@@ -1,6 +1,10 @@
 {
  "_rule": "Keys used by the shell views in App/Shell; text is resolved by the app.",
  "keys": {
+  "shell.action.open": {
+   "de": "Öffnen",
+   "en": "Open"
+  },
   "shell.assistantAttachment.tooLarge": {
    "de": "{1} ist zu groß",
    "en": "{1} is too large"
@@ -363,10 +367,6 @@
    "de": "Klick: Bereiche · Doppelklick: Assistent",
    "en": "Click: areas · Double-click: assistant"
   },
-  "shell.chipRemove.assistant.tooltip": {
-   "de": "Entfernen",
-   "en": "Remove"
-  },
   "shell.handle.down.tooltip": {
    "de": "Ziehen · Doppelklick setzt zurück",
    "en": "Drag · double-click to reset"
@@ -674,12 +674,12 @@
    "en": "The design values are missing from the build."
   },
   "lane.handle.leading": {
-   "de": "Breite der linken Bahn",
-   "en": "Width of left lane"
+   "de": "Breite der linken Spalte",
+   "en": "Width of left column"
   },
   "lane.handle.trailing": {
-   "de": "Breite der rechten Bahn",
-   "en": "Width of right lane"
+   "de": "Breite der rechten Spalte",
+   "en": "Width of right column"
   },
   "lane.handle.value": {
    "de": "{1} pt",
