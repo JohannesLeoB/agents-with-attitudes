@@ -128,7 +128,7 @@ public struct SourceSetupView: View {
         guard case .reader = origin else { return nil }
         switch loading {
         case .rows(let count) where count > 0: return appearance.format("stash.source.loading.rows", Format.number(count))
-        case .files(let count): return appearance.format("stash.source.loading.files", Format.number(count))
+        case .files(let count): return appearance.count("stash.source.loading.files", count)
         default: return appearance.string("stash.source.loading")
         }
     }
@@ -138,8 +138,8 @@ public struct SourceSetupView: View {
             guard case .files(let urls) = origin else { return "" }
             return urls.map(\.lastPathComponent).joined(separator: ", ")
         }
-        var parts = [Phrase("stash.source.tables", String(inventory.tables.count)), Phrase("stash.source.images", String(inventory.images.count))]
-        if !inventory.documents.isEmpty { parts.append(Phrase("stash.source.documents", String(inventory.documents.count))) }
+        var parts = [Phrase("stash.source.tables", count: inventory.tables.count), Phrase("stash.source.images", count: inventory.images.count)]
+        if !inventory.documents.isEmpty { parts.append(Phrase("stash.source.documents", count: inventory.documents.count)) }
         if inventory.skipped > 0 { parts.append(Phrase("stash.source.skipped", String(inventory.skipped))) }
         if !inventory.unreadable.isEmpty { parts.append(Phrase("stash.source.unreadable", inventory.unreadable.joined(separator: ", "))) }
         if let missing = SyncSummary.unloaded(inventory.unloaded) { parts.append(missing) }

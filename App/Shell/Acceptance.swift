@@ -185,7 +185,7 @@ final class Acceptance {
         let measure = desk.measure
         let scale = Double(picture.pixelsWide) / Double(host.bounds.width)
         let left = measure.lefts(desk.widths)[LaneKind.center.index]
-        let top = measure.strip + Tokens.Component.laneHeaderHeight
+        let top = measure.strip + Tokens.Size.headerHeight
         let right = min(picture.pixelsWide, Int((left + desk.widths.width(.center)) * scale))
         let bottom = min(picture.pixelsHigh, Int((measure.strip + measure.laneHeight(desk.window)) * scale))
         let levels = Tokens.Count.acceptanceLevels

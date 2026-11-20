@@ -3,7 +3,7 @@ import SwiftData
 
 @MainActor
 public enum StockEngine {
-    public nonisolated static let defaultWho = "Ich"
+    public nonisolated static var defaultWho: String { StashText.string("stash.history.me") }
 
     public static func check(_ item: Item) throws {
         if item.status.blocksStock {
@@ -44,7 +44,7 @@ public enum StockEngine {
         guard let last = entries.first(where: { !$0.reverted && !$0.isUndo }) else {
             throw StashError("stash.error.nothingToUndo")
         }
-        try apply(item, delta: -last.delta, reason: .correction, text: last.text.isEmpty ? "Rückgängig" : "Rückgängig: \(last.text)",
+        try apply(item, delta: -last.delta, reason: .correction, text: last.text.isEmpty ? StashText.string("stash.history.undo") : StashText.string("stash.history.undoOf", last.text),
                   isUndo: true, context: context)
         last.reverted = true
         try context.save()

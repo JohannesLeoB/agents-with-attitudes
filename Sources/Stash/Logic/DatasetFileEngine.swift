@@ -39,7 +39,7 @@ public enum DatasetFileEngine {
             ["basket": $0.basketUID.uuidString, "pos": String($0.position), "qty": String($0.qty)]
         }
         tables[DatasetTable.checkouts.rawValue] = all(Checkout.self).map {
-            ["uid": $0.uid.uuidString, "receipt": String($0.number), "date": day($0.date), "recipient": $0.recipient, "note": $0.note,
+            ["uid": $0.uid.uuidString, "receipt": String($0.receiptNumber), "date": day($0.date), "recipient": $0.recipient, "note": $0.note,
              "basket": $0.basketName, "reverted": flag($0.reverted), "reverted_date": $0.revertedDate.map(day) ?? ""]
         }
         tables[DatasetTable.checkoutLines.rawValue] = all(CheckoutLine.self).map {
@@ -258,7 +258,7 @@ public enum DatasetFileEngine {
         case .checkouts:
             clear(Checkout.self)
             for row in rows {
-                let checkout = Checkout(number: int(row, "receipt"), recipient: row["recipient"] ?? "", note: row["note"] ?? "",
+                let checkout = Checkout(receiptNumber: int(row, "receipt"), recipient: row["recipient"] ?? "", note: row["note"] ?? "",
                                         basketName: row["basket"] ?? "")
                 checkout.uid = uid(row, "uid")
                 checkout.date = date(row, "date")

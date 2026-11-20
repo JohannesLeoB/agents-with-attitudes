@@ -58,8 +58,14 @@
    "en": "Table"
   },
   "stash.airtable.table.fields": {
-   "de": "{1} Felder",
-   "en": "{1} fields"
+   "de": {
+    "one": "%lld Feld",
+    "other": "%lld Felder"
+   },
+   "en": {
+    "one": "%lld field",
+    "other": "%lld fields"
+   }
   },
   "stash.airtable.table.pick": {
    "de": "Tabelle wählen",
@@ -270,8 +276,14 @@
    "en": "Can’t hand out"
   },
   "stash.checkout.lead": {
-   "de": "Ausgabeschein {1} · {2} Positionen aus „{3}“",
-   "en": "Checkout {1} · {2} items from “{3}”"
+   "de": {
+    "one": "Ausgabeschein {1} · %lld Position aus „{2}“",
+    "other": "Ausgabeschein {1} · %lld Positionen aus „{2}“"
+   },
+   "en": {
+    "one": "Checkout {1} · %lld item from “{2}”",
+    "other": "Checkout {1} · %lld items from “{2}”"
+   }
   },
   "stash.checkout.note": {
    "de": "Notiz: {1}",
@@ -570,8 +582,14 @@
    "en": "Sum of rated currents"
   },
   "stash.electrics.currentsSome": {
-   "de": "{1} · ohne {2} Teile mit unbekanntem Strom",
-   "en": "{1} · without {2} parts of unknown current"
+   "de": {
+    "one": "{1} · ohne %lld Teil mit unbekanntem Strom",
+    "other": "{1} · ohne %lld Teile mit unbekanntem Strom"
+   },
+   "en": {
+    "one": "{1} · without %lld part of unknown current",
+    "other": "{1} · without %lld parts of unknown current"
+   }
   },
   "stash.electrics.hint": {
    "de": "Hinweis",
@@ -590,14 +608,28 @@
    "en": "Voltages of the parts"
   },
   "stash.electrics.voltagesSome": {
-   "de": "{1} · bei {2} Teilen unbekannt",
-   "en": "{1} · unknown for {2} parts"
+   "de": {
+    "one": "{1} · bei %lld Teil unbekannt",
+    "other": "{1} · bei %lld Teilen unbekannt"
+   },
+   "en": {
+    "one": "{1} · unknown for %lld part",
+    "other": "{1} · unknown for %lld parts"
+   }
   },
   "stash.empty.text": {
+   "de": "Lege einen Artikel an oder schließe eine Quelle an.",
+   "en": "Add an item or connect a source."
+  },
+  "stash.noMatch.text": {
    "de": "Passe Suche oder Filter an.",
    "en": "Adjust search or filter."
   },
   "stash.empty.title": {
+   "de": "Noch keine Artikel",
+   "en": "No items yet"
+  },
+  "stash.noMatch.title": {
    "de": "Keine Treffer",
    "en": "No matches"
   },
@@ -729,17 +761,65 @@
    "de": "Die Änderung ist 0.",
    "en": "The change is 0."
   },
+  "stash.export.column.assembly": {
+   "de": "Baugruppe",
+   "en": "Assembly"
+  },
+  "stash.export.column.ean": {
+   "de": "EAN",
+   "en": "EAN"
+  },
+  "stash.export.column.link": {
+   "de": "Link",
+   "en": "Link"
+  },
   "stash.export.column.maker": {
    "de": "Hersteller",
    "en": "Maker"
+  },
+  "stash.export.column.minimum": {
+   "de": "Mindestbestand",
+   "en": "Minimum stock"
   },
   "stash.export.column.name": {
    "de": "Artikel",
    "en": "Item"
   },
+  "stash.export.column.order": {
+   "de": "Bestellmenge",
+   "en": "Order quantity"
+  },
+  "stash.export.column.position": {
+   "de": "Pos",
+   "en": "Pos"
+  },
+  "stash.export.column.quantity": {
+   "de": "Menge",
+   "en": "Quantity"
+  },
+  "stash.export.column.reason": {
+   "de": "Grund",
+   "en": "Reason"
+  },
+  "stash.export.column.shortage": {
+   "de": "Fehlt",
+   "en": "Missing"
+  },
+  "stash.export.column.status": {
+   "de": "Status",
+   "en": "Status"
+  },
   "stash.export.column.stock": {
    "de": "Bestand",
    "en": "Stock"
+  },
+  "stash.export.column.target": {
+   "de": "Sollbestand",
+   "en": "Target stock"
+  },
+  "stash.export.column.unit": {
+   "de": "Einheit",
+   "en": "Unit"
   },
   "stash.export.csvAll": {
    "de": "Alle Artikel als CSV …",
@@ -976,12 +1056,24 @@
    "en": "Without picture"
   },
   "stash.folder.pulled": {
-   "de": "Aus dem Ordner übernommen: {1} Änderungen",
-   "en": "Taken from the folder: {1} changes"
+   "de": {
+    "one": "Aus dem Ordner übernommen: %lld Änderung",
+    "other": "Aus dem Ordner übernommen: %lld Änderungen"
+   },
+   "en": {
+    "one": "Taken from the folder: %lld change",
+    "other": "Taken from the folder: %lld changes"
+   }
   },
   "stash.folder.undone.kept": {
-   "de": "{1} Einträge wurden seitdem geändert und bleiben",
-   "en": "{1} entries changed since and stay"
+   "de": {
+    "one": "%lld Eintrag wurde seitdem geändert und bleibt",
+    "other": "%lld Einträge wurden seitdem geändert und bleiben"
+   },
+   "en": {
+    "one": "%lld entry changed since and stays",
+    "other": "%lld entries changed since and stay"
+   }
   },
   "stash.folder.unverified": {
    "de": "Die Kopie im Ordner stimmt nicht mit dem Speicher überein",
@@ -1023,13 +1115,65 @@
    "de": "danach {1}",
    "en": "then {1}"
   },
+  "stash.history.assemblyBuilt": {
+   "de": "Gefertigt aus Stückliste ({1}×)",
+   "en": "Built from parts list ({1}×)"
+  },
+  "stash.history.assemblyUsed": {
+   "de": "Verbraucht für Fertigung von Pos {1}",
+   "en": "Used to build Pos {1}"
+  },
+  "stash.history.checkout": {
+   "de": "Ausgabeschein {1} an {2}",
+   "en": "Checkout {1} to {2}"
+  },
+  "stash.history.checkoutReturn": {
+   "de": "Rückbuchung Ausgabeschein {1}",
+   "en": "Checkout {1} returned"
+  },
   "stash.history.empty": {
    "de": "Noch keine Bestandsänderung.",
    "en": "No stock change yet."
   },
+  "stash.history.import": {
+   "de": "Import",
+   "en": "Import"
+  },
+  "stash.history.importChanged": {
+   "de": "Menge durch Import geändert",
+   "en": "Quantity changed by import"
+  },
+  "stash.history.me": {
+   "de": "Ich",
+   "en": "Me"
+  },
+  "stash.history.projectReturn": {
+   "de": "Rückbuchung {1}",
+   "en": "Returned from {1}"
+  },
+  "stash.history.sync": {
+   "de": "Abgleich",
+   "en": "Sync"
+  },
+  "stash.history.syncChanged": {
+   "de": "Menge durch Abgleich geändert",
+   "en": "Quantity changed by sync"
+  },
+  "stash.history.syncUndo": {
+   "de": "Rückgängig: Abgleich",
+   "en": "Undo: sync"
+  },
   "stash.history.title": {
    "de": "Verlauf",
    "en": "History"
+  },
+  "stash.history.undo": {
+   "de": "Rückgängig",
+   "en": "Undo"
+  },
+  "stash.history.undoOf": {
+   "de": "Rückgängig: {1}",
+   "en": "Undo: {1}"
   },
   "stash.import.check": {
    "de": "Import prüfen",
@@ -1040,8 +1184,14 @@
    "en": "Import finished"
   },
   "stash.import.extras": {
-   "de": "Status, Mindest- und Sollbestand: {1} Zeilen",
-   "en": "Status, minimum and target stock: {1} rows"
+   "de": {
+    "one": "Status, Mindest- und Sollbestand: %lld Zeile",
+    "other": "Status, Mindest- und Sollbestand: %lld Zeilen"
+   },
+   "en": {
+    "one": "Status, minimum and target stock: %lld row",
+    "other": "Status, minimum and target stock: %lld rows"
+   }
   },
   "stash.import.failed": {
    "de": "Import fehlgeschlagen",
@@ -1084,8 +1234,14 @@
    "en": "Import"
   },
   "stash.import.skipped": {
-   "de": "{1} Zeilen übersprungen",
-   "en": "{1} rows skipped"
+   "de": {
+    "one": "%lld Zeile übersprungen",
+    "other": "%lld Zeilen übersprungen"
+   },
+   "en": {
+    "one": "%lld row skipped",
+    "other": "%lld rows skipped"
+   }
   },
   "stash.import.title": {
    "de": "Daten importieren",
@@ -1142,6 +1298,10 @@
   "stash.item.edit": {
    "de": "Bearbeiten (⌘E)",
    "en": "Edit (⌘E)"
+  },
+  "stash.item.entry": {
+   "de": "Eintrag {1}",
+   "en": "Entry {1}"
   },
   "stash.item.less": {
    "de": "Eins weniger",
@@ -1395,10 +1555,6 @@
    "de": "Teil entfernen",
    "en": "Remove part"
   },
-  "stash.part.times": {
-   "de": "{1}×",
-   "en": "{1}×"
-  },
   "stash.part.usedIn": {
    "de": "Verwendet in",
    "en": "Used in"
@@ -1432,16 +1588,28 @@
    "en": "−1"
   },
   "stash.picked.lessDone": {
-   "de": "{1} Artikel um 1 weniger gebucht",
-   "en": "{1} items booked down by 1"
+   "de": {
+    "one": "%lld Artikel um 1 weniger gebucht",
+    "other": "%lld Artikel um 1 weniger gebucht"
+   },
+   "en": {
+    "one": "%lld item booked down by 1",
+    "other": "%lld items booked down by 1"
+   }
   },
   "stash.picked.more": {
    "de": "+1",
    "en": "+1"
   },
   "stash.picked.moreDone": {
-   "de": "{1} Artikel um 1 mehr gebucht",
-   "en": "{1} items booked up by 1"
+   "de": {
+    "one": "%lld Artikel um 1 mehr gebucht",
+    "other": "%lld Artikel um 1 mehr gebucht"
+   },
+   "en": {
+    "one": "%lld item booked up by 1",
+    "other": "%lld items booked up by 1"
+   }
   },
   "stash.picked.only": {
    "de": "Nur die Auswahl zeigen",
@@ -1452,8 +1620,14 @@
    "en": "Status"
   },
   "stash.picked.statusDone": {
-   "de": "{1} Artikel auf „{2}“ gesetzt",
-   "en": "{1} items set to “{2}”"
+   "de": {
+    "one": "%lld Artikel auf „{1}“ gesetzt",
+    "other": "%lld Artikel auf „{1}“ gesetzt"
+   },
+   "en": {
+    "one": "%lld item set to “{1}”",
+    "other": "%lld items set to “{1}”"
+   }
   },
   "stash.plain": {
    "de": "{1}",
@@ -2027,10 +2201,6 @@
    "de": "Pos {1} · {2}",
    "en": "Pos {1} · {2}"
   },
-  "stash.scan.recognize": {
-   "de": "Foto auswerten …",
-   "en": "Read photo …"
-  },
   "stash.scan.settings": {
    "de": "Einstellungen öffnen",
    "en": "Open Settings"
@@ -2074,14 +2244,6 @@
   "stash.sheet.add": {
    "de": "Hinzufügen",
    "en": "Add"
-  },
-  "stash.sheet.close": {
-   "de": "Schließen",
-   "en": "Close"
-  },
-  "stash.sheet.done": {
-   "de": "Fertig",
-   "en": "Done"
   },
   "stash.sidebar.baskets": {
    "de": "Körbe",
@@ -2148,8 +2310,14 @@
    "en": "The new dataset could not be created."
   },
   "stash.source.documents": {
-   "de": "{1} PDFs",
-   "en": "{1} PDFs"
+   "de": {
+    "one": "%lld PDF",
+    "other": "%lld PDFs"
+   },
+   "en": {
+    "one": "%lld PDF",
+    "other": "%lld PDFs"
+   }
   },
   "stash.source.failure.denied": {
    "de": "Die Quelle hat den Zugang abgelehnt. Schlüssel unter Verbindungen prüfen.",
@@ -2200,16 +2368,28 @@
    "en": "Mapping from pack “{1}”"
   },
   "stash.source.images": {
-   "de": "{1} Bilder",
-   "en": "{1} pictures"
+   "de": {
+    "one": "%lld Bild",
+    "other": "%lld Bilder"
+   },
+   "en": {
+    "one": "%lld picture",
+    "other": "%lld pictures"
+   }
   },
   "stash.source.loading": {
    "de": "Lese aus der Quelle …",
    "en": "Reading from the source …"
   },
   "stash.source.loading.files": {
-   "de": "Lade {1} Anhänge …",
-   "en": "Loading {1} attachments …"
+   "de": {
+    "one": "Lade %lld Anhang …",
+    "other": "Lade %lld Anhänge …"
+   },
+   "en": {
+    "one": "Loading %lld attachment …",
+    "other": "Loading %lld attachments …"
+   }
   },
   "stash.source.loading.rows": {
    "de": "Lese aus der Quelle … {1} Zeilen",
@@ -2246,24 +2426,42 @@
    "en": "Preview"
   },
   "stash.source.read.entries": {
-   "de": "Eingelesen: {1} Einträge",
-   "en": "Read: {1} entries"
+   "de": {
+    "one": "Eingelesen: %lld Eintrag",
+    "other": "Eingelesen: %lld Einträge"
+   },
+   "en": {
+    "one": "Read: %lld entry",
+    "other": "Read: %lld entries"
+   }
   },
   "stash.source.read.extras": {
    "de": "{1} weitere Felder",
    "en": "{1} further fields"
   },
   "stash.source.read.images": {
-   "de": "{1} Bilder",
-   "en": "{1} pictures"
+   "de": {
+    "one": "%lld Bild",
+    "other": "%lld Bilder"
+   },
+   "en": {
+    "one": "%lld picture",
+    "other": "%lld pictures"
+   }
   },
   "stash.source.read.pack": {
    "de": "Pack „{1}“ aktiv",
    "en": "Pack “{1}” active"
   },
   "stash.source.read.relations": {
-   "de": "{1} Beziehungen",
-   "en": "{1} relations"
+   "de": {
+    "one": "%lld Beziehung",
+    "other": "%lld Beziehungen"
+   },
+   "en": {
+    "one": "%lld relation",
+    "other": "%lld relations"
+   }
   },
   "stash.source.readNow": {
    "de": "Einlesen",
@@ -2290,8 +2488,14 @@
    "en": "Table"
   },
   "stash.source.tables": {
-   "de": "{1} Tabellen",
-   "en": "{1} tables"
+   "de": {
+    "one": "%lld Tabelle",
+    "other": "%lld Tabellen"
+   },
+   "en": {
+    "one": "%lld table",
+    "other": "%lld tables"
+   }
   },
   "stash.source.title.named": {
    "de": "Neuer Datensatz aus {1}",
@@ -2458,8 +2662,14 @@
    "en": "Sync undone"
   },
   "stash.sync.undone.kept": {
-   "de": "Abgleich rückgängig gemacht. {1} Einträge wurden seither geändert und bleiben, wie sie sind.",
-   "en": "Sync undone. {1} entries changed since and stay as they are."
+   "de": {
+    "one": "Abgleich rückgängig gemacht. %lld Eintrag wurde seither geändert und bleibt, wie er ist.",
+    "other": "Abgleich rückgängig gemacht. %lld Einträge wurden seither geändert und bleiben, wie sie sind."
+   },
+   "en": {
+    "one": "Sync undone. %lld entry changed since and stays as it is.",
+    "other": "Sync undone. %lld entries changed since and stay as they are."
+   }
   },
   "stash.sync.undone.kept.one": {
    "de": "Abgleich rückgängig gemacht. Pos {1} wurde seither geändert und bleibt, wie sie ist.",

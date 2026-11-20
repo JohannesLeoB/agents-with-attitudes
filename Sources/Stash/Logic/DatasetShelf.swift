@@ -83,7 +83,7 @@ public final class DatasetShelf {
     public func alerting(_ id: String) -> Bool { (signals[id]?.alert ?? false) || (status[id]?.alert ?? false) }
 
     public func hint(_ id: String, _ appearance: Appearance) -> String? {
-        let parts = [status[id]?.hint(appearance)].compactMap { $0 } + (signals[id]?.phrases ?? []).map { appearance.format($0.key, arguments: $0.arguments) }
+        let parts = [status[id]?.hint(appearance)].compactMap { $0 } + (signals[id]?.phrases ?? []).map(appearance.say)
         return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
     }
 

@@ -32,8 +32,6 @@ public struct ConnectorInfo: Identifiable, Equatable, Sendable {
     public var nameKey: String { "settings.service." + id + ".name" }
 
     public func fieldKey(_ field: ConnectorField) -> String { "settings.service." + id + ".field." + field.id }
-
-    public func extraKey(_ extra: ConnectorExtra) -> String { "settings.service." + id + ".extra." + extra.id }
 }
 
 public enum ConnectorAccess: String, Sendable {

@@ -3,7 +3,7 @@ import SwiftData
 
 @MainActor
 public enum SourceSyncStore {
-    public static let who = "Abgleich"
+    public static var who: String { StashText.string("stash.history.sync") }
 
     public static func folder(for dataset: Dataset, in root: URL) -> URL { StashSpace.sync(for: dataset, in: root) }
 
@@ -67,7 +67,7 @@ public enum SourceSyncStore {
                 adopted.append(change)
             }
             if item.quantity != before {
-                context.insert(StockEntry(itemPosition: position, who: who, reason: .correction, text: "Menge durch Abgleich geändert",
+                context.insert(StockEntry(itemPosition: position, who: who, reason: .correction, text: StashText.string("stash.history.syncChanged"),
                                           delta: item.quantity - before, after: item.quantity))
             }
             SourceImportStore.attach(row: row, to: position, documents: documents, folder: attachments, context: context)
@@ -160,7 +160,7 @@ public enum SourceSyncStore {
                 restore(key, was[key], on: item)
             }
             if quantity != item.quantity {
-                context.insert(StockEntry(itemPosition: entry.pos, who: who, reason: .correction, text: "Rückgängig: Abgleich",
+                context.insert(StockEntry(itemPosition: entry.pos, who: who, reason: .correction, text: StashText.string("stash.history.syncUndo"),
                                           delta: item.quantity - quantity, after: item.quantity, isUndo: true))
             }
             let made = Set(attached.filter { $0.pos == entry.pos }.map(\.file))

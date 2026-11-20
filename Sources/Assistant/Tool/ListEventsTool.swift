@@ -1,7 +1,6 @@
 import Foundation
 
 public struct ListEventsTool: ToolPort {
-    static let maxCalendars = 12
     static let defaultDays = 14
 
     private let calendar: any CalendarPort
@@ -70,7 +69,7 @@ public struct ListEventsTool: ToolPort {
         var failure: (any Error)?
         var missing: [String] = []
         await withTaskGroup(of: (String, Result<[CalendarEntry], any Error>).self) { group in
-            for ref in calendars.prefix(Self.maxCalendars) {
+            for ref in calendars {
                 group.addTask {
                     do {
                         let raw = try await port.events(calendarID: ref.id, query: query, withinDays: days)

@@ -39,9 +39,9 @@ public final class StashHost {
     public func rename(_ name: String) { app.datasetName = name }
 
     public func reportSource(_ result: SourceResult, pack: String? = nil) {
-        var parts = [Phrase("stash.source.read.entries", String(result.entries))]
-        if result.images > 0 { parts.append(Phrase("stash.source.read.images", String(result.images))) }
-        if result.relations > 0 { parts.append(Phrase("stash.source.read.relations", String(result.relations))) }
+        var parts = [Phrase("stash.source.read.entries", count: result.entries)]
+        if result.images > 0 { parts.append(Phrase("stash.source.read.images", count: result.images)) }
+        if result.relations > 0 { parts.append(Phrase("stash.source.read.relations", count: result.relations)) }
         if !result.extras.isEmpty { parts.append(Phrase("stash.source.read.extras", String(result.extras.count))) }
         if let pack { parts.append(Phrase("stash.source.read.pack", pack)) }
         app.notify(.joined(parts))

@@ -141,13 +141,15 @@ public enum ProjectEngine {
             try StockEngine.check(item)
         }
         for (position, total) in totals.sorted(by: { $0.key < $1.key }) {
-            try StockEngine.apply(byPosition[position]!, delta: total, reason: .project, text: "Rückbuchung " + project.title(unnamed: ""), context: context)
+            try StockEngine.apply(byPosition[position]!, delta: total, reason: .project, text: StashText.string("stash.history.projectReturn", project.title(unnamed: "")), context: context)
         }
         for line in done { line.state = .need; line.consumedDate = nil }
         try context.save()
     }
 
-    public static let header = ["Pos", "Artikel", "Menge", "Einheit", "Baugruppe", "Status", "Fehlt"]
+    public static var header: [String] {
+        ["position", "name", "quantity", "unit", "assembly", "status", "shortage"].map { StashText.string("stash.export.column." + $0) }
+    }
 
     public static func fileContent(_ project: Project, items: [Item], lines all: [ProjectLine], state: (LineState) -> String) -> String {
         CSV.text(header: header, rows: availability(of: project, items: items, lines: all).map { entry in

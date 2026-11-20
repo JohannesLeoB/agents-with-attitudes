@@ -38,7 +38,7 @@ struct RecipientEditor: View {
                     summaryOrChips
                 } else {
                     Disclosure(open: true, help: appearance.string("mail.read.less")) {
-                        SmallText(text: Text(verbatim: appearance.count("mail.read.count", people.count)))
+                        Text(verbatim: appearance.count("mail.read.count", people.count)).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
                     } action: { expanded = false }
                     Spacer(minLength: 0)
                 }
@@ -71,12 +71,12 @@ struct RecipientEditor: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            Disclosure(open: false, help: appearance.format("mail.compose.showAll", Format.number(people.count))) {
+            Disclosure(open: false, help: appearance.count("mail.compose.showAll", people.count)) {
                 Text(verbatim: people.first?.first ?? "")
                     .designText(\.ink, size: Tokens.TextSize.body, weight: .medium).lineLimit(1)
                     .truncationMode(people.first?.name.isEmpty == true ? .middle : .tail)
                     .layoutPriority(-1)
-                SmallText(text: Text(verbatim: appearance.count("mail.read.more", people.count - 1)))
+                Text(verbatim: appearance.count("mail.read.more", people.count - 1)).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
                     .fixedSize()
             } action: { expanded = true }
             Spacer(minLength: 0)
@@ -149,7 +149,10 @@ struct RecipientEditor: View {
                 ForEach(people) { person in
                     RecipientRow(label: Text(verbatim: ""), initials: person.initials, title: person.label, detail: person.detail,
                                  help: person.full) {
-                        RowRemove { inbox.removeRecipient(card.id, field, at: person.id) }
+                        SymbolButton(help: appearance.string("mail.compose.remove"), glyph: .close, side: Tokens.Size.removeButtonSide,
+                                     glyphSize: SheetValues.tinyIcon, ringed: false, hover: .fill, hoverFill: \.selection) {
+                            inbox.removeRecipient(card.id, field, at: person.id)
+                        }
                     }
                 }
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -175,25 +178,6 @@ struct RecipientEditor: View {
         }
         .frame(maxHeight: CGFloat(Tokens.Size.recipientListMaxHeight))
         .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-private struct RowRemove: View {
-    @Environment(\.appearance) private var appearance
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            Glyph.tiny(.close)
-                .foregroundStyle(appearance.color(hovering ? \.ink : \.inkTertiary))
-                .frame(width: CGFloat(Tokens.Size.removeButtonSide), height: CGFloat(Tokens.Size.removeButtonSide))
-                .background(Circle().fill(hovering ? appearance.color(\.selection) : Color.clear))
-                .contentShape(Circle())
-        }
-        .buttonStyle(PressScaleButtonStyle(scale: Tokens.Scale.pressStrong))
-        .help(appearance.text("mail.compose.remove"))
-        .onHover { hovering = $0 }
     }
 }
 
@@ -296,7 +280,7 @@ struct RecipientDetail: View {
                 .frame(width: CGFloat(Tokens.Size.recipientLabelColumn), alignment: .leading)
                 Disclosure(open: open, help: appearance.string(open ? "mail.read.less" : "mail.read.all")) {
                     if open {
-                        SmallText(text: Text(verbatim: appearance.count("mail.read.count", people.all.count)))
+                        Text(verbatim: appearance.count("mail.read.count", people.all.count)).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
                     } else {
                         Text(verbatim: people.summary)
                             .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
@@ -304,7 +288,7 @@ struct RecipientDetail: View {
                             .truncationMode(people.unnamed ? .middle : .tail)
                             .layoutPriority(-1)
                         if let more = people.more {
-                            SmallText(text: Text(verbatim: appearance.count("mail.read.more", more)))
+                            Text(verbatim: appearance.count("mail.read.more", more)).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(1)
                                 .fixedSize()
                         }
                     }
@@ -360,16 +344,5 @@ struct PersonRow: View {
     private func menu() {
         let entries = session.personEntries(name: person.name, address: person.address, appearance: appearance)
         anchor.showMenu(entries)
-    }
-}
-
-struct SmallText: View {
-    let text: Text
-    var tone: KeyPath<Colors, ColorValue> = \.inkTertiary
-
-    var body: some View {
-        text
-            .designText(tone, size: Tokens.TextSize.small)
-            .lineLimit(1)
     }
 }

@@ -22,8 +22,14 @@
    "en": "Picture"
   },
   "shell.assistantCard.breakdownLines": {
-   "de": "{1} Positionen",
-   "en": "{1} items"
+   "de": {
+    "one": "%lld Position",
+    "other": "%lld Positionen"
+   },
+   "en": {
+    "one": "%lld item",
+    "other": "%lld items"
+   }
   },
   "shell.assistantCard.estimateRange": {
    "de": "{1} – {2} € netto",
@@ -264,16 +270,28 @@
    "en": "View"
   },
   "shell.answerFile.pdf": {
-   "de": "PDF · {1} Seiten",
-   "en": "PDF · {1} pages"
+   "de": {
+    "one": "PDF · %lld Seite",
+    "other": "PDF · %lld Seiten"
+   },
+   "en": {
+    "one": "PDF · %lld page",
+    "other": "PDF · %lld pages"
+   }
   },
   "shell.answerFile.image": {
    "de": "Bild · {1}",
    "en": "Image · {1}"
   },
   "shell.answerFile.text": {
-   "de": "Text · {1} Zeilen",
-   "en": "Text · {1} lines"
+   "de": {
+    "one": "Text · %lld Zeile",
+    "other": "Text · %lld Zeilen"
+   },
+   "en": {
+    "one": "Text · %lld line",
+    "other": "Text · %lld lines"
+   }
   },
   "shell.answerFile.marked": {
    "de": "Zeilen {1}–{2} · Quelle markiert",
@@ -408,8 +426,14 @@
    "en": "Nothing found"
   },
   "shell.find.projects": {
-   "de": "{1} Projekte",
-   "en": "{1} projects"
+   "de": {
+    "one": "%lld Projekt",
+    "other": "%lld Projekte"
+   },
+   "en": {
+    "one": "%lld project",
+    "other": "%lld projects"
+   }
   },
   "shell.find.kind.area": {
    "de": "Bereiche",

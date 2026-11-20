@@ -69,7 +69,7 @@ struct BasketView: View {
         .onChange(of: basket.name) { _, _ in context.saveLogged() }
         .onChange(of: nameFocus) { _, now in if !now { renaming = false } }
         .sheet(isPresented: $showCheckout) {
-            CheckoutSheet(basket: basket, lines: mine, items: items, nextNumber: (checkouts.map(\.number).max() ?? 0) + 1)
+            CheckoutSheet(basket: basket, lines: mine, items: items, nextNumber: (checkouts.map(\.receiptNumber).max() ?? 0) + 1)
         }
         .sheet(isPresented: $showAdd) {
             AddToBasketSheet(basket: basket, items: items)

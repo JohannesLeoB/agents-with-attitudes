@@ -133,11 +133,8 @@ struct GmailClient: GmailFetchPort, GmailWritePort, GmailDraftPort, GmailLabelPo
         BodyParser.plain(from: try await requests.send(detailURL(messageID)))
     }
 
-    func fetchThread(threadID: String, maxMessages: Int) async throws -> [GmailMessage] {
-        let url = try RequestClient.url(Self.root + "/threads/\(threadID)", query: [
-            URLQueryItem(name: "format", value: "full"),
-            URLQueryItem(name: "maxResults", value: String(maxMessages)),
-        ])
+    func fetchThread(threadID: String) async throws -> [GmailMessage] {
+        let url = try RequestClient.url(Self.root + "/threads/\(threadID)", query: [URLQueryItem(name: "format", value: "full")])
         return MessageParser.thread(from: try await requests.send(url))
     }
 

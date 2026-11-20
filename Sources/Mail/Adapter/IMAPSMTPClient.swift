@@ -12,7 +12,6 @@ struct IMAPSMTPClient: MailTransportPort, PurgePort, SourcePort, SentCopyPort, S
     private static let receiptItem = "BODY.PEEK[" + receiptSection + "]"
     private static let listSection = "HEADER.FIELDS (LIST-UNSUBSCRIBE LIST-UNSUBSCRIBE-POST)"
     private static let listItem = "BODY.PEEK[" + listSection + "]"
-    private static let threadLimit = 20
     private static let inlineImageLimit = 2_097_152
     private static let inlineImageBudget = 8_388_608
 
@@ -244,7 +243,7 @@ struct IMAPSMTPClient: MailTransportPort, PurgePort, SourcePort, SentCopyPort, S
                      .raw("HEADER"), .raw("REFERENCES"), id, .raw("HEADER"), .raw("IN-REPLY-TO"), id])
                 uids = Array(Set(found + [reference.uid])).sorted()
             }
-            let fetched = try await session.fetch(uids: Array(uids.suffix(Self.threadLimit)), items: Self.summaryItems)
+            let fetched = try await session.fetch(uids: uids, items: Self.summaryItems)
             return fetched.compactMap { entry -> MessageSummary? in
                 guard let uid = entry.uid else { return nil }
                 return Self.summary(entry, uid: uid, folder: reference.folder, uidValidity: selection.uidValidity)

@@ -24,12 +24,12 @@ enum AnswerFileFacts {
 
     static func detail(_ url: URL, appearance: Appearance) -> String {
         if isPDF(url), let pages = PDFDocument(url: url)?.pageCount {
-            return appearance.format("shell.answerFile.pdf", Format.number(pages))
+            return appearance.count("shell.answerFile.pdf", pages)
         }
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Format.bytes) ?? ""
         if type(url)?.conforms(to: .image) == true { return appearance.format("shell.answerFile.image", size) }
         if isText(url), let lines = lines(url) {
-            return appearance.format("shell.answerFile.text", Format.number(lines.count))
+            return appearance.count("shell.answerFile.text", lines.count)
         }
         return size
     }

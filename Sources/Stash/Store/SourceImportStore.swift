@@ -76,7 +76,7 @@ public enum SourceImportStore {
             if role == .extra || apply(role, value, to: item) { fields[column] = value }
         }
         if !fields.isEmpty { item.extraFields = fields }
-        if item.name.isEmpty { item.name = "Eintrag \(item.position)" }
+        if item.name.isEmpty { item.name = StashText.string("stash.item.entry", String(item.position)) }
         return fields
     }
 

@@ -4,7 +4,7 @@ import SwiftData
 @Model
 public final class Checkout {
     public var uid: UUID = UUID()
-    @Attribute(originalName: "belegNr") public var number: Int = 0
+    @Attribute(originalName: "belegNr") public var receiptNumber: Int = 0
     public var date: Date = Date()
     @Attribute(originalName: "empfaenger") public var recipient: String = ""
     public var note: String = ""
@@ -12,10 +12,10 @@ public final class Checkout {
     public var reverted: Bool = false
     public var revertedDate: Date?
 
-    public static func label(_ number: Int) -> String { String(format: "%04d", number) }
+    public static func label(_ receiptNumber: Int) -> String { String(format: "%04d", receiptNumber) }
 
-    public init(number: Int, recipient: String, note: String, basketName: String) {
-        self.number = number
+    public init(receiptNumber: Int, recipient: String, note: String, basketName: String) {
+        self.receiptNumber = receiptNumber
         self.recipient = recipient
         self.note = note
         self.basketName = basketName

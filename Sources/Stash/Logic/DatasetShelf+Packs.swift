@@ -2,8 +2,6 @@ import Core
 import Foundation
 
 extension DatasetShelf {
-    public var installedPacks: [PackInfo] { loadedPacks.map(\.info) }
-
     public static func installed() -> [PackInfo] {
         PackStore.packs(root: AppPaths.packsDir).map(\.info)
     }

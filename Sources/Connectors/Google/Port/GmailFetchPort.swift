@@ -11,7 +11,7 @@ protocol GmailFetchPort: Sendable {
     func fetchMailBody(messageID: String) async throws -> GmailMailBody
     func fetchBody(messageID: String) async throws -> String
     func fetchRaw(messageID: String) async throws -> Data
-    func fetchThread(threadID: String, maxMessages: Int) async throws -> [GmailMessage]
+    func fetchThread(threadID: String) async throws -> [GmailMessage]
     func downloadAttachment(messageID: String, attachmentID: String) async throws -> Data
 }
 

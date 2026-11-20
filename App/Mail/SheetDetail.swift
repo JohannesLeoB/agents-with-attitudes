@@ -19,7 +19,7 @@ struct SheetHead: View {
                 .lineLimit(SheetValues.overviewTitleLines)
                 .fixedSize(horizontal: false, vertical: true)
             if card.hasConversation {
-                Text(verbatim: appearance.format("mail.read.conversation", Format.number(card.conversation.count)))
+                Text(verbatim: appearance.count("mail.read.conversation", card.conversation.count))
                     .font(.face(Tokens.TextSize.small))
                     .foregroundStyle(appearance.color(\.sheetInkTertiary))
                     .padding(.top, CGFloat(Tokens.Spacing.step4))

@@ -21,7 +21,7 @@ struct CheckoutSheet: View {
 
     var body: some View {
         DialogSheet(title: appearance.text("stash.checkout.sheet"),
-                    lead: Text(verbatim: appearance.format("stash.checkout.lead", Checkout.label(nextNumber), Format.number(lines.count), basket.name)),
+                    lead: Text(verbatim: appearance.count("stash.checkout.lead", lines.count, Checkout.label(nextNumber), basket.name)),
                     action: appearance.text("stash.checkout.run"), enabled: !recipient.trimmingCharacters(in: .whitespaces).isEmpty,
                     onClose: { dismiss() }, onAction: run) {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {
@@ -48,7 +48,7 @@ struct CheckoutSheet: View {
             dismiss()
             app.selectedCheckoutUID = checkout.uid
             app.workspace = .checkouts
-            app.notify(Phrase("stash.checkout.created", Checkout.label(checkout.number)))
+            app.notify(Phrase("stash.checkout.created", Checkout.label(checkout.receiptNumber)))
         } catch { app.fail(error, title: Phrase("stash.checkout.failed")) }
     }
 }

@@ -1,11 +1,11 @@
 {
  "_rule": "Keys used by the Microsoft module; text is resolved by the app.",
  "keys": {
-  "hint.microsoft.grant": {
+  "microsoft.hint.grant": {
    "de": "Anmeldung fehlgeschlagen",
    "en": "Sign-in failed"
   },
-  "hint.microsoft.token": {
+  "microsoft.hint.token": {
    "de": "Token Fehler",
    "en": "Token error"
   },

@@ -18,7 +18,7 @@ final class SampleOutbox: OutboxPort {
     }
 
     private static func state(_ queued: WorldSample.Queued) -> OutboxState {
-        let hint = queued.hint ?? Hint(text: "hint.provider.transient")
+        let hint = queued.hint ?? Hint(text: "hub.hint.provider.transient")
         switch queued.state {
         case "failed": return .failed(hint)
         case "unverified": return .unverified(hint)

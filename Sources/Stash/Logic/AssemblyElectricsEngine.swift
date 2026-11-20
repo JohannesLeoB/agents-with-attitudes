@@ -23,14 +23,14 @@ public enum AssemblyElectricsEngine {
         let voltages = Phrase("stash.electrics.voltages")
         let currents = Phrase("stash.electrics.currents")
         if !volt.isEmpty {
-            rows.append((voltages, summary.voltageUnknown > 0 ? Phrase("stash.electrics.voltagesSome", volt, String(summary.voltageUnknown)) : .plain(volt)))
+            rows.append((voltages, summary.voltageUnknown > 0 ? Phrase("stash.electrics.voltagesSome", count: summary.voltageUnknown, volt) : .plain(volt)))
             if summary.voltages.count > 1 { rows.append((Phrase("stash.electrics.hint"), Phrase("stash.electrics.mixed"))) }
         } else if summary.parts > 0 {
             rows.append((voltages, Phrase("stash.electrics.unknownAll", String(summary.parts))))
         }
         if let total = summary.currentTotal {
             let amps = NumberText.format(total) + " A"
-            rows.append((currents, summary.currentUnknown > 0 ? Phrase("stash.electrics.currentsSome", amps, String(summary.currentUnknown)) : .plain(amps)))
+            rows.append((currents, summary.currentUnknown > 0 ? Phrase("stash.electrics.currentsSome", count: summary.currentUnknown, amps) : .plain(amps)))
         } else if summary.parts > 0 {
             rows.append((currents, Phrase("stash.electrics.unknownAll", String(summary.parts))))
         }

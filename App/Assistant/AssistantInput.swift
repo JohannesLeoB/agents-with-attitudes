@@ -72,9 +72,6 @@ struct AssistantInput: View {
             Task { await chat.attach(drops) }
             return true
         }
-        .task {
-            try? await Task.sleep(for: .seconds(Tokens.Duration.toggle))
-            focused = true
-        }
+        .onAppear { focused = true }
     }
 }

@@ -87,7 +87,7 @@ struct DataFlowCard: View {
     @MainActor
     static func summary(_ feed: DataFlowFeed, appearance: Appearance) -> String {
         let failures = feed.open
-        return failures > 0 ? appearance.format("settings.flows.failures", Format.number(failures)) : ""
+        return failures > 0 ? appearance.count("settings.flows.failures", failures) : ""
     }
 }
 

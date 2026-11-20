@@ -284,7 +284,7 @@ public final class DrawsState {
         let code = SegmentParser.parse(token).first?.code ?? ""
         let key = FigureKey(token: token, cabinet: library.first { $0.code == code })
         if let known = figures[key] { return known }
-        let made = PlanEngine.figure(token, setup: setup, packs: packs, library: key.cabinet.map { [$0] } ?? [])
+        let made = PlanEngine.figure(token, packs: packs, library: key.cabinet.map { [$0] } ?? [])
         figures[key] = made
         return made
     }

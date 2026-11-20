@@ -6,7 +6,6 @@ struct GmailMailClient: GmailPort, SourcePort, LabelPort, SenderPort, UntrashPor
     typealias Backend = GmailFetchPort & GmailWritePort & GmailDraftPort & GmailLabelPort & GmailSenderPort
 
     static let allMail = "ALL"
-    static let threadLimit = 20
     static let idPage = 500
     static let historyFallback = 100
     static let everywhereScope = "-in:spam -in:trash"
@@ -109,7 +108,7 @@ struct GmailMailClient: GmailPort, SourcePort, LabelPort, SenderPort, UntrashPor
     }
 
     func fetchThread(messageID: String, threadID: String) async throws -> [MessageSummary] {
-        try await gmail.fetchThread(threadID: threadID, maxMessages: Self.threadLimit).map(Self.summary)
+        try await gmail.fetchThread(threadID: threadID).map(Self.summary)
     }
 
     func saveDraft(_ draft: Draft, replacing draftID: String?, into folderID: String?) async throws -> SavedDraft {

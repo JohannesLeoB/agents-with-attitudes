@@ -35,8 +35,11 @@ struct MiddleLane: View {
         VStack(spacing: 0) {
             head(count: shown.count)
             Group {
-                if shown.isEmpty {
-                    ContentPlaceholder(kind: .noResults, title: appearance.text("stash.empty.title"), text: appearance.text("stash.empty.text"),
+                if allItems.isEmpty {
+                    ContentPlaceholder(kind: .empty, title: appearance.text("stash.empty.title"), text: appearance.text("stash.empty.text"),
+                                       glyph: { Glyph(.box) }, action: { EmptyView() })
+                } else if shown.isEmpty {
+                    ContentPlaceholder(kind: .noResults, title: appearance.text("stash.noMatch.title"), text: appearance.text("stash.noMatch.text"),
                                        glyph: { Glyph(.search) }, action: { EmptyView() })
                 } else {
                     switch app.viewMode {
@@ -164,7 +167,7 @@ struct MiddleLane: View {
                 failure = failure ?? Phrase(error)
             }
         }
-        let done = Phrase(delta > 0 ? "stash.picked.moreDone" : "stash.picked.lessDone", Format.number(booked.count))
+        let done = Phrase(delta > 0 ? "stash.picked.moreDone" : "stash.picked.lessDone", count: booked.count)
         app.notify(failure.map { .joined([done, $0], separator: " \u{00B7} ") } ?? done) { [context] in
             for item in booked { try? StockEngine.undoLast(item, context: context) }
         }
@@ -181,7 +184,7 @@ struct MiddleLane: View {
         let before = picked.filter { ItemStore.accepts($0, status) }.map { ($0, $0.statusRaw) }
         for (item, _) in before { item.status = status }
         context.saveLogged()
-        app.notify(Phrase("stash.picked.statusDone", Format.number(before.count), appearance.string(status.key))) { [context] in
+        app.notify(Phrase("stash.picked.statusDone", count: before.count, appearance.string(status.key))) { [context] in
             for (item, raw) in before { item.statusRaw = raw }
             context.saveLogged()
         }

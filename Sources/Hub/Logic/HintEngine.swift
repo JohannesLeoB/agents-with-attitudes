@@ -1,18 +1,18 @@
 
 public enum HintEngine {
-    static let transientText = "hint.provider.transient"
-    static let failedText = "hint.provider.failed"
-    static let timeoutText = "hint.probe.timeout"
-    static let signInTimeoutText = "hint.signin.timeout"
-    static let unknownProviderText = "hint.provider.unknown"
-    static let unknownConnectorText = "hint.inlet.unknown"
-    public static let unknownPortText = "hint.port.unknown"
-    static let unreadableText = "hint.keychain.unreadable"
-    static let unwritableText = "hint.keychain.unwritable"
-    static let keyFieldsInvalidText = "hint.key.fields.invalid"
-    static let keyRejectedText = "hint.key.rejected"
-    static let keyFailedText = "hint.key.failed"
-    static let accountMismatchText = "hint.account.mismatch"
+    static let transientText = "hub.hint.provider.transient"
+    static let failedText = "hub.hint.provider.failed"
+    static let timeoutText = "hub.hint.probe.timeout"
+    static let signInTimeoutText = "hub.hint.signin.timeout"
+    static let unknownProviderText = "hub.hint.provider.unknown"
+    static let unknownConnectorText = "hub.hint.connector.unknown"
+    public static let unknownPortText = "hub.hint.port.unknown"
+    static let unreadableText = "hub.hint.keychain.unreadable"
+    static let unwritableText = "hub.hint.keychain.unwritable"
+    static let keyFieldsInvalidText = "hub.hint.key.fields.invalid"
+    static let keyRejectedText = "hub.hint.key.rejected"
+    static let keyFailedText = "hub.hint.key.failed"
+    static let accountMismatchText = "hub.hint.account.mismatch"
 
     static func hint(_ classification: Classification, fixIn: SettingsTarget? = nil) -> Hint {
         let text: String

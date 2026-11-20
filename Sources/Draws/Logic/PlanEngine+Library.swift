@@ -25,9 +25,17 @@ extension PlanEngine {
         cabinet.width ?? packs.kitchen?.kinds[cabinet.kind.rawValue].map { Int($0.width.rounded()) }
     }
 
-    public static func figure(_ token: String, setup: DrawingSetup, packs: DrawingPacks, library: [LibraryCabinet]) -> [Face2D] {
-        guard let built = (try? parts(Zone(segments: token), setup: setup, packs: packs, library: library)) ?? nil else { return [] }
-        return (try? Projection.faces(built.parts, spec: ViewSpec(kind: .iso))) ?? []
+    public static func figure(_ token: String, packs: DrawingPacks, library: [LibraryCabinet]) -> [Face2D] {
+        guard let pack = packs.kitchen, var spec = kitchen(Zone(segments: token), library: library, pack: pack),
+              let shown = spec.runs.first?.items.first else { return [] }
+        var parts: (Kitchen) -> [Part] = { $0.parts }
+        if pack.kinds[shown.kind.rawValue]?.mount == .stack,
+           let host = CabinetKind.allCases.first(where: { pack.kinds[$0.rawValue]?.carries == true }) {
+            spec.runs[0].items.insert(Cabinet(kind: host, width: shown.width), at: 0)
+            parts = { built in built.parts.filter { Kitchen.slot($0.id, prefix: "")?.item == 1 } }
+        }
+        guard let built = try? Kitchen.generate(spec, pack: pack) else { return [] }
+        return (try? Projection.faces(parts(built), spec: ViewSpec(kind: .iso))) ?? []
     }
 
     public static func pieces(_ zone: Zone, at index: Int, in zoneIndex: Int, setup: DrawingSetup, packs: DrawingPacks,

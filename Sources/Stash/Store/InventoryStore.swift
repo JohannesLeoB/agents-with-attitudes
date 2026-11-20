@@ -18,13 +18,13 @@ public enum InventoryStore {
             var parts: [Phrase] = []
             if itemsAdded + itemsUpdated > 0 { parts.append(Phrase("stash.import.items", String(itemsAdded), String(itemsUpdated))) }
             if relationsAdded > 0 { parts.append(Phrase("stash.import.relations", String(relationsAdded))) }
-            if extrasUpdated > 0 { parts.append(Phrase("stash.import.extras", String(extrasUpdated))) }
+            if extrasUpdated > 0 { parts.append(Phrase("stash.import.extras", count: extrasUpdated)) }
             if imagesCopied > 0 { parts.append(Phrase("stash.import.images", String(imagesCopied))) }
             if projectLines > 0 {
                 parts.append(projectsAdded > 0 ? Phrase("stash.import.projectsNew", String(projectLines), String(projectsAdded))
                     : Phrase("stash.import.projects", String(projectLines)))
             }
-            if skipped > 0 { parts.append(Phrase("stash.import.skipped", String(skipped))) }
+            if skipped > 0 { parts.append(Phrase("stash.import.skipped", count: skipped)) }
             return parts.isEmpty ? Phrase("stash.import.nothing") : .joined(parts)
         }
     }
@@ -196,7 +196,8 @@ public enum InventoryStore {
                 let before = item.quantity
                 item.update(from: row)
                 if item.quantity != before {
-                    context.insert(StockEntry(itemPosition: position, who: "Import", reason: .correction, text: "Menge durch Import geändert",
+                    context.insert(StockEntry(itemPosition: position, who: StashText.string("stash.history.import"), reason: .correction,
+                                              text: StashText.string("stash.history.importChanged"),
                                               delta: item.quantity - before, after: item.quantity))
                 }
                 summary.itemsUpdated += 1

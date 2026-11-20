@@ -109,7 +109,7 @@ struct ConnectionCheck: ProbePort {
             connection = try ConnectionSettings(values: grant.values)
         } catch {
             return ProbeResult(account: connector.account, rejection: Hint(
-                text: "hint.imap.fields.invalid", detail: String(describing: error), fixIn: .connector(connector.id)))
+                text: "mail.hint.imap.fields.invalid", detail: String(describing: error), fixIn: .connector(connector.id)))
         }
         do {
             try await run(connection.account(id: connector.id), connection.password)
@@ -120,7 +120,7 @@ struct ConnectionCheck: ProbePort {
             throw CancellationError()
         } catch {
             return ProbeResult(account: connection.address, rejection: Hint(
-                text: "hint.imap.failed", detail: String(describing: error), fixIn: .connector(connector.id),
+                text: "mail.hint.imap.failed", detail: String(describing: error), fixIn: .connector(connector.id),
                 kind: error is URLError ? .transient : nil))
         }
     }
@@ -146,7 +146,7 @@ struct ConnectionCheck: ProbePort {
         case .connectionFailed, .connectionClosed, .timeout: transient = true
         default: transient = false
         }
-        return Hint(text: "hint.\(protocolName).\(kind)", detail: detail(error.reason), fixIn: .connector(connector),
+        return Hint(text: "mail.hint.\(protocolName).\(kind)", detail: detail(error.reason), fixIn: .connector(connector),
                     kind: transient ? .transient : nil)
     }
 
@@ -250,7 +250,7 @@ public final class OAuthMailClient: Sendable {
             throw CancellationError()
         } catch {
             return ProbeResult(account: address, rejection: Hint(
-                text: "hint.imap.failed", detail: String(describing: error), fixIn: .connector(connector),
+                text: "mail.hint.imap.failed", detail: String(describing: error), fixIn: .connector(connector),
                 kind: error is URLError ? .transient : nil))
         }
     }

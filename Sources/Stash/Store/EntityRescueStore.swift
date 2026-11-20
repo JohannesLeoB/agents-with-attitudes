@@ -83,7 +83,7 @@ public enum EntityRescueStore {
             context.insert(BasketLine(basketUID: row.basketUID, position: row.position, qty: row.quantity))
         }
         for row in snapshot.checkouts {
-            let checkout = Checkout(number: row.number, recipient: row.recipient, note: row.note, basketName: row.basketName)
+            let checkout = Checkout(receiptNumber: row.number, recipient: row.recipient, note: row.note, basketName: row.basketName)
             checkout.uid = row.uid
             checkout.date = row.date
             checkout.reverted = row.reverted

@@ -159,25 +159,6 @@ def spring(value):
     return "SpringMotion(response: %s, dampingFraction: %s)" % (num(seconds(value["response"])), num(value["dampingFraction"]))
 
 
-def surface_file(source):
-    out = ["public enum Surface {"]
-    for key, leaf in flatten(source["surface"]):
-        out.append("%spublic static let %s: [ShadowLayer] = %s" % (INDENT, ident(key), shadow_expr(source, leaf["$value"])))
-    out.append("}")
-    return out
-
-
-def component_block(node):
-    lines = ["%spublic enum Component {" % INDENT]
-    for key, leaf in children(node):
-        ref = leaf if isinstance(leaf, str) else leaf["$value"]
-        target = ref.strip("{}").split(".")
-        expr = "%s.%s" % (cap(target[0]), ".".join([ident(p) for p in target[1:]]))
-        lines.append("%s%spublic static let %s = %s" % (INDENT, INDENT, ident(key), expr))
-    lines.append("%s}" % INDENT)
-    return lines
-
-
 def tokens_file(source):
     out = ["public enum Tokens {"]
     out += scalar_block("Size", source["size"], lambda l: num(dimension(l["$value"])))
@@ -200,7 +181,6 @@ def tokens_file(source):
     out += scalar_block("TextStyle", source["typography"]["textStyle"], lambda l: text_style(source, l["$value"]))
     out += scalar_block("Transition", source["motion"]["transition"], lambda l: transition(source, l["$value"]))
     out += scalar_block("Spring", source["motion"]["spring"], lambda l: spring(l["$value"]))
-    out += component_block(source["component"])
     out.append("}")
     out += ["", "public struct TypeStyle: Sendable, Equatable {", "%spublic let size: Double" % INDENT, "%spublic let weight: Int" % INDENT,
             "%spublic let tracking: Double" % INDENT, "%spublic let lineHeight: Double" % INDENT, "}"]
@@ -237,7 +217,6 @@ def colors_file(source):
 
     out.append("%sstatic let light = %s" % (INDENT, value(light)))
     out.append("%sstatic let dark = %s" % (INDENT, value(source["color"]["dark"])))
-    out.append("%sstatic let lightGray = %s" % (INDENT, value(source["color"]["lightGrayOverrides"], light)))
     out.append("}")
     return out, keys
 
@@ -303,7 +282,6 @@ def build(source):
         "Moods.swift": render(moods_file(source["color"]["mood"])),
         "Shadows.swift": render(shadows_file(source)),
         "InkSet.swift": render(ink_file(source, color_keys)),
-        "Surface.swift": render(surface_file(source)),
     }
 
 

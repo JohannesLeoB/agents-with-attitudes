@@ -68,7 +68,6 @@ struct InspectorLane: View {
                     switch draws.editor {
                     case .configurator:
                         zoneChoice
-                        price
                         SegmentPanel(draws: draws)
                         MaterialList(draws: draws)
                         RoomChoice(draws: draws)
@@ -121,15 +120,5 @@ struct InspectorLane: View {
                 return entries
             })
         }
-    }
-
-    @ViewBuilder
-    private var price: some View {
-        let start = VariantEngine.bandStart(total: draws.total)
-        SectionHead(text: appearance.text("draws.priceband"))
-            .padding(.horizontal, Raster.listInset)
-        PriceBand(from: appearance.text("draws.price.from"), note: appearance.text("draws.price.live"), to: appearance.text("draws.price.to"),
-                  start: start, share: VariantEngine.bandShare(count: draws.segments.count, start: start))
-            .padding(.horizontal, Raster.markEdge)
     }
 }

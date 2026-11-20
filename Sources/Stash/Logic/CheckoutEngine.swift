@@ -22,11 +22,11 @@ public enum CheckoutEngine {
             resolved.append((item, line))
         }
 
-        let checkout = Checkout(number: number, recipient: recipient,
+        let checkout = Checkout(receiptNumber: number, recipient: recipient,
                               note: note.trimmingCharacters(in: .whitespacesAndNewlines), basketName: basket.name)
         context.insert(checkout)
         for (item, line) in resolved {
-            try StockEngine.apply(item, delta: -line.qty, reason: .outgoing, text: "Ausgabeschein \(number) an \(recipient)", context: context)
+            try StockEngine.apply(item, delta: -line.qty, reason: .outgoing, text: StashText.string("stash.history.checkout", Checkout.label(number), recipient), context: context)
             context.insert(CheckoutLine(checkoutUID: checkout.uid, position: item.position, qty: line.qty, name: item.name))
         }
         for line in lines { context.delete(line) }
@@ -45,7 +45,7 @@ public enum CheckoutEngine {
             resolved.append((item, line))
         }
         for (item, line) in resolved {
-            try StockEngine.apply(item, delta: line.qty, reason: .incoming, text: "Rückbuchung Ausgabeschein \(checkout.number)", context: context)
+            try StockEngine.apply(item, delta: line.qty, reason: .incoming, text: StashText.string("stash.history.checkoutReturn", Checkout.label(checkout.receiptNumber)), context: context)
         }
         checkout.reverted = true
         checkout.revertedDate = Date()

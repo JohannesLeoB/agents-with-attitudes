@@ -99,7 +99,7 @@ extension AppSession {
         }
         return order.filter { GlobalSearch.fits([$0], tokens) }.prefix(limit).map { customer in
             FindHit(id: "customer." + customer, kind: .customer, face: .glyph(.building), title: customer,
-                    meta: texts.format("shell.find.projects", Format.number(counts[customer] ?? 0)), line: "",
+                    meta: texts.count("shell.find.projects", counts[customer] ?? 0), line: "",
                     mention: Mention(kind: .customer, key: customer, name: customer)) { [weak self] in
                 self?.desk.select("projects")
                 projects.query = customer

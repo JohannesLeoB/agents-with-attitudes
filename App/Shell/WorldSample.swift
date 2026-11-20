@@ -246,7 +246,7 @@ extension WorldSample {
         switch name {
         case "connecting": .connecting
         case "working": .working
-        case "failed": .failed(hint ?? Hint(text: "hint.provider.transient"))
+        case "failed": .failed(hint ?? Hint(text: "hub.hint.provider.transient"))
         case "keychainUnreadable": .keychainUnreadable
         case "created": .created
         default: .connected(probed: probed ?? .distantPast)

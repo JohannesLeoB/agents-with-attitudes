@@ -7,7 +7,7 @@ import SwiftUI
 
 extension PartsSheet {
     var controlParts: [Part] {
-        [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, foldingActions, choiceButton, inputField, valueField, toggleSwitch, sliderField, swatches, segmentedControl,
+        [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, pillButton, foldingActions, choiceButton, inputField, valueField, toggleSwitch, sliderField, swatches, segmentedControl,
          fieldRow, confirmPill, chip, statTile, attachmentChip, mentionChip, disclosure, stageChip, connectionStatus, spinner, agentPill, textShimmer, toastView,
          selectionBar, blockNotice, notice, contentPlaceholder]
     }
@@ -101,6 +101,21 @@ extension PartsSheet {
             },
             variant("truncates", ["truncates": "true"], width: lane / 2) {
                 TextButton(label: text(sample.longLabel), truncates: true, action: {})
+            }
+        ])
+    }
+
+    private var pillButton: Part {
+        Part(name: "PillButton", group: "buttons", variants: [
+            variant("rest", ["label": sample.choice]) {
+                Themed { appearance in
+                    PillButton(action: {}) {
+                        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                            text(sample.choice).designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
+                            Glyph.small(.chevron).foregroundStyle(appearance.color(\.inkTertiary))
+                        }
+                    }
+                }
             }
         ])
     }

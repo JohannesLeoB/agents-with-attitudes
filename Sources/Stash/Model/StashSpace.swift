@@ -24,8 +24,6 @@ public struct StashSpace: Sendable, Equatable {
                    currentKey: Core.AppIdentity.datasetChoiceKey + "." + id)
     }
 
-    public var isDIY: Bool { first.id == Dataset.first.id }
-
     public func folders(for dataset: Dataset) -> (images: URL, attachments: URL, profile: URL) {
         Self.folders(for: dataset, in: root)
     }

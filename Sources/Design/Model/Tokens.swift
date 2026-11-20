@@ -59,7 +59,6 @@ public enum Tokens {
         public static let recipientInputMinWidth = 64.0
         public static let composeSheetMinHeight = 192.0
         public static let composeTextMinHeight = 120.0
-        public static let composeColumnMinWidth = 96.0
         public static let settingsTileHeight = 112.0
         public static let settingsTileMinWidth = 112.0
         public static let headTitleMinWidth = 120.0
@@ -89,7 +88,6 @@ public enum Tokens {
         public static let blobMenuMinHeight = 160.0
         public static let laneSnap = 12.0
         public static let laneHysteresis = 64.0
-        public static let breakpointStack = 440.0
         public static let breakpointFilterLabel = 340.0
         public static let breakpointAttachments = 560.0
         public static let breakpointNarrowCard = 480.0
@@ -109,19 +107,13 @@ public enum Tokens {
         public static let sheetSetupWidth = 820.0
         public static let sheetSetupHeight = 640.0
         public static let listMinHeight = 200.0
-        public static let emptyMinHeight = 120.0
         public static let previewMaxHeight = 300.0
-        public static let fieldMaxWidth = 320.0
         public static let columnNumber = 70.0
-        public static let columnName = 140.0
         public static let columnWide = 180.0
-        public static let columnLabel = 200.0
         public static let itemRowEstimate = 60.0
         public static let stripReserveTop = 24.0
         public static let stripReserveBottom = 96.0
-        public static let stackFanStep = 52.0
         public static let overviewActionsOffset = 6.0
-        public static let tileLogoSize = 18.0
         public static let focusRingWidth = 2.0
         public static let focusRingOffset = 1.0
         public static let quoteBarWidth = 2.0
@@ -134,14 +126,10 @@ public enum Tokens {
         public static let personRowHeight = 44.0
         public static let removeButtonSide = 24.0
         public static let attachmentRowHeight = 40.0
-        public static let addressPillHeight = 28.0
         public static let signatureRuleWidth = 24.0
         public static let menuWidthStep = 56.0
         public static let menuMinWidth = 168.0
         public static let menuMaxWidth = 280.0
-        public static let reelTopOffset = 8.0
-        public static let accountFanWidth = 220.0
-        public static let accountClosedWidth = 260.0
         public static let cardStateTextMaxWidth = 320.0
         public static let glassSheetWidth = 440.0
         public static let conversationColumn = 680.0
@@ -153,7 +141,6 @@ public enum Tokens {
         public static let fieldLabelMinWidth = 96.0
         public static let textAreaMinHeight = 144.0
         public static let lockMarkSize = 56.0
-        public static let lockFieldWidth = 240.0
         public static let imageTileStripe = 8.0
         public static let hintRadius = 7.0
         public static let stackDropOffset = 8.0
@@ -176,7 +163,6 @@ public enum Tokens {
         public static let dragImageShadowSpread = -12.0
         public static let envelopeStroke = 1.15
         public static let listLaneMinimum = 224.0
-        public static let profileFactMinWidth = 140.0
         public static let hintMaxWidth = 240.0
         public static let dragStart = 4.0
         public static let dropEnter = 6.0
@@ -291,7 +277,6 @@ public enum Tokens {
         public static let blobFlight = 0.416
         public static let stackLift = 0.42
         public static let stack = 0.52
-        public static let searchUnderline = 0.48
         public static let searchUnroll = 0.9
         public static let fold = 0.72
         public static let thinking = 1.0
@@ -304,9 +289,7 @@ public enum Tokens {
         public static let blobWidth = 0.24
         public static let overviewDelay = 0.3
         public static let overviewEnter = 0.64
-        public static let overviewStagger = 0.06
         public static let tileHover = 0.32
-        public static let tileActions = 0.24
         public static let labelDelay = 0.08
         public static let acceptancePoll = 0.05
         public static let reelStagger = 0.04
@@ -434,7 +417,6 @@ public enum Tokens {
         public static let cardMetaDeep = 0.95
         public static let switchGlass = 0.72
         public static let disabled = 0.4
-        public static let hoverDim = 0.88
         public static let overviewOther = 0.55
         public static let dragSource = 0.3
         public static let layerHidden = 0.45
@@ -459,7 +441,6 @@ public enum Tokens {
         public static let shakeFrom = 0.7
         public static let shakeAmplitude = 1.5
         public static let shakeFrequency = 160.0
-        public static let originDefault = 40.0
     }
     public enum Motion {
         public static let deceleration = 0.998
@@ -471,14 +452,9 @@ public enum Tokens {
         public static let handle = 2
         public static let syncButton = 3
         public static let toast = 4
-        public static let menu = 5
         public static let blob = 6
-        public static let safeArea = 7
         public static let inLaneOverview = 2
-        public static let inLaneToast = 3
-        public static let switchGlass = 30
         public static let glassSheet = 35
-        public static let hint = 40
         public static let lockScreen = 40
         public static let drag = 8
     }
@@ -563,42 +539,6 @@ public enum Tokens {
         public static let lift = SpringMotion(response: 0.26, dampingFraction: 1.0)
         public static let settle = SpringMotion(response: 0.5, dampingFraction: 0.45)
         public static let knob = SpringMotion(response: 0.25, dampingFraction: 0.6)
-    }
-    public enum Component {
-        public static let laneRadius = Radius.lane
-        public static let laneEdge = Size.edge
-        public static let laneGap = Size.gutter
-        public static let laneHeaderHeight = Size.headerHeight
-        public static let laneFoldedWidth = Size.foldedWidth
-        public static let laneFoldThreshold = Size.foldThreshold
-        public static let laneMiddleMinimumWidth = Size.middleMinimumWidth
-        public static let rowHeight = Size.rowHeight
-        public static let rowRadius = Radius.row
-        public static let symbolSize = Size.symbolSize
-        public static let blobHeight = Size.blobHeight
-        public static let blobWidth = Size.blobWidth
-        public static let blobAwakeWidth = Size.blobAwakeWidth
-        public static let blobDockDistance = Size.blobDockDistance
-        public static let blobRadius = Radius.blob
-        public static let menuRadius = Radius.contextMenu
-        public static let cardRadius = Radius.card
-        public static let cardInset = Size.cardInset
-        public static let noticeRadius = Radius.notice
-        public static let fieldRadius = Radius.field
-        public static let capsuleRadius = Radius.capsule
-        public static let laneRestWidth = Size.laneRestWidth
-        public static let laneMinimumRightWidth = Size.laneMinimumRight
-        public static let blobPopupFallbackWidth = Size.blobPopupFallbackWidth
-        public static let cardFooterHeight = Size.headerHeight
-        public static let cardRadiusBottom = Radius.cardBottom
-        public static let blobEyeWidth = Size.blobEyeWidth
-        public static let blobEyeHeight = Size.blobEyeHeight
-        public static let blobEyeGap = Size.blobEyeGap
-        public static let suggestionRowHeight = Size.suggestionRowHeight
-        public static let chipHeight = Size.chipHeight
-        public static let overviewTileHeightMedium = Size.overviewTileHeightMedium
-        public static let overviewTileMinWidthMedium = Size.overviewTileMinWidthMedium
-        public static let selectionBarHeight = Size.selectionBarHeight
     }
 }
 

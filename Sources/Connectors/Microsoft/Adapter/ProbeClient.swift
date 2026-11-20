@@ -5,8 +5,8 @@ import Hub
 import Mail
 
 struct ProbeClient: ProbePort {
-    static let grantKey = "hint.microsoft.grant"
-    static let tokenKey = "hint.microsoft.token"
+    static let grantKey = "microsoft.hint.grant"
+    static let tokenKey = "microsoft.hint.token"
 
     let oauth: OAuthClient
     let mail: OAuthMailClient

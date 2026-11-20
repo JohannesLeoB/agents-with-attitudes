@@ -132,7 +132,7 @@ struct EvidenceCard: View {
             .padding(.vertical, CGFloat(Tokens.Spacing.step4))
         }
         if evidence.lines > 0 {
-            Text(verbatim: appearance.format("shell.assistantCard.breakdownLines", String(evidence.lines)))
+            Text(verbatim: appearance.count("shell.assistantCard.breakdownLines", evidence.lines))
                 .designText(\.inkSecondary, size: Tokens.TextSize.body)
         }
     }

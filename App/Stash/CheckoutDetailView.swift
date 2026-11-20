@@ -22,7 +22,7 @@ struct CheckoutDetailView: View {
 
     private var myLines: [CheckoutLine] { lines.filter { $0.checkoutUID == checkout.uid } }
 
-    private var name: String { appearance.format("stash.checkout.title", Checkout.label(checkout.number)) }
+    private var name: String { appearance.format("stash.checkout.title", Checkout.label(checkout.receiptNumber)) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -51,13 +51,13 @@ struct CheckoutDetailView: View {
         .confirmationDialog(appearance.string("stash.checkout.revertQuestion"), isPresented: $confirmRevert) {
             Button(appearance.string("stash.checkout.revertAction")) { revert() }
         } message: {
-            Text(verbatim: appearance.format("stash.checkout.revertText", Checkout.label(checkout.number)))
+            Text(verbatim: appearance.format("stash.checkout.revertText", Checkout.label(checkout.receiptNumber)))
         }
     }
 
     private var text: String {
         var output = [
-            appearance.format("stash.checkout.sheetHead", app.datasetName, Checkout.label(checkout.number)),
+            appearance.format("stash.checkout.sheetHead", app.datasetName, Checkout.label(checkout.receiptNumber)),
             appearance.format("stash.checkout.date", Format.day(checkout.date, locale: appearance.locale, time: true)),
             appearance.format("stash.checkout.recipient", checkout.recipient),
         ]

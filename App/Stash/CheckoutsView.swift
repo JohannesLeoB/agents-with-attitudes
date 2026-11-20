@@ -27,7 +27,7 @@ struct CheckoutsView: View {
             } else {
                 ScrollView {
                     VStack(spacing: 0) {
-                        ForEach(checkouts.sorted { $0.number > $1.number }) { checkout in
+                        ForEach(checkouts.sorted { $0.receiptNumber > $1.receiptNumber }) { checkout in
                             row(checkout)
                         }
                     }
@@ -42,7 +42,7 @@ struct CheckoutsView: View {
     private func row(_ checkout: Checkout) -> some View {
         let count = lines.filter { $0.checkoutUID == checkout.uid }.count
         let selected = app.selectedCheckoutUID == checkout.uid
-        let number = appearance.format("stash.checkout.title", Checkout.label(checkout.number))
+        let number = appearance.format("stash.checkout.title", Checkout.label(checkout.receiptNumber))
         return LaneRow(path: (checkout.reverted ? Icon.sync : Icon.inbox).path,
                        label: Text(verbatim: StashText.join([number, checkout.recipient])), selected: selected, count: Format.number(count),
                        countTone: selected ? \.onInverseSecondary : \.inkTertiary, action: { app.selectedCheckoutUID = checkout.uid })

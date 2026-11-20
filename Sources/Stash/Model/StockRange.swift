@@ -22,6 +22,4 @@ public struct StockRange: Equatable {
             return StockRange(minimum: minimum, target: clamped == 0 ? 0 : max(clamped, minimum))
         }
     }
-
-    public var isOrdered: Bool { target == 0 || DragModel.inOrder([Double(minimum), Double(target)]) }
 }

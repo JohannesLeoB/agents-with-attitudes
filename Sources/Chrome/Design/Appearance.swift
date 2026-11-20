@@ -71,6 +71,10 @@ public struct Appearance: Equatable, Sendable {
     }
 
     public func count(_ key: String, _ number: Int, _ arguments: String...) -> String {
+        count(key, number, arguments: arguments)
+    }
+
+    public func count(_ key: String, _ number: Int, arguments: [String]) -> String {
         let counted = String(format: bundle.localizedString(forKey: key, value: nil, table: nil), locale: locale, number)
         return PlaceholderEngine.fill(counted, arguments)
     }

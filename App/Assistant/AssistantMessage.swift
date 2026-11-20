@@ -125,7 +125,7 @@ struct AssistantMessage: View {
                                                   String(evidenceCount)))
         case .breakdown(let lines):
             AssistantCard(kindKey: "shell.assistantCard.kind.estimate",
-                          title: appearance.format("shell.assistantCard.breakdownLines", String(lines)), line: nil)
+                          title: appearance.count("shell.assistantCard.breakdownLines", lines), line: nil)
         case .file(let name):
             AttachmentChip(name: name, inverted: surface == .panel) { Glyph.small(.doc) }
         case .stockChange(let change):

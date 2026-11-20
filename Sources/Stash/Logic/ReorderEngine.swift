@@ -1,7 +1,10 @@
 import Foundation
 
 public enum ReorderEngine {
-    public static let header = ["Pos", "Artikel", "Hersteller", "Bestand", "Einheit", "Mindestbestand", "Sollbestand", "Bestellmenge", "Grund", "Link", "EAN"]
+    public static var header: [String] {
+        ["position", "name", "maker", "stock", "unit", "minimum", "target", "order", "reason", "link", "ean"]
+            .map { StashText.string("stash.export.column." + $0) }
+    }
 
     public static func lines(items: [Item], projectShortages: [Int: Int] = [:]) -> [ReorderLine] {
         var result: [ReorderLine] = []

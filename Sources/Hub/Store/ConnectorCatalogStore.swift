@@ -53,10 +53,7 @@ public struct ConnectorCatalogStore: ConnectorCatalogPort {
             logo: ConnectorLogo(resource: "sevdesk", kind: .full, ground: \.sevdeskRed), hosts: ["my.sevdesk.de"]),
         ConnectorInfo(
             id: "dhl", access: .key, companyOwned: true,
-            fields: [ConnectorField(id: "key", secret: true), ConnectorField(id: "shipKey", secret: true, optional: true),
-                     ConnectorField(id: "secret", secret: true, optional: true), ConnectorField(id: "user", secret: false, optional: true),
-                     ConnectorField(id: "password", secret: true, optional: true),
-                     ConnectorField(id: "billing", secret: false, optional: true)],
+            fields: [ConnectorField(id: "key", secret: true)],
             supplies: [.shipping], extras: [], listsAccounts: false, providers: ["dhl"],
             logo: ConnectorLogo(resource: "dhl", kind: .wide, ground: \.dhlYellow), hosts: ["api-eu.dhl.com"]),
     ])

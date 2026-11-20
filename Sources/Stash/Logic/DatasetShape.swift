@@ -20,8 +20,4 @@ public enum DatasetShape {
 
 extension Item {
     public var hasElectrical: Bool { voltageV != nil || currentA != nil || pitchMM != nil || !DatasetShape.blank(electricalParameters) }
-
-    public var hasDimensions: Bool {
-        widthMM != nil || heightMM != nil || depthMM != nil || lengthMM != nil || !DatasetShape.blank(dimensionsNote)
-    }
 }

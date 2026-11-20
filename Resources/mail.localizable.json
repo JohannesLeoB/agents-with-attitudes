@@ -41,43 +41,43 @@
    "de": "Benutzername",
    "en": "Username"
   },
-  "hint.imap.connection.closed": {
+  "mail.hint.imap.connection.closed": {
    "de": "Verbindung beendet",
    "en": "Connection closed"
   },
-  "hint.imap.connection.failed": {
+  "mail.hint.imap.connection.failed": {
    "de": "Keine Verbindung",
    "en": "No connection"
   },
-  "hint.imap.connection.timeout": {
+  "mail.hint.imap.connection.timeout": {
    "de": "Zeitüberschreitung",
    "en": "Timeout"
   },
-  "hint.imap.failed": {
+  "mail.hint.imap.failed": {
    "de": "Fehler",
    "en": "Error"
   },
-  "hint.imap.fields.invalid": {
+  "mail.hint.imap.fields.invalid": {
    "de": "Angaben ungültig",
    "en": "Details invalid"
   },
-  "hint.imap.login.rejected": {
+  "mail.hint.imap.login.rejected": {
    "de": "Anmeldung abgelehnt",
    "en": "Sign-in rejected"
   },
-  "hint.imap.malformed": {
+  "mail.hint.imap.malformed": {
    "de": "Antwort ungültig",
    "en": "Response invalid"
   },
-  "hint.imap.refused": {
+  "mail.hint.imap.refused": {
    "de": "Abgelehnt",
    "en": "Refused"
   },
-  "hint.imap.tls": {
+  "mail.hint.imap.tls": {
    "de": "TLS fehlt",
    "en": "TLS missing"
   },
-  "hint.imap.unsupported": {
+  "mail.hint.imap.unsupported": {
    "de": "Nicht unterstützt",
    "en": "Not supported"
   },
@@ -93,43 +93,43 @@
    "de": "Nicht verbunden",
    "en": "Not connected"
   },
-  "hint.smtp.auth.rejected": {
+  "mail.hint.smtp.auth.rejected": {
    "de": "Anmeldung abgelehnt",
    "en": "Sign-in rejected"
   },
-  "hint.smtp.connection.closed": {
+  "mail.hint.smtp.connection.closed": {
    "de": "Verbindung beendet",
    "en": "Connection closed"
   },
-  "hint.smtp.connection.failed": {
+  "mail.hint.smtp.connection.failed": {
    "de": "Keine Verbindung",
    "en": "No connection"
   },
-  "hint.smtp.connection.timeout": {
+  "mail.hint.smtp.connection.timeout": {
    "de": "Zeitüberschreitung",
    "en": "Timeout"
   },
-  "hint.smtp.failed": {
+  "mail.hint.smtp.failed": {
    "de": "Fehler",
    "en": "Error"
   },
-  "hint.smtp.fields.invalid": {
+  "mail.hint.smtp.fields.invalid": {
    "de": "Angaben ungültig",
    "en": "Details invalid"
   },
-  "hint.smtp.malformed": {
+  "mail.hint.smtp.malformed": {
    "de": "Antwort ungültig",
    "en": "Response invalid"
   },
-  "hint.smtp.refused": {
+  "mail.hint.smtp.refused": {
    "de": "Abgelehnt",
    "en": "Refused"
   },
-  "hint.smtp.tls": {
+  "mail.hint.smtp.tls": {
    "de": "TLS fehlt",
    "en": "TLS missing"
   },
-  "hint.smtp.unsupported": {
+  "mail.hint.smtp.unsupported": {
    "de": "Nicht unterstützt",
    "en": "Not supported"
   },
@@ -326,8 +326,14 @@
    "en": "Remove"
   },
   "mail.compose.showAll": {
-   "de": "Alle {1} Empfänger zeigen",
-   "en": "Show all {1} recipients"
+   "de": {
+    "one": "%lld Empfänger zeigen",
+    "other": "Alle %lld Empfänger zeigen"
+   },
+   "en": {
+    "one": "Show %lld recipient",
+    "other": "Show all %lld recipients"
+   }
   },
   "mail.compose.subject": {
    "de": "Betreff",
@@ -542,8 +548,14 @@
    "en": "✓"
   },
   "mail.overview.tip": {
-   "de": "Übersicht · {1} Karten",
-   "en": "Overview · {1} cards"
+   "de": {
+    "one": "Übersicht · %lld Karte",
+    "other": "Übersicht · %lld Karten"
+   },
+   "en": {
+    "one": "Overview · %lld card",
+    "other": "Overview · %lld cards"
+   }
   },
   "mail.pick.add": {
    "de": "Auswählen",
@@ -596,8 +608,14 @@
    "en": "Cc"
   },
   "mail.read.conversation": {
-   "de": "{1} Nachrichten in dieser Unterhaltung",
-   "en": "{1} messages in this conversation"
+   "de": {
+    "one": "%lld Nachricht in dieser Unterhaltung",
+    "other": "%lld Nachrichten in dieser Unterhaltung"
+   },
+   "en": {
+    "one": "%lld message in this conversation",
+    "other": "%lld messages in this conversation"
+   }
   },
   "mail.read.count": {
    "de": {

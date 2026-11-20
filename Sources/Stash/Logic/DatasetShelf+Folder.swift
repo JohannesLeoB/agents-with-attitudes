@@ -93,7 +93,7 @@ extension DatasetShelf {
             }
             stamp(id, folder: folder, rows: file.rows(of: .items).count, fingerprint: fingerprint)
             record(id, .pull, start: start, read: file.rows, written: changed)
-            if changed > 0 { host.app.notify(Phrase("stash.folder.pulled", Format.number(changed))) }
+            if changed > 0 { host.app.notify(Phrase("stash.folder.pulled", count: changed)) }
         } catch {
             fail(id, .pull, error, start: start)
         }
@@ -137,7 +137,7 @@ extension DatasetShelf {
             try FolderSourceStore.write(file, to: folder)
             record(id, .undo, start: start, written: back.count, shadow: back, undoes: entry.id)
             pullFolder(id, manual: true)
-            if undone.kept > 0 { hosts[id]?.app.notify(Phrase("stash.folder.undone.kept", Format.number(undone.kept))) }
+            if undone.kept > 0 { hosts[id]?.app.notify(Phrase("stash.folder.undone.kept", count: undone.kept)) }
             return true
         } catch {
             fail(id, .undo, error, start: start)

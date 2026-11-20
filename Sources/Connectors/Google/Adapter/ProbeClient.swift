@@ -4,10 +4,10 @@ import Foundation
 import Hub
 
 struct ProbeClient: ProbePort {
-    static let grantKey = "hint.google.grant"
-    static let tokenKey = "hint.google.token"
-    static let userInfoKey = "hint.google.userinfo"
-    static let labelsKey = "hint.google.labels"
+    static let grantKey = "google.hint.grant"
+    static let tokenKey = "google.hint.token"
+    static let userInfoKey = "google.hint.userinfo"
+    static let labelsKey = "google.hint.labels"
     static let unauthorizedDetail = "HTTP 401"
 
     let oauth: OAuthClient

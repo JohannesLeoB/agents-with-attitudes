@@ -52,7 +52,7 @@ struct ThreadItemRow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let signature = item.signature {
-                QuoteToggle(label: item.signatureOpen ? appearance.text("mail.signature.hide") : appearance.text("mail.signature.show")) {
+                TextButton(label: item.signatureOpen ? appearance.text("mail.signature.hide") : appearance.text("mail.signature.show"), kind: .sheet, size: .compact) {
                     session.inbox.toggleSignature(card.id, message: item.id)
                 }
                 if item.signatureOpen {
@@ -63,7 +63,8 @@ struct ThreadItemRow: View {
                 }
             }
             if let quote = item.quote {
-                QuoteToggle(label: item.quoteOpen ? appearance.text("mail.quote.hide") : Text(verbatim: appearance.count("mail.quote.show", quote.lines))) {
+                TextButton(label: item.quoteOpen ? appearance.text("mail.quote.hide") : Text(verbatim: appearance.count("mail.quote.show", quote.lines)),
+                           kind: .sheet, size: .compact) {
                     session.inbox.toggleQuote(card.id, message: item.id)
                 }
                 if item.quoteOpen {
@@ -169,24 +170,5 @@ struct ThreadItemRow: View {
     private func menu() {
         let entries = session.personEntries(name: item.name, address: item.address, appearance: appearance)
         anchor.showMenu(entries)
-    }
-}
-
-struct QuoteToggle: View {
-    @Environment(\.appearance) private var appearance
-    let label: Text
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            label
-                .typeStyle(Tokens.TextStyle.control)
-                .foregroundStyle(appearance.color(\.sheetInkSecondary))
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                .frame(height: CGFloat(Tokens.Size.chipHeight))
-                .ring(Pill(), appearance.color(\.lineStrong))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
     }
 }

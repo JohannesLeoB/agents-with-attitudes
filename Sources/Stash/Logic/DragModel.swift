@@ -123,9 +123,4 @@ public enum DragModel {
         }
         return best
     }
-
-    public static func inOrder(_ values: [Double]) -> Bool {
-        zip(values, values.dropFirst()).allSatisfy { $0 <= $1 }
-    }
-
 }

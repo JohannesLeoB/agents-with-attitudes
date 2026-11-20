@@ -1,34 +1,6 @@
 {
  "_rule": "Keys used by the Shipping module; text is resolved by the app.",
  "keys": {
-  "shipping.issue.billingNumber": {
-   "de": "Abrechnungsnummer muss 14-stellig sein",
-   "en": "Billing number must be 14 digits"
-  },
-  "shipping.issue.recipientCity": {
-   "de": "Empfänger-Ort fehlt",
-   "en": "Recipient city is missing"
-  },
-  "shipping.issue.recipientName": {
-   "de": "Empfänger-Name fehlt",
-   "en": "Recipient name is missing"
-  },
-  "shipping.issue.recipientPostalCode": {
-   "de": "Empfänger-PLZ fehlt oder ungültig",
-   "en": "Recipient postal code is missing or invalid"
-  },
-  "shipping.issue.recipientStreet": {
-   "de": "Empfänger-Straße fehlt",
-   "en": "Recipient street is missing"
-  },
-  "shipping.issue.senderIncomplete": {
-   "de": "Absender-Adresse unvollständig",
-   "en": "Sender address incomplete"
-  },
-  "shipping.issue.weight": {
-   "de": "Gewicht muss größer als 0 sein",
-   "en": "Weight must be greater than 0"
-  },
   "shipping.status.delivered": {
    "de": "Zugestellt",
    "en": "Delivered"
@@ -60,26 +32,6 @@
   "settings.service.dhl.field.key": {
    "de": "Tracking-Schlüssel",
    "en": "Tracking key"
-  },
-  "settings.service.dhl.field.shipKey": {
-   "de": "Versand-Schlüssel",
-   "en": "Shipping key"
-  },
-  "settings.service.dhl.field.secret": {
-   "de": "Secret",
-   "en": "Secret"
-  },
-  "settings.service.dhl.field.user": {
-   "de": "Benutzer",
-   "en": "User"
-  },
-  "settings.service.dhl.field.password": {
-   "de": "Passwort",
-   "en": "Password"
-  },
-  "settings.service.dhl.field.billing": {
-   "de": "Abrechnungsnummer",
-   "en": "Billing number"
   }
  }
 }

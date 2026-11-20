@@ -135,7 +135,7 @@ struct AirtablePickSheet: View {
                     ChoiceButton(label: sheet.map { Text(verbatim: $0.name) } ?? appearance.text("stash.airtable.table.pick")) {
                         sheets.map { option in
                             .row(MenuItem(id: option.id, label: Text(verbatim: option.name),
-                                          meta: Text(verbatim: appearance.format("stash.airtable.table.fields", String(option.fieldCount))),
+                                          meta: Text(verbatim: appearance.count("stash.airtable.table.fields", option.fieldCount)),
                                           check: check(option.id == tableID)) {
                                 tableID = option.id
                                 viewID = nil

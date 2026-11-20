@@ -386,8 +386,14 @@
    "en": "Drawer + door"
   },
   "draws.split.drawers": {
-   "de": "{1} Schübe",
-   "en": "{1} drawers"
+   "de": {
+    "one": "%lld Schub",
+    "other": "%lld Schübe"
+   },
+   "en": {
+    "one": "%lld drawer",
+    "other": "%lld drawers"
+   }
   },
   "draws.split.open": {
    "de": "offen",
@@ -620,22 +626,6 @@
   "draws.room.caption": {
    "de": "Raum {1} × {2} × {3} mm",
    "en": "Room {1} × {2} × {3} mm"
-  },
-  "draws.priceband": {
-   "de": "Preisband",
-   "en": "Price band"
-  },
-  "draws.price.from": {
-   "de": "[von] €",
-   "en": "[from] €"
-  },
-  "draws.price.to": {
-   "de": "[bis] €",
-   "en": "[to] €"
-  },
-  "draws.price.live": {
-   "de": "live aus Segmenten",
-   "en": "live from segments"
   },
   "draws.stage": {
    "de": "Stufe",

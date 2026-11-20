@@ -79,7 +79,7 @@ extension AppSession {
 
 extension AppSession {
     func help(_ action: Action, appearance: Appearance) -> String {
-        if action == .overview { return appearance.format("mail.overview.tip", String(inbox.stackCount)) }
+        if action == .overview { return appearance.count("mail.overview.tip", inbox.stackCount) }
         return appearance.string(action.key)
     }
 

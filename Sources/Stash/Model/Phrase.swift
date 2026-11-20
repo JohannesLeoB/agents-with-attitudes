@@ -6,21 +6,28 @@ public struct Phrase: Equatable, Sendable {
     public let arguments: [String]
     public let parts: [Phrase]
     public let separator: String
+    public let count: Int?
 
     public init(_ key: String, _ arguments: String...) {
         self.init(key, arguments: arguments)
     }
 
-    public init(_ key: String, arguments: [String]) {
+    public init(_ key: String, arguments: [String], count: Int? = nil) {
         self.key = key
         self.arguments = arguments
+        self.count = count
         parts = []
         separator = ""
+    }
+
+    public init(_ key: String, count: Int, _ arguments: String...) {
+        self.init(key, arguments: arguments, count: count)
     }
 
     private init(parts: [Phrase], separator: String) {
         key = ""
         arguments = []
+        count = nil
         self.parts = parts
         self.separator = separator
     }

@@ -5,30 +5,21 @@ public final class DiagnosticsStore: DiagnosticsPort, @unchecked Sendable {
     private let limitBytes: Int
     private let session: String
     private let lock = NSLock()
-    private var enabled: Bool
 
     private static let idPattern = "^[a-z0-9_.-]{1,48}$"
     private static let codePattern = "^[A-Za-z0-9_.:-]{1,64}$"
 
-    public init(url: URL, limitBytes: Int = 262_144, enabled: Bool = true,
+    public init(url: URL, limitBytes: Int = 262_144,
                 session: String = String(UUID().uuidString.prefix(8)).lowercased()) {
         self.url = url
         self.limitBytes = max(1_024, limitBytes)
-        self.enabled = enabled
         self.session = session
-    }
-
-    public var isEnabled: Bool { lock.withLock { enabled } }
-
-    public func setEnabled(_ value: Bool) {
-        lock.withLock { enabled = value }
     }
 
     public func record(_ kind: DiagnosticEvent.Kind, _ id: String, code: String?) {
         guard id.range(of: Self.idPattern, options: .regularExpression) != nil else { return }
         if let code, code.range(of: Self.codePattern, options: .regularExpression) == nil { return }
         lock.withLock {
-            guard enabled else { return }
             let event = DiagnosticEvent(time: Date(), session: session, kind: kind, id: id, code: code)
             guard var line = try? Self.encoder().encode(event) else { return }
             line.append(0x0A)

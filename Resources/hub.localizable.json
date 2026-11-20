@@ -1,19 +1,19 @@
 {
  "_rule": "Keys used by the Hub module; text is resolved by the app.",
  "keys": {
-  "hint.account.mismatch": {
+  "hub.hint.account.mismatch": {
    "de": "Angemeldet wurde ein anderes Konto. Zum Erneuern bitte mit diesem Konto anmelden:",
    "en": "A different account was signed in. To renew, please sign in with this account:"
   },
-  "hint.probe.timeout": {
+  "hub.hint.probe.timeout": {
    "de": "Keine Antwort",
    "en": "No response"
   },
-  "hint.provider.transient": {
+  "hub.hint.provider.transient": {
    "de": "Vorübergehend nicht erreichbar",
    "en": "Temporarily unavailable"
   },
-  "hint.signin.timeout": {
+  "hub.hint.signin.timeout": {
    "de": "Anmeldung dauert zu lange",
    "en": "Sign-in is taking too long"
   },
@@ -353,43 +353,43 @@
    "de": "Ablage konnte nicht verschoben werden.",
    "en": "Could not move the local storage."
   },
-  "hint.inlet.unknown": {
+  "hub.hint.connector.unknown": {
    "de": "Unbekannt",
    "en": "Unknown"
   },
-  "hint.key.failed": {
+  "hub.hint.key.failed": {
    "de": "Vom Anbieter nicht angenommen",
    "en": "Not accepted by the provider"
   },
-  "hint.key.fields.invalid": {
+  "hub.hint.key.fields.invalid": {
    "de": "Angaben ungültig",
    "en": "Invalid details"
   },
-  "hint.key.rejected": {
+  "hub.hint.key.rejected": {
    "de": "Schlüssel abgelehnt",
    "en": "Key rejected"
   },
-  "hint.keychain.unreadable": {
+  "hub.hint.keychain.unreadable": {
    "de": "Schlüsselbund unlesbar",
    "en": "Keychain unreadable"
   },
-  "hint.keychain.unwritable": {
+  "hub.hint.keychain.unwritable": {
    "de": "Schlüsselbund Fehler",
    "en": "Keychain error"
   },
-  "hint.port.unknown": {
+  "hub.hint.port.unknown": {
    "de": "Unbekannt",
    "en": "Unknown"
   },
-  "hint.provider.failed": {
+  "hub.hint.provider.failed": {
    "de": "Fehler",
    "en": "Error"
   },
-  "hint.provider.unknown": {
+  "hub.hint.provider.unknown": {
    "de": "Unbekannt",
    "en": "Unknown"
   },
-  "hint.signin.expired": {
+  "hub.hint.signin.expired": {
    "de": "Anmeldung abgelaufen",
    "en": "Sign-in expired"
   },
@@ -1129,10 +1129,6 @@
    "de": "Noch keine Vorlage",
    "en": "No template yet"
   },
-  "settings.service.airtable.extra.cache": {
-   "de": "Zwischenspeicher",
-   "en": "Cache"
-  },
   "settings.service.airtable.field.base": {
    "de": "Base",
    "en": "Base"
@@ -1530,8 +1526,14 @@
    "en": "{1} older"
   },
   "settings.flows.failures": {
-   "de": "{1} Fehler",
-   "en": "{1} errors"
+   "de": {
+    "one": "%lld Fehler",
+    "other": "%lld Fehler"
+   },
+   "en": {
+    "one": "%lld error",
+    "other": "%lld errors"
+   }
   },
   "settings.section.assistant": {
    "de": "Assistent",

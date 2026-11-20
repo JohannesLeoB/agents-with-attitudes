@@ -133,7 +133,7 @@ enum DrawsText {
 
     static func split(_ split: Split, pack: KitchenSetup?, _ appearance: Appearance) -> String {
         switch split {
-        case .drawers(let count): appearance.format("draws.split.drawers", String(count))
+        case .drawers(let count): appearance.count("draws.split.drawers", count)
         case .appliance(let device): pack?.appliance[device.rawValue]?.name ?? device.rawValue
         case .door, .pair, .glass, .drawerDoor, .open: appearance.string("draws.split." + split.name)
         }

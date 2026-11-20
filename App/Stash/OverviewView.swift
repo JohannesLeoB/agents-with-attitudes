@@ -42,30 +42,38 @@ struct OverviewView: View {
                         stat("stash.overview.baskets", basketCount, .basket)
                         stat("stash.overview.checkouts", checkoutCount, .inbox)
                     }
-                    SectionHead(text: appearance.text("stash.overview.distribution"))
-                    VStack(alignment: .leading, spacing: Raster.listInset) {
-                        let maximum = max(1, categoryCounts.map(\.count).max() ?? 1)
-                        ForEach(categoryCounts, id: \.name) { entry in
-                            HStack(spacing: Raster.gap) {
-                                Text(verbatim: entry.name).designText(\.ink, size: Tokens.TextSize.body).lineLimit(1)
-                                    .frame(width: CGFloat(Tokens.Size.fieldLabelMinWidth), alignment: .leading)
-                                GeometryReader { proxy in
-                                    RoundedRectangle(cornerRadius: Tokens.Radius.field)
-                                        .fill(appearance.color(\.inkSecondary))
-                                        .frame(width: max(Tokens.Size.hairline, proxy.size.width * CGFloat(entry.count) / CGFloat(maximum)))
-                                }
-                                .frame(height: CGFloat(Tokens.Spacing.step12))
-                                Counter(value: Format.number(entry.count))
-                            }
-                        }
+                    if !items.isEmpty {
+                        distribution
                     }
-                    .padding(.horizontal, Raster.rowInset)
                 }
                 .padding(.horizontal, Raster.listInset)
                 .padding(.vertical, Raster.contentTop)
             }
             .scrollEdge($scrolled)
         }
+    }
+
+    @ViewBuilder
+    private var distribution: some View {
+        let counts = categoryCounts
+        SectionHead(text: appearance.text("stash.overview.distribution"))
+        VStack(alignment: .leading, spacing: Raster.listInset) {
+            let maximum = max(1, counts.map(\.count).max() ?? 1)
+            ForEach(counts, id: \.name) { entry in
+                HStack(spacing: Raster.gap) {
+                    Text(verbatim: entry.name).designText(\.ink, size: Tokens.TextSize.body).lineLimit(1)
+                        .frame(width: CGFloat(Tokens.Size.fieldLabelMinWidth), alignment: .leading)
+                    GeometryReader { proxy in
+                        RoundedRectangle(cornerRadius: Tokens.Radius.field)
+                            .fill(appearance.color(\.inkSecondary))
+                            .frame(width: max(Tokens.Size.hairline, proxy.size.width * CGFloat(entry.count) / CGFloat(maximum)))
+                    }
+                    .frame(height: CGFloat(Tokens.Spacing.step12))
+                    Counter(value: Format.number(entry.count))
+                }
+            }
+        }
+        .padding(.horizontal, Raster.rowInset)
     }
 
     private func stat(_ key: String, _ value: Int, _ icon: Icon) -> some View {

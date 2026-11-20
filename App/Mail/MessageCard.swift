@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Chrome
 import Core
 import Design
@@ -226,19 +227,16 @@ extension MessageCard {
                             perform: run, more: more)
             }
             .frame(height: Raster.head)
-            .background { if commands.footRight.contains(where: { $0.action == .send }) { sendKey } }
+            .eventMonitor(.keyDown, active: commands.footRight.contains(where: { $0.action == .send })) { sample in
+                guard sample.local != nil, sample.event.keyCode == UInt16(kVK_Return),
+                      sample.event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return false }
+                submit()
+                return true
+            }
         }
 
         private func run(_ action: Action, at anchor: AnchorBox) {
             if action.opensProjects { openProjects(anchor) } else { perform(action) }
-        }
-
-        private var sendKey: some View {
-            Button("") { submit() }
-                .keyboardShortcut(.return, modifiers: .command)
-                .opacity(0)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
         }
 
         private func submit() {

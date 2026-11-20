@@ -37,19 +37,19 @@
    "de": "Bestellungen",
    "en": "Purchase orders"
   },
-  "hint.google.grant": {
+  "google.hint.grant": {
    "de": "Anmeldung fehlgeschlagen",
    "en": "Sign-in failed"
   },
-  "hint.google.labels": {
+  "google.hint.labels": {
    "de": "Ordner unlesbar",
    "en": "Folders unreadable"
   },
-  "hint.google.token": {
+  "google.hint.token": {
    "de": "Token Fehler",
    "en": "Token error"
   },
-  "hint.google.userinfo": {
+  "google.hint.userinfo": {
    "de": "Konto unlesbar",
    "en": "Account unreadable"
   }

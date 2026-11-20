@@ -241,7 +241,7 @@ extension DatasetShelf {
         switch undone.kept.count {
         case 0: host.app.notify(Phrase("stash.sync.undone"))
         case 1: host.app.notify(Phrase("stash.sync.undone.kept.one", String(undone.kept[0])))
-        default: host.app.notify(Phrase("stash.sync.undone.kept", String(undone.kept.count)))
+        default: host.app.notify(Phrase("stash.sync.undone.kept", count: undone.kept.count))
         }
         return true
     }
