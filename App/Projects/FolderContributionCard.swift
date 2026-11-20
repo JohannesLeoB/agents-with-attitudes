@@ -48,7 +48,7 @@ struct FolderContributionCard: View {
                 BlockHead(key: "projects.missing")
                 ForEach(Array(contribution.missing.enumerated()), id: \.element) { index, path in
                     FieldRow(label: Text(verbatim: path), line: index < contribution.missing.count - 1) {
-                        TextButton(label: appearance.text("projects.missing.create"), kind: .neutral) {
+                        TextButton(label: appearance.text("projects.create"), kind: .neutral) {
                             Task { await projects.add(folder: path, connector: connector) }
                         }
                     }
@@ -107,7 +107,7 @@ struct FolderContributionCard: View {
         return HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
             Color.clear.frame(width: Raster.indent(level) + CGFloat(Tokens.Spacing.step12), height: 0)
             InputField(text: $trade, placeholder: appearance.text("projects.trade.prompt"), labelKey: "projects.trade.prompt")
-            TextButton(label: appearance.text("projects.trade.create"), kind: .accent, size: .compact, disabled: name.isEmpty) {
+            TextButton(label: appearance.text("projects.create"), kind: .accent, size: .compact, disabled: name.isEmpty) {
                 addTrade(name)
             }
             TextButton(label: appearance.text("common.cancel"), kind: .plain, size: .compact) {

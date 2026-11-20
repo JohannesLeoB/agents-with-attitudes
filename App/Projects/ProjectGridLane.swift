@@ -70,7 +70,7 @@ struct ProjectGridLane: View {
                                text: appearance.text("projects.unreachable")) {
                 Glyph(.alert)
             } action: {
-                TextButton(label: appearance.text("projects.retry"), kind: .neutral) { folders.reconnect() }
+                TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) { folders.reconnect() }
             }
         } else if !folders.connected {
             ContentPlaceholder(kind: .permissionRequired, title: appearance.text("projects.none.title"),
@@ -85,7 +85,7 @@ struct ProjectGridLane: View {
             ContentPlaceholder(kind: .failed, text: appearance.text("projects.unreadable")) {
                 Glyph(.alert)
             } action: {
-                TextButton(label: appearance.text("projects.retry"), kind: .neutral) { Task { await projects.reload() } }
+                TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) { Task { await projects.reload() } }
             }
         } else if projects.visible.isEmpty {
             ContentPlaceholder(kind: projects.projects.isEmpty ? .empty : .noResults,

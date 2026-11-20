@@ -10,6 +10,7 @@ struct ProjectFactsCard: View {
     let projects: ProjectsState
     let form: ProjectFormState
     let project: Project
+    let cartLine: CartLineResolver
     @State private var drafts: [String: String] = [:]
     @State private var note = ""
 
@@ -19,7 +20,7 @@ struct ProjectFactsCard: View {
             if !project.factsLoaded {
                 BlockNotice(kind: .warning,
                             title: appearance.text(project.factsStatus == .cloud ? "projects.facts.cloud" : ProjectFailure.factsUnreadable.key)) {
-                    TextButton(label: appearance.text("projects.retry"), kind: .neutral) { Task { await projects.reload() } }
+                    TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) { Task { await projects.reload() } }
                 }
             }
             FieldRow(label: appearance.text("projects.phase")) {
@@ -133,7 +134,7 @@ struct ProjectFactsCard: View {
         BlockHead(key: "projects.cart", detail: Text(verbatim: Format.number(items.count)))
         VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                if let line = projects.cartLine(item) {
+                if let line = cartLine(item, appearance) {
                     LinkLine(glyph: .tag, title: line.title, meta: line.meta, action: line.open)
                 } else {
                     LinkLine(glyph: .tag, title: appearance.format("projects.cart.unknown", Format.number(item.quantity), String(item.position)))

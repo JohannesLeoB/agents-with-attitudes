@@ -25695,22 +25695,6 @@
         }
       }
     },
-    "projects.action.more" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More"
-          }
-        }
-      }
-    },
     "projects.action.overview" : {
       "localizations" : {
         "de" : {
@@ -25919,6 +25903,22 @@
         }
       }
     },
+    "projects.cart.line" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}× #{2} {3}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}× #{2} {3}"
+          }
+        }
+      }
+    },
     "projects.cart.unknown" : {
       "localizations" : {
         "de" : {
@@ -26059,6 +26059,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project folder"
+          }
+        }
+      }
+    },
+    "projects.create" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
           }
         }
       }
@@ -27423,22 +27439,6 @@
         }
       }
     },
-    "projects.missing.create" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anlegen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create"
-          }
-        }
-      }
-    },
     "projects.new.code" : {
       "localizations" : {
         "de" : {
@@ -27467,22 +27467,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "STR-No"
-          }
-        }
-      }
-    },
-    "projects.new.create" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anlegen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create"
           }
         }
       }
@@ -27716,13 +27700,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Projekte kommen aus einem Ordner. Er wird in den Einstellungen unter Integrationen gewählt."
+            "value" : "Projekte kommen aus einem Ordner. Er wird in den Einstellungen unter Projekte gewählt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Projects come from a folder. It is chosen in Settings under Integrations."
+            "value" : "Projects come from a folder. It is chosen in Settings under Projects."
           }
         }
       }
@@ -27835,22 +27819,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recently changed"
-          }
-        }
-      }
-    },
-    "projects.retry" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erneut versuchen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Try again"
           }
         }
       }
@@ -28026,7 +27994,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connections"
+            "value" : "Roles"
           }
         }
       }
@@ -28315,22 +28283,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "+ Trade"
-          }
-        }
-      }
-    },
-    "projects.trade.create" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anlegen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create"
           }
         }
       }

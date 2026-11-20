@@ -12,6 +12,7 @@ struct ProjectDetailLane: View {
     let projects: ProjectsState
     let form: ProjectFormState
     let desk: DeskState
+    let cartLine: CartLineResolver
     @State private var preview: URL?
     @State private var hot: String?
 
@@ -20,7 +21,7 @@ struct ProjectDetailLane: View {
             VStack(spacing: 0) {
                 ProjectCommandHead(projects: projects, form: form, desk: desk, width: Double(proxy.size.width))
                 CardStack(order: projects.open, overviewOpen: projects.overview) { card, depth in
-                    ProjectStackCard(projects: projects, form: form, card: card, depth: depth, preview: $preview)
+                    ProjectStackCard(projects: projects, form: form, cartLine: cartLine, card: card, depth: depth, preview: $preview)
                 } overview: {
                     overview
                 }
@@ -59,6 +60,7 @@ struct ProjectStackCard: View {
     @Environment(\.appearance) private var appearance
     let projects: ProjectsState
     let form: ProjectFormState
+    let cartLine: CartLineResolver
     let card: ProjectCard
     let depth: Int
     @Binding var preview: URL?
@@ -126,7 +128,7 @@ struct ProjectStackCard: View {
             if let project {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        ProjectFactsCard(projects: projects, form: form, project: project)
+                        ProjectFactsCard(projects: projects, form: form, project: project, cartLine: cartLine)
                         contributions
                     }
                     .padding(.bottom, CGFloat(Tokens.Spacing.step16))
@@ -148,7 +150,7 @@ struct ProjectStackCard: View {
                 ContentPlaceholder(kind: .failed, text: appearance.text("projects.detail.failed")) {
                     Glyph(.alert)
                 } action: {
-                    TextButton(label: appearance.text("projects.retry"), kind: .neutral) { Task { await projects.reload() } }
+                    TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) { Task { await projects.reload() } }
                 }
             } else {
                 BlockNote(text: appearance.text("projects.detail.loading"))
@@ -209,7 +211,7 @@ struct ProjectCommandHead: View {
         let fold = open > 1 ? [CommandSlot<ProjectCommand>(id: "fold", action: .fold)] : []
         let plan = CommandBarEngine.plan(main: main, tail: [], fan: fan, fold: fold, staticMore: false,
                                          width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
-        return CommandHead(plan: plan, moreHelp: appearance.string("projects.action.more"), glyph: glyph, help: help, perform: perform,
+        return CommandHead(plan: plan, moreHelp: appearance.string("common.more"), glyph: glyph, help: help, perform: perform,
                            more: more) {
             TextButton(label: appearance.text("projects.action.promote"), kind: .neutral) { perform(.promote) } glyph: {
                 Glyph(.personAdd)

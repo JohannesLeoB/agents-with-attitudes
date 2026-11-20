@@ -225,10 +225,6 @@
    "de": "Wieder aktiv",
    "en": "Make active again"
   },
-  "projects.action.more": {
-   "de": "Mehr",
-   "en": "More"
-  },
   "projects.action.fold": {
    "de": "Spalte falten",
    "en": "Fold column"
@@ -309,7 +305,7 @@
    "de": "Der Ordnerbaum aus dem Ordnerschema wird mit angelegt.",
    "en": "The folder tree from the folder scheme is created with it."
   },
-  "projects.new.create": {
+  "projects.create": {
    "de": "Anlegen",
    "en": "Create"
   },
@@ -322,8 +318,8 @@
    "en": "No project folder"
   },
   "projects.none.text": {
-   "de": "Projekte kommen aus einem Ordner. Er wird in den Einstellungen unter Integrationen gewählt.",
-   "en": "Projects come from a folder. It is chosen in Settings under Integrations."
+   "de": "Projekte kommen aus einem Ordner. Er wird in den Einstellungen unter Projekte gewählt.",
+   "en": "Projects come from a folder. It is chosen in Settings under Projects."
   },
   "projects.loading": {
    "de": "Projekte werden gelesen …",
@@ -336,10 +332,6 @@
   "projects.unreachable": {
    "de": "Der Ordner der Projekte ist gerade nicht erreichbar, etwa weil Google Drive nicht läuft oder das Laufwerk nicht verbunden ist.",
    "en": "The projects folder cannot be reached right now, for example because Google Drive is not running or the drive is not connected."
-  },
-  "projects.retry": {
-   "de": "Erneut versuchen",
-   "en": "Try again"
   },
   "projects.empty": {
    "de": "Noch keine Projekte im Projektordner.",
@@ -369,13 +361,9 @@
    "de": "Fehlt laut Ordnerschema",
    "en": "Missing per folder scheme"
   },
-  "projects.missing.create": {
-   "de": "Anlegen",
-   "en": "Create"
-  },
   "projects.roles": {
    "de": "Anschlüsse",
-   "en": "Connections"
+   "en": "Roles"
   },
   "projects.roles.note": {
    "de": "Dateien auf eine Rolle ziehen, um sie dort abzulegen.",
@@ -428,10 +416,6 @@
   "projects.trade.prompt": {
    "de": "Name des Gewerks",
    "en": "Trade name"
-  },
-  "projects.trade.create": {
-   "de": "Anlegen",
-   "en": "Create"
   },
   "projects.file.open": {
    "de": "Öffnen",
@@ -704,6 +688,10 @@
   "projects.cart.unknown": {
    "de": "{1}× #{2} · Stash nicht gefunden",
    "en": "{1}× #{2} · Stash not found"
+  },
+  "projects.cart.line": {
+   "de": "{1}× #{2} {3}",
+   "en": "{1}× #{2} {3}"
   }
  }
 }

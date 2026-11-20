@@ -50,8 +50,8 @@ struct ProjectCreateCard: View {
         let create = CommandSlot<ProjectCreateCommand>(id: "create", action: .create, cost: Tokens.Size.commandSendWidth, off: !possible,
                                                        accent: true)
         let plan = CommandBarEngine.plan(main: [], tail: [create], fan: [], fold: [], staticMore: false, width: width)
-        return CommandFoot(plan: plan, moreHelp: appearance.string("projects.action.more"), glyph: { _ in .check },
-                           help: { _ in appearance.string("projects.new.create") }, label: { _ in appearance.text("projects.new.create") },
+        return CommandFoot(plan: plan, moreHelp: appearance.string("common.more"), glyph: { _ in .check },
+                           help: { _ in appearance.string("projects.create") }, label: { _ in appearance.text("projects.create") },
                            shortcut: { _ in KeyboardShortcut(.return, modifiers: .command) }, perform: { _, _ in self.create() },
                            more: { _, _ in [] }) {
             EmptyView()
@@ -77,7 +77,7 @@ struct ProjectCreateCard: View {
             }
             switch proposal {
             case .success(let next):
-                BlockHead(key: "projects.new.create")
+                BlockHead(key: "projects.create")
                 FieldRow(label: appearance.text("projects.new.number")) {
                     ValueText(text: next.id.map { Text(verbatim: $0) } ?? appearance.text("projects.new.number.none"))
                 }
@@ -136,7 +136,7 @@ struct ProjectCreateCard: View {
         Task {
             let made = await projects.create(draft)
             working = false
-            if made != nil { projects.endCreating() }
+            if made != nil { projects.close(.create) }
         }
     }
 }

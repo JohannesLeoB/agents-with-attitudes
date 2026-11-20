@@ -50,7 +50,6 @@ public final class ProjectsState {
     public private(set) var unreadable = false
     public private(set) var detailFailed = false
     public private(set) var failure: ProjectFailure?
-    @ObservationIgnored public var cartLine: @MainActor (CartItem) -> CartLine? = { _ in nil }
     @ObservationIgnored private let connectors: @MainActor () -> [any ProjectConnectorPort]
     @ObservationIgnored private var detail: Task<Void, Never>?
     @ObservationIgnored private var nodes: [String: ProjectNode] = [:]
@@ -146,6 +145,10 @@ public final class ProjectsState {
         connectors().first { $0.connector == connector } as? any FolderBundlePort
     }
 
+    private func folderPort(for project: Project) -> (any FolderBundlePort)? {
+        project.connectors.lazy.compactMap { self.folderPort($0) }.first
+    }
+
     public func reload() async {
         let ports = connectors()
         loading = true
@@ -207,23 +210,16 @@ public final class ProjectsState {
         guard let project = project(id) else { return }
         if let stamp = asked[id], stamp == project.modified { return }
         asked[id] = project.modified
-        for port in connectors() where project.connectors.contains(port.connector) {
-            guard let port = port as? any FolderBundlePort else { continue }
-            guard let node = (try? await port.recent(in: project, limit: 1))?.first else { continue }
-            latest[id] = node
-            return
-        }
-        latest[id] = nil
+        latest[id] = try? await folderPort(for: project)?.recent(in: project, limit: 1).first
     }
 
     public func folder(of id: String) async -> URL? {
         guard let project = project(id) else { return nil }
-        for port in connectors() where project.connectors.contains(port.connector) {
-            guard let port = port as? any FolderBundlePort, let url = try? await port.folder(of: project) else { continue }
-            return url
+        guard let url = try? await folderPort(for: project)?.folder(of: project) else {
+            failure = .unknownProject
+            return nil
         }
-        failure = .unknownProject
-        return nil
+        return url
     }
 
     private func settle() {
@@ -245,10 +241,6 @@ public final class ProjectsState {
         creating = start
         overview = false
         bring(.create)
-    }
-
-    public func endCreating() {
-        close(.create)
     }
 
     @discardableResult
@@ -293,7 +285,7 @@ public final class ProjectsState {
     }
 
     public func promote(_ id: String) async {
-        guard let lead = project(id), let port = lead.connectors.lazy.compactMap({ self.folderPort($0) }).first else {
+        guard let lead = project(id), let port = folderPort(for: lead) else {
             failure = .noRoot
             return
         }
@@ -359,8 +351,8 @@ public final class ProjectsState {
         return true
     }
 
-    public func place(_ files: [URL], as role: ProjectRole, connector: String) async -> Int {
-        guard let project = selected, let port = folderPort(connector) else { return 0 }
+    public func place(_ files: [URL], as role: ProjectRole, connector: String) async {
+        guard let project = selected, let port = folderPort(connector) else { return }
         var placed = 0
         for file in files {
             do {
@@ -371,12 +363,11 @@ public final class ProjectsState {
             }
         }
         if placed > 0 { refreshDetail() }
-        return placed
     }
 
     public func place(_ file: URL, as role: ProjectRole, into id: String) async throws -> URL {
         guard let project = project(id) else { throw ProjectFailure.unknownProject }
-        guard let port = project.connectors.lazy.compactMap({ self.folderPort($0) }).first else { throw ProjectFailure.noRoot }
+        guard let port = folderPort(for: project) else { throw ProjectFailure.noRoot }
         let placed = try await port.place(file, as: role, in: project)
         if selectedID == id { refreshDetail() }
         return placed
@@ -384,7 +375,7 @@ public final class ProjectsState {
 
     public func place(_ data: Data, named name: String, as role: ProjectRole, into id: String) async throws -> URL {
         guard let project = project(id) else { throw ProjectFailure.unknownProject }
-        guard let port = project.connectors.lazy.compactMap({ self.folderPort($0) }).first else { throw ProjectFailure.noRoot }
+        guard let port = folderPort(for: project) else { throw ProjectFailure.noRoot }
         let placed = try await port.place(data, named: name, as: role, in: project)
         if selectedID == id { refreshDetail() }
         return placed

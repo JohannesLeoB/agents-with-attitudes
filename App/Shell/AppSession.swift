@@ -66,7 +66,8 @@ final class AppSession {
         panes["settings"] = SettingsPane.make(assembly: assembly, desk: desk, areas: areas, lock: lock)
         panes["projects"] = ProjectsPane(projects: assembly.projects, folders: assembly.folders, form: assembly.form, desk: desk,
                                          reveal: { [desk] in desk.reveal(.trailing) },
-                                         openSettings: { [weak self] in self?.openSettingsCard(.section(.projectFolder)) })
+                                         openSettings: { [weak self] in self?.openSettingsCard(.section(.projectFolder)) },
+                                         cartLine: { [weak self] item, appearance in self?.cartLine(item, appearance: appearance) })
         panes["draws"] = DrawsPane(draws: assembly.draws, folders: assembly.folders, desk: desk,
                                    mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? false },
                                    canMail: { [weak self] in self?.inbox.selectedConnector != nil }, drag: DrawsDrag())
@@ -82,7 +83,6 @@ final class AppSession {
         releaseNotes.launch()
         search.quick = { [weak self] in self?.quickFind($0) ?? [] }
         search.slow = { [weak self] text in await self?.slowFind(text) ?? [] }
-        assembly.projects.cartLine = { [weak self] item in self?.cartLine(item) }
         assembly.chat.located = { [weak self] file in self?.locate(file) }
     }
 

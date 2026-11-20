@@ -14,6 +14,7 @@ struct ProjectsPane: Pane {
     let desk: DeskState
     let reveal: () -> Void
     let openSettings: () -> Void
+    let cartLine: CartLineResolver
 
     var toast: AnyView? { AnyView(ProjectsToast(projects: projects)) }
 
@@ -53,7 +54,7 @@ struct ProjectsPane: Pane {
                                                  openSettings: openSettings))
         case .center: AnyView(ProjectGridLane(projects: projects, folders: folders, desk: desk, reveal: reveal,
                                               openSettings: openSettings))
-        case .trailing: AnyView(ProjectDetailLane(projects: projects, form: form, desk: desk))
+        case .trailing: AnyView(ProjectDetailLane(projects: projects, form: form, desk: desk, cartLine: cartLine))
         }
     }
 }
