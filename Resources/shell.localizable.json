@@ -991,6 +991,10 @@
    "de": "Rückgängig",
    "en": "Undo"
   },
+  "shell.action.remove": {
+   "de": "Entfernen",
+   "en": "Remove"
+  },
   "shell.action.to": {
    "de": "An {1}",
    "en": "To {1}"

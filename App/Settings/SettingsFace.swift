@@ -96,7 +96,7 @@ struct SettingsFace: Identifiable {
     private static func failure(acted id: String, hint: Hint?, context: SettingsContext, appearance: Appearance) -> String? {
         let flow = context.flow
         let shown = flow.actedOn == id && !flow.busy ? flow.failure ?? hint : hint
-        return shown.map { appearance.format("settings.failed.title", $0.line(appearance)) }
+        return shown.map { appearance.format(ConnectorWords.failedTitle, $0.line(appearance)) }
     }
 
     @MainActor

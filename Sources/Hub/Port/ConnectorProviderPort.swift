@@ -5,6 +5,7 @@ public protocol ConnectorProviderPort: Sendable {
     var id: ID { get }
     var capabilities: Set<Capability> { get }
     var form: [Field] { get }
+    var pickedSlots: Set<Field.ID> { get }
     var presets: [Preset] { get }
     var signIn: any SignInPort { get }
     var probe: any ProbePort { get }
@@ -14,6 +15,8 @@ public protocol ConnectorProviderPort: Sendable {
 }
 
 extension ConnectorProviderPort {
+    public var pickedSlots: Set<Field.ID> { [] }
+
     func classify(_ error: any Error) -> Classification { Classification.generic(error) }
 
     public func sockets(personal: Owner) -> [Socket] {

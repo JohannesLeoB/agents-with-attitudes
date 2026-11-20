@@ -253,8 +253,8 @@ final class Assembly {
                                   database: SQLiteStore,
                                   openBrowser: @escaping @Sendable (URL) async -> Bool) -> [any ConnectorProviderPort] {
         let checks: [any ConnectionCheckPort] = [
-            Airtable.ConnectionCheck(http: http), ClickUp.ConnectionCheck(http: http), Sevdesk.ConnectionCheck(http: http),
-            Clockodo.ConnectionCheck(http: http), Shipping.ConnectionCheck(http: http), ClaudeCheck(models: models),
+            AirtableCheck(http: http), ClickUpCheck(http: http), SevdeskCheck(http: http),
+            ClockodoCheck(http: http), ShippingCheck(http: http), ClaudeCheck(models: models),
         ]
         var providers: [any ConnectorProviderPort] = []
         if let google = google(directory: directory, http: http, roots: roots, openBrowser: openBrowser) { providers.append(google) }
@@ -264,36 +264,31 @@ final class Assembly {
     }
 
     private static func google(directory: URL, http: URLSession, roots: DriveRootStore,
-                               openBrowser: @escaping @Sendable (URL) async -> Bool) -> AccessRouter? {
-        let config: ClientConfig
-        do {
-            config = try ClientConfigStore(directory: directory).load()
-        } catch {
-            Log.failure("GoogleConfigUnread", detail: String(describing: error))
-            return nil
-        }
-        return AccessRouter(
+                               openBrowser: @escaping @Sendable (URL) async -> Bool) -> GoogleAccess? {
+        guard let config = clientConfig(directory, GoogleAccess.clientFileName, failure: "GoogleConfigUnread") else { return nil }
+        return GoogleAccess(
             config: config, drive: DriveConfigStore.load(in: directory), http: http, openBrowser: openBrowser,
-            makeRedirect: {
-                OAuthLoopback(
-                    acceptedPage: signInPage(title: String(localized: String.LocalizationValue("google.oauth.accepted")), accepted: true),
-                    unreadablePage: signInPage(title: String(localized: String.LocalizationValue("google.oauth.unreadable")), accepted: false))
-            }, roots: roots)
+            acceptedPage: signInPage(title: String(localized: String.LocalizationValue("google.oauth.accepted")), accepted: true),
+            unreadablePage: signInPage(title: String(localized: String.LocalizationValue("google.oauth.unreadable")), accepted: false),
+            roots: roots)
     }
 
     private static func outlook(directory: URL, http: URLSession,
                                 openBrowser: @escaping @Sendable (URL) async -> Bool) -> OutlookAccess? {
-        let registration: Registration
-        do {
-            registration = try RegistrationStore(directory: directory).load()
-        } catch {
-            Log.failure("MicrosoftRegistrationUnread", detail: String(describing: error))
-            return nil
-        }
+        guard let config = clientConfig(directory, OutlookAccess.clientFileName, failure: "MicrosoftRegistrationUnread") else { return nil }
         return OutlookAccess(
-            registration: registration, http: http, openBrowser: openBrowser,
+            config: config, http: http, openBrowser: openBrowser,
             acceptedPage: signInPage(title: String(localized: String.LocalizationValue("microsoft.oauth.accepted")), accepted: true),
             unreadablePage: signInPage(title: String(localized: String.LocalizationValue("microsoft.oauth.unreadable")), accepted: false))
+    }
+
+    private static func clientConfig(_ directory: URL, _ fileName: String, failure: String) -> ClientConfig? {
+        do {
+            return try ClientConfigStore(file: directory.appendingPathComponent(fileName)).load()
+        } catch {
+            Log.failure(failure, detail: String(describing: error))
+            return nil
+        }
     }
 
     private nonisolated static var openURL: String {

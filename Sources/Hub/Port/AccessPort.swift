@@ -22,6 +22,7 @@ public protocol SetupPort: AnyObject {
     func revoke(_ connector: Connector.ID) async throws
     func report(for connector: Connector.ID) -> [ReportEntry]
     func heldSlots(of connector: Connector.ID) -> Set<String>
+    func setValue(_ value: String?, for name: String, of connector: Connector.ID) throws
     func setCapabilities(_ connector: Connector.ID, _ capabilities: Set<Capability>)
 }
 

@@ -15,17 +15,17 @@ struct DriveFile: Identifiable, Equatable, Sendable {
 
     var isNative: Bool { mimeType.hasPrefix(Self.nativePrefix) }
 
-    var typeLabel: String {
+    var kind: String {
         switch mimeType {
-        case Self.folderMime: "google.drive.type.folder"
-        case "application/pdf": "google.drive.type.pdf"
-        case "application/vnd.google-apps.spreadsheet": "google.drive.type.sheet"
-        case "application/vnd.google-apps.document": "google.drive.type.document"
-        case "application/vnd.google-apps.presentation": "google.drive.type.presentation"
+        case Self.folderMime: "folder"
+        case "application/pdf": "pdf"
+        case "application/vnd.google-apps.spreadsheet": "sheet"
+        case "application/vnd.google-apps.document": "document"
+        case "application/vnd.google-apps.presentation": "presentation"
         default:
-            if mimeType.hasPrefix("image/") { "google.drive.type.image" }
-            else if let subtype = mimeType.split(separator: "/").last, !subtype.isEmpty { subtype.uppercased() }
-            else { "google.drive.type.file" }
+            if mimeType.hasPrefix("image/") { "image" }
+            else if let subtype = mimeType.split(separator: "/").last, !subtype.isEmpty { subtype.lowercased() }
+            else { "file" }
         }
     }
 }

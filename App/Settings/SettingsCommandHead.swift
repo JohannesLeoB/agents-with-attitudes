@@ -342,17 +342,10 @@ struct SettingsCommandHead: View {
 
     private func disconnectPill(_ reading: ConnectorReading) -> some View {
         let target = reading.leadAddress ?? appearance.string(reading.info.nameKey)
-        let label = appearance.string("settings.action.disconnect")
-        return ConfirmPill(question: Text(verbatim: appearance.format("settings.disconnect.ask", target)), yes: Text(verbatim: label),
-                           no: appearance.text("text.common.cancel"), holdHint: Text(verbatim: appearance.format("text.common.holdTo", label)),
-                           startsAsking: true, showsProgress: false,
-                           onYes: {
-                               let removed = reading.removedOnDisconnect
-                               asking = nil
-                               context.flow.claim(reading.info.id)
-                               Task { await context.flow.remove(removed) }
-                           }, onNo: { asking = nil }) {
-            Glyph(.unlink)
+        return confirm(.disconnect, question: Text(verbatim: appearance.format(ConnectorWords.disconnectAsk, target))) {
+            let removed = reading.removedOnDisconnect
+            context.flow.claim(reading.info.id)
+            Task { await context.flow.remove(removed) }
         }
     }
 

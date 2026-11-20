@@ -5,6 +5,8 @@ import Observation
 
 @MainActor @Observable
 public final class SettingsState {
+    static let drawsRecentLimit = 5
+
     public var group: SettingsGroup = .connections
     public private(set) var front: String?
     public private(set) var opened = 0
@@ -156,7 +158,7 @@ public final class SettingsState {
     }
 
     public func noteDrawsProject(_ id: String) {
-        drawsRecent = Array(([id] + drawsRecent.filter { $0 != id }).prefix(Tokens.Count.drawsRecentProjects))
+        drawsRecent = Array(([id] + drawsRecent.filter { $0 != id }).prefix(Self.drawsRecentLimit))
         save(SettingsKey.drawsRecent, drawsRecent)
     }
 
@@ -475,7 +477,7 @@ public final class ExportState {
         return await Task.detached(priority: .utility) { () -> Bool in
             do {
                 let source = try port.collect(at: now)
-                let archive = try ArchiveEngine.archive(ExportEngine.files(from: source), at: now)
+                let archive = try ZipArchive.archive(ExportEngine.files(from: source), at: now)
                 try port.save(archive, to: url)
                 return true
             } catch {

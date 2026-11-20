@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 public struct Phrase: Equatable, Sendable {

@@ -49,7 +49,7 @@ struct ProjectFactsCard: View {
                 if editable(field) {
                     ValueField(text: binding(field), labelKey: field.key) { save(field) }
                 } else {
-                    SettingsValue(text: Text(verbatim: value(field) ?? ""))
+                    ValueText(text: Text(verbatim: value(field) ?? ""))
                 }
             }
         }

@@ -177,7 +177,7 @@ public struct TrackingClient: TrackingPort {
     }
 }
 
-public struct ConnectionCheck: ConnectionCheckPort {
+public struct ShippingCheck: ConnectionCheckPort {
     static let probeNumber = "00000000000000000000"
     static let notFound = 404
 

@@ -82,11 +82,11 @@ struct TemplatesCard: View {
                 FieldRow(label: Text(verbatim: template.name), sub: template == state.currentTemplate ? appearance.text("settings.templates.used") : nil,
                          line: template != state.templates.last) {
                     ConfirmPill(
-                        label: appearance.text("settings.contacts.remove"),
+                        label: appearance.text("shell.action.remove"),
                         question: appearance.text("settings.templates.remove.question"),
-                        yes: appearance.text("settings.contacts.remove"),
+                        yes: appearance.text("shell.action.remove"),
                         no: appearance.text("confirm.no"),
-                        holdHint: Text(verbatim: appearance.format("text.common.holdTo", appearance.string("settings.contacts.remove"))),
+                        holdHint: Text(verbatim: appearance.format("text.common.holdTo", appearance.string("shell.action.remove"))),
                         showsProgress: false,
                         onYes: { if !state.removeTemplate(template) { state.notify(SettingsKeys.failedUnknown, failed: true) } }
                     )
@@ -312,7 +312,7 @@ struct ContactCard: View {
                     }
                     FieldRow(label: Text(verbatim: "")) {
                         TextButton(label: appearance.text("settings.contacts.done"), kind: .accent) { contacts.editing = nil }
-                        TextButton(label: appearance.text("settings.contacts.remove"), kind: .signal) { notify(contacts.remove(contact.id)) }
+                        TextButton(label: appearance.text("shell.action.remove"), kind: .signal) { notify(contacts.remove(contact.id)) }
                     }
                 } else {
                     FieldRow(label: contact.name.isEmpty ? appearance.text("settings.contacts.unnamed") : Text(verbatim: contact.name),
@@ -359,12 +359,12 @@ struct AboutCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            FieldRow(label: appearance.text(SettingsLabel.version.key)) { SettingsValue(text: Text(verbatim: Self.version(appearance)), compact: true) }
+            FieldRow(label: appearance.text(SettingsLabel.version.key)) { ValueText(text: Text(verbatim: Self.version(appearance)), compact: true) }
             if let branch = Self.branch(appearance) {
-                FieldRow(label: appearance.text(SettingsLabel.branch.key)) { SettingsValue(text: Text(verbatim: branch), compact: true) }
+                FieldRow(label: appearance.text(SettingsLabel.branch.key)) { ValueText(text: Text(verbatim: branch), compact: true) }
             }
             FieldRow(label: appearance.text(SettingsLabel.database.key), line: session != nil) {
-                SettingsValue(text: Text(verbatim: Self.database(appearance)))
+                ValueText(text: Text(verbatim: Self.database(appearance)))
             }
             if let session {
                 FieldRow(label: appearance.text("settings.system.releaseNotes"), line: false) {

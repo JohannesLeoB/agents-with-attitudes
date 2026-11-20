@@ -46,6 +46,8 @@ final class SampleHub: SetupPort, RulesPort, AccessPort {
 
     func heldSlots(of connector: Connector.ID) -> Set<String> { Set(connections[connector]?.held ?? []) }
 
+    func setValue(_ value: String?, for name: String, of connector: Connector.ID) throws {}
+
     func setCapabilities(_ connector: Connector.ID, _ capabilities: Set<Capability>) {
         guard let index = connectors.firstIndex(where: { $0.id == connector }) else { return }
         connectors[index].capabilities = capabilities

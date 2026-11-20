@@ -48,7 +48,7 @@ struct DatasetCard: View {
             }
             if !dataset.isFolder, !shelf.isMirrored(dataset.id) {
                 FieldRow(label: appearance.text("settings.datasets.source")) {
-                    SettingsValue(text: Text(verbatim: source.map(line) ?? appearance.string("settings.datasets.source.none")),
+                    ValueText(text: Text(verbatim: source.map(line) ?? appearance.string("settings.datasets.source.none")),
                                   tone: source == nil ? \.inkTertiary : \.inkSecondary)
                 }
             }
@@ -63,7 +63,7 @@ struct DatasetCard: View {
             }
             if !dataset.isFolder {
                 FieldRow(label: appearance.text("settings.datasets.images"), line: false) {
-                    SettingsValue(text: Text(verbatim: shelf.folders(for: dataset).images.lastPathComponent), truncation: .middle)
+                    ValueText(text: Text(verbatim: shelf.folders(for: dataset).images.lastPathComponent), truncation: .middle)
                     FinderButton { reveal(shelf.folders(for: dataset).images) }
                 }
             }
@@ -77,13 +77,13 @@ struct DatasetCard: View {
                     }
                 }
                 FieldRow(label: appearance.text("settings.datasets.check"), line: false) {
-                    SettingsValue(text: checks)
+                    ValueText(text: checks)
                 }
             }
             if let link {
                 SupplyBlock(rows: [supply(link)])
                 FieldRow(label: appearance.text("settings.datasets.fingerprint"), sub: appearance.text("settings.datasets.fingerprint.sub")) {
-                    SettingsValue(text: Text(verbatim: shelf.checkpoint(of: dataset.id).fingerprint ?? appearance.string(SettingsKeys.valueEmpty)),
+                    ValueText(text: Text(verbatim: shelf.checkpoint(of: dataset.id).fingerprint ?? appearance.string(SettingsKeys.valueEmpty)),
                                   tone: \.inkTertiary, compact: true)
                 }
                 if link.kind == FolderSourceStore.kind {
@@ -169,12 +169,12 @@ struct DatasetSourceRows: View {
     var body: some View {
         if let folder = shelf.sourceFolder(of: id) {
             FieldRow(label: appearance.text("settings.datasets.folder"), sub: appearance.text("settings.datasets.folderSource.sub")) {
-                SettingsValue(text: Text(verbatim: (folder.path as NSString).abbreviatingWithTildeInPath), truncation: .middle)
+                ValueText(text: Text(verbatim: (folder.path as NSString).abbreviatingWithTildeInPath), truncation: .middle)
                 FinderButton { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
             }
         } else {
             FieldRow(label: appearance.text("settings.datasets.folder"), sub: shelf.hint(id, appearance).map { Text(verbatim: $0) }) {
-                SettingsValue(text: appearance.text("settings.datasets.folderSource.none"), tone: \.inkTertiary)
+                ValueText(text: appearance.text("settings.datasets.folderSource.none"), tone: \.inkTertiary)
                 TextButton(label: appearance.text("settings.datasets.folderSource.adopt"), kind: .neutral) { shelf.migrate(id) }
             }
         }
@@ -187,7 +187,7 @@ struct CameraRow: View {
 
     var body: some View {
         FieldRow(label: appearance.text("settings.datasets.camera"), sub: appearance.text("settings.datasets.camera.sub"), line: false) {
-            SettingsValue(text: appearance.text(access.key), tone: access == .granted ? \.inkSecondary : \.inkTertiary)
+            ValueText(text: appearance.text(access.key), tone: access == .granted ? \.inkSecondary : \.inkTertiary)
             if access == .undecided {
                 TextButton(label: appearance.text("settings.datasets.camera.ask"), kind: .neutral) {
                     Task { access = await CameraController.requestAccess() }
@@ -226,7 +226,7 @@ struct DatasetFolderRows: View {
         let unreachable = shelf.openedMedia(of: id)?.unreachable ?? false
         FieldRow(label: appearance.text("settings.datasets.folder"),
                  sub: unreachable ? appearance.text("settings.datasets.folder.unreachable") : nil) {
-            SettingsValue(text: Text(verbatim: (folder.path as NSString).abbreviatingWithTildeInPath), tone: unreachable ? \.inkTertiary : \.inkSecondary,
+            ValueText(text: Text(verbatim: (folder.path as NSString).abbreviatingWithTildeInPath), tone: unreachable ? \.inkTertiary : \.inkSecondary,
                           truncation: .middle)
             FinderButton {
                 NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: folder.path)])

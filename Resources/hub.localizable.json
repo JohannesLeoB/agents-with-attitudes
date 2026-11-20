@@ -94,8 +94,8 @@
    "en": "Model list not loaded"
   },
   "settings.identity.signOut.sub.none": {
-   "de": "Keine Dienste verbunden",
-   "en": "No services connected"
+   "de": "Keine Integrationen verbunden",
+   "en": "No integrations connected"
   },
   "settings.account.provider": {
    "de": "Anbieter",
@@ -260,10 +260,6 @@
   "settings.system.line": {
    "de": "{1}: {2}",
    "en": "{1}: {2}"
-  },
-  "settings.area.account": {
-   "de": "{1} · {2}",
-   "en": "{1} · {2}"
   },
   "settings.note.working": {
    "de": "{1} {2} von {3}",
@@ -556,10 +552,6 @@
   "settings.contacts.noAddress": {
    "de": "Adresse fehlt",
    "en": "Address missing"
-  },
-  "settings.contacts.remove": {
-   "de": "Entfernen",
-   "en": "Remove"
   },
   "settings.contacts.suggested": {
    "de": "Vorgeschlagen · aus Absendern",
@@ -1277,10 +1269,6 @@
    "de": "Einstellungen",
    "en": "Settings"
   },
-  "settings.sync.head": {
-   "de": "Abgleich",
-   "en": "Sync"
-  },
   "settings.sync.last": {
    "de": "Letzter Abgleich {1}",
    "en": "Last sync {1}"
@@ -1345,7 +1333,7 @@
    "de": "••••••••••••",
    "en": "••••••••••••"
   },
-  "text.settings.action.addAccount": {
+  "settings.action.addAccount": {
    "de": "Konto hinzufügen",
    "en": "Add Account"
   },
@@ -1353,7 +1341,7 @@
    "de": "Mail-Konto hinzufügen",
    "en": "Add mail account"
   },
-  "text.settings.action.check": {
+  "settings.action.check": {
    "de": "Prüfen",
    "en": "Check"
   },
@@ -1482,12 +1470,12 @@
    "en": "Data Flows"
   },
   "settings.section.dataFlows.detail": {
-   "de": "Was die Stecker lesen und schreiben",
-   "en": "What the connectors read and write"
+   "de": "Was die Integrationen lesen und schreiben",
+   "en": "What the integrations read and write"
   },
   "settings.flows.connector": {
-   "de": "Stecker",
-   "en": "Connector"
+   "de": "Integration",
+   "en": "Integration"
   },
   "settings.flows.connector.all": {
    "de": "Alle",
@@ -1528,10 +1516,6 @@
   "settings.flows.counts": {
    "de": "{1} gelesen, {2} geschrieben, {3} ms",
    "en": "{1} read, {2} written, {3} ms"
-  },
-  "settings.flows.undo": {
-   "de": "Rückgängig",
-   "en": "Undo"
   },
   "settings.flows.undone": {
    "de": "zurückgenommen",
@@ -1582,12 +1566,12 @@
    "en": "Connected on this Mac"
   },
   "settings.account.connected.one": {
-   "de": "1 Dienst",
-   "en": "1 service"
+   "de": "1 Integration",
+   "en": "1 integration"
   },
   "settings.account.connected.other": {
-   "de": "{1} Dienste",
-   "en": "{1} services"
+   "de": "{1} Integrationen",
+   "en": "{1} integrations"
   },
   "settings.account.export": {
    "de": "Daten exportieren …",

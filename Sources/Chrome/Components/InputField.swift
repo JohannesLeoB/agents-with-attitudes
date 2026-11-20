@@ -33,25 +33,8 @@ public struct InputField<Trailing: View>: View {
         }
     }
 
-    @ViewBuilder
     private var field: some View {
-        let base = Group {
-            if secret {
-                SecureField(text: $text, prompt: placeholder) { appearance.text(labelKey) }
-            } else {
-                TextField(text: $text, prompt: placeholder) { appearance.text(labelKey) }
-            }
-        }
-        .textFieldStyle(.plain)
-        .font(.face(Tokens.TextSize.body))
-        .foregroundStyle(appearance.color(\.ink))
-        .autocorrectionDisabled()
-        .accessibilityLabel(appearance.text(labelKey))
-        if let focus {
-            base.focused(focus)
-        } else {
-            base
-        }
+        EntryField(text: $text, prompt: placeholder, labelKey: labelKey, secret: secret, focus: focus, equals: true)
     }
 }
 

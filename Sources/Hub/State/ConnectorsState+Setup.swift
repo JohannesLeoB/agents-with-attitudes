@@ -12,6 +12,25 @@ extension ConnectorsState: SetupPort {
         Set((try? connectorStore.slots(of: connector)) ?? [])
     }
 
+    func setValue(_ value: String?, for name: String, of connectorID: Connector.ID) throws {
+        guard let connector = record(connectorID) else { return }
+        let slot = KeySlot(connector: connectorID, name: name)
+        var names = Set(try connectorStore.slots(of: connectorID))
+        if let value {
+            try configuration.keychain.put(value, at: slot)
+            names.insert(name)
+        } else {
+            try configuration.keychain.delete(slot)
+            names.remove(name)
+        }
+        try connectorStore.save(connector, slots: names.sorted())
+        if let grant = grants[connectorID] {
+            var values = grant.values
+            values[name] = value
+            grants[connectorID] = Grant(values: values)
+        }
+    }
+
     func add(_ socket: Socket, input: Input) async throws(SetupFailure) -> Connector {
         guard let provider = router.provider(socket.provider) else {
             throw .probeFailed(Hint(text: HintEngine.unknownProviderText, detail: socket.provider))
@@ -153,8 +172,9 @@ extension ConnectorsState: SetupPort {
             var connector = existing
             if let account { connector.account = account }
             connector.state = .connected(probed: configuration.clock())
-            try connectorStore.save(connector, slots: SetupEngine.sorted(grant).map(\.key))
-            let kept = Set(grant.values.keys)
+            let picked = Set(previous).intersection(router.provider(existing.provider)?.pickedSlots ?? [])
+            let kept = Set(grant.values.keys).union(picked)
+            try connectorStore.save(connector, slots: kept.sorted())
             for name in previous where !kept.contains(name) {
                 release(KeySlot(connector: existing.id, name: name))
             }
@@ -267,13 +287,6 @@ extension ConnectorsState: SetupPort {
         }
         cadences = cadences.filter { !$0.key.hasPrefix(connectorID + "|") }
         syncedAt = syncedAt.filter { !$0.key.hasPrefix(connectorID + "|") }
-        for key in [SettingsKey.mailboxDisplay(connectorID), SettingsKey.mailboxName(connectorID)] {
-            do {
-                try settingStore.remove(key: key)
-            } catch {
-                Log.failure("RemoveSettingsLeft", detail: String(describing: error))
-            }
-        }
         for list in feeds.values { list.forEach { $0.drop(connector: connectorID) } }
         emit(.connectorRemoved(connectorID))
     }

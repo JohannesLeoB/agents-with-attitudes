@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Hub
 import Storage
@@ -228,12 +229,12 @@ public final class OAuthMailClient: Sendable {
     public init() {}
 
     public func transport(for connector: Connector.ID, address: String, name: String, endpoints: OAuthMailEndpoints,
-                          tokens: any MailTokenPort) -> any MailTransportPort {
+                          tokens: any AccessTokenPort) -> any MailTransportPort {
         client(for: connector, address: address, name: name, endpoints: endpoints, tokens: tokens)
     }
 
     public func changes(for connector: Connector.ID, address: String, name: String, endpoints: OAuthMailEndpoints,
-                        tokens: any MailTokenPort) -> any ChangePort {
+                        tokens: any AccessTokenPort) -> any ChangePort {
         IMAPChangeFeed(transport: client(for: connector, address: address, name: name, endpoints: endpoints, tokens: tokens))
     }
 
@@ -263,7 +264,7 @@ public final class OAuthMailClient: Sendable {
     }
 
     private func client(for connector: Connector.ID, address: String, name: String, endpoints: OAuthMailEndpoints,
-                        tokens: any MailTokenPort) -> IMAPSMTPClient {
+                        tokens: any AccessTokenPort) -> IMAPSMTPClient {
         let fingerprint = [address, endpoints.incomingHost, String(endpoints.incomingPort), endpoints.outgoingHost,
                            String(endpoints.outgoingPort)].joined(separator: "\n")
         return IMAPSMTPClient(

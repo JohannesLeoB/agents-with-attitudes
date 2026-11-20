@@ -17,7 +17,7 @@ struct PlacesCard: View {
             LinkStateRows(face: LinkFace(state: earth.state, reason: appearance.string("settings.places.missing"),
                                          fixKey: ConnectorWords.folderConnect, fix: { earth.choose(state: context.state) }))
             FieldRow(label: appearance.text("settings.places.earth"), sub: Text(verbatim: earth.folder.path)) {
-                SettingsValue(text: Text(verbatim: earth.folder.lastPathComponent), tone: \.inkSecondary)
+                ValueText(text: Text(verbatim: earth.folder.lastPathComponent), tone: \.inkSecondary)
             }
             SupplyBlock(rows: [SupplyRow(id: "earth.files", label: appearance.text("settings.socket.files"),
                                          sub: earth.reachable ? nil : appearance.text("settings.places.missing"), on: earth.reachable,

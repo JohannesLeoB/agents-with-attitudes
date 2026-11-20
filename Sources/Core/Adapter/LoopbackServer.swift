@@ -2,7 +2,7 @@ import Foundation
 import Network
 import Synchronization
 
-public final class LoopbackServer: Sendable {
+public final class LoopbackServer: RedirectPort, Sendable {
     static let startupTimeout: Duration = .seconds(2)
     static let readLimit = 8_192
 
@@ -17,17 +17,12 @@ public final class LoopbackServer: Sendable {
     private let host: String
     private let acceptedPage: String
     private let unreadablePage: String
-    private let startupFailure: any Error
-    private let cancelledFailure: any Error
 
-    public init(host: String, queueLabel: String, acceptedPage: String, unreadablePage: String,
-                startupFailure: any Error, cancelledFailure: any Error) {
-        queue = DispatchQueue(label: queueLabel)
+    public init(host: String, acceptedPage: String, unreadablePage: String) {
+        queue = DispatchQueue(label: "oauth.loopback." + host)
         self.host = host
         self.acceptedPage = acceptedPage
         self.unreadablePage = unreadablePage
-        self.startupFailure = startupFailure
-        self.cancelledFailure = cancelledFailure
     }
 
     public func start() async throws -> String {
@@ -35,7 +30,7 @@ public final class LoopbackServer: Sendable {
         parameters.requiredInterfaceType = .loopback
         let listener = try NWListener(using: parameters, on: .any)
         let startup = Startup()
-        let failure = startupFailure
+        let failure = SignInFailure.loopbackStartupFailed
         listener.newConnectionHandler = { [weak self, weak listener] connection in
             guard let port = listener?.port?.rawValue else { return }
             self?.handle(connection, port: port)
@@ -75,7 +70,7 @@ public final class LoopbackServer: Sendable {
                         state.pending = nil
                         return .success(pending)
                     }
-                    if Task.isCancelled { return .failure(cancelledFailure) }
+                    if Task.isCancelled { return .failure(SignInFailure.loopbackCancelled) }
                     state.continuation = continuation
                     return nil
                 }
@@ -94,7 +89,7 @@ public final class LoopbackServer: Sendable {
             return taken
         }
         listener?.cancel()
-        continuation?.resume(throwing: cancelledFailure)
+        continuation?.resume(throwing: SignInFailure.loopbackCancelled)
     }
 
     private func handle(_ connection: NWConnection, port: UInt16) {
@@ -119,7 +114,7 @@ public final class LoopbackServer: Sendable {
         }
     }
 
-    public static func redirectURL(from request: String, port: UInt16, host: String) -> URL? {
+    static func redirectURL(from request: String, port: UInt16, host: String) -> URL? {
         guard let firstLine = request.split(separator: "\r\n", maxSplits: 1).first else { return nil }
         let parts = firstLine.split(separator: " ")
         guard parts.count >= 2, parts[0] == "GET" else { return nil }

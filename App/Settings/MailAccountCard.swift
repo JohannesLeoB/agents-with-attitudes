@@ -29,7 +29,7 @@ struct MailAccountCard: View {
             }
             context.switchOffNotice(reading, appearance: appearance)
             FieldRow(label: appearance.text("settings.row.access")) {
-                SettingsValue(text: Text(verbatim: appearance.format(reading.info.companyOwned ? "settings.access.company" : "settings.access.personal",
+                ValueText(text: Text(verbatim: appearance.format(reading.info.companyOwned ? "settings.access.company" : "settings.access.personal",
                                                                      appearance.string(reading.info.access.key))))
             }
             if let socket = flow.form, flow.actedOn == id, reading.info.providers.contains(socket.provider) {

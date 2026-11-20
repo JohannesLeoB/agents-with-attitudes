@@ -103,6 +103,7 @@
     --size-pictureRow: 48px;
     --size-pictureGridMinimum: 120px;
     --size-sheetWidth: 460px;
+    --size-wideSheetMinWidth: 560px;
     --size-sheetHeight: 520px;
     --size-sheetWideWidth: 720px;
     --size-sheetWideHeight: 560px;
@@ -151,7 +152,7 @@
     --size-confirmPillWidth: 96px;
     --size-confirmPillOffset: 3px;
     --size-fieldLabelMinWidth: 96px;
-    --size-signatureEditorMinHeight: 144px;
+    --size-textAreaMinHeight: 144px;
     --size-lockMarkSize: 56px;
     --size-lockFieldWidth: 240px;
     --size-imageTileStripe: 8px;
@@ -493,7 +494,6 @@
     --confirm-shakeFrequency: 160;
     --confirm-originDefault: 40;
     --count-drawsFoundProjects: 8;
-    --count-drawsRecentProjects: 5;
     --count-stackMaxCards: 6;
     --count-overviewLinesSmall: 3;
     --count-overviewLinesMedium: 4;

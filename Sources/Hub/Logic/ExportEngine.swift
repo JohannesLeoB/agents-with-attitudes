@@ -36,7 +36,7 @@ enum ExportEngine {
         return trimmed.isEmpty ? "_" : String(trimmed)
     }
 
-    static func files(from source: ExportSource) -> [ExportFile] {
+    static func files(from source: ExportSource) -> [ZipArchive.File] {
         var collected = Collector()
         settingFiles(source.settings, into: &collected)
         collected.add("contacts.json", contacts(source.contacts))
@@ -60,7 +60,7 @@ enum ExportEngine {
     }
 
     private struct Collector {
-        var files: [ExportFile] = []
+        var files: [ZipArchive.File] = []
         var taken: Set<String> = []
 
         mutating func add(_ path: String, _ data: Data) {
@@ -73,7 +73,7 @@ enum ExportEngine {
                 number += 1
             }
             taken.insert(name.lowercased())
-            files.append(ExportFile(path: name, data: data))
+            files.append(ZipArchive.File(path: name, data: data))
         }
     }
 
@@ -181,109 +181,5 @@ enum ExportEngine {
         case .text(let text): text
         case .blob(let data): data.base64EncodedString()
         }
-    }
-}
-
-enum ArchiveEngine {
-    private static let table: [UInt32] = (0..<256).map { index in
-        var value = UInt32(index)
-        for _ in 0..<8 { value = value & 1 == 1 ? 0xEDB8_8320 ^ (value >> 1) : value >> 1 }
-        return value
-    }
-
-    static func checksum(_ data: Data) -> UInt32 {
-        var value: UInt32 = 0xFFFF_FFFF
-        for byte in data { value = table[Int((value ^ UInt32(byte)) & 0xFF)] ^ (value >> 8) }
-        return ~value
-    }
-
-    static func archive(_ files: [ExportFile], at date: Date) throws(ExportFailure) -> Data {
-        guard files.count <= Int(UInt16.max) else { throw .tooLarge }
-        let stamp = dosStamp(date)
-        let limit = Int(UInt32.max)
-        var body = Data()
-        var directory = Data()
-        for file in files {
-            let name = Data(file.path.utf8)
-            let size = file.data.count
-            guard name.count <= Int(UInt16.max), size <= limit, body.count + size + name.count + 30 <= limit else { throw .tooLarge }
-            let crc = checksum(file.data)
-            let offset = UInt32(body.count)
-            body.append(local(name: name, crc: crc, size: UInt32(size), stamp: stamp))
-            body.append(file.data)
-            directory.append(central(name: name, crc: crc, size: UInt32(size), stamp: stamp, offset: offset))
-        }
-        guard body.count + directory.count + 22 <= limit else { throw .tooLarge }
-        var result = body
-        result.append(directory)
-        result.append(end(count: UInt16(files.count), size: UInt32(directory.count), offset: UInt32(body.count)))
-        return result
-    }
-
-    private static func local(name: Data, crc: UInt32, size: UInt32, stamp: (time: UInt16, date: UInt16)) -> Data {
-        var data = Data()
-        data.put(0x0403_4B50 as UInt32)
-        data.put(20 as UInt16)
-        data.put(0x0800 as UInt16)
-        data.put(0 as UInt16)
-        data.put(stamp.time)
-        data.put(stamp.date)
-        data.put(crc)
-        data.put(size)
-        data.put(size)
-        data.put(UInt16(name.count))
-        data.put(0 as UInt16)
-        data.append(name)
-        return data
-    }
-
-    private static func central(name: Data, crc: UInt32, size: UInt32, stamp: (time: UInt16, date: UInt16), offset: UInt32) -> Data {
-        var data = Data()
-        data.put(0x0201_4B50 as UInt32)
-        data.put(20 as UInt16)
-        data.put(20 as UInt16)
-        data.put(0x0800 as UInt16)
-        data.put(0 as UInt16)
-        data.put(stamp.time)
-        data.put(stamp.date)
-        data.put(crc)
-        data.put(size)
-        data.put(size)
-        data.put(UInt16(name.count))
-        data.put(0 as UInt16)
-        data.put(0 as UInt16)
-        data.put(0 as UInt16)
-        data.put(0 as UInt16)
-        data.put(0 as UInt32)
-        data.put(offset)
-        data.append(name)
-        return data
-    }
-
-    private static func end(count: UInt16, size: UInt32, offset: UInt32) -> Data {
-        var data = Data()
-        data.put(0x0605_4B50 as UInt32)
-        data.put(0 as UInt16)
-        data.put(0 as UInt16)
-        data.put(count)
-        data.put(count)
-        data.put(size)
-        data.put(offset)
-        data.put(0 as UInt16)
-        return data
-    }
-
-    private static func dosStamp(_ date: Date) -> (time: UInt16, date: UInt16) {
-        let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
-        let year = max((parts.year ?? 1980) - 1980, 0)
-        let day = UInt16(year << 9 | (parts.month ?? 1) << 5 | (parts.day ?? 1))
-        let time = UInt16((parts.hour ?? 0) << 11 | (parts.minute ?? 0) << 5 | (parts.second ?? 0) / 2)
-        return (time, day)
-    }
-}
-
-private extension Data {
-    mutating func put<Value: FixedWidthInteger>(_ value: Value) {
-        Swift.withUnsafeBytes(of: value.littleEndian) { append(contentsOf: $0) }
     }
 }

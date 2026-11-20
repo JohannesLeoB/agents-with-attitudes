@@ -1,4 +1,5 @@
 import Assistant
+import Core
 import Foundation
 import Hub
 
@@ -10,6 +11,10 @@ enum GoogleFailureEngine {
             Classification(kind: .signIn, original: Original(provider: Product.oauth.rawValue, code: "refreshUnavailable"))
         default: Classification.generic(error)
         }
+    }
+
+    static func isRejection(_ error: any Error) -> Bool {
+        error is GoogleFailure && classify(error).kind == .signIn
     }
 
     static func port(_ error: any Error) -> any Error {
@@ -74,15 +79,3 @@ enum GoogleFailureEngine {
                         extra: extra)
     }
 }
-
-enum ScopeEngine {
-    static func scopes(for capabilities: Set<Capability>) -> [OAuthScope] {
-        var scopes: [OAuthScope] = [.userinfoEmail, .userinfoProfile]
-        if capabilities.contains(.mail) { scopes.append(.gmailModify) }
-        if capabilities.contains(.calendar) { scopes += [.calendarReadonly, .calendarEvents] }
-        if capabilities.contains(.contacts) { scopes += [.contacts, .directoryReadonly] }
-        if capabilities.contains(.files) { scopes.append(.drive) }
-        return scopes
-    }
-}
-

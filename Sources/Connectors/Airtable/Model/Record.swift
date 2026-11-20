@@ -48,16 +48,6 @@ public enum FieldValue: Equatable, Sendable, Decodable {
         if case .number(let value) = self { return value }
         return nil
     }
-
-    var jsonValue: Any {
-        switch self {
-        case .string(let value): value
-        case .array(let values): values
-        case .number(let value): value
-        case .bool(let value): value
-        case .null: NSNull()
-        }
-    }
 }
 
 enum AirtableFailure: Error, Equatable, Sendable {
@@ -66,8 +56,6 @@ enum AirtableFailure: Error, Equatable, Sendable {
     case http(Int)
     case rejected(Int, String)
     case decoding
-    case writeNotAllowed(baseID: String, table: String)
-    case deleteNotAllowed(baseID: String, table: String)
     case unmapped(Int)
 
     var detail: String {
@@ -77,8 +65,6 @@ enum AirtableFailure: Error, Equatable, Sendable {
         case .http(let code): "http \(code)"
         case .rejected(let code, let message): "http \(code): \(message)"
         case .decoding: "decoding"
-        case .writeNotAllowed(let baseID, let table): "writeNotAllowed \(table)@\(baseID)"
-        case .deleteNotAllowed(let baseID, let table): "deleteNotAllowed \(table)@\(baseID)"
         case .unmapped(let count): "unmapped \(count)"
         }
     }

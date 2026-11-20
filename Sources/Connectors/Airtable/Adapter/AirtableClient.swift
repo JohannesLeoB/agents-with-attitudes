@@ -3,20 +3,17 @@ import Core
 import Foundation
 import Hub
 
-public struct AirtableClient: RecordFetchPort, RecordCreatePort, RecordUpdatePort, RecordDeletePort {
+public struct AirtableClient: RecordFetchPort {
     static let endpoint = "https://api.airtable.com/v0"
     static let pageSize = "100"
 
     private let credentials: any CredentialsPort
     private let http: any HttpPort
-    private let allowlist: WriteAllowlist
     private let pace: RequestPace
 
-    public init(credentials: any CredentialsPort, http: any HttpPort,
-                allowlist: WriteAllowlist = .standard(values: CompanyValuesStore.valueOrEmpty), pace: RequestPace = .shared) {
+    public init(credentials: any CredentialsPort, http: any HttpPort, pace: RequestPace = .shared) {
         self.credentials = credentials
         self.http = http
-        self.allowlist = allowlist
         self.pace = pace
     }
 
@@ -29,7 +26,7 @@ public struct AirtableClient: RecordFetchPort, RecordCreatePort, RecordUpdatePor
             if let filterByFormula, filterByFormula.isEmpty == false {
                 query.append(URLQueryItem(name: "filterByFormula", value: filterByFormula))
             }
-            let data = try await send("GET", baseID: baseID, table: table, query: query)
+            let data = try await send(baseID: baseID, table: table, query: query)
             guard let page = try? JSONDecoder().decode(Page.self, from: data) else { throw AirtableFailure.decoding }
             records += page.records.map { Record(id: $0.id, fields: $0.fields) }
             offset = page.offset
@@ -37,51 +34,16 @@ public struct AirtableClient: RecordFetchPort, RecordCreatePort, RecordUpdatePor
         return records
     }
 
-    func createRecord(baseID: String, table: String, fields: [String: FieldValue]) async throws -> String {
-        guard allowlist.allowsWrite(baseID: baseID, table: table) else {
-            throw AirtableFailure.writeNotAllowed(baseID: baseID, table: table)
-        }
-        let body: [String: Any] = ["records": [["fields": fields.mapValues(\.jsonValue)]]]
-        let data = try await send("POST", baseID: baseID, table: table, body: body)
-        do {
-            return try JSONDecoder().decode(Created.self, from: data).records.first?.id ?? ""
-        } catch {
-            Log.failure("CreatedRecordUnreadable", detail: String(describing: error))
-            return ""
-        }
-    }
-
-    func updateRecord(baseID: String, table: String, recordID: String, fields: [String: FieldValue]) async throws {
-        guard allowlist.allowsWrite(baseID: baseID, table: table) else {
-            throw AirtableFailure.writeNotAllowed(baseID: baseID, table: table)
-        }
-        let body: [String: Any] = ["fields": fields.mapValues(\.jsonValue)]
-        _ = try await send("PATCH", baseID: baseID, table: table, recordID: recordID, body: body)
-    }
-
-    func deleteRecord(baseID: String, table: String, recordID: String) async throws {
-        guard allowlist.allowsDelete(baseID: baseID, table: table) else {
-            throw AirtableFailure.deleteNotAllowed(baseID: baseID, table: table)
-        }
-        _ = try await send("DELETE", baseID: baseID, table: table, recordID: recordID)
-    }
-
-    private func send(_ method: String, baseID: String, table: String, recordID: String? = nil,
-                      query: [URLQueryItem] = [], body: [String: Any]? = nil) async throws -> Data {
+    private func send(baseID: String, table: String, query: [URLQueryItem]) async throws -> Data {
         guard let held = try? credentials.load() else { throw AirtableFailure.notConnected }
         let encoded = table.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? table
-        var path = "\(Self.endpoint)/\(baseID)/\(encoded)"
-        if let recordID { path += "/\(recordID)" }
-        guard var components = URLComponents(string: path) else { throw AirtableFailure.invalidResponse }
-        if query.isEmpty == false { components.queryItems = query }
+        guard var components = URLComponents(string: "\(Self.endpoint)/\(baseID)/\(encoded)") else {
+            throw AirtableFailure.invalidResponse
+        }
+        components.queryItems = query
         guard let url = components.url else { throw AirtableFailure.invalidResponse }
         var request = URLRequest(url: url)
-        request.httpMethod = method
         request.setValue("Bearer \(held.token)", forHTTPHeaderField: "Authorization")
-        if let body {
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        }
         let sent = request
         let data: Data
         let response: URLResponse
@@ -125,17 +87,9 @@ public struct AirtableClient: RecordFetchPort, RecordCreatePort, RecordUpdatePor
         let records: [Row]
         let offset: String?
     }
-
-    private struct Created: Decodable {
-        struct Row: Decodable {
-            let id: String
-        }
-
-        let records: [Row]
-    }
 }
 
-public struct ConnectionCheck: ConnectionCheckPort {
+public struct AirtableCheck: ConnectionCheckPort {
     static let baseLengths = 15...22
     static let basePrefix = "app"
 
@@ -163,7 +117,7 @@ public struct ConnectionCheck: ConnectionCheckPort {
             }
             return base
         }
-        let client = AirtableClient(credentials: held, http: http, allowlist: WriteAllowlist(writable: [:]))
+        let client = AirtableClient(credentials: held, http: http)
         do {
             _ = try await client.fetchRecords(baseID: base, table: table, filterByFormula: "FALSE()")
         } catch let failure as AirtableFailure {

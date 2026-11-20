@@ -55,24 +55,6 @@ enum DriveParser {
                          webViewLink: object["webViewLink"] as? String)
     }
 
-    static func name(from data: Data) throws -> String {
-        guard let object = jsonObject(data),
-              let name = object["name"] as? String else { throw GoogleFailure.decodingFailed }
-        return name
-    }
-
-    static func firstID(from data: Data) -> String? {
-        guard let object = jsonObject(data),
-              let files = object["files"] as? [[String: Any]] else { return nil }
-        return files.first?["id"] as? String
-    }
-
-    static func id(from data: Data) throws -> String {
-        guard let object = jsonObject(data),
-              let id = object["id"] as? String else { throw GoogleFailure.decodingFailed }
-        return id
-    }
-
     private static func jsonObject(_ data: Data) -> [String: Any]? {
         (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
     }

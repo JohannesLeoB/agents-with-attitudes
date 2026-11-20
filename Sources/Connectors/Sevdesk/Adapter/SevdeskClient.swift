@@ -141,7 +141,7 @@ struct SevdeskClient: Sendable {
     }
 }
 
-public struct ConnectionCheck: ConnectionCheckPort {
+public struct SevdeskCheck: ConnectionCheckPort {
     private let http: any HttpPort
 
     public init(http: any HttpPort) {

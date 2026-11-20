@@ -48,15 +48,7 @@ struct FolderSchemeCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             if preview, !paths.isEmpty {
-                Text(verbatim: paths.joined(separator: "\n"))
-                    .font(.face(Tokens.TextSize.small))
-                    .monospaced()
-                    .foregroundStyle(appearance.color(\.inkSecondary))
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                    .padding(.bottom, CGFloat(Tokens.Spacing.step8))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                ListingBlock(lines: paths)
             }
         }
     }
@@ -163,9 +155,9 @@ struct ProjectRootValue: View {
 
     var body: some View {
         if let root = folders.root {
-            SettingsValue(text: Text(verbatim: root.lastPathComponent), tone: \.inkSecondary)
+            ValueText(text: Text(verbatim: root.lastPathComponent), tone: \.inkSecondary)
         } else {
-            SettingsValue(text: appearance.text(folders.unreachable ? "projects.folder.state.unreachable" : SettingsKeys.valueEmpty),
+            ValueText(text: appearance.text(folders.unreachable ? "projects.folder.state.unreachable" : SettingsKeys.valueEmpty),
                           tone: folders.unreachable ? \.signal : \.inkTertiary)
         }
     }
@@ -185,13 +177,7 @@ struct SchemeFolderEditor: View {
             Color.clear.frame(width: CGFloat(Tokens.Size.indentStep * Double(min(line.level, Tokens.Count.treeIndentMax))), height: 0)
             Glyph(.folder, size: Tokens.Spacing.step16)
                 .foregroundStyle(appearance.color(\.inkSecondary))
-            TextField(text: $name) { appearance.text("projects.folder.name") }
-                .textFieldStyle(.plain)
-                .focused($focused)
-                .font(.face(Tokens.TextSize.body))
-                .foregroundStyle(appearance.color(\.ink))
-                .autocorrectionDisabled()
-                .onSubmit { commit() }
+            EntryField(text: $name, prompt: nil, labelKey: "projects.folder.name", focus: $focused, equals: true) { commit() }
                 .onChange(of: focused) { _, now in if !now { commit() } }
         }
         .overlay(alignment: .trailing) {

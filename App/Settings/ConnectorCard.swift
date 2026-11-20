@@ -32,7 +32,7 @@ struct ConnectorCard: View {
             if disconnecting { disconnectNotice(reading, uses: uses) }
             context.switchOffNotice(reading, appearance: appearance)
             FieldRow(label: appearance.text("settings.row.access")) {
-                SettingsValue(text: Text(verbatim: access))
+                ValueText(text: Text(verbatim: access))
             }
             if !info.hosts.isEmpty {
                 FieldRow(label: appearance.text("settings.row.hosts"), sub: Text(verbatim: info.hosts.joined(separator: " \u{00B7} "))) {
@@ -48,7 +48,7 @@ struct ConnectorCard: View {
                     } else {
                         let value = value(of: field, reading)
                         FieldRow(label: appearance.text(info.fieldKey(field))) {
-                            SettingsValue(text: value.text, tone: value.tone, compact: field.secret)
+                            ValueText(text: value.text, tone: value.tone, compact: field.secret)
                         }
                     }
                 }
@@ -72,9 +72,8 @@ struct ConnectorCard: View {
             ?? appearance.string("settings.value.default")
         let check = appearance.text(SettingsKeys.menuCheck)
         func pick(_ id: String?) {
-            let slot = KeySlot(connector: connector.id, name: field.id)
             do {
-                if let id { try context.keychain.put(id, at: slot) } else { try context.keychain.delete(slot) }
+                try context.setup.setValue(id, for: field.id, of: connector.id)
             } catch {
                 context.state.notify(SettingsKeys.failedUnknown, failed: true)
             }
@@ -177,10 +176,10 @@ struct UsageBlock: View {
             .task { usage.refresh() }
         FieldRow(label: tokensLabel) {
             if usage.totals.calls > 0 {
-                SettingsValue(text: Text(verbatim: appearance.format(
+                ValueText(text: Text(verbatim: appearance.format(
                     "settings.usage.tokens.value", scaled(usage.totals.input), scaled(usage.totals.output))))
             } else {
-                SettingsValue(text: appearance.text("settings.usage.tokens.empty"), tone: \.inkTertiary)
+                ValueText(text: appearance.text("settings.usage.tokens.empty"), tone: \.inkTertiary)
             }
         }
         FieldRow(label: appearance.text("settings.usage.price.input")) {
@@ -193,7 +192,7 @@ struct UsageBlock: View {
         }
         if let estimate = usage.estimate {
             FieldRow(label: appearance.text("settings.usage.estimate"), line: false) {
-                SettingsValue(text: Text(verbatim: appearance.format("settings.usage.estimate.value", Format.amount(estimate, digits: 2, locale: appearance.locale))))
+                ValueText(text: Text(verbatim: appearance.format("settings.usage.estimate.value", Format.amount(estimate, digits: 2, locale: appearance.locale))))
             }
         } else {
             BlockNote(text: appearance.text("settings.usage.prices.missing"))

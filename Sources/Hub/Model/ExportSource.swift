@@ -22,16 +22,6 @@ public struct ExportRawMail: Equatable, Sendable {
     }
 }
 
-struct ExportFile: Equatable, Sendable {
-    var path: String
-    var data: Data
-
-    init(path: String, data: Data) {
-        self.path = path
-        self.data = data
-    }
-}
-
 public struct ExportSource: Sendable {
     public var generatedAt: Date
     public var settings: [String: Data]
@@ -53,7 +43,6 @@ public struct ExportSource: Sendable {
 
 public enum ExportFailure: Error, Equatable, Sendable {
     case unreadable
-    case tooLarge
     case unwritable
 }
 

@@ -102,6 +102,7 @@ public enum Tokens {
         public static let pictureRow = 48.0
         public static let pictureGridMinimum = 120.0
         public static let sheetWidth = 460.0
+        public static let wideSheetMinWidth = 560.0
         public static let sheetHeight = 520.0
         public static let sheetWideWidth = 720.0
         public static let sheetWideHeight = 560.0
@@ -150,7 +151,7 @@ public enum Tokens {
         public static let confirmPillWidth = 96.0
         public static let confirmPillOffset = 3.0
         public static let fieldLabelMinWidth = 96.0
-        public static let signatureEditorMinHeight = 144.0
+        public static let textAreaMinHeight = 144.0
         public static let lockMarkSize = 56.0
         public static let lockFieldWidth = 240.0
         public static let imageTileStripe = 8.0
@@ -395,7 +396,6 @@ public enum Tokens {
     }
     public enum Count {
         public static let drawsFoundProjects = 8
-        public static let drawsRecentProjects = 5
         public static let stackMaxCards = 6
         public static let overviewLinesSmall = 3
         public static let overviewLinesMedium = 4

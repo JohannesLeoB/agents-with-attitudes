@@ -61,16 +61,16 @@ public struct FindOffersTool: ToolPort {
 
     static func rows(_ offers: [OfferListing.Offer]) -> [Phrase] {
         offers.prefix(textLimit).map { offer in
-            var text = "\u{2022} \(offer.file.name) [\(offer.typeLabel)]"
-            if let number = offer.documentNumber { text += " \u{00B7} \(number)" }
-            if let date = offer.file.modifiedAt { text += " \u{00B7} \(ListingEngine.shortDay(date))" }
-            return .raw(text)
+            var tail = "]"
+            if let number = offer.documentNumber { tail += " \u{00B7} \(number)" }
+            if let date = offer.file.modifiedAt { tail += " \u{00B7} \(ListingEngine.shortDay(date))" }
+            return .join([.raw("\u{2022} \(offer.file.name) ["), .make(offer.typeKey), .raw(tail)], "")
         }
     }
 
     static func links(_ offers: [OfferListing.Offer], direction: String) -> [DriveLink] {
         offers.prefix(cardLimit).map { offer in
-            var parts: [Phrase] = [.make(direction), .raw(" \u{00B7} \(offer.typeLabel)")]
+            var parts: [Phrase] = [.make(direction), .raw(" \u{00B7} "), .make(offer.typeKey)]
             if let date = offer.file.modifiedAt { parts.append(.raw(" \u{00B7} \(ListingEngine.shortDay(date))")) }
             return DriveLink(id: offer.file.id, name: offer.file.name, mimeType: offer.file.mimeType,
                              webViewLink: offer.file.webViewLink, subtitle: .join(parts, ""))

@@ -79,15 +79,15 @@ struct ProjectCreateCard: View {
             case .success(let next):
                 SectionHead(text: appearance.text("projects.new.create")).padding(.horizontal, Raster.listInset)
                 FieldRow(label: appearance.text("projects.new.number")) {
-                    SettingsValue(text: next.id.map { Text(verbatim: $0) } ?? appearance.text("projects.new.number.none"))
+                    ValueText(text: next.id.map { Text(verbatim: $0) } ?? appearance.text("projects.new.number.none"))
                 }
                 FieldRow(label: appearance.text("projects.new.name")) {
-                    SettingsValue(text: Text(verbatim: next.name))
+                    ValueText(text: Text(verbatim: next.name))
                         .monospaced()
                 }
                 if next.folders.isEmpty {
                     FieldRow(label: appearance.text("projects.new.tree"), line: false) {
-                        SettingsValue(text: appearance.text("projects.new.tree.none"))
+                        ValueText(text: appearance.text("projects.new.tree.none"))
                     }
                 } else {
                     SectionHead(text: appearance.text("projects.new.tree")).padding(.horizontal, Raster.listInset)

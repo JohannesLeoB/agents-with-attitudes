@@ -13145,454 +13145,6 @@
         }
       }
     },
-    "clickup.phase.briefing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Briefing"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Briefing"
-          }
-        }
-      }
-    },
-    "clickup.phase.completion" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abschluss"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completion"
-          }
-        }
-      }
-    },
-    "clickup.phase.execution" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausführung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Execution"
-          }
-        }
-      }
-    },
-    "clickup.phase.offer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angebot"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offer"
-          }
-        }
-      }
-    },
-    "clickup.phase.order" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestellung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Order"
-          }
-        }
-      }
-    },
-    "clickup.phase.planning" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planning"
-          }
-        }
-      }
-    },
-    "clickup.phase.service" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Service"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Service"
-          }
-        }
-      }
-    },
-    "clickup.priority.high" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoch"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "High"
-          }
-        }
-      }
-    },
-    "clickup.priority.low" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niedrig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Low"
-          }
-        }
-      }
-    },
-    "clickup.priority.normal" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Normal"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Normal"
-          }
-        }
-      }
-    },
-    "clickup.priority.urgent" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dringend"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Urgent"
-          }
-        }
-      }
-    },
-    "clickup.template.agreeInstallation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Montagefenster abstimmen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agree installation window"
-          }
-        }
-      }
-    },
-    "clickup.template.checkBriefing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Briefing prüfen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check briefing"
-          }
-        }
-      }
-    },
-    "clickup.template.checkOrder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestellung prüfen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check order"
-          }
-        }
-      }
-    },
-    "clickup.template.closeAndReview" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abschluss / Review"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completion / review"
-          }
-        }
-      }
-    },
-    "clickup.template.prepareMeasurement" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufmaß / Termin vorbereiten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prepare measuring / appointment"
-          }
-        }
-      }
-    },
-    "clickup.template.prepareOffer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angebot vorbereiten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prepare offer"
-          }
-        }
-      }
-    },
-    "clickup.template.qualifyLead" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lead / Anfrage qualifizieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qualify lead / enquiry"
-          }
-        }
-      }
-    },
-    "clickup.template.startPlanning" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planung starten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start planning"
-          }
-        }
-      }
-    },
-    "clockodo.booking.costCenterWithoutServiceID" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leistung ohne Clockodo-ID (nicht buchbar): {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Service without Clockodo ID (not bookable): {1}"
-          }
-        }
-      }
-    },
-    "clockodo.booking.customerNotFound" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kunde nicht gefunden: {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Customer not found: {1}"
-          }
-        }
-      }
-    },
-    "clockodo.booking.customerWithoutClockodoID" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kunde ohne Clockodo-ID (nicht gemappt): {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Customer without Clockodo ID (not mapped): {1}"
-          }
-        }
-      }
-    },
-    "clockodo.booking.projectNotFound" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekt nicht gefunden: {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project not found: {1}"
-          }
-        }
-      }
-    },
-    "clockodo.booking.projectWithoutCustomer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekt ohne Kundennummer: {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project without customer number: {1}"
-          }
-        }
-      }
-    },
-    "clockodo.booking.unknownCostCenter" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unbekannte Kostenstelle/Leistung: {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown cost center/service: {1}"
-          }
-        }
-      }
-    },
-    "clockodo.table.endBeforeStart" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ende muss nach Start liegen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End must be after start."
-          }
-        }
-      }
-    },
-    "clockodo.table.selectionMissing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kunde und Leistung müssen ausgewählt sein."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Customer and service must be selected."
-          }
-        }
-      }
-    },
-    "clockodo.write.unconfirmed" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeiten werden an Clockodo nur nach ausdrücklicher Bestätigung gebucht — nie automatisch, nie als Nebeneffekt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Times are booked to Clockodo only after explicit confirmation — never automatically, never as a side effect."
-          }
-        }
-      }
-    },
     "confirm.no" : {
       "comment" : "roh",
       "localizations" : {
@@ -20289,118 +19841,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Username"
-          }
-        }
-      }
-    },
-    "google.drive.type.document" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Doc"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Doc"
-          }
-        }
-      }
-    },
-    "google.drive.type.file" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datei"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File"
-          }
-        }
-      }
-    },
-    "google.drive.type.folder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordner"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Folder"
-          }
-        }
-      }
-    },
-    "google.drive.type.image" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bild"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Image"
-          }
-        }
-      }
-    },
-    "google.drive.type.pdf" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDF-Dokument"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDF document"
-          }
-        }
-      }
-    },
-    "google.drive.type.presentation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Slides"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Slides"
-          }
-        }
-      }
-    },
-    "google.drive.type.sheet" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Sheets"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Sheets"
           }
         }
       }
@@ -29389,13 +28829,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 Dienst"
+            "value" : "1 Integration"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 service"
+            "value" : "1 integration"
           }
         }
       }
@@ -29405,13 +28845,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1} Dienste"
+            "value" : "{1} Integrationen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1} services"
+            "value" : "{1} integrations"
           }
         }
       }
@@ -29816,6 +29256,38 @@
         }
       }
     },
+    "settings.action.addAccount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Account"
+          }
+        }
+      }
+    },
+    "settings.action.check" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check"
+          }
+        }
+      }
+    },
     "settings.action.clear" : {
       "localizations" : {
         "de" : {
@@ -30024,22 +29496,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatic"
-          }
-        }
-      }
-    },
-    "settings.area.account" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} · {2}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} · {2}"
           }
         }
       }
@@ -30648,22 +30104,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Address missing"
-          }
-        }
-      }
-    },
-    "settings.contacts.remove" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove"
           }
         }
       }
@@ -31826,13 +31266,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stecker"
+            "value" : "Integration"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connector"
+            "value" : "Integration"
           }
         }
       }
@@ -31961,22 +31401,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No data flows yet."
-          }
-        }
-      }
-    },
-    "settings.flows.undo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rückgängig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Undo"
           }
         }
       }
@@ -32356,13 +31780,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Dienste verbunden"
+            "value" : "Keine Integrationen verbunden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No services connected"
+            "value" : "No integrations connected"
           }
         }
       }
@@ -34432,13 +33856,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was die Stecker lesen und schreiben"
+            "value" : "Was die Integrationen lesen und schreiben"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What the connectors read and write"
+            "value" : "What the integrations read and write"
           }
         }
       }
@@ -35963,22 +35387,6 @@
         }
       }
     },
-    "settings.sync.head" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abgleich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sync"
-          }
-        }
-      }
-    },
     "settings.sync.last" : {
       "localizations" : {
         "de" : {
@@ -37016,6 +36424,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "shell.action.remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
           }
         }
       }
@@ -51740,42 +51164,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reconnect"
-          }
-        }
-      }
-    },
-    "text.settings.action.addAccount" : {
-      "comment" : "alpha",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konto hinzufügen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Account"
-          }
-        }
-      }
-    },
-    "text.settings.action.check" : {
-      "comment" : "alpha",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prüfen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check"
           }
         }
       }

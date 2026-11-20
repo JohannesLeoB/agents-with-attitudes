@@ -2,7 +2,7 @@ import Core
 import Foundation
 import Hub
 
-struct StoredToken: Equatable, Sendable {
+struct StoredToken: TokenState {
     static let accessKey = "accessToken"
     static let refreshKey = "refreshToken"
     static let expiryKey = "expiresAt"
@@ -39,83 +39,14 @@ struct StoredToken: Equatable, Sendable {
                   identity: identity)
     }
 
+    func renewed(by token: OAuthToken, refreshToken: String, now: Date) -> StoredToken {
+        StoredToken(token: token, identity: identity, previousRefresh: refreshToken, now: now)
+    }
+
     var grant: Grant {
         var values = [Self.accessKey: accessToken, Self.expiryKey: String(expiresAt.timeIntervalSince1970),
                       Self.addressKey: identity.address, Self.nameKey: identity.name]
         if let refreshToken { values[Self.refreshKey] = refreshToken }
         return Grant(values: values)
     }
-}
-
-struct AuthorizationParams: Sendable {
-    let url: URL
-    let pkce: PkceChallenge
-    let state: String
-}
-
-struct MailIdentity: Equatable, Sendable {
-    var address: String
-    var name: String
-}
-
-enum MicrosoftFailure: Error, Equatable, Sendable {
-    case invalidResponse
-    case invalidEndpoint
-    case decodingFailed
-    case identityMissing
-    case api(OAuthFault)
-}
-
-struct OAuthFault: Equatable, Sendable {
-    let status: Int
-    let reason: String?
-    let message: String?
-
-    init(status: Int, reason: String? = nil, message: String? = nil) {
-        self.status = status
-        self.reason = reason
-        self.message = message
-    }
-
-    init(status: Int, data: Data) {
-        let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-        self.init(status: status, reason: object?["error"] as? String, message: object?["error_description"] as? String)
-    }
-
-    var isServerFault: Bool { status == 429 || (500...599).contains(status) }
-}
-
-enum OAuthScope: String, CaseIterable, Sendable {
-    case imap = "https://outlook.office.com/IMAP.AccessAsUser.All"
-    case smtp = "https://outlook.office.com/SMTP.Send"
-    case offlineAccess = "offline_access"
-    case openid
-    case profile
-    case email
-}
-
-struct OAuthToken: Decodable, Equatable, Sendable {
-    var accessToken: String
-    var expiresIn: Int?
-    var refreshToken: String?
-    var idToken: String?
-
-    enum CodingKeys: String, CodingKey {
-        case accessToken = "access_token"
-        case expiresIn = "expires_in"
-        case refreshToken = "refresh_token"
-        case idToken = "id_token"
-    }
-}
-
-enum SignInFailure: Error, Equatable, Sendable {
-    case clientConfigMissing(String)
-    case clientConfigInvalid(String)
-    case grantIncomplete(String)
-    case refreshUnavailable
-    case redirectStateMismatch
-    case loopbackStartupFailed
-    case loopbackCancelled
-    case browserFailed
-    case randomUnavailable
 }

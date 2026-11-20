@@ -2,6 +2,7 @@ import AppKit
 import Chrome
 import Core
 import Design
+import Hub
 import Observation
 import Stash
 import SwiftUI
@@ -49,11 +50,11 @@ struct DataFlowCard: View {
     @ViewBuilder
     private func trailing(_ entry: DataFlowEntry, undone: Bool) -> some View {
         if let error = entry.error {
-            SettingsValue(text: Text(verbatim: error), tone: \.signal, truncation: .middle)
+            ValueText(text: Text(verbatim: error), tone: \.signal, truncation: .middle)
         } else if undone {
-            SettingsValue(text: appearance.text("settings.flows.undone"), tone: \.inkTertiary)
+            ValueText(text: appearance.text("settings.flows.undone"), tone: \.inkTertiary)
         } else if entry.undoable, let shelf = shelf(of: entry) {
-            TextButton(label: appearance.text("settings.flows.undo"), kind: .neutral) {
+            TextButton(label: appearance.text("shell.action.undo"), kind: .neutral) {
                 if shelf.undoWrite(entry) { feed.load() }
             }
         }
@@ -79,7 +80,7 @@ struct DataFlowCard: View {
         switch id {
         case FolderSourceStore.kind: return appearance.string("settings.flows.connector.folder")
         case AirtableDatasetAdapter.kind: return appearance.string("settings.flows.connector.airtable")
-        default: return id.prefix(1).uppercased() + id.dropFirst()
+        default: return ConnectorCatalogStore.standard.info(forProvider: id).map { appearance.string($0.nameKey) } ?? id
         }
     }
 

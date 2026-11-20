@@ -49,7 +49,7 @@ public struct ListDriveFolderTool: ToolPort {
         var lines = [header]
         for file in files.prefix(Self.rowLimit) {
             let day = file.modifiedAt.map { " \u{2014} " + ListingEngine.shortDay($0) } ?? ""
-            lines.append(.raw("\u{2022} \(file.name) [\(file.typeLabel)]\(day)"))
+            lines.append(.raw("\u{2022} \(file.name) [\(file.kind)]\(day)"))
         }
         if files.count > Self.rowLimit { lines.append(.make("assistant.drive.more", String(files.count - Self.rowLimit))) }
         return ToolResult(lines: lines)

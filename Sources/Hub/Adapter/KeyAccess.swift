@@ -24,6 +24,8 @@ public struct KeyAccess: ConnectorProviderPort {
 
     public var form: [Field] { connection.fields }
 
+    public var pickedSlots: Set<Field.ID> { Set(connection.info.fields.filter(\.picked).map(\.id)) }
+
     public var presets: [Preset] { [] }
 
     public func adapter<P>(_ port: P.Type, for connector: Connector, _ grant: Grant, renewal: GrantRenewal) throws -> P {
@@ -99,130 +101,5 @@ struct KeyConnection: Sendable {
 
     var fields: [Field] {
         info.fields.filter { !$0.picked }.map { Field(id: $0.id, title: info.fieldKey($0), secret: $0.secret, optional: $0.optional) }
-    }
-}
-
-@MainActor
-public final class ClaudeCredential {
-    public static let provider = "claude"
-
-    private let setup: any SetupPort
-    private let keychain: any KeychainPort
-
-    public init(setup: any SetupPort, keychain: any KeychainPort) {
-        self.setup = setup
-        self.keychain = keychain
-    }
-
-    public func current() -> ClaudeKey? {
-        guard let connector = setup.connectors.first(where: { $0.provider == Self.provider && $0.state.isConnected }),
-              let key = read(connector.id, "key"), !key.isEmpty else { return nil }
-        let model = read(connector.id, "model") ?? ""
-        return ClaudeKey(apiKey: key, model: model.isEmpty ? nil : model)
-    }
-
-    private func read(_ connector: Connector.ID, _ name: String) -> String? {
-        do {
-            return try keychain.get(KeySlot(connector: connector, name: name))
-        } catch {
-            Log.failure("KeySlotUnreadable", detail: String(describing: error))
-            return nil
-        }
-    }
-}
-
-@MainActor
-final class PresetSetup: SetupPort {
-    private let wrapped: any SetupPort
-    private let rules: any RulesPort
-    private let cadences: [Capability: Cadence]
-
-    init(wrapped: any SetupPort, rules: any RulesPort, cadences: [Capability: Cadence]) {
-        self.wrapped = wrapped
-        self.rules = rules
-        self.cadences = cadences
-    }
-
-    var connectors: [Connector] { wrapped.connectors }
-
-    var sockets: [Socket] { wrapped.sockets }
-
-    func add(_ socket: Socket, input: Input) async throws(SetupFailure) -> Connector {
-        let known = Set(wrapped.connectors.map(\.id))
-        let connector = try await wrapped.add(socket, input: input)
-        guard !known.contains(connector.id) else { return connector }
-        for capability in connector.capabilities {
-            if let preset = cadences[capability] { rules.setCadence(connector.id, capability, preset) }
-        }
-        return connector
-    }
-
-    func probe(_ connector: Connector.ID) async throws(SetupFailure) -> ProbeResult {
-        try await wrapped.probe(connector)
-    }
-
-    func remove(_ connector: Connector.ID) async throws {
-        try await wrapped.remove(connector)
-    }
-
-    func revoke(_ connector: Connector.ID) async throws {
-        try await wrapped.revoke(connector)
-    }
-
-    func report(for connector: Connector.ID) -> [ReportEntry] { wrapped.report(for: connector) }
-
-    func heldSlots(of connector: Connector.ID) -> Set<String> { wrapped.heldSlots(of: connector) }
-
-    func setCapabilities(_ connector: Connector.ID, _ capabilities: Set<Capability>) {
-        wrapped.setCapabilities(connector, capabilities)
-    }
-}
-
-struct MeteredFiles: FilesPort {
-    let wrapped: any FilesPort
-    let meter: CostMeter
-
-    func projectFolders() async throws -> [FileFolder] {
-        meter.record()
-        return try await wrapped.projectFolders()
-    }
-
-    func drives() async throws -> [FileFolder] {
-        meter.record()
-        return try await wrapped.drives()
-    }
-
-    func files(in folderID: String) async throws -> [FileEntry] {
-        meter.record()
-        return try await wrapped.files(in: folderID)
-    }
-
-    func read(_ fileID: String) async throws -> Data {
-        meter.record()
-        let data = try await wrapped.read(fileID)
-        meter.record(calls: 0, bytes: data.count)
-        return data
-    }
-
-    func put(name: String, mimeType: String, data: Data, into folderID: String) async throws -> FileEntry {
-        meter.record()
-        meter.record(calls: 0, bytes: data.count)
-        return try await wrapped.put(name: name, mimeType: mimeType, data: data, into: folderID)
-    }
-}
-
-extension PortRegistry {
-    public func withFiles() -> PortRegistry {
-        var registry = self
-        registry.register(
-            (any FilesPort).self,
-            capability: .files,
-            wrap: { MeteredFiles(wrapped: $0, meter: $1) },
-            sync: { port, connector, _ in
-                let folders = try await port.projectFolders()
-                return SyncOutcome(deliveries: [.files: folders.map { ProjectFolder(connector: connector, folder: $0) }])
-            }
-        )
-        return registry
     }
 }

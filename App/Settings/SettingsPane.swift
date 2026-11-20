@@ -320,7 +320,7 @@ struct SettingsBlock {
 enum SettingsKeys {
     static let failedUnknown = "settings.failed.unknown"
     static let valueEmpty = "settings.value.empty"
-    static let menuCheck = "mail.menu.check"
+    static let menuCheck = "lane.check"
 }
 
 struct SettingsToast: View {
@@ -331,7 +331,7 @@ struct SettingsToast: View {
         if let key = state.toast {
             let act = state.toastUndo ?? state.toastRetry
             ToastView(message: state.toastName.map { Text(verbatim: appearance.format(key, $0)) } ?? appearance.text(key),
-                      undoLabel: act == nil ? nil : appearance.text(state.toastUndo == nil ? "shell.action.retry" : "projects.undo"),
+                      undoLabel: act == nil ? nil : appearance.text(state.toastUndo == nil ? "shell.action.retry" : "shell.action.undo"),
                       onUndo: act.map { run in { state.dismissToast(); run() } },
                       failed: state.toastFailed,
                       onDismiss: { state.dismissToast() })

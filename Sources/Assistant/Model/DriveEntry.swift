@@ -5,17 +5,17 @@ public struct DriveEntry: Sendable, Equatable {
     public let name: String
     public let mimeType: String
     public let isFolder: Bool
-    public let typeLabel: String
+    public let kind: String
     public let modifiedAt: Date?
     public let webViewLink: String?
 
-    public init(id: String, name: String, mimeType: String = "", isFolder: Bool = false, typeLabel: String = "",
+    public init(id: String, name: String, mimeType: String = "", isFolder: Bool = false, kind: String = "",
                 modifiedAt: Date? = nil, webViewLink: String? = nil) {
         self.id = id
         self.name = name
         self.mimeType = mimeType
         self.isFolder = isFolder
-        self.typeLabel = typeLabel
+        self.kind = kind
         self.modifiedAt = modifiedAt
         self.webViewLink = webViewLink
     }
@@ -24,12 +24,12 @@ public struct DriveEntry: Sendable, Equatable {
 public struct OfferListing: Sendable, Equatable {
     public struct Offer: Sendable, Equatable {
         public let file: DriveEntry
-        public let typeLabel: String
+        public let typeKey: String
         public let documentNumber: String?
 
-        public init(file: DriveEntry, typeLabel: String, documentNumber: String? = nil) {
+        public init(file: DriveEntry, typeKey: String, documentNumber: String? = nil) {
             self.file = file
-            self.typeLabel = typeLabel
+            self.typeKey = typeKey
             self.documentNumber = documentNumber
         }
     }

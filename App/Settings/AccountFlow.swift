@@ -155,7 +155,7 @@ final class AccountFlow {
         case .renew(let connector):
             Task { await renew(connector) }
         case .none:
-            failure = Hint(text: "settings.setup.unavailable", detail: id == "google" ? ClientConfigStore.fileName : nil)
+            failure = Hint(text: "settings.setup.unavailable", detail: id == "google" ? GoogleAccess.clientFileName : nil)
         }
     }
 
@@ -281,7 +281,7 @@ struct AddEditor: View {
     private var buttonKey: String {
         switch socket.way {
         case .key: "settings.action.connect"
-        case .form: "text.settings.action.addAccount"
+        case .form: "settings.action.addAccount"
         case .signIn: "settings.account.signIn"
         }
     }
@@ -438,22 +438,9 @@ struct AddEditor: View {
                 }
             }
         } else {
-            let binding = Binding(get: { flow.values[field.id] ?? "" }, set: { flow.values[field.id] = $0 })
-            Group {
-                if field.secret {
-                    SecureField(text: binding, prompt: appearance.text(promptKey(field))) { appearance.text(field.title) }
-                } else {
-                    TextField(text: binding, prompt: appearance.text(promptKey(field))) { appearance.text(field.title) }
-                }
-            }
-            .textFieldStyle(.plain)
-            .textContentType(contentType(field))
-            .multilineTextAlignment(.trailing)
-            .font(.face(Tokens.TextSize.body))
-            .foregroundStyle(appearance.color(\.ink))
-            .autocorrectionDisabled()
-            .focused($focused, equals: field.id)
-            .onSubmit {
+            EntryField(text: Binding(get: { flow.values[field.id] ?? "" }, set: { flow.values[field.id] = $0 }),
+                       prompt: appearance.text(promptKey(field)), labelKey: field.title, secret: field.secret, alignment: .trailing,
+                       contentType: contentType(field), focus: $focused, equals: field.id) {
                 if stepped, flow.step == .address {
                     flow.proceed()
                 } else if !stepped, field.id == ProviderPresets.addressField, !ready {
@@ -462,7 +449,6 @@ struct AddEditor: View {
                     submit()
                 }
             }
-            .modifier(EntryWidth())
             .frame(height: CGFloat(Tokens.Spacing.step28))
         }
     }
@@ -498,13 +484,5 @@ struct AddEditor: View {
             await flow.add(socket, input: input)
             if flow.form == nil { added?() }
         }
-    }
-}
-
-private struct EntryWidth: ViewModifier {
-    @Environment(\.pillRoom) private var room
-
-    func body(content: Content) -> some View {
-        content.frame(idealWidth: room.map { $0 * CGFloat(Tokens.Ratio.fieldValueMax) }, maxWidth: .infinity)
     }
 }

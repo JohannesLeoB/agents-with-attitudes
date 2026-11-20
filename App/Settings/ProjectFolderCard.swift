@@ -43,7 +43,7 @@ struct ProjectFolderCard: View {
                 DriveRootRow(context: context, connector: connector)
             } else {
                 FieldRow(label: appearance.text("settings.projectFolder.drive.folder"), line: false) {
-                    SettingsValue(text: appearance.text("settings.projectFolder.drive.none"), tone: \.inkTertiary)
+                    ValueText(text: appearance.text("settings.projectFolder.drive.none"), tone: \.inkTertiary)
                     TextButton(label: appearance.text(ConnectorWords.toConnection), kind: .neutral) {
                         context.state.show(.service(ProjectFolderCard.driveService))
                     }

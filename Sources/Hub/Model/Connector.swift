@@ -268,10 +268,6 @@ public struct Hint: Equatable, Codable, Sendable {
     public static func failed(_ error: Error) -> Hint {
         Hint(text: HintEngine.failedText, detail: String(describing: error))
     }
-
-    public var code: String? { original?.label }
-
-    public var codeKey: String? { code.map { "hint.code." + $0 } }
 }
 
 public struct ProbeResult: Equatable, Sendable {
@@ -322,13 +318,6 @@ public struct Original: Equatable, Codable, Sendable {
         self.code = code
         self.text = text
         self.extra = extra
-    }
-
-    public var label: String {
-        var parts = [provider]
-        if let status { parts.append(String(status)) }
-        if let code { parts.append(code) }
-        return parts.joined(separator: ".")
     }
 }
 

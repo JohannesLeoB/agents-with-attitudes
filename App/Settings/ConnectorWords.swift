@@ -8,7 +8,7 @@ enum ConnectorWords {
     static let group = "settings.group.connections"
     static let state = "settings.row.state"
     static let connect = "settings.action.connect"
-    static let check = "text.settings.action.check"
+    static let check = "settings.action.check"
     static let reconnect = "text.common.reconnect"
     static let reenter = "settings.action.reenter"
     static let disconnect = "settings.action.disconnect"
@@ -134,7 +134,7 @@ struct SupplyBlock: View {
                             }
                         }
                     } else if row.on, let fixed = row.fixed {
-                        SettingsValue(text: fixed)
+                        ValueText(text: fixed)
                     }
                     if row.switchable {
                         ToggleSwitch(isOn: Binding(get: { row.on }, set: { row.turn($0) }), labelKey: ConnectorWords.supplyToggle)

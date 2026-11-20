@@ -56,7 +56,7 @@ struct SourceProfileEditor: View {
             .padding(.top, CGFloat(Tokens.Spacing.step12))
         }
         .padding(.vertical, CGFloat(Tokens.Spacing.step20))
-        .frame(minWidth: CGFloat(Tokens.Size.laneRestWidth) * 2, minHeight: CGFloat(Tokens.Size.previewMinHeight), alignment: .topLeading)
+        .frame(minWidth: CGFloat(Tokens.Size.wideSheetMinWidth), minHeight: CGFloat(Tokens.Size.previewMinHeight), alignment: .topLeading)
         .background(appearance.color(\.lane))
     }
 
