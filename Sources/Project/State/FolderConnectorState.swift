@@ -29,7 +29,7 @@ public final class FolderConnectorState {
     public var dangling: [ProjectRole] { FolderSchemeEngine.dangling(scheme) }
 
     public var port: FolderProjectAdapter? {
-        root.map { FolderProjectAdapter(root: $0, scheme: scheme) }
+        unreadable ? nil : root.map { FolderProjectAdapter(root: $0, scheme: scheme) }
     }
 
     @discardableResult

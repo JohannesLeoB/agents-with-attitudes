@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import GRDB
 import Storage
@@ -13,11 +14,24 @@ final class ConnectorStore: ConnectorPort {
         try database.read { db in
             try Row.fetchAll(db, sql: "SELECT json FROM inlet ORDER BY rowid").compactMap { row in
                 let data: Data = row["json"]
-                guard var connector = try? JSONDecoder().decode(Connector.self, from: data) else { return nil }
-                connector.state = SettingEngine.durable(connector.state)
-                return connector
+                do {
+                    var connector = try JSONDecoder().decode(Connector.self, from: data)
+                    connector.state = SettingEngine.durable(connector.state)
+                    return connector
+                } catch {
+                    Log.failure("ConnectorUndecoded", detail: String(describing: error))
+                    return Self.placeholder(data, error: error)
+                }
             }
         }
+    }
+
+    private static func placeholder(_ data: Data, error: any Error) -> Connector? {
+        guard let fields = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let id = fields["id"] as? String, let provider = fields["provider"] as? String else { return nil }
+        return Connector(id: id, provider: provider, capabilities: [], owner: .company, title: fields["title"] as? String ?? provider,
+                         account: fields["account"] as? String ?? "",
+                         state: .failed(Hint(text: HintEngine.failedText, detail: String(describing: error), fixIn: .connector(id))))
     }
 
     func save(_ connector: Connector, slots: [String]? = nil) throws {

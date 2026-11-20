@@ -24,9 +24,12 @@ public protocol SetupPort: AnyObject {
     func heldSlots(of connector: Connector.ID) -> Set<String>
     func setValue(_ value: String?, for name: String, of connector: Connector.ID) throws
     func setCapabilities(_ connector: Connector.ID, _ capabilities: Set<Capability>)
+    func renewals(of connector: Connector.ID) -> Int
 }
 
 extension SetupPort {
+    public func renewals(of connector: Connector.ID) -> Int { 0 }
+
     public func renewal(of id: Connector.ID) -> Renewal? {
         RenewalEngine.renewal(of: id, connectors: connectors, sockets: sockets)
     }

@@ -8,6 +8,8 @@ extension ConnectorsState: SetupPort {
 
     func report(for connector: Connector.ID) -> [ReportEntry] { reports[connector] ?? [] }
 
+    func renewals(of connector: Connector.ID) -> Int { renewCounts[connector] ?? 0 }
+
     func heldSlots(of connector: Connector.ID) -> Set<String> {
         Set((try? connectorStore.slots(of: connector)) ?? [])
     }
@@ -29,6 +31,8 @@ extension ConnectorsState: SetupPort {
             values[name] = value
             grants[connectorID] = Grant(values: values)
         }
+        renewCounts[connectorID, default: 0] += 1
+        emit(.connectorChanged(connectorID))
     }
 
     func add(_ socket: Socket, input: Input) async throws(SetupFailure) -> Connector {
@@ -180,6 +184,7 @@ extension ConnectorsState: SetupPort {
                 release(KeySlot(connector: existing.id, name: name))
             }
             grants[connector.id] = grant
+            renewCounts[connector.id, default: 0] += 1
             if let index = records.firstIndex(where: { $0.id == connector.id }) { records[index] = connector }
             rest(connector.id, as: connector.state, persist: .never)
             for capability in connector.capabilities { plan(connector.id, capability) }
@@ -197,7 +202,13 @@ extension ConnectorsState: SetupPort {
         guard let connector = record(connectorID), let provider = router.provider(connector.provider) else {
             throw .probeFailed(Hint(text: HintEngine.unknownConnectorText, detail: connectorID))
         }
-        guard let grant = grant(for: connector) else {
+        let stored: Grant?
+        do {
+            stored = try grant(for: connector)
+        } catch {
+            throw .probeFailed(HintEngine.hint(Classification.generic(error), fixIn: .connector(connectorID)))
+        }
+        guard let grant = stored else {
             rest(connectorID, as: .keychainUnreadable, persist: .never)
             throw .probeFailed(Hint(text: HintEngine.unreadableText, fixIn: .connector(connectorID)))
         }
@@ -233,7 +244,7 @@ extension ConnectorsState: SetupPort {
     }
 
     func revoke(_ connectorID: Connector.ID) async throws {
-        guard let connector = record(connectorID), let provider = router.provider(connector.provider), let grant = grant(for: connector) else { return }
+        guard let connector = record(connectorID), let provider = router.provider(connector.provider), let grant = try? grant(for: connector) else { return }
         try await provider.signIn.revoke(grant)
     }
 

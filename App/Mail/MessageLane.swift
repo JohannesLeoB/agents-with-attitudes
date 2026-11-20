@@ -2,6 +2,7 @@ import AppKit
 import Chrome
 import Core
 import Design
+import Hub
 import Mail
 import Shell
 import SwiftUI
@@ -221,7 +222,14 @@ struct MessageLane: View {
                                action: { TextButton(label: appearance.text("mail.list.notConnected.act"), kind: .accent) { session.openMailCard(of: inbox.selectedAccount) } })
         case .failed(let last):
             ContentPlaceholder(kind: .failed, title: appearance.text("mail.list.failed"), text: failedText(last), glyph: { Glyph(.alert) },
-                               action: { TextButton(label: appearance.text("shell.action.retry")) { Task { await inbox.loadSelection() } } })
+                               action: {
+                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                    TextButton(label: appearance.text("shell.action.retry")) { Task { await inbox.loadSelection() } }
+                    if let fix = inbox.failureFix {
+                        TextButton(label: appearance.text("shell.action.openSettings"), kind: .accent) { session.openSettings(for: fix) }
+                    }
+                }
+            })
         case .noResults(let query, let folder):
             ContentPlaceholder(kind: .noResults,
                                text: Text(verbatim: appearance.format("mail.list.emptySearch", query, folder.resolved(appearance.string))),

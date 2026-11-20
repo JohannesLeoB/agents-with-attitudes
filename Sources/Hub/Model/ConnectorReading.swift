@@ -21,13 +21,18 @@ public struct ConnectorReading: Identifiable, Equatable, Sendable {
         return lead.account
     }
 
+    public var fixing: Connector? {
+        guard case .connector(let id)? = hint?.fixIn else { return nil }
+        return connectors.first { $0.id == id }
+    }
+
     public var step: ConnectorStep { step(wanting: on) }
 
     public func step(wanting wanted: Set<Capability>) -> ConnectorStep {
         let lead = lead
         switch state {
         case .connected, .working, .failed, .unreadable:
-            return lead.map { .renew($0.id) } ?? .none
+            return (fixing ?? lead).map { .renew($0.id) } ?? .none
         case .notConnected:
             guard !info.listsAccounts else { return sockets.isEmpty ? .none : .add(sockets) }
             return SupplyEngine.socket(for: wanted, among: sockets).map { .add([$0]) } ?? .none
