@@ -415,7 +415,7 @@ final class AssistantTests: XCTestCase {
         let sent = Box<[URLRequest]>([])
         let good = [
             #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"ab"}}"#,
-            #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"cd"}}"#, "data: [DONE]",
+            #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"cd"}}"#, #"data: {"type":"message_stop"}"#, "data: [DONE]",
         ]
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: good))
         var text = ""
@@ -495,6 +495,7 @@ final class AssistantTests: XCTestCase {
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: Box([]), streamLines: [
             #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Dazu"}}"#,
             #"data: {"type":"message_delta","delta":{"stop_reason":"refusal"}}"#,
+            #"data: {"type":"message_stop"}"#,
         ]))
         let engine = ConversationEngine(messages: chat, provider: client, registry: ToolRegistry(tools: []), text: KeyText())
         try await engine.send("Frage", scope: .home)
@@ -507,8 +508,9 @@ final class AssistantTests: XCTestCase {
         let definitions = tools.map { ToolDefinition(tool: $0, text: KeyText()) }
         let request = try client.build(ConversationRequest(messages: [.text("x", role: .user)], system: "s", tools: definitions),
                                        key: ClaudeKey(apiKey: "k"), target: Self.target, stream: false)
-        let body = String(decoding: try XCTUnwrap(request.httpBody), as: UTF8.self)
-        XCTAssertEqual(body.components(separatedBy: "cache_control").count - 1, 2)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(request.httpBody)) as? [String: Any])
+        let sentTools = try XCTUnwrap(json["tools"] as? [[String: Any]])
+        XCTAssertEqual(sentTools.map { $0["cache_control"] != nil }, [false, true])
         XCTAssertEqual(request.timeoutInterval, 30)
     }
 
@@ -518,7 +520,7 @@ final class AssistantTests: XCTestCase {
         XCTAssertTrue(prompt.contains("assistant.tool.estimate_project.prompt"))
         XCTAssertTrue(prompt.contains("assistant.tool.estimate_project.prompt.catalog"))
         XCTAssertTrue(prompt.contains("assistant.tool.list_drive_folder.prompt"))
-        XCTAssertFalse(prompt.contains("assistant.tool.list_time_entries.prompt"))
+        XCTAssertFalse(prompt.contains("assistant.tool.propose_time_entry.prompt"))
         XCTAssertTrue(prompt.contains(Grounding.volatileMarker))
         let blocks = ClaudeClient.systemBlocks(from: prompt)
         XCTAssertEqual(blocks.count, 2)
@@ -540,7 +542,8 @@ final class AssistantTests: XCTestCase {
         XCTAssertEqual(tool.access, .write)
         XCTAssertEqual(result.cards.count, 2)
         let text = result.render(KeyText())
-        XCTAssertTrue(text.contains("assistant.estimate.header|1.000|2.000|3.000|50|3"), text)
+        let amounts = [1000.0, 2000, 3000].map(ListingEngine.wholeNumber).joined(separator: "|")
+        XCTAssertTrue(text.contains("assistant.estimate.header|" + amounts + "|50|3"), text)
         XCTAssertTrue(text.contains("estimate.exclude.worktop.label"))
         let missing = await tool.run(ToolInput(), scope: ToolScope())
         XCTAssertTrue(missing.isError)
@@ -730,6 +733,7 @@ final class AssistantTests: XCTestCase {
         let sent = Box<[URLRequest]>([])
         let client = ClaudeClient(keys: FakeKeys(), http: FakeHttp(sent: sent, streamLines: [
             #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"ok"}}"#,
+            #"data: {"type":"message_stop"}"#,
         ]), attachments: store)
         let threads = scratch()
         let chat = ConversationStore(folder: { threads })
@@ -821,7 +825,7 @@ final class AssistantTests: XCTestCase {
     func testTheAssistantReadsTheStash() async throws {
         let scope = ToolScope()
         let found = await SearchStockTool(stock: StubStash()).run(ToolInput(["query": "schraube"]), scope: scope).render(KeyText())
-        XCTAssertTrue(found.contains("#1 Schraube M3: 40 Stk (min. 50), Box 1"), found)
+        XCTAssertTrue(found.contains("#1 Schraube M3: 40 Stk") && found.contains("assistant.stock.minimum|50") && found.contains("Box 1"), found)
         XCTAssertFalse(found.contains("XT60"), found)
         let low = await ListLowStockTool(stock: StubStash()).run(ToolInput(), scope: scope).render(KeyText())
         XCTAssertTrue(low.contains("Schraube M3") && !low.contains("XT60"), low)
@@ -893,7 +897,7 @@ final class AssistantTests: XCTestCase {
             if case .stockChange(let change) = block { return change } else { return nil }
         } ?? []
         XCTAssertEqual(held.map(\.state), [.done, .failed, .cancelled])
-        XCTAssertEqual(held.first?.outcome, "ok buchen")
+        XCTAssertEqual(held.first?.outcome, "ok book")
         XCTAssertEqual(held[1].outcome, "Pos 99 gibt es nicht.")
         XCTAssertTrue(state.draft.hasPrefix("#2: loeschen"), state.draft)
     }
@@ -932,6 +936,7 @@ extension AssistantTests {
             #"data: {"type":"message_start","message":{"usage":{"input_tokens":70,"output_tokens":1,"cache_read_input_tokens":10,"cache_creation_input_tokens":5}}}"#,
             #"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"ab"}}"#,
             #"data: {"type":"message_delta","usage":{"output_tokens":25}}"#,
+            #"data: {"type":"message_stop"}"#,
         ]
         let client = ClaudeClient(keys: UsageKeys(), http: UsageHttp(body: "", streamLines: lines), usage: store)
         for try await _ in client.stream(usageRequest()) {}
