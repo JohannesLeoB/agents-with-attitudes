@@ -40,8 +40,13 @@ struct ProjectFormCard: View {
                 if let section = current.sections.first(where: { $0.id == id }) {
                     ForEach(section.fields) { field in
                         FieldRow(label: field.name.map { Text(verbatim: $0) } ?? appearance.text(field.key)) {
-                            ToggleSwitch(isOn: Binding(get: { field.on }, set: { form.turn(field: field.id, in: section.id, on: $0) }),
-                                         labelKey: "projects.form.field")
+                            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                                ToggleSwitch(isOn: Binding(get: { field.on }, set: { form.turn(field: field.id, in: section.id, on: $0) }),
+                                             labelKey: "projects.form.field")
+                                if field.name != nil {
+                                    trash { form.remove(field: field.id, in: section.id) }
+                                }
+                            }
                         }
                     }
                     ProjectFormAddRow(promptKey: "projects.form.newField") { form.add(field: $0, to: section.id) }
@@ -57,10 +62,14 @@ struct ProjectFormCard: View {
     private func values(_ names: [String], remove: @escaping (String) -> Void) -> some View {
         ForEach(names, id: \.self) { name in
             FieldRow(label: Text(verbatim: name)) {
-                SymbolButton(help: appearance.string("projects.form.remove"), glyph: .trash, side: Tokens.Spacing.step24, ringed: false,
-                             hover: .fill) { remove(name) }
+                trash { remove(name) }
             }
         }
+    }
+
+    private func trash(_ action: @escaping () -> Void) -> some View {
+        SymbolButton(help: appearance.string("projects.form.remove"), glyph: .trash, side: Tokens.Spacing.step24, ringed: false,
+                     hover: .fill, action: action)
     }
 
     static func title(_ section: ProjectFormSection, appearance: Appearance) -> String {

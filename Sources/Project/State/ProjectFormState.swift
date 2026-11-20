@@ -58,6 +58,13 @@ public final class ProjectFormState {
         }
     }
 
+    public func remove(field: String, in section: String) {
+        change { form in
+            guard let s = form.sections.firstIndex(where: { $0.id == section }) else { return }
+            form.sections[s].fields.removeAll { $0.id == field && $0.name != nil }
+        }
+    }
+
     public func reset() {
         failed = (try? store.reset()) == nil
         form = store.form()
