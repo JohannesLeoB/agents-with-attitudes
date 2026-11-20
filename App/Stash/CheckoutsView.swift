@@ -44,7 +44,7 @@ struct CheckoutsView: View {
         let selected = app.selectedCheckoutUID == checkout.uid
         let number = appearance.format("stash.checkout.title", Checkout.label(checkout.receiptNumber))
         return LaneRow(path: (checkout.reverted ? Icon.sync : Icon.inbox).path,
-                       label: Text(verbatim: StashText.join([number, checkout.recipient])), selected: selected, count: Format.number(count),
+                       label: Text(verbatim: Format.join([number, checkout.recipient])), selected: selected, count: Format.number(count),
                        countTone: selected ? \.onInverseSecondary : \.inkTertiary, action: { app.selectedCheckoutUID = checkout.uid })
             .help(Text(verbatim: checkout.date.formatted(date: .abbreviated, time: .shortened)))
     }

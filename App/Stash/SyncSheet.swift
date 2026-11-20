@@ -48,7 +48,7 @@ public struct SyncSheet: View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
             Text(verbatim: appearance.format("stash.syncSheet.title", link?.tableName.isEmpty == false ? link?.tableName ?? "" : sourceName))
                 .typeStyle(Tokens.TextStyle.title)
-            Text(verbatim: StashText.join([link?.title(appearance) ?? "", appearance.string("stash.syncSheet.lead")]))
+            Text(verbatim: Format.join([link?.title(appearance) ?? "", appearance.string("stash.syncSheet.lead")]))
                 .typeStyle(Tokens.TextStyle.caption)
                 .foregroundStyle(appearance.color(\.inkTertiary))
         }

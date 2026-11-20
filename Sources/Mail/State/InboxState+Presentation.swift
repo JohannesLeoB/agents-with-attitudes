@@ -267,7 +267,7 @@ extension InboxState {
 }
 
 extension InboxState {
-    public func stripMarks(_ lane: LaneKind, height: Double) -> [StripMark] {
+    public func stripMarks(_ lane: LaneKind, room: Int) -> [StripMark] {
         switch lane {
         case .leading:
             return folderRows.map { row in
@@ -276,7 +276,6 @@ extension InboxState {
                           selected: row.selected, dot: row.attention, run: .folder(row.folder.id))
             } + [composeMark(accent: true)]
         case .center:
-            let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
             return rowWindow(limit: room).items.map { row in
                 StripMark(id: "row." + row.id, face: row.initials.isEmpty ? .icon(.person) : .text(row.initials),
                           help: LabelText(key: nil, text: row.subject ?? ""), selected: row.selected, dot: row.unread,

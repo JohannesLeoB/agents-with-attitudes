@@ -119,7 +119,7 @@ struct SettingsMarkList: View {
             }
         case .center:
             let entries = context.entryIDs(readings)
-            let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
+            let room = LaneRail.room(height: height)
             return entries.prefix(room).map { id in
                 let item = face(id, readings)
                 return RailMark(id: "entry." + id, face: item.mark, help: Text(verbatim: item.title), selected: state.front == id,

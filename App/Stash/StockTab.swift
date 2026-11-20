@@ -99,7 +99,7 @@ struct StockTab: View {
         .padding(.horizontal, Raster.markEdge)
     }
 
-    private func amount(_ value: Int) -> String { StashText.join([Format.number(value), item.unit], separator: " ") }
+    private func amount(_ value: Int) -> String { Format.join([Format.number(value), item.unit], separator: " ") }
 
     private func setMinimum(_ value: Int) {
         let range = StockRange(minimum: item.minQuantity, target: item.targetQuantity).moving(.minimum, to: value)

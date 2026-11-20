@@ -113,7 +113,7 @@ struct ProjectStackCard: View {
     private var meta: String {
         guard let project else { return "" }
         if depth > 0 { return ProjectText.day(project.modified, appearance: appearance) }
-        return [ProjectText.label(project, appearance: appearance), ProjectText.subject(project)].filter { !$0.isEmpty }.joined(separator: " · ")
+        return Format.join([ProjectText.label(project, appearance: appearance), ProjectText.subject(project)])
     }
 
     @ViewBuilder

@@ -50,7 +50,7 @@ enum CommandEngine {
                 right = [
                     Slot.more,
                     Slot(id: "send", action: .send,
-                         cost: sendLabelled ? Tokens.Size.commandSendWidth : Tokens.Size.symbolSize,
+                         cost: sendLabelled ? Tokens.Size.commandPrimaryWidth : Tokens.Size.symbolSize,
                          off: !canSend, accent: true)
                 ]
             }

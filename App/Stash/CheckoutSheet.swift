@@ -31,7 +31,7 @@ struct CheckoutSheet: View {
                     ForEach(lines) { line in
                         let item = items.first { $0.position == line.position }
                         FieldRow(label: Text(verbatim: "#\(line.position) \(item?.name ?? "")"), labelFit: .whole) {
-                            Text(verbatim: StashText.join([Format.number(line.qty), item?.unit ?? ""], separator: " "))
+                            Text(verbatim: Format.join([Format.number(line.qty), item?.unit ?? ""], separator: " "))
                                 .designText(size: Tokens.TextSize.body, weight: .medium).monospacedDigit()
                         }
                     }

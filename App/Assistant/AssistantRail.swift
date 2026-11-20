@@ -18,7 +18,7 @@ struct AssistantRail: View {
     }
 
     var marks: [RailMark] {
-        let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
+        let room = LaneRail.room(height: height)
         switch lane {
         case .leading, .center:
             let fresh = RailMark(id: "new", face: .icon(.compose), help: appearance.text("assistant.area.new"), selected: false, accent: true) {

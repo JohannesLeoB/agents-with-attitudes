@@ -10,8 +10,7 @@ enum ProjectText {
     }
 
     static func details(_ project: Project) -> String {
-        [project.facts.phase, project.facts.kind].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-            .joined(separator: " · ")
+        Format.join([project.facts.phase, project.facts.kind])
     }
 
     static func label(_ project: Project, appearance: Appearance) -> String {
@@ -19,7 +18,7 @@ enum ProjectText {
     }
 
     static func parent(_ project: Project) -> String {
-        [project.title, project.number].filter { !$0.isEmpty }.joined(separator: " · ")
+        Format.join([project.title, project.number])
     }
 
     static func badge(_ project: Project, appearance: Appearance) -> String {
@@ -28,7 +27,7 @@ enum ProjectText {
         case .unreadable: appearance.string("projects.card.unreadable")
         case .loaded: project.facts.favorite ? appearance.string("projects.card.favorite") : nil
         }
-        return [label(project, appearance: appearance), tag ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        return Format.join([label(project, appearance: appearance), tag ?? ""])
     }
 
     static func day(_ date: Date?, appearance: Appearance) -> String {

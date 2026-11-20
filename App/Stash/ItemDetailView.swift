@@ -83,7 +83,7 @@ struct ItemDetailView: View {
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } meta: {
-            Text(verbatim: StashText.join(["#\(card.position)", card.countText(appearance)]))
+            Text(verbatim: Format.join(["#\(card.position)", card.countText(appearance)]))
                 .font(.face(Tokens.TextSize.small))
                 .foregroundStyle(ink)
                 .lineLimit(1)
@@ -98,7 +98,7 @@ struct ItemDetailView: View {
 
     private var head: some View {
         LaneHead(scrolled: scrolled, lane: .trailing, view: tabTool, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: name) }) {
-            HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: StashText.join([name, appearance.string(item.status.key)])),
+            HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: Format.join([name, appearance.string(item.status.key)])),
                         menuTitle: appearance.text("stash.item.status"), menu: { statusEntries })
         } actions: {
             SymbolButton(help: appearance.string("stash.item.basket"), glyph: .basket) {
@@ -153,7 +153,7 @@ struct ItemDetailView: View {
                 PictureMark(image: nil, path: item.glyph, side: Tokens.Size.pictureRow)
             }
             VStack(alignment: .leading, spacing: Raster.listInset) {
-                let line = StashText.join([item.sku, item.container])
+                let line = Format.join([item.sku, item.container])
                 if !line.isEmpty {
                     Text(verbatim: line).designText(\.inkTertiary, size: Tokens.TextSize.small).lineLimit(2).textSelection(.enabled)
                 }

@@ -32,6 +32,10 @@ public struct LaneRail: View {
         self.marks = marks
     }
 
+    public static func room(height: Double) -> Int {
+        max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
+    }
+
     public var body: some View {
         VStack(spacing: 0) {
             ForEach(marks.filter { !$0.accent }) { mark in

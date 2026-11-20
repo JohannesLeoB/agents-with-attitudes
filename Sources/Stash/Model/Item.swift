@@ -119,7 +119,7 @@ extension Item {
         tags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
-    public var quantityText: String { StashText.join([Format.number(quantity), unit], separator: " ") }
+    public var quantityText: String { Format.join([Format.number(quantity), unit], separator: " ") }
 
     public var searchHaystack: String {
         [String(position), name, container, mainCategory, subcategory, tags, manufacturer,

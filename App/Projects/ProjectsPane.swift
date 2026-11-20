@@ -84,7 +84,7 @@ struct ProjectRail: View {
                 }
             } + [start].compactMap { $0 }
         case .center:
-            let room = max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
+            let room = LaneRail.room(height: height)
             return projects.groups.flatMap(\.projects).prefix(room).map { project in
                 RailMark(id: project.id, face: .text(Initials.from(project.title)), help: Text(verbatim: project.title),
                          selected: project.id == projects.selectedID) {

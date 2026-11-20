@@ -189,7 +189,7 @@ public struct SourceSetupView: View {
             SectionHead(text: appearance.text("stash.source.preview"))
             ForEach(Array((table?.preview ?? []).enumerated()), id: \.offset) { _, row in
                 FieldRow(label: Text(verbatim: value(.title, row) ?? "\u{2013}"), labelFit: .whole) {
-                    Text(verbatim: StashText.join([value(.quantity, row) ?? "", value(.group, row) ?? "", value(.place, row) ?? ""]))
+                    Text(verbatim: Format.join([value(.quantity, row) ?? "", value(.group, row) ?? "", value(.place, row) ?? ""]))
                         .designText(\.inkSecondary, size: Tokens.TextSize.small)
                         .lineLimit(1)
                 }

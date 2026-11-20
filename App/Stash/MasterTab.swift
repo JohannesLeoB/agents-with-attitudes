@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Design
 import Shell
 import Stash
@@ -9,7 +10,7 @@ struct MasterTab: View {
     @Environment(StashState.self) private var app
     @Bindable var item: Item
 
-    private var source: String? { app.link.map { StashText.join([$0.kindTitle(appearance), $0.tableName]) } }
+    private var source: String? { app.link.map { Format.join([$0.kindTitle(appearance), $0.tableName]) } }
 
     private var shownSource: String {
         source ?? OriginEngine.decode(item.originJSON).map { appearance.say(OriginEngine.title($0.src)) } ?? ""
@@ -53,7 +54,7 @@ struct MasterTab: View {
             ]),
             FieldSection(key: "stash.fact.group.identity", lines: [
                 fact("stash.fact.sku", item.sku, nil),
-                fact("stash.fact.category", StashText.join([item.mainCategory, item.subcategory], separator: " \u{203A} "), origin(.group, in: origins)),
+                fact("stash.fact.category", Format.join([item.mainCategory, item.subcategory], separator: " \u{203A} "), origin(.group, in: origins)),
                 fact("stash.fact.maker", item.manufacturer, origin(.maker, in: origins)),
                 fact("stash.fact.model", item.modelType, origin(.model, in: origins)),
                 fact("stash.fact.makerNumber", item.manufacturerNumber, origin(.makerNumber, in: origins)),

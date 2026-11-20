@@ -4,10 +4,10 @@ import SwiftUI
 
 public struct OverviewCommand: Identifiable {
     public let id: String
-    let help: String
-    let icon: Icon
-    let tone: KeyPath<Colors, ColorValue>
-    let run: () -> Void
+    public let help: String
+    public let icon: Icon
+    public let tone: KeyPath<Colors, ColorValue>
+    public let run: () -> Void
 
     public init(id: String, help: String, icon: Icon, tone: KeyPath<Colors, ColorValue>, run: @escaping () -> Void) {
         self.id = id

@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import SwiftData
 
@@ -11,7 +12,7 @@ extension DatasetShelf {
             for item in Self.candidates(first, in: host.context) where SearchEngine.matches(item, tokens: tokens) {
                 found.append(StashFind(dataset: dataset.id, datasetName: dataset.name, position: item.position,
                                        title: item.name.isEmpty ? item.sku : item.name, meta: item.sku,
-                                       line: StashText.join([item.manufacturer, item.modelType, item.container, dataset.name])))
+                                       line: Format.join([item.manufacturer, item.modelType, item.container, dataset.name])))
                 if found.count == limit { break }
             }
         }
@@ -24,7 +25,7 @@ extension DatasetShelf {
             guard let state = media[dataset.id] else { continue }
             for file in state.find(text, limit: limit - found.count) {
                 found.append(StashFind(dataset: dataset.id, datasetName: dataset.name, file: file, title: file.name, meta: "",
-                                       line: StashText.join([file.folder, dataset.name])))
+                                       line: Format.join([file.folder, dataset.name])))
             }
         }
         return found

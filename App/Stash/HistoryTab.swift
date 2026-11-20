@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Design
 import Stash
 import SwiftData
@@ -31,7 +32,7 @@ struct HistoryTab: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: entry.reason.map { appearance.string($0.key) } ?? entry.text).designText(\.ink, size: Tokens.TextSize.body)
                             .strikethrough(entry.reverted)
-                        Text(verbatim: StashText.join([entry.date.formatted(date: .abbreviated, time: .shortened), entry.who,
+                        Text(verbatim: Format.join([entry.date.formatted(date: .abbreviated, time: .shortened), entry.who,
                                                        entry.reason == nil ? "" : entry.text,
                                                        appearance.format("stash.history.after", String(entry.after))]))
                             .designText(\.inkTertiary, size: Tokens.TextSize.small)

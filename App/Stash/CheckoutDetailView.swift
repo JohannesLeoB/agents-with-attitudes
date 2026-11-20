@@ -27,7 +27,7 @@ struct CheckoutDetailView: View {
     var body: some View {
         VStack(spacing: 0) {
             LaneHead(scrolled: scrolled, lane: .trailing, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: name) }) {
-                HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: StashText.join([name, checkout.recipient])))
+                HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: Format.join([name, checkout.recipient])))
             } actions: {
                 SymbolButton(help: appearance.string("stash.checkout.copy"), glyph: .copy) { copy() }
                 SymbolButton(help: appearance.string("stash.checkout.pdf"), glyph: .doc) {
@@ -66,7 +66,7 @@ struct CheckoutDetailView: View {
         output.append("")
         for line in myLines.sorted(by: { $0.position < $1.position }) {
             let unit = items.first { $0.position == line.position }?.unit ?? ""
-            output.append(StashText.join([StashText.join([Format.number(line.qty), unit], separator: " "), "#" + String(line.position), line.name]))
+            output.append(Format.join([Format.join([Format.number(line.qty), unit], separator: " "), "#" + String(line.position), line.name]))
         }
         if checkout.reverted, let date = checkout.revertedDate {
             output.append("")

@@ -7,6 +7,10 @@ public enum Format {
         return Locale.current.language.languageCode == chosen.language.languageCode ? .current : chosen
     }
 
+    public static func join(_ parts: [String], separator: String = " · ") -> String {
+        parts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: separator)
+    }
+
     public static func number(_ value: Int) -> String {
         value.formatted(.number.locale(locale(of: .main)))
     }

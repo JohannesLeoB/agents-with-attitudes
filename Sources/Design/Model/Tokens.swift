@@ -230,7 +230,7 @@ public enum Tokens {
         public static let dragStep = 6.0
         public static let blobLabelMaxWidth = 200.0
         public static let blobDockHoverGrow = 4.0
-        public static let commandSendWidth = 92.0
+        public static let commandPrimaryWidth = 92.0
         public static let commandConfirmWidth = 290.0
         public static let commandLabelWidth = 140.0
         public static let commandSlack = 12.0

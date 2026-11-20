@@ -206,7 +206,7 @@ struct ProjectRow: View {
             .frame(height: Raster.line, alignment: .leading)
         } actions: {
             RowActions {
-                ForEach(ProjectActions.actions(project, projects: projects, appearance: appearance)) { command in
+                ForEach(ProjectActions.commands(project, projects: projects, appearance: appearance)) { command in
                     RowAction(help: command.help, glyph: command.icon, action: command.run)
                 }
             }
@@ -220,35 +220,21 @@ struct ProjectRow: View {
     }
 }
 
-struct ProjectAction: Identifiable {
-    let id: String
-    let help: String
-    let icon: Icon
-    let tone: KeyPath<Colors, ColorValue>
-    let run: () -> Void
-
-    var command: OverviewCommand { OverviewCommand(id: id, help: help, icon: icon, tone: tone, run: run) }
-}
-
 @MainActor
 enum ProjectActions {
     static func commands(_ project: Project, projects: ProjectsState, appearance: Appearance) -> [OverviewCommand] {
-        actions(project, projects: projects, appearance: appearance).map(\.command)
-    }
-
-    static func actions(_ project: Project, projects: ProjectsState, appearance: Appearance) -> [ProjectAction] {
         let id = project.id
         let favorite = project.facts.favorite
         var actions = [
-            ProjectAction(id: "favorite", help: appearance.string(favorite ? "projects.action.unfavorite" : "projects.action.favorite"),
-                          icon: .flag, tone: favorite ? \.ink : \.inkSecondary) { toggleFavorite(id, projects: projects) },
-            ProjectAction(id: "folder", help: appearance.string("projects.action.folder"), icon: .folder, tone: \.inkSecondary) {
+            OverviewCommand(id: "favorite", help: appearance.string(favorite ? "projects.action.unfavorite" : "projects.action.favorite"),
+                            icon: .flag, tone: favorite ? \.ink : \.inkSecondary) { toggleFavorite(id, projects: projects) },
+            OverviewCommand(id: "folder", help: appearance.string("projects.action.folder"), icon: .folder, tone: \.inkSecondary) {
                 openFolder(id, projects: projects)
             }
         ]
         if !project.facts.archived {
-            actions.append(ProjectAction(id: "archive", help: appearance.string("projects.action.archive"), icon: .archive,
-                                         tone: \.inkSecondary) { Task { await projects.archive(id) } })
+            actions.append(OverviewCommand(id: "archive", help: appearance.string("projects.action.archive"), icon: .archive,
+                                          tone: \.inkSecondary) { Task { await projects.archive(id) } })
         }
         return actions
     }

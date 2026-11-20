@@ -1,5 +1,6 @@
 import AppKit
 import Chrome
+import Core
 import Design
 import Shell
 import Stash
@@ -20,5 +21,5 @@ extension Item {
 
     func pictureURL(_ images: ImageStore) -> URL? { imageFile.isEmpty ? nil : images.url(of: imageFile) }
 
-    var placeLine: String { StashText.join(["#" + String(position), container, mainCategory]) }
+    var placeLine: String { Format.join(["#" + String(position), container, mainCategory]) }
 }

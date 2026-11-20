@@ -66,7 +66,7 @@ struct MarkList: View {
 
     var body: some View {
         let inbox = session.inbox
-        LaneRail(marks: inbox.stripMarks(lane, height: height).map { mark in
+        LaneRail(marks: inbox.stripMarks(lane, room: LaneRail.room(height: height)).map { mark in
             RailMark(id: mark.id, face: mark.face, help: Text(verbatim: mark.help.resolved(appearance.string)),
                           selected: mark.selected, dot: mark.dot, accent: mark.accent) {
                 session.desk.unfold(Self.revealed(mark.run))

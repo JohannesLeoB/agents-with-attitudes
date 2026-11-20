@@ -76,7 +76,7 @@ struct DrawsRail: View {
     }
 
     private var room: Int {
-        max(1, Int((height - Tokens.Size.stripReserveTop - Tokens.Size.stripReserveBottom) / Tokens.Size.rowHeight))
+        LaneRail.room(height: height)
     }
 
     private var marks: [RailMark] {

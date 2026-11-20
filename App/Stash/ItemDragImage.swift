@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Design
 import Stash
 import SwiftUI
@@ -16,7 +17,7 @@ struct ItemDragImage: View {
                 Text(verbatim: item.title(appearance))
                     .designText(\.ink, size: Tokens.TextSize.body, weight: .medium)
                     .lineLimit(1)
-                Text(verbatim: StashText.join(["#" + String(item.position), item.quantityText]))
+                Text(verbatim: Format.join(["#" + String(item.position), item.quantityText]))
                     .designText(\.inkTertiary, size: Tokens.TextSize.small)
                     .lineLimit(1)
             }

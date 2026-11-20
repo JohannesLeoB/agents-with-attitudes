@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import SwiftData
 
@@ -98,7 +99,7 @@ public enum ProjectEngine {
             guard let item = byPosition[line.position] else { throw StashError("stash.error.positionGone", String(line.position)) }
             try StockEngine.check(item)
             let available = free(item, in: all) - running[line.position, default: 0]
-            if line.qty > available { missing.append(StashText.join(["#" + String(item.position), item.name, String(line.qty - max(0, available)), item.unit], separator: " ")) }
+            if line.qty > available { missing.append(Format.join(["#" + String(item.position), item.name, String(line.qty - max(0, available)), item.unit], separator: " ")) }
             running[line.position, default: 0] += line.qty
         }
         guard missing.isEmpty else { throw StashError("stash.error.reserveShort", missing.joined(separator: "; ")) }

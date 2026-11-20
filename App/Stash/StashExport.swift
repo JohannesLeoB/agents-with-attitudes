@@ -47,7 +47,7 @@ struct StashExport {
             }
         }
         let columns = ["stash.export.column.name", "stash.export.column.maker", "stash.export.column.stock"].map(appearance.string)
-        let data = ItemExportEngine.sheet(rows, title: StashText.join([app.datasetName, title]), columns: columns) { page, pages in
+        let data = ItemExportEngine.sheet(rows, title: Format.join([app.datasetName, title]), columns: columns) { page, pages in
             appearance.format("stash.export.page", Format.number(page), Format.number(pages))
         }
         save(data, name: title, type: .pdf)

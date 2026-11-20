@@ -56,7 +56,7 @@ struct ProjectView: View {
                         .onAppear { fieldFocus = true }
                 } else {
                     HeaderTitle(text: Text(verbatim: title), count: Format.number(shown.count),
-                                help: Text(verbatim: StashText.join([title, appearance.string(project.status.key), subtitle])),
+                                help: Text(verbatim: Format.join([title, appearance.string(project.status.key), subtitle])),
                                 menuTitle: appearance.text("stash.project.menu"), menu: { menu })
                 }
             } actions: {
@@ -171,7 +171,7 @@ struct ProjectView: View {
         let selected = app.selectedPosition == line.position
         return LaneRow(path: MainCategory.icon(for: item?.mainCategory ?? "").path,
                        label: Text(verbatim: "#\(line.position) \(item?.name ?? "")"), selected: selected,
-                       count: line.state == .consumed ? StashText.join([Format.number(line.qty), item?.unit ?? ""], separator: " ")
+                       count: line.state == .consumed ? Format.join([Format.number(line.qty), item?.unit ?? ""], separator: " ")
                            : short > 0 ? "\u{2212}" + Format.number(short) : nil,
                        countTone: selected ? \.onInverseSecondary : short > 0 ? \.signal : \.inkTertiary,
                        action: { app.select(line.position) }) {
@@ -189,11 +189,11 @@ struct ProjectView: View {
         var parts = [appearance.string(line.state.key)]
         if line.assemblyPosition != 0 { parts.append(appearance.format("stash.project.lineAssembly", String(line.assemblyPosition))) }
         if short > 0 {
-            parts.append(appearance.format("stash.project.lineShort", StashText.join([Format.number(short), item?.unit ?? ""], separator: " ")))
+            parts.append(appearance.format("stash.project.lineShort", Format.join([Format.number(short), item?.unit ?? ""], separator: " ")))
         } else if let item, line.state == .need {
             parts.append(appearance.format("stash.project.lineFree", Format.number(ProjectEngine.free(item, in: allLines))))
         }
-        return StashText.join(parts)
+        return Format.join(parts)
     }
 
     private func refer(to id: String) {

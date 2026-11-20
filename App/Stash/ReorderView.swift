@@ -50,7 +50,7 @@ struct ReorderView: View {
         let selected = app.selectedPosition == line.position
         let link = URL(string: line.link).flatMap { $0.scheme?.lowercased() == "https" ? $0 : nil }
         return LaneRow(path: Icon.cart.path, label: Text(verbatim: "#\(line.position) \(line.name)"), selected: selected,
-                       count: StashText.join([Format.number(line.suggested), line.unit], separator: " "),
+                       count: Format.join([Format.number(line.suggested), line.unit], separator: " "),
                        countTone: selected ? \.onInverseSecondary : \.ink, action: { app.select(line.position) }) {
             if let link {
                 SymbolButton(help: appearance.string("stash.reorder.link"), glyph: .link, side: Tokens.Size.chipHeight) {

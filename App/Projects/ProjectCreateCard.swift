@@ -47,7 +47,7 @@ struct ProjectCreateCard: View {
     }
 
     private func foot(possible: Bool, width: Double) -> some View {
-        let create = CommandSlot<ProjectCreateCommand>(id: "create", action: .create, cost: Tokens.Size.commandSendWidth, off: !possible,
+        let create = CommandSlot<ProjectCreateCommand>(id: "create", action: .create, cost: Tokens.Size.commandPrimaryWidth, off: !possible,
                                                        accent: true)
         let plan = CommandBarEngine.plan(main: [], tail: [create], fan: [], fold: [], staticMore: false, width: width)
         return CommandFoot(plan: plan, moreHelp: appearance.string("common.more"), glyph: { _ in .check },
