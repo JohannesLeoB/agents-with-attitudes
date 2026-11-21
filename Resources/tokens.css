@@ -588,6 +588,7 @@
     --scale-drawingMin: 0.02;
     --scale-drawingMax: 8;
     --scale-drawingButton: 1.25;
+    --scale-overlayRender: 3;
     --scale-dragOverTarget: 0.42;
     --scale-dropTarget: 1.02;
     --scale-blobBreath: 1.015;
@@ -666,6 +667,8 @@
     --color-glaze: rgba(255, 255, 255, 0.75);
     --color-sheetWell: #f5f5f5;
     --color-sheetLineStrong: #d9d9d9;
+    --color-sheetOlder: #d65814;
+    --color-sheetNewer: #155c6e;
     --color-onSignal: #ffffff;
     --color-onInverseSecondary: rgba(255, 255, 255, 0.8);
     --color-onInverseTertiary: rgba(255, 255, 255, 0.6);
@@ -750,6 +753,8 @@
     --color-glaze: rgba(255, 255, 255, 0.07);
     --color-sheetWell: #f5f5f5;
     --color-sheetLineStrong: #d9d9d9;
+    --color-sheetOlder: #d65814;
+    --color-sheetNewer: #155c6e;
     --color-onSignal: #0d0d0d;
     --color-onInverseSecondary: rgba(0, 0, 0, 0.72);
     --color-onInverseTertiary: rgba(0, 0, 0, 0.55);
@@ -830,6 +835,8 @@
     --color-glaze: rgba(255, 255, 255, 0.07);
     --color-sheetWell: #f5f5f5;
     --color-sheetLineStrong: #d9d9d9;
+    --color-sheetOlder: #d65814;
+    --color-sheetNewer: #155c6e;
     --color-onSignal: #0d0d0d;
     --color-onInverseSecondary: rgba(0, 0, 0, 0.72);
     --color-onInverseTertiary: rgba(0, 0, 0, 0.55);

@@ -3,16 +3,57 @@ import Core
 import Design
 import Draws
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct PlanCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let drag: DrawsDrag
-    @Bindable var desk: SurfaceDesk
+    let surfaces: DrawsSurfaces
+    @State private var dropping = false
+
+    private var desk: SurfaceDesk { surfaces.plan }
 
     var body: some View {
-        if !draws.comparing, let variant = draws.current, draws.setup.sheet.drawable {
-            DrawingSurface(frame: $desk.surface, turns: false) { frame in
+        canvas
+            .overlay {
+                if dropping {
+                    RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
+                        .strokeBorder(appearance.color(\.focus), lineWidth: CGFloat(Tokens.Size.segmentStroke))
+                }
+            }
+            .onDrop(of: [.fileURL], isTargeted: $dropping) { providers in
+                Task { @MainActor in lay(await Self.drawings(providers)) }
+                return true
+            }
+    }
+
+    /// Dropped drawings: two lie on each other, one replaces the newer of the two on the table.
+    private func lay(_ urls: [URL]) {
+        if let pair = SheetOverlay.pair(urls) {
+            draws.overlay = pair
+        } else if let url = urls.first, draws.overlay != nil {
+            draws.overlay?.newer = url
+        }
+    }
+
+    static func drawings(_ providers: [NSItemProvider]) async -> [URL] {
+        var found: [URL] = []
+        for provider in providers where provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+            let url: URL? = await withCheckedContinuation { done in
+                _ = provider.loadObject(ofClass: URL.self) { url, _ in done.resume(returning: url) }
+            }
+            if let url, let type = UTType(filenameExtension: url.pathExtension), OverlaySheet.types.contains(where: type.conforms) { found.append(url) }
+        }
+        return found
+    }
+
+    @ViewBuilder
+    private var canvas: some View {
+        if let overlay = draws.overlay {
+            OverlayCanvas(draws: draws, overlay: overlay, desk: surfaces.overlay)
+        } else if !draws.comparing, let variant = draws.current, draws.setup.sheet.drawable {
+            DrawingSurface(frame: Bindable(desk).surface, turns: false) { frame in
                 let corner = frame.view(CGPoint.zero)
                 PlanSheet(draws: draws, variant: lifted(variant), unit: frame.scale, date: Date(), printed: false, drag: drag)
                     .offset(x: corner.x, y: corner.y)

@@ -11,6 +11,8 @@ final class SurfaceDesk {
     var surface = SurfaceFrame()
     var size: CGSize = .zero
     var fitted = false
+    /// What the surface shows, in world units, for fitting from outside.
+    var content = CGRect.null
 
     func fit(_ box: CGRect) {
         guard size.width > 0 else { return }
@@ -58,6 +60,7 @@ struct DrawsSurfaces {
     let sketch = SurfaceDesk()
     let board = SurfaceDesk()
     let plan = SurfaceDesk()
+    let overlay = SurfaceDesk()
 }
 
 extension Sketch {

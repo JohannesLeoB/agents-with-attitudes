@@ -29,6 +29,7 @@ struct CanvasLane: View {
     @State private var preview: (url: URL, output: () -> Void)?
     @State private var outputAnchor = AnchorBox()
     @State private var zoomAnchor = AnchorBox()
+    @State private var overlayAnchor = AnchorBox()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -67,7 +68,7 @@ struct CanvasLane: View {
                 } else if draws.editor == .board {
                     BoardCanvas(draws: draws, images: pictures, company: draws.company(), desk: surfaces.board)
                 } else if draws.editor == .plan {
-                    PlanCanvas(draws: draws, drag: drag, desk: surfaces.plan)
+                    PlanCanvas(draws: draws, drag: drag, surfaces: surfaces)
                 } else {
                     DotCanvas {
                         switch draws.editor {
@@ -119,7 +120,17 @@ struct CanvasLane: View {
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
                     compileAnchor.showMenu(compileEntries)
                 })
-                if draws.editor == .plan, !draws.comparing { planZoom }
+                if draws.editor == .plan {
+                    HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay"), glyph: .compare, selected: draws.overlay != nil,
+                                                  label: appearance.text("draws.overlay.title"), anchor: overlayAnchor) {
+                        if draws.overlay == nil {
+                            OverlaySheet.choose(draws, appearance)
+                        } else {
+                            overlayAnchor.showMenu(OverlayMenu.entries(draws, appearance))
+                        }
+                    })
+                    if draws.overlay != nil { overlayZoom } else if !draws.comparing { planZoom }
+                }
             case .board where draws.editingMaster != nil:
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.field"), glyph: .text) {
                     draws.addField()
@@ -183,6 +194,20 @@ struct CanvasLane: View {
                     plan.actual(PlanCanvas.box(draws), scale: PlanEngine.pointsPerMillimetre)
                 }),
             ])
+        })
+    }
+
+    /// Zoom of the light table.
+    private var overlayZoom: some View {
+        let table = surfaces.overlay
+        return HeadToolButton(tool: HeadTool(help: appearance.format("draws.board.zoom", Format.number(Int((table.surface.scale * 100).rounded()))),
+                                             glyph: .expand, anchor: zoomAnchor) {
+            zoomAnchor.showMenu([
+                .row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) { table.fit(table.content) }),
+                .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
+                    table.actual(table.content)
+                }),
+            ] + turnEntries(table))
         })
     }
 

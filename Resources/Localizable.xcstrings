@@ -17137,6 +17137,198 @@
         }
       }
     },
+    "draws.overlay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übereinanderlegen · zwei Zeichnungen wie durchgepaust vergleichen, auch per Ablegen von zwei Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overlay · compare two drawings as if traced, also by dropping two files"
+          }
+        }
+      }
+    },
+    "draws.overlay.align" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausrichtung zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset alignment"
+          }
+        }
+      }
+    },
+    "draws.overlay.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Zeichnungen wählen: den älteren und den neueren Stand."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose two drawings: the older and the newer state."
+          }
+        }
+      }
+    },
+    "draws.overlay.close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übereinanderlegen beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End overlay"
+          }
+        }
+      }
+    },
+    "draws.overlay.hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo beide Stände gleich sind, druckt es dunkel. Ziehen verschiebt den neueren Stand, die Pfeiltasten um einen Punkt, mit ⇧ um zehn."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where both states agree, it prints dark. Dragging moves the newer state, the arrow keys by one point, with ⇧ by ten."
+          }
+        }
+      }
+    },
+    "draws.overlay.newer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuerer Stand · petrol, was dazukommt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newer state · petrol, what comes"
+          }
+        }
+      }
+    },
+    "draws.overlay.older" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Älterer Stand · orange, was wegfällt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Older state · orange, what goes"
+          }
+        }
+      }
+    },
+    "draws.overlay.other" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Zeichnungen wählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose other drawings …"
+          }
+        }
+      }
+    },
+    "draws.overlay.show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show {1}"
+          }
+        }
+      }
+    },
+    "draws.overlay.swap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Älter und neuer tauschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swap older and newer"
+          }
+        }
+      }
+    },
+    "draws.overlay.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übereinander"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overlay"
+          }
+        }
+      }
+    },
+    "draws.overlay.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnungen lassen sich nicht lesen. PDF oder Bild wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The drawings cannot be read. Choose a PDF or an image."
+          }
+        }
+      }
+    },
     "draws.pack.back" : {
       "localizations" : {
         "de" : {

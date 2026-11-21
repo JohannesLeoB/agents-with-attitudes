@@ -494,6 +494,7 @@ public enum Tokens {
         public static let drawingMin = 0.02
         public static let drawingMax = 8.0
         public static let drawingButton = 1.25
+        public static let overlayRender = 3.0
         public static let dragOverTarget = 0.42
         public static let dropTarget = 1.02
         public static let blobBreath = 1.015

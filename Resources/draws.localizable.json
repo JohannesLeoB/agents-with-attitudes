@@ -1509,6 +1509,54 @@
    "de": "Ansicht · {1} % der Druckgröße · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen",
    "en": "View · {1} % of print size · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
   },
+  "draws.overlay": {
+   "de": "Übereinanderlegen · zwei Zeichnungen wie durchgepaust vergleichen, auch per Ablegen von zwei Dateien",
+   "en": "Overlay · compare two drawings as if traced, also by dropping two files"
+  },
+  "draws.overlay.title": {
+   "de": "Übereinander",
+   "en": "Overlay"
+  },
+  "draws.overlay.choose": {
+   "de": "Zwei Zeichnungen wählen: den älteren und den neueren Stand.",
+   "en": "Choose two drawings: the older and the newer state."
+  },
+  "draws.overlay.unreadable": {
+   "de": "Die Zeichnungen lassen sich nicht lesen. PDF oder Bild wählen.",
+   "en": "The drawings cannot be read. Choose a PDF or an image."
+  },
+  "draws.overlay.show": {
+   "de": "{1} zeigen",
+   "en": "Show {1}"
+  },
+  "draws.overlay.swap": {
+   "de": "Älter und neuer tauschen",
+   "en": "Swap older and newer"
+  },
+  "draws.overlay.align": {
+   "de": "Ausrichtung zurücksetzen",
+   "en": "Reset alignment"
+  },
+  "draws.overlay.other": {
+   "de": "Andere Zeichnungen wählen …",
+   "en": "Choose other drawings …"
+  },
+  "draws.overlay.close": {
+   "de": "Übereinanderlegen beenden",
+   "en": "End overlay"
+  },
+  "draws.overlay.older": {
+   "de": "Älterer Stand · orange, was wegfällt",
+   "en": "Older state · orange, what goes"
+  },
+  "draws.overlay.newer": {
+   "de": "Neuerer Stand · petrol, was dazukommt",
+   "en": "Newer state · petrol, what comes"
+  },
+  "draws.overlay.hint": {
+   "de": "Wo beide Stände gleich sind, druckt es dunkel. Ziehen verschiebt den neueren Stand, die Pfeiltasten um einen Punkt, mit ⇧ um zehn.",
+   "en": "Where both states agree, it prints dark. Dragging moves the newer state, the arrow keys by one point, with ⇧ by ten."
+  },
   "draws.sketch.zoom.fit": {
    "de": "Einpassen",
    "en": "Fit"

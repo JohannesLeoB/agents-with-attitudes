@@ -74,6 +74,8 @@ struct InspectorLane: View {
                         SegmentPanel(draws: draws)
                         MaterialList(draws: draws)
                         RoomChoice(draws: draws)
+                    case .plan where draws.overlay != nil:
+                        OverlayPanel(draws: draws)
                     case .plan:
                         PlanPanel(draws: draws)
                         if !draws.comparing {

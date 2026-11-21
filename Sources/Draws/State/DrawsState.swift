@@ -23,6 +23,8 @@ public final class DrawsState {
     public internal(set) var ownMasters: [Master]?
     public var underlay = true
     public var comparing = false
+    /// Two drawings laid on each other on the plan desk; nil while the plan itself is shown.
+    public var overlay: SheetOverlay?
     public private(set) var compareID: String?
     public internal(set) var selectedZone = 0
     public internal(set) var selectedSegment = 0
