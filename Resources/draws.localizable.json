@@ -1320,22 +1320,6 @@
   "draws.sketch.remove": {
    "de": "Löschen",
    "en": "Delete"
-  },
-  "draws.sketch.list": {
-   "de": "Maße",
-   "en": "Dimensions"
-  },
-  "draws.sketch.wall.n": {
-   "de": "Wand {1}",
-   "en": "Wall {1}"
-  },
-  "draws.sketch.dimension.n": {
-   "de": "Maß {1}",
-   "en": "Dimension {1}"
-  },
-  "draws.sketch.walls.total": {
-   "de": "Wände gesamt",
-   "en": "Walls total"
   }
  }
 }

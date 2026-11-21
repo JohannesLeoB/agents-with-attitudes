@@ -16969,22 +16969,6 @@
         }
       }
     },
-    "draws.sketch.dimension.n" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maß {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dimension {1}"
-          }
-        }
-      }
-    },
     "draws.sketch.direction" : {
       "localizations" : {
         "de" : {
@@ -17045,22 +17029,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} mm"
-          }
-        }
-      }
-    },
-    "draws.sketch.list" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maße"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dimensions"
           }
         }
       }
@@ -17333,38 +17301,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wall"
-          }
-        }
-      }
-    },
-    "draws.sketch.wall.n" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wand {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wall {1}"
-          }
-        }
-      }
-    },
-    "draws.sketch.walls.total" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wände gesamt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Walls total"
           }
         }
       }

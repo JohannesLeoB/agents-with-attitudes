@@ -48,9 +48,6 @@ struct SketchPanel: View {
             if let id = draws.selectedStroke, let stroke = sketch.strokes.first(where: { $0.id == id }) {
                 selection(stroke)
             }
-            if !sketch.strokes.isEmpty {
-                list(sketch)
-            }
         }
     }
 
@@ -84,31 +81,6 @@ struct SketchPanel: View {
         .onChange(of: stroke, initial: true) { _, now in
             lengthText = String(Int(now.length.rounded()))
             headingText = Format.number(Int(now.heading.rounded()))
-        }
-    }
-
-    @ViewBuilder
-    private func list(_ sketch: Sketch) -> some View {
-        let walls = sketch.strokes.filter { $0.kind == .line }
-        BlockHead(key: "draws.sketch.list")
-        ForEach(Array(sketch.strokes.enumerated()), id: \.element.id) { _, stroke in
-            let number = (stroke.kind == .line ? walls : sketch.strokes.filter { $0.kind == .measure }).firstIndex { $0.id == stroke.id } ?? 0
-            FieldRow(label: Text(verbatim: appearance.format(stroke.kind == .line ? "draws.sketch.wall.n" : "draws.sketch.dimension.n",
-                                                             String(number + 1))),
-                     sub: appearance.text(stroke.certainty.key)) {
-                Text(verbatim: appearance.format("draws.sketch.length", Format.number(Int(stroke.length.rounded()))))
-                    .designText(stroke.id == draws.selectedStroke ? \.ink : \.inkSecondary, Tokens.TextStyle.caption)
-                    .monospacedDigit()
-            }
-            .contentShape(Rectangle())
-            .onTapGesture { draws.selectedStroke = stroke.id }
-        }
-        if !walls.isEmpty {
-            FieldRow(label: appearance.text("draws.sketch.walls.total"), line: false) {
-                Text(verbatim: appearance.format("draws.sketch.length", Format.number(Int(walls.map(\.length).reduce(0, +).rounded()))))
-                    .designText(\.ink, Tokens.TextStyle.caption)
-                    .monospacedDigit()
-            }
         }
     }
 }
