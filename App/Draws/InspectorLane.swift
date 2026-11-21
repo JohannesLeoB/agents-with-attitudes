@@ -39,7 +39,7 @@ struct InspectorLane: View {
                     })
                 })
             }
-        case .plan, .draw, .board, .render:
+        case .plan, .draw, .board, .render, .files:
             EmptyView()
         }
     }
@@ -86,6 +86,8 @@ struct InspectorLane: View {
                         }
                     case .render:
                         EmptyView()
+                    case .files:
+                        FilesPanel(draws: draws)
                     }
                     if let filed = draws.filedNote {
                         FieldRow(label: appearance.text("draws.compile.filedLabel"), sub: Text(verbatim: filed), line: false) { EmptyView() }

@@ -1393,6 +1393,66 @@
    "de": "Auf die Seite",
    "en": "Onto the page"
   },
+  "draws.editor.files": {
+   "de": "Dateien",
+   "en": "Files"
+  },
+  "draws.editor.sub.files": {
+   "de": "Arbeiten, Projekte und Firmenvorlagen",
+   "en": "Works, projects and company templates"
+  },
+  "draws.files.new": {
+   "de": "Neue Arbeit",
+   "en": "New work"
+  },
+  "draws.files.all": {
+   "de": "Alles",
+   "en": "Everything"
+  },
+  "draws.files.works": {
+   "de": "Arbeiten",
+   "en": "Works"
+  },
+  "draws.files.projects": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
+  "draws.files.templates": {
+   "de": "Vorlagen",
+   "en": "Templates"
+  },
+  "draws.files.layout": {
+   "de": "Planvorlage",
+   "en": "Plan template"
+  },
+  "draws.files.finder": {
+   "de": "Im Finder zeigen",
+   "en": "Show in Finder"
+  },
+  "draws.files.trash": {
+   "de": "In den Papierkorb",
+   "en": "Move to trash"
+  },
+  "draws.files.open": {
+   "de": "Offen",
+   "en": "Open"
+  },
+  "draws.files.project": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "draws.files.name": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "draws.files.variants": {
+   "de": "Varianten",
+   "en": "Variants"
+  },
+  "draws.files.kept": {
+   "de": "Arbeiten ohne Projekt liegen im Speicher der App und bleiben über das Beenden erhalten.",
+   "en": "Work without a project is kept in the app's store and survives quitting."
+  },
   "draws.board.pages": {
    "de": "Seiten",
    "en": "Pages"

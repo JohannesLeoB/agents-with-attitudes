@@ -54,6 +54,7 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
         case .plan: [view, dimensions, legend, titleBlock, differences]
         case .board: [EditorLayer(editor, "material", .apricot), EditorLayer(editor, "references", .rose)]
         case .render: [EditorLayer(editor, "geometry", .ink), EditorLayer(editor, "slots", .apricot)]
+        case .files: []
         }
     }
 }

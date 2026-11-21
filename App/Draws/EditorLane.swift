@@ -30,6 +30,8 @@ struct EditorLane: View {
                         CabinetLibrary(draws: draws, drag: drag, query: searching ? query : "")
                     } else if draws.editor == .board {
                         BoardPages(draws: draws)
+                    } else if draws.editor == .files {
+                        FilesShelves(draws: draws)
                     } else {
                         LayerList(draws: draws, headed: draws.editor.live)
                     }

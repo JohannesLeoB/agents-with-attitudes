@@ -51,6 +51,8 @@ struct EditorAction {
             EditorAction(key: "draws.zone.add", glyph: .plus, ready: { $0.current != nil }, run: { $0.addZone() })
         case .plan:
             EditorAction(key: "draws.compile.pdf", glyph: .doc, ready: { $0.canFile && $0.planReady && !$0.filing }, run: { PlanExport.file($0) })
+        case .files:
+            EditorAction(key: "draws.files.new", glyph: .plus, ready: { _ in true }, run: { $0.newWork() })
         case .draw, .board, .render:
             nil
         }

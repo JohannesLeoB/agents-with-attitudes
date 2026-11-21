@@ -48,8 +48,12 @@ public final class DrawsState {
     @ObservationIgnored public var templatesFolder: @MainActor () -> URL? = { nil }
     @ObservationIgnored public var company: @MainActor () -> String = { "" }
     @ObservationIgnored public var findPictures: @MainActor (String) -> [BoardFind] = { _ in [] }
-    /// Where work without a project is kept in the app's own store, so it survives quitting.
-    @ObservationIgnored public var draftFile: URL?
+    /// Folder in the app's own store that keeps work without a project, one file per work.
+    @ObservationIgnored public var draftFolder: URL?
+    public internal(set) var draftName = ""
+    public internal(set) var works: [DraftWork] = []
+    /// Which shelf the files tab shows; empty shows all.
+    public var filesShelf = ""
     @ObservationIgnored public weak var undoManager: UndoManager?
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored private var lastEdit: String?
@@ -210,6 +214,7 @@ public final class DrawsState {
         pictured = nil
         underlaid = nil
         guard let project, let port = port() else {
+            if draftName.isEmpty { draftName = listWorks().first?.id ?? "" }
             let kept = draftFile.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([Variant].self, from: $0) } ?? []
             variants = kept.isEmpty ? [Variant(letter: VariantEngine.nextLetter(taken: []))] : VariantEngine.sorted(kept)
             currentID = variants.last?.id
@@ -465,6 +470,7 @@ public final class DrawsState {
 
     /// Writes all variants of the work without a project to the app's own store.
     private func keepDraft() {
+        if draftName.isEmpty { draftName = freshWorkName() }
         guard let draftFile, let data = try? JSONEncoder().encode(variants) else { return }
         let previous = writing[""]
         writing[""] = Task { [weak self] in
@@ -478,7 +484,7 @@ public final class DrawsState {
                     return false
                 }
             }.value
-            if !written { self?.failure = .variantUnwritable }
+            if written { self?.works = self?.listWorks() ?? [] } else { self?.failure = .variantUnwritable }
         }
     }
 

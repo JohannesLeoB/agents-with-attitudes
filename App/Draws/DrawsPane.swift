@@ -90,7 +90,7 @@ struct DrawsRail: View {
                              help: Text(verbatim: DrawsText.zone(draws.zones[index], at: index, appearance)),
                              selected: index == draws.selectedZone) { draws.selectZone(index) }
                 }
-            case .plan, .draw, .board, .render:
+            case .plan, .draw, .board, .render, .files:
                 return draws.editor.layers.map { layer in
                     let visible = !draws.isHidden(layer)
                     return RailMark(id: layer.id, face: .icon(visible ? .eye : .eyeOff), help: appearance.text(layer.key), selected: false) {

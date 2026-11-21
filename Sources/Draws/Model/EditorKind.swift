@@ -6,6 +6,7 @@ public enum EditorKind: String, CaseIterable, Identifiable, Sendable {
     case plan
     case board
     case render
+    case files
 
     public var id: String { rawValue }
 

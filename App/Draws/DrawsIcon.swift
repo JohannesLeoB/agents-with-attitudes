@@ -12,6 +12,7 @@ enum DrawsIcon {
         case .plan: .plan
         case .board: .board
         case .render: .render
+        case .files: .folder
         }
     }
 

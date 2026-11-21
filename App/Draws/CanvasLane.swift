@@ -55,6 +55,8 @@ struct CanvasLane: View {
             Group {
                 if draws.editor == .draw {
                     SketchCanvas(draws: draws, desk: sketch)
+                } else if draws.editor == .files {
+                    DrawsFiles(draws: draws)
                 } else if draws.editor == .board {
                     BoardCanvas(draws: draws, images: pictures, company: draws.company())
                 } else {
@@ -62,7 +64,7 @@ struct CanvasLane: View {
                         switch draws.editor {
                         case .configurator: ConfiguratorCanvas(draws: draws, drag: drag)
                         case .plan: PlanCanvas(draws: draws, drag: drag)
-                        case .draw, .board, .render:
+                        case .draw, .board, .render, .files:
                             ContentPlaceholder(kind: .empty,
                                                text: Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key))),
                                                glyph: { EmptyView() }, action: { EmptyView() })
@@ -117,7 +119,7 @@ struct CanvasLane: View {
                 })
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.file"), glyph: .attach) { BoardPictures.choose(draws) })
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.stash"), glyph: .basket) { stashing = true })
-            case .render:
+            case .render, .files:
                 EmptyView()
             }
         }
@@ -138,7 +140,7 @@ struct CanvasLane: View {
                             label: appearance.text("draws.sketch.underlay"), anchor: underlayAnchor) {
                 if draws.sketch.underlay == nil { chooseUnderlay() } else { underlayAnchor.showMenu(underlayEntries) }
             }
-        case .board, .render:
+        case .board, .render, .files:
             return nil
         }
     }
