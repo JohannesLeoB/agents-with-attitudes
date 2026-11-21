@@ -2,8 +2,6 @@ import Design
 import Observation
 import SwiftUI
 
-/// The flight of one dragged load: it lifts from its frame, follows the pointer, and settles or vanishes before it ends.
-/// Each area owns what the load aims at; the flight owns how it moves.
 @MainActor
 @Observable
 public final class DragFlight<Load: Equatable, Target: Hashable> {
@@ -43,7 +41,6 @@ public final class DragFlight<Load: Equatable, Target: Hashable> {
         return true
     }
 
-    /// Takes the pointer and returns where the load's corner sits under it.
     public func track(_ pointer: CGPoint) -> CGPoint {
         self.pointer = pointer
         return CGPoint(x: pointer.x - grab.width, y: pointer.y - grab.height)
@@ -76,7 +73,6 @@ public final class DragFlight<Load: Equatable, Target: Hashable> {
         }
     }
 
-    /// Holds a floating load until the pointer lets go; the caller then sends it home.
     public func hold() -> Bool {
         guard phase == .floating else { return false }
         heldUntilRelease = true
