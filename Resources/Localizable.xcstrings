@@ -14126,13 +14126,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ansicht · {1} % · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Ziehen auf freier Fläche verschiebt"
+            "value" : "Ansicht · {1} % · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Drehen mit zwei Fingern, Ziehen auf freier Fläche verschiebt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "View · {1} % · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, drag on empty space moves"
+            "value" : "View · {1} % · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, turn with two fingers, drag on empty space moves"
           }
         }
       }
@@ -18334,13 +18334,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maßstab ≈ 1:{1} · Klick passt ein (⌘0), Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen"
+            "value" : "Ansicht · Maßstab ≈ 1:{1} · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Drehen mit zwei Fingern"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scale ≈ 1:{1} · click fits (⌘0), zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
+            "value" : "View · scale ≈ 1:{1} · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, turn with two fingers"
           }
         }
       }
@@ -18677,6 +18677,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wall"
+          }
+        }
+      }
+    },
+    "draws.sketch.zoom.fit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einpassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit"
           }
         }
       }
@@ -19813,6 +19829,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Variants"
+          }
+        }
+      }
+    },
+    "draws.view.straighten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehung zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset turn"
+          }
+        }
+      }
+    },
+    "draws.view.turn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht um 90° drehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn view by 90°"
           }
         }
       }

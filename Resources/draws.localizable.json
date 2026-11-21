@@ -1502,8 +1502,20 @@
    "en": "Title page"
   },
   "draws.board.zoom": {
-   "de": "Ansicht · {1} % · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Ziehen auf freier Fläche verschiebt",
-   "en": "View · {1} % · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, drag on empty space moves"
+   "de": "Ansicht · {1} % · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Drehen mit zwei Fingern, Ziehen auf freier Fläche verschiebt",
+   "en": "View · {1} % · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, turn with two fingers, drag on empty space moves"
+  },
+  "draws.sketch.zoom.fit": {
+   "de": "Einpassen",
+   "en": "Fit"
+  },
+  "draws.view.turn": {
+   "de": "Ansicht um 90° drehen",
+   "en": "Turn view by 90°"
+  },
+  "draws.view.straighten": {
+   "de": "Drehung zurücksetzen",
+   "en": "Reset turn"
   },
   "draws.board.zoom.page": {
    "de": "Seite einpassen",
@@ -1634,8 +1646,8 @@
    "en": "{1}"
   },
   "draws.sketch.fit": {
-   "de": "Maßstab ≈ 1:{1} · Klick passt ein (⌘0), Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen",
-   "en": "Scale ≈ 1:{1} · click fits (⌘0), zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
+   "de": "Ansicht · Maßstab ≈ 1:{1} · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Drehen mit zwei Fingern",
+   "en": "View · scale ≈ 1:{1} · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, turn with two fingers"
   },
   "draws.sketch.wall": {
    "de": "Wand",

@@ -61,10 +61,13 @@ struct BoardCanvas: View {
                         .scaleEffect(frame.scale, anchor: .topLeading)
                         .frame(width: setup.width * frame.scale, height: setup.height * frame.scale, alignment: .topLeading)
                         .shadowLayers(\.dragImage, shown: true)
+                        .rotationEffect(.radians(frame.angle), anchor: .topLeading)
                         .offset(x: corner.x, y: corner.y)
                         .allowsHitTesting(false)
+                    let foot = frame.view(CGPoint(x: box.minX, y: box.maxY + Tokens.Spacing.step4 / frame.scale))
                     name(sheet, active: mine)
-                        .offset(x: corner.x, y: corner.y + box.height * frame.scale + CGFloat(Tokens.Spacing.step4))
+                        .rotationEffect(.radians(frame.angle), anchor: .topLeading)
+                        .offset(x: foot.x, y: foot.y)
                         .allowsHitTesting(false)
                 }
             }
@@ -76,6 +79,7 @@ struct BoardCanvas: View {
                 let corner = frame.view(box.origin)
                 ContentPlaceholder(kind: .empty, text: appearance.text("draws.board.hint"), glyph: { EmptyView() }, action: { EmptyView() })
                     .frame(width: box.width * frame.scale, height: box.height * frame.scale)
+                    .rotationEffect(.radians(frame.angle), anchor: .topLeading)
                     .offset(x: corner.x, y: corner.y)
                     .allowsHitTesting(false)
             }
@@ -124,7 +128,7 @@ struct BoardCanvas: View {
             guard press.modifiers.contains(.command) else { return .ignored }
             switch press.characters {
             case "0": desk.fit(press.modifiers.contains(.option) ? Self.all(draws) : Self.box(draws, Self.active(draws)))
-            case "1": Self.actual(draws, desk)
+            case "1": desk.actual(Self.box(draws, Self.active(draws)))
             case "-": desk.zoom(by: 1 / Tokens.Scale.drawingButton)
             default: desk.zoom(by: Tokens.Scale.drawingButton)
             }
@@ -182,11 +186,6 @@ struct BoardCanvas: View {
         return box(draws, 0).union(box(draws, count - 1))
     }
 
-    /// One page point to one screen point, on the page on show.
-    static func actual(_ draws: DrawsState, _ desk: SurfaceDesk) {
-        let box = box(draws, active(draws))
-        desk.surface = SurfaceFrame(scale: 1, origin: CGPoint(x: desk.size.width / 2 - box.midX, y: desk.size.height / 2 - box.midY))
-    }
 
     private func name(_ sheet: Sheet, active: Bool) -> some View {
         let label: Text
@@ -481,6 +480,7 @@ struct BoardCanvas: View {
             .frame(width: writing.frame.width, alignment: writing.align == .trailing ? .trailing : writing.align == .center ? .center : .leading)
             .scaleEffect(scale, anchor: .topLeading)
             .frame(width: writing.frame.width * scale, alignment: .topLeading)
+            .rotationEffect(.radians(frame.angle), anchor: .topLeading)
             .offset(x: corner.x, y: corner.y)
             .focused($typing)
             .onSubmit {

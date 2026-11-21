@@ -8,6 +8,7 @@ public struct DrawingSurface<Content: View>: View {
     let content: (SurfaceFrame) -> Content
     @State private var size: CGSize = .zero
     @State private var pinch: (start: SurfaceFrame, anchor: CGPoint)?
+    @State private var twist: (start: SurfaceFrame, anchor: CGPoint)?
 
     public init(frame: Binding<SurfaceFrame>, @ViewBuilder content: @escaping (SurfaceFrame) -> Content) {
         _frame = frame
@@ -21,13 +22,15 @@ public struct DrawingSurface<Content: View>: View {
             Canvas { context, size in
                 let step = frame.gridStep(minimum: Tokens.Size.dotGridStep)
                 let dot = CGFloat(Tokens.Size.hairline)
-                let corner = frame.world(.zero)
-                let far = frame.world(CGPoint(x: size.width, y: size.height))
+                let corners = [CGPoint.zero, CGPoint(x: size.width, y: 0), CGPoint(x: 0, y: size.height), CGPoint(x: size.width, y: size.height)]
+                    .map(frame.world)
+                let low = CGPoint(x: corners.map(\.x).min() ?? 0, y: corners.map(\.y).min() ?? 0)
+                let high = CGPoint(x: corners.map(\.x).max() ?? 0, y: corners.map(\.y).max() ?? 0)
                 var dots = Path()
-                var y = (corner.y / step).rounded(.down) * step
-                while y <= far.y {
-                    var x = (corner.x / step).rounded(.down) * step
-                    while x <= far.x {
+                var y = (low.y / step).rounded(.down) * step
+                while y <= high.y {
+                    var x = (low.x / step).rounded(.down) * step
+                    while x <= high.x {
                         let point = frame.view(CGPoint(x: x, y: y))
                         dots.addEllipse(in: CGRect(x: point.x - dot, y: point.y - dot, width: dot * 2, height: dot * 2))
                         x += step
@@ -59,5 +62,15 @@ public struct DrawingSurface<Content: View>: View {
                 frame = start.start.zoomed(by: value.magnification, around: start.anchor)
             }
             .onEnded { _ in pinch = nil })
+        .simultaneousGesture(RotateGesture()
+            .onChanged { value in
+                let start = twist ?? (start: frame, anchor: CGPoint(x: value.startAnchor.x * size.width, y: value.startAnchor.y * size.height))
+                twist = start
+                frame = start.start.turned(by: value.rotation.radians, around: start.anchor)
+            }
+            .onEnded { _ in
+                if let twist { frame = frame.squared(within: Tokens.Ratio.turnCatch, around: twist.anchor) }
+                twist = nil
+            })
     }
 }

@@ -108,8 +108,11 @@ struct CanvasLane: View {
                 }
                 HeadToolButton(tool: HeadTool(help: appearance.format("draws.sketch.fit",
                                                                       Format.number(Int((PlanEngine.pointsPerMillimetre / surfaces.sketch.surface.scale).rounded()))),
-                                              glyph: .expand) {
-                    surfaces.sketch.fit(draws.sketch.bounds(underlay: nil))
+                                              glyph: .expand, anchor: zoomAnchor) {
+                    let sketch = surfaces.sketch
+                    zoomAnchor.showMenu([.row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) {
+                        sketch.fit(draws.sketch.bounds(underlay: nil))
+                    })] + turnEntries(sketch))
                 })
             case .configurator, .plan:
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
@@ -160,10 +163,17 @@ struct CanvasLane: View {
                 }),
                 .row(MenuItem(id: "zoom.all", label: appearance.text("draws.board.zoom.all"), meta: Text(verbatim: "⌥⌘0")) { board.fit(BoardCanvas.all(draws)) }),
                 .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
-                    BoardCanvas.actual(draws, board)
+                    board.actual(BoardCanvas.box(draws, BoardCanvas.active(draws)))
                 }),
-            ])
+            ] + turnEntries(board))
         })
+    }
+
+    /// Turning the view, the same on every surface; two fingers turn it as well.
+    private func turnEntries(_ surface: SurfaceDesk) -> [MenuEntry] {
+        [.separator(id: "turn.line"),
+         .row(MenuItem(id: "turn.quarter", label: appearance.text("draws.view.turn")) { surface.turn(by: .pi / 2) }),
+         .row(MenuItem(id: "turn.reset", label: appearance.text("draws.view.straighten")) { surface.straighten() })]
     }
 
     private var viewTool: HeadTool? {

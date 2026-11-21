@@ -18,23 +18,38 @@ final class SurfaceDesk {
     }
 
     func zoom(by factor: Double) {
-        surface = surface.zoomed(by: factor, around: CGPoint(x: size.width / 2, y: size.height / 2))
+        surface = surface.zoomed(by: factor, around: middle)
+    }
+
+    func turn(by delta: Double) {
+        surface = surface.turned(by: delta, around: middle)
+    }
+
+    func straighten() {
+        turn(by: -surface.angle)
+    }
+
+    /// One world unit to one screen point, the box in the middle.
+    func actual(_ box: CGRect) {
+        let next = surface.zoomed(by: 1 / surface.scale, around: middle)
+        let shown = next.view(CGPoint(x: box.midX, y: box.midY))
+        surface = next.moved(by: CGSize(width: middle.x - shown.x, height: middle.y - shown.y))
     }
 
     /// Shows the box in the middle at the scale on hand, when it is not fully in sight.
     func reveal(_ box: CGRect) {
         guard size.width > 0 else { return }
-        let corner = surface.view(box.origin)
-        let shown = CGRect(x: corner.x, y: corner.y, width: box.width * surface.scale, height: box.height * surface.scale)
+        let shown = surface.view(box)
         guard !CGRect(origin: .zero, size: size).contains(shown) else { return }
-        surface = surface.moved(by: CGSize(width: size.width / 2 - shown.midX, height: size.height / 2 - shown.midY))
+        surface = surface.moved(by: CGSize(width: middle.x - shown.midX, height: middle.y - shown.midY))
     }
 
     func visible(_ box: CGRect) -> Bool {
         guard size.width > 0 else { return true }
-        let corner = surface.view(box.origin)
-        return CGRect(origin: .zero, size: size).intersects(CGRect(x: corner.x, y: corner.y, width: box.width * surface.scale, height: box.height * surface.scale))
+        return CGRect(origin: .zero, size: size).intersects(surface.view(box))
     }
+
+    private var middle: CGPoint { CGPoint(x: size.width / 2, y: size.height / 2) }
 }
 
 /// The surfaces of the Draws editors.

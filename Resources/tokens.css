@@ -605,6 +605,7 @@
     --ratio-dragTether: 0.3;
     --ratio-drawingZoomStep: 0.01;
     --ratio-angleCatch: 0.34;
+    --ratio-turnCatch: 0.05;
     --ratio-windowOpen: 0.9;
     --ratio-pictureAspect: 0.75;
     --ratio-tempoBrisk: 0.75;

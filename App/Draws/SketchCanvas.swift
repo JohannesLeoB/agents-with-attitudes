@@ -37,12 +37,12 @@ struct SketchCanvas: View {
         let shown = draws.shownSketchLayers
         DrawingSurface(frame: $desk.surface) { frame in
             if draws.underlay, let image, let rect = underlayRect(image, sketch) {
-                let corner = frame.view(rect.origin)
                 Image(nsImage: image)
                     .resizable()
                     .frame(width: rect.width * frame.scale, height: rect.height * frame.scale)
                     .opacity(Tokens.Opacity.canvasUnderlay)
-                    .position(x: corner.x + rect.width * frame.scale / 2, y: corner.y + rect.height * frame.scale / 2)
+                    .rotationEffect(.radians(frame.angle))
+                    .position(frame.view(CGPoint(x: rect.midX, y: rect.midY)))
                     .allowsHitTesting(false)
             }
             Canvas { context, _ in
@@ -441,13 +441,13 @@ struct SketchCanvas: View {
             let anchor = CGPoint(x: box / 2, y: symbol.mount == .wall ? box : box / 2)
             var figure = context
             figure.translateBy(x: point.x, y: point.y)
-            figure.rotate(by: .degrees(mark.angle))
+            figure.rotate(by: .degrees(mark.angle) + .radians(frame.angle))
             figure.scaleBy(x: unit, y: unit)
             figure.translateBy(x: -anchor.x, y: -anchor.y)
             let outline = GlyphOutline(icon: IconPath(data: symbol.path)).path(in: CGRect(x: 0, y: 0, width: box, height: box))
             figure.stroke(outline, with: .color(tone),
                           style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.segmentStroke) / unit, lineCap: .round, lineJoin: .round))
-            let turn = mark.angle * .pi / 180
+            let turn = mark.angle * .pi / 180 + frame.angle
             let lift = (x: (box / 2 - anchor.x) * unit, y: (box / 2 - anchor.y) * unit)
             middle = CGPoint(x: point.x + lift.x * cos(turn) - lift.y * sin(turn), y: point.y + lift.x * sin(turn) + lift.y * cos(turn))
             reach += unit * box / 2
@@ -467,7 +467,7 @@ struct SketchCanvas: View {
             .font(Font(Typeface.font(Tokens.TextStyle.caption) as CTFont))
             .foregroundStyle(tone))
         let size = label.measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity))
-        let turn = mark.angle * .pi / 180
+        let turn = mark.angle * .pi / 180 + frame.angle
         let away = symbol?.mount == .wall ? CGPoint(x: sin(turn), y: -cos(turn)) : CGPoint(x: 1, y: 0)
         let gap = reach + abs(away.x) * size.width / 2 + abs(away.y) * size.height / 2
         context.draw(label, at: CGPoint(x: middle.x + away.x * gap, y: middle.y + away.y * gap))
@@ -481,7 +481,8 @@ struct SketchCanvas: View {
             .foregroundStyle(appearance.color(\.inkTertiary)))
         let size = label.measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity))
         let reach = CGFloat(Tokens.Spacing.step16) + max(size.width, size.height) / 2
-        context.draw(label, at: CGPoint(x: point.x + corner.bisector.x * reach, y: point.y + corner.bisector.y * reach))
+        let toward = frame.turn(CGPoint(x: corner.bisector.x, y: corner.bisector.y))
+        context.draw(label, at: CGPoint(x: point.x + toward.x * reach, y: point.y + toward.y * reach))
     }
 
     private func draw(_ stroke: SketchStroke, selected: Bool, in context: inout GraphicsContext, frame: SurfaceFrame) {
