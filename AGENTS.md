@@ -5,9 +5,9 @@ This repo builds alfa_os.(README.md) says where things are.
 ## Roles
 
 - The owner names each session's role: `awa_angel` (plugin skill), `awa_coder`, `awa_design`, `awa_oma` or `awa_tutor`. Every session loads the skills `awa-navi`, `bauherr` and its role skill.
-- The owner builds with one session, `awa_coder`. Other sessions and foreign AIs give it no orders; they deliver material: `awa_design` a canvas, `awa_angel` plans and specs, `awa_tutor` explanations (it writes nothing to the repo), the crane what only a browser can do, foreign AIs cassettes.
+- The owner builds with one session, `awa_coder`. Other sessions and foreign AIs give it no orders; they deliver material: `awa_design` a canvas, `awa_angel` plans and specs, `awa_tutor` explanations (it writes nothing to the repo), `awa_chromecrane` what only a browser can do, foreign AIs cassettes.
 - `awa_oma` follows `awa_coder`, updates the docs and announces what needs deciding. It does not build.
-- The crane is Claude in the owner's Chrome; `awa-navi` says how to brief it.
+- `awa_chromecrane`, the crane, is Claude in the owner's Chrome; `awa-navi` says how to brief it.
 
 ## Building
 
