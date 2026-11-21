@@ -36,7 +36,7 @@ Quelle: seine getippten Chat-Nachrichten vom 14. bis 20.11.2026 und sein awa_ker
 - Eine App, nicht seine App. Sein Fall ist ein Umstand, kein Maßstab („nicht meine app, eine app“, 15.11.)
 - Die Daten gehören dem Nutzer und liegen in seinen Quellen, nicht in der App an sich. Die App arbeitet damit und tut ihnen nichts („die app tut niemandem was“, 17.11.)
 - Ihren kleinen eigenen Speicher hat sie trotzdem: Cache, Sachen des Assistenten, Nutzereinstellungen, das Lernbuch des Schätzers („unsere app darf ihren kleinen eigenen speicher haben“, 18.11.)
-- Der Schätzer lernt und hält sich fit: Anfrage mit Zeichnung und das fertige Angebot als Paar hochladen, er rechnet das eine aus dem anderen (18.11.)
+- L'estimateur apprend et se maintient en forme : demande avec dessin et télécharger l'offre terminée en couple, il calcule l'un de l'autre (18.11.)
 - Herstellerdaten wie Blum und Häfele sind Branchen-Allgemeinwissen und kommen als Pack mit („eher unser allgemeinwissen kitchenpack“, 18.11.)
 - Mengen sind keine Prüfgröße: Anzahl, Bestand und Bildquote hängen von der Quelle ab („die Anzahl ist vollkommen irrelevant“, 14.11.)
 - Alte oder ungültige Links und Ähnliches in dem, was eine Quelle mitbringt, sollten wir nicht als unerlaubt feststellen; das kann Sinn und Zweck sein („ist das nicht unsere prüfaufgabe“, 16.11.)
