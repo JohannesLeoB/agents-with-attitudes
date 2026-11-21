@@ -13273,22 +13273,6 @@
         }
       }
     },
-    "draws.board.add.collage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ Collage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ Collage"
-          }
-        }
-      }
-    },
     "draws.board.add.file" : {
       "localizations" : {
         "de" : {
@@ -13305,18 +13289,18 @@
         }
       }
     },
-    "draws.board.add.grid" : {
+    "draws.board.add.page" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ Raster"
+            "value" : "+ Seite aus Musterseite"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ Grid"
+            "value" : "+ Page from master"
           }
         }
       }

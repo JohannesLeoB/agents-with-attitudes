@@ -1249,13 +1249,9 @@
    "de": "Titelblatt",
    "en": "Title page"
   },
-  "draws.board.add.collage": {
-   "de": "+ Collage",
-   "en": "+ Collage"
-  },
-  "draws.board.add.grid": {
-   "de": "+ Raster",
-   "en": "+ Grid"
+  "draws.board.add.page": {
+   "de": "+ Seite aus Musterseite",
+   "en": "+ Page from master"
   },
   "draws.board.add.file": {
    "de": "Bild von Datei …",

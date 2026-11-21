@@ -11,7 +11,7 @@ struct BoardCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let images: BoardImages
-    let signature: String
+    let company: String
     @State private var grip: Grip?
     @State private var dropping = false
     @FocusState private var focused: Bool
@@ -30,7 +30,7 @@ struct BoardCanvas: View {
                 let scale = max(Tokens.Scale.drawingMin, min((space.size.width - inset * 2) / setup.width, (space.size.height - inset * 2) / setup.height))
                 let origin = CGPoint(x: (space.size.width - setup.width * scale) / 2, y: (space.size.height - setup.height * scale) / 2)
                 ZStack(alignment: .topLeading) {
-                    BoardSheet(draws: draws, images: images, page: draws.shownPage, selected: draws.selection, signature: signature)
+                    BoardSheet(draws: draws, images: images, page: draws.shownPage, selected: draws.selection, company: company)
                         .scaleEffect(scale, anchor: .topLeading)
                         .frame(width: setup.width * scale, height: setup.height * scale, alignment: .topLeading)
                         .shadowLayers(\.dragImage, shown: true)

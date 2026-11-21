@@ -4,14 +4,6 @@ import Foundation
 public struct BoardSetup: Decodable, Equatable, Sendable {
     public var width: Double = 842
     public var height: Double = 595
-    public var margin: Double = 14
-    public var head: Double = 80
-    public var foot: Double = 34
-    public var titleSize: Double = 24
-    public var headSize: Double = 24
-    public var markSize: Double = 7
-    public var footDate: Double = 165
-    public var signSize: Double = 44
     public var captionSize: Double = 6.8
     public var captionLine: Double = 9.5
     public var captionGap: Double = 6
@@ -22,15 +14,15 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
     public var gridRise: Double = 0.42
     public var snapSteps: Double = 40
     public var pieceWidth: Double = 0.3
-    public var headings: [String] = []
-    public var topics: [String] = []
     public var lines: Int = 3
+    public var cover: String = ""
+    public var masters: [Master] = []
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
-        case width, height, margin, head, foot, titleSize, headSize, markSize, footDate, signSize, captionSize, captionLine, captionGap, captionMinWidth, gridGap,
-             gridGapDense, gridShare, gridRise, snapSteps, pieceWidth, headings, topics, lines
+        case width, height, captionSize, captionLine, captionGap, captionMinWidth, gridGap, gridGapDense, gridShare, gridRise, snapSteps, pieceWidth,
+             lines, cover, masters
     }
 
     public init(from decoder: any Decoder) throws {
@@ -39,14 +31,6 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
         func number(_ key: CodingKeys, _ fallback: Double) throws -> Double { try values.decodeIfPresent(Double.self, forKey: key) ?? fallback }
         width = try number(.width, base.width)
         height = try number(.height, base.height)
-        margin = try number(.margin, base.margin)
-        head = try number(.head, base.head)
-        foot = try number(.foot, base.foot)
-        titleSize = try number(.titleSize, base.titleSize)
-        headSize = try number(.headSize, base.headSize)
-        markSize = try number(.markSize, base.markSize)
-        footDate = try number(.footDate, base.footDate)
-        signSize = try number(.signSize, base.signSize)
         captionSize = try number(.captionSize, base.captionSize)
         captionLine = try number(.captionLine, base.captionLine)
         captionGap = try number(.captionGap, base.captionGap)
@@ -57,8 +41,33 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
         gridRise = try number(.gridRise, base.gridRise)
         snapSteps = try number(.snapSteps, base.snapSteps)
         pieceWidth = try number(.pieceWidth, base.pieceWidth)
-        headings = try values.decodeIfPresent([String].self, forKey: .headings) ?? []
-        topics = try values.decodeIfPresent([String].self, forKey: .topics) ?? []
         lines = try values.decodeIfPresent(Int.self, forKey: .lines) ?? base.lines
+        cover = try values.decodeIfPresent(String.self, forKey: .cover) ?? ""
+        masters = try values.decodeIfPresent([Master].self, forKey: .masters) ?? []
+    }
+}
+
+extension BoardSetup {
+    public func master(_ id: String?) -> Master? {
+        id.flatMap { id in masters.first { $0.id == id } }
+    }
+
+    /// The master with the fields of every master it builds on, the deepest first; the nearest area wins.
+    public func resolved(_ id: String?) -> Master? {
+        guard var master = master(id) else { return nil }
+        var seen: Set<String> = [master.id]
+        var base = master.base
+        while let next = self.master(base), seen.insert(next.id).inserted {
+            master.fields = next.fields + master.fields
+            if master.area == nil { master.area = next.area }
+            base = next.base
+        }
+        return master
+    }
+
+    /// Masters a new content page can start from: all but the title page and the bare bases other masters build on.
+    public var pageMasters: [Master] {
+        let bases = Set(masters.compactMap(\.base))
+        return masters.filter { $0.id != cover && !bases.contains($0.id) }
     }
 }

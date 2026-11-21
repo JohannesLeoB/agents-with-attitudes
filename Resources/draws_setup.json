@@ -903,9 +903,14 @@
    {"id": "drain", "name": "Abfluss", "group": "Sanitär", "layer": "water", "mount": "wall", "path": "M5 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M8 3V16M3 8H13"},
    {"id": "radiator", "name": "Heizkörper", "group": "Heizung", "layer": "water", "mount": "wall", "path": "M2 11H14V15H2ZM5 11V15M8 11V15M11 11V15"}
   ]},
- "board": {"width": 842, "height": 595, "margin": 14, "head": 80, "foot": 34, "titleSize": 24, "headSize": 24, "markSize": 7, "footDate": 165, "signSize": 44,
-  "captionSize": 6.8, "captionLine": 9.5, "captionGap": 6, "captionMinWidth": 140, "gridGap": 48, "gridGapDense": 14, "gridShare": 0.62, "gridRise": 0.42,
-  "snapSteps": 40, "pieceWidth": 0.3, "lines": 3,
-  "headings": ["Moodboard", "Visualisierung", "Revisionen", "Optionen"],
-  "topics": ["Materialien", "Geräte", "Ausstattung", "Licht", "Perspektive"]}
+ "board": {"width": 842, "height": 595, "captionSize": 6.8, "captionLine": 9.5, "captionGap": 6, "captionMinWidth": 140, "gridGap": 48,
+  "gridGapDense": 14, "gridShare": 0.62, "gridRise": 0.42, "snapSteps": 40, "pieceWidth": 0.3, "lines": 3, "cover": "cover",
+  "masters": [
+   {"id": "cover", "name": "Deckblatt", "fields": [{"id": "title", "text": "{room}\n{client}", "x": 14, "y": 14, "width": 560, "role": "title", "size": 24}, {"id": "date", "text": "{date}", "x": 14, "y": 14, "width": 814, "align": "trailing", "role": "mark", "size": 7}, {"id": "sign", "text": "{company}", "x": 14, "y": 528, "width": 814, "align": "trailing", "role": "sign", "size": 44, "upper": true}]},
+   {"id": "page", "name": "Seite", "area": {"x": 14, "y": 80, "width": 814, "height": 481}, "fields": [{"id": "head", "text": "{heading}\n{topic}", "x": 14, "y": 14, "width": 560, "role": "title", "size": 24}, {"id": "number", "text": "{page}", "x": 14, "y": 14, "width": 814, "align": "trailing", "role": "mark", "size": 7}, {"id": "footer", "text": "{footer}", "x": 14, "y": 574, "width": 150, "role": "mark", "size": 7, "upper": true}, {"id": "date", "text": "{date}", "x": 165, "y": 574, "width": 200, "role": "mark", "size": 7}, {"id": "sign", "text": "{company} {year}", "x": 14, "y": 574, "width": 814, "align": "trailing", "role": "mark", "size": 7, "upper": true}]},
+   {"id": "materials", "name": "Materialien", "base": "page", "heading": "Moodboard", "topic": "Materialien", "columns": 0},
+   {"id": "appliances", "name": "Geräte", "base": "page", "heading": "Moodboard", "topic": "Geräte", "columns": 0},
+   {"id": "pictures", "name": "Moodbilder", "base": "page", "heading": "Moodbilder", "topic": "", "columns": 0},
+   {"id": "visual", "name": "Visualisierung", "base": "page", "heading": "Visualisierung", "topic": "Perspektive", "columns": 1}
+  ]}
 }

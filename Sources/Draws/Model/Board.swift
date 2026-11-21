@@ -42,14 +42,17 @@ public struct Board: Codable, Hashable, Sendable {
 
 public struct BoardPage: Codable, Hashable, Identifiable, Sendable {
     public let id: String
+    public var master: String
     public var heading: String
     public var topic: String
     /// 0 lays the pieces out freely as a collage, any other value is the number of grid columns.
     public var columns: Int
     public var pieces: [BoardPiece]
 
-    public init(id: String = UUID().uuidString, heading: String = "", topic: String = "", columns: Int = 0, pieces: [BoardPiece] = []) {
+    public init(id: String = UUID().uuidString, master: String = "", heading: String = "", topic: String = "", columns: Int = 0,
+                pieces: [BoardPiece] = []) {
         self.id = id
+        self.master = master
         self.heading = heading
         self.topic = topic
         self.columns = columns
@@ -57,12 +60,13 @@ public struct BoardPage: Codable, Hashable, Identifiable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, heading, topic, columns, pieces
+        case id, master, heading, topic, columns, pieces
     }
 
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         id = try values.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        master = try values.decodeIfPresent(String.self, forKey: .master) ?? ""
         heading = try values.decodeIfPresent(String.self, forKey: .heading) ?? ""
         topic = try values.decodeIfPresent(String.self, forKey: .topic) ?? ""
         columns = max(0, try values.decodeIfPresent(Int.self, forKey: .columns) ?? 0)

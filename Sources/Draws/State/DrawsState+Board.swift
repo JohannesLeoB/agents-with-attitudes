@@ -1,9 +1,34 @@
+import Core
 import Foundation
 
 extension DrawsState {
     public var board: Board { current?.board ?? Board() }
 
-    public var boardGeometry: BoardGeometry { BoardGeometry(setup.board) }
+    public var boardGeometry: BoardGeometry { geometry(of: shownPage) }
+
+    public func geometry(of page: BoardPage?) -> BoardGeometry {
+        BoardGeometry(setup.board, master: master(of: page))
+    }
+
+    /// The master a page is laid on with all it builds on; nil page is the title page.
+    public func master(of page: BoardPage?) -> Master? {
+        let board = setup.board
+        guard let page else { return board.resolved(board.cover) }
+        return board.resolved(page.master) ?? board.resolved(board.pageMasters.first?.id)
+    }
+
+    /// Values for the {placeholders} of the master fields.
+    public func placeholders(for page: BoardPage?, company: String) -> [String: String] {
+        let board = self.board
+        let date = board.date ?? Date()
+        let locale = Format.locale(of: .main)
+        return ["room": board.room, "client": board.client, "footer": board.footerCode, "number": board.number,
+                "project": project?.title ?? "",
+                "date": date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(locale)),
+                "dateLong": date.formatted(.dateTime.day().month(.wide).year().locale(locale)),
+                "company": company, "year": String(Calendar.current.component(.year, from: date)),
+                "page": page.map { String(pageNumber($0.id)) } ?? "", "heading": page?.heading ?? "", "topic": page?.topic ?? ""]
+    }
 
     /// The page on show; nil is the title page.
     public var shownPage: BoardPage? {
@@ -19,8 +44,9 @@ extension DrawsState {
         change(key: key.map { "board." + $0 }) { edit(&$0.board) }
     }
 
-    public func addPage(columns: Int) {
-        let page = BoardPage(heading: setup.board.headings.first ?? "", topic: setup.board.topics.first ?? "", columns: columns)
+    public func addPage(master id: String? = nil) {
+        let master = setup.board.master(id) ?? setup.board.pageMasters.first
+        let page = BoardPage(master: master?.id ?? "", heading: master?.heading ?? "", topic: master?.topic ?? "", columns: master?.columns ?? 0)
         let after = boardPage.flatMap { id in board.pages.firstIndex { $0.id == id } }
         editBoard { board in
             board.pages.insert(page, at: after.map { $0 + 1 } ?? board.pages.count)
@@ -75,13 +101,13 @@ extension DrawsState {
     /// Lays pictures onto the shown page, opening a collage page first when only the title page is shown.
     public func addPictures(_ urls: [URL], lines: (URL) -> [String] = { _ in [] }) {
         guard !urls.isEmpty else { return }
-        if shownPage == nil { addPage(columns: 0) }
+        if shownPage == nil { addPage() }
         guard let pageID = boardPage else { return }
         for url in urls {
             let caption = lines(url)
             keep(url) { [weak self] stored in
                 guard let self else { return }
-                let geometry = self.boardGeometry
+                let geometry = self.geometry(of: self.board.pages.first { $0.id == pageID })
                 self.editPage(pageID) { page in
                     let start = geometry.cascade(page.pieces.count)
                     page.pieces.append(BoardPiece(path: stored, lines: caption, x: start.x, y: start.y, width: geometry.setup.pieceWidth,

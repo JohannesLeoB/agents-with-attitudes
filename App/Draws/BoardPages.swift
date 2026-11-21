@@ -10,6 +10,7 @@ import SwiftUI
 struct BoardPages: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    @State private var adding = AnchorBox()
 
     var body: some View {
         SectionHead(text: appearance.text("draws.board.pages"))
@@ -25,10 +26,12 @@ struct BoardPages: View {
                 draws.selection = nil
             }
         }
-        HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-            TextButton(label: appearance.text("draws.board.add.collage"), size: .compact) { draws.addPage(columns: 0) }
-            TextButton(label: appearance.text("draws.board.add.grid"), size: .compact) { draws.addPage(columns: 2) }
+        TextButton(label: appearance.text("draws.board.add.page"), size: .compact) {
+            adding.showMenu(draws.setup.board.pageMasters.map { master in
+                .row(MenuItem(id: "master." + master.id, label: Text(verbatim: master.name)) { draws.addPage(master: master.id) })
+            })
         }
+        .background(AnchorMarker(box: adding))
         .padding(.vertical, CGFloat(Tokens.Spacing.step8))
         if let page = draws.shownPage {
             HStack(spacing: CGFloat(Tokens.Spacing.step4)) {

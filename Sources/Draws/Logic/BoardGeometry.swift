@@ -4,16 +4,16 @@ import Foundation
 /// Where things sit on a moodboard page, in points of the printed page.
 public struct BoardGeometry: Sendable {
     public let setup: BoardSetup
+    /// Where pictures may go: the master's area, else the whole page.
+    public let content: CGRect
 
-    public init(_ setup: BoardSetup) {
+    public init(_ setup: BoardSetup, master: Master? = nil) {
         self.setup = setup
+        content = master?.area.map { CGRect(x: $0.x, y: $0.y, width: $0.width, height: $0.height) }
+            ?? CGRect(x: 0, y: 0, width: setup.width, height: setup.height)
     }
 
     public var page: CGSize { CGSize(width: setup.width, height: setup.height) }
-
-    public var content: CGRect {
-        CGRect(x: setup.margin, y: setup.head, width: setup.width - setup.margin * 2, height: setup.height - setup.head - setup.foot)
-    }
 
     private func gap(_ columns: Int) -> Double {
         columns >= 4 ? setup.gridGapDense : setup.gridGap

@@ -37,86 +37,29 @@ struct BoardSheet: View {
     let images: BoardImages
     let page: BoardPage?
     let selected: String?
-    let signature: String
+    let company: String
 
     private var setup: BoardSetup { draws.setup.board }
-    private var geometry: BoardGeometry { draws.boardGeometry }
-    private var board: Board { draws.board }
     private var ink: Color { SheetDrawing.paper.color(\.sheetInk) }
 
     var body: some View {
+        let values = draws.placeholders(for: page, company: company)
         ZStack(alignment: .topLeading) {
             SheetDrawing.paper.color(\.sheet)
             if let page {
-                content(page)
-            } else {
-                cover
+                ForEach(BoardLayout.placed(page, draws: draws, images: images), id: \.piece.id) { spot in
+                    picture(spot.piece, in: spot.frame)
+                    caption(spot.piece, box: spot.caption, leading: spot.leading)
+                }
+            }
+            ForEach(draws.master(of: page)?.fields ?? []) { field in
+                if let text = MasterText.fill(field.text, values) {
+                    MasterFieldText(field: field, text: text, ink: ink)
+                }
             }
         }
         .frame(width: setup.width, height: setup.height)
         .clipped()
-    }
-
-    private var dateText: String {
-        (board.date ?? Date()).formatted(.dateTime.day().month(.wide).year().locale(Format.locale(of: .main)))
-    }
-
-    private func mark(_ text: String) -> Text {
-        Text(verbatim: text).font(.system(size: setup.markSize, design: .monospaced))
-    }
-
-    private var cover: some View {
-        ZStack(alignment: .topLeading) {
-            heading(board.room, board.client, size: setup.titleSize)
-            mark(dateText)
-                .foregroundStyle(ink)
-                .frame(width: setup.width - setup.margin * 2, alignment: .trailing)
-                .offset(x: setup.margin, y: setup.margin)
-            Text(verbatim: signature.uppercased())
-                .font(.system(size: setup.signSize, weight: .bold, design: .monospaced))
-                .foregroundStyle(ink)
-                .lineLimit(1)
-                .minimumScaleFactor(Tokens.Scale.drawingMin)
-                .frame(width: setup.width - setup.margin * 2, height: setup.height - setup.margin * 2, alignment: .bottomTrailing)
-                .offset(x: setup.margin, y: setup.margin)
-        }
-    }
-
-    private func heading(_ first: String, _ second: String, size: Double) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: first)
-            Text(verbatim: second)
-        }
-        .font(.system(size: size, weight: .medium))
-        .foregroundStyle(ink)
-        .frame(width: setup.width - setup.margin * 2, alignment: .topLeading)
-        .offset(x: setup.margin, y: setup.margin)
-    }
-
-    private func content(_ page: BoardPage) -> some View {
-        ZStack(alignment: .topLeading) {
-            heading(page.heading, page.topic, size: setup.headSize)
-            mark(String(draws.pageNumber(page.id)))
-                .foregroundStyle(ink)
-                .frame(width: setup.width - setup.margin * 2, alignment: .trailing)
-                .offset(x: setup.margin, y: setup.margin)
-            ForEach(BoardLayout.placed(page, draws: draws, images: images), id: \.piece.id) { spot in
-                picture(spot.piece, in: spot.frame)
-                caption(spot.piece, box: spot.caption, leading: spot.leading)
-            }
-            footer
-        }
-    }
-
-    private var footer: some View {
-        ZStack(alignment: .topLeading) {
-            mark(board.footerCode)
-            mark(dateText).offset(x: setup.footDate - setup.margin)
-            mark(signature.uppercased()).frame(width: setup.width - setup.margin * 2, alignment: .trailing)
-        }
-        .foregroundStyle(ink)
-        .frame(width: setup.width - setup.margin * 2, alignment: .leading)
-        .offset(x: setup.margin, y: setup.height - setup.foot + (setup.foot - setup.markSize) / 2)
     }
 
     private func picture(_ piece: BoardPiece, in frame: CGRect) -> some View {
@@ -162,6 +105,33 @@ struct BoardSheet: View {
     }
 }
 
+/// One placed text of a master page, in the house font of its role.
+struct MasterFieldText: View {
+    let field: MasterField
+    let text: String
+    let ink: Color
+
+    var body: some View {
+        Text(verbatim: field.upper ? text.uppercased() : text)
+            .font(Self.font(field))
+            .foregroundStyle(ink)
+            .multilineTextAlignment(field.align == .trailing ? .trailing : field.align == .center ? .center : .leading)
+            .lineLimit(field.role == .sign ? 1 : nil)
+            .minimumScaleFactor(field.role == .sign ? Tokens.Scale.drawingMin : 1)
+            .frame(width: field.width, alignment: field.align == .trailing ? .trailing : field.align == .center ? .center : .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .offset(x: field.x, y: field.y)
+    }
+
+    static func font(_ field: MasterField) -> Font {
+        switch field.role {
+        case .title: .system(size: field.size, weight: .medium)
+        case .mark: .system(size: field.size, design: .monospaced)
+        case .sign: .system(size: field.size, weight: .bold, design: .monospaced)
+        }
+    }
+}
+
 /// Frames of the pieces on a page: grid tiles or the collage as placed.
 enum BoardLayout {
     struct Spot {
@@ -173,7 +143,7 @@ enum BoardLayout {
 
     @MainActor
     static func placed(_ page: BoardPage, draws: DrawsState, images: BoardImages) -> [Spot] {
-        let geometry = draws.boardGeometry
+        let geometry = draws.geometry(of: page)
         if !page.isCollage {
             return page.pieces.prefix(page.columns).enumerated().map { index, piece in
                 let frame = geometry.fitted(geometry.tile(columns: page.columns, index: index), aspect: images.aspect(piece, from: draws))
