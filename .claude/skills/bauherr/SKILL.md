@@ -31,7 +31,7 @@ Quelle: seine getippten Chat-Nachrichten vom 14. bis 20.11.2026 und sein awa_ker
 ## Wofür alfa_os da ist
 
 - Das Studio: Interiordesign, Produktdesign und Innenarchitektur für überwiegend private Kunden. Ultra-High-End-Küchen, Einrichtung, Bäder, Licht, teils jahrelange Projekte. Tischler und Gewerke fertigen für das Studio, dazu Fachhändler von Gaggenau bis Vola (awa_kern.md, 12.11.)
-- alfa_os ist dort seit etwa Juli jeden Tag im Einsatz. Es macht die PDF-Moodboards „besser, schneller, einfacher als InDesign“, schätzt Küchenpreise im EK auf Zuruf, kennt Mail, Kalender und Notizen und hält den DIY Stash vom iPhone-Foto bis zum Datenblatt (awa_kern.md, 12.11.)
+
 - KI für ganz normale Leute, alltagstauglich („Wie nutzt der ganze Quatsch eigentlich auch Irmgard und Dieter“, 16.11.)
 - Eine App, nicht seine App. Sein Fall ist ein Umstand, kein Maßstab („nicht meine app, eine app“, 15.11.)
 - Die Daten gehören dem Nutzer und liegen in seinen Quellen, nicht in der App an sich. Die App arbeitet damit und tut ihnen nichts („die app tut niemandem was“, 17.11.)
