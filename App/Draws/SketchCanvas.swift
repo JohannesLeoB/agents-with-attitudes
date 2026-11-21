@@ -78,11 +78,7 @@ struct SketchCanvas: View {
                     .allowsHitTesting(false)
             }
             if sketch.isEmpty, sketch.underlay == nil, draft == nil {
-                Text(verbatim: appearance.string("draws.sketch.hint"))
-                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: CGFloat(Tokens.Size.hintMaxWidth))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ContentPlaceholder(kind: .empty, text: appearance.text("draws.sketch.hint"), glyph: { EmptyView() }, action: { EmptyView() })
                     .allowsHitTesting(false)
             }
         }

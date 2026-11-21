@@ -63,8 +63,15 @@ struct ConfiguratorCanvas: View {
             let lane = wall ? walls : elevation.lane(false).filter { $0 != hole }
             let boxes = elevation.boxes
             guard let last = lane.last else { return spot(boxes.count - (hole == nil ? 0 : 1)) }
-            let before = lane.filter { boxes[$0].x + boxes[$0].width / 2 < reach }.count
+            let before = lane.filter { settled($0) + boxes[$0].width / 2 < reach }.count
             return spot(before < lane.count ? kept(lane[before]) : kept(last) + 1)
+        }
+
+        private func settled(_ index: Int) -> Double {
+            guard let elevation, let hole, elevation.boxes.indices.contains(hole) else { return elevation?.boxes[index].x ?? 0 }
+            let box = elevation.boxes[index]
+            let gap = elevation.boxes[hole]
+            return box.wall == gap.wall && box.x > gap.x ? box.x - gap.width : box.x
         }
 
         func holeFrame() -> CGRect? {
