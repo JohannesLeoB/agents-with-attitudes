@@ -10,7 +10,6 @@ import SwiftUI
 struct BoardPages: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
-    @State private var adding = AnchorBox()
 
     var body: some View {
         SectionHead(text: appearance.text("draws.board.pages"))
@@ -21,30 +20,24 @@ struct BoardPages: View {
         ForEach(draws.board.pages) { page in
             LaneRow(glyph: page.isCollage ? .board : .grid,
                     label: Text(verbatim: Format.join([String(draws.pageNumber(page.id)), Format.join([page.heading, page.topic], separator: "/")])),
-                    selected: draws.boardPage == page.id) {
+                    selected: draws.boardPage == page.id, menu: { entries(page) }) {
                 draws.boardPage = page.id
                 draws.selection = nil
             }
         }
-        TextButton(label: appearance.text("draws.board.add.page"), size: .compact) {
-            adding.showMenu(draws.setup.board.pageMasters.map { master in
-                .row(MenuItem(id: "master." + master.id, label: Text(verbatim: master.name)) { draws.addPage(master: master.id) })
-            })
-        }
-        .background(AnchorMarker(box: adding))
-        .padding(.vertical, CGFloat(Tokens.Spacing.step8))
-        if let page = draws.shownPage {
-            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-                SymbolButton(help: appearance.string("draws.board.page.up"), glyph: .up) { draws.movePage(page.id, by: -1) }
-                SymbolButton(help: appearance.string("draws.board.page.down"), glyph: .down) { draws.movePage(page.id, by: 1) }
-                SymbolButton(help: appearance.string("draws.board.page.remove"), glyph: .trash) { draws.removePage(page.id) }
-            }
-        }
-        TextButton(label: appearance.text("draws.board.add.file"), size: .compact) { choosePictures() }
-            .padding(.top, CGFloat(Tokens.Spacing.step8))
     }
 
-    private func choosePictures() {
+    private func entries(_ page: BoardPage) -> [MenuEntry] {
+        [.row(MenuItem(id: "page.up", label: appearance.text("draws.board.page.up")) { draws.movePage(page.id, by: -1) }),
+         .row(MenuItem(id: "page.down", label: appearance.text("draws.board.page.down")) { draws.movePage(page.id, by: 1) }),
+         .separator(id: "page.line"),
+         .row(MenuItem(id: "page.remove", label: appearance.text("draws.board.page.remove")) { draws.removePage(page.id) })]
+    }
+}
+
+enum BoardPictures {
+    @MainActor
+    static func choose(_ draws: DrawsState) {
         let panel = NSOpenPanel()
         panel.appearance = ForeignContent.panel
         panel.canChooseDirectories = false

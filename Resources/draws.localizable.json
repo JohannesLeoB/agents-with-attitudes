@@ -1241,6 +1241,30 @@
    "de": "{1}°",
    "en": "{1}°"
   },
+  "draws.board.field.room": {
+   "de": "Raum",
+   "en": "Room"
+  },
+  "draws.board.field.client": {
+   "de": "Kunde",
+   "en": "Client"
+  },
+  "draws.board.field.footer": {
+   "de": "Fußzeilen-Code",
+   "en": "Footer code"
+  },
+  "draws.board.field.number": {
+   "de": "Projektnummer",
+   "en": "Project number"
+  },
+  "draws.board.field.heading": {
+   "de": "Rubrik",
+   "en": "Heading"
+  },
+  "draws.board.field.topic": {
+   "de": "Unterthema",
+   "en": "Topic"
+  },
   "draws.board.pages": {
    "de": "Seiten",
    "en": "Pages"
@@ -1250,8 +1274,8 @@
    "en": "Title page"
   },
   "draws.board.add.page": {
-   "de": "+ Seite aus Musterseite",
-   "en": "+ Page from master"
+   "de": "Seite aus Musterseite",
+   "en": "Page from master"
   },
   "draws.board.add.file": {
    "de": "Bild von Datei …",
@@ -1270,24 +1294,12 @@
    "en": "Remove page"
   },
   "draws.board.hint": {
-   "de": "Bilder hierher ziehen oder links „Bild von Datei …“ wählen. Ziehen verschiebt, die Ecke unten rechts ändert die Größe, ⌥ und Ziehen verschiebt den Anschnitt.",
-   "en": "Drop pictures here or choose “Picture from file …” on the left. Drag moves, the lower right corner resizes, ⌥ and drag moves the crop."
+   "de": "Bilder hierher ziehen oder oben „Bild von Datei …“ wählen. Doppelklick auf Text oder Bild schreibt direkt auf der Seite. Ziehen verschiebt, die Ecke unten rechts ändert die Größe, ⌥ und Ziehen verschiebt den Anschnitt.",
+   "en": "Drop pictures here or choose “Picture from file …” above. Double-click text or a picture to write on the page. Drag moves, the lower right corner resizes, ⌥ and drag moves the crop."
   },
   "draws.board.document": {
    "de": "Dokument",
    "en": "Document"
-  },
-  "draws.board.room": {
-   "de": "Raum (Zeile 1)",
-   "en": "Room (line 1)"
-  },
-  "draws.board.client": {
-   "de": "Kunde (Zeile 2)",
-   "en": "Client (line 2)"
-  },
-  "draws.board.footer": {
-   "de": "Fußzeilen-Code",
-   "en": "Footer code"
   },
   "draws.board.number": {
    "de": "Projektnummer",
@@ -1300,14 +1312,6 @@
   "draws.board.page": {
    "de": "Seite {1}",
    "en": "Page {1}"
-  },
-  "draws.board.heading": {
-   "de": "Rubrik (Zeile 1)",
-   "en": "Heading (line 1)"
-  },
-  "draws.board.topic": {
-   "de": "Unterthema (Zeile 2)",
-   "en": "Topic (line 2)"
   },
   "draws.board.arrangement": {
    "de": "Anordnung",
@@ -1353,9 +1357,9 @@
    "de": "Spiegeln",
    "en": "Mirror"
   },
-  "draws.board.crop.hint": {
-   "de": "⌥ und Ziehen im Bild verschiebt den Anschnitt",
-   "en": "⌥ and drag in the picture moves the crop"
+  "draws.board.picture.hint": {
+   "de": "Doppelklick aufs Bild schreibt die Beschriftung, ⌥ und Ziehen verschiebt den Anschnitt",
+   "en": "Double-click the picture to write its caption, ⌥ and drag moves the crop"
   },
   "draws.board.signature": {
    "de": "{1} {2}",

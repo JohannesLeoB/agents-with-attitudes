@@ -25,6 +25,7 @@ struct CanvasLane: View {
     @State private var notProject = false
     @State private var scrolled = false
     @State private var pictures = BoardImages()
+    @State private var pageAnchor = AnchorBox()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -102,7 +103,14 @@ struct CanvasLane: View {
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
                     compileAnchor.showMenu(compileEntries)
                 })
-            case .board, .render:
+            case .board:
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.page"), glyph: .plus, anchor: pageAnchor) {
+                    pageAnchor.showMenu(draws.setup.board.pageMasters.map { master in
+                        .row(MenuItem(id: "master." + master.id, label: Text(verbatim: master.name)) { draws.addPage(master: master.id) })
+                    })
+                })
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.file"), glyph: .attach) { BoardPictures.choose(draws) })
+            case .render:
                 EmptyView()
             }
         }

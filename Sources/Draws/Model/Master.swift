@@ -107,7 +107,7 @@ public struct MasterField: Codable, Hashable, Identifiable, Sendable {
 }
 
 public enum MasterText {
-    /// Fills {placeholders}; a field whose placeholders all stay empty is left out.
+    /// Fills {placeholders}; empty lines drop out, and a field whose placeholders all stay empty is left out.
     public static func fill(_ text: String, _ values: [String: String]) -> String? {
         var result = ""
         var named = 0
@@ -124,6 +124,6 @@ public enum MasterText {
         }
         result += rest
         guard named == 0 || filled > 0 else { return nil }
-        return result.trimmingCharacters(in: .whitespaces)
+        return result.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: "\n")
     }
 }

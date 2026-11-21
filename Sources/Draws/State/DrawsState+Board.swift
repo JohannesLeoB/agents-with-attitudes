@@ -123,3 +123,48 @@ extension DrawsState {
         }
     }
 }
+
+extension DrawsState {
+    /// Placeholders a person can write into directly on the page.
+    public static let writable = ["room", "client", "footer", "number", "heading", "topic"]
+
+    public func writableKeys(of field: MasterField) -> [String] {
+        var keys: [String] = []
+        var rest = Substring(field.text)
+        while let open = rest.firstIndex(of: "{"), let close = rest[open...].firstIndex(of: "}") {
+            let key = String(rest[rest.index(after: open)..<close])
+            if Self.writable.contains(key), !keys.contains(key) { keys.append(key) }
+            rest = rest[rest.index(after: close)...]
+        }
+        return keys
+    }
+
+    public func text(_ key: String, on page: BoardPage?) -> String {
+        switch key {
+        case "room": board.room
+        case "client": board.client
+        case "footer": board.footer
+        case "number": board.number
+        case "heading": page?.heading ?? ""
+        case "topic": page?.topic ?? ""
+        default: ""
+        }
+    }
+
+    public func write(_ values: [String: String], on page: BoardPage?) {
+        editBoard { board in
+            for (key, value) in values {
+                switch key {
+                case "room": board.room = value
+                case "client": board.client = value
+                case "footer": board.footer = value
+                case "number": board.number = value
+                default: break
+                }
+            }
+            guard let id = page?.id, let index = board.pages.firstIndex(where: { $0.id == id }) else { return }
+            if let heading = values["heading"] { board.pages[index].heading = heading }
+            if let topic = values["topic"] { board.pages[index].topic = topic }
+        }
+    }
+}
