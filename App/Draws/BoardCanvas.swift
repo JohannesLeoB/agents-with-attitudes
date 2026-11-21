@@ -6,13 +6,16 @@ import Draws
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The moodboard page on the desk: select, move, resize and crop pictures, drop files onto it.
+/// The moodboard pages as sheets on the desk: select, move, resize and crop pictures, write on the page, drop files onto it.
 struct BoardCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let images: BoardImages
     let company: String
+    @Bindable var desk: SurfaceDesk
     @State private var grip: Grip?
+    @State private var grabbed: SurfaceFrame?
+    @State private var picked = false
     @State private var dropping = false
     @State private var writing: Writing?
     @State private var text = ""
@@ -38,40 +41,59 @@ struct BoardCanvas: View {
         case field(id: String, x: Double, y: Double)
     }
 
+    private struct Sheet: Identifiable {
+        let index: Int
+        let page: BoardPage?
+        var id: String { page?.id ?? "cover" }
+    }
+
     var body: some View {
         let setup = draws.boardSetup
-        DotCanvas {
-            GeometryReader { space in
-                let inset = CGFloat(Tokens.Spacing.step32)
-                let scale = max(Tokens.Scale.drawingMin, min((space.size.width - inset * 2) / setup.width, (space.size.height - inset * 2) / setup.height))
-                let origin = CGPoint(x: (space.size.width - setup.width * scale) / 2, y: (space.size.height - setup.height * scale) / 2)
-                ZStack(alignment: .topLeading) {
-                    BoardSheet(draws: draws, images: images, page: draws.shownPage, selected: draws.selection, company: company, hiding: writing?.id)
-                        .scaleEffect(scale, anchor: .topLeading)
-                        .frame(width: setup.width * scale, height: setup.height * scale, alignment: .topLeading)
+        let active = Self.active(draws)
+        DrawingSurface(frame: $desk.surface) { frame in
+            ForEach(sheets) { sheet in
+                let box = Self.box(draws, sheet.index)
+                if desk.visible(box) {
+                    let corner = frame.view(box.origin)
+                    let mine = sheet.index == active
+                    BoardSheet(draws: draws, images: images, page: sheet.page, selected: mine ? draws.selection : nil, company: company,
+                               hiding: mine ? writing?.id : nil)
+                        .scaleEffect(frame.scale, anchor: .topLeading)
+                        .frame(width: setup.width * frame.scale, height: setup.height * frame.scale, alignment: .topLeading)
                         .shadowLayers(\.dragImage, shown: true)
-                        .offset(x: origin.x, y: origin.y)
+                        .offset(x: corner.x, y: corner.y)
                         .allowsHitTesting(false)
-                    if let spot = selectedSpot {
-                        handle(spot.frame, scale: scale, origin: origin)
-                    }
-                    if draws.editingMaster == nil, draws.shownPage?.pieces.isEmpty ?? false {
-                        ContentPlaceholder(kind: .empty, text: appearance.text("draws.board.hint"), glyph: { EmptyView() }, action: { EmptyView() })
-                            .allowsHitTesting(false)
-                    }
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .gesture(pointer(scale: scale, origin: origin))
-                        .simultaneousGesture(SpatialTapGesture(count: 2).onEnded { value in
-                            open(at: page(value.location, scale: scale, origin: origin), scale: scale)
-                        })
-                        .overlay {
-                            RightClickOverlay(local: { screen, point in menu(at: page(point, scale: scale, origin: origin), screen: screen, scale: scale) })
-                        }
-                    if let writing {
-                        writer(writing, scale: scale, origin: origin)
-                    }
+                    name(sheet, active: mine)
+                        .offset(x: corner.x, y: corner.y + box.height * frame.scale + CGFloat(Tokens.Spacing.step4))
+                        .allowsHitTesting(false)
                 }
+            }
+            if let spot = selectedSpot {
+                handle(spot.frame, frame: frame)
+            }
+            if draws.editingMaster == nil, draws.shownPage?.pieces.isEmpty ?? false {
+                let box = Self.box(draws, active)
+                let corner = frame.view(box.origin)
+                ContentPlaceholder(kind: .empty, text: appearance.text("draws.board.hint"), glyph: { EmptyView() }, action: { EmptyView() })
+                    .frame(width: box.width * frame.scale, height: box.height * frame.scale)
+                    .offset(x: corner.x, y: corner.y)
+                    .allowsHitTesting(false)
+            }
+            Color.clear
+                .contentShape(Rectangle())
+                .gesture(pointer(frame))
+                .simultaneousGesture(SpatialTapGesture(count: 2).onEnded { value in
+                    pick(value.location, frame: frame)
+                    open(at: page(value.location, frame: frame), scale: frame.scale)
+                })
+                .overlay {
+                    RightClickOverlay(local: { screen, point in
+                        pick(point, frame: frame)
+                        menu(at: page(point, frame: frame), screen: screen, scale: frame.scale)
+                    })
+                }
+            if let writing {
+                writer(writing, frame: frame)
             }
         }
         .overlay {
@@ -79,13 +101,35 @@ struct BoardCanvas: View {
                 RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).strokeBorder(appearance.color(\.focus), lineWidth: CGFloat(Tokens.Size.segmentStroke))
             }
         }
-        .onDrop(of: [.fileURL], isTargeted: $dropping) { providers in
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+            desk.size = size
+            guard !desk.fitted, size.width > 0 else { return }
+            desk.fitted = true
+            desk.fit(Self.box(draws, Self.active(draws)))
+        }
+        .onChange(of: draws.boardPage) { _, _ in
+            guard !picked else { return picked = false }
+            desk.reveal(Self.box(draws, Self.active(draws)))
+        }
+        .onChange(of: draws.editingMaster) { _, _ in desk.fit(Self.box(draws, Self.active(draws))) }
+        .onDrop(of: [.fileURL], isTargeted: $dropping) { providers, location in
+            pick(location, frame: desk.surface)
             Task { @MainActor in draws.addPictures(await Self.urls(providers)) }
             return true
         }
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
+        .onKeyPress(characters: CharacterSet(charactersIn: "+=-01")) { press in
+            guard press.modifiers.contains(.command) else { return .ignored }
+            switch press.characters {
+            case "0": desk.fit(press.modifiers.contains(.option) ? Self.all(draws) : Self.box(draws, Self.active(draws)))
+            case "1": Self.actual(draws, desk)
+            case "-": desk.zoom(by: 1 / Tokens.Scale.drawingButton)
+            default: desk.zoom(by: Tokens.Scale.drawingButton)
+            }
+            return .handled
+        }
         .onKeyPress(.delete) {
             guard let id = draws.selection else { return .ignored }
             if ownField(id) != nil {
@@ -113,6 +157,64 @@ struct BoardCanvas: View {
         }
     }
 
+    // MARK: Sheets
+
+    /// The title page and every page; a master while it is edited.
+    private var sheets: [Sheet] {
+        guard draws.editingMaster == nil else { return [Sheet(index: 0, page: draws.shownPage)] }
+        return [Sheet(index: 0, page: nil)] + draws.board.pages.enumerated().map { Sheet(index: $0.offset + 1, page: $0.element) }
+    }
+
+    /// Place of the page on show among the sheets.
+    static func active(_ draws: DrawsState) -> Int {
+        guard draws.editingMaster == nil, let id = draws.boardPage, let index = draws.board.pages.firstIndex(where: { $0.id == id }) else { return 0 }
+        return index + 1
+    }
+
+    /// A sheet on the desk in page points; the sheets lie one below the other.
+    static func box(_ draws: DrawsState, _ index: Int) -> CGRect {
+        let setup = draws.boardSetup
+        return CGRect(x: 0, y: Double(index) * (setup.height + Tokens.Size.sheetGap), width: setup.width, height: setup.height)
+    }
+
+    static func all(_ draws: DrawsState) -> CGRect {
+        let count = draws.editingMaster == nil ? draws.board.pages.count + 1 : 1
+        return box(draws, 0).union(box(draws, count - 1))
+    }
+
+    /// One page point to one screen point, on the page on show.
+    static func actual(_ draws: DrawsState, _ desk: SurfaceDesk) {
+        let box = box(draws, active(draws))
+        desk.surface = SurfaceFrame(scale: 1, origin: CGPoint(x: desk.size.width / 2 - box.midX, y: desk.size.height / 2 - box.midY))
+    }
+
+    private func name(_ sheet: Sheet, active: Bool) -> some View {
+        let label: Text
+        if draws.editingMaster != nil {
+            label = Text(verbatim: draws.editedMaster?.name ?? "")
+        } else if let page = sheet.page {
+            label = Text(verbatim: Format.join([String(draws.pageNumber(page.id)), page.heading], separator: " · "))
+        } else {
+            label = appearance.text("draws.board.cover")
+        }
+        return label
+            .designText(active ? \.ink : \.inkTertiary, Tokens.TextStyle.caption)
+            .lineLimit(1)
+    }
+
+    /// The sheet under a point in desk coordinates.
+    private func sheet(at world: CGPoint) -> Int? {
+        sheets.first { Self.box(draws, $0.index).contains(world) }?.index
+    }
+
+    /// Brings the page under the pointer forward, keeping the view where it is.
+    private func pick(_ point: CGPoint, frame: SurfaceFrame) {
+        guard draws.editingMaster == nil, let index = sheet(at: frame.world(point)), index != Self.active(draws) else { return }
+        picked = true
+        draws.boardPage = index == 0 ? nil : draws.board.pages[index - 1].id
+        draws.selection = nil
+    }
+
     private var spots: [BoardLayout.Spot] {
         guard draws.editingMaster == nil else { return [] }
         return draws.shownPage.map { BoardLayout.placed($0, draws: draws, images: images) } ?? []
@@ -122,38 +224,55 @@ struct BoardCanvas: View {
         spots.first { $0.piece.id == draws.selection }
     }
 
-    private func handle(_ frame: CGRect, scale: Double, origin: CGPoint) -> some View {
+    private func handle(_ box: CGRect, frame: SurfaceFrame) -> some View {
         let size = CGFloat(Tokens.Spacing.step8)
+        let sheet = Self.box(draws, Self.active(draws)).origin
+        let corner = frame.view(CGPoint(x: sheet.x + box.maxX, y: sheet.y + box.maxY))
         return Rectangle()
             .fill(appearance.color(\.focus))
             .frame(width: size, height: size)
-            .position(x: origin.x + frame.maxX * scale, y: origin.y + frame.maxY * scale)
+            .position(corner)
             .allowsHitTesting(false)
     }
 
-    private func page(_ point: CGPoint, scale: Double, origin: CGPoint) -> CGPoint {
-        CGPoint(x: (point.x - origin.x) / scale, y: (point.y - origin.y) / scale)
+    /// A point on the view in points of the page on show.
+    private func page(_ point: CGPoint, frame: SurfaceFrame) -> CGPoint {
+        let world = frame.world(point)
+        let sheet = Self.box(draws, Self.active(draws)).origin
+        return CGPoint(x: world.x - sheet.x, y: world.y - sheet.y)
     }
 
     private func hit(_ point: CGPoint, scale: Double) -> BoardLayout.Spot? {
         spots.reversed().first { $0.frame.insetBy(dx: -Tokens.Size.snapDistance / scale, dy: -Tokens.Size.snapDistance / scale).contains(point) }
     }
 
-    private func pointer(scale: Double, origin: CGPoint) -> some Gesture {
+    /// Drags a picture or field of the page on show; a drag anywhere else moves the view.
+    private func pointer(_ frame: SurfaceFrame) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
                 focused = true
-                let start = page(value.startLocation, scale: scale, origin: origin)
-                let now = page(value.location, scale: scale, origin: origin)
-                if grip == nil { grip = take(start, scale: scale) }
-                guard hypot(value.translation.width, value.translation.height) >= Tokens.Size.dragStart, let grip else { return }
-                follow(grip, by: CGSize(width: now.x - start.x, height: now.y - start.y))
+                let start = page(value.startLocation, frame: frame)
+                if grip == nil, grabbed == nil {
+                    grip = take(start, scale: frame.scale)
+                    if grip == nil { grabbed = frame }
+                }
+                guard hypot(value.translation.width, value.translation.height) >= Tokens.Size.dragStart else { return }
+                if let grip {
+                    let now = page(value.location, frame: frame)
+                    follow(grip, by: CGSize(width: now.x - start.x, height: now.y - start.y))
+                } else if let grabbed {
+                    desk.surface = grabbed.moved(by: value.translation)
+                }
             }
             .onEnded { value in
-                defer { grip = nil }
+                defer {
+                    grip = nil
+                    grabbed = nil
+                }
                 guard hypot(value.translation.width, value.translation.height) < Tokens.Size.dragStart else { return }
-                let point = page(value.location, scale: scale, origin: origin)
-                draws.selection = draws.editingMaster == nil ? hit(point, scale: scale)?.piece.id : fieldHit(point, scale: scale)?.id
+                pick(value.location, frame: frame)
+                let point = page(value.location, frame: frame)
+                draws.selection = draws.editingMaster == nil ? hit(point, scale: frame.scale)?.piece.id : fieldHit(point, scale: frame.scale)?.id
             }
     }
 
@@ -350,8 +469,11 @@ struct BoardCanvas: View {
     }
 
     /// The text field sits exactly on the written text, in the same type and size, so writing happens on the page itself.
-    private func writer(_ writing: Writing, scale: Double, origin: CGPoint) -> some View {
-        TextField(text: $text, axis: .vertical) { EmptyView() }
+    private func writer(_ writing: Writing, frame: SurfaceFrame) -> some View {
+        let sheet = Self.box(draws, Self.active(draws)).origin
+        let corner = frame.view(CGPoint(x: sheet.x + writing.frame.minX, y: sheet.y + writing.frame.minY))
+        let scale = frame.scale
+        return TextField(text: $text, axis: .vertical) { EmptyView() }
             .textFieldStyle(.plain)
             .font(writing.font)
             .multilineTextAlignment(writing.align)
@@ -359,7 +481,7 @@ struct BoardCanvas: View {
             .frame(width: writing.frame.width, alignment: writing.align == .trailing ? .trailing : writing.align == .center ? .center : .leading)
             .scaleEffect(scale, anchor: .topLeading)
             .frame(width: writing.frame.width * scale, alignment: .topLeading)
-            .offset(x: origin.x + writing.frame.minX * scale, y: origin.y + writing.frame.minY * scale)
+            .offset(x: corner.x, y: corner.y)
             .focused($typing)
             .onSubmit {
                 let lines = text.components(separatedBy: "\n").count

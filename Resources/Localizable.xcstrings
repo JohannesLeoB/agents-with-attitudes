@@ -14121,6 +14121,70 @@
         }
       }
     },
+    "draws.board.zoom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht · {1} % · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Ziehen auf freier Fläche verschiebt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View · {1} % · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, drag on empty space moves"
+          }
+        }
+      }
+    },
+    "draws.board.zoom.actual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originalgröße"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual size"
+          }
+        }
+      }
+    },
+    "draws.board.zoom.all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Seiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All pages"
+          }
+        }
+      }
+    },
+    "draws.board.zoom.page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite einpassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit page"
+          }
+        }
+      }
+    },
     "draws.canvas.empty" : {
       "localizations" : {
         "de" : {
@@ -18270,13 +18334,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maßstab · Klick passt ein (⌘0), Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen"
+            "value" : "Maßstab ≈ 1:{1} · Klick passt ein (⌘0), Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scale · click fits (⌘0), zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
+            "value" : "Scale ≈ 1:{1} · click fits (⌘0), zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
           }
         }
       }
@@ -18453,22 +18517,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note"
-          }
-        }
-      }
-    },
-    "draws.sketch.scale.value" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≈ 1:{1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≈ 1:{1}"
           }
         }
       }

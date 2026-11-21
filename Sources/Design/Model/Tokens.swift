@@ -170,6 +170,7 @@ public enum Tokens {
         public static let snapDistance = 8.0
         public static let previewSheetWidth = 720.0
         public static let previewSheetHeight = 560.0
+        public static let sheetGap = 40.0
         public static let symbolTileGlyph = 32.0
         public static let symbolTileMinWidth = 72.0
         public static let priceBandHeight = 8.0
@@ -491,7 +492,7 @@ public enum Tokens {
         public static let overviewOther = 0.988
         public static let dragLift = 1.02
         public static let drawingMin = 0.02
-        public static let drawingMax = 2.0
+        public static let drawingMax = 8.0
         public static let drawingButton = 1.25
         public static let dragOverTarget = 0.42
         public static let dropTarget = 1.02

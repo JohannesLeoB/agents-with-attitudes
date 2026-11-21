@@ -13,7 +13,7 @@ struct CanvasLane: View {
     let draws: DrawsState
     let desk: DeskState
     let drag: DrawsDrag
-    let sketch: SketchDesk
+    let surfaces: DrawsSurfaces
     let mail: (String, String, URL?) -> MailDraftResult
     let canMail: () -> Bool
     @State private var projectAnchor = AnchorBox()
@@ -28,6 +28,7 @@ struct CanvasLane: View {
     @State private var stashing = false
     @State private var preview: (url: URL, output: () -> Void)?
     @State private var outputAnchor = AnchorBox()
+    @State private var zoomAnchor = AnchorBox()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -60,11 +61,11 @@ struct CanvasLane: View {
         VStack(spacing: 0) {
             Group {
                 if draws.editor == .draw {
-                    SketchCanvas(draws: draws, desk: sketch)
+                    SketchCanvas(draws: draws, desk: surfaces.sketch)
                 } else if draws.editor == .files {
                     DrawsFiles(draws: draws)
                 } else if draws.editor == .board {
-                    BoardCanvas(draws: draws, images: pictures, company: draws.company())
+                    BoardCanvas(draws: draws, images: pictures, company: draws.company(), desk: surfaces.board)
                 } else {
                     DotCanvas {
                         switch draws.editor {
@@ -105,10 +106,10 @@ struct CanvasLane: View {
                         draws.tool = tool
                     })
                 }
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.sketch.fit"), glyph: .expand,
-                                              label: Text(verbatim: appearance.format("draws.sketch.scale.value",
-                                                                                      Format.number(Int((PlanEngine.pointsPerMillimetre / sketch.surface.scale).rounded()))))) {
-                    sketch.fit(SketchDesk.bounds(draws.sketch, underlay: nil))
+                HeadToolButton(tool: HeadTool(help: appearance.format("draws.sketch.fit",
+                                                                      Format.number(Int((PlanEngine.pointsPerMillimetre / surfaces.sketch.surface.scale).rounded()))),
+                                              glyph: .expand) {
+                    surfaces.sketch.fit(draws.sketch.bounds(underlay: nil))
                 })
             case .configurator, .plan:
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
@@ -118,6 +119,7 @@ struct CanvasLane: View {
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.field"), glyph: .text) {
                     draws.addField()
                 })
+                boardZoom
             case .board:
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.page"), glyph: .plus, anchor: pageAnchor) {
                     pageAnchor.showMenu(draws.boardSetup.pageMasters.map { master in
@@ -126,6 +128,7 @@ struct CanvasLane: View {
                 })
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.file"), glyph: .attach) { BoardPictures.choose(draws) })
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.stash"), glyph: .basket) { stashing = true })
+                boardZoom
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: outputAnchor) {
                     outputAnchor.showMenu([
                         .row(MenuItem(id: "board.preview", label: appearance.text("draws.preview")) {
@@ -144,6 +147,23 @@ struct CanvasLane: View {
                 EmptyView()
             }
         }
+    }
+
+    /// Zoom of the moodboard sheets: the menu fits the page, all pages or shows the page at its own size.
+    private var boardZoom: some View {
+        let board = surfaces.board
+        return HeadToolButton(tool: HeadTool(help: appearance.format("draws.board.zoom", Format.number(Int((board.surface.scale * 100).rounded()))),
+                                             glyph: .expand, anchor: zoomAnchor) {
+            zoomAnchor.showMenu([
+                .row(MenuItem(id: "zoom.page", label: appearance.text("draws.board.zoom.page"), meta: Text(verbatim: "⌘0")) {
+                    board.fit(BoardCanvas.box(draws, BoardCanvas.active(draws)))
+                }),
+                .row(MenuItem(id: "zoom.all", label: appearance.text("draws.board.zoom.all"), meta: Text(verbatim: "⌥⌘0")) { board.fit(BoardCanvas.all(draws)) }),
+                .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
+                    BoardCanvas.actual(draws, board)
+                }),
+            ])
+        })
     }
 
     private var viewTool: HeadTool? {

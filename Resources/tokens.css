@@ -171,6 +171,7 @@
     --size-snapDistance: 8px;
     --size-previewSheetWidth: 720px;
     --size-previewSheetHeight: 560px;
+    --size-sheetGap: 40px;
     --size-symbolTileGlyph: 32px;
     --size-symbolTileMinWidth: 72px;
     --size-priceBandHeight: 8px;
@@ -585,7 +586,7 @@
     --scale-overviewOther: 0.988;
     --scale-dragLift: 1.02;
     --scale-drawingMin: 0.02;
-    --scale-drawingMax: 2;
+    --scale-drawingMax: 8;
     --scale-drawingButton: 1.25;
     --scale-dragOverTarget: 0.42;
     --scale-dropTarget: 1.02;

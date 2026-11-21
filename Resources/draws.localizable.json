@@ -1501,6 +1501,22 @@
    "de": "Titelblatt",
    "en": "Title page"
   },
+  "draws.board.zoom": {
+   "de": "Ansicht · {1} % · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Ziehen auf freier Fläche verschiebt",
+   "en": "View · {1} % · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, drag on empty space moves"
+  },
+  "draws.board.zoom.page": {
+   "de": "Seite einpassen",
+   "en": "Fit page"
+  },
+  "draws.board.zoom.all": {
+   "de": "Alle Seiten",
+   "en": "All pages"
+  },
+  "draws.board.zoom.actual": {
+   "de": "Originalgröße",
+   "en": "Actual size"
+  },
   "draws.board.add.page": {
    "de": "Seite aus Musterseite",
    "en": "Page from master"
@@ -1617,13 +1633,9 @@
    "de": "{1}",
    "en": "{1}"
   },
-  "draws.sketch.scale.value": {
-   "de": "≈ 1:{1}",
-   "en": "≈ 1:{1}"
-  },
   "draws.sketch.fit": {
-   "de": "Maßstab · Klick passt ein (⌘0), Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen",
-   "en": "Scale · click fits (⌘0), zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
+   "de": "Maßstab ≈ 1:{1} · Klick passt ein (⌘0), Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen",
+   "en": "Scale ≈ 1:{1} · click fits (⌘0), zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
   },
   "draws.sketch.wall": {
    "de": "Wand",

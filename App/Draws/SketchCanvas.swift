@@ -9,7 +9,7 @@ import SwiftUI
 struct SketchCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
-    @Bindable var desk: SketchDesk
+    @Bindable var desk: SurfaceDesk
     @State private var draft: (from: SketchPoint, to: SketchPoint)?
     @State private var chain: SketchPoint?
     @State private var origin: SketchPoint?
@@ -121,7 +121,7 @@ struct SketchCanvas: View {
             desk.size = size
             guard !desk.fitted, size.width > 0 else { return }
             desk.fitted = true
-            desk.fit(SketchDesk.bounds(sketch, underlay: image.flatMap { underlayRect($0, sketch) }))
+            desk.fit(sketch.bounds(underlay: image.flatMap { underlayRect($0, sketch) }))
         }
         .onChange(of: draws.underlayData, initial: true) { _, data in
             image = data.flatMap(NSImage.init(data:))
@@ -134,7 +134,7 @@ struct SketchCanvas: View {
         .onKeyPress(characters: CharacterSet(charactersIn: "+=-0")) { press in
             guard press.modifiers.contains(.command) else { return .ignored }
             switch press.characters {
-            case "0": desk.fit(SketchDesk.bounds(draws.sketch, underlay: nil))
+            case "0": desk.fit(draws.sketch.bounds(underlay: nil))
             case "-": desk.zoom(by: 1 / Tokens.Scale.drawingButton)
             default: desk.zoom(by: Tokens.Scale.drawingButton)
             }
@@ -360,7 +360,7 @@ struct SketchCanvas: View {
         guard let image, image.size.width > 0, draws.sketch.underlay?.scale == nil, desk.size.width > 0 else { return }
         let scale = (desk.size.width - Tokens.Spacing.step32 * 2) / desk.surface.scale / image.size.width
         draws.placeUnderlay(scale: scale)
-        desk.fit(SketchDesk.bounds(draws.sketch, underlay: CGRect(x: 0, y: 0, width: image.size.width * scale, height: image.size.height * scale)))
+        desk.fit(draws.sketch.bounds(underlay: CGRect(x: 0, y: 0, width: image.size.width * scale, height: image.size.height * scale)))
     }
 
     private func pointer(_ frame: SurfaceFrame) -> some Gesture {
