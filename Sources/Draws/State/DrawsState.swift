@@ -47,6 +47,7 @@ public final class DrawsState {
     @ObservationIgnored public var library: @MainActor () -> [LibraryCabinet] = { [] }
     @ObservationIgnored public var templatesFolder: @MainActor () -> URL? = { nil }
     @ObservationIgnored public var company: @MainActor () -> String = { "" }
+    @ObservationIgnored public var findPictures: @MainActor (String) -> [BoardFind] = { _ in [] }
     @ObservationIgnored public weak var undoManager: UndoManager?
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored private var lastEdit: String?

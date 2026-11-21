@@ -26,6 +26,7 @@ struct CanvasLane: View {
     @State private var scrolled = false
     @State private var pictures = BoardImages()
     @State private var pageAnchor = AnchorBox()
+    @State private var stashing = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -41,6 +42,7 @@ struct CanvasLane: View {
             if !linked { draws.choose(project: nil) }
         }
         .onChange(of: undoManager.map(ObjectIdentifier.init), initial: true) { draws.undoManager = undoManager }
+        .sheet(isPresented: $stashing) { BoardStash(draws: draws) { stashing = false } }
         .eventMonitor(.keyDown, active: drag.phase == .floating) { sample in
             guard sample.event.charactersIgnoringModifiers == "\u{1b}" else { return false }
             drag.cancel()
@@ -114,6 +116,7 @@ struct CanvasLane: View {
                     })
                 })
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.file"), glyph: .attach) { BoardPictures.choose(draws) })
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.stash"), glyph: .basket) { stashing = true })
             case .render:
                 EmptyView()
             }

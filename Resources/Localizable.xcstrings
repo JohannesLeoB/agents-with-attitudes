@@ -14185,6 +14185,70 @@
         }
       }
     },
+    "draws.board.stash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild aus Stash"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture from stash"
+          }
+        }
+      }
+    },
+    "draws.board.stash.add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf die Seite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onto the page"
+          }
+        }
+      }
+    },
+    "draws.board.stash.lead" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder aus den Medienordnern suchen und auf die Seite legen; Ordner und Dateiname werden die Beschriftung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search the media folders and lay pictures on the page; folder and file name become the caption."
+          }
+        }
+      }
+    },
+    "draws.board.stash.search" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, Ordner, Schlagwort …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, folder, tag …"
+          }
+        }
+      }
+    },
     "draws.board.turn" : {
       "localizations" : {
         "de" : {

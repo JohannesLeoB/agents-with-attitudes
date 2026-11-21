@@ -201,6 +201,11 @@ final class Assembly {
         draws.recentProjectIDs = { [settings] in settings.drawsRecent }
         draws.notedProject = { [settings] id in settings.noteDrawsProject(id) }
         draws.company = { [settings] in settings.company[CompanyEntry.name.rawValue] ?? "" }
+        draws.findPictures = { text in
+            guard let shelf = DatasetShelf.active else { return [] }
+            let found = shelf.datasets.filter { $0.folder != nil }.flatMap { shelf.media(of: $0.id)?.find(text, limit: .max) ?? [] }
+            return found.filter { $0.kind == .image }.map { BoardFind(id: $0.id, url: $0.url, name: $0.name, place: $0.folder) }
+        }
         let words = draws.setup.words
         let packLibrary = PlanEngine.packLibrary(draws.packs.kitchen)
         draws.library = { [stash] in packLibrary + DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) }

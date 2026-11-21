@@ -1377,6 +1377,22 @@
    "de": "Musterseiten konnten nicht im Vorlagen-Ordner gespeichert werden",
    "en": "Masters could not be saved in the templates folder"
   },
+  "draws.board.stash": {
+   "de": "Bild aus Stash",
+   "en": "Picture from stash"
+  },
+  "draws.board.stash.lead": {
+   "de": "Bilder aus den Medienordnern suchen und auf die Seite legen; Ordner und Dateiname werden die Beschriftung.",
+   "en": "Search the media folders and lay pictures on the page; folder and file name become the caption."
+  },
+  "draws.board.stash.search": {
+   "de": "Name, Ordner, Schlagwort …",
+   "en": "Name, folder, tag …"
+  },
+  "draws.board.stash.add": {
+   "de": "Auf die Seite",
+   "en": "Onto the page"
+  },
   "draws.board.pages": {
    "de": "Seiten",
    "en": "Pages"

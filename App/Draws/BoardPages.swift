@@ -63,11 +63,14 @@ enum BoardPictures {
 /// First caption guess from a file name: words without separators and trailing numbers.
 enum BoardCaption {
     static func lines(_ url: URL) -> [String] {
-        var words = url.deletingPathExtension().lastPathComponent
+        [url.deletingLastPathComponent().lastPathComponent, title(url.lastPathComponent)]
+    }
+
+    static func title(_ name: String) -> String {
+        var words = (name as NSString).deletingPathExtension
             .replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "-", with: " ")
             .split(separator: " ").map(String.init)
         while let last = words.last, last.count >= 4, last.allSatisfy(\.isNumber) { words.removeLast() }
-        let folder = url.deletingLastPathComponent().lastPathComponent
-        return [folder, words.joined(separator: " ")]
+        return words.joined(separator: " ")
     }
 }
