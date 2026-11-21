@@ -13374,13 +13374,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als PDF ausgeben (ins Projekt, sonst sichern)"
+            "value" : "Moodboard als PDF"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Output as PDF (into the project, else save)"
+            "value" : "Moodboard as PDF"
           }
         }
       }
@@ -17717,6 +17717,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Master page"
+          }
+        }
+      }
+    },
+    "draws.preview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckvorschau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print preview"
           }
         }
       }

@@ -26,6 +26,8 @@ struct CanvasLane: View {
     @State private var pictures = BoardImages()
     @State private var pageAnchor = AnchorBox()
     @State private var stashing = false
+    @State private var preview: (url: URL, output: () -> Void)?
+    @State private var outputAnchor = AnchorBox()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -42,6 +44,11 @@ struct CanvasLane: View {
         }
         .onChange(of: undoManager.map(ObjectIdentifier.init), initial: true) { draws.undoManager = undoManager }
         .sheet(isPresented: $stashing) { BoardStash(draws: draws) { stashing = false } }
+        .sheet(isPresented: Binding(get: { preview != nil }, set: { if !$0 { preview = nil } })) {
+            if let preview {
+                PrintPreview(url: preview.url, close: { self.preview = nil }, output: preview.output)
+            }
+        }
         .eventMonitor(.keyDown, active: drag.phase == .floating) { sample in
             guard sample.event.charactersIgnoringModifiers == "\u{1b}" else { return false }
             drag.cancel()
@@ -119,8 +126,19 @@ struct CanvasLane: View {
                 })
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.file"), glyph: .attach) { BoardPictures.choose(draws) })
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.stash"), glyph: .basket) { stashing = true })
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.export"), glyph: .export) {
-                    Task { await BoardExport.file(draws, company: draws.company()) }
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: outputAnchor) {
+                    outputAnchor.showMenu([
+                        .row(MenuItem(id: "board.preview", label: appearance.text("draws.preview")) {
+                            Task {
+                                let company = draws.company()
+                                guard let url = await BoardExport.preview(draws, company: company) else { return }
+                                preview = (url, { Task { await BoardExport.file(draws, company: company) } })
+                            }
+                        }),
+                        .row(MenuItem(id: "board.pdf", label: appearance.text("draws.board.export")) {
+                            Task { await BoardExport.file(draws, company: draws.company()) }
+                        }),
+                    ])
                 })
             case .render, .files:
                 EmptyView()
@@ -284,6 +302,10 @@ struct CanvasLane: View {
     private var compileEntries: [MenuEntry] {
         let missing = draws.planGap.map { appearance.text($0.key) }
         return [
+            .row(MenuItem(id: "plan.preview", label: appearance.text("draws.preview"), meta: missing) {
+                guard let url = PlanExport.render(draws) else { return draws.fail(.plan(draws.planGap?.key ?? PlanExport.unrendered)) }
+                preview = (url, { PlanExport.file(draws) })
+            }),
             .row(MenuItem(id: "plan.pdf", label: appearance.text("draws.compile.pdf"),
                           meta: draws.filing ? appearance.text("draws.compile.filing")
                               : PlanExport.blocked(draws).map { appearance.text($0.key) } ?? missing) { PlanExport.file(draws) }),

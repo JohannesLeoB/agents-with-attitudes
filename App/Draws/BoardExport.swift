@@ -23,6 +23,13 @@ enum BoardExport {
         NSWorkspace.shared.activateFileViewerSelecting([target])
     }
 
+    /// The PDF as it would be printed, for the preview; nothing is filed.
+    static func preview(_ draws: DrawsState, company: String, date: Date = Date()) async -> URL? {
+        let images = BoardImages()
+        await images.preload(draws.board.pages.flatMap { $0.pieces.map(\.path) }, from: draws)
+        return render(draws, images: images, company: company, date: date)
+    }
+
     static func render(_ draws: DrawsState, images: BoardImages, company: String, date: Date) -> URL? {
         let setup = draws.boardSetup
         let board = draws.board

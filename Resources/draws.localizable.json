@@ -1474,8 +1474,8 @@
    "en": "Work without a project is kept in the app's store and survives quitting."
   },
   "draws.board.export": {
-   "de": "Als PDF ausgeben (ins Projekt, sonst sichern)",
-   "en": "Output as PDF (into the project, else save)"
+   "de": "Moodboard als PDF",
+   "en": "Moodboard as PDF"
   },
   "draws.price": {
    "de": "Schätzpreis netto",
@@ -1488,6 +1488,10 @@
   "draws.price.value": {
    "de": "{1} €",
    "en": "€{1}"
+  },
+  "draws.preview": {
+   "de": "Druckvorschau",
+   "en": "Print preview"
   },
   "draws.board.pages": {
    "de": "Seiten",

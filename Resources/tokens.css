@@ -169,6 +169,8 @@
     --size-numberFieldWidth: 96px;
     --size-resizeHandleWidth: 8px;
     --size-snapDistance: 8px;
+    --size-previewSheetWidth: 720px;
+    --size-previewSheetHeight: 560px;
     --size-symbolTileGlyph: 32px;
     --size-symbolTileMinWidth: 72px;
     --size-priceBandHeight: 8px;
