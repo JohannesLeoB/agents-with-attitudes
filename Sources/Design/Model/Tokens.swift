@@ -139,7 +139,6 @@ public enum Tokens {
         public static let previewMinHeight = 480.0
         public static let stackGlyphStroke = 1.15
         public static let listLaneMinimum = 224.0
-        public static let hintMaxWidth = 240.0
         public static let dragStart = 4.0
         public static let dropEnter = 6.0
         public static let dropExit = 26.0

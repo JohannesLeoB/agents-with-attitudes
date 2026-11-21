@@ -36,17 +36,8 @@ struct LaneHandle: View {
         .frame(width: CGFloat(Tokens.Size.gutter), height: height)
         .overlay(alignment: .top) {
             if dragging {
-                Text(verbatim: value)
-                    .typeStyle(Tokens.TextStyle.caption)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .fixedSize()
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
-                    .frame(height: CGFloat(Tokens.Size.chipHeight))
-                    .foregroundStyle(appearance.color(\.onInverse))
-                    .background(Capsule().fill(appearance.color(\.inverse)))
+                HintBubble(Text(verbatim: value).monospacedDigit())
                     .padding(.top, CGFloat(Tokens.Spacing.step12))
-                    .allowsHitTesting(false)
             }
         }
         .overlay {

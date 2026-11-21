@@ -8,7 +8,7 @@ import SwiftUI
 extension PartsSheet {
     var controlParts: [Part] {
         [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, pillButton, foldingActions, choiceButton, inputField, valueField, toggleSwitch, sliderField, swatches, segmentedControl,
-         fieldRow, confirmPill, chip, statTile, attachmentChip, mentionChip, disclosure, stageChip, connectionStatus, spinner, agentPill, textShimmer, toastView,
+         fieldRow, confirmPill, chip, statTile, attachmentChip, mentionChip, disclosure, stageChip, connectionStatus, spinner, agentPill, textShimmer, toastView, hintBubble,
          selectionBar, blockNotice, notice, contentPlaceholder]
     }
 
@@ -361,6 +361,13 @@ extension PartsSheet {
             variant("rest", ["message": sample.toast]) { ToastView(message: text(sample.toast), onDismiss: {}) },
             variant("undo", ["undo": sample.undo]) { ToastView(message: text(sample.toast), undoLabel: text(sample.undo), onUndo: {}, onDismiss: {}) },
             variant("failed", ["failed": "true"]) { ToastView(message: text(sample.noticeTitle), failed: true, onDismiss: {}) }
+        ])
+    }
+
+    private var hintBubble: Part {
+        Part(name: "HintBubble", group: "notices", variants: [
+            variant("text", ["text": sample.toast]) { HintBubble(text(sample.toast)) },
+            variant("value", ["text": "laneRestWidth"]) { HintBubble(text(String(Int(Tokens.Size.laneRestWidth))).monospacedDigit()) }
         ])
     }
 

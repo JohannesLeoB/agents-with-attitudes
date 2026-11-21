@@ -10,15 +10,7 @@ private struct HintLayer: ViewModifier {
         content.overlayPreferenceValue(HintPreference.self, alignment: .topLeading) { hint in
             ZStack(alignment: .topLeading) {
                 if let hint {
-                    appearance.text(hint.key)
-                        .typeStyle(Tokens.TextStyle.caption, line: Tokens.LineHeight.body * Tokens.TextSize.small)
-                        .foregroundStyle(appearance.color(\.onInverse))
-                        .frame(maxWidth: CGFloat(Tokens.Size.hintMaxWidth), alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, CGFloat(Tokens.Spacing.step4))
-                        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.field)).fill(appearance.color(\.inverse)))
-                        .fixedSize()
+                    HintBubble(appearance.text(hint.key))
                         .offset(x: hint.point.x, y: hint.point.y)
                         .transition(.opacity)
                 }
