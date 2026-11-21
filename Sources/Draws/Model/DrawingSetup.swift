@@ -68,16 +68,21 @@ public struct SketchSetup: Decodable, Equatable, Sendable {
     public var angleStep: Double
     public var lengthSteps: [Double]
     public var lengthStep: Double
+    public var symbolSize: Double
+    public var symbols: [SketchSymbol]
 
-    public init(angleSteps: [Double] = [], angleStep: Double = 0, lengthSteps: [Double] = [], lengthStep: Double = 0) {
+    public init(angleSteps: [Double] = [], angleStep: Double = 0, lengthSteps: [Double] = [], lengthStep: Double = 0, symbolSize: Double = 0,
+                symbols: [SketchSymbol] = []) {
         self.angleSteps = angleSteps
         self.angleStep = angleStep
         self.lengthSteps = lengthSteps
         self.lengthStep = lengthStep
+        self.symbolSize = symbolSize
+        self.symbols = symbols
     }
 
     enum CodingKeys: String, CodingKey {
-        case angleSteps, angleStep, lengthSteps, lengthStep
+        case angleSteps, angleStep, lengthSteps, lengthStep, symbolSize, symbols
     }
 
     public init(from decoder: any Decoder) throws {
@@ -86,5 +91,59 @@ public struct SketchSetup: Decodable, Equatable, Sendable {
         angleStep = try values.decodeIfPresent(Double.self, forKey: .angleStep) ?? 0
         lengthSteps = try values.decodeIfPresent([Double].self, forKey: .lengthSteps) ?? []
         lengthStep = try values.decodeIfPresent(Double.self, forKey: .lengthStep) ?? 0
+        symbolSize = try values.decodeIfPresent(Double.self, forKey: .symbolSize) ?? 0
+        symbols = try values.decodeIfPresent([SketchSymbol].self, forKey: .symbols) ?? []
+    }
+
+    public func symbol(_ id: String) -> SketchSymbol? {
+        symbols.first { $0.id == id }
+    }
+
+    public var groups: [String] {
+        symbols.reduce(into: [String]()) { if !$0.contains($1.group) { $0.append($1.group) } }
+    }
+}
+
+public struct SketchSymbol: Decodable, Equatable, Identifiable, Sendable {
+    public enum Mount: String, Decodable, Sendable {
+        case wall
+        case free
+    }
+
+    public var id: String
+    public var name: String
+    public var group: String
+    public var layer: String
+    public var mount: Mount
+    public var path: String
+    public var height: Double?
+    public var color: String?
+
+    public init(id: String, name: String, group: String = "", layer: String = "", mount: Mount = .free, path: String, height: Double? = nil,
+                color: String? = nil) {
+        self.id = id
+        self.name = name
+        self.group = group
+        self.layer = layer
+        self.mount = mount
+        self.path = path
+        self.height = height
+        self.color = color
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, group, layer, mount, path, height, color
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        name = try values.decodeIfPresent(String.self, forKey: .name) ?? id
+        group = try values.decodeIfPresent(String.self, forKey: .group) ?? ""
+        layer = try values.decodeIfPresent(String.self, forKey: .layer) ?? ""
+        mount = (try? values.decodeIfPresent(Mount.self, forKey: .mount)) ?? .free
+        path = try values.decodeIfPresent(String.self, forKey: .path) ?? ""
+        height = try values.decodeIfPresent(Double.self, forKey: .height)
+        color = try values.decodeIfPresent(String.self, forKey: .color)
     }
 }

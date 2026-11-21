@@ -40,7 +40,32 @@ extension DrawsState {
 
     public func removeStroke(_ id: String) {
         change { $0.sketch.strokes.removeAll { $0.id == id } }
-        if selectedStroke == id { selectedStroke = nil }
+        if selection == id { selection = nil }
+    }
+
+    @discardableResult
+    public func addMark(_ symbol: SketchSymbol?, at point: SketchPoint, angle: Double = 0, label: String = "") -> String {
+        let layer = symbol.map { EditorLayer.sketchLayer(named: $0.layer) } ?? EditorLayer.sketchNotes
+        let mark = SketchMark(symbol: symbol?.id ?? "", layer: layer.id, at: point, angle: angle, height: symbol?.height, label: label)
+        change { $0.sketch.marks.append(mark) }
+        return mark.id
+    }
+
+    public func editMark(_ id: String, key: String? = nil, _ edit: (inout SketchMark) -> Void) {
+        change(key: key.map { $0 + "." + id }) { variant in
+            guard let index = variant.sketch.marks.firstIndex(where: { $0.id == id }) else { return }
+            edit(&variant.sketch.marks[index])
+        }
+    }
+
+    public func removeMark(_ id: String) {
+        change { $0.sketch.marks.removeAll { $0.id == id } }
+        if selection == id { selection = nil }
+    }
+
+    public func removeSelection() {
+        guard let selection else { return }
+        if sketch.marks.contains(where: { $0.id == selection }) { removeMark(selection) } else { removeStroke(selection) }
     }
 
     public func calibrate(measured: Double, real: Double) {

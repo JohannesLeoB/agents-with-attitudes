@@ -4,7 +4,7 @@ import Foundation
 public enum HexColor {
     static let byteScale = 255.0
 
-    static func parse(_ hex: String) -> (red: Double, green: Double, blue: Double)? {
+    public static func parse(_ hex: String) -> (red: Double, green: Double, blue: Double)? {
         let digits = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
         guard digits.count == 6, let value = UInt32(digits, radix: 16) else { return nil }
         return (Double((value >> 16) & 0xff) / byteScale, Double((value >> 8) & 0xff) / byteScale, Double(value & 0xff) / byteScale)

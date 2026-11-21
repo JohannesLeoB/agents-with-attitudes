@@ -10,7 +10,7 @@ public enum CanvasMode: String, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
-    public static let working: [CanvasMode] = [.select, .line, .measure, .calibrate]
+    public static let working: [CanvasMode] = [.select, .line, .measure, .symbol, .text, .calibrate]
 
     public var key: String { "draws.tool." + rawValue }
 }

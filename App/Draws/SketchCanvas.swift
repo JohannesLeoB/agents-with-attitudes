@@ -3,6 +3,7 @@ import Chrome
 import Core
 import Design
 import Draws
+import Shell
 import SwiftUI
 
 struct SketchCanvas: View {
@@ -18,11 +19,18 @@ struct SketchCanvas: View {
     @State private var editing: String?
     @State private var calibrating: (from: SketchPoint, to: SketchPoint)?
     @State private var lengthText = ""
+    @State private var moving: String?
+    @State private var naming: String?
+    @State private var labelText = ""
     @State private var image: NSImage?
     @FocusState private var focused: Bool
     @FocusState private var lengthFocused: Bool
+    @FocusState private var labelFocused: Bool
 
     private var drawing: Bool { [.line, .measure, .calibrate].contains(draws.tool) }
+    private var placing: Bool { [.symbol, .text].contains(draws.tool) }
+    private var setup: SketchSetup { draws.setup.sketch }
+    private var chosen: SketchSymbol? { draws.symbol.flatMap(setup.symbol) ?? setup.symbols.first }
 
     var body: some View {
         let sketch = draws.sketch
@@ -39,13 +47,21 @@ struct SketchCanvas: View {
             }
             Canvas { context, _ in
                 for stroke in sketch.strokes where shown.contains(stroke.layer) {
-                    draw(stroke, selected: stroke.id == draws.selectedStroke, in: &context, frame: frame)
+                    draw(stroke, selected: stroke.id == draws.selection, in: &context, frame: frame)
                 }
                 if shown.contains(EditorLayer.sketchWalls.id) {
                     for corner in SketchCorners.corners(sketch)
-                    where corner.walls.contains(where: { $0 == draws.selectedStroke }) || abs(corner.degrees - 90) > 0.5 {
+                    where corner.walls.contains(where: { $0 == draws.selection }) || abs(corner.degrees - 90) > 0.5 {
                         draw(corner, in: &context, frame: frame)
                     }
+                }
+                for mark in sketch.marks where shown.contains(mark.layer) {
+                    draw(mark, selected: mark.id == draws.selection, in: &context, frame: frame)
+                }
+                if placing, let hover, grabbed == nil {
+                    let spot = spot(hover, for: draws.tool == .symbol ? chosen : nil, frame: frame)
+                    draw(SketchMark(symbol: draws.tool == .symbol ? chosen?.id ?? "" : "", layer: "", at: spot.at, angle: spot.angle),
+                         selected: true, in: &context, frame: frame)
                 }
                 if let line = preview(frame) {
                     draw(SketchStroke(kind: draws.tool == .line ? .line : .measure, layer: "", from: line.from, to: line.to),
@@ -60,7 +76,9 @@ struct SketchCanvas: View {
                     if chain != nil { return finish() }
                     guard draws.tool == .select else { return }
                     let world = frame.world(value.location)
-                    if let stroke = draws.sketch.stroke(near: SketchPoint(x: world.x, y: world.y), within: Tokens.Size.snapDistance / frame.scale,
+                    if let mark = mark(at: value.location, frame: frame) {
+                        name(mark)
+                    } else if let stroke = draws.sketch.stroke(near: SketchPoint(x: world.x, y: world.y), within: Tokens.Size.snapDistance / frame.scale,
                                                         layers: draws.shownSketchLayers) {
                         edit(stroke)
                     }
@@ -75,6 +93,9 @@ struct SketchCanvas: View {
                 numberField(stroke.from, stroke.to, label: "draws.field.length", frame: frame) { length in
                     draws.setLength(length, of: stroke.id)
                 }
+            }
+            if let naming, let mark = sketch.marks.first(where: { $0.id == naming }) {
+                labelField(mark, frame: frame)
             }
             if let calibrating {
                 numberField(calibrating.from, calibrating.to, label: "draws.sketch.calibrate", frame: frame) { real in
@@ -113,7 +134,7 @@ struct SketchCanvas: View {
             return .handled
         }
         .onKeyPress(characters: .letters) { press in
-            guard editing == nil, calibrating == nil, press.modifiers.isEmpty, let tool = Self.shortcuts[press.characters.lowercased()] else {
+            guard editing == nil, calibrating == nil, naming == nil, press.modifiers.isEmpty, let tool = Self.shortcuts[press.characters.lowercased()] else {
                 return .ignored
             }
             draws.tool = tool
@@ -124,14 +145,14 @@ struct SketchCanvas: View {
                 typed.removeLast()
                 return .handled
             }
-            guard let selected = draws.selectedStroke else { return .ignored }
-            draws.removeStroke(selected)
+            guard draws.selection != nil else { return .ignored }
+            draws.removeSelection()
             return .handled
         }
         .onKeyPress(.escape) {
-            guard draft != nil || chain != nil || draws.selectedStroke != nil || calibrating != nil else { return .ignored }
+            guard draft != nil || chain != nil || draws.selection != nil || calibrating != nil else { return .ignored }
             finish()
-            draws.selectedStroke = nil
+            draws.selection = nil
             close()
             return .handled
         }
@@ -140,13 +161,19 @@ struct SketchCanvas: View {
                 commit(line, certainty: .measured)
                 return .handled
             }
-            guard let selected = draws.selectedStroke, let stroke = draws.sketch.strokes.first(where: { $0.id == selected }) else { return .ignored }
-            edit(stroke)
+            guard let selected = draws.selection else { return .ignored }
+            if let mark = draws.sketch.marks.first(where: { $0.id == selected }) {
+                name(mark)
+            } else if let stroke = draws.sketch.strokes.first(where: { $0.id == selected }) {
+                edit(stroke)
+            } else {
+                return .ignored
+            }
             return .handled
         }
     }
 
-    private static let shortcuts: [String: CanvasMode] = ["v": .select, "l": .line, "m": .measure, "k": .calibrate]
+    private static let shortcuts: [String: CanvasMode] = ["v": .select, "l": .line, "m": .measure, "s": .symbol, "t": .text, "k": .calibrate]
 
     private func preview(_ frame: SurfaceFrame) -> (from: SketchPoint, to: SketchPoint)? {
         if let draft { return draft }
@@ -181,7 +208,7 @@ struct SketchCanvas: View {
     }
 
     private func edit(_ stroke: SketchStroke) {
-        draws.selectedStroke = stroke.id
+        draws.selection = stroke.id
         lengthText = String(Int(stroke.length.rounded()))
         calibrating = nil
         editing = stroke.id
@@ -190,6 +217,72 @@ struct SketchCanvas: View {
     private func close() {
         editing = nil
         calibrating = nil
+        naming = nil
+    }
+
+    private func name(_ mark: SketchMark) {
+        draws.selection = mark.id
+        labelText = mark.label
+        editing = nil
+        calibrating = nil
+        naming = mark.id
+    }
+
+    private func labelField(_ mark: SketchMark, frame: SurfaceFrame) -> some View {
+        let point = frame.view(CGPoint(x: mark.at.x, y: mark.at.y))
+        return InputField(text: $labelText, placeholder: appearance.text("draws.sketch.mark.label"), labelKey: "draws.sketch.mark.label",
+                          focus: $labelFocused)
+            .frame(width: CGFloat(Tokens.Size.inlineFieldMinWidth))
+            .background(appearance.color(\.lane))
+            .position(x: point.x, y: point.y - CGFloat(Tokens.Spacing.step24))
+            .onSubmit {
+                keep(labelText, on: mark.id)
+                focused = true
+            }
+            .onExitCommand { close() }
+            .onAppear { labelFocused = true }
+            .onChange(of: labelFocused) { _, now in if !now, naming == mark.id { keep(labelText, on: mark.id) } }
+    }
+
+    private func keep(_ label: String, on id: String) {
+        let text = label.trimmingCharacters(in: .whitespacesAndNewlines)
+        draws.editMark(id) { $0.label = text }
+        close()
+    }
+
+    private func mark(at point: CGPoint, frame: SurfaceFrame) -> SketchMark? {
+        let world = frame.world(point)
+        return draws.sketch.mark(near: SketchPoint(x: world.x, y: world.y), within: max(setup.symbolSize / 2, Tokens.Size.snapDistance / frame.scale),
+                                 layers: draws.shownSketchLayers)
+    }
+
+    private func spot(_ point: CGPoint, for symbol: SketchSymbol?, frame: SurfaceFrame) -> (at: SketchPoint, angle: Double) {
+        let world = frame.world(point)
+        let raw = SketchPoint(x: world.x, y: world.y)
+        guard symbol?.mount == .wall,
+              let foot = SketchMount.onWall(raw, sketch: draws.sketch, reach: max(setup.symbolSize, Tokens.Size.snapDistance / frame.scale),
+                                            layers: draws.shownSketchLayers) else { return (raw, 0) }
+        return foot
+    }
+
+    private func place(_ point: CGPoint, frame: SurfaceFrame) {
+        if draws.tool == .text {
+            let id = draws.addMark(nil, at: spot(point, for: nil, frame: frame).at)
+            if let mark = draws.sketch.marks.first(where: { $0.id == id }) { name(mark) }
+        } else if let symbol = chosen {
+            let spot = spot(point, for: symbol, frame: frame)
+            draws.selection = draws.addMark(symbol, at: spot.at, angle: spot.angle)
+        }
+    }
+
+    private func move(_ id: String, to point: CGPoint, frame: SurfaceFrame) {
+        guard let mark = draws.sketch.marks.first(where: { $0.id == id }) else { return }
+        let symbol = setup.symbol(mark.symbol)
+        let spot = spot(point, for: symbol, frame: frame)
+        draws.editMark(id, key: "sketch.mark.move") { moved in
+            moved.at = spot.at
+            if symbol?.mount == .wall { moved.angle = spot.angle }
+        }
     }
 
     private func numberField(_ start: SketchPoint, _ end: SketchPoint, label: String, frame: SurfaceFrame,
@@ -232,6 +325,12 @@ struct SketchCanvas: View {
                 if drawing, chain == nil {
                     let start = snapped(value.startLocation, from: nil, frame: frame)
                     draft = (start, snapped(value.location, from: start, frame: frame))
+                } else if draws.tool == .select, moving != nil || (grabbed == nil && mark(at: value.startLocation, frame: frame) != nil) {
+                    if moving == nil, let mark = mark(at: value.startLocation, frame: frame) {
+                        moving = mark.id
+                        draws.selection = mark.id
+                    }
+                    if let moving { move(moving, to: value.location, frame: frame) }
                 } else if !drawing {
                     let base = grabbed ?? frame
                     grabbed = base
@@ -239,7 +338,10 @@ struct SketchCanvas: View {
                 }
             }
             .onEnded { value in
-                defer { grabbed = nil }
+                defer {
+                    grabbed = nil
+                    moving = nil
+                }
                 let moved = hypot(value.translation.width, value.translation.height) >= Tokens.Size.dragStart
                 if drawing {
                     if moved, let line = draft {
@@ -249,9 +351,13 @@ struct SketchCanvas: View {
                     } else if !moved {
                         click(value.location, frame: frame)
                     }
+                } else if placing, !moved {
+                    place(value.location, frame: frame)
+                } else if !moved, let mark = mark(at: value.location, frame: frame) {
+                    draws.selection = mark.id
                 } else if !moved {
                     let world = frame.world(value.location)
-                    draws.selectedStroke = draws.sketch.stroke(near: SketchPoint(x: world.x, y: world.y), within: Tokens.Size.snapDistance / frame.scale,
+                    draws.selection = draws.sketch.stroke(near: SketchPoint(x: world.x, y: world.y), within: Tokens.Size.snapDistance / frame.scale,
                                                                layers: draws.shownSketchLayers)?.id
                 }
             }
@@ -273,6 +379,51 @@ struct SketchCanvas: View {
         return SketchSnap.point(SketchPoint(x: world.x, y: world.y), from: start, ends: draws.sketch.ends,
                                 reach: Tokens.Size.snapDistance / frame.scale, snapping: draws.sketchSnap, catching: Tokens.Ratio.angleCatch,
                                 upright: NSEvent.modifierFlags.contains(.shift))
+    }
+
+    private func draw(_ mark: SketchMark, selected: Bool, in context: inout GraphicsContext, frame: SurfaceFrame) {
+        let point = frame.view(CGPoint(x: mark.at.x, y: mark.at.y))
+        let symbol = setup.symbol(mark.symbol)
+        let own = symbol?.color.flatMap(HexColor.parse).map { Color(red: $0.red, green: $0.green, blue: $0.blue) }
+        let tone = selected ? appearance.color(\.focus) : own ?? appearance.color(\.ink)
+        let box = Tokens.Size.iconBox
+        let unit = CGFloat(setup.symbolSize * frame.scale / box)
+        var reach = CGFloat(Tokens.Spacing.step4)
+        var middle = point
+        if let symbol {
+            let anchor = CGPoint(x: box / 2, y: symbol.mount == .wall ? box : box / 2)
+            var figure = context
+            figure.translateBy(x: point.x, y: point.y)
+            figure.rotate(by: .degrees(mark.angle))
+            figure.scaleBy(x: unit, y: unit)
+            figure.translateBy(x: -anchor.x, y: -anchor.y)
+            let outline = GlyphOutline(icon: IconPath(data: symbol.path)).path(in: CGRect(x: 0, y: 0, width: box, height: box))
+            figure.stroke(outline, with: .color(tone),
+                          style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.segmentStroke) / unit, lineCap: .round, lineJoin: .round))
+            let turn = mark.angle * .pi / 180
+            let lift = (x: (box / 2 - anchor.x) * unit, y: (box / 2 - anchor.y) * unit)
+            middle = CGPoint(x: point.x + lift.x * cos(turn) - lift.y * sin(turn), y: point.y + lift.x * sin(turn) + lift.y * cos(turn))
+            reach += unit * box / 2
+        } else {
+            let radius = CGFloat(Tokens.Spacing.step4)
+            context.fill(Path(ellipseIn: CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2)), with: .color(tone))
+            reach += radius
+        }
+        var parts: [String] = []
+        if mark.count > 1 { parts.append(appearance.format("draws.sketch.mark.count", Format.number(mark.count))) }
+        if let height = mark.height {
+            parts.append(appearance.format("draws.sketch.mark.height", Format.amount(height / 1000, digits: 2, locale: Format.locale(of: .main))))
+        }
+        if !mark.label.isEmpty { parts.append(mark.label) }
+        guard !parts.isEmpty else { return }
+        let label = context.resolve(Text(verbatim: Format.join(parts))
+            .font(Font(Typeface.font(Tokens.TextStyle.caption) as CTFont))
+            .foregroundStyle(tone))
+        let size = label.measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity))
+        let turn = mark.angle * .pi / 180
+        let away = symbol?.mount == .wall ? CGPoint(x: sin(turn), y: -cos(turn)) : CGPoint(x: 1, y: 0)
+        let gap = reach + abs(away.x) * size.width / 2 + abs(away.y) * size.height / 2
+        context.draw(label, at: CGPoint(x: middle.x + away.x * gap, y: middle.y + away.y * gap))
     }
 
     private func draw(_ corner: SketchCorner, in context: inout GraphicsContext, frame: SurfaceFrame) {

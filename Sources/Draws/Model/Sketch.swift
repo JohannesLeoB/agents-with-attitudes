@@ -108,22 +108,73 @@ public struct SketchUnderlay: Codable, Hashable, Sendable {
     }
 }
 
+public struct SketchMark: Codable, Hashable, Identifiable, Sendable {
+    public let id: String
+    public var symbol: String
+    public var layer: String
+    public var at: SketchPoint
+    public var angle: Double
+    public var count: Int
+    public var height: Double?
+    public var label: String
+
+    public init(id: String = UUID().uuidString, symbol: String, layer: String, at: SketchPoint, angle: Double = 0, count: Int = 1,
+                height: Double? = nil, label: String = "") {
+        self.id = id
+        self.symbol = symbol
+        self.layer = layer
+        self.at = at
+        self.angle = angle
+        self.count = count
+        self.height = height
+        self.label = label
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, symbol, layer, at, angle, count, height, label
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        symbol = try values.decodeIfPresent(String.self, forKey: .symbol) ?? ""
+        layer = try values.decodeIfPresent(String.self, forKey: .layer) ?? ""
+        at = try values.decode(SketchPoint.self, forKey: .at)
+        angle = try values.decodeIfPresent(Double.self, forKey: .angle) ?? 0
+        count = try values.decodeIfPresent(Int.self, forKey: .count) ?? 1
+        height = try values.decodeIfPresent(Double.self, forKey: .height)
+        label = try values.decodeIfPresent(String.self, forKey: .label) ?? ""
+    }
+
+    public var isPin: Bool { symbol.isEmpty }
+}
+
 public struct Sketch: Codable, Hashable, Sendable {
     public var strokes: [SketchStroke]
+    public var marks: [SketchMark]
     public var underlay: SketchUnderlay?
 
-    public init(strokes: [SketchStroke] = [], underlay: SketchUnderlay? = nil) {
+    public init(strokes: [SketchStroke] = [], marks: [SketchMark] = [], underlay: SketchUnderlay? = nil) {
         self.strokes = strokes
+        self.marks = marks
         self.underlay = underlay
     }
 
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         strokes = try values.decodeIfPresent([SketchStroke].self, forKey: .strokes) ?? []
+        marks = try values.decodeIfPresent([SketchMark].self, forKey: .marks) ?? []
         underlay = try values.decodeIfPresent(SketchUnderlay.self, forKey: .underlay)
     }
 
-    public var isEmpty: Bool { strokes.isEmpty }
+    public var isEmpty: Bool { strokes.isEmpty && marks.isEmpty }
+
+    public func mark(near point: SketchPoint, within reach: Double, layers: Set<String>) -> SketchMark? {
+        marks.filter { layers.contains($0.layer) }
+            .map { (mark: $0, distance: $0.at.distance(to: point)) }
+            .filter { $0.distance <= reach }
+            .min { $0.distance < $1.distance }?.mark
+    }
 
     public var ends: [SketchPoint] { strokes.flatMap { [$0.from, $0.to] } }
 

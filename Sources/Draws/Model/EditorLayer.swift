@@ -31,6 +31,13 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
 
     public static let sketchWalls = EditorLayer(.draw, "existing", .inkTertiary)
     public static let sketchTotals = EditorLayer(.draw, "total", .ink)
+    public static let sketchInstallation = EditorLayer(.draw, "water", .coral)
+    public static let sketchNew = EditorLayer(.draw, "new", .ink)
+    public static let sketchNotes = EditorLayer(.draw, "note", .apricot)
+
+    public static func sketchLayer(named name: String) -> EditorLayer {
+        layers(of: .draw).first { $0.id == EditorKind.draw.rawValue + "." + name } ?? sketchNotes
+    }
 
     public static func sketchLayer(for kind: SketchKind) -> EditorLayer {
         switch kind {
@@ -42,8 +49,7 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
     static func layers(of editor: EditorKind) -> [EditorLayer] {
         switch editor {
         case .draw:
-            [sketchTotals, EditorLayer(editor, "water", .coral), sketchWalls,
-             EditorLayer(editor, "new", .ink), EditorLayer(editor, "note", .apricot)]
+            [sketchTotals, sketchInstallation, sketchWalls, sketchNew, sketchNotes]
         case .configurator: [base, top, plinth]
         case .plan: [view, dimensions, legend, titleBlock, differences]
         case .board: [EditorLayer(editor, "material", .apricot), EditorLayer(editor, "references", .rose)]

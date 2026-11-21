@@ -114,8 +114,8 @@
    "en": "Symbol"
   },
   "draws.tool.text": {
-   "de": "Text",
-   "en": "Text"
+   "de": "Notiz",
+   "en": "Note"
   },
   "draws.underlay": {
    "de": "Unterlage",
@@ -1240,6 +1240,34 @@
   "draws.sketch.angle": {
    "de": "{1}°",
    "en": "{1}°"
+  },
+  "draws.sketch.symbols": {
+   "de": "Planzeichen",
+   "en": "Plan symbols"
+  },
+  "draws.sketch.pin": {
+   "de": "Notiz",
+   "en": "Note"
+  },
+  "draws.sketch.mark.amount": {
+   "de": "Anzahl",
+   "en": "Count"
+  },
+  "draws.sketch.mark.mounting": {
+   "de": "Höhe ab OKFF (mm)",
+   "en": "Height above floor (mm)"
+  },
+  "draws.sketch.mark.label": {
+   "de": "Beschriftung",
+   "en": "Label"
+  },
+  "draws.sketch.mark.count": {
+   "de": "{1}×",
+   "en": "{1}×"
+  },
+  "draws.sketch.mark.height": {
+   "de": "{1} m",
+   "en": "{1} m"
   },
   "draws.sketch.snap": {
    "de": "Fang",

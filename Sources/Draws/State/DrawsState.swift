@@ -16,7 +16,8 @@ public final class DrawsState {
     public var editor: EditorKind = .configurator
     public var tool: CanvasMode = .select
     public var sketchSnap = SketchSnapping()
-    public var selectedStroke: String?
+    public var selection: String?
+    public var symbol: String?
     public var underlay = true
     public var comparing = false
     public private(set) var compareID: String?
