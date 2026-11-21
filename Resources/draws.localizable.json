@@ -1236,6 +1236,10 @@
   "draws.sketch.underlay.uncalibrated": {
    "de": "Unterlage nicht kalibriert",
    "en": "Underlay not calibrated"
+  },
+  "draws.sketch.angle": {
+   "de": "{1}°",
+   "en": "{1}°"
   }
  }
 }

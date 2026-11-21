@@ -38,6 +38,11 @@ struct SketchCanvas: View {
                 for stroke in sketch.strokes where shown.contains(stroke.layer) {
                     draw(stroke, selected: stroke.id == selected, in: &context, frame: frame)
                 }
+                if shown.contains(EditorLayer.sketchWalls.id) {
+                    for corner in SketchCorners.corners(sketch) where corner.walls.contains(where: { $0 == selected }) || abs(corner.degrees - 90) > 0.5 {
+                        draw(corner, in: &context, frame: frame)
+                    }
+                }
                 if let draft {
                     draw(SketchStroke(kind: draws.tool == .line ? .line : .measure, layer: "", from: draft.from, to: draft.to),
                          selected: true, in: &context, frame: frame)
@@ -204,6 +209,16 @@ struct SketchCanvas: View {
 
     private func bounds(_ sketch: Sketch) -> CGRect {
         sketch.ends.reduce(CGRect.null) { $0.union(CGRect(x: $1.x, y: $1.y, width: 0, height: 0)) }
+    }
+
+    private func draw(_ corner: SketchCorner, in context: inout GraphicsContext, frame: SurfaceFrame) {
+        guard corner.degrees < 179.5 else { return }
+        let point = frame.view(CGPoint(x: corner.point.x, y: corner.point.y))
+        let label = context.resolve(Text(verbatim: appearance.format("draws.sketch.angle", Format.number(Int(corner.degrees.rounded()))))
+            .font(Font(Typeface.font(Tokens.TextStyle.caption) as CTFont))
+            .foregroundStyle(appearance.color(\.inkTertiary)))
+        let reach = CGFloat(Tokens.Spacing.step16)
+        context.draw(label, at: CGPoint(x: point.x + corner.bisector.x * reach, y: point.y + corner.bisector.y * reach))
     }
 
     private func draw(_ stroke: SketchStroke, selected: Bool, in context: inout GraphicsContext, frame: SurfaceFrame) {

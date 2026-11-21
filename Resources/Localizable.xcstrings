@@ -16873,6 +16873,22 @@
         }
       }
     },
+    "draws.sketch.angle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}°"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}°"
+          }
+        }
+      }
+    },
     "draws.sketch.calibrate" : {
       "localizations" : {
         "de" : {
