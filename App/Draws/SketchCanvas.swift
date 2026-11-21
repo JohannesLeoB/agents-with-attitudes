@@ -8,23 +8,26 @@ import SwiftUI
 struct SketchCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
-    @State private var surface = SurfaceFrame()
-    @State private var fitted = false
+    @Bindable var desk: SketchDesk
     @State private var draft: (from: SketchPoint, to: SketchPoint)?
+    @State private var chain: SketchPoint?
+    @State private var origin: SketchPoint?
+    @State private var hover: CGPoint?
+    @State private var typed = ""
     @State private var grabbed: SurfaceFrame?
-    @State private var selected: String?
     @State private var editing: String?
     @State private var calibrating: (from: SketchPoint, to: SketchPoint)?
     @State private var lengthText = ""
     @State private var image: NSImage?
-    @State private var size: CGSize = .zero
     @FocusState private var focused: Bool
     @FocusState private var lengthFocused: Bool
+
+    private var drawing: Bool { [.line, .measure, .calibrate].contains(draws.tool) }
 
     var body: some View {
         let sketch = draws.sketch
         let shown = draws.shownSketchLayers
-        DrawingSurface(frame: $surface) { frame in
+        DrawingSurface(frame: $desk.surface) { frame in
             if draws.underlay, let image, let rect = underlayRect(image, sketch) {
                 let corner = frame.view(rect.origin)
                 Image(nsImage: image)
@@ -36,15 +39,16 @@ struct SketchCanvas: View {
             }
             Canvas { context, _ in
                 for stroke in sketch.strokes where shown.contains(stroke.layer) {
-                    draw(stroke, selected: stroke.id == selected, in: &context, frame: frame)
+                    draw(stroke, selected: stroke.id == draws.selectedStroke, in: &context, frame: frame)
                 }
                 if shown.contains(EditorLayer.sketchWalls.id) {
-                    for corner in SketchCorners.corners(sketch) where corner.walls.contains(where: { $0 == selected }) || abs(corner.degrees - 90) > 0.5 {
+                    for corner in SketchCorners.corners(sketch)
+                    where corner.walls.contains(where: { $0 == draws.selectedStroke }) || abs(corner.degrees - 90) > 0.5 {
                         draw(corner, in: &context, frame: frame)
                     }
                 }
-                if let draft {
-                    draw(SketchStroke(kind: draws.tool == .line ? .line : .measure, layer: "", from: draft.from, to: draft.to),
+                if let line = preview(frame) {
+                    draw(SketchStroke(kind: draws.tool == .line ? .line : .measure, layer: "", from: line.from, to: line.to),
                          selected: true, in: &context, frame: frame)
                 }
             }
@@ -53,6 +57,7 @@ struct SketchCanvas: View {
                 .contentShape(Rectangle())
                 .gesture(pointer(frame))
                 .simultaneousGesture(SpatialTapGesture(count: 2).onEnded { value in
+                    if chain != nil { return finish() }
                     guard draws.tool == .select else { return }
                     let world = frame.world(value.location)
                     if let stroke = draws.sketch.stroke(near: SketchPoint(x: world.x, y: world.y), within: Tokens.Size.snapDistance / frame.scale,
@@ -60,6 +65,12 @@ struct SketchCanvas: View {
                         edit(stroke)
                     }
                 })
+                .onContinuousHover { phase in
+                    switch phase {
+                    case .active(let point): hover = point
+                    case .ended: hover = nil
+                    }
+                }
             if let editing, let stroke = sketch.strokes.first(where: { $0.id == editing }) {
                 numberField(stroke.from, stroke.to, label: "draws.field.length", frame: frame) { length in
                     draws.setLength(length, of: stroke.id)
@@ -77,46 +88,100 @@ struct SketchCanvas: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .allowsHitTesting(false)
             }
-            if sketch.isEmpty, sketch.underlay == nil, draft == nil {
+            if sketch.isEmpty, sketch.underlay == nil, draft == nil, chain == nil {
                 ContentPlaceholder(kind: .empty, text: appearance.text("draws.sketch.hint"), glyph: { EmptyView() }, action: { EmptyView() })
                     .allowsHitTesting(false)
             }
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
-            self.size = size
-            guard !fitted, size.width > 0 else { return }
-            fitted = true
-            surface = surface.fitting(bounds(sketch), into: size, margin: Tokens.Spacing.step32)
+            desk.size = size
+            guard !desk.fitted, size.width > 0 else { return }
+            desk.fitted = true
+            desk.fit(SketchDesk.bounds(sketch, underlay: image.flatMap { underlayRect($0, sketch) }))
         }
         .onChange(of: draws.underlayData, initial: true) { _, data in
             image = data.flatMap(NSImage.init(data:))
             place()
         }
+        .onChange(of: draws.tool) { _, _ in finish() }
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
+        .onKeyPress(characters: .decimalDigits) { press in
+            guard chain != nil, editing == nil, calibrating == nil else { return .ignored }
+            typed += press.characters
+            return .handled
+        }
+        .onKeyPress(characters: .letters) { press in
+            guard editing == nil, calibrating == nil, press.modifiers.isEmpty, let tool = Self.shortcuts[press.characters.lowercased()] else {
+                return .ignored
+            }
+            draws.tool = tool
+            return .handled
+        }
         .onKeyPress(.delete) {
-            guard let selected else { return .ignored }
+            if !typed.isEmpty {
+                typed.removeLast()
+                return .handled
+            }
+            guard let selected = draws.selectedStroke else { return .ignored }
             draws.removeStroke(selected)
-            self.selected = nil
             return .handled
         }
         .onKeyPress(.escape) {
-            guard draft != nil || selected != nil || calibrating != nil else { return .ignored }
-            draft = nil
-            selected = nil
+            guard draft != nil || chain != nil || draws.selectedStroke != nil || calibrating != nil else { return .ignored }
+            finish()
+            draws.selectedStroke = nil
             close()
             return .handled
         }
         .onKeyPress(.return) {
-            guard let selected, let stroke = draws.sketch.strokes.first(where: { $0.id == selected }) else { return .ignored }
+            if chain != nil, !typed.isEmpty, let line = preview(desk.surface) {
+                commit(line, certainty: .measured)
+                return .handled
+            }
+            guard let selected = draws.selectedStroke, let stroke = draws.sketch.strokes.first(where: { $0.id == selected }) else { return .ignored }
             edit(stroke)
             return .handled
         }
     }
 
+    private static let shortcuts: [String: CanvasMode] = ["v": .select, "l": .line, "m": .measure, "k": .calibrate]
+
+    private func preview(_ frame: SurfaceFrame) -> (from: SketchPoint, to: SketchPoint)? {
+        if let draft { return draft }
+        guard let chain, let hover else { return nil }
+        let aimed = snapped(hover, from: chain, frame: frame)
+        guard let length = Double(typed), length > 0 else { return (chain, aimed) }
+        let angle = atan2(aimed.y - chain.y, aimed.x - chain.x)
+        return (chain, SketchSnap.toward(chain, angle: angle, length: length))
+    }
+
+    private func commit(_ line: (from: SketchPoint, to: SketchPoint), certainty: SketchCertainty) {
+        typed = ""
+        switch draws.tool {
+        case .calibrate:
+            finish()
+            lengthText = String(Int(line.from.distance(to: line.to).rounded()))
+            calibrating = line
+        case .line:
+            draws.addStroke(.line, from: line.from, to: line.to, certainty: certainty)
+            if line.to == origin { finish() } else { chain = line.to }
+        default:
+            draws.addStroke(.measure, from: line.from, to: line.to, certainty: certainty)
+            finish()
+        }
+    }
+
+    private func finish() {
+        chain = nil
+        origin = nil
+        typed = ""
+        draft = nil
+    }
+
     private func edit(_ stroke: SketchStroke) {
-        selected = stroke.id
+        draws.selectedStroke = stroke.id
         lengthText = String(Int(stroke.length.rounded()))
         calibrating = nil
         editing = stroke.id
@@ -152,59 +217,62 @@ struct SketchCanvas: View {
     }
 
     private func place() {
-        guard let image, image.size.width > 0, draws.sketch.underlay?.scale == nil, size.width > 0 else { return }
-        let margin = Tokens.Spacing.step32
-        let scale = (size.width - margin * 2) / surface.scale / image.size.width
+        guard let image, image.size.width > 0, draws.sketch.underlay?.scale == nil, desk.size.width > 0 else { return }
+        let scale = (desk.size.width - Tokens.Spacing.step32 * 2) / desk.surface.scale / image.size.width
         draws.placeUnderlay(scale: scale)
-        let rect = CGRect(x: 0, y: 0, width: image.size.width * scale, height: image.size.height * scale)
-        surface = surface.fitting(rect.union(bounds(draws.sketch)), into: size, margin: margin)
+        desk.fit(SketchDesk.bounds(draws.sketch, underlay: CGRect(x: 0, y: 0, width: image.size.width * scale, height: image.size.height * scale)))
     }
 
     private func pointer(_ frame: SurfaceFrame) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
                 focused = true
-                switch draws.tool {
-                case .line, .measure, .calibrate:
+                let moved = hypot(value.translation.width, value.translation.height) >= Tokens.Size.dragStart
+                guard moved else { return }
+                if drawing, chain == nil {
                     let start = snapped(value.startLocation, from: nil, frame: frame)
                     draft = (start, snapped(value.location, from: start, frame: frame))
-                default:
+                } else if !drawing {
                     let base = grabbed ?? frame
                     grabbed = base
-                    surface = base.moved(by: value.translation)
+                    desk.surface = base.moved(by: value.translation)
                 }
             }
             .onEnded { value in
-                defer {
-                    draft = nil
-                    grabbed = nil
-                }
-                switch draws.tool {
-                case .calibrate:
-                    guard let draft, draft.from.distance(to: draft.to) * frame.scale >= Tokens.Size.dragStart else { return }
-                    editing = nil
-                    lengthText = String(Int(draft.from.distance(to: draft.to).rounded()))
-                    calibrating = draft
-                case .line, .measure:
-                    guard let draft, draft.from.distance(to: draft.to) * frame.scale >= Tokens.Size.dragStart else { return }
-                    draws.addStroke(draws.tool == .measure ? .measure : .line, from: draft.from, to: draft.to)
-                default:
-                    guard hypot(value.translation.width, value.translation.height) < Tokens.Size.dragStart else { return }
+                defer { grabbed = nil }
+                let moved = hypot(value.translation.width, value.translation.height) >= Tokens.Size.dragStart
+                if drawing {
+                    if moved, let line = draft {
+                        draft = nil
+                        if line.from.distance(to: line.to) * frame.scale >= Tokens.Size.dragStart { commit(line, certainty: .estimated) }
+                        if draws.tool == .line { finish() }
+                    } else if !moved {
+                        click(value.location, frame: frame)
+                    }
+                } else if !moved {
                     let world = frame.world(value.location)
-                    selected = draws.sketch.stroke(near: SketchPoint(x: world.x, y: world.y), within: Tokens.Size.snapDistance / frame.scale,
-                                                   layers: draws.shownSketchLayers)?.id
+                    draws.selectedStroke = draws.sketch.stroke(near: SketchPoint(x: world.x, y: world.y), within: Tokens.Size.snapDistance / frame.scale,
+                                                               layers: draws.shownSketchLayers)?.id
                 }
             }
+    }
+
+    private func click(_ point: CGPoint, frame: SurfaceFrame) {
+        guard let chain else {
+            let start = snapped(point, from: nil, frame: frame)
+            self.chain = start
+            origin = start
+            return
+        }
+        guard let line = typed.isEmpty ? (chain, snapped(point, from: chain, frame: frame)) : preview(frame), line.from != line.to else { return }
+        commit(line, certainty: typed.isEmpty ? .estimated : .measured)
     }
 
     private func snapped(_ point: CGPoint, from start: SketchPoint?, frame: SurfaceFrame) -> SketchPoint {
         let world = frame.world(point)
         return SketchSnap.point(SketchPoint(x: world.x, y: world.y), from: start, ends: draws.sketch.ends,
-                                reach: Tokens.Size.snapDistance / frame.scale, upright: NSEvent.modifierFlags.contains(.shift))
-    }
-
-    private func bounds(_ sketch: Sketch) -> CGRect {
-        sketch.ends.reduce(CGRect.null) { $0.union(CGRect(x: $1.x, y: $1.y, width: 0, height: 0)) }
+                                reach: Tokens.Size.snapDistance / frame.scale, snapping: draws.sketchSnap, catching: Tokens.Ratio.angleCatch,
+                                upright: NSEvent.modifierFlags.contains(.shift))
     }
 
     private func draw(_ corner: SketchCorner, in context: inout GraphicsContext, frame: SurfaceFrame) {
@@ -213,7 +281,8 @@ struct SketchCanvas: View {
         let label = context.resolve(Text(verbatim: appearance.format("draws.sketch.angle", Format.number(Int(corner.degrees.rounded()))))
             .font(Font(Typeface.font(Tokens.TextStyle.caption) as CTFont))
             .foregroundStyle(appearance.color(\.inkTertiary)))
-        let reach = CGFloat(Tokens.Spacing.step16)
+        let size = label.measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity))
+        let reach = CGFloat(Tokens.Spacing.step16) + max(size.width, size.height) / 2
         context.draw(label, at: CGPoint(x: point.x + corner.bisector.x * reach, y: point.y + corner.bisector.y * reach))
     }
 

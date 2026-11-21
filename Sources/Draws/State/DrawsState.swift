@@ -15,6 +15,8 @@ public final class DrawsState {
     public private(set) var currentID: String?
     public var editor: EditorKind = .configurator
     public var tool: CanvasMode = .select
+    public var sketchSnap = SketchSnapping()
+    public var selectedStroke: String?
     public var underlay = true
     public var comparing = false
     public private(set) var compareID: String?
@@ -59,6 +61,7 @@ public final class DrawsState {
         self.projects = projects
         self.setup = setup
         self.port = port
+        sketchSnap = SketchSnapping(endpoints: true, angleStep: setup.sketch.angleStep, lengthStep: setup.sketch.lengthStep)
         let first = Variant(letter: VariantEngine.nextLetter(taken: []))
         variants = [first]
         currentID = first.id

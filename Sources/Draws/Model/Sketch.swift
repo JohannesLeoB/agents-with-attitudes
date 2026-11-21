@@ -14,6 +14,34 @@ public struct SketchPoint: Codable, Hashable, Sendable {
     }
 }
 
+public enum SketchCertainty: String, Codable, CaseIterable, Sendable {
+    case measured
+    case adopted
+    case estimated
+
+    public var key: String { "draws.sketch.certainty." + rawValue }
+
+    public var next: SketchCertainty {
+        switch self {
+        case .measured: .adopted
+        case .adopted: .estimated
+        case .estimated: .measured
+        }
+    }
+}
+
+public struct SketchSnapping: Equatable, Sendable {
+    public var endpoints: Bool
+    public var angleStep: Double
+    public var lengthStep: Double
+
+    public init(endpoints: Bool = true, angleStep: Double = 0, lengthStep: Double = 0) {
+        self.endpoints = endpoints
+        self.angleStep = angleStep
+        self.lengthStep = lengthStep
+    }
+}
+
 public enum SketchKind: String, Codable, Sendable {
     case line
     case measure
@@ -25,13 +53,35 @@ public struct SketchStroke: Codable, Hashable, Identifiable, Sendable {
     public var layer: String
     public var from: SketchPoint
     public var to: SketchPoint
+    public var certainty: SketchCertainty
 
-    public init(id: String = UUID().uuidString, kind: SketchKind, layer: String, from: SketchPoint, to: SketchPoint) {
+    public init(id: String = UUID().uuidString, kind: SketchKind, layer: String, from: SketchPoint, to: SketchPoint,
+                certainty: SketchCertainty = .estimated) {
         self.id = id
         self.kind = kind
         self.layer = layer
         self.from = from
         self.to = to
+        self.certainty = certainty
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, kind, layer, from, to, certainty
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        kind = try values.decode(SketchKind.self, forKey: .kind)
+        layer = try values.decodeIfPresent(String.self, forKey: .layer) ?? ""
+        from = try values.decode(SketchPoint.self, forKey: .from)
+        to = try values.decode(SketchPoint.self, forKey: .to)
+        certainty = (try? values.decodeIfPresent(SketchCertainty.self, forKey: .certainty)) ?? .estimated
+    }
+
+    public var heading: Double {
+        let degrees = atan2(to.y - from.y, to.x - from.x) * 180 / .pi
+        return degrees < 0 ? degrees + 360 : degrees
     }
 
     public var length: Double { from.distance(to: to) }

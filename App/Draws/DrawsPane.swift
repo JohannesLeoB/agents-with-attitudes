@@ -15,6 +15,7 @@ struct DrawsPane: Pane {
     let mail: (String, String, URL?) -> MailDraftResult
     let canMail: () -> Bool
     let drag: DrawsDrag
+    let sketch: SketchDesk
 
     var toast: AnyView? { AnyView(DrawsToast(draws: draws, drag: drag)) }
 
@@ -58,8 +59,8 @@ struct DrawsPane: Pane {
     func content(_ lane: LaneKind) -> AnyView {
         switch lane {
         case .leading: AnyView(EditorLane(draws: draws, folders: folders, desk: desk, drag: drag))
-        case .center: AnyView(CanvasLane(draws: draws, desk: desk, drag: drag, mail: mail, canMail: canMail))
-        case .trailing: AnyView(InspectorLane(draws: draws, desk: desk))
+        case .center: AnyView(CanvasLane(draws: draws, desk: desk, drag: drag, sketch: sketch, mail: mail, canMail: canMail))
+        case .trailing: AnyView(InspectorLane(draws: draws, desk: desk, sketch: sketch))
         }
     }
 }

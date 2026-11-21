@@ -487,6 +487,7 @@ public enum Tokens {
         public static let dragLift = 1.02
         public static let drawingMin = 0.02
         public static let drawingMax = 2.0
+        public static let drawingButton = 1.25
         public static let dragOverTarget = 0.42
         public static let dropTarget = 1.02
         public static let blobBreath = 1.015
@@ -505,6 +506,7 @@ public enum Tokens {
         public static let fieldValueMax = 0.6
         public static let dragTether = 0.3
         public static let drawingZoomStep = 0.01
+        public static let angleCatch = 0.34
         public static let windowOpen = 0.9
         public static let tempoBrisk = 0.75
         public static let segmentSinkWidth = 0.6

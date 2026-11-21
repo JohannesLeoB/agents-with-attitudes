@@ -581,6 +581,7 @@
     --scale-dragLift: 1.02;
     --scale-drawingMin: 0.02;
     --scale-drawingMax: 2;
+    --scale-drawingButton: 1.25;
     --scale-dragOverTarget: 0.42;
     --scale-dropTarget: 1.02;
     --scale-blobBreath: 1.015;
@@ -597,6 +598,7 @@
     --ratio-fieldValueMax: 0.6;
     --ratio-dragTether: 0.3;
     --ratio-drawingZoomStep: 0.01;
+    --ratio-angleCatch: 0.34;
     --ratio-windowOpen: 0.9;
     --ratio-tempoBrisk: 0.75;
     --ratio-segmentSinkWidth: 0.6;

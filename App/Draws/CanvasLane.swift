@@ -13,6 +13,7 @@ struct CanvasLane: View {
     let draws: DrawsState
     let desk: DeskState
     let drag: DrawsDrag
+    let sketch: SketchDesk
     let mail: (String, String, URL?) -> MailDraftResult
     let canMail: () -> Bool
     @State private var projectAnchor = AnchorBox()
@@ -49,7 +50,7 @@ struct CanvasLane: View {
         VStack(spacing: 0) {
             Group {
                 if draws.editor == .draw {
-                    SketchCanvas(draws: draws)
+                    SketchCanvas(draws: draws, desk: sketch)
                 } else {
                     DotCanvas {
                         switch draws.editor {

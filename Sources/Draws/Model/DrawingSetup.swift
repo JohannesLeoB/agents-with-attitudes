@@ -8,9 +8,11 @@ public struct DrawingSetup: Decodable, Equatable, Sendable {
     public var words: CabinetWords
     public var sheet: SheetTemplate
     public var fileName: String
+    public var sketch: SketchSetup
 
     public init(name: String = "", widths: [Int] = [], materials: [MaterialOption] = [],
-                look: Look = Look(), words: CabinetWords = CabinetWords(), sheet: SheetTemplate = SheetTemplate(), fileName: String = "") {
+                look: Look = Look(), words: CabinetWords = CabinetWords(), sheet: SheetTemplate = SheetTemplate(), fileName: String = "",
+                sketch: SketchSetup = SketchSetup()) {
         self.name = name
         self.widths = widths
         self.materials = materials
@@ -18,10 +20,11 @@ public struct DrawingSetup: Decodable, Equatable, Sendable {
         self.words = words
         self.sheet = sheet
         self.fileName = fileName
+        self.sketch = sketch
     }
 
     enum CodingKeys: String, CodingKey {
-        case name, widths, materials, look, words, sheet, fileName
+        case name, widths, materials, look, words, sheet, fileName, sketch
     }
 
     public init(from decoder: any Decoder) throws {
@@ -33,6 +36,7 @@ public struct DrawingSetup: Decodable, Equatable, Sendable {
         words = try values.decodeIfPresent(CabinetWords.self, forKey: .words) ?? CabinetWords()
         sheet = try values.decodeIfPresent(SheetTemplate.self, forKey: .sheet) ?? SheetTemplate()
         fileName = try values.decodeIfPresent(String.self, forKey: .fileName) ?? ""
+        sketch = try values.decodeIfPresent(SketchSetup.self, forKey: .sketch) ?? SketchSetup()
     }
 
     public static let empty = DrawingSetup()
@@ -56,5 +60,31 @@ public struct Look: Codable, Equatable, Sendable {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         azimuth = try values.decodeIfPresent(Double.self, forKey: .azimuth) ?? 0
         tilt = try values.decodeIfPresent(Double.self, forKey: .tilt) ?? 0
+    }
+}
+
+public struct SketchSetup: Decodable, Equatable, Sendable {
+    public var angleSteps: [Double]
+    public var angleStep: Double
+    public var lengthSteps: [Double]
+    public var lengthStep: Double
+
+    public init(angleSteps: [Double] = [], angleStep: Double = 0, lengthSteps: [Double] = [], lengthStep: Double = 0) {
+        self.angleSteps = angleSteps
+        self.angleStep = angleStep
+        self.lengthSteps = lengthSteps
+        self.lengthStep = lengthStep
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case angleSteps, angleStep, lengthSteps, lengthStep
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        angleSteps = try values.decodeIfPresent([Double].self, forKey: .angleSteps) ?? []
+        angleStep = try values.decodeIfPresent(Double.self, forKey: .angleStep) ?? 0
+        lengthSteps = try values.decodeIfPresent([Double].self, forKey: .lengthSteps) ?? []
+        lengthStep = try values.decodeIfPresent(Double.self, forKey: .lengthStep) ?? 0
     }
 }

@@ -9,6 +9,7 @@ struct InspectorLane: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let desk: DeskState
+    let sketch: SketchDesk
     @State private var fitAnchor = AnchorBox()
     @State private var scrolled = false
 
@@ -75,7 +76,9 @@ struct InspectorLane: View {
                             SegmentPanel(draws: draws)
                             StylePanel(draws: draws)
                         }
-                    case .draw, .board, .render:
+                    case .draw:
+                        SketchPanel(draws: draws, desk: sketch)
+                    case .board, .render:
                         EmptyView()
                     }
                     if let filed = draws.filedNote {

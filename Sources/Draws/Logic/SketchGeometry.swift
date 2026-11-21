@@ -1,17 +1,27 @@
 import Foundation
 
 public enum SketchSnap {
-    public static func point(_ raw: SketchPoint, from start: SketchPoint?, ends: [SketchPoint], reach: Double, upright: Bool) -> SketchPoint {
-        if let end = ends.filter({ $0.distance(to: raw) <= reach }).min(by: { $0.distance(to: raw) < $1.distance(to: raw) }) {
+    public static func point(_ raw: SketchPoint, from start: SketchPoint?, ends: [SketchPoint], reach: Double, snapping: SketchSnapping,
+                             catching share: Double = 0, upright: Bool) -> SketchPoint {
+        if snapping.endpoints, let end = ends.filter({ $0.distance(to: raw) <= reach }).min(by: { $0.distance(to: raw) < $1.distance(to: raw) }) {
             return end
         }
-        guard upright, let start else { return SketchPoint(x: raw.x.rounded(), y: raw.y.rounded()) }
-        let dx = raw.x - start.x
-        let dy = raw.y - start.y
-        let length = hypot(dx, dy).rounded()
-        let quarter = Double.pi / 4
-        let angle = (atan2(dy, dx) / quarter).rounded() * quarter
-        return SketchPoint(x: (start.x + cos(angle) * length).rounded(), y: (start.y + sin(angle) * length).rounded())
+        guard let start else { return SketchPoint(x: raw.x.rounded(), y: raw.y.rounded()) }
+        var angle = atan2(raw.y - start.y, raw.x - start.x)
+        var length = start.distance(to: raw)
+        let step = upright ? 45 : snapping.angleStep
+        if step > 0 {
+            let unit = step * .pi / 180
+            let held = (angle / unit).rounded() * unit
+            let near = SketchPoint(x: start.x + cos(held) * length, y: start.y + sin(held) * length)
+            if upright || near.distance(to: raw) <= reach || abs(angle - held) <= unit * share { angle = held }
+        }
+        if snapping.lengthStep > 0 { length = max(snapping.lengthStep, (length / snapping.lengthStep).rounded() * snapping.lengthStep) }
+        return toward(start, angle: angle, length: length)
+    }
+
+    public static func toward(_ start: SketchPoint, angle: Double, length: Double) -> SketchPoint {
+        SketchPoint(x: (start.x + cos(angle) * length).rounded(), y: (start.y + sin(angle) * length).rounded())
     }
 }
 
@@ -83,6 +93,19 @@ public enum SketchEdit {
             underlay.scale = scale * factor
             underlay.calibrated = true
             next.underlay = underlay
+        }
+        return next
+    }
+
+    public static func turned(_ sketch: Sketch, at index: Int, to degrees: Double) -> Sketch {
+        guard sketch.strokes.indices.contains(index) else { return sketch }
+        let stroke = sketch.strokes[index]
+        let end = SketchSnap.toward(stroke.from, angle: degrees * .pi / 180, length: stroke.length)
+        let old = stroke.to
+        var next = sketch
+        for position in next.strokes.indices {
+            if next.strokes[position].from == old { next.strokes[position].from = end }
+            if next.strokes[position].to == old { next.strokes[position].to = end }
         }
         return next
     }

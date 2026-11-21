@@ -71,7 +71,8 @@ final class AppSession {
                                          cartLine: { [weak self] item, appearance in self?.cartLine(item, appearance: appearance) })
         panes["draws"] = DrawsPane(draws: assembly.draws, folders: assembly.folders, desk: desk,
                                    mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? .noAccount },
-                                   canMail: { [weak self] in self?.inbox.selectedConnector != nil }, drag: DrawsDrag())
+                                   canMail: { [weak self] in self?.inbox.selectedConnector != nil }, drag: DrawsDrag(),
+                                   sketch: SketchDesk())
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         let drawsPack = assembly.draws.setup.words.pack
         assembly.packAdapter.drawsPacks = { [weak self] in

@@ -7,10 +7,26 @@ extension DrawsState {
         Set(EditorLayer.layers(of: .draw).map(\.id).filter { !hidden.contains($0) })
     }
 
-    public func addStroke(_ kind: SketchKind, from: SketchPoint, to: SketchPoint) {
-        guard from != to else { return }
-        let layer = EditorLayer.sketchLayer(for: kind)
-        change { $0.sketch.strokes.append(SketchStroke(kind: kind, layer: layer.id, from: from, to: to)) }
+    @discardableResult
+    public func addStroke(_ kind: SketchKind, from: SketchPoint, to: SketchPoint, certainty: SketchCertainty = .estimated) -> String? {
+        guard from != to else { return nil }
+        let stroke = SketchStroke(kind: kind, layer: EditorLayer.sketchLayer(for: kind).id, from: from, to: to, certainty: certainty)
+        change { $0.sketch.strokes.append(stroke) }
+        return stroke.id
+    }
+
+    public func setAngle(_ degrees: Double, of id: String) {
+        change { variant in
+            guard let index = variant.sketch.strokes.firstIndex(where: { $0.id == id }) else { return }
+            variant.sketch = SketchEdit.turned(variant.sketch, at: index, to: degrees)
+        }
+    }
+
+    public func cycleCertainty(of id: String) {
+        change { variant in
+            guard let index = variant.sketch.strokes.firstIndex(where: { $0.id == id }) else { return }
+            variant.sketch.strokes[index].certainty = variant.sketch.strokes[index].certainty.next
+        }
     }
 
     public func setLength(_ length: Double, of id: String) {
@@ -18,11 +34,13 @@ extension DrawsState {
         change { variant in
             guard let index = variant.sketch.strokes.firstIndex(where: { $0.id == id }) else { return }
             variant.sketch = SketchEdit.stretched(variant.sketch, at: index, to: length)
+            variant.sketch.strokes[index].certainty = .measured
         }
     }
 
     public func removeStroke(_ id: String) {
         change { $0.sketch.strokes.removeAll { $0.id == id } }
+        if selectedStroke == id { selectedStroke = nil }
     }
 
     public func calibrate(measured: Double, real: Double) {

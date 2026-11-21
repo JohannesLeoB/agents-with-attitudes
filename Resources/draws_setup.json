@@ -886,5 +886,6 @@
     ]
    }
   ]
- }
+ },
+ "sketch": {"angleSteps": [0, 5, 15, 45], "angleStep": 15, "lengthSteps": [0, 1, 5, 10, 50], "lengthStep": 10}
 }
