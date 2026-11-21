@@ -29,9 +29,9 @@ final class SurfaceDesk {
         turn(by: -surface.angle)
     }
 
-    /// One world unit to one screen point, the box in the middle.
-    func actual(_ box: CGRect) {
-        let next = surface.zoomed(by: 1 / surface.scale, around: middle)
+    /// The box at its own size in the middle: by default one world unit to one screen point.
+    func actual(_ box: CGRect, scale: Double = 1) {
+        let next = surface.zoomed(by: scale / surface.scale, around: middle)
         let shown = next.view(CGPoint(x: box.midX, y: box.midY))
         surface = next.moved(by: CGSize(width: middle.x - shown.x, height: middle.y - shown.y))
     }
@@ -57,6 +57,7 @@ final class SurfaceDesk {
 struct DrawsSurfaces {
     let sketch = SurfaceDesk()
     let board = SurfaceDesk()
+    let plan = SurfaceDesk()
 }
 
 extension Sketch {

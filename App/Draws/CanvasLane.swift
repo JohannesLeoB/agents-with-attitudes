@@ -66,12 +66,13 @@ struct CanvasLane: View {
                     DrawsFiles(draws: draws)
                 } else if draws.editor == .board {
                     BoardCanvas(draws: draws, images: pictures, company: draws.company(), desk: surfaces.board)
+                } else if draws.editor == .plan {
+                    PlanCanvas(draws: draws, drag: drag, desk: surfaces.plan)
                 } else {
                     DotCanvas {
                         switch draws.editor {
                         case .configurator: ConfiguratorCanvas(draws: draws, drag: drag)
-                        case .plan: PlanCanvas(draws: draws, drag: drag)
-                        case .draw, .board, .render, .files:
+                        case .draw, .board, .plan, .render, .files:
                             ContentPlaceholder(kind: .empty,
                                                text: Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key))),
                                                glyph: { EmptyView() }, action: { EmptyView() })
@@ -118,6 +119,7 @@ struct CanvasLane: View {
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
                     compileAnchor.showMenu(compileEntries)
                 })
+                if draws.editor == .plan, !draws.comparing { planZoom }
             case .board where draws.editingMaster != nil:
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.field"), glyph: .text) {
                     draws.addField()
@@ -166,6 +168,21 @@ struct CanvasLane: View {
                     board.actual(BoardCanvas.box(draws, BoardCanvas.active(draws)))
                 }),
             ] + turnEntries(board))
+        })
+    }
+
+    /// Zoom of the plan sheet; its own size is the printed size.
+    private var planZoom: some View {
+        let plan = surfaces.plan
+        return HeadToolButton(tool: HeadTool(help: appearance.format("draws.plan.zoom",
+                                                                     Format.number(Int((plan.surface.scale / PlanEngine.pointsPerMillimetre * 100).rounded()))),
+                                             glyph: .expand, anchor: zoomAnchor) {
+            zoomAnchor.showMenu([
+                .row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) { plan.fit(PlanCanvas.box(draws)) }),
+                .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
+                    plan.actual(PlanCanvas.box(draws), scale: PlanEngine.pointsPerMillimetre)
+                }),
+            ])
         })
     }
 

@@ -5,13 +5,15 @@ import SwiftUI
 public struct DrawingSurface<Content: View>: View {
     @Environment(\.appearance) private var appearance
     @Binding var frame: SurfaceFrame
+    let turns: Bool
     let content: (SurfaceFrame) -> Content
     @State private var size: CGSize = .zero
     @State private var pinch: (start: SurfaceFrame, anchor: CGPoint)?
     @State private var twist: (start: SurfaceFrame, anchor: CGPoint)?
 
-    public init(frame: Binding<SurfaceFrame>, @ViewBuilder content: @escaping (SurfaceFrame) -> Content) {
+    public init(frame: Binding<SurfaceFrame>, turns: Bool = true, @ViewBuilder content: @escaping (SurfaceFrame) -> Content) {
         _frame = frame
+        self.turns = turns
         self.content = content
     }
 
@@ -71,6 +73,6 @@ public struct DrawingSurface<Content: View>: View {
             .onEnded { _ in
                 if let twist { frame = frame.squared(within: Tokens.Ratio.turnCatch, around: twist.anchor) }
                 twist = nil
-            })
+            }, including: turns ? .all : .subviews)
     }
 }

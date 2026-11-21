@@ -8,23 +8,53 @@ struct PlanCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let drag: DrawsDrag
+    @Bindable var desk: SurfaceDesk
 
     var body: some View {
-        let inset = Tokens.Spacing.step24
-        GeometryReader { proxy in
-            Group {
-                if draws.comparing {
-                    compare(width: proxy.size.width - inset * 2, height: proxy.size.height - inset * 2)
-                } else if let variant = draws.current, draws.setup.sheet.drawable {
-                    let sheet = draws.setup.sheet
-                    let unit = min((proxy.size.width - inset * 2) / sheet.width, (proxy.size.height - inset * 2) / sheet.height)
-                    PlanSheet(draws: draws, variant: lifted(variant), unit: max(unit, 0), date: Date(), printed: false, drag: drag)
-                } else {
-                    empty("draws.plan.noSheet")
+        if !draws.comparing, let variant = draws.current, draws.setup.sheet.drawable {
+            DrawingSurface(frame: $desk.surface, turns: false) { frame in
+                let corner = frame.view(CGPoint.zero)
+                PlanSheet(draws: draws, variant: lifted(variant), unit: frame.scale, date: Date(), printed: false, drag: drag)
+                    .offset(x: corner.x, y: corner.y)
+            }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                desk.size = size
+                guard !desk.fitted, size.width > 0 else { return }
+                desk.fitted = true
+                desk.fit(Self.box(draws))
+            }
+            .focusable()
+            .focusEffectDisabled()
+            .onKeyPress(characters: CharacterSet(charactersIn: "+=-01")) { press in
+                guard press.modifiers.contains(.command) else { return .ignored }
+                switch press.characters {
+                case "0": desk.fit(Self.box(draws))
+                case "1": desk.actual(Self.box(draws), scale: PlanEngine.pointsPerMillimetre)
+                case "-": desk.zoom(by: 1 / Tokens.Scale.drawingButton)
+                default: desk.zoom(by: Tokens.Scale.drawingButton)
+                }
+                return .handled
+            }
+        } else {
+            DotCanvas {
+                let inset = Tokens.Spacing.step24
+                GeometryReader { proxy in
+                    Group {
+                        if draws.comparing {
+                            compare(width: proxy.size.width - inset * 2, height: proxy.size.height - inset * 2)
+                        } else {
+                            empty("draws.plan.noSheet")
+                        }
+                    }
+                    .frame(width: proxy.size.width, height: proxy.size.height)
                 }
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
         }
+    }
+
+    /// The plan sheet on the desk in millimetres.
+    static func box(_ draws: DrawsState) -> CGRect {
+        CGRect(x: 0, y: 0, width: draws.setup.sheet.width, height: draws.setup.sheet.height)
     }
 
     private func lifted(_ variant: Variant) -> Variant {

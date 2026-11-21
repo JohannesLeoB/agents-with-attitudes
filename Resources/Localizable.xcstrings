@@ -17785,6 +17785,22 @@
         }
       }
     },
+    "draws.plan.zoom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht · {1} % der Druckgröße · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View · {1} % of print size · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
+          }
+        }
+      }
+    },
     "draws.preview" : {
       "localizations" : {
         "de" : {

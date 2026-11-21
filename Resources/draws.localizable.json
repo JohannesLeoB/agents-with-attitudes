@@ -1505,6 +1505,10 @@
    "de": "Ansicht · {1} % · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Drehen mit zwei Fingern, Ziehen auf freier Fläche verschiebt",
    "en": "View · {1} % · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, turn with two fingers, drag on empty space moves"
   },
+  "draws.plan.zoom": {
+   "de": "Ansicht · {1} % der Druckgröße · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen",
+   "en": "View · {1} % of print size · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
+  },
   "draws.sketch.zoom.fit": {
    "de": "Einpassen",
    "en": "Fit"
