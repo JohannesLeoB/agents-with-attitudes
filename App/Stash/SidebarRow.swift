@@ -12,11 +12,12 @@ struct SidebarRow: View {
     let selected: Bool
     let attention: Bool
     var level = 0
+    var menu: (() -> [MenuEntry])?
     let action: () -> Void
 
     var body: some View {
         LaneRow(path: icon.path, label: Text(verbatim: title), selected: selected,
                 count: count > 0 ? Format.number(count) : nil,
-                attention: attention, level: level, action: action)
+                attention: attention, level: level, menu: menu, action: action)
     }
 }
