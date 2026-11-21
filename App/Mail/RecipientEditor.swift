@@ -18,7 +18,8 @@ struct RecipientEditor: View {
 
     private var people: [Participant] { card.people(field) }
     private var inline: Bool { people.count <= Tokens.Count.namedInline }
-    private var label: Text { appearance.text("mail.compose." + field.rawValue) }
+    private var labelKey: String { "mail.compose." + field.rawValue }
+    private var label: Text { appearance.text(labelKey) }
 
     private var placeholder: Text {
         switch field {
@@ -84,14 +85,9 @@ struct RecipientEditor: View {
     }
 
     private var inputField: some View {
-        TextField(text: $input, prompt: placeholder) { label }
-            .textFieldStyle(.plain)
-            .designText(rejected ? \.signal : \.ink)
+        EntryField(text: $input, prompt: placeholder, labelKey: labelKey, tone: rejected ? \.signal : \.ink, focus: $focused, onSubmit: commit)
             .frame(minWidth: CGFloat(Tokens.Size.recipientInputMinWidth), minHeight: CGFloat(Tokens.Size.chipHeight))
             .padding(.leading, CGFloat(Tokens.Spacing.step4))
-            .autocorrectionDisabled()
-            .focused($focused)
-            .onSubmit { commit() }
             .onAppear { if field == .to, people.isEmpty { focused = true } }
             .onChange(of: focused) { _, now in
                 if !now { commitTyped() }
@@ -165,11 +161,7 @@ struct RecipientEditor: View {
                         .overlay(Circle().strokeBorder(appearance.color(\.lineStrong),
                                                        style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline),
                                                                           dash: [Tokens.Size.dash, Tokens.Size.dash].map { CGFloat($0) })))
-                    TextField(text: $input, prompt: appearance.text("mail.compose.add")) { appearance.text("mail.compose.add") }
-                        .textFieldStyle(.plain)
-                        .designText(\.ink)
-                        .autocorrectionDisabled()
-                        .onSubmit { commit() }
+                    EntryField(text: $input, prompt: appearance.text("mail.compose.add"), labelKey: "mail.compose.add", onSubmit: commit)
                 }
                 .padding(.leading, CGFloat(Tokens.Spacing.step8))
                 .padding(.trailing, CGFloat(Tokens.Spacing.step4))
