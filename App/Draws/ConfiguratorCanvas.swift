@@ -159,7 +159,10 @@ struct ConfiguratorCanvas: View {
         let room = draws.room
         guard room.kind == .free, room.measured else { return nil }
         let values = RoomMeasure.allCases.map { room[$0].map(Format.number) ?? appearance.string("draws.room.open") }
-        return appearance.format("draws.room.caption", arguments: values)
+        let caption = appearance.format("draws.room.caption", arguments: values)
+        guard let width = room.width, let total = draws.zone?.total, total > 0 else { return caption }
+        let rest = width - total
+        return Format.join([caption, appearance.format(rest >= 0 ? "draws.room.rest" : "draws.room.over", Format.number(abs(rest)))])
     }
 
     private func line<Field: View>(_ key: String, @ViewBuilder field: () -> Field) -> some View {

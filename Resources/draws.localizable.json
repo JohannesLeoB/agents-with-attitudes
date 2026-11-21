@@ -457,6 +457,14 @@
    "de": "Als Material für …",
    "en": "Use as material for …"
   },
+  "draws.menu.roomWidth": {
+   "de": "Als Raumbreite für den Konfigurator",
+   "en": "Use as room width in the configurator"
+  },
+  "draws.menu.roomHeight": {
+   "de": "Als Raumhöhe für den Konfigurator",
+   "en": "Use as room height in the configurator"
+  },
   "draws.menu.remove": {
    "de": "Entfernen",
    "en": "Remove"
@@ -648,6 +656,14 @@
   "draws.room.open": {
    "de": "?",
    "en": "?"
+  },
+  "draws.room.rest": {
+   "de": "Rest {1} mm",
+   "en": "{1} mm left"
+  },
+  "draws.room.over": {
+   "de": "{1} mm zu breit",
+   "en": "{1} mm too wide"
   },
   "draws.room.caption": {
    "de": "Raum {1} × {2} × {3} mm",

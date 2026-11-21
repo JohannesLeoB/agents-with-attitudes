@@ -16993,6 +16993,38 @@
         }
       }
     },
+    "draws.menu.roomHeight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Raumhöhe für den Konfigurator"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use as room height in the configurator"
+          }
+        }
+      }
+    },
+    "draws.menu.roomWidth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Raumbreite für den Konfigurator"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use as room width in the configurator"
+          }
+        }
+      }
+    },
     "draws.menu.text" : {
       "localizations" : {
         "de" : {
@@ -17993,6 +18025,22 @@
         }
       }
     },
+    "draws.room.over" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm zu breit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm too wide"
+          }
+        }
+      }
+    },
     "draws.room.photo" : {
       "localizations" : {
         "de" : {
@@ -18005,6 +18053,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Customer photo"
+          }
+        }
+      }
+    },
+    "draws.room.rest" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest {1} mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm left"
           }
         }
       }

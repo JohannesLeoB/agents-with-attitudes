@@ -275,6 +275,9 @@ struct SketchCanvas: View {
         if let mark = mark(at: point, frame: frame) {
             draws.selection = mark.id
             entries = [.row(MenuItem(id: "mark.label", label: appearance.text("draws.menu.label")) { name(mark) })]
+            if let height = mark.height {
+                entries.append(.row(MenuItem(id: "mark.room", label: appearance.text("draws.menu.roomHeight")) { draws.takeRoom(.height, height) }))
+            }
             if setup.symbol(mark.symbol)?.mount != .wall {
                 entries.append(.row(MenuItem(id: "mark.turn", label: appearance.text("draws.menu.turn")) {
                     draws.editMark(mark.id) { $0.angle = ($0.angle + 90).truncatingRemainder(dividingBy: 360) }
@@ -286,6 +289,7 @@ struct SketchCanvas: View {
                                                    layers: draws.shownSketchLayers) {
             draws.selection = stroke.id
             entries = [.row(MenuItem(id: "stroke.length", label: appearance.text("draws.menu.length")) { edit(stroke) }),
+                       .row(MenuItem(id: "stroke.room", label: appearance.text("draws.menu.roomWidth")) { draws.takeRoom(.width, stroke.length) }),
                        .separator(id: "stroke.origin")]
             entries += SketchCertainty.allCases.map { certainty in
                 .row(MenuItem(id: "stroke." + certainty.rawValue, label: appearance.text(certainty.key), checked: stroke.certainty == certainty) {
