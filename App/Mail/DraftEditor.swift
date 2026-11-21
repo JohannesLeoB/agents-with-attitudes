@@ -97,11 +97,8 @@ struct DraftEditor: View {
     private var subjectRow: some View {
         let binding = Binding(get: { card.draft.subject }, set: { value in inbox.edit(card.id) { $0.subject = value } })
         return FieldRow(label: appearance.text("mail.compose.subject"), labelWidth: Tokens.Size.shortLabelWidth) {
-            TextField(text: binding, prompt: appearance.text("mail.compose.subject")) { appearance.text("mail.compose.subject") }
-                .textFieldStyle(.plain)
-                .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
+            EntryField(text: binding, prompt: appearance.text("mail.compose.subject"), labelKey: "mail.compose.subject", style: Tokens.TextStyle.bodyEmphasis)
                 .padding(.leading, CGFloat(Tokens.Spacing.step4))
-                .autocorrectionDisabled()
         }
     }
 
@@ -114,7 +111,7 @@ struct DraftEditor: View {
             .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
             .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Size.composeSheetMinHeight), alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(\.sheet)))
+            .plate(\.sheet)
             .environment(\.colorScheme, .light)
             .padding(CGFloat(Tokens.Spacing.step8))
     }

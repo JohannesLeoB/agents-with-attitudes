@@ -72,7 +72,7 @@ private struct CardFinish: ViewModifier {
         } else {
             content
                 .overlay(alignment: .top) {
-                    Rectangle().fill(appearance.color(\.glaze)).frame(height: CGFloat(Tokens.Size.hairline))
+                    Hairline(tone: \.glaze)
                 }
                 .clipShape(shape)
                 .background { CardCast(front: front, shape: shape) }

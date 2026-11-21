@@ -100,10 +100,17 @@ struct MediaTab: View {
             .help(Text(verbatim: name))
             .onTapGesture { preview = app.images.url(of: name) }
             .accessibilityAddTraits(.isButton)
-            .contextMenu {
-                if !isMain { Button(appearance.string("stash.media.makeMain")) { promote(name) } }
-                Button(appearance.string("shell.action.remove"), role: .destructive) { removeImage(name, isMain: isMain) }
+            .overlay {
+                RightClickOverlay { point in
+                    MenuPanel.shared.show(entries: menu(name, isMain: isMain), anchor: .point(point), window: NSApp.keyWindow, appearance: appearance)
+                }
             }
+    }
+
+    private func menu(_ name: String, isMain: Bool) -> [MenuEntry] {
+        let main = MenuItem(id: "picture.main", label: appearance.text("stash.media.makeMain")) { promote(name) }
+        let remove = MenuItem(id: "picture.remove", label: appearance.text("shell.action.remove"), danger: true) { removeImage(name, isMain: isMain) }
+        return (isMain ? [remove] : [main, remove]).map(MenuEntry.row)
     }
 
     private func pickImages(multiple: Bool) -> [URL] {

@@ -97,9 +97,7 @@ public struct StepTimeline: View {
             }
         }
         .background(alignment: .leading) {
-            Rectangle()
-                .fill(appearance.color(ink.line))
-                .frame(width: CGFloat(Tokens.Size.hairline))
+            Hairline(tone: ink.line, upright: true)
                 .padding(.vertical, CGFloat(Tokens.Size.stepRow) / 2)
                 .padding(.leading, (column - CGFloat(Tokens.Size.hairline)) / 2)
         }

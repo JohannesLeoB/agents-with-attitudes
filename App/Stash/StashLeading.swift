@@ -50,11 +50,16 @@ struct StashLeading: View {
                 SyncSheet(shelf: shelf, id: app.datasetID) { syncing = false }
             }
         }
-        .confirmationDialog(appearance.string("stash.import.check"), isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
-                            presenting: pending) { shown in
-            Button(appearance.string("stash.import.run")) { applyImport(shown) }
-        } message: { shown in
-            Text(verbatim: appearance.say(shown.summary.phrase))
+        .sheet(item: $pending) { shown in
+            DialogSheet(title: appearance.text("stash.import.check"), action: appearance.text("stash.import.run"), onClose: { pending = nil },
+                        onAction: {
+                pending = nil
+                applyImport(shown)
+            }) {
+                Text(verbatim: appearance.say(shown.summary.phrase))
+                    .designText(\.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

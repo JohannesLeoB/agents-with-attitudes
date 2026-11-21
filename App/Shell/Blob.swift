@@ -508,10 +508,7 @@ struct BlobMenu: View {
             }
             .padding(.horizontal, CGFloat(Tokens.Size.menuRowPadding))
             .frame(height: CGFloat(Tokens.Size.menuRowHeight))
-            .background(
-                RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
-                    .fill(hoveringEverywhere ? appearance.color(\.inverseHot) : Color.clear)
-            )
+            .plate(\.inverseHot, shown: hoveringEverywhere)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -533,10 +530,7 @@ struct BlobMenu: View {
             .typeStyle(current ? Tokens.TextStyle.bodyStrong : Tokens.TextStyle.body)
             .padding(.horizontal, CGFloat(Tokens.Size.menuRowPadding))
             .frame(height: CGFloat(Tokens.Size.menuRowHeight))
-            .background(
-                RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
-                    .fill(desk.hot == hit ? appearance.color(\.inverseHot) : Color.clear)
-            )
+            .plate(\.inverseHot, shown: desk.hot == hit)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -572,14 +566,8 @@ struct BlobSearch: View {
         HStack(spacing: CGFloat(Tokens.Size.menuRowGap)) {
             ZStack(alignment: .leading) {
                 if open {
-                    if desk.query.isEmpty {
-                        appearance.text("menu.search")
-                            .opacity(Tokens.Opacity.faint)
-                            .allowsHitTesting(false)
-                    }
-                    TextField("", text: $desk.query)
-                        .textFieldStyle(.plain)
-                        .focused($focused)
+                    EntryField(text: $desk.query, prompt: appearance.text("menu.search").foregroundStyle(appearance.color(\.onInverse).opacity(Tokens.Opacity.faint)),
+                               labelKey: "menu.search", tone: \.onInverse, focus: $focused, onSubmit: submit)
                         .onAppear { focused = true }
                         .onKeyPress(.downArrow) { step(down: true) }
                         .onKeyPress(.upArrow) { step(down: false) }
@@ -587,14 +575,6 @@ struct BlobSearch: View {
                             desk.close()
                             return .handled
                         }
-                        .onSubmit {
-                            if entries.isEmpty, !desk.query.isEmpty {
-                                everywhere(desk.query)
-                            } else {
-                                desk.chooseHot(entries)
-                            }
-                        }
-                        .accessibilityLabel(appearance.text("menu.search"))
                 }
             }
             .typeStyle(Tokens.TextStyle.body)
@@ -633,6 +613,14 @@ struct BlobSearch: View {
 
     private var entries: [AreaEntry] {
         desk.menuLines(title: { appearance.string($0) }).compactMap(\.entry)
+    }
+
+    private func submit() {
+        if entries.isEmpty, !desk.query.isEmpty {
+            everywhere(desk.query)
+        } else {
+            desk.chooseHot(entries)
+        }
     }
 
     private func step(down: Bool) -> KeyPress.Result {

@@ -21,6 +21,11 @@ public struct DragLayer<Load: View>: View {
         self.load = load
     }
 
+    public init<Model, Target>(line: CGRect? = nil, flight: DragFlight<Model, Target>, load: (Model) -> Load) {
+        self.init(line: line, size: flight.size, place: flight.place, scale: flight.scale, fading: flight.fading,
+                  floating: flight.phase == .floating, load: flight.load.map(load))
+    }
+
     public var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear

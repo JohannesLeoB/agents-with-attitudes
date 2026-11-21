@@ -122,10 +122,9 @@ struct SidebarView: View {
 
                 group(.baskets, add: ("stash.basket.new", addBasket)) {
                     ForEach(places.basketPlaces) { place in
-                        row(place)
-                            .contextMenu {
-                                Button(appearance.string("stash.basket.delete"), role: .destructive) { delete(place.target) }
-                            }
+                        row(place) {
+                            [.row(MenuItem(id: "basket.delete", label: appearance.text("stash.basket.delete"), danger: true) { delete(place.target) })]
+                        }
                     }
                 }
 
@@ -181,10 +180,11 @@ struct SidebarView: View {
                      context: context, app: app)
     }
 
-    private func row(_ place: StashPlace, level: Int = 0, attention: Bool = false) -> some View {
+    private func row(_ place: StashPlace, level: Int = 0, attention: Bool = false, menu: (() -> [MenuEntry])? = nil) -> some View {
         let target = place.target
         let drop = place.drop
-        return SidebarRow(icon: place.icon, title: place.title, count: place.count, selected: isSelected(target), attention: attention, level: level) {
+        return SidebarRow(icon: place.icon, title: place.title, count: place.count, selected: isSelected(target), attention: attention, level: level,
+                          menu: menu) {
             if case .items(.category(let name)) = target {
                 if isSelected(target), app.openCategories.contains(name) {
                     app.openCategories.remove(name)

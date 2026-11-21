@@ -11,19 +11,25 @@ public struct EntryField<Focus: Hashable>: View {
     let secret: Bool
     let alignment: TextAlignment
     let contentType: NSTextContentType?
+    let style: TypeStyle
+    let tone: KeyPath<Colors, ColorValue>
+    let corrects: Bool
     let focus: FocusState<Focus>.Binding?
     let focusValue: Focus
     let onSubmit: (() -> Void)?
 
     public init(text: Binding<String>, prompt: Text?, labelKey: String, secret: Bool = false, alignment: TextAlignment = .leading,
-                contentType: NSTextContentType? = nil, focus: FocusState<Focus>.Binding?, equals focusValue: Focus,
-                onSubmit: (() -> Void)? = nil) {
+                contentType: NSTextContentType? = nil, style: TypeStyle = Tokens.TextStyle.body, tone: KeyPath<Colors, ColorValue> = \.ink,
+                corrects: Bool = false, focus: FocusState<Focus>.Binding?, equals focusValue: Focus, onSubmit: (() -> Void)? = nil) {
         self._text = text
         self.prompt = prompt
         self.labelKey = labelKey
         self.secret = secret
         self.alignment = alignment
         self.contentType = contentType
+        self.style = style
+        self.tone = tone
+        self.corrects = corrects
         self.focus = focus
         self.focusValue = focusValue
         self.onSubmit = onSubmit
@@ -40,12 +46,18 @@ public struct EntryField<Focus: Hashable>: View {
         .textFieldStyle(.plain)
         .textContentType(contentType)
         .multilineTextAlignment(alignment)
-        .typeStyle(Tokens.TextStyle.body)
-        .foregroundStyle(appearance.color(\.ink))
-        .autocorrectionDisabled()
+        .designText(tone, style)
+        .autocorrectionDisabled(!corrects)
         .accessibilityLabel(appearance.text(labelKey))
         .modifier(EntryBehaviour(focus: focus, focusValue: focusValue, onSubmit: onSubmit, fills: alignment == .trailing,
                                  idealWidth: room.map { $0 * CGFloat(Tokens.Ratio.fieldValueMax) }))
+    }
+}
+
+extension EntryField where Focus == Bool {
+    public init(text: Binding<String>, prompt: Text?, labelKey: String, style: TypeStyle = Tokens.TextStyle.body, tone: KeyPath<Colors, ColorValue> = \.ink,
+                corrects: Bool = false, focus: FocusState<Bool>.Binding? = nil, onSubmit: (() -> Void)? = nil) {
+        self.init(text: text, prompt: prompt, labelKey: labelKey, style: style, tone: tone, corrects: corrects, focus: focus, equals: true, onSubmit: onSubmit)
     }
 }
 

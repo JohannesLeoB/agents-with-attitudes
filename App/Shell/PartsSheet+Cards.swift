@@ -14,7 +14,7 @@ extension PartsSheet {
 
     var cardParts: [Part] {
         [overviewTile, overviewGrid, cardHeader, cardHeadButton, cardFace, cardStack, cardDeck, deckHead, deckLeaf, deckToggle, deckFlight,
-         cardHero, glassSheet, glassSearch, anchoredMenu, menuRow, commandHead, commandFoot, pictureTile, pictureMark]
+         cardHero, glassSheet, glassSearch, anchoredMenu, menuRow, commandHead, commandFoot, pictureTile, pictureMark, dragImage]
     }
 
     private var pictureTile: Part {
@@ -47,6 +47,23 @@ extension PartsSheet {
             variant("faint", ["faint": "true"]) { PictureMark(image: picture, glyph: .render, faint: true) },
             variant("inverted", ["inverted": "true"], ground: \.inverse) { PictureMark(image: nil, glyph: .docText, inverted: true) },
             variant("row", ["side": "pictureRow"]) { PictureMark(image: picture, glyph: .render, side: Tokens.Size.pictureRow) }
+        ])
+    }
+
+    private var dragImage: Part {
+        let picture = NSApp.applicationIconImage
+        return Part(name: "DragImage", group: "cards", variants: [
+            variant("rest", ["content": "PictureMark + title + meta"], ground: \.ground) {
+                DragImage {
+                    HStack(spacing: Raster.markGap) {
+                        PictureMark(image: picture, glyph: .render)
+                        VStack(alignment: .leading, spacing: 0) {
+                            text(sample.file).designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1)
+                            text(sample.fileSize).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
+                        }
+                    }
+                }
+            }
         ])
     }
 
