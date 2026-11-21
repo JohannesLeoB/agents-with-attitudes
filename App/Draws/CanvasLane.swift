@@ -129,7 +129,13 @@ struct CanvasLane: View {
                             overlayAnchor.showMenu(OverlayMenu.entries(draws, appearance))
                         }
                     })
-                    if draws.overlay != nil { overlayZoom } else if !draws.comparing { planZoom }
+                    if let overlay = draws.overlay {
+                        HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay.pick.help"), glyph: .calibrate, selected: overlay.picking,
+                                                      label: appearance.text("draws.overlay.pick")) { draws.overlay?.picking.toggle() })
+                        overlayZoom
+                    } else if !draws.comparing {
+                        planZoom
+                    }
                 }
             case .board where draws.editingMaster != nil:
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.field"), glyph: .text) {

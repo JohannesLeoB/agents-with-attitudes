@@ -14281,6 +14281,102 @@
         }
       }
     },
+    "draws.compare.change.added" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New {1}"
+          }
+        }
+      }
+    },
+    "draws.compare.change.added.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "new"
+          }
+        }
+      }
+    },
+    "draws.compare.change.changed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geändert {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed {1}"
+          }
+        }
+      }
+    },
+    "draws.compare.change.changed.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "changed"
+          }
+        }
+      }
+    },
+    "draws.compare.change.removed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weg {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gone {1}"
+          }
+        }
+      }
+    },
+    "draws.compare.change.removed.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "weg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gone"
+          }
+        }
+      }
+    },
     "draws.compare.dropped" : {
       "localizations" : {
         "de" : {
@@ -17169,6 +17265,22 @@
         }
       }
     },
+    "draws.overlay.all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All {1}"
+          }
+        }
+      }
+    },
     "draws.overlay.choose" : {
       "localizations" : {
         "de" : {
@@ -17201,18 +17313,114 @@
         }
       }
     },
-    "draws.overlay.hint" : {
+    "draws.overlay.comparing" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wo beide Stände gleich sind, druckt es dunkel. Ziehen verschiebt den neueren Stand, die Pfeiltasten um einen Punkt, mit ⇧ um zehn."
+            "value" : "Vergleicht …"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where both states agree, it prints dark. Dragging moves the newer state, the arrow keys by one point, with ⇧ by ten."
+            "value" : "Comparing …"
+          }
+        }
+      }
+    },
+    "draws.overlay.filter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        }
+      }
+    },
+    "draws.overlay.findings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Findings"
+          }
+        }
+      }
+    },
+    "draws.overlay.group" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "G{1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "G{1}"
+          }
+        }
+      }
+    },
+    "draws.overlay.hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo beide Stände gleich sind, druckt es dunkel. Ziehen verschiebt den neueren Stand und rastet dort ein, wo der Vergleich ihn hingelegt hat; Pfeiltasten um einen Punkt, mit ⇧ um zehn. Passpunkte (P): denselben Punkt erst im orangen, dann im petrolfarbenen Stand klicken; ein zweites Paar stellt Maßstab und Drehung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where both states agree, it prints dark. Dragging moves the newer state and snaps where the comparison laid it; arrow keys by one point, with ⇧ by ten. Fit points (P): click the same point first in the orange, then in the petrol state; a second pair sets scale and turn."
+          }
+        }
+      }
+    },
+    "draws.overlay.laid" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maßstab × {1} · Drehung {2}°"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scale × {1} · turn {2}°"
+          }
+        }
+      }
+    },
+    "draws.overlay.marks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundstellen zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show findings"
           }
         }
       }
@@ -17229,6 +17437,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Newer state · petrol, what comes"
+          }
+        }
+      }
+    },
+    "draws.overlay.next" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Fundstelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next finding"
           }
         }
       }
@@ -17261,6 +17485,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose other drawings …"
+          }
+        }
+      }
+    },
+    "draws.overlay.pages" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitenpaare"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page pairs"
+          }
+        }
+      }
+    },
+    "draws.overlay.pair" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite {1} ↔ {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page {1} ↔ {2}"
+          }
+        }
+      }
+    },
+    "draws.overlay.pick" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passpunkte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit points"
+          }
+        }
+      }
+    },
+    "draws.overlay.pick.help" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passpunkte · denselben Punkt in beiden Ständen klicken, ein zweites Paar stellt Maßstab und Drehung (P)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit points · click the same point in both states, a second pair sets scale and turn (P)"
+          }
+        }
+      }
+    },
+    "draws.overlay.pick.newer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denselben Punkt im petrolfarbenen Stand klicken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click the same point in the petrol state."
+          }
+        }
+      }
+    },
+    "draws.overlay.pick.older" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Punkt im orangen Stand klicken, etwa eine Wandecke. ⎋ beendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click a point in the orange state, a wall corner for example. ⎋ ends."
+          }
+        }
+      }
+    },
+    "draws.overlay.pick.second" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Maßstab und Drehung einen zweiten Punkt weit weg im orangen Stand klicken, oder ⎋."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For scale and turn click a second point far away in the orange state, or ⎋."
           }
         }
       }

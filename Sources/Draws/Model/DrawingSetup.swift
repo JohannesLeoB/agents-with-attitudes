@@ -10,6 +10,7 @@ public struct DrawingSetup: Decodable, Equatable, Sendable {
     public var fileName: String
     public var sketch: SketchSetup
     public var board: BoardSetup
+    public var compare = CompareSetup()
 
     public init(name: String = "", widths: [Int] = [], materials: [MaterialOption] = [],
                 look: Look = Look(), words: CabinetWords = CabinetWords(), sheet: SheetTemplate = SheetTemplate(), fileName: String = "",
@@ -26,7 +27,7 @@ public struct DrawingSetup: Decodable, Equatable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case name, widths, materials, look, words, sheet, fileName, sketch, board
+        case name, widths, materials, look, words, sheet, fileName, sketch, board, compare
     }
 
     public init(from decoder: any Decoder) throws {
@@ -40,6 +41,7 @@ public struct DrawingSetup: Decodable, Equatable, Sendable {
         fileName = try values.decodeIfPresent(String.self, forKey: .fileName) ?? ""
         sketch = try values.decodeIfPresent(SketchSetup.self, forKey: .sketch) ?? SketchSetup()
         board = try values.decodeIfPresent(BoardSetup.self, forKey: .board) ?? BoardSetup()
+        compare = try values.decodeIfPresent(CompareSetup.self, forKey: .compare) ?? CompareSetup()
     }
 
     public static let empty = DrawingSetup()

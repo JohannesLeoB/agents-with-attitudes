@@ -46,6 +46,17 @@ final class SurfaceDesk {
         surface = surface.moved(by: CGSize(width: middle.x - shown.midX, height: middle.y - shown.midY))
     }
 
+    /// Brings the box to the middle, closer when it shows small.
+    func focus(_ box: CGRect) {
+        guard size.width > 0 else { return }
+        let shown = surface.view(box)
+        let wanted = min(size.width, size.height) / 4
+        let largest = max(shown.width, shown.height, 1)
+        let next = largest < wanted / 2 ? surface.zoomed(by: wanted / largest, around: middle) : surface
+        let point = next.view(CGPoint(x: box.midX, y: box.midY))
+        surface = next.moved(by: CGSize(width: middle.x - point.x, height: middle.y - point.y))
+    }
+
     func visible(_ box: CGRect) -> Bool {
         guard size.width > 0 else { return true }
         return CGRect(origin: .zero, size: size).intersects(surface.view(box))

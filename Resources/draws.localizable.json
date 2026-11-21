@@ -1554,8 +1554,92 @@
    "en": "Newer state · petrol, what comes"
   },
   "draws.overlay.hint": {
-   "de": "Wo beide Stände gleich sind, druckt es dunkel. Ziehen verschiebt den neueren Stand, die Pfeiltasten um einen Punkt, mit ⇧ um zehn.",
-   "en": "Where both states agree, it prints dark. Dragging moves the newer state, the arrow keys by one point, with ⇧ by ten."
+   "de": "Wo beide Stände gleich sind, druckt es dunkel. Ziehen verschiebt den neueren Stand und rastet dort ein, wo der Vergleich ihn hingelegt hat; Pfeiltasten um einen Punkt, mit ⇧ um zehn. Passpunkte (P): denselben Punkt erst im orangen, dann im petrolfarbenen Stand klicken; ein zweites Paar stellt Maßstab und Drehung.",
+   "en": "Where both states agree, it prints dark. Dragging moves the newer state and snaps where the comparison laid it; arrow keys by one point, with ⇧ by ten. Fit points (P): click the same point first in the orange, then in the petrol state; a second pair sets scale and turn."
+  },
+  "draws.overlay.pick": {
+   "de": "Passpunkte",
+   "en": "Fit points"
+  },
+  "draws.overlay.pick.help": {
+   "de": "Passpunkte · denselben Punkt in beiden Ständen klicken, ein zweites Paar stellt Maßstab und Drehung (P)",
+   "en": "Fit points · click the same point in both states, a second pair sets scale and turn (P)"
+  },
+  "draws.overlay.pick.older": {
+   "de": "Einen Punkt im orangen Stand klicken, etwa eine Wandecke. ⎋ beendet.",
+   "en": "Click a point in the orange state, a wall corner for example. ⎋ ends."
+  },
+  "draws.overlay.pick.newer": {
+   "de": "Denselben Punkt im petrolfarbenen Stand klicken.",
+   "en": "Click the same point in the petrol state."
+  },
+  "draws.overlay.pick.second": {
+   "de": "Für Maßstab und Drehung einen zweiten Punkt weit weg im orangen Stand klicken, oder ⎋.",
+   "en": "For scale and turn click a second point far away in the orange state, or ⎋."
+  },
+  "draws.overlay.marks": {
+   "de": "Fundstellen zeigen",
+   "en": "Show findings"
+  },
+  "draws.overlay.next": {
+   "de": "Nächste Fundstelle",
+   "en": "Next finding"
+  },
+  "draws.overlay.comparing": {
+   "de": "Vergleicht …",
+   "en": "Comparing …"
+  },
+  "draws.overlay.laid": {
+   "de": "Maßstab × {1} · Drehung {2}°",
+   "en": "Scale × {1} · turn {2}°"
+  },
+  "draws.overlay.pages": {
+   "de": "Seitenpaare",
+   "en": "Page pairs"
+  },
+  "draws.overlay.pair": {
+   "de": "Seite {1} ↔ {2}",
+   "en": "Page {1} ↔ {2}"
+  },
+  "draws.overlay.findings": {
+   "de": "Fundstellen",
+   "en": "Findings"
+  },
+  "draws.overlay.filter": {
+   "de": "Zeigen",
+   "en": "Show"
+  },
+  "draws.overlay.all": {
+   "de": "Alle {1}",
+   "en": "All {1}"
+  },
+  "draws.overlay.group": {
+   "de": "G{1}",
+   "en": "G{1}"
+  },
+  "draws.compare.change.added": {
+   "de": "Neu {1}",
+   "en": "New {1}"
+  },
+  "draws.compare.change.removed": {
+   "de": "Weg {1}",
+   "en": "Gone {1}"
+  },
+  "draws.compare.change.changed": {
+   "de": "Geändert {1}",
+   "en": "Changed {1}"
+  },
+  "draws.compare.change.added.one": {
+   "de": "neu",
+   "en": "new"
+  },
+  "draws.compare.change.removed.one": {
+   "de": "weg",
+   "en": "gone"
+  },
+  "draws.compare.change.changed.one": {
+   "de": "geändert",
+   "en": "changed"
   },
   "draws.sketch.zoom.fit": {
    "de": "Einpassen",
