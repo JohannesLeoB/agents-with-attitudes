@@ -1,3 +1,12 @@
+
+DAS HIER IHR FUCKER WAS DAS WAS GELTEN SOLLTE, UNNÜTZES AGENTEN BETRÜGER PACK!!!!
+
+
+
+
+
+
+
 #!/bin/bash
 set -euo pipefail
 
